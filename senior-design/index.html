@@ -279,6 +279,18 @@ const TOOLS = [
     title:"Lecture 4: End-of-Semester Design Review", kind:"lecture", group:"Senior Design 1 and 2",
     blurb:"What to present at the design review that closes the fall: the team, customer and project, the signed requirements and engineering standards, the conceptual design and how it was chosen, the detail design started so far, and the WBS, schedule and earned value. A 30-minute agenda, before-during-after checklist and action items. Slides with lecture notes (press N).",
     tags:["design review","action items","conceptual design","detail design"] },
+  { file:"SD_Lecture5_Testing.html",
+    title:"Lecture 5: Testing", kind:"lecture", group:"Senior Design 1 and 2",
+    blurb:"Proving the design meets the requirements: why we test, the three phases (test plan, testing, results report) and three levels, what each test in the plan defines, the test set-up, reducing data to pass or fail, running tests safely, what the results report must contain, and a verification summary of the key requirements. Slides with lecture notes (press N).",
+    tags:["testing","test plan","verification","test report"] },
+  { file:"SD_Lecture6_Team_Roles.html",
+    title:"Lecture 6: Team Roles", kind:"lecture", group:"Senior Design 1 and 2",
+    blurb:"Who owns what: the project lead, design, test, manufacturing and software roles, each tied to its WBS area, what each plans, does and delivers, what these jobs look like in industry, and a one-owner-per-deliverable matrix. Slides with lecture notes (press N).",
+    tags:["team roles","project lead","test engineer","manufacturing engineer"] },
+  { file:"SD_Lecture7_Manufacturing_Plan.html",
+    title:"Lecture 7: Manufacturing Plan", kind:"lecture", group:"Senior Design 1 and 2",
+    blurb:"How to plan the build of the prototype: what the manufacturing plan covers, product structure and BOM, make or buy, processes and tools, the build flow with inspection points, travelers and quality records, procurement by lead time, safety and training. Slides with lecture notes (press N).",
+    tags:["manufacturing plan","make or buy","quality control","procurement"] },
   { file:"WBS_Schedule_EV_Tool_v1.0.3.html",
     title:"WBS, Schedule and Earned Value", kind:"tool", group:"Project Management",
     blurb:"Build the team\u2019s Work Breakdown Structure from the Senior Design template, turn it into a week-based Gantt schedule, baseline it, and track earned value in tasks every week with the 50/50 rule: PV, EV, SPI, start and finish ratios, the On plan / Watch / Re-plan signal, and a printable status report. Includes a one-click lecture example (the week-6 team). Saves a project file the instructor can open. v1.0.3.",
@@ -288,12 +300,22 @@ const TOOLS = [
     title:"How to use the WBS, Schedule and Earned Value Tool", kind:"tool", group:"Project Management",
     blurb:"Step-by-step instructions and tips: set up the project at week 0, build the WBS, schedule and baseline it, run the ten-minute weekly update, read the numbers and the signal, print the status report, change the plan, and save and share the project file.",
     tags:["guide","how-to"] },
+
+  { file:"SD1_Design_Review_Grading_Sheet.pdf",
+    title:"Design Review Grading Sheet", kind:"lecture", group:"Grading Sheets",
+    blurb:"The two-page sheet reviewers use at the end-of-semester design review: what earns a good grade in each of the eight sections, then a score sheet, 1 to 5 per section, totalled out of 40. PDF to print or email.",
+    tags:["design review","grading","rubric"] },
+  { file:"SD1_Design_Review_Grading_Sheet.docx",
+    title:"Design Review Grading Sheet (Word)", kind:"lecture", group:"Grading Sheets",
+    blurb:"The same grading sheet as an editable Word file.",
+    tags:["design review","grading","Word"] },
 ];
 
 /* Section order. Groups not listed here are appended alphabetically. */
 const GROUP_ORDER = [
   "Senior Design 1 and 2",
   "Project Management",
+  "Grading Sheets",
 ];
 
 /* ================================ render ================================ */
@@ -323,7 +345,7 @@ function matches(t, q){
 
 function cardHTML(t){
   const tags = (t.tags||[]).map(x => `<span class="tag">${x}</span>`).join("");
-  const kindLabel = t.kind === "animation" ? "Animation" : t.kind === "lecture" ? (/\.pptx$/i.test(t.file||"") ? "Lecture · PowerPoint" : "Lecture") : "Tool";
+  const kindLabel = t.kind === "animation" ? "Animation" : t.kind === "lecture" ? (/\.pptx$/i.test(t.file||"") ? "Lecture · PowerPoint" : /\.docx$/i.test(t.file||"") ? "Lecture · Word" : /\.pdf$/i.test(t.file||"") ? "Lecture · PDF" : "Lecture") : "Tool";
   const cls = "card" + (t.kind === "animation" ? " card-anim" : "") + (t.kind === "lecture" ? " card-lecture" : "") + (t.file ? "" : " card-todo");
   const inner = `
     <span class="card-kind">${kindLabel}</span>
@@ -331,10 +353,10 @@ function cardHTML(t){
     <p>${t.blurb || ""}</p>
     <div class="card-foot">
       <div class="tags">${tags}</div>
-      <span class="card-go">${t.file ? (/\.pptx$/i.test(t.file) ? "Download ↓" : "Open →") : "Add file"}</span>
+      <span class="card-go">${t.file ? (/\.(pptx|docx|pdf)$/i.test(t.file) ? "Download ↓" : "Open →") : "Add file"}</span>
     </div>`;
   return t.file
-    ? `<a class="${cls}" href="${encodeURI(t.file)}">${inner}</a>`
+    ? `<a class="${cls}" href="${encodeURI(t.file)}"${/\.(pptx|docx|pdf)$/i.test(t.file) ? " download" : ""}>${inner}</a>`
     : `<div class="${cls}">${inner}</div>`;
 }
 
