@@ -1,9 +1,19 @@
 <!DOCTYPE html>
 <!--
   Synchronous Generator Phasor Lab
-  Version: v2.2.8
-  Released: 2026-11-20
-  Changelog: v2.2.8 — two items from the Rulings Tracker (Claude Code). SG-3 / E5: the page ships a Content-Security-Policy meta tag, the template validated on v2.2.6 (script hashes for this build, default-src 'none'). SG-4 / VIS-SG-013: every negative number shown uses the true minus sign U+2212: Q, Regulation, power and voltage readouts, plot axis ticks, the slider and entry-range labels and notes (fV, fP, fNum and tickText now write U+2212; the typed entry boxes keep the keyboard hyphen in their own value). No other change.
+  Version: v2.3.0
+  Released: 2026-11-28 (draft; publishes only after the full gates and the principal's publish line)
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Changelog: v2.3.0 — feature increment to spec Synchronous_Generator_Phasor_Lab_v2.3.0_spec.md (Claude Code). A1: "From test data"
+  panel under Machine parameters (DC-test R_dc, open-circuit V_T and short-circuit I_L at one field current; R_A, Z_S and X_S worked
+  as steps for the Y or Δ connection in force; "Use these values" writes R_A and X_S, refused with the range named when outside it).
+  A2: up to three labelled pinned references A, B, C, each dashed in its own tone and dash pattern, with a legend of their key values;
+  "Clear pins"; a fourth pin replaces the oldest and says so; "Compare lag / unity / lead" (alone, Solve for E_A) draws three small
+  diagrams at the present V_φ and |I_A| with E_A, δ and VR. A3: "Show steps" panel: the present solution with the numbers
+  substituted, for the mode in force, and the field-held / P-held relations against the pins on the infinite bus. A4: Poles input
+  (even, 2–72, default 4), n_m = 120 f_e / P shown in Results and Steps; "P / P_max" on the infinite bus. A5: experiments 13 and 14.
+  Everything in v2.2.8 (physics, solvers, experiments 1–12, Theory, look) is unchanged.
+  v2.2.8 — two items from the Rulings Tracker (Claude Code). SG-3 / E5: the page ships a Content-Security-Policy meta tag, the template validated on v2.2.6 (script hashes for this build, default-src 'none'). SG-4 / VIS-SG-013: every negative number shown uses the true minus sign U+2212: Q, Regulation, power and voltage readouts, plot axis ticks, the slider and entry-range labels and notes (fV, fP, fNum and tickText now write U+2212; the typed entry boxes keep the keyboard hyphen in their own value). No other change.
   v2.2.7 — fix pass on the v2.2.6 Visual gate (Claude Code). Motor view, round rotor, R_A = 0, construction lines: the three parts of the height relation "−E_A sin δ" / "= X_S I_A cos θ" / "∝ P" are placed as one block beside the bracket with the Generator view's spacing (second line starts 1 px after the end of the first, third under the first, 16 px rows), and no part sits on the row of the −jX_S I_A drop label when that label is within 96 px of it, nor on the row next to it when the drop label is directly over or under it (VIS-SG-014). New placeGroup draws the block; placeLabel now returns the box it drew; the drop label is tagged so the block can keep off its row. Search: the bracket-side columns, then straight up and down, then rings kept on the bracket side; the left-of-triangle position is no longer offered for the motor relation. The Generator view's labels are placed exactly as in v2.2.6. Printed text unchanged. No other change.
   v2.2.6 — fix pass on the v2.2.5 gates (Claude Code). Motor view, round rotor, R_A = 0, construction lines: the height relation is printed signed, "−E_A sin δ = X_S I_A cos θ ∝ P", which is true for the negative δ on screen and agrees with the KVL strip E_A = V_φ − jX_S I_A (PPR-SG-013; relabel only, the drawing is unchanged; the Condenser view uses the same signed form if its height bracket is ever drawn; the Generator view keeps "E_A sin δ = X_S I_A cos θ ∝ P" / "∝ real current"). setSubText is declared once: the v2.2.4 declaration, which a later declaration shadowed and which never ran, is removed; the body that has run since v2.2.3 (split on "_" followed by letters or digits, linear in its input) is kept, and it builds only text nodes and attribute-free <sub> elements (CQ-SG-701, SEC-SG-601). The v2.2.4 entry below is corrected to say so. The construction-line comments name the drop phasor as drawn in each view, jX_S I_A for a generator and −jX_S I_A for a motor or condenser (CQ-SG-702; comments only). No other change.
   v2.2.5 — PPR-SG-010, ruling J4 option A, 2026-11-17 (Claude Code). Motor and Condenser views (round rotor and salient pole): the drawn drop phasors are −jX_S I_A and −R_A I_A, and are now labelled so on the diagram and in the legend ("−jX_S I_A", "−R_A I_A"; salient pole "−jX_d I_d − jX_q I_q"), matching the KVL strip term by term and Experiment 12 step 1. The drawing itself, the Generator view and the physics are unchanged. No other change.
@@ -14,14 +24,13 @@
   v2.2.0 — simplified set-up, organised the way a problem is stated. Machine parameters comes first: connection (Y or delta), a line / phase switch for the voltage and current boxes, rated voltage, full-load current, X_S and R_A. The current is entered once: the load is a percentage of full load. For a generator operating alone a Solve for choice picks the question: E_A (V_phi given, the default, the homework question) or V_phi (field given, used by the guided experiments). The right-hand list is split into Given and Results, so entries can be seen to register. Readouts add line current, apparent power and field current; X_S can be entered down to 0.05 ohm. Label collisions reduced on the phasor diagram, terminal characteristic and V-curve; the Lead / Lag toggle is dimmed at unity; the drive-switch warning is a tooltip, so nothing in the sidebar appears or moves. The experiment steps give the load in percent. Default machine (Y, 277 V per phase, 75 A) unchanged; the default operating point changed: load 40 A -> 75 A (100 %), and with Solve for E_A the default the stand-alone field starts at 1.285 pu (was 1.00 pu). Solvers unchanged apart from the added rated-V_phi field calculation.
   v2.1.0 — homework values: wider limits (V_phi to 10 kV, I_A to 1000 A, X_S to 10 ohm, R_A to 1 ohm, P to 5000 kW), a typed entry box beside every slider (exact, not snapped to the slider step), power-factor entry with Lag / Lead, line-voltage entry (V_phi = V_T / sqrt 3), and a "Set field for rated V_phi" button for the stand-alone generator (given V_phi, I_A and pf, find E_A, delta and regulation). Load-current and power sliders span a multiple of the rating; MW shown to three decimals. Defaults and solvers unchanged.
   v2.0.1 — Fix pass on v2.0.0 (Code Quality, Cybersecurity and Test gates): torque-angle solve covers the whole rising branch (set P honoured with R_A above 0), leading stand-alone loads no longer clamped, red badge beyond the stability limit, signed delta, field-limit and inverse-saliency warnings, three-phase and motor-convention labels; bounded drawing on very small windows, constants block / TOC / closing delimiters, one coalesced render per action, drive switch no longer changes the operating point, R_A neglected consistently for the salient-pole model, analytic pull-out (motor peak beyond 90 degrees), accessibility and contrast fixes, narrow-screen header. Later commits of the same version (86fb468, 6dce200, 7eb2ea9): Test fixes, a side-plot column that widens on large screens (CSS only), theta shown signed everywhere (angle of I_A from V_phi, lagging negative), the reactive side of the triangle relabelled, an angle-convention note on the Theory page, an X_d / X_q hint, and a NO LOAD state for the excitation pill.
-  Owner: Douglas Jussaume, University of Tulsa ECE
 -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-6I3nW/S5LYFIpy/Z8kaqmMsIrYsVP9u8fj6RnBDEP9U=' 'sha256-FOEemPox7fEiSE82OIUN1FuPJ33QoRloVqZU7yNJIr8=';
+  script-src 'sha256-6I3nW/S5LYFIpy/Z8kaqmMsIrYsVP9u8fj6RnBDEP9U=' 'sha256-AakEN2mGw2kYRGJOTy8+ItEE0h4qtySZ/1ubg0uzJLY=';
   style-src 'unsafe-inline';
   font-src data:;
   img-src 'self' data:;
@@ -32,8 +41,8 @@
   upgrade-insecure-requests;
 ">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="v2.2.8">
-<title>Synchronous Generator Phasor Lab v2.2.8</title>
+<meta name="version" content="v2.3.0">
+<title>Synchronous Generator Phasor Lab v2.3.0</title>
 <script>
 /* Theme is applied before first paint: saved choice, else the system preference. */
 (function () {
@@ -59,7 +68,7 @@
     --line: #262d38; --line2: #333c49; --txt: #e6ebf2; --body: #c0c8d4; --mut: #8b95a6; --mut2: #818b9c;
     --acc: #8b7bff; --acc-ink: #0a0820; --acc-soft: rgba(139,123,255,0.10);
     --ph-v: #ff5d5d; --ph-e: #3ddc84; --ph-i: #5b9dff; --ph-x: #b07bff; --ph-r: #ffb454;
-    --ok: #2bc972; --warn: #ffb454; --bad: #f3554f; --ghost: #7d8797;
+    --ok: #2bc972; --warn: #ffb454; --bad: #f3554f; --ghost: #7d8797; --ghost-b: #b39a6f; --ghost-c: #6f97b8;
     --grid: rgba(139,123,255,0.07); --axis: rgba(180,200,220,0.22); --glow: 1;
     --shadow: 0 4px 18px rgba(0,0,0,0.45);
 }
@@ -68,7 +77,7 @@
     --line: #dfe3ec; --line2: #c8cedb; --txt: #151a24; --body: #333c4b; --mut: #5a6577; --mut2: #626c7f;
     --acc: #5b4bd0; --acc-ink: #ffffff; --acc-soft: rgba(91,75,208,0.08);
     --ph-v: #d32f2f; --ph-e: #0c7a3e; --ph-i: #1c5fd6; --ph-x: #7a3fd0; --ph-r: #a35700;
-    --ok: #0c7a3e; --warn: #a35700; --bad: #c62828; --ghost: #8a93a3;
+    --ok: #0c7a3e; --warn: #a35700; --bad: #c62828; --ghost: #8a93a3; --ghost-b: #8f6f3f; --ghost-c: #4f7393;
     --grid: rgba(60,70,110,0.07); --axis: rgba(40,50,70,0.28); --glow: 0;
     --shadow: 0 2px 10px rgba(30,40,70,0.10);
 }
@@ -200,6 +209,19 @@ input[type=range]:disabled { opacity: 0.45; cursor: not-allowed; }
 .eq-strip .sep { color: var(--mut2); font-weight: 500; font-size: 0.78rem; }
 .c-v { color: var(--ph-v); } .c-e { color: var(--ph-e); } .c-i { color: var(--ph-i); } .c-x { color: var(--ph-x); } .c-r { color: var(--ph-r); }
 
+/* ═══ v2.3.0: TEST DATA, PINS, STEPS ═══ */
+.test-in { display: grid; grid-template-columns: 1fr 80px; gap: 4px 6px; align-items: center; margin: 4px 0 6px; }
+.test-in label { font-size: 0.74rem; color: var(--body); }
+.test-steps, .steps-list { margin: 4px 0 0 18px; font-size: 0.74rem; line-height: 1.5; color: var(--body); }
+.test-steps li, .steps-list li { margin-bottom: 2px; }
+.steps-list li.note { list-style: none; margin-left: -18px; font-weight: 700; color: var(--acc); }
+.test-msg { font-size: 0.72rem; line-height: 1.45; margin-top: 5px; color: var(--body); }
+.test-msg.bad { color: var(--bad); }
+.pin-legend { flex: 1 0 100%; display: grid; grid-template-columns: auto repeat(6, auto); justify-content: start; gap: 1px 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--body); }
+.pin-legend .ph { color: var(--mut); font-weight: 600; }
+.steps-panel { flex-shrink: 0; max-height: 30vh; overflow-y: auto; background: var(--bg2); border: 1px solid var(--line2); border-radius: 10px; padding: 6px 10px 8px; }
+.steps-panel h4 { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: var(--acc); }
+
 /* ═══ TEXT PAGES ═══ */
 .textpage { flex: 1; overflow-y: auto; }
 .inner { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
@@ -266,7 +288,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 <body>
 
 <div class="topnav">
-    <div class="brand"><i></i>Synchronous Generator Phasor Lab <small>ECE-3033 · v2.2.8</small></div>
+    <div class="brand"><i></i>Synchronous Generator Phasor Lab <small>ECE-3033 · v2.3.0</small></div>
     <div class="nav-right">
         <div class="tabs" id="pageTabs">
             <button class="active" data-page="theoryPage" aria-current="page">Theory</button>
@@ -417,7 +439,22 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
         <div class="row" id="xdRow"><div class="row-head"><label for="xdSlider">Direct-axis X<sub>d</sub></label><output id="xdOut" for="xdSlider"></output></div><input type="range" id="xdSlider"></div>
         <div class="row" id="xqRow"><div class="row-head"><label for="xqSlider">Quadrature-axis X<sub>q</sub></label><output id="xqOut" for="xqSlider"></output></div><input type="range" id="xqSlider"><div class="hint" id="xqNote" role="status" style="display:none;color:var(--warn)">⚠ X<sub>q</sub> is above X<sub>d</sub> (inverse saliency). This is unusual for a wound-rotor machine; values are still computed.</div></div>
         <div class="row"><div class="row-head"><label for="raSlider">Armature resistance R<sub>A</sub></label><output id="raOut" for="raSlider"></output></div><div class="sl"><input type="range" id="raSlider"><input type="text" class="num" maxlength="24" autocomplete="off" spellcheck="false" id="raNum" inputmode="decimal" aria-label="Armature resistance, ohms"></div><div class="hint range" id="raRange"></div><div class="hint" id="raNote" style="display:none"></div></div>
+        <div class="row" id="polesRow"><div class="row-head"><label for="polesSel">Poles <small>P</small></label><output id="nmOut" for="polesSel"></output></div>
+            <select id="polesSel" class="num" style="width:100%;text-align:left" aria-label="Number of poles"></select>
+            <div class="hint range" id="polesHint"></div></div>
         <div class="hint" id="ratingHint"></div>
+        <details id="testCard" style="margin-top:10px"><summary style="cursor:pointer;font-size:0.74rem;font-weight:700;color:var(--acc)">From test data</summary>
+            <div class="hint" style="margin-top:4px">Line readings from the DC, open-circuit and short-circuit tests. The connection in force (<span id="testConn">Y</span>) sets how they become per-phase values.</div>
+            <div class="test-in">
+                <label for="tRdc">DC resistance between two terminals R<sub>DC</sub> (Ω)</label><input type="text" class="num" maxlength="24" autocomplete="off" spellcheck="false" id="tRdc" inputmode="decimal">
+                <label for="tVoc">Open-circuit line voltage V<sub>T,OC</sub> (V)</label><input type="text" class="num" maxlength="24" autocomplete="off" spellcheck="false" id="tVoc" inputmode="decimal">
+                <label for="tIsc">Short-circuit line current I<sub>L,SC</sub> (A)</label><input type="text" class="num" maxlength="24" autocomplete="off" spellcheck="false" id="tIsc" inputmode="decimal">
+                <label for="tIf">Field current of both tests I<sub>F</sub> (A, for the record)</label><input type="text" class="num" maxlength="24" autocomplete="off" spellcheck="false" id="tIf" inputmode="decimal">
+            </div>
+            <ol class="test-steps" id="testSteps"></ol>
+            <div class="test-msg" id="testMsg" role="status"></div>
+            <button class="btn" id="testUse" style="margin-top:6px">Use these values</button>
+        </details>
         <details style="margin-top:10px"><summary style="cursor:pointer;font-size:0.74rem;font-weight:700;color:var(--mut)">Beyond this course</summary>
             <div class="hint" style="margin-bottom:6px">Motor, condenser and salient-pole views need the infinite bus.</div>
             <div class="seg" id="modeBtns" style="margin-bottom:5px">
@@ -473,9 +510,13 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     <div class="card"><h3>Compare</h3>
         <div class="seg">
             <button class="btn" id="pinBtn" aria-pressed="false">Pin reference</button>
-            <button class="btn" id="unpinBtn">Clear</button>
+            <button class="btn" id="unpinBtn">Clear pins</button>
         </div>
-        <div class="hint" style="margin:0 0 4px">Pin reference freezes the present diagram as a dashed copy to compare against; Clear removes it.</div>
+        <div class="hint" style="margin:0 0 4px">Pin reference freezes the present diagram as a dashed copy labelled A, B or C (three at most); Clear pins removes them all.</div>
+        <div class="hint" id="pinNote" role="status" style="margin:0 0 4px"></div>
+        <button class="btn" id="cmpBtn" aria-pressed="false">Compare lag / unity / lead</button>
+        <div class="hint" id="cmpNote" role="status" style="margin:4px 0 4px"></div>
+        <label class="chk"><input type="checkbox" id="stepsChk"> Show steps (the solution with your numbers)</label>
         <label class="chk"><input type="checkbox" id="lociChk" checked> Show loci (paths the tips follow)</label>
         <label class="chk"><input type="checkbox" id="consChk" checked> Construction lines (P and Q sides)</label>
     </div>
@@ -504,15 +545,17 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
                     <span><i style="background:var(--ph-i)"></i>I<sub>A</sub></span>
                     <span id="lgX"><i style="background:var(--ph-x)"></i>jX<sub>S</sub>I<sub>A</sub></span>
                     <span id="lgR"><i style="background:var(--ph-r)"></i>R<sub>A</sub>I<sub>A</sub></span>
-                    <span id="lgG"><i style="background:var(--ghost)"></i>pinned reference</span>
+                    <span id="lgG"><i style="background:var(--ghost)"></i>pinned (dashed)</span>
                 </div>
                 <button class="mini-btn" id="fitBtn">⤢ Fit diagram</button>
                 <div class="status-row"><div class="status" id="phStatus">—</div></div>
+                <div class="pin-legend" id="pinLegend" role="group" aria-label="Pinned references" style="display:none"></div>
             </div>
             <div class="cv-wrap"><canvas id="phasorCanvas" role="img" aria-label="Phasor diagram"></canvas></div>
         </div>
         <div class="right">
             <div class="readouts" id="readouts" role="group" aria-label="Live readouts"></div>
+            <div class="steps-panel" id="stepsPanel" role="region" aria-label="Steps" style="display:none"><h4>Steps · your numbers</h4><ol class="steps-list" id="stepsList"></ol></div>
             <div class="panel side-panel">
                 <div class="panel-head">
                     <span class="ph-title" id="sideTitle"></span>
@@ -533,7 +576,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 
 <script>
 /* ============================================================
-   SYNCHRONOUS GENERATOR PHASOR LAB v2.2.8 — University of Tulsa ECE-3033
+   SYNCHRONOUS GENERATOR PHASOR LAB v2.3.0 — University of Tulsa ECE-3033
    Sign conventions (per phase, V_φ on the real axis):
      Generator:  E_A = V_φ + I_A (R_A + jX_S)     E_A leads V_φ by δ
      Motor:      E_A = V_φ − I_A (R_A + jX_S)     E_A lags  V_φ by δ
@@ -556,6 +599,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
    9.  UI Sync              — syncUI(), typed-entry table and parsing (ENTRIES, syncEntries), limit notes, coalesced render scheduling, page switch
    10. Experiments          — experiment table, experiment page, guide panel
    11. Events               — init() and all event wiring: sliders, typed boxes (bindEntries), segmented buttons, setConnection
+   12. v2.3.0 additions     — machine from test data (A1), pins A–C and the lag / unity / lead compare view (A2),
+                              Steps panel (A3), poles and speed, P as % of P_max (A4); wired from init()
    ============================================================ */
 
 /* ═══ 1. CONSTANTS ═══ */
@@ -600,10 +645,11 @@ const DEFAULTS = Object.freeze({
     P: 30, ifpu: 1.0, Iload: 75, theta: PF08_DEG,          // theta = LAG angle in degrees (+ = I_A lags; the displayed θ is the angle of I_A, opposite sign). ifpu is an input only: never written by a solve
     V: 277, Xs: 1.5, Xd: 1.5, Xq: 0.9, Ra: 0, Imax: 75,   // V, Imax (and Iload) are per-phase values, whatever the connection
     conn: 'Y',                                             // stator connection: 'Y' or 'D' (delta)
-    solveFor: 'E'                                          // stand-alone "Solve for": 'E' = V_φ is given (its rated value) and E_A is found; 'V' = the field is given and V_φ is found
+    solveFor: 'E',                                         // stand-alone "Solve for": 'E' = V_φ is given (its rated value) and E_A is found; 'V' = the field is given and V_φ is found
+    poles: 4                                               // v2.3.0 (A4): number of poles P (even); sets only the shaft speed n_m = 120 f_e / P
 });
 const ENTRY_DEFAULT = 'phase';                             // voltage and current boxes take phase values (the experiments are written in them)
-const UI_DEFAULTS = Object.freeze({ loci: true, cons: true, side: 'vcurve', guideOpen: true });
+const UI_DEFAULTS = Object.freeze({ loci: true, cons: true, side: 'vcurve', guideOpen: true, steps: false, compare: false });
 
 const SOLVER = Object.freeze({
     BISECT_STEPS: 50,          // bisection iterations for δ
@@ -689,6 +735,24 @@ const PLOT = Object.freeze({
     TC_LOW_DASH: [6, 4], PQ_SPAN: 1.35, PQ_HEADROOM: 1.12, PQ_NEG_P: 0.12, PQ_FILL: 0.13,
     PQ_AXIS_W: 1.2, PQ_LIMIT_W: 2, PQ_FIELD_DASH: [7, 4], PQ_STAB_DASH: [2, 3], PQ_RAY_DASH: [3, 4], PQ_HALF_ROWS: [0, 1, 2], PQ_HALF_X: [0, 1, 0.5]   // half-plane label candidates: rows from the frame edge, positions from the right
 });
+
+/* v2.3.0 additions (section 12). */
+const F_E = 60;                            // electrical frequency f_e (Hz)
+const RPM_K = 120;                         // n_m = 120 f_e / P, r/min (120 = 60 s/min × 2 poles per pole pair)
+const POLES = Object.freeze({ min: 2, max: 72, step: 2 });   // even pole counts offered
+const THOUSANDS = 1000;                    // group digits of a speed in thousands
+const PIN_NAMES = ['A', 'B', 'C'];         // pinned references, three at most (A2); a fourth replaces the oldest
+const PIN_DASH = [[7, 5], [2, 4], [10, 3, 2, 3]];   // dash pattern of pins A, B, C: told apart without colour
+const PIN_SWATCH = Object.freeze({ W: 24, H: 8, GAP: 5 });   // legend swatch of a pin (px)
+const SHARE_TOL = 0.001;                   // a pin and the present state "share" |E_A| or P within 0.1 % (A3)
+/* Test-data boxes (A1), line values: refused outside these. */
+const TEST_LIM = Object.freeze({ RDC: { min: 0, max: 100 }, VOC: { min: 1, max: 100000 }, ISC: { min: 0.01, max: 100000 }, IF: { min: 0, max: 10000 } });
+const RDC_Y = 0.5;                         // Y: the DC test measures two phase windings in series, R_A = R_DC / 2
+const RDC_D = 1.5;                         // Δ: one winding in parallel with two in series, R_DC = (2/3) R_A, so R_A = 1.5 R_DC
+const RA_SMALL = 0.1;                      // "R_A ≪ X_S, so X_S ≈ Z_S" is said when R_A < 0.1 Z_S
+const DEC_OHM3 = 3;                        // ohms in the test-data steps (as the acceptance values)
+/* Compare view (A2): three small diagrams side by side on the phasor canvas (px). */
+const CMP = Object.freeze({ PAD_X: 14, TOP: 34, TEXT_ROWS: 3, ROW: 17, BOTTOM: 30, TITLE_DY: 18, SIZE: 12.5, TITLE_SIZE: 14, LBL_SIZE: 14, DIV_W: 1, MIN_W: 60, MIN_H: 60 });
 /* ═══ END 1. CONSTANTS ═══ */
 
 /* ═══ 2. STATE ═══ */
@@ -704,7 +768,7 @@ const el = id => document.getElementById(id);                               // e
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));                   // limit v to [lo, hi]
 
 const M = Object.assign({}, DEFAULTS);                                       // machine + operating state
-const UI = Object.assign({ ghost: null, view: null, exp: -1 }, UI_DEFAULTS); // view state (never affects physics)
+const UI = Object.assign({ pins: [], pinSeq: 0, pinMsg: '', view: null, exp: -1 }, UI_DEFAULTS); // view state (never affects physics); pins: up to three pinned references (v2.3.0)
 let entryMode = ENTRY_DEFAULT;                                              // 'line' or 'phase': what the voltage and current boxes take (display only)
 const kV = () => (M.conn === 'Y' ? SQRT3 : 1);                              // line voltage  = kV × phase voltage
 const kI = () => (M.conn === 'Y' ? 1 : SQRT3);                              // line current  = kI × phase current
@@ -936,7 +1000,7 @@ let C = {};                                // theme colours, read from the CSS c
 function readTheme() {
     const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
     C = { v: g('--ph-v'), e: g('--ph-e'), i: g('--ph-i'), x: g('--ph-x'), r: g('--ph-r'), txt: g('--txt'), body: g('--body'), mut: g('--mut'),
-          mut2: g('--mut2'), acc: g('--acc'), grid: g('--grid'), axis: g('--axis'), ghost: g('--ghost'), canvas: g('--canvas'),
+          mut2: g('--mut2'), acc: g('--acc'), grid: g('--grid'), axis: g('--axis'), ghost: g('--ghost'), ghostB: g('--ghost-b'), ghostC: g('--ghost-c'), canvas: g('--canvas'),
           line: g('--line2'), ok: g('--ok'), warn: g('--warn'), bad: g('--bad'), glow: +g('--glow') || 0 };
 }
 /* Label for the theme button. */
@@ -1153,8 +1217,11 @@ function chipColor(node, col) { node.style.color = col; node.style.borderColor =
 /* The view (origin + scale) is held steady while sliders move, so that a phasor that grows or shrinks is SEEN
    to grow or shrink. It re-fits only when something would leave the canvas, when the content becomes tiny,
    or when ⤢ Fit is pressed. */
-/* Freeze the present diagram for the pinned reference. */
-function snapshot(s) { return { Vc: s.Vc, Ec: s.Ec, Ia: s.Ia, joint: s.joint, gen: s.gen }; }
+/* Freeze the present diagram for a pinned reference, with the values its legend row and the Steps relations need (v2.3.0). */
+function snapshot(s) {
+    return { Vc: s.Vc, Ec: s.Ec, Ia: s.Ia, joint: s.joint, gen: s.gen, P3: s.P3, Q3: s.Q3, Eabs: s.Eabs, dAng: s.dAng, delta: s.delta,
+             Iabs: s.Iabs, pfTxt: fPf(s), V: s.V, Xs: M.Xs, ra: s.ra, sal: !!s.sal, mode: modeNow(), system: M.system };
+}
 
 /* Work out the origin and scale for this draw. Returns null when there is no room to draw. */
 function phasorView(s, w, h, ampScale, cons) {
@@ -1162,7 +1229,7 @@ function phasorView(s, w, h, ampScale, cons) {
     let maxX = PH.EXT_X * Vr, minX = 0, up = (motorLike ? PH.EXT_UP_MOTOR : PH.EXT_UP_GEN) * Vr, down = (motorLike ? PH.EXT_DOWN_MOTOR : PH.EXT_DOWN_GEN) * Vr;
     const ext = p => { maxX = Math.max(maxX, p.re); minX = Math.min(minX, p.re); up = Math.max(up, p.im); down = Math.max(down, -p.im); };
     const addState = t => { ext(t.Vc); ext(t.Ec); ext(t.joint); ext(cx(t.Ia.re * ampScale, t.Ia.im * ampScale)); };
-    addState(s); if (UI.ghost) addState(UI.ghost);
+    addState(s); UI.pins.forEach(addState);   // Fit includes every pin (v2.3.0)
     const padR = cons ? PH.PAD_R_CONS : PH.PAD_R;
     const drawW = w - PH.PAD_L - padR, drawH = h - PH.PAD_T - PH.PAD_B;
     if (!(drawW > 0 && drawH > 0)) return null;
@@ -1356,16 +1423,17 @@ function drawPhasor(s) {
     if (cons) drawConstruction(ctx, s, g, labels);
     // ── end loci and construction lines ──
 
-    // ── pinned reference ──
-    if (UI.ghost) {
-        const gh = UI.ghost, d = PH.GHOST_DASH;
+    // ── pinned references (v2.3.0: up to three, A, B, C, each in its own tone and dash) ──
+    for (const gh of UI.pins) {
+        const col = pinColor(gh.name), d = pinDash(gh.name);
         const gV = PV(gh.Vc), gE = PV(gh.Ec), gJ = PV(gh.joint), gI = PI(gh.Ia);
-        arrow(ctx, gJ, gE, C.ghost, PH.GHOST_DROP_W, { dash: d }); obstSeg(gJ, gE);
-        arrow(ctx, O, gV, C.ghost, PH.GHOST_W, { dash: d }); obstSeg(O, gV);
-        arrow(ctx, O, gE, C.ghost, PH.GHOST_W, { dash: d }); obstSeg(O, gE);
-        arrow(ctx, O, gI, C.ghost, PH.GHOST_W, { dash: d }); obstSeg(O, gI);
+        arrow(ctx, gJ, gE, col, PH.GHOST_DROP_W, { dash: d }); obstSeg(gJ, gE);
+        arrow(ctx, O, gV, col, PH.GHOST_W, { dash: d }); obstSeg(O, gV);
+        arrow(ctx, O, gE, col, PH.GHOST_W, { dash: d }); obstSeg(O, gE);
+        arrow(ctx, O, gI, col, PH.GHOST_W, { dash: d }); obstSeg(O, gI);
+        queuePinLabels(gh, O, gE, gI, col, labels);
     }
-    // ── end pinned reference ──
+    // ── end pinned references ──
 
     // ── angle arcs ──
     const aE = s.dAng, aI = hasI ? carg(s.Ia) : 0, sameSide = aE * aI > 0, arcLabels = [];   // δ arc: to E_A (to the q-axis when the field is reversed)
@@ -1701,11 +1769,14 @@ function readoutsHTML(s, alone) {
         // Solve for E_A: the terminal voltage is given (s.V is exactly M.V). Solve for V_φ: the field is given.
         const forE = M.solveFor === 'E';
         given = forE ? [tV, tVT].concat(tI, [tPf, tZ, tLoad]) : [tIf].concat(tI, [tPf, tZ, tLoad]);
-        found = forE ? [tE, tD, tIf, tVR, tP, tQ, tS] : [tV, tVT, tPct, tVR, tE, tD, tP, tQ, tS];
+        found = (forE ? [tE, tD, tIf, tVR, tP, tQ, tS] : [tV, tVT, tPct, tVR, tE, tD, tP, tQ, tS]).concat([ro('n<sub>m</sub>', fRpm(speedRpm()))]);
     } else {
         given = [tV, tVT].concat(modeNow() === 'cond' ? [] : [tP], [exc ? tIf : tPf, tZ]);
+        const pct = pctOfPmax(s);                           // v2.3.0 (A4): P as a percentage of P_max, beside it
         found = [tE, tD].concat(tI, [exc ? tPf : tIf, tQ, tS, ro('E<sub>A</sub> cos δ', fV(s.Ef * Math.cos(s.delta)), 'var(--ph-e)'),
-                                     ro('P<sub>max</sub>', s.pmaxPh != null ? fP(PHASES * s.pmaxPh, 'W') : EMPTY)]);
+                                     ro('P<sub>max</sub>', s.pmaxPh != null ? fP(PHASES * s.pmaxPh, 'W') : EMPTY),
+                                     ro('P / P<sub>max</sub>', pct == null ? EMPTY : pct.toFixed(DEC.PCT) + ' %', pct != null && pct > PCT ? 'var(--bad)' : 'var(--txt)'),
+                                     ro('n<sub>m</sub>', fRpm(speedRpm()))]);
     }
     return '<div class="ro-h">Given</div><div class="ro-g">' + given.join('') + '</div><div class="ro-h">Results</div><div class="ro-g">' + found.join('') + '</div>';
 }
@@ -1776,6 +1847,7 @@ function updateReadouts(s) {
     const alone = M.system === 'alone';
     el('readouts').innerHTML = readoutsHTML(s, alone);
     updatePill(s, alone); updateStatus(s, alone); updateEquation(s); updateSideNote(s, alone);
+    updateSteps(s); updatePinLegend();                      // v2.3.0 (A3, A2)
 }
 /* ═══ END 8. READOUTS ═══ */
 
@@ -1865,11 +1937,12 @@ function syncUI() {
     show('convNote', !alone && mode !== 'gen');
     const inverse = sal && M.Xq > M.Xd;
     show('xqNote', inverse);
-    show('lgR', effRa(M) > 0); show('lgG', !!UI.ghost);
+    show('lgR', effRa(M) > 0); show('lgG', UI.pins.length > 0);
     const dsg = mode === 'gen' ? '' : MINUS;                // v2.2.5 (PPR-SG-010): the legend names the drops as drawn, with the KVL strip's sign
     el('lgX').innerHTML = '<i style="background:var(--ph-x)"></i>' + (sal ? dsg + 'jX<sub>d</sub>I<sub>d</sub> ' + (dsg || '+') + ' jX<sub>q</sub>I<sub>q</sub>' : dsg + 'jX<sub>S</sub>I<sub>A</sub>');
     el('lgR').innerHTML = '<i style="background:var(--ph-r)"></i>' + dsg + 'R<sub>A</sub>I<sub>A</sub>';
-    el('pinBtn').classList.toggle('on', !!UI.ghost); el('pinBtn').setAttribute('aria-pressed', !!UI.ghost);
+    el('pinBtn').classList.toggle('on', UI.pins.length > 0); el('pinBtn').setAttribute('aria-pressed', UI.pins.length > 0);
+    syncAdditions();                                        // v2.3.0: poles, test data, pins note, compare, steps
     el('lociChk').checked = UI.loci; el('consChk').checked = UI.cons;
     if (M.theta !== 0) pfLag = M.theta > 0;                 // at unity the last Lag / Lead choice stands
     setActive('#pfSense', 'sense', pfLag ? 'lag' : 'lead');
@@ -1954,7 +2027,7 @@ function quickAngle(b) { return b.dataset.pf === 'lag' ? PF08_DEG : b.dataset.pf
 /* Paint both canvases for the present solution. Called only from the scheduler. */
 function render() {
     if (!phC || !SOL || !el('labPage').classList.contains('active')) return;
-    drawPhasor(SOL);
+    if (UI.compare && compareAvailable()) drawCompare(); else drawPhasor(SOL);   // v2.3.0 (A2)
     if (M.system === 'alone') drawTerminal(SOL); else if (UI.side === 'pq') drawPQ(SOL); else drawVCurve(SOL);
 }
 /* Ask for a render. Any number of requests in one frame produce one render; frames > 1 waits that many
@@ -2087,7 +2160,26 @@ const EXPS = [
     steps: ['Compare with a generator: E<sub>A</sub> now <em>lags</em> V<sub>φ</sub>, and the KVL below the diagram has minus signs. P is the electrical power drawn at the terminals.',
             'Sweep the field current. Under <strong>Machine parameters → Beyond this course</strong>, try Condenser as well.'],
     predict: '',
-    reveal: 'For a motor the current is defined flowing <em>in</em>, so an over-excited motor draws leading current — it looks like a capacitor to the system. A synchronous condenser is that idea with no shaft load: a machine run only to supply or absorb Q.' }
+    reveal: 'For a motor the current is defined flowing <em>in</em>, so an over-excited motor draws leading current — it looks like a capacitor to the system. A synchronous condenser is that idea with no shaft load: a machine run only to supply or absorb Q.' },
+
+  { group: 'D · Working a problem with the lab', note: 'Find the machine from its test readings, and read several operating points off one diagram. The <strong>Show steps</strong> panel writes out each solution with your numbers.' },
+  { title: 'Machine from test data',
+    goal: 'Turn DC, open-circuit and short-circuit test readings into R<sub>A</sub> and X<sub>S</sub>, then use the machine.',
+    set: { system: 'alone', solveFor: 'E', Iload: 75, theta: PF08_DEG }, pin: false, open: true, test: true,
+    steps: ['Under <strong>Machine parameters → From test data</strong> (Y-connected), enter R<sub>DC</sub> = 0.20 Ω, V<sub>T,OC</sub> = 480 V and I<sub>L,SC</sub> = 150 A.',
+            'Before you read the panel, work out R<sub>A</sub>, Z<sub>S</sub> and X<sub>S</sub> yourself. Then check each step.',
+            'Press <strong>Use these values</strong>. The load is at 100 %, 0.8 lagging: read E<sub>A</sub>, δ and the regulation.'],
+    predict: 'Predict: is X<sub>S</sub> noticeably smaller than Z<sub>S</sub>, or nearly equal? Why?',
+    reveal: 'Y-connected: R<sub>A</sub> = 0.20 / 2 = 0.100 Ω; V<sub>φ,OC</sub> = 480 / √3 = 277.1 V; Z<sub>S</sub> = 277.1 / 150 = 1.848 Ω; X<sub>S</sub> = √(1.848² − 0.100²) = 1.845 Ω. R<sub>A</sub> is about 5 % of Z<sub>S</sub>, so X<sub>S</sub> ≈ Z<sub>S</sub>. At full load (75 A), 0.8 lagging, the lab gives E<sub>A</sub> ≈ 381 V at δ ≈ 16.2°, a regulation of about +38 %, and about 1.38 pu of field.' },
+  { title: 'Three cases on one diagram',
+    goal: 'Pin three operating points of the infinite-bus generator and read the relation between each pair.',
+    set: { system: 'bus', drive: 'exc', ifpu: 1.0, P: 30 }, pin: true, side: 'pq', ui: { steps: true },
+    steps: ['The dashed diagram is pin A, the starting point (30 kW, I<sub>f</sub> = 1.00 pu). Raise <strong>Real power P</strong> to 60 kW without touching the field, and press <strong>Pin reference</strong> (pin B).',
+            'In the Steps panel, read the “Field held” line for pin A: sin δ<sub>2</sub> = (P<sub>2</sub> / P<sub>1</sub>) sin δ<sub>1</sub>.',
+            'Return P to 30 kW, raise <strong>Field current</strong> to 1.30 pu, and press <strong>Pin reference</strong> (pin C).',
+            'Read the “P held” line for pin A, and compare the three rows of the pin legend above the diagram.'],
+    predict: 'Predict: from A to B, does |E<sub>A</sub>| change? From A to C, does δ rise or fall?',
+    reveal: 'A → B, field held: |E<sub>A</sub>| stays 277 V and δ rises from 11.3° to 23.0°; sin δ<sub>2</sub> = (60 / 30) sin 11.3° = 0.392 gives 23.0°, as the Steps line shows (exact here, because R<sub>A</sub> = 0). A → C, P held: E<sub>A</sub> sin δ stays at about 54 V while |E<sub>A</sub>| rises to 360 V, so δ falls to 8.6° and Q goes from −3.0 kVAR (absorbed) to +43.8 kVAR (supplied). The governor sets P; the field sets Q.' }
 ];
 const EXP_LIST = EXPS.filter(e => e.title);
 
@@ -2110,7 +2202,7 @@ function buildExpPage() {
     document.querySelectorAll('.exp-open').forEach(b => { b.onclick = () => openExp(+b.dataset.exp); });
 }
 /* Put the view toggles back to their defaults. */
-function resetView() { Object.assign(UI, UI_DEFAULTS); UI.view = null; UI.ghost = null; }
+function resetView() { Object.assign(UI, UI_DEFAULTS); UI.view = null; clearPins(); }
 /* Load experiment i into the lab: starting state, pinned reference, guide. One render. */
 function openExp(i) {
     const e = EXP_LIST[i]; if (!e) return;
@@ -2118,7 +2210,10 @@ function openExp(i) {
     resetView(); UI.exp = i;
     if (e.side) UI.side = e.side;
     el('paramCard').open = !!e.open;
-    if (e.pin) UI.ghost = snapshot(solve(M));
+    if (e.test) { ['tRdc', 'tVoc', 'tIsc', 'tIf'].forEach(id => { el(id).value = ''; }); TEST.msg = ''; }   // v2.3.0: experiment 13 starts from empty boxes
+    if (e.pin) addPin();
+    if (e.ui) Object.assign(UI, e.ui);                      // v2.3.0: an experiment may open the Steps panel
+    el('testCard').open = !!e.test;                         // v2.3.0: experiment 13 opens the test-data panel
     updateGuide(); showPage('labPage');
     if (window.matchMedia('(max-width: ' + NARROW_MAX_PX + 'px)').matches) el('guide').scrollIntoView({ block: 'start' });   // stacked (narrow) layout
 }
@@ -2198,12 +2293,12 @@ function setConnection(v) {
         if (M.V !== V) setNote('vOut', V, M.V * kV(), DEC.V, ' V');
         else if (M.Imax !== I) setNote('imaxOut', I, M.Imax * kI(), DEC.A, ' A');
     }
-    UI.ghost = null; UI.view = null;
+    clearPins(); UI.view = null;
 }
 /* Restore the machine, the operating point and every view toggle. */
 function resetAll() {
     Object.assign(M, DEFAULTS); resetView(); UI.exp = -1; pfLag = true; entryMode = ENTRY_DEFAULT;
-    el('paramCard').open = true;
+    el('paramCard').open = true; el('testCard').open = false; TEST.msg = ''; TEST.bad = false;
     updateGuide(); refresh();
 }
 /* One-time set-up. */
@@ -2217,10 +2312,10 @@ function init() {
     document.querySelectorAll('#pageTabs button').forEach(b => { b.onclick = () => showPage(b.dataset.page); });
     document.querySelectorAll('[data-goto]').forEach(b => { b.onclick = () => showPage(b.dataset.goto); });
 
-    bindSeg('#systemBtns', 'system', v => { M.system = v; UI.ghost = null; UI.view = null; });
+    bindSeg('#systemBtns', 'system', v => { M.system = v; clearPins(); UI.view = null; });
     bindSeg('#driveBtns', 'drive', switchDrive);
-    bindSeg('#modeBtns', 'mode', v => { M.mode = v; UI.ghost = null; UI.view = null; });
-    bindSeg('#modelBtns', 'model', v => { M.model = v; UI.ghost = null; });
+    bindSeg('#modeBtns', 'mode', v => { M.mode = v; clearPins(); UI.view = null; });
+    bindSeg('#modelBtns', 'model', v => { M.model = v; clearPins(); });
     bindSeg('#pfQuick', 'pf', (v, b) => { M.theta = quickAngle(b); });
     bindSeg('#sideBtns', 'side', v => { UI.side = v; });
     bindSeg('#connBtns', 'conn', setConnection);
@@ -2235,8 +2330,9 @@ function init() {
     bindSlider('raSlider', v => { M.Ra = v; }, LIM.RA); bindSlider('imaxSlider', setFullLoad, LIM.IMAX, eI);
     bindEntries();
 
-    el('pinBtn').onclick = () => { UI.ghost = snapshot(solve(M)); refresh(); };
-    el('unpinBtn').onclick = () => { UI.ghost = null; refresh(); };
+    el('pinBtn').onclick = () => { addPin(); refresh(); };
+    el('unpinBtn').onclick = () => { clearPins(); refresh(); };
+    bindAdditions();                                        // v2.3.0 (section 12)
     el('lociChk').onchange = function () { UI.loci = this.checked; scheduleRender(); };
     el('consChk').onchange = function () { UI.cons = this.checked; UI.view = null; scheduleRender(); };
     el('fitBtn').onclick = () => { UI.view = null; scheduleRender(); };
@@ -2254,8 +2350,322 @@ function init() {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scheduleRender());
     syncUI();
 }
-init();
 /* ═══ END 11. EVENTS ═══ */
+
+/* ═══ 12. v2.3.0 ADDITIONS ═══ */
+/* Contents: speed (A4) · rich text with {braced} subscripts · pins A–C (A2) · compare lag / unity / lead (A2) ·
+   machine from test data (A1) · Steps panel (A3) · syncAdditions / bindAdditions (called from syncUI and init).
+   Units: volts and amps per phase unless named line; power in W inside, kW / kVAR on screen; angles in radians inside. */
+
+/* Shaft speed n_m = 120 f_e / P (r/min) for the pole count in force. */
+function speedRpm() { return RPM_K * F_E / M.poles; }
+/* A speed in r/min with thousands grouped: "1,800 r/min"; one decimal when it is not a whole number. */
+function fRpm(n) {
+    const t = Number.isInteger(n) ? String(n) : n.toFixed(1);
+    const [i, f] = t.split('.'), g = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return g + (f ? '.' + f : '') + ' r/min';
+}
+/* P as a percentage of P_max on the infinite bus (null when there is no P_max or no real power to compare). */
+function pctOfPmax(s) {
+    if (M.system === 'alone' || modeNow() === 'cond' || !(s.pmaxPh > 0)) return null;
+    return PCT * Math.abs(s.P3) / (PHASES * s.pmaxPh);
+}
+
+/* Write str into node as text with subscripts: X_y (letters, digits, φ) or X_{y,z} (anything up to the brace).
+   Text nodes and attribute-free <sub> elements set by textContent only; never parsed as markup. Linear in str. */
+function setRich(node, str) {
+    node.textContent = '';
+    for (const part of str.split(/(_\{[^}]*\}|_[A-Za-z0-9φ]+)/)) {
+        if (part.length > 1 && part[0] === '_') {
+            const sub = document.createElement('sub'); sub.textContent = part[1] === '{' ? part.slice(2, -1) : part.slice(1); node.appendChild(sub);
+        } else if (part) node.appendChild(document.createTextNode(part));
+    }
+}
+/* Fill an <ol> with one <li> per line (rich text); a line given as { note } is drawn as a note. */
+function fillList(ol, lines) {
+    ol.textContent = '';
+    for (const l of lines) { const li = document.createElement('li'); if (l.note) li.className = 'note'; setRich(li, l.note || l); ol.appendChild(li); }
+}
+
+/* ── pins (A2) ── */
+/* Colour of pin A, B or C on the canvas and in the legend. */
+function pinColor(name) { return name === 'B' ? C.ghostB : name === 'C' ? C.ghostC : C.ghost; }
+/* CSS colour of a pin, for the HTML legend. */
+function pinCss(name) { return name === 'B' ? 'var(--ghost-b)' : name === 'C' ? 'var(--ghost-c)' : 'var(--ghost)'; }
+/* Dash pattern of pin A, B or C. */
+function pinDash(name) { return PIN_DASH[Math.max(0, PIN_NAMES.indexOf(name))]; }
+/* Remove every pin. */
+function clearPins() { UI.pins = []; UI.pinMsg = ''; }
+/* Pin the present state. With three pins already, the oldest is replaced (it keeps its letter) and the note says so. */
+function addPin() {
+    const p = snapshot(solve(M)); p.seq = ++UI.pinSeq; UI.pinMsg = '';
+    if (UI.pins.length < PIN_NAMES.length) {
+        p.name = PIN_NAMES.find(n => !UI.pins.some(q => q.name === n));
+        UI.pins.push(p);
+    } else {
+        const old = UI.pins.reduce((a, b) => (b.seq < a.seq ? b : a));
+        p.name = old.name; UI.pins[UI.pins.indexOf(old)] = p;
+        UI.pinMsg = 'Pin ' + p.name + ' replaced (three pins at most: the oldest goes).';
+    }
+    UI.pins.sort((a, b) => PIN_NAMES.indexOf(a.name) - PIN_NAMES.indexOf(b.name));
+}
+/* Queue the names of a pin's E_A and I_A ghosts: "E_A,A" required (beyond its tip first), "I_A,A" when there is room. */
+function queuePinLabels(gh, O, gE, gI, col, labels) {
+    const o = { size: PH.LOCUS_LBL_SIZE + 1, italic: true, weight: WEIGHT.HEAVY, color: col };
+    const tipCands = (tip, off) => {
+        const a = Math.atan2(tip.y - O.y, tip.x - O.x), u = { x: Math.cos(a), y: Math.sin(a) }, n = { x: -u.y, y: u.x };
+        return [off, off + PH.LBL_STEP].flatMap(d => [{ x: tip.x + u.x * d, y: tip.y + u.y * d, align: 'center' },
+            { x: tip.x + n.x * d, y: tip.y + n.y * d, align: 'center' }, { x: tip.x - n.x * d, y: tip.y - n.y * d, align: 'center' }]);
+    };
+    labels.push({ str: 'E_A,' + gh.name, cands: tipCands(gE, PH.LBL_I_OFF), o, required: true });
+    if (gh.Iabs > SOLVER.I_EPS) labels.push({ str: 'I_A,' + gh.name, cands: tipCands(gI, PH.LBL_I_OFF), o, required: false });
+}
+/* A short line drawn with pin name's dash pattern, for the legend (SVG built element by element). */
+function pinSwatch(name) {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), ln = document.createElementNS(NS, 'line');
+    svg.setAttribute('width', PIN_SWATCH.W); svg.setAttribute('height', PIN_SWATCH.H); svg.setAttribute('aria-hidden', 'true'); svg.style.marginRight = PIN_SWATCH.GAP + 'px'; svg.style.verticalAlign = 'middle';
+    ln.setAttribute('x1', 0); ln.setAttribute('x2', PIN_SWATCH.W); ln.setAttribute('y1', PIN_SWATCH.H * MID); ln.setAttribute('y2', PIN_SWATCH.H * MID);
+    ln.setAttribute('stroke', 'currentColor'); ln.setAttribute('stroke-width', PH.GHOST_W); ln.setAttribute('stroke-dasharray', pinDash(name).join(' '));
+    svg.appendChild(ln); return svg;
+}
+/* The pins' legend: one row per pin with P, Q, |E_A|, δ, |I_A| and pf as they were when pinned. */
+function updatePinLegend() {
+    const box = el('pinLegend'), on = UI.pins.length > 0 && !(UI.compare && compareAvailable());
+    box.style.display = on ? '' : 'none'; box.textContent = ''; if (!on) return;
+    const cell = (txt, cls, color) => { const c = document.createElement('span'); if (cls) c.className = cls; if (color) c.style.color = color; setRich(c, txt); box.appendChild(c); return c; };
+    ['pin', 'P', 'Q', '|E_A|', 'δ', '|I_A|', 'pf'].forEach(h => cell(h, 'ph'));
+    for (const p of UI.pins) {
+        const c = cell(p.name, '', pinCss(p.name)); c.prepend(pinSwatch(p.name));
+        [fP(Math.abs(p.P3), 'W'), fP(p.Q3, 'VAR'), fV(p.Eabs), fAng(p.dAng * DEG), fA(p.Iabs), p.pfTxt].forEach(v => cell(v));
+    }
+}
+
+/* ── compare lag / unity / lead (A2) ── */
+/* The compare view exists for a generator operating alone with Solve for E_A only. */
+function compareAvailable() { return M.system === 'alone' && M.solveFor === 'E'; }
+/* The three cases at the present V_φ and |I_A|: the present pf magnitude lagging, unity, the same magnitude leading
+   (0.8 when the present load is at unity). Each is the stand-alone Solve for E_A of the lab, so it agrees with Steps. */
+function compareCases() {
+    const pfm = Math.abs(M.theta) < UNITY_SNAP_DEG ? RATED_PF : Math.cos(M.theta / DEG), lagDeg = Math.acos(pfm) * DEG, pfTxt = pfm.toFixed(DEC.PF_CTRL);
+    return [{ name: pfTxt + ' lag', theta: lagDeg }, { name: 'unity', theta: 0 }, { name: pfTxt + ' lead', theta: -lagDeg }]
+        .map(c => Object.assign(c, { s: solveWith({ system: 'alone', solveFor: 'E', theta: c.theta }) }));
+}
+/* The sentence under the three diagrams: which case needs the most field current and which the least. */
+function compareVerdict(cases) {
+    const by = cases.slice().sort((a, b) => b.s.Eabs - a.s.Eabs), f = c => (c.s.Eabs / M.V).toFixed(DEC.IFPU);
+    return 'Most field current: ' + by[0].name + ' (I_f = ' + f(by[0]) + ' pu). Least: ' + by[2].name + ' (I_f = ' + f(by[2]) + ' pu).';
+}
+/* Draw the compare view: three small diagrams on one volts scale, each with E_A, δ and VR, and the verdict line. */
+function drawCompare() {
+    const sz = sizeCanvas(phC); if (!sz) return;
+    const { w, h } = sz, ctx = phX, cases = compareCases(), pw = w / cases.length;
+    ctx.clearRect(0, 0, w, h); AREA = { w, h }; OBST = []; KEEP_OFF = {};
+    const ampScale = PH.I_RATED_LEN * M.V / M.Imax;
+    let maxX = PH.EXT_X * M.V * MID, minX = 0, up = PH.EXT_UP_GEN * M.V * MID, down = PH.EXT_DOWN_GEN * M.V * MID;
+    for (const c of cases) for (const p of [c.s.Vc, c.s.Ec, c.s.joint, cx(c.s.Ia.re * ampScale, c.s.Ia.im * ampScale)]) {
+        maxX = Math.max(maxX, p.re); minX = Math.min(minX, p.re); up = Math.max(up, p.im); down = Math.max(down, -p.im);
+    }
+    const textH = CMP.TEXT_ROWS * CMP.ROW, drawW = pw - BOTH_SIDES * CMP.PAD_X, drawH = h - CMP.TOP - textH - CMP.BOTTOM;
+    if (drawW < CMP.MIN_W || drawH < CMP.MIN_H) return;   // too small for three diagrams: draw nothing rather than overlap
+    const sc = Math.min(drawW / (maxX - minX), drawH / (up + down));
+    const top0 = CMP.TOP + Math.max(0, (drawH - (up + down) * sc) * MID);   // the diagrams and their text sit together, centred in the height left
+    const o = { size: CMP.SIZE, weight: WEIGHT.SEMI, color: C.body, mono: true };
+    const divT = top0 - CMP.TOP + CMP.ROW * MID, divB = top0 + (up + down) * sc + textH;   // panel dividers: title row to the last text row
+    for (let k = 0; k < cases.length; k++) {
+        const c = cases[k], s = c.s, x0 = k * pw, ox = x0 + CMP.PAD_X - minX * sc, oy = top0 + up * sc;
+        const PV = z => ({ x: ox + z.re * sc, y: oy - z.im * sc }), PI = z => ({ x: ox + z.re * ampScale * sc, y: oy - z.im * ampScale * sc });
+        const O = { x: ox, y: oy }, vEnd = PV(s.Vc), eEnd = PV(s.Ec), jEnd = PV(s.joint), iEnd = PI(s.Ia);
+        if (k > 0) { ctx.strokeStyle = C.line; ctx.lineWidth = CMP.DIV_W; ctx.beginPath(); ctx.moveTo(x0, divT); ctx.lineTo(x0, divB); ctx.stroke(); obstSeg({ x: x0, y: divT }, { x: x0, y: divB }); }
+        dashed(ctx, { x: x0, y: oy }, { x: x0 + pw, y: oy }, C.axis, 1, PH.AXIS_DASH);
+        if (s.ra > 0 && s.Iabs > SOLVER.I_EPS) { arrow(ctx, vEnd, jEnd, C.r, PH.DROP_W); obstSeg(vEnd, jEnd); }
+        if (s.Iabs > SOLVER.I_EPS) { arrow(ctx, jEnd, eEnd, C.x, PH.DROP_W); obstSeg(jEnd, eEnd); arrow(ctx, O, iEnd, C.i, PH.I_W); obstSeg(O, iEnd); }
+        arrow(ctx, O, eEnd, C.e, PH.V_W); arrow(ctx, O, vEnd, C.v, PH.V_W); obstSeg(O, eEnd); obstSeg(O, vEnd);
+        const cx0 = x0 + pw * MID;
+        // the three value rows first, so the phasor names keep clear of them
+        const ty = top0 + (up + down) * sc + CMP.ROW * MID, vr = (s.VR >= 0 ? '+' : MINUS) + Math.abs(s.VR * PCT).toFixed(DEC.PCT) + ' %';
+        [['E_A = ' + fV(s.Eabs), C.e], ['δ = ' + fAng(s.dAng * DEG), C.acc], ['VR = ' + vr, C.body]].forEach(([t, col], r) =>
+            placeLabel(ctx, t, [{ x: cx0, y: ty + r * CMP.ROW, align: 'center' }], Object.assign({}, o, { color: col }), true));
+        placeLabel(ctx, c.name, [{ x: cx0, y: top0 - CMP.TOP + CMP.TITLE_DY, align: 'center' }], { size: CMP.TITLE_SIZE, weight: WEIGHT.HEAVY, color: C.txt }, true);
+        const L = { size: CMP.LBL_SIZE, italic: true, weight: WEIGHT.HEAVY };
+        placeLabel(ctx, 'E_A', [{ x: eEnd.x, y: eEnd.y - PH.LBL_STEP, align: 'center' }, { x: eEnd.x + PH.LBL_STEP, y: eEnd.y, align: 'left' }, { x: eEnd.x, y: eEnd.y + PH.LBL_STEP, align: 'center' }], Object.assign({ color: C.e }, L), true);
+        placeLabel(ctx, 'V_φ', [{ x: (ox + vEnd.x) * MID, y: oy + PH.LBL_V_DY, align: 'center' }, { x: (ox + vEnd.x) * MID, y: oy - PH.LBL_V_DY, align: 'center' }], Object.assign({ color: C.v }, L), true);
+        if (s.Iabs > SOLVER.I_EPS) placeLabel(ctx, 'I_A', [{ x: iEnd.x, y: iEnd.y + (s.lagging ? PH.LBL_STEP : -PH.LBL_STEP), align: 'center' }, { x: iEnd.x + PH.LBL_STEP, y: iEnd.y, align: 'left' }, { x: iEnd.x, y: iEnd.y - (s.lagging ? PH.LBL_STEP : -PH.LBL_STEP), align: 'center' }], Object.assign({ color: C.i }, L), false);
+    }
+    const vy = Math.min(h - CMP.BOTTOM * MID, top0 + (up + down) * sc + textH + CMP.ROW);   // just under the three text blocks
+    placeLabel(ctx, compareVerdict(cases), [{ x: w * MID, y: vy, align: 'center' }], { size: CMP.SIZE, weight: WEIGHT.BOLD, color: C.txt }, true);
+    phC.setAttribute('aria-label', 'Compare view at V phi ' + fV(M.V) + ' and I A ' + fA(M.Iload) + '. ' + cases.map(c => c.name + ': E A ' + fV(c.s.Eabs) + ', delta ' + fAng(c.s.dAng * DEG) + ', regulation ' + (c.s.VR * PCT).toFixed(DEC.PCT) + ' percent').join('; ') + '. ' + compareVerdict(cases).replace(/_/g, ' '));
+}
+
+/* ── machine from test data (A1) ── */
+const TEST = { msg: '', bad: false };      // the panel's last message, and whether it was a refusal
+const TEST_BOXES = [['tRdc', 'R_{DC}', TEST_LIM.RDC, ' Ω'], ['tVoc', 'V_{T,OC}', TEST_LIM.VOC, ' V'], ['tIsc', 'I_{L,SC}', TEST_LIM.ISC, ' A']];
+/* Read the test boxes and work R_A, Z_S and X_S for the connection in force. Returns { ok, steps, why, Ra, Zs, Xs }.
+   Nothing is computed from a box that is empty, not a number or outside its range; why names the cause. */
+function testCompute() {
+    const v = {};
+    for (const [id, name, lim, unit] of TEST_BOXES) {
+        const t = el(id).value; if (t.trim() === '') return { ok: false, why: 'Enter R_{DC}, V_{T,OC} and I_{L,SC}.' };
+        const x = parseEntry(t);
+        if (Number.isNaN(x)) return { ok: false, bad: true, why: name + ' is not a number.' };
+        if (!(x >= lim.min && x <= lim.max) || (id !== 'tRdc' && x === 0)) return { ok: false, bad: true, why: name + ' is outside the allowed ' + fNum(lim.min, DEC.ENTRY) + ' to ' + fNum(lim.max, DEC.ENTRY) + unit + '.' };
+        v[id] = x;
+    }
+    const fT = el('tIf').value.trim(), ifA = fT === '' ? null : parseEntry(fT);
+    if (ifA !== null && !(ifA >= TEST_LIM.IF.min && ifA <= TEST_LIM.IF.max)) return { ok: false, bad: true, why: 'I_F is not a number from ' + TEST_LIM.IF.min + ' to ' + fNum(TEST_LIM.IF.max, DEC.ENTRY) + ' A.' };
+    const Y = M.conn === 'Y', r = v.tRdc, vo = v.tVoc, is = v.tIsc, o3 = x => x.toFixed(DEC_OHM3);
+    const Ra = Y ? RDC_Y * r : RDC_D * r, Vph = Y ? vo / SQRT3 : vo, Iph = Y ? is : is / SQRT3, Zs = Vph / Iph;
+    const steps = [Y ? 'Y: R_A = R_{DC} / 2 = ' + o3(r) + ' Ω / 2 = ' + o3(Ra) + ' Ω (two phase windings in series)'
+                     : 'Δ: R_A = 1.5 R_{DC} = 1.5 × ' + o3(r) + ' Ω = ' + o3(Ra) + ' Ω (one winding in parallel with two in series)',
+                   Y ? 'V_{φ,OC} = V_{T,OC} / √3 = ' + fV(vo) + ' / √3 = ' + fV(Vph) : 'V_{φ,OC} = V_{T,OC} = ' + fV(Vph),
+                   Y ? 'I_{A,SC} = I_{L,SC} = ' + fA(Iph) : 'I_{A,SC} = I_{L,SC} / √3 = ' + fA(is) + ' / √3 = ' + fA(Iph),
+                   'Z_S = V_{φ,OC} / I_{A,SC} = ' + fV(Vph) + ' / ' + fA(Iph) + ' = ' + o3(Zs) + ' Ω'];
+    if (!(Zs > Ra)) return { ok: false, bad: true, steps, why: 'Z_S = ' + o3(Zs) + ' Ω is not larger than R_A = ' + o3(Ra) + ' Ω, so there is no real X_S. Check the readings.' };
+    const Xs = Math.sqrt(Zs * Zs - Ra * Ra);
+    steps.push('X_S = √(Z_S² − R_A²) = √(' + o3(Zs) + '² − ' + o3(Ra) + '²) = ' + o3(Xs) + ' Ω');
+    if (Ra < RA_SMALL * Zs) steps.push({ note: 'R_A ≪ X_S, so X_S ≈ Z_S.' });
+    if (ifA !== null) steps.push({ note: 'Both tests at I_F = ' + fNum(ifA, DEC.ENTRY) + ' A.' });
+    return { ok: true, steps, Ra, Zs, Xs };
+}
+/* Refresh the test-data panel (steps, message, button). Does not change the machine. */
+function updateTest() {
+    el('testConn').textContent = M.conn === 'Y' ? 'Y' : 'Δ';
+    const r = testCompute();
+    fillList(el('testSteps'), r.steps || []);
+    el('testUse').disabled = !r.ok;
+    const msg = TEST.msg || r.why || '', node = el('testMsg');
+    setRich(node, msg); node.classList.toggle('bad', TEST.msg ? TEST.bad : !!r.bad);
+}
+/* "Use these values": write R_A and X_S into Machine parameters, or refuse (range named, nothing written). */
+function useTest() {
+    const r = testCompute(); if (!r.ok) return;
+    const out = [[r.Ra, LIM.RA, 'R_A'], [r.Xs, LIM.XS, 'X_S']].find(([v, lim]) => v < lim.min || v > lim.max);
+    if (out) { TEST.msg = out[2] + ' = ' + out[0].toFixed(DEC_OHM3) + ' Ω is outside the allowed ' + fNum(out[1].min, DEC.ENTRY) + ' to ' + fNum(out[1].max, DEC.ENTRY) + ' Ω: nothing written.'; TEST.bad = true; refresh(); return; }
+    M.Ra = r.Ra; M.Xs = r.Xs; UI.view = null;
+    TEST.msg = 'Written: R_A = ' + r.Ra.toFixed(DEC_OHM3) + ' Ω and X_S = ' + r.Xs.toFixed(DEC_OHM3) + ' Ω.'; TEST.bad = false;
+    refresh();
+}
+
+/* ── Steps panel (A3) ── */
+const f1 = v => v.toFixed(DEC.V).replace('-', MINUS);                                // one decimal, U+2212 when negative
+const fPol = (z, u) => f1(cabs(z)) + '∠' + fAng(carg(z) * DEG) + (u ? ' ' + u : '');  // m∠θ° unit
+const fRect = (z, u) => f1(z.re) + (z.im < 0 ? ' − j' : ' + j') + Math.abs(z.im).toFixed(DEC.V) + (u ? ' ' + u : '');   // a + jb unit
+const fZ = ra => '(' + fNum(ra, DEC.ENTRY) + ' + j' + fNum(M.Xs, DEC.ENTRY) + ') Ω';    // R_A + jX_S in ohms
+/* V_φ from the rated (or bus) voltage and the connection. */
+function stepVphi(s) {
+    return M.conn === 'Y' ? 'V_φ = V_T / √3 = ' + fV(s.V * SQRT3) + ' / √3 = ' + fV(s.V) : 'V_φ = V_T = ' + fV(s.V) + ' (Δ)';
+}
+/* θ and the current phasor. */
+function stepTheta(s) {
+    const th = carg(s.Ia) * DEG;
+    if (s.Iabs <= SOLVER.I_EPS) return 'No load: I_A = 0.';
+    const how = Math.abs(th) < ANG_ZERO ? 'θ = 0° (unity pf)' : 'θ = ' + (th < 0 ? MINUS : '') + 'cos⁻¹(' + Math.abs(s.pf).toFixed(DEC.PF) + ') = ' + fAng(th) + (th < 0 ? ' (lagging)' : ' (leading)');
+    return how + ', so I_A = ' + fPol(s.Ia, 'A');
+}
+/* The stand-alone current from the load percentage. */
+function stepLoad(s) {
+    return 'I_A = ' + fNum(loadPct(), DEC.PCT) + ' % of full load = ' + (loadPct() / PCT).toFixed(DEC.ENTRY) + ' × ' + fA(M.Imax) + ' = ' + fA(M.Iload)
+        + (M.conn === 'Y' ? ' (Y: I_A = I_L)' : ' (phase; I_L = √3 I_A = ' + fA(M.Iload * SQRT3) + ')') + (s.Iabs < M.Iload * (1 - SOLVER.DRIVE_TOL) ? '; held at ' + fA(s.Iabs) + ', the most this field can supply' : '');
+}
+/* Speed line (A4). */
+function stepSpeed() { return 'n_m = 120 f_e / P = 120 × ' + F_E + ' Hz / ' + M.poles + ' = ' + fRpm(speedRpm()); }
+/* The Steps lines for the present solution, the mode in force. */
+function stepsLines(s) {
+    const L = [];
+    if (M.system === 'alone') {
+        if (M.solveFor === 'E') {
+            L.push(stepVphi(s), stepLoad(s), stepTheta(s));
+            L.push('E_A = V_φ + I_A(R_A + jX_S) = ' + fPol(s.Vc, 'V') + ' + (' + fPol(s.Ia, 'A') + ') × ' + fZ(s.ra) + ' = ' + fRect(s.Ec, 'V') + ' = ' + fPol(s.Ec, 'V'));
+            L.push('δ = ∠E_A = ' + fAng(s.dAng * DEG));
+            L.push('VR = (|E_A| − V_φ) / V_φ × 100 % = (' + f1(s.Eabs) + ' − ' + f1(s.V) + ') / ' + f1(s.V) + ' × 100 % = ' + (s.VR >= 0 ? '+' : MINUS) + Math.abs(s.VR * PCT).toFixed(DEC.PCT) + ' %');
+            if (s.unstable) L.push({ note: 'δ is beyond 90°: past the steady-state stability limit.' });
+            if (s.fieldOut) L.push({ note: 'The field needed, I_f = ' + (s.Eabs / M.V).toFixed(DEC.IFPU) + ' pu, is outside the ' + LIM.IF.min.toFixed(DEC.IFPU) + '–' + LIM.IF.max.toFixed(DEC.IFPU) + ' pu range.' });
+        } else {
+            const E = M.ifpu * M.V, ab = cmul(s.Ia, cx(s.ra, M.Xs));
+            L.push('|E_A| = I_f × rated V_φ = ' + M.ifpu.toFixed(DEC.IFPU) + ' × ' + fV(M.V) + ' = ' + fV(E) + ' (the lab’s linear magnetization curve)');
+            L.push(stepLoad(s), stepTheta(s));
+            L.push('I_A(R_A + jX_S) = (' + fPol(s.Ia, 'A') + ') × ' + fZ(s.ra) + ' = a + jb = ' + fRect(ab, 'V'));
+            L.push('V_φ = √(|E_A|² − b²) − a = √(' + f1(E) + '² − ' + f1(ab.im) + '²) − ' + f1(ab.re).replace(MINUS, '(' + MINUS) + (ab.re < 0 ? ')' : '') + ' = ' + fV(s.V));
+            L.push(M.conn === 'Y' ? 'V_T = √3 V_φ = √3 × ' + fV(s.V) + ' = ' + fV(s.V * SQRT3) : 'V_T = V_φ = ' + fV(s.V) + ' (Δ)');
+            if (s.limited) L.push({ note: 'The load is beyond what this field can supply: V_φ collapses; the point shown is held just inside the limit.' });
+        }
+    } else if (modeNow() !== 'gen' || modelNow() !== 'round') {
+        L.push({ note: 'Steps are written for a generator with a round rotor: not available in this view.' });
+        return L;
+    } else {
+        L.push(stepVphi(s));
+        if (M.drive === 'load') {
+            L.push('|I_A| = P / (3 V_φ pf) = ' + fNum(M.P, DEC.KW) + ' kW / (3 × ' + fV(s.V) + ' × ' + Math.cos(M.theta / DEG).toFixed(DEC.PF) + ') = ' + fA(s.Iabs) + ', ' + stepTheta(s));
+            L.push('E_A = V_φ + I_A(R_A + jX_S) = ' + fPol(s.Ec, 'V') + ', so δ = ' + fAng(s.dAng * DEG));
+        } else {
+            L.push('|E_A| = I_f × V_φ = ' + M.ifpu.toFixed(DEC.IFPU) + ' × ' + fV(s.V) + ' = ' + fV(s.Eabs) + '; δ = ' + fAng(s.dAng * DEG) + ' delivers P = ' + fNum(M.P, DEC.KW) + ' kW on the rising side of P(δ)');
+            L.push('I_A = (E_A∠δ − V_φ) / (R_A + jX_S) = (' + fPol(s.Ec, 'V') + ' − ' + fPol(s.Vc, 'V') + ') / ' + fZ(s.ra) + ' = ' + fPol(s.Ia, 'A'));
+        }
+        const th = carg(s.Ia);
+        L.push('P = 3 V_φ I_A cos θ = 3 × ' + fV(s.V) + ' × ' + fA(s.Iabs) + ' × cos(' + fAng(th * DEG) + ') = ' + fP(s.P3, 'W'));
+        L.push('Q = −3 V_φ I_A sin θ = −3 × ' + fV(s.V) + ' × ' + fA(s.Iabs) + ' × sin(' + fAng(th * DEG) + ') = ' + fP(s.Q3, 'VAR'));
+        L.push('pf = cos θ = ' + fPf(s));
+        const pmax = PHASES * s.pmaxPh, pct = pctOfPmax(s);
+        L.push(s.ra === 0 ? 'P_{max} = 3 V_φ E_A / X_S = 3 × ' + fV(s.V) + ' × ' + fV(s.Eabs) + ' / ' + fNum(M.Xs, DEC.ENTRY) + ' Ω = ' + fP(pmax, 'W')
+                          : 'P_{max} with R_A (at δ = ∠(R_A + jX_S) = ' + fAng(carg(cx(s.ra, M.Xs)) * DEG) + ') = ' + fP(pmax, 'W'));
+        if (pct != null) L.push('P = ' + fP(Math.abs(s.P3), 'W') + ' = ' + pct.toFixed(DEC.PCT) + ' % of P_{max}');
+        if (s.exceeds) L.push({ note: 'P exceeds P_{max}: no operating point; the diagram shows the pull-out point.' });
+        for (const p of UI.pins) { const r = pinRelation(p, s); if (r) L.push(r); }
+    }
+    L.push(stepSpeed());
+    return L;
+}
+/* The field-held or P-held relation between pin p (1) and the present state (2), on the infinite bus; null when neither holds. */
+function pinRelation(p, s) {
+    if (p.system !== 'bus' || p.mode !== 'gen' || p.sal || p.V !== s.V || p.Xs !== M.Xs || p.ra !== s.ra) return null;
+    const sameE = Math.abs(p.Eabs - s.Eabs) <= SHARE_TOL * s.Eabs, sameP = Math.abs(p.P3 - s.P3) <= SHARE_TOL * Math.max(Math.abs(s.P3), Math.abs(p.P3));
+    const approx = s.ra > 0 ? ' (approximate: R_A > 0)' : '';
+    if (sameE && sameP) return { note: 'Pin ' + p.name + ' is the present state.' };
+    if (sameE && p.P3 > 0) {
+        const r = s.P3 / p.P3, sn = r * Math.sin(p.delta);
+        return 'Field held (pin ' + p.name + ' → now): sin δ_2 = (P_2 / P_1) sin δ_1 = (' + fNum(s.P3 / W_PER_KW, DEC.KW) + ' / ' + fNum(p.P3 / W_PER_KW, DEC.KW) + ') × sin ' + fAng(p.delta * DEG)
+            + ' = ' + sn.toFixed(DEC.PF) + (Math.abs(sn) <= 1 ? ', δ_2 = ' + fAng(Math.asin(sn) * DEG) + ' (now ' + fAng(s.delta * DEG) + ')' : ': above 1, beyond P_{max}') + approx;
+    }
+    if (sameP && !sameE) {
+        return 'P held (pin ' + p.name + ' → now): E_A sin δ constant: ' + f1(p.Eabs) + ' × sin ' + fAng(p.delta * DEG) + ' = ' + f1(p.Eabs * Math.sin(p.delta)) + ' V (pin ' + p.name + '), '
+            + f1(s.Eabs) + ' × sin ' + fAng(s.delta * DEG) + ' = ' + f1(s.Eabs * Math.sin(s.delta)) + ' V (now)' + approx;
+    }
+    return null;
+}
+/* Show or hide the Steps panel and fill it for solution s. */
+function updateSteps(s) {
+    show('stepsPanel', UI.steps); el('stepsChk').checked = UI.steps;
+    if (UI.steps) fillList(el('stepsList'), stepsLines(s));
+}
+
+/* ── wiring ── */
+/* Push the v2.3.0 state into its controls (called from syncUI). */
+function syncAdditions() {
+    el('polesSel').value = String(M.poles);
+    el('nmOut').textContent = fRpm(speedRpm());
+    el('polesHint').textContent = 'n_m = 120 f_e / P at f_e = ' + F_E + ' Hz';
+    const names = UI.pins.map(p => p.name).join(', ');
+    setRich(el('pinNote'), (names ? 'Pinned: ' + names + '. ' : '') + UI.pinMsg);
+    const avail = compareAvailable();
+    if (!avail) UI.compare = false;
+    el('cmpBtn').disabled = !avail;
+    el('cmpBtn').classList.toggle('on', UI.compare); el('cmpBtn').setAttribute('aria-pressed', UI.compare);
+    setRich(el('cmpNote'), !avail ? 'Compare is for a generator alone with Solve for E_A: not available in this view.'
+        : UI.compare ? 'Three diagrams at the present V_φ = ' + fV(M.V) + ' and |I_A| = ' + fA(M.Iload) + '; press again for the full diagram.' : '');
+    updateTest();
+}
+/* Wire the v2.3.0 controls (called from init). */
+function bindAdditions() {
+    const sel = el('polesSel');
+    for (let n = POLES.min; n <= POLES.max; n += POLES.step) { const op = document.createElement('option'); op.value = String(n); op.textContent = String(n); sel.appendChild(op); }
+    sel.onchange = function () { const n = +this.value; if (Number.isInteger(n) && n % POLES.step === 0 && n >= POLES.min && n <= POLES.max) M.poles = n; refresh(); };
+    for (const id of ['tRdc', 'tVoc', 'tIsc', 'tIf']) el(id).oninput = () => { TEST.msg = ''; updateTest(); };
+    el('testUse').onclick = useTest;
+    el('cmpBtn').onclick = () => { UI.compare = !UI.compare && compareAvailable(); refresh(); };
+    el('stepsChk').onchange = function () { UI.steps = this.checked; refresh(); };
+}
+/* ═══ END 12. v2.3.0 ADDITIONS ═══ */
+
+init();                                    // one-time set-up, after every section is defined
 </script>
 </body>
 </html>
