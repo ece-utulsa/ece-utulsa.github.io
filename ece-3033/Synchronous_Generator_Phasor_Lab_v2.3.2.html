@@ -1,10 +1,28 @@
 <!DOCTYPE html>
 <!--
   Synchronous Generator Phasor Lab
-  Version: v2.3.1
-  Released: 2026-11-28 (draft; publishes only after the full gates and the principal's publish line)
+  Version: v2.3.2
+  Released: 2026-11-29 (draft; publishes only after the full gates and the principal's publish line)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v2.3.1 — fix + feature increment to spec Synchronous_Generator_Phasor_Lab_v2.3.1_spec.md (Claude Code). B1: speed
+  Changelog: v2.3.2 — fix pass on the v2.3.1 gates (Claude Code). Sweep loop: a frame writes only the varying control's row, the
+  case slider, one solve and what depends on it (readouts, Steps, drive buttons); case text, slider and speed limits, per-unit and
+  speed notes are written when the case loads, the sweep starts or their own inputs change; the T3 pull-out angle is kept on the
+  solution; the field control shares the refresh's one solve (CQ-SG-901). Leaving the Lab page or hiding the tab pauses the sweep
+  (resumable, a note says so) and the sweep clock adds at most SWEEP_DT_MAX_MS per frame (CQ-SG-902 / DEFECT-SG-803). One sweep
+  frame in flight at a time, its rAF handle cancelled on pause, leave and restart (CQ-SG-903). T3: a sweep that ends at the P
+  control limit before P_max says so, with both values, and the held text no longer promises a stability stop for that machine
+  (DEFECT-SG-802); the stop message names the pull-out angle in force, or R_A = 0 (PPR-SG-016). Theory: T3 answer (δ more than
+  doubles, and why), T1 "Why" (components of jX_S I_A along V_φ; V_φ above E_A only for a sufficiently leading load), T2 wording
+  (load current and pf held, P rises with V_φ; V_φ rises without claiming the same rise as |E_A|), §1 "at rated speed" (PPR-SG-014,
+  -015, -017). Hint under "Keep X_S per-unit" (PPR-SG-018). Case values in the constants block, case text built from them, TOC
+  sentence (CQ-SG-904); unused stepScaling line and THOUSANDS removed (CQ-SG-905); markers drawn by one disc helper (CQ-SG-906);
+  parseEntry comment (CQ-SG-907); setRich comment (SEC-SG-702). Layout at 1093×614 @ 1.25: the Load cases row is not shown while a
+  guided experiment is open, and the "pinned (dashed)" legend entry is folded into the pin table, so the phasor canvas is at least
+  as tall as in v2.3.0 in every guided experiment (VIS-SG-015); the row with no case open is one line (shorter heading at narrow
+  widths, "T5 Alone · n_m") (VIS-SG-020); after Zoom to triangle, labels of what is off the canvas are not drawn and a line under
+  the diagram header names what is outside the view (VIS-SG-016); the T3 P_max label is placed before the optional |E_A| label
+  (VIS-SG-017); the case close button reads "✕ Leave case" (VIS-SG-019).
+  v2.3.1 — fix + feature increment to spec Synchronous_Generator_Phasor_Lab_v2.3.1_spec.md (Claude Code). B1: speed
   control n_m (alone; f_e 30–75 Hz for the poles in force, "Rated speed" snap): f_e = P n_m / 120, E_A = E_A,rated(I_f) × n_m / n_rated,
   X_S = X_S,entered × f_e / 60; locked to synchronous speed on the infinite bus. B2: the field current is always shown; moving it in
   Solve for E_A switches to Solve for V_φ, and in Set P & pf switches to Set P & I_f, keeping the operating point, with a one-line note.
@@ -38,7 +56,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'sha256-6I3nW/S5LYFIpy/Z8kaqmMsIrYsVP9u8fj6RnBDEP9U=' 'sha256-qWBIMWS2KpuWZUU1WiFNXRuBLV0qCmKbUQflM/8XNCU=';
+  script-src 'sha256-6I3nW/S5LYFIpy/Z8kaqmMsIrYsVP9u8fj6RnBDEP9U=' 'sha256-wG28lyCql8l7Ctq3mXlgR3yl7qtm+zPdhcIWuPxDBj8=';
   style-src 'unsafe-inline';
   font-src data:;
   img-src 'self' data:;
@@ -49,8 +67,8 @@
   upgrade-insecure-requests;
 ">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="v2.3.1">
-<title>Synchronous Generator Phasor Lab v2.3.1</title>
+<meta name="version" content="v2.3.2">
+<title>Synchronous Generator Phasor Lab v2.3.2</title>
 <script>
 /* Theme is applied before first paint: saved choice, else the system preference. */
 (function () {
@@ -231,17 +249,22 @@ input[type=range]:disabled { opacity: 0.45; cursor: not-allowed; }
 .steps-panel h4 { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: var(--acc); }
 
 /* ═══ v2.3.1: LOAD CASES, SPEED, ZOOM, TUTORIAL CASES ═══ */
-.cases { flex-shrink: 0; background: var(--bg2); border-bottom: 1px solid var(--line); padding: 4px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.cases { flex-shrink: 0; background: var(--bg2); border-bottom: 1px solid var(--line); padding: 4px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; container-type: inline-size; }
 .cases-h { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: var(--acc); margin-right: 2px; }
-.cases button { font-size: 0.72rem; font-weight: 700; padding: 3px 7px; border: 1px solid var(--line2); border-radius: 6px; background: var(--inset); color: var(--body); cursor: pointer; }
+/* v2.3.2 (VIS-SG-020): on a narrow diagram panel (1093 × 614 at 125 %) the heading is shortened so the five case buttons sit on one line */
+.cases-short { display: none; }
+@container (max-width: 560px) { .cases-long { display: none; } .cases-short { display: inline; } .cases-h { letter-spacing: 0.6px; } #caseBtns button { padding: 3px 4px; } }
+.cases button { font-size: 0.72rem; font-weight: 700; padding: 3px 6px; border: 1px solid var(--line2); border-radius: 6px; background: var(--inset); color: var(--body); cursor: pointer; }
 .cases button:hover:not(.active) { border-color: var(--acc); color: var(--txt); }
 .cases button.active { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
 .case-run { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.76rem; color: var(--body); }
 .case-run .case-desc { flex: 1 1 100%; font-size: 0.72rem; line-height: 1.35; font-weight: 700; color: var(--txt); }
-.case-run input[type=range] { flex: 1 1 120px; width: auto; min-width: 80px; }
+.case-run input[type=range] { flex: 1 1 60px; width: auto; min-width: 60px; }   /* v2.3.2: a small basis, so the slider, value, Sweep and "Leave case" share one line at 1093 × 614 and 125 % */
 .case-run output { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700; color: var(--acc); background: var(--inset); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
 .case-msg { flex: 1 0 100%; font-size: 0.72rem; color: var(--body); }
 .case-msg:empty { display: none; }
+.zoom-note { flex: 1 0 100%; font-size: 0.72rem; line-height: 1.4; color: var(--body); }   /* v2.3.2 (VIS-SG-016): what Zoom to triangle leaves out */
+.zoom-note:empty { display: none; }
 .row.varies { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 4px; }
 .hint.warn { color: var(--warn); }
 .tcase { border: 1px solid var(--line2); border-radius: 10px; padding: 10px 14px; margin: 14px 0; background: var(--bg2); }
@@ -318,7 +341,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 <body>
 
 <div class="topnav">
-    <div class="brand"><i></i>Synchronous Generator Phasor Lab <small>ECE-3033 · v2.3.1</small></div>
+    <div class="brand"><i></i>Synchronous Generator Phasor Lab <small>ECE-3033 · v2.3.2</small></div>
     <div class="nav-right">
         <div class="tabs" id="pageTabs">
             <button class="active" data-page="theoryPage" aria-current="page">Theory</button>
@@ -364,7 +387,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 </figure>
 <div class="eq-box"><div class="eq">E<sub>A</sub> = V<sub>φ</sub> + R<sub>A</sub>I<sub>A</sub> + jX<sub>S</sub>I<sub>A</sub></div>
 <div class="eq-note">The lecture neglects R<sub>A</sub> (it is much smaller than X<sub>S</sub>), giving V<sub>φ</sub> = E<sub>A</sub> − jX<sub>S</sub>I<sub>A</sub>. The lab starts with R<sub>A</sub> = 0 for the same reason — you can switch it on under <em>Machine parameters</em>.</div></div>
-<p><strong>|E<sub>A</sub>| = KΦω.</strong> At constant speed, the magnitude of E<sub>A</sub> is set only by the field current: more I<sub>f</sub> → more flux → larger |E<sub>A</sub>|. The lab uses a linear magnetization curve in which I<sub>f</sub> = 1.00 pu gives |E<sub>A</sub>| equal to rated V<sub>φ</sub>. (A real machine saturates, so E<sub>A</sub> grows more slowly than I<sub>f</sub> at high excitation.)</p>
+<p><strong>|E<sub>A</sub>| = KΦω.</strong> At constant speed, the magnitude of E<sub>A</sub> is set only by the field current: more I<sub>f</sub> → more flux → larger |E<sub>A</sub>|. The lab uses a linear magnetization curve in which I<sub>f</sub> = 1.00 pu gives |E<sub>A</sub>| equal to rated V<sub>φ</sub> at rated speed. (A real machine saturates, so E<sub>A</sub> grows more slowly than I<sub>f</sub> at high excitation.)</p>
 
 <div class="note"><strong>Y or Δ.</strong> Everything on the phasor diagram is a <em>per-phase</em> quantity. For a Y-connected machine V<sub>φ</sub> = V<sub>T</sub>/√3 and I<sub>A</sub> = I<sub>L</sub>; for a Δ-connected machine V<sub>φ</sub> = V<sub>T</sub> and I<sub>A</sub> = I<sub>L</sub>/√3. X<sub>S</sub> and R<sub>A</sub> are per-phase values in both cases. In the lab, choose the connection, and whether you enter line or phase values, under <em>Machine parameters</em>.</div>
 
@@ -401,17 +424,17 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 <h3>T1 — Alone: P rises, I<sub>f</sub> and pf constant</h3>
 <p><span class="part">Run it.</span> <button class="try" data-case="T1">Try it: load T1 in the Lab →</button><br>The field is held at 1.00 pu and the power factor at 0.8 lagging. Press <em>Sweep</em> (or drag <em>Load</em>) from 0 to 125 % of full load. Then type 0.8 with <em>Lead</em>, or press <em>Unity</em>, and sweep again.</p>
 <p><span class="part">Watch.</span> Fixed: |<span class="c-e">E<sub>A</sub></span>| (field and speed are fixed) and the power factor. The tip of <span class="c-e">E<sub>A</sub></span> stays on the dashed circle “|E<sub>A</sub>| constant”. <span class="c-x">jX<sub>S</sub>I<sub>A</sub></span> grows with the load, always 90° ahead of <span class="c-i">I<sub>A</sub></span>, and <span class="c-v">V<sub>φ</sub></span>, whatever closes the triangle, moves along the axis away from the tick “no-load V<sub>φ</sub>”.</p>
-<p><span class="part">Why.</span> V<sub>φ</sub> = E<sub>A</sub> − jX<sub>S</sub>I<sub>A</sub>, and the triangle must close on the |E<sub>A</sub>| circle. Lagging: jX<sub>S</sub>I<sub>A</sub> leans toward E<sub>A</sub>, so with |E<sub>A</sub>| fixed V<sub>φ</sub> must shrink, and it shrinks a lot. Unity: jX<sub>S</sub>I<sub>A</sub> is perpendicular to V<sub>φ</sub>, so V<sub>φ</sub> = √(E<sub>A</sub>² − (X<sub>S</sub>I<sub>A</sub>)²), a small drop. Leading: jX<sub>S</sub>I<sub>A</sub> leans back toward the origin, so V<sub>φ</sub> rises above E<sub>A</sub>. This is the sign of the voltage regulation, VR = (V<sub>nl</sub> − V<sub>fl</sub>) / V<sub>fl</sub>: positive lagging, smaller at unity, negative for a leading load.</p>
-<div class="eq-box"><div class="eq">V<sub>φ</sub> = E<sub>A</sub> − jX<sub>S</sub>I<sub>A</sub> &nbsp;·&nbsp; unity pf: V<sub>φ</sub> = √(E<sub>A</sub>² − (X<sub>S</sub>I<sub>A</sub>)²)</div></div>
+<p><span class="part">Why.</span> V<sub>φ</sub> = E<sub>A</sub> − jX<sub>S</sub>I<sub>A</sub>, and the triangle must close on the |E<sub>A</sub>| circle. Split jX<sub>S</sub>I<sub>A</sub> into a part along the V<sub>φ</sub> axis (size X<sub>S</sub>I<sub>A</sub> |sin θ|) and a part at right angles to it (X<sub>S</sub>I<sub>A</sub> cos θ). Lagging: the part along V<sub>φ</sub> is in phase with V<sub>φ</sub>, so with |E<sub>A</sub>| fixed V<sub>φ</sub> must shrink, and it shrinks a lot. Unity: jX<sub>S</sub>I<sub>A</sub> is all at right angles to V<sub>φ</sub>, so V<sub>φ</sub> = √(E<sub>A</sub>² − (X<sub>S</sub>I<sub>A</sub>)²), a small drop. Leading: the part along V<sub>φ</sub> is opposite to V<sub>φ</sub> and raises it, while the part at right angles still lowers it, as at unity. V<sub>φ</sub> rises above E<sub>A</sub> only when the first outweighs the second: a sufficiently leading load. At 0.8 leading it does (329.5 V at full load); at 0.99 leading it does not (269.5 V at full load, below the 277.0 V at no load). This is the sign of the voltage regulation, VR = (V<sub>nl</sub> − V<sub>fl</sub>) / V<sub>fl</sub>: positive lagging, smaller at unity, negative only for a sufficiently leading load.</p>
+<div class="eq-box"><div class="eq">V<sub>φ</sub> = E<sub>A</sub> − jX<sub>S</sub>I<sub>A</sub> &nbsp;·&nbsp; V<sub>φ</sub> = √(E<sub>A</sub>² − (X<sub>S</sub>I<sub>A</sub> cos θ)²) + X<sub>S</sub>I<sub>A</sub> sin θ</div><div class="eq-note">θ is the angle of I<sub>A</sub> from V<sub>φ</sub>: negative lagging, positive leading (R<sub>A</sub> = 0).</div></div>
 <p><span class="part">Check yourself.</span> At full load (75 A), I<sub>f</sub> = 1.00 pu, order the terminal voltage for 0.8 lagging, unity and 0.8 leading, and estimate the lagging value.</p>
 <details><summary>Show answer</summary><p>Lagging 194.5 V &lt; unity 253.1 V &lt; leading 329.5 V (no-load V<sub>φ</sub> = 277.0 V). The regulation is +42.4 %, +9.4 % and −15.9 %.</p></details>
 </div>
 
 <div class="tcase" id="tcT2">
-<h3>T2 — Alone: I<sub>f</sub> rises, load constant</h3>
-<p><span class="part">Run it.</span> <button class="try" data-case="T2">Try it: load T2 in the Lab →</button><br>Full load, 0.8 lagging, held. Press <em>Sweep</em> (or drag <em>Field current</em>) from 1.00 to 1.60 pu.</p>
+<h3>T2 — Alone: I<sub>f</sub> rises, load current and pf held</h3>
+<p><span class="part">Run it.</span> <button class="try" data-case="T2">Try it: load T2 in the Lab →</button><br>Full-load current, 0.8 lagging, held (so P = 3V<sub>φ</sub>I<sub>A</sub> cos θ rises with V<sub>φ</sub>). Press <em>Sweep</em> (or drag <em>Field current</em>) from 1.00 to 1.60 pu.</p>
 <p><span class="part">Watch.</span> Fixed: |<span class="c-i">I<sub>A</sub></span>|, its angle, and so <span class="c-x">jX<sub>S</sub>I<sub>A</sub></span> (same length, same direction). The |E<sub>A</sub>| circle grows; <span class="c-e">E<sub>A</sub></span> lengthens and <span class="c-v">V<sub>φ</sub></span> rises.</p>
-<p><span class="part">Why.</span> |E<sub>A</sub>| = KΦω grows with the field current (the lab’s linear magnetization curve: |E<sub>A</sub>| = I<sub>f</sub> × rated V<sub>φ</sub> at rated speed). The jX<sub>S</sub>I<sub>A</sub> side of the triangle keeps its length and its direction relative to I<sub>A</sub>, so the extra |E<sub>A</sub>| goes into V<sub>φ</sub>, which rises. This is how the operator (or an automatic voltage regulator) restores the terminal voltage after a load increase.</p>
+<p><span class="part">Why.</span> |E<sub>A</sub>| = KΦω grows with the field current (the lab’s linear magnetization curve: |E<sub>A</sub>| = I<sub>f</sub> × rated V<sub>φ</sub> at rated speed). The jX<sub>S</sub>I<sub>A</sub> side of the triangle keeps its length and its direction relative to I<sub>A</sub>: |E<sub>A</sub>| grows while the drop stays fixed, so V<sub>φ</sub> rises. It does not rise by the same amount as |E<sub>A</sub>|, because the angle δ between E<sub>A</sub> and V<sub>φ</sub> changes as the triangle closes. This is how the operator (or an automatic voltage regulator) restores the terminal voltage after a load increase.</p>
 <div class="eq-box"><div class="eq">|E<sub>A</sub>| = KΦω &nbsp;·&nbsp; V<sub>φ</sub> = E<sub>A</sub> − jX<sub>S</sub>I<sub>A</sub> with jX<sub>S</sub>I<sub>A</sub> fixed</div></div>
 <p><span class="part">Check yourself.</span> How much field brings V<sub>φ</sub> back to 277 V at full load, 0.8 lagging?</p>
 <details><summary>Show answer</summary><p>E<sub>A</sub> = 277 + j1.5 × 75∠−36.9° = 356.1 V, so I<sub>f</sub> = 356.1 / 277 = 1.29 pu (V<sub>φ</sub> is 194.5 V at 1.00 pu).</p></details>
@@ -424,7 +447,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 <p><span class="part">Why.</span> Opening the governor pushes the rotor ahead, so δ grows. P = 3V<sub>φ</sub>E<sub>A</sub> sin δ / X<sub>S</sub> with V<sub>φ</sub>, E<sub>A</sub> and X<sub>S</sub> fixed, so the height E<sub>A</sub> sin δ is proportional to P. The reactive power Q = 3V<sub>φ</sub>(E<sub>A</sub> cos δ − V<sub>φ</sub>) / X<sub>S</sub> falls as cos δ falls: the machine supplies less reactive power, and once E<sub>A</sub> cos δ &lt; V<sub>φ</sub> it absorbs it. P cannot exceed its value at δ = 90°, P<sub>max</sub> = 3V<sub>φ</sub>E<sub>A</sub> / X<sub>S</sub>; beyond it the machine slips poles.</p>
 <div class="eq-box"><div class="eq">P = 3V<sub>φ</sub>E<sub>A</sub> sin δ / X<sub>S</sub> &nbsp;·&nbsp; Q = 3V<sub>φ</sub>(E<sub>A</sub> cos δ − V<sub>φ</sub>) / X<sub>S</sub></div></div>
 <p><span class="part">Check yourself.</span> At I<sub>f</sub> = 1.30 pu, P goes from 50 kW to 100 kW. Does δ double? Above what P does the machine start to absorb reactive power?</p>
-<details><summary>Show answer</summary><p>sin δ doubles, δ does not quite: 14.5° → 30.1° (Q falls from 39.7 to 19.2 kVAR). With |E<sub>A</sub>| = 360.1 V, Q = 0 when cos δ = 277 / 360.1, δ = 39.7°, P = 127.5 kW. P<sub>max</sub> = 199.5 kW.</p></details>
+<details><summary>Show answer</summary><p>sin δ doubles, and δ more than doubles: 14.5° → 30.1°, against 2 × 14.5° = 29.0°. sin δ grows ever more slowly as δ approaches 90°, so each further equal step of P costs more angle than the one before: this is the approach to the stability limit. (Q falls from 39.7 to 19.2 kVAR.) With |E<sub>A</sub>| = 360.1 V, Q = 0 when cos δ = 277 / 360.1, δ = 39.7°, P = 127.5 kW. P<sub>max</sub> = 199.5 kW.</p></details>
 </div>
 
 <div class="tcase" id="tcT4">
@@ -499,7 +522,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
         <div class="row"><div class="row-head"><label for="imaxSlider" id="imaxName">Rated current I<sub>A,max</sub></label><output id="imaxOut" for="imaxSlider"></output></div><div class="sl"><input type="range" id="imaxSlider"><input type="text" class="num" maxlength="24" autocomplete="off" spellcheck="false" id="imaxNum" inputmode="decimal" aria-label="Full-load current, amps"></div><div class="hint derived" id="imaxDerived"></div><div class="hint range" id="imaxRange"></div></div>
         <div class="row" id="xsRow"><div class="row-head"><label for="xsSlider">Synchronous reactance X<sub>S</sub></label><output id="xsOut" for="xsSlider"></output></div><div class="sl"><input type="range" id="xsSlider"><input type="text" class="num" maxlength="24" autocomplete="off" spellcheck="false" id="xsNum" inputmode="decimal" aria-label="Synchronous reactance, ohms"></div><div class="hint range" id="xsRange"></div>
             <div class="hint derived" id="xsPu" role="status"></div>
-            <label class="chk" id="holdRow"><input type="checkbox" id="holdChk" checked><span>Keep X<sub>S</sub> per-unit when V<sub>φ</sub> changes</span></label></div>
+            <label class="chk" id="holdRow"><input type="checkbox" id="holdChk" checked><span>Keep X<sub>S</sub> per-unit when V<sub>φ</sub> changes</span></label>
+            <div class="hint" id="holdHint">Ticked: a machine rated for the new V<sub>φ</sub>. Unticked: the same machine (X<sub>S</sub> in Ω) on a new bus voltage.</div></div>
         <div class="row" id="xdRow"><div class="row-head"><label for="xdSlider">Direct-axis X<sub>d</sub></label><output id="xdOut" for="xdSlider"></output></div><input type="range" id="xdSlider"></div>
         <div class="row" id="xqRow"><div class="row-head"><label for="xqSlider">Quadrature-axis X<sub>q</sub></label><output id="xqOut" for="xqSlider"></output></div><input type="range" id="xqSlider"><div class="hint" id="xqNote" role="status" style="display:none;color:var(--warn)">⚠ X<sub>q</sub> is above X<sub>d</sub> (inverse saliency). This is unusual for a wound-rotor machine; values are still computed.</div></div>
         <div class="row"><div class="row-head"><label for="raSlider">Armature resistance R<sub>A</sub></label><output id="raOut" for="raSlider"></output></div><div class="sl"><input type="range" id="raSlider"><input type="text" class="num" maxlength="24" autocomplete="off" spellcheck="false" id="raNum" inputmode="decimal" aria-label="Armature resistance, ohms"></div><div class="hint range" id="raRange"></div><div class="hint" id="raNote" style="display:none"></div></div>
@@ -615,19 +639,19 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
                     <span><i style="background:var(--ph-i)"></i>I<sub>A</sub></span>
                     <span id="lgX"><i style="background:var(--ph-x)"></i>jX<sub>S</sub>I<sub>A</sub></span>
                     <span id="lgR"><i style="background:var(--ph-r)"></i>R<sub>A</sub>I<sub>A</sub></span>
-                    <span id="lgG"><i style="background:var(--ghost)"></i>pinned (dashed)</span>
                 </div>
                 <button class="mini-btn" id="zoomBtn" aria-pressed="false">⌖ Zoom to triangle</button><button class="mini-btn" id="fitBtn" style="margin-left:0">⤢ Fit diagram</button>
                 <div class="status-row"><div class="status" id="phStatus">—</div></div>
+                <div class="zoom-note" id="zoomNote" role="status"></div>
                 <div class="pin-legend" id="pinLegend" role="group" aria-label="Pinned references" style="display:none"></div>
             </div>
             <div class="cases" id="cases" role="group" aria-label="Load cases">
-                <span class="cases-h">Load cases</span>
+                <span class="cases-h"><span class="cases-long">Load cases</span><span class="cases-short">Cases</span></span>
                 <span id="caseBtns" style="display:contents"></span>
                 <div class="case-run" id="caseRun" style="display:none">
                     <span class="case-desc" id="caseDesc"></span>
                     <label for="caseSlider" id="caseVar"></label><input type="range" id="caseSlider"><output id="caseOut" for="caseSlider"></output>
-                    <button id="caseSweep">▶ Sweep</button><button id="caseClose" aria-label="Leave the load case" title="Leave the load case">✕</button>
+                    <button id="caseSweep">▶ Sweep</button><button id="caseClose">✕ Leave case</button>
                 </div>
                 <div class="case-msg" id="caseMsg" role="status"></div>
             </div>
@@ -656,7 +680,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 
 <script>
 /* ============================================================
-   SYNCHRONOUS GENERATOR PHASOR LAB v2.3.1 — University of Tulsa ECE-3033
+   SYNCHRONOUS GENERATOR PHASOR LAB v2.3.2 — University of Tulsa ECE-3033
    Sign conventions (per phase, V_φ on the real axis):
      Generator:  E_A = V_φ + I_A (R_A + jX_S)     E_A leads V_φ by δ
      Motor:      E_A = V_φ − I_A (R_A + jX_S)     E_A lags  V_φ by δ
@@ -668,7 +692,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
      bus   — V_φ fixed; either (P, I_f) or (P, pf) is given.
 
    TABLE OF CONTENTS
-   1.  Constants            — every number used by the solver, layout and plots
+   1.  Constants            — every number used by the solver, layout, plots and load cases (the experiment table EXPS in
+                              section 10 keeps each experiment's starting values with its text, as data)
    2.  State                — complex helpers, model state M, view state UI, line / phase and percent-load factors
    3.  Physics              — solve(), the four solvers, pack(), drive hand-over
    4.  Formatting + Theme   — number formatting, theme colours
@@ -825,7 +850,6 @@ const PLOT = Object.freeze({
 
 /* v2.3.0 additions (section 12). */
 const POLES = Object.freeze({ min: 2, max: 72, step: 2 });   // even pole counts offered
-const THOUSANDS = 1000;                    // group digits of a speed in thousands
 const PIN_NAMES = ['A', 'B', 'C'];         // pinned references, three at most (A2); a fourth replaces the oldest
 const PIN_DASH = [[7, 5], [2, 4], [10, 3, 2, 3]];   // dash pattern of pins A, B, C: told apart without colour
 const PIN_SWATCH = Object.freeze({ W: 24, H: 8, GAP: 5 });   // legend swatch of a pin (px)
@@ -848,6 +872,18 @@ const ZOOM = Object.freeze({ MARGIN: 0.8, MIN_SPAN: 1e-6 });   // Zoom to triang
 const SWEEP_MS = 6000;                     // a load-case sweep runs over about 6 s (B5)
 const PMAX_MARK = Object.freeze({ R: 5, LBL_DX: 9, LBL_DY: -8 });   // P_max marker on the |E_A| circle in case T3 (px)
 const CASE_P_HEAD = 1.05;                  // T3 sweeps P to 5 % beyond P_max, so it reaches the stability limit and stops there
+const SWEEP_DT_MAX_MS = 50;                // v2.3.2 (CQ-SG-902): the sweep clock adds at most this per frame (ms, three 60 Hz frames), so time with frames suspended is not swept
+/* v2.3.2 (CQ-SG-904): held values and sweep ends of the load cases T1–T5 (section 13 builds the CASES table and its text from these).
+   ifpu: field current held (pu); load: load held (% of full-load current); P: real power held (kW); lo / hi / start: the sweep's
+   ends and starting value, in the unit of the control it varies (T1 load %, T2 and T4 field pu, T3 P kW). T3's upper end is
+   CASE_P_HEAD × P_max of the field held, at most LIM.P.max; T5 sweeps the speed limits of the poles in force. */
+const CASE_VAL = Object.freeze({
+    T1: Object.freeze({ ifpu: 1.0, lo: 0, hi: 125, start: 0 }),
+    T2: Object.freeze({ load: 100, lo: 1.0, hi: 1.6, start: 1.0 }),
+    T3: Object.freeze({ ifpu: 1.3, lo: 0, start: 0 }),
+    T4: Object.freeze({ P: 30, lo: 0.7, hi: 1.6, start: 0.7 }),
+    T5: Object.freeze({ ifpu: 1.0, load: 100 })
+});
 /* ═══ END 1. CONSTANTS ═══ */
 
 /* ═══ 2. STATE ═══ */
@@ -1012,6 +1048,7 @@ function solveRound(m, E, Pph, gen, cond) {
     const Ia = gen ? cdiv(csub(Ec, Vc), Z) : cdiv(csub(Vc, Ec), Z);
     const s = pack(Vc, Ec, Ia, gen, Z.re, null);
     s.exceeds = r.exceeds; s.floor = r.floor; s.pmaxPh = peak.pmax;
+    s.dPull = peak.dPull;                                   // v2.3.2 (CQ-SG-901): pull-out angle (rad) kept with P_max, for the T3 marker and stop message
     return s;
 }
 
@@ -1283,6 +1320,8 @@ function placeGroup(ctx, g) {
     return true;
 }
 
+/* Filled circle of radius r (px): the one marker shape, used by dot(), the origin dot and the P_max marker (v2.3.2, CQ-SG-906). */
+function disc(ctx, x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, FULL_CIRCLE); ctx.fill(); }
 /* Arrow from a to b. o: { dash, glow }. */
 function arrow(ctx, a, b, color, width, o) {
     o = o || {};
@@ -1337,7 +1376,7 @@ function phasorView(s, w, h, ampScale, cons) {
     const ext = p => { maxX = Math.max(maxX, p.re); minX = Math.min(minX, p.re); up = Math.max(up, p.im); down = Math.max(down, -p.im); };
     const addState = t => { ext(t.Vc); ext(t.Ec); ext(t.joint); ext(cx(t.Ia.re * ampScale, t.Ia.im * ampScale)); };
     addState(s); pinsShown().forEach(addState);   // Fit includes every pin shown (v2.3.0); none while Pins is off (v2.3.1, B3)
-    if (UI.lcase === 'T3' && s.gen && !s.sal) ext(cpolar(s.Eabs, roundPeak(s.V, s.Eabs, cx(s.ra, M.Xs), true).dPull));   // v2.3.1 (B5): the P_max marker stays in view
+    if (UI.lcase === 'T3' && s.gen && !s.sal && s.dPull != null) ext(cpolar(s.Eabs, s.dPull));   // v2.3.1 (B5): the P_max marker stays in view (v2.3.2: pull-out angle from the solution)
     const padR = cons ? PH.PAD_R_CONS : PH.PAD_R;
     const drawW = w - PH.PAD_L - padR, drawH = h - PH.PAD_T - PH.PAD_B;
     if (!(drawW > 0 && drawH > 0)) return null;
@@ -1559,7 +1598,7 @@ function drawPhasor(s) {
     arrow(ctx, O, iEnd, C.i, PH.I_W, { glow: true });
     arrow(ctx, O, eEnd, C.e, PH.V_W, { glow: true });
     arrow(ctx, O, vEnd, C.v, PH.V_W, { glow: true });
-    ctx.fillStyle = C.txt; ctx.beginPath(); ctx.arc(ox, oy, PH.ORIGIN_R, 0, FULL_CIRCLE); ctx.fill();
+    disc(ctx, ox, oy, PH.ORIGIN_R, C.txt);                  // origin dot (v2.3.2, CQ-SG-906: the shared disc helper)
     // ── end phasors ──
 
     // ── labels: phasor names first, then angles, then annotations; each avoids every line and earlier labels ──
@@ -1571,11 +1610,17 @@ function drawPhasor(s) {
     OBST.push({ x0: ox - PH.ORIGIN_R - PH.ORIGIN_PAD, x1: ox + PH.ORIGIN_R + PH.ORIGIN_PAD, y0: oy - PH.ORIGIN_R - PH.ORIGIN_PAD, y1: oy + PH.ORIGIN_R + PH.ORIGIN_PAD });
     const names = []; queuePhasorLabels(s, g, names);
     KEEP_OFF = {};
+    // v2.3.2 (VIS-SG-016): zoomed in, a label whose first position lies off the canvas (I_A, δ, θ and pin names when the
+    // origin is out of view) is drawn only if a position on the canvas is free; otherwise it is left out and named below
+    const zoomed = !!view.zoomed, onCv = p => p.x >= 0 && p.x <= w && p.y >= 0 && p.y <= h, left = [];
     for (const l of names.concat(arcLabels, labels)) {
         if (l.group) { placeGroup(ctx, l); continue; }
-        const box = placeLabel(ctx, l.str, l.cands, l.o, l.required);
+        const off = zoomed && l.cands.length > 0 && !onCv(l.cands[0]);
+        const box = placeLabel(ctx, l.str, l.cands, l.o, l.required && !off);
+        if (off && !box) left.push(l.str);
         if (l.tag && box) KEEP_OFF[l.tag] = box;   // v2.2.7: a relation placed later keeps off this label's row
     }
+    syncZoomNote({ zoomed, originIn: onCv(O), left });
     // ── end labels ──
 
     phC.setAttribute('aria-label', 'Phasor diagram. V phi ' + fV(s.V) + ' at 0 degrees. E A ' + fV(s.Eabs) + ' at ' + fAng(carg(s.Ec) * DEG)
@@ -1644,11 +1689,12 @@ function curve(ctx, pts, color, width, dash) {
     for (const p of pts) { if (p == null) { on = false; continue; } if (on) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); on = true; }
     ctx.stroke(); ctx.restore();
 }
-/* Operating-point marker. */
-function dot(ctx, x, y, color) {
+/* Operating-point marker: a disc with a ring of the canvas colour (and a glow in the dark view); also the T3 P_max marker. */
+function dot(ctx, x, y, color, r) {
+    const rad = r || PLOT.DOT_R;                            // v2.3.2 (CQ-SG-906): radius in px, PLOT.DOT_R unless given
     ctx.save(); if (C.glow) { ctx.shadowColor = color; ctx.shadowBlur = PLOT.DOT_GLOW; }
-    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, PLOT.DOT_R, 0, FULL_CIRCLE); ctx.fill(); ctx.restore();
-    ctx.strokeStyle = C.canvas; ctx.lineWidth = PLOT.DOT_RING; ctx.beginPath(); ctx.arc(x, y, PLOT.DOT_R, 0, FULL_CIRCLE); ctx.stroke();
+    disc(ctx, x, y, rad, color); ctx.restore();
+    ctx.strokeStyle = C.canvas; ctx.lineWidth = PLOT.DOT_RING; ctx.beginPath(); ctx.arc(x, y, rad, 0, FULL_CIRCLE); ctx.stroke();
 }
 /* Side-plot labels use the phasor diagram's placement test: OBST holds what a label must stay clear of. */
 /* Add every drawn segment of these curves to the obstacles. */
@@ -1966,6 +2012,7 @@ function updateReadouts(s) {
 /* ═══ 9. UI SYNC ═══ */
 let renderQueued = false, renderWait = 0;  // one coalesced render per animation frame
 let SOL = null;                            // solution for the present state (set by refresh, painted by render)
+let SOL_HELD = null;                       // v2.3.2 (CQ-SG-901): SOL while syncUI writes the controls, so the field control reuses it; null otherwise
 
 /* Mark one button of a segmented group active. */
 function setActive(sel, attr, val) { document.querySelectorAll(sel + ' button').forEach(b => markActive(b, b.dataset[attr] === String(val))); }
@@ -2049,13 +2096,14 @@ function syncUI() {
     show('convNote', !alone && mode !== 'gen');
     const inverse = sal && M.Xq > M.Xd;
     show('xqNote', inverse);
-    show('lgR', effRa(M) > 0); show('lgG', pinsShown().length > 0);
+    show('lgR', effRa(M) > 0);                              // v2.3.2 (VIS-SG-015): the pins are named in the pin table, not in this legend
     const dsg = mode === 'gen' ? '' : MINUS;                // v2.2.5 (PPR-SG-010): the legend names the drops as drawn, with the KVL strip's sign
     el('lgX').innerHTML = '<i style="background:var(--ph-x)"></i>' + (sal ? dsg + 'jX<sub>d</sub>I<sub>d</sub> ' + (dsg || '+') + ' jX<sub>q</sub>I<sub>q</sub>' : dsg + 'jX<sub>S</sub>I<sub>A</sub>');
     el('lgR').innerHTML = '<i style="background:var(--ph-r)"></i>' + dsg + 'R<sub>A</sub>I<sub>A</sub>';
     el('pinBtn').classList.toggle('on', UI.pins.length > 0); el('pinBtn').setAttribute('aria-pressed', UI.pins.length > 0);
     syncV231(alone);                                        // v2.3.1: speed, field note, pins toggle, per-unit X_S, zoom, load cases
     syncAdditions();                                        // v2.3.0: poles, test data, pins note, compare, steps
+    SOL = SOL_HELD = solve(M);                              // v2.3.2 (CQ-SG-901): the state has settled: its one solve, shared by the field control and the readouts
     el('lociChk').checked = UI.loci; el('consChk').checked = UI.cons;
     if (M.theta !== 0) pfLag = M.theta > 0;                 // at unity the last Lag / Lead choice stands
     setActive('#pfSense', 'sense', pfLag ? 'lag' : 'lead');
@@ -2069,11 +2117,9 @@ function syncUI() {
     el('pSlider').max = Math.min(LIM.P.max, Math.ceil(SLIDER_SPAN.P * ratedVA(M) / W_PER_KW / SLIDER_SPAN.P_ROUND) * SLIDER_SPAN.P_ROUND);
     syncEntries(false);
     const set = (id, v) => { el(id).value = v; };          // a slider shows the nearest step; M keeps the exact value
-    set('pSlider', M.P); set('ilSlider', loadPct()); set('ifSlider', fieldShown()); set('thSlider', Math.round(M.theta));
+    set('thSlider', Math.round(M.theta));
     set('vSlider', M.V * sv); set('xsSlider', M.Xs); set('xdSlider', M.Xd); set('xqSlider', M.Xq); set('raSlider', M.Ra); set('imaxSlider', M.Imax * si);
-    el('pOut').textContent = fNum(M.P, DEC.KW) + ' kW';
-    el('ilOut').textContent = fNum(loadPct(), DEC.PCT) + ' % · ' + fA(M.Iload * si) + (M.conn === 'Y' ? '' : line ? ' line' : ' phase');
-    el('ifOut').textContent = fieldShown().toFixed(DEC.IFPU) + ' pu' + (fieldFound() ? ' (found)' : '');   // v2.3.1 (B2)
+    syncPowerRow(); syncLoadRow(); syncFieldRow();          // v2.3.2: the rows a load-case sweep varies, also written by each sweep frame
     el('thOut').textContent = pfText(M.theta);
     document.querySelectorAll('#pfQuick button').forEach(b => markActive(b, Math.abs(quickAngle(b) - M.theta) < QUICK_SNAP_DEG));
     el('vOut').textContent = fNum(M.V * sv, DEC.V) + ' V'; el('xsOut').textContent = M.Xs.toFixed(DEC.OHM) + ' Ω/ph';
@@ -2086,6 +2132,21 @@ function syncUI() {
     // a typed or converted value that was limited: say so in that row's value label (an <output>, announced as a status)
     document.querySelectorAll('.row-head output').forEach(o => o.classList.toggle('clamped', !!NOTE && o.id === NOTE.out));
     if (NOTE) el(NOTE.out).textContent = NOTE.txt;
+    SOL_HELD = null;
+}
+/* The Real power row from the state: slider and value label. */
+function syncPowerRow() { el('pSlider').value = M.P; el('pOut').textContent = fNum(M.P, DEC.KW) + ' kW'; }
+/* The Load row from the state: slider and value label (percent of full load and the current, in the units entered). */
+function syncLoadRow() {
+    const si = eI(), line = entryMode === 'line';
+    el('ilSlider').value = loadPct();
+    el('ilOut').textContent = fNum(loadPct(), DEC.PCT) + ' % · ' + fA(M.Iload * si) + (M.conn === 'Y' ? '' : line ? ' line' : ' phase');
+}
+/* The Field current row from the state: slider and value label, the field found or the field set (v2.3.1, B2). */
+function syncFieldRow() {
+    const f = fieldShown();
+    el('ifSlider').value = f;
+    el('ifOut').textContent = f.toFixed(DEC.IFPU) + ' pu' + (fieldFound() ? ' (found)' : '');
 }
 /* Typed-entry boxes: [id, limits, value now, setter, decimals shown, scale, id of the row's value label, unit].
    The limits and the state are in the solver's units (per phase); scale() is what the box shows per unit of state
@@ -2120,6 +2181,7 @@ function setNote(out, wanted, used, dec, unit) {
    length, and text longer than the boxes' maxlength is refused before the test. */
 const NUMBER_FORM = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 const ENTRY_MAX_CHARS = 24;                 // same as the maxlength of every typed box
+/* Parse the text of a typed box: a Number, ±Infinity when too large to hold, NaN when it is not wholly a number (CQ-SG-907). */
 function parseEntry(text) {
     if (text.length > ENTRY_MAX_CHARS) return NaN;
     let t = text.trim();
@@ -2129,12 +2191,19 @@ function parseEntry(text) {
 /* Write the state into the entry boxes, and each box's allowed range into the line under it (vNum → vRange).
    The box being typed in is left alone unless force is set. */
 function syncEntries(force) {
-    for (const [id, lim, get, , dec, scale, , unit] of ENTRIES) {
-        const n = el(id), k = scale();
+    for (const e of ENTRIES) {
+        const [id, lim, , , dec, scale, , unit] = e, k = scale();
         el(id.replace('Num', 'Range')).textContent = 'Allowed: ' + fNum(lim.min * k, dec) + ' to ' + fNum(lim.max * k, dec) + unit;
-        if (force || document.activeElement !== n) { n.value = fEntry(get() * k, dec); n.setAttribute('aria-invalid', false); }
+        syncBox(e, force);
     }
 }
+/* Write one typed box (an ENTRIES row) from the state, unless it is being typed in and force is not set. */
+function syncBox(e, force) {
+    const [id, , get, , dec, scale] = e, n = el(id);
+    if (force || document.activeElement !== n) { n.value = fEntry(get() * scale(), dec); n.setAttribute('aria-invalid', false); }
+}
+/* The ENTRIES row of the typed box id. */
+function entryRow(id) { return ENTRIES.find(e => e[0] === id); }
 
 /* Angle (degrees) of a quick power-factor button: lead / unity / lag. */
 function quickAngle(b) { return b.dataset.pf === 'lag' ? PF08_DEG : b.dataset.pf === 'lead' ? -PF08_DEG : 0; }
@@ -2142,7 +2211,7 @@ function quickAngle(b) { return b.dataset.pf === 'lag' ? PF08_DEG : b.dataset.pf
 /* Paint both canvases for the present solution. Called only from the scheduler. */
 function render() {
     if (!phC || !SOL || !el('labPage').classList.contains('active')) return;
-    if (UI.compare && compareAvailable()) drawCompare(); else drawPhasor(SOL);   // v2.3.0 (A2)
+    if (UI.compare && compareAvailable()) { drawCompare(); syncZoomNote(); } else drawPhasor(SOL);   // v2.3.0 (A2); v2.3.2: no zoom note over the compare view
     if (M.system === 'alone') drawTerminal(SOL); else if (UI.side === 'pq') drawPQ(SOL); else drawVCurve(SOL);
 }
 /* Ask for a render. Any number of requests in one frame produce one render; frames > 1 waits that many
@@ -2154,12 +2223,12 @@ function scheduleRender(frames) {
     const tick = () => { if (--renderWait > 0) { requestAnimationFrame(tick); return; } renderQueued = false; renderWait = 0; render(); };
     requestAnimationFrame(tick);
 }
-/* State changed: update controls and text readouts now (so the layout settles before the frame), solve once,
-   and repaint the canvases on the next frame. */
+/* State changed: update controls and text readouts now (so the layout settles before the frame), solve once
+   (inside syncUI, once the state has settled), and repaint the canvases on the next frame. */
 function refresh(frames) {
     if (!noteFresh) NOTE = null;                            // a "value was limited" note lasts until the next action
     noteFresh = false;
-    syncUI(); SOL = solve(M); updateReadouts(SOL); scheduleRender(frames);
+    syncUI(); updateReadouts(SOL); scheduleRender(frames);
 }
 /* Has this canvas changed size since it was last drawn? */
 function resized(c) { const r = c.getBoundingClientRect(); return Math.round(r.width) !== c.drawnW || Math.round(r.height) !== c.drawnH; }
@@ -2170,6 +2239,7 @@ function showPage(id) {
     document.querySelectorAll('#pageTabs button').forEach(b => markTab(b, b.dataset.page === id));
     window.scrollTo(0, 0);
     if (id === 'labPage') refresh(SETTLE_FRAMES);
+    else sweepPause(SWEEP_AWAY_MSG);                        // v2.3.2 (CQ-SG-902 / DEFECT-SG-803): a sweep does not run off screen
 }
 /* ═══ END 9. UI SYNC ═══ */
 
@@ -2336,7 +2406,9 @@ function openExp(i) {
 /* Fill and show (or hide) the guide panel above the diagram. */
 function updateGuide() {
     const g = el('guide'), e = EXP_LIST[UI.exp];
-    g.classList.toggle('show', !!e); if (!e) return;
+    g.classList.toggle('show', !!e);
+    show('cases', !e);                                      // v2.3.2 (VIS-SG-015): no Load cases row while an experiment is open, so the diagram keeps its v2.3.0 height
+    if (!e) return;
     el('gNum').textContent = 'Experiment ' + (UI.exp + 1) + ' of ' + EXP_LIST.length;
     el('gTitle').innerHTML = e.title;
     el('gBody').innerHTML = '<div>' + e.goal + '</div>' + expBody(e);
@@ -2490,7 +2562,10 @@ function pctOfPmax(s) {
 }
 
 /* Write str into node as text with subscripts: X_y (letters, digits, φ) or X_{y,z} (anything up to the brace).
-   Text nodes and attribute-free <sub> elements set by textContent only; never parsed as markup. Linear in str. */
+   Text nodes and attribute-free <sub> elements set by textContent only; never parsed as markup. The X_y form is linear in
+   str; an unclosed "_{" makes each split attempt scan to the end, so text with many of them costs time growing with the
+   square of its length (SEC-SG-702). setRich is therefore for author strings and number-formatted text only, never for
+   typed or imported text. */
 function setRich(node, str) {
     node.textContent = '';
     for (const part of str.split(/(_\{[^}]*\}|_[A-Za-z0-9φ]+)/)) {
@@ -2551,7 +2626,7 @@ function updatePinLegend() {
     const box = el('pinLegend'), on = pinsShown().length > 0 && !(UI.compare && compareAvailable());
     box.style.display = on ? '' : 'none'; box.textContent = ''; if (!on) return;
     const cell = (txt, cls, color) => { const c = document.createElement('span'); if (cls) c.className = cls; if (color) c.style.color = color; setRich(c, txt); box.appendChild(c); return c; };
-    ['pin', 'P', 'Q', '|E_A|', 'δ', '|I_A|', 'pf'].forEach(h => cell(h, 'ph'));
+    ['pinned', 'P', 'Q', '|E_A|', 'δ', '|I_A|', 'pf'].forEach(h => cell(h, 'ph'));   // v2.3.2 (VIS-SG-015): "pinned" + each pin's dash swatch replace the diagram legend's "pinned (dashed)" entry
     for (const p of UI.pins) {
         const c = cell(p.name, '', pinCss(p.name)); c.prepend(pinSwatch(p.name));
         [fP(Math.abs(p.P3), 'W'), fP(p.Q3, 'VAR'), fV(p.Eabs), fAng(p.dAng * DEG), fA(p.Iabs), p.pfTxt].forEach(v => cell(v));
@@ -2689,17 +2764,15 @@ function stepSpeed() {
     if (M.system !== 'alone') return 'n_m = 120 f_e / P = 120 × ' + F_E + ' Hz / ' + M.poles + ' = ' + fRpm(speedRpm()) + ' (locked to the bus frequency)';
     return 'f_e = P n_m / 120 = ' + M.poles + ' × ' + fRpm(M.nm).replace(' r/min', '') + ' / 120 = ' + feHz(M).toFixed(DEC_HZ) + ' Hz (n_{rated} = ' + fRpm(speedRpm()) + ')';
 }
-/* v2.3.1 (B1): the two speed-scaling lines of the stand-alone Steps, with the numbers substituted. */
+/* v2.3.1 (B1): the X_S-at-speed line of the stand-alone Steps, with the numbers substituted (v2.3.2, CQ-SG-905: only the line shown is built). */
 function stepScaling(s) {
-    const k = (M.nm / speedRpm()).toFixed(DEC_PU), fe = feHz(M).toFixed(DEC_HZ);
-    return ['X_S at f_e = X_S × f_e / 60 Hz = ' + fNum(M.Xs, DEC.ENTRY) + ' Ω × ' + fe + ' / ' + F_E + ' = ' + fNum(s.X, DEC.ENTRY) + ' Ω',
-            'E_A = E_{A,rated}(I_f) × n_m / n_{rated} = I_f × rated V_φ × ' + k];
+    return 'X_S at f_e = X_S × f_e / 60 Hz = ' + fNum(M.Xs, DEC.ENTRY) + ' Ω × ' + feHz(M).toFixed(DEC_HZ) + ' / ' + F_E + ' = ' + fNum(s.X, DEC.ENTRY) + ' Ω';
 }
 /* The Steps lines for the present solution, the mode in force. */
 function stepsLines(s) {
     const L = [];
     if (M.system === 'alone') {
-        L.push(stepSpeed(), stepScaling(s)[0]);           // v2.3.1 (B1): f_e and X_S at this speed
+        L.push(stepSpeed(), stepScaling(s));              // v2.3.1 (B1): f_e and X_S at this speed
         if (M.solveFor === 'E') {
             L.push(stepVphi(s), stepLoad(s), stepTheta(s));
             L.push('E_A = V_φ + I_A(R_A + jX_S) = ' + fPol(s.Vc, 'V') + ' + (' + fPol(s.Ia, 'A') + ') × ' + fZ(s.ra, s.X) + ' = ' + fRect(s.Ec, 'V') + ' = ' + fPol(s.Ec, 'V'));
@@ -2797,7 +2870,8 @@ function bindAdditions() {
 
 /* ═══ 13. v2.3.1 ADDITIONS ═══ */
 /* Contents: speed (B1) · field always reachable (B2) · pins toggle (B3) · X_S held in per unit, Zoom to triangle (B4) ·
-   P_max marker and load cases T1–T5 with Sweep (B5) · syncV231 / bindV231 (called from syncUI and init).
+   P_max marker and load cases T1–T5 with Sweep (B5) · sweep loop (v2.3.2) · zoom note (v2.3.2) ·
+   syncV231 / bindV231 (called from syncUI and init).
    Units: volts and amps per phase; speed in r/min; frequency in Hz; P in kW in the state; field current in pu
    (1 pu gives rated V_φ at no load and rated speed); angles in radians inside, degrees on screen. */
 
@@ -2810,8 +2884,9 @@ function speedShown() { return M.system === 'alone' ? M.nm : speedRpm(); }
 /* ── field always reachable (B2) ── */
 /* Is the field current a result in the mode in force (Solve for E_A alone, Set P & pf on the bus)? */
 function fieldFound() { return M.system === 'alone' ? M.solveFor === 'E' : M.drive === 'load' && modeNow() !== 'cond'; }
-/* Field current shown on the I_f control (pu): the one found, or the one set. */
-function fieldShown() { return fieldFound() ? fieldPu(solve(M)) : M.ifpu; }
+/* Field current shown on the I_f control (pu): the one found, or the one set. Inside syncUI the refresh's own solution is
+   used (v2.3.2, CQ-SG-901: one solve per refresh); elsewhere the state is solved. */
+function fieldShown() { return fieldFound() ? fieldPu(SOL_HELD || solve(M)) : M.ifpu; }
 /* Set the field current from its control. Where the field was a result, the mode switches so the field is held:
    Solve for V_φ alone, Set P & I_f on the bus. Everything else of the operating point is kept. */
 function setField(v) {
@@ -2861,7 +2936,7 @@ function zoomView(s, w, h, drawW, drawH) {
     const inside = o && pts.every(p => { const x = o.ox + p.re * vw.scale, y = o.oy - p.im * vw.scale; return x >= PH.PAD_L && x <= PH.PAD_L + drawW && y >= PH.PAD_T && y <= PH.PAD_T + drawH; });
     if (!inside || fit > vw.scale * PH.REFIT_SHRUNK) vw = UI.view = { key, scale: fit * ZOOM.MARGIN, cx: (x0 + x1) * MID, cy: (y0 + y1) * MID };
     const v = at(vw);
-    return { sc: vw.scale, ox: v.ox, oy: v.oy };
+    return { sc: vw.scale, ox: v.ox, oy: v.oy, zoomed: true };
 }
 
 /* Fraction along the phasor a → b (screen px) at the middle of its part inside the canvas: 0.5 when a is on the canvas.
@@ -2875,45 +2950,55 @@ function visMid(a, b, g) {
 }
 
 /* ── P_max marker (B5, case T3) ── */
-/* The point of the |E_A| circle at the pull-out angle (δ = 90° with R_A = 0): a dot and the label "P_max (δ = …)". */
+/* The point of the |E_A| circle at the pull-out angle (δ = 90° with R_A = 0): a dot and the label "P_max (δ = …)".
+   v2.3.2: the pull-out angle is the solution's (CQ-SG-901); the dot is drawn by dot() (CQ-SG-906); the label is queued ahead
+   of the loci labels, so the optional "|E_A| constant" label gives way to it (VIS-SG-017). */
 function drawPmaxMark(ctx, s, g, labels) {
-    if (M.system === 'alone' || modeNow() !== 'gen' || modelNow() !== 'round' || M.drive !== 'exc') return;
-    const pk = roundPeak(s.V, s.Eabs, cx(s.ra, M.Xs), true), p = g.PV(cpolar(s.Eabs, pk.dPull));
-    ctx.fillStyle = C.bad; ctx.beginPath(); ctx.arc(p.x, p.y, PMAX_MARK.R, 0, FULL_CIRCLE); ctx.fill();
+    if (M.system === 'alone' || modeNow() !== 'gen' || modelNow() !== 'round' || M.drive !== 'exc' || s.dPull == null) return;
+    const p = g.PV(cpolar(s.Eabs, s.dPull));
+    dot(ctx, p.x, p.y, C.bad, PMAX_MARK.R);
     OBST.push({ x0: p.x - PMAX_MARK.R, x1: p.x + PMAX_MARK.R, y0: p.y - PMAX_MARK.R, y1: p.y + PMAX_MARK.R });
     const o = { size: PH.LOCUS_LBL_SIZE, color: C.bad, weight: WEIGHT.HEAVY };
-    labels.push({ str: 'P_max (δ = ' + fAng(pk.dPull * DEG) + ')', o, required: true,
+    labels.unshift({ str: 'P_max (δ = ' + fAng(s.dPull * DEG) + ')', o, required: true,
                   cands: [{ x: p.x + PMAX_MARK.LBL_DX, y: p.y + PMAX_MARK.LBL_DY }, { x: p.x - PMAX_MARK.LBL_DX, y: p.y + PMAX_MARK.LBL_DY, align: 'right' },
                           { x: p.x + PMAX_MARK.LBL_DX, y: p.y - PMAX_MARK.LBL_DY }, { x: p.x - PMAX_MARK.LBL_DX, y: p.y - PMAX_MARK.LBL_DY, align: 'right' }] });
 }
 
 /* ── load cases (B5) ── */
-/* The one control each case varies: its name, how to read and set it, its row in the sidebar, and its format. */
+/* The one control each case varies: its name, how to read and set it, its row and typed box in the sidebar, its format,
+   and the writer of its row (v2.3.2, CQ-SG-901: the only sidebar row a sweep frame rewrites). */
 const CASE_VARS = {
-    load:  { name: 'Load', row: 'ilRow', step: LIM.LOAD.step, get: () => loadPct(), set: v => { M.Iload = v * M.Imax / PCT; }, fmt: v => fNum(v, DEC.PCT) + ' %' },
-    field: { name: 'Field current I_f', row: 'ifRow', step: LIM.IF.step, get: () => M.ifpu, set: v => { M.ifpu = v; }, fmt: v => v.toFixed(DEC.IFPU) + ' pu' },
-    power: { name: 'Real power P', row: 'pRow', step: LIM.P.step, get: () => M.P, set: v => { M.P = v; }, fmt: v => fNum(v, DEC.KW) + ' kW' },
-    speed: { name: 'Speed n_m', row: 'speedRow', step: SPEED_STEP, get: () => M.nm, set: v => { M.nm = v; }, fmt: v => fRpm(Math.round(v)) }
+    load:  { name: 'Load', row: 'ilRow', box: 'ilNum', step: LIM.LOAD.step, get: () => loadPct(), set: v => { M.Iload = v * M.Imax / PCT; }, fmt: v => fNum(v, DEC.PCT) + ' %', sync: syncLoadRow },
+    field: { name: 'Field current I_f', row: 'ifRow', box: 'ifNum', step: LIM.IF.step, get: () => M.ifpu, set: v => { M.ifpu = v; }, fmt: v => v.toFixed(DEC.IFPU) + ' pu', sync: syncFieldRow },
+    power: { name: 'Real power P', row: 'pRow', box: 'pNum', step: LIM.P.step, get: () => M.P, set: v => { M.P = v; }, fmt: v => fNum(v, DEC.KW) + ' kW', sync: syncPowerRow },
+    speed: { name: 'Speed n_m', row: 'speedRow', box: 'speedNum', step: SPEED_STEP, get: () => M.nm, set: v => { M.nm = v; }, fmt: v => fRpm(Math.round(v)), sync: () => syncSpeedRow(true) }
 };
+const pfHeld = () => RATED_PF + ' lagging';               // the power factor the stand-alone cases hold (RATED_PF, lagging)
 /* Case table (data): the mode and the held values, the varying control and its sweep range (lo → hi, from `start`).
-   T3's upper end is set when the case is loaded (CASE_P_HEAD × P_max of the field held); T5's ends are the speed limits. */
+   Every number comes from CASE_VAL (section 1); held(r) builds the "Held: …" text from the same values and, for T3, from
+   the sweep range r of the machine in force. T3's upper end is CASE_P_HEAD × P_max of the field in force (at most the P
+   control limit); T5's ends are the speed limits. */
 const CASES = [
     { id: 'T1', btn: 'T1 Alone · P', title: 'T1 · Alone: P rises, I_f and pf constant',
-      held: 'Held: I_f = 1.00 pu, pf 0.8 lagging (editable; lead allowed).',
-      set: { system: 'alone', solveFor: 'V', ifpu: 1.0, theta: PF08_DEG }, v: 'load', lo: 0, hi: 125, start: 0 },
-    { id: 'T2', btn: 'T2 Alone · I_f', title: 'T2 · Alone: I_f rises, load constant',
-      held: 'Held: load 100 %, pf 0.8 lagging.',
-      set: { system: 'alone', solveFor: 'V', theta: PF08_DEG }, v: 'field', lo: 1.0, hi: 1.6, start: 1.0, load: 100 },
+      held: () => 'Held: I_f = ' + CASE_VAL.T1.ifpu.toFixed(DEC.IFPU) + ' pu, pf ' + pfHeld() + ' (editable; lead allowed).',
+      set: { system: 'alone', solveFor: 'V', ifpu: CASE_VAL.T1.ifpu, theta: PF08_DEG }, v: 'load', lo: CASE_VAL.T1.lo, hi: CASE_VAL.T1.hi, start: CASE_VAL.T1.start },
+    { id: 'T2', btn: 'T2 Alone · I_f', title: 'T2 · Alone: I_f rises, load current and pf held',
+      held: () => 'Held: load ' + fNum(CASE_VAL.T2.load, DEC.PCT) + ' %, pf ' + pfHeld() + '; P = 3V_φ I_A cos θ rises with V_φ.',
+      set: { system: 'alone', solveFor: 'V', theta: PF08_DEG }, v: 'field', lo: CASE_VAL.T2.lo, hi: CASE_VAL.T2.hi, start: CASE_VAL.T2.start, load: CASE_VAL.T2.load },
     { id: 'T3', btn: 'T3 Bus · P', title: 'T3 · Infinite bus: P rises, I_f and V_φ constant',
-      held: 'Held: V_φ (bus), I_f = 1.30 pu. The sweep stops at the stability limit.',
-      set: { system: 'bus', mode: 'gen', model: 'round', drive: 'exc', ifpu: 1.3 }, v: 'power', lo: 0, hi: null, start: 0 },
+      held: r => 'Held: V_φ (bus), I_f = ' + CASE_VAL.T3.ifpu.toFixed(DEC.IFPU) + ' pu. ' + (r.capped
+          ? 'P_max = ' + fP(r.pmaxW, 'W') + ' is beyond the P control limit (' + fP(LIM.P.max * W_PER_KW, 'W') + '): the sweep ends at that limit, before the stability limit.'   // v2.3.2 (DEFECT-SG-802)
+          : 'The sweep stops at the stability limit.'),
+      set: { system: 'bus', mode: 'gen', model: 'round', drive: 'exc', ifpu: CASE_VAL.T3.ifpu }, v: 'power', lo: CASE_VAL.T3.lo, hi: null, start: CASE_VAL.T3.start },
     { id: 'T4', btn: 'T4 Bus · I_f', title: 'T4 · Infinite bus: I_f varies, P constant',
-      held: 'Held: V_φ (bus), P = 30 kW. Pin A is the start.',
-      set: { system: 'bus', mode: 'gen', model: 'round', drive: 'exc', P: 30 }, v: 'field', lo: 0.7, hi: 1.6, start: 0.7, pins: true, side: 'vcurve' },
-    { id: 'T5', btn: 'T5 Alone · speed', title: 'T5 · Alone: speed changes, I_f constant',
-      held: 'Held: I_f = 1.00 pu, load 100 %, pf 0.8 lagging.',
-      set: { system: 'alone', solveFor: 'V', ifpu: 1.0, theta: PF08_DEG }, v: 'speed', lo: null, hi: null, start: null, load: 100 }
+      held: () => 'Held: V_φ (bus), P = ' + fNum(CASE_VAL.T4.P, DEC.KW) + ' kW. Pin A is the start.',
+      set: { system: 'bus', mode: 'gen', model: 'round', drive: 'exc', P: CASE_VAL.T4.P }, v: 'field', lo: CASE_VAL.T4.lo, hi: CASE_VAL.T4.hi, start: CASE_VAL.T4.start, pins: true, side: 'vcurve' },
+    { id: 'T5', btn: 'T5 Alone · n_m', title: 'T5 · Alone: speed changes, I_f constant',
+      held: () => 'Held: I_f = ' + CASE_VAL.T5.ifpu.toFixed(DEC.IFPU) + ' pu, load ' + fNum(CASE_VAL.T5.load, DEC.PCT) + ' %, pf ' + pfHeld() + '.',
+      set: { system: 'alone', solveFor: 'V', ifpu: CASE_VAL.T5.ifpu, theta: PF08_DEG }, v: 'speed', lo: null, hi: null, start: null, load: CASE_VAL.T5.load }
 ];
+/* Messages of the Load cases row (v2.3.2). */
+const SWEEP_AWAY_MSG = 'Sweep paused while the Lab was not on screen. Press ▶ Resume to go on from here.';   // CQ-SG-902 / DEFECT-SG-803
 /* The case in force (or undefined). */
 function caseNow() { return CASES.find(c => c.id === UI.lcase); }
 /* Does the present state still belong to case c (its system and mode)? Changing them leaves the case. */
@@ -2923,12 +3008,13 @@ function caseHolds(c) {
     if (t.system === 'alone') return M.solveFor === t.solveFor;
     return M.drive === t.drive && M.mode === t.mode && M.model === t.model;
 }
-/* Sweep range of case c for the machine in force. */
+/* Sweep range of case c for the machine in force: { lo, hi }; for T3 also P_max (W, three-phase) of the field in force and
+   whether it lies at or beyond the P control limit (capped: the sweep cannot reach the stability limit, DEFECT-SG-802). */
 function caseRange(c) {
     if (c.v === 'speed') return { lo: NM_LIM.min, hi: NM_LIM.max };
     if (c.v === 'power') {
-        const pk = roundPeak(M.V, c.set.ifpu * M.V, cx(effRa(M), M.Xs), true);
-        return { lo: c.lo, hi: Math.min(LIM.P.max, Math.ceil(CASE_P_HEAD * PHASES * pk.pmax / W_PER_KW)) };
+        const pmaxW = PHASES * roundPeak(M.V, M.ifpu * M.V, cx(effRa(M), M.Xs), true).pmax;
+        return { lo: c.lo, hi: Math.min(LIM.P.max, Math.ceil(CASE_P_HEAD * pmaxW / W_PER_KW)), pmaxW, capped: pmaxW >= LIM.P.max * W_PER_KW };
     }
     return { lo: c.lo, hi: c.hi };
 }
@@ -2946,32 +3032,84 @@ function loadCase(id) {
     if (c.pins) { addPin(); UI.pinsOn = true; }
     if (el('labPage').classList.contains('active')) refresh(); else showPage('labPage');
 }
-/* Leave the load case in force: stop its sweep, unmark its control. */
+/* Leave the load case in force: stop its sweep (and its frame in flight), unmark its control. */
 function leaveCase() {
+    sweepCancel();
     UI.sweep = null; UI.lcase = ''; UI.caseMsg = '';
     document.querySelectorAll('.row.varies').forEach(r => r.classList.remove('varies'));
+}
+/* ── sweep (B5; v2.3.2: CQ-SG-901, -902, -903) ── */
+/* UI.sweep: { running, finished, done (ms of sweep time so far), last (time stamp of the previous frame, null after a start
+   or a resume), raf (handle of the frame in flight, 0 when none) }. The clock adds the time between frames, at most
+   SWEEP_DT_MAX_MS each, so time with frames suspended (hidden tab) is not swept; leaving the Lab pauses the sweep. */
+/* Ask for the next sweep frame unless one is already in flight: one frame chain at a time (CQ-SG-903). */
+function sweepSchedule() { const w = UI.sweep; if (w && w.running && !w.raf) w.raf = requestAnimationFrame(sweepFrame); }
+/* Cancel the sweep frame in flight, if any. */
+function sweepCancel() { const w = UI.sweep; if (w && w.raf) { cancelAnimationFrame(w.raf); w.raf = 0; } }
+/* Pause a running sweep, resumable from where it is; msg, when given, is shown in the case row (why it paused). */
+function sweepPause(msg) {
+    const w = UI.sweep; if (!w || !w.running) return;
+    w.running = false; sweepCancel();
+    if (msg) UI.caseMsg = msg;
+    syncCases();
 }
 /* Start, pause or resume the sweep of the case in force. */
 function sweepToggle() {
     const c = caseNow(); if (!c) return;
-    const w = UI.sweep, now = performance.now();
-    if (w && w.running) { w.running = false; w.done += now - w.t0; }
-    else if (w && !w.finished) { w.running = true; w.t0 = now; requestAnimationFrame(sweepFrame); }
-    else { UI.sweep = { running: true, finished: false, done: 0, t0: now }; UI.caseMsg = ''; requestAnimationFrame(sweepFrame); }
-    syncCases();
+    const w = UI.sweep;
+    if (w && w.running) { sweepPause(); return; }
+    if (w && !w.finished) { w.running = true; w.last = null; }
+    else UI.sweep = { running: true, finished: false, done: 0, last: null, raf: 0 };
+    UI.caseMsg = '';
+    sweepSchedule(); syncCases();
 }
-/* One frame of a sweep: set the varying control along its range, refresh once; T3 stops at the stability limit. */
+/* End the sweep in force, with the message msg ('' for none). */
+function sweepEnd(msg) { const w = UI.sweep; w.running = false; w.finished = true; UI.caseMsg = msg; syncCases(); }
+/* Stop message of T3 at the stability limit, naming the pull-out angle in force (PPR-SG-016). */
+function stabilityMsg(s) {
+    const at = s.ra > 0 ? ', at the pull-out angle δ = ' + fAng(s.dPull * DEG) + ' (R_A > 0, so not 90°)' : ' (δ = 90°, with R_A = 0)';
+    return 'Stopped at the stability limit: P = ' + fNum(M.P, DEC.KW) + ' kW has passed P_max' + at + '. Beyond it the machine slips poles.';
+}
+/* End message of T3 when the sweep reaches the P control limit before P_max (DEFECT-SG-802). */
+function pLimitMsg(r) {
+    return 'Sweep ended at the P control limit, ' + fP(LIM.P.max * W_PER_KW, 'W') + ': P_max = ' + fP(r.pmaxW, 'W') + ' is beyond it, so this machine does not reach the stability limit here.';
+}
+/* One frame of a sweep: set the varying control along its range and update what it changes; T3 stops at the stability
+   limit, or says so when it ends at the P control limit first. */
 function sweepFrame(now) {
-    const w = UI.sweep, c = caseNow(); if (!w || !w.running || !c) return;
-    const r = UI.caseRange, frac = clamp((w.done + now - w.t0) / SWEEP_MS, 0, 1);
+    const w = UI.sweep, c = caseNow(); if (!w) return;
+    w.raf = 0;
+    if (!w.running || !c) return;
+    if (w.last != null) w.done += clamp(now - w.last, 0, SWEEP_DT_MAX_MS);
+    w.last = now;
+    const r = UI.caseRange, frac = clamp(w.done / SWEEP_MS, 0, 1);
     CASE_VARS[c.v].set(r.lo + frac * (r.hi - r.lo));
-    refresh();
-    if (!UI.sweep) return;                                  // the refresh left the case
-    if (c.id === 'T3' && SOL.exceeds) { w.running = false; w.finished = true; UI.caseMsg = 'Stopped at the stability limit: P = ' + fNum(M.P, DEC.KW) + ' kW has passed P_max (δ = 90°). Beyond it the machine slips poles.'; syncCases(); return; }
-    if (frac >= 1) { w.running = false; w.finished = true; syncCases(); return; }
-    requestAnimationFrame(sweepFrame);
+    sweepRefresh(c);
+    if (UI.sweep !== w) return;                             // a full refresh left the case
+    if (c.id === 'T3' && SOL.exceeds) { sweepEnd(stabilityMsg(SOL)); return; }
+    if (frac >= 1) { sweepEnd(c.id === 'T3' && r.capped ? pLimitMsg(r) : ''); return; }
+    sweepSchedule();
 }
-/* Push the load-case state into the Load cases row and mark the varying control. */
+/* What one sweep frame updates (CQ-SG-901): one solve of the state, and only what the varying control and that solution
+   change: the control's own row and typed box, the case slider, the drive buttons on the bus (whether a hand-over is
+   possible depends on P and I_f), the readouts, Steps and status, and one render. The case text, the slider and speed
+   limits and the per-unit and speed notes were written when the case loaded or the sweep started, and do not change. */
+function sweepRefresh(c) {
+    if (NOTE) { refresh(); return; }                        // a "value was limited" note is cleared by one full refresh
+    const v = CASE_VARS[c.v], alone = M.system === 'alone';
+    SOL = SOL_HELD = solve(M);
+    v.sync(); syncBox(entryRow(v.box), false); syncCaseValue(c);
+    if (!alone) syncDrive(false, modeNow() === 'cond');
+    SOL_HELD = null;
+    updateReadouts(SOL); scheduleRender();
+}
+/* The case slider and its value label from the state. */
+function syncCaseValue(c) {
+    const v = CASE_VARS[c.v], x = v.get(), sl = el('caseSlider');
+    sl.value = x; sl.setAttribute('aria-valuetext', v.fmt(x)); el('caseOut').textContent = v.fmt(x);
+}
+/* Push the load-case state into the Load cases row and mark the varying control. Written on a case load, a sweep start,
+   pause or end, and on any other refresh (whose own inputs may have changed the range); never by a sweep frame. */
 function syncCases() {
     const c = caseNow();
     document.querySelectorAll('#caseBtns button').forEach(b => markActive(b, !!c && b.dataset.lcase === c.id));
@@ -2979,35 +3117,59 @@ function syncCases() {
     document.querySelectorAll('.row.varies').forEach(r => r.classList.remove('varies'));
     setRich(el('caseMsg'), UI.caseMsg || '');
     if (!c) return;
-    const v = CASE_VARS[c.v], r = UI.caseRange, sl = el('caseSlider');
+    const v = CASE_VARS[c.v], sl = el('caseSlider'), w = UI.sweep;
+    if (!(w && w.running)) UI.caseRange = caseRange(c);     // the range follows the machine (poles, V_φ, X_S, R_A, field) between sweeps
+    const r = UI.caseRange;
     el(v.row).classList.add('varies');
-    setRich(el('caseDesc'), c.title + ' — ' + c.held + ' Sweep: ' + v.fmt(r.lo) + ' → ' + v.fmt(r.hi) + '.');
+    setRich(el('caseDesc'), c.title + ' — ' + c.held(r) + ' Sweep: ' + v.fmt(r.lo) + ' → ' + v.fmt(r.hi) + '.');
     setRich(el('caseVar'), v.name);
-    sl.min = r.lo; sl.max = r.hi; sl.step = v.step; sl.value = v.get();
-    sl.setAttribute('aria-valuetext', v.fmt(v.get()));
-    el('caseOut').textContent = v.fmt(v.get());
-    const w = UI.sweep;
+    sl.min = r.lo; sl.max = r.hi; sl.step = v.step;
+    syncCaseValue(c);
     el('caseSweep').textContent = w && w.running ? '❚❚ Pause' : w && !w.finished ? '▶ Resume' : w && w.finished ? '▶ Sweep again' : '▶ Sweep';
     el('caseSweep').setAttribute('aria-pressed', !!(w && w.running));
 }
 
+/* ── zoom note (B4 c; v2.3.2, VIS-SG-016) ── */
+/* The line under the diagram header while Zoom to triangle is on: what the framed view leaves out. Called from the render
+   with info = { zoomed, originIn, left } (left: labels not drawn because their place is off the canvas), or with no
+   argument to clear it. Written only when the text changes. */
+function syncZoomNote(info) {
+    let t = '';
+    if (info && UI.zoom) {
+        if (!info.zoomed) t = 'Zoom to triangle: there is no load current, so no triangle; the whole diagram is shown.';
+        else {
+            const parts = [];
+            if (!info.originIn) parts.push('the origin, where δ and θ are measured, is outside this view');
+            if (info.left.length) parts.push('not labelled here (their place is off the canvas): ' + info.left.map(s => /^[δθ] /.test(s) ? s[0] : s).join(', '));
+            t = 'Zoomed to the triangle' + (parts.length ? ': ' + parts.join('; ') : '; nothing is outside this view') + '. ⤢ Fit diagram shows the whole diagram.';
+        }
+    }
+    if (t !== UI.zoomTxt) { UI.zoomTxt = t; setRich(el('zoomNote'), t); }
+}
+
 /* ── wiring ── */
-/* Push the v2.3.1 state into its controls (called from syncUI, before the typed boxes are written). */
-function syncV231(alone) {
+/* The speed row from the state: slider, value label, the f_e / X_S-at-speed note (alone) or the bus lock, and "Rated speed". */
+function syncSpeedRow(alone) {
     const nr = speedRpm();
-    NM_LIM.min = RPM_K * F_E_RANGE.min / M.poles; NM_LIM.max = RPM_K * F_E_RANGE.max / M.poles;
-    M.nm = clamp(M.nm, NM_LIM.min, NM_LIM.max);
-    const sl = el('speedSlider'); sl.min = NM_LIM.min; sl.max = NM_LIM.max; sl.step = SPEED_STEP; sl.value = speedShown();
-    sl.disabled = !alone; el('speedNum').disabled = !alone; el('ratedSpeedBtn').disabled = !alone || M.nm === nr;
+    el('speedSlider').value = speedShown();
+    el('ratedSpeedBtn').disabled = !alone || M.nm === nr;
     el('speedOut').textContent = fRpm(alone ? +M.nm.toFixed(SPEED_DEC) : nr);
     setRich(el('speedDerived'), alone ? 'f_e = P n_m / 120 = ' + feHz(M).toFixed(DEC_HZ) + ' Hz; X_S = ' + fNum(M.Xs * speedRatio(M), DEC.ENTRY) + ' Ω at this speed'
                                       : 'Locked to the bus frequency (' + F_E + ' Hz): ' + fRpm(nr));
+}
+/* Push the v2.3.1 state into its controls (called from syncUI, before the typed boxes are written). */
+function syncV231(alone) {
+    NM_LIM.min = RPM_K * F_E_RANGE.min / M.poles; NM_LIM.max = RPM_K * F_E_RANGE.max / M.poles;
+    M.nm = clamp(M.nm, NM_LIM.min, NM_LIM.max);
+    const sl = el('speedSlider'); sl.min = NM_LIM.min; sl.max = NM_LIM.max; sl.step = SPEED_STEP;
+    sl.disabled = !alone; el('speedNum').disabled = !alone;
+    syncSpeedRow(alone);
     show('ifNote', !!UI.ifNote); setRich(el('ifNote'), UI.ifNote || '');
     el('pinsChk').checked = UI.pinsOn; show('pinCtl', UI.pinsOn);
     const zb = M.V / M.Imax;
     setRich(el('xsPu'), 'X_S = ' + (M.Xs / zb).toFixed(DEC_PU) + ' pu (base V_φ / I_{A,max} = ' + fNum(zb, DEC.ENTRY) + ' Ω)' + (UI.puMsg ? '. ' + UI.puMsg : ''));
     el('xsPu').classList.toggle('warn', !!UI.puMsg);
-    show('holdRow', !alone); el('holdChk').checked = M.holdPu;
+    show('holdRow', !alone); show('holdHint', !alone); el('holdChk').checked = M.holdPu;   // v2.3.2 (PPR-SG-018): what the hold models
     el('zoomBtn').classList.toggle('on', UI.zoom); el('zoomBtn').setAttribute('aria-pressed', UI.zoom);
     const c = caseNow(); if (c && !caseHolds(c)) leaveCase();
     syncCases();
@@ -3031,6 +3193,7 @@ function bindV231() {
     el('pinsChk').onchange = function () { UI.pinsOn = this.checked; UI.view = null; refresh(); };
     el('holdChk').onchange = function () { M.holdPu = this.checked; PU_REF.out = null; UI.puMsg = ''; refresh(); };
     el('zoomBtn').onclick = () => { UI.zoom = true; UI.view = null; refresh(); };
+    document.onvisibilitychange = () => { if (document.hidden) sweepPause(SWEEP_AWAY_MSG); };   // v2.3.2 (CQ-SG-902): a hidden tab pauses the sweep
 }
 /* ═══ END 13. v2.3.1 ADDITIONS ═══ */
 
