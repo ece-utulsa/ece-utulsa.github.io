@@ -75,15 +75,17 @@ function el(tag, attrs, ...kids){
   kids.flat(Infinity).forEach(c => { if(c !== null && c !== undefined && c !== false && c !== '') e.append(c instanceof Node ? c : document.createTextNode(String(c))); });
   return e;
 }
-// A subscript part "_21" or "_max": digits as inline subscript characters (text), letters as a smaller lowered tspan.
-const subPart = (p, subSize) => (/^_\d+$/.test(p) ? p.slice(1).replace(/\d/g, d => SUB_DIGITS[d])
-  : el('tspan', { 'font-size': n2(subSize), 'baseline-shift': 'sub' }, p.slice(1)));
+/* The one subscript rule for drawn and panel text (CQ-RFC-027): s split into plain parts and subscript parts ("S_21",
+   "V_max": the part after "_" up to a space or symbol). A digit subscript becomes inline subscript characters (text);
+   a letter subscript becomes letterNode(its letters), the only part that differs between SVG (tspan) and HTML (sub). */
+const subParts = (s, letterNode) => String(s).split(/(_[A-Za-z0-9]+)/).filter(p => p !== '')
+  .map(p => (!p.startsWith('_') ? p : /^_\d+$/.test(p) ? p.slice(1).replace(/\d/g, d => SUB_DIGITS[d]) : letterNode(p.slice(1))));
 /* Text at (x, y), vertically centred. opts: size, anchor (start|middle|end), fill, weight, cls, id, and any extra
    attributes in opts.attrs. "S_21" or "V_max": the part after "_" up to a space or symbol is drawn as a subscript. */
 function txt(x, y, s, opts){
   opts = opts || {};
   const size = fsz(opts.size || FS.label), subSize = Math.max(size * SUB_SCALE, fsz(FS.small));
-  const parts = String(s).split(/(_[A-Za-z0-9]+)/).map(p => (p.startsWith('_') ? subPart(p, subSize) : p));
+  const parts = subParts(s, t => el('tspan', { 'font-size': n2(subSize), 'baseline-shift': 'sub' }, t));   // a letter subscript: smaller, lowered
   return el('text', Object.assign({ x, y, 'font-size': size, 'text-anchor': opts.anchor || 'start', fill: opts.fill || 'var(--txt)', 'font-weight': opts.weight || FW.semi,
     'dominant-baseline': 'central', class: opts.cls, id: opts.id }, opts.attrs || {}), parts);
 }
@@ -208,10 +210,9 @@ function h(tag, props, ...kids){
   kids.flat().forEach(c => { if(c !== null && c !== undefined && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c))); });
   return e;
 }
-/* Text with true subscripts for HTML (VIS-RFC-013), the same convention as drawn text (txt): "Z_L", "P_avs", "G_T" →
-   letters in a <sub> element, "b_2" → the inline digit subscript b₂. Returns nodes; no markup is parsed. */
-const subNodes = s => String(s).split(/(_[A-Za-z0-9]+)/).filter(p => p !== '')
-  .map(p => (!p.startsWith('_') ? p : /^_\d+$/.test(p) ? p.slice(1).replace(/\d/g, d => SUB_DIGITS[d]) : h('sub', { text: p.slice(1) })));
+/* Text with true subscripts for HTML (VIS-RFC-013) by the rule of drawn text (subParts, CQ-RFC-027): "Z_L", "P_avs",
+   "G_T" → letters in a <sub> element, "b_2" → the inline digit subscript b₂. Returns nodes; no markup is parsed. */
+const subNodes = s => subParts(s, t => h('sub', { text: t }));
 /* A range input that never steps on PageUp/PageDown (DEFECT-RFC-008): those keys always navigate (main.js onKey), so
    the slider's own default is cancelled here too, whatever reaches it first. Returns the input. */
 function rangeInput(props){
@@ -223,6 +224,9 @@ function rangeInput(props){
 function setUnlessFocused(id, value){ const e = document.getElementById(id); if(e && e !== document.activeElement && e.value !== String(value)) e.value = value; }
 // A number for a number box: 6 significant figures.
 const boxNum = v => +(+v).toPrecision(BOX_DIGITS);
+/* A computed angle (degrees) for an angle box: wrapped to (−180°, 180°] after rounding to the box's BOX_DIGITS figures, so a
+   computed phase never reads −180 (CRF 05 §4, DEFECT-RFC-019). A student's own typed entry does not pass through here. */
+const boxAngle = d => { const a = boxNum(wrapDeg(d)); return a === -HALF_TURN ? HALF_TURN : a; };
 // The refusal message element shown under an input (aria-live, empty when the entry is accepted).
 const errSpan = id => h('span', { cls: 'err', id: id + 'Err', attrs: { 'aria-live': 'polite' } });
 // Show or clear an input's refusal: red outline, aria-invalid and the cause in words (CQ-RFC-012, VIS-RFC-005).
