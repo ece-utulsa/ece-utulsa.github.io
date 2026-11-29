@@ -6,19 +6,25 @@ Briefing: Queue/2026-11-29_ClaudeCode_briefing_Laplace-L7-ComplexPoles_v1.3.1.md
 Reports: TSR_L7_v1.3.0_2026-11-29_r2.md, PPR_recheck_AT-030_v1.3.0_2026-11-29.md, Visual_recheck_L7_v1.3.0_2026-11-29.md
 (10 Tools/Animation_Triage/inverse-complex-poles/).
 Items: DEFECT-L7-T-001; DEFECT-L7-T-002 + PPR-AT-030-12 (one fix); PPR-AT-030-13; PPR-AT-030-14; VIS-L7-001; VIS-L7-002;
-VIS-L7-004 (optional, done as short pointers). HELD, not touched: PPR-AT-030-11 (J2: clip l13, the able line, caption
-l13, through-line); VIS-L7-003; cross-links.
+VIS-L7-004 (optional, done as short pointers); PPR-AT-030-11 (J2 = B; added by
+Queue/2026-11-29_ClaudeCode_briefing_Laplace-L7-ComplexPoles_v1.3.1_J2-l13.md, ruling
+Queue/2026-11-29_Director_ruling_L7_SyncGen_SDomain.md, Doug 13:49): clip l13 re-rendered, and the able line, caption l13
+and the through-line scoped the same way. Not touched: VIS-L7-003; cross-links.
 Usage (from the repo root): python3 -I scripts/edits/2026-11-29_laplace_l7_v1.3.1.py
 The input is checked against its pre-edit SHA-256 (PR #170 head 2d43ea05); every replacement is asserted to match the
-stated number of times; narration clips are not touched (all 15 byte for byte); the CSP script and style hashes are
-recomputed; v1.3.1 is written beside v1.3.0 (v1.3.0 and v1.2.1 stay until a publish step).
+stated number of times; clip pfe3_line13.mp3 is replaced by the clip committed beside this script
+(2026-11-29_laplace_l7_v1.3.1_pfe3_line13.mp3: edge-tts en-GB-SoniaNeural, rate -4 %, the series settings, raw 24 kHz
+48 kbit/s mono) and the other 14 clips are asserted byte for byte; the CSP script and style hashes are recomputed;
+v1.3.1 is written beside v1.3.0 (v1.3.0 stays until a publish step).
 """
-import base64, hashlib, os, re
+import base64, hashlib, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SRC = os.path.join(ROOT, 'ece-2003', 'Inverse_Laplace_Complex_Poles_v1.3.0.html')
 DST = os.path.join(ROOT, 'ece-2003', 'Inverse_Laplace_Complex_Poles_v1.3.1.html')
+CLIP13 = os.path.join(HERE, '2026-11-29_laplace_l7_v1.3.1_pfe3_line13.mp3')
+CLIP13_OLD_SHA = '3aeb9b7170b84873e5ba969f110d187d5a4b84dab4799c85a05a9739f15f35e1'  # l13 in v1.3.0 (the J1 render)
 PRE_SHA = 'df6e78f620a0e6b311c228a9bce8a5c2e2801b3016645230b79a9d753fa7bff0'  # v1.3.0, PR #170 head 2d43ea05 (gated)
 NB = ' '  # no-break space: keeps "s = −1" and "s = −1 ± j3" on one line (VIS-L7-002)
 
@@ -47,7 +53,9 @@ s = rep(s, '  Changelog: v1.3.0 — REWORK AT-030',
         '  with Δ ≥ 0 the Explore note and the step-3 line do not promise α, β or a completed square (PPR-AT-030-13); "no A, B,\n'
         '  C of this form" (PPR-AT-030-14); the Your-turn answer stays on one line so the card is not cut (VIS-L7-001);\n'
         '  "s = −1" and "s = −1 ± j3" never break (VIS-L7-002); the singular warning stated once in full, short pointers in\n'
-        '  the f(t) panel and through-line (VIS-L7-004). Narration and clips unchanged (l13 held for J2).\n'
+        '  the f(t) panel and through-line (VIS-L7-004). Narration line 13 re-rendered, and the card, caption and\n'
+        '  through-line scoped the same way: α > 0 when resistance damps the circuit; α = 0 is a lossless LC or a sinusoidal\n'
+        '  source; "passive" no longer carries α > 0 (PPR-AT-030-11, J2 = B). Clips 1-12 and 14-15 unchanged.\n'
         '  Changelog: v1.3.0 — REWORK AT-030')
 s = rep(s, '<meta name="version" content="v1.3.0">', '<meta name="version" content="v1.3.1">')
 s = rep(s, '<title>Lecture 7 · Inverse Laplace — Complex Poles v1.3.0</title>', '<title>Lecture 7 · Inverse Laplace — Complex Poles v1.3.1</title>')
@@ -112,6 +120,43 @@ s = rep(s, "const YT_MODEL = { A: 2, p: 2, alpha: 1, beta: 3, A1: -2, B1: 2 / 3 
         "const YT_MODEL = { A: 2, p: 2, alpha: 1, beta: 3, A1: -2, B1: 2 / 3 };\n"
         "const YT_ANSWER_FS = 14; // px: the Your-turn answer, one line at the size of the solution rows (VIS-L7-001)")
 
+# ═══ PPR-AT-030-11 (J2 = B): clip l13 re-rendered; spoken text, fallback duration, card, caption, through-line ═══
+def esc(t):
+    """The \\uXXXX spelling the BEATS table uses for every non-ASCII character."""
+    return ''.join(c if ord(c) < 128 else '\\u%04x' % ord(c) for c in t)
+
+
+m = re.search(r'(<script type="application/json" id="clip-data">)(.*?)(</script>)', s, re.S)
+clips = json.loads(m.group(2))
+assert list(clips) == ['pfe3_line%d.mp3' % i for i in range(1, 16)]
+old13 = base64.b64decode(clips['pfe3_line13.mp3'].split(',', 1)[1])
+assert hashlib.sha256(old13).hexdigest() == CLIP13_OLD_SHA, 'l13 in v1.3.0 is not the J1 render'
+new13 = open(CLIP13, 'rb').read()
+CLIP13_SHA = hashlib.sha256(new13).hexdigest()
+# rebuild the JSON with only the l13 value changed (same key order and separators)
+body = rep(m.group(2), json.dumps(clips['pfe3_line13.mp3']), json.dumps('data:audio/mpeg;base64,' + base64.b64encode(new13).decode()))
+s = s[:m.start(2)] + body + s[m.end(2):]
+clips2 = json.loads(re.search(r'<script type="application/json" id="clip-data">(.*?)</script>', s, re.S).group(1))
+assert [k for k in clips if clips[k] != clips2[k]] == ['pfe3_line13.mp3']  # clips 1-12 and 14-15 byte for byte
+L13_DUR = 15.456  # s, ffprobe of the re-rendered clip (fallback only; the schedule re-measures at load)
+s = rep(s, "9.096, 11.688, 11.04, 10.848, 9.696, 9.168, 11.52, 15.504],", "9.096, 11.688, 11.04, 10.848, 9.696, %s, 11.52, 15.504]," % L13_DUR)
+OLD13_TEXT = 'When alpha is positive, as it is for the poles of any passive circuit, a complex pair gives a decaying sinusoid: the underdamped response.'
+NEW13_TEXT = ('When alpha is positive — when resistance damps the circuit — a complex pair gives a decaying sinusoid: the '
+              'underdamped response. When alpha is zero — a lossless L-C circuit, or a sinusoidal source — it is a steady sinusoid.')
+s = rep(s, "        '" + OLD13_TEXT + "',", "        '" + NEW13_TEXT + "',")
+OLD_CAP = 'α > 0, as for the poles of any passive circuit: e⁻ᵅᵗ(cos βt, sin βt) decays — the underdamped response · α = 0: a steady sinusoid'
+NEW_CAP = ('α > 0 when resistance damps the circuit: e⁻ᵅᵗ(cos βt, sin βt) decays — the underdamped response · '
+           'α = 0 (a lossless LC or a sinusoidal source): a steady sinusoid')
+s = rep(s, "        '" + OLD_CAP + "',", "        '" + NEW_CAP + "',")  # LANG.caps[12]
+s = rep(s, "cap: '" + esc(OLD_CAP) + "' },", "cap: '" + esc(NEW_CAP) + "' },")  # BEATS 'through'
+s = rep(s, "a decaying sinusoid when α" + ' > ' + "0, as for the poles of any passive circuit. Then try one yourself.',",
+        "a decaying sinusoid when α" + ' > ' + "0 (resistance damps the circuit), a steady one when α" + ' = '
+        + "0 (a lossless LC or a sinusoidal source). Then try one yourself.',")
+s = rep(s, "        through: 'α > 0 (passive circuit): e⁻ᵅᵗ(cos βt, sin βt) decays',\n        throughSub: 'α = 0: a steady sinusoid · α sets decay, β ringing',",
+        "        through: 'α > 0 (resistance damps): e⁻ᵅᵗ(cos βt, sin βt) decays',\n"
+        "        throughSub: 'α = 0 (lossless LC, sinusoidal source): steady · α sets decay, β ringing',")
+assert 'passive circuit' not in s
+
 # ═══ CSP: recompute every inline script and style hash ═══
 heads = list(re.finditer(r'<script>(.*?)</script>', s, re.S))
 assert len(heads) == 3, len(heads)
@@ -125,3 +170,4 @@ open(DST, 'w', encoding='utf-8', newline='').write(s)
 print('wrote', DST, len(s.encode('utf-8')), 'B', hashlib.sha256(s.encode('utf-8')).hexdigest())
 print('script-src', script_src)
 print('style-src', style_src)
+print('clip l13', len(new13), 'B', CLIP13_SHA, L13_DUR, 's')
