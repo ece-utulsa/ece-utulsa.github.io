@@ -75,7 +75,7 @@
       <span class="badge b-ok">Code: merged to main</span>
       <span class="badge b-info">Control page v0.4.2</span>
       <span class="badge b-wait">Reviews: pending</span>
-      <span class="badge b-info">Status as of 18 Nov 2026</span>
+      <span class="badge b-info">Status as of 30 Nov 2026</span>
     </div>
   </header>
 
@@ -156,7 +156,7 @@
 cd turtlebot3-lab
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
-    <p>Developer tests: 105 pass (18 Nov 2026).</p>
+    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 144 pass with Phases 1 and 2 (30 Nov 2026, not yet merged).</p>
     <p>The control page opens at <code>http://localhost:8080/</code>. Press <strong>Ctrl+C</strong> in the PowerShell
       window to stop everything. Options: <code>--model waffle_pi</code>, <code>--arena maze</code> or
       <code>--arena open_field</code>.</p>
@@ -189,7 +189,21 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>Embedded-systems review of the safety layer; cybersecurity review of the robot connection</td><td>To do</td></tr>
       <tr><td>Confirm the robot model (Burger or Waffle Pi) and its ROS version</td><td>Waiting for the robot</td></tr>
       <tr><td>Install on the robot; first motion on a stand, wheels off the floor</td><td>Waiting for the robot</td></tr>
-      <tr><td>AI controller (trained model running on the robot)</td><td>Later; the controller framework is ready for it</td></tr>
+      <tr><td>AI controller (trained model running on the robot)</td><td>Planned: phases 5–6 of the roadmap below</td></tr>
+    </table>
+    <h3>Roadmap (agreed 30 Nov 2026)</h3>
+    <p>The lab serves both teaching and research: build and test in simulation, then load onto the robot.
+      Full plan: <a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/docs/roadmap.md">docs/roadmap.md</a>
+      (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/9">pull request #9</a>).</p>
+    <table>
+      <tr><th>Phase</th><th>What</th><th>Status</th></tr>
+      <tr><td>1</td><td><strong>Courses:</strong> a course-builder tab; courses saved as files; obstacles that are fixed, optional, appear mid-run or shift slightly each run; labelled goal pads</td><td>Built, in review (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/10">#10</a>)</td></tr>
+      <tr><td>2</td><td><strong>Run data:</strong> one folder per run, a Compare runs page, starter scripts for MATLAB, Python and Excel</td><td>Built, in review (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/11">#11</a>)</td></tr>
+      <tr><td>3</td><td><strong>Missions:</strong> several goals (ordered, any order, return home, keep-out zones)</td><td>To do</td></tr>
+      <tr><td>4</td><td><strong>Faults:</strong> weak or dead motor, friction, LiDAR blind spots and noise, sensor loss (simulator first, robot later)</td><td>To do</td></tr>
+      <tr><td>5</td><td><strong>Reinforcement learning:</strong> training on the laptop; AI sets the target, PID tracks it</td><td>To do</td></tr>
+      <tr><td>6</td><td><strong>AI tunes PID gains</strong> when faults occur; comparisons of PID, AI and hybrids</td><td>To do</td></tr>
+      <tr><td>Robot</td><td>The trained AI running onboard the robot, through the same safety layer</td><td>After the first robot session</td></tr>
     </table>
   </section>
 
