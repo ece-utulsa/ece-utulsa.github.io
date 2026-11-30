@@ -156,7 +156,7 @@
 cd turtlebot3-lab
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
-    <p>Developer tests: 105 pass (18 Nov 2026).</p>
+    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 144 pass with Phases 1 and 2 (30 Nov 2026, not yet merged).</p>
     <p>The control page opens at <code>http://localhost:8080/</code>. Press <strong>Ctrl+C</strong> in the PowerShell
       window to stop everything. Options: <code>--model waffle_pi</code>, <code>--arena maze</code> or
       <code>--arena open_field</code>.</p>
@@ -197,8 +197,8 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/9">pull request #9</a>).</p>
     <table>
       <tr><th>Phase</th><th>What</th><th>Status</th></tr>
-      <tr><td>1</td><td><strong>Courses:</strong> a course-builder tab; courses saved as files; obstacles that are fixed, optional, appear mid-run or shift slightly each run; labelled goal pads</td><td>In progress</td></tr>
-      <tr><td>2</td><td><strong>Run data:</strong> one folder per run, a Compare runs page, starter scripts for MATLAB, Python and Excel</td><td>To do</td></tr>
+      <tr><td>1</td><td><strong>Courses:</strong> a course-builder tab; courses saved as files; obstacles that are fixed, optional, appear mid-run or shift slightly each run; labelled goal pads</td><td>Built, in review (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/10">#10</a>)</td></tr>
+      <tr><td>2</td><td><strong>Run data:</strong> one folder per run, a Compare runs page, starter scripts for MATLAB, Python and Excel</td><td>Built, in review (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/11">#11</a>)</td></tr>
       <tr><td>3</td><td><strong>Missions:</strong> several goals (ordered, any order, return home, keep-out zones)</td><td>To do</td></tr>
       <tr><td>4</td><td><strong>Faults:</strong> weak or dead motor, friction, LiDAR blind spots and noise, sensor loss (simulator first, robot later)</td><td>To do</td></tr>
       <tr><td>5</td><td><strong>Reinforcement learning:</strong> training on the laptop; AI sets the target, PID tracks it</td><td>To do</td></tr>
