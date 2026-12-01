@@ -72,12 +72,34 @@
     <div class="badges">
       <span class="badge b-ok">Simulated robot: working</span>
       <span class="badge b-wait">Real robot: not yet connected</span>
-      <span class="badge b-ok">Code: merged to main</span>
-      <span class="badge b-info">Control page v0.4.2</span>
+      <span class="badge b-ok">Core: merged to main</span>
+      <span class="badge b-wait">Phases 1–3: built, in review</span>
+      <span class="badge b-info">Control page v0.7.0</span>
       <span class="badge b-wait">Reviews: pending</span>
-      <span class="badge b-info">Status as of 30 Nov 2026</span>
+      <span class="badge b-info">Status as of 1 Dec 2026</span>
     </div>
   </header>
+
+  <section class="card">
+    <h2>Progress demonstration, Wednesday 2 December 2026, 2 PM</h2>
+    <p>New features are paused at Phase 3 until after the meeting. The demonstration runs on the instructor's laptop
+      against the simulated robot. A written walkthrough lets visitors follow along in the code and check each claim
+      themselves: <a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/claude/demo-walkthrough/docs/demo_walkthrough.md"><b>Demo walkthrough</b></a> (ten stations, with screenshots, file and line links, and the
+      test that proves each point; <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/14">pull request #14</a>).</p>
+    <table>
+      <tr><th>Station</th><th>What you see for yourself</th></tr>
+      <tr><td>Safety layer</td><td>A controller asks for 0.3 m/s; the safety layer sends 0.10 m/s and says why.</td></tr>
+      <tr><td>Broken controller</td><td>A controller that hangs on purpose is stopped within 0.5 s and replaced by <code>idle</code>.</td></tr>
+      <tr><td>Courses</td><td>Obstacles that are sometimes there, appear mid-run, or shift a little each run.</td></tr>
+      <tr><td>Missions</td><td>Several pads in order, scored from where the robot believes it is and where it really is.</td></tr>
+      <tr><td>Compare runs</td><td>A short mission completes; a long one fails because odometry drifts, which is why position correction (Phase 3b) is next.</td></tr>
+      <tr><td>Path to the robot</td><td>The deploy script's dry run; the robot-side programs are written and wait for the robot.</td></tr>
+    </table>
+    <p><strong>Trying it on another computer:</strong> a 0.5&nbsp;MB demo kit (zip) runs on any Windows computer with Python
+      3.10 or newer: unzip it and double-click <code>START_LAB.cmd</code> (macOS/Linux: <code>./setup.sh</code>, then
+      <code>./run_mock.sh</code>). No ROS, robot, MATLAB or Git needed, and nothing is reachable from the internet. The code is
+      private, so the kit is shared only with the instructor's agreement.</p>
+  </section>
 
   <section class="card">
     <h2>Where it runs</h2>
@@ -142,6 +164,16 @@
       <li>Three simulated arenas (room, maze, open field) with goal pads; a Burger or Waffle Pi robot.</li>
       <li>Repeatable experiments faster than real time from the command line, with CSV logs for analysis.</li>
     </ul>
+    <h3>Courses, run data and missions (Phases 1–3, built 30 Nov 2026, in review)</h3>
+    <ul>
+      <li><strong>Course builder</strong> in its own browser tab: walls, boxes, pillars, labelled goal pads and a start pose, saved
+        as plain-text course files. Any obstacle can be optional, appear during the run, or shift slightly each run; a
+        <em>variation</em> number makes a course repeatable.</li>
+      <li><strong>Run records:</strong> every race, timed run and command-line run is saved as a folder of CSV and JSON files.
+        A <strong>Compare runs</strong> page shows up to four runs side by side; starter scripts for MATLAB, Python and Excel.</li>
+      <li><strong>Missions:</strong> several pads in order, in any order or on patrol, with waits and keep-out zones, scored
+        from the robot's own estimate and from the true position.</li>
+    </ul>
     <h3>Honest limits of the simulator</h3>
     <p>The simulated robot is a simple 2-D model: acceleration limits, LiDAR with noise, wheel-encoder and IMU
       odometry that drifts. It does not model motor current, floor slip, sensor dropouts, Wi-Fi delay or the camera.
@@ -156,7 +188,7 @@
 cd turtlebot3-lab
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
-    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 144 pass with Phases 1 and 2 (30 Nov 2026, not yet merged).</p>
+    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 161 pass with Phases 1–3 and the demo material (1 Dec 2026, not yet merged).</p>
     <p>The control page opens at <code>http://localhost:8080/</code>. Press <strong>Ctrl+C</strong> in the PowerShell
       window to stop everything. Options: <code>--model waffle_pi</code>, <code>--arena maze</code> or
       <code>--arena open_field</code>.</p>
@@ -169,11 +201,12 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
 
   <section class="card">
     <h2>Links</h2>
-    <p><a href="TurtleBot3_Status_and_How_To_Use.html"><b>Status briefing (slides, 18 Nov 2026)</b></a>: where the project stands and how to use it. Arrow keys to move, N for notes.</p>
+    <p><a href="TurtleBot3_Status_and_How_To_Use.html"><b>Status briefing (slides, updated 1 Dec 2026)</b></a>: where the project stands and how to use it. Arrow keys to move, N for notes.</p>
     <p>The links below open on GitHub and need membership of the <code>ece-utulsa</code> organization.</p>
     <ul class="links">
       <li><a href="https://github.com/ece-utulsa/turtlebot3-lab">Repository<span>ece-utulsa/turtlebot3-lab</span></a></li>
       <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/1">Session handoff<span>Pull request #1 (merged): decisions, tests, open questions</span></a></li>
+      <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/claude/demo-walkthrough/docs/demo_walkthrough.md">Demo walkthrough<span>Ten stations through the code, for the 2 Dec meeting</span></a></li>
       <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/README.md">README<span>Start, use, stop, recover, write a controller</span></a></li>
       <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/docs/mock_model.md">What the simulator models<span>And what it does not</span></a></li>
       <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/templates/my_controller.py">Controller template<span>Starting point for a new controller</span></a></li>
@@ -185,8 +218,9 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
     <h2>Next</h2>
     <table>
       <tr><th>Step</th><th>Status</th></tr>
+      <tr><td>Progress demonstration (walkthrough above)</td><td>Wednesday 2 Dec 2026, 2 PM</td></tr>
       <tr><td>Hands-on check of the simulated robot by the instructor</td><td>To do</td></tr>
-      <tr><td>Embedded-systems review of the safety layer; cybersecurity review of the robot connection</td><td>To do</td></tr>
+      <tr><td>Embedded-systems review of the safety layer; cybersecurity review of the robot connection and of the new course, run and mission pages</td><td>Cybersecurity requested 30 Nov; embedded-systems to do</td></tr>
       <tr><td>Confirm the robot model (Burger or Waffle Pi) and its ROS version</td><td>Waiting for the robot</td></tr>
       <tr><td>Install on the robot; first motion on a stand, wheels off the floor</td><td>Waiting for the robot</td></tr>
       <tr><td>AI controller (trained model running on the robot)</td><td>Planned: phases 5–6 of the roadmap below</td></tr>
@@ -199,7 +233,8 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><th>Phase</th><th>What</th><th>Status</th></tr>
       <tr><td>1</td><td><strong>Courses:</strong> a course-builder tab; courses saved as files; obstacles that are fixed, optional, appear mid-run or shift slightly each run; labelled goal pads</td><td>Built, in review (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/10">#10</a>)</td></tr>
       <tr><td>2</td><td><strong>Run data:</strong> one folder per run, a Compare runs page, starter scripts for MATLAB, Python and Excel</td><td>Built, in review (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/11">#11</a>)</td></tr>
-      <tr><td>3</td><td><strong>Missions:</strong> several goals (ordered, any order, return home, keep-out zones)</td><td>To do</td></tr>
+      <tr><td>3</td><td><strong>Missions:</strong> several goals (ordered, any order, return home, keep-out zones)</td><td>Built, in review (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/12">#12</a>)</td></tr>
+      <tr><td>3b</td><td><strong>Position correction:</strong> re-zero at a known pad, then match LiDAR scans to the course map, so long missions do not fail from drift</td><td>Next, after the 2 Dec meeting (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/13">#13</a>)</td></tr>
       <tr><td>4</td><td><strong>Faults:</strong> weak or dead motor, friction, LiDAR blind spots and noise, sensor loss (simulator first, robot later)</td><td>To do</td></tr>
       <tr><td>5</td><td><strong>Reinforcement learning:</strong> training on the laptop; AI sets the target, PID tracks it</td><td>To do</td></tr>
       <tr><td>6</td><td><strong>AI tunes PID gains</strong> when faults occur; comparisons of PID, AI and hybrids</td><td>To do</td></tr>
