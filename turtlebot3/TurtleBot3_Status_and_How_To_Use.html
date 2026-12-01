@@ -60,9 +60,9 @@ body:hover #bar{opacity:1}
 <h1>Where we are,<br>and how to use it</h1>
 <p class="lede">A simulated TurtleBot3, a browser control page, a safety layer and swappable controllers are built and tested. The real robot is not connected yet.</p>
 <div class="row" style="gap:16px;flex-wrap:wrap">
-<span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">161 / 161 TESTS PASS</span><span class="chip c-wait">PHASES 1–3: IN REVIEW</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT YET</span>
+<span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">161 / 161 TESTS PASS</span><span class="chip c-ok">PHASES 1–3: MERGED</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT YET</span>
 </div>
-<p class="small">Updated 1 December 2026 (first issued 18 November) · control page v0.7.0 · repository ece-utulsa/turtlebot3-lab, branch claude/demo-walkthrough</p>
+<p class="small">Updated 1 December 2026 (first issued 18 November) · control page v0.7.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
 </section></div>
 
 <!-- 2 Answers -->
@@ -87,9 +87,9 @@ body:hover #bar{opacity:1}
 <div class="col" style="flex:1.05">
 <table class="t" style="font-size:25px">
 <tr><th>Phase</th><th>What</th><th style="width:22%">Status</th></tr>
-<tr data-build-in="rise order 1"><td><b>1</b></td><td>Course builder; obstacles that are optional, appear mid-run or shift each run</td><td><span class="chip c-wait">IN REVIEW</span></td></tr>
-<tr data-build-in="rise order 1"><td><b>2</b></td><td>Every run saved as CSV and JSON; Compare runs page; MATLAB, Python, Excel starters</td><td><span class="chip c-wait">IN REVIEW</span></td></tr>
-<tr data-build-in="rise order 1"><td><b>3</b></td><td>Missions: several pads, waits, keep-out zones, scored two ways</td><td><span class="chip c-wait">IN REVIEW</span></td></tr>
+<tr data-build-in="rise order 1"><td><b>1</b></td><td>Course builder; obstacles that are optional, appear mid-run or shift each run</td><td><span class="chip c-ok">MERGED</span></td></tr>
+<tr data-build-in="rise order 1"><td><b>2</b></td><td>Every run saved as CSV and JSON; Compare runs page; MATLAB, Python, Excel starters</td><td><span class="chip c-ok">MERGED</span></td></tr>
+<tr data-build-in="rise order 1"><td><b>3</b></td><td>Missions: several pads, waits, keep-out zones, scored two ways</td><td><span class="chip c-ok">MERGED</span></td></tr>
 <tr data-build-in="rise order 2"><td><b>3b</b></td><td>Position correction, so long missions do not fail from drift</td><td><span class="chip c-no">NEXT</span></td></tr>
 </table>
 <p class="mid" data-build-in="rise order 3"><b>Demo, Wed 2 Dec, 2 PM:</b> a ten-station walkthrough through the code (<code>docs/demo_walkthrough.md</code>), and a 0.5 MB zip that runs on any computer with Python.</p>
@@ -337,7 +337,7 @@ def step(s):               <span class="c"># 10 times a second</span>
 const NOTES=[
 "This briefing answers three questions: what has been built, whether there is a place to test it, and whether it can be sent to the robot. Short version: the code is built and tested against a simulated robot, it can be packaged for the robot, and the real robot has not been connected yet.",
 "Four questions, four answers. The code exists and is merged. The test environment is a simulated TurtleBot3 Burger that runs on the laptop, plus a race mode that runs controllers faster than real time. The deploy script works but only does a dry run. The robot-side programs are written and wait for the robot. I re-ran all 161 tests on 1 December and they passed.",
-"New since the first briefing: three phases of the roadmap are built and waiting for review. Courses can now be built in the browser, with obstacles that change from run to run. Every run is saved as data files that open in MATLAB, Python or Excel, and a Compare runs page puts runs side by side. Missions send the robot to several pads in turn. The picture shows why the next phase matters: a short mission completes, but on a long one the robot's own position estimate drifts about half a metre and it misses pads. For the meeting on 2 December there is a walkthrough document that takes visitors through the code station by station, and a small zip that runs the simulator on anyone's computer.",
+"New since the first briefing: three phases of the roadmap are built, tested and merged into the main code (1 December). Courses can now be built in the browser, with obstacles that change from run to run. Every run is saved as data files that open in MATLAB, Python or Excel, and a Compare runs page puts runs side by side. Missions send the robot to several pads in turn. The picture shows why the next phase matters: a short mission completes, but on a long one the robot's own position estimate drifts about half a metre and it misses pads. For the meeting on 2 December there is a walkthrough document that takes visitors through the code station by station, and a small zip that runs the simulator on anyone's computer.",
 "Three places hold three different things. GitHub holds the code, Dropbox holds the team paperwork that Director uses, and the laptop holds a working copy of the code. Git keeps the laptop and GitHub in step. A pull request is a proposed change that waits for review before it joins the main copy.",
 "Most of the confusion came from here. Online Claude runs on a cloud computer. It can write code, run tests, run the simulator and make screenshots, but it cannot see devices on your local Wi-Fi, so it cannot reach the robot. Laptop Claude runs on your PC and can reach the robot. Several of my earlier messages assumed the laptop when you were online. The proposal: stay online until robot day.",
 "Data flows left to right. The page sends your drive commands and choices. The controller host runs one controller, which only asks for a speed. The safety layer is the only program allowed to command the wheels, and it applies the limits. Sensor data flows back to everything. rosbridge carries ROS messages as text over a web socket, which is why a plain web page can talk to the robot.",
