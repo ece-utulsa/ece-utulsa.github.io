@@ -60,9 +60,9 @@ body:hover #bar{opacity:1}
 <h1>Where we are,<br>and how to use it</h1>
 <p class="lede">A simulated TurtleBot3, a browser control page, a safety layer and swappable controllers are built and tested. The real robot is not connected yet.</p>
 <div class="row" style="gap:16px;flex-wrap:wrap">
-<span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">161 / 161 TESTS PASS</span><span class="chip c-ok">PHASES 1–3: MERGED</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT YET</span>
+<span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">184 / 184 TESTS PASS</span><span class="chip c-ok">PHASES 1–3 + 3B: MERGED</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT YET</span>
 </div>
-<p class="small">Updated 1 December 2026 (first issued 18 November) · control page v0.7.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
+<p class="small">Updated 1 December 2026 (first issued 18 November) · control page v0.8.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
 </section></div>
 
 <!-- 2 Answers -->
@@ -72,7 +72,7 @@ body:hover #bar{opacity:1}
 <table class="t">
 <tr><th style="width:30%">Question</th><th>Answer</th><th style="width:14%">Status</th></tr>
 <tr data-build-in="rise order 1"><td><b>Is there working code?</b></td><td>Yes. Mock robot, control page, safety layer, 7 controllers and a deploy script, merged to <code>main</code>.</td><td><span class="chip c-ok">DONE</span></td></tr>
-<tr data-build-in="rise order 2"><td><b>Is there an environment to test the robot code?</b></td><td>Yes. A simulated TurtleBot3 Burger runs on the laptop, plus faster-than-real-time race runs. All 161 automatic tests pass (1 Dec).</td><td><span class="chip c-ok">WORKING</span></td></tr>
+<tr data-build-in="rise order 2"><td><b>Is there an environment to test the robot code?</b></td><td>Yes. A simulated TurtleBot3 Burger runs on the laptop, plus faster-than-real-time race runs. All 184 automatic tests pass (1 Dec).</td><td><span class="chip c-ok">WORKING</span></td></tr>
 <tr data-build-in="rise order 3"><td><b>Can we download the system to the TurtleBot?</b></td><td>The script is written and does a dry run: it checks, packages and prints the copy commands. Real copying is switched off until the robot is on the Wi-Fi.</td><td><span class="chip c-off">READY, OFF</span></td></tr>
 <tr data-build-in="rise order 4"><td><b>Has it run on the real robot?</b></td><td>No. The programs that will run on the robot's Raspberry Pi (ROS 2) are written but untested.</td><td><span class="chip c-no">WAITING</span></td></tr>
 </table>
@@ -90,7 +90,7 @@ body:hover #bar{opacity:1}
 <tr data-build-in="rise order 1"><td><b>1</b></td><td>Course builder; obstacles that are optional, appear mid-run or shift each run</td><td><span class="chip c-ok">MERGED</span></td></tr>
 <tr data-build-in="rise order 1"><td><b>2</b></td><td>Every run saved as CSV and JSON; Compare runs page; MATLAB, Python, Excel starters</td><td><span class="chip c-ok">MERGED</span></td></tr>
 <tr data-build-in="rise order 1"><td><b>3</b></td><td>Missions: several pads, waits, keep-out zones, scored two ways</td><td><span class="chip c-ok">MERGED</span></td></tr>
-<tr data-build-in="rise order 2"><td><b>3b</b></td><td>Position correction, so long missions do not fail from drift</td><td><span class="chip c-no">NEXT</span></td></tr>
+<tr data-build-in="rise order 2"><td><b>3b</b></td><td>LiDAR map matching: long missions now complete; position within 1 cm</td><td><span class="chip c-ok">MERGED</span></td></tr>
 </table>
 <p class="mid" data-build-in="rise order 3"><b>Demo, Wed 2 Dec, 2 PM:</b> a ten-station walkthrough through the code (<code>docs/demo_walkthrough.md</code>), and a 0.5 MB zip that runs on any computer with Python.</p>
 </div>
@@ -99,7 +99,7 @@ body:hover #bar{opacity:1}
 <p class="small">Real screenshot, 1 Dec 2026. Orange: short mission, complete in 82 s. Blue: long mission, out of time at 300 s, because the position estimate had drifted about 0.5 m.</p>
 </div>
 </div>
-<p class="foot">Source: turtlebot3-lab pull requests #10, #11, #12 and #14; runs made 1 Dec 2026</p>
+<p class="foot">Source: turtlebot3-lab pull requests #10, #11, #12, #14, #16 and #17; runs made 1 Dec 2026</p>
 </section></div>
 
 <!-- 3 Where things live -->
@@ -223,7 +223,7 @@ body:hover #bar{opacity:1}
 <p class="kick">The test environment</p>
 <h2>Three ways to test, all without the robot</h2>
 <div class="row" style="align-items:stretch">
-<div class="card" style="flex:1"><span class="chip c-ok" style="align-self:flex-start">LEVEL 1</span><h3>Automatic tests</h3><p class="mid">161 checks of the safety rules, simulator, controllers, switching, crashes and a full run over the network. About 15 seconds.</p><pre style="font-size:20px">.\.venv\Scripts\python.exe -m pytest</pre></div>
+<div class="card" style="flex:1"><span class="chip c-ok" style="align-self:flex-start">LEVEL 1</span><h3>Automatic tests</h3><p class="mid">184 checks of the safety rules, simulator, controllers, switching, crashes and a full run over the network. About 15 seconds.</p><pre style="font-size:20px">.\.venv\Scripts\python.exe -m pytest</pre></div>
 <div class="card" style="flex:1"><span class="chip c-ok" style="align-self:flex-start">LEVEL 2</span><h3>Simulator + page</h3><p class="mid">Drive, switch controllers, set goals and watch the safety layer step in. <b>Timed run</b> scores a controller; <b>Bench</b> is a 2-channel scope with CSV recording.</p></div>
 <div class="card" style="flex:1"><span class="chip c-ok" style="align-self:flex-start">LEVEL 3</span><h3>Race</h3><p class="mid">Several controllers on the same arena on a simulated clock, about 40 times real time, with the same result every run.</p></div>
 </div>
@@ -336,8 +336,8 @@ def step(s):               <span class="c"># 10 times a second</span>
 <script>
 const NOTES=[
 "This briefing answers three questions: what has been built, whether there is a place to test it, and whether it can be sent to the robot. Short version: the code is built and tested against a simulated robot, it can be packaged for the robot, and the real robot has not been connected yet.",
-"Four questions, four answers. The code exists and is merged. The test environment is a simulated TurtleBot3 Burger that runs on the laptop, plus a race mode that runs controllers faster than real time. The deploy script works but only does a dry run. The robot-side programs are written and wait for the robot. I re-ran all 161 tests on 1 December and they passed.",
-"New since the first briefing: three phases of the roadmap are built, tested and merged into the main code (1 December). Courses can now be built in the browser, with obstacles that change from run to run. Every run is saved as data files that open in MATLAB, Python or Excel, and a Compare runs page puts runs side by side. Missions send the robot to several pads in turn. The picture shows why the next phase matters: a short mission completes, but on a long one the robot's own position estimate drifts about half a metre and it misses pads. For the meeting on 2 December there is a walkthrough document that takes visitors through the code station by station, and a small zip that runs the simulator on anyone's computer.",
+"Four questions, four answers. The code exists and is merged. The test environment is a simulated TurtleBot3 Burger that runs on the laptop, plus a race mode that runs controllers faster than real time. The deploy script works but only does a dry run. The robot-side programs are written and wait for the robot. I re-ran all 184 tests on 1 December and they passed.",
+"New since the first briefing: three phases of the roadmap are built, tested and merged into the main code (1 December). Courses can now be built in the browser, with obstacles that change from run to run. Every run is saved as data files that open in MATLAB, Python or Excel, and a Compare runs page puts runs side by side. Missions send the robot to several pads in turn. The picture shows why phase 3b mattered: a short mission completes, but on a long one the robot's own position estimate drifts about half a metre and it misses pads. Phase 3b, now merged, fixes this by lining each LiDAR scan up with the known room: the same long mission completes and the estimate stays within a centimetre. For the meeting on 2 December there is a walkthrough document that takes visitors through the code station by station, and a small zip that runs the simulator on anyone's computer.",
 "Three places hold three different things. GitHub holds the code, Dropbox holds the team paperwork that Director uses, and the laptop holds a working copy of the code. Git keeps the laptop and GitHub in step. A pull request is a proposed change that waits for review before it joins the main copy.",
 "Most of the confusion came from here. Online Claude runs on a cloud computer. It can write code, run tests, run the simulator and make screenshots, but it cannot see devices on your local Wi-Fi, so it cannot reach the robot. Laptop Claude runs on your PC and can reach the robot. Several of my earlier messages assumed the laptop when you were online. The proposal: stay online until robot day.",
 "Data flows left to right. The page sends your drive commands and choices. The controller host runs one controller, which only asks for a speed. The safety layer is the only program allowed to command the wheels, and it applies the limits. Sensor data flows back to everything. rosbridge carries ROS messages as text over a web socket, which is why a plain web page can talk to the robot.",
@@ -345,7 +345,7 @@ const NOTES=[
 "E-STOP latches. Once pressed, the safety layer sends zero speed until someone clears it, whatever the controller asks. After clearing, the robot waits for a fresh command. This is the first thing we test on the real robot, with the wheels off the floor. New: a Pause button, or the P key, freezes the simulated world so you can look at the map and the controller's reasoning, and Resume carries on from the same moment. Pause is simulator-only and is not a safety stop; on the robot, E-STOP is the way to stop.",
 "This answers the question about the tilted map. Odometry is the robot's own estimate of where it is. The simulated gyro has a small bias, so the heading estimate turns about 3.4 degrees a minute, and everything drawn from it rotates with it. The robot itself is fine: the controllers steer from LiDAR distances. Realign odometry, in the simulator only, puts the estimate back on the true position and clears the smeared map. On robot day we measure the real gyro drift.",
 "These are the only commands needed. Open PowerShell in the folder, pull the latest code, run setup once, then run_mock each time. The browser opens on its own. In the Tune box, a changed value takes effect when you press Enter; an amber box means it is not in use yet. Ctrl+C in the PowerShell window stops everything. Easier still: make_shortcut puts a TurtleBot3 Lab icon on the desktop once; double-clicking it gets the latest code and starts the simulator. If it cannot update, for example with no internet, it says why and starts with the code already on the laptop. The ExecutionPolicy Bypass part lets that one script run without changing any Windows setting.",
-"Three levels of testing, none of which need the robot. Level 1 is the automatic tests, 161 of them as of 1 December. Level 2 is the simulator with the page, including scored timed runs and a scope. Level 3 races controllers on a simulated clock: here goal_seek reached the goal in 33.6 seconds, and the other two ran out of time because they are not designed to seek a goal.",
+"Three levels of testing, none of which need the robot. Level 1 is the automatic tests, 184 of them as of 1 December. Level 2 is the simulator with the page, including scored timed runs and a scope. Level 3 races controllers on a simulated clock: here goal_seek reached the goal in 33.6 seconds, and the other two ran out of time because they are not designed to seek a goal.",
 "This is what a student writes. Three settings at the top and a step function that returns forward speed and turn rate. The controller never touches the wheels directly, so a student mistake cannot get past the safety layer. A crash or a hang just stops the robot and switches to idle.",
 "Downloading means this script. It tests, checks, packages with a manifest of versions and fingerprints, then copies to the Pi over SSH. The copying step is switched off in the code until robot day, so today it prints what it would do. The output here is from today's run.",
 "Robot day happens on the laptop, on the robot's Wi-Fi. Step 1 only looks and reports. Nothing changes on the robot until you approve it and the SD card is backed up. First motion happens on a stand. The full checklist is in the repository.",
