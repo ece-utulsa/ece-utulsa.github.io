@@ -64,7 +64,8 @@ const DIV_NAME = { ideal: 'Ideal equal-split (lossless)', wilkinson: 'Wilkinson 
 const DIV_SHORT = { ideal: 'Ideal', wilkinson: 'Wilkinson', resistive: 'Resistive', tee: 'T-junction' };
 const DIV_NOTE = {
   ideal: 'Input matched, lossless. Outputs are not isolated and not individually matched.',
-  wilkinson: 'Matched, outputs isolated. The resistor absorbs only the difference (odd mode) of the branches\' returning waves: nothing if alike, power if they differ.',
+  // true at every split (PPR-RFC-023): the power it absorbs is α(1 − α)·|Γ_A − Γ_B|² of the incident power, α the split
+  wilkinson: 'Matched, outputs isolated. The resistor absorbs nothing when both branches reflect with the same Γ, and power when their Γ differ.',
   resistive: 'Matched at all ports but lossy: each output is 6 dB below the input. Equal split only.',
   tee: 'Reactive junction of three Z_0 lines: lossless and reciprocal but not matched (S11 = −1/3). Equal split only.' };
 const EQUAL_SPLIT = 50, SPLIT_MIN = 1, SPLIT_MAX = 99;   // divider split into branch A (%)
@@ -125,8 +126,11 @@ const BAND_REL_TEXT = 'one part in 10' + String(Math.round(-Math.log10(BAND_REL_
 // said on a plot, in its frame, when the circuit has no finite steady state at every frequency drawn, or at some (VIS-RFC-010, -011)
 const NO_TRACE = { all: 'No finite steady state: nothing drawn', some: 'No finite steady state at some frequencies: not drawn there' };
 // that notice's place and background (CQ-RFC-028, VIS-RFC-014): its centre fr of the frame's height below the frame's top;
-// it is drawn on a clear box (the page colour) padX, padY design units larger than its text, over the marker and traces
-const NOTICE = { fr: 0.25, padX: 8, padY: 4 };
+// it is drawn on a clear box (the page colour) padX, padY design units larger than its text, over the marker and traces.
+// With some values drawn (VIS-RFC-018) the box must cover no trace: further heights alt (fractions of the frame's height)
+// and places xs across the free width (0.5 centred, 0 left, 1 right) are tried in order, inset design units inside the
+// frame, keeping clear design units (besides half the trace's stroke) from every trace
+const NOTICE = { fr: 0.25, padX: 8, padY: 4, alt: [0.1, 0.4, 0.55, 0.7, 0.85], xs: [0.5, 0, 1], inset: 4, clear: 2 };
 // stroke-dasharray patterns (CQ-RFC-019): a spectrum's leader to the wire, the marker line in a spectrum, series B in the
 // response plot and its legend swatch, branch B in the chain plot and its legend swatch, the chain plot's stage gridlines
 const DASH_C = { leader: '3 4', miniMark: '4 3', seriesB: '9 6', seriesBLeg: '6 4', branchB: '2 5', branchBLeg: '2 4', grid: '2 4' };
@@ -551,19 +555,48 @@ function drawPlot(G, sw, y0){
     P.xFr.map(t => mutedTxt(x0 + (x1 - x0) * t, yb + P.xLab, fText(K.f1 + (K.f2 - K.f1) * t), { anchor: t === 0 ? 'start' : t === 1 ? 'end' : 'middle' })),
     series.map(([, col, v, q, dash]) => seriesEls(dbList(v).map((d, i) => [xs(i), d]), ax, { stroke: col, 'stroke-width': P.curveSw, 'stroke-dasharray': dash ? DASH_C.seriesB : null, 'data-q': q })),
     el('line', { x1: xm, y1: yt, x2: xm, y2: yb, stroke: 'var(--txt)', 'stroke-width': P.markSw, 'stroke-dasharray': P.mkDash, class: 'marker', 'data-q': 'marker', 'data-v': K.fm }),
-    noTrace([].concat(...series.map(x => x[2])), x0, x1, yt, yb),
+    noTrace([].concat(...series.map(x => x[2])), x0, x1, yt, yb, series.map(x => tracePts(dbList(x[2]).map((d, i) => [xs(i), d]), ax)), P.curveSw),
     el('rect', { x: x0, y: yt, width: x1 - x0, height: yb - yt, fill: 'none', 'pointer-events': 'all', 'data-plot': 1, class: 'plothit', 'aria-hidden': 'true' })];
 }
-/* The words in a plot's frame (centred, NOTICE.fr of the way down) when some or all of its values vals have no finite
-   steady state (NaN, DEFECT-RFC-012): a plot that draws nothing says why on itself (VIS-RFC-011), on a clear box drawn
-   after the marker and the traces so no stroke crosses the words (VIS-RFC-014); null when every value is defined. */
-function noTrace(vals, x0, x1, yt, yb){
+// A drawn trace's points: [x, dB] pairs on axis ax → [x, y] (design units), null where the trace breaks (no value).
+const tracePts = (pts, ax) => pts.map(([x, d]) => (d === null || d === undefined || Number.isNaN(d) ? null : [x, ax.yDb(d)]));
+// Whether the segment (ax, ay)–(bx, by) meets the rectangle [l, r] × [t, b] (Liang–Barsky clipping of the segment).
+function segHitsRect(ax, ay, bx, by, l, r, t, b){
+  const dx = bx - ax, dy = by - ay; let u0 = 0, u1 = 1;
+  for(const [p, q] of [[-dx, ax - l], [dx, r - ax], [-dy, ay - t], [dy, b - ay]]){
+    if(p === 0){ if(q < 0) return false; continue; }
+    const u = q / p;
+    if(p < 0){ if(u > u1) return false; u0 = Math.max(u0, u); } else { if(u < u0) return false; u1 = Math.min(u1, u); }
+  }
+  return true;
+}
+// How many drawn segments of traces (lists of [x, y] points, null at a break) meet the rectangle { l, r, t, b }.
+function traceHits(traces, q){
+  let n = 0;
+  for(const p of traces) for(let i = 1; i < p.length; i++) if(p[i - 1] && p[i] && segHitsRect(p[i - 1][0], p[i - 1][1], p[i][0], p[i][1], q.l, q.r, q.t, q.b)) n++;
+  return n;
+}
+/* The words in a plot's frame when some or all of its values vals have no finite steady state (NaN, DEFECT-RFC-012): a
+   plot that draws nothing says why on itself (VIS-RFC-011), on a clear box drawn after the marker and the traces so no
+   stroke crosses the words (VIS-RFC-014); null when every value is defined. Nothing drawn: centred, NOTICE.fr of the way
+   down. Some values drawn: the first place of NOTICE (fr, then alt; centred, left, right) where the box, widened by half
+   the stroke sw and NOTICE.clear, meets no segment of traces (lists of [x, y], null at a break), so it hides no data
+   (VIS-RFC-018); if no place is free, the one meeting the fewest segments. */
+function noTrace(vals, x0, x1, yt, yb, traces, sw){
   const nan = vals.filter(v => Number.isNaN(v)).length;
   if(!nan) return null;
-  const s = nan === vals.length ? NO_TRACE.all : NO_TRACE.some, x = (x0 + x1) / 2, y = yt + (yb - yt) * NOTICE.fr;
+  const all = nan === vals.length, s = all ? NO_TRACE.all : NO_TRACE.some;
   const w = textW(s, FS.small) + 2 * NOTICE.padX, ht = fsz(FS.small) + 2 * NOTICE.padY;   // the clear box's size
-  return el('g', { class: 'notice' }, el('rect', { x: x - w / 2, y: y - ht / 2, width: w, height: ht, fill: 'var(--bg)', class: 'noticebg' }),
-    txt(x, y, s, { anchor: 'middle', size: FS.small, cls: 'notrace', fill: 'var(--txt)' }));
+  // the box's centre at place fx across the free width and height fy down the frame
+  const at = (fx, fy) => ({ x: x0 + NOTICE.inset + w / 2 + (x1 - x0 - 2 * NOTICE.inset - w) * fx, y: yt + (yb - yt) * fy });
+  let best = at(NOTICE.xs[0], NOTICE.fr);
+  if(!all){ const m = sw / 2 + NOTICE.clear; let fewest = Infinity;
+    for(const c of [NOTICE.fr, ...NOTICE.alt].flatMap(fy => NOTICE.xs.map(fx => at(fx, fy)))){
+      const n = traceHits(traces, { l: c.x - w / 2 - m, r: c.x + w / 2 + m, t: c.y - ht / 2 - m, b: c.y + ht / 2 + m });
+      if(n < fewest){ fewest = n; best = c; }
+      if(!n) break; } }
+  return el('g', { class: 'notice' }, el('rect', { x: best.x - w / 2, y: best.y - ht / 2, width: w, height: ht, fill: 'var(--bg)', class: 'noticebg' }),
+    txt(best.x, best.y, s, { anchor: 'middle', size: FS.small, cls: 'notrace', fill: 'var(--txt)' }));
 }
 // The divider's symbol on the chain plot's axis at (xd, y).
 function divSym(xd, y){
@@ -607,7 +640,10 @@ function drawChainPlot(G, chain, atM, y0){
     s.push(line(p.M, a.col, w, false, q + 'M'));
     if(G.div) s.push(line(p.A, a.col, w, false, q + 'A'), line(p.B, a.col, w, true, q + 'B'));
     if(a.marker) s.push(dots(p.M), G.div ? [dots(p.A), dots(p.B)] : null); });
-  s.push(noTrace([].concat(...fl.map(a => [].concat(a.M, a.A || [], a.B || []))), x0, x1, yt, yb));
+  // the drawn lines as points (dB), for the notice to keep clear of them; the marker line's dots sit on its points, so
+  // the clearance is the dot's radius and outline
+  const traces = [].concat(...fl.map(a => { const p = paths(a); return [p.M, p.A, p.B].filter(Boolean).map(q => tracePts(q.map(([x, v]) => [x, dbPow(v)]), ax)); }));
+  s.push(noTrace([].concat(...fl.map(a => [].concat(a.M, a.A || [], a.B || []))), x0, x1, yt, yb, traces, 2 * P.dotR + P.dotSw));
   // the stages' symbols under the axis, between their two points (names under them when there is no divider)
   const mid = i => (xs(i) + xs(i + 1)) / 2, yS = yb + P.symRow[0], yS2 = yb + P.symRow[1];
   K.main.forEach((d, i) => { s.push(sym(d.type, mid(i), yS, P.symS, 'var(--txt)')); if(!G.div) s.push(mutedTxt(mid(i), yb + P.symLab, ABBR[d.type], { anchor: 'middle' })); });

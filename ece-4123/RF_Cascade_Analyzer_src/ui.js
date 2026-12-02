@@ -224,9 +224,15 @@ function rangeInput(props){
 function setUnlessFocused(id, value){ const e = document.getElementById(id); if(e && e !== document.activeElement && e.value !== String(value)) e.value = value; }
 // A number for a number box: 6 significant figures.
 const boxNum = v => +(+v).toPrecision(BOX_DIGITS);
+// An angle (degrees) already rounded to the box's figures: one that would read −180 reads 180 (CRF 05 §4: (−180°, 180°]).
+const notMinusHalf = a => (a === -HALF_TURN ? HALF_TURN : a);
 /* A computed angle (degrees) for an angle box: wrapped to (−180°, 180°] after rounding to the box's BOX_DIGITS figures, so a
    computed phase never reads −180 (CRF 05 §4, DEFECT-RFC-019). A student's own typed entry does not pass through here. */
-const boxAngle = d => { const a = boxNum(wrapDeg(d)); return a === -HALF_TURN ? HALF_TURN : a; };
+const boxAngle = d => notMinusHalf(boxNum(wrapDeg(d)));
+/* A stored entry angle (degrees, inside the angle box's ±360° range) that the program writes into an angle box: the
+   reciprocal S12 mirror and a rewrite after another box changed (DEFECT-RFC-020). Rounded to BOX_DIGITS figures; a value
+   that would read −180 reads 180, as boxAngle; not wrapped, so the mirror of a typed 270 still reads 270. */
+const boxEntryAngle = d => notMinusHalf(boxNum(d));
 // The refusal message element shown under an input (aria-live, empty when the entry is accepted).
 const errSpan = id => h('span', { cls: 'err', id: id + 'Err', attrs: { 'aria-live': 'polite' } });
 // Show or clear an input's refusal: red outline, aria-invalid and the cause in words (CQ-RFC-012, VIS-RFC-005).

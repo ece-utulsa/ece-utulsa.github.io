@@ -75,9 +75,10 @@ input[type=number]{ -moz-appearance:textfield; appearance:textfield } input[type
 .heads{ display:grid; grid-template-columns:1fr 1fr; gap:.4em }
 .ro.head{ display:flex; flex-direction:column } .ro .k{ color:var(--mut) } .ro.head .v{ font-size:var(--fh); font-weight:600; line-height:1.1; white-space:nowrap }
 .ctl{ display:flex; flex-direction:column; gap:.2em } .ctl .row{ display:flex; gap:.4em; align-items:center }
-/* a slider's number box and an S-entry box hold a legal entry in full, sign and six figures ("−179.999", "0.499999": up to
-   9 characters of the monospace face) plus the box's padding and border (VIS-RFC-017) */
-.ctl .row input[type=number], .srow input[type=number]{ width:calc(9ch + .6em + 2px); flex:none }
+/* every number box (a slider's, an S entry's, and the Cascade band, f0 and block-parameter boxes in .nrow) holds a legal
+   entry in full, sign and six or seven figures ("−179.999", "0.499999", "0.0499999": up to 9 characters of the monospace
+   face) plus the box's padding and border (VIS-RFC-017, VIS-RFC-019) */
+.ctl .row input[type=number], .srow input[type=number], .nrow input[type=number]{ width:calc(9ch + .6em + 2px); flex:none }
 .btnrow{ display:flex; gap:.4em; flex-wrap:wrap }
 .note{ color:var(--mut) }
 .cap{ color:var(--mut); font-size:calc(13px * var(--k)) }
@@ -98,7 +99,7 @@ select{ font:inherit; color:inherit; background:var(--bg2); border:1px solid var
 .err{ color:var(--bad) } .err:empty{ display:none }
 .warn{ color:var(--bad); font-weight:600 }
 .sg{ display:grid; grid-template-columns:1fr 1fr; gap:.3em .5em }
-.nrow{ display:flex; gap:.4em; align-items:center } .nrow label{ flex:1 } .nrow input[type=number]{ width:6em }
+.nrow{ display:flex; gap:.4em; align-items:center } .nrow label{ flex:1 }
 .sec.row2{ display:flex; justify-content:space-between; align-items:center; gap:.4em; flex-wrap:wrap }
 #panel h3{ font-size:var(--fl); color:var(--mut); margin-top:.3em }
 #panel sub{ font-size:max(13px, .85em) }

@@ -678,7 +678,7 @@ const devGapIssues = page => page.evaluate(() => {
     check('PPR-RFC-006: divider rows name their basis; the footnote says divider % are of the power into the divider', /% of the divider input/.test(c) && /Divider % are of the power into the divider/.test(await page.evaluate(() => document.getElementById('panel').innerText)));
     // PPR-RFC-010, -012
     await click(page, '#stage [data-div]');
-    check('PPR-RFC-012, -020: Wilkinson note: the resistor absorbs only the difference (odd mode) of the branches\' returning waves', (await page.evaluate(() => document.getElementById('panel').innerText)).includes('absorbs only the difference (odd mode) of the branches\' returning waves'));
+    check('PPR-RFC-012, -023: Wilkinson note: the resistor absorbs nothing when both branches reflect with the same Γ, power when their Γ differ', (await page.evaluate(() => document.getElementById('panel').innerText)).includes('absorbs nothing when both branches reflect with the same Γ, and power when their Γ differ'));
     await click(page, '#cReset'); await page.selectOption('#kType', 'phase'); await page.waitForTimeout(60);
     check('PPR-RFC-010: "Phase lag φ"; an ideal phase shifter, not a time delay', (await page.evaluate(() => document.getElementById('panel').innerText)).includes('an ideal phase shifter, not a time delay') && !!(await page.$('label[for="kp_ph"]')) && (await text(page, 'label[for="kp_ph"]')) === 'Phase lag φ');
     // DEFECT-RFC-006: data-v on V_tot, V1+, V2+, specM*, chainLine*
@@ -895,6 +895,64 @@ const devGapIssues = page => page.evaluate(() => {
     check('VIS-RFC-016: no plain "Z0" on Cascade (source panel open) or Devices; the Z₀ label and the √Z₀ footnote use the subscript',
       !/Z0(?![12])/.test(casc) && !/Z0(?![12])/.test(dev) && /Z₀ reference impedance/.test(casc) && /√Z₀/.test(dev), [casc.match(/.{20}Z0.{20}/), dev.match(/.{20}Z0.{20}/)]);
     check('v1.8.4 section: no console errors, no network', log.console.length === 0 && log.requests.every(u => u.startsWith('file:')), log);
+    await ctx.close(); }
+  console.log('v1.8.5 fixes (developer checks of the briefed items)');
+  { const { ctx, page, log } = await open(browser, { viewport: { width: 1366, height: 768 } });
+    // DEFECT-RFC-020 (N-DEVANG2): Devices Custom, reciprocal on: the S12 mirror reads 180, and a typed angle near −180 keeps
+    // its typed text after a magnitude entry (PPR J11 rec. A); S22 the same; −179.9 is unchanged
+    const ang = () => page.evaluate(() => Object.fromEntries(['cs21a', 'cs12a', 'cs22a'].map(id => [id, document.getElementById(id).value])));
+    for(const a of ['-179.99996', '-179.9999', '-179.9996', '-179.99951', '-179.9']){
+      await goto(page, '#view=cascade'); await goto(page, '#view=devices&device=custom&drive=fwd');
+      if(await page.$('#devReset')) await click(page, '#devReset');
+      await page.fill('#cs21a', a); await page.waitForTimeout(60); const v1 = await ang();
+      await page.fill('#cs21m', '0.7'); await page.waitForTimeout(60); const v2 = await ang();
+      await page.fill('#cs22a', a); await page.waitForTimeout(60); await page.fill('#cs11m', '0.3'); await page.waitForTimeout(60); const v3 = await ang();
+      const mirror = a === '-179.9' ? '-179.9' : '180';
+      check('DEFECT-RFC-020: Custom S21 angle ' + a + ': S12 mirror reads ' + mirror + '; the typed S21 and S22 boxes keep "' + a + '" after |S| entries',
+        v1.cs12a === mirror && v2.cs12a === mirror && v1.cs21a === a && v2.cs21a === a && v3.cs21a === a && v3.cs22a === a, [v1, v2, v3]); }
+    // the student's own typed −180 is not rewritten either; unlinking and relinking leaves the mirror on the program rule
+    await click(page, '#devReset'); await page.fill('#cs21a', '-180'); await page.waitForTimeout(60); await page.fill('#cs21m', '0.5'); await page.waitForTimeout(60);
+    let v = await ang();
+    check('DEFECT-RFC-020: typed −180 stays "-180" in its own box; the S12 mirror reads 180', v.cs21a === '-180' && v.cs12a === '180', v);
+    // VIS-RFC-018: partial-pole band and chain plots: the notice's clear box sits inside the frame and covers no sample of any trace
+    const single = async () => { await goto(page, '#view=cascade'); await click(page, '#cReset'); for(const k of ['main:2', 'main:1']) await click(page, '#stage [data-del="' + k + '"]'); };
+    const hidden = () => page.evaluate(() => { const g = document.querySelector('#stage .notice'); if(!g) return null;
+      const bg = g.querySelector('.noticebg').getBoundingClientRect(), frs = document.querySelectorAll('#stage rect.frame'), fr = frs[frs.length - 1].getBoundingClientRect();
+      let hit = 0;
+      for(const p of document.querySelectorAll('#stage path.curve, #stage path.clipped')){ const L = p.getTotalLength(), m = p.getScreenCTM();
+        for(let s = 0; s <= L; s += 1){ const q = p.getPointAtLength(s), x = m.a * q.x + m.c * q.y + m.e, y = m.b * q.x + m.d * q.y + m.f;
+          if(x >= bg.left && x <= bg.right && y >= bg.top && y <= bg.bottom) hit++; } }
+      return { hit, inFrame: bg.left >= fr.left && bg.right <= fr.right && bg.top >= fr.top && bg.bottom <= fr.bottom, text: g.querySelector('.notrace').textContent }; });
+    for(const [l, zs, zl] of [['1', '550', '-550'], ['2', '550', '-550'], ['2.5', '100', '-100'], ['1.5', '550', '-550'], ['3', '200', '-200'], ['0.5', '550', '-550']]){
+      await single(); await click(page, '#stage [data-blk="main:0"]'); await page.selectOption('#kType', 'thru'); await page.waitForTimeout(60); await setInput(page, '#kp_l', l);
+      await click(page, '#stage [data-src]'); await setInput(page, '#zs', zs); await click(page, '#stage [data-load="L"]'); await setInput(page, '#zl', zl);
+      await click(page, '#seg_band'); const b = await hidden(); await click(page, '#seg_chain'); const c = await hidden();
+      check('VIS-RFC-018: Through ' + l + ' λ, Z_s ' + zs + ', Z_L ' + zl + ': the notice box is inside the frame and hides no trace (band and chain plots)',
+        [b, c].every(n => n && n.hit === 0 && n.inFrame) && /some frequencies/.test(b.text), [b, c]); }
+    // an all-pole state keeps the notice centred, NOTICE.fr of the way down (unchanged)
+    await single(); await click(page, '#stage [data-blk="main:0"]'); await page.selectOption('#kType', 'custom'); await page.waitForTimeout(60);
+    for(const k of ['ks11', 'ks12', 'ks21', 'ks22']) await setInput(page, '#' + k, '0.5');
+    await click(page, '#stage [data-src]'); await setInput(page, '#zs', '150'); await click(page, '#stage [data-load="L"]'); await setInput(page, '#zl', '-150'); await click(page, '#seg_band');
+    v = await page.evaluate(() => { const bg = document.querySelector('#stage .noticebg');
+      const frs = document.querySelectorAll('#stage rect.frame'), f = frs[frs.length - 1], x = +bg.getAttribute('x') + +bg.getAttribute('width') / 2, y = +bg.getAttribute('y') + +bg.getAttribute('height') / 2;
+      return { dx: x - (+f.getAttribute('x') + +f.getAttribute('width') / 2), fy: (y - +f.getAttribute('y')) / +f.getAttribute('height') }; });
+    check('VIS-RFC-018: all-pole state: notice centred, a quarter of the way down the frame (unchanged)', Math.abs(v.dx) < 0.01 && Math.abs(v.fy - 0.25) < 0.001, v);
+    // VIS-RFC-019: the Cascade band, f0 and block-parameter boxes hold a 9-character entry in full at 1366×768 and 1093×614 @1.25
+    for(const vp of [{ width: 1366, height: 768, dsf: 1 }, { width: 1093, height: 614, dsf: 1.25 }]){
+      const c2 = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dsf }), p2 = await c2.newPage();
+      await p2.route(u => !u.toString().startsWith('file:'), r => r.abort());
+      await p2.goto(URL0 + '#view=cascade'); await p2.waitForTimeout(250);
+      const f = (sel, val) => p2.evaluate(([sel, val]) => { const e = document.querySelector(sel); if(!e) return null; e.value = val; return [e.scrollWidth, e.clientWidth]; }, [sel, val]);
+      const kp = () => p2.evaluate(() => [...document.querySelectorAll('input[type=number][id^=kp_]')].map(e => e.id));
+      const res = { bandW: await f('#bandW', '0.0499999'), bandC: await f('#bandC', '1.0000001'), f0: await f('#f0', '1.0000001') };
+      for(const blk of ['main:0', 'main:1', 'main:2']){ await p2.click('#stage [data-blk="' + blk + '"]'); await p2.waitForTimeout(80);
+        for(const id of await kp()) res[blk + ' ' + id] = await f('#' + id, '-12.34567'); }
+      await p2.click('#seg_ss'); await p2.waitForTimeout(80); res.bandS = await f('#bandS', '0.9999999'); res.bandE = await f('#bandE', '1.0000001');
+      const ov = await p2.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('panel').scrollWidth <= document.getElementById('panel').clientWidth);
+      check('VIS-RFC-019 (' + vp.width + '×' + vp.height + ' @' + vp.dsf + '): 9-character entries shown in full in #bandW, #bandC, #bandS, #bandE, #f0 and every #kp_* box; no page or panel overflow',
+        Object.keys(res).length >= 8 && Object.values(res).every(r => r && r[0] <= r[1]) && ov, [res, ov]);
+      await c2.close(); }
+    check('v1.8.5 section: no console errors, no network', log.console.length === 0 && log.requests.every(u => u.startsWith('file:')), log);
     await ctx.close(); }
   // VIS-RFC-009: at 1024×768 windowed nothing in the top bar is clipped; help and the version stamp are on screen
   { const { ctx, page } = await open(browser, { viewport: { width: 1024, height: 768 } });

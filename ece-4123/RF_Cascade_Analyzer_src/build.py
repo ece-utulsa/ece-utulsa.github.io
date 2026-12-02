@@ -23,9 +23,16 @@ import os
 import sys
 
 # ── RELEASE ───────────────────────────────────────────────────────────
-VERSION = '1.8.4'
-RELEASED = '2026-11-29'
-CHANGELOG = ('\n    v1.8.4 - Fix pass on the v1.8.3 gates. A computed angle box never reads -180: Devices S21/S12 and sibling boxes read '
+VERSION = '1.8.5'
+RELEASED = '2026-12-02'
+CHANGELOG = ('\n    v1.8.5 - Minor fix pass on the v1.8.4 gates. In the Devices Custom editor a program-written angle box (the '
+             'reciprocal S12 mirror, and any box rewritten after another entry changed) never reads -180, and a box the '
+             'student typed keeps the typed text while its angle is unchanged (DEFECT-RFC-020, PPR J11 rec. A); the '
+             'Wilkinson note states the condition true at every split: nothing absorbed when both branches reflect with '
+             'the same Gamma, power when their Gamma differ (PPR-RFC-023); with some frequencies undrawn, the plot notice '
+             'moves to a free place in the frame so its clear box hides no trace (VIS-RFC-018); the Cascade band, f0 and '
+             'block-parameter number boxes hold a 9-character entry in full (VIS-RFC-019).'
+             '\n    v1.8.4 - Fix pass on the v1.8.3 gates. A computed angle box never reads -180: Devices S21/S12 and sibling boxes read '
              '180 when the rounded value would be -180 (DEFECT-RFC-019); the Wilkinson note says the resistor absorbs only the '
              'difference (odd mode) of the waves returning from the branches (PPR-RFC-020); "not accepted, P_avs - P_in" is a '
              'power only between 0 and P_avs, and with P_in < 0 the row says the circuit returns power to the source '
