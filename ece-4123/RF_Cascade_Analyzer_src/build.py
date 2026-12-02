@@ -23,9 +23,18 @@ import os
 import sys
 
 # ── RELEASE ───────────────────────────────────────────────────────────
-VERSION = '1.8.3'
-RELEASED = '2026-11-26'
-CHANGELOG = ('\n    v1.8.3 - Minor fix pass on the v1.8.2 gates. An angle at -180 degrees to rounding reads +180.0 degrees '
+VERSION = '1.8.4'
+RELEASED = '2026-11-29'
+CHANGELOG = ('\n    v1.8.4 - Fix pass on the v1.8.3 gates. A computed angle box never reads -180: Devices S21/S12 and sibling boxes read '
+             '180 when the rounded value would be -180 (DEFECT-RFC-019); the Wilkinson note says the resistor absorbs only the '
+             'difference (odd mode) of the waves returning from the branches (PPR-RFC-020); "not accepted, P_avs - P_in" is a '
+             'power only between 0 and P_avs, and with P_in < 0 the row says the circuit returns power to the source '
+             '(PPR-RFC-021); a lossless divider reads 0 W dissipated (PPR-RFC-022); the "No finite steady state" notice in a '
+             'plot sits on a clear box over the marker and traces, its place a named constant (VIS-RFC-014, CQ-RFC-028); pole '
+             'notes at most 25 words (VIS-RFC-015); Z0 written with a true subscript everywhere (VIS-RFC-016); slider and '
+             'S-entry number boxes show a legal entry in full (VIS-RFC-017); one subscript rule for drawn and panel text '
+             '(CQ-RFC-027); the random angle sweep of the engine test is seeded.'
+             '\n    v1.8.3 - Minor fix pass on the v1.8.2 gates. An angle at -180 degrees to rounding reads +180.0 degrees '
              '(+3.142 rad) in every polar readout (DEFECT-RFC-017); a Z0 entry is checked only against the impedances in the '
              'circuit, Load A and B when a divider is present (DEFECT-RFC-018 = CQ-RFC-025); one "Z equals -Z0" test and one '
              'refusal wording, without the "try another Z0" advice (CQ-RFC-026, PPR-RFC-018); the input limits are worded as '
