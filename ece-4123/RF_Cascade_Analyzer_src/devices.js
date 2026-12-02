@@ -85,7 +85,7 @@ const customS = e => devPolar(e.s11, e.s21, e.s12, e.s22);
 // A two-port's S as a Custom entry set { e: { s11: [mag, deg], … }, recip } (6 significant figures).
 function sEntries(S){
   const e = {};
-  for(const k of S_KEYS){ const m = cabs(S[k]); e[k] = [boxNum(m), m < S_ZERO ? 0 : boxNum(wrapDeg(carg(S[k]) * DEG))]; }
+  for(const k of S_KEYS){ const m = cabs(S[k]); e[k] = [boxNum(m), m < S_ZERO ? 0 : boxAngle(carg(S[k]) * DEG)]; }
   return { e, recip: cabs(csub(S.s12, S.s21)) <= EPS_BADGE };
 }
 // S of device kind with parameters p.
@@ -290,12 +290,25 @@ function devicePower(){
   const fwd = D.drive === 'fwd', w = deviceWaves(curS()), out = fwd ? 'b2' : 'b1', inn = fwd ? 'a1' : 'a2', pw = cabs(w[out]) ** 2 / cabs(w[inn]) ** 2;
   return ['power out ÷ in = |' + out.replace(/\d/, '_$&') + '|²/|' + inn.replace(/\d/, '_$&') + '|²', pw > 1 + EXACT ? sig2(pw) + ' × input' : pct2(pw)];
 }
-const WAVE_CAPTION = 'a, b = normalized waves (a = V⁺/√Z0, peak phasors). A wave carries ½|a|² of power; |b|²/|a|² is the power ratio.';
+const WAVE_CAPTION = 'a, b = normalized waves (a = V⁺/√Z_0, peak phasors). A wave carries ½|a|² of power; |b|²/|a|² is the power ratio.';
 const DEV_NOTE = { through: 'A matched line only delays the wave: S21 = 1∠−βℓ, and βℓ grows with the length.',
   atten: 'A matched attenuator: nothing reflects, and the same loss applies in both directions.',
   amp: 'Power out of port 2 is the gain times the power in; nothing gets back through (S12 = 0). Linear, small-signal model: the output is not limited (no compression).',
   iso: 'Waves from port 1 pass; waves from port 2 are absorbed, so S12 ≈ 0.',
   custom: 'Set each entry by its |S| and angle. Tick the link to keep S12 = S21.' };
+/* The angle text each student typed, per entry set: TYPED_ANGLE.get(st)[k] = [stored angle (degrees), the box's text]
+   (PPR-RFC-J11 rec. A, DEFECT-RFC-020). Kept outside st so the "(edited)" comparisons of st are unchanged; an entry set
+   that is replaced (Reset) takes its typed texts with it. */
+const TYPED_ANGLE = new WeakMap();
+// The typed-angle record of entry set st (made on first use).
+function typedAngles(st){ if(!TYPED_ANGLE.has(st)) TYPED_ANGLE.set(st, {}); return TYPED_ANGLE.get(st); }
+/* The text of entry k's angle box in entry set st: the student's own typed text while the stored angle is still the one
+   they typed (a rewrite after another box changed leaves it as typed); otherwise, and always in the locked S12 mirror, the
+   stored angle as the program writes it (boxEntryAngle: never "-180", CRF 05 §4). */
+function angleText(st, k){
+  const r = TYPED_ANGLE.has(st) ? TYPED_ANGLE.get(st)[k] : null, v = st.e[k][1], mirror = st.recip && k === 's12';
+  return r && r[0] === v && !mirror ? r[1] : String(boxEntryAngle(v));
+}
 /* The Custom editor for entry set st = { e, recip } with input ids prefixed by pre: one row per S entry (name, |S| slider,
    |S| box, angle box in degrees) and the "reciprocal (S12 = S21)" link. changed(full) redraws; full also rebuilds the
    panel (needed when the link changes which row is locked). Boxes refuse entries outside the slider's range, in words. */
@@ -303,17 +316,19 @@ function sEditor(st, pre, changed){
   // Set entry k, part i (0 |S|, 1 angle) to v; the link copies S21 into S12. The twin inputs follow without a rebuild.
   const set = (k, i, v, src) => {
     st.e[k][i] = v; if(st.recip && k === 's21') st.e.s12 = st.e.s21.slice();
-    // write a value into the input id unless it is the one being edited
-    const put = (id, val) => { const e = document.getElementById(id); if(e && e !== src) e.value = boxNum(val); };
-    for(const kk of S_KEYS){ put(pre + kk, st.e[kk][0]); put(pre + kk + 'm', st.e[kk][0]); put(pre + kk + 'a', st.e[kk][1]); }
+    // write text into the input id unless it is the one being edited
+    const put = (id, text) => { const e = document.getElementById(id); if(e && e !== src) e.value = text; };
+    for(const kk of S_KEYS){ put(pre + kk, boxNum(st.e[kk][0])); put(pre + kk + 'm', boxNum(st.e[kk][0])); put(pre + kk + 'a', angleText(st, kk)); }
     changed(false);
   };
   // one row: entry k's name, |S| slider, |S| box and angle box (each box with its refusal message)
   const row = k => {
     const e = st.e[k], lock = st.recip && k === 's12';
-    // the |S| (part 0) or angle (part 1) box for entry k
+    // the |S| (part 0) or angle (part 1) box for entry k; an accepted angle entry keeps the student's own text
     const box = (part, lbl, min, max, unit) => { const b = numBox({ id: pre + k + (part ? 'a' : 'm'), label: lbl, value: e[part],
-        limits: () => ({ min, max, unit }), kept: () => boxNum(st.e[k][part]), onok: v => set(k, part, v, b.inp) });
+        limits: () => ({ min, max, unit }), kept: () => (part ? angleText(st, k) : boxNum(st.e[k][part])),
+        onok: v => { if(part) typedAngles(st)[k] = [v, b.inp.value]; set(k, part, v, b.inp); } });
+      if(part) b.inp.value = angleText(st, k);
       b.inp.disabled = lock; return b; };
     const r = rangeInput({ id: pre + k, min: 0, max: MAG_MAX, step: MAG_STEP, value: e[0], disabled: lock, attrs: { 'aria-label': '|' + S_NAME[k] + '|' } });
     r.addEventListener('input', () => set(k, 0, +r.value, r));
@@ -379,7 +394,7 @@ function panelDevices(){ const [k, v] = devicePower(); return [headline(k, v, 'r
 function syncDevices(){
   const [k, v] = devicePower(), e = document.getElementById('roPower'); if(e){ e.textContent = v; e.previousSibling.replaceChildren(...subNodes(k)); }
   if(D.dev !== 'custom' && D.est){ if(!edited()) Object.assign(D.est, sEntries(deviceS(D.dev, D[D.dev])));
-    for(const kk of S_KEYS){ setUnlessFocused('c' + kk, boxNum(D.est.e[kk][0])); setUnlessFocused('c' + kk + 'm', boxNum(D.est.e[kk][0])); setUnlessFocused('c' + kk + 'a', boxNum(D.est.e[kk][1])); }
+    for(const kk of S_KEYS){ setUnlessFocused('c' + kk, boxNum(D.est.e[kk][0])); setUnlessFocused('c' + kk + 'm', boxNum(D.est.e[kk][0])); setUnlessFocused('c' + kk + 'a', angleText(D.est, kk)); }
     const rc = document.getElementById('crecip'); if(rc) rc.checked = D.est.recip; }
 }
 // ── END PANEL ─────────────────────────────────────────────────

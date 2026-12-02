@@ -64,9 +64,10 @@ const DIV_NAME = { ideal: 'Ideal equal-split (lossless)', wilkinson: 'Wilkinson 
 const DIV_SHORT = { ideal: 'Ideal', wilkinson: 'Wilkinson', resistive: 'Resistive', tee: 'T-junction' };
 const DIV_NOTE = {
   ideal: 'Input matched, lossless. Outputs are not isolated and not individually matched.',
-  wilkinson: 'Matched at all ports, outputs isolated. The resistor dissipates only power returning from the branches (none with matched branch loads).',
+  // true at every split (PPR-RFC-023): the power it absorbs is α(1 − α)·|Γ_A − Γ_B|² of the incident power, α the split
+  wilkinson: 'Matched, outputs isolated. The resistor absorbs nothing when both branches reflect with the same Γ, and power when their Γ differ.',
   resistive: 'Matched at all ports but lossy: each output is 6 dB below the input. Equal split only.',
-  tee: 'Reactive junction of three Z0 lines: lossless and reciprocal but not matched (S11 = −1/3). Equal split only.' };
+  tee: 'Reactive junction of three Z_0 lines: lossless and reciprocal but not matched (S11 = −1/3). Equal split only.' };
 const EQUAL_SPLIT = 50, SPLIT_MIN = 1, SPLIT_MAX = 99;   // divider split into branch A (%)
 const FU = { MHz: 1e6, GHz: 1e9 };   // band units
 const F_MAX = 1e15;              // highest frequency a block parameter accepts (Hz)
@@ -109,8 +110,11 @@ const SYM = { boxW: 1.2, rx: 2, sw: 2, ampL: 0.85, ampR: 0.95, attL: 0.8, attSte
 const SCALE_MAX = 2;               // the circuit grows up to 2× when the drawing area has room for it
 const PLOT_H = [200, 320, 0.34];   // the plot under the circuit: 34 % of the drawing's height, kept between 200 and 320 units
 const REF_NONE = 1;                // ratio reference (W) when the source delivers no power at all (every ratio is then 0)
-const REFL_NAME = 'reflected wave (re Z0)';   // the input's reflected wave ½|b₁|², one name in Results and the band plot (PPR-RFC-016)
+const REFL_NAME = 'reflected wave (re Z_0)';   // the input's reflected wave ½|b₁|², one name in Results and the band plot (PPR-RFC-016)
 const NOT_ACCEPTED = 'not accepted, P_avs − P_in';   // the power the source could deliver but the circuit does not accept (PPR-RFC-015)
+// that row when P_avs − P_in is not a power between 0 and P_avs (PPR-RFC-021): P_in < 0, or P_in above P_avs
+const NOT_ACCEPTED_NONE = { back: 'none defined: the circuit returns power to the source (P_in < 0)', over: 'none defined: P_in exceeds P_avs' };
+const P_ZERO_REL = 1e-12;          // a power within this fraction of its reference is zero: float residue of a lossless network (PPR-RFC-022)
 const UNDEF_TEXT = 'undefined';   // a readout with no finite value (no finite steady state, or P_avs undefined)
 const REFUSED = 'refused';         // key of a parse result that refuses a well-formed entry, with the cause (see tfield)
 const MEGA = 1e6;                  // Ω per MΩ
@@ -121,6 +125,12 @@ const SUP_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';  // superscript digits, for a 
 const BAND_REL_TEXT = 'one part in 10' + String(Math.round(-Math.log10(BAND_REL_MIN))).replace(/\d/g, d => SUP_DIGITS[d]);
 // said on a plot, in its frame, when the circuit has no finite steady state at every frequency drawn, or at some (VIS-RFC-010, -011)
 const NO_TRACE = { all: 'No finite steady state: nothing drawn', some: 'No finite steady state at some frequencies: not drawn there' };
+// that notice's place and background (CQ-RFC-028, VIS-RFC-014): its centre fr of the frame's height below the frame's top;
+// it is drawn on a clear box (the page colour) padX, padY design units larger than its text, over the marker and traces.
+// With some values drawn (VIS-RFC-018) the box must cover no trace: further heights alt (fractions of the frame's height)
+// and places xs across the free width (0.5 centred, 0 left, 1 right) are tried in order, inset design units inside the
+// frame, keeping clear design units (besides half the trace's stroke) from every trace
+const NOTICE = { fr: 0.25, padX: 8, padY: 4, alt: [0.1, 0.4, 0.55, 0.7, 0.85], xs: [0.5, 0, 1], inset: 4, clear: 2 };
 // stroke-dasharray patterns (CQ-RFC-019): a spectrum's leader to the wire, the marker line in a spectrum, series B in the
 // response plot and its legend swatch, branch B in the chain plot and its legend swatch, the chain plot's stage gridlines
 const DASH_C = { leader: '3 4', miniMark: '4 3', seriesB: '9 6', seriesBLeg: '6 4', branchB: '2 5', branchBLeg: '2 4', grid: '2 4' };
@@ -207,6 +217,8 @@ function fmtPow(P, out){
   if(P === 0) return '0 W (no power)';
   return fmtW(-P) + ' ' + (out || 'flows back toward the source') + ' (P < 0: no dB value)';
 }
+// x, or 0 when it is within P_ZERO_REL of the reference power ref (float residue, PPR-RFC-022).
+const nearZero = (x, ref) => (Math.abs(x) <= P_ZERO_REL * Math.abs(ref) ? 0 : x);
 // A power ratio in dB as label text ("+6.1 dB", "−3.0 dB", "−∞ dB" for zero), or the words for a ratio ≤ 0 or undefined.
 const ratioText = r => { if(Number.isNaN(r)) return UNDEF_TEXT; const d = dbPow(r); return d === null ? 'P < 0 (no dB)' : fmtDbVal(d, { plus: true }); };
 // A frequency in the band's unit: short (3 significant figures, block labels and axis) and full (3 decimals, marker).
@@ -302,14 +314,15 @@ const refNote = r => (isFinite(r.Pavs) ? 'G_T and the plots\' ratios are of P_av
    the input, at junction "j|j+1", at the load (or the divider's input), in branch A or B. */
 function poleWhere(p){
   if(p.chain === null) return 'in the circuit';
-  if(p.node === 'src') return 'the input, between the source and the circuit';
+  if(p.node === 'src') return 'the input, between source and circuit';
   const n = listOf(p.chain === 'M' ? 'main' : p.chain).length, k = p.node;
   if(p.chain === 'M') return k === n ? (K.div ? 'the divider input' : 'the load') : 'the junction ' + k + '|' + (k + 1);
   return k === n ? 'load ' + p.chain : 'the junction ' + p.chain + k + '|' + (k + 1) + ' of branch ' + p.chain;
 }
 // The statement shown in Results when the circuit has no finite steady state at the marker frequency.
-const poleNote = p => 'No finite steady state at ' + poleWhere(p) + ': the reflections there reinforce without limit (Γ·Γ′ = 1). '
-  + 'The voltages, currents and powers are undefined.';
+// At most 25 words wherever the pole is (VIS-RFC-015).
+const poleNote = p => 'No finite steady state at ' + poleWhere(p) + ': the reflections reinforce without limit (Γ·Γ′ = 1); '
+  + 'voltages, currents and powers are undefined.';
 /* The power shown at each junction of a chain (spectra and the chain plot): the forward wave's power ½|a|², the power
    arriving at the next stage, and at a load the power delivered to it. (Net power would show a filter's reflection
    already at the junction before it, as if the stage ahead had removed it.) The junction quantity is held (OD-8). */
@@ -542,15 +555,48 @@ function drawPlot(G, sw, y0){
     P.xFr.map(t => mutedTxt(x0 + (x1 - x0) * t, yb + P.xLab, fText(K.f1 + (K.f2 - K.f1) * t), { anchor: t === 0 ? 'start' : t === 1 ? 'end' : 'middle' })),
     series.map(([, col, v, q, dash]) => seriesEls(dbList(v).map((d, i) => [xs(i), d]), ax, { stroke: col, 'stroke-width': P.curveSw, 'stroke-dasharray': dash ? DASH_C.seriesB : null, 'data-q': q })),
     el('line', { x1: xm, y1: yt, x2: xm, y2: yb, stroke: 'var(--txt)', 'stroke-width': P.markSw, 'stroke-dasharray': P.mkDash, class: 'marker', 'data-q': 'marker', 'data-v': K.fm }),
-    noTrace([].concat(...series.map(x => x[2])), x0, x1, yt, yb),
+    noTrace([].concat(...series.map(x => x[2])), x0, x1, yt, yb, series.map(x => tracePts(dbList(x[2]).map((d, i) => [xs(i), d]), ax)), P.curveSw),
     el('rect', { x: x0, y: yt, width: x1 - x0, height: yb - yt, fill: 'none', 'pointer-events': 'all', 'data-plot': 1, class: 'plothit', 'aria-hidden': 'true' })];
 }
-/* The words in a plot's frame (centred, top quarter) when some or all of its values vals have no finite steady state
-   (NaN, DEFECT-RFC-012): a plot that draws nothing says why on itself (VIS-RFC-011); null when every value is defined. */
-function noTrace(vals, x0, x1, yt, yb){
+// A drawn trace's points: [x, dB] pairs on axis ax → [x, y] (design units), null where the trace breaks (no value).
+const tracePts = (pts, ax) => pts.map(([x, d]) => (d === null || d === undefined || Number.isNaN(d) ? null : [x, ax.yDb(d)]));
+// Whether the segment (ax, ay)–(bx, by) meets the rectangle [l, r] × [t, b] (Liang–Barsky clipping of the segment).
+function segHitsRect(ax, ay, bx, by, l, r, t, b){
+  const dx = bx - ax, dy = by - ay; let u0 = 0, u1 = 1;
+  for(const [p, q] of [[-dx, ax - l], [dx, r - ax], [-dy, ay - t], [dy, b - ay]]){
+    if(p === 0){ if(q < 0) return false; continue; }
+    const u = q / p;
+    if(p < 0){ if(u > u1) return false; u0 = Math.max(u0, u); } else { if(u < u0) return false; u1 = Math.min(u1, u); }
+  }
+  return true;
+}
+// How many drawn segments of traces (lists of [x, y] points, null at a break) meet the rectangle { l, r, t, b }.
+function traceHits(traces, q){
+  let n = 0;
+  for(const p of traces) for(let i = 1; i < p.length; i++) if(p[i - 1] && p[i] && segHitsRect(p[i - 1][0], p[i - 1][1], p[i][0], p[i][1], q.l, q.r, q.t, q.b)) n++;
+  return n;
+}
+/* The words in a plot's frame when some or all of its values vals have no finite steady state (NaN, DEFECT-RFC-012): a
+   plot that draws nothing says why on itself (VIS-RFC-011), on a clear box drawn after the marker and the traces so no
+   stroke crosses the words (VIS-RFC-014); null when every value is defined. Nothing drawn: centred, NOTICE.fr of the way
+   down. Some values drawn: the first place of NOTICE (fr, then alt; centred, left, right) where the box, widened by half
+   the stroke sw and NOTICE.clear, meets no segment of traces (lists of [x, y], null at a break), so it hides no data
+   (VIS-RFC-018); if no place is free, the one meeting the fewest segments. */
+function noTrace(vals, x0, x1, yt, yb, traces, sw){
   const nan = vals.filter(v => Number.isNaN(v)).length;
   if(!nan) return null;
-  return txt((x0 + x1) / 2, yt + (yb - yt) / 4, nan === vals.length ? NO_TRACE.all : NO_TRACE.some, { anchor: 'middle', size: FS.small, cls: 'notrace', fill: 'var(--txt)' });
+  const all = nan === vals.length, s = all ? NO_TRACE.all : NO_TRACE.some;
+  const w = textW(s, FS.small) + 2 * NOTICE.padX, ht = fsz(FS.small) + 2 * NOTICE.padY;   // the clear box's size
+  // the box's centre at place fx across the free width and height fy down the frame
+  const at = (fx, fy) => ({ x: x0 + NOTICE.inset + w / 2 + (x1 - x0 - 2 * NOTICE.inset - w) * fx, y: yt + (yb - yt) * fy });
+  let best = at(NOTICE.xs[0], NOTICE.fr);
+  if(!all){ const m = sw / 2 + NOTICE.clear; let fewest = Infinity;
+    for(const c of [NOTICE.fr, ...NOTICE.alt].flatMap(fy => NOTICE.xs.map(fx => at(fx, fy)))){
+      const n = traceHits(traces, { l: c.x - w / 2 - m, r: c.x + w / 2 + m, t: c.y - ht / 2 - m, b: c.y + ht / 2 + m });
+      if(n < fewest){ fewest = n; best = c; }
+      if(!n) break; } }
+  return el('g', { class: 'notice' }, el('rect', { x: best.x - w / 2, y: best.y - ht / 2, width: w, height: ht, fill: 'var(--bg)', class: 'noticebg' }),
+    txt(best.x, best.y, s, { anchor: 'middle', size: FS.small, cls: 'notrace', fill: 'var(--txt)' }));
 }
 // The divider's symbol on the chain plot's axis at (xd, y).
 function divSym(xd, y){
@@ -594,7 +640,10 @@ function drawChainPlot(G, chain, atM, y0){
     s.push(line(p.M, a.col, w, false, q + 'M'));
     if(G.div) s.push(line(p.A, a.col, w, false, q + 'A'), line(p.B, a.col, w, true, q + 'B'));
     if(a.marker) s.push(dots(p.M), G.div ? [dots(p.A), dots(p.B)] : null); });
-  s.push(noTrace([].concat(...fl.map(a => [].concat(a.M, a.A || [], a.B || []))), x0, x1, yt, yb));
+  // the drawn lines as points (dB), for the notice to keep clear of them; the marker line's dots sit on its points, so
+  // the clearance is the dot's radius and outline
+  const traces = [].concat(...fl.map(a => { const p = paths(a); return [p.M, p.A, p.B].filter(Boolean).map(q => tracePts(q.map(([x, v]) => [x, dbPow(v)]), ax)); }));
+  s.push(noTrace([].concat(...fl.map(a => [].concat(a.M, a.A || [], a.B || []))), x0, x1, yt, yb, traces, 2 * P.dotR + P.dotSw));
   // the stages' symbols under the axis, between their two points (names under them when there is no divider)
   const mid = i => (xs(i) + xs(i + 1)) / 2, yS = yb + P.symRow[0], yS2 = yb + P.symRow[1];
   K.main.forEach((d, i) => { s.push(sym(d.type, mid(i), yS, P.symS, 'var(--txt)')); if(!G.div) s.push(mutedTxt(mid(i), yb + P.symLab, ABBR[d.type], { anchor: 'middle' })); });
@@ -712,7 +761,7 @@ const isMinusZ0 = (z, z0) => !!z && !z.inf && cabs(cadd(z.z, C(z0, 0))) <= EPS_Z
 /* Why Z = −Z0 is refused, for the impedance named name ("Z_s", "Z_L", "Z_LA"; its reflection Γ_s, Γ_L, Γ_LA): the wave
    model referenced to Z0 cannot represent it (PPR-RFC-J5 A; not a claim about the circuit, and no advice to change Z0,
    which would re-reference the blocks: a different circuit, PPR-RFC-018). One wording for every box (CQ-RFC-026). */
-const minusZ0 = name => 'Γ' + name.slice(1) + ' would be infinite (' + name + ' = −Z0), which the wave model referenced to Z0 cannot represent';
+const minusZ0 = name => 'Γ' + name.slice(1) + ' would be infinite (' + name + ' = −Z_0), which the wave model referenced to Z_0 cannot represent';
 /* An impedance entry for the source or a load (DEFECT-RFC-012, -013, -016): refused when |Z| is over Z_MAX (the tool's
    input range, PPR-RFC-019) or Z = −Z0 (the reflection referenced to Z0 is infinite). name: "Z_s", "Z_L", "Z_LA" … */
 function checkZ(z, name){
@@ -771,7 +820,7 @@ function srcEditor(){
       parse: parseReal, err: 'a real number', ok: v => { K.vsAng = K.unit === 'rad' ? v * DEG : v; } }),
     tfield({ id: 'zs', label: sb('Z', 's', ' source impedance (Ω)'), text: zField(K.zs), parse: t => { const c = parseComplex(t, K.unit), z = c && checkZ(zLoad(c), 'Z_s'); return z && z.z ? z.z : z; },
       err: 'a complex impedance, e.g. 50 or 25+j10', ok: v => { K.zs = v; } }),
-    tfield({ id: 'z0', label: sb('Z', '0', ' reference impedance (Ω, real ' + Z0_MIN + '–' + Z0_MAX + ')'), text: String(K.z0), parse: checkZ0, err: 'a real value from ' + Z0_MIN + ' to ' + Z0_MAX + ' Ω', ok: v => { K.z0 = v; } }),
+    tfield({ id: 'z0', label: subNodes('Z_0 reference impedance (Ω, real ' + Z0_MIN + '–' + Z0_MAX + ')'), text: String(K.z0), parse: checkZ0, err: 'a real value from ' + Z0_MIN + ' to ' + Z0_MAX + ' Ω', ok: v => { K.z0 = v; } }),
     note('Impedances: 50, 75+j30. S entries: 0.5∠−90 or 0.2+j0.1. Load: open, short.')];
 }
 // A load editor: Z_L text field plus Matched, Short and Open.
@@ -827,6 +876,16 @@ function bandEditor(){
 }
 // P_avs as text: undefined, with the reason, when |Γs| ≥ 1 (a lossless or negative-resistance source; CQ-RFC-014).
 const pavsText = r => (isFinite(r.Pavs) ? fmtPow(r.Pavs) : UNDEF_TEXT + ': ' + gsReason(r) + ', no finite available power');
+/* The power not accepted, P_avs − P_in, as text: a power (with its share of P_avs) only where it is one, 0 ≤ P_avs − P_in
+   ≤ P_avs; with P_in < 0 the circuit returns power to the source and none is defined, no dB and no percentage
+   (PPR-RFC-021). P_in above P_avs cannot occur for Re Z_s > 0 and is said, not hidden. */
+function notAccepted(r){
+  if(!isFinite(r.Pin)) return UNDEF_TEXT;
+  if(r.Pin < 0) return NOT_ACCEPTED_NONE.back;
+  const d = nearZero(r.Pavs - r.Pin, r.Pavs);
+  if(d < 0) return NOT_ACCEPTED_NONE.over;
+  return fmtPow(d) + (r.Pavs > 0 ? ', ' + fmtPct(d / r.Pavs) + ' of P_avs' : '');
+}
 /* Source and input-port rows. The input account closes (PPR-RFC-005): with a source not matched to Z0 the power the
    source could deliver but the circuit does not accept, P_avs − P_in, is shown and named as a power (PPR-RFC-015: the
    words "mismatch loss" mean the dB ratio of the slides); "reflected wave" is the Z0-referenced wave ½|b₁|², named as
@@ -836,8 +895,8 @@ function inputRows(r){
   return [[sb('Γ', 's'), polarU(r.Gs)], [sb('Γ', 'in'), polarU(r.Gin)], [sb('Z', 'in'), !gin ? UNDEF_TEXT : r.Zin ? fmtRect(r.Zin, DEC_MAG) + ' Ω' : INF + ' (open)'],
     ['input VSWR', gin ? fmtVswr(cabs(r.Gin)) : UNDEF_TEXT], [sb('V', '1'), polarU(n0.V, 'V')], [sb('I', 's'), polarU(n0.I, 'A')],
     [sb('P', 'in', ' into the circuit'), fmtPow(r.Pin, 'flows out of the circuit into the source')], [sb('P', 'avs', ' available'), pavsText(r)],
-    ...(mis ? [[NOT_ACCEPTED, fmtPow(r.Pavs - r.Pin, 'more than available: an active circuit') + (r.Pavs > 0 && isFinite(r.Pin) ? ', ' + fmtPct((r.Pavs - r.Pin) / r.Pavs) + ' of P_avs' : '')]] : []),
-    ['reflected wave ½|b₁|² (re Z0)', fmtPow(r.reflIn)]];
+    ...(mis ? [[NOT_ACCEPTED, notAccepted(r)]] : []),
+    ['reflected wave ½|b₁|² (re Z_0)', fmtPow(r.reflIn)]];
 }
 /* Load rows for a chain end: G_T ≤ 0 is never given a dB value (PPR-RFC-001); G_T = P_L/P_avs is undefined when P_avs is
    (|Γs| ≥ 1), and the ratio to the incident power is then shown under its own name (PPR-RFC-013, Pozar §12.1); with
@@ -873,9 +932,10 @@ function resultsBox(){
     const pc = x => (r.PD > 0 ? ' (' + fmtPct(x / r.PD) + ' of the divider input)' : '');
     // a branch power: its size, share, or the words when it flows back out of the branch
     const brP = (x, k) => (x >= 0 ? fmtW(x) + pc(x) : fmtPow(x, 'flows back out of branch ' + k));
+    const pdz = Math.max(0, nearZero(r.Pdiss, r.PD));   // the dissipation shown: float residue of a lossless divider reads 0 (PPR-RFC-022)
     out.push(h('h3', { text: 'Source and input' }), kv(inputRows(r)),
       h('h3', { text: 'Divider' }), kv([['type', DIV_NAME[K.div.type]], ['set split (A / B)', splitOf() + ' % / ' + (PCT - splitOf()) + ' %'], ['into the divider', fmtPow(r.PD, 'flows back out of the divider')],
-        ['into branch A', brP(r.PA, 'A')], ['into branch B', brP(r.PB, 'B')], ['dissipated', isFinite(r.Pdiss) ? fmtW(Math.max(0, r.Pdiss)) + pc(Math.max(0, r.Pdiss)) : UNDEF_TEXT]]),
+        ['into branch A', brP(r.PA, 'A')], ['into branch B', brP(r.PB, 'B')], ['dissipated', isFinite(r.Pdiss) ? fmtW(pdz) + pc(pdz) : UNDEF_TEXT]]),
       h('h3', { text: 'Load A' }), kv(loadRows(r.nodesA, r.GLA, r, 'A')), h('h3', { text: 'Load B' }), kv(loadRows(r.nodesB, r.GLB, r, 'B')),
       h('h3', { text: 'Interfaces' }), nodeRows(r.nodesM, (j, N) => (j === 0 ? 'in' : j === N ? 'div in' : j + '|' + (j + 1))),
       nodeRows(r.nodesA, (j, N) => (j === N ? 'load A' : j === 0 ? 'A in' : 'A' + j + '|' + (j + 1))), nodeRows(r.nodesB, (j, N) => (j === N ? 'load B' : j === 0 ? 'B in' : 'B' + j + '|' + (j + 1))));
