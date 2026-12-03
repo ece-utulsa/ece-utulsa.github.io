@@ -73,7 +73,7 @@
       <span class="badge b-ok">Simulated robot: working</span>
       <span class="badge b-wait">Real robot: not yet connected</span>
       <span class="badge b-ok">Code: Phases 1–3 and 3b merged to main</span>
-      <span class="badge b-info">Phases 4a, 4b (faults) and 5a (fault detector): pull requests open</span>
+      <span class="badge b-info">Phases 4a, 4b (faults), 5a and 5b (fault detector): pull requests open</span>
       <span class="badge b-info">Control page v0.9.0</span>
       <span class="badge b-wait">Reviews: pending</span>
       <span class="badge b-info">Status as of 3 Dec 2026</span>
@@ -223,7 +223,7 @@
         (Pull requests <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/24">#24</a> and
         <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/25">#25</a>)</li>
     </ul>
-    <h3>Fault detector (Phase 5a, pull request open 3 Dec 2026)</h3>
+    <h3>Fault detector (Phases 5a and 5b, pull requests open 3 Dec 2026)</h3>
     <ul>
       <li>The onboard AI will work at three levels: steering, adapting the PID gains, and <strong>supervising</strong>
         (noticing a fault and deciding what to do: slow down, turn on map matching, go home). <strong>Supervising comes
@@ -237,9 +237,20 @@
         1 second, with few false alarms (at most about one every 14 minutes). Weak spots: a blind patch on the LiDAR is
         flagged only 45% of the time it is on, and a low battery is read as a motor fault 40% of the time (at low voltage
         the wheels really cannot keep up). Real robot data will be harder than this.</li>
-      <li>Next (5b): train a detector from the same kind of runs, score it on runs it has never seen, and show its
-        learning curves next to the rules. (Pull request
-        <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/26">#26</a>)</li>
+      <li><strong>Trained detector (5b).</strong> The same job done by a detector that <strong>learns</strong> its weights from
+        labelled example runs instead of using hand-set thresholds (logistic regression: a weighted sum of the inputs turned
+        into a probability, one per fault). Still plain Python; the trained weights are a small file that can go on the robot.</li>
+      <li>Trained on 160 runs, checked after every pass on 40 others, then scored once on 100 runs made with a different
+        random seed that it had never seen. Against the rules on those runs: a LiDAR blind patch is flagged 64% of the time
+        it is on instead of 18%; a low battery is named correctly every time instead of 39%; nine in ten motor alarms are
+        real instead of two in three. It is a little slower to raise a motor alarm (about 1 s instead of 0.8 s) and sees
+        wheel slip less steadily (56% instead of 75%). (The rules score differently here than above because these are
+        different runs; the fair comparison is both detectors on the same unseen runs.)</li>
+      <li><strong>Learning curves:</strong> nearly all the learning happens in the first pass, with no sign of memorizing the
+        training runs. Training on more runs helps little beyond about 80, so the next gains must come from better inputs
+        or a stronger model. Small test set and simulator data, so these numbers are a first look.
+        (Pull requests <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/26">#26</a> and
+        <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/27">#27</a>)</li>
     </ul>
     <h3>Honest limits of the simulator</h3>
     <p>The simulated robot is a simple 2-D model: acceleration limits, LiDAR with noise, wheel-encoder and IMU
@@ -256,7 +267,7 @@
 cd turtlebot3-lab
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
-    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 184 pass on the main branch with Phases 1–3, 3b and the demo material (1 Dec 2026); 186 pass on the main branch with the two side panels, the hands-on walkthrough and the robot inventory plan (2 Dec 2026); 206 pass on the Phase 4a branch with sensor faults, 216 on the Phase 4b branch with motor and battery faults, 227 on the Phase 5a branch with the fault detector (3 Dec 2026).</p>
+    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 184 pass on the main branch with Phases 1–3, 3b and the demo material (1 Dec 2026); 186 pass on the main branch with the two side panels, the hands-on walkthrough and the robot inventory plan (2 Dec 2026); 206 pass on the Phase 4a branch with sensor faults, 216 on the Phase 4b branch with motor and battery faults, 227 on the Phase 5a branch with the fault detector, 233 on the Phase 5b branch with the trained detector (3 Dec 2026).</p>
     <p>The control page opens at <code>http://localhost:8080/</code>. Press <strong>Ctrl+C</strong> in the PowerShell
       window to stop everything. Options: <code>--model waffle_pi</code>, <code>--arena maze</code> or
       <code>--arena open_field</code>.</p>
@@ -291,7 +302,7 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>Embedded-systems review of the safety layer; cybersecurity review of the robot connection and of the new course, run and mission pages</td><td>Cybersecurity requested 30 Nov (Phases 1–3 were merged on 1 Dec before it returned; any findings will be fixed in new pull requests); embedded-systems to do</td></tr>
       <tr><td>Confirm the robot model (Burger or Waffle Pi) and its ROS version</td><td>Waiting for the robot</td></tr>
       <tr><td>Install on the robot; first motion on a stand, wheels off the floor</td><td>Waiting for the robot</td></tr>
-      <tr><td>AI controller (trained model running on the robot)</td><td>Planned: supervisor first (fault detector, pull request open), then phases 5b–6 of the roadmap below</td></tr>
+      <tr><td>AI controller (trained model running on the robot)</td><td>Planned: supervisor first (fault detector, rules and trained: pull requests open), then phases 5c–6 of the roadmap below</td></tr>
     </table>
     <h3>Roadmap (agreed 30 Nov 2026; Phase 5 reordered 3 Dec 2026, supervisor first)</h3>
     <p>The lab serves both teaching and research: build and test in simulation, then load onto the robot.
@@ -307,7 +318,7 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>4b</td><td><strong>Motor and battery faults:</strong> weak or dead motor, friction, sticking, battery sag (each wheel only slower than commanded)</td><td>Pull request open 3 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/25">#25</a>)</td></tr>
       <tr><td>4c</td><td><strong>Live faults:</strong> faults while driving on the page, and a fault panel to switch them on and off</td><td>To do</td></tr>
       <tr><td>5a</td><td><strong>Fault detector, foundation:</strong> random fault runs, features from the robot's own sensors, a rule-based detector and a scorecard (detection rate, delay, false alarms)</td><td>Pull request open 3 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/26">#26</a>)</td></tr>
-      <tr><td>5b</td><td><strong>Trained fault detector:</strong> learns from examples, scored on unseen runs against the rules, with learning curves</td><td>To do</td></tr>
+      <tr><td>5b</td><td><strong>Trained fault detector:</strong> learns from examples, scored on unseen runs against the rules, with learning curves</td><td>Pull request open 3 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/27">#27</a>)</td></tr>
       <tr><td>5c</td><td><strong>Supervisor responses:</strong> what to do when a fault is found (rules first, then learned), and the supervisor's view on the page</td><td>To do</td></tr>
       <tr><td>5d</td><td><strong>Reinforcement learning:</strong> training on the laptop; AI sets the target, PID tracks it</td><td>To do</td></tr>
       <tr><td>6</td><td><strong>AI tunes PID gains</strong> when faults occur; comparisons of PID, AI and hybrids</td><td>To do</td></tr>
