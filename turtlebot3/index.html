@@ -73,7 +73,7 @@
       <span class="badge b-ok">Simulated robot: working</span>
       <span class="badge b-wait">Real robot: not yet connected</span>
       <span class="badge b-ok">Code: Phases 1–3 and 3b merged to main</span>
-      <span class="badge b-info">Phases 4a and 4b (faults): pull requests open</span>
+      <span class="badge b-info">Phases 4a, 4b (faults) and 5a (fault detector): pull requests open</span>
       <span class="badge b-info">Control page v0.9.0</span>
       <span class="badge b-wait">Reviews: pending</span>
       <span class="badge b-info">Status as of 3 Dec 2026</span>
@@ -223,6 +223,24 @@
         (Pull requests <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/24">#24</a> and
         <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/25">#25</a>)</li>
     </ul>
+    <h3>Fault detector (Phase 5a, pull request open 3 Dec 2026)</h3>
+    <ul>
+      <li>The onboard AI will work at three levels: steering, adapting the PID gains, and <strong>supervising</strong>
+        (noticing a fault and deciding what to do: slow down, turn on map matching, go home). <strong>Supervising comes
+        first</strong>, and showing how well training is going is a requirement (decided 3 Dec 2026).</li>
+      <li>Phase 5a is the supervisor's first half: a <strong>fault detector</strong> that names which of 10 faults is
+        happening, using only what the robot itself has (LiDAR, wheel encoders, IMU, battery voltage, and the speed the
+        safety layer sent). It is plain Python with nothing extra to install, so it can run on the robot's Raspberry Pi.</li>
+      <li>This first detector is a set of hand-written rules, one threshold per fault. It is the baseline that the
+        trained (AI) detector in Phase 5b must beat. It only reports; it does not act on anything yet.</li>
+      <li>Scored on 200 random one-minute simulator runs: every fault type was caught in 88–100% of runs, usually within
+        1 second, with few false alarms (at most about one every 14 minutes). Weak spots: a blind patch on the LiDAR is
+        flagged only 45% of the time it is on, and a low battery is read as a motor fault 40% of the time (at low voltage
+        the wheels really cannot keep up). Real robot data will be harder than this.</li>
+      <li>Next (5b): train a detector from the same kind of runs, score it on runs it has never seen, and show its
+        learning curves next to the rules. (Pull request
+        <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/26">#26</a>)</li>
+    </ul>
     <h3>Honest limits of the simulator</h3>
     <p>The simulated robot is a simple 2-D model: acceleration limits, LiDAR with noise, wheel-encoder and IMU
       odometry that drifts, and the faults above when a scenario asks for them. It does not model motor current or heat,
@@ -238,7 +256,7 @@
 cd turtlebot3-lab
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
-    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 184 pass on the main branch with Phases 1–3, 3b and the demo material (1 Dec 2026); 186 pass on the main branch with the two side panels, the hands-on walkthrough and the robot inventory plan (2 Dec 2026); 206 pass on the Phase 4a branch with sensor faults, 216 on the Phase 4b branch with motor and battery faults (3 Dec 2026).</p>
+    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 184 pass on the main branch with Phases 1–3, 3b and the demo material (1 Dec 2026); 186 pass on the main branch with the two side panels, the hands-on walkthrough and the robot inventory plan (2 Dec 2026); 206 pass on the Phase 4a branch with sensor faults, 216 on the Phase 4b branch with motor and battery faults, 227 on the Phase 5a branch with the fault detector (3 Dec 2026).</p>
     <p>The control page opens at <code>http://localhost:8080/</code>. Press <strong>Ctrl+C</strong> in the PowerShell
       window to stop everything. Options: <code>--model waffle_pi</code>, <code>--arena maze</code> or
       <code>--arena open_field</code>.</p>
@@ -251,7 +269,7 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
 
   <section class="card">
     <h2>Links</h2>
-    <p><a href="TurtleBot3_Status_and_How_To_Use.html"><b>Status briefing (slides, updated 2 Dec 2026)</b></a>: where the project stands and how to use it. Arrow keys to move, N for notes.</p>
+    <p><a href="TurtleBot3_Status_and_How_To_Use.html"><b>Status briefing (slides, updated 3 Dec 2026)</b></a>: where the project stands and how to use it. Arrow keys to move, N for notes.</p>
     <p>The links below open on GitHub and need membership of the <code>ece-utulsa</code> organization.</p>
     <ul class="links">
       <li><a href="https://github.com/ece-utulsa/turtlebot3-lab">Repository<span>ece-utulsa/turtlebot3-lab</span></a></li>
@@ -273,9 +291,9 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>Embedded-systems review of the safety layer; cybersecurity review of the robot connection and of the new course, run and mission pages</td><td>Cybersecurity requested 30 Nov (Phases 1–3 were merged on 1 Dec before it returned; any findings will be fixed in new pull requests); embedded-systems to do</td></tr>
       <tr><td>Confirm the robot model (Burger or Waffle Pi) and its ROS version</td><td>Waiting for the robot</td></tr>
       <tr><td>Install on the robot; first motion on a stand, wheels off the floor</td><td>Waiting for the robot</td></tr>
-      <tr><td>AI controller (trained model running on the robot)</td><td>Planned: phases 5–6 of the roadmap below</td></tr>
+      <tr><td>AI controller (trained model running on the robot)</td><td>Planned: supervisor first (fault detector, pull request open), then phases 5b–6 of the roadmap below</td></tr>
     </table>
-    <h3>Roadmap (agreed 30 Nov 2026)</h3>
+    <h3>Roadmap (agreed 30 Nov 2026; Phase 5 reordered 3 Dec 2026, supervisor first)</h3>
     <p>The lab serves both teaching and research: build and test in simulation, then load onto the robot.
       Full plan: <a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/docs/roadmap.md">docs/roadmap.md</a>
       (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/9">pull request #9</a>).</p>
@@ -288,7 +306,10 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>4a</td><td><strong>Sensor faults:</strong> LiDAR blind spots, dropouts, noise and loss; odometry drift, wheel slip, sensor loss; seen by the control program only, never by the safety layer</td><td>Pull request open 3 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/24">#24</a>)</td></tr>
       <tr><td>4b</td><td><strong>Motor and battery faults:</strong> weak or dead motor, friction, sticking, battery sag (each wheel only slower than commanded)</td><td>Pull request open 3 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/25">#25</a>)</td></tr>
       <tr><td>4c</td><td><strong>Live faults:</strong> faults while driving on the page, and a fault panel to switch them on and off</td><td>To do</td></tr>
-      <tr><td>5</td><td><strong>Reinforcement learning:</strong> training on the laptop; AI sets the target, PID tracks it</td><td>To do</td></tr>
+      <tr><td>5a</td><td><strong>Fault detector, foundation:</strong> random fault runs, features from the robot's own sensors, a rule-based detector and a scorecard (detection rate, delay, false alarms)</td><td>Pull request open 3 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/26">#26</a>)</td></tr>
+      <tr><td>5b</td><td><strong>Trained fault detector:</strong> learns from examples, scored on unseen runs against the rules, with learning curves</td><td>To do</td></tr>
+      <tr><td>5c</td><td><strong>Supervisor responses:</strong> what to do when a fault is found (rules first, then learned), and the supervisor's view on the page</td><td>To do</td></tr>
+      <tr><td>5d</td><td><strong>Reinforcement learning:</strong> training on the laptop; AI sets the target, PID tracks it</td><td>To do</td></tr>
       <tr><td>6</td><td><strong>AI tunes PID gains</strong> when faults occur; comparisons of PID, AI and hybrids</td><td>To do</td></tr>
       <tr><td>Robot</td><td>The trained AI running onboard the robot, through the same safety layer</td><td>After the first robot session</td></tr>
     </table>
