@@ -62,7 +62,7 @@ body:hover #bar{opacity:1}
 <div class="row" style="gap:16px;flex-wrap:wrap">
 <span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">184 / 184 TESTS PASS</span><span class="chip c-ok">PHASES 1–3 + 3B: MERGED</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT YET</span>
 </div>
-<p class="small">Updated 2 December 2026 (first issued 18 November) · control page v0.9.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
+<p class="small">Updated 3 December 2026 (first issued 18 November) · control page v0.9.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
 </section></div>
 
 <!-- 2 Answers -->
@@ -85,12 +85,13 @@ body:hover #bar{opacity:1}
 <h2>Courses, run data and missions</h2>
 <div class="row" style="align-items:flex-start">
 <div class="col" style="flex:1.05">
-<table class="t" style="font-size:25px">
+<table class="t" style="font-size:22px">
 <tr><th>Phase</th><th>What</th><th style="width:22%">Status</th></tr>
 <tr data-build-in="rise order 1"><td><b>1</b></td><td>Course builder; obstacles that are optional, appear mid-run or shift each run</td><td><span class="chip c-ok">MERGED</span></td></tr>
 <tr data-build-in="rise order 1"><td><b>2</b></td><td>Every run saved as CSV and JSON; Compare runs page; MATLAB, Python, Excel starters</td><td><span class="chip c-ok">MERGED</span></td></tr>
 <tr data-build-in="rise order 1"><td><b>3</b></td><td>Missions: several pads, waits, keep-out zones, scored two ways</td><td><span class="chip c-ok">MERGED</span></td></tr>
 <tr data-build-in="rise order 2"><td><b>3b</b></td><td>LiDAR map matching: long missions now complete; position within 1 cm</td><td><span class="chip c-ok">MERGED</span></td></tr>
+<tr data-build-in="rise order 2"><td><b>4a</b></td><td>Sensor faults; the safety layer still sees the true sensors</td><td><span class="chip c-wait">PR OPEN</span></td></tr>
 </table>
 <p class="mid" data-build-in="rise order 3"><b>Demo (postponed from 2 Dec; ready when rescheduled):</b> an eleven-station hands-on walkthrough in the running page, in short bullet steps (<code>docs/demo_walkthrough.md</code>), and a 0.5 MB zip that runs on any computer with Python.</p>
 </div>
@@ -99,7 +100,7 @@ body:hover #bar{opacity:1}
 <p class="small">Real screenshot, 1 Dec 2026. Orange: short mission, complete in 82 s. Blue: long mission, out of time at 300 s, because the position estimate had drifted about 0.5 m.</p>
 </div>
 </div>
-<p class="foot">Source: turtlebot3-lab pull requests #10, #11, #12, #14, #16 and #17; runs made 1 Dec 2026</p>
+<p class="foot">Source: turtlebot3-lab pull requests #10, #11, #12, #14, #16, #17 and #24; runs made 1 Dec 2026</p>
 </section></div>
 
 <!-- 3 Where things live -->
