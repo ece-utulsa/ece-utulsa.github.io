@@ -221,10 +221,11 @@ footer{
 
 <div class="controls">
   <div class="controls-inner">
-    <input id="search" type="search" placeholder="Filter by name, topic, or tag…" aria-label="Filter lessons and status pages">
+    <input id="search" type="search" placeholder="Filter by name, topic, or tag…" aria-label="Filter lessons, guides and status pages">
     <div class="chips" role="group" aria-label="Filter by type">
       <button class="chip" data-kind="all" aria-pressed="true">All</button>
       <button class="chip" data-kind="lecture" aria-pressed="false">Lectures</button>
+      <button class="chip" data-kind="guide" aria-pressed="false">Guides</button>
       <button class="chip" data-kind="status" aria-pressed="false">Status</button>
     </div>
     <span class="readout" id="readout"></span>
@@ -234,7 +235,7 @@ footer{
 <main id="list"></main>
 
 <footer>
-  <span>TurtleBot3 Lab · status, briefings and AI lessons</span>
+  <span>TurtleBot3 Lab · status, guides and AI lessons</span>
   <span id="stamp"></span>
 </footer>
 
@@ -252,7 +253,7 @@ footer{
 
    file   : filename in this folder, or null if not built/wired yet
    title  : display name
-   kind   : "lecture" | "status" | "tool" | "animation"
+   kind   : "lecture" | "guide" | "status" | "tool" | "animation"
    group  : section heading (see GROUP_ORDER below)
    blurb  : one line, what it does for the student
    tags   : short labels for search/scan
@@ -266,6 +267,10 @@ const TOOLS = [
     title:"Status briefing (slides)", kind:"status", group:"Status and Plan",
     blurb:"A short slide briefing: your questions answered (working code, test environment, download to the robot, real robot), what is new by phase, and how to use it.",
     tags:["slides","briefing","status"] },
+  { file:"TB3_How_The_Lab_Works.html",
+    title:"How the Lab Works", kind:"guide", group:"Guides",
+    blurb:"The inside of the black box: the signal path from sensors to wheels and how often each block runs, the safety layer's seven rules in order, each controller's calculation with every parameter and unit, the simulated robot, localization, missions, and the faults and fault detector with their scores.",
+    tags:["signal path","safety layer","PID","parameters","faults"] },
   { file:"TB3_AI_Lesson1_Trained_Fault_Detector.html",
     title:"AI Lesson 1: How the Fault Detector Learned", kind:"lecture", group:"AI Lessons",
     blurb:"Built from the lab's own trained fault detector, with its real weights and scores. One detector as a weighted sum and soft comparator, training as an LMS adaptive filter, the threshold trade-off (as in radar), learning curves, many inputs at once, and why wheel slip first got worse (a lesson in labels). Interactive; about 25 minutes.",
@@ -279,6 +284,7 @@ const TOOLS = [
 /* Section order. Groups not listed here are appended alphabetically. */
 const GROUP_ORDER = [
   "Status and Plan",
+  "Guides",
   "AI Lessons",
 ];
 
@@ -309,7 +315,7 @@ function matches(t, q){
 
 function cardHTML(t){
   const tags = (t.tags||[]).map(x => `<span class="tag">${x}</span>`).join("");
-  const kindLabel = t.kind === "status" ? "Status" : t.kind === "animation" ? "Animation" : t.kind === "lecture" ? (/\.pptx$/i.test(t.file||"") ? "Lecture · PowerPoint" : /\.docx$/i.test(t.file||"") ? "Lecture · Word" : /\.pdf$/i.test(t.file||"") ? "Lecture · PDF" : "Lecture") : "Tool";
+  const kindLabel = t.kind === "guide" ? "Guide" : t.kind === "status" ? "Status" : t.kind === "animation" ? "Animation" : t.kind === "lecture" ? (/\.pptx$/i.test(t.file||"") ? "Lecture · PowerPoint" : /\.docx$/i.test(t.file||"") ? "Lecture · Word" : /\.pdf$/i.test(t.file||"") ? "Lecture · PDF" : "Lecture") : "Tool";
   const cls = "card" + (t.kind === "animation" ? " card-anim" : "") + (t.kind === "lecture" ? " card-lecture" : "") + (t.file ? "" : " card-todo");
   const inner = `
     <span class="card-kind">${kindLabel}</span>
@@ -348,8 +354,9 @@ function render(){
 
   const lectures = TOOLS.filter(t => t.kind === "lecture" && t.file).length;
   const status = TOOLS.filter(t => t.kind === "status").length;
+  const guides = TOOLS.filter(t => t.kind === "guide").length;
   readoutEl.textContent =
-    `${items.length}/${TOOLS.length} shown · ${lectures} lessons · ${status} status pages`;
+    `${items.length}/${TOOLS.length} shown · ${lectures} lessons · ${guides} guides · ${status} status pages`;
 }
 
 searchEl.addEventListener("input", render);
