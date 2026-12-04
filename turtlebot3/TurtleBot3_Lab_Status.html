@@ -84,7 +84,7 @@
     <h2>Next: first robot session (inventory only)</h2>
     <p>The next step is to look at the real TurtleBot3 before anything is built on top of the simulator's guesses. The
       first session is <strong>read-only with no motion</strong>: nothing is installed, changed or copied onto the robot, and
-      nothing is sent to the wheels. A script run from the laptop over SSH records the Ubuntu and ROS versions, the robot and
+      nothing is sent to the wheels. A script run over SSH from a computer on the robot's Wi-Fi records the Ubuntu and ROS versions, the robot and
       LiDAR model, the motor board, battery and topics, and one real LiDAR, odometry and battery message; the instructor types
       the robot's password. About 30 minutes, with the robot on a stand. The findings go into <code>docs/robot_inventory.md</code>
       and decide what changes in the robot-side programs and in the simulator. Step-by-step plan:
@@ -96,7 +96,7 @@
     <h2>Progress demonstration (postponed)</h2>
     <p>The meeting planned for Wednesday 2 December 2026, 2 PM was cancelled; a new date is not yet set. Everything for it
       is ready and merged, and the demo kit was checked on 2 Dec by unzipping it into an empty folder: it set itself up,
-      passed its tests and opened the lab page. The demonstration runs on the instructor's laptop
+      passed its tests and opened the lab page. The demonstration runs on an ordinary computer
       against the simulated robot. A hands-on walkthrough lets visitors try each point themselves in the running lab page:
       <a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/docs/demo_walkthrough.md"><b>Demo walkthrough</b></a>
       (eleven stations in short <em>Do</em> / <em>See</em> bullet steps, with screenshots; nothing to type). On 2 Dec it was
@@ -123,14 +123,14 @@
     <h2>Where it runs</h2>
     <div class="note">The control page does <strong>not</strong> open from this website. A web page served over
       <code>https://</code> is not allowed to open the plain <code>ws://</code> connection the robot uses, so the page
-      is served from the laptop (simulated robot) or, later, from the robot's Raspberry Pi on the robot's Wi-Fi.
+      is served from your computer (simulated robot) or, later, from the robot's Raspberry Pi on the robot's Wi-Fi.
       This page explains the project and links to it.</div>
     <div class="flow">
       <ol>
         <li><strong>Web page</strong> — a live arena view of the robot's world with the controller's reasoning drawn on it, a race mode, an instrument bench, and an always-visible <strong>E-STOP</strong>. A <strong>Pause</strong> button freezes the simulator.</li>
         <li><strong>Controller host</strong> — runs one student controller at a time, each in its own process; a controller that hangs for more than 0.5 s is stopped and <code>idle</code> takes over.</li>
         <li><strong>Safety layer</strong> — the only source of wheel commands: speed limit 0.10 m/s and 1.0 rad/s, 0.5 s watchdog, latched e-stop, stop if an obstacle is closer than 0.20 m ahead.</li>
-        <li><strong>Robot</strong> — the simulated TurtleBot3 on a laptop today; the real TurtleBot3 (ROS 2) later.</li>
+        <li><strong>Robot</strong> — the simulated TurtleBot3 on a computer today; the real TurtleBot3 (ROS 2) later.</li>
       </ol>
     </div>
   </section>
@@ -203,7 +203,7 @@
         missions use; raw odometry stays visible for teaching. Every built-in mission completes, with the estimate within 1&nbsp;cm.</li>
       <li>A simpler pad-marker method is kept as a baseline: it needs a floor-marker sensor the real robot does not have, and it
         fixes position only, so it fails one mission. On the robot, LiDAR matching needs nothing extra, but the room map must be
-        sent from the laptop page (the simulator does this today).</li>
+        sent from the lab page (the simulator does this today).</li>
     </ul>
     <h3>Faults (Phases 4a and 4b, merged 4 Dec 2026)</h3>
     <ul>
@@ -269,7 +269,7 @@
   </section>
 
   <section class="card">
-    <h2>Run it on a laptop</h2>
+    <h2>Run it on your computer</h2>
     <p>Needs Python 3.10 or newer, Git, and access to the private <code>ece-utulsa/turtlebot3-lab</code> repository.
       In PowerShell:</p>
 <pre><code>git clone https://github.com/ece-utulsa/turtlebot3-lab.git
@@ -282,7 +282,7 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <code>--arena open_field</code>.</p>
     <p><strong>Desktop icon (Windows):</strong> run <code>powershell -ExecutionPolicy Bypass -File .\make_shortcut.ps1</code>
       once. Double-clicking the <strong>TurtleBot3 Lab</strong> icon then gets the latest code from GitHub and starts the
-      simulator; if it cannot update (for example with no internet) it says why and starts with the code already on the laptop.</p>
+      simulator; if it cannot update (for example with no internet) it says why and starts with the code already on the computer.</p>
     <p>Compare controllers without the page:</p>
 <pre><code>.\.venv\Scripts\python.exe -m tblab.runner -c goal_seek,obstacle_avoid,wall_follow --arena open_field</code></pre>
   </section>
@@ -329,7 +329,7 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>5a</td><td><strong>Fault detector, foundation:</strong> random fault runs, features from the robot's own sensors, a rule-based detector and a scorecard (detection rate, delay, false alarms)</td><td>Merged 4 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/26">#26</a>)</td></tr>
       <tr><td>5b</td><td><strong>Trained fault detector:</strong> learns from examples, scored on unseen runs against the rules, with learning curves</td><td>Merged 4 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/27">#27</a>, wheel-slip fix <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/28">#28</a>); <a href="TB3_AI_Lesson1_Trained_Fault_Detector.html">AI Lesson 1</a></td></tr>
       <tr><td>5c</td><td><strong>Supervisor responses:</strong> what to do when a fault is found (rules first, then learned), and the supervisor's view on the page</td><td>To do</td></tr>
-      <tr><td>5d</td><td><strong>Reinforcement learning:</strong> training on the laptop; AI sets the target, PID tracks it</td><td>To do</td></tr>
+      <tr><td>5d</td><td><strong>Reinforcement learning:</strong> training on a computer; AI sets the target, PID tracks it</td><td>To do</td></tr>
       <tr><td>6</td><td><strong>AI tunes PID gains</strong> when faults occur; comparisons of PID, AI and hybrids</td><td>To do</td></tr>
       <tr><td>Robot</td><td>The trained AI running onboard the robot, through the same safety layer</td><td>After the first robot session</td></tr>
     </table>
