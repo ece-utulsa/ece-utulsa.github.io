@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lesson 2: From Detecting to Deciding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, for an experienced EE: plain, exact, no hype
+   IDEA the bench notebook again, one step on: from a detector's output to an action, with costs on the bench
+   COLOUR same as Lesson 1: ice ground, deep ink, teal for data, hot pink for the response; light only
+   TYPE Space Grotesk headings + Inter text */
+:root{color-scheme:light;--bg:#dff1f7;--panel:#ffffff;--ink:#06222e;--mute:#3c5866;--line:#b9d6e0;--data:#0b6e8a;--alarm:#e0115f;--soft:#eaf6fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Segoe UI",Arial,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+h3{font-size:19px;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.band.white{background:var(--panel)}
+.lede{font-size:18px;color:var(--mute);max-width:70ch;margin-top:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.band.white .panel{background:var(--soft)}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{min-height:260px}
+svg text{font:13px Inter,Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.ctl{margin:10px 0 14px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--data)}
+button{font:600 15px Inter,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+button.primary{background:var(--ink);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin:10px 0}
+.read div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.band.white .read div{background:#fff}
+.read b{display:block;font:700 22px "Space Grotesk",Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.alarm{color:var(--alarm)}
+.ok{color:var(--data)}
+.eq{font:600 17px "Space Grotesk",Arial,sans-serif;background:var(--soft);border-left:4px solid var(--data);padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.band.white .eq{background:#fff}
+.small{font-size:14px;color:var(--mute)}
+.side h3:first-child{margin-top:0}
+.side dl{margin:0}.side dt{font-weight:600;margin-top:8px}.side dd{margin:0 0 4px;color:var(--mute);font-size:15px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute)}
+tr.on td{background:#ffe3ee;font-weight:600}
+.scroll{overflow-x:auto}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.meter i{display:block;height:100%;background:var(--data)}
+.meter.bad i{background:var(--alarm)}
+details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+.band.white details{background:var(--soft)}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:15px}
+.toc a{color:var(--data);font-weight:600}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{min-height:280px}table{font-size:13px}th,td{padding:6px 4px}}
+
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:12px 0}
+.flow div{flex:1 1 9em;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px}
+.flow div b{display:block;font-family:"Space Grotesk",Arial,sans-serif}
+.flow div.me{border-color:var(--alarm);background:#fff3f8}
+.flow i{align-self:center;font-style:normal;color:var(--mute);font-size:20px}
+td.bar{width:38%}
+.hbar{height:14px;border-radius:4px;background:var(--data)}
+tr.win td{background:#e2f4ea;font-weight:600}
+table.wrapt td,table.wrapt th{white-space:normal;text-align:left}
+</style></head><body>
+
+<header class="band"><div class="wrap">
+<h1>AI lesson 2: from detecting a fault to deciding what to do</h1>
+<p class="lede">Built from Phase 5c of the TurtleBot3 lab: the supervisor's real response rules, a real flickering detector trace from the simulator, and the 200-run scores (4 December 2026). About 25 minutes. Move the sliders; nothing here touches the robot.</p>
+<nav class="toc"><a href="#decide">1. Detecting is not deciding</a><a href="#cost">2. The cost of being wrong</a><a href="#debounce">3. Debounce and the latch</a><a href="#policy">4. Scoring a policy</a><a href="#check">5. Check yourself</a></nav>
+</div></header>
+
+<section class="band white" id="decide"><div class="wrap">
+<h2>1. Detecting is not deciding</h2>
+<p>Lesson 1's detector answers a question: <i>how likely is it that the left motor is failing?</i> It does not say what to do. That is a second, separate job, the <b>decision</b>, and in the lab it belongs to the <b>supervisor</b>:</p>
+<div class="flow">
+<div><b>Sensors</b>LiDAR, wheel encoders, IMU, battery</div><i>&rarr;</i>
+<div><b>Detector</b>features &rarr; a probability per fault (Lesson 1)</div><i>&rarr;</i>
+<div class="me"><b>Supervisor</b>probabilities &rarr; an action (this lesson)</div><i>&rarr;</i>
+<div><b>Safety layer</b>limits, obstacle stop, E-STOP</div><i>&rarr;</i>
+<div><b>Wheels</b>/cmd_vel</div>
+</div>
+<div class="grid2">
+<div class="panel">
+<table class="wrapt">
+<tr><th>Fault the detector reports</th><th>Supervisor's action</th></tr>
+<tr><td>LiDAR partly blind, noisy or patchy</td><td>half speed</td></tr>
+<tr><td>Heading drift, wheel slip</td><td>half speed</td></tr>
+<tr><td>Left or right motor</td><td>half speed; help if the wheel nearly stops for 5 s</td></tr>
+<tr><td>LiDAR, odometry or IMU lost</td><td>stop until it returns; help after 5 s</td></tr>
+<tr><td>Battery low</td><td>drop the remaining goals, go home</td></tr>
+</table>
+</div>
+<div>
+<p><b>One design rule makes this safe to experiment with:</b> the supervisor can only make the controller's request <b>smaller</b> (half speed or zero) or send the mission home. It can never make the robot faster, and it never drives the wheels itself; the safety layer still has the last word, with its limits unchanged.</p>
+<p>So a wrong decision costs <b>progress</b>, never safety. That is what lets us tune the decisions freely, and it is why the rest of this lesson is about trading progress against <b>exposure</b>: how far the robot keeps driving while something is really wrong.</p>
+<p class="small">The same split exists in protection engineering: the relay measures (detector), the protection scheme decides whether to trip, alarm or reclose (supervisor), and the breaker acts.</p>
+</div></div>
+</div></section>
+
+<section class="band" id="cost"><div class="wrap">
+<h2>2. The cost of being wrong sets the alarm point</h2>
+<div class="grid2">
+<div class="panel">
+<div class="fig short"><svg id="s2" aria-label="Expected cost of acting and of ignoring against the detector's probability"></svg></div>
+<div class="read" id="r2"></div>
+</div>
+<div>
+<p>Say the detector gives probability <b>p</b> of a fault. Two ways to be wrong:</p>
+<ul>
+<li><b>False alarm:</b> act when nothing is wrong. Cost <b>C<sub>FA</sub></b> (a slower lap, a person called for nothing).</li>
+<li><b>Miss:</b> ignore a real fault. Cost <b>C<sub>miss</sub></b> (driving blind, wearing a failing motor).</li>
+</ul>
+<div class="eq">act if &nbsp;p · C<sub>miss</sub> &gt; (1 − p) · C<sub>FA</sub> &nbsp;&nbsp;&rArr;&nbsp;&nbsp; p &gt; C<sub>FA</sub> / (C<sub>FA</sub> + C<sub>miss</sub>)</div>
+<div class="ctl"><label for="cfa"><span>Cost of a false alarm, C<sub>FA</sub></span> <output id="o_cfa">1</output></label><input id="cfa" type="range" min="0.2" max="10" step="0.1" value="1"></div>
+<div class="ctl"><label for="cmiss"><span>Cost of a miss, C<sub>miss</sub></span> <output id="o_cmiss">1</output></label><input id="cmiss" type="range" min="0.2" max="10" step="0.1" value="1"></div>
+<div class="btns"><button id="pr_eq">Equal costs</button><button id="pr_slow">Half speed for a dirty LiDAR</button><button id="pr_help">Stop and call a person</button></div>
+<p class="small">The presets are opinions, not measurements: half speed is cheap if it is a false alarm and a miss means driving half-blind (1 against 5); calling a person for nothing is expensive and a short miss is not (8 against 2).</p>
+</div></div>
+<p style="margin-top:14px"><b>The point to notice:</b> the detector's default alarm point, p = 0.5, is the right one only when both mistakes cost the same. A cheap response should fire early, a costly one late. Our supervisor still uses 0.5 for every response; giving "half speed" and "ask for help" their own alarm points is a better design, and the reason the softened motor rule (section 4) works: it asks for help only on stronger evidence. This is the same choice as a radar's detection threshold in Lesson 1, now with the costs written down.</p>
+</div></section>
+
+<section class="band white" id="debounce"><div class="wrap">
+<h2>3. Debounce: hold the response through the flicker</h2>
+<div class="grid2">
+<div class="panel">
+<div class="fig short"><svg id="s3" aria-label="Raw detector output and the supervisor's response over 40 seconds"></svg></div>
+<div class="read" id="r3"></div>
+</div>
+<div>
+<p>A real trace from the simulator: the right motor <b>sticks</b> about 1.5 times a second for 0.4 s, from 8 s to 32 s (shaded). The rule detector's answer, every 0.1 s, is the teal line. It is right most of the time, but it <b>flickers</b>: 16 changes in 40 s.</p>
+<p>If the robot followed it directly, it would change speed every time. So a response ends only when the detector has been quiet for a <b>release time</b> (the pink line). That is a retriggerable one-shot, the same debounce you would put on a switch contact.</p>
+<div class="ctl"><label for="rel">Release time <output id="o_rel">2.0 s</output></label><input id="rel" type="range" min="0" max="5" step="0.1" value="2"></div>
+<p class="small">Try 0 s, then the lab's 2 s. Watch the speed changes against the seconds still slowed after the fault has gone: debounce buys smoothness with lag.</p>
+</div></div>
+<h3>The latch</h3>
+<p>"Ask for help" goes one step further: once given, it stays until a person clears it, like the E-STOP. The supervisor gives it only after <b>5 s of unbroken reports</b>; a gap longer than 0.5 s restarts the count. A first version counted the 2 s release time toward the 5 s, so short sensor dropouts turned into help calls. Counting the wrong interval is an easy mistake with timers; it showed up only in the 200-run score.</p>
+</div></section>
+
+<section class="band" id="policy"><div class="wrap">
+<h2>4. Scoring a policy: what does a lost goal cost against a metre on a fault?</h2>
+<p>A set of decision rules is called a <b>policy</b>. We drove the same 200 random one-minute fault runs four ways. Here is what happened (the safety layer saw the same faulty LiDAR as the controller, as on the real robot):</p>
+<div class="panel scroll" style="margin-bottom:14px"><table id="t4"></table></div>
+<div class="grid2">
+<div>
+<p>Collisions were the same everywhere (1 run in 200; the safety layer already stops at 0.20 m), so they cannot decide between the policies. What differs is <b>progress</b> (goals) against <b>exposure</b> (metres driven while a fault was really on) and <b>people's time</b> (help calls).</p>
+<p>There is no "correct" policy until you say what each of these is worth. Value one goal at 1 and set the rest. The starting values are only a guess: a metre on a failing motor costs as much as two goals, a metre on a sensor fault as much as one, a help call half a goal. Set all four to zero and "no supervisor" wins; raise the motor cost and the strict rule does.</p>
+<div class="ctl"><label for="k_m">Cost of 1 m driven on a motor fault <output id="o_k_m"></output></label><input id="k_m" type="range" min="0" max="6" step="0.1" value="2"></div>
+<div class="ctl"><label for="k_l">Cost of 1 m on a LiDAR fault <output id="o_k_l"></output></label><input id="k_l" type="range" min="0" max="3" step="0.05" value="1"></div>
+<div class="ctl"><label for="k_s">Cost of 1 m on another sensor fault <output id="o_k_s"></output></label><input id="k_s" type="range" min="0" max="3" step="0.05" value="1"></div>
+<div class="ctl"><label for="k_h">Cost of one help call <output id="o_k_h"></output></label><input id="k_h" type="range" min="0" max="3" step="0.05" value="0.5"></div>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">Total cost of each policy (lower is better)</h3>
+<div class="scroll"><table id="t4c"></table></div>
+<p id="be" style="margin-top:10px"></p>
+<p class="small">Total = goals lost compared with no supervisor + metres on each kind of fault × its cost + help calls × their cost. Battery exposure (about 10–14 m everywhere) is left out to keep it short.</p>
+</div></div>
+<p style="margin-top:14px"><b>The point to notice:</b> our first score counted only goals, help calls and collisions, so every supervisor looked like pure cost: 75 goals lost to prevent nothing. Adding the exposure column changed the picture without changing the robot. <b>What you measure decides which design wins.</b> That is also the heart of the next lesson: in reinforcement learning, these weights become the <b>reward</b>, and the robot learns the policy that scores best by them.</p>
+</div></section>
+
+<section class="band white" id="check"><div class="wrap">
+<h2>5. Check yourself</h2>
+<div class="grid2">
+<div>
+<details><summary>The detector says p = 0.3 that the left motor is failing. Should the robot slow to half speed? Should it call for help?</summary><p>With the "half speed" costs (1 against 5) the alarm point is 1/6 ≈ 0.17, so yes, slow down. With the "call a person" costs (8 against 2) it is 0.8, so no. Same evidence, different actions, because the actions cost different amounts when they are wrong.</p></details>
+<details><summary>Why does a response end 2 s after the last report instead of at once?</summary><p>The detector flickers on a sticking motor; following it directly changes speed many times (section 3). The 2 s release holds the response through the gaps. The price is lag: the robot stays slow for up to 2 s after the fault has really gone.</p></details>
+<details><summary>The first score said the supervisor cost 75 goals and prevented nothing. What was wrong with that score?</summary><p>It counted the costs of acting (goals, help calls) but not what acting protects against. Collisions were too rare to show it, because the safety layer already handles obstacles. Metres driven on a real fault measure the exposure, and with that column the strict rule cut motor exposure by 80%.</p></details>
+<details><summary>Lesson 1's trained detector beat the rules clearly, yet here the two supervisors score almost the same. Why?</summary><p>The decision layer evens them out: the 2 s release and the 5 s count smooth over most of the step-by-step differences, and most faults here are clear-cut. A better detector matters most where the decision is close: weak faults and expensive actions.</p></details>
+<details><summary>Why is the supervisor only allowed to make requests smaller?</summary><p>So a wrong decision can only cost progress, never safety. A detector will sometimes be wrong; with this rule its errors stay harmless, the safety layer needs no change, and the review is simpler.</p></details>
+</div>
+<div class="panel side">
+<h3>Words from this lesson</h3>
+<dl>
+<dt>Decision, policy</dt><dd>Choosing an action from the evidence; a policy is the full set of rules for doing it.</dd>
+<dt>False alarm, miss</dt><dd>Acting when nothing is wrong; not acting when something is.</dd>
+<dt>Expected cost</dt><dd>Each outcome's cost times its probability, added up.</dd>
+<dt>Alarm point (threshold)</dt><dd>C<sub>FA</sub> / (C<sub>FA</sub> + C<sub>miss</sub>) for a probability detector.</dd>
+<dt>Debounce, release time</dt><dd>Holding a response until the evidence has been quiet for a while.</dd>
+<dt>Latch, escalation</dt><dd>A response that stays until a person clears it; moving to a stronger response when a fault persists.</dd>
+<dt>Exposure</dt><dd>How far the robot drove while a fault was really on.</dd>
+</dl>
+<p class="small" style="margin-top:10px">Next lesson (with Phase 5d): reinforcement learning, where the weights from section 4 become the reward and the robot learns its policy by trial.</p>
+</div></div>
+</div></section>
+
+
+<script>
+const RAW="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111000000000011111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111000000000000111000000000000111111111111100000001111100000011111111111111111111111110000000011111110000000000000000000000000000000000000000000000000000000000000000000".split("").map(Number);
+const POL=[["No supervisor", 267, 0, 36.7, 96.4, 30.4, 13.6], ["First rule (strict)", 192, 54, 7.2, 54.9, 13.6, 9.9], ["Softened rule", 213, 20, 17.0, 57.2, 14.0, 10.3], ["Trained detector, softened", 210, 20, 16.7, 53.3, 14.0, 10.5]];
+const C={ink:"#06222e",data:"#0b6e8a",alarm:"#e0115f",line:"#b9d6e0",mute:"#3c5866",grid:"#e3eef2",shade:"#ffe3ee"};
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+function el(s,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;s.appendChild(e);return e}
+function frame(s,ml){const W=s.clientWidth||600,H=s.clientHeight||260,m={l:ml||52,r:16,t:14,b:40};return{W,H,m,iw:W-m.l-m.r,ih:H-m.t-m.b}}
+function axes(s,f,x0,x1,y0,y1,xl,yl,xt,yt){
+  s.innerHTML="";const X=v=>f.m.l+(v-x0)/(x1-x0)*f.iw,Y=v=>f.m.t+f.ih-(v-y0)/(y1-y0)*f.ih;
+  xt.forEach(v=>{el(s,"line",{x1:X(v),x2:X(v),y1:f.m.t,y2:f.m.t+f.ih,stroke:C.grid});el(s,"text",{x:X(v),y:f.H-22,"text-anchor":"middle"},v)});
+  yt.forEach(([v,t])=>{el(s,"line",{x1:f.m.l,x2:f.m.l+f.iw,y1:Y(v),y2:Y(v),stroke:C.grid});el(s,"text",{x:f.m.l-6,y:Y(v)+4,"text-anchor":"end"},t)});
+  el(s,"text",{x:f.m.l+f.iw/2,y:f.H-4,"text-anchor":"middle"},xl);
+  el(s,"text",{x:12,y:f.m.t+f.ih/2,transform:`rotate(-90 12 ${f.m.t+f.ih/2})`,"text-anchor":"middle"},yl);
+  return{X,Y}}
+function read(id,items){$(id).innerHTML=items.map(([v,l,c])=>`<div><b class="${c||""}">${v}</b><span>${l}</span></div>`).join("")}
+
+/* 2. cost threshold */
+function draw2(){const fa=+$("cfa").value,mi=+$("cmiss").value,th=fa/(fa+mi);$("o_cfa").textContent=fa.toFixed(1);$("o_cmiss").textContent=mi.toFixed(1);
+  const s=$("s2"),f=frame(s),top=Math.max(fa,mi);
+  const{X,Y}=axes(s,f,0,1,0,top,"detector's probability of a fault, p","expected cost",[0,.2,.4,.6,.8,1],[[0,"0"],[top/2,(top/2).toFixed(1)],[top,top.toFixed(1)]]);
+  el(s,"rect",{x:X(th),y:f.m.t,width:X(1)-X(th),height:f.ih,fill:C.shade,opacity:.6});
+  el(s,"line",{x1:X(0),y1:Y(fa),x2:X(1),y2:Y(0),stroke:C.alarm,"stroke-width":3});
+  el(s,"line",{x1:X(0),y1:Y(0),x2:X(1),y2:Y(mi),stroke:C.data,"stroke-width":3});
+  el(s,"line",{x1:X(th),x2:X(th),y1:f.m.t,y2:f.m.t+f.ih,stroke:C.ink,"stroke-dasharray":"5 4","stroke-width":2});
+  el(s,"text",{x:X(.02),y:Y(fa)+16,fill:C.alarm},"act: (1−p)·C_FA");
+  el(s,"text",{x:X(.98),y:Y(mi)+16,"text-anchor":"end",fill:C.data},"ignore: p·C_miss");
+  el(s,"text",{x:Math.min(X(th)+6,f.m.l+f.iw-70),y:f.m.t+f.ih-8},"act here →");
+  read("r2",[[th.toFixed(2),"alarm point p*"],[(mi/fa).toFixed(1)+"×","miss costs this many false alarms"]])}
+["cfa","cmiss"].forEach(i=>$(i).addEventListener("input",draw2));
+function preset(a,b){$("cfa").value=a;$("cmiss").value=b;draw2()}
+$("pr_eq").onclick=()=>preset(1,1);$("pr_slow").onclick=()=>preset(1,5);$("pr_help").onclick=()=>preset(8,2);
+
+/* 3. debounce */
+function draw3(){const R=+$("rel").value,n=Math.round(R*10);$("o_rel").textContent=R.toFixed(1)+" s";
+  const resp=RAW.map((_,i)=>{for(let k=0;k<=n;k++){if(i-k>=0&&RAW[i-k])return 1}return 0});
+  const changes=a=>a.slice(1).reduce((c,v,i)=>c+(v!==a[i]?1:0),0);
+  const s=$("s3"),f=frame(s,78);const{X,Y}=axes(s,f,0,40,-0.2,2.4,"time, s","",[0,8,16,24,32,40],[[0.5,"detector"],[1.7,"response"]]);
+  el(s,"rect",{x:X(8),y:f.m.t,width:X(32)-X(8),height:f.ih,fill:C.shade,opacity:.6});
+  el(s,"text",{x:X(20),y:f.m.t+12,"text-anchor":"middle"},"motor sticking");
+  const path=(a,base,h)=>a.map((v,i)=>`${i?"L":"M"}${X(i/10).toFixed(1)},${Y(base+v*h).toFixed(1)}`).join("");
+  el(s,"path",{d:path(RAW,0,1),fill:"none",stroke:C.data,"stroke-width":2});
+  el(s,"path",{d:path(resp,1.2,1),fill:"none",stroke:C.alarm,"stroke-width":3});
+  let late=0;resp.forEach((v,i)=>{if(v&&i/10>32)late+=0.1});
+  let on=0,cnt=0;resp.forEach((v,i)=>{if(i/10>=8&&i/10<=32){cnt++;on+=v}});
+  read("r3",[[changes(resp),"speed changes"],[Math.round(100*on/cnt)+"%","of the fault time slowed"],[late.toFixed(1)+" s","still slow after it ended"]])}
+$("rel").addEventListener("input",draw3);
+
+/* 4. policy */
+function table4(){$("t4").innerHTML="<tr><th></th><th>Goals reached</th><th>Help calls</th><th>m on a motor fault</th><th>m on a LiDAR fault</th><th>m on another sensor fault</th></tr>"+
+  POL.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td><td>${p[5]}</td></tr>`).join("")}
+function draw4(){const km=+$("k_m").value,kl=+$("k_l").value,ks=+$("k_s").value,kh=+$("k_h").value;
+  $("o_k_m").textContent=km.toFixed(1);$("o_k_l").textContent=kl.toFixed(2);$("o_k_s").textContent=ks.toFixed(2);$("o_k_h").textContent=kh.toFixed(2);
+  const g0=POL[0][1];const tot=POL.map(p=>(g0-p[1])+p[3]*km+p[4]*kl+p[5]*ks+p[2]*kh);
+  const best=tot.indexOf(Math.min(...tot)),mx=Math.max(...tot,1);
+  $("t4c").innerHTML=POL.map((p,i)=>`<tr class="${i===best?"win":""}"><td>${p[0]}</td><td>${tot[i].toFixed(0)}</td><td class="bar"><div class="hbar" style="width:${(100*tot[i]/mx).toFixed(0)}%"></div></td></tr>`).join("");
+  const S=POL[1],F=POL[2];const num=(g0-S[1])-(g0-F[1])+(S[4]-F[4])*kl+(S[5]-F[5])*ks+(S[2]-F[2])*kh,den=F[3]-S[3];
+  const be=num/den;
+  $("be").innerHTML=`The strict and softened rules break even at <b>${be.toFixed(1)}</b> per metre on a motor fault: above that, the strict rule's early help calls are worth their cost.`}
+["k_m","k_l","k_s","k_h"].forEach(i=>$(i).addEventListener("input",draw4));
+
+function all(){draw2();draw3();draw4()}
+table4();all();addEventListener("resize",all);
+</script>
+
+</body></html>
