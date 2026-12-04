@@ -1,332 +1,427 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-Y2aD3RWPhrRPFbqL0+x/EbYCiujC9gECwpLcnGyj1fE='; img-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>TurtleBot3 Lab</title>
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <meta name="theme-color" content="#0B2545">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f4f6f9; color: #1a1a1a; line-height: 1.55; padding: 2rem 1rem 3rem;
-    }
-    .wrap { max-width: 860px; margin: 0 auto; }
-    .back { display: inline-block; margin-bottom: 1rem; color: #1d4ed8; text-decoration: none; font-size: .95rem; }
-    .back:hover { text-decoration: underline; }
-    header.card { padding: 2rem 2.25rem; }
-    .card {
-      background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0, 0, 0, .08);
-      padding: 1.5rem 2.25rem; margin-bottom: 1.25rem;
-    }
-    h1 { font-size: 1.75rem; font-weight: 650; color: #111; margin-bottom: .35rem; }
-    h2 { font-size: 1.15rem; font-weight: 650; color: #111; margin-bottom: .75rem; }
-    h3 { font-size: 1rem; font-weight: 650; color: #111; margin: 1rem 0 .4rem; }
-    p { margin-bottom: .75rem; }
-    .lede { color: #334155; font-size: 1.05rem; }
-    .badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-    .badge { font-size: .8rem; font-weight: 600; padding: .2rem .6rem; border-radius: 999px; border: 1px solid; }
-    .b-ok { color: #14532d; background: #ecfdf3; border-color: #86efac; }
-    .b-wait { color: #713f12; background: #fffbeb; border-color: #fcd34d; }
-    .b-info { color: #1e3a8a; background: #eff6ff; border-color: #93c5fd; }
-    .note { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: .8rem 1rem; margin-bottom: .75rem; color: #713f12; }
-    ul, ol { padding-left: 1.3rem; margin-bottom: .75rem; }
-    li { margin-bottom: .35rem; }
-    code, pre { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .9em; }
-    code { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px; padding: 0 .3rem; }
-    pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: .8rem 1rem; overflow-x: auto; margin-bottom: .75rem; white-space: pre; }
-    pre code { background: none; border: 0; padding: 0; }
-    table { border-collapse: collapse; width: 100%; margin-bottom: .75rem; font-size: .95rem; }
-    th, td { text-align: left; vertical-align: top; padding: .45rem .6rem; border-bottom: 1px solid #e2e8f0; }
-    th { color: #334155; font-weight: 650; }
-    a { color: #1d4ed8; }
-    .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem; list-style: none; padding: 0; }
-    .links li { margin: 0; }
-    .links a {
-      display: block; height: 100%; padding: .8rem 1rem; background: #f8fafc; border: 1px solid #e2e8f0;
-      border-radius: 8px; text-decoration: none; color: #1e293b; font-weight: 500;
-    }
-    .links a:hover { background: #eff6ff; border-color: #93c5fd; }
-    .links span { display: block; font-size: .82rem; color: #475569; font-weight: 400; margin-top: .15rem; }
-    .flow { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: .8rem 1rem; margin-bottom: .75rem; }
-    .flow ol { margin: 0; }
-    footer { color: #475569; font-size: .85rem; text-align: center; margin-top: 1.5rem; }
-    @media (max-width: 560px) {
-      body { padding: 1rem .75rem 2rem; }
-      .card, header.card { padding: 1.25rem 1.1rem; }
-      h1 { font-size: 1.45rem; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurtleBot3 Lab — Status, Lessons and Briefings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --field:#0C1A20;        /* deep petrol — instrument bezel        */
+  --panel:#132A32;        /* card face                             */
+  --panel-hi:#1B3A44;     /* hover / border                        */
+  --amber:#E8B33C;        /* graticule + primary accent (CRT amber)*/
+  --cyan:#54BFC9;         /* live trace / secondary                */
+  --ink:#DEEAEE;
+  --muted:#87A3AC;
+  --radius:3px;
+  --gutter:clamp(20px,4vw,56px);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--field);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;
+  padding:clamp(36px,7vw,80px) var(--gutter) 0;
+  border-bottom:1px solid var(--panel-hi);
+  overflow:hidden;
+}
+.hero-wave{
+  position:absolute;
+  inset:auto 0 0 0;
+  width:100%;
+  height:190px;
+  display:block;
+  opacity:.9;
+}
+.hero-inner{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding-bottom:150px}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:12px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--amber);
+  margin:0 0 14px;
+}
+.hero h1{
+  font-family:"Archivo",sans-serif;
+  font-weight:800;
+  font-size:clamp(34px,6.2vw,70px);
+  line-height:.98;
+  letter-spacing:-.025em;
+  margin:0 0 18px;
+  max-width:16ch;
+}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.lede{margin:0;max-width:56ch;color:var(--muted);font-size:clamp(15px,1.6vw,18px)}
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+.controls{
+  position:sticky;top:0;z-index:5;
+  background:rgba(12,26,32,.94);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--panel-hi);
+  padding:14px var(--gutter);
+}
+.controls-inner{
+  max-width:1180px;margin:0 auto;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+}
+#search{
+  flex:1 1 260px;
+  min-width:0;
+  background:var(--panel);
+  border:1px solid var(--panel-hi);
+  border-radius:var(--radius);
+  color:var(--ink);
+  font-family:"IBM Plex Mono",monospace;
+  font-size:14px;
+  padding:9px 12px;
+}
+#search::placeholder{color:var(--muted)}
+#search:focus{border-color:var(--amber);outline:none}
+.chips{display:flex;gap:6px}
+.chip{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  background:transparent;
+  border:1px solid var(--panel-hi);
+  border-radius:var(--radius);
+  color:var(--muted);
+  padding:8px 12px;
+  cursor:pointer;
+}
+.chip:hover{color:var(--ink);border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#0C1A20}
+.readout{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:12px;color:var(--muted);
+  margin-left:auto;white-space:nowrap;
+}
+
+/* ============================================================
+   GROUPS + CARDS
+   ============================================================ */
+main{max-width:1180px;margin:0 auto;padding:0 var(--gutter) 90px}
+.group{padding-top:52px}
+.group-head{
+  display:flex;align-items:baseline;gap:14px;
+  border-top:1px solid var(--panel-hi);
+  padding-top:14px;margin-bottom:22px;
+}
+.group-head h2{
+  font-family:"Archivo",sans-serif;
+  font-weight:700;font-size:clamp(19px,2.4vw,26px);
+  letter-spacing:-.01em;margin:0;
+}
+.group-count{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:14px;
+}
+.card{
+  display:flex;flex-direction:column;
+  background:var(--panel);
+  border:1px solid var(--panel-hi);
+  border-left:2px solid var(--cyan);
+  border-radius:var(--radius);
+  padding:18px 18px 15px;
+  min-height:150px;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.card-anim{border-left-color:var(--amber)}
+.card-lecture{border-left-color:#C9A2F2}
+.card-lecture .card-kind{color:#C9A2F2}
+a.card:hover{transform:translateY(-2px);background:var(--panel-hi);border-color:var(--muted)}
+a.card:hover .card-go{color:var(--amber)}
+.card-kind{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--cyan);margin-bottom:10px;
+}
+.card-anim .card-kind{color:var(--amber)}
+.card h3{
+  font-family:"Archivo",sans-serif;
+  font-weight:700;font-size:19px;line-height:1.2;
+  letter-spacing:-.01em;margin:0 0 8px;
+}
+.card p{margin:0 0 14px;font-size:14px;color:var(--muted);line-height:1.45}
+.card-foot{margin-top:auto;display:flex;align-items:center;gap:10px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:11px;color:var(--muted);
+  border:1px solid var(--panel-hi);border-radius:var(--radius);
+  padding:2px 6px;
+}
+a.card:hover .tag{border-color:var(--muted)}
+.card-go{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+
+/* unlinked entries: structure present, file not wired up yet */
+.card-todo{border-left-color:var(--muted);border-style:dashed;opacity:.62}
+.card-todo .card-kind{color:var(--muted)}
+
+.empty{
+  padding:60px 0;text-align:center;color:var(--muted);
+  font-family:"IBM Plex Mono",monospace;font-size:14px;
+}
+
+footer{
+  border-top:1px solid var(--panel-hi);
+  padding:22px var(--gutter);
+  max-width:1180px;margin:0 auto;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
+}
+
+@media (max-width:560px){
+  .readout{margin-left:0;width:100%}
+  .hero-inner{padding-bottom:120px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
 </head>
 <body>
-<div class="wrap">
-  <a class="back" href="../">&larr; Course Index</a>
 
-  <header class="card">
-    <h1>TurtleBot3 Lab</h1>
-    <p class="lede">A browser control page for a TurtleBot3 robot, a safety layer that is the only thing
-      allowed to move the wheels, and swappable control systems that students write in Python —
-      developed and tested against a simulated robot until the real robot is available.</p>
-    <div class="badges">
-      <span class="badge b-ok">Simulated robot: working</span>
-      <span class="badge b-wait">Real robot: not yet connected</span>
-      <span class="badge b-ok">Code: Phases 1–3 and 3b merged to main</span>
-      <span class="badge b-info">Phases 4a, 4b (faults), 5a and 5b (fault detector): pull requests open</span>
-      <span class="badge b-info">Control page v0.9.0</span>
-      <span class="badge b-wait">Reviews: pending</span>
-      <span class="badge b-info">Status as of 3 Dec 2026</span>
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">University of Tulsa · Electrical &amp; Computer Engineering</p>
+    <h1>TurtleBot3 Lab <em>Status and Lessons</em></h1>
+    <p class="lede">A TurtleBot3 robot lab: a safety layer that is the only thing allowed to move the wheels, swappable student controllers, and an onboard AI that starts by detecting faults. Built and tested on a simulated robot; the real robot is next. Pick a page and it opens in this browser.</p>
+  </div>
+  <canvas class="hero-wave" id="wave" aria-hidden="true"></canvas>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <input id="search" type="search" placeholder="Filter by name, topic, or tag…" aria-label="Filter lessons and status pages">
+    <div class="chips" role="group" aria-label="Filter by type">
+      <button class="chip" data-kind="all" aria-pressed="true">All</button>
+      <button class="chip" data-kind="lecture" aria-pressed="false">Lectures</button>
+      <button class="chip" data-kind="status" aria-pressed="false">Status</button>
     </div>
-  </header>
-
-  <section class="card">
-    <h2>Next: first robot session (inventory only)</h2>
-    <p>The next step is to look at the real TurtleBot3 before anything is built on top of the simulator's guesses. The
-      first session is <strong>read-only with no motion</strong>: nothing is installed, changed or copied onto the robot, and
-      nothing is sent to the wheels. A script run from the laptop over SSH records the Ubuntu and ROS versions, the robot and
-      LiDAR model, the motor board, battery and topics, and one real LiDAR, odometry and battery message; the instructor types
-      the robot's password. About 30 minutes, with the robot on a stand. The findings go into <code>docs/robot_inventory.md</code>
-      and decide what changes in the robot-side programs and in the simulator. Step-by-step plan:
-      <a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/docs/robot_session_checklist.md"><b>robot-session checklist, Step 1</b></a>
-      (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/23">pull request #23</a>, merged 2 Dec). Date: when the robot is available.</p>
-  </section>
-
-  <section class="card">
-    <h2>Progress demonstration (postponed)</h2>
-    <p>The meeting planned for Wednesday 2 December 2026, 2 PM was cancelled; a new date is not yet set. Everything for it
-      is ready and merged, and the demo kit was checked on 2 Dec by unzipping it into an empty folder: it set itself up,
-      passed its tests and opened the lab page. The demonstration runs on the instructor's laptop
-      against the simulated robot. A hands-on walkthrough lets visitors try each point themselves in the running lab page:
-      <a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/docs/demo_walkthrough.md"><b>Demo walkthrough</b></a>
-      (eleven stations in short <em>Do</em> / <em>See</em> bullet steps, with screenshots; nothing to type). On 2 Dec it was
-      rewritten for people new to the system: everything is done by clicking in the page, and the Python programs behind it
-      (tests, fast batch runs, the deploy script, analysis scripts) are left for a later session (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/21">pull request #21</a>, merged).
-      Visitors without GitHub access get the same walkthrough as a stand-alone page inside the demo kit (<code>WALKTHROUGH.html</code>) or as a PDF.</p>
-    <table>
-      <tr><th>Station</th><th>What you see for yourself</th></tr>
-      <tr><td>Safety layer</td><td>A controller asks for 0.3 m/s; the safety layer sends 0.10 m/s and says why.</td></tr>
-      <tr><td>Broken controller</td><td>A controller that hangs on purpose is stopped within 0.5 s and replaced by <code>idle</code>.</td></tr>
-      <tr><td>Courses</td><td>Obstacles that are sometimes there, appear mid-run, or shift a little each run.</td></tr>
-      <tr><td>Missions</td><td>Several pads in order, scored from where the robot believes it is and where it really is.</td></tr>
-      <tr><td>Race and Compare runs</td><td>Several controllers drive the same course faster than real time and replay as ghosts; every run is saved and can be compared side by side.</td></tr>
-      <tr><td>Fixing the drift (Phase 3b)</td><td>With LiDAR map matching on, the long warehouse mission completes in about 170 s and the robot's position estimate stays within about 1 cm of the truth while raw odometry drifts; without it the same mission runs out of time. Shown live and with two races on the page.</td></tr>
-      <tr><td>Path to the robot</td><td>Not in the hands-on walkthrough: the deploy script's dry run can be shown separately; the robot-side programs are written and wait for the robot.</td></tr>
-    </table>
-    <p><strong>Trying it on another computer:</strong> a 0.5&nbsp;MB demo kit (zip) runs on any Windows computer with Python
-      3.10 or newer: unzip it and double-click <code>START_LAB.cmd</code> (macOS/Linux: <code>./setup.sh</code>, then
-      <code>./run_mock.sh</code>). No ROS, robot, MATLAB or Git needed, and nothing is reachable from the internet. The code is
-      private, so the kit is shared only with the instructor's agreement.</p>
-  </section>
-
-  <section class="card">
-    <h2>Where it runs</h2>
-    <div class="note">The control page does <strong>not</strong> open from this website. A web page served over
-      <code>https://</code> is not allowed to open the plain <code>ws://</code> connection the robot uses, so the page
-      is served from the laptop (simulated robot) or, later, from the robot's Raspberry Pi on the robot's Wi-Fi.
-      This page explains the project and links to it.</div>
-    <div class="flow">
-      <ol>
-        <li><strong>Web page</strong> — a live arena view of the robot's world with the controller's reasoning drawn on it, a race mode, an instrument bench, and an always-visible <strong>E-STOP</strong>. A <strong>Pause</strong> button freezes the simulator.</li>
-        <li><strong>Controller host</strong> — runs one student controller at a time, each in its own process; a controller that hangs for more than 0.5 s is stopped and <code>idle</code> takes over.</li>
-        <li><strong>Safety layer</strong> — the only source of wheel commands: speed limit 0.10 m/s and 1.0 rad/s, 0.5 s watchdog, latched e-stop, stop if an obstacle is closer than 0.20 m ahead.</li>
-        <li><strong>Robot</strong> — the simulated TurtleBot3 on a laptop today; the real TurtleBot3 (ROS 2) later.</li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>What it does today</h2>
-    <h3>The arena view</h3>
-    <ul>
-      <li><strong>Two side panels</strong> (page v0.9.0, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/21">pull request #21</a>, in review): the left panel holds what drives the
-        robot and where to (Controller, Tune, Goal, Robot); the right panel holds the world and the runs (Course builder and
-        Compare runs links, Course, Mission, Localization, Race, Timed run). If opening a card would run past the bottom of
-        the window, the card open longest folds, so every card title stays on screen and nothing needs scrolling.</li>
-      <li>The robot's world fills the screen. The robot is drawn where its <em>odometry</em> says it is; in the
-        simulator the true walls and true position sit faintly underneath, so students can watch odometry drift
-        (about 3.4° of heading per minute). <strong>Realign odometry</strong> puts the estimate back on
-        the true position in the simulator, and a changed <strong>Tune</strong> value applies on Enter, with an amber box
-        until it is in use.</li>
-      <li>LiDAR rays in real time, and a LiDAR map that builds up as the robot drives.</li>
-      <li><strong>Pause</strong> (simulator only, added in
-        <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/7">pull request #7</a>): a button next to E-STOP, or the
-        <strong>P</strong> key, freezes the simulated world (the robot, its clock, odometry drift, the battery and any timed run)
-        so students can study the map and the controller's reasoning; <strong>Resume</strong> carries on from the same moment.
-        It is not a safety stop: a real robot cannot be paused, so on the robot E-STOP is the way to stop.</li>
-      <li><strong>Asked versus sent:</strong> a dashed arc shows where the controller asked to go in the next
-        1.5&nbsp;s, a solid arc what the safety layer actually sent. When they differ, a banner says why and the
-        stop zone ahead of the robot turns solid.</li>
-      <li><strong>The controller's reasoning</strong>, drawn on the map and stated in words: the gaps
-        <code>goal_seek</code> is weighing and the one it chose, the wall distance <code>wall_follow</code> is
-        holding, the sectors <code>obstacle_avoid</code> is watching. Students' own controllers can do the same.</li>
-      <li>Speed dial (measured, asked, safety limit), a LiDAR radar sweeping at the sensor's 5&nbsp;Hz, battery.</li>
-      <li>Click the map to set a goal. When the simulator page opens idle, a short demo plays until someone takes over.</li>
-    </ul>
-    <h3>Race mode</h3>
-    <ul>
-      <li>Pick up to four controllers; each drives the same arena from the same start in simulated time (faster than
-        real time, same safety layer), then they replay together as coloured ghosts with a leaderboard and a timeline.</li>
-      <li>Timed runs of the live robot are scored automatically — goal reached, time, path length, collisions,
-        closest approach, safety interventions — and ranked.</li>
-    </ul>
-    <h3>The instrument bench</h3>
-    <ul>
-      <li>A two-channel scope: speed asked, sent and measured on channel 1; any signal on channel 2, including a
-        controller's internal values (e.g. <code>wall_follow</code>'s PID error and P, I, D terms). Hover for values,
-        hold, record to CSV.</li>
-      <li>A console showing each controller's <code>print()</code> output and errors.</li>
-    </ul>
-    <h3>Controllers</h3>
-    <ul>
-      <li>Built in: <code>teleop</code>, <code>obstacle_avoid</code>, <code>wall_follow</code> (PID, gains editable
-        live; from v1.2.0 it curves in toward a far wall instead of spinning), <code>goal_seek</code>, plus <code>idle</code> and a watchdog demonstration.</li>
-      <li>Students write a controller as one short Python function, <code>step(s)</code>, that returns a forward speed
-        and a turn rate. Each runs in its own process; one that hangs for more than 0.5&nbsp;s is stopped.</li>
-      <li>Three simulated arenas (room, maze, open field) with goal pads; a Burger or Waffle Pi robot.</li>
-      <li>Repeatable experiments faster than real time from the command line, with CSV logs for analysis.</li>
-    </ul>
-    <h3>Courses, run data and missions (Phases 1–3, merged to main 1 Dec 2026)</h3>
-    <ul>
-      <li><strong>Course builder</strong> in its own browser tab: walls, boxes, pillars, labelled goal pads and a start pose, saved
-        as plain-text course files. Any obstacle can be optional, appear during the run, or shift slightly each run; a
-        <em>variation</em> number makes a course repeatable.</li>
-      <li><strong>Run records:</strong> every race, timed run and command-line run is saved as a folder of CSV and JSON files.
-        A <strong>Compare runs</strong> page shows up to four runs side by side; starter scripts for MATLAB, Python and Excel.</li>
-      <li><strong>Missions:</strong> several pads in order, in any order or on patrol, with waits and keep-out zones, scored
-        from the robot's own estimate and from the true position.</li>
-    </ul>
-    <h3>Localization (Phase 3b, merged to main 1 Dec 2026)</h3>
-    <ul>
-      <li>Odometry drifts (about 3.4&deg; of heading a minute in the simulator), so long missions used to fail. The robot now lines
-        each LiDAR scan up with the known course, five times a second, and keeps a <strong>corrected position</strong> that goals and
-        missions use; raw odometry stays visible for teaching. Every built-in mission completes, with the estimate within 1&nbsp;cm.</li>
-      <li>A simpler pad-marker method is kept as a baseline: it needs a floor-marker sensor the real robot does not have, and it
-        fixes position only, so it fails one mission. On the robot, LiDAR matching needs nothing extra, but the room map must be
-        sent from the laptop page (the simulator does this today).</li>
-    </ul>
-    <h3>Faults (Phases 4a and 4b, pull requests open 3 Dec 2026)</h3>
-    <ul>
-      <li>A scenario can now switch sensor faults on and off at set times: part of the LiDAR blind (dirt on the window),
-        random missing beams, extra noise, LiDAR stopped; odometry drifting or over-counting (wheel slip); odometry or the
-        rotation sensor (IMU) missing. Two examples: a room tour with a dirty LiDAR and warehouse deliveries with drifting odometry.</li>
-      <li><strong>Only the control program sees the sensor faults.</strong> The safety layer keeps reading the true LiDAR, so a
-        blinded control program still stops at a wall (checked by a test).</li>
-      <li>First result: drifting odometry turns 4 of 5 delivered pads into 0 of 5; a partly blind LiDAR barely slows the
-        room tour (93 s to 95 s). Each run records which faults were on and when.</li>
-      <li><strong>Motor and battery faults (4b)</strong> change the simulated robot itself: a wheel motor can be dead, weak,
-        dragging (friction) or jam now and then, and the battery voltage can sag, which lowers the top speed. Each wheel only
-        ever turns slower than commanded, never faster. The wheel encoders show what the wheels really do, which is how a fault can be
-        noticed. With a "tired robot" the room tour gets 2 of 3 pads in 200 s instead of finishing in 93 s; no collisions.</li>
-      <li>For now faults apply in timed runs and races. Next: faults in live driving with a fault panel on the page (4c), and an
-        onboard AI <strong>supervisor</strong> that notices faults and decides what to do (agreed 3 Dec).
-        (Pull requests <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/24">#24</a> and
-        <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/25">#25</a>)</li>
-    </ul>
-    <h3>Fault detector (Phases 5a and 5b, pull requests open 3 Dec 2026)</h3>
-    <ul>
-      <li>The onboard AI will work at three levels: steering, adapting the PID gains, and <strong>supervising</strong>
-        (noticing a fault and deciding what to do: slow down, turn on map matching, go home). <strong>Supervising comes
-        first</strong>, and showing how well training is going is a requirement (decided 3 Dec 2026).</li>
-      <li>Phase 5a is the supervisor's first half: a <strong>fault detector</strong> that names which of 10 faults is
-        happening, using only what the robot itself has (LiDAR, wheel encoders, IMU, battery voltage, and the speed the
-        safety layer sent). It is plain Python with nothing extra to install, so it can run on the robot's Raspberry Pi.</li>
-      <li>This first detector is a set of hand-written rules, one threshold per fault. It is the baseline that the
-        trained (AI) detector in Phase 5b must beat. It only reports; it does not act on anything yet.</li>
-      <li>Scored on 200 random one-minute simulator runs: every fault type was caught in 88–100% of runs, usually within
-        1 second, with few false alarms (at most about one every 14 minutes). Weak spots: a blind patch on the LiDAR is
-        flagged only 45% of the time it is on, and a low battery is read as a motor fault 40% of the time (at low voltage
-        the wheels really cannot keep up). Real robot data will be harder than this.</li>
-      <li><strong>Trained detector (5b).</strong> The same job done by a detector that <strong>learns</strong> its weights from
-        labelled example runs instead of using hand-set thresholds (logistic regression: a weighted sum of the inputs turned
-        into a probability, one per fault). Still plain Python; the trained weights are a small file that can go on the robot.</li>
-      <li>Trained on 160 runs, checked after every pass on 40 others, then scored once on 100 runs made with a different
-        random seed that it had never seen. Against the rules on those runs: a LiDAR blind patch is flagged 64% of the time
-        it is on instead of 18%; a low battery is named correctly every time instead of 39%; nine in ten motor alarms are
-        real instead of two in three. It is a little slower to raise a motor alarm (about 1 s instead of 0.8 s) and sees
-        wheel slip less steadily (56% instead of 75%). (The rules score differently here than above because these are
-        different runs; the fair comparison is both detectors on the same unseen runs.)</li>
-      <li><strong>Learning curves:</strong> nearly all the learning happens in the first pass, with no sign of memorizing the
-        training runs. Training on more runs helps little beyond about 80, so the next gains must come from better inputs
-        or a stronger model. Small test set and simulator data, so these numbers are a first look.
-        (Pull requests <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/26">#26</a> and
-        <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/27">#27</a>)</li>
-    </ul>
-    <h3>Honest limits of the simulator</h3>
-    <p>The simulated robot is a simple 2-D model: acceleration limits, LiDAR with noise, wheel-encoder and IMU
-      odometry that drifts, and the faults above when a scenario asks for them. It does not model motor current or heat,
-      real floor slip, Wi-Fi delay or the camera.
-      Anything that depends on those must be checked on the real robot.</p>
-  </section>
-
-  <section class="card">
-    <h2>Run it on a laptop</h2>
-    <p>Needs Python 3.10 or newer, Git, and access to the private <code>ece-utulsa/turtlebot3-lab</code> repository.
-      In PowerShell:</p>
-<pre><code>git clone https://github.com/ece-utulsa/turtlebot3-lab.git
-cd turtlebot3-lab
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
-powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
-    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 184 pass on the main branch with Phases 1–3, 3b and the demo material (1 Dec 2026); 186 pass on the main branch with the two side panels, the hands-on walkthrough and the robot inventory plan (2 Dec 2026); 206 pass on the Phase 4a branch with sensor faults, 216 on the Phase 4b branch with motor and battery faults, 227 on the Phase 5a branch with the fault detector, 233 on the Phase 5b branch with the trained detector (3 Dec 2026).</p>
-    <p>The control page opens at <code>http://localhost:8080/</code>. Press <strong>Ctrl+C</strong> in the PowerShell
-      window to stop everything. Options: <code>--model waffle_pi</code>, <code>--arena maze</code> or
-      <code>--arena open_field</code>.</p>
-    <p><strong>Desktop icon (Windows):</strong> run <code>powershell -ExecutionPolicy Bypass -File .\make_shortcut.ps1</code>
-      once. Double-clicking the <strong>TurtleBot3 Lab</strong> icon then gets the latest code from GitHub and starts the
-      simulator; if it cannot update (for example with no internet) it says why and starts with the code already on the laptop.</p>
-    <p>Compare controllers without the page:</p>
-<pre><code>.\.venv\Scripts\python.exe -m tblab.runner -c goal_seek,obstacle_avoid,wall_follow --arena open_field</code></pre>
-  </section>
-
-  <section class="card">
-    <h2>Links</h2>
-    <p><a href="TurtleBot3_Status_and_How_To_Use.html"><b>Status briefing (slides, updated 3 Dec 2026)</b></a>: where the project stands and how to use it. Arrow keys to move, N for notes.</p>
-    <p>The links below open on GitHub and need membership of the <code>ece-utulsa</code> organization.</p>
-    <ul class="links">
-      <li><a href="https://github.com/ece-utulsa/turtlebot3-lab">Repository<span>ece-utulsa/turtlebot3-lab</span></a></li>
-      <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/1">Session handoff<span>Pull request #1 (merged): decisions, tests, open questions</span></a></li>
-      <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/docs/demo_walkthrough.md">Demo walkthrough<span>Eleven hands-on stations in the running page, for the demonstration (postponed from 2 Dec)</span></a></li>
-      <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/README.md">README<span>Start, use, stop, recover, write a controller</span></a></li>
-      <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/docs/mock_model.md">What the simulator models<span>And what it does not</span></a></li>
-      <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/templates/my_controller.py">Controller template<span>Starting point for a new controller</span></a></li>
-      <li><a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/docs/robot_session_checklist.md">Robot-session checklist<span>What to bring and do when the robot arrives; Step 1 (inventory) is step by step, with a read-only script</span></a></li>
-    </ul>
-  </section>
-
-  <section class="card">
-    <h2>Next</h2>
-    <table>
-      <tr><th>Step</th><th>Status</th></tr>
-      <tr><td>Progress demonstration (walkthrough above)</td><td>Postponed; no new date yet</td></tr>
-      <tr><td>Hands-on check of the simulated robot by the instructor</td><td>To do</td></tr>
-      <tr><td>Embedded-systems review of the safety layer; cybersecurity review of the robot connection and of the new course, run and mission pages</td><td>Cybersecurity requested 30 Nov (Phases 1–3 were merged on 1 Dec before it returned; any findings will be fixed in new pull requests); embedded-systems to do</td></tr>
-      <tr><td>Confirm the robot model (Burger or Waffle Pi) and its ROS version</td><td>Waiting for the robot</td></tr>
-      <tr><td>Install on the robot; first motion on a stand, wheels off the floor</td><td>Waiting for the robot</td></tr>
-      <tr><td>AI controller (trained model running on the robot)</td><td>Planned: supervisor first (fault detector, rules and trained: pull requests open), then phases 5c–6 of the roadmap below</td></tr>
-    </table>
-    <h3>Roadmap (agreed 30 Nov 2026; Phase 5 reordered 3 Dec 2026, supervisor first)</h3>
-    <p>The lab serves both teaching and research: build and test in simulation, then load onto the robot.
-      Full plan: <a href="https://github.com/ece-utulsa/turtlebot3-lab/blob/main/docs/roadmap.md">docs/roadmap.md</a>
-      (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/9">pull request #9</a>).</p>
-    <table>
-      <tr><th>Phase</th><th>What</th><th>Status</th></tr>
-      <tr><td>1</td><td><strong>Courses:</strong> a course-builder tab; courses saved as files; obstacles that are fixed, optional, appear mid-run or shift slightly each run; labelled goal pads</td><td>Merged 1 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/10">#10</a>)</td></tr>
-      <tr><td>2</td><td><strong>Run data:</strong> one folder per run, a Compare runs page, starter scripts for MATLAB, Python and Excel</td><td>Merged 1 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/11">#11</a>)</td></tr>
-      <tr><td>3</td><td><strong>Missions:</strong> several goals (ordered, any order, return home, keep-out zones)</td><td>Merged 1 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/12">#12</a>)</td></tr>
-      <tr><td>3b</td><td><strong>Position correction:</strong> match LiDAR scans to the course map (a pad-marker method kept as a baseline), so long missions do not fail from drift</td><td>Merged 1 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/16">#16</a>)</td></tr>
-      <tr><td>4a</td><td><strong>Sensor faults:</strong> LiDAR blind spots, dropouts, noise and loss; odometry drift, wheel slip, sensor loss; seen by the control program only, never by the safety layer</td><td>Pull request open 3 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/24">#24</a>)</td></tr>
-      <tr><td>4b</td><td><strong>Motor and battery faults:</strong> weak or dead motor, friction, sticking, battery sag (each wheel only slower than commanded)</td><td>Pull request open 3 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/25">#25</a>)</td></tr>
-      <tr><td>4c</td><td><strong>Live faults:</strong> faults while driving on the page, and a fault panel to switch them on and off</td><td>To do</td></tr>
-      <tr><td>5a</td><td><strong>Fault detector, foundation:</strong> random fault runs, features from the robot's own sensors, a rule-based detector and a scorecard (detection rate, delay, false alarms)</td><td>Pull request open 3 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/26">#26</a>)</td></tr>
-      <tr><td>5b</td><td><strong>Trained fault detector:</strong> learns from examples, scored on unseen runs against the rules, with learning curves</td><td>Pull request open 3 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/27">#27</a>)</td></tr>
-      <tr><td>5c</td><td><strong>Supervisor responses:</strong> what to do when a fault is found (rules first, then learned), and the supervisor's view on the page</td><td>To do</td></tr>
-      <tr><td>5d</td><td><strong>Reinforcement learning:</strong> training on the laptop; AI sets the target, PID tracks it</td><td>To do</td></tr>
-      <tr><td>6</td><td><strong>AI tunes PID gains</strong> when faults occur; comparisons of PID, AI and hybrids</td><td>To do</td></tr>
-      <tr><td>Robot</td><td>The trained AI running onboard the robot, through the same safety layer</td><td>After the first robot session</td></tr>
-    </table>
-  </section>
-
-  <footer>University of Tulsa · Electrical &amp; Computer Engineering · TurtleBot3 Lab</footer>
+    <span class="readout" id="readout"></span>
+  </div>
 </div>
+
+<main id="list"></main>
+
+<footer>
+  <span>TurtleBot3 Lab · status, briefings and AI lessons</span>
+  <span id="stamp"></span>
+</footer>
+
+<script>
+/* ==================================================================
+   MANIFEST — edit this list only. Everything below renders from it.
+
+   To add a file: drop the .html into this folder (turtlebot3/), then add
+   an entry below, e.g.
+
+   { file:"Per-Unit Calculator.html",
+     title:"Per-Unit Calculator", kind:"tool", group:"Per-Unit System",
+     blurb:"Convert between actual and per-unit values across base changes.",
+     tags:["pu","base"] },
+
+   file   : filename in this folder, or null if not built/wired yet
+   title  : display name
+   kind   : "lecture" | "status" | "tool" | "animation"
+   group  : section heading (see GROUP_ORDER below)
+   blurb  : one line, what it does for the student
+   tags   : short labels for search/scan
+   ================================================================== */
+const TOOLS = [
+  { file:"TurtleBot3_Lab_Status.html",
+    title:"Lab status and plan", kind:"status", group:"Status and Plan",
+    blurb:"Where the lab stands: what is built and tested, the faults the simulator can inject, the fault detector and its scores on unseen runs, how to run it on a laptop, open items and the roadmap. Updated at the end of every working session.",
+    tags:["status","roadmap","fault detector","how to run"] },
+  { file:"TurtleBot3_Status_and_How_To_Use.html",
+    title:"Status briefing (slides)", kind:"status", group:"Status and Plan",
+    blurb:"A short slide briefing: your questions answered (working code, test environment, download to the robot, real robot), what is new by phase, and how to use it.",
+    tags:["slides","briefing","status"] },
+  { file:"TB3_AI_Lesson1_Trained_Fault_Detector.html",
+    title:"AI Lesson 1: How the Fault Detector Learned", kind:"lecture", group:"AI Lessons",
+    blurb:"Built from the lab's own trained fault detector, with its real weights and scores. One detector as a weighted sum and soft comparator, training as an LMS adaptive filter, the threshold trade-off (as in radar), learning curves, many inputs at once, and why wheel slip first got worse (a lesson in labels). Interactive; about 25 minutes.",
+    tags:["logistic regression","gradient descent","LMS","learning curves","threshold"] },
+  { file:null,
+    title:"AI Lesson 2: From Detecting to Deciding", kind:"lecture", group:"AI Lessons",
+    blurb:"Planned with Phase 5c and 5d: how the supervisor picks a response to a fault, and how reinforcement learning trains a controller by trial and reward.",
+    tags:["supervisor","reinforcement learning"] },
+];
+
+/* Section order. Groups not listed here are appended alphabetically. */
+const GROUP_ORDER = [
+  "Status and Plan",
+  "AI Lessons",
+];
+
+/* ================================ render ================================ */
+const listEl = document.getElementById("list");
+const readoutEl = document.getElementById("readout");
+const searchEl = document.getElementById("search");
+let activeKind = "all";
+
+function groupsOf(items){
+  const seen = [...new Set(items.map(t => t.group || "Other"))];
+  seen.sort((a,b) => {
+    const ia = GROUP_ORDER.indexOf(a), ib = GROUP_ORDER.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
+  return seen;
+}
+
+function matches(t, q){
+  if (activeKind !== "all" && t.kind !== activeKind) return false;
+  if (!q) return true;
+  const hay = [t.title, t.blurb, t.group, (t.tags||[]).join(" ")].join(" ").toLowerCase();
+  return hay.includes(q);
+}
+
+function cardHTML(t){
+  const tags = (t.tags||[]).map(x => `<span class="tag">${x}</span>`).join("");
+  const kindLabel = t.kind === "status" ? "Status" : t.kind === "animation" ? "Animation" : t.kind === "lecture" ? (/\.pptx$/i.test(t.file||"") ? "Lecture · PowerPoint" : /\.docx$/i.test(t.file||"") ? "Lecture · Word" : /\.pdf$/i.test(t.file||"") ? "Lecture · PDF" : "Lecture") : "Tool";
+  const cls = "card" + (t.kind === "animation" ? " card-anim" : "") + (t.kind === "lecture" ? " card-lecture" : "") + (t.file ? "" : " card-todo");
+  const inner = `
+    <span class="card-kind">${kindLabel}</span>
+    <h3>${t.title}</h3>
+    <p>${t.blurb || ""}</p>
+    <div class="card-foot">
+      <div class="tags">${tags}</div>
+      <span class="card-go">${t.file ? (/\.(pptx|docx|pdf)$/i.test(t.file) ? "Download ↓" : "Open →") : "Add file"}</span>
+    </div>`;
+  return t.file
+    ? `<a class="${cls}" href="${encodeURI(t.file)}"${/\.(pptx|docx|pdf)$/i.test(t.file) ? " download" : ""}>${inner}</a>`
+    : `<div class="${cls}">${inner}</div>`;
+}
+
+function render(){
+  const q = searchEl.value.trim().toLowerCase();
+  const items = TOOLS.filter(t => matches(t, q));
+
+  if (!TOOLS.length){
+    listEl.innerHTML = `<p class="empty">No tools or animations yet. New files will appear here as they are added.</p>`;
+  } else if (!items.length){
+    listEl.innerHTML = `<p class="empty">Nothing matches that filter. Clear the search to see everything.</p>`;
+  } else {
+    listEl.innerHTML = groupsOf(items).map(g => {
+      const inGroup = items.filter(t => (t.group || "Other") === g);
+      return `
+      <section class="group">
+        <div class="group-head">
+          <h2>${g}</h2>
+          <span class="group-count">${String(inGroup.length).padStart(2,"0")}</span>
+        </div>
+        <div class="grid">${inGroup.map(cardHTML).join("")}</div>
+      </section>`;
+    }).join("");
+  }
+
+  const lectures = TOOLS.filter(t => t.kind === "lecture" && t.file).length;
+  const status = TOOLS.filter(t => t.kind === "status").length;
+  readoutEl.textContent =
+    `${items.length}/${TOOLS.length} shown · ${lectures} lessons · ${status} status pages`;
+}
+
+searchEl.addEventListener("input", render);
+document.querySelectorAll(".chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeKind = btn.dataset.kind;
+    document.querySelectorAll(".chip").forEach(b =>
+      b.setAttribute("aria-pressed", String(b === btn)));
+    render();
+  });
+});
+render();
+
+document.getElementById("stamp").textContent =
+  "updated " + new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+
+/* ============ hero: balanced three-phase voltages ============ */
+(function(){
+  const cv = document.getElementById("wave");
+  const ctx = cv.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w = 0, h = 0;
+
+  function size(){
+    const r = cv.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    w = r.width; h = r.height;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+
+  const PHASES = [
+    { shift:0,              color:"rgba(232,179,60,.95)", width:2    },  // a — amber
+    { shift:-2*Math.PI/3,   color:"rgba(84,191,201,.85)", width:1.6  },  // b — cyan
+    { shift: 2*Math.PI/3,   color:"rgba(222,234,238,.55)",width:1.3  },  // c — ink
+  ];
+
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    const mid = h * 0.55, A = h * 0.32;
+
+    // graticule
+    ctx.strokeStyle = "rgba(232,179,60,.13)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= w; x += 56){
+      ctx.beginPath(); ctx.moveTo(x+.5,0); ctx.lineTo(x+.5,h); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(0,mid+.5); ctx.lineTo(w,mid+.5); ctx.stroke();
+
+    const k = (2*Math.PI)/(w/2.6);
+
+    for (const p of PHASES){
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = p.width;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x++){
+        const y = mid - A * Math.sin(k*x - t + p.shift);
+        x ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function loop(ms){
+    draw(ms/620);
+    requestAnimationFrame(loop);
+  }
+
+  size();
+  window.addEventListener("resize", () => { size(); if (reduce) draw(0); });
+  reduce ? draw(0) : requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
