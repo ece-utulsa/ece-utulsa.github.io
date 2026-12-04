@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lesson 1: Fault Detector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, for an experienced EE: plain, exact, no hype
+   IDEA a bench notebook page: the robot's own detector on the bench, probed with sliders
+   PICTURE the battery detector's S-curve over real robot readings, driven live
+   COLOUR ice ground, deep ink, teal for data, hot pink for the alarm; light only (Doug reads dark on light)
+   TYPE Space Grotesk headings + Inter text
+   LAYOUT title across the top, the live curve and its controls beneath; stacks on a phone */
+:root{color-scheme:light;--bg:#dff1f7;--panel:#ffffff;--ink:#06222e;--mute:#3c5866;--line:#b9d6e0;--data:#0b6e8a;--alarm:#e0115f;--soft:#eaf6fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Segoe UI",Arial,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+h3{font-size:19px;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.band.white{background:var(--panel)}
+.lede{font-size:18px;color:var(--mute);max-width:70ch;margin-top:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.band.white .panel{background:var(--soft)}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{min-height:260px}
+svg text{font:13px Inter,Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.ctl{margin:10px 0 14px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--data)}
+button{font:600 15px Inter,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+button.primary{background:var(--ink);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin:10px 0}
+.read div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.band.white .read div{background:#fff}
+.read b{display:block;font:700 22px "Space Grotesk",Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.alarm{color:var(--alarm)}
+.ok{color:var(--data)}
+.eq{font:600 17px "Space Grotesk",Arial,sans-serif;background:var(--soft);border-left:4px solid var(--data);padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.band.white .eq{background:#fff}
+.small{font-size:14px;color:var(--mute)}
+.side h3:first-child{margin-top:0}
+.side dl{margin:0}.side dt{font-weight:600;margin-top:8px}.side dd{margin:0 0 4px;color:var(--mute);font-size:15px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute)}
+tr.on td{background:#ffe3ee;font-weight:600}
+.scroll{overflow-x:auto}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.meter i{display:block;height:100%;background:var(--data)}
+.meter.bad i{background:var(--alarm)}
+details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+.band.white details{background:var(--soft)}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:15px}
+.toc a{color:var(--data);font-weight:600}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{min-height:280px}table{font-size:13px}th,td{padding:6px 4px}}
+</style></head><body>
+
+<header class="band"><div class="wrap">
+<h1>AI lesson 1: how the robot's fault detector learned</h1>
+<p class="lede">Built from Phase 5b of your TurtleBot3 lab: real weights, real simulator readings, real scores (updated 4 December 2026 after the wheel-slip fix in section 5). About 25 minutes. Move the sliders; nothing here touches the robot.</p>
+<nav class="toc"><a href="#neuron">1. One detector, one equation</a><a href="#training">2. Training = an adaptive filter</a><a href="#threshold">3. The threshold trade-off</a><a href="#curves">4. Reading learning curves</a><a href="#many">5. Many inputs at once</a><a href="#check">6. Check yourself</a></nav>
+</div></header>
+
+<section class="band white" id="neuron"><div class="wrap">
+<h2>1. A detector is a weighted sum and a soft comparator</h2>
+<div class="grid2">
+<div class="panel">
+<div class="fig" id="f1"><svg id="s1" aria-label="Probability of low battery against battery voltage"></svg></div>
+<div class="read" id="r1"></div>
+</div>
+<div>
+<p>The trained battery detector does exactly this, every 0.1 s:</p>
+<div class="eq">z = b + w · x&nbsp;&nbsp;&nbsp;&nbsp;p = 1 / (1 + e<sup>−z</sup>)</div>
+<p><b>x</b> is the battery voltage in <b>standard units</b>: (V − 12.35 V) / 0.237 V, the training mean and spread. <b>w</b> is a gain, <b>b</b> an offset, and the S-shaped <b>sigmoid</b> turns z into a probability <b>p</b> from 0 to 1. Alarm when p ≥ 0.5.</p>
+<p>So it is a summing amplifier feeding a comparator with a soft edge. Nobody chose w and b: training found <b>w = −3.20</b> and <b>b = −6.84</b> from labelled runs.</p>
+<div class="ctl"><label for="v1">Battery voltage <output id="o_v">11.50 V</output></label><input id="v1" type="range" min="8.5" max="13" step="0.01" value="11.5"></div>
+<div class="ctl"><label for="w1">Weight w (gain) <output id="o_w">−3.20</output></label><input id="w1" type="range" min="-8" max="8" step="0.01" value="-3.196"></div>
+<div class="ctl"><label for="b1">Offset b <output id="o_b">−6.84</output></label><input id="b1" type="range" min="-14" max="4" step="0.01" value="-6.838"></div>
+<div class="btns"><button id="reset1">Back to the trained values</button></div>
+<p class="small">Try it: a larger |w| makes the edge sharper (more like a hard comparator); changing b slides the alarm point left or right; a positive w flips it into a "battery high" detector.</p>
+</div></div>
+<p style="margin-top:14px"><b>The point to notice:</b> with the trained values the 50% point lands at about <b>11.84 V</b>. In Phase 5a we set the rule threshold by hand at <b>11.8 V</b>. Training found practically the same number from the data alone. For one input, that's all "learning" is: finding the gain and offset that best separate the labelled examples.</p>
+<p class="small">Dots: 400 real 0.1 s steps from the seed-1 runs, raised to 1 where a battery sag was really on (sample has extra low-battery steps so you can see them; in the data they are about 2.5% of steps). Curve: this single input only; the full detector also has small weights on other inputs.</p>
+</div></section>
+
+<section class="band" id="training"><div class="wrap">
+<h2>2. Training is an LMS adaptive filter on a classifier</h2>
+<div class="grid2">
+<div class="panel">
+<div class="fig" id="f2"><svg id="s2" aria-label="Detector being trained on the battery data"></svg></div>
+<div class="read" id="r2"></div>
+<div class="fig short" id="f2b"><svg id="s2b" aria-label="Loss after every epoch"></svg></div>
+</div>
+<div>
+<p>Start from w = 0, b = 0 (p = 0.5 for everything: no idea). Then, for each example in turn:</p>
+<div class="eq">e = p − y&nbsp;&nbsp;&nbsp;&nbsp;w ← w − μ · e · x&nbsp;&nbsp;&nbsp;&nbsp;b ← b − μ · e</div>
+<p>y is the true answer (1 = sag on). This is the <b>Widrow-Hoff LMS update</b> you know from adaptive filters: error times input, scaled by a step size μ (the <b>learning rate</b>). Right and confident: e ≈ 0, no change. Wrong and confident: a big correction.</p>
+<p>It walks downhill on the <b>loss</b> (cross-entropy: how wrong the probabilities are, averaged; 0.69 = coin toss). That's <b>gradient descent</b>. One pass through all examples, in shuffled order, is an <b>epoch</b>.</p>
+<div class="ctl"><label for="lr">Learning rate μ <output id="o_lr">0.30</output></label><input id="lr" type="range" min="0.01" max="3" step="0.01" value="0.3"></div>
+<div class="btns"><button id="one">1 example</button><button id="ep" class="primary">1 epoch</button><button id="ep10">10 epochs</button><button id="reset2">Reset to zero</button></div>
+<p class="small" id="last">Press "1 example" to watch a single correction.</p>
+<p class="small">Try μ = 3: the steps overshoot and the loss jumps around, the same stability limit as an LMS filter with too large a step size. Try μ = 0.02: it gets there, slowly.</p>
+</div></div>
+</div></section>
+
+<section class="band white" id="threshold"><div class="wrap">
+<h2>3. The threshold trades misses against false alarms, as in radar</h2>
+<div class="grid2">
+<div class="panel">
+<div class="ctl"><label for="th">Alarm threshold on p <output id="o_th">0.50</output></label><input id="th" type="range" min="0" max="8" step="1" value="4"></div>
+<div id="meters"></div>
+<div class="scroll"><table id="roc"></table></div>
+</div>
+<div>
+<p>The detector outputs a probability; where you put the alarm line is an engineering choice, just like setting a radar's detection threshold against its false-alarm rate.</p>
+<p>These are the <b>left-motor</b> detector's real scores on the 100 unseen test runs at each threshold:</p>
+<p><b>Recall</b>: share of fault-on steps flagged (like P<sub>d</sub> per step). <b>Precision</b>: share of alarms that were real. <b>False alarms per minute</b> while no left-motor fault was on. <b>Delay</b>: median seconds from fault start to first alarm.</p>
+<p>Lower the threshold and it catches more, sooner, but below 0.2 the false alarms climb steeply: 0.12 per minute at 0.2, 0.42 at 0.1, 0.85 at 0.05. The supervisor's response sets the right choice: a cheap response (slow down) can live with more false alarms than an expensive one (abort the mission, go home).</p>
+</div></div>
+</div></section>
+
+<section class="band" id="curves"><div class="wrap">
+<h2>4. Learning curves: is it learning, memorizing, or out of data?</h2>
+<p>Three sets of runs are kept apart, like calibrating on one set of measurements and verifying on another: <b>training</b> (160 runs: the weights are adjusted on these), <b>validation</b> (40 runs: checked after every epoch to choose when to stop) and <b>test</b> (100 runs from a different random seed: scored once, at the end).</p>
+<div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+<div class="panel"><h3 style="margin-top:0">Loss after every epoch</h3><div class="fig short" id="f4a"><svg id="s4a" aria-label="Training and validation loss by epoch"></svg></div>
+<p class="small">Both drop together in epoch 1, then flatten. Validation stays above training (it was not trained on) but does not climb back up, so there's no sign of <b>overfitting</b>. That would be validation rising while training keeps falling: the detector memorizing its 160 runs, like fitting a 20th-order polynomial through noisy points.</p></div>
+<div class="panel"><h3 style="margin-top:0">Score against amount of data</h3><div class="fig short" id="f4b"><svg id="s4b" aria-label="F1 score against number of training runs"></svg></div>
+<p class="small"><b>F1</b> combines recall and precision (1 = perfect). With 16 runs the gap between training and validation shows memorizing; by 80 runs the lines meet and flatten. More runs won't help much. A flat curve says the limit is elsewhere: the model (one weighted sum per fault), its inputs, or the labels it learns from (section 5 shows a case where it was the labels).</p></div>
+</div>
+</div></section>
+
+<section class="band white" id="many"><div class="wrap">
+<h2>5. With 16 inputs it learned the battery-versus-motor distinction itself</h2>
+<div class="grid2">
+<div class="panel">
+<h3 style="margin-top:0">Left-motor detector: largest weights</h3>
+<div id="wbars"></div>
+<p class="small">Standard units, so sizes compare directly. Pink: this input going up makes a left-motor fault more likely. Teal: going up makes it less likely (so a <i>falling</i> left_ratio raises the alarm).</p>
+</div>
+<div>
+<p>The rules from Phase 5a said "left wheel below 80% of command → left motor fault". At low battery <i>both</i> wheels fall short, so the rules blamed the motors 60% of the time.</p>
+<p>Trained on examples of both, the left-motor detector put a big negative weight on <b>left_ratio</b> (wheel slow → fault) and a <b>positive</b> weight on <b>battery_v</b>: a healthy battery makes a slow wheel more suspicious; a sagging one explains it away. It also leans slightly on <b>right_ratio</b> being normal. On the unseen runs, low battery went from 39% correctly named to 100%.</p>
+<p><b>A lesson in labels: wheel slip.</b> The first trained version caught <i>less</i> wheel slip than the hand-set rule (56% of slip steps against 75%). The cause was not the model. The wheel-ratio inputs average the last 2 seconds, so they still show slip for up to 2 s after it ends, while the label already says "no slip". Training scored every one of those steps as a false alarm, and the detector protected itself by raising its alarm point from a wheel ratio of about 1.10 to 1.30, so it missed small slips. The same lag slowed the motor and heading-drift detectors. The fix: for those four faults, the 2 s after a fault ends are left out of training. Slip recall rose to 81% (above the rule), slip delay fell from 1.1 s to 0.5 s, and right-motor false alarms fell from 0.21 to 0.07 per minute. The general rule: a detector learns what its labels say, so the labels must describe what the inputs <i>can</i> show.</p>
+<p><b>Its real limit:</b> each detector still draws one straight boundary (a plane) through input space. For slip that was enough (the two wheel ratios alone did as well as all 16 inputs). A <b>neural network</b> is many of these same units stacked in layers, so it can draw bent boundaries; that's the "stronger model" option for when a plane is truly not enough.</p>
+</div></div>
+</div></section>
+
+<section class="band" id="check"><div class="wrap">
+<h2>6. Check yourself</h2>
+<div class="grid2">
+<div>
+<details><summary>Why is the test set made with a different random seed instead of just more runs from seed 1?</summary><p>So it is truly unseen: different scenarios, fault types, timings. Choosing the epoch with the validation runs already "used" them a little, just as tuning a circuit on the bench uses those measurements. The test runs were touched only once, for the final score.</p></details>
+<details><summary>Validation loss went from 0.0265 (epoch 10) to 0.0274 (epoch 12). Overfitting?</summary><p>Probably just noise: it moved up and down by similar amounts from epoch 1 on, while training loss was flat. Overfitting is a sustained climb with training still falling. Training keeps the best epoch (10) anyway.</p></details>
+<details><summary>If the supervisor's response to "left motor fault" is "stop and wait for help", where would you set the threshold?</summary><p>Higher, around 0.9: false alarms are expensive, and it halves them (0.13 → 0.07 per minute) for about 0.1 s more delay, which costs little at 0.1 m/s. For "slow down a little" you could go to 0.2 and alarm about 0.4 s sooner, at about the same false-alarm rate as 0.5.</p></details>
+<details><summary>The first slip detector was worse than the rule, and the data-size and loss curves were flat. Why did a neural network turn out to be the wrong fix?</summary><p>Flat curves say "not more data or epochs", but not <i>which</i> other thing is wrong. A check with only the two wheel ratios scored as well as all 16 inputs, so one plane was enough. The fault was in the labels (2 s of "no slip" while the inputs still showed slip). Check the data and labels before reaching for a bigger model.</p></details>
+</div>
+<div class="panel side">
+<h3>Words from this lesson</h3>
+<dl>
+<dt>Feature, input</dt><dd>A number computed from the sensors that hints at a fault.</dd>
+<dt>Weight, offset</dt><dd>The gain and bias the detector learns.</dd>
+<dt>Sigmoid</dt><dd>The S-curve turning any z into a probability 0..1.</dd>
+<dt>Loss</dt><dd>How wrong the probabilities are on average; training lowers it.</dd>
+<dt>Gradient descent, learning rate</dt><dd>Step downhill on the loss; μ is the step size.</dd>
+<dt>Epoch</dt><dd>One pass through the training examples.</dd>
+<dt>Training, validation, test</dt><dd>Adjust on, choose on, and finally measure on: kept apart.</dd>
+<dt>Overfitting</dt><dd>Memorizing the training runs instead of the pattern.</dd>
+<dt>Recall, precision, F1</dt><dd>Caught share, real-alarm share, and their combined score.</dd>
+</dl>
+<p class="small" style="margin-top:10px">Next lesson (with Phase 5c or 5d): from detecting to deciding. How the supervisor picks a response, and how reinforcement learning trains a controller by trial and reward.</p>
+</div></div>
+</div></section>
+
+<script>
+{
+const PTS=[[11.56,1],[11.13,1],[8.84,1],[10.91,1],[11.46,1],[11.13,1],[10.95,1],[10.6,1],[11.13,1],[10.5,1],[11.13,1],[11.34,1],[10.96,1],[11.56,1],[8.84,1],[11.56,1],[10.73,1],[10.84,1],[10.96,1],[8.84,1],[8.84,1],[10.95,1],[11.46,1],[10.6,1],[10.91,1],[11.56,1],[10.6,1],[10.91,1],[10.48,1],[11.46,1],[10.84,1],[11.34,1],[10.6,1],[10.5,1],[10.91,1],[11.13,1],[11.34,1],[10.91,1],[11.34,1],[11.42,1],[10.96,1],[11.13,1],[10.84,1],[11.46,1],[10.84,1],[10.47,1],[11.46,1],[10.84,1],[11.13,1],[10.47,1],[10.91,1],[10.73,1],[10.5,1],[11.34,1],[10.91,1],[10.54,1],[11.56,1],[11.56,1],[10.6,1],[10.47,1],[10.6,1],[10.47,1],[10.54,1],[11.46,1],[11.13,1],[10.73,1],[8.84,1],[11.13,1],[10.47,1],[11.13,1],[11.56,1],[10.73,1],[10.6,1],[11.34,1],[11.41,1],[11.13,1],[10.6,1],[10.85,1],[10.91,1],[10.85,1],[10.73,1],[8.84,1],[10.48,1],[10.48,1],[10.5,1],[10.84,1],[10.6,1],[11.56,1],[10.6,1],[11.13,1],[11.42,1],[11.41,1],[10.91,1],[10.5,1],[10.95,1],[10.6,1],[10.95,1],[10.5,1],[10.73,1],[10.5,1],[10.47,1],[10.91,1],[11.34,1],[11.41,1],[10.47,1],[10.47,1],[10.91,1],[11.34,1],[11.13,1],[11.13,1],[11.34,1],[11.46,1],[10.84,1],[11.13,1],[10.73,1],[11.41,1],[10.54,1],[11.56,1],[11.34,1],[10.9,1],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.38,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.38,0],[12.39,0],[12.39,0],[12.39,0],[12.38,0],[12.38,0],[12.39,0],[12.37,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.4,0],[12.39,0],[12.4,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.37,0],[12.4,0],[12.4,0],[12.39,0],[12.4,0],[12.4,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.4,0],[12.4,0],[12.39,0],[12.4,0],[12.4,0],[12.39,0],[12.4,0],[12.39,0],[12.39,0],[12.38,0],[12.39,0],[12.39,0],[12.4,0],[12.39,0],[12.39,0],[12.39,0],[12.4,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.38,0],[12.39,0],[12.39,0],[12.39,0],[12.4,0],[12.38,0],[12.39,0],[12.38,0],[12.39,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.39,0],[12.4,0],[12.38,0],[12.4,0],[12.4,0],[12.38,0],[12.38,0],[12.39,0],[12.39,0],[12.38,0],[12.4,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.4,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.37,0],[12.38,0],[12.39,0],[12.39,0],[12.38,0],[12.39,0],[12.37,0],[12.38,0],[12.38,0],[12.39,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.4,0],[12.39,0],[12.38,0],[12.39,0],[12.4,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.39,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.4,0],[12.38,0],[12.39,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.4,0],[12.38,0],[12.38,0],[12.4,0],[12.39,0],[12.38,0],[12.4,0],[12.39,0],[12.39,0],[12.37,0],[12.39,0],[12.4,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.39,0],[12.39,0],[12.39,0],[12.38,0],[12.4,0],[12.38,0],[12.39,0],[12.38,0],[12.38,0],[12.4,0],[12.38,0],[12.4,0],[12.39,0],[12.38,0],[12.4,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.4,0],[12.39,0],[12.38,0],[12.39,0],[12.39,0],[12.4,0],[12.4,0],[12.38,0],[12.39,0],[12.4,0],[12.38,0],[12.4,0],[12.39,0],[12.38,0],[12.38,0],[12.39,0],[12.4,0],[12.38,0],[12.39,0],[12.38,0],[12.4,0],[12.38,0],[12.38,0],[12.39,0],[12.38,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.39,0],[12.38,0],[12.38,0],[12.39,0],[12.38,0],[12.38,0],[12.4,0],[12.39,0],[12.38,0],[12.38,0],[12.39,0],[12.38,0],[12.39,0],[12.4,0],[12.38,0],[12.38,0],[12.38,0],[12.37,0],[12.39,0],[12.38,0],[12.4,0],[12.39,0],[12.39,0],[12.4,0],[12.38,0],[12.39,0],[12.38,0],[12.4,0],[12.38,0],[12.39,0],[12.39,0],[12.38,0],[12.4,0],[12.38,0],[12.38,0],[12.4,0],[12.38,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.39,0],[12.4,0],[12.38,0],[12.38,0],[12.39,0],[12.38,0],[12.38,0],[12.38,0],[12.39,0],[12.38,0],[12.39,0],[12.4,0],[12.38,0]];
+const M=12.351,S=0.237,W0=-3.196,B0=-6.838;
+const ROC=[[0.05,1.0,0.936,0.835,0.85,0.3],[0.1,1.0,0.925,0.877,0.42,0.4],[0.2,1.0,0.916,0.895,0.12,0.4],[0.3,1.0,0.9,0.896,0.12,0.5],[0.5,1.0,0.88,0.898,0.13,0.8],[0.7,1.0,0.868,0.901,0.13,0.8],[0.8,1.0,0.859,0.905,0.12,0.9],[0.9,1.0,0.848,0.909,0.07,0.9],[0.95,1.0,0.825,0.911,0.06,1.0]];
+const EPOCH=[[0,0.10556,0.12257],[1,0.01205,0.02674],[2,0.01148,0.02737],[3,0.01133,0.02653],[4,0.01118,0.02708],[5,0.01121,0.02701],[6,0.01107,0.0273],[7,0.01105,0.0271],[8,0.01099,0.02738],[9,0.01103,0.02689],[10,0.01103,0.0265],[11,0.01099,0.0274],[12,0.01095,0.02742]];
+const DATA=[[16,0.843,0.797],[40,0.887,0.887],[80,0.907,0.9],[160,0.919,0.911]];
+const WL=[["left_ratio",-6.58],["battery_v",3.9],["lidar_gap_frac",-2.6],["lidar_hole_deg",-0.69],["scan_age_s",-0.68],["right_ratio",0.66],["gyro_gap_abs",-0.45],["odom_ok",0.32]];
+const C={ink:"#06222e",data:"#0b6e8a",alarm:"#e0115f",line:"#b9d6e0",mute:"#3c5866",grid:"#e3eef2"};
+const sig=z=>z>=0?1/(1+Math.exp(-z)):Math.exp(z)/(1+Math.exp(z));
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>(v<0?"−":"")+Math.abs(v).toFixed(d);
+const jit=PTS.map((_,i)=>((i*7919)%97)/97-0.5);
+
+function frame(s,ml){const W=s.clientWidth,H=s.clientHeight,m={l:ml||52,r:16,t:14,b:40};return{W,H,m,iw:W-m.l-m.r,ih:H-m.t-m.b}}
+function axes(f,xs,ys,xl,yl,xt,yt,xf,yf){
+  let o="";
+  for(const v of yt){const y=ys(v);o+=`<line x1="${f.m.l}" x2="${f.W-f.m.r}" y1="${y}" y2="${y}" stroke="${C.grid}"/><text x="${f.m.l-6}" y="${y+4}" text-anchor="end">${yf(v)}</text>`}
+  const step=f.W<520?2:1;
+  xt.forEach((v,i)=>{if(i%step)return;o+=`<text x="${xs(v)}" y="${f.H-f.m.b+18}" text-anchor="middle">${xf(v)}</text>`});
+  o+=`<line x1="${f.m.l}" x2="${f.W-f.m.r}" y1="${f.H-f.m.b}" y2="${f.H-f.m.b}" stroke="${C.ink}"/>`;
+  o+=`<text x="${f.m.l+f.iw/2}" y="${f.H-6}" text-anchor="middle">${xl}</text>`;
+  o+=`<text transform="rotate(-90)" x="${-(f.m.t+f.ih/2)}" y="13" text-anchor="middle">${yl}</text>`;
+  return o}
+
+function sCurve(s,w,b,mark){
+  const f=frame(s);const x0=8.5,x1=13;
+  const xs=v=>f.m.l+(v-x0)/(x1-x0)*f.iw, ys=p=>f.m.t+(1-p)*f.ih;
+  let o=axes(f,xs,ys,"battery voltage (V)","probability of low battery",[9,10,11,12,13],[0,0.25,0.5,0.75,1],v=>v+" V",v=>v);
+  o+=`<line x1="${f.m.l}" x2="${f.W-f.m.r}" y1="${ys(0.5)}" y2="${ys(0.5)}" stroke="${C.alarm}" stroke-dasharray="5 5"/><text x="${f.W-f.m.r-4}" y="${ys(0.5)-6}" text-anchor="end" fill="${C.alarm}">alarm line 0.5</text>`;
+  for(let i=0;i<PTS.length;i++){const[v,y]=PTS[i];const yy=y?0.97-Math.abs(jit[i])*0.08:0.03+Math.abs(jit[i])*0.08;o+=`<circle cx="${xs(v)+jit[i]*6}" cy="${ys(yy)}" r="3.2" fill="${y?C.alarm:C.data}" fill-opacity=".45"/>`}
+  let d="";for(let k=0;k<=200;k++){const v=x0+(x1-x0)*k/200;d+=(k?"L":"M")+xs(v).toFixed(1)+","+ys(sig(b+w*(v-M)/S)).toFixed(1)}
+  o+=`<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="3"/>`;
+  if(mark!=null){const p=sig(b+w*(mark-M)/S);o+=`<line x1="${xs(mark)}" x2="${xs(mark)}" y1="${f.m.t}" y2="${f.H-f.m.b}" stroke="${C.mute}" stroke-dasharray="2 4"/><circle cx="${xs(mark)}" cy="${ys(p)}" r="8" fill="${p>=0.5?C.alarm:C.data}" stroke="#fff" stroke-width="3"/>`}
+  o+=`<text x="${f.m.l+8}" y="${ys(0.7)}" fill="${C.alarm}">● sag really on</text><text x="${f.m.l+8}" y="${ys(0.7)+18}" fill="${C.data}">● battery normal</text>`;
+  s.innerHTML=o}
+const mid=(w,b)=>Math.abs(w)<1e-6?null:M-b*S/w;
+
+/* 1 */
+const s1=$("s1");
+function draw1(){const v=+$("v1").value,w=+$("w1").value,b=+$("b1").value,x=(v-M)/S,z=b+w*x,p=sig(z),m=mid(w,b);
+  $("o_v").textContent=v.toFixed(2)+" V";$("o_w").textContent=fmt(w);$("o_b").textContent=fmt(b);
+  sCurve(s1,w,b,v);
+  $("r1").innerHTML=`<div><b>${fmt(x)}</b><span>x, standard units</span></div><div><b>${fmt(z)}</b><span>z = b + w·x</span></div><div><b class="${p>=0.5?"alarm":"ok"}">${(p*100).toFixed(p>0.995||p<0.005?1:0)}%</b><span>${p>=0.5?"ALARM: low battery":"no alarm"}</span></div><div><b>${m==null||m<5||m>20?"–":m.toFixed(2)+" V"}</b><span>50% point</span></div>`}
+["v1","w1","b1"].forEach(id=>$(id).addEventListener("input",draw1));
+$("reset1").addEventListener("click",()=>{$("w1").value=W0;$("b1").value=B0;$("v1").value=11.5;draw1()});
+const ro1=new ResizeObserver(draw1);ro1.observe(s1);
+
+/* 2 */
+const s2=$("s2"),s2b=$("s2b");
+let tw=0,tb=0,ep=0,pos=0,order=[...PTS.keys()],hist=[],lastI=null,busy=false;
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const shuffle=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}};
+const lossAll=()=>{let L=0;for(const[v,y]of PTS){const p=Math.min(1-1e-7,Math.max(1e-7,sig(tb+tw*(v-M)/S)));L-=y?Math.log(p):Math.log(1-p)}return L/PTS.length};
+function stepOne(){if(pos===0)shuffle();const i=order[pos];const[v,y]=PTS[i];const x=(v-M)/S,p=sig(tb+tw*x),e=p-y,mu=+$("lr").value;
+  tw-=mu*e*x;tb-=mu*e;lastI={v,y,p,e};pos++;if(pos>=order.length){pos=0;ep++;hist.push([ep,lossAll()])}}
+function draw2(){sCurve(s2,tw,tb,lastI?lastI.v:null);const m=mid(tw,tb);
+  $("r2").innerHTML=`<div><b>${ep}</b><span>epochs done</span></div><div><b>${fmt(tw)}</b><span>w</span></div><div><b>${fmt(tb)}</b><span>b</span></div><div><b>${lossAll().toFixed(3)}</b><span>loss</span></div><div><b>${m==null||m<5||m>20?"–":m.toFixed(2)+" V"}</b><span>50% point</span></div>`;
+  const f=frame(s2b);const pts=[[0,Math.log(2)],...hist];const xmax=Math.max(10,ep);const ymax=0.8;
+  const xs=v=>f.m.l+v/xmax*f.iw,ys=v=>f.m.t+(1-Math.min(v,ymax)/ymax)*f.ih;
+  const xt=[];const st=xmax<=10?2:Math.ceil(xmax/5/5)*5;for(let v=0;v<=xmax;v+=st)xt.push(v);
+  let o=axes(f,xs,ys,"epoch","loss",xt,[0,0.2,0.4,0.6,0.8],v=>v,v=>v);
+  o+=`<path d="${pts.map((p,i)=>(i?"L":"M")+xs(p[0]).toFixed(1)+","+ys(p[1]).toFixed(1)).join("")}" fill="none" stroke="${C.data}" stroke-width="2.5"/>`;
+  o+=pts.map(p=>`<circle cx="${xs(p[0])}" cy="${ys(p[1])}" r="3.5" fill="${C.data}"/>`).join("");
+  o+=`<text x="${f.W-f.m.r-4}" y="${f.m.t+14}" text-anchor="end">0.69 = coin toss</text>`;
+  s2b.innerHTML=o}
+$("lr").addEventListener("input",()=>$("o_lr").textContent=(+$("lr").value).toFixed(2));
+$("one").addEventListener("click",()=>{stepOne();const l=lastI;$("last").innerHTML=`Example: ${l.v.toFixed(2)} V, truth y = ${l.y}. Detector said p = ${(l.p*100).toFixed(0)}%, so e = ${fmt(l.e)}. ${Math.abs(l.e)<0.05?"Almost right: tiny correction.":"Correction: w and b moved by μ·e·x and μ·e."}`;draw2()});
+$("ep").addEventListener("click",()=>{const e0=ep;while(ep===e0)stepOne();$("last").textContent=`Epoch ${ep}: ${PTS.length} corrections, one per example.`;draw2()});
+$("ep10").addEventListener("click",()=>{if(busy)return;busy=true;let n=0;const run=()=>{const e0=ep;while(ep===e0)stepOne();draw2();$("last").textContent=`Epoch ${ep}.`;if(++n<10)setTimeout(run,matchMedia("(prefers-reduced-motion: reduce)").matches?0:180);else busy=false};run()});
+$("reset2").addEventListener("click",()=>{tw=0;tb=0;ep=0;pos=0;hist=[];lastI=null;seed=11;$("last").textContent='Press "1 example" to watch a single correction.';draw2()});
+const ro2=new ResizeObserver(draw2);ro2.observe(s2);const ro2b=new ResizeObserver(draw2);ro2b.observe(s2b);
+
+/* 3 */
+function draw3(){const k=+$("th").value,r=ROC[k];$("o_th").textContent=r[0].toFixed(2);
+  const row=(name,val,txt,frac,bad)=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${name}</span><b style="white-space:nowrap">${txt}</b></div><div class="meter${bad?" bad":""}"><i style="width:${Math.max(2,frac*100)}%"></i></div></div>`;
+  $("meters").innerHTML=row("Step recall (caught share)",r[2],(r[2]*100).toFixed(0)+"%",r[2])+row("Precision (real-alarm share)",r[3],(r[3]*100).toFixed(0)+"%",r[3])+row("False alarms per minute",r[4],r[4].toFixed(2),r[4]/0.5,true)+row("Median delay",r[5],r[5]+" s",r[5]/2,true)+`<p class="small">Fault episodes noticed at all: ${(r[1]*100).toFixed(0)}%.</p>`;
+  $("roc").innerHTML=`<tr><th>threshold</th><th>recall</th><th>precision</th><th>false / min</th><th>delay s</th></tr>`+ROC.map((q,i)=>`<tr class="${i===k?"on":""}"><td>${q[0]}</td><td>${(q[2]*100).toFixed(0)}%</td><td>${(q[3]*100).toFixed(0)}%</td><td>${q[4].toFixed(2)}</td><td>${q[5]}</td></tr>`).join("")}
+$("th").addEventListener("input",draw3);draw3();
+
+/* 4 */
+function lines(s,series,xl,yl,xt,yt,xlog){const f=frame(s);
+  const tx=v=>xlog?Math.log10(v):v;const x0=tx(xt[0]),x1=tx(xt[xt.length-1]);const y0=yt[0],y1=yt[yt.length-1];
+  const xs=v=>f.m.l+(tx(v)-x0)/(x1-x0)*f.iw,ys=v=>f.m.t+(1-(v-y0)/(y1-y0))*f.ih;
+  let o=axes(f,xs,ys,xl,yl,xt,yt,v=>v,v=>v);
+  series.forEach(([name,col,pts],li)=>{o+=`<path d="${pts.map((p,i)=>(i?"L":"M")+xs(p[0]).toFixed(1)+","+ys(p[1]).toFixed(1)).join("")}" fill="none" stroke="${col}" stroke-width="2.5"/>`+pts.map(p=>`<circle cx="${xs(p[0])}" cy="${ys(p[1])}" r="3.5" fill="${col}"/>`).join("")+`<rect x="${f.W-f.m.r-150}" y="${f.m.t+4+li*18}" width="12" height="4" fill="${col}"/><text x="${f.W-f.m.r-132}" y="${f.m.t+10+li*18}">${name}</text>`});
+  s.innerHTML=o}
+const s4a=$("s4a"),s4b=$("s4b");
+const draw4=()=>{lines(s4a,[["training",C.data,EPOCH.map(e=>[e[0],e[1]])],["validation",C.alarm,EPOCH.map(e=>[e[0],e[2]])]],"epoch","loss",[0,2,4,6,8,10,12],[0,0.05,0.1,0.15]);
+  lines(s4b,[["training",C.data,DATA.map(d=>[d[0],d[1]])],["validation",C.alarm,DATA.map(d=>[d[0],d[2]])]],"training runs (log scale)","mean F1",[16,40,80,160],[0.6,0.7,0.8,0.9,1],true)};
+const ro4a=new ResizeObserver(draw4);ro4a.observe(s4a);const ro4b=new ResizeObserver(draw4);ro4b.observe(s4b);
+
+/* 5 */
+const mx=Math.max(...WL.map(w=>Math.abs(w[1])));
+$("wbars").innerHTML=WL.map(([n,v])=>`<div style="display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin:6px 0"><span style="overflow-wrap:anywhere">${n}</span><div class="meter${v>0?"":" "}" style="height:14px;background:#e3eef2"><i style="width:${Math.abs(v)/mx*100}%;background:${v>0?C.alarm:C.data}"></i></div><b style="text-align:right;white-space:nowrap">${fmt(v)}</b></div>`).join("");
+}
+</script>
+</body></html>
