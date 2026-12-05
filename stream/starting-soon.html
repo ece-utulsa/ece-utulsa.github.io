@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<!--
+  Stream starting-soon card for OBS (Browser Source, 1920x1080).
+  Unlisted: not linked from any index. Shows a live Central Time clock.
+  Logo: place the official TU logo next to this file as tu-logo.svg or
+  tu-logo.png; until then a text wordmark is shown.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Stream beginning soon</title>
+<style>
+  /* TU brand colours: royal blue, old gold, crimson */
+  :root {
+    --tu-blue: #002D72;
+    --tu-gold: #C99700;
+    --tu-crimson: #C8102E;
+    --paper: #F7F5EF;
+    --ink: #1A1F2B;
+    --muted: #4A5468;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  /* ═══ TOP BAND ═══ */
+  .band {
+    background: var(--tu-blue);
+    border-bottom: 0.6vh solid var(--tu-gold);
+    box-shadow: 0 0.35vh 0 var(--tu-crimson);
+    height: 1.6vh;
+  }
+
+  /* ═══ MAIN CARD ═══ */
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4.5vh;
+    text-align: center;
+    padding: 0 6vw;
+  }
+  .logo { height: 17vh; display: flex; align-items: center; justify-content: center; }
+  .logo img { height: 100%; width: auto; }
+  .wordmark {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--tu-blue);
+    line-height: 1.05;
+  }
+  .wordmark .small { display: block; font-size: 2.6vh; letter-spacing: 0.5em; color: var(--tu-gold); font-weight: 700; }
+  .wordmark .big   { display: block; font-size: 7vh; letter-spacing: 0.08em; font-weight: 700; }
+
+  h1 {
+    font-size: 11vh;
+    font-weight: 800;
+    color: var(--tu-blue);
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  .rule {
+    width: 22vw; height: 0.7vh;
+    background: linear-gradient(90deg, var(--tu-gold) 0 70%, var(--tu-crimson) 70% 100%);
+    border-radius: 1vh;
+  }
+
+  .clock-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 1.2vh;
+    background: #FFFFFF;
+    border: 0.3vh solid var(--tu-blue);
+    border-left: 1.2vh solid var(--tu-gold);
+    border-radius: 1.4vh;
+    padding: 2.4vh 4vw;
+    box-shadow: 0 1vh 3vh rgba(0, 45, 114, 0.12);
+  }
+  .clock {
+    font-size: 12vh;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .clock .ampm { font-size: 0.45em; color: var(--tu-blue); margin-left: 0.25em; }
+  .tz { font-size: 3vh; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; }
+
+  /* ═══ FOOTER ═══ */
+  footer {
+    background: var(--tu-blue);
+    border-top: 0.6vh solid var(--tu-gold);
+    color: #FFFFFF;
+    font-size: 2.6vh;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 2vh 3vw;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  footer .gold { color: #F1C84B; }
+</style>
+</head>
+<body>
+  <div class="band" aria-hidden="true"></div>
+
+  <main>
+    <div class="logo" id="logo">
+      <div class="wordmark" id="wordmark">
+        <span class="small">THE UNIVERSITY OF</span>
+        <span class="big">TULSA</span>
+      </div>
+    </div>
+
+    <h1>Stream beginning soon</h1>
+    <div class="rule" aria-hidden="true"></div>
+
+    <div class="clock-wrap">
+      <div class="clock" id="clock" aria-live="off">--:--:--</div>
+      <div class="tz" id="date">Central Time</div>
+    </div>
+  </main>
+
+  <footer>
+    <span>Electrical &amp; Computer Engineering</span>
+    <span class="gold">The University of Tulsa</span>
+  </footer>
+
+<script>
+/* ═══ CONSTANTS ═══ */
+const TIME_ZONE = "America/Chicago";          // US Central (handles CST/CDT)
+const MS_PER_SECOND = 1000;                   // ms
+const LOGO_CANDIDATES = ["tu-logo.svg", "tu-logo.png"]; // files next to this page
+
+const timeFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true
+});
+const dateFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE, weekday: "long", month: "long", day: "numeric", year: "numeric"
+});
+const zoneFmt = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, timeZoneName: "short" });
+
+/* ═══ CLOCK ═══ */
+/** Render the current Central time, then schedule the next tick on the next whole second. */
+function tick() {
+  const now = new Date();
+  const parts = timeFmt.formatToParts(now);
+  let hms = "", ampm = "";
+  for (const p of parts) {
+    if (p.type === "dayPeriod") ampm = p.value;
+    else if (p.type !== "literal" || p.value === ":") hms += p.value;
+  }
+  const clock = document.getElementById("clock");
+  clock.textContent = hms;
+  const ap = document.createElement("span");
+  ap.className = "ampm";
+  ap.textContent = ampm;
+  clock.appendChild(ap);
+
+  const zone = zoneFmt.formatToParts(now).find(p => p.type === "timeZoneName");
+  document.getElementById("date").textContent =
+    dateFmt.format(now) + "  ·  Central Time (" + (zone ? zone.value : "CT") + ")";
+
+  setTimeout(tick, MS_PER_SECOND - (Date.now() % MS_PER_SECOND));
+}
+
+/* ═══ LOGO ═══ */
+/** Try each logo file in turn; keep the text wordmark if none loads. */
+function loadLogo(i) {
+  if (i >= LOGO_CANDIDATES.length) return;
+  const img = new Image();
+  img.alt = "The University of Tulsa";
+  img.onload = () => {
+    const box = document.getElementById("logo");
+    box.replaceChildren(img);
+  };
+  img.onerror = () => loadLogo(i + 1);
+  img.src = LOGO_CANDIDATES[i];
+}
+
+tick();
+loadLogo(0);
+</script>
+</body>
+</html>
