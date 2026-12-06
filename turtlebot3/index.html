@@ -275,10 +275,14 @@ const TOOLS = [
     title:"AI Lesson 1: How the Fault Detector Learned", kind:"lecture", group:"AI Lessons",
     blurb:"Built from the lab's own trained fault detector, with its real weights and scores. One detector as a weighted sum and soft comparator, training as an LMS adaptive filter, the threshold trade-off (as in radar), learning curves, many inputs at once, and why wheel slip first got worse (a lesson in labels). Interactive; about 25 minutes.",
     tags:["logistic regression","gradient descent","LMS","learning curves","threshold"] },
-  { file:null,
+  { file:"TB3_AI_Lesson2_From_Detecting_to_Deciding.html",
     title:"AI Lesson 2: From Detecting to Deciding", kind:"lecture", group:"AI Lessons",
-    blurb:"Planned with Phase 5c and 5d: how the supervisor picks a response to a fault, and how reinforcement learning trains a controller by trial and reward.",
-    tags:["supervisor","reinforcement learning"] },
+    blurb:"How the supervisor turns a fault alarm into an action: the cost of a false alarm against a miss, debounce on a real flickering detector, and scoring four policies on 200 simulator runs with your own costs. About 25 minutes.",
+    tags:["supervisor","decision","false alarm","debounce","policy"] },
+  { file:null,
+    title:"AI Lesson 3: Learning a Controller by Trial", kind:"lecture", group:"AI Lessons",
+    blurb:"Planned with Phase 5d: reinforcement learning, where the costs from Lesson 2 become the reward.",
+    tags:["reinforcement learning"] },
 ];
 
 /* Section order. Groups not listed here are appended alphabetically. */
