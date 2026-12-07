@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lesson 3: Learning a Controller by Trial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, for an experienced EE: plain, exact, no hype
+   IDEA the bench notebook, third page: a controller that is tuned by trial, with the score it was tuned to on the bench
+   COLOUR same as Lessons 1 and 2: ice ground, deep ink, teal for data, hot pink for the warning; light only
+   TYPE Space Grotesk headings + Inter text */
+:root{color-scheme:light;--bg:#dff1f7;--panel:#ffffff;--ink:#06222e;--mute:#3c5866;--line:#b9d6e0;--data:#0b6e8a;--alarm:#e0115f;--soft:#eaf6fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Segoe UI",Arial,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+h3{font-size:19px;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+ul{max-width:70ch}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.band.white{background:var(--panel)}
+.lede{font-size:18px;color:var(--mute);max-width:70ch;margin-top:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.band.white .panel{background:var(--soft)}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.ctl{margin:10px 0 14px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--data)}
+input[type=range]{width:100%;height:44px;accent-color:var(--data)}
+button{font:600 15px Inter,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin:10px 0}
+.read div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.band.white .read div{background:#fff}
+.read b{display:block;font:700 22px "Space Grotesk",Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.alarm{color:var(--alarm)}
+.ok{color:var(--data)}
+.eq{font:600 17px "Space Grotesk",Arial,sans-serif;background:var(--soft);border-left:4px solid var(--data);padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.band.white .eq{background:#fff}
+.small{font-size:14px;color:var(--mute)}
+.side h3:first-child{margin-top:0}
+.side dl{margin:0}.side dt{font-weight:600;margin-top:8px}.side dd{margin:0 0 4px;color:var(--mute);font-size:15px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute)}
+tr.win td{background:#e2f4ea;font-weight:600}
+table.wrapt td,table.wrapt th{white-space:normal;text-align:left}
+.scroll{overflow-x:auto}
+td.bar{width:34%}
+.hbar{height:14px;border-radius:4px;background:var(--data)}
+.hbar.neg{background:var(--alarm)}
+details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+.band.white details{background:var(--soft)}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:15px}
+.toc a{color:var(--data);font-weight:600}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:12px 0}
+.flow div{flex:1 1 9em;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px}
+.flow div b{display:block;font-family:"Space Grotesk",Arial,sans-serif}
+.flow div.me{border-color:var(--alarm);background:#fff3f8}
+.flow i{align-self:center;font-style:normal;color:var(--mute);font-size:20px}
+.loop{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.loop li{counter-increment:s;position:relative;padding:8px 10px 8px 46px;margin:6px 0;background:#fff;border:1.5px solid var(--line);border-radius:8px}
+.loop li::before{content:counter(s);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font:700 14px/26px "Space Grotesk",Arial,sans-serif;text-align:center}
+.note{background:#fff3f8;border:1.5px solid var(--alarm);border-radius:10px;padding:12px 16px;margin:12px 0}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{min-height:280px}table{font-size:13px}th,td{padding:6px 4px}}
+</style></head><body>
+
+<header class="band"><div class="wrap">
+<h1>AI lesson 3: learning a controller by trial</h1>
+<p class="lede">Built from Phase 5d of the TurtleBot3 lab: the real training set-up, the real reward weights, and the learning curves of three training runs (6&ndash;7 December 2026). About 25 minutes. Move the sliders; nothing here touches the robot.</p>
+<nav class="toc"><a href="#what">1. What is being learned</a><a href="#reward">2. The reward is the specification</a><a href="#how">3. How trial becomes learning</a><a href="#curves">4. Learning curves</a><a href="#result">5. The scorecard</a><a href="#check">6. Check yourself</a></nav>
+</div></header>
+
+<section class="band white" id="what"><div class="wrap">
+<h2>1. What is being learned</h2>
+<p>In Lessons 1 and 2 the AI <b>watched</b>: it estimated a fault, and rules decided what to do. Here it <b>drives</b>. Nobody writes the steering rules; the robot practises in the simulator and keeps what scores well. This is <b>reinforcement learning</b>: learning from a score instead of from labelled examples.</p>
+<div class="flow">
+<div><b>Sensors</b>LiDAR, odometry, the current pad</div><i>&rarr;</i>
+<div class="me"><b>Policy (the AI)</b>33 numbers &rarr; target heading and speed</div><i>&rarr;</i>
+<div><b>PID tracker</b>turns the targets into a speed request</div><i>&rarr;</i>
+<div><b>Safety layer</b>limits, obstacle stop, E-STOP</div><i>&rarr;</i>
+<div><b>Wheels</b>/cmd_vel</div>
+</div>
+<div class="grid2">
+<div class="panel">
+<table class="wrapt">
+<tr><th>The policy sees (33 numbers, the robot's own sensors only)</th><th>It chooses (2 numbers, every 0.1 s)</th></tr>
+<tr><td>The LiDAR in 24 slices of 15&deg;; the age of the last scan; distance and direction to the current pad by odometry; its own speed and turn rate; its previous choice</td><td>A target heading up to 90&deg; either side, and a target speed from 0 to 0.09 m/s</td></tr>
+</table>
+<p class="small" style="margin-top:10px">Inside: two layers of 64 units, like Lesson 1's logistic unit but with a tanh curve, about 6,500 weights in all. In plain Python on the robot's Raspberry Pi it takes under a millisecond per step, with nothing to install.</p>
+</div>
+<div>
+<p><b>Think of the policy as a controller with a learned transfer function.</b> It is a static, nonlinear map from measurements to set points, like a large gain-scheduling table. The PID loop below it is the familiar inner loop: the AI sets the target and PID tracks it. The roadmap calls this <b>pattern A</b>.</p>
+<p>The same rule as Lesson 2 keeps the experiments safe: the AI only <b>asks</b> for a speed. The safety layer still caps it at 0.10 m/s and stops for anything within 0.20 m ahead. Section 5 shows where that guard turned out to have a gap.</p>
+</div></div>
+</div></section>
+
+<section class="band" id="reward"><div class="wrap">
+<h2>2. The reward is the specification</h2>
+<p>The only thing that tells the robot what we want is the <b>reward</b>: a score added up every 0.1 s. Each part has a weight in <code>config/reward.json</code>:</p>
+<div class="eq" style="white-space:normal">reward per step = 10 &times; metres closer to the pad + 5 &times; pads reached<br>&minus; cost &times; collisions &minus; cost &times; time near a wall &minus; cost &times; time held by the safety layer &minus; 0.01</div>
+<p>Training finds the driving that earns the most over a 90 s run. It optimises <b>exactly what this sum says</b>, not what we meant by it. Below are three ways to spend 90 seconds, in round numbers shaped like our check runs. Set the weights and see which one the reward prefers.</p>
+<div class="grid2">
+<div class="panel">
+<div class="btns" role="group" aria-label="Reward presets"><button id="pr2" aria-pressed="true">Run 2's weights</button><button id="pr3" aria-pressed="false">Run 3's weights</button></div>
+<div class="scroll"><table id="t2"></table></div>
+<div class="read" id="r2"></div>
+<p class="small">The three behaviours (per 90 s run): <b>Trying things</b>, a learner early in training: 3 m of progress, half a pad, 10 s within 5 cm of a wall, 6 brief contacts in 2 stalls, 10 s held by the safety layer. <b>Freezing</b> in front of an obstacle: 0.5 m, no pad, 45 s held. <b>Driving well</b>: 8 m, 2 pads, 1 s near a wall, 2 s held.</p>
+</div>
+<div>
+<div class="ctl"><label for="w_close"><span>Cost per second within 5 cm of a wall</span> <output id="o_close"></output></label><input id="w_close" type="range" min="0" max="6" step="0.1" value="5"></div>
+<div class="ctl"><label for="w_coll"><span>Cost per collision</span> <output id="o_coll"></output></label><input id="w_coll" type="range" min="0" max="20" step="0.5" value="10"></div>
+<div class="ctl"><label for="w_held"><span>Cost per second held by the safety layer</span> <output id="o_held"></output></label><input id="w_held" type="range" min="0" max="3" step="0.05" value="0.5"></div>
+<label class="chk"><input id="once" type="checkbox"> Count a stall against a wall as one collision</label>
+<p class="small">Progress (10 per metre), pads (5 each) and the time cost (0.01 per step) stay as in the lab.</p>
+</div></div>
+<p style="margin-top:14px"><b>The point to notice:</b> with run 2's weights, <b>driving well</b> scored best, yet training ended up <b>freezing</b>. A learner never jumps straight to driving well. It gets there by <b>trying things</b>, and run 2 punished trying more than it punished freezing: one second near a wall cost 5 points, as much as half a metre of progress. Freezing was the cheapest safe habit within reach, so that is what it learned. Run 3 cut the near-miss cost to 0.5 per second and counted a stall as one collision. Now trying beats freezing, and the way to driving well stays open. It worked: run 3 went from 1.43 to 2.13 pads per test run (section 5).</p>
+<p class="small">The same idea as Lesson 2's section 4: what you measure decides which design wins. There it chose between four supervisors; here it shapes a controller nobody wrote.</p>
+</div></section>
+
+<section class="band white" id="how"><div class="wrap">
+<h2>3. How trial becomes learning</h2>
+<div class="grid2">
+<div>
+<p>The lab trains with <b>PPO</b> (proximal policy optimisation), a common reinforcement-learning method. One round goes like this:</p>
+<ol class="loop">
+<li><b>Practise.</b> Eight simulators drive 1,024 steps each with the current policy, plus a little random <b>noise</b> on every choice, so the robot keeps trying slightly different things.</li>
+<li><b>Score.</b> Every step's reward is recorded, and so is the reward that followed it. Rewards a few seconds later count slightly less (a factor of 0.99 per step).</li>
+<li><b>Compare with a forecast.</b> A second small network, the <b>critic</b>, predicts how much reward to expect from each situation. "Better than forecast" is the signal, not the raw score.</li>
+<li><b>Nudge.</b> Choices that did better than forecast are made a little more likely, worse ones a little less. The <b>clip</b> limits how far one round may move the policy.</li>
+<li><b>Repeat</b> about 120 times for a million steps, which is roughly 28 hours of simulated driving in about half an hour.</li>
+</ol>
+</div>
+<div class="panel side">
+<h3>The same ideas in EE terms</h3>
+<dl>
+<dt>Noise on the action</dt><dd>A dither or perturbation signal: you cannot learn the effect of a change you never make.</dd>
+<dt>Critic</dt><dd>A predictor. Learning from the prediction error, not the raw signal, is the LMS idea from Lesson 1.</dd>
+<dt>Clip</dt><dd>A slew-rate limit on the update: one lucky batch cannot swing the controller far.</dd>
+<dt>Learning rate falling to zero</dt><dd>Gain scheduling the adaptation down, so the end of training settles.</dd>
+<dt>Exploration bonus (run 3)</dt><dd>Keeps a floor under the noise, so it does not settle on the first habit that seems safe.</dd>
+<dt>Reward scaling (run 3)</dt><dd>Automatic gain control on the score, so the learning step does not depend on how large the weights happen to be.</dd>
+</dl>
+</div></div>
+<p style="margin-top:14px"><b>The point to notice:</b> nothing here knows what a wall or a pad is. The policy only learns which choices, in which sensor readings, were followed by more reward than forecast. That is why the reward in section 2 matters so much: it is the only description of the task the learner ever gets.</p>
+</div></section>
+
+<section class="band" id="curves"><div class="wrap">
+<h2>4. Learning curves: watching training, and keeping the best</h2>
+<div class="grid2">
+<div class="panel">
+<div class="btns" role="group" aria-label="Measure"><button data-m="pads" aria-pressed="true">Pads per run</button><button data-m="held" aria-pressed="false">Seconds held by the safety layer</button><button data-m="coll" aria-pressed="false">Runs with a collision</button></div>
+<div class="fig"><svg id="s4" aria-label="Check-run measures against training steps, run 2 and run 3"></svg></div>
+<div class="read" id="r4"></div>
+</div>
+<div>
+<p>Every 50,000 steps, training pauses and drives 20 <b>check runs</b> on course variations it never practises on (36&ndash;40). That gives the learning curve, the same tool as in Lesson 1. The policy with the best check-run reward so far is saved as the <b>best policy</b>.</p>
+<p>The <b>final test</b> uses another 10 variations (41&ndash;50). Nothing is chosen with them; they are driven once, at the end. This is Lesson 1's split again: training, validation (the check runs) and test.</p>
+<p><b>Run 2</b> (pink) peaked at 100,000 steps and then fell apart. From 200,000 steps the robot sat still, held by the safety layer for about half of every run. Keeping the best policy saved the good one from 100,000 steps.</p>
+<p id="run3txt"><b>Run 3</b> (teal) used the new weights. It dipped twice (250k and 400k steps, when it briefly froze again) but recovered each time, and kept improving to its best at 800,000 steps: 2.05 pads and 3 completed missions per 20 check runs, no collisions. After that it slid a little again, and keeping the best policy caught the peak.</p>
+<p class="small">Pads per run is shown rather than reward, because runs 2 and 3 used different reward weights: their reward totals are not on the same scale.</p>
+</div></div>
+<p style="margin-top:14px"><b>The point to notice:</b> more training is not automatically better. Without the check runs we would have kept run 2's last policy, which reached 0.1 pads per run instead of 1.43, and run 3's last policy (1.9) instead of its best (2.13). Watching the curve is a requirement, not an extra. And the biggest gain of all came from changing the reward, not from training longer.</p>
+</div></section>
+
+<section class="band white" id="result"><div class="wrap">
+<h2>5. The scorecard: 30 runs it never saw</h2>
+<div class="panel scroll"><table id="t5"></table></div>
+<p style="margin-top:10px"><b>Run 3 nearly matches the hand-written controller:</b> the same 4 missions and no collisions, and 64 pads against 67. It does not beat <code>goal_seek</code> yet, but it got there with no steering rules written by anyone, only a reward.</p>
+<p class="small" style="margin-top:8px">Final test: course variations 41&ndash;50, five scenarios, one or two random faults in half of the runs, 90 s each. <code>goal_seek</code> is the lab's hand-written controller, driven on exactly the same runs.</p>
+<div class="grid2" style="margin-top:14px">
+<div>
+<h3>Where the learned controller found a gap in the safety layer</h3>
+<p>Run 1 had no near-miss cost and ended a practice run at the first collision. Its policy learned to reach pads, but on the test it touched walls in 15 of 30 runs. <b>Of the 51 contacts we examined, 43 were 30&deg;&ndash;80&deg; off the nose.</b> The safety layer only stops for obstacles in a &plusmn;30&deg; cone ahead, so it never reacted.</p>
+<p>The hand-written <code>goal_seek</code> never shows this, because it keeps a 0.6 m margin of its own. A learner has no such habits. It goes wherever the reward allows, and it found the corner of the operating envelope our guard did not cover.</p>
+<div class="note"><b>What we did:</b> the training was changed so the AI avoids side contacts itself. The safety layer was <b>not</b> changed. The gap is with the Embedded Systems review, with a possible side-clearance rule for Doug to decide on. A student's controller could find the same gap.</div>
+</div>
+<div class="panel side">
+<h3>Why this matters beyond the lab</h3>
+<p>An optimiser exploiting a gap between what was scored and what was meant is called <b>specification gaming</b>. It is not a bug in the learner; it is the learner doing its job. The two defences are the ones used here:</p>
+<ul>
+<li>a <b>guard</b> the learner cannot change (the safety layer), checked over the whole envelope, not just where hand-written controllers go;</li>
+<li>a <b>test</b> on situations it never trained on, counting what you care about (contacts, missions), not just the reward.</li>
+</ul>
+</div></div>
+</div></section>
+
+<section class="band" id="check"><div class="wrap">
+<h2>6. Check yourself</h2>
+<div class="grid2">
+<div>
+<details><summary>Run 2's reward scored "driving well" highest, yet training learned to freeze. How can that be?</summary><p>The learner only reaches good driving by trying things first, and run 2's weights made trying cost more than freezing (section 2). Training climbs from where it is; it does not search every possible behaviour. Freezing was a <b>local optimum</b> within reach.</p></details>
+<details><summary>Why add random noise to the policy's choices during training?</summary><p>To learn the effect of a choice, the robot has to make it. Without noise it would repeat the same choices and never find a better one. This is the trade between <b>exploring</b> and <b>exploiting</b>. On the test, and on the robot, the noise is switched off.</p></details>
+<details><summary>Why not choose the best policy on the final-test runs?</summary><p>Then the final test would no longer be unseen: we would have picked the policy that happened to suit those 30 runs. The check runs (variations 36&ndash;40) do the choosing; the test runs (41&ndash;50) are used once.</p></details>
+<details><summary>The trained policy had no collisions on the test. Is it safe to put on the robot?</summary><p>Not on that evidence alone. The test covers 30 simulated runs, and the simulator does not model floor slip, motor heat or Wi-Fi delay. The policy will run on the robot only through the same safety layer, on a stand first, and the side-contact gap needs the review's answer.</p></details>
+<details><summary>Lesson 2 compared four supervisors with a weighted score. What changed here?</summary><p>There, people designed the candidates and the weights only picked a winner. Here, the weights are the <b>only</b> design input: the learner builds the controller to suit them, including their mistakes.</p></details>
+</div>
+<div class="panel side">
+<h3>Words from this lesson</h3>
+<dl>
+<dt>Reinforcement learning</dt><dd>Learning to act from a score earned by trial, not from labelled examples.</dd>
+<dt>Policy</dt><dd>The learned controller: sensor readings in, action out.</dd>
+<dt>Reward</dt><dd>The score per step; the only specification the learner gets.</dd>
+<dt>Episode</dt><dd>One practice run (here 90 s).</dd>
+<dt>Exploration</dt><dd>Trying choices that may not be best, to find out what they do.</dd>
+<dt>Critic (value estimate)</dt><dd>A predictor of the reward to come; learning uses "better or worse than forecast".</dd>
+<dt>PPO</dt><dd>Proximal policy optimisation: small, clipped updates from batches of practice.</dd>
+<dt>Local optimum</dt><dd>A habit every small change makes worse, though a better one exists further away.</dd>
+<dt>Specification gaming</dt><dd>Scoring well by exploiting a gap between what was scored and what was meant.</dd>
+</dl>
+<p class="small" style="margin-top:10px">Next (with Phase 5d-4): the trained policy as a controller you can pick in the page, driving next to <code>goal_seek</code>.</p>
+</div></div>
+</div></section>
+
+<script>
+/* Check-run learning curves (20 check runs per point, variations 36-40). steps in thousands. */
+const RUN2={steps:[0,50,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000,1008],
+ pads:[0,1.2,1.25,1.4,.55,.55,.55,.55,.55,.55,.55,.7,.55,.55,.35,.3,.3,.25,.45,.3,.25,.15],
+ held:[48.1,16.6,17.4,18.2,49.6,49.6,46.7,40.1,46,46.7,45.5,42.3,46,46.1,45.7,45.9,34.4,39.6,24.9,33,29.1,36.9],
+ coll:[2,1,0,1,0,1,0,2,0,0,0,0,0,0,0,0,0,0,1,0,1,2],best:100};
+const RUN3={steps:[0,50,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000,1008],
+ pads:[0,1.2,1.45,1.45,1.45,.55,1.45,1.45,.55,.65,1.4,1.45,1.8,1.8,1.8,2.05,2.05,1.6,1.65,1.6,1.6,1.6],
+ held:[48.1,20,17.3,19.4,18.6,50.8,21,21.5,45.6,43.2,12.8,13.7,14.1,14.2,14,7,6.3,7.9,19.7,20.7,20.8,20.8],
+ coll:[2,0,0,0,4,0,0,0,2,0,4,0,0,0,0,1,0,5,4,1,0,0],best:800};
+/* Final test, 30 unseen runs: [name, pads per run, missions, runs with a collision, contacts] */
+const TEST=[["Run 1, last policy (1M steps)",1.0,0,15,52],["Run 2, best policy (100k steps)",1.43,0,0,0],["Run 2, last policy (1M steps)",0.1,0,2,82]];
+const TEST3=[["Run 3, best policy (800k steps)",2.13,4,0,0],["Run 3, last policy (1M steps)",1.9,4,0,0]];
+const GS=["goal_seek (hand-written)",2.23,4,0,0];
+
+const C={ink:"#06222e",data:"#0b6e8a",alarm:"#e0115f",line:"#b9d6e0",mute:"#3c5866",grid:"#e3eef2"};
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+function el(s,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;s.appendChild(e);return e}
+function frame(s,ml){const W=s.clientWidth||600,H=s.clientHeight||300,m={l:ml||52,r:16,t:14,b:40};return{W,H,m,iw:W-m.l-m.r,ih:H-m.t-m.b}}
+function axes(s,f,x0,x1,y0,y1,xl,yl,xt,yt){
+  s.innerHTML="";const X=v=>f.m.l+(v-x0)/(x1-x0)*f.iw,Y=v=>f.m.t+f.ih-(v-y0)/(y1-y0)*f.ih;
+  xt.forEach(v=>{el(s,"line",{x1:X(v),x2:X(v),y1:f.m.t,y2:f.m.t+f.ih,stroke:C.grid});el(s,"text",{x:X(v),y:f.H-22,"text-anchor":"middle"},v)});
+  yt.forEach(([v,t])=>{el(s,"line",{x1:f.m.l,x2:f.m.l+f.iw,y1:Y(v),y2:Y(v),stroke:C.grid});el(s,"text",{x:f.m.l-6,y:Y(v)+4,"text-anchor":"end"},t)});
+  el(s,"text",{x:f.m.l+f.iw/2,y:f.H-4,"text-anchor":"middle"},xl);
+  el(s,"text",{x:12,y:f.m.t+f.ih/2,transform:`rotate(-90 12 ${f.m.t+f.ih/2})`,"text-anchor":"middle"},yl);
+  return{X,Y}}
+function read(id,items){$(id).innerHTML=items.map(([v,l,c])=>`<div><b class="${c||""}">${v}</b><span>${l}</span></div>`).join("")}
+function press(btns,on){btns.forEach(b=>b.setAttribute("aria-pressed",b===on?"true":"false"))}
+
+/* 2. reward explorer. Behaviours per 90 s: progress m, pads, s near a wall, contacts, stalls, s held */
+const BEH=[["Trying things",3,0.5,10,6,2,10],["Freezing",0.5,0,0,0,0,45],["Driving well",8,2,1,0,0,2]];
+function draw2(){const wc=+$("w_close").value,wk=+$("w_coll").value,wh=+$("w_held").value,once=$("once").checked;
+  $("o_close").textContent=wc.toFixed(1);$("o_coll").textContent=wk.toFixed(1);$("o_held").textContent=wh.toFixed(2);
+  const tot=BEH.map(b=>10*b[1]+5*b[2]-wc*b[3]-wk*(once?b[5]:b[4])-wh*b[6]-0.01*900);
+  const mx=Math.max(...tot.map(Math.abs),1),best=tot.indexOf(Math.max(...tot));
+  $("t2").innerHTML="<tr><th>90 s spent</th><th>Reward</th><th></th></tr>"+BEH.map((b,i)=>`<tr class="${i===best?"win":""}"><td>${b[0]}</td><td>${tot[i].toFixed(1)}</td><td class="bar"><div class="hbar${tot[i]<0?" neg":""}" style="width:${(100*Math.abs(tot[i])/mx).toFixed(0)}%"></div></td></tr>`).join("");
+  const tf=tot[0]-tot[1];
+  read("r2",[[(wc/10).toFixed(2)+" m","of progress = 1 s near a wall"],[(wk/10).toFixed(1)+" m","of progress = 1 collision"],
+    [(tf>=0?"+":"")+tf.toFixed(1),"trying minus freezing",tf>=0?"ok":"alarm"]]);
+  const p2=wc===5&&wk===10&&wh===0.5&&!once,p3=wc===0.5&&wk===10&&wh===0.5&&once;
+  $("pr2").setAttribute("aria-pressed",p2);$("pr3").setAttribute("aria-pressed",p3)}
+["w_close","w_coll","w_held","once"].forEach(i=>$(i).addEventListener("input",draw2));
+function preset2(c,once){$("w_close").value=c;$("w_coll").value=10;$("w_held").value=0.5;$("once").checked=once;draw2()}
+$("pr2").onclick=()=>preset2(5,false);$("pr3").onclick=()=>preset2(0.5,true);
+
+/* 4. learning curves */
+let M="pads";
+const ML={pads:["pads per check run",2.5,[[0,"0"],[1,"1"],[2,"2"]]],held:["s held per check run",60,[[0,"0"],[30,"30"],[60,"60"]]],coll:["runs with a collision (of 20)",5,[[0,"0"],[2,"2"],[4,"4"]]]};
+function line(s,X,Y,r,col,dash){const d=r.steps.map((x,i)=>`${i?"L":"M"}${X(x).toFixed(1)},${Y(r[M][i]).toFixed(1)}`).join("");
+  el(s,"path",{d,fill:"none",stroke:col,"stroke-width":3,"stroke-dasharray":dash||""});
+  r.steps.forEach((x,i)=>el(s,"circle",{cx:X(x),cy:Y(r[M][i]),r:3,fill:col}));
+  const bi=r.steps.indexOf(r.best);if(bi>=0){el(s,"circle",{cx:X(r.best),cy:Y(r[M][bi]),r:8,fill:"none",stroke:col,"stroke-width":2.5})}}
+function draw4(){const [yl,top,yt]=ML[M];const s=$("s4"),f=frame(s);
+  const{X,Y}=axes(s,f,0,1010,0,top,"training steps (thousands)",yl,[0,200,400,600,800,1000],yt);
+  line(s,X,Y,RUN2,C.alarm);if(RUN3)line(s,X,Y,RUN3,C.data);
+  el(s,"text",{x:X(1000),y:Y(top)+14,"text-anchor":"end",fill:C.alarm},"run 2 (circle: best policy)");
+  if(RUN3)el(s,"text",{x:X(1000),y:Y(top)+30,"text-anchor":"end",fill:C.data},"run 3");
+  const r2=RUN2[M],items=[[Math.max(...r2.slice(0,4)).toFixed(M==="pads"?2:0),"run 2, best of the first 150k"],[r2[r2.length-1].toFixed(M==="pads"?2:0),"run 2 at the end","alarm"]];
+  if(RUN3){const r3=RUN3[M];items.push([r3[r3.length-1].toFixed(M==="pads"?2:0),"run 3 at the end","ok"])}
+  read("r4",items)}
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{M=b.dataset.m;press([...document.querySelectorAll("[data-m]")],b);draw4()});
+
+/* 5. scorecard */
+function table5(){const rows=[...TEST,...TEST3,GS];
+  $("t5").innerHTML="<tr><th></th><th>Pads per run</th><th>Missions completed</th><th>Runs with a collision</th><th>Contacts</th></tr>"+
+  rows.map(r=>`<tr class="${r===GS?"win":""}"><td>${r[0]}</td><td>${r[1].toFixed(2)}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}
+
+function all(){draw2();draw4()}
+table5();all();addEventListener("resize",draw4);
+</script>
+
+</body></html>
