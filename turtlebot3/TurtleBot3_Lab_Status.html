@@ -76,6 +76,7 @@
       <span class="badge b-info"><a href="TB3_AI_Lesson1_Trained_Fault_Detector.html">AI Lesson 1: how the fault detector learned</a></span>
       <span class="badge b-info"><a href="TB3_AI_Lesson2_From_Detecting_to_Deciding.html">AI Lesson 2: from detecting to deciding</a></span>
       <span class="badge b-info"><a href="TB3_AI_Lesson3_Learning_by_Trial.html">AI Lesson 3: learning a controller by trial</a></span>
+      <span class="badge b-info"><a href="TB3_AI_Lesson4_Inside_the_Trained_Driver.html">AI Lesson 4: inside the trained driver</a></span>
       <span class="badge b-info">Control page v0.10.0</span>
       <span class="badge b-wait">Reviews: pending</span>
       <span class="badge b-info">Status as of 7 Dec 2026</span>
@@ -395,8 +396,14 @@
         Embedded Systems review, with a possible side-clearance rule (not applied).</li>
       <li><strong>In the page (5d-4, 7 Dec):</strong> a 3-minute race on three unseen variations (deliveries, room tour, any
         order): <code>goal_seek</code> 36 pads and 6 missions, <code>trained_policy</code> 27 pads and 0 missions, both with no
-        collisions. The trained AI stalls on longer routes (room tour: 1 pad in 3 minutes), because it was trained on
-        90-second runs. Next: train with longer runs, or study where it stalls.</li>
+        collisions. On the room tour it reached 1 pad in 3 minutes. Measured on 7 Dec: the cause is not the route length. By
+        about 60&ndash;75 s it meets an obstacle lying between it and the next pad, asks for full speed straight at the pad
+        (its speed output is past its limit, so the LiDAR cannot slow it), and the safety layer holds it 0.19 m from the
+        obstacle for the rest of the run, with no collision. It never learned to go around, because a detour costs reward
+        first and pays later than its roughly 10-second look-ahead (<a href="TB3_AI_Lesson4_Inside_the_Trained_Driver.html">AI Lesson 4</a>).
+        <code>goal_seek</code> finishes the same tour in 93 s. Run 4 tested one change, 3-minute practice runs: no cure. Its best policy scores like run 3's on the
+        final test (2.07 pads per run against 2.13, 4 missions, no collisions) but gets caught by the same trap earlier on the
+        room tour (0 pads in 3 runs against run 3's 3). The controller in the page stays on run 3's policy.</li>
     </ul>
     <h3>Honest limits of the simulator</h3>
     <p>The simulated robot is a simple 2-D model: acceleration limits, LiDAR with noise, wheel-encoder and IMU
@@ -450,8 +457,8 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>Install on the robot; first motion on a stand, wheels off the floor</td><td>Waiting for the robot</td></tr>
       <tr><td>Supervisor: a better low-battery response (going home kept draining the battery)</td><td>Done: graded response, merged 6 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/37">#37</a>)</td></tr>
       <tr><td>AI controller: tune the training reward and train again, until the trained AI matches <code>goal_seek</code></td><td>Done: run 3 nearly matches it (7 Dec 2026, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/42">#42</a>)</td></tr>
-      <tr><td>AI controller in the page (5d-4): the trained policy as a controller you can pick, next to <code>goal_seek</code></td><td>Done: merged 7 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/43">#43</a>); stalls on long routes</td></tr>
-      <tr><td>AI controller: train with longer runs (3 minutes) so it finishes long routes</td><td>Next</td></tr>
+      <tr><td>AI controller in the page (5d-4): the trained policy as a controller you can pick, next to <code>goal_seek</code></td><td>Done: merged 7 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/43">#43</a>); stops at an obstacle between it and the pad</td></tr>
+      <tr><td>AI controller: get it around an obstacle between it and the pad (run 4 with 3-minute practice runs first; then a longer look-ahead, or a hand-written fallback)</td><td>Run 4 (longer practice runs) did not fix it, 7 Dec 2026; next experiment to choose</td></tr>
     </table>
     <h3>Roadmap (agreed 30 Nov 2026; Phase 5 reordered 3 Dec 2026, supervisor first)</h3>
     <p>The lab serves both teaching and research: build and test in simulation, then load onto the robot.
@@ -469,7 +476,7 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>5a</td><td><strong>Fault detector, foundation:</strong> random fault runs, features from the robot's own sensors, a rule-based detector and a scorecard (detection rate, delay, false alarms)</td><td>Merged 4 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/26">#26</a>)</td></tr>
       <tr><td>5b</td><td><strong>Trained fault detector:</strong> learns from examples, scored on unseen runs against the rules, with learning curves</td><td>Merged 4 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/27">#27</a>, wheel-slip fix <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/28">#28</a>); <a href="TB3_AI_Lesson1_Trained_Fault_Detector.html">AI Lesson 1</a></td></tr>
       <tr><td>5c</td><td><strong>Supervisor responses:</strong> what to do when a fault is found (rules first, then learned), and the supervisor's view on the page</td><td>Merged 4 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/31">#31</a>)</td></tr>
-      <tr><td>5d</td><td><strong>Reinforcement learning:</strong> training on a computer; AI sets the target, PID tracks it</td><td>In progress: PID block, training environment and training tools merged 6&ndash;7 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/39">#39</a>, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/40">#40</a>, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/41">#41</a>); run 3 nearly matches <code>goal_seek</code> (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/42">#42</a>); the trained controller in the page (5d-4) merged 7 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/43">#43</a>); longer training next</td></tr>
+      <tr><td>5d</td><td><strong>Reinforcement learning:</strong> training on a computer; AI sets the target, PID tracks it</td><td>In progress: PID block, training environment and training tools merged 6&ndash;7 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/39">#39</a>, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/40">#40</a>, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/41">#41</a>); run 3 nearly matches <code>goal_seek</code> (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/42">#42</a>); the trained controller in the page (5d-4) merged 7 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/43">#43</a>); stops at an obstacle between it and the pad; longer practice runs (run 4) did not fix it</td></tr>
       <tr><td>6</td><td><strong>AI tunes PID gains</strong> when faults occur; comparisons of PID, AI and hybrids</td><td>To do</td></tr>
       <tr><td>Robot</td><td>The trained AI running onboard the robot, through the same safety layer</td><td>After the first robot session</td></tr>
     </table>
