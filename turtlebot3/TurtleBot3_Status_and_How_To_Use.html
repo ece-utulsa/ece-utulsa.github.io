@@ -61,9 +61,9 @@ body:hover #bar{opacity:1}
 <h1>Where we are,<br>and how to use it</h1>
 <p class="lede">A simulated TurtleBot3, a browser control page, a safety layer and swappable controllers are built and tested. The real robot is not connected yet.</p>
 <div class="row" style="gap:16px;flex-wrap:wrap">
-<span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">255 / 255 TESTS PASS</span><span class="chip c-ok">PHASES 1–5C: MERGED</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT YET</span>
+<span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">285 / 285 TESTS PASS</span><span class="chip c-ok">PHASES 1–5C, 5D-1 TO 5D-3: MERGED</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT YET</span>
 </div>
-<p class="small">Updated 6 December 2026 (first issued 18 November) · control page v0.10.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
+<p class="small">Updated 7 December 2026 (first issued 18 November) · control page v0.10.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
 </section></div>
 
 <!-- 2 Answers -->
@@ -73,11 +73,11 @@ body:hover #bar{opacity:1}
 <table class="t">
 <tr><th style="width:30%">Question</th><th>Answer</th><th style="width:14%">Status</th></tr>
 <tr data-build-in="rise order 1"><td><b>Is there working code?</b></td><td>Yes. Mock robot, control page, safety layer, 7 controllers and a deploy script, merged to <code>main</code>.</td><td><span class="chip c-ok">DONE</span></td></tr>
-<tr data-build-in="rise order 2"><td><b>Is there an environment to test the robot code?</b></td><td>Yes. A simulated TurtleBot3 Burger runs on an ordinary Windows computer, plus faster-than-real-time race runs. All 255 automatic tests pass (6 Dec).</td><td><span class="chip c-ok">WORKING</span></td></tr>
+<tr data-build-in="rise order 2"><td><b>Is there an environment to test the robot code?</b></td><td>Yes. A simulated TurtleBot3 Burger runs on an ordinary Windows computer, plus faster-than-real-time race runs. All 285 automatic tests pass (7 Dec).</td><td><span class="chip c-ok">WORKING</span></td></tr>
 <tr data-build-in="rise order 3"><td><b>Can we download the system to the TurtleBot?</b></td><td>The script is written and does a dry run: it checks, packages and prints the copy commands. Real copying is switched off until the robot is on the Wi-Fi.</td><td><span class="chip c-off">READY, OFF</span></td></tr>
 <tr data-build-in="rise order 4"><td><b>Has it run on the real robot?</b></td><td>No. The programs that will run on the robot's Raspberry Pi (ROS 2) are written but untested.</td><td><span class="chip c-no">WAITING</span></td></tr>
 </table>
-<p class="foot">Source: turtlebot3-lab README and session handoffs; tests re-run 6 Dec 2026</p>
+<p class="foot">Source: turtlebot3-lab README and session handoffs; tests re-run 7 Dec 2026</p>
 </section></div>
 
 <!-- 2b New since 18 Nov -->
@@ -86,7 +86,7 @@ body:hover #bar{opacity:1}
 <h2>Courses, run data and missions</h2>
 <div class="row" style="align-items:flex-start">
 <div class="col" style="flex:1.05">
-<table class="t tight" style="font-size:21px">
+<table class="t tight" style="font-size:19px">
 <tr><th>Phase</th><th>What</th><th style="width:22%">Status</th></tr>
 <tr data-build-in="rise order 1"><td><b>1</b></td><td>Course builder; obstacles that are optional, appear mid-run or shift each run</td><td><span class="chip c-ok">MERGED</span></td></tr>
 <tr data-build-in="rise order 1"><td><b>2</b></td><td>Every run saved as CSV and JSON; Compare runs page; MATLAB, Python, Excel starters</td><td><span class="chip c-ok">MERGED</span></td></tr>
@@ -94,8 +94,8 @@ body:hover #bar{opacity:1}
 <tr data-build-in="rise order 2"><td><b>3b</b></td><td>LiDAR map matching: long missions now complete; position within 1 cm</td><td><span class="chip c-ok">MERGED</span></td></tr>
 <tr data-build-in="rise order 2"><td><b>4a, 4b</b></td><td>Sensor, motor and battery faults; the safety layer still sees the true sensors</td><td><span class="chip c-ok">MERGED</span></td></tr>
 <tr data-build-in="rise order 2"><td><b>5a, 5b</b></td><td>Fault detector, hand-written rules and then trained; tested on unseen runs</td><td><span class="chip c-ok">MERGED</span></td></tr>
-<tr data-build-in="rise order 2"><td><b>5c</b></td><td>Supervisor acts on a fault: half speed, stop, ask for help or go home; never faster</td><td><span class="chip c-ok">MERGED</span></td></tr>
-<tr data-build-in="rise order 2"><td><b>5c+</b></td><td>Harm score: driving on a stalled wheel cut by about 45%, for 1 mission in 10; graded battery response: no more driving on a flat battery</td><td><span class="chip c-ok">MERGED</span></td></tr>
+<tr data-build-in="rise order 2"><td><b>5c</b></td><td>Supervisor acts on a fault (slow, stop, ask for help, go home); harm score; graded battery response</td><td><span class="chip c-ok">MERGED</span></td></tr>
+<tr data-build-in="rise order 2"><td><b>5d</b></td><td>AI learns to drive by trial and error; tools merged, not yet as good as goal_seek</td><td><span class="chip c-wait">IN PROGRESS</span></td></tr>
 </table>
 <p class="mid" data-build-in="rise order 3"><b>Hands-on walkthrough:</b> eleven stations in the running page, short steps with nothing to type (<code>docs/demo_walkthrough.md</code>).</p>
 </div>
@@ -104,7 +104,7 @@ body:hover #bar{opacity:1}
 <p class="small">Real screenshot, 1 Dec 2026. Orange: short mission, complete in 82 s. Blue: long mission, out of time at 300 s, because the position estimate had drifted about 0.5 m.</p>
 </div>
 </div>
-<p class="foot">Source: turtlebot3-lab pull requests #10, #11, #12, #14, #16, #17, #24 to #28, #31; runs made 1, 3 and 4 Dec 2026</p>
+<p class="foot">Source: turtlebot3-lab pull requests #10, #11, #12, #14, #16, #17, #24 to #28, #31, #33 to #41; runs made 1 to 6 Dec 2026</p>
 </section></div>
 
 <!-- 3 Where things live -->
@@ -303,7 +303,7 @@ def step(s):               <span class="c"># 10 times a second</span>
 <p class="kick">What is open</p>
 <h2>Waiting on reviews, decisions and the robot</h2>
 <div class="row" style="align-items:stretch">
-<div class="card" style="flex:1"><h3>Reviews</h3><ul class="big"><li><b>Embedded Systems:</b> the safety layer and the robot-side ROS 2 programs</li><li><b>Cybersecurity:</b> rosbridge on the network and the deploy path</li><li><b>The instructor's hands-on check</b> in the simulator</li></ul><span class="chip c-wait" style="align-self:flex-start">PENDING</span></div>
+<div class="card" style="flex:1"><h3>Reviews</h3><ul class="big"><li><b>Embedded Systems:</b> the safety layer and the robot-side ROS 2 programs; new finding: it does not watch the robot&rsquo;s sides</li><li><b>Cybersecurity:</b> rosbridge on the network and the deploy path</li><li><b>The instructor's hands-on check</b> in the simulator</li></ul><span class="chip c-wait" style="align-self:flex-start">PENDING</span></div>
 <div class="card" style="flex:1"><h3>Open decisions</h3><ul class="big"><li>Is 0.5 s the right time limit for a controller step?</li><li>Should <code>demo_runaway</code> be installed on the robot, or stay in the simulator only?</li><li>Is the kit a <b>Burger</b> or a <b>Waffle Pi</b>? Check the label.</li><li>When will the robot be available?</li></ul></div>
 </div>
 <p class="mid" style="color:var(--grey)">Not yet tested without the robot: the ROS 2 programs, real speeds and drift, start-up time on the Pi 4, and what happens if the safety program itself dies (the robot may keep its last command).</p>
@@ -328,7 +328,7 @@ def step(s):               <span class="c"># 10 times a second</span>
 const NOTES=[
 "This briefing answers three questions: what has been built, whether there is a place to test it, and whether it can be sent to the robot. Short version: the code is built and tested against a simulated robot, it can be packaged for the robot, and the real robot has not been connected yet.",
 "Four questions, four answers. The code exists and is merged. The test environment is a simulated TurtleBot3 Burger that runs on an ordinary Windows computer, plus a race mode that runs controllers faster than real time. The deploy script works but only does a dry run. The robot-side programs are written and wait for the robot. All 234 automatic tests passed on 4 December.",
-"New since the first briefing (18 November): courses can be built in the browser, with obstacles that change from run to run. Every run is saved as data files that open in MATLAB, Python or Excel, and a Compare runs page puts runs side by side. Missions send the robot to several pads in turn. The picture shows why phase 3b mattered: a short mission completes, but on a long one the robot's own position estimate drifts about half a metre and it misses pads. Phase 3b fixes this by lining each LiDAR scan up with the known room. Phases 4a and 4b add sensor, motor and battery faults to the simulator, and 5a and 5b add a fault detector, first as hand-written rules and then trained on example runs. Phase 5c lets the supervisor act on a fault: it can slow the robot to half speed, stop it, ask for help or send it home, but never make it faster; the safety layer still has the last word.",
+"New since the first briefing (18 November): courses can be built in the browser, with obstacles that change from run to run. Every run is saved as data files that open in MATLAB, Python or Excel, and a Compare runs page puts runs side by side. Missions send the robot to several pads in turn. The picture shows why phase 3b mattered: a short mission completes, but on a long one the robot's own position estimate drifts about half a metre and it misses pads. Phase 3b fixes this by lining each LiDAR scan up with the known room. Phases 4a and 4b add sensor, motor and battery faults to the simulator, and 5a and 5b add a fault detector, first as hand-written rules and then trained on example runs. Phase 5c lets the supervisor act on a fault: it can slow the robot to half speed, stop it, ask for help or send it home, but never make it faster; the safety layer still has the last word. Phase 5d, in progress, trains an AI to drive by trial and error in the simulator; the tools work, but the trained AI does not yet beat goal_seek, so the reward is being tuned.",
 "Two places hold two different things. GitHub holds the code and the public course pages. Your computer holds a working copy of the code, which runs the simulator. Git keeps the two in step. A pull request is a proposed change that waits for review before it joins the main copy.",
 "Data flows left to right. The page sends your drive commands and choices. The controller host runs one controller, which only asks for a speed. The safety layer is the only program allowed to command the wheels, and it applies the limits. Sensor data flows back to everything. rosbridge carries ROS messages as text over a web socket, which is why a plain web page can talk to the robot.",
 "This is the real page running against the simulator. When the page opens, a demo starts: goal_seek drives toward the green goal pad. The orange arrow and green lines are its reasoning: the gaps it considered and the one it chose. The red dots are what the LiDAR sees right now. Press any key or click the map to take over.",
