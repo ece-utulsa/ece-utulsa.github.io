@@ -72,12 +72,12 @@
     <div class="badges">
       <span class="badge b-ok">Simulated robot: working</span>
       <span class="badge b-wait">Real robot: not yet connected</span>
-      <span class="badge b-ok">Code: Phases 1–5c merged to main</span>
+      <span class="badge b-ok">Code: Phases 1–5c and 5d-1 to 5d-3 merged to main</span>
       <span class="badge b-info"><a href="TB3_AI_Lesson1_Trained_Fault_Detector.html">AI Lesson 1: how the fault detector learned</a></span>
       <span class="badge b-info"><a href="TB3_AI_Lesson2_From_Detecting_to_Deciding.html">AI Lesson 2: from detecting to deciding</a></span>
       <span class="badge b-info">Control page v0.10.0</span>
       <span class="badge b-wait">Reviews: pending</span>
-      <span class="badge b-info">Status as of 6 Dec 2026</span>
+      <span class="badge b-info">Status as of 7 Dec 2026</span>
     </div>
   </header>
 
@@ -352,6 +352,40 @@
         never happen in these runs; they are for a pack that is really running out, which the simulator does not produce in
         3 minutes. They are checked by developer tests only, and need checking on the real robot.</li>
     </ul>
+    <h3>Reinforcement learning: training tools (Phase 5d-1 to 5d-3, merged 6&ndash;7 Dec 2026)</h3>
+    <p>Reinforcement learning means the AI learns to drive by trial and error in the simulator, guided by a
+      <strong>reward</strong>: a score for each tenth of a second (points for getting closer to a pad, a cost for a collision
+      or a near miss). It is &ldquo;pattern A&rdquo; of the roadmap: the AI chooses a target heading and speed, a PID loop
+      tracks it, and the safety layer still has the last word.</p>
+    <table>
+      <tr><th>Step</th><th>What</th><th>Pull request</th></tr>
+      <tr><td>5d-1</td><td>A PID block (anti-windup, output limit) and a heading-and-speed tracker; <code>wall_follow</code> 1.3.0
+        uses it with identical results</td><td><a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/39">#39</a></td></tr>
+      <tr><td>5d-2</td><td>A training environment: same simulator, faults, missions and safety layer as a normal run; the AI sees
+        only the robot's own sensors</td><td><a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/40">#40</a></td></tr>
+      <tr><td>5d-3</td><td>Training (PPO, 8 simulators at once, about 35 minutes for a million steps on the laptop), learning
+        curves, the best policy kept on check runs, a final test on course variations it never saw, and a trained policy that
+        runs in plain Python (nothing to install on the robot)</td><td><a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/41">#41</a></td></tr>
+    </table>
+    <ul>
+      <li><strong>Results so far</strong> (30 unseen test runs, compared with the hand-written <code>goal_seek</code>):</li>
+    </ul>
+    <table>
+      <tr><th></th><th>Run 1 (1M steps)</th><th>Run 2, best policy (100k steps)</th><th>Run 2, last policy (1M)</th><th><code>goal_seek</code></th></tr>
+      <tr><td>Pads reached per run</td><td>1.0</td><td>1.43</td><td>0.1</td><td><strong>2.23</strong></td></tr>
+      <tr><td>Missions completed</td><td>0</td><td>0</td><td>0</td><td><strong>4</strong></td></tr>
+      <tr><td>Runs with a collision</td><td>15</td><td><strong>0</strong></td><td>2</td><td><strong>0</strong></td></tr>
+    </table>
+    <ul>
+      <li><strong>What it shows:</strong> the tools work. Run 1 learned to reach pads but brushed walls side-on; the fixes for
+        run 2 (collisions keep costing, a near-miss cost, keep the best policy) gave a policy with no collisions. But run 2's
+        training then collapsed: the AI learned to sit against a wall, because the reward made that look better than trying.
+        <strong>The trained AI does not yet beat <code>goal_seek</code>.</strong> Next: tune the reward and train again. The
+        lesson for students: the AI optimises exactly what the reward says, not what we meant.</li>
+      <li><strong>Safety finding:</strong> most of run 1's contacts were 30&deg;&ndash;80&deg; off the nose, outside the safety
+        layer's &plusmn;30&deg; forward cone, so the safety layer did not stop them. The safety layer is unchanged; this goes to the
+        Embedded Systems review, with a possible side-clearance rule (not applied).</li>
+    </ul>
     <h3>Honest limits of the simulator</h3>
     <p>The simulated robot is a simple 2-D model: acceleration limits, LiDAR with noise, wheel-encoder and IMU
       odometry that drifts, and the faults above when a scenario asks for them. It does not model motor current or heat,
@@ -367,7 +401,7 @@
 cd turtlebot3-lab
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
-    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 184 pass on the main branch with Phases 1–3, 3b and the demo material (1 Dec 2026); 186 pass on the main branch with the two side panels, the hands-on walkthrough and the robot inventory plan (2 Dec 2026); 206 pass on the Phase 4a branch with sensor faults, 216 on the Phase 4b branch with motor and battery faults, 227 on the Phase 5a branch with the fault detector, 233 on the Phase 5b branch with the trained detector (3 Dec 2026); 234 pass on the main branch with Phases 4a–5b and the wheel-slip fix, 246 with the supervisor responses (Phase 5c), 249 with the softened motor rule (4 Dec 2026); 252 on the main branch with the harm score, 255 with the graded battery response (6 Dec 2026).</p>
+    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 184 pass on the main branch with Phases 1–3, 3b and the demo material (1 Dec 2026); 186 pass on the main branch with the two side panels, the hands-on walkthrough and the robot inventory plan (2 Dec 2026); 206 pass on the Phase 4a branch with sensor faults, 216 on the Phase 4b branch with motor and battery faults, 227 on the Phase 5a branch with the fault detector, 233 on the Phase 5b branch with the trained detector (3 Dec 2026); 234 pass on the main branch with Phases 4a–5b and the wheel-slip fix, 246 with the supervisor responses (Phase 5c), 249 with the softened motor rule (4 Dec 2026); 252 on the main branch with the harm score, 255 with the graded battery response (6 Dec 2026); 285 on the main branch with the reinforcement-learning training tools (7 Dec 2026).</p>
     <p>The control page opens at <code>http://localhost:8080/</code>. Press <strong>Ctrl+C</strong> in the PowerShell
       window to stop everything. Options: <code>--model waffle_pi</code>, <code>--arena maze</code> or
       <code>--arena open_field</code>.</p>
@@ -380,7 +414,7 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
 
   <section class="card">
     <h2>Links</h2>
-    <p><a href="TurtleBot3_Status_and_How_To_Use.html"><b>Status briefing (slides, updated 4 Dec 2026)</b></a>: where the project stands and how to use it. Arrow keys to move, N for notes.</p>
+    <p><a href="TurtleBot3_Status_and_How_To_Use.html"><b>Status briefing (slides, updated 7 Dec 2026)</b></a>: where the project stands and how to use it. Arrow keys to move, N for notes.</p>
     <p>The links below open on GitHub and need membership of the <code>ece-utulsa</code> organization.</p>
     <ul class="links">
       <li><a href="https://github.com/ece-utulsa/turtlebot3-lab">Repository<span>ece-utulsa/turtlebot3-lab</span></a></li>
@@ -399,11 +433,12 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><th>Step</th><th>Status</th></tr>
       <tr><td>Progress demonstration (walkthrough above)</td><td>Postponed; no new date yet</td></tr>
       <tr><td>Hands-on check of the simulated robot by the instructor</td><td>To do</td></tr>
-      <tr><td>Embedded-systems review of the safety layer; cybersecurity review of the robot connection and of the new course, run and mission pages</td><td>Cybersecurity requested 30 Nov (Phases 1–3 were merged on 1 Dec before it returned; any findings will be fixed in new pull requests); embedded-systems to do</td></tr>
+      <tr><td>Embedded-systems review of the safety layer; cybersecurity review of the robot connection and of the new course, run and mission pages</td><td>Cybersecurity requested 30 Nov (Phases 1–3 were merged on 1 Dec before it returned; any findings will be fixed in new pull requests); embedded-systems to do, now including the side-contact finding (the safety layer does not watch the robot&rsquo;s sides)</td></tr>
       <tr><td>Confirm the robot model (Burger or Waffle Pi) and its ROS version</td><td>Waiting for the robot</td></tr>
       <tr><td>Install on the robot; first motion on a stand, wheels off the floor</td><td>Waiting for the robot</td></tr>
       <tr><td>Supervisor: a better low-battery response (going home kept draining the battery)</td><td>Done: graded response, merged 6 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/37">#37</a>)</td></tr>
-      <tr><td>AI controller (trained model running on the robot)</td><td>Planned: supervisor first (fault detector and responses: merged 4 Dec 2026), then phases 5d–6 of the roadmap below</td></tr>
+      <tr><td>AI controller: tune the training reward and train again, until the trained AI beats <code>goal_seek</code></td><td>Next (training tools merged 7 Dec 2026, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/41">#41</a>)</td></tr>
+      <tr><td>AI controller in the page (5d-4): the trained policy as a controller you can pick</td><td>After the reward tuning</td></tr>
     </table>
     <h3>Roadmap (agreed 30 Nov 2026; Phase 5 reordered 3 Dec 2026, supervisor first)</h3>
     <p>The lab serves both teaching and research: build and test in simulation, then load onto the robot.
@@ -421,7 +456,7 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>5a</td><td><strong>Fault detector, foundation:</strong> random fault runs, features from the robot's own sensors, a rule-based detector and a scorecard (detection rate, delay, false alarms)</td><td>Merged 4 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/26">#26</a>)</td></tr>
       <tr><td>5b</td><td><strong>Trained fault detector:</strong> learns from examples, scored on unseen runs against the rules, with learning curves</td><td>Merged 4 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/27">#27</a>, wheel-slip fix <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/28">#28</a>); <a href="TB3_AI_Lesson1_Trained_Fault_Detector.html">AI Lesson 1</a></td></tr>
       <tr><td>5c</td><td><strong>Supervisor responses:</strong> what to do when a fault is found (rules first, then learned), and the supervisor's view on the page</td><td>Merged 4 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/31">#31</a>)</td></tr>
-      <tr><td>5d</td><td><strong>Reinforcement learning:</strong> training on a computer; AI sets the target, PID tracks it</td><td>To do</td></tr>
+      <tr><td>5d</td><td><strong>Reinforcement learning:</strong> training on a computer; AI sets the target, PID tracks it</td><td>In progress: PID block, training environment and training tools merged 6&ndash;7 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/39">#39</a>, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/40">#40</a>, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/41">#41</a>); reward tuning next</td></tr>
       <tr><td>6</td><td><strong>AI tunes PID gains</strong> when faults occur; comparisons of PID, AI and hybrids</td><td>To do</td></tr>
       <tr><td>Robot</td><td>The trained AI running onboard the robot, through the same safety layer</td><td>After the first robot session</td></tr>
     </table>
