@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!--
+  "Thanks for Watching" card for OBS (Browser Source, 1920x1080).
+  Unlisted: not linked from any index. Shows a live Central Time clock.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Thanks for Watching</title>
+<link rel="stylesheet" href="stream.css">
+</head>
+<body>
+  <div class="band" aria-hidden="true"></div>
+
+  <main>
+    <img class="logo" src="tu-logo.png" alt="The University of Tulsa, Department of Electrical &amp; Computer Engineering">
+    <h1>Thanks for Watching</h1>
+    <p class="subtitle">The stream has ended. See you next time!</p>
+    <div class="rule" aria-hidden="true"></div>
+    <div class="clock-wrap">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="tz" id="date">Central Time</div>
+    </div>
+  </main>
+
+  <div class="band bottom" aria-hidden="true"></div>
+  <script src="clock.js"></script>
+</body>
+</html>
