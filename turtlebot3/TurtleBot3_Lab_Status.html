@@ -429,7 +429,12 @@
         obstacles beside it. Without the position correction it scores lower (26 pads, no missions, still no collisions): its longer
         routes let odometry drift 0.25&ndash;0.35 m, so it believes it reached pads it missed. So the hybrid is meant to be used
         with the position correction on. The AI is still slower than <code>goal_seek</code> on the warehouse deliveries.
-        Checked by developer tests and simulator races only; not yet tried in the page.</li>
+        Checked by developer tests and simulator races.</li>
+      <li><strong>In the page (8 Dec):</strong> picked as <code>hybrid_policy</code> in the Controller list, on the room tour with
+        LiDAR position correction on, it completed the mission in 158 s with no collisions and all three pads truly reached.
+        <code>goal_seek</code> took over three times, each after the AI got no closer for 15 s, and the side guard could be seen
+        turning the robot away from the box beside pad B. The page's &ldquo;odometry error&rdquo; reached 32 cm: that is the raw
+        wheel-count drift; the hybrid steers by the corrected estimate.</li>
     </ul>
     <h3>Honest limits of the simulator</h3>
     <p>The simulated robot is a simple 2-D model: acceleration limits, LiDAR with noise, wheel-encoder and IMU
@@ -485,7 +490,8 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>AI controller: tune the training reward and train again, until the trained AI matches <code>goal_seek</code></td><td>Done: run 3 nearly matches it (7 Dec 2026, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/42">#42</a>)</td></tr>
       <tr><td>AI controller in the page (5d-4): the trained policy as a controller you can pick, next to <code>goal_seek</code></td><td>Done: merged 7 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/43">#43</a>); stops at an obstacle between it and the pad</td></tr>
       <tr><td>AI controller: get it around an obstacle between it and the pad (run 4 with 3-minute practice runs first; then a longer look-ahead, or a hand-written fallback)</td><td>Done with a hand-written fallback: the hybrid driver, merged 8 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/45">#45</a>); longer practice runs (run 4) and a longer look-ahead (run 5) did not fix it</td></tr>
-      <tr><td>Try the hybrid driver in the page; find why the AI is slower than <code>goal_seek</code> on the warehouse deliveries</td><td>To do</td></tr>
+      <tr><td>Try the hybrid driver in the page</td><td>Done 8 Dec 2026: room tour complete in 158 s, no collisions</td></tr>
+      <tr><td>Find why the AI is slower than <code>goal_seek</code> on the warehouse deliveries</td><td>To do</td></tr>
     </table>
     <h3>Roadmap (agreed 30 Nov 2026; Phase 5 reordered 3 Dec 2026, supervisor first)</h3>
     <p>The lab serves both teaching and research: build and test in simulation, then load onto the robot.
