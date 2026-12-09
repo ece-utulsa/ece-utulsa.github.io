@@ -1,0 +1,21 @@
+{
+ "id": "C6",
+ "title": "Complex Algebra and Phasors",
+ "stem": "C6_Complex_Algebra_and_Phasors",
+ "week": 2,
+ "version": "v1.0.0",
+ "released": "not released (draft PR, 2026-12-09)",
+ "modules": [
+  "core/ac_core.js"
+ ],
+ "styles": [
+  "core/ac.css"
+ ],
+ "changelog": [
+  "v1.0.0 — new lecture (spec C6_Complex_Algebra_and_Phasors_v1.0.0_slide_spec.md): 8 slides — objectives; rectangular and polar form; add, multiply, divide; the phasor; adding sinusoids; Your turn: add two sinusoids; exit check; summary."
+ ],
+ "model": [
+  "peak-value phasors on the cosine reference, v(t) = Re{V·e^{jωt}}, one frequency (sinusoidal steady state).",
+  "slide 4 turns the arrow at a slowed display rate (one turn in 4 s); slide 3 and 5 arrow scales stated in the captions."
+ ]
+}

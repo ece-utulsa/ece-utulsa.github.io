@@ -1,0 +1,18 @@
+/* ═══ AC MODULE STYLES ═══ (ac module v0.1.0) appended after the shell styles by lectures that name core/ac.css in meta.json.
+   Colour meanings follow the shell tokens: voltage --volt, current --curr; impedance and admittance are drawn in --ink
+   (admittance dashed), so no new colour meaning is introduced (V-3). */
+.plate { stroke: var(--ink); stroke-width: 3; }
+.wave { fill: none; stroke: var(--ink); stroke-width: 2; }
+.wave-v { fill: none; stroke: var(--volt); stroke-width: 2.5; }
+.wave-i { fill: none; stroke: var(--curr); stroke-width: 2.5; stroke-dasharray: 8 4; }
+.wave-p { fill: none; stroke: var(--pabs); stroke-width: 2; }
+.arc { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.grid { stroke: #dde3ea; stroke-width: 1; }
+.zarrow line { stroke: var(--ink); stroke-width: 2.5; } .zarrow polygon { fill: var(--ink); }
+.yarrow line { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 6 4; } .yarrow polygon { fill: var(--ink); }
+.comp line { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; } .comp polygon { fill: var(--muted); }
+.rot { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.tmark { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.ptdot { fill: var(--ink); }
+.wave-2 { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 4; }
+.wave-3 { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 4; }

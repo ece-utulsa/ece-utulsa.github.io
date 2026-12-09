@@ -4,7 +4,8 @@
 Usage: python3 build.py C1 [C2 ...]    (or: python3 build.py all)
 Each lecture folder Cn/ holds meta.json (name, version, header text), lecture.js (the slides), notes.json (speaker-note
 segments per slide = the narration text, standard N-3) and clips/s<slide>_<segment>.mp3 (one clip per segment).
-Shared parts: shell/shell.html, shell/shell.css, shell/shell.js (lecture shell) and core/circuit_core.js (circuit core).
+Shared parts: shell/shell.html, shell/shell.css, shell/shell.js (lecture shell) and core/circuit_core.js (circuit core);
+a lecture may name extra modules in meta.json "modules" (e.g. core/ac_core.js for Week 2 on), inserted after the core.
 Output: ../Circuit_Lectures/Week_<NN>/<stem>_<version>.html (week from meta.json). --draft (layout work only, never shipped) builds with missing clips left empty. The build is deterministic: the same inputs give the same bytes. The CSP hashes are
 recomputed from the final style and script text on every build and printed. A missing clip stops the build.
 """
@@ -16,11 +17,12 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LECTURES = ['C1', 'C2', 'C3', 'C4']
+LECTURES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7']
 SERIES_DIR = 'Circuit_Lectures'                 # shipped lectures live in ece-2003/Circuit_Lectures/
 WEEK_DIR = 'Week_%02d'                           # one sub-folder per course week, e.g. Week_01
 SHELL_RE = re.compile(r"const SHELL_VERSION = '([0-9.]+)'")
 CORE_RE = re.compile(r"const CORE_VERSION = '([0-9.]+)'")
+MODULE_RE = re.compile(r"const ([A-Z]+)_VERSION = '([0-9.]+)'")   # optional extra modules, e.g. core/ac_core.js (AC_VERSION)
 
 
 def read(*parts):
@@ -53,17 +55,20 @@ def build(lec):
     dumps = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     core, shell, lecture = read('core', 'circuit_core.js'), read('shell', 'shell.js'), read(lec, 'lecture.js')
     shell_v, core_v = SHELL_RE.search(shell).group(1), CORE_RE.search(core).group(1)
-    js = ("(function () {\n'use strict';\n" + core + '\n' + shell + '\n'
+    mods = [read(*m.split('/')) for m in meta.get('modules', [])]   # inserted after the core; C1–C4 name none
+    mod_note = ''.join(', %s module v%s' % (m.split('/')[-1], MODULE_RE.search(t).group(2))
+                       for m, t in zip(meta.get('modules', []), mods))
+    js = ("(function () {\n'use strict';\n" + core + '\n' + ''.join(t + '\n' for t in mods) + shell + '\n'
           + 'const NOTES = ' + dumps(notes) + ';\nconst CLIPS = ' + dumps(clips) + ';\n'
           + lecture + '\nstartLecture();\n})();\n')
-    css = read('shell', 'shell.css')
+    css = read('shell', 'shell.css') + ''.join('\n' + read(*c.split('/')) for c in meta.get('styles', []))   # extra styles after the shell's
     assert '</script' not in js.lower() and '</style' not in css.lower()
     header = '\n'.join(['  ' + line if line else '' for line in [
         '%s · %s (ECE 2003 Circuit Analysis Lectures)' % (meta['id'], meta['title']),
         'Version: %s' % meta['version'],
         'Released: %s' % meta['released'],
         'Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.',
-        'Built from ece-2003/Circuit_Lectures_src/ with build.py: lecture shell v%s, circuit core v%s.' % (shell_v, core_v),
+        'Built from ece-2003/Circuit_Lectures_src/ with build.py: lecture shell v%s, circuit core v%s%s.' % (shell_v, core_v, mod_note),
     ] + ['Changelog: ' + c for c in meta['changelog']] + ['Model: ' + m for m in meta['model']] + [
         'Narration: en-GB-SoniaNeural, rate -4 %, one mp3 clip per note segment (mono, 24 kHz, 32 kbit/s), embedded as data.',
     ]])

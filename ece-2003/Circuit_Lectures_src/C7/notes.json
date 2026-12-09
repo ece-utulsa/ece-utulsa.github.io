@@ -1,0 +1,34 @@
+{
+ "slides": [
+  [
+   "The last two lectures used the impedances of the capacitor and the inductor without deriving them. This lecture derives them from each element's law, and then looks at the sources that drive circuits.",
+   "① Here one sinusoidal source drives a resistor, a capacitor and an inductor. A common belief is that the capacitor branch carries no current. By the end of the lecture you will see when that is true, and when it is not."
+  ],
+  [
+   "① Choose an element. A resistor obeys Ohm's law. A capacitor's current is C times the rate of change of its voltage, and an inductor's voltage is L times the rate of change of its current. For a sinusoid, taking the rate of change multiplies the phasor by j omega, which gives the impedances in the readout.",
+   "② Watch the peaks. For the resistor, current and voltage peak together. For the capacitor, the current peaks a quarter period before the voltage. For the inductor, a quarter period after.",
+   "③ The phasor diagram shows the same thing: I lies along V for the resistor, ninety degrees ahead for the capacitor, and ninety degrees behind for the inductor.",
+   "Predict when the capacitor current peaks, then press Show me."
+  ],
+  [
+   "① On these log scales, the resistor's impedance is a flat line. The capacitor's falls as frequency rises, and the inductor's rises.",
+   "② Move the frequency marker and read the three values. At D C the capacitor is an open circuit and the inductor a short. At high frequency the capacitor passes current easily.",
+   "Predict what happens to the capacitor's impedance when the frequency goes up ten times, then press Show me."
+  ],
+  [
+   "① On the left is an independent source. It sets its own voltage, and the voltage v x across R one equals it.",
+   "② On the right is a dependent source. Its output is a constant times v x or i x. Change the type and watch the output follow the control. Such a source cannot be turned off: its output is zero only when its control is zero.",
+   "Predict what the dependent source does when v s is zero, then press Show me."
+  ],
+  [
+   "① Explore the capacitor and the inductor at different frequencies. Then work the question by hand: find omega, then the impedance, then divide the voltage by it."
+  ],
+  [
+   "This is the exit check. Answer all three questions, then press Check my answers."
+  ],
+  [
+   "Here are the results of this lecture, each beside the slide where you saw it. These element laws and impedances are the building blocks for every circuit that follows.",
+   "This completes week two. The next lecture, on series and parallel connections and voltage and current division, comes in week three."
+  ]
+ ]
+}
