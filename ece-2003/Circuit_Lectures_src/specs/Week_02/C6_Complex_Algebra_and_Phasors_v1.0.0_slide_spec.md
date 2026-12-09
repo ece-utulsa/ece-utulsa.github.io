@@ -33,7 +33,7 @@ v₁ = 8 cos ωt V, v₂ = 6 sin ωt V; peak of v₁ + v₂ in V. Answer 10 V (8
 3. Peak of 5 cos ωt + 5 cos(ωt − 60°) V → 8.66 V (error 10: amplitudes added).
 
 ## Model statement (caption)
-Sinusoidal steady state at one frequency; peak-value phasors on the cosine reference. Slide 4 turns the arrow at a slowed display rate (one turn in 4 s) — the real ω is far faster; marked on screen. Arrows are drawn to a fixed scale on each slide (stated in the caption).
+Sinusoidal steady state at one frequency; peak-value phasors on the cosine reference. Slide 4 turns the arrow at a slowed display rate (one turn in 4 s) — the real ω is far faster; marked on screen. Scales are stated on screen: slide 2 at 15 px per unit, slide 4 at 9 px per volt, slide 5 at 7 px per volt (phasors and waveforms alike); slide 3 is scaled by the longest arrow, with the scale shown at the bottom right.
 
 ## Key numbers
 | Value in file | Meaning | Recomputed |

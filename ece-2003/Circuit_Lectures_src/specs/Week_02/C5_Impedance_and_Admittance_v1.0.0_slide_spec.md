@@ -33,7 +33,7 @@ Z = 12 + j16 Ω; asked G in mS. Answer 30 mS. Listed errors: 83.3 (1/R), 62.5 (1
 3. 10 + j20 Ω and 10 − j20 Ω in series: |Z| → 20 Ω (error 44.7: magnitudes added).
 
 ## Model statement (caption)
-Impedances are fixed complex numbers at one frequency (sinusoidal steady state). Arrows on the planes are drawn to a common scale set by the largest arrow on screen (disclosed). A parallel pair with Z₁ + Z₂ = 0 has no finite impedance: shown as an open circuit in words, no arrow. Z = 0 has no finite admittance: shown as a short circuit in words.
+Impedances are fixed complex numbers at one frequency (sinusoidal steady state). Arrow scales are stated in each caption: slide 2 at 1.5 px per Ω; slide 3 Z at 1 px per Ω and Y at 4 px per mS (an arrow past the plot edge is cut there and marked); slide 4 is scaled by the longest arrow on screen. A parallel pair with Z₁ + Z₂ = 0 has no finite impedance: shown as an open circuit in words, no arrow. Z = 0 has no finite admittance: shown as a short circuit in words.
 
 ## Key numbers
 | Value in file | Meaning | Recomputed |

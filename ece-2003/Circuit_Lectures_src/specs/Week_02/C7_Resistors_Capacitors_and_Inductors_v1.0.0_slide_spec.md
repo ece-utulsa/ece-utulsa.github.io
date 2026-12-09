@@ -32,7 +32,7 @@ A capacitor blocks current. True only at DC in steady state; at 10 kHz a 1 µF c
 3. A dependent source whose controlling current is zero … outputs zero; it is never turned off (multiple choice).
 
 ## Model statement (caption)
-Ideal linear R, C, L in sinusoidal steady state (peak phasors, cosine reference); no transients. Slide 2 draws the current to its own scale (peak in the readout). Slide 4 is solved by hand formulas (the circuit core has no dependent sources): v_x = v_s across R₁, i_x = v_s/R₁, v_o across R_L.
+Ideal linear R, C, L in sinusoidal steady state (peak phasors, cosine reference); no transients. Slides 2 and 5 draw the current to its own scale (peak in the readout) and the phasor diagram as directions only (lengths not to a common scale), both stated on screen. Slide 4 is solved by hand formulas (the circuit core has no dependent sources): v_x = v_s across R₁, i_x = v_s/R₁, v_o across R_L.
 
 ## Key numbers
 | Value in file | Meaning | Recomputed |
