@@ -1,0 +1,21 @@
+{
+ "id": "C5",
+ "title": "Impedance and Admittance",
+ "stem": "C5_Impedance_and_Admittance",
+ "week": 2,
+ "version": "v1.0.0",
+ "released": "not released (draft PR, 2026-12-09)",
+ "modules": [
+  "core/ac_core.js"
+ ],
+ "styles": [
+  "core/ac.css"
+ ],
+ "changelog": [
+  "v1.0.0 — new lecture (spec C5_Impedance_and_Admittance_v1.0.0_slide_spec.md): 7 slides — objectives; Z = R + jX and |Z|∠θ; Y = 1/Z = G + jB; series and parallel; Your turn: conductance; exit check; summary."
+ ],
+ "model": [
+  "Z and Y are complex numbers at one frequency (sinusoidal steady state); element impedances jωL and −j/(ωC) are stated here and derived in C7.",
+  "slides 2–3, 5: R 0–100 Ω, X −100–100 Ω in 5 Ω steps; slide 4: Z1 = R1 + jX1, Z2 = jX2; arrows drawn to the scales stated in each caption."
+ ]
+}

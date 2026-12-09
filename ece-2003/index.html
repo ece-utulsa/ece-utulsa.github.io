@@ -326,6 +326,22 @@ const TOOLS = [
     blurb:"Power absorbed or delivered from the signs alone, the power balance, and a source that absorbs power. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
     tags:["passive sign convention","power balance"] },
 
+  /* --- ECE 2003 Circuit Analysis Lectures, Week 2 (files in Circuit_Lectures/Week_02/) --- */
+  { file:"Circuit_Lectures/Week_02/C5_Impedance_and_Admittance_v1.0.0.html",
+    title:"C5 · Impedance and Admittance", kind:"lecture", group:"Circuit Analysis Lectures — Week 2",
+    blurb:"Z = R + jX and |Z|∠θ, the admittance Y = G + jB (and why G ≠ 1/R), series and parallel impedances. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["impedance","admittance","reactance","conductance"] },
+
+  { file:"Circuit_Lectures/Week_02/C6_Complex_Algebra_and_Phasors_v1.0.0.html",
+    title:"C6 · Complex Algebra and Phasors", kind:"lecture", group:"Circuit Analysis Lectures — Week 2",
+    blurb:"Rectangular and polar form, complex arithmetic, the phasor as a turning arrow, and adding sinusoids with phasors. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["complex numbers","phasor","sinusoid"] },
+
+  { file:"Circuit_Lectures/Week_02/C7_Resistors_Capacitors_and_Inductors_v1.0.0.html",
+    title:"C7 · Resistors, Capacitors and Inductors", kind:"lecture", group:"Circuit Analysis Lectures — Week 2",
+    blurb:"Element laws and impedances of R, C and L, phase and frequency behaviour, and independent and dependent sources. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["resistor","capacitor","inductor","dependent source"] },
+
   /* --- fundamental laws ------------------------------------------- */
   { file:"KCL - Current Law Fall2026.html",
     title:"KCL — Current Law", kind:"animation", group:"Fundamental Laws",
@@ -544,9 +560,9 @@ const SERIES = [
     { id: "C3", title: "Kirchhoff’s Current and Voltage Laws", file: "Circuit_Lectures/Week_01/C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0.html", note: "KCL/KVL" },
     { id: "C4", title: "The Passive Sign Convention and Power Balance", file: "Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html", note: "Power/Passive Sign Convention" } ] },
   { wk: 2, topic: "Impedance/Admittance · Complex Algebra/Phasors · Circuit Elements", items: [
-    { id: "C5", title: "Impedance and Admittance", file: null, note: "Impedance/Admittance" },
-    { id: "C6", title: "Complex Algebra and Phasors", file: null, note: "Complex Algebra/Phasors" },
-    { id: "C7", title: "Resistors, Capacitors and Inductors", file: null, note: "Circuit Elements" } ] },
+    { id: "C5", title: "Impedance and Admittance", file: "Circuit_Lectures/Week_02/C5_Impedance_and_Admittance_v1.0.0.html", note: "Impedance/Admittance" },
+    { id: "C6", title: "Complex Algebra and Phasors", file: "Circuit_Lectures/Week_02/C6_Complex_Algebra_and_Phasors_v1.0.0.html", note: "Complex Algebra/Phasors" },
+    { id: "C7", title: "Resistors, Capacitors and Inductors", file: "Circuit_Lectures/Week_02/C7_Resistors_Capacitors_and_Inductors_v1.0.0.html", note: "Circuit Elements" } ] },
   { wk: 3, topic: "Series/Parallel · Wye/Delta", items: [
     { id: "C8", title: "Series, Parallel and Division", file: null, note: "Series/Parallel" },
     { id: "C9", title: "Wye–Delta Transformation", file: null, note: "Wye/Delta" } ] },
@@ -630,6 +646,7 @@ renderSeries();
 const GROUP_ORDER = [
   "Getting Oriented",
   "Circuit Analysis Lectures — Week 1",
+  "Circuit Analysis Lectures — Week 2",
   "Fundamental Laws",
   "Analysis Methods",
   "Operational Amplifiers",

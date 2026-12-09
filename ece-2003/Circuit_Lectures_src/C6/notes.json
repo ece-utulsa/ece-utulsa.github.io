@@ -1,0 +1,39 @@
+{
+ "slides": [
+  [
+   "The last lecture used phasors for voltage and current without saying exactly what they are. This lecture fills that in, starting with the complex numbers phasors are made of.",
+   "① Here is the picture behind every phasor: an arrow turning at a steady rate, and its shadow on the real axis, which traces out a cosine wave."
+  ],
+  [
+   "① A complex number a plus j b is a point in the plane. Its polar form is a length r, the square root of a squared plus b squared, and an angle theta measured from the positive real axis.",
+   "② Watch the two angle readouts. A calculator's inverse tangent of b over a only returns angles between minus ninety and ninety degrees. When the real part is negative, the point is on the left, and you must add one hundred and eighty degrees.",
+   "Predict the angle of minus three plus j four, then press Show me."
+  ],
+  [
+   "① To add, use rectangular form: add the real parts and the imaginary parts. Switch the operation and watch the result arrow.",
+   "② To multiply, use polar form: the magnitudes multiply and the angles add. To divide, the magnitudes divide and the angles subtract. Since j is one at ninety degrees, multiplying by j turns a number by ninety degrees.",
+   "Predict what multiplying by j does, then press Show me."
+  ],
+  [
+   "① The blue arrow turns at the frequency omega. Follow the dot on the real axis and the dot on the curve below: the shadow of the arrow traces out v of t. Time runs down the page.",
+   "② The phasor is the arrow at time zero: its length is the amplitude and its angle is the phase. Every quantity in the circuit turns at the same omega, so we can leave omega out.",
+   "③ Read the cosine form of v of t beside the phasor. A sine is written as a cosine first: sine of x equals cosine of x minus ninety degrees.",
+   "Predict which waveform has a phase of minus ninety degrees, then press Show me."
+  ],
+  [
+   "① On the left, the phasors V one and V two are drawn tip to tail, and the blue arrow is their sum.",
+   "② On the right are the waveforms. The blue sum is a sinusoid of the same frequency, and its peak is the length of the blue arrow, not the two amplitudes added. Compare the two readouts.",
+   "Predict the peak of the sum when the two phasors are one hundred and twenty degrees apart, then press Show me."
+  ],
+  [
+   "① Write the sine as a cosine, add the two phasors in rectangular form, and take the magnitude. Then set the sliders to check your answer."
+  ],
+  [
+   "This is the exit check. Answer all three questions, then press Check my answers."
+  ],
+  [
+   "Here are the results of this lecture, each beside the slide where you saw it. Add in rectangular form, multiply in polar form, and add sinusoids by adding their phasors.",
+   "The next lecture applies phasors to the resistor, the capacitor and the inductor, and shows where their impedances come from."
+  ]
+ ]
+}

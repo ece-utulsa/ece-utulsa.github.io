@@ -1,0 +1,35 @@
+{
+ "slides": [
+  [
+   "In week one every circuit was driven by a constant source. From now on the sources are sinusoidal, and we need a way to describe how an element opposes a sinusoidal current.",
+   "① Here a sinusoidal source drives one element. The voltage and current are described by phasors, V and I, which the next lecture covers in detail. Their ratio is the impedance, Z."
+  ],
+  [
+   "① Impedance is V divided by I, measured in ohms. It is a complex number, R plus j X. R is the resistance, the real part. X is the reactance, the imaginary part. The dashed arrows show the two parts.",
+   "② The same number in polar form is a magnitude and an angle. The magnitude is the square root of R squared plus X squared, and the angle is the inverse tangent of X over R.",
+   "③ The sign of X tells you the kind of element. Positive X is inductive, like an inductor. Negative X is capacitive, like a capacitor.",
+   "Predict what happens to the angle when you make X negative, then press Show me."
+  ],
+  [
+   "① Admittance is one over Z, measured in siemens. On the right, the admittance plane shows Y for the same element. Notice that Y points below the axis when Z points above it: its angle is minus theta.",
+   "② The real part of Y is the conductance, G. It is R divided by R squared plus X squared, not one over R. Compare the two readouts. They agree only when X is zero.",
+   "③ The imaginary part is the susceptance, B. It has the opposite sign to X.",
+   "Predict whether G is equal to, less than, or more than one over R for this element."
+  ],
+  [
+   "① In series the same current flows through both impedances, so their voltages add, and so do the impedances. The dashed arrows are drawn tip to tail, and the solid arrow is the sum.",
+   "② In parallel the same voltage is across both, so the currents add, and so do the admittances. Switch to parallel and watch the result. With a positive and a negative reactance, the parallel pair can have a larger impedance than either branch.",
+   "Predict the size of the parallel impedance for j fifty and minus j forty ohms, then press Show me."
+  ],
+  [
+   "① Move the sliders and compare G with one over R. Then work the question by hand. Write Y as one over R plus j X, multiply top and bottom by the conjugate, and take the real part."
+  ],
+  [
+   "This is the exit check. Answer all three questions, then press Check my answers."
+  ],
+  [
+   "Here are the results of this lecture, each beside the slide where you saw it. Impedance adds in series, admittance adds in parallel, and the conductance is one over R only when there is no reactance.",
+   "The next lecture covers complex algebra and phasors: what V and I really are, and how to add sinusoids."
+  ]
+ ]
+}

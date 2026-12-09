@@ -1,0 +1,21 @@
+{
+ "id": "C7",
+ "title": "Resistors, Capacitors and Inductors",
+ "stem": "C7_Resistors_Capacitors_and_Inductors",
+ "week": 2,
+ "version": "v1.0.0",
+ "released": "not released (draft PR, 2026-12-09)",
+ "modules": [
+  "core/ac_core.js"
+ ],
+ "styles": [
+  "core/ac.css"
+ ],
+ "changelog": [
+  "v1.0.0 — new lecture (spec C7_Resistors_Capacitors_and_Inductors_v1.0.0_slide_spec.md): 7 slides — objectives; v and i in R, C and L; impedance against frequency; independent and dependent sources; Your turn: inductor current; exit check; summary."
+ ],
+ "model": [
+  "ideal linear R, C and L in sinusoidal steady state (peak phasors, cosine reference, ω = 2πf); no transients; DC behaviour stated for steady state.",
+  "slide 2 and 5 draw the current to its own scale and the phasor diagram as directions only (stated on screen); slide 4 is a DC circuit solved by hand formulas (the circuit core has no dependent sources)."
+ ]
+}
