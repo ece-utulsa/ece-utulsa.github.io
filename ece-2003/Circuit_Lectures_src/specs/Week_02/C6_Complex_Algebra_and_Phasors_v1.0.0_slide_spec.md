@@ -18,7 +18,7 @@ Two sinusoids add by adding their amplitudes. Confronted on slides 5 and 6: 6∠
 | 1 | Opening | Objectives, misconception; a rotating phasor. | none | — |
 | 2 | Rectangular and polar form | r = √(a² + b²), θ from the quadrant (not the calculator's atan(b/a) alone); a = r cos θ, b = r sin θ. | sliders a, b −10–10 (0.5 steps); complex plane | Predict: 3 + j4 → −3 + j4: θ = 126.9° (not −53.1°). |
 | 3 | Add, multiply, divide | Add in rectangular form; multiply and divide in polar form (magnitudes multiply or divide, angles add or subtract); ×j rotates by 90°. | sliders |A| 0–5, ∠A, |B| 0–5, ∠B (15° steps); operation A + B / A × B / A ÷ B | Predict: A × (1∠90°) → same magnitude, rotated 90°. |
-| 4 | The phasor | v(t) = Re{V e^{jωt}}: the arrow V e^{jωt} turns at ω; its projection on the real axis is v(t). The phasor keeps Vm and θ and drops ω. | sliders Vm 1–10 V, θ −180–180° (15° steps); rotating arrow with motion pause | Predict: θ = −90° → v(t) = Vm sin ωt. |
+| 4 | The phasor | v(t) = Re{V e^{jωt}}: the arrow V e^{jωt} turns at ω; its projection on the real axis is v(t). The phasor keeps Vm and θ and drops ω. | sliders Vm 0–10 V, θ −180–180° (15° steps); rotating arrow with motion pause | Predict: θ = −90° → v(t) = Vm sin ωt. |
 | 5 | Adding sinusoids | Same ω: add the phasors (tip to tail); the peak of the sum is |V₁ + V₂|, not V₁ + V₂ in general. | sliders V₁ 0–10 V, V₂ 0–10 V, θ₂ −180–180°; phasor sum and waveforms | Predict: 6 cos ωt + 6 cos(ωt + 120°) → peak 6 V. |
 | 6 | Your turn: add two sinusoids | Convert sin to cos, then add phasors. | same as slide 5 | Your turn: 8 cos ωt + 6 sin ωt → peak 10 V. |
 | 7 | Exit check | One item per objective. | | see below |
