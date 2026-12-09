@@ -1,0 +1,32 @@
+{
+ "slides": [
+  [
+   "In the first lecture, power was the rate at which an element absorbs energy: p equals v times i. This lecture asks a sharper question. From the signs alone, how do we tell whether an element absorbs power or delivers it?",
+   "① Here a battery charger is connected to a car battery. Both are sources. On the left is the mistake to watch for: thinking that a source always delivers power. By the end of this lecture you will see a source absorb it."
+  ],
+  [
+   "① The plus and minus marks set the reference for the voltage v. A positive v means the plus terminal really is at the higher potential.",
+   "② The arrow sets the reference for the current i. When the arrow enters the plus terminal, the passive sign convention gives p equals v times i. When it enters the minus terminal, p equals minus v times i.",
+   "③ A positive p means the element absorbs power. A negative p means it delivers power. The bar goes up for power absorbed and down for power delivered.",
+   "Predict what happens to p if you reverse the arrow and also change the sign of i, then press Show me."
+  ],
+  [
+   "① Two sources and a resistor form a single loop. The arrow shows the reference direction of the loop current i.",
+   "② Each element gets its power from the same rule. The current leaves the plus terminal of v one, so p one is minus v one times i. It enters the plus terminal of v two, so p two is plus v two times i.",
+   "③ Add the three powers. The sum is always zero: what the sources deliver, the other elements absorb. This is the power balance, and it is a quick check on any solution.",
+   "Right now v two is higher than v one, so the loop current is negative. Predict what happens to v two when you lower it to six volts, then press Show me."
+  ],
+  [
+   "① A battery charger is a source too. Its output is v c, behind a small internal resistance of half an ohm.",
+   "② The battery is twelve volts. When the charger is above twelve volts, current enters the plus terminal of the battery, and the battery absorbs power. That is charging.",
+   "Drop the charger below twelve volts and the battery delivers power instead. Then try the Your turn question on the left: find the loop current first, then apply the sign convention."
+  ],
+  [
+   "This is the exit check. Answer all three questions, then press Check my answers. If you miss one, the explanation names the slide to look at again."
+  ],
+  [
+   "Here are the results of this lecture, each beside the slide where you saw it. The sign convention gives every element a power with a sign: positive absorbed, negative delivered. The signed powers of a circuit add to zero.",
+   "This completes week one. The next lecture, on impedance and admittance, comes in week two."
+  ]
+ ]
+}

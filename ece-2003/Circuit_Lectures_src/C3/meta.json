@@ -1,0 +1,14 @@
+{
+ "id": "C3",
+ "title": "Kirchhoff’s Current and Voltage Laws",
+ "stem": "C3_Kirchhoffs_Current_and_Voltage_Laws",
+ "version": "v1.0.0",
+ "released": "not released (draft PR for Director's early read, 2026-12-09)",
+ "changelog": [
+  "v1.0.0 — new lecture (spec C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0_slide_spec.md): 7 slides — objectives; nodes and node voltages; KCL at a node; Your turn: KCL with a negative answer; KVL around a loop with a reversible loop arrow; exit check; summary."
+ ],
+ "model": [
+  "lumped DC circuits solved by the circuit core (MNA). KCL: arrows entering +, leaving −. KVL: moving with the loop arrow, + met first → +, − met first → −.",
+  "slide 2 ladder v_s = 9 V start, R1 = 150 Ω, R2 = 300 Ω, R3 = 100 Ω, R4 = 200 Ω; slides 3–4 ideal current sources (A, mA); slide 5 R1 = 150 Ω, R2 = 100–600 Ω."
+ ]
+}
