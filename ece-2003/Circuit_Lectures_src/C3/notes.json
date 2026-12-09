@@ -1,0 +1,36 @@
+{
+ "slides": [
+  [
+   "Two laws carry almost all of circuit analysis. Kirchhoff's current law says what happens at a node, and Kirchhoff's voltage law says what happens around a loop.",
+   "① This circuit, a source and four resistors, is our example for nodes. On the left is the mistake to watch for: the belief that a negative answer means something went wrong."
+  ],
+  [
+   "① A node is a point where two or more elements connect. All the wire that joins those elements belongs to one node, however many corners or dots it has.",
+   "② Choose a node with the buttons, or click a wire. The highlighted wire is the whole node. Make your prediction about the number of nodes first, then press Show me.",
+   "③ Every point on a node has the same voltage. The readout gives the voltage of the selected node, measured from the reference node, which is zero volts."
+  ],
+  [
+   "① Kirchhoff's current law says that charge cannot pile up at a node. So at every instant, the currents into a node balance the currents out of it.",
+   "② To write it, give every current a sign from its arrow: plus if the arrow enters the node, minus if it leaves. The sign comes from the arrow, not from the value.",
+   "③ Branch four carries whatever current the law leaves for it. When its value comes out negative, the current simply flows against its arrow. Predict what flipping that arrow does, then press Show me.",
+   "When you are ready, the next slide has a Your turn question on the same law."
+  ],
+  [
+   "① Here is a node with three known currents, in milliamperes.",
+   "② The fourth current, i four, has its arrow leaving the node.",
+   "Write one equation: plus for every arrow that enters, minus for every arrow that leaves, and the sum equal to zero. Then solve for i four. Expect a negative answer, and say what it means before you check it."
+  ],
+  [
+   "① Kirchhoff's voltage law says that around any closed loop the voltages add to zero. A trip around the loop ends at the potential where it started.",
+   "② Move in the direction of the loop arrow. At the source, if you meet the minus terminal first, the source voltage enters the sum with a minus sign.",
+   "③ At each resistor, if you meet the plus mark first, its voltage enters with a plus sign. Predict what happens to the resistor voltage when the loop arrow is reversed, then press Show me."
+  ],
+  [
+   "This is the exit check. Answer all three questions, then press Check my answers. If you miss one, the explanation names the slide to look at again."
+  ],
+  [
+   "Here are the two laws, each beside the slide where you used it. The sum of currents at a node is zero, so current in equals current out. The sum of voltages around a loop is zero, so the rises equal the drops.",
+   "The next lecture uses both laws to keep track of power: which elements absorb it, which deliver it, and why the books always balance."
+  ]
+ ]
+}

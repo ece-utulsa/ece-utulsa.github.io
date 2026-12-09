@@ -1,0 +1,38 @@
+{
+ "slides": [
+  [
+   "Welcome to the first lecture of the circuit analysis series. Four quantities run through every circuit you will ever analyse: charge, current, voltage and power. This lecture defines each one and shows how they connect.",
+   "① Here is the circuit we will keep coming back to: a source and a lamp. On the left is a common mistake: the idea that the lamp uses up current. By the end of this lecture you will see why it cannot."
+  ],
+  [
+   "① Current is the rate at which charge moves past a point. The green arrow is the current's reference direction: the way positive charge would move.",
+   "② In a metal wire the charge carriers are electrons, and electrons are negative. So they drift the opposite way to the arrow. Both pictures describe the same current.",
+   "③ The dashed window counts the charge that passes in the time you choose. The readouts give that charge in coulombs, and the number of electrons it takes. One coulomb is about six point two four times ten to the eighteen electrons.",
+   "Before you move a slider, make the prediction on the left, then press Show me."
+  ],
+  [
+   "① The source separates charge. Its plus terminal sits at a higher energy level than its minus terminal.",
+   "② Voltage is the energy each coulomb gains or loses between two points. One volt is one joule per coulomb. The blue arrow on the energy ladder is the source voltage, and the green packet is the charge being lifted.",
+   "③ A voltage is always between two points. We choose one node as the reference, called ground, and give it zero volts. Every other voltage in the circuit is named from that node.",
+   "Make the prediction on the left, then change the voltage and the charge. The energy readout is the charge times the voltage."
+  ],
+  [
+   "① Now the source drives the lamp. Ammeter A one measures the current going into the lamp.",
+   "② Ammeter A two measures the current coming out of the lamp. Before you press Show me, predict how the two readings compare. Then change the source and the lamp and watch both meters.",
+   "③ The lamp does not use up charge: charge flows straight through it. What the lamp uses is energy. It converts electrical energy into light and heat, and the rate at which it does that is the power: p equals v times i, in watts.",
+   "That is power. The next slide turns it into energy."
+  ],
+  [
+   "① When the power is steady, the energy the lamp converts grows in a straight line with time. The slope of the line is the power. Change the source or the lamp, and watch the line get steeper or flatter.",
+   "② Move the time slider. The dot follows the line, and the readout gives the energy converted so far: power multiplied by time, in joules.",
+   "Now try the Your turn question on the left. Find the power first, and keep the time in seconds."
+  ],
+  [
+   "This is the exit check. Answer all three questions, then press Check my answers. If you miss one, the explanation names the slide to look at again."
+  ],
+  [
+   "Here are the equations from this lecture, each beside the slide where you saw it work. Current is charge per second. Voltage is energy per coulomb. Power is energy per second, which is voltage times current.",
+   "The next lecture asks when this simple picture of a circuit is allowed at all. It is called the lumped circuit model."
+  ]
+ ]
+}

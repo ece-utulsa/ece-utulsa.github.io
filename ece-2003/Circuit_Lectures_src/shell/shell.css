@@ -1,0 +1,151 @@
+/* ═══ LECTURE SHELL STYLES ═══ (shell v0.1.0; light theme, standard V-1)
+   TOC: TOKENS · PAGE GRID · HEADER · TEXT PANEL · STAGE · CONTROLS · NOTES · CHECKS · SCHEMATIC · CUES · FOOTER · NARROW */
+/* ═══ TOKENS ═══ colour meanings are fixed across the series (V-3); every text colour ≥ 4.5:1 on --bg and --panel */
+:root {
+  --bg: #ffffff; --panel: #f4f6f9; --line: #c3ccd6; --ink: #161b21; --muted: #46525e;
+  --volt: #1f4e9a;      /* voltage */
+  --curr: #0b6e4f;      /* current and moving charge */
+  --pabs: #6b3fa0;      /* power absorbed */
+  --pdel: #8a4b00;      /* power delivered */
+  --node: #d97706;      /* node highlight band (non-text, 3.2:1 on white) */
+  --err: #b3261e;       /* error and danger only */
+  --focus: #1f4e9a;
+  --cue: #161b21;       /* watch-cue ring */
+  --radius: 6px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.42 system-ui, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+math { font-size: 1.08em; }
+
+/* ═══ PAGE GRID ═══ */
+#app { height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+main { display: grid; grid-template-columns: 360px 1fr; gap: 12px; padding: 10px 12px 6px; min-height: 0; }
+.col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+
+/* ═══ HEADER ═══ */
+header { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+header h1 { font-size: 19px; margin: 0; font-weight: 700; }
+.badge { font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.nav { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.pos { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 92px; text-align: center; }
+.btn { background: #fff; border: 1px solid #8794a2; border-radius: var(--radius); padding: 5px 12px; cursor: pointer; }
+.btn:hover:not(:disabled) { background: #e8eef6; }
+.btn:disabled { color: #5f6b77; border-color: #b4bdc7; cursor: default; background: #f4f6f9; }
+.btn.primary { background: var(--volt); border-color: var(--volt); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: #173d7a; }
+.btn.primary:disabled { background: #f4f6f9; color: #5f6b77; }
+
+/* ═══ TEXT PANEL ═══ */
+#text { overflow: hidden; }
+#text h2 { font-size: 18px; margin: 0 0 6px; }
+#text p { margin: 0 0 8px; }
+#text ul { margin: 0 0 8px; padding-left: 20px; }
+#text li { margin-bottom: 3px; }
+.kicker { font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+.mis { border-left: 4px solid var(--volt); background: #fff; padding: 6px 10px; border-radius: 0 var(--radius) var(--radius) 0; }
+
+/* ═══ STAGE ═══ */
+#stageWrap { display: grid; grid-template-columns: 1fr 300px; gap: 10px; min-height: 0; }
+#stageWrap.wide { grid-template-columns: 1fr; }
+#figCard { padding: 6px; display: flex; flex-direction: column; min-height: 0; }
+#fig { width: 100%; height: 100%; max-height: 372px; display: block; background: #fff; border-radius: 4px; }
+.figbar { display: flex; align-items: center; gap: 8px; padding: 2px 4px 4px; }
+.figcap { font-size: 12.5px; color: var(--muted); flex: 1; }
+#side { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+#side[hidden] { display: none; }
+#figCard.panelOn .figbar { display: none; }
+#panel { flex: 1; min-height: 0; overflow-y: auto; }
+
+/* ═══ CONTROLS ═══ */
+.ctl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+.ctl label { font-weight: 600; }
+.ctl .val { font-variant-numeric: tabular-nums; }
+.ctl input[type=range] { grid-column: 1 / 3; width: 100%; accent-color: var(--volt); }
+.ctl .seg { grid-column: 1 / 3; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { flex: 1 1 auto; }
+.seg button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ro { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 4px; font-variant-numeric: tabular-nums; }
+.ro .k { color: var(--muted); }
+.ro .v { font-weight: 600; }
+.warn { color: var(--err); font-weight: 600; }
+.eqbox math { display: block; margin: 5px 0; line-height: normal; }
+.eqbox { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 8px; overflow: hidden; }
+.v-volt { color: var(--volt); } .v-curr { color: var(--curr); } .v-pabs { color: var(--pabs); } .v-pdel { color: var(--pdel); }
+
+/* ═══ NOTES ═══ */
+#notes { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.noteshead { display: flex; align-items: center; gap: 10px; }
+.noteshead h3 { margin: 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#noteText p { margin: 0 0 4px; }
+.cueBtn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0 6px; cursor: pointer; margin-right: 4px; }
+.seg-on { background: #fff6d6; }
+#narrStatus { font-size: 13px; color: var(--muted); }
+
+/* ═══ CHECKS ═══ predict, your turn, exit check */
+.box { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; margin-top: 6px; }
+.box h4 { margin: 0 0 4px; font-size: 14px; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.choices .primary { margin-left: auto; }
+.choices button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.seg button[aria-pressed=true]:hover:not(:disabled), .choices button[aria-pressed=true]:hover:not(:disabled) { background: #2e3742; }
+.answerRow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+.answerRow .btn { white-space: nowrap; }
+.answerRow input { width: 110px; padding: 4px 6px; border: 1px solid #8794a2; border-radius: var(--radius); }
+.fb { margin: 4px 0 0; }
+.fb.good::before { content: "✓ "; font-weight: 700; }
+.fb.bad { color: var(--err); }
+.fb.bad::before { content: "✗ "; font-weight: 700; }
+.exitQ { margin-bottom: 8px; }
+.exitGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.eqList { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; }
+.links a { color: var(--volt); }
+
+/* ═══ SCHEMATIC ═══ */
+.wire { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.dot { fill: var(--ink); }
+.src, .box, .meter { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.lbl { font-size: 15px; fill: var(--ink); }
+.small { font-size: 13px; fill: var(--muted); }
+.pm { font-size: 17px; font-weight: 700; fill: var(--ink); }
+.meterTxt { font-size: 13px; font-weight: 700; fill: var(--ink); }
+.subsup { font-size: 75%; }
+.vmark { font-size: 18px; font-weight: 700; fill: var(--volt); }
+.iarrow line { stroke: var(--curr); stroke-width: 2.5; } .iarrow polygon { fill: var(--curr); }
+.varrow line { stroke: var(--volt); stroke-width: 2.5; } .varrow polygon { fill: var(--volt); }
+.t-volt { fill: var(--volt); } .t-curr { fill: var(--curr); } .t-pabs { fill: var(--pabs); } .t-pdel { fill: var(--pdel); } .t-err { fill: var(--err); }
+.nodeLine { fill: none; stroke: var(--node); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.loopLine { fill: none; stroke: var(--ink); stroke-width: 2; }
+.larrow line { stroke: var(--ink); stroke-width: 2; } .larrow polygon { fill: var(--ink); }
+.probe { cursor: crosshair; stroke: transparent; stroke-width: 14; fill: none; }
+.charge { fill: var(--curr); }
+.electron { fill: #fff; stroke: var(--curr); stroke-width: 1.5; }
+.pline { stroke: var(--pabs); stroke-width: 3; }
+.bar-abs { fill: var(--pabs); } .bar-del { fill: var(--pdel); }
+.axis { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.zoneOk { fill: #e7f0fb; } .zoneNo { fill: #fbeee6; }
+
+/* ═══ CUES ═══ watch-cue ring and dimming (S-4); persistent context has class keep */
+.part { transition: opacity .25s; }
+.dimmed { opacity: .28; }
+.ringRect { fill: none; stroke: var(--cue); stroke-width: 3; stroke-dasharray: 7 5; }
+.ringHtml { outline: 3px dashed var(--cue); outline-offset: 3px; }
+
+/* ═══ FOOTER ═══ */
+footer { display: flex; gap: 16px; padding: 3px 14px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); }
+footer span:last-child { margin-left: auto; }
+
+/* ═══ NARROW ═══ below 1200 px wide (or zoomed) the page stacks and may scroll */
+@media (max-width: 1199px), (max-height: 699px) {
+  body { overflow: auto; }
+  #app { height: auto; }
+  main { grid-template-columns: 1fr; }
+  #stageWrap { grid-template-columns: 1fr; }
+  #fig { max-height: none; height: auto; }
+  #text, #side { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .part { transition: none; } }

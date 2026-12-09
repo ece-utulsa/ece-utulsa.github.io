@@ -209,6 +209,29 @@ footer{
 }
 footer a{color:var(--phosphor)}
 
+/* ============================================================
+   ECE 2003 CIRCUIT ANALYSIS LECTURES — week-by-week series (light panel, dark text)
+   ============================================================ */
+.series{max-width:1180px;margin:0 auto;padding:40px var(--gutter) 0}
+.series-panel{background:#fff;color:#161b21;border-radius:6px;padding:22px clamp(16px,3vw,30px) 26px}
+.series-panel h2{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(21px,2.6vw,28px);margin:0 0 6px;color:#161b21}
+.series-panel .series-lede{margin:0 0 14px;font-size:15px;color:#3d4853;max-width:80ch}
+.week{border-top:1px solid #c3ccd6;padding:12px 0 10px}
+.week h3{font-family:"Archivo",sans-serif;font-weight:700;font-size:17px;margin:0 0 8px;color:#161b21}
+.week h3 .wk{display:inline-block;min-width:78px;color:#1f4e9a}
+.week-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.lec{display:block;border:1px solid #c3ccd6;border-left:4px solid #1f4e9a;border-radius:4px;padding:8px 11px;color:#161b21;text-decoration:none;background:#fff}
+a.lec:hover,a.lec:focus-visible{background:#e8eef6}
+.lec .lec-id{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:#1f4e9a;font-weight:500}
+.lec .lec-title{display:block;font-weight:600;font-size:15px;line-height:1.3;margin:2px 0}
+.lec .lec-note{display:block;font-size:13px;color:#46525e}
+.lec-coming{border-left-color:#8794a2;border-style:dashed;background:#f4f6f9}
+.lec-coming .lec-id{color:#46525e}
+.lec-laplace{border-left-color:#6b3fa0}
+.lec-laplace .lec-id{color:#6b3fa0}
+.week-none{font-size:14px;color:#46525e;margin:0}
+.series-flag{font-size:13px;color:#46525e;margin:4px 0 0}
+
 @media (max-width:560px){
   .readout{margin-left:0;width:100%}
   .hero-inner{padding-bottom:120px}
@@ -242,6 +265,15 @@ footer a{color:var(--phosphor)}
   </div>
 </div>
 
+<section class="series" id="series" aria-labelledby="seriesTitle">
+  <div class="series-panel">
+    <h2 id="seriesTitle">ECE 2003 Circuit Analysis Lectures</h2>
+    <p class="series-lede">Interactive, narrated lectures, one for each topic on the course schedule, grouped by week. Each lecture ends with an exit check and links to the related animations. Lectures not yet released are marked “coming”.</p>
+    <div id="seriesWeeks"></div>
+    <p class="series-flag">Weeks 13–15: the placement of the existing Laplace lectures is a proposal awaiting approval.</p>
+  </div>
+</section>
+
 <main id="list"></main>
 
 <footer>
@@ -272,6 +304,27 @@ const TOOLS = [
     title:"Circuits Roadmap", kind:"animation", group:"Getting Oriented",
     blurb:"Where each topic sits in the course and how they connect.",
     tags:["overview"] },
+
+  /* --- ECE 2003 Circuit Analysis Lectures, Week 1 (files in Circuit_Lectures/Week_01/) --- */
+  { file:"Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v1.0.0.html",
+    title:"C1 · Charge, Current, Voltage and Power", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
+    blurb:"Current as charge in motion, voltage as energy per charge, power and energy. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["charge","current","voltage","power"] },
+
+  { file:"Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v1.0.0.html",
+    title:"C2 · The Lumped Circuit Model", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
+    blurb:"When a circuit is small enough to be lumped, and the open circuit, short circuit and switch. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["lumped","open","short","switch"] },
+
+  { file:"Circuit_Lectures/Week_01/C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0.html",
+    title:"C3 · Kirchhoff’s Current and Voltage Laws", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
+    blurb:"Nodes, KCL at a node and KVL around a loop, and what a negative answer means. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["KCL","KVL","nodes"] },
+
+  { file:"Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html",
+    title:"C4 · The Passive Sign Convention and Power Balance", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
+    blurb:"Power absorbed or delivered from the signs alone, the power balance, and a source that absorbs power. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["passive sign convention","power balance"] },
 
   /* --- fundamental laws ------------------------------------------- */
   { file:"KCL - Current Law Fall2026.html",
@@ -478,9 +531,105 @@ const TOOLS = [
     tags:["L","flux"] },
 ];
 
+/* ==================================================================
+   ECE 2003 CIRCUIT ANALYSIS LECTURES — week manifest (series plan v0.1)
+   wk: schedule week · topic: schedule topic(s) as the week heading
+   items: id, title, file (null = coming), note (schedule topic of that lecture), laplace: true for the
+   existing Laplace lectures placed in weeks 13–15 (proposal). Rendered with createElement only.
+   ================================================================== */
+const SERIES = [
+  { wk: 1, topic: "Voltage, Current, Charge, and Power · Lumped Circuit Model · KCL/KVL · Power/Passive Sign Convention", items: [
+    { id: "C1", title: "Charge, Current, Voltage and Power", file: "Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v1.0.0.html", note: "Voltage, Current, Charge, and Power" },
+    { id: "C2", title: "The Lumped Circuit Model", file: "Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v1.0.0.html", note: "Lumped Circuit Model" },
+    { id: "C3", title: "Kirchhoff’s Current and Voltage Laws", file: "Circuit_Lectures/Week_01/C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0.html", note: "KCL/KVL" },
+    { id: "C4", title: "The Passive Sign Convention and Power Balance", file: "Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html", note: "Power/Passive Sign Convention" } ] },
+  { wk: 2, topic: "Impedance/Admittance · Complex Algebra/Phasors · Circuit Elements", items: [
+    { id: "C5", title: "Impedance and Admittance", file: null, note: "Impedance/Admittance" },
+    { id: "C6", title: "Complex Algebra and Phasors", file: null, note: "Complex Algebra/Phasors" },
+    { id: "C7", title: "Resistors, Capacitors and Inductors", file: null, note: "Circuit Elements" } ] },
+  { wk: 3, topic: "Series/Parallel · Wye/Delta", items: [
+    { id: "C8", title: "Series, Parallel and Division", file: null, note: "Series/Parallel" },
+    { id: "C9", title: "Wye–Delta Transformation", file: null, note: "Wye/Delta" } ] },
+  { wk: 4, topic: "Linear Circuits/Superposition · Source Transformation", items: [
+    { id: "C10", title: "Linearity and Superposition", file: null, note: "Linear Circuits/Superposition" },
+    { id: "C11", title: "Source Transformation", file: null, note: "Source Transformation" } ] },
+  { wk: 5, topic: "Thévenin/Norton (Exam 1 this week)", items: [
+    { id: "C12", title: "Thévenin and Norton Equivalents", file: null, note: "Thévenin/Norton" } ] },
+  { wk: 6, topic: "Thévenin/Norton (continued) · Node-Voltage Analysis", items: [
+    { id: "C13", title: "Thévenin and Norton with Dependent Sources", file: null, note: "Thévenin/Norton (continued)" },
+    { id: "C14", title: "Node-Voltage Analysis", file: null, note: "Node-Voltage Analysis" } ] },
+  { wk: 7, topic: "Node-Voltage Analysis (continued) · Mesh-Current Analysis", items: [
+    { id: "C15", title: "Supernodes and Dependent Sources", file: null, note: "Node-Voltage Analysis (continued)" },
+    { id: "C16", title: "Mesh-Current Analysis", file: null, note: "Mesh-Current Analysis" } ] },
+  { wk: 8, topic: "Op-Amp Circuits", items: [
+    { id: "C17", title: "Op-Amp Circuits", file: null, note: "Op-Amp Circuits" } ] },
+  { wk: 9, topic: "Spring break", items: [], none: "Spring break: no lectures." },
+  { wk: 10, topic: "Complex Power (Exam 2 this week) · Maximum Power", items: [
+    { id: "C18", title: "Effective Values and Complex Power", file: null, note: "Complex Power" },
+    { id: "C19", title: "Maximum Power Transfer", file: null, note: "Maximum Power" } ] },
+  { wk: 11, topic: "Complex Power (continued) · Maximum Power (continued)", items: [
+    { id: "C20", title: "Power Factor and Its Correction", file: null, note: "Complex Power (continued)" },
+    { id: "C21", title: "Maximum Power Transfer in AC Circuits", file: null, note: "Maximum Power (continued)" } ] },
+  { wk: 12, topic: "First-Order Circuits · RLC Circuits", items: [
+    { id: "C22", title: "First-Order RC and RL Circuits", file: null, note: "First-Order Circuits" },
+    { id: "C23", title: "Second-Order RLC Circuits", file: null, note: "RLC Circuits" } ] },
+  { wk: 13, topic: "Laplace / Inverse Laplace (proposed placement)", items: [
+    { id: "L1", title: "What the Laplace Transform Does", file: "Laplace_L1_What_the_Transform_Does_v1.0.2.html", laplace: true },
+    { id: "L2", title: "The Table and Its Properties", file: "Laplace_L2_Table_and_Properties_v1.0.2.html", laplace: true },
+    { id: "L4", title: "Factoring the Denominator", file: "Factoring_the_Denominator_v1.1.1.html", laplace: true },
+    { id: "L5", title: "Inverse Laplace — Simple Poles", file: "Inverse_Laplace_Simple_Poles_v1.2.1.html", laplace: true },
+    { id: "L6", title: "Inverse Laplace — Repeated Poles", file: "Inverse_Laplace_Repeated_Poles_v1.2.1.html", laplace: true },
+    { id: "L7", title: "Inverse Laplace — Complex Poles", file: "Inverse_Laplace_Complex_Poles_v1.3.0.html", laplace: true } ] },
+  { wk: 14, topic: "s-domain elements (proposed placement)", items: [
+    { id: "L3", title: "From Derivatives to Circuit Models", file: "Laplace_L3_Circuit_Element_Models_v1.0.2.html", laplace: true },
+    { id: "L8", title: "S-Domain Circuit Analysis", file: "S-Domain_Circuit_Analysis_v1.1.2.html", laplace: true } ] },
+  { wk: 15, topic: "Circuit analysis in the s-domain (proposed placement)", items: [
+    { id: "L9", title: "Mesh Analysis in the s-Domain", file: "Laplace_L9_Mesh_Analysis_s-Domain_v1.0.1.html", laplace: true },
+    { id: "L10", title: "Node-Voltage Analysis in the s-Domain", file: "Laplace_L10_Node_Analysis_s-Domain_v1.0.1.html", laplace: true } ] },
+  { wk: 16, topic: "Last day / Exam 3", items: [], none: "Last day of class and Exam 3: no new lecture." }
+];
+
+/** Element with a class and text (no markup is ever parsed). */
+function seriesEl(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+/** One lecture entry: a link when released, a dashed "coming" box otherwise. */
+function seriesItem(it) {
+  const box = it.file ? seriesEl("a", "lec" + (it.laplace ? " lec-laplace" : "")) : seriesEl("div", "lec lec-coming");
+  if (it.file) box.href = encodeURI(it.file);
+  box.appendChild(seriesEl("span", "lec-id", it.laplace ? "Laplace " + it.id : it.id));
+  box.appendChild(seriesEl("span", "lec-title", it.title));
+  box.appendChild(seriesEl("span", "lec-note", it.file ? (it.laplace ? "existing lecture, regrouped" : "Lecture · " + it.note) : "coming · " + it.note));
+  return box;
+}
+
+/** Build the week-by-week lecture section. */
+function renderSeries() {
+  const host = document.getElementById("seriesWeeks");
+  SERIES.forEach(w => {
+    const sec = seriesEl("section", "week");
+    const h = seriesEl("h3");
+    h.appendChild(seriesEl("span", "wk", "Week " + w.wk));
+    h.appendChild(document.createTextNode(w.topic));
+    sec.appendChild(h);
+    if (w.items.length) {
+      const grid = seriesEl("div", "week-items");
+      w.items.forEach(it => grid.appendChild(seriesItem(it)));
+      sec.appendChild(grid);
+    } else sec.appendChild(seriesEl("p", "week-none", w.none));
+    host.appendChild(sec);
+  });
+}
+renderSeries();
+
 /* Section order. Groups not listed here are appended alphabetically. */
 const GROUP_ORDER = [
   "Getting Oriented",
+  "Circuit Analysis Lectures — Week 1",
   "Fundamental Laws",
   "Analysis Methods",
   "Operational Amplifiers",

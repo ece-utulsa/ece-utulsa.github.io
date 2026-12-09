@@ -1,0 +1,32 @@
+{
+ "slides": [
+  [
+   "In the first lecture we treated the source-and-lamp circuit as a few simple parts joined by perfect wires. This lecture asks when that picture is allowed. It is called the lumped circuit model.",
+   "① The answer depends on the size of the circuit compared with the wavelength of its signals. Then we meet three ideal elements that every circuit uses: the open circuit, the short circuit and the switch. On the left is the mistake to watch for."
+  ],
+  [
+   "① The black marker is the size of the circuit, on a scale where each step is ten times the last. Choose a size with the buttons.",
+   "② The dashed line is a tenth of the wavelength. The wavelength is the speed of light divided by the frequency, so as the frequency rises, the line moves to the left.",
+   "③ While the circuit is to the left of that line, in the blue zone, it is lumped. Past it, in the orange zone, the circuit is distributed, and transmission-line theory is needed instead.",
+   "At DC the frequency is zero and the wavelength is infinite, so every circuit is lumped. Make your prediction, then press Show me."
+  ],
+  [
+   "① Between terminals a and b you can place an open circuit, a short circuit, or a load resistor.",
+   "② An open circuit carries no current. With no current, there is no voltage across the resistor R.",
+   "③ So the open terminals take the whole source voltage. An open circuit has zero current, not zero voltage. A short circuit is the opposite: zero voltage, and whatever current the rest of the circuit drives through it.",
+   "Predict the open-circuit voltage before you press Show me."
+  ],
+  [
+   "① An ideal switch is the simplest element that changes. Closed, it is a short circuit: there is no voltage across it. Open, it is an open circuit: the whole source voltage appears across its contacts.",
+   "② Watch the current as you open and close the switch. It falls to zero the moment the switch opens.",
+   "Now try the Your turn question on the left. Remember what a short circuit does to the voltage."
+  ],
+  [
+   "This is the exit check. Answer all three questions, then press Check my answers. If you miss one, the explanation names the slide to look at again."
+  ],
+  [
+   "Here are the results of this lecture, each beside the slide where you saw it. A circuit is lumped when it is small compared with a tenth of the wavelength. An open circuit has no current, and a short circuit has no voltage.",
+   "Kirchhoff's laws, in the next lecture, hold in lumped circuits. That is why the lumped model comes first."
+  ]
+ ]
+}
