@@ -1,5 +1,5 @@
 /* ═══ LECTURE C1 · CHARGE, CURRENT, VOLTAGE AND POWER ═══
-   Spec: 10 Tools/ECE2003 Circuit Lectures/C1_Charge_Current_Voltage_Power_v1.0.0_slide_spec.md
+   Spec: 10 Tools/ECE2003 Circuit Lectures/Week 01/C1_Charge_Current_Voltage_Power_v1.0.0_slide_spec.md
    TOC: CONSTANTS · FIGURE HELPERS · SLIDES · LECTURE
    Every number on screen comes from the circuit core (chargeMoved, electrons, solveDC); none is typed in by hand. */
 /* ═══ CONSTANTS ═══ */
@@ -270,7 +270,7 @@ const C1_SLIDES = [
       { label: 'Energy (steady power)', slide: 5, math: function () { return M.math(M.i('w'), M.o('='), M.i('p'), M.o('·'), M.i('t')); } }
     ],
     next: { title: 'C2 · The Lumped Circuit Model', file: 'C2_Lumped_Circuit_Model_v1.0.0.html' },
-    seeAlso: [{ title: 'Circuits Roadmap (animation)', file: 'Circuits Roadmap Fall2026.html' }] }
+    seeAlso: [{ title: 'Circuits Roadmap (animation)', file: '../../Circuits Roadmap Fall2026.html' }] }
 ];
 
 /* ═══ LECTURE ═══ */

@@ -2,6 +2,7 @@
  "id": "C3",
  "title": "Kirchhoff’s Current and Voltage Laws",
  "stem": "C3_Kirchhoffs_Current_and_Voltage_Laws",
+ "week": 1,
  "version": "v1.0.0",
  "released": "not released (draft PR for Director's early read, 2026-12-09)",
  "changelog": [

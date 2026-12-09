@@ -1,5 +1,5 @@
 /* ═══ LECTURE C4 · THE PASSIVE SIGN CONVENTION AND POWER BALANCE ═══
-   Spec: 10 Tools/ECE2003 Circuit Lectures/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0_slide_spec.md
+   Spec: 10 Tools/ECE2003 Circuit Lectures/Week 01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0_slide_spec.md
    TOC: CONSTANTS · FIGURE HELPERS · SLIDES · LECTURE
    Every power on screen comes from the circuit core (pscPower, solveDC); p is the power ABSORBED (passive sign convention). */
 /* ═══ CONSTANTS ═══ */

@@ -2,9 +2,14 @@
  "id": "C4",
  "title": "The Passive Sign Convention and Power Balance",
  "stem": "C4_Passive_Sign_Convention_and_Power_Balance",
+ "week": 1,
  "version": "v1.0.0",
  "released": "not released (draft PR for Director's early read, 2026-12-09)",
- "changelog": ["v1.0.0 — new lecture (spec C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0_slide_spec.md): 6 slides — objectives; the passive sign convention on one element; power balance in a two-source loop; Your turn: charger and battery (a source that absorbs); exit check; summary."],
- "model": ["p is the power absorbed (passive sign convention): p = v·i when the current arrow enters +, p = −v·i when it enters −; DC circuits solved by the circuit core (MNA).",
-           "slide 3 ideal sources v1 1–12 V, v2 0–12 V, R 100–1000 Ω; slide 4 charger 10–14 V with 0.5 Ω internal resistance, ideal 12 V battery model."]
+ "changelog": [
+  "v1.0.0 — new lecture (spec C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0_slide_spec.md): 6 slides — objectives; the passive sign convention on one element; power balance in a two-source loop; Your turn: charger and battery (a source that absorbs); exit check; summary."
+ ],
+ "model": [
+  "p is the power absorbed (passive sign convention): p = v·i when the current arrow enters +, p = −v·i when it enters −; DC circuits solved by the circuit core (MNA).",
+  "slide 3 ideal sources v1 1–12 V, v2 0–12 V, R 100–1000 Ω; slide 4 charger 10–14 V with 0.5 Ω internal resistance, ideal 12 V battery model."
+ ]
 }

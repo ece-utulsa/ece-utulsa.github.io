@@ -1,6 +1,6 @@
 # C3 · Kirchhoff's Current and Voltage Laws — slide spec v1.0.0
 
-Lecture: ECE 2003 Circuit Analysis Lectures, Week 1. Shipped file: `ece-2003/C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0.html`.
+Lecture: ECE 2003 Circuit Analysis Lectures, Week 1. Shipped file: `ece-2003/Circuit_Lectures/Week_01/C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0.html`.
 Author: Claude Code. Standard: Interactive Lecture Standard v1.0. Spec written before the build (briefing 2026-12-09, item 4).
 Sign rules follow the course decks: KCL entering +, leaving −; KVL moving with the loop arrow, + met first → +.
 

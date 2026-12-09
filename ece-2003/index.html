@@ -305,6 +305,27 @@ const TOOLS = [
     blurb:"Where each topic sits in the course and how they connect.",
     tags:["overview"] },
 
+  /* --- ECE 2003 Circuit Analysis Lectures, Week 1 (files in Circuit_Lectures/Week_01/) --- */
+  { file:"Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v1.0.0.html",
+    title:"C1 · Charge, Current, Voltage and Power", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
+    blurb:"Current as charge in motion, voltage as energy per charge, power and energy. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["charge","current","voltage","power"] },
+
+  { file:"Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v1.0.0.html",
+    title:"C2 · The Lumped Circuit Model", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
+    blurb:"When a circuit is small enough to be lumped, and the open circuit, short circuit and switch. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["lumped","open","short","switch"] },
+
+  { file:"Circuit_Lectures/Week_01/C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0.html",
+    title:"C3 · Kirchhoff’s Current and Voltage Laws", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
+    blurb:"Nodes, KCL at a node and KVL around a loop, and what a negative answer means. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["KCL","KVL","nodes"] },
+
+  { file:"Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html",
+    title:"C4 · The Passive Sign Convention and Power Balance", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
+    blurb:"Power absorbed or delivered from the signs alone, the power balance, and a source that absorbs power. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
+    tags:["passive sign convention","power balance"] },
+
   /* --- fundamental laws ------------------------------------------- */
   { file:"KCL - Current Law Fall2026.html",
     title:"KCL — Current Law", kind:"animation", group:"Fundamental Laws",
@@ -518,10 +539,10 @@ const TOOLS = [
    ================================================================== */
 const SERIES = [
   { wk: 1, topic: "Voltage, Current, Charge, and Power · Lumped Circuit Model · KCL/KVL · Power/Passive Sign Convention", items: [
-    { id: "C1", title: "Charge, Current, Voltage and Power", file: "C1_Charge_Current_Voltage_Power_v1.0.0.html", note: "Voltage, Current, Charge, and Power" },
-    { id: "C2", title: "The Lumped Circuit Model", file: "C2_Lumped_Circuit_Model_v1.0.0.html", note: "Lumped Circuit Model" },
-    { id: "C3", title: "Kirchhoff’s Current and Voltage Laws", file: "C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0.html", note: "KCL/KVL" },
-    { id: "C4", title: "The Passive Sign Convention and Power Balance", file: "C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html", note: "Power/Passive Sign Convention" } ] },
+    { id: "C1", title: "Charge, Current, Voltage and Power", file: "Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v1.0.0.html", note: "Voltage, Current, Charge, and Power" },
+    { id: "C2", title: "The Lumped Circuit Model", file: "Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v1.0.0.html", note: "Lumped Circuit Model" },
+    { id: "C3", title: "Kirchhoff’s Current and Voltage Laws", file: "Circuit_Lectures/Week_01/C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0.html", note: "KCL/KVL" },
+    { id: "C4", title: "The Passive Sign Convention and Power Balance", file: "Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html", note: "Power/Passive Sign Convention" } ] },
   { wk: 2, topic: "Impedance/Admittance · Complex Algebra/Phasors · Circuit Elements", items: [
     { id: "C5", title: "Impedance and Admittance", file: null, note: "Impedance/Admittance" },
     { id: "C6", title: "Complex Algebra and Phasors", file: null, note: "Complex Algebra/Phasors" },
@@ -608,6 +629,7 @@ renderSeries();
 /* Section order. Groups not listed here are appended alphabetically. */
 const GROUP_ORDER = [
   "Getting Oriented",
+  "Circuit Analysis Lectures — Week 1",
   "Fundamental Laws",
   "Analysis Methods",
   "Operational Amplifiers",

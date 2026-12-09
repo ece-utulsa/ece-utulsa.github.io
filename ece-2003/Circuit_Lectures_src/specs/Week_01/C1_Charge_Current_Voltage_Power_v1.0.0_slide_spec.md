@@ -1,6 +1,6 @@
 # C1 · Charge, Current, Voltage and Power — slide spec v1.0.0
 
-Lecture: ECE 2003 Circuit Analysis Lectures, Week 1. Shipped file: `ece-2003/C1_Charge_Current_Voltage_Power_v1.0.0.html`.
+Lecture: ECE 2003 Circuit Analysis Lectures, Week 1. Shipped file: `ece-2003/Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v1.0.0.html`.
 Author: Claude Code. Standard: Interactive Lecture Standard v1.0. Spec written before the build (briefing 2026-12-09, item 4).
 Source deck: course lecture deck "Charge, Current, Voltage and Power" (content only; every value below is this lecture's own, C-2).
 

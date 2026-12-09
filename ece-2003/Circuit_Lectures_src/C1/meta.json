@@ -2,9 +2,14 @@
  "id": "C1",
  "title": "Charge, Current, Voltage and Power",
  "stem": "C1_Charge_Current_Voltage_Power",
+ "week": 1,
  "version": "v1.0.0",
  "released": "not released (draft PR for Director's early read, 2026-12-09)",
- "changelog": ["v1.0.0 — new lecture (spec C1_Charge_Current_Voltage_Power_v1.0.0_slide_spec.md): 6 slides — objectives; current as charge in motion; voltage as energy per charge and the reference node; power and energy in the source-and-lamp loop with a Your-turn; exit check; summary."],
- "model": ["steady (DC) quantities; ideal source and ideal ammeters (zero resistance); i = dq/dt, v = dw/dq, p = v·i absorbed under the passive sign convention, w = p·t for steady power.",
-           "e = 1.602176634 × 10^-19 C (exact SI). Animations are schematic: dot size, number and speed are not to scale."]
+ "changelog": [
+  "v1.0.0 — new lecture (spec C1_Charge_Current_Voltage_Power_v1.0.0_slide_spec.md): 6 slides — objectives; current as charge in motion; voltage as energy per charge and the reference node; power and energy in the source-and-lamp loop with a Your-turn; exit check; summary."
+ ],
+ "model": [
+  "steady (DC) quantities; ideal source and ideal ammeters (zero resistance); i = dq/dt, v = dw/dq, p = v·i absorbed under the passive sign convention, w = p·t for steady power.",
+  "e = 1.602176634 × 10^-19 C (exact SI). Animations are schematic: dot size, number and speed are not to scale."
+ ]
 }

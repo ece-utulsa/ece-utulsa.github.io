@@ -5,7 +5,7 @@ Usage: python3 build.py C1 [C2 ...]    (or: python3 build.py all)
 Each lecture folder Cn/ holds meta.json (name, version, header text), lecture.js (the slides), notes.json (speaker-note
 segments per slide = the narration text, standard N-3) and clips/s<slide>_<segment>.mp3 (one clip per segment).
 Shared parts: shell/shell.html, shell/shell.css, shell/shell.js (lecture shell) and core/circuit_core.js (circuit core).
-Output: ../<stem>_<version>.html. --draft (layout work only, never shipped) builds with missing clips left empty. The build is deterministic: the same inputs give the same bytes. The CSP hashes are
+Output: ../Circuit_Lectures/Week_<NN>/<stem>_<version>.html (week from meta.json). --draft (layout work only, never shipped) builds with missing clips left empty. The build is deterministic: the same inputs give the same bytes. The CSP hashes are
 recomputed from the final style and script text on every build and printed. A missing clip stops the build.
 """
 import base64
@@ -17,6 +17,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LECTURES = ['C1', 'C2', 'C3', 'C4']
+SERIES_DIR = 'Circuit_Lectures'                 # shipped lectures live in ece-2003/Circuit_Lectures/
+WEEK_DIR = 'Week_%02d'                           # one sub-folder per course week, e.g. Week_01
 SHELL_RE = re.compile(r"const SHELL_VERSION = '([0-9.]+)'")
 CORE_RE = re.compile(r"const CORE_VERSION = '([0-9.]+)'")
 
@@ -72,7 +74,9 @@ def build(lec):
                      ('__CSS__', css), ('__JS__', js)]:
         html = html.replace(key, val)
     data = html.encode('utf-8')
-    out = os.path.join(HERE, '..', '%s_%s.html' % (meta['stem'], meta['version']))
+    week_dir = os.path.join(HERE, '..', SERIES_DIR, WEEK_DIR % meta['week'])   # one sub-folder per course week
+    os.makedirs(week_dir, exist_ok=True)
+    out = os.path.join(week_dir, '%s_%s.html' % (meta['stem'], meta['version']))
     with open(out, 'wb') as f:
         f.write(data)
     print('wrote %s: %d bytes, sha256 %s' % (os.path.basename(out), len(data), hashlib.sha256(data).hexdigest()))

@@ -1,6 +1,6 @@
 # C2 · The Lumped Circuit Model — slide spec v1.0.0
 
-Lecture: ECE 2003 Circuit Analysis Lectures, Week 1. Shipped file: `ece-2003/C2_Lumped_Circuit_Model_v1.0.0.html`.
+Lecture: ECE 2003 Circuit Analysis Lectures, Week 1. Shipped file: `ece-2003/Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v1.0.0.html`.
 Author: Claude Code. Standard: Interactive Lecture Standard v1.0. Spec written before the build (briefing 2026-12-09, item 4).
 
 ## Objectives (L-1)

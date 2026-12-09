@@ -1,5 +1,5 @@
 /* ═══ LECTURE C2 · THE LUMPED CIRCUIT MODEL ═══
-   Spec: 10 Tools/ECE2003 Circuit Lectures/C2_Lumped_Circuit_Model_v1.0.0_slide_spec.md
+   Spec: 10 Tools/ECE2003 Circuit Lectures/Week 01/C2_Lumped_Circuit_Model_v1.0.0_slide_spec.md
    TOC: CONSTANTS · FIGURE HELPERS · SLIDES · LECTURE
    Wavelengths come from the core (wavelength, SPEED_OF_LIGHT, LUMPED_FRACTION); circuit values from solveDC. */
 /* ═══ CONSTANTS ═══ */

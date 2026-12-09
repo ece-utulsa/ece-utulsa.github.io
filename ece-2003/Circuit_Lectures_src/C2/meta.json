@@ -2,9 +2,14 @@
  "id": "C2",
  "title": "The Lumped Circuit Model",
  "stem": "C2_Lumped_Circuit_Model",
+ "week": 1,
  "version": "v1.0.0",
  "released": "not released (draft PR for Director's early read, 2026-12-09)",
- "changelog": ["v1.0.0 — new lecture (spec C2_Lumped_Circuit_Model_v1.0.0_slide_spec.md): 6 slides — objectives; lumped versus distributed (size against a tenth of the wavelength); open and short circuits; the switch as an open or a short, with a Your-turn; exit check; summary."],
- "model": ["λ = c/f with c = 299 792 458 m/s (free space); lumped while d < λ/10 (rule of thumb); f = 0 gives λ = ∞.",
-           "ideal source; ideal open (i = 0), short (v = 0) and switch; R = 300 Ω, R_L = 600 Ω; DC solve by the circuit core."]
+ "changelog": [
+  "v1.0.0 — new lecture (spec C2_Lumped_Circuit_Model_v1.0.0_slide_spec.md): 6 slides — objectives; lumped versus distributed (size against a tenth of the wavelength); open and short circuits; the switch as an open or a short, with a Your-turn; exit check; summary."
+ ],
+ "model": [
+  "λ = c/f with c = 299 792 458 m/s (free space); lumped while d < λ/10 (rule of thumb); f = 0 gives λ = ∞.",
+  "ideal source; ideal open (i = 0), short (v = 0) and switch; R = 300 Ω, R_L = 600 Ω; DC solve by the circuit core."
+ ]
 }

@@ -1,6 +1,6 @@
 # C4 · The Passive Sign Convention and Power Balance — slide spec v1.0.0
 
-Lecture: ECE 2003 Circuit Analysis Lectures, Week 1. Shipped file: `ece-2003/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html`.
+Lecture: ECE 2003 Circuit Analysis Lectures, Week 1. Shipped file: `ece-2003/Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html`.
 Author: Claude Code. Standard: Interactive Lecture Standard v1.0. Spec written before the build (briefing 2026-12-09, item 4).
 p is the power absorbed: p = v·i when the current arrow enters +, p = −v·i when it enters −.
 

@@ -1,5 +1,5 @@
 /* ═══ LECTURE C3 · KIRCHHOFF'S CURRENT AND VOLTAGE LAWS ═══
-   Spec: 10 Tools/ECE2003 Circuit Lectures/C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0_slide_spec.md
+   Spec: 10 Tools/ECE2003 Circuit Lectures/Week 01/C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0_slide_spec.md
    TOC: CONSTANTS · FIGURE HELPERS · SLIDES · LECTURE
    Signs follow the course decks: KCL — entering +, leaving −; KVL — moving with the loop arrow, a voltage whose + is met
    first enters with +, one whose − is met first enters with −. Every value comes from solveDC. */
@@ -234,7 +234,7 @@ const C3_SLIDES = [
       { label: 'Rises = drops', slide: 5, math: function () { return M.math(M.o('∑'), M.sub(M.i('v'), M.t('rise')), M.o('='), M.o('∑'), M.sub(M.i('v'), M.t('drop'))); } }
     ],
     next: { title: 'C4 · The Passive Sign Convention and Power Balance', file: 'C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html' },
-    seeAlso: [{ title: 'KCL — Current Law (animation)', file: 'KCL - Current Law Fall2026.html' }, { title: 'KVL — Voltage Law (animation)', file: 'KVL - Voltage Law Fall2026.html' }] }
+    seeAlso: [{ title: 'KCL — Current Law (animation)', file: '../../KCL - Current Law Fall2026.html' }, { title: 'KVL — Voltage Law (animation)', file: '../../KVL - Voltage Law Fall2026.html' }] }
 ];
 
 /* ═══ LECTURE ═══ */
