@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C7 (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C7, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7), never by the JavaScript
@@ -10,7 +10,9 @@ Exit status 0 when every number agrees within REL_TOL.
 import cmath
 import math
 import os
+import json
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -52,6 +54,17 @@ def check(lec, what, got, want):
     """Record one comparison of a recomputed value (got) with the written one (want)."""
     ok = abs(got - want) <= REL_TOL * max(abs(want), 1e-12)
     ROWS.append((lec, what, got, want, ok))
+
+
+ABS_ZERO = 1e-9                      # absolute agreement for values that are exactly zero
+
+
+def check0(lec, what, got, want):
+    """Like check, but an exactly-zero written value is compared absolutely (a relative tolerance cannot)."""
+    if want == 0:
+        ROWS.append((lec, what, got, want, abs(got) <= ABS_ZERO))
+    else:
+        check(lec, what, got, want)
 
 
 def c1():
@@ -243,9 +256,97 @@ def c7():
     check('C7', 'Exit 1: |Z_L| (Ω)', 2 * math.pi * 2000 * 0.005, written_answer(t, '5 mH inductor'))
 
 
+def js_model(expr):
+    """Evaluate expr (JSON-serialisable) with the shipped circuit core and C3 models loaded, in node."""
+    code = ("const fs=require('fs'),vm=require('vm');const c={};vm.createContext(c);"
+            "for(const f of ['core/circuit_core.js','core/c3_models.js'])vm.runInContext(fs.readFileSync(%r+'/'+f,'utf8'),c);"
+            "process.stdout.write(JSON.stringify(vm.runInContext(%r,c)));") % (HERE, expr)
+    return json.loads(subprocess.check_output(['node', '-e', code]))
+
+
+def car_hand(ialt, blower=True):
+    """Car node voltages and branch currents by hand nodal analysis at node A (the loads form one conductance)."""
+    emf, rb, rc, rh, rf, re_ = 12.0, 0.1, 0.05, 1.5, 6.0, 6.0
+    gl = 1 / rh + (1 / rf if blower else 0) + 1 / re_          # S, load group
+    rbranch = rc + 1 / gl                                       # Ω, cable plus load group
+    va = (emf / rb + ialt) / (1 / rb + 1 / rbranch)             # KCL at A: (emf − vA)/rb + I = vA/rbranch
+    ic = va / rbranch
+    vb = ic / gl
+    return {'vA': va, 'vB': vb, 'ir': (emf - va) / rb, 'ic': ic, 'iH': vb / rh, 'iF': vb / rf if blower else 0.0, 'iE': vb / re_}
+
+
+def c3a():
+    """C3a: the spec's key-values table, zero crossing, Your turn and exit, against hand nodal analysis and the JS model."""
+    t = src('C3a')
+    table = [(0, 10.957, 10.435, 10.43, 10.43, 6.96, 1.74), (6, 11.504, 10.957, 4.96, 10.96, 7.30, 1.83),
+             (80 / 7, 12.000, 11.429, 0.0, 11.43, 7.62, 1.90), (18, 12.600, 12.000, -6.00, 12.00, 8.0, 2.0),
+             (30, 13.696, 13.043, -16.96, 13.04, 8.70, 2.17)]     # spec "Key values" rows (written to the shown precision)
+    js = js_model('[0, 6, 80/7, 18, 30].map(function (I) { return solveCar(I); })')
+    for row, m in zip(table, js):
+        I = row[0]
+        h = car_hand(I)
+        tag = 'I_alt = %.2f A' % I
+        for name, want, dec in (('vA', row[1], 3), ('vB', row[2], 3), ('ir', row[3], 2), ('ic', row[4], 2), ('iH', row[5], 2), ('iF', row[6], 2)):
+            ROWS.append(('C3a', 'spec %s: %s (to %d dp)' % (tag, name, dec), h[name], want, abs(round(h[name], dec) - want) < 0.5 * 10 ** -dec + 1e-9))
+            check0('C3a', 'JS model %s: %s' % (tag, name), m[name], h[name] if abs(h[name]) > ABS_ZERO else 0.0)
+        check('C3a', 'closed form %s: v_A = (120 + I)·21/230' % tag, (120 + I) * 21 / 230, h['vA'])
+    check('C3a', 'zero crossing (A), JS carZeroCrossing', js_model('carZeroCrossing()'), 80 / 7)
+    check('C3a', 'Your turn: i_r = loads − alternator (A)', const(t, 'YT_LOAD') - const(t, 'YT_ALT'), -11)
+    check('C3a', 'exit 1: i_x = 3 + 2 − 4 + 6 (A)', 3 + 2 - 4 + 6, 7)
+    check('C3a', 'exit 2: n − 1', const(t, 'X2_N') - 1, 5)
+
+
+def c3b():
+    """C3b: loop sums, path independence, loop counts, dividers, bridge table, R–L, Your turn, exit, Experiment 2."""
+    t = src('C3b')
+    h = car_hand(18)
+    loop = [-(12 - 0), -(h['vA'] - 12), h['vA'] - h['vB'], h['vB']]       # EMF, r_b, cable, headlamps: V(from) − V(to)
+    for name, got, want in zip(('EMF', 'r_b', 'cable', 'headlamps'), loop, (-12, -0.6, 0.6, 12)):
+        check('C3b', 'slide 1 loop term %s (V)' % name, got, want)
+    ROWS.append(('C3b', 'slide 1 loop sum (V)', sum(loop), 0.0, abs(sum(loop)) < 1e-9))
+    check('C3b', 'slide 2 battery path v_A = 12 − (0.1)(−6) (V)', 12 - 0.1 * h['ir'], 12.6)
+    check('C3b', 'slide 2 load path v_A = 12.0 + (0.05)(12) (V)', h['vB'] + 0.05 * h['ic'], 12.6)
+    check('C3b', 'slide 2 loops b − n + 1', 7 - 4 + 1, 4)
+    check('C3b', 'slide 3 series: v1 = v_A·0.05/1.05 (V)', h['vA'] * 0.05 / 1.05, 0.6)
+    check('C3b', 'slide 3 series: v2 = v_A·1/1.05 (V)', h['vA'] / 1.05, 12.0)
+    for name, g, want in (('headlamps', 2 / 3, 8), ('blower', 1 / 6, 2), ('ECU', 1 / 6, 2)):
+        check('C3b', 'slide 3 current divider %s (A)' % name, 12 * g / 1.0, want)
+    vs, R, GF = 10.0, 350.0, 2.0
+    js = js_model('[0, 500e-6, 1000e-6, 2000e-6].map(function (e) { return solveBridge(e); })')
+    for (e, r2w, vaw, vow, apw), m in zip([(0, 350.000, 5.000000, 0.0, 0.0), (500, 350.350, 5.002499, 2.499, 2.5),
+                                           (1000, 350.700, 5.004995, 4.995, 5.0), (2000, 351.400, 5.009980, 9.980, 10.0)], js):
+        r2 = R * (1 + GF * e * 1e-6)
+        va = vs * r2 / (R + r2)
+        vo = (va - vs / 2) * 1e3
+        for name, got, want, dec in (('R2', r2, r2w, 3), ('v_a', va, vaw, 6), ('v_o exact (mV)', vo, vow, 3), ('estimate (mV)', vs * GF * e * 1e-6 / 4 * 1e3, apw, 1)):
+            ROWS.append(('C3b', 'spec bridge %d µε: %s' % (e, name), got, want, abs(round(got, dec) - want) < 0.5 * 10 ** -dec + 1e-9))
+        check0('C3b', 'JS bridge %d µε: v_o (V)' % e, m['vo'], vo * 1e-3)
+    z = complex(6, 8)
+    check('C3b', 'slide 5 source peak |6 + j8| (V)', abs(z), 10)
+    check('C3b', 'slide 5 source phase (deg)', math.degrees(cmath.phase(z)), 53.13)
+    for th in (0, 37, 90, 200, 333):
+        w = js_model('rlAt(%r * Math.PI / 180)' % th)
+        a = math.radians(th)
+        check0('C3b', 'R–L at %d°: v_s = 6 sin ωt + 8 cos ωt (V)' % th, w['vs'], 6 * math.sin(a) + 8 * math.cos(a))
+    hb = car_hand(18, blower=False)
+    js_off = js_model('solveCar(18, { H: true, F: false, E: true })')
+    check('C3b', 'Lab: blower off, JS v_B vs hand (V)', js_off['vB'], hb['vB'])
+    check('C3b', 'Your turn loops (blower off) 6 − 4 + 1', 6 - 4 + 1, 3)
+    yt = const(t, 'YT_IN')
+    check('C3b', 'Your turn i_H = 10·(2/3)/(5/6) (A)', yt * (2 / 3) / (5 / 6), 8)
+    check('C3b', 'Your turn i_E = 10·(1/6)/(5/6) (A)', yt * (1 / 6) / (5 / 6), 2)
+    check('C3b', 'exit 1: 8 − 5 + 1', const(t, 'X1_B') - const(t, 'X1_N') + 1, 4)
+    check('C3b', 'exit 2: i(2 Ω) (A)', 3 * (1 / 2) / (1 / 2 + 1 / 6), 2.25)
+    check('C3b', 'exit 2: i(6 Ω) (A)', 3 * (1 / 6) / (1 / 2 + 1 / 6), 0.75)
+    check('C3b', 'exit 3: v_s·GF·ε/4 (mV)', 5 * 2.1 * 500e-6 / 4 * 1e3, 1.3125)
+    x = const(t, 'E2_VO') / vs
+    check('C3b', 'Experiment 2: exact strain for 2 mV (µε)', x / (0.5 - x) * 1e6, 400.16)
+    check('C3b', 'Experiment 2: estimate 4·v_o/(v_s·GF) (µε)', 4 * 2e-3 / (vs * GF) * 1e6, 400)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
