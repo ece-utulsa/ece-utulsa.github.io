@@ -1,0 +1,18 @@
+{
+ "id": "C3a",
+ "title": "Kirchhoff’s Current Law",
+ "stem": "C3a_Kirchhoffs_Current_Law",
+ "week": 1,
+ "version": "v3.0.0",
+ "shell": "v02",
+ "modules": ["core/c3_models.js", "core/c3_car_view.js"],
+ "released": "not released (draft PR for the Director's early read and the gates, 2026-12-13)",
+ "changelog": [
+  "v3.0.0 — new lecture from spec C3a_Kirchhoffs_Current_Law_v3.0.0_slide_spec.md (supersedes C3 v1.0.0): KCL derived from conservation of charge; a car's 12 V system as the running circuit; n − 1 independent equations; signs with the alternator slider; closed surfaces. Shell v0.2: narration that waits at decision points with branch clips, goal mode, steppers, pre-questions, exit ticket export, Lecture / Lab / Experiments tabs, charge-flow dots."
+ ],
+ "model": [
+  "lumped DC model solved by the circuit core: battery EMF 12 V with internal resistance 0.1 Ω; alternator modelled as a current source I_alt (0–30 A, 18 A with the engine running); cable 0.05 Ω; headlamps 1.5 Ω, blower 6 Ω, ECU 6 Ω; reference node the chassis.",
+  "signs: i_r positive up through the battery, out of + (discharging); KCL entering +, leaving −. Slide 1 node currents are illustrative time functions whose sum is zero by construction.",
+  "charge-flow dots: spacing 150 px·A / |i| (density proportional to current), speed 50 px/s, direction from the solved sign."
+ ]
+}

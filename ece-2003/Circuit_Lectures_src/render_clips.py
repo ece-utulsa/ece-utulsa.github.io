@@ -2,6 +2,7 @@
 """Render the narration clips of one lecture (Cn/notes.json) into Cn/clips/ (one mp3 per note segment).
 
 Usage: python3 render_clips.py C1 [--force] [clip ...]   (no clip names: every clip that is missing)
+Shell v0.2 lectures (C3a, C3b) also list "branches" in notes.json: one clip b_<key>.mp3 per listed wrong answer.
 Voice en-GB-SoniaNeural at rate -4 % (edge-tts; same voice as the Laplace L1-L10 and ECE 3033 narration), then
 ffmpeg to mono 24 kHz 32 kbit/s mp3 with no metadata. This step needs the network and is not byte-reproducible;
 the rendered clips are committed, and build.py only reads them.
@@ -38,8 +39,10 @@ def spoken(text):
 
 def clip_list(lec):
     """Every clip name of the lecture with its spoken text."""
-    notes = json.load(open(os.path.join(HERE, lec, 'notes.json'), encoding='utf-8'))['slides']
-    return {'s%d_%d' % (s + 1, k + 1): spoken(t) for s, seg in enumerate(notes) for k, t in enumerate(seg)}
+    data = json.load(open(os.path.join(HERE, lec, 'notes.json'), encoding='utf-8'))
+    out = {'s%d_%d' % (s + 1, k + 1): spoken(t) for s, seg in enumerate(data['slides']) for k, t in enumerate(seg)}
+    out.update({'b_' + k: spoken(t) for k, t in sorted(data.get('branches', {}).items())})   # shell v0.2 branch clips
+    return out
 
 
 def duration(path):

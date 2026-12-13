@@ -1,0 +1,54 @@
+{
+ "slides": [
+  [],
+  [
+   "① Voltage is energy per unit charge. Carry a charge around this loop: up through the battery's EMF, up through its internal resistance, along the cable, down through the headlamps, and back along the chassis.",
+   "② Watch the potential. The EMF raises it 12 volts. Because the battery is charging, current runs down through r_{b}, so walking up through it we gain another 0.6 volts. The cable drops 0.6, the headlamps drop 12. We arrive back where we started, at zero.",
+   "③ A charge that returns to its starting point has gained no net energy. So the voltages around any closed path add to zero. That is KVL, and it comes from conservation of energy."
+  ],
+  [
+   "① Go from the chassis to node A by two routes. Through the battery: 12 volts plus 0.6 across the internal resistance. Through the headlamps and the cable: 12 volts plus 0.6. Both give 12.6. KVL is the same statement as saying voltage between two nodes doesn't depend on the path.",
+   "② How many loop equations are independent? Branches minus nodes plus one. Seven minus four plus one is four. The four windows will do, and any bigger loop is just their sum.",
+   "③ Three KCL equations plus four KVL equations: seven equations for seven unknown currents. With Ohm's law, the circuit is solved. That count works for every circuit."
+  ],
+  [
+   "① Two resistors in series. KCL at the node between them says they carry the same current. KVL around the loop says the source voltage equals i times the sum of the resistances. Ohm's law gives each voltage. Put them together and you have the voltage divider. Each resistor takes its share in proportion to its resistance.",
+   "② Now in parallel. KVL around each window says all three share one voltage. KCL at the top node says the source current is v times the sum of the conductances. So each branch takes current in proportion to its conductance: the current divider.",
+   "③ That's exactly how the car's 12 amps split among the loads."
+  ],
+  [
+   "① This is how a load cell or a bathroom scale measures force. A strain gauge glued to the metal changes resistance as it stretches. Gauge factor 2, so a strain of 1000 micro-strain raises 350 ohms by just 0.7 ohm.",
+   "② Each side of the bridge is a voltage divider. KVL around the loop through the meter says v_{o} is v_{a} minus v_{b}. When R_{1} R_{4} equals R_{2} R_{3}, both sides divide equally and the meter reads zero. The bridge is balanced.",
+   "③ Stretch the gauge and the balance is broken. Ten volts in, about five millivolts out, proportional to strain. A tiny resistance change becomes a clean, measurable voltage."
+  ],
+  [
+   "① Here the voltages change all the time. The resistor peaks at six volts, the inductor at eight, the source at ten. Six plus eight isn't ten.",
+   "② But watch the readout as the cursor moves. At every instant, the resistor's voltage plus the inductor's voltage equals the source's voltage. The peaks don't add because they don't happen together. KVL holds moment by moment."
+  ],
+  [
+   "① Switch the blower off and one branch disappears. Count again: six branches, four nodes, three independent loops.",
+   "② Then use the current divider for the two remaining loads. Work it before the answer appears."
+  ],
+  [],
+  []
+ ],
+ "branches": {
+  "s1_p06": "Plus 0.6 assumes the battery is discharging. In this car it is charging, as you found with KCL, so current runs down through r_{b} and its top end is plus. Walking up, you meet its minus end first: a rise, so the term is minus 0.6.",
+  "s1_other": "Not yet. Walking up through r_{b}, which end do you meet first? The current runs down through it, so its top end is plus. A rise enters the sum with a minus sign.",
+  "s2_no": "You chose no. Watch the two counters: both routes stop at 12.6 volts. The voltage between two nodes does not depend on the path you take.",
+  "s2_l3": "Three is n minus 1, the number of independent KCL equations. For loops, use branches minus nodes plus one.",
+  "s2_l7": "Seven counts the branches. Independent loops are branches minus nodes plus one.",
+  "s2_lother": "Not yet. Independent loops are branches minus nodes plus one. The car has seven branches and four nodes.",
+  "s4_07": "0.7 is the change in the gauge's resistance, in ohms. The question asks for the meter voltage: use the divider on each side and subtract.",
+  "s4_20": "Twenty millivolts leaves out the divide by four. The small-strain estimate is v_{s} times the gauge factor times the strain, over four.",
+  "s4_10": "Ten millivolts divides by two instead of four. Only one of the four arms changes, so the estimate is v_{s} times the gauge factor times the strain, over four.",
+  "s4_other": "Not yet. Find v_{a} from the divider on the gauge side; v_{b} is 5 volts; v_{o} is their difference. Give it in millivolts.",
+  "s5_14": "Fourteen volts adds the peaks, but they happen at different instants. Read v_{R} and v_{L} at the paused cursor and add those.",
+  "s5_other": "Not yet. Pause the cursor first, then read v_{R} and v_{L} under the drawing and add them, with their signs.",
+  "s6_rev": "That split is reversed: you used the resistance ratio. Current divides in proportion to conductance, so the smaller resistance, the headlamps, takes the larger share.",
+  "s6_other": "Not yet. With the blower open there are six branches and four nodes. The headlamps have two thirds of a siemens and the ECU one sixth; each takes its share of the 10 amps in proportion to its conductance.",
+  "x2_rev": "That split is reversed. Current divides in proportion to conductance, so the 2 ohm branch, with the larger conductance, takes the larger share.",
+  "x3_525": "5.25 millivolts forgets the divide by four. The estimate is v_{s} times the gauge factor times the strain, over four.",
+  "x3_263": "2.63 millivolts divides by two instead of four. Only one arm of the bridge changes."
+ }
+}
