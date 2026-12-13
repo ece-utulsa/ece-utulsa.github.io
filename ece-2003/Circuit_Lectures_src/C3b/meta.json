@@ -1,0 +1,17 @@
+{
+ "id": "C3b",
+ "title": "Kirchhoff’s Voltage Law",
+ "stem": "C3b_Kirchhoffs_Voltage_Law",
+ "week": 1,
+ "version": "v3.0.0",
+ "shell": "shell2",
+ "modules": ["core/car12v.js"],
+ "released": "not released (draft PR for the Director's early read and the gates, 2026-12-13)",
+ "changelog": [
+  "v3.0.0 — new lecture from the C3 pilot (spec C3b_Kirchhoffs_Voltage_Law_v3.0.0_slide_spec.md, mockup approved by the principal 2026-12-13); replaces C3 v1.0.0 for KVL once approved. Opening, 6 slides and a summary: KVL derived from conservation of energy with a potential walk on the car, path independence and b − n + 1 loops, both dividers derived, a strain-gauge Wheatstone bridge, KVL at every instant (R–L), blower switch Your turn and exit ticket; Lab and Experiments pages; lecture shell v0.2.0."
+ ],
+ "model": [
+  "car: the C3a lumped DC model (EMF 12 V, r_b 0.1 Ω, alternator current source 0–30 A, 18 A default; cable 0.05 Ω; loads 1.5, 6, 6 Ω; blower switch on slide 6). KVL sign rule: walking with the loop arrow, − met first (a rise) → −v, + met first (a drop) → +v.",
+  "quarter bridge: v_s = 10 V, R1 = R3 = R4 = 350 Ω, gauge R2 = 350(1 + 2ε) Ω, ε = 0–2000 µε, ideal meter. R–L: v_R = 6 sin ωt, v_L = 8 cos ωt, v_s = 10 sin(ωt + 53.13°) V. Slide 3 example dividers: 12 V across 2 Ω and 4 Ω; 6 A into 0.5, 1, 1.5 S."
+ ]
+}

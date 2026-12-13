@@ -1,0 +1,48 @@
+{
+ "slides": [
+  [],
+  [
+   "① Five branches meet here. Current is the rate at which charge flows, i equals dq by dt. So the charge sitting on this node changes at a rate equal to the sum of the currents entering it.",
+   "② But a node is an ideal connection. It has no size and no capacitance, so it cannot store charge. Its charge is constant, its derivative is zero, and so the sum of the currents is zero. That is Kirchhoff's current law, and it comes straight from conservation of charge.",
+   "③ Notice that nothing here depends on what the branches contain. Resistors, sources, capacitors, transistors: KCL holds at every instant for all of them."
+  ],
+  [
+   "① Here is a car's electrical system. The battery is a 12 volt source with 0.1 ohm internal resistance. The alternator, driven by the engine, behaves like a current source. A cable feeds the fuse box at node B, and three loads return through the chassis.",
+   "Four nodes, seven branches, seven unknown currents. Before we write a single equation: with the engine running, is the battery charging or discharging? Commit to an answer.",
+   "② With the engine off there's only one way it can go. The battery supplies everything."
+  ],
+  [
+   "① Write KCL at node A. Three branches: the battery current i r, which we assume flows up out of the plus terminal, the alternator's 18 amps, and the cable current. Entering plus, leaving minus.",
+   "② At node B the cable current divides among the loads: 8 amps to the headlamps, 2 to the blower, 2 to the ECU. So the cable carries 12 amps.",
+   "③ Back at A: i r is 12 minus 18, minus 6 amps. Look at the green dots. Six amps flow into the plus terminal. The battery is charging."
+  ],
+  [
+   "① Write KCL at all four nodes. Node n1, inside the battery, just says the EMF and the internal resistance carry the same current. Series elements always do, and KCL is why.",
+   "② Now add the four equations. Every branch current enters one node and leaves another, so each term appears once with a plus and once with a minus. They all cancel. Zero equals zero.",
+   "③ So only three of the four are independent. In general, n nodes give n minus 1 independent KCL equations. We drop the reference node, here the chassis. The rest of the unknowns will come from KVL in the next lecture."
+  ],
+  [
+   "① Drag the alternator current from zero. At idle with no alternator output, the battery supplies all 10.4 amps and i r is positive.",
+   "② At 11.43 amps the battery current is exactly zero: the alternator carries the whole load. Above that, i r goes negative and the green dots reverse. The battery is charging.",
+   "③ We never redrew the arrow or rewrote the equation. A negative answer simply means the current flows the other way. That is why you can assume any direction you like."
+  ],
+  [
+   "① Draw a closed surface around the three loads and node B. Add up the KCL equations of every node inside. The currents that stay inside cancel, just as before.",
+   "② Only the currents that cross the surface remain. Twelve amps in through the cable, so twelve amps must come back through the chassis. Charge can't pile up inside any closed region either. You'll use this as the supernode when we reach nodal analysis."
+  ],
+  []
+ ],
+ "branches": {
+  "c3a_s2_dis": "Discharging is the natural guess, because the battery looks like the source. But the alternator is pushing current into node A too. KCL at node A, on the next slide, will decide.",
+  "c3a_s3_p6": "Check the sign. You assumed i r flows up, out of the plus terminal. KCL at A gives i r equals 12 minus 18, and that is negative.",
+  "c3a_s3_30": "You added the two currents. At node A the alternator current enters and the cable current leaves, so they carry opposite signs.",
+  "c3a_s3_12": "Twelve amps is the cable current, not the battery current. Use KCL at node A: i r plus 18 minus 12 equals zero.",
+  "c3a_s5_12": "Twelve amps is the load when the alternator gives 18 amps. As the alternator current falls, the voltage at node B falls and the loads draw less, so the battery current reaches zero a little lower. Watch i r on the strip.",
+  "c3a_s6_p11": "Check the sign. KCL on the surface gives i r equals 14 minus 25, which is negative. A negative battery current flows into the plus terminal: the battery is charging.",
+  "c3a_s6_39": "You added the two currents. The alternator current enters the surface and the load current leaves it, so they carry opposite signs.",
+  "c3a_x1_15": "You added every current. The 4 amps and i x leave the node, so they take minus signs: 3 plus 2 minus 4 plus 6 minus i x equals zero.",
+  "c3a_x1_m7": "i x was defined as leaving the node. With entering plus and leaving minus, i x comes out positive: 7 amps really do leave.",
+  "c3a_x2_6": "Six counts the reference node too. Its equation is the sum of the others, so drop it: n minus 1.",
+  "c3a_x2_4": "b minus n plus 1 counts independent loops. That belongs to KVL in the next lecture. For KCL, use n minus 1."
+ }
+}

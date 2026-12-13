@@ -1,0 +1,17 @@
+{
+ "id": "C3a",
+ "title": "Kirchhoff’s Current Law",
+ "stem": "C3a_Kirchhoffs_Current_Law",
+ "week": 1,
+ "version": "v3.0.0",
+ "shell": "shell2",
+ "modules": ["core/car12v.js"],
+ "released": "not released (draft PR for the Director's early read and the gates, 2026-12-13)",
+ "changelog": [
+  "v3.0.0 — new lecture from the C3 pilot (spec C3a_Kirchhoffs_Current_Law_v3.0.0_slide_spec.md, mockup approved by the principal 2026-12-13); replaces C3 v1.0.0 for KCL once approved. Opening, 6 slides and a summary on the car's 12 V system: KCL derived from conservation of charge, KCL at nodes A and B, n − 1 independent equations, sign of the battery current with the alternator slider (goal mode), closed surfaces; Lab and Experiments pages; lecture shell v0.2.0."
+ ],
+ "model": [
+  "lumped DC model of a car's 12 V system solved by the circuit core (MNA): battery EMF 12 V with r_b = 0.1 Ω, alternator as an ideal current source I_alt = 0–30 A (18 A engine running), cable 0.05 Ω, headlamps 1.5 Ω, blower 6 Ω, ECU 6 Ω; reference node: chassis. i_r positive up through the battery, out of + (discharging). KCL: entering +, leaving −.",
+  "slide 1: generic node with five branches (2, 1.5, 2.5, 4, 3 A; values swing slowly at cue 3 with i4 set by KCL)."
+ ]
+}
