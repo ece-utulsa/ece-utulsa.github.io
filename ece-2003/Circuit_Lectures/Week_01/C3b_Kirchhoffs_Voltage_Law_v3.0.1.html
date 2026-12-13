@@ -2,10 +2,10 @@
 <!--
   C3b · Kirchhoff’s Voltage Law (ECE 2003 Circuit Analysis Lectures)
   Version: v3.0.1
-  Released: demo release v3.0.0 on 2026-12-13 (before the gates); v3.0.1 Start screen layout on the user’s request, 2026-12-13
+  Released: demo release v3.0.0 on 2026-12-13 (before the gates); v3.0.1 Start screen layout and larger cue text and board on the user’s request, 2026-12-13
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
   Built from ece-2003/Circuit_Lectures_src/ with build.py: lecture shell v0.2.1, circuit core v0.1.0, c3_models.js module v0.1.0, c3_car_view.js module v0.1.0.
-  Changelog: v3.0.1 — Start screen: the three “Before you start” questions move into the main panel under the objectives and “How this lecture works” (side by side), and those two headings are larger with a rule under them; the questions no longer carry the wrong “From the last slide:” label. Shell 0.2.1. No slide, model or narration change.
+  Changelog: v3.0.1 — Start screen: the three “Before you start” questions move into the main panel under the objectives and “How this lecture works” (side by side), and those two headings are larger with a rule under them; the questions no longer carry the wrong “From the last slide:” label. On every slide the narration cue text is larger (15.5 px, dark ink) and the board on the right is more prominent (20 px heading with a rule, 15.5 px text, larger equations, bold step numbers, larger law box). Shell 0.2.1. No slide content, model or narration change.
   Changelog: v3.0.0 — new lecture from spec C3b_Kirchhoffs_Voltage_Law_v3.0.0_slide_spec.md (with C3a, supersedes C3 v1.0.0): KVL derived from conservation of energy on the C3a car; path independence and b − n + 1 loops; both dividers derived; a strain-gauge Wheatstone bridge; KVL at every instant on an R–L pair. Shell v0.2 as C3a.
   Model: car: the C3a lumped DC model unchanged (EMF 12 V, r_b 0.1 Ω, alternator current source 18 A, cable 0.05 Ω, loads 1.5, 6, 6 Ω) with a blower switch on slide 6.
   Model: KVL sign rule: walking with the loop arrow, a voltage whose − is met first (a rise) enters with −, one whose + is met first (a drop) with +.
@@ -17,7 +17,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gNq7RghwQAMs+j/1TBeEKaH1RfWcmTaDEoPDby3bZsA='; style-src 'sha256-wJmsmX4zK04JeXRejKzhjtE69a3lbdlwPh78/P1EhM8='; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WUHtvvYekFIIJPGiMBrS1Tv4l9W0RB/fKAVzPuPDR7o='; style-src 'sha256-BzdtfLHZC7j42lwaaWtmVtu626SSAXeTgUV/JFTjqDk='; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="version" content="v3.0.1">
 <title>C3b · Kirchhoff’s Voltage Law v3.0.1</title>
@@ -102,15 +102,24 @@ header h1 { font-size: 18px; margin: 0; font-weight: 700; white-space: nowrap; }
 .cueBtn[aria-pressed=true] { background: var(--ink); color: #fff; }
 #narrStatus { font-size: 13px; color: var(--muted); }
 #narrStatus.warn { color: var(--err); font-weight: 600; }
-#noteText { margin-top: 4px; font-size: 13.5px; line-height: 1.36; }
+#noteText { margin-top: 4px; font-size: 15.5px; line-height: 1.38; color: var(--ink); }
 #noteText p { margin: 0 0 2px; padding: 0 4px; border-radius: 3px; }
-#noteText .mark { font-weight: 700; margin-right: 4px; }
+#noteText .mark { font-weight: 700; margin-right: 4px; color: var(--volt); }
 .seg-on { background: #fff3c4; }
 .seg-wait { color: var(--muted); font-style: italic; }
 
 /* ═══ BOARD ═══ equations and tables, revealed by watch cue; student step and hand-off at the foot */
-#board { overflow: hidden; gap: 5px; padding: 8px 12px; }
-#board h2 { font-size: 17px; margin: 0; }
+#board { overflow: hidden; gap: 6px; padding: 8px 12px; font-size: 15.5px; }
+#board h2 { font-size: 20px; margin: 0; color: var(--volt); border-bottom: 3px solid var(--volt); padding-bottom: 3px; }
+#board math { font-size: 1.12em; }
+body.boardXL #board { font-size: 17px; gap: 7px; }
+body.boardXL #board h2 { font-size: 21px; }
+body.boardXL #board math { font-size: 1.15em; }
+body.boardXL .law { font-size: 18px; }
+body.boardDense #board { font-size: 14.5px; gap: 5px; }
+body.boardDense #board h2 { font-size: 18px; }
+body.boardDense #board math { font-size: 1.06em; }
+body.boardDense .law { font-size: 15px; padding: 3px 8px; }
 .from { font-size: 13px; color: var(--muted); margin: 0; }
 .from::before { content: "From the last slide: "; font-weight: 600; }
 .bitem { margin: 0; }
@@ -119,9 +128,10 @@ header h1 { font-size: 18px; margin: 0; font-weight: 700; white-space: nowrap; }
 @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .bline { margin: 0; }
 .bline math { display: inline-block; }
-.law { background: #fff; border-left: 4px solid var(--volt); padding: 3px 8px; border-radius: 0 var(--radius) var(--radius) 0; font-weight: 600; }
+.law { background: #fff; border-left: 5px solid var(--volt); padding: 5px 9px; font-size: 16.5px; border-radius: 0 var(--radius) var(--radius) 0; font-weight: 600; }
 .steps { margin: 0; padding-left: 20px; }
-.steps li { margin: 1px 0; }
+.steps li { margin: 2px 0; }
+.steps li::marker { font-weight: 700; color: var(--volt); }
 .steps li.hide { display: none; }
 .stepbar { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
 table.bt { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; background: #fff; }
@@ -938,6 +948,7 @@ function dotKey() {
         CHECKS · EXIT TICKET · SCREENS · BOOT
 */
 /* ═══ CONSTANTS ═══ */
+const BOARD_SIZES = ['boardXL', '', 'boardDense'];   /* body class per board text size, largest first: 17 px, 15.5 px, 14.5 px */
 const SHELL_VERSION = '0.2.1';
 const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
 const CUE_MARKS = '①②③④⑤⑥';              /* a segment that starts with one of these is a numbered watch cue */
@@ -1137,6 +1148,7 @@ function ringCue(k) {
 
 /* ═══ ANIMATION ═══ one requestAnimationFrame loop; a pause control; respects prefers-reduced-motion (V-5) */
 const anim = { fns: [], paused: false, raf: 0, last: 0 };
+let boardSize = 1;   /* index into BOARD_SIZES for the current screen */
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 /** Is motion allowed right now? */
 function motionOK() { return !reducedMotion.matches && !anim.paused; }
@@ -1659,7 +1671,26 @@ function render(k) {
     if (s.handoff) board.appendChild(h('p', { 'class': 'handoff' }, [s.handoff]));
   }
   setBeat(0, null);
+  fitBoard();
   syncLoop();
+}
+
+/** Set the board text size: index into BOARD_SIZES. */
+function setBoardSize(k) { BOARD_SIZES.forEach(function (c) { if (c) document.body.classList.remove(c); }); if (BOARD_SIZES[k]) document.body.classList.add(BOARD_SIZES[k]); boardSize = k; }
+
+/** Does the board's content fit its zone? */
+function boardFits() { const b = document.getElementById('board'); return b.scrollHeight <= b.clientHeight + 1; }
+
+/** Content added after the screen opened (an answer, a revealed box) that would not fit steps the board text down a size. */
+function keepBoardFit() { while (!boardFits() && boardSize < BOARD_SIZES.length - 1) setBoardSize(boardSize + 1); }
+
+/** Board text size: the largest size at which the screen's board fits with every item revealed, chosen once per screen so it does not change mid-slide. */
+function fitBoard() {
+  const hid = [...document.getElementById('board').querySelectorAll('.hide')];
+  hid.forEach(function (e) { e.classList.remove('hide'); });
+  let k = 0; setBoardSize(k);
+  while (!boardFits() && k < BOARD_SIZES.length - 1) setBoardSize(++k);
+  hid.forEach(function (e) { e.classList.add('hide'); });
 }
 
 /** Start screen: objectives (L-1) and how the lecture works, prominent; under them the pre-questions (answers stay in the page). */
@@ -1728,6 +1759,7 @@ function renderTab(which) {
   const B = makeBoard(board, screen);
   const view = (which === 'lab' ? LECTURE.lab : LECTURE.experiments)(st, B) || {};
   cueTargets = view.cues || {};
+  fitBoard();
   syncLoop();
 }
 
@@ -1748,6 +1780,8 @@ function startLecture() {
   document.getElementById('pause').addEventListener('click', function () { anim.paused = !anim.paused; syncLoop(); });
   document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { showPage(t.dataset.page); }); });
   reducedMotion.addEventListener('change', function () { showPage(page); });
+  window.addEventListener('resize', fitBoard);
+  new MutationObserver(keepBoardFit).observe(document.getElementById('board'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
   document.addEventListener('keydown', function (e) {
     if (page !== 'lec' || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
     if (e.key === 'PageDown' && current < screens().length - 1) render(current + 1);

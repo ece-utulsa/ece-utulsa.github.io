@@ -12,6 +12,7 @@
         CHECKS · EXIT TICKET · SCREENS · BOOT
 */
 /* ═══ CONSTANTS ═══ */
+const BOARD_SIZES = ['boardXL', '', 'boardDense'];   /* body class per board text size, largest first: 17 px, 15.5 px, 14.5 px */
 const SHELL_VERSION = '0.2.1';
 const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
 const CUE_MARKS = '①②③④⑤⑥';              /* a segment that starts with one of these is a numbered watch cue */
@@ -211,6 +212,7 @@ function ringCue(k) {
 
 /* ═══ ANIMATION ═══ one requestAnimationFrame loop; a pause control; respects prefers-reduced-motion (V-5) */
 const anim = { fns: [], paused: false, raf: 0, last: 0 };
+let boardSize = 1;   /* index into BOARD_SIZES for the current screen */
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 /** Is motion allowed right now? */
 function motionOK() { return !reducedMotion.matches && !anim.paused; }
@@ -733,7 +735,26 @@ function render(k) {
     if (s.handoff) board.appendChild(h('p', { 'class': 'handoff' }, [s.handoff]));
   }
   setBeat(0, null);
+  fitBoard();
   syncLoop();
+}
+
+/** Set the board text size: index into BOARD_SIZES. */
+function setBoardSize(k) { BOARD_SIZES.forEach(function (c) { if (c) document.body.classList.remove(c); }); if (BOARD_SIZES[k]) document.body.classList.add(BOARD_SIZES[k]); boardSize = k; }
+
+/** Does the board's content fit its zone? */
+function boardFits() { const b = document.getElementById('board'); return b.scrollHeight <= b.clientHeight + 1; }
+
+/** Content added after the screen opened (an answer, a revealed box) that would not fit steps the board text down a size. */
+function keepBoardFit() { while (!boardFits() && boardSize < BOARD_SIZES.length - 1) setBoardSize(boardSize + 1); }
+
+/** Board text size: the largest size at which the screen's board fits with every item revealed, chosen once per screen so it does not change mid-slide. */
+function fitBoard() {
+  const hid = [...document.getElementById('board').querySelectorAll('.hide')];
+  hid.forEach(function (e) { e.classList.remove('hide'); });
+  let k = 0; setBoardSize(k);
+  while (!boardFits() && k < BOARD_SIZES.length - 1) setBoardSize(++k);
+  hid.forEach(function (e) { e.classList.add('hide'); });
 }
 
 /** Start screen: objectives (L-1) and how the lecture works, prominent; under them the pre-questions (answers stay in the page). */
@@ -802,6 +823,7 @@ function renderTab(which) {
   const B = makeBoard(board, screen);
   const view = (which === 'lab' ? LECTURE.lab : LECTURE.experiments)(st, B) || {};
   cueTargets = view.cues || {};
+  fitBoard();
   syncLoop();
 }
 
@@ -822,6 +844,8 @@ function startLecture() {
   document.getElementById('pause').addEventListener('click', function () { anim.paused = !anim.paused; syncLoop(); });
   document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { showPage(t.dataset.page); }); });
   reducedMotion.addEventListener('change', function () { showPage(page); });
+  window.addEventListener('resize', fitBoard);
+  new MutationObserver(keepBoardFit).observe(document.getElementById('board'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
   document.addEventListener('keydown', function (e) {
     if (page !== 'lec' || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
     if (e.key === 'PageDown' && current < screens().length - 1) render(current + 1);

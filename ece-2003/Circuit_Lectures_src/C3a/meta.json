@@ -9,9 +9,9 @@
   "core/c3_models.js",
   "core/c3_car_view.js"
  ],
- "released": "demo release v3.0.0 on 2026-12-13 (before the gates); v3.0.1 Start screen layout on the user’s request, 2026-12-13",
+ "released": "demo release v3.0.0 on 2026-12-13 (before the gates); v3.0.1 Start screen layout and larger cue text and board on the user’s request, 2026-12-13",
  "changelog": [
-  "v3.0.1 — Start screen: the three “Before you start” questions move into the main panel under the objectives and “How this lecture works” (side by side), and those two headings are larger with a rule under them; the questions no longer carry the wrong “From the last slide:” label. Shell 0.2.1. No slide, model or narration change.",
+  "v3.0.1 — Start screen: the three “Before you start” questions move into the main panel under the objectives and “How this lecture works” (side by side), and those two headings are larger with a rule under them; the questions no longer carry the wrong “From the last slide:” label. On every slide the narration cue text is larger (15.5 px, dark ink) and the board on the right is more prominent (20 px heading with a rule, 15.5 px text, larger equations, bold step numbers, larger law box). Shell 0.2.1. No slide content, model or narration change.",
   "v3.0.0 — new lecture from spec C3a_Kirchhoffs_Current_Law_v3.0.0_slide_spec.md (supersedes C3 v1.0.0): KCL derived from conservation of charge; a car's 12 V system as the running circuit; n − 1 independent equations; signs with the alternator slider; closed surfaces. Shell v0.2: narration that waits at decision points with branch clips, goal mode, steppers, pre-questions, exit ticket export, Lecture / Lab / Experiments tabs, charge-flow dots."
  ],
  "model": [

@@ -1,6 +1,6 @@
 // Overlap gate for shell v0.2 lectures (C3a, C3b): on every screen, after every beat, at both ends of every slider in the
 // readout strip, and in every Lab / Experiments drawing, no two visible SVG labels may overlap and none may fall outside
-// the drawing. At 1366×768 the page must not scroll; at 125 % zoom (CSS 1093×614) the shell's narrow layout stacks the
+// the drawing, and no zone (board, panel, narration) may cut off its content. At 1366×768 the page must not scroll; at 125 % zoom (CSS 1093×614) the shell's narrow layout stacks the
 // zones and may scroll vertically (same rule as shell v0.1) but never sideways.
 // Label boxes are ink boxes: each run's em box narrowed to the glyphs' measured ascent and descent (canvas measureText),
 // so two lines of text set close together do not count as overlapping unless their glyphs do.
@@ -15,6 +15,8 @@ const MAX_BEATS = 6;              /* beats per screen walked (no slide has more 
 function inPage(c) {
   const EDGE_TOL = c.edge, MIN_OVERLAP_PX2 = c.min, ctx = document.createElement('canvas').getContext('2d');
   const out = [], svg = document.getElementById('fig');
+  /* zones that hide overflow must not cut off their content (board, panel, narration) */
+  ['board', 'panel', 'narr'].forEach(id => { const z = document.getElementById(id); if (z && z.offsetParent && z.scrollHeight > z.clientHeight + 1) out.push('clipped: #' + id + ' (' + z.scrollHeight + ' > ' + z.clientHeight + ')'); });
   if (!svg || svg.hasAttribute('hidden')) return out;
   const el = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, m = svg.getScreenCTM();
   /* the drawing is the viewBox mapped to the screen, cut to the element (the element may be letterboxed wider) */
