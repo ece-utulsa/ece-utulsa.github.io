@@ -1,4 +1,4 @@
-/* ═══ LECTURE SHELL STYLES ═══ (shell v0.2.0; light theme, standard V-1; fixed zones, rule 17)
+/* ═══ LECTURE SHELL STYLES ═══ (shell v0.2.1; light theme, standard V-1; fixed zones, rule 17)
    TOC: TOKENS · PAGE GRID · HEADER · STAGE · STRIP · NARRATION · BOARD · CHECKS · SCHEMATIC · FLOW · CUES · FOOTER · NARROW */
 /* ═══ TOKENS ═══ colour meanings are fixed across the series (V-3); every text colour ≥ 4.5:1 on --bg and --panel */
 :root {
@@ -136,6 +136,12 @@ table.bt tr.lit td { background: #fff3c4; }
 .exitQ { margin-bottom: 3px; }
 .panelGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
 .panelGrid h3 { margin: 0 0 4px; font-size: 15px; }
+.panelGrid h3.startHead { font-size: 18px; color: var(--ink); border-bottom: 3px solid var(--volt); padding-bottom: 3px; margin-bottom: 6px; }
+.preHead { margin: 10px 0 2px; font-size: 15px; }
+.preNote { margin: 0 0 4px; font-size: 13.5px; }
+.preGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.preGrid .pre { margin: 0; }
+.where { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
 .panelGrid ul { margin: 0; padding-left: 18px; }
 .mis { border-left: 4px solid var(--volt); background: var(--panel); padding: 4px 10px; border-radius: 0 var(--radius) var(--radius) 0; }
 .eqList { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; }

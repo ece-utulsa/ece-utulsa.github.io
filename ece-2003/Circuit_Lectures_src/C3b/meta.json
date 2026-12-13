@@ -3,11 +3,15 @@
  "title": "Kirchhoff’s Voltage Law",
  "stem": "C3b_Kirchhoffs_Voltage_Law",
  "week": 1,
- "version": "v3.0.0",
+ "version": "v3.0.1",
  "shell": "v02",
- "modules": ["core/c3_models.js", "core/c3_car_view.js"],
- "released": "not released (draft PR for the Director's early read and the gates, 2026-12-13)",
+ "modules": [
+  "core/c3_models.js",
+  "core/c3_car_view.js"
+ ],
+ "released": "demo release v3.0.0 on 2026-12-13 (before the gates); v3.0.1 Start screen layout on the user’s request, 2026-12-13",
  "changelog": [
+  "v3.0.1 — Start screen: the three “Before you start” questions move into the main panel under the objectives and “How this lecture works” (side by side), and those two headings are larger with a rule under them; the questions no longer carry the wrong “From the last slide:” label. Shell 0.2.1. No slide, model or narration change.",
   "v3.0.0 — new lecture from spec C3b_Kirchhoffs_Voltage_Law_v3.0.0_slide_spec.md (with C3a, supersedes C3 v1.0.0): KVL derived from conservation of energy on the C3a car; path independence and b − n + 1 loops; both dividers derived; a strain-gauge Wheatstone bridge; KVL at every instant on an R–L pair. Shell v0.2 as C3a."
  ],
  "model": [

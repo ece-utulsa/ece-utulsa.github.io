@@ -12,7 +12,7 @@
         CHECKS · EXIT TICKET · SCREENS · BOOT
 */
 /* ═══ CONSTANTS ═══ */
-const SHELL_VERSION = '0.2.0';
+const SHELL_VERSION = '0.2.1';
 const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
 const CUE_MARKS = '①②③④⑤⑥';              /* a segment that starts with one of these is a numbered watch cue */
 const RING_PAD = 6;                       /* px around a ringed SVG target */
@@ -736,23 +736,25 @@ function render(k) {
   syncLoop();
 }
 
-/** Start screen: objectives (L-1), the misconception, pre-questions (answers stay in the page). */
+/** Start screen: objectives (L-1) and how the lecture works, prominent; under them the pre-questions (answers stay in the page). */
 function renderStart(st, board) {
   const p = st.panel(), S = LECTURE.start;
   p.appendChild(h('div', { 'class': 'panelGrid' }, [
-    h('div', {}, [h('h3', { text: 'By the end of this lecture you will be able to' }), h('ul', {}, S.objectives.map(function (o) { return h('li', {}, [o]); })),
+    h('div', {}, [h('h3', { 'class': 'startHead', text: 'By the end of this lecture you will be able to' }), h('ul', {}, S.objectives.map(function (o) { return h('li', {}, [o]); })),
       h('p', { 'class': 'mis' }, ['The mistake to watch for: ' + S.misconception])]),
-    h('div', {}, [h('h3', { text: 'How this lecture works' }), h('ul', {}, S.how.map(function (o) { return h('li', {}, [o]); }))])]));
-  if (S.model) st.caption(S.model);
-  board.appendChild(h('h2', {}, ['Before you start']));
-  board.appendChild(h('p', {}, ['Answer these in a sentence or a number. Nobody sees them; you will meet each one again in the lecture.']));
-  S.pre.forEach(function (q, k) {
+    h('div', {}, [h('h3', { 'class': 'startHead', text: 'How this lecture works' }), h('ul', {}, S.how.map(function (o) { return h('li', {}, [o]); }))])]));
+  p.appendChild(h('h3', { 'class': 'preHead', text: 'Before you start' }));
+  p.appendChild(h('p', { 'class': 'preNote' }, ['Answer these in a sentence or a number. Nobody sees them; you will meet each one again in the lecture.']));
+  p.appendChild(h('div', { 'class': 'preGrid' }, S.pre.map(function (q, k) {
     if (!preAnswers[k]) preAnswers[k] = { q: q.q, value: '' };
     const ta = h('textarea', { 'aria-label': 'Your answer to pre-question ' + (k + 1) });
     ta.value = preAnswers[k].value;
     ta.addEventListener('input', function () { preAnswers[k].value = ta.value; });
-    board.appendChild(h('div', { 'class': 'box pre' }, [h('h4', { text: 'Question ' + (k + 1) }), h('p', {}, [q.q]), ta, h('p', { 'class': 'from' }, [q.where])]));
-  });
+    return h('div', { 'class': 'box pre' }, [h('h4', { text: 'Question ' + (k + 1) }), h('p', {}, [q.q]), ta, h('p', { 'class': 'where' }, [q.where])]);
+  })));
+  if (S.model) st.caption(S.model);
+  board.appendChild(h('h2', {}, ['Start here']));
+  board.appendChild(h('p', {}, ['Read what this lecture will let you do and how it works, then answer the three questions under them, on the left.']));
   board.appendChild(h('p', { 'class': 'handoff' }, [S.handoff]));
 }
 
