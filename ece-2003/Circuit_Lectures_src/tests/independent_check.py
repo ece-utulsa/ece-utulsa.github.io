@@ -256,14 +256,6 @@ def c7():
     check('C7', 'Exit 1: |Z_L| (Ω)', 2 * math.pi * 2000 * 0.005, written_answer(t, '5 mH inductor'))
 
 
-def js_model(expr):
-    """Evaluate expr (JSON-serialisable) with the shipped circuit core and C3 models loaded, in node."""
-    code = ("const fs=require('fs'),vm=require('vm');const c={};vm.createContext(c);"
-            "for(const f of ['core/circuit_core.js','core/c3_models.js'])vm.runInContext(fs.readFileSync(%r+'/'+f,'utf8'),c);"
-            "process.stdout.write(JSON.stringify(vm.runInContext(%r,c)));") % (HERE, expr)
-    return json.loads(subprocess.check_output(['node', '-e', code]))
-
-
 def js_c3a(expr):
     """Evaluate expr with the circuit core, the KCL kit and the C3a lecture source loaded (constants and pure functions only)."""
     code = ("const fs=require('fs'),vm=require('vm');const c={};vm.createContext(c);"
@@ -280,17 +272,6 @@ def ladder_hand(vs, r1, r2, r3, r4):
     va = i1 * rp                                    # V, node A
     i2, i3 = va / r2, va / r34                      # A, current divider
     return {'s': i1, '1': i1, '2': i2, '3': i3, '4': i3, 'vA': va, 'vB': i3 * r4}
-
-
-def car_hand(ialt, blower=True):
-    """Car node voltages and branch currents by hand nodal analysis at node A (the loads form one conductance)."""
-    emf, rb, rc, rh, rf, re_ = 12.0, 0.1, 0.05, 1.5, 6.0, 6.0
-    gl = 1 / rh + (1 / rf if blower else 0) + 1 / re_          # S, load group
-    rbranch = rc + 1 / gl                                       # Ω, cable plus load group
-    va = (emf / rb + ialt) / (1 / rb + 1 / rbranch)             # KCL at A: (emf − vA)/rb + I = vA/rbranch
-    ic = va / rbranch
-    vb = ic / gl
-    return {'vA': va, 'vB': vb, 'ir': (emf - va) / rb, 'ic': ic, 'iH': vb / rh, 'iF': vb / rf if blower else 0.0, 'iE': vb / re_}
 
 
 def c3a():
@@ -366,52 +347,56 @@ def c3a():
     check('C3a', 'Experiment 2: R3 + R4 = 3 Ω gives i2 = i3', e2['2'], e2['3'])
 
 
+def js_kit(expr):
+    """Evaluate expr with the circuit core and the KCL kit loaded (the solver C3b v3.3.0 uses), in node."""
+    code = ("const fs=require('fs'),vm=require('vm');const c={};vm.createContext(c);"
+            "for(const f of ['core/circuit_core.js','core/kcl_kit.js'])vm.runInContext(fs.readFileSync(%r+'/'+f,'utf8'),c);"
+            "process.stdout.write(JSON.stringify(vm.runInContext(%r,c)));") % (HERE, expr)
+    return json.loads(subprocess.check_output(['node', '-e', code]))
+
+
 def c3b():
-    """C3b: loop sums, path independence, loop counts, dividers, bridge table, R–L, Your turn, exit, Experiment 2."""
+    """C3b v3.3.0: element and node voltages, every loop sum, b − n + 1, slide 1 loop, exit ticket and Experiments."""
     t = src('C3b')
-    h = car_hand(18)
-    loop = [-(12 - 0), -(h['vA'] - 12), h['vA'] - h['vB'], h['vB']]       # EMF, r_b, cable, headlamps: V(from) − V(to)
-    for name, got, want in zip(('EMF', 'r_b', 'cable', 'headlamps'), loop, (-12, -0.6, 0.6, 12)):
-        check('C3b', 'slide 1 loop term %s (V)' % name, got, want)
-    ROWS.append(('C3b', 'slide 1 loop sum (V)', sum(loop), 0.0, abs(sum(loop)) < 1e-9))
-    check('C3b', 'slide 2 battery path v_A = 12 − (0.1)(−6) (V)', 12 - 0.1 * h['ir'], 12.6)
-    check('C3b', 'slide 2 load path v_A = 12.0 + (0.05)(12) (V)', h['vB'] + 0.05 * h['ic'], 12.6)
-    check('C3b', 'slide 2 loops b − n + 1', 7 - 4 + 1, 4)
-    check('C3b', 'slide 3 series: v1 = v_A·0.05/1.05 (V)', h['vA'] * 0.05 / 1.05, 0.6)
-    check('C3b', 'slide 3 series: v2 = v_A·1/1.05 (V)', h['vA'] / 1.05, 12.0)
-    for name, g, want in (('headlamps', 2 / 3, 8), ('blower', 1 / 6, 2), ('ECU', 1 / 6, 2)):
-        check('C3b', 'slide 3 current divider %s (A)' % name, 12 * g / 1.0, want)
-    vs, R, GF = 10.0, 350.0, 2.0
-    js = js_model('[0, 500e-6, 1000e-6, 2000e-6].map(function (e) { return solveBridge(e); })')
-    for (e, r2w, vaw, vow, apw), m in zip([(0, 350.000, 5.000000, 0.0, 0.0), (500, 350.350, 5.002499, 2.499, 2.5),
-                                           (1000, 350.700, 5.004995, 4.995, 5.0), (2000, 351.400, 5.009980, 9.980, 10.0)], js):
-        r2 = R * (1 + GF * e * 1e-6)
-        va = vs * r2 / (R + r2)
-        vo = (va - vs / 2) * 1e3
-        for name, got, want, dec in (('R2', r2, r2w, 3), ('v_a', va, vaw, 6), ('v_o exact (mV)', vo, vow, 3), ('estimate (mV)', vs * GF * e * 1e-6 / 4 * 1e3, apw, 1)):
-            ROWS.append(('C3b', 'spec bridge %d µε: %s' % (e, name), got, want, abs(round(got, dec) - want) < 0.5 * 10 ** -dec + 1e-9))
-        check0('C3b', 'JS bridge %d µε: v_o (V)' % e, m['vo'], vo * 1e-3)
-    z = complex(6, 8)
-    check('C3b', 'slide 5 source peak |6 + j8| (V)', abs(z), 10)
-    check('C3b', 'slide 5 source phase (deg)', math.degrees(cmath.phase(z)), 53.13)
-    for th in (0, 37, 90, 200, 333):
-        w = js_model('rlAt(%r * Math.PI / 180)' % th)
-        a = math.radians(th)
-        check0('C3b', 'R–L at %d°: v_s = 6 sin ωt + 8 cos ωt (V)' % th, w['vs'], 6 * math.sin(a) + 8 * math.cos(a))
-    hb = car_hand(18, blower=False)
-    js_off = js_model('solveCar(18, { H: true, F: false, E: true })')
-    check('C3b', 'Lab: blower off, JS v_B vs hand (V)', js_off['vB'], hb['vB'])
-    check('C3b', 'Your turn loops (blower off) 6 − 4 + 1', 6 - 4 + 1, 3)
-    yt = const(t, 'YT_IN')
-    check('C3b', 'Your turn i_H = 10·(2/3)/(5/6) (A)', yt * (2 / 3) / (5 / 6), 8)
-    check('C3b', 'Your turn i_E = 10·(1/6)/(5/6) (A)', yt * (1 / 6) / (5 / 6), 2)
-    check('C3b', 'exit 1: 8 − 5 + 1', const(t, 'X1_B') - const(t, 'X1_N') + 1, 4)
-    check('C3b', 'exit 2: i(2 Ω) (A)', 3 * (1 / 2) / (1 / 2 + 1 / 6), 2.25)
-    check('C3b', 'exit 2: i(6 Ω) (A)', 3 * (1 / 6) / (1 / 2 + 1 / 6), 0.75)
-    check('C3b', 'exit 3: v_s·GF·ε/4 (mV)', 5 * 2.1 * 500e-6 / 4 * 1e3, 1.3125)
-    x = const(t, 'E2_VO') / vs
-    check('C3b', 'Experiment 2: exact strain for 2 mV (µε)', x / (0.5 - x) * 1e6, 400.16)
-    check('C3b', 'Experiment 2: estimate 4·v_o/(v_s·GF) (µε)', 4 * 2e-3 / (vs * GF) * 1e6, 400)
+    v0 = {k: float(x) for k, x in re.findall(r"(\w+): (-?[0-9.]+)", re.search(r'const V0 = \{([^}]*)\}', t).group(1))}
+    lab = {k: float(x) for k, x in re.findall(r"(\w+): (-?[0-9.]+)", re.search(r'const LAB_DEF = \{([^}]*)\}', t).group(1))}
+    h = ladder_hand(lab['V'], lab['R1'], lab['R2'], lab['R3'], lab['R4'])
+    for name, got, want in (('i1', h['1'], 3), ('i2', h['2'], 2), ('i3', h['3'], 1)):
+        check('C3b', 'slide 2 current %s (A)' % name, got, want)
+    vr = {1: h['1'] * lab['R1'], 2: h['2'] * lab['R2'], 3: h['3'] * lab['R3'], 4: h['4'] * lab['R4']}
+    for k, want in zip((1, 2, 3, 4), (6, 6, 4, 2)):
+        check('C3b', 'slide 2 v_R%d = i R (V)' % k, vr[k], want)
+    for k, got in (('1', lab['V']), ('A', h['vA']), ('B', h['vB'])):
+        check('C3b', 'node voltage v_%s: hand vs the drawn V0 (V)' % k, got, v0[k])
+    js = js_kit('solveLadder({VS:12,R1:2,R2:3,R3:4,R4:2}).V')
+    for k in ('1', 'A', 'B'):
+        check('C3b', 'node voltage v_%s: circuit core vs hand (V)' % k, js[k], {'1': 12, 'A': h['vA'], 'B': h['vB']}[k])
+    for name, terms in (('loop 1: −12 + 6 + 6', (-lab['V'], vr[1], vr[2])), ('loop 2: −6 + 4 + 2', (-vr[2], vr[3], vr[4])),
+                        ('outer: −12 + 6 + 4 + 2', (-lab['V'], vr[1], vr[3], vr[4]))):
+        check0('C3b', 'slide 3 KVL %s (V)' % name, sum(terms), 0)
+    check('C3b', 'slide 3 independent loops b − n + 1 = 5 − 4 + 1', 5 - 4 + 1, 2)
+    check('C3b', 'slide 4 flipped R2: v_R2 = 6 − 12 (V)', vr[1] - lab['V'], -6)
+    check('C3b', 'slide 4 v_R3 = v_A − v_B (V)', h['vA'] - h['vB'], 4)
+    w1 = [9, -7, 3, -5]
+    check0('C3b', 'slide 1 loop −9 + 7 − 3 + 5 (V)', -w1[0] - w1[1] - w1[2] - w1[3], 0)
+    lv = [0]
+    for dv in w1:
+        lv.append(lv[-1] + dv)
+    for k, want in enumerate((0, 9, 2, 5, 0)):
+        check0('C3b', 'slide 1 potential level %d (V)' % k, lv[k], want)
+    e1 = ladder_hand(24, lab['R1'], lab['R2'], lab['R3'], lab['R4'])
+    for name, got, want in (('v_R1', e1['1'] * 2, 12), ('v_R2', e1['2'] * 3, 12), ('v_R3', e1['3'] * 4, 8), ('v_R4', e1['4'] * 2, 4),
+                            ('v_A', e1['vA'], 12), ('v_B', e1['vB'], 4)):
+        check('C3b', 'Experiment 1 at 24 V: %s (V)' % name, got, want)
+    e2 = ladder_hand(12, 2, 3, 3, 3)
+    for name, got, want in (('v_R3', e2['3'] * 3, 3), ('v_R4', e2['4'] * 3, 3), ('v_R2', e2['2'] * 3, 6)):
+        check('C3b', 'Experiment 2 R3 = R4 = 3 Ω: %s (V)' % name, got, want)
+    check('C3b', 'Experiment 3 flipped v_R2 (V)', -vr[2], -6)
+    check('C3b', 'Experiment 3 flipped v_R3 (V)', -vr[3], -4)
+    check0('C3b', 'Experiment 4: +v_R2 − v_R4 − v_R3 (V)', vr[2] - vr[4] - vr[3], 0)
+    check('C3b', 'exit 1: 10 + 4 − 3 − 5 (V, a drop)', 10 + 4 - 3 - 5, 6)
+    check('C3b', 'exit 2: 9 − 6 + 1', 9 - 6 + 1, 4)
+    check('C3b', 'exit 3: top above bottom by (V)', -(-4), 4)
 
 
 def main():
