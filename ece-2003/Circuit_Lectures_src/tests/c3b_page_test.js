@@ -13,6 +13,7 @@ const OVERLAP_PX = 2;                     /* px: label boxes may touch sideways 
 const OVERLAP_FRAC = 0.35;                /* and overlap up and down by this fraction of the smaller box (a text box includes
                                              room above and below the letters, so stacked labels' boxes overlap without touching) */
 const SWEEP = 150;                        /* random lab settings */
+const SHOWN_TOL = 0.0051;                 /* V: shown to 2 decimals, so within half a hundredth (a value exactly on .xx5 may round either way) */
 const fails = [];
 let checks = 0;
 /** Record one check. */
@@ -61,8 +62,6 @@ async function check(page, tag, contrast) {
 
 /** Hand solution of the C3a circuit: node voltages (V). */
 function hand(V, R1, R2, R3, R4) { const rp = R2 * (R3 + R4) / (R2 + R3 + R4), i1 = V / (R1 + rp), vA = i1 * rp; return { 1: V, A: vA, B: vA / (R3 + R4) * R4 }; }
-/** Volts as the page formats them. */
-function fmtV(x) { const v = Math.abs(x) < 0.005 ? 0 : x; let s = v.toFixed(Number.isInteger(+v.toFixed(2)) ? 0 : 2); if (/^-0\.?0*$/.test(s)) s = s.slice(1); return s.replace('-', '−'); }
 
 /** Every stage of every player, the answers and the experiments, at one viewport and theme. */
 async function walkAll(browser, view, theme) {
@@ -119,7 +118,9 @@ async function behaviour(browser) {
     const h = hand(V, R[0], R[1], R[2], R[3]);
     const got = await page.evaluate(function () { return { n1: document.getElementById('lab-n1').textContent, nA: document.getElementById('lab-nA').textContent, nB: document.getElementById('lab-nB').textContent,
       sums: Array.prototype.map.call(document.querySelectorAll('#lab-kvl .kcl'), function (d) { const m = d.querySelectorAll('mn'); return m[m.length - 1].textContent; }) }; });
-    ok(got.n1 === 'node 1 · ' + fmtV(h[1]) + ' V' && got.nA === 'node A · ' + fmtV(h.A) + ' V' && got.nB === 'node B · ' + fmtV(h.B) + ' V', 'sweep ' + JSON.stringify([V, R]) + ' node voltages ' + JSON.stringify(got));
+    const shownV = function (t) { return Number(t.split('· ')[1].replace(' V', '').replace('−', '-')); };   /* V as displayed */
+    ok(Math.abs(shownV(got.n1) - h[1]) <= SHOWN_TOL && Math.abs(shownV(got.nA) - h.A) <= SHOWN_TOL && Math.abs(shownV(got.nB) - h.B) <= SHOWN_TOL,
+      'sweep ' + JSON.stringify([V, R]) + ' node voltages ' + JSON.stringify(got));
     ok(got.sums.length === 3 && got.sums.every(function (s) { return s === '0'; }), 'sweep ' + JSON.stringify([V, R]) + ' loop sums ' + got.sums);
   }
   await page.click('#lab-reset');
