@@ -2,13 +2,16 @@
    ECE 2003 Circuit Analysis Lectures — lecture shell v0.3.0 (C3a from v3.1.0; C3b stays on shell v0.2).
    New in v0.3: the Start screen gives the main panel to the objectives (each with the slide that teaches it) and the
    pre-questions, and puts "How this lecture works" in the board with small animated demonstrations of the controls.
+   From C3a v3.2.0: LECTURE.endSlide = true joins the summary and the exit ticket on one end slide (exit ticket on the
+   stage, summary points with links back on the board); a light/dark theme switch (opens light, the choice is kept under
+   the localStorage key THEME_KEY, the only key the shell writes); derivation steps may hold elements as well as text.
    Based on shell v0.2
    (Interactive Lecture Standard v1.0 T-7; pilot briefing 2026-12-11 step 4).
    New in v0.2: fixed zones (stage, readout strip, narration, board; rule 17); narration that stops and waits at decision
    points and plays a branch clip for a listed wrong answer; goal mode; derivation steppers; watch cues ①②③ with Step and
    Show me; pre-questions and an exit ticket the student can copy or save (nothing is sent); Lecture / Lab / Experiments
    tabs; a charge-flow engine (dot density ∝ branch current, constant speed).
-   A lecture supplies LECTURE = {id, title, start, slides, summary, lab, experiments}; the build supplies NOTES (narration
+   A lecture supplies LECTURE = {id, title, start, slides, summary, exit, lab, experiments, endSlide}; the build supplies NOTES (narration
    segments per screen, the same words as the notes, N-3), CLIPS (one embedded mp3 per segment, N-2), BRANCH_NOTES and
    BRANCH_CLIPS (one per listed wrong answer).
    TOC: CONSTANTS · DOM HELPERS · MATHML · CONTROLS · NUMBER ENTRY · CUES · ANIMATION · FLOW · NARRATION · BOARD ·
@@ -27,6 +30,7 @@ const NB_WRONG = 'Not yet. Check your working and try again.';
 const HOW_CUE_S = 1.3;                    /* s each demo cue chip stays lit on the Start screen */
 const HOW_PULSE_S = 1.6;                  /* s, period of the demo question box's pulse */
 const HOW_DEMO_I = [1, 3];                /* A, the two demo wires' currents (dot spacing shows the ratio) */
+const THEME_KEY = 'ece2003-circuit-lectures-theme';   /* localStorage key this shell writes: 'light' or 'dark' */
 const SURVEY_URL = '';                    /* course lecture survey (L-8); empty until the ECE 2003 survey opens */
 const NUMBER_RE = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 const FLOW_GAP_K = 150;                   /* px·A: dot spacing = FLOW_GAP_K / |i| (density ∝ current) */
@@ -500,7 +504,7 @@ function makeBoard(boardEl, scr) {
     /** Derivation stepper (IL-8): line k appears at o.plan[k] = [cue, fraction of that cue's clip], or by the Next step button. */
     steps: function (lines, o) {
       const ol = h('ol', { 'class': 'steps' });
-      const lis = lines.map(function (ln) { const li = h('li', { 'class': 'hide' }); (Array.isArray(ln) ? ln : [ln]).forEach(function (x) { li.appendChild(typeof x === 'string' ? rich(x) : eq(x.m)); }); ol.appendChild(li); return li; });
+      const lis = lines.map(function (ln) { const li = h('li', { 'class': 'hide' }); (Array.isArray(ln) ? ln : [ln]).forEach(function (x) { li.appendChild(typeof x === 'string' ? rich(x) : x.m !== undefined ? eq(x.m) : x); }); ol.appendChild(li); return li; });
       const count = h('span', {});
       let shown = 0;
       /** Show the first n lines. */
@@ -680,7 +684,14 @@ function exitTicket(host, questions) {
 /* ═══ SCREENS ═══ Start (objectives, misconception, pre-questions), slides 1–6, Summary; Lab and Experiments tabs */
 let current = 0, page = 'lec';
 /** The screens of the lecture tab in order. */
-function screens() { return [{ kind: 'start' }].concat(LECTURE.slides.map(function (s) { return { kind: 'slide', s: s }; }), [{ kind: 'exit' }, { kind: 'summary' }]); }
+/** The lecture's screens: Start, the slides, then either one last slide holding the summary and the exit ticket
+    (LECTURE.endSlide) or separate Exit ticket and Summary screens. */
+function screens() {
+  const tail = LECTURE.endSlide ? [{ kind: 'end' }] : [{ kind: 'exit' }, { kind: 'summary' }];
+  return [{ kind: 'start' }].concat(LECTURE.slides.map(function (s) { return { kind: 'slide', s: s }; }), tail);
+}
+/** Number of slides as the student counts them (the end slide counts). */
+function slideCount() { return LECTURE.slides.length + (LECTURE.endSlide ? 1 : 0); }
 
 /** A stage whose layers go into group g (so a whole drawing can be shown or hidden at once). */
 function subStage(st, g) { return Object.assign({}, st, { part: function (keep) { return svgEl('g', { 'class': 'part' + (keep ? ' keep' : '') }, g); } }); }
@@ -732,7 +743,7 @@ function render(k) {
   current = k; page = 'lec';
   resetZones();
   document.getElementById('nav').hidden = false;
-  document.getElementById('pos').textContent = sc.kind === 'start' ? 'Start' : sc.kind === 'summary' ? 'Summary' : sc.kind === 'exit' ? 'Exit ticket' : 'Slide ' + k + ' of ' + LECTURE.slides.length;
+  document.getElementById('pos').textContent = sc.kind === 'start' ? 'Start' : sc.kind === 'summary' ? 'Summary' : sc.kind === 'exit' ? 'Exit ticket' : 'Slide ' + k + ' of ' + slideCount();
   document.getElementById('prev').disabled = k === 0;
   document.getElementById('next').disabled = k === list.length - 1;
   screen = { notes: NOTES[k] || [], clips: CLIPS[k] || [], waits: {}, items: [], onBeat: null, cueOf: [] };
@@ -741,6 +752,7 @@ function render(k) {
   if (sc.kind === 'start') renderStart(st, board);
   else if (sc.kind === 'summary') renderSummary(st, board);
   else if (sc.kind === 'exit') renderExit(st, board);
+  else if (sc.kind === 'end') renderEnd(st, board);
   else {
     const s = sc.s;
     board.appendChild(h('h2', {}, [s.title]));
@@ -870,6 +882,24 @@ function renderSummary(st, board) {
     SURVEY_URL ? h('a', { href: SURVEY_URL, rel: 'noopener' }, ['Open the anonymous lecture survey']) : h('p', {}, ['The anonymous course survey link appears here when the survey opens.'])]));
 }
 
+/** End slide: the exit ticket fills the stage zone; the board gives the summary (each point with the slide that showed
+    it), the student's pre-lecture answers, the next lecture and the survey. */
+function renderEnd(st, board) {
+  const p = st.panel(), E = LECTURE.exit, S = LECTURE.summary;
+  p.appendChild(h('p', { 'class': 'exitIntro' }, [E.text]));
+  exitTicket(p, E.questions);
+  board.appendChild(h('h2', {}, [S.title || 'Summary']));
+  board.appendChild(h('ol', { 'class': 'steps sumList' }, S.points.map(function (pt) {
+    return h('li', {}, [rich(pt.t), pt.m ? h('span', {}, [' ', eq(pt.m)]) : null, ' ',
+      h('button', { type: 'button', 'class': 'btn small', 'aria-label': 'Go back to slide ' + pt.slide, onclick: function () { render(pt.slide); } }, ['slide ' + pt.slide])]);
+  })));
+  if (preAnswers.some(function (a) { return a.value; })) {
+    board.appendChild(h('div', { 'class': 'box' }, [h('h4', { text: 'Your answers before the lecture' })].concat(preAnswers.map(function (a, k) { return h('p', {}, [(k + 1) + '. ' + (a.value || '(no answer)')]); }))));
+  }
+  board.appendChild(h('p', { 'class': 'links' }, [SURVEY_URL ? h('a', { href: SURVEY_URL, rel: 'noopener' }, ['Open the anonymous lecture survey']) : 'The anonymous course survey link appears here when the survey opens.']));
+  board.appendChild(h('p', { 'class': 'handoff' }, [S.next]));
+}
+
 /** Lab or Experiments tab: the same live model, explored freely (no narration). */
 function renderTab(which) {
   page = which;
@@ -891,6 +921,24 @@ function showPage(which) {
   if (which === 'lec') render(current); else renderTab(which);
 }
 
+/* ═══ THEME ═══ opens light; a student's choice of dark is remembered in this browser (only THEME_KEY is touched) */
+/** Apply the theme ('light' or 'dark') and show it on the switch. */
+function applyTheme(t) {
+  const dark = t === 'dark';
+  document.body.classList.toggle('dark', dark);
+  const b = document.getElementById('theme');
+  b.setAttribute('aria-pressed', String(dark));
+  b.textContent = dark ? 'Light theme' : 'Dark theme';
+}
+/** The remembered theme, or 'light' (storage may be refused, e.g. in a private window: then light, not remembered). */
+function storedTheme() { try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+/** Switch between light and dark and remember the choice. */
+function toggleTheme() {
+  const t = document.body.classList.contains('dark') ? 'light' : 'dark';
+  applyTheme(t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { narrStatus('This browser would not save the theme choice; it applies until the page is closed.', true); }
+}
+
 /* ═══ BOOT ═══ */
 /** Wire the page controls and show the start screen. */
 function startLecture() {
@@ -899,6 +947,8 @@ function startLecture() {
   document.getElementById('listen').addEventListener('click', toggleListen);
   document.getElementById('step').addEventListener('click', stepBeat);
   document.getElementById('allText').addEventListener('click', toggleAllText);
+  document.getElementById('theme').addEventListener('click', toggleTheme);
+  applyTheme(storedTheme());
   document.getElementById('replay').addEventListener('click', function () { if (narr.voice) return; setBeat(beat, null); });
   document.getElementById('pause').addEventListener('click', function () { anim.paused = !anim.paused; syncLoop(); });
   document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { showPage(t.dataset.page); }); });

@@ -3,21 +3,21 @@
  "title": "Kirchhoff’s Current Law",
  "stem": "C3a_Kirchhoffs_Current_Law",
  "week": 1,
- "version": "v3.1.0",
+ "version": "v3.2.0",
  "shell": "v03",
  "modules": [
-  "core/c3_models.js",
-  "core/c3_car_view.js"
+  "core/kcl_kit.js"
  ],
- "released": "demo release v3.0.0 on 2026-12-13 (before the gates); v3.0.1 Start screen layout and larger cue text and board on the user’s request, 2026-12-13; v3.1.0 developmental revision on the user’s request, 2026-12-14",
+ "released": "demo release v3.0.0 on 2026-12-13 (before the gates); v3.0.1 Start screen layout and larger cue text and board on the user’s request, 2026-12-13; v3.1.0 developmental revision on the user’s request, 2026-12-14; v3.2.0 revision from Doug’s slide-by-slide review, 2026-12-14",
  "changelog": [
+  "v3.2.0 — revision from Doug’s slide-by-slide review (briefing 2026-12-14_Main_briefing_ECE2003-C3a_next-version.md): five slides; slide 1 opens with Kirchhoff (1845) and the branch/node definitions, then green entering and orange leaving charge, dq/dt = i1 + i2 − i3 − i4, the slowed what-if, and KCL at every instant under the lumped assumption; the car is replaced everywhere by one resistor circuit (12 V, R1 2 Ω, R2 3 Ω ∥ (R3 4 Ω + R4 2 Ω)); slide 3 builds KCL node by node and adds the four equations to show n − 1; slide 4 a deliberately reversed arrow and a closed surface around A and B; slide 5 summary and four-question exit ticket; new Lab and four Experiments on the same circuit; light/dark theme switch (opens light, remembered). The circuit, the charge dots and the node-by-node KCL build live in the reusable core/kcl_kit.js. Shell 0.3.0 gains the end slide and the theme switch.",
   "v3.1.0 — developmental revision (the user, 2026-12-14): slide 1 rebuilt as a four-stage build-up tied to the narration (charge crossing a plane; charge in and out of a node, tallied; a slowed thought experiment, q = Cv on a 1.1 pF junction; the balance at every instant, then the law), with what KCL says and why it holds on the board; “How this lecture works” moves to the board with animated demonstrations; nine objectives at engineering level, each with the slide that teaches it; slide 4 adds the count of equations still needed from KVL; exit ticket gains a closed-surface question and a negative-current question. Shell 0.3.0 (C3a only).",
   "v3.0.1 — Start screen: the three “Before you start” questions move into the main panel under the objectives and “How this lecture works” (side by side), and those two headings are larger with a rule under them; the questions no longer carry the wrong “From the last slide:” label. On every slide the narration cue text is larger (15.5 px, dark ink) and the board on the right is more prominent (20 px heading with a rule, 15.5 px text, larger equations, bold step numbers, larger law box). Shell 0.2.1. No slide content, model or narration change.",
   "v3.0.0 — new lecture from spec C3a_Kirchhoffs_Current_Law_v3.0.0_slide_spec.md (supersedes C3 v1.0.0): KCL derived from conservation of charge; a car's 12 V system as the running circuit; n − 1 independent equations; signs with the alternator slider; closed surfaces. Shell v0.2: narration that waits at decision points with branch clips, goal mode, steppers, pre-questions, exit ticket export, Lecture / Lab / Experiments tabs, charge-flow dots."
  ],
  "model": [
-  "lumped DC model solved by the circuit core: battery EMF 12 V with internal resistance 0.1 Ω; alternator modelled as a current source I_alt (0–30 A, 18 A with the engine running); cable 0.05 Ω; headlamps 1.5 Ω, blower 6 Ω, ECU 6 Ω; reference node the chassis.",
-  "signs: i_r positive up through the battery, out of + (discharging); KCL entering +, leaving −. Slide 1 node currents are illustrative time functions whose sum is zero by construction.",
-  "charge-flow dots: spacing 150 px·A / |i| (density proportional to current), speed 50 px/s, direction from the solved sign."
+  "lumped DC model solved by the circuit core: source v_s = 12 V; R1 = 2 Ω in series; R2 = 3 Ω in parallel with R3 = 4 Ω + R4 = 2 Ω; reference node the bottom wire. Lab: v_s 0–24 V, each R 0.5–10 Ω.",
+  "signs: branch arrows as drawn (i_s up through the source, i1 left to right, i2, i3, i4 downward); KCL entering +, leaving −. Slide 1 node currents are illustrative; in its last stage they vary in time with the sum zero by construction.",
+  "charge-flow dots: spacing 150 px·A / |i| (density proportional to current), speed 50 px/s, direction from the solved sign; green entering and orange leaving the node in focus."
  ]
 }

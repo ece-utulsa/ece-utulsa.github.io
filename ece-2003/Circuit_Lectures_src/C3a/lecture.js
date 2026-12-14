@@ -1,89 +1,62 @@
 /* ═══ LECTURE C3a · KIRCHHOFF'S CURRENT LAW ═══
-   Spec: 10 Tools/ECE2003 Circuit Lectures/Week 01/C3a_Kirchhoffs_Current_Law_v3.1.0_slide_spec.md (revision of v3.0.0)
-   TOC: CONSTANTS · SHARED PIECES · SLIDE 1 BUILD-UP · SLIDES · LAB · EXPERIMENTS · LECTURE
-   Signs: KCL entering +, leaving −; i_r positive up through the battery, out of + (discharging). Every car value comes
-   from solveCar (circuit core); nothing on screen is typed in by hand (rule 14). */
+   Spec: 10 Tools/ECE2003 Circuit Lectures/Week 01/C3a_Kirchhoffs_Current_Law_v3.2.0_slide_spec.md (Doug's review of
+   2026-12-14, briefing 2026-12-14_Main_briefing_ECE2003-C3a_next-version.md).
+   TOC: CONSTANTS · SLIDE 1 NODE · SHARED STAGE · SLIDES · LAB · EXPERIMENTS · LECTURE
+   Five slides: 1 KCL and why it holds (history, definitions, charge balance, what-if, the law); 2 the circuit; 3 KCL at
+   every node and n − 1; 4 signs and closed surfaces; 5 summary and exit ticket. Slides 2–4, the Lab and the
+   Experiments use one circuit from the KCL kit (core/kcl_kit.js): 12 V, R1 = 2 Ω, R2 = 3 Ω ∥ (R3 = 4 Ω + R4 = 2 Ω).
+   Signs: KCL entering +, leaving −. Every circuit value on screen comes from solveLadder; nothing is typed in by hand. */
 /* ═══ CONSTANTS ═══ */
 const C3A = {
-  IALT_RUN: 18,              /* A, engine running (slides 2–4, 6) */
-  IALT_OFF: 0,               /* A, engine off (slide 2, second frame) */
-  SLIDER_STEP: 0.01,         /* A, alternator slider step (fine enough to reach i_r = 0) */
-  GOAL_TOL: 0.05,            /* A, goal mode: |i_r| below this counts as zero (spec slide 5) */
-  NEAR12: [11.9, 12.1],      /* A, slider window for the "12 A" wrong answer on slide 5 */
-  YT_ALT: 25, YT_LOAD: 14,   /* A, slide 6 Your turn: alternator and load currents */
   X1: [3, 2, 4, 6],          /* A, exit 1: 3 and 2 enter, 4 leaves, 6 enters, i_x leaves */
-  X2_N: 6, X2_B: 9,          /* exit 2: nodes and branches */
-  X4: [0.8, 0.1],            /* A, exit 4: supply lead in, signal lead out (ground lead i_g out) */
-  SURF: { x: 364, y: 30, w: 306, h: 256 },   /* px, slide 6 closed surface (spec: from x 364, width 306) */
-  SURF_BAT: { x: 12, y: 74, w: 108, h: 220 },/* px, Experiment 3 surface around the battery */
-  SURF_DRAW: 1.6,            /* s, time for the surface to draw itself when no clip times it */
-  CROSS_A: [[364, 60], [364, 270]]   /* px, where the cable and the chassis rail cross the slide-6 surface */
+  X2_N: 6,                   /* exit 2: nodes */
+  YT2_I2: 2.5,               /* A, slide 2 Your turn: i2 if it were 2.5 A (i1 stays 3 A) */
+  R_STEP: 0.1, R_MIN: 0.5, R_MAX: 10,   /* Ω, Lab resistor sliders */
+  V_STEP: 0.5, V_MIN: 0, V_MAX: 24,     /* V, Lab source slider */
+  E1_R2: 6,                  /* Ω, Experiment 1: R2 raised to this */
+  E2_TOL: 0.005,             /* A, Experiment 2: |i2 − i3| below this counts as equal */
+  SURF_DRAW: 1.4             /* s, a closed surface fades in over this time when no clip times it */
 };
 
-/* ═══ SHARED PIECES ═══ */
-/** Closed surface (dashed rounded rectangle) that draws itself over dur seconds. */
-function drawSurface(parent, r, dur) {
-  const p = svgEl('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 18, 'class': 'surface' }, parent);
-  const L = 2 * (r.w + r.h);
-  p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
-  tween(dur, function (f) { p.style.strokeDashoffset = (L * (1 - f)).toFixed(1); }, function () { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; });
-  return p;
-}
-
-/** The prediction made on slide 2, in words (or a note that none was made). */
-function predictionWords() {
-  const k = solved['c3a_pred:pick'];
-  return k === 0 ? 'charging' : k === 1 ? 'discharging' : 'no prediction yet';
-}
-
-/* ═══ SLIDE 1 BUILD-UP ═══ KCL built in four stages, one per watch cue (the style of a step-by-step process animation):
-   ① current is charge crossing a plane; ② charge in and charge out of a node, tallied; ③ thought experiment: what an
-   imbalance would do to a node that has almost no capacitance; ④ the balance at every instant, and the law.
-   Currents are illustrative (A, positive along their arrows: branches 1, 2, 5 enter, 3 and 4 leave). */
+/* ═══ SLIDE 1 NODE ═══ one node drawn as a stretch of wire with four branches on it: charge enters on branches 1 and 2
+   (green dots), leaves on 3 and 4 (orange dots). Five stages, one per watch cue: ① history; ② branch and node;
+   ③ the charge balance; ④ a slowed thought experiment (what if charge piled up); ⑤ dq/dt = 0, the law, every instant.
+   Currents are illustrative (A, positive along their arrows). */
 const NODE_BRANCHES = [
-  { name: '1', ang: 180, dir: 'in', el: 'resistor', col: '#2563eb', txt: '#1e40af' },
-  { name: '2', ang: 138, dir: 'in', el: 'source', col: '#0d9488', txt: '#0f5f58' },
-  { name: '3', ang: 36, dir: 'out', el: 'capacitor', col: '#db2777', txt: '#9d174d' },
-  { name: '4', ang: -36, dir: 'out', el: 'transistor', col: '#65a30d', txt: '#3f6212' },
-  { name: '5', ang: 222, dir: 'in', el: 'resistor', col: '#ea580c', txt: '#9a3412' }
+  { name: '1', dir: 'in', el: 'resistor', box: [84, 170], stub: [[122, 170], [170, 170]], flow: [[122, 170], [262, 170]], arrow: [128, 154, 160, 154], lbl: [146, 140, 'middle'] },
+  { name: '2', dir: 'in', el: 'source', box: [228, 284], stub: [[228, 272], [228, 170]], flow: [[228, 272], [228, 170], [262, 170]], arrow: [212, 254, 212, 214], lbl: [204, 238, 'end'] },
+  { name: '3', dir: 'out', el: 'capacitor', box: [296, 62], stub: [[296, 170], [296, 74]], flow: [[262, 170], [296, 170], [296, 74]], arrow: [312, 132, 312, 92], lbl: [320, 116, 'start'] },
+  { name: '4', dir: 'out', el: 'resistor', box: [410, 170], stub: [[350, 170], [372, 170]], flow: [[262, 170], [372, 170]], arrow: [336, 154, 366, 154], lbl: [352, 140, 'middle'] }
 ];
 const S1 = {
-  N: { x: 208, y: 168 },     /* px, the node */
-  R_WIRE: 134, R_EL: 158,    /* px, wire end and element box centre, from the node */
-  R_LBL: 84, LBL_OFF: 14,
-  LBL_SIDE: 0.3,             /* |x-component| of the label direction above which the label text runs sideways */    /* px, current label: distance along the branch and to its side */
-  PLANE_X: 180,              /* px, stage ① counting plane across branch 1 */
-  I1_ONLY: 2,                /* A, stage ①: the one current shown */
-  I_STEADY: [2, 1.5, 2, 2.5, 1],      /* A, stage ②: in 2 + 1.5 + 1 = 4.5, out 2 + 2.5 = 4.5 */
-  I_IMBAL: [2, 1.5, 1.6, 1.9, 1],     /* A, stage ③ (thought experiment): out 3.5, so 1 A more enters than leaves */
-  IMBAL_A: 1,                /* A, the imbalance of stage ③ */
-  IMBAL_T: 1e-6,             /* s, how long the imbalance lasts in the thought experiment */
-  R_SPHERE: 0.01,            /* m, junction modelled as a conducting sphere of radius 1 cm */
-  EPS0: 8.854e-12,           /* F/m, permittivity of free space */
-  BAR: { x: [474, 580], base: 250, w: 58, pxPerA: 24 },   /* px, stage ②–④ bars of Σ i_in and Σ i_out (24 px per A) */
-  PANEL_X: 414,              /* px, left edge of the right-hand panel's text */
-  CLOUD_R: [14, 46],         /* px, stage ③ excess-charge cloud radius: start and full */
-  DUR: [4, 4, 7, 4],         /* s, stage animation lengths when no clip times them (Step mode) */
-  UPDATE: 0.25               /* s between value refreshes */
+  BUS: [[170, 170], [350, 170]],   /* px, the node's own wire between the branches */
+  I_STEADY: [2, 1.5, 2.5, 1],      /* A, stage ③: in 2 + 1.5 = 3.5, out 2.5 + 1 = 3.5 */
+  I_IMBAL: [2, 1.5, 2, 0.5],       /* A, stage ④ (thought experiment): out 2.5, so 1 A more enters than leaves */
+  IMBAL_A: 1,                      /* A, the imbalance of stage ④ */
+  IMBAL_T: 1e-6,                   /* s, how long the imbalance lasts in the thought experiment */
+  R_SPHERE: 0.01,                  /* m, junction modelled as a conducting sphere of radius 1 cm */
+  EPS0: 8.854e-12,                 /* F/m, permittivity of free space */
+  BAR: { x: [486, 592], base: 252, w: 58, pxPerA: 28 },   /* px, bars of Σ i_in and Σ i_out (28 px per A) */
+  PANEL_X: 440,                    /* px, left edge of the right-hand panel's text */
+  CLOUD_R: [12, 40],               /* px, excess-charge cloud radius: start and full */
+  CLOUD_AT: [262, 170],            /* px, where the excess charge is drawn */
+  KEY: [24, 30],                   /* px, the dot-colour key (top left) */
+  DUR: [6, 6, 5, 8, 5],            /* s, stage animation lengths when no clip times them (Step mode) */
+  UPDATE: 0.25,                    /* s between value refreshes */
+  YEAR_X: [190, 500]               /* px, the 1827 and 1845 marks on the history timeline */
 };
 S1.C_NODE = 4 * Math.PI * S1.EPS0 * S1.R_SPHERE;          /* F: C = 4π ε0 r ≈ 1.11 pF */
 S1.Q_EXCESS = S1.IMBAL_A * S1.IMBAL_T;                    /* C: 1 A for 1 µs = 1 µC */
 S1.V_EXCESS = S1.Q_EXCESS / S1.C_NODE;                    /* V: q/C ≈ 0.90 MV */
 
-/** Branch currents (A, along their arrows) at time t (s) for stage ④: they vary, but i1 + i2 + i5 = i3 + i4 exactly. */
+/** Stage ⑤ currents (A) at time t (s): they vary, but i1 + i2 = i3 + i4 exactly. */
 function nodeCurrents(t) {
-  const i1 = 2 + 0.6 * Math.sin(1.3 * t), i2 = 1.5 + 0.5 * Math.sin(0.9 * t + 1), i5 = 1 + 0.4 * Math.sin(1.7 * t + 2);
-  const i3 = 0.45 * (i1 + i2 + i5) + 0.3 * Math.sin(1.1 * t);
-  return [i1, i2, i3, i1 + i2 + i5 - i3, i5];
+  const i1 = 2 + 0.6 * Math.sin(1.3 * t), i2 = 1.5 + 0.5 * Math.sin(0.9 * t + 1);
+  const i3 = 0.6 * (i1 + i2) + 0.25 * Math.sin(1.1 * t);
+  return [i1, i2, i3, i1 + i2 - i3];
 }
-/** Point at radius r and angle a (degrees, counter-clockwise from +x) around the slide-1 node. */
-function nodePt(r, a) { const t = a * Math.PI / 180; return [S1.N.x + r * Math.cos(t), S1.N.y - r * Math.sin(t)]; }
 /** Σ entering and Σ leaving of a current list (A). */
-function inOut(I) {
-  let a = 0, b = 0;
-  NODE_BRANCHES.forEach(function (br, k) { if (br.dir === 'in') a += I[k]; else b += I[k]; });
-  return [a, b];
-}
+function inOut(I) { return [I[0] + I[1], I[2] + I[3]]; }
 /** Engineering notation for the thought experiment (µC, pF, MV). */
 function eng(x, unit) {
   const P = [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
@@ -92,457 +65,451 @@ function eng(x, unit) {
 }
 
 /** Draw the slide-1 stage; returns its parts and setters. */
-function drawBuildUp(st) {
-  const N = S1.N, base = st.part(true), flowG = st.part(true), branchG = [], panel = st.part(true), eqG = st.part(true);
-  const flow = flowLayer(flowG);
-  const labels = [];
-  NODE_BRANCHES.forEach(function (b) {
-    const g = st.part(true); branchG.push(g);
-    symWire(g, [[N.x, N.y], nodePt(S1.R_WIRE, b.ang)]);
-    const pe = nodePt(S1.R_EL, b.ang);
-    svgEl('rect', { x: pe[0] - 38, y: pe[1] - 12, width: 76, height: 24, rx: 4, 'class': 'box' }, g);
-    svgText(g, pe[0], pe[1] + 5, b.el, 'small');
-    const perp = b.ang + 90, a1 = nodePt(S1.R_WIRE - 40, b.ang), a2 = nodePt(48, b.ang);
-    const off = nodePt(11, perp), dx = off[0] - N.x, dy = off[1] - N.y;
-    const from = b.dir === 'in' ? a1 : a2, to = b.dir === 'in' ? a2 : a1;
-    symArrow(g, from[0] + dx, from[1] + dy, to[0] + dx, to[1] + dy, 'iarrow');
-    /* label on the side away from the arrow, its text running away from the wire */
-    const lp = nodePt(S1.R_LBL, b.ang), ux = Math.cos((b.ang - 90) * Math.PI / 180), uy = -Math.sin((b.ang - 90) * Math.PI / 180);
-    const anchor = ux > S1.LBL_SIDE ? 'start' : ux < -S1.LBL_SIDE ? 'end' : 'middle';
-    const t = svgText(g, lp[0] + S1.LBL_OFF * ux, lp[1] + S1.LBL_OFF * uy + 5 + (uy > 0.3 ? 8 : 0), '', 'lbl bold', anchor);
-    t.style.fill = b.txt; labels.push(t);
+function drawNodeStage(st) {
+  const hist = st.part(true), nodeG = st.part(true), glow = st.part(true), flowG = st.part(true), brG = st.part(true), panel = st.part(true), eqG = st.part(true);
+  /* ① history timeline */
+  symWire(hist, [[80, 160], [620, 160]]);
+  const years = [
+    { x: S1.YEAR_X[0], y: '1827', who: 'Georg Ohm', what: ['current in a single circuit:', 'V = IR'] },
+    { x: S1.YEAR_X[1], y: '1845', who: 'Gustav Kirchhoff, a student at Königsberg', what: ['networks with many branches:', 'the current and voltage laws'] }
+  ].map(function (Y, k) {
+    const g = svgEl('g', {}, hist);
+    svgEl('circle', { cx: Y.x, cy: 160, r: 7, 'class': 'yearDot' }, g);
+    svgText(g, Y.x, 136, Y.y, 'yearT');
+    svgText(g, Y.x, 196, Y.who, 'lbl bold');
+    svgText(g, Y.x, 220, Y.what[0], 'lbl');
+    svgText(g, Y.x, 242, Y.what[1], 'lbl');
+    /* small sketches: one loop (1827), a network of branches (1845) */
+    const sx = Y.x - 40, sy = 52;
+    svgEl('rect', { x: sx, y: sy, width: 80, height: 50, rx: 3, 'class': 'sketch' }, g);
+    if (k === 1) { symWire(g, [[sx + 27, sy], [sx + 27, sy + 50]], 'sketch'); symWire(g, [[sx + 54, sy], [sx + 54, sy + 50]], 'sketch'); symWire(g, [[sx + 54, sy + 25], [sx + 80, sy + 25]], 'sketch'); }
+    return g;
   });
-  const cloud = svgEl('circle', { cx: N.x, cy: N.y, r: 0, 'class': 'cloud' }, base);
-  symDot(base, N.x, N.y);
-  svgText(base, N.x, N.y - 16, 'node', 'small');
-  /* stage ① counting plane */
-  const plane = st.part(true);
-  svgEl('line', { x1: S1.PLANE_X, y1: N.y - 34, x2: S1.PLANE_X, y2: N.y + 34, 'class': 'plane' }, plane);
-  svgText(plane, S1.PLANE_X, N.y - 42, 'counting plane', 'small');
-  /* right-hand panel: stage ① counter, stages ②–④ bars */
-  const counter = svgEl('g', {}, panel), bars = svgEl('g', {}, panel);
-  const cT = [0, 1, 2, 3].map(function (k) { return svgText(counter, S1.PANEL_X + 20, 110 + 30 * k, '', k === 3 ? 'lbl bold' : 'lbl', 'start'); });
-  const B = S1.BAR, rects = [], vals = [];
+  /* ② the node: one stretch of wire, four branches on it */
+  const nodeWires = [S1.BUS].concat(NODE_BRANCHES.map(function (b) { return b.stub; }));
+  NODE_BRANCHES.forEach(function (b) {
+    symWire(nodeG, b.stub);
+    svgEl('rect', { x: b.box[0] - 38, y: b.box[1] - 12, width: 76, height: 24, rx: 4, 'class': 'box' }, nodeG);
+    svgText(nodeG, b.box[0], b.box[1] + 5, b.el, 'small');
+  });
+  symWire(nodeG, S1.BUS);
+  [[228, 170], [296, 170]].forEach(function (p) { symDot(nodeG, p[0], p[1]); });
+  const nodeNote = svgText(nodeG, 262, 204, 'one node: all of this wire', 'lbl bold nodeNoteT');
+  nodeWires.forEach(function (w) { symWire(glow, w, 'nodeGlow'); });
+  /* branch arrows and labels (green = entering, orange = leaving) */
+  const labels = NODE_BRANCHES.map(function (b) {
+    symArrow(brG, b.arrow[0], b.arrow[1], b.arrow[2], b.arrow[3], 'iarrow ' + (b.dir === 'in' ? 'enterA' : 'leaveA'));
+    return svgText(brG, b.lbl[0], b.lbl[1], '', 'lbl bold ' + (b.dir === 'in' ? 't-enter' : 't-leave'), b.lbl[2]);
+  });
+  const cloud = svgEl('circle', { cx: S1.CLOUD_AT[0], cy: S1.CLOUD_AT[1], r: 0, 'class': 'cloud' }, nodeG);
+  const flow = flowLayer(flowG);
+  /* right-hand panel: bars, thought-experiment text */
+  const B = S1.BAR, rects = [], vals = [], bars = svgEl('g', {}, panel);
   ['in', 'out'].forEach(function (w, k) {
     rects.push(svgEl('rect', { x: B.x[k], y: B.base, width: B.w, height: 0, 'class': k ? 'barOut' : 'barIn' }, bars));
     vals.push(svgText(bars, B.x[k] + B.w / 2, B.base - 6, '', 'lbl bold'));
-    svgTextSet(svgText(bars, B.x[k] + B.w / 2, B.base + 20, '', 'lbl'), 'Σ i_{' + w + '}');
+    setSvgText(svgText(bars, B.x[k] + B.w / 2, B.base + 20, '', 'lbl ' + (k ? 't-leave' : 't-enter')), 'Σ i_{' + w + '}');
   });
   symWire(bars, [[B.x[0] - 10, B.base], [B.x[1] + B.w + 10, B.base]]);
-  const qT = svgText(bars, (B.x[0] + B.x[1] + B.w) / 2, B.base + 46, '', 'lbl', 'middle');
-  const warn = [svgText(panel, S1.PANEL_X, 28, '', 'lbl bold warnT', 'start'), svgText(panel, S1.PANEL_X, 50, '', 'lbl warnT', 'start'), svgText(panel, S1.PANEL_X, 72, '', 'lbl warnT', 'start')];
+  /* key: green dots enter, orange dots leave */
+  [[KCL_DOT.enter, 'charge entering the node', 't-enter'], [KCL_DOT.leave, 'charge leaving the node', 't-leave']].forEach(function (k, j) {
+    svgEl('circle', { cx: S1.KEY[0], cy: S1.KEY[1] + 24 * j, r: FLOW_DOT_R + 1, fill: k[0] }, bars);
+    svgText(bars, S1.KEY[0] + 14, S1.KEY[1] + 24 * j + 5, k[1], 'lbl ' + k[2], 'start');
+  });
+  const qT = svgText(bars, (B.x[0] + B.x[1] + B.w) / 2, B.base + 46, '', 'lbl');
+  const warn = [0, 1, 2].map(function (k) { return svgText(panel, S1.PANEL_X, 28 + 22 * k, '', 'lbl warnT' + (k ? '' : ' bold'), 'start'); });
   const eqX = (B.x[0] + B.x[1] + B.w) / 2, stageEq = [svgText(eqG, eqX, 34, '', 'stageEq'), svgText(eqG, eqX, 62, '', 'stageEq')];
-  /** Show the currents I (null = branch hidden) on the labels and the dot streams. */
+  /** Show the currents I on the labels and the dots (null = no flow). */
   function setI(I) {
-    labels.forEach(function (t, k) { svgTextSet(t, I[k] === null ? '' : 'i_{' + NODE_BRANCHES[k].name + '} = ' + amps(I[k])); });
-    flow.set(NODE_BRANCHES.map(function (b, k) {
-      const outer = nodePt(S1.R_WIRE, b.ang), inner = nodePt(4, b.ang);
-      return { key: b.name, pts: b.dir === 'in' ? [outer, inner] : [inner, outer], colors: b.col, i: I[k] || 0 };
-    }));
+    labels.forEach(function (t, k) { setSvgText(t, I ? 'i_{' + NODE_BRANCHES[k].name + '} = ' + fmtA(I[k]) : 'i_{' + NODE_BRANCHES[k].name + '}'); });
+    flow.set(I ? NODE_BRANCHES.map(function (b, k) { return { key: b.name, pts: b.flow, colors: b.dir === 'in' ? KCL_DOT.enter : KCL_DOT.leave, i: I[k] }; }) : []);
   }
   /** Bars for Σ in and Σ out (A). */
   function setBars(a, b) {
-    [a, b].forEach(function (v, k) { const ht = v * B.pxPerA; rects[k].setAttribute('y', (B.base - ht).toFixed(1)); rects[k].setAttribute('height', ht.toFixed(1)); svgTextSet(vals[k], amps(v)); vals[k].setAttribute('y', (B.base - ht - 6).toFixed(1)); });
+    [a, b].forEach(function (v, k) { const ht = v * B.pxPerA; rects[k].setAttribute('y', (B.base - ht).toFixed(1)); rects[k].setAttribute('height', ht.toFixed(1)); setSvgText(vals[k], fmtA(v)); vals[k].setAttribute('y', (B.base - ht - 6).toFixed(1)); });
   }
-  return { base: base, branchG: branchG, plane: plane, panel: panel, counter: counter, cT: cT, bars: bars, qT: qT, warn: warn, cloud: cloud, eqG: eqG, stageEq: stageEq, setI: setI, setBars: setBars };
+  return { hist: hist, years: years, nodeG: nodeG, glow: glow, nodeNote: nodeNote, brG: brG, panel: panel, bars: bars, qT: qT, warn: warn, cloud: cloud, eqG: eqG, stageEq: stageEq, setI: setI, setBars: setBars };
+}
+
+/** Tweens started by one cue, stopped when the next cue starts (so an old animation cannot redraw a later stage). */
+function cueTweens() {
+  let list = [];
+  return { add: function (hd) { list.push(hd); return hd; }, stop: function () { list.forEach(function (hd) { hd.stop(); }); list = []; } };
+}
+const SUB_DIGITS = { s: 'ₛ', '1': '₁', '2': '₂', '3': '₃', '4': '₄' };
+/** Plain-text name of a branch current for button text (Unicode subscript, e.g. i₂). */
+function iName(id) { return 'i' + SUB_DIGITS[id]; }
+
+/* ═══ SHARED STAGE ═══ the circuit of slides 2–4, the Lab and the Experiments */
+/** Live circuit state shared by the Lab and the Experiments (one model, rule 27). */
+const labState = { p: Object.assign({}, LADDER), flips: {}, surf: [] };
+/** Branches with the flips in fl applied. */
+function branchesWith(fl) { return ladderBranches().map(function (b) { b.flip = !!(fl && fl[b.id]); return b; }); }
+/** Strip readouts of the five branch currents (along their arrows as drawn); returns set(branches, iDefault, hide). */
+function currentStrip(st) {
+  const r = ladderBranches().map(function (b) { const x = readout('', ''); x.el.querySelector('.k').appendChild(rich(b.label)); st.strip(x); return x; });
+  return function (brs, I, hide) { brs.forEach(function (b, k) { r[k].set(hide && hide.indexOf(b.id) >= 0 ? '?' : fmtA(branchI(b, I))); }); };
+}
+/** The circuit on a stage: view, solution and a redraw helper. o = {arrows, values, flips, colourNode, nodes, hide}. */
+function circuitStage(st, p) {
+  const view = schematicView(st, ladderLayout());
+  const sol = solveLadder(p);
+  view.setValues(p);
+  view.setFlow(sol.i);
+  st.caption('Lumped DC model. Dot spacing shows the current (closer dots, larger current). Arrows are the assumed reference directions.');
+  return { view: view, sol: sol };
 }
 
 /* ═══ SLIDES ═══ */
 const C3A_SLIDES = [
   /* ─── Slide 1 ─── */
   { title: 'Kirchhoff’s current law: what it says and why it holds',
-    from: 'This lecture starts from charge: current is the rate at which charge flows.',
-    step: 'Write the KCL equation for the five-branch node from the arrows, with the sign rule (entering +, leaving −).',
-    handoff: 'Now a circuit that matters: does your car’s battery charge or discharge with the engine running?',
+    from: 'This lecture starts from charge: current is the rate at which charge flows, i = dq/dt.',
+    step: 'Write the KCL equation for the drawing with the sign rule (entering +, leaving −), then put in the numbers.',
+    handoff: 'A real circuit, its nodes and branches, and KCL at one node.',
     build: function (st, B) {
-      const d = drawBuildUp(st);
+      const d = drawNodeStage(st);
       const ro = NODE_BRANCHES.map(function (b) { const r = readout('', ''); r.el.querySelector('.k').appendChild(rich('i_{' + b.name + '}')); st.strip(r); return r; });
-      const rs = readout('Σ i (entering +)'), rq = readout('charge on the node');
+      const rs = readout('dq/dt = Σ i_{in} − Σ i_{out}'), rq = readout('charge on the node');
       st.strip(rs); st.strip(rq);
-      /* stage state: k = beat, t = time in the stage (s), Q = charge counted through the plane (C),
-         qin/qout = charge in and out of the node since stage ② began (C) */
-      const S = { k: 0, t: 0, dur: S1.DUR[0], Q: 0, qin: 0, qout: 0, since: S1.UPDATE };
-      /** The branch currents (A) shown in the current stage at stage time t; null = branch not yet in the picture. */
+      /* stage state: k = beat, t = time in the stage (s) */
+      const S = { k: 0, t: 0, dur: S1.DUR[0], since: S1.UPDATE }, TW = cueTweens();
+      /** Currents shown in the current stage at stage time t (null = no flow yet). */
       function currents() {
-        if (S.k <= 1) return [S.k ? S1.I1_ONLY : null, null, null, null, null];
-        if (S.k === 2) return S1.I_STEADY;
-        if (S.k === 3) return S.t < S.dur * 0.72 ? S1.I_IMBAL : S1.I_STEADY;
+        if (S.k <= 2) return null;
+        if (S.k === 3) return S1.I_STEADY;
+        if (S.k === 4) return S.t < S.dur * 0.72 ? S1.I_IMBAL : S1.I_STEADY;
         return nodeCurrents(S.t);
       }
       /** Advance the stage by dt seconds and refresh the drawing and the readouts. */
       function tick(dt) {
         S.t += dt; S.since += dt;
-        const I = currents(), io = inOut(I.map(function (x) { return x || 0; }));
-        if (S.k === 1) S.Q += S1.I1_ONLY * dt;
-        if (S.k >= 2) { S.qin += io[0] * dt; S.qout += io[1] * dt; }
         if (S.since < S1.UPDATE && dt > 0) return;
         S.since = 0;
+        const I = currents();
         d.setI(I);
-        ro.forEach(function (r, k) { r.set(I[k] === null ? '—' : amps(I[k])); });
-        rs.set(amps(io[0] - io[1]));
-        if (S.k === 1) {
-          svgTextSet(d.cT[0], 'time: ' + num(S.t, 1) + ' s');
-          svgTextSet(d.cT[1], 'charge through the plane:');
-          svgTextSet(d.cT[2], 'Q = ' + num(S.Q, 1) + ' C');
-          svgTextSet(d.cT[3], 'i = dQ/dt = ' + amps(S1.I1_ONLY));
-        }
-        if (S.k >= 2) d.setBars(io[0], io[1]);
-        if (S.k === 3) {
-          const f = Math.min(1, S.t / (S.dur * 0.72)), back = S.t >= S.dur * 0.72;
-          const q = back ? 0 : S1.Q_EXCESS * f;
+        ro.forEach(function (r, k) { r.set(I ? fmtA(I[k]) : '—'); });
+        if (!I) { rs.set('—'); rq.set('—'); return; }
+        const io = inOut(I);
+        rs.set(fmtA(io[0] - io[1]));
+        d.setBars(io[0], io[1]);
+        if (S.k === 4) {
+          const f = Math.min(1, S.t / (S.dur * 0.72)), back = S.t >= S.dur * 0.72, q = back ? 0 : S1.Q_EXCESS * f;
           d.cloud.setAttribute('r', back ? 0 : (S1.CLOUD_R[0] + (S1.CLOUD_R[1] - S1.CLOUD_R[0]) * f).toFixed(1));
-          svgTextSet(d.warn[0], back ? 'Not possible: the excess is driven off.' : 'Thought experiment (slowed down)');
-          svgTextSet(d.warn[1], back ? 'The node stays neutral: q_{node} = 0.' : 'after ' + num(f, 2) + ' µs: q = ' + eng(q, 'C'));
-          svgTextSet(d.warn[2], back ? '' : 'v = q/C = ' + eng(q / S1.C_NODE, 'V') + ' (C = ' + eng(S1.C_NODE, 'F') + ')');
+          setSvgText(d.warn[0], back ? 'Not possible: the excess is driven off.' : 'What if? Slowed down:');
+          setSvgText(d.warn[1], back ? 'The node stays neutral: q_{node} = 0.' : 'after ' + num(f, 2) + ' µs: q = ' + eng(q, 'C'));
+          setSvgText(d.warn[2], back ? '' : 'v = q/C = ' + eng(q / S1.C_NODE, 'V') + ' (C = ' + eng(S1.C_NODE, 'F') + ')');
           rq.set(eng(q, 'C'));
-          svgTextSet(d.qT, 'q_{node} = ' + eng(q, 'C'));
+          setSvgText(d.qT, 'q_{node} = ' + eng(q, 'C'));
         } else {
-          rq.set(S.k >= 2 ? '0 C' : '—');
-          svgTextSet(d.qT, S.k >= 2 ? 'q_{node} = q_{in} − q_{out} = 0' : '');
+          rq.set('0 C');
+          setSvgText(d.qT, S.k === 3 ? 'dq/dt = ' + fmtA(io[0] - io[1]) : 'q_{node} stays 0');
         }
       }
       animate(tick);
-      st.caption('Schematic, not to scale. A lumped node: an ideal junction with no volume. Dot spacing shows the current; the currents are illustrative. Cue ③ is a thought experiment, slowed down.');
+      st.caption('Schematic, not to scale. Green dots: charge entering the node; orange dots: charge leaving. The currents are illustrative. Cue ④ is a thought experiment, slowed down.');
       B.steps([
-        ['Current is charge in motion: ', { m: 'i = \\frac{dq}{dt}' }, ' (1 A = 1 C/s).'],
-        ['Charge on the node: ', { m: '\\frac{dq_{node}}{dt} = Σ i_{in} − Σ i_{out}' }],
-        ['A lumped node has almost no capacitance, about ', { m: 'C ≈ ' + num(S1.C_NODE * 1e12, 2) + '~pF' }, '. 1 µC on it would mean ', { m: 'v = q/C ≈ ' + num(S1.V_EXCESS / 1e6, 2) + '~MV' }, ', so the excess is driven off at once: ', { m: 'q_{node} = 0' }, '.'],
-        [{ m: '\\frac{dq_{node}}{dt} = 0 ⇒ Σ i_{in} = Σ i_{out}' }, ', at every instant.'],
-        ['For the drawing: ', { m: 'i_{1} + i_{2} − i_{3} − i_{4} + i_{5} = 0' }]
-      ], { plan: [[1, 0.45], [2, 0.6], [3, 0.75], [4, 0.35], [4, 0.75]] });
-      B.law(['Kirchhoff’s current law: the currents entering any node sum to zero, at every instant: ', { m: 'Σ_{k=1}^{N} i_{k}(t) = 0' }, ' (entering +, leaving −).'], { cue: 4, at: 0.55 });
-      B.line('Why it holds: charge is conserved, and a node stores none. It does not matter what the branches contain. If a node’s own capacitance matters, the model draws it as a capacitor branch, and KCL still holds.', { cue: 4, at: 0.85 });
-      /** Show what stage k needs (parts appear as the narration reaches them). */
+        ['1845: Kirchhoff, a student at Königsberg, extends Ohm’s law (1827) from one circuit to networks with many branches.'],
+        ['A ', h('b', {}, ['branch']), ' is a single two-terminal element, such as a resistor or a source. A ', h('b', {}, ['node']), ' is an electrical connection between two or more branches. All the wire that joins them belongs to the same node, and the node stores no charge.'],
+        ['Charge balance on the node: ', { m: '\\frac{dq}{dt} = i_{1} + i_{2} − i_{3} − i_{4}' }],
+        ['What if it were not zero? The node has almost no capacitance, about ', { m: 'C ≈ ' + num(S1.C_NODE * 1e12, 2) + '~pF' }, ': 1 µC on it would mean ', { m: 'v = q/C ≈ ' + num(S1.V_EXCESS / 1e6, 2) + '~MV' }, '. The excess is driven off at once.'],
+        ['The node stores no charge, so ', { m: '\\frac{dq}{dt} = 0 ⇒ i_{1} + i_{2} − i_{3} − i_{4} = 0' }, '. With numbers: ', { m: num(S1.I_STEADY[0], 1) + ' + ' + num(S1.I_STEADY[1], 1) + ' − ' + num(S1.I_STEADY[2], 1) + ' − ' + num(S1.I_STEADY[3], 1) + ' = 0' }, '.']
+      ], { plan: [[1, 0.5], [2, 0.3], [3, 0.7], [4, 0.6], [5, 0.45]] });
+      B.law(['Kirchhoff’s current law: the currents entering a node sum to zero, at every instant: ', { m: 'Σ_{k=1}^{N} i_{k}(t) = 0' }, ' (entering +, leaving −).'], { cue: 5, at: 0.6 });
+      B.line('It holds instant by instant: DC, transients and AC. It rests on the lumped assumption: each node is small enough to store no charge.', { cue: 5, at: 0.85 });
+      /** Show what stage k needs. */
       function show(k) {
-        d.branchG.forEach(function (g, j) { g.classList.toggle('ghost', k <= 1 && j !== 0); g.style.display = k === 0 && j !== 0 ? 'none' : ''; });
-        d.plane.style.display = k === 1 ? '' : 'none';
-        d.counter.style.display = k === 1 ? '' : 'none';
-        d.bars.style.display = k >= 2 ? '' : 'none';
-        d.warn.forEach(function (w) { svgTextSet(w, ''); });
+        d.hist.style.display = k <= 1 ? '' : 'none';
+        [d.nodeG, d.brG].forEach(function (g) { g.style.display = k >= 2 ? '' : 'none'; });
+        d.glow.style.display = k === 2 ? '' : 'none';
+        d.nodeNote.style.display = k === 2 ? '' : 'none';
+        d.bars.style.display = k >= 3 ? '' : 'none';
+        d.warn.forEach(function (w) { setSvgText(w, ''); });
         d.cloud.setAttribute('r', 0);
-        svgTextSet(d.stageEq[0], k >= 4 ? 'Σ i_{in} = Σ i_{out}' : '');
-        svgTextSet(d.stageEq[1], k >= 4 ? '⇔  Σ i_{k} = 0' : '');
+        setSvgText(d.stageEq[0], k >= 5 ? 'i_{1} + i_{2} − i_{3} − i_{4} = 0' : '');
+        setSvgText(d.stageEq[1], k >= 5 ? 'Σ i_{k} = 0' : '');
+        /* cue ①: 1827 appears first, then 1845 */
+        d.years.forEach(function (g, j) {
+          if (k !== 1 || !st.motionOK()) { g.style.opacity = ''; return; }
+          g.style.opacity = 0;
+          TW.add(tween(S.dur * (0.3 + 0.3 * j), function (f) { g.style.opacity = Math.max(0, (f - 0.7) / 0.3).toFixed(2); }, function () { g.style.opacity = ''; }));
+        });
       }
       return {
-        cues: { 1: [d.branchG[0], d.counter], 2: [d.bars], 3: [d.cloud, d.panel], 4: [d.eqG, d.bars] },
+        cues: { 1: [d.hist], 2: [d.nodeG], 3: [d.nodeG, d.bars], 4: [d.panel], 5: [d.eqG, d.bars] },
         beat: function (k, info) {
-          S.k = k; S.t = 0; S.since = S1.UPDATE; S.dur = info && info.dur ? info.dur : S1.DUR[Math.max(0, k - 1)];
-          if (k === 1) S.Q = 0;
-          if (k === 2) { S.qin = 0; S.qout = 0; }
-          if (!st.motionOK() && k === 3) S.t = S.dur * 0.71;   /* motion off: show the thought experiment at its height */
+          TW.stop(); S.k = k; S.t = 0; S.since = S1.UPDATE; S.dur = info && info.dur ? info.dur : S1.DUR[Math.max(0, k - 1)];
+          if (!st.motionOK() && k === 4) S.t = S.dur * 0.71;   /* motion off: show the thought experiment at its height */
           show(k); tick(0);
         }
       };
     } },
 
   /* ─── Slide 2 ─── */
-  { title: 'A real network: a car’s 12 V system',
-    from: 'Does your car’s battery charge or discharge with the engine running?',
-    waits: { 2: 'c3a_pred' },
-    step: 'Predict charging or discharging, then count the nodes and branches on the drawing.',
-    handoff: 'KCL at node A will settle the question.',
+  { title: 'A circuit: its nodes, its branches, and KCL at node A',
+    from: 'A node is a connection between branches; it stores no charge, so the currents into it sum to zero.',
+    step: 'Name the four nodes and the five branches, then write KCL at node A in symbols and in numbers.',
+    handoff: 'KCL at every node, with one sign rule, and how many of the equations are independent.',
     build: function (st, B) {
-      const c = carStage(st, C3A.IALT_RUN, { mask: true });
-      const cnt = st.part(true);
-      const counters = svgText(cnt, 670, 22, '', 'lbl bold', 'end');
-      const frame = h('span', { 'class': 'rv' }, ['']);
-      const run = h('button', { type: 'button', 'class': 'btn small', 'aria-pressed': 'true', onclick: function () { setEngine(true); } }, ['Engine running']);
-      const off = h('button', { type: 'button', 'class': 'btn small', 'aria-pressed': 'false', onclick: function () { setEngine(false); } }, ['Engine off']);
-      st.strip(h('span', { 'class': 'sw', role: 'group', 'aria-label': 'Frame' }, [run, off]));
-      /** Show the engine-running or engine-off frame. */
-      function setEngine(on) {
-        run.setAttribute('aria-pressed', String(on)); off.setAttribute('aria-pressed', String(!on));
-        c.state.mask = on && !solved.c3a_pred;
-        c.set(on ? C3A.IALT_RUN : C3A.IALT_OFF);
-        frame.textContent = on ? 'engine running' : 'engine off';
+      const c = circuitStage(st, LADDER), v = c.view, I = c.sol.i, brs = branchesWith({});
+      const strip = currentStrip(st);
+      const kA = kclAt('A', brs, I), TW = cueTweens();
+      B.table(['Count', 'Value', 'Which'], [['Nodes', 'n = 4', 'node 1, A, B, reference'], ['Branches', 'b = 5', 'source, R_{1}, R_{2}, R_{3}, R_{4}']], { cue: 2 });
+      B.line('Each branch gets an assumed direction (the arrow). Solving the circuit, which also needs the voltage law, gives:', { cue: 4 });
+      B.line([{ m: 'i_{s} = i_{1} = ' + num(I['1'], 0) + '~A, i_{2} = ' + num(I['2'], 0) + '~A, i_{3} = i_{4} = ' + num(I['3'], 0) + '~A' }], { cue: 4, at: 0.5 });
+      B.line(['KCL at node A, in = out: ', { m: 'i_{1} = i_{2} + i_{3}' }], { cue: 5, at: 0.3 });
+      B.law([{ m: num(I['1'], 0) + ' = ' + num(I['2'], 0) + ' + ' + num(I['3'], 0) }, '   (entering +: ', { m: kclSymbols(kA) }, ')'], { cue: 5, at: 0.7 });
+      B.item(numberBox({ title: 'Your turn (try it once the cues have played)', q: 'Suppose R_{2} carried ' + num(C3A.YT2_I2, 1) + ' A while i_{1} stayed ' + num(I['1'], 0) + ' A. What would i_{3} be?', unit: 'A', answer: I['1'] - C3A.YT2_I2,
+        errors: [{ value: I['1'] + C3A.YT2_I2, msg: 'That adds them. At node A what comes in goes out: i_{1} = i_{2} + i_{3}.' }],
+        right: 'Right: i_{3} = 3 − 2.5 = 0.5 A.', solution: 'i_{1} = i_{2} + i_{3}: 3 = 2.5 + i_{3}, so i_{3} = 0.5 A.' }).el);
+      /** Draw stage k. */
+      function stage(k) {
+        v.litNodes([]); v.litBranches([]);
+        v.setArrows(brs, I, k >= 4 ? 'values' : '', k === 5 ? 'A' : null);
+        v.setFlow(k >= 4 ? I : { s: 0, '1': 0, '2': 0, '3': 0, '4': 0 }, k === 5 ? 'A' : null, brs);
+        strip(brs, I, k >= 4 ? null : ['s', '1', '2', '3', '4']);
+        Object.keys(v.nodeT).forEach(function (n) { v.nodeT[n].style.display = k >= 2 ? '' : 'none'; });
+        if (k === 5) v.litNodes(['A']);
       }
-      B.item(predictBox({ id: 'c3a_pred', title: 'Predict (the narration waits for you)', q: 'Engine running: does current flow into the battery or out of it? Tap one.',
-        options: ['Into it (charging)', 'Out of it (discharging)'], correct: 0, branch: { 1: 's2_dis' },
-        explain: 'You chose charging. Hold that thought: KCL at node A, on the next slide, decides.',
-        onPick: function () { c.state.mask = false; c.refresh(); } }));
-      B.table(['Count', 'Value', 'Which'], [['Nodes', 'n = 4', 'n_{1}, A, B, chassis'], ['Branches', 'b = 7', 'EMF, r_{b}, alternator, cable, 3 loads'], ['Unknowns', '7', 'branch currents']], { cue: 2 });
-      B.item(dotKey(), { cue: 1, at: 0.4 });
       return {
-        cues: { 1: [c.view.parts.bat, c.view.parts.alt, c.view.parts.cable, c.view.parts.loads.H, c.view.parts.loads.F, c.view.parts.loads.E], 2: [c.view.parts.bat] },
+        cues: { 1: [v.parts.els.s, v.parts.els['1'], v.parts.els['2'], v.parts.els['3'], v.parts.els['4']], 2: [v.parts.glow, v.parts.nodeLbl], 3: [v.parts.els.s, v.parts.els['1'], v.parts.els['2'], v.parts.els['3'], v.parts.els['4']], 4: [v.parts.arrows, v.parts.flow], 5: [v.parts.glow, v.parts.arrows] },
         beat: function (k, info) {
-          c.view.glow([]); svgTextSet(counters, '');
-          if (k <= 2) setEngine(true);
-          if (k === 2) {
-            svgTextSet(counters, 'n = 4 nodes · b = 7 branches');
-            const order = ['n1', 'A', 'B', 'g'];
-            let j = 0; c.view.glow([order[0]]);
-            tween(info.dur ? info.dur * 0.6 : 2.4, function (f) { const n = Math.min(3, Math.floor(f * 4)); if (n !== j) { j = n; c.view.glow([order[n]]); } }, function () { c.view.glow(order); });
-          }
-          if (k >= 3) { setEngine(false); svgTextSet(counters, 'n = 4 nodes · b = 7 branches'); }
+          TW.stop(); stage(k);
+          const dur = info && info.dur ? info.dur : 4;
+          if (k === 2) { const order = LADDER_NODES; let j = -1; TW.add(tween(dur * 0.8, function (f) { const n = Math.min(order.length - 1, Math.floor(f * order.length)); if (n !== j) { j = n; v.litNodes(order.slice(0, n + 1)); } }, function () { v.litNodes(order); })); }
+          if (k === 3) { const order = ['s', '1', '2', '3', '4']; let j = -1; TW.add(tween(dur * 0.8, function (f) { const n = Math.min(order.length - 1, Math.floor(f * order.length)); if (n !== j) { j = n; v.litBranches([order[n]]); } }, function () { v.litBranches(order); })); }
         }
       };
     } },
 
   /* ─── Slide 3 ─── */
-  { title: 'KCL at nodes A and B',
-    from: 'KCL at node A will settle the question.',
-    waits: { 2: 'c3a_ir' },
-    step: 'Write both node equations, then solve for the battery current.',
-    handoff: 'Seven unknowns, four nodes. How many KCL equations can we actually use?',
+  { title: 'KCL at every node, and how many equations are independent',
+    from: 'KCL at node A: 3 = 2 + 1. Now every node, with one sign rule.',
+    step: 'Write KCL at all four nodes (entering +), add them, and explain why only three are independent.',
+    handoff: 'What a wrong guess of direction does, and KCL around a closed surface.',
     build: function (st, B) {
-      const c = carStage(st, C3A.IALT_RUN, { mask: !solved.c3a_ir });
-      const s = c.state.sol;
-      B.line(['Assume ', { m: '[ir:i_{r}]' }, ' up, out of + (discharging). Entering +, leaving −.'], { cue: 1 });
-      B.line(['A: ', { m: '[ir:i_{r}] + [alt:I_{alt}] − [ic:i_{c}] = 0' }], { cue: 1, at: 0.6 });
-      B.line(['B: ', { m: '[ic:i_{c}] − [hl:i_{H}] − [bl:i_{F}] − [ecu:i_{E}] = 0' }], { cue: 2 });
-      B.line(['The loads draw ', { m: num(s.iH, 0) + ' + ' + num(s.iF, 0) + ' + ' + num(s.iE, 0) + ' = ' + num(s.ic, 0) + '~A' }, ' (from the solved model, ', { m: 'v_{B} = ' + num(s.vB, 1) + '~V' }, '; node voltages are taught later).'], { cue: 2, at: 0.55 });
-      B.item(numberBox({ id: 'c3a_ir', title: 'Solve (the narration waits for you)', q: 'Use KCL at A to find i_{r}, along its arrow.', unit: 'A', answer: s.ir,
-        errors: [{ value: -s.ir, branch: 's3_p6' }, { value: s.ialt + s.ic, branch: 's3_30' }, { value: s.ic, branch: 's3_12' }], otherBranch: 's3_other',
-        right: 'Right: i_{r} = 12 − 18 = −6 A. Six amperes flow into the + terminal.', solution: 'i_{r} + 18 − 12 = 0, so i_{r} = −6 A.',
-        onRight: function () { c.state.mask = false; c.refresh(); } }).el);
-      B.line([{ m: '[ir:i_{r}] = ' + num(s.ic, 0) + ' − ' + num(s.ialt, 0) + ' = [ir:' + num(s.ir, 0) + '~A]' }, ' → the battery is charging.'], { cue: 3 });
-      B.line('Your prediction on slide 2: ' + predictionWords() + '. KCL says: charging.', { cue: 3, at: 0.6, cls: 'law' });
+      const c = circuitStage(st, LADDER), v = c.view, I = c.sol.i, brs = branchesWith({});
+      const strip = currentStrip(st);
+      strip(brs, I);
+      B.law('Sign rule: an arrow pointing into the node counts +, an arrow pointing out counts −.', { cue: 1, at: 0.3 });
+      const rows = LADDER_NODES.map(function (n) { const k = kclAt(n, brs, I); return [LADDER_NODE_NAMES[n], eq(kclSymbols(k)), eq(kclNumbers(k, 0))]; });
+      const tb = B.table(['Node', 'KCL (entering +)', 'Numbers'], rows, { cue: 2 });
+      const sum = kclSumAll(LADDER_NODES, brs, I);
+      B.line('Node B: compare the dots in R_{3} and R_{4}.', { cue: 4, at: 0.6 });
+      B.line(['Add the four rows. Each current leaves one node and enters another, so it appears once with + and once with −: ', { m: 'i_{s} − i_{s} + i_{1} − i_{1} + i_{2} − i_{2} + i_{3} − i_{3} + i_{4} − i_{4} = ' + num(sum.total, 0) }], { cue: 6, at: 0.3 });
+      B.law(['0 = 0: the fourth equation adds nothing new. 4 nodes give 3 independent KCL equations; in general ', { m: 'n − 1' }, '. Drop the reference node.'], { cue: 6, at: 0.7 });
+      B.item(numberBox({ title: 'Your turn (try it once the cues have played)', q: 'KCL at the reference node reads −i_{s} + i_{2} + i_{4} = 0. If i_{2} = 2 A and i_{4} = 1 A, what is i_{s}?', unit: 'A', answer: I['2'] + I['4'],
+        errors: [{ value: -(I['2'] + I['4']), msg: 'Right size, wrong sign: −i_{s} + 2 + 1 = 0 gives i_{s} = +3 A.' }],
+        right: 'Right: i_{s} = 2 + 1 = 3 A, the same as KCL at node 1 says.', solution: '−i_{s} + 2 + 1 = 0, so i_{s} = 3 A.' }).el);
+      const order = [null, null, '1', 'A', 'B', '0'];
+      /** Light table row k (0-based) and its node; all = every row. */
+      function light(k, all) { tb.rows.forEach(function (tr, j) { tr.classList.toggle('lit', all ? true : j === k); }); }
       return {
-        cues: { 1: [c.view.parts.bat, c.view.parts.alt, c.view.parts.cable], 2: [c.view.parts.loads.H, c.view.parts.loads.F, c.view.parts.loads.E, c.view.parts.cable], 3: [c.view.parts.bat] },
+        cues: { 1: [v.parts.arrows], 2: [v.parts.glow, tb.el], 3: [v.parts.glow, tb.el], 4: [v.parts.glow, v.parts.els['3'], v.parts.els['4']], 5: [v.parts.glow, tb.el], 6: [tb.el] },
         beat: function (k) {
-          c.view.glow(k === 1 || k === 3 ? ['A'] : k === 2 ? ['B'] : []);
-          if (k >= 3 && c.state.mask) { c.state.mask = false; c.refresh(); }
+          const n = order[k] || null;
+          v.litNodes(k === 6 ? LADDER_NODES : n ? [n] : []);
+          v.setArrows(brs, I, 'values', n);
+          v.setFlow(I, n, brs);
+          tb.rows.forEach(function (tr, j) { tr.classList.toggle('hide', k < j + 2); });
+          if (k >= 2 && k <= 5) light(k - 2); else if (k === 6) light(0, true); else light(-1);
         }
       };
     } },
 
   /* ─── Slide 4 ─── */
-  { title: 'Four nodes, but only three independent equations',
-    from: 'Seven unknowns, four nodes. How many KCL equations can we actually use?',
-    step: 'Pick which three equations to keep and show that the fourth is their sum.',
-    handoff: 'What does the minus sign on the battery current really tell us?',
+  { title: 'Signs and closed surfaces',
+    from: 'n nodes give n − 1 independent KCL equations.',
+    step: 'Redo KCL at node A with i_{2} drawn up; then write KCL for the surface around nodes A and B.',
+    handoff: 'The summary and the exit ticket.',
     build: function (st, B) {
-      const c = carStage(st, C3A.IALT_RUN);
-      const rows = [
-        ['n_{1}', '[ir:i_{EMF}] − [ir:i_{r}] = 0', 'n1'],
-        ['A', '[ir:i_{r}] + [alt:I_{alt}] − [ic:i_{c}] = 0', 'A'],
-        ['B', '[ic:i_{c}] − [hl:i_{H}] − [bl:i_{F}] − [ecu:i_{E}] = 0', 'B'],
-        ['0', '−[ir:i_{EMF}] − [alt:I_{alt}] + [hl:i_{H}] + [bl:i_{F}] + [ecu:i_{E}] = 0', 'g']
-      ];
-      const tb = B.table(['Node', 'KCL (entering +)'], rows.map(function (r) { return [r[0], eq(r[1])]; }), { cue: 0 });
-      tb.rows.forEach(function (tr) { tr.classList.add('hide'); });
-      /** Light table row k (and its node on the drawing). */
-      function light(k) { tb.rows.forEach(function (tr, j) { tr.classList.toggle('lit', j === k); if (j <= k) tr.classList.remove('hide'); }); c.view.glow([rows[k][2]]); }
-      rows.forEach(function (r, k) { B.item(h('span'), { cue: 1, at: 0.08 + 0.2 * k, onShow: function () { light(k); } }); });
-      B.line('Every branch current enters one node and leaves another, so in the sum each appears once with + and once with −:', { cue: 2 });
-      const pairs = [['[ir:i_{EMF}]', 'n_{1}', '0'], ['[ir:i_{r}]', 'A', 'n_{1}'], ['[alt:I_{alt}]', 'A', '0'], ['[ic:i_{c}]', 'B', 'A'], ['[hl:i_{H}]', '0', 'B'], ['[bl:i_{F}]', '0', 'B'], ['[ecu:i_{E}]', '0', 'B']];
-      B.line(pairs.map(function (p) { return { m: '+' + p[0] + ' − ' + p[0] + '   ' }; }), { cue: 2, at: 0.45 });
-      B.law(['Sum of the four rows: ', { m: '0 = 0' }], { cue: 2, at: 0.8 });
-      B.law(['n nodes give ', { m: 'n − 1' }, ' independent KCL equations. Drop the reference (chassis).'], { cue: 3, at: 0.3 });
-      B.line(['Row ', { m: 'n_{1}' }, ' says ', { m: '[ir:i_{EMF}] = [ir:i_{r}]' }, ': series elements carry one current.'], { cue: 3, at: 0.6 });
-      B.line(['Unknowns: ', { m: 'b = 7' }, ' branch currents, but only ', { m: 'n − 1 = 3' }, ' KCL equations. KVL supplies the other ', { m: 'b − n + 1 = 4' }, ' once the element laws (Ohm’s law) turn voltages into currents: C3b.'], { cue: 3, at: 0.85 });
-      const res = ['n1', 'A', 'B', 'g'].map(function (n, k) { const r = readout('KCL ' + rows[k][0].replace('_{1}', '1')); st.strip(r); return r; });
-      res.forEach(function (r, k) { r.set(amps(c.state.sol.kcl[['n1', 'A', 'B', 'g'][k]])); });
+      const c = circuitStage(st, LADDER), v = c.view, I = c.sol.i;
+      const up = branchesWith({ '2': true }), brs = branchesWith({});
+      const strip = currentStrip(st);
+      const kA = kclAt('A', up, I), sf = surfaceAt(['A', 'B'], brs, I), TW = cueTweens();
+      B.line(['i_{2} drawn pointing up, on purpose. KCL at node A as usual (entering +): ', { m: kclSymbols(kA) }], { cue: 1, at: 0.6 });
+      B.line([{ m: num(I['1'], 0) + ' + i_{2} − ' + num(I['3'], 0) + ' = 0 ⇒ i_{2} = ' + num(branchI(up[2], I), 0) + '~A' }], { cue: 2, at: 0.35 });
+      B.law('Keep the arrow and the equation as they are. The minus sign means the current flows the other way: down through R_{2}, as the dots show.', { cue: 2, at: 0.75 });
+      B.line(['Closed surface around nodes A and B: ', { m: kclSymbols(sf) }, ', ', { m: kclNumbers(sf, 0) }], { cue: 3, at: 0.45 });
+      B.law(['i_{3} stays inside the surface: it leaves A and enters B, so it cancels. ', { m: 'Σ_{crossing} i = 0' }, ': the supernode idea.'], { cue: 3, at: 0.8 });
+      B.item(numberBox({ title: 'Your turn (try it once the cues have played)', q: 'Now draw i_{3} pointing up, from B to A, with i_{2} down again. KCL at node A: what is i_{3}?', unit: 'A', answer: -I['3'],
+        errors: [{ value: I['3'], msg: 'Right size, wrong sign: with i_{3} pointing into A, i_{1} + i_{3} − i_{2} = 0, so i_{3} = 2 − 3.' }],
+        right: 'Right: i_{1} + i_{3} − i_{2} = 0 gives i_{3} = −1 A: 1 A flows from A down to B.', solution: '3 + i_{3} − 2 = 0, so i_{3} = −1 A.' }).el);
       return {
-        cues: { 1: [c.view.parts.bat, tb.el], 2: [tb.el], 3: [c.view.parts.chassis] },
-        beat: function (k) {
-          if (k === 0) { c.view.glow([]); tb.rows.forEach(function (tr) { tr.classList.add('hide'); tr.classList.remove('lit'); }); }
-          if (k >= 1) { tb.rows.forEach(function (tr) { tr.classList.remove('hide'); }); }
-          if (k === 2) { tb.rows.forEach(function (tr) { tr.classList.add('lit'); }); c.view.glow(['n1', 'A', 'B', 'g']); }
-          if (k === 3) { tb.rows.forEach(function (tr, j) { tr.classList.toggle('lit', j < 3); }); c.view.glow(['g']); }
-        }
-      };
-    } },
-
-  /* ─── Slide 5 ─── */
-  { title: 'Signs: the battery current changes direction',
-    from: 'What does the minus sign on the battery current really tell us?',
-    waits: { 1: 'c3a_goal' },
-    step: 'Find the alternator current at which the battery current is zero.',
-    handoff: 'Can we write KCL around a whole region instead of one node?',
-    build: function (st, B) {
-      let goal = null, kclLine = null;
-      const c = carStage(st, C3A.IALT_RUN, { onChange: function (s) { if (goal) goal.update(); if (kclLine) setKcl(s); } });
-      const sl = slider({ label: 'I_alt', aria: 'Alternator current in amperes', min: CAR.IALT_MIN, max: CAR.IALT_MAX, step: C3A.SLIDER_STEP, value: C3A.IALT_RUN,
-        show: function (v) { return num(v, 2) + ' A'; }, onInput: function (v) { c.set(v); } });
-      sl.el.querySelector('label').textContent = ''; sl.el.querySelector('label').appendChild(rich('I_{alt}'));
-      st.strip(sl);
-      const zero = carZeroCrossing();
-      const T = [0, 6, zero, 18, 30].map(function (I) { const s = solveCar(I); return [I === zero ? '80/7 ≈ ' + num(I, 2) : num(I, 0), amps(s.ir), amps(s.ic), batteryState(s.ir)]; });
-      T[2][1] = '0.0 A';
-      B.table(['I_{alt} (A)', 'i_{r}', 'i_{c}', 'battery'], T, { cue: 1, at: 0.4 });
-      B.line('A negative current means the flow is opposite to the assumed arrow; the equation is unchanged.', { cue: 3 });
-      kclLine = B.line('', {});
-      /** Write KCL at A with the live values. */
-      function setKcl(s) { clear(kclLine); kclLine.appendChild(rich('KCL at A, live: ')); kclLine.appendChild(eq('[ir:' + num(s.ir, 1) + '] + [alt:' + num(s.ialt, 1) + '] − [ic:' + num(s.ic, 1) + '] = ' + num(s.kcl.A, 1) + '~A')); }
-      setKcl(c.state.sol);
-      goal = goalBox({ id: 'c3a_goal', title: 'Goal (the narration waits for you)', text: 'Make the battery current zero: drag I_{alt} until i_{r} reads 0.',
-        test: function () { return Math.abs(c.state.sol.ir) < C3A.GOAL_TOL; },
-        status: function () { return 'Battery current now: ' + amps(c.state.sol.ir) + ' (' + batteryState(c.state.sol.ir) + ')'; },
-        near: [{ test: function () { return c.state.ialt >= C3A.NEAR12[0] && c.state.ialt <= C3A.NEAR12[1]; }, branch: 's5_12' }], otherBranch: 's5_other',
-        right: 'Done: at I_{alt} ≈ 11.43 A (80/7 A) the alternator carries the whole load and i_{r} = 0.',
-        show: function () { sl.set(Math.round(zero / C3A.SLIDER_STEP) * C3A.SLIDER_STEP); } });
-      B.item(goal.el);
-      goal.update();
-      B.line('Slide 2 asked whether the battery charges with the engine running. It charges whenever I_{alt} is above 11.43 A, and discharges below it.', { cue: 3, at: 0.6, cls: 'law' });
-      return {
-        cues: { 1: [c.view.parts.bat, sl.el], 2: [c.view.parts.bat], 3: [c.view.parts.bat] },
+        cues: { 1: [v.parts.arrows, v.parts.els['2']], 2: [v.parts.arrows, v.parts.flow], 3: [v.parts.surf] },
         beat: function (k, info) {
-          if (k === 1) sl.set(0);
-          if (k === 2) { const from = sl.get(); tween(info.dur ? info.dur * 0.85 : 3, function (f) { sl.set(from + (CAR.IALT_MAX - from) * f); }); }
-        }
-      };
-    } },
-
-  /* ─── Slide 6 ─── */
-  { title: 'KCL for a closed surface',
-    from: 'Can we write KCL around a whole region instead of one node?',
-    step: 'Use a closed surface around the battery for the Your turn problem, then go on to the exit ticket.',
-    handoff: '(to C3b) Currents are settled. What fixes the voltages, and where does that law come from?',
-    build: function (st, B) {
-      const c = carStage(st, C3A.IALT_RUN);
-      const surf = st.part(true), lab = st.part(true);
-      B.line('Add the KCL equations of all the nodes inside a closed surface: the currents inside cancel.', { cue: 1, at: 0.4 });
-      B.law('The net current crossing any closed surface is zero.', { cue: 2, at: 0.2 });
-      B.line([{ m: '[ic:i_{c}] − i_{return} = 0 ⇒ i_{return} = ' + num(c.state.sol.ic, 0) + '~A' }, '. This is the supernode of nodal analysis.'], { cue: 2, at: 0.6 });
-      B.item(numberBox({ title: 'Your turn', q: 'The alternator supplies 25 A and the loads draw 14 A. Draw a surface around the battery and node A; find i_{r} (along its arrow). Does the battery charge?', unit: 'A', answer: C3A.YT_LOAD - C3A.YT_ALT,
-        errors: [{ value: C3A.YT_ALT - C3A.YT_LOAD, branch: 's6_yt_p11' }, { value: C3A.YT_ALT + C3A.YT_LOAD, branch: 's6_yt_39' }], otherBranch: 's6_yt_other',
-        right: 'Right: i_{r} + 25 − 14 = 0, so i_{r} = −11 A. The battery is charging.', solution: 'Three wires cross that surface: the battery’s chassis wire (i_{r} in), the alternator (25 A in) and the cable (14 A out). i_{r} + 25 − 14 = 0, so i_{r} = −11 A: charging.' }).el);
-      B.line('When you are done, press Next ▶ for the exit ticket.', {});
-      return {
-        cues: { 1: [c.view.parts.loads.H, c.view.parts.loads.F, c.view.parts.loads.E], 2: [c.view.parts.cable, c.view.parts.chassis] },
-        beat: function (k, info) {
-          clear(surf); clear(lab); c.view.flow.flash([]);
-          if (k >= 1) drawSurface(surf, C3A.SURF, k === 1 && info.dur ? info.dur * 0.5 : (k === 1 ? C3A.SURF_DRAW : 0));
-          if (k >= 2) {
-            c.view.flow.flash(C3A.CROSS_A);
-            refArrow(lab, 340, 22, 380, 22, 'a-ic'); svgText(lab, 384, 26, amps(c.state.sol.ic) + ' in', 'lbl t-ic', 'start');
-            refArrow(lab, 420, 306, 380, 306, 'a-ic'); svgText(lab, 424, 310, amps(c.state.sol.iLoads) + ' out along the chassis', 'lbl t-ic', 'start');
-          }
+          TW.stop();
+          const b = k >= 1 && k <= 2 ? up : brs;
+          v.litNodes(k >= 1 && k <= 2 ? ['A'] : []);
+          v.setArrows(b, I, k === 1 ? 'symbols' : 'values', k >= 1 && k <= 2 ? 'A' : null);
+          v.setFlow(I, null, b);
+          strip(b, I, k === 1 ? ['2'] : null);
+          v.setSurface(k >= 3 ? ['A', 'B'] : [], brs);
+          if (k >= 3) { const g = v.parts.surf; g.style.opacity = 0; TW.add(tween(info && info.dur ? info.dur * 0.3 : C3A.SURF_DRAW, function (f) { g.style.opacity = f.toFixed(2); }, function () { g.style.opacity = ''; })); }
         }
       };
     } }
 ];
 
-/* ═══ LAB ═══ the car with the alternator slider and a switch per load; KCL at A and B as live sums (one model, rule 27) */
-const labState = { ialt: C3A.IALT_RUN, loads: { H: true, F: true, E: true }, surf: false };
-/** Car with the lab controls in the strip; returns the stage handle. */
-function labCar(st, B, extra) {
-  const c = carStage(st, labState.ialt, { loads: labState.loads, onChange: function (s) { labState.ialt = s.ialt; if (extra) extra(s); } });
-  const sl = slider({ label: 'I_alt', aria: 'Alternator current in amperes', min: CAR.IALT_MIN, max: CAR.IALT_MAX, step: C3A.SLIDER_STEP, value: labState.ialt,
-    show: function (v) { return num(v, 2) + ' A'; }, onInput: function (v) { c.set(v); } });
-  sl.el.querySelector('label').textContent = ''; sl.el.querySelector('label').appendChild(rich('I_{alt}'));
-  st.strip(sl);
-  st.strip(h('span', { 'class': 'sw' }, ['H', 'F', 'E'].map(function (k) { return toggle({ label: LOAD_NAMES[k], on: labState.loads[k], onChange: function (on) { labState.loads[k] = on; c.refresh(); } }).el; })));
-  return { c: c, sl: sl };
+/* ═══ LAB ═══ the circuit live: sliders for v_s and each resistor, arrows the student flips, a closed surface around any
+   set of nodes, and KCL at every node as live sums */
+/** Lab stage with the sliders; onChange runs after each redraw. Returns {view, refresh, sl}. */
+function labCircuit(st, onChange) {
+  const view = schematicView(st, ladderLayout());
+  st.caption('Lumped DC model. Dot spacing shows the current. Arrows are reference directions: flip them on the board.');
+  const sl = {};
+  [['VS', 'v_{s}'], ['R1', 'R_{1}'], ['R2', 'R_{2}'], ['R3', 'R_{3}'], ['R4', 'R_{4}']].forEach(function (s) {
+    const isV = s[0] === 'VS';
+    const x = slider({ label: '', aria: isV ? 'Source voltage in volts' : 'Resistance ' + s[0] + ' in ohms', min: isV ? C3A.V_MIN : C3A.R_MIN, max: isV ? C3A.V_MAX : C3A.R_MAX, step: isV ? C3A.V_STEP : C3A.R_STEP,
+      value: labState.p[s[0]], show: function (val) { return num(val, 1) + (isV ? ' V' : ' Ω'); }, onInput: function (val) { labState.p[s[0]] = val; refresh(); } });
+    x.el.querySelector('label').appendChild(rich(s[1]));
+    x.el.classList.add('labCtl');
+    st.strip(x); sl[s[0]] = x;
+  });
+  /** Solve, redraw and report. */
+  function refresh() {
+    const sol = solveLadder(labState.p), brs = branchesWith(labState.flips);
+    view.setValues(labState.p);
+    view.setFlow(sol.i);
+    view.setArrows(brs, sol.i, 'values');
+    view.setSurface(labState.surf, brs);
+    view.litNodes(labState.surf);
+    if (onChange) onChange(sol, brs);
+  }
+  return { view: view, refresh: refresh, sl: sl };
 }
 /** Lab tab. */
 function c3aLab(st, B) {
   const H = B.host();
-  H.appendChild(h('h2', {}, ['Lab: the car’s 12 V system']));
-  H.appendChild(h('p', {}, ['Drag the alternator current and switch the loads on and off. The dots, the readouts and the sums below all come from one solved model.']));
-  const live = B.line('', {}), liveB = B.line('', {}), liveV = B.line('', {});
-  /** Write the live KCL sums. */
-  function sums(s) {
-    clear(live); live.appendChild(rich('A: ')); live.appendChild(eq('[ir:i_{r}] + [alt:I_{alt}] − [ic:i_{c}] = [ir:' + num(s.ir, 1) + '] + [alt:' + num(s.ialt, 1) + '] − [ic:' + num(s.ic, 1) + '] = ' + num(s.kcl.A, 1) + '~A'));
-    clear(liveB); liveB.appendChild(rich('B: ')); liveB.appendChild(eq('[ic:' + num(s.ic, 1) + '] − [hl:' + num(s.iH, 1) + '] − [bl:' + num(s.iF, 1) + '] − [ecu:' + num(s.iE, 1) + '] = ' + num(s.kcl.B, 1) + '~A'));
-    clear(liveV); liveV.appendChild(rich('Battery: ' + batteryState(s.ir) + '. Both sums stay at zero whatever you change.'));
+  H.appendChild(h('h2', {}, ['Lab: KCL in a live circuit']));
+  H.appendChild(h('p', {}, ['Change the source and the resistors. Flip any arrow, and put a closed surface around any set of nodes. Every sum below stays at zero.']));
+  const kcl = h('div', { 'class': 'box' }, []), surf = h('p', { 'class': 'bline' });
+  H.appendChild(kcl);
+  H.appendChild(h('div', { 'class': 'box' }, [h('h4', { text: 'Flip an arrow' }), h('div', { 'class': 'choices', role: 'group', 'aria-label': 'Flip a reference arrow' }, ladderBranches().map(function (b) {
+    const t = toggle({ label: iName(b.id) + ' flipped', on: !!labState.flips[b.id], onChange: function (on) { labState.flips[b.id] = on; L.refresh(); } });
+    return t.el;
+  }))]));
+  H.appendChild(h('div', { 'class': 'box' }, [h('h4', { text: 'Closed surface around' }), h('div', { 'class': 'choices', role: 'group', 'aria-label': 'Nodes inside the closed surface' }, LADDER_NODES.map(function (n) {
+    const t = toggle({ label: LADDER_NODE_NAMES[n], on: labState.surf.indexOf(n) >= 0, onChange: function (on) { labState.surf = LADDER_NODES.filter(function (m) { return m === n ? on : labState.surf.indexOf(m) >= 0; }); L.refresh(); } });
+    return t.el;
+  })), surf]));
+  /** Write the live KCL sums at every node and over the surface. */
+  function sums(sol, brs) {
+    clear(kcl); kcl.appendChild(h('h4', { text: 'KCL at every node (entering +)' }));
+    LADDER_NODES.forEach(function (n) { const k = kclAt(n, brs, sol.i); kcl.appendChild(h('p', { 'class': 'bline' }, [LADDER_NODE_NAMES[n] + ': ', eq(kclSymbols(k)), ' → ', eq(kclNumbers(k))])); });
+    clear(surf);
+    if (!labState.surf.length) { surf.appendChild(rich('No surface yet: pick one or more nodes.')); return; }
+    const sf = surfaceAt(labState.surf, brs, sol.i);
+    if (!sf.terms.length) { surf.appendChild(rich('No branch crosses this surface (it holds every node), so there is nothing to sum.')); return; }
+    surf.appendChild(rich('Crossing (entering +): ')); surf.appendChild(eq(kclNumbers(sf)));
+    if (sf.inside.length) surf.appendChild(rich('. Inside, cancelling: ' + sf.inside.map(function (b) { return iName(b.id); }).join(', ') + '.'));
   }
-  const L = labCar(st, B, sums);
-  sums(L.c.state.sol);
-  H.appendChild(dotKey());
+  const L = labCircuit(st, sums);
+  L.refresh();
   return {};
 }
 
 /* ═══ EXPERIMENTS ═══ */
+/** A small choice question with feedback: onPick(k) returns [good, text]. */
+function expChoice(title, q, options, onPick) {
+  const fb = h('p', { 'class': 'fb', 'aria-live': 'polite' });
+  return h('div', { 'class': 'box' }, [h('h4', { text: title }), h('p', {}, [rich(q)]), h('div', { 'class': 'choices', role: 'group', 'aria-label': 'Your prediction' }, options.map(function (o, k) {
+    return h('button', { type: 'button', 'class': 'btn small', onclick: function () { const r = onPick(k); clear(fb); fb.className = 'fb ' + (r[0] ? 'good' : 'bad'); fb.appendChild(rich(r[1])); } }, [rich(o)]);
+  })), fb]);
+}
 /** Experiments tab (same live model as the Lab). */
 function c3aExperiments(st, B) {
-  let surfG = null;
-  const L = labCar(st, B, function () { if (labState.surf) drawBatSurface(); });
-  /** Draw (or clear) the Experiment 3 surface around the battery with its crossing currents. */
-  function drawBatSurface() {
-    clear(surfG); L.c.view.flow.flash([]);
-    if (!labState.surf) return;
-    svgEl('rect', { x: C3A.SURF_BAT.x, y: C3A.SURF_BAT.y, width: C3A.SURF_BAT.w, height: C3A.SURF_BAT.h, rx: 14, 'class': 'surface' }, surfG);
-    L.c.view.flow.flash([[120, 60], [120, 270]]);
-    const s = L.c.state.sol;
-    svgText(surfG, 126, 304, 'crossing: ' + amps(s.ir) + ' out at the top, ' + amps(s.ir) + ' in at the bottom', 'lbl t-ir', 'start');
-  }
-  surfG = st.part(true);
   const H = B.host();
   H.appendChild(h('h2', {}, ['Experiments']));
-  H.appendChild(h('p', {}, ['Each experiment uses the car in the Lab. The controls are under the drawing.']));
-  const e1 = numberBox({ title: 'Experiment 1', q: 'Find the alternator current that makes the battery current zero.', unit: 'A', answer: carZeroCrossing(), tol: 0.005,
-    right: 'Right: 80/7 ≈ 11.43 A. The alternator then carries the whole load.', wrong: 'Not yet. Drag I_{alt} until i_{r} reads 0.0 A, then type that value.' });
-  H.appendChild(e1.el);
-  const pick = h('p', { 'class': 'fb', 'aria-live': 'polite' });
-  const e2 = h('div', { 'class': 'box' }, [h('h4', { text: 'Experiment 2' }), h('p', {}, ['Headlamps off at I_{alt} = 18 A. Predict the sign of i_{r}, then check.']),
-    h('div', { 'class': 'choices', role: 'group', 'aria-label': 'Your prediction' }, ['positive (discharging)', 'negative (charging)'].map(function (t, k) {
-      return h('button', { type: 'button', 'class': 'btn small', onclick: function () {
-        labState.loads.H = false; L.sl.set(C3A.IALT_RUN);
-        const s = L.c.state.sol;
-        clear(pick); pick.className = 'fb ' + ((s.ir < 0) === (k === 1) ? 'good' : 'bad');
-        pick.appendChild(rich('The model gives i_{r} = ' + amps(s.ir) + ': ' + batteryState(s.ir) + '. With the headlamps off the loads draw only ' + amps(s.iLoads) + ', so more of the alternator’s 18 A goes into the battery.'));
-        L.c.refresh(); stageToggles();
-      } }, [t]);
-    })), pick]);
-  H.appendChild(e2);
-  const surfBtn = h('button', { type: 'button', 'class': 'btn small', 'aria-pressed': String(labState.surf), onclick: function () { labState.surf = !labState.surf; surfBtn.setAttribute('aria-pressed', String(labState.surf)); drawBatSurface(); } }, ['Surface around the battery']);
-  H.appendChild(h('div', { 'class': 'box' }, [h('h4', { text: 'Experiment 3' }), h('p', {}, ['Draw the closed surface around the battery and check that the current going in equals the current coming out, at any alternator setting.']), surfBtn]));
-  /** Re-sync the load toggles in the strip after an experiment changed them. */
-  function stageToggles() { document.querySelectorAll('#strip .sw .btn').forEach(function (b, j) { const k = ['H', 'F', 'E'][j]; b.setAttribute('aria-pressed', String(labState.loads[k])); b.textContent = LOAD_NAMES[k] + (labState.loads[k] ? ': on' : ': off'); }); }
-  drawBatSurface();
+  H.appendChild(h('p', {}, ['Each experiment uses the circuit in the Lab; the controls are under the drawing.']));
+  let last = null;
+  const e2s = h('p', { 'class': 'goal', 'aria-live': 'polite' }), e2fb = h('p', { 'class': 'fb', 'aria-live': 'polite' });
+  /** Keep the Experiment 2 status line live. */
+  function onSol(sol) {
+    last = sol;
+    e2s.textContent = 'i₂ = ' + fmtA(sol.i['2']) + ', i₃ = ' + fmtA(sol.i['3']) + ', R₃ + R₄ = ' + num(labState.p.R3 + labState.p.R4, 1) + ' Ω';
+    /* Experiment 2 asks for R3 and R4 to be changed with R2 at its lecture value (Experiment 1 changes R2 instead) */
+    if (Math.abs(sol.i['2'] - sol.i['3']) < C3A.E2_TOL && labState.p.R2 === LADDER.R2) {
+      clear(e2fb); e2fb.className = 'fb good';
+      e2fb.appendChild(rich('Done: i_{2} = i_{3} when R_{3} + R_{4} = R_{2} = ' + num(labState.p.R2, 1) + ' Ω. Equal resistances in parallel split the current equally.'));
+    }
+  }
+  const L = labCircuit(st, onSol);
+  /** Reset the circuit to the lecture's values. */
+  function reset() { labState.p = Object.assign({}, LADDER); labState.flips = {}; labState.surf = []; Object.keys(L.sl).forEach(function (k) { L.sl[k].set(labState.p[k], true); }); }
+  H.appendChild(expChoice('Experiment 1', 'Raise R_{2} from 3 Ω to 6 Ω. Which currents change?', ['only i_{2}', 'i_{1} and i_{2}', 'all of them'], function (k) {
+    reset(); const before = solveLadder(labState.p).i; L.sl.R2.set(C3A.E1_R2);
+    const a = last.i, k0 = LADDER_NODES.map(function (n) { return num(kclAt(n, branchesWith({}), a).sum, 1); }).join(', ');
+    return [k === 2, 'i_{1}: ' + fmtA(before['1']) + ' → ' + fmtA(a['1']) + ', i_{2}: ' + fmtA(before['2']) + ' → ' + fmtA(a['2']) + ', i_{3} = i_{4}: ' + fmtA(before['3']) + ' → ' + fmtA(a['3']) + '. All of them change, and KCL still holds at every node (sums ' + k0 + ' A).'];
+  }));
+  H.appendChild(h('div', { 'class': 'box' }, [h('h4', { text: 'Experiment 2' }), h('p', {}, [rich('Use the R_{3} and R_{4} sliders so that i_{2} = i_{3}.')]), e2s,
+    h('div', { 'class': 'answerRow' }, [h('button', { type: 'button', 'class': 'btn small', onclick: function () { reset(); L.sl.R3.set(1); L.sl.R4.set(2); } }, ['Show me'])]), e2fb]));
+  H.appendChild(expChoice('Experiment 3', 'Flip the arrows of i_{2} and i_{4}. What signs will they show?', ['both negative', 'both positive', 'one of each'], function (k) {
+    reset(); labState.flips = { '2': true, '4': true }; L.refresh();
+    return [k === 0, 'Both flipped arrows now point up, against the flow, so i_{2} = ' + fmtA(-last.i['2']) + ' and i_{4} = ' + fmtA(-last.i['4']) + '. KCL at every node still sums to 0.'];
+  }));
+  H.appendChild(expChoice('Experiment 4', 'A closed surface around nodes A, B and the reference. Which currents cross it?', ['i_{s} and i_{1}', 'i_{2}, i_{3} and i_{4}', 'none'], function (k) {
+    reset(); labState.surf = ['A', 'B', '0']; L.refresh();
+    const sf = surfaceAt(labState.surf, branchesWith({}), last.i);
+    return [k === 0, 'Only i_{s} and i_{1} cross: ' + kclNumbers(sf, 0) + '. R_{2}, R_{3} and R_{4} are inside, so their currents cancel.'];
+  }));
+  L.refresh();
   return {};
 }
 
 /* ═══ LECTURE ═══ */
 const LECTURE = {
   id: 'C3a', title: 'Kirchhoff’s Current Law',
-  modelNote: 'Lumped DC model; alternator as a current source; battery 12 V EMF with 0.1 Ω internal resistance.',
+  modelNote: 'Lumped DC model: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω, R4 = 2 Ω.',
+  endSlide: true,
   start: {
     objectives: [
-      { t: 'define current as the rate of charge flow, i = dq/dt, and tell a reference arrow from the actual direction of flow;', slides: 'slides 1, 5' },
-      { t: 'derive Kirchhoff’s current law from conservation of charge and state it in both forms, Σ i_{k} = 0 (entering +) and Σ i_{in} = Σ i_{out};', slides: 'slide 1' },
-      { t: 'explain, with q = Cv, why a lumped node stores no charge, and how a model shows a node capacitance that matters;', slides: 'slide 1' },
-      { t: 'identify the nodes and branches of a real schematic and count the unknown branch currents;', slides: 'slide 2' },
-      { t: 'write KCL at every node with one sign convention and solve it for an unknown current;', slides: 'slide 3' },
-      { t: 'show that n nodes give only n − 1 independent KCL equations, choose a reference node, and show that series elements carry one current;', slides: 'slide 4' },
-      { t: 'explain why KCL alone cannot solve a circuit: b unknown currents, n − 1 KCL equations, and the rest from KVL and the element laws;', slides: 'slide 4' },
-      { t: 'read a negative answer as flow against the reference arrow, and find where a current reverses;', slides: 'slide 5' },
-      { t: 'apply KCL to a closed surface (a supernode) to find a current without solving the inside.', slides: 'slide 6' }],
-    misconception: 'the battery always supplies the car’s current. (And: a negative answer means I made a mistake.)',
+      { t: 'define a branch and a node, and find the nodes and branches of a circuit;', slides: 'slides 1, 2' },
+      { t: 'derive KCL from conservation of charge, and explain with q = Cv why a node stores no charge;', slides: 'slide 1' },
+      { t: 'state where KCL holds: instant by instant (DC, transients, AC), under the lumped assumption;', slides: 'slide 1' },
+      { t: 'write KCL at every node with one sign rule (entering +) and use it to find an unknown current;', slides: 'slides 2, 3' },
+      { t: 'show that n nodes give n − 1 independent KCL equations, and drop the reference node;', slides: 'slide 3' },
+      { t: 'read a negative current as flow against its arrow, keeping the arrow and the equation;', slides: 'slide 4' },
+      { t: 'apply KCL to a closed surface around several nodes (the supernode idea).', slides: 'slide 4' }],
+    misconception: 'current is used up in a resistor, so less leaves a node than enters it. (And: a negative answer means I made a mistake.)',
     how: {
       listen: 'Press ▶ Listen for the narration, or Step ▶ to go cue by cue without sound. Each cue ①②③ builds the picture one stage further; the board fills in step with it. Show me replays a cue.',
-      wait: 'At a question the narration stops and waits for your answer. A wrong answer gets its own short explanation.',
+      wait: 'Your turn boxes check your answer here in the page. A wrong answer gets a short explanation.',
       dots: 'The dots are moving charge: the closer they are, the larger the current. Pause motion stops them.',
-      tabs: 'The Lab and Experiments tabs use the same live model, to explore on your own.'
+      tabs: 'The Lab and Experiments tabs use the same live circuit, to explore on your own.'
     },
     pre: [{ q: 'Can charge pile up at a wire junction? Why or why not?', where: 'You will meet this on slide 1.' },
-      { q: 'With a car’s engine running, does the battery supply current or take it?', where: 'Slides 2, 3 and 5.' },
-      { q: 'A circuit has 4 nodes. How many independent KCL equations does it give?', where: 'Slide 4.' }],
+      { q: '3 A flows into a junction on one wire and leaves on two others. One of them carries 2 A. What does the other carry?', where: 'Slide 2.' },
+      { q: 'A circuit has 4 nodes. How many independent KCL equations does it give?', where: 'Slide 3.' }],
     model: 'Lumped DC model throughout.',
     handoff: 'Press Next ▶ for slide 1: what KCL says and why it holds.'
   },
   slides: C3A_SLIDES,
   exit: {
-    text: 'Five short questions on this lecture’s objectives. They are checked here in the page.',
-    handoff: 'The summary comes next, then C3b (Kirchhoff’s voltage law).',
+    text: 'Exit ticket: four short questions, checked here in the page.',
     questions: [
-      { type: 'num', q: 'Five branches meet at a node: 3 A and 2 A enter, 4 A leaves, 6 A enters, and i_{x} leaves. Find i_{x}.', unit: 'A', answer: 3 + 2 - 4 + 6,
-        errors: [{ value: 3 + 2 + 4 + 6, branch: 'x1_15' }, { value: -(3 + 2 - 4 + 6), branch: 'x1_m7' }], wrong: 'Not yet. Entering +, leaving −: 3 + 2 − 4 + 6 − i_{x} = 0. Look again at slide 1.', checks: 'writing KCL at a node with signs (objectives 2, 5)' },
-      { type: 'num', q: 'A network has 6 nodes and 9 branches. How many independent KCL equations does it give?', unit: 'equations', answer: C3A.X2_N - 1,
-        errors: [{ value: C3A.X2_N, branch: 'x2_6' }, { value: C3A.X2_B - C3A.X2_N + 1, branch: 'x2_4' }], wrong: 'Not yet. n nodes give n − 1 independent KCL equations. Look again at slide 4.', checks: 'counting independent equations (objective 6)' },
-      { type: 'choice', q: 'Which physical law does KCL follow from, and which modelling assumption does it need?', options: ['Conservation of charge; nodes store no charge', 'Conservation of energy; wires have no resistance', 'Ohm’s law; currents are steady'], correct: 0,
-        right: 'Right: charge is conserved, and a lumped node stores none, so the currents into it sum to zero.', wrong: 'Not this one. Look again at slide 1: the node stores no charge, and charge is conserved.', checks: 'why KCL holds (objectives 2, 3)' },
-      { type: 'num', q: 'A closed surface around a circuit board cuts three wires: the supply lead carries 0.8 A in, a signal lead carries 0.1 A out, and the ground lead carries i_{g} out. Find i_{g}.', unit: 'A', answer: C3A.X4[0] - C3A.X4[1],
-        wrong: 'Not yet. The net current crossing a closed surface is zero: 0.8 − 0.1 − i_{g} = 0. Look again at slide 6.', checks: 'KCL for a closed surface (objective 9)' },
-      { type: 'choice', q: 'You assume i_{y} leaves a node, write KCL and get i_{y} = −3 A. What does that mean?', options: ['3 A enters the node along that branch', 'A sign mistake: the answer must be positive', 'The branch carries no current'], correct: 0,
-        right: 'Right: the minus sign says the flow is opposite to the reference arrow.', wrong: 'Not this one. Look again at slide 5: a negative current is a direction, not an error.', checks: 'reading a negative current (objectives 1, 8)' }
+      { type: 'num', q: 'Five branches meet at a node: 3 A and 2 A enter, 4 A leaves, 6 A enters, and the fifth carries i_{x} out. Find i_{x}.', unit: 'A', answer: C3A.X1[0] + C3A.X1[1] - C3A.X1[2] + C3A.X1[3],
+        errors: [{ value: C3A.X1[0] + C3A.X1[1] + C3A.X1[2] + C3A.X1[3], msg: 'That adds all four. The 4 A leaves, so it counts −: 3 + 2 − 4 + 6 − i_{x} = 0.' }, { value: -(C3A.X1[0] + C3A.X1[1] - C3A.X1[2] + C3A.X1[3]), msg: 'Right size, wrong sign: i_{x} leaves, so 3 + 2 − 4 + 6 − i_{x} = 0.' }],
+        wrong: 'Not yet. Entering +, leaving −: 3 + 2 − 4 + 6 − i_{x} = 0. Look again at slide 1.' },
+      { type: 'num', q: 'A circuit has 6 nodes. How many independent KCL equations does it give?', unit: 'equations', answer: C3A.X2_N - 1,
+        errors: [{ value: C3A.X2_N, msg: 'Not 6: the sum of all six equations is 0 = 0, so one of them adds nothing. Look again at slide 3.' }],
+        wrong: 'Not yet. n nodes give n − 1 independent KCL equations. Look again at slide 3.' },
+      { type: 'choice', q: 'You draw i_{4} pointing up, solve, and get i_{4} = −1 A. Which way does the current in R_{4} flow?', options: ['Down, against the arrow', 'Up, along the arrow', 'A negative answer means a mistake'], correct: 0,
+        right: 'Right: the minus sign says the current flows against the arrow, so down.', wrong: 'Not this one. Look again at slide 4: keep the arrow; the minus sign gives the direction.' },
+      { type: 'choice', q: 'Which physical law does KCL rest on, and which assumption does it need?', options: ['Conservation of charge; nodes store no charge', 'Conservation of energy; wires have no resistance', 'Ohm’s law; currents are steady'], correct: 0,
+        right: 'Right: charge is conserved and a lumped node stores none, so the currents into it sum to zero.', wrong: 'Not this one. Look again at slide 1.' }
     ]
   },
   summary: {
-    text: 'KCL comes from conservation of charge at a node that stores none. It holds at every node and around every closed surface; n nodes give n − 1 independent equations; a negative answer is a direction.',
-    equations: [
-      { label: 'Current', m: 'i = \\frac{dq}{dt}', slide: 1 },
-      { label: 'Charge on a node', m: '\\frac{dq_{node}}{dt} = Σ i_{in} − Σ i_{out}', slide: 1 },
-      { label: 'KCL', m: 'Σ_{k=1}^{N} i_{k}(t) = 0', slide: 1 },
-      { label: 'Equivalent form', m: 'Σ_{in} i = Σ_{out} i', slide: 1 },
-      { label: 'Node A of the car', m: '[ir:i_{r}] + [alt:I_{alt}] − [ic:i_{c}] = 0', slide: 3 },
-      { label: 'Independent KCL equations', m: 'n − 1', slide: 4 },
-      { label: 'Equations still needed (from KVL)', m: 'b − n + 1', slide: 4 },
-      { label: 'Closed surface', m: 'Σ_{crossing} i = 0', slide: 6 }
+    title: 'Summary',
+    points: [
+      { t: 'KCL: the currents entering a node sum to zero, at every instant:', m: 'Σ_{k} i_{k}(t) = 0', slide: 1 },
+      { t: 'Why: charge is conserved and a node stores none:', m: '\\frac{dq}{dt} = Σ i_{in} − Σ i_{out} = 0', slide: 1 },
+      { t: 'n nodes give n − 1 independent KCL equations; drop the reference node.', slide: 3 },
+      { t: 'A negative current flows against its arrow; keep the arrow and the equation.', slide: 4 },
+      { t: 'KCL holds over any closed surface; currents inside cancel:', m: 'Σ_{crossing} i = 0', slide: 4 }
     ],
-    next: 'C3b · Kirchhoff’s Voltage Law: what fixes the voltages, and where that law comes from.'
+    next: 'Next lecture: C3b · Kirchhoff’s Voltage Law.'
   },
   lab: c3aLab,
   experiments: c3aExperiments

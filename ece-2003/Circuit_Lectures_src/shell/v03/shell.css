@@ -16,6 +16,13 @@
   --focus: #1f4e9a;
   --cue: #1f2933;
   --radius: 6px;
+  --card: #ffffff;      /* boxes, buttons, drawing background */
+  --hi: #fff3c4;        /* highlight behind text */
+  --edge: #8794a2;      /* control borders (non-text) */
+  --onInk: #ffffff;     /* text on an --ink or --volt background */
+  --enter: #15803d;     /* charge entering a node (text) */
+  --leave: #c2410c;     /* charge leaving a node (text) */
+  --surfIn: #fdeadc;    /* inside of a closed surface */
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -36,27 +43,27 @@ header { display: flex; align-items: center; gap: 12px; padding: 6px 12px; borde
 header h1 { font-size: 18px; margin: 0; font-weight: 700; white-space: nowrap; }
 .badge { font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
 .tabs { display: flex; gap: 4px; margin-left: 8px; }
-.tab { background: #fff; border: 1px solid #8794a2; border-radius: var(--radius); padding: 4px 12px; cursor: pointer; }
-.tab[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tab { background: var(--card); border: 1px solid var(--edge); border-radius: var(--radius); padding: 4px 12px; cursor: pointer; }
+.tab[aria-pressed=true] { background: var(--ink); color: var(--onInk); border-color: var(--ink); }
 .nav { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .pos { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 92px; text-align: center; }
-.btn { background: #fff; border: 1px solid #8794a2; border-radius: var(--radius); padding: 4px 11px; cursor: pointer; }
+.btn { background: var(--card); border: 1px solid var(--edge); border-radius: var(--radius); padding: 4px 11px; cursor: pointer; }
 .btn.small { padding: 2px 8px; font-size: 13px; }
 .btn:hover:not(:disabled) { background: #e8eef6; }
 .btn:disabled { color: #5f6b77; border-color: #b4bdc7; cursor: default; background: #f4f6f9; }
-.btn.primary { background: var(--volt); border-color: var(--volt); color: #fff; }
+.btn.primary { background: var(--volt); border-color: var(--volt); color: var(--onInk); }
 .btn.primary:hover:not(:disabled) { background: #173d7a; }
 .btn.primary:disabled { background: #f4f6f9; color: #5f6b77; }
-.btn[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn[aria-pressed=true] { background: var(--ink); color: var(--onInk); border-color: var(--ink); }
 
 /* ═══ STAGE ═══ */
 #stageCol { min-width: 0; }
 #stageCard { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 6px; }
 .figbar { display: flex; align-items: center; gap: 8px; padding: 0 2px 3px; }
 .figcap { font-size: 12.5px; color: var(--muted); flex: 1; }
-#fig { flex: 1; min-height: 0; width: 100%; display: block; background: #fff; border-radius: 4px; }
+#fig { flex: 1; min-height: 0; width: 100%; display: block; background: var(--card); border-radius: 4px; }
 #fig[hidden] { display: none; }
-#panel { flex: 1; min-height: 0; overflow: hidden; background: #fff; border-radius: 4px; padding: 8px 12px; }
+#panel { flex: 1; min-height: 0; overflow: hidden; background: var(--card); border-radius: 4px; padding: 8px 12px; }
 #panel[hidden] { display: none; }
 
 /* ═══ STRIP ═══ readout strip under the stage: live values of the one model, and its controls */
@@ -75,15 +82,15 @@ header h1 { font-size: 18px; margin: 0; font-weight: 700; white-space: nowrap; }
 #narr { padding: 6px 10px; }
 .narrbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 #cueBtns { display: inline-flex; gap: 4px; }
-.cueBtn { border: 1px solid #8794a2; background: #fff; border-radius: 999px; padding: 0 8px; cursor: pointer; font-size: 15px; }
-.cueBtn[aria-pressed=true] { background: var(--ink); color: #fff; }
+.cueBtn { border: 1px solid var(--edge); background: var(--card); border-radius: 999px; padding: 0 8px; cursor: pointer; font-size: 15px; }
+.cueBtn[aria-pressed=true] { background: var(--ink); color: var(--onInk); }
 #narrStatus { font-size: 13px; color: var(--muted); }
 #narrStatus.warn { color: var(--err); font-weight: 600; }
 #noteText { margin-top: 4px; font-size: 15.5px; line-height: 1.38; color: var(--ink); }
 #noteText p { margin: 0 0 2px; padding: 0 4px; border-radius: 3px; }
 #noteText .mark { font-weight: 700; margin-right: 4px; color: var(--volt); }
 #noteText p.off { display: none; }
-.seg-on { background: #fff3c4; }
+.seg-on { background: var(--hi); }
 .seg-wait { color: var(--muted); font-style: italic; }
 
 /* ═══ BOARD ═══ equations and tables, revealed by watch cue; student step and hand-off at the foot */
@@ -106,45 +113,47 @@ body.boardDense .law { font-size: 15px; padding: 3px 8px; }
 @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .bline { margin: 0; }
 .bline math { display: inline-block; }
-.law { background: #fff; border-left: 5px solid var(--volt); padding: 5px 9px; font-size: 16.5px; border-radius: 0 var(--radius) var(--radius) 0; font-weight: 600; }
+.law { background: var(--card); border-left: 5px solid var(--volt); padding: 5px 9px; font-size: 16.5px; border-radius: 0 var(--radius) var(--radius) 0; font-weight: 600; }
 .steps { margin: 0; padding-left: 20px; }
 .steps li { margin: 2px 0; }
 .steps li::marker { font-weight: 700; color: var(--volt); }
 .steps li.hide { display: none; }
 .stepbar { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
-table.bt { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; background: #fff; }
+table.bt { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; background: var(--card); }
 table.bt th, table.bt td { border: 1px solid var(--line); padding: 1px 6px; text-align: right; }
 table.bt th { background: var(--panel); font-weight: 600; }
 table.bt td.l, table.bt th.l { text-align: left; }
-table.bt tr.lit td { background: #fff3c4; }
-.stud { margin-top: auto; background: #fff; border: 1px dashed #8794a2; border-radius: var(--radius); padding: 4px 8px; font-size: 13.5px; }
+table.bt tr.lit td { background: var(--hi); }
+.stud { margin-top: auto; background: var(--card); border: 1px dashed var(--edge); border-radius: var(--radius); padding: 4px 8px; font-size: 13.5px; }
 .stud::before { content: "Your step: "; font-weight: 700; }
 .handoff { font-size: 13.5px; color: var(--muted); margin: 0; border-top: 1px solid var(--line); padding-top: 4px; }
 .handoff::before { content: "Next: "; font-weight: 700; color: var(--ink); }
 .keyrow { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
-.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid #fff; box-shadow: 0 0 0 1px #8794a2; margin-right: 4px; vertical-align: -1px; }
+.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--card); box-shadow: 0 0 0 1px var(--edge); margin-right: 4px; vertical-align: -1px; }
 .c-ir { color: var(--ir); } .c-ic { color: var(--ic); } .c-alt { color: var(--alt); } .c-volt { color: var(--volt); }
 .c-hl { color: var(--hl); } .c-bl { color: var(--bl); } .c-ecu { color: var(--ecu); } .c-curr { color: var(--curr); }
 
 /* ═══ CHECKS ═══ predict, solve, goal, your turn, exit ticket */
-.box { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 5px 8px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 5px 8px; }
 .box h4 { margin: 0 0 2px; font-size: 13.5px; }
 .box p { margin: 0 0 3px; }
 .box.waiting { border: 2px solid var(--alt); }
 .choices { display: flex; flex-wrap: wrap; gap: 5px; margin: 3px 0; }
-.choices button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.choices button[aria-pressed=true] { background: var(--ink); color: var(--onInk); border-color: var(--ink); }
 .answerRow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 2px 0; }
 .answerRow .btn { white-space: nowrap; }
-.answerRow input { width: 92px; padding: 2px 6px; border: 1px solid #8794a2; border-radius: var(--radius); }
+.answerRow input { width: 92px; padding: 2px 6px; border: 1px solid var(--edge); border-radius: var(--radius); }
 .fb { margin: 2px 0 0; font-size: 13.5px; }
 .fb:empty { display: none; }
 .fb.good::before { content: "✓ "; font-weight: 700; }
 .fb.bad { color: var(--err); }
 .fb.bad::before { content: "✗ "; font-weight: 700; }
 .goal { font-weight: 600; }
-.pre textarea { width: 100%; height: 40px; resize: none; border: 1px solid #8794a2; border-radius: var(--radius); padding: 3px 6px; font-size: 13.5px; }
-.exportBox textarea { width: 100%; height: 64px; resize: none; font: 12px/1.3 ui-monospace, Consolas, monospace; border: 1px solid #8794a2; border-radius: var(--radius); }
+.pre textarea { width: 100%; height: 40px; resize: none; border: 1px solid var(--edge); border-radius: var(--radius); padding: 3px 6px; font-size: 13.5px; }
+.exportBox textarea { width: 100%; height: 64px; resize: none; font: 12px/1.3 ui-monospace, Consolas, monospace; border: 1px solid var(--edge); border-radius: var(--radius); }
 .exitQ { margin-bottom: 3px; }
+.exitIntro { margin: 0 0 6px; }
+.sumList li { margin: 3px 0; }
 .exitGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-bottom: 4px; }
 .exitGrid .exitQ { margin: 0; }
 .panelGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
@@ -164,11 +173,11 @@ table.bt tr.lit td { background: #fff3c4; }
 .howRow { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; margin: 2px 0; }
 .howRow p { margin: 0; }
 .demo { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.demoBtn { border: 1px solid #8794a2; border-radius: var(--radius); background: #fff; padding: 1px 7px; font-size: 13px; }
-.demoChip { border: 1px solid #8794a2; border-radius: 999px; background: #fff; padding: 0 6px; font-size: 13px; }
-.demoChip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-.demoQ { width: 64px; height: 40px; justify-content: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); outline: 3px solid rgba(194, 65, 12, 1); outline-offset: -1px; font-weight: 700; font-size: 20px; color: var(--alt); }
-.demoDots { width: 150px; height: 54px; background: #fff; border-radius: 4px; }
+.demoBtn { border: 1px solid var(--edge); border-radius: var(--radius); background: var(--card); padding: 1px 7px; font-size: 13px; }
+.demoChip { border: 1px solid var(--edge); border-radius: 999px; background: var(--card); padding: 0 6px; font-size: 13px; }
+.demoChip.on { background: var(--ink); color: var(--onInk); border-color: var(--ink); }
+.demoQ { width: 64px; height: 40px; justify-content: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); outline: 3px solid rgba(194, 65, 12, 1); outline-offset: -1px; font-weight: 700; font-size: 20px; color: var(--alt); }
+.demoDots { width: 150px; height: 54px; background: var(--card); border-radius: 4px; }
 .mis { border-left: 4px solid var(--volt); background: var(--panel); padding: 4px 10px; border-radius: 0 var(--radius) var(--radius) 0; }
 .eqList { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; }
 .links a { color: var(--volt); }
@@ -177,7 +186,7 @@ table.bt tr.lit td { background: #fff3c4; }
 /* ═══ SCHEMATIC ═══ */
 .wire { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .dot { fill: var(--ink); }
-.src, .box, .meter, .battbox { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.src, .box, .meter, .battbox { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
 .battbox { fill: none; stroke: #8794a2; stroke-dasharray: 5 4; stroke-width: 1.5; }
 .lbl { font-size: 14px; fill: var(--ink); }
 .small { font-size: 12.5px; fill: var(--muted); }
@@ -199,8 +208,19 @@ table.bt tr.lit td { background: #fff3c4; }
 .ghost { opacity: .25; }
 .plane { stroke: var(--volt); stroke-width: 2.5; stroke-dasharray: 6 4; }
 .cloud { fill: #b3261e; fill-opacity: .22; stroke: var(--err); stroke-width: 2; stroke-dasharray: 4 3; }
-.barIn { fill: #2563eb; fill-opacity: .75; } .barOut { fill: #0d9488; fill-opacity: .75; }
+.barIn { fill: #16a34a; fill-opacity: .8; } .barOut { fill: #ea580c; fill-opacity: .8; }   /* Σ in green, Σ out orange (the dot colours) */
 .warnT { fill: var(--err); }
+.nodeLbl { font-size: 15px; font-weight: 700; fill: var(--muted); }
+.nodeLbl.lit { fill: var(--ink); }
+.nodeGlow { fill: none; stroke: #f59e0b; stroke-opacity: .55; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.brLit .wire { stroke: var(--volt); stroke-width: 3.5; }
+.surfEdge, .surfFill { fill: none; stroke-linecap: round; stroke-linejoin: round; }   /* closed surface: a 34 px band with a 2 px outline */
+.surfEdge { stroke: var(--surf); stroke-width: 38; }
+.surfFill { stroke: var(--surfIn); stroke-width: 34; }
+.iarrow.enterA line, .iarrow.enterA path { stroke: var(--enter); } .iarrow.enterA polygon { fill: var(--enter); }
+.iarrow.leaveA line, .iarrow.leaveA path { stroke: var(--leave); } .iarrow.leaveA polygon { fill: var(--leave); }
+.t-enter { fill: var(--enter); } .t-leave { fill: var(--leave); }
+.c-enter { color: var(--enter); } .c-leave { color: var(--leave); }
 .stageEq { font-size: 19px; font-weight: 700; fill: var(--volt); }
 .surface { fill: none; stroke: var(--surf); stroke-width: 2.5; stroke-dasharray: 9 6; }
 .window { fill: #fde7d3; stroke: var(--surf); stroke-width: 2; }
@@ -214,7 +234,7 @@ table.bt tr.lit td { background: #fff3c4; }
 .lit-arm { stroke: var(--surf); stroke-width: 5; stroke-opacity: .45; fill: none; }
 .needle { stroke: var(--err); stroke-width: 2.5; stroke-linecap: round; }
 .bar { fill: #cfd6de; stroke: #5f6b77; stroke-width: 1.5; }
-.readbox { fill: #fff; stroke: var(--line); stroke-width: 1.5; }
+.readbox { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
 
 /* ═══ FLOW ═══ charge dots: density ∝ branch current, constant speed; glows on named nodes */
 .fdot { stroke: #fff; stroke-width: 1; }
@@ -244,3 +264,23 @@ footer span:last-child { margin-left: auto; white-space: nowrap; }
   header { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .part { transition: none; } .glow { animation: none; fill-opacity: .2; } .bitem.new { animation: none; } }
+
+/* ═══ THEME ═══ light by default (the principal reads dark text on light); a dark theme on request, remembered */
+body.dark {
+  --bg: #14181d; --panel: #1c2229; --line: #3b4653; --ink: #e8ecf0; --muted: #b9c2cc; --card: #232a33; --hi: #4a3d10;
+  --edge: #7d8995; --onInk: #14181d; --ir: #4ade80; --ic: #93b4ff; --alt: #fb923c; --volt: #9bbcff; --curr: #34d399;
+  --hl: #fbbf24; --bl: #22d3ee; --ecu: #c9a9ff; --err: #ff8f87; --focus: #9bbcff; --cue: #e8ecf0; --enter: #4ade80; --leave: #fdba74; --surfIn: #4a2a16;
+}
+body.dark .btn:hover:not(:disabled) { background: #2c3540; }
+body.dark .btn:disabled, body.dark .btn.primary:disabled { background: #1c2229; color: #a3acb6; border-color: #3b4653; }
+body.dark .btn.primary:hover:not(:disabled) { background: #b8cfff; }
+body.dark .grid { stroke: #34404c; }
+body.dark .bar { fill: #3b4653; stroke: #9aa5b1; }
+body.dark .window { fill: #4a2e17; }
+body.dark .fdot, body.dark .mdot { stroke: #14181d; }
+body.dark input, body.dark textarea { background: #232a33; color: var(--ink); }
+/* C3a slide 1: history timeline and node note */
+.yearDot { fill: var(--volt); }
+.yearT { font-size: 20px; font-weight: 700; fill: var(--ink); text-anchor: middle; }
+.sketch { fill: none; stroke: var(--muted); stroke-width: 2; }
+.nodeNoteT { fill: var(--volt); }
