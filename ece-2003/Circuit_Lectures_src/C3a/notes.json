@@ -2,9 +2,10 @@
  "slides": [
   [],
   [
-   "① Five branches meet here. Current is the rate at which charge flows, i equals dq by dt. So the charge sitting on this node changes at a rate equal to the sum of the currents entering it.",
-   "② But a node is an ideal connection. It has no size and no capacitance, so it cannot store charge. Its charge is constant, its derivative is zero, and so the sum of the currents is zero. That is Kirchhoff's current law, and it comes straight from conservation of charge.",
-   "③ Notice that nothing here depends on what the branches contain. Resistors, sources, capacitors, transistors: KCL holds at every instant for all of them."
+   "① Start with what a current is. Current is charge in motion: the rate at which charge crosses a surface, i equals dq by dt. Watch the counting plane on this wire. Two coulombs cross it every second, so the current is two amperes.",
+   "② Now five branches meet at a node. Charge arrives on three of them and leaves on two. Whatever arrives and does not leave has to stay on the node, so the node's charge changes at a rate equal to the current in minus the current out. Here the two bars match: four and a half amperes in, four and a half out.",
+   "③ Suppose, as a thought experiment, that one ampere more came in than went out. After just one microsecond, one microcoulomb would sit on the junction. A junction the size of a one centimetre sphere has a capacitance of about 1.1 picofarads, so that charge would put almost a million volts on it. Long before that, the field drives the excess charge away. In the lumped model, the node stores no charge at all.",
+   "④ So the node's charge cannot change. The current in equals the current out, at every instant, even while the currents vary. That is Kirchhoff's current law: the sum of the currents entering a node is zero. It comes from conservation of charge, and it holds whatever the branches contain."
   ],
   [
    "① Here is a car's electrical system. The battery is a 12 volt source with 0.1 ohm internal resistance. The alternator, driven by the engine, behaves like a current source. A cable feeds the fuse box at node B, and three loads return through the chassis.",

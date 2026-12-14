@@ -3,14 +3,15 @@
  "title": "Kirchhoff’s Current Law",
  "stem": "C3a_Kirchhoffs_Current_Law",
  "week": 1,
- "version": "v3.0.1",
- "shell": "v02",
+ "version": "v3.1.0",
+ "shell": "v03",
  "modules": [
   "core/c3_models.js",
   "core/c3_car_view.js"
  ],
- "released": "demo release v3.0.0 on 2026-12-13 (before the gates); v3.0.1 Start screen layout and larger cue text and board on the user’s request, 2026-12-13",
+ "released": "demo release v3.0.0 on 2026-12-13 (before the gates); v3.0.1 Start screen layout and larger cue text and board on the user’s request, 2026-12-13; v3.1.0 developmental revision on the user’s request, 2026-12-14",
  "changelog": [
+  "v3.1.0 — developmental revision (the user, 2026-12-14): slide 1 rebuilt as a four-stage build-up tied to the narration (charge crossing a plane; charge in and out of a node, tallied; a slowed thought experiment, q = Cv on a 1.1 pF junction; the balance at every instant, then the law), with what KCL says and why it holds on the board; “How this lecture works” moves to the board with animated demonstrations; nine objectives at engineering level, each with the slide that teaches it; slide 4 adds the count of equations still needed from KVL; exit ticket gains a closed-surface question and a negative-current question. Shell 0.3.0 (C3a only).",
   "v3.0.1 — Start screen: the three “Before you start” questions move into the main panel under the objectives and “How this lecture works” (side by side), and those two headings are larger with a rule under them; the questions no longer carry the wrong “From the last slide:” label. On every slide the narration cue text is larger (15.5 px, dark ink) and the board on the right is more prominent (20 px heading with a rule, 15.5 px text, larger equations, bold step numbers, larger law box). Shell 0.2.1. No slide content, model or narration change.",
   "v3.0.0 — new lecture from spec C3a_Kirchhoffs_Current_Law_v3.0.0_slide_spec.md (supersedes C3 v1.0.0): KCL derived from conservation of charge; a car's 12 V system as the running circuit; n − 1 independent equations; signs with the alternator slider; closed surfaces. Shell v0.2: narration that waits at decision points with branch clips, goal mode, steppers, pre-questions, exit ticket export, Lecture / Lab / Experiments tabs, charge-flow dots."
  ],

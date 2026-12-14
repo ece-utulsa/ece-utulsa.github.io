@@ -264,6 +264,14 @@ def js_model(expr):
     return json.loads(subprocess.check_output(['node', '-e', code]))
 
 
+def js_c3a(expr):
+    """Evaluate expr with the circuit core, the C3 models and the C3a lecture source loaded (constants only; nothing runs)."""
+    code = ("const fs=require('fs'),vm=require('vm');const c={};vm.createContext(c);"
+            "for(const f of ['core/circuit_core.js','core/c3_models.js','core/c3_car_view.js','C3a/lecture.js'])vm.runInContext(fs.readFileSync(%r+'/'+f,'utf8'),c);"
+            "process.stdout.write(JSON.stringify(vm.runInContext(%r,c)));") % (HERE, expr)
+    return json.loads(subprocess.check_output(['node', '-e', code]))
+
+
 def car_hand(ialt, blower=True):
     """Car node voltages and branch currents by hand nodal analysis at node A (the loads form one conductance)."""
     emf, rb, rc, rh, rf, re_ = 12.0, 0.1, 0.05, 1.5, 6.0, 6.0
@@ -294,6 +302,19 @@ def c3a():
     check('C3a', 'Your turn: i_r = loads − alternator (A)', const(t, 'YT_LOAD') - const(t, 'YT_ALT'), -11)
     check('C3a', 'exit 1: i_x = 3 + 2 − 4 + 6 (A)', 3 + 2 - 4 + 6, 7)
     check('C3a', 'exit 2: n − 1', const(t, 'X2_N') - 1, 5)
+    # slide 1 (v3.1.0): stage sums, and the thought experiment q = I·t, C = 4π ε0 r (sphere), v = q/C, worked by hand
+    check('C3a', 'slide 1 stage 2: Σ in = 2 + 1.5 + 1 (A)', 2 + 1.5 + 1, 4.5)
+    check('C3a', 'slide 1 stage 2: Σ out = 2 + 2.5 (A)', 2 + 2.5, 4.5)
+    check('C3a', 'slide 1 stage 3: Σ in − Σ out = 4.5 − (1.6 + 1.9) (A)', 4.5 - (1.6 + 1.9), const(t, 'IMBAL_A'))
+    eps0, r = 8.8541878128e-12, const(t, 'R_SPHERE')          # CODATA 2018 ε0 (F/m); junction radius (m)
+    c_node = 4 * math.pi * eps0 * r
+    check('C3a', 'slide 1: C = 4π ε0 (0.01 m) ≈ 1.11 pF', round(c_node * 1e12, 2), 1.11)
+    q = const(t, 'IMBAL_A') * const(t, 'IMBAL_T')
+    check('C3a', 'slide 1: q = 1 A × 1 µs (C)', q, 1e-6)
+    check('C3a', 'slide 1: v = q/C ≈ 0.90 MV (shown to 2 dp)', round(q / c_node / 1e6, 2), 0.90)
+    check('C3a', 'slide 1 JS: C_NODE (F)', js_c3a('S1.C_NODE'), c_node)
+    check('C3a', 'slide 1 JS: V_EXCESS (V)', js_c3a('S1.V_EXCESS'), q / c_node)
+    check('C3a', 'exit 4: i_g = 0.8 − 0.1 (A)', 0.8 - 0.1, 0.7)
 
 
 def c3b():
