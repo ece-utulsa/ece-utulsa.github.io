@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+__HEADER__
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="__VERSION__">
+<title>__TITLE__ __VERSION__</title>
+<style>__CSS__</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>__TITLE__</h1><span class="badge" id="badge">ECE 2003 · __SHORT__ · __VERSION__</span>
+  <nav class="tabs" aria-label="Pages">
+    <button type="button" class="tab" data-page="lec" aria-pressed="true">Lecture</button>
+    <button type="button" class="tab" data-page="lab" aria-pressed="false">Lab</button>
+    <button type="button" class="tab" data-page="exp" aria-pressed="false">Experiments</button>
+  </nav>
+  <button type="button" class="btn small" id="theme" aria-pressed="false" aria-label="Switch between the light and dark themes">Dark theme</button>
+  <nav class="nav" aria-label="Slides" id="nav" data-slides="__NSLIDES__">
+    <button type="button" class="btn" id="prev" aria-label="Previous slide">◀ Back</button>
+    <span class="pos" id="pos" aria-live="polite"></span>
+    <button type="button" class="btn primary" id="next" aria-label="Next slide">Next ▶</button>
+  </nav>
+</header>
+<main>
+  <div class="col" id="stageCol">
+    <div class="card" id="stageCard">
+      <div class="figbar"><span class="figcap" id="figcap"></span><button type="button" class="btn small" id="pause" aria-pressed="false" hidden>Pause motion</button></div>
+      <svg id="fig" viewBox="0 0 700 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Stage drawing"></svg>
+      <div id="panel" hidden></div>
+    </div>
+    <div class="card" id="strip" aria-label="Live values of the model"></div>
+    <section class="card" id="narr" aria-label="Narration">
+      <div class="narrbar">
+        <button type="button" class="btn" id="listen">▶ Listen</button>
+        <span id="cueBtns" role="group" aria-label="Watch cues"></span>
+        <button type="button" class="btn small" id="step" aria-label="Show the next watch cue without sound">Step ▶</button>
+        <button type="button" class="btn small" id="replay">Show me</button>
+        <button type="button" class="btn small" id="allText" aria-pressed="false" aria-label="Show the narration text of every cue on this slide">All text</button>
+        <span id="narrStatus" role="status"></span>
+      </div>
+      <div id="noteText"></div>
+    </section>
+  </div>
+  <section class="card col" id="board" aria-label="Board"></section>
+</main>
+<footer><span>ECE 2003 Circuit Analysis Lectures</span><span id="model"></span><span id="ver">__VERSION__ · shell v__SHELL__ · core v__CORE__</span></footer>
+</div>
+<script>__JS__</script>
+</body>
+</html>

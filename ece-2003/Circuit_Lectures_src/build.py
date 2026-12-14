@@ -8,7 +8,8 @@ Shared parts: shell/shell.html, shell/shell.css, shell/shell.js (lecture shell) 
 a lecture may name extra modules in meta.json "modules" (e.g. core/ac_core.js for Week 2 on), inserted after the core.
 Shell v0.2 (meta.json "shell": "v02", C3a and C3b only): shell/v02/ replaces shell/; notes.json may also hold "branches"
 (key → text of a branch clip for a listed wrong answer, clip clips/b_<key>.mp3); the script then also gets LECTURE_VERSION,
-BRANCH_NOTES and BRANCH_CLIPS. Lectures without "shell" build exactly as before.
+BRANCH_NOTES and BRANCH_CLIPS. Shell v0.3 ("shell": "v03", C3a from v3.1.0) is read from shell/v03/ the same way.
+Lectures without "shell" build exactly as before.
 Output: ../Circuit_Lectures/Week_<NN>/<stem>_<version>.html (week from meta.json). --draft (layout work only, never shipped) builds with missing clips left empty. The build is deterministic: the same inputs give the same bytes. The CSP hashes are
 recomputed from the final style and script text on every build and printed. A missing clip stops the build.
 """
