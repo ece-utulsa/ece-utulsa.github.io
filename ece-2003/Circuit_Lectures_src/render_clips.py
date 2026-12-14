@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VOICE, RATE = 'en-GB-SoniaNeural', '-4%'
 CUE_MARKS = '①②③④⑤⑥'
 WPM_MIN, WPM_MAX = 100, 280
-SPOKEN = [('Ω', ' ohms'), ('Σ', 'the sum of '), ('→', ' to '), ('×', ' times '), ('λ', 'lambda'), ('−', 'minus '), ('≈', 'about ')]
+SPOKEN = [('dw/dq', 'd w by d q'), ('Ω', ' ohms'), ('Σ', 'the sum of '), ('→', ' to '), ('×', ' times '), ('λ', 'lambda'), ('−', 'minus '), ('≈', 'about ')]
 
 
 def spoken(text):

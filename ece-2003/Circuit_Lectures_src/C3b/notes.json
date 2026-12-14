@@ -1,54 +1,43 @@
 {
  "slides": [
-  [],
   [
-   "① Voltage is energy per unit charge. Carry a charge around this loop: up through the battery's EMF, up through its internal resistance, along the cable, down through the headlamps, and back along the chassis.",
-   "② Watch the potential. The EMF raises it 12 volts. Because the battery is charging, current runs down through r_{b}, so walking up through it we gain another 0.6 volts. The cable drops 0.6, the headlamps drop 12. We arrive back where we started, at zero.",
-   "③ A charge that returns to its starting point has gained no net energy. So the voltages around any closed path add to zero. That is KVL, and it comes from conservation of energy."
+   "Last lecture began here. In 1827 Georg Ohm showed that V equals I R for one closed loop. In 1845 Gustav Kirchhoff, a 21-year-old student at Königsberg, extended that to networks with many branches.",
+   "His first law, the current law from C3a, is about the nodes: where branches meet, the current that flows in equals the current that flows out. It tells us how currents divide, but it says nothing about voltages.",
+   "His second law is about the closed paths through the network, the loops. Around any loop the voltages add to zero. That is Kirchhoff's voltage law, and it is this lecture."
   ],
   [
-   "① Go from the chassis to node A by two routes. Through the battery: 12 volts plus 0.6 across the internal resistance. Through the headlamps and the cable: 12 volts plus 0.6. Both give 12.6. KVL is the same statement as saying voltage between two nodes doesn't depend on the path.",
-   "② How many loop equations are independent? Branches minus nodes plus one. Seven minus four plus one is four. The four windows will do, and any bigger loop is just their sum.",
-   "③ Three KCL equations plus four KVL equations: seven equations for seven unknown currents. With Ohm's law, the circuit is solved. That count works for every circuit."
+   "A loop is any closed path in a circuit. Start at a node, pass through branches, and come back to the same node without passing through any node twice. This loop has four branches, a, b, c and d, joined at four nodes.",
+   "Voltage is energy per unit charge: v = dw/dq. A charge q that crosses an element gains or gives up energy q v. Where the potential rises, shown in green, the charge gains energy. Where it drops, in orange, the charge gives energy up.",
+   "Carry a test charge once around the loop, clockwise. Its potential climbs 9 volts through a, falls 7 through b, climbs 3 through c and falls 5 through d. The graph tracks its potential at every point of the walk.",
+   "In a lumped circuit each node has one potential at each instant, so the voltage between two nodes does not depend on the path you take. The charge ends at the node it started from, at the same potential, so its net energy change is zero.",
+   "Energy given up minus energy gained is zero, so the drops minus the rises sum to zero: minus 9 plus 7 minus 3 plus 5 equals 0. That is Kirchhoff's voltage law. Like KCL, it holds instant by instant, for DC, transients and AC, under the lumped assumption."
   ],
   [
-   "① Two resistors in series. KCL at the node between them says they carry the same current. KVL around the loop says the source voltage equals i times the sum of the resistances. Ohm's law gives each voltage. Put them together and you have the voltage divider. Each resistor takes its share in proportion to its resistance.",
-   "② Now in parallel. KVL around each window says all three share one voltage. KCL at the top node says the source current is v times the sum of the conductances. So each branch takes current in proportion to its conductance: the current divider.",
-   "③ That's exactly how the car's 12 amps split among the loads."
+   "Here is the circuit from C3a: a 12 volt source, R1 = 2 Ω, R2 = 3 Ω, and R3 = 4 Ω above R4 = 2 Ω. KCL gave the currents: 3 amps through R1, 2 through R2, and 1 through R3 and R4.",
+   "Ohm's law gives each resistor's voltage, v = i R. R1 has 3 times 2, which is 6 volts. R2 has 2 times 3, also 6 volts. R3 has 4 volts and R4 has 2. The plus sign goes at the end where the current enters, the end at higher potential.",
+   "Now look for loops, using the definition from slide 1. Loop 1 is the left window: the source, R1 and R2.",
+   "Loop 2 is the right window: R2, R3 and R4. R2 belongs to both loops.",
+   "The outer loop runs around the outside: the source, R1, R3 and R4. That makes three loops. Do we need all three? Slide 3 answers that."
   ],
   [
-   "① This is how a load cell or a bathroom scale measures force. A strain gauge glued to the metal changes resistance as it stretches. Gauge factor 2, so a strain of 1000 micro-strain raises 350 ohms by just 0.7 ohm.",
-   "② Each side of the bridge is a voltage divider. KVL around the loop through the meter says v_{o} is v_{a} minus v_{b}. When R_{1} R_{4} equals R_{2} R_{3}, both sides divide equally and the meter reads zero. The bridge is balanced.",
-   "③ Stretch the gauge and the balance is broken. Ten volts in, about five millivolts out, proportional to strain. A tiny resistance change becomes a clean, measurable voltage."
+   "Pick a direction around each loop and keep it; here, clockwise. Entering an element at its plus end is a drop, written plus v. Entering at its minus end is a rise, written minus v. The sum around the loop must be zero.",
+   "Loop 1. Up through the source, entering at its minus end: a rise, minus 12. Through R1: a drop, plus 6. Down through R2: a drop, plus 6. So minus 12 plus 6 plus 6 equals 0.",
+   "Loop 2. Down through R3, a drop of 4. Down through R4, a drop of 2. Then up through R2, entering at its minus end: a rise of 6. So v R2 = v R3 + v R4 = 6 volts. Compare the voltage across R2 with the voltage across the R3 and R4 path.",
+   "The outer loop: minus 12 plus 6 plus 4 plus 2 equals 0. KVL holds around every loop. Look at the three equations. Do we need all of them?",
+   "Add the loop 1 and loop 2 equations. The v R2 term appears once with plus and once with minus, and cancels. What is left is the outer loop's equation. So only 2 loops are independent: branches minus nodes plus one, 5 − 4 + 1 = 2. With C3a's 3 KCL equations, that is 5 equations for 5 branch currents."
   ],
   [
-   "① Here the voltages change all the time. The resistor peaks at six volts, the inductor at eight, the source at ten. Six plus eight isn't ten.",
-   "② But watch the readout as the cursor moves. At every instant, the resistor's voltage plus the inductor's voltage equals the source's voltage. The peaks don't add because they don't happen together. KVL holds moment by moment."
+   "Suppose we mark R2's polarity the wrong way, with plus at the bottom. That's allowed. Write KVL around loop 1 exactly as before. Going down through R2 we now enter at its minus end, so the term is minus v R2: minus 12 plus 6 minus v R2 = 0.",
+   "Solve it: v R2 = −6 volts. The marks stay as drawn. The minus sign says the real polarity is the opposite one: the top of R2 is 6 volts above the bottom. Just as with currents in C3a, you may assume any polarity you like.",
+   "Now call the reference node's potential 0. Every other node has one potential relative to it, its node voltage: node 1 is at 12 volts, node A at 6 and node B at 2. Each element's voltage is the difference of the node voltages at its ends: v R3 = v A − v B = 4 volts.",
+   "Walk the outer loop and write each voltage as a difference of node voltages. Every node voltage appears once with plus and once with minus, so the sum is zero for any closed path. The graph shows the walk: up 12, down 6, 4 and 2, back to 0. Node voltages are where nodal analysis starts."
   ],
   [
-   "① Switch the blower off and one branch disappears. Count again: six branches, four nodes, three independent loops.",
-   "② Then use the current divider for the two remaining loads. Work it before the answer appears."
-  ],
-  [],
-  []
- ],
- "branches": {
-  "s1_p06": "Plus 0.6 assumes the battery is discharging. In this car it is charging, as you found with KCL, so current runs down through r_{b} and its top end is plus. Walking up, you meet its minus end first: a rise, so the term is minus 0.6.",
-  "s1_other": "Not yet. Walking up through r_{b}, which end do you meet first? The current runs down through it, so its top end is plus. A rise enters the sum with a minus sign.",
-  "s2_no": "You chose no. Watch the two counters: both routes stop at 12.6 volts. The voltage between two nodes does not depend on the path you take.",
-  "s2_l3": "Three is n minus 1, the number of independent KCL equations. For loops, use branches minus nodes plus one.",
-  "s2_l7": "Seven counts the branches. Independent loops are branches minus nodes plus one.",
-  "s2_lother": "Not yet. Independent loops are branches minus nodes plus one. The car has seven branches and four nodes.",
-  "s4_07": "0.7 is the change in the gauge's resistance, in ohms. The question asks for the meter voltage: use the divider on each side and subtract.",
-  "s4_20": "Twenty millivolts leaves out the divide by four. The small-strain estimate is v_{s} times the gauge factor times the strain, over four.",
-  "s4_10": "Ten millivolts divides by two instead of four. Only one of the four arms changes, so the estimate is v_{s} times the gauge factor times the strain, over four.",
-  "s4_other": "Not yet. Find v_{a} from the divider on the gauge side; v_{b} is 5 volts; v_{o} is their difference. Give it in millivolts.",
-  "s5_14": "Fourteen volts adds the peaks, but they happen at different instants. Read v_{R} and v_{L} at the paused cursor and add those.",
-  "s5_other": "Not yet. Pause the cursor first, then read v_{R} and v_{L} under the drawing and add them, with their signs.",
-  "s6_rev": "That split is reversed: you used the resistance ratio. Current divides in proportion to conductance, so the smaller resistance, the headlamps, takes the larger share.",
-  "s6_other": "Not yet. With the blower open there are six branches and four nodes. The headlamps have two thirds of a siemens and the ECU one sixth; each takes its share of the 10 amps in proportion to its conductance.",
-  "x2_rev": "That split is reversed. Current divides in proportion to conductance, so the 2 ohm branch, with the larger conductance, takes the larger share.",
-  "x3_525": "5.25 millivolts forgets the divide by four. The estimate is v_{s} times the gauge factor times the strain, over four.",
-  "x3_263": "2.63 millivolts divides by two instead of four. Only one arm of the bridge changes."
- }
+   "Kirchhoff's voltage law: the voltages around any closed path sum to zero, at every instant. The rises equal the drops.",
+   "It holds because voltage is energy per unit charge and each node has one potential, so a charge carried around a loop comes back with no net energy. That needs the lumped assumption.",
+   "A circuit with b branches and n nodes gives b − n + 1 independent loop equations. Add the n − 1 KCL equations and you have one equation for each branch.",
+   "A negative voltage is not a mistake. It means the real polarity is opposite to the marks you drew.",
+   "Node voltages make KVL automatic: every element voltage is a difference of two node voltages, so every closed path sums to zero. Now try the exit ticket."
+  ]
+ ]
 }

@@ -9,6 +9,8 @@ a lecture may name extra modules in meta.json "modules" (e.g. core/ac_core.js fo
 Shell v0.2 (meta.json "shell": "v02", C3a and C3b only): shell/v02/ replaces shell/; notes.json may also hold "branches"
 (key → text of a branch clip for a listed wrong answer, clip clips/b_<key>.mp3); the script then also gets LECTURE_VERSION,
 BRANCH_NOTES and BRANCH_CLIPS. Shell v0.3 ("shell": "v03", C3a from v3.1.0) is read from shell/v03/ the same way.
+Shell v0.4 ("shell": "v04", C3b from v3.3.0) is a scrolling page: meta.json "body" names the lecture's static page markup
+(e.g. "body.html"), which replaces __BODY__ in the shell's page before the other placeholders.
 Lectures without "shell" build exactly as before.
 Output: ../Circuit_Lectures/Week_<NN>/<stem>_<version>.html (week from meta.json). --draft (layout work only, never shipped) builds with missing clips left empty. The build is deterministic: the same inputs give the same bytes. The CSP hashes are
 recomputed from the final style and script text on every build and printed. A missing clip stops the build.
@@ -83,6 +85,8 @@ def build(lec):
         'Narration: en-GB-SoniaNeural, rate -4 %, one mp3 clip per note segment (mono, 24 kHz, 32 kbit/s), embedded as data.',
     ]])
     html = read(*shell_dir, 'shell.html')
+    if meta.get('body'):                                   # shell v0.4: the lecture's own page markup
+        html = html.replace('__BODY__', read(lec, meta['body']))
     for key, val in [('__HEADER__', header), ('__SCRIPT_HASH__', sha256_b64(js)), ('__STYLE_HASH__', sha256_b64(css)),
                      ('__VERSION__', meta['version']), ('__TITLE__', meta['id'] + ' · ' + meta['title']),
                      ('__SHORT__', meta['id']), ('__NSLIDES__', str(len(notes))), ('__SHELL__', shell_v), ('__CORE__', core_v),

@@ -1,24 +1,24 @@
 {
  "id": "C3b",
- "title": "Kirchhoff’s Voltage Law",
+ "title": "Kirchhoff's voltage law",
  "stem": "C3b_Kirchhoffs_Voltage_Law",
  "week": 1,
- "version": "v3.0.1",
- "shell": "v02",
+ "version": "v3.3.0",
+ "shell": "v04",
+ "body": "body.html",
  "modules": [
-  "core/c3_models.js",
-  "core/c3_car_view.js"
+  "core/kcl_kit.js"
  ],
- "released": "demo release v3.0.0 on 2026-12-13 (before the gates); v3.0.1 Start screen layout and larger cue text and board on the user’s request, 2026-12-13",
+ "released": "v3.3.0 built 2026-12-14 to Doug's approved mockup C3b_KVL_v3.3.0_mockups.html; waits for Doug's OK before merging",
  "changelog": [
-  "v3.0.1 — Start screen: the three “Before you start” questions move into the main panel under the objectives and “How this lecture works” (side by side), and those two headings are larger with a rule under them; the questions no longer carry the wrong “From the last slide:” label. On every slide the narration cue text is larger (15.5 px, dark ink) and the board on the right is more prominent (20 px heading with a rule, 15.5 px text, larger equations, bold step numbers, larger law box). Shell 0.2.1. No slide content, model or narration change.",
-  "v3.0.0 — new lecture from spec C3b_Kirchhoffs_Voltage_Law_v3.0.0_slide_spec.md (with C3a, supersedes C3 v1.0.0): KVL derived from conservation of energy on the C3a car; path independence and b − n + 1 loops; both dividers derived; a strain-gauge Wheatstone bridge; KVL at every instant on an R–L pair. Shell v0.2 as C3a."
+  "v3.3.0 — rebuilt to match Doug's approved mockup C3b_KVL_v3.3.0_mockups.html (14 Dec 2026): one scrolling page with the opening (Ohm 1827, Kirchhoff 1845), five staged slides (why KVL holds with a test charge and potential graph; the C3a circuit's element voltages and loops; KVL around every loop and b − n + 1; negative voltages and node voltages; summary and exit ticket), the live lab (sliders, polarity flips, loop walks, trace your own loop) and four experiments. Green = potential rise, orange = drop, grey dots = current. Light view by default; the light/dark choice is kept for all ECE 2003 lectures (key ece2003-theme). The car circuit, dividers, bridge and R–L parts of v3.0.1 are gone, as in the mockup. Shell 0.4.0 (new, the mockup's page and player).",
+  "v3.0.1 — Start screen layout and larger cue text and board on the user's request.",
+  "v3.0.0 — new lecture (with C3a, supersedes C3 v1.0.0) on the C3a car."
  ],
  "model": [
-  "car: the C3a lumped DC model unchanged (EMF 12 V, r_b 0.1 Ω, alternator current source 18 A, cable 0.05 Ω, loads 1.5, 6, 6 Ω) with a blower switch on slide 6.",
-  "KVL sign rule: walking with the loop arrow, a voltage whose − is met first (a rise) enters with −, one whose + is met first (a drop) with +.",
-  "slide 3 dividers use the car's own values: series v_s = v_A = 12.6 V across the cable 0.05 Ω and the load group 1 Ω; parallel 12 A into G = 2/3, 1/6, 1/6 S.",
-  "quarter bridge: v_s = 10 V, R1 = R3 = R4 = 350 Ω, gauge R2 = 350 Ω × (1 + 2ε), strain 0–2000 µε; the bar's bend is drawn exaggerated, not to scale.",
-  "R–L: v_R = 6 sin ωt V, v_L = 8 cos ωt V, v_s = v_R + v_L = 10 sin(ωt + 53.13°) V."
+  "circuit: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω (the C3a circuit), solved by the circuit core through core/kcl_kit.js solveLadder: currents 3, 2, 1, 1 A; element voltages 6, 6, 4, 2 V; node voltages 12, 6, 2 V against the reference node.",
+  "KVL sign rule: walking the loop, entering an element at its + mark adds +v (a drop), at its − mark −v (a rise).",
+  "slide 1 loop: rises 9 V and 3 V, drops 7 V and 5 V (illustration values); the test charge's potential along the walk is 0, 9, 2, 5, 0 V.",
+  "lab: source 0–24 V, R1–R4 0.5–10 Ω; dots and walking charge are schematic, not to scale."
  ]
 }
