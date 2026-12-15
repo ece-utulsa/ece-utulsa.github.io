@@ -1,37 +1,46 @@
 {
  "slides": [
-  [],
   [
-   "① In 1845 Gustav Kirchhoff, still a student at Königsberg, took Ohm’s law, which Ohm had stated in 1827 for a single circuit, and extended it to networks with many branches. The first of his two laws is about current.",
-   "② Two words first. A branch is a single two-terminal element, such as a resistor or a source. A node is an electrical connection between two or more branches. All the wire that joins them belongs to the same node, and the node stores no charge. Here four branches meet at one node.",
-   "③ Now the charge. Green dots are charge entering the node; orange dots are charge leaving it. The rate at which charge on the node changes is what comes in minus what goes out: d q by d t equals i one plus i two, minus i three, minus i four. The two bars show the totals, three and a half amperes in and three and a half out.",
-   "④ What if more came in than went out? Slow it down. One ampere extra for one microsecond leaves one microcoulomb on the node. A junction about a centimetre across has a capacitance near one point one picofarads, so the voltage would climb to nearly a million volts. Long before that, the excess is pushed straight back out. A node cannot hold charge.",
-   "⑤ So the node stores no charge, d q by d t is zero, and i one plus i two minus i three minus i four equals zero. With numbers: two plus one and a half, minus two and a half, minus one, is zero. This is Kirchhoff’s current law: the currents entering a node sum to zero. It holds at every instant, for D C, for transients and for A C, as long as the circuit is lumped: each node small enough to store no charge."
+   "In 1827 Georg Ohm showed that the current in a closed loop is set by the voltage and the resistance: V equals I R. That works for one loop.",
+   "Real circuits are networks with many branches. Ohm's law gives the current in one element, but not how the currents divide where branches meet.",
+   "In 1845 Gustav Kirchhoff, a 21-year-old student at Königsberg, extended Ohm's work to networks with any number of branches. He stated two laws. The current law is this lecture. The voltage law is the next one."
   ],
   [
-   "① Here is the circuit for the rest of this lecture. A twelve volt source, R one, two ohms, in series, then R two, three ohms, in parallel with R three, four ohms, in series with R four, two ohms.",
-   "② It has four nodes: node one at the top of the source, node A where R one meets R two and R three, node B between R three and R four, and the reference node along the bottom.",
-   "③ And five branches: the source, R one, R two, R three and R four. Each one is a single element between two nodes.",
-   "④ Each branch gets an arrow, an assumed direction. Solving the circuit, which also needs the voltage law of the next lecture, gives three amperes through the source and R one, two amperes in R two, and one ampere in R three and R four. Look at the dots: closer dots mean a larger current.",
-   "⑤ Now K C L at node A. Green is entering, orange is leaving. Three amperes come in through R one; two go down through R two and one goes on through R three. In equals out: three equals two plus one. Try the question on the board."
+   "A branch is a single two-terminal element, such as a resistor or a source. A node is an electrical connection between two or more branches. All the wire that joins them belongs to the same node, and the node stores no charge.",
+   "Charge flows into the node on branches 1 and 2, in green, and out on branches 3 and 4, in orange. Current is the rate of charge flow, i = dq/dt, so the denser stream carries more current.",
+   "Keep track of the charge q(t) at the node. It changes at the rate charge arrives minus the rate it leaves. That is the charge balance: dq/dt = i1 + i2 − i3 − i4.",
+   "What if more charge came in than went out? Slow time down. Suppose branch 3 carried 3 amps, not 4, so 1 amp more enters than leaves. In one microsecond, one microcoulomb piles up. Model the junction as a sphere of radius 1 centimetre, an order-of-magnitude model: about 1.11 picofarads. So v = q/C is about 0.90 megavolts. Not possible. The charge cloud collapses.",
+   "Charge is conserved, and the node cannot store any, so q never changes: dq/dt = 0. The left side of the charge balance is zero at every instant.",
+   "So the branch currents sum to zero: 3 + 2 − 4 − 1 = 0. That is Kirchhoff's current law. It holds instant by instant, for DC, transients and AC alike. It rests on the lumped assumption: where charge can build up, as on one plate of a capacitor, KCL at that point fails."
   ],
   [
-   "① One sign rule for every node: an arrow pointing into the node counts plus, an arrow pointing out counts minus.",
-   "② Node one. The source current comes in and the current in R one goes out: i s minus i one equals zero, three minus three.",
-   "③ Node A. i one comes in, i two and i three go out: three minus two minus one equals zero.",
-   "④ Node B. i three comes in from R three and i four goes out into R four: i three minus i four equals zero. Compare the dots in R three and R four.",
-   "⑤ The reference node. i two and i four come in from above, and i s leaves up through the source: minus three plus two plus one equals zero.",
-   "⑥ Now add all four equations. Every current leaves one node and enters another, so it appears once with a plus and once with a minus. The sum is zero equals zero: the fourth equation tells us nothing new. Four nodes give three independent equations. In general, n nodes give n minus one, and the one we drop is the reference node."
+   "Here is the circuit for the rest of this lecture: a 12 volt source and R1 = 2 Ω, then R2 = 3 Ω on one side and R3 = 4 Ω above R4 = 2 Ω on the other.",
+   "First find the nodes, using the definition from slide 1. This circuit has four: node 1, node A, node B between R3 and R4, and the reference node along the bottom.",
+   "Next count the branches. There are five: the source, R1, R2, R3 and R4.",
+   "Now give every branch a current and an assumed direction. The resistors differ, so their currents differ: 3 amps through R1, 2 amps through R2 and 1 amp through R3, as Ohm's law from C2 gives. Watch the spacing of the dots: the path with less resistance carries more current. i s and i4 are for slide 3.",
+   "Apply KCL at node A. Current i1 enters; i2 and i3 leave. So i1 = i2 + i3: 3 amps equals 2 amps plus 1 amp. The current divides at the node, but none is lost."
   ],
   [
-   "① Suppose we guess a direction wrong, on purpose. Draw i two pointing up, from the reference node into node A. Now i one and i two both point into A, and i three points out. K C L at A, just as before: i one plus i two minus i three equals zero.",
-   "② Put in the numbers: three plus i two minus one is zero, so i two is minus two amperes. Keep the arrow, and keep the equation. The minus sign tells us the current really flows the other way, down through R two, which is what the dots show.",
-   "③ K C L also holds for a closed surface. Draw one around nodes A and B together. i one comes in; i two and i four go out: three minus two minus one equals zero. i three never crosses the surface: it leaves A and enters B, so it cancels. Treating a group of nodes as one is the idea behind the supernode."
+   "To write KCL at a node, pick a sign convention and keep it. Here, currents entering the node count as positive and currents leaving count as negative. The sum must be zero.",
+   "Node 1. The source current i s enters from the plus terminal, and i1 leaves through R1. So i s − i1 = 0, and i s is 3 amps.",
+   "Node A. Current i1 enters; i2 and i3 leave. So i1 − i2 − i3 = 0. With i2 at 2 amps, i3 is 1 amp.",
+   "Node B, between R3 and R4. Only two branches meet here: i3 enters and i4 leaves. Write the equation, and find i4. Then compare the dots in R3 and R4.",
+   "The reference node. Currents i2 and i4 return through the bottom wire and enter it; i s leaves it to go up through the source. So i2 + i4 − i s = 0: 2 + 1 − 3 = 0.",
+   "KCL holds at every node of the circuit. Look at the four equations: every current appears once with a plus sign and once with a minus sign. Do we really need all four?",
+   "Add the four equations. Every term cancels, and we are left with 0 = 0. So the fourth equation adds nothing new: 4 nodes give only 3 independent equations. In general, n nodes give n − 1. The node we drop is the reference node."
   ],
   [
-   "① To sum up. The currents entering a node add to zero at every instant, because charge is conserved and a node stores none. n nodes give n minus one independent equations. A negative current flows against its arrow. And K C L holds for any closed surface.",
-   "② Now the exit ticket. Four short questions, checked here on the page. Each wrong answer points back to the slide that covers it."
+   "Suppose we guess the direction of i2 wrong, and draw it pointing up into node A. That's allowed. Write KCL at node A exactly as before, with i2 now entering: i1 + i2 − i3 = 0.",
+   "Solve it: i2 = 1 − 3 = −2 amps. Watch the dots: they still flow down through R2. The minus sign tells us the current flows opposite to the arrow we drew. We never redraw the arrow or rewrite the equation, so you can assume any direction you like.",
+   "KCL also works for a whole region. Draw a closed surface around nodes A and B together. Three currents cross it: i1 enters through R1, i2 leaves through R2, and i4 leaves through R4.",
+   "The net current crossing the surface is zero: i1 − i2 − i4 = 0, or 3 − 2 − 1 = 0. Current i3 never crosses the surface, so it cancels when the equations at A and B are added. Charge cannot pile up inside any closed region. You will meet this again as the supernode in nodal analysis."
+  ],
+  [
+   "Kirchhoff's current law: the currents at a node sum to zero, at every instant. What enters equals what leaves.",
+   "It holds because charge is conserved and a node stores none, so dq/dt is zero. That needs the lumped assumption.",
+   "A circuit with n nodes gives n − 1 independent KCL equations. The reference node is the one we drop.",
+   "A negative current is not a mistake. It means the current flows opposite to the arrow you drew.",
+   "KCL also holds over any closed surface: the net current crossing it is zero. Now try the exit ticket."
   ]
- ],
- "branches": {}
+ ]
 }
