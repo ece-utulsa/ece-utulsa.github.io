@@ -1,0 +1,207 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker>
+</defs></svg>
+<main>
+<header>
+<div><h1>C3a Kirchhoff's current law</h1>
+<p class="sub">ECE 2003 Circuit Analysis, week 1. <span class="badge" id="badge">Version __VERSION__</span></p></div>
+<div class="hbtns"><button id="motion" aria-pressed="false">Pause motion</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+
+<nav aria-label="Slides"><a href="#opening">Opening</a><a href="#slide-1">1 Why KCL holds</a><a href="#slide-2">2 The circuit</a><a href="#slide-3">3 KCL at every node</a><a href="#slide-4">4 Signs and surfaces</a><a href="#slide-5">5 Summary</a><a href="#lab">Lab</a><a href="#experiments">Experiments</a></nav>
+
+<div class="box"><b>Before you start: predict.</b> Three wires meet at a junction. 5 A flows in on one wire and 2 A flows out on another. What is the current on the third wire, and which way does it flow?
+<button id="preBtn" class="ml8">Show answer</button> <span id="preAns" class="ans" hidden>3 A, flowing out. Slide 1 shows why.</span></div>
+
+<!-- OPENING -->
+<section id="opening">
+<p class="kicker">Opening</p><h2>Where KCL came from</h2>
+<div class="player" data-p="op">
+<div><div class="fig"><svg viewBox="0 0 680 300" role="img" aria-label="Timeline from Ohm's law in 1827 to Kirchhoff's laws in 1845">
+<line x1="60" y1="250" x2="620" y2="250" class="wire"/>
+<g id="op-t1" class="fade"><circle cx="160" cy="250" r="9" class="f-blue"/><text x="160" y="284" text-anchor="middle" class="tl">1827</text></g>
+<g id="op-t2" class="fade"><circle cx="500" cy="250" r="9" class="f-in"/><text x="500" y="284" text-anchor="middle" class="tl">1845</text></g>
+<g id="op-ohm" class="fade">
+<rect x="70" y="40" width="180" height="150" rx="6" class="wire"/>
+<circle cx="70" cy="115" r="18" fill="var(--bg)" class="wire"/><text x="70" y="110" text-anchor="middle" class="tl">+</text><text x="70" y="128" text-anchor="middle" class="tl">−</text>
+<rect x="234" y="85" width="32" height="60" fill="var(--bg)" class="wire"/>
+<text x="160" y="125" text-anchor="middle" class="tl"><tspan font-style="italic">V</tspan> = <tspan font-style="italic">I R</tspan></text>
+<text x="160" y="225" text-anchor="middle" class="ts">Ohm: one closed loop</text></g>
+<g id="op-net" class="fade">
+<path d="M370,40 H630 V190 H370 Z M450,40 V190 M540,40 V115 M540,115 H630 M450,115 H540 M540,115 V190" class="wire"/>
+<circle cx="370" cy="115" r="18" fill="var(--bg)" class="wire"/><text x="370" y="110" text-anchor="middle" class="tl">+</text><text x="370" y="128" text-anchor="middle" class="tl">−</text>
+<rect x="400" y="30" width="30" height="20" fill="var(--bg)" class="wire"/><rect x="440" y="62" width="20" height="30" fill="var(--bg)" class="wire"/><rect x="530" y="62" width="20" height="30" fill="var(--bg)" class="wire"/><rect x="575" y="105" width="30" height="20" fill="var(--bg)" class="wire"/><rect x="440" y="140" width="20" height="30" fill="var(--bg)" class="wire"/><rect x="620" y="140" width="20" height="30" fill="var(--bg)" class="wire"/>
+<g id="op-q" class="fade"><circle cx="450" cy="115" r="7" class="f-acc"/><circle cx="540" cy="115" r="7" class="f-acc"/><text x="500" y="225" text-anchor="middle" class="ts">many branches: how does current split?</text></g></g>
+<g id="op-k" class="fade"><text x="500" y="20" text-anchor="middle" class="tl f-in">Kirchhoff, age 21, Königsberg</text></g>
+</svg></div>
+<div class="nar"><span class="cue">1</span><span class="txt"></span></div>
+<div class="ctl"></div></div>
+<div class="side"><h3>The two laws</h3>
+<div class="row" data-r="0">1827, Ohm<small>current in a single loop: <i>V</i> = <i>I R</i></small></div>
+<div class="row" data-r="1">Networks<small>Ohm's law alone does not say how current divides where branches meet</small></div>
+<div class="row" data-r="2">1845, Kirchhoff<small>current law (this lecture, C3a) and voltage law (C3b)</small></div>
+</div></div>
+</section>
+
+<!-- SLIDE 1 -->
+<section id="slide-1">
+<p class="kicker">Slide 1</p><h2>Why KCL holds: charge cannot pile up at a node</h2>
+<div class="player" data-p="s1">
+<div><div class="fig">
+<div class="top-eq" id="s1-eq"><math display="block"><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>i</mi><mi>k</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0</mn><mspace width="1.2em"/><mo>⟺</mo><mspace width="1.2em"/><munder><mo>∑</mo><mtext>in</mtext></munder><mi>i</mi><mo>=</mo><munder><mo>∑</mo><mtext>out</mtext></munder><mi>i</mi></math></div>
+<svg viewBox="0 0 680 300" role="img" aria-label="A node where four branches meet; green charge enters on two branches and orange charge leaves on two">
+<g id="s1-glow" class="fade" opacity="0"><path d="M340,150 L172,83 M340,150 L172,217 M340,150 L508,83 M340,150 L508,217" class="glow s-blue"/></g>
+<path d="M90,50 L340,150 M90,250 L340,150 M340,150 L590,50 M340,150 L590,250" class="wire"/>
+<g fill="var(--bg)" class="wire">
+<rect x="-24" y="-9" width="48" height="18" transform="translate(150,74) rotate(21.8)"/>
+<rect x="-24" y="-9" width="48" height="18" transform="translate(150,226) rotate(-21.8)"/>
+<rect x="-24" y="-9" width="48" height="18" transform="translate(530,74) rotate(-21.8)"/>
+<rect x="-24" y="-9" width="48" height="18" transform="translate(530,226) rotate(21.8)"/></g>
+<g id="s1-bl" class="fade" opacity="0"><text x="128" y="112" class="ts" text-anchor="middle">branch 1</text><text x="128" y="200" class="ts" text-anchor="middle">branch 2</text><text x="552" y="112" class="ts" text-anchor="middle">branch 3</text><text x="552" y="200" class="ts" text-anchor="middle">branch 4</text></g>
+<circle id="s1-cloud" cx="340" cy="150" r="0" class="f-in" opacity=".22"/>
+<g id="s1-dots"></g>
+<g id="s1-arr" class="fade" opacity="0">
+<line x1="215" y1="86" x2="262" y2="105" class="s-in" stroke-width="2.5" marker-end="url(#mk-in)"/>
+<line x1="215" y1="214" x2="262" y2="195" class="s-in" stroke-width="2.5" marker-end="url(#mk-in)"/>
+<line x1="418" y1="105" x2="465" y2="86" class="s-out" stroke-width="2.5" marker-end="url(#mk-out)"/>
+<line x1="418" y1="195" x2="465" y2="214" class="s-out" stroke-width="2.5" marker-end="url(#mk-out)"/>
+<text x="196" y="60" class="tl f-in" text-anchor="middle"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> = 3 A</tspan></text>
+<text x="196" y="252" class="tl f-in" text-anchor="middle"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">2</tspan><tspan dy="-5"> = 2 A</tspan></text>
+<text x="484" y="60" class="tl f-out" text-anchor="middle"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">3</tspan><tspan dy="-5" id="s1-i3"> = 4 A</tspan></text>
+<text x="484" y="252" class="tl f-out" text-anchor="middle"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">4</tspan><tspan dy="-5"> = 1 A</tspan></text></g>
+<circle cx="340" cy="150" r="13" class="f-ink"/>
+<text x="340" y="188" text-anchor="middle" class="tl">node</text>
+<g id="s1-q" class="fade" opacity="0"><rect x="268" y="200" width="144" height="40" rx="8" fill="var(--panel)" stroke="var(--line)"/><rect id="s1-qf" x="270" y="202" width="0" height="36" rx="7" class="f-in" opacity=".3"/><text x="340" y="226" text-anchor="middle" class="tl" id="s1-qt">charge q(t)</text></g>
+<g id="s1-wi" class="fade" opacity="0"><text x="340" y="22" text-anchor="middle" class="tl f-acc">What if? Slowed down</text><text x="340" y="44" text-anchor="middle" class="ts" id="s1-wv">t = 0 µs, v = q/C = 0 MV</text></g>
+</svg>
+<div class="legend fade" id="s1-leg"><span><i class="bg-in"></i>Charge entering</span><span><i class="bg-out"></i>Charge leaving</span></div>
+</div>
+<div class="nar"><span class="cue">1</span><span class="txt"></span></div>
+<div class="ctl"></div></div>
+<div class="side">
+<h3>How this lecture works</h3>
+<div class="how" id="s1-how">
+<div><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Watch each stage with narration</div>
+<div><svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>Step at your own pace</div>
+<div><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z" stroke="currentColor" stroke-width="2" fill="none"/></svg>Answer the check questions</div>
+<div><svg viewBox="0 0 24 24"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10" stroke="currentColor" stroke-width="2.5"/></svg>Review the summary</div>
+</div>
+<h3 class="mt16">Derivation</h3>
+<div class="row" data-r="0"><math><mfrac><mrow><mi>d</mi><mi>q</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>i</mi><mn>1</mn></msub><mo>+</mo><msub><mi>i</mi><mn>2</mn></msub><mo>−</mo><msub><mi>i</mi><mn>3</mn></msub><mo>−</mo><msub><mi>i</mi><mn>4</mn></msub></math><small>charge balance at the node</small></div>
+<div class="row" data-r="1" id="s1-wrow"><math><mi>v</mi><mo>=</mo><mfrac><mi>q</mi><mi>C</mi></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn><mspace width="0.2em"/><mtext>µC</mtext></mrow><mrow><mn>1.11</mn><mspace width="0.2em"/><mtext>pF</mtext></mrow></mfrac><mo>≈</mo><mn>0.90</mn><mspace width="0.2em"/><mtext>MV</mtext></math><small>what if 1 A piled up for 1 µs? Junction as a sphere of radius 1 cm (an order-of-magnitude model): <i>C</i> = 4π<i>ε</i><sub>0</sub>(1 cm) ≈ 1.11 pF. Not possible.</small></div>
+<div class="row" data-r="2"><math><mn>0</mn><mo>=</mo><msub><mi>i</mi><mn>1</mn></msub><mo>+</mo><msub><mi>i</mi><mn>2</mn></msub><mo>−</mo><msub><mi>i</mi><mn>3</mn></msub><mo>−</mo><msub><mi>i</mi><mn>4</mn></msub></math><small>the node stores no charge, so dq/dt = 0</small></div>
+<div class="row" data-r="3"><math><mn>3</mn><mo>+</mo><mn>2</mn><mo>−</mo><mn>4</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>0</mn></math><small>KCL with the numbers, at every instant</small></div>
+</div></div>
+<div class="obj box"><b>By the end of this lecture you can</b><ol>
+<li>State KCL in both forms, with a consistent sign convention.</li>
+<li>Derive KCL from conservation of charge and the lumped-circuit assumption.</li>
+<li>Find the nodes and branches of a circuit and assign every branch a current with an assumed direction.</li>
+<li>Write KCL at every node, and explain why <i>n</i> nodes give only <i>n</i> − 1 independent equations.</li>
+<li>Interpret a negative current as flow opposite to the assumed direction.</li>
+<li>Apply KCL over a closed surface around a group of nodes.</li>
+<li>Solve for unknown branch currents and check results with KCL.</li>
+<li>Explain why KCL is the basis of nodal analysis and the current divider.</li></ol></div>
+</section>
+
+<!-- SLIDE 2 -->
+<section id="slide-2">
+<p class="kicker">Slide 2</p><h2>The circuit: nodes, branches and currents</h2>
+<div class="player" data-p="s2">
+<div><div class="fig"><div id="s2-svg"></div></div>
+<div class="nar"><span class="cue">1</span><span class="txt"></span></div>
+<div class="ctl"></div></div>
+<div class="side"><h3>This circuit</h3>
+<table class="t"><tr><td>Nodes</td><td id="s2-tn">?</td></tr><tr><td>Branches</td><td id="s2-tb">?</td></tr>
+<tr><td><i>i</i><sub>1</sub> (R<sub>1</sub>)</td><td id="s2-t1">?</td></tr><tr><td><i>i</i><sub>2</sub> (R<sub>2</sub>)</td><td id="s2-t2">?</td></tr><tr><td><i>i</i><sub>3</sub> (R<sub>3</sub>)</td><td id="s2-t3">?</td></tr></table>
+<div class="row mt12" data-r="0"><math><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><msub><mi>i</mi><mn>2</mn></msub><mo>+</mo><msub><mi>i</mi><mn>3</mn></msub></math><small>KCL at node A</small></div>
+<div class="row" data-r="1"><math><mn>3</mn><mtext> A</mtext><mo>=</mo><mn>2</mn><mtext> A</mtext><mo>+</mo><mn>1</mn><mtext> A</mtext></math><small>the current divides, none is lost</small></div>
+<p class="small">Dot spacing shows current: closer dots, more current.</p></div></div>
+</section>
+
+<!-- SLIDE 3 -->
+<section id="slide-3">
+<p class="kicker">Slide 3</p><h2>KCL at every node, and why one equation is spare</h2>
+<div class="player" data-p="s3">
+<div><div class="fig"><div id="s3-svg"></div></div>
+<div class="nar"><span class="cue">1</span><span class="txt"></span></div>
+<div class="ctl"></div></div>
+<div class="side"><h3>KCL, entering +</h3>
+<div class="row" data-r="0">entering → +, leaving → −<small>sign convention</small></div>
+<div class="row" data-r="1"><math><mrow class="c-in"><msub><mi>i</mi><mi>s</mi></msub></mrow><mo>−</mo><mrow class="c-blue"><msub><mi>i</mi><mn>1</mn></msub></mrow><mo>=</mo><mn>0</mn></math><small>node 1: <i>i</i><sub>s</sub> = 3 A</small></div>
+<div class="row" data-r="2"><math><mrow class="c-blue"><msub><mi>i</mi><mn>1</mn></msub></mrow><mo>−</mo><mrow class="c-out"><msub><mi>i</mi><mn>2</mn></msub></mrow><mo>−</mo><mrow class="c-pur"><msub><mi>i</mi><mn>3</mn></msub></mrow><mo>=</mo><mn>0</mn></math><small>node A: <i>i</i><sub>3</sub> = 3 − 2 = 1 A</small></div>
+<div class="row" data-r="3"><math><mrow class="c-pur"><msub><mi>i</mi><mn>3</mn></msub></mrow><mo>−</mo><mrow class="c-red"><msub><mi>i</mi><mn>4</mn></msub></mrow><mo>=</mo><mn>0</mn></math><small id="s3-i4">node B: <i>i</i><sub>4</sub> = ?</small></div>
+<div class="row" data-r="4" id="s3-ref"><math><mrow class="c-out"><msub><mi>i</mi><mn>2</mn></msub></mrow><mo>+</mo><mrow class="c-red"><msub><mi>i</mi><mn>4</mn></msub></mrow><mo>−</mo><mrow class="c-in"><msub><mi>i</mi><mi>s</mi></msub></mrow><mo>=</mo><mn>0</mn></math><small>reference: 2 + 1 − 3 = 0</small></div>
+<div class="row rowsep" data-r="5"><math><mn>0</mn><mo>=</mo><mn>0</mn></math><small>add all four: every term cancels. 4 nodes give 3 independent equations; drop the reference node</small></div>
+</div></div>
+</section>
+
+<!-- SLIDE 4 -->
+<section id="slide-4">
+<p class="kicker">Slide 4</p><h2>Negative currents and KCL over a closed surface</h2>
+<div class="player" data-p="s4">
+<div><div class="fig"><div id="s4-svg"></div></div>
+<div class="nar"><span class="cue">1</span><span class="txt"></span></div>
+<div class="ctl"></div></div>
+<div class="side"><h3>KCL, entering +</h3>
+<div class="row" data-r="0"><math><msub><mi>i</mi><mn>1</mn></msub><mo>+</mo><msub><mi>i</mi><mn>2</mn></msub><mo>−</mo><msub><mi>i</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></math><small>node A, with <i>i</i><sub>2</sub> assumed up</small></div>
+<div class="row" data-r="1"><math><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn><mo>−</mo><mn>3</mn><mo>=</mo><mo>−</mo><mn>2</mn><mtext> A</mtext></math><small>it flows down, opposite to the arrow</small></div>
+<div class="row" data-r="2"><math><msub><mi>i</mi><mn>1</mn></msub><mo>−</mo><msub><mi>i</mi><mn>2</mn></msub><mo>−</mo><msub><mi>i</mi><mn>4</mn></msub><mo>=</mo><mn>0</mn></math><small>closed surface around nodes A and B</small></div>
+<div class="row" data-r="3"><math><mn>3</mn><mo>−</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>0</mn></math><small>(<i>i</i><sub>1</sub> − <i>i</i><sub>2</sub> − <i>i</i><sub>3</sub>) + (<i>i</i><sub>3</sub> − <i>i</i><sub>4</sub>): <i>i</i><sub>3</sub> stays inside and cancels</small></div>
+</div></div>
+</section>
+
+<!-- SLIDE 5 -->
+<section id="slide-5">
+<p class="kicker">Slide 5</p><h2>Summary and exit ticket</h2>
+<div class="player" data-p="s5">
+<div><div class="fig figpad"><ol class="sum">
+<li data-r="0"><b>The law.</b> <math><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>i</mi><mi>k</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0</mn></math>: the currents entering a node sum to the currents leaving it.</li>
+<li data-r="1"><b>Why it holds.</b> Charge is conserved and a node stores none, so <math><mfrac><mrow><mi>d</mi><mi>q</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mn>0</mn></math> at every instant, under the lumped assumption.</li>
+<li data-r="2"><b>How many equations.</b> <i>n</i> nodes give <i>n</i> − 1 independent KCL equations. The reference node is the one dropped.</li>
+<li data-r="3"><b>Negative current.</b> A negative answer means the current flows opposite to the arrow you drew. Keep the arrow and the equation.</li>
+<li data-r="4"><b>Closed surface.</b> The net current crossing any closed surface is zero. Currents inside cancel.</li>
+</ol></div>
+<div class="nar"><span class="cue">1</span><span class="txt"></span></div>
+<div class="ctl"></div></div>
+<div class="side" id="s5-ticket"><h3>Exit ticket</h3>
+<div class="q">1. Five branches meet at a node: 3 A and 2 A enter, 4 A leaves, 6 A enters. Find the current on the fifth branch. <button data-a="7 A, leaving">Answer</button></div>
+<div class="q">2. A circuit has 6 nodes. How many independent KCL equations? <button data-a="5">Answer</button></div>
+<div class="q">3. You assume <i>i</i><sub>4</sub> flows up and get −1 A. Which way does it flow? <button data-a="Down, 1 A">Answer</button></div>
+<div class="q">4. What physical law does KCL rest on, and what assumption does it need? <button data-a="Conservation of charge; nodes store no charge (lumped circuit)">Answer</button></div>
+</div></div>
+</section>
+
+<!-- LAB -->
+<section id="lab">
+<p class="kicker">Lab</p><h2>The same circuit, live</h2>
+<p>Move the sliders and watch every current change while each node's KCL sum stays at zero. Flip any arrow to change an assumed direction. Pick nodes to put inside a closed surface.</p>
+<div class="lab">
+<div><div class="fig"><div id="lab-svg"></div></div>
+<div class="kcl" id="lab-surf"></div></div>
+<div class="side">
+<h3>Values</h3>
+<div class="sl"><label for="lab-V">Source</label><input type="range" id="lab-V" min="0" max="24" step="0.5" value="12"><output id="lab-Vo"></output></div>
+<div class="sl"><label for="lab-R1">R<sub>1</sub></label><input type="range" id="lab-R1" min="0.5" max="10" step="0.5" value="2"><output id="lab-R1o"></output></div>
+<div class="sl"><label for="lab-R2">R<sub>2</sub></label><input type="range" id="lab-R2" min="0.5" max="10" step="0.5" value="3"><output id="lab-R2o"></output></div>
+<div class="sl"><label for="lab-R3">R<sub>3</sub></label><input type="range" id="lab-R3" min="0.5" max="10" step="0.5" value="4"><output id="lab-R3o"></output></div>
+<div class="sl"><label for="lab-R4">R<sub>4</sub></label><input type="range" id="lab-R4" min="0.5" max="10" step="0.5" value="2"><output id="lab-R4o"></output></div>
+<button id="lab-reset">Reset to 12 V, 2, 3, 4, 2 Ω</button>
+<h3 class="mt14">Flip an arrow</h3>
+<div class="chips" id="lab-flip"></div>
+<h3>Closed surface: nodes inside</h3>
+<div class="chips" id="lab-in"></div>
+<h3>KCL at every node</h3>
+<div id="lab-kcl"></div>
+</div></div>
+</section>
+
+<!-- EXPERIMENTS -->
+<section id="experiments">
+<p class="kicker">Experiments</p><h2>Four experiments in the lab</h2>
+<p>Write your prediction first, then press Set up and check it in the lab.</p>
+<div class="exp" id="exps"></div>
+</section>
+</main>
