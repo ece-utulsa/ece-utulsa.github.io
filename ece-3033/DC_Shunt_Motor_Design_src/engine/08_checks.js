@@ -128,6 +128,13 @@ function designChecks(d, op, solveError) {
   add('slotWidth', 'Slot width / slot pitch', 4, 'practice', swr >= LIMITS.slotWidthToPitch[0] && swr <= LIMITS.slotWidthToPitch[1], swr.toFixed(2), '0.4 to 0.6', 'Still Art. 25–27');
   const sdr = d.d_s / d.w_s;
   add('slotDepth', 'Slot depth / slot width', 4, 'practice', sdr <= LIMITS.slotDepthToWidthMax, sdr.toFixed(2), 'about 3, 3.5 at most', 'Still Art. 25–27');
+  const ins = INSULATION_CLASSES[d.insulationClass];
+  for (const [id, label, dec, rise] of [['armRise', 'Armature temperature rise', 9, op.dT_A], ['fieldRise', 'Field-coil temperature rise', 11, op.dT_F]]) {
+    const hot = AMBIENT_C + rise + HOT_SPOT_ADD_C;                       // hot-spot temperature, °C
+    add(id, label + ' (Class ' + d.insulationClass + ')', dec, 'physical', rise <= ins.riseC && hot <= ins.totalC,
+      rise.toFixed(0) + ' °C rise; hot spot ' + hot.toFixed(0) + ' °C', '≤ ' + ins.riseC + ' °C rise; hot spot ≤ ' + ins.totalC + ' °C',
+      'Brief, insulation class (gate)');
+  }
   add('airGap', 'Air gap g', 2, 'practice', d.g >= LIMITS.airGap[0] && d.g <= LIMITS.airGap[1], mm(d.g), '0.8 to 2 mm', 'starting value');
   return { checks: out, fit, w, gm, fc, extra: { Bav, ac, armAT, ratio, Jf, barPitch: bp, voltsPerBar: vpb, fill } };
 }

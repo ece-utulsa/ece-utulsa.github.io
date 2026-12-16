@@ -1,4 +1,4 @@
-/* UI smoke test (developer test, not acceptance) for DC_Shunt_Motor_Design_v0.2.0.html.
+/* UI smoke test (developer test, not acceptance) for DC_Shunt_Motor_Design_v0.2.1.html.
  * Usage: node tests/ui_smoke.js <out-dir>
  * Loads the built page in Chromium, fails on any console error or CSP violation, drives the
  * guided decisions, checks a few results against the engine's one-change table, opens every view
@@ -9,7 +9,7 @@ const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
 
-const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.2.0.html');
+const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.2.1.html');
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
 const results = [];
 
@@ -49,7 +49,7 @@ async function overlaps(page) {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(vp.name + ': ' + m.text()); });
     page.on('pageerror', e => errors.push(vp.name + ': ' + e.message));
     await page.goto('file://' + FILE);
-    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation v0.2.0');
+    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation v0.2.1');
     check(vp.name + ' no window test hooks', await page.evaluate(() => Object.keys(window).filter(k => k.startsWith('__')).length === 0));
     const n0 = await speed(page);
     check(vp.name + ' reference speed 1757 rpm', Math.abs(n0 - 1757) <= 1, n0 + ' rpm');
@@ -98,6 +98,10 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Speed goes down' }).click();
     const n16 = await speed(page);
     check('armature AWG 16 gives 1714 rpm', Math.abs(n16 - 1714) / 1714 < 0.01, n16 + ' rpm');
+    check('reference is within Class F', !(await page.locator('#checks tr.fail').allTextContents()).some(x => x.includes('Class F')));
+    await page.locator('#awgA').selectOption('20');
+    await page.getByRole('button', { name: 'Speed goes down' }).click();
+    check('armature AWG 20: Class F rise exceeded, red', (await page.locator('#checks tr.fail').allTextContents()).some(x => x.includes('Armature temperature rise (Class F)')));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();

@@ -36,6 +36,16 @@ const AWG_RATIO = 92;                       // diameter ratio from AWG 36 to AWG
 const AWG_STEPS = 39;
 const AWG_MIN = 0, AWG_MAX = 40;            // gauges accepted
 
+/* ═══ INSULATION CLASSES ═══ */
+/* [Brief §Conductors, insulation and structural materials]: total temperature, and winding rise by
+ * resistance at 40 °C ambient (the brief uses the AC motor table as a stand-in). Hot spot +10 °C is a
+ * starting value [Brief §Temperature rise]. */
+const INSULATION_CLASSES = {
+  A: { totalC: 105, riseC: 60 }, B: { totalC: 130, riseC: 80 }, F: { totalC: 155, riseC: 105 }, H: { totalC: 180, riseC: 125 }
+};
+const AMBIENT_C = 40;                       // ambient for the rise limits, °C
+const HOT_SPOT_ADD_C = 10;                  // hot-spot allowance added to the calculated rise, °C (starting value)
+
 /* ═══ B–H CURVES ═══ */
 /* Each curve: B in T, H in A/m, ascending. aboveTop: rule beyond the last point. */
 const BH_CURVES = {

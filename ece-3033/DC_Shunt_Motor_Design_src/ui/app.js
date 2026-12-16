@@ -471,11 +471,11 @@ function renderResults() {
       item('R_{F} at 75 °C', o => fx(o.R_F, 0), 'Ω'),
       item('Torque', o => fx(o.torque, 2), 'N·m'),
       item('Commutation e_{r}', o => fx(o.e_r, 2), 'V'),
-      item('Armature rise', o => fx(o.dT_A, 0), '°C'),
-      item('Field-coil rise', o => fx(o.dT_F, 0), '°C'),
+      item('Armature rise (limit 105)', o => fx(o.dT_A, 0), '°C'),
+      item('Field-coil rise (limit 105)', o => fx(o.dT_F, 0), '°C'),
       item('Estimated weight', o => fx(o.masses.total, 1), 'kg'),
       item('Volts per bar', (o, x) => fx(voltsPerBar(x.d, x.w, x.d.V_T), 1), 'V')),
-    el('p', { class: 'caption' }, 'Temperature rises are shown as values only: the insulation class of the reference motor is not yet stated, so no limit is applied.'),
+    el('p', { class: 'caption' }, 'Class F insulation: rise by resistance at most ' + INSULATION_CLASSES.F.riseC + ' °C over a ' + AMBIENT_C + ' °C ambient; with ' + HOT_SPOT_ADD_C + ' °C added for the hot spot, the winding stays at or below ' + INSULATION_CLASSES.F.totalC + ' °C.'),
     flags.length ? el('div', { class: 'status warn', role: 'status' }, el('span', null, flags.map(flagText).join(' '))) : null);
 }
 
@@ -903,6 +903,8 @@ function renderDataPage() {
       ['Field turns per pole N_{F} offered', '1,000 to 4,000 in steps of 100', 'placeholder range (ruling 16 Dec 2026)'],
       ['Field wire offered', 'AWG 22 to 28', 'placeholder range (ruling 16 Dec 2026)'],
       ['Prediction "about the same"', 'speed within ±1 %', 'placeholder'],
+      ['Class F winding rise limit', '105 °C by resistance, 40 °C ambient', 'AC motor table used as a stand-in for DC'],
+      ['Hot-spot allowance', '10 °C added to the calculated rise', 'starting value'],
       ['Wire areas not listed in the source', 'AWG definition: d = 0.127 mm × 92^((36 − n)/39)', 'ruling 16 Dec 2026']]),
     el('h3', null, 'Rulings that fixed values'),
     table(['Item', 'Ruling'], [
@@ -912,12 +914,12 @@ function renderDataPage() {
       ['Volts per bar', 'V_{T} P / C'],
       ['Pole height h_{p}', '56 mm total, including the 8 mm shoe'],
       ['Total bearing load F_{b}', '882 N, fixed'],
+      ['Insulation class', 'Class F (155 °C total)'],
       ['Slots in the Guided level', 'S = 38 or 39, offered in decision 5'],
       ['Longitudinal section', 'left out until its dimensions are stated']]),
     el('h3', null, 'Data still missing'),
     table(['Missing', 'Until then'], [
       ['Reference motor and starting design for other ratings', 'Only 5 hp, 240 V, 1750 rpm is offered'],
-      ['Insulation class of the reference motor', 'Temperature rises shown as values only, with no limit'],
       ['Slot liner and wedge thickness, wire insulation', 'Slot detail shows bare copper; fill limit 0.40 used'],
       ['B–H data above the measured points for 1020 steel, steel casting and gray iron', 'Slope of air used and the result flagged on screen'],
       ['Material prices', 'No cost result in this release'],

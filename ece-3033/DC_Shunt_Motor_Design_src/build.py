@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build ece-3033/DC_Shunt_Motor_Design_v<version>.html from this folder.
 
-Usage: python3 build.py            (writes ../DC_Shunt_Motor_Design_v0.2.0.html)
+Usage: python3 build.py            (writes ../DC_Shunt_Motor_Design_v0.2.1.html)
 Inputs: ui/page.html (shell), ui/page.css, engine/*.js (in filename order), ui/app.js.
 The engine files and the page script are joined into one script inside a strict-mode function,
 so nothing is left on window. The build is deterministic: the same inputs give the same bytes.
@@ -13,7 +13,7 @@ import hashlib
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v0.2.0'
+VERSION = 'v0.2.1'
 OUT = os.path.join(HERE, '..', 'DC_Shunt_Motor_Design_%s.html' % VERSION)
 
 

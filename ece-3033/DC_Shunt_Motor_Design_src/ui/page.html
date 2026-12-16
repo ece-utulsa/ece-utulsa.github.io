@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.2.0
+  Version: v0.2.1
   Released: not released (Phase 2 prototype for principal review, 2026-12-16)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.2.0 — Phase 2: guided design screens for the 5 hp, 240 V, 1750 rpm rating. Decision path (14 decisions;
+  Changelog: v0.2.1 — Class F insulation (Doug, 16 Dec 2026): armature and field-coil temperature rises checked against
+  105 °C rise and 155 °C hot spot (40 °C ambient + rise + 10 °C), as a gate (red); data page updated.
+  v0.2.0 — Phase 2: guided design screens for the 5 hp, 240 V, 1750 rpm rating. Decision path (14 decisions;
   Guided opens 1, 5 to 9 and 11, with S = 38 or 39 offered in decision 5 by Doug's ruling of 16 Dec 2026), ask, predict,
   show, explain, lock or revise; live limit checks (green, amber, red); transverse section and slot detail drawn to
   scale from the design; winding diagram stepped one coil at a time; B–H chart with the operating point of each iron
@@ -20,15 +22,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.2.0">
-<title>DC Shunt Motor Design Simulation v0.2.0</title>
+<meta name="version" content="v0.2.1">
+<title>DC Shunt Motor Design Simulation v0.2.1</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.2.0</span>
+    <span class="badge">ECE 3033 · Guided · v0.2.1</span>
     <span class="chip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">

@@ -36,6 +36,7 @@ const REFERENCE_DESIGN = Object.freeze({
   N_F: 2200, A_fw: awgArea(25), h_f: 0.040,
   // Frame: 18 mm thick, 157 mm long, 1020 steel
   t_y: 0.018, L_fr: 0.157, frameSteel: 'Steel1020',
+  insulationClass: 'F',                     // Doug, 16 Dec 2026: Class F
   // Shaft and bearings: 35 mm bore, total bearing load 882 N (with 490 N belt pull), μ_b = 0.0015.
   // F_b stays 882 N for every design (Doug, 16 Dec 2026)
   d_b: 0.035, F_b: 882, mu_b: 0.0015, d_shaft: 0.038, L_shaft: 0.480,
