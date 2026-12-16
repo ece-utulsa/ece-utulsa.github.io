@@ -1,0 +1,177 @@
+/* UI smoke test (developer test, not acceptance) for DC_Shunt_Motor_Design_v0.2.0.html.
+ * Usage: node tests/ui_smoke.js <out-dir>
+ * Loads the built page in Chromium, fails on any console error or CSP violation, drives the
+ * guided decisions, checks a few results against the engine's one-change table, opens every view
+ * and the data page, and takes screenshots at 1366×768 and at 125 % zoom (1093×614 CSS px).
+ */
+'use strict';
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+
+const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.2.0.html');
+const OUT = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
+const results = [];
+
+/** Record one check. */
+function check(name, ok, detail) { results.push({ name, ok: !!ok, detail: detail || '' }); console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' — ' + detail : '')); }
+
+/** Speed shown in the results strip (rpm). */
+async function speed(page) {
+  const t = await page.locator('#results .item').first().locator('.val').textContent();
+  return Number(t.replace(/[^\d.]/g, ''));
+}
+
+/** Open a decision from the path list. */
+async function openDecision(page, no) { await page.locator('#path button').nth(no - 1).click(); }
+
+/** Find any element pair whose boxes overlap among visible text blocks of the main layout. */
+async function overlaps(page) {
+  return page.evaluate(() => {
+    const sel = ['header', '#path', '#decision', '#results', '#views', '#checks'];
+    const boxes = sel.map(s => [s, document.querySelector(s).getBoundingClientRect()]);
+    const bad = [];
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i][1], b = boxes[j][1];
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push(boxes[i][0] + ' / ' + boxes[j][0]);
+    }
+    const wide = document.documentElement.scrollWidth > window.innerWidth + 1;
+    return { bad, wide };
+  });
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch();
+  const errors = [];
+  for (const vp of [{ name: '1366x768', width: 1366, height: 768 }, { name: 'zoom125', width: 1093, height: 614 }]) {
+    const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.name === 'zoom125' ? 1.25 : 1 });
+    page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(vp.name + ': ' + m.text()); });
+    page.on('pageerror', e => errors.push(vp.name + ': ' + e.message));
+    await page.goto('file://' + FILE);
+    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation v0.2.0');
+    check(vp.name + ' no window test hooks', await page.evaluate(() => Object.keys(window).filter(k => k.startsWith('__')).length === 0));
+    const n0 = await speed(page);
+    check(vp.name + ' reference speed 1757 rpm', Math.abs(n0 - 1757) <= 1, n0 + ' rpm');
+    const ov = await overlaps(page);
+    check(vp.name + ' no overlapping panels, no sideways scroll', !ov.bad.length && !ov.wide, JSON.stringify(ov));
+    await page.screenshot({ path: path.join(OUT, vp.name + '_start.png'), fullPage: true });
+    if (vp.name !== '1366x768') { await page.close(); continue; }
+
+    // Decision 1 → lock; goes to 5
+    await page.getByRole('button', { name: 'Lock and go on' }).click();
+    check('decision 1 locks and opens decision 5', (await page.locator('#decision h2').textContent()).includes('Decision 5'));
+    // Decision 5: S = 38 with wave does not close → red
+    await page.getByLabel('S = 38').check();
+    await page.getByRole('button', { name: 'Speed goes down' }).click();
+    const red = await page.locator('#decision .status.fail').count();
+    const lockDisabled = await page.getByRole('button', { name: /^Lock/ }).isDisabled();
+    check('S = 38 wave is red and cannot be locked', red === 1 && lockDisabled);
+    await page.getByRole('tab', { name: 'Winding diagram' }).click();
+    check('winding view says it does not close', (await page.locator('#viewBody').textContent()).includes('does not close'));
+    await page.getByRole('button', { name: 'Revise: undo this change' }).click();
+    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
+    await page.getByRole('button', { name: /^Lock/ }).click();
+    // Decision 6 lock as is, 7 lock as is
+    for (let i = 0; i < 2; i++) { await page.getByRole('button', { name: 'About the same (within 1 %)' }).click(); await page.getByRole('button', { name: /^Lock/ }).click(); }
+    // Decision 8: T_c = 2 → 2639 rpm
+    check('now at decision 8', (await page.locator('#decision h2').textContent()).includes('Decision 8'));
+    await page.locator('#tc').selectOption('2');
+    await page.getByRole('button', { name: 'Speed goes up' }).click();
+    const n2 = await speed(page);
+    check('T_c = 2 gives 2639 rpm (one-change table)', Math.abs(n2 - 2639) / 2639 < 0.01, n2 + ' rpm');
+    check('prediction "up" marked right', (await page.locator('.outcome.right').count()) === 1);
+    // winding stepper
+    await page.getByRole('button', { name: 'Reset' }).click();
+    await page.getByRole('button', { name: 'Step one coil' }).click();
+    check('stepper shows coil 1', (await page.locator('#viewBody').textContent()).includes('Coil 1 of 117'));
+    await page.getByRole('button', { name: 'Play' }).click();
+    await page.waitForTimeout(700);
+    await page.getByRole('button', { name: 'Pause' }).click();
+    const t = await page.locator('#viewBody').textContent();
+    check('play advances and pauses', /Coil ([2-9]|\d\d) of 117/.test(t), (t.match(/Coil \d+ of 117/) || [''])[0]);
+    await page.getByRole('button', { name: 'Revise: undo this change' }).click();
+    // Decision 8 back to reference; lock. Decision 9: AWG 16 → 1714 rpm
+    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
+    await page.getByRole('button', { name: /^Lock/ }).click();
+    await page.locator('#awgA').selectOption('16');
+    await page.getByRole('button', { name: 'Speed goes down' }).click();
+    const n16 = await speed(page);
+    check('armature AWG 16 gives 1714 rpm', Math.abs(n16 - 1714) / 1714 < 0.01, n16 + ' rpm');
+    await page.getByRole('button', { name: 'Revise: undo this change' }).click();
+    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
+    await page.getByRole('button', { name: /^Lock/ }).click();
+    // Decision 11: N_F 3000 → 1791; N_F 4000 with AWG 22 → coil fit red
+    await page.locator('#nf').selectOption('3000');
+    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
+    const n3000 = await speed(page);
+    check('N_F 3000 gives 1791 rpm', Math.abs(n3000 - 1791) / 1791 < 0.01, n3000 + ' rpm');
+    await page.locator('#nf').selectOption('4000');
+    await page.locator('#awgF').selectOption('22');
+    await page.getByRole('button', { name: 'Speed goes up' }).click();
+    check('N_F 4000, AWG 22: coil does not fit, red', (await page.locator('#checks tr.fail').allTextContents()).some(s => s.includes('Field coil clears')));
+    await page.getByRole('tab', { name: 'Cross section' }).click();
+    await page.screenshot({ path: path.join(OUT, '1366x768_coil_red.png'), fullPage: true });
+    await page.getByRole('button', { name: 'Revise: undo this change' }).click();
+    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
+    await page.getByRole('button', { name: /^Lock/ }).click();
+    check('all seven open decisions locked', (await page.locator('#progress').textContent()).includes('Locked 7 of 7'));
+    // views
+    for (const [tab, shot] of [['Cross section', 'view_section'], ['Slot detail', 'view_slot'], ['Winding diagram', 'view_winding'], ['B–H chart', 'view_bh']]) {
+      await page.getByRole('tab', { name: tab }).click();
+      await page.locator('#views').screenshot({ path: path.join(OUT, shot + '.png') });
+    }
+    await page.getByRole('button', { name: 'Colour by flux density' }).count();
+    await page.getByRole('tab', { name: 'B–H chart' }).click();
+    await page.getByRole('button', { name: 'Switch to linear H' }).click();
+    await page.getByRole('button', { name: 'Frame', exact: true }).click();
+    check('B–H readout for the frame', (await page.locator('#viewBody .readout').textContent()).includes('1020'));
+    await page.locator('#views').screenshot({ path: path.join(OUT, 'view_bh_linear.png') });
+    await page.getByRole('tab', { name: 'Cross section' }).click();
+    await page.getByLabel('Colour by flux density').check();
+    await page.getByRole('button', { name: 'Field coil', exact: true }).click();
+    await page.locator('#views').screenshot({ path: path.join(OUT, 'view_section_colour.png') });
+    // locked decision and data page
+    await openDecision(page, 12);
+    const d12 = await page.locator('#decision').textContent();
+    check('decision 12 shows reference values', d12.includes('1020 steel'), d12);
+    await page.getByRole('button', { name: 'Data page' }).click();
+    check('data page lists placeholders', (await page.locator('#dataPage').textContent()).includes('placeholder range'));
+    await page.screenshot({ path: path.join(OUT, '1366x768_data.png'), fullPage: true });
+    await page.getByRole('button', { name: 'Back to the design' }).click();
+    // lap S38 T_c 6 AWG 17 → 1783 rpm, through decisions 5, 6, 8, 9 (trial of each locked)
+    await page.getByRole('button', { name: 'Start again from the reference motor' }).click();
+    await page.getByRole('button', { name: 'Lock and go on' }).click();
+    const step = async (act, p) => { await act(); await page.getByRole('button', { name: p }).click(); await page.getByRole('button', { name: /^Lock/ }).click(); };
+    await page.getByLabel('S = 38').check();
+    await page.getByRole('button', { name: 'Speed goes up' }).click();
+    await page.getByRole('button', { name: 'Keep this change and fix it in another decision' }).click();
+    check('kept red change: decision 5 unlocked, decision 7 red', (await page.locator('#path button').nth(4).getAttribute('aria-label')).includes('open') &&
+      (await page.locator('#path button').nth(6).getAttribute('aria-label')).includes('checks blocks'));
+    await openDecision(page, 6);
+    await page.getByRole('radio', { name: 'Lap' }).check();
+    await page.getByRole('button', { name: 'Speed goes up' }).click();
+    check('lap S 38 T_c 3: rotor too fast, red', (await page.locator('#decision .status.fail').textContent()).includes('Rotor surface speed'));
+    await page.getByRole('button', { name: 'Keep this change and fix it in another decision' }).click();
+    await openDecision(page, 8);
+    await page.locator('#tc').selectOption('6');
+    await page.getByRole('button', { name: 'Speed goes down' }).click();
+    await page.getByRole('button', { name: 'Keep this change and go to decision 9' }).click();
+    await page.locator('#awgA').selectOption('17');
+    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
+    const nLap = await speed(page);
+    check('double-layer simplex lap, S 38, T_c 6, AWG 17 gives 1783 rpm', Math.abs(nLap - 1783) / 1783 < 0.01, nLap + ' rpm ');
+    await page.getByRole('button', { name: /^Lock/ }).click();
+    for (let i = 0; i < 5; i++) { await page.getByRole('button', { name: 'About the same (within 1 %)' }).click(); await page.getByRole('button', { name: /^Lock/ }).click(); }
+    check('lap design: all seven locked', (await page.locator('#progress').textContent()).includes('Locked 7 of 7'), (await page.locator('#path button').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))).join(' / '));
+    await page.getByRole('tab', { name: 'Winding diagram' }).click();
+    await page.locator('#views').screenshot({ path: path.join(OUT, 'view_winding_lap.png') });
+    await page.close();
+  }
+  check('no console errors, warnings or CSP violations', errors.length === 0, errors.join(' | '));
+  await browser.close();
+  fs.writeFileSync(path.join(OUT, 'ui_results.json'), JSON.stringify(results, null, 1));
+  const failed = results.filter(r => !r.ok).length;
+  console.log(results.length - failed + ' of ' + results.length + ' UI checks pass');
+  process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

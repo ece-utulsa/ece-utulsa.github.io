@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  DC Shunt Motor Design Simulation — ECE 3033
+  Version: v0.2.0
+  Released: not released (Phase 2 prototype for principal review, 2026-12-16)
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Changelog: v0.2.0 — Phase 2: guided design screens for the 5 hp, 240 V, 1750 rpm rating. Decision path (14 decisions;
+  Guided opens 1, 5 to 9 and 11, with S = 38 or 39 offered in decision 5 by Doug's ruling of 16 Dec 2026), ask, predict,
+  show, explain, lock or revise; live limit checks (green, amber, red); transverse section and slot detail drawn to
+  scale from the design; winding diagram stepped one coil at a time; B–H chart with the operating point of each iron
+  part; data page listing every placeholder. The longitudinal section is left out until its dimensions are in the brief
+  (Doug, 16 Dec 2026). Built from DC_Shunt_Motor_Design_src/ with build.py.
+  v0.1.0 — Phase 1 calculation engine only (no page).
+  Model: the calculation engine of the build brief "DC Shunt Motor Design Simulation: Design Reference and Build Brief"
+  (16 Dec 2026): magnetic circuit with Simpson armature reaction, shunt field, winding, losses, temperature rise.
+  Steady state, first-order magnetic-circuit model; not a field solution. SI units; speed in rpm.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v0.2.0">
+<title>DC Shunt Motor Design Simulation v0.2.0</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>DC Shunt Motor Design Simulation</h1>
+    <span class="badge">ECE 3033 · Guided · v0.2.0</span>
+    <span class="chip">5 hp · 240 V · 1750 rpm</span>
+  </div>
+  <div class="actions">
+    <span id="progress" aria-live="polite"></span>
+    <button type="button" id="btnData">Data page</button>
+    <button type="button" id="btnRestart">Start again from the reference motor</button>
+  </div>
+</header>
+<noscript><p class="noscript">This tool needs JavaScript.</p></noscript>
+<p id="fatal" class="fatal" role="alert" hidden></p>
+<main id="app">
+  <section class="col left">
+    <nav class="card" id="path" aria-label="Decision path"></nav>
+    <section class="card" id="decision" aria-live="polite"></section>
+  </section>
+  <section class="col right">
+    <section class="card" id="results" aria-label="Results at 5 hp"></section>
+    <section class="card" id="views" aria-label="Views">
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-section" data-view="section">Cross section</button>
+        <button type="button" role="tab" id="tab-slot" data-view="slot">Slot detail</button>
+        <button type="button" role="tab" id="tab-winding" data-view="winding">Winding diagram</button>
+        <button type="button" role="tab" id="tab-bh" data-view="bh">B–H chart</button>
+      </div>
+      <div id="viewBody" role="tabpanel"></div>
+    </section>
+    <section class="card" id="checks" aria-label="Limit checks"></section>
+  </section>
+</main>
+<section id="dataPage" class="card datapage" hidden aria-label="Data page"></section>
+<footer>Phase 2 prototype: guided design for one rating. The test bench, score, longitudinal section and other ratings come in later phases. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
+<script>__JS__</script>
+</body>
+</html>

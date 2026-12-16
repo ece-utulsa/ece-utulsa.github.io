@@ -6,7 +6,8 @@
 
 /* ═══ CONSTANTS ═══ */
 const W_PER_HP = 746;                       // 1 hp = 746 W [Brief §Step 1]
-const I_A_SEARCH_MAX = 400;                 // A, upper bracket for the I_A search
+const I_A_SEARCH_MAX = 400;                 // A, highest armature current the search tries
+const I_A_SCAN_STEP_A = 5;                  // A, scan step before bisection (finds the rising branch)
 const I_A_TOL_A = 1e-9;                     // I_A bisection stops when the bracket is below this, A
 
 /* ═══ FUNCTIONS ═══ */
@@ -59,10 +60,21 @@ function operatingPoint(d, I_A, opts) {
   };
 }
 
-/** Bisection on I_A so that target(op) = 0, with target increasing in I_A. */
+/**
+ * Solve target(op) = 0 for I_A on the rising branch: scan up from no load in steps of
+ * I_A_SCAN_STEP_A to the first sign change, then bisect inside that step. Throws, in plain
+ * words, if the motor cannot reach the target before I_A_SEARCH_MAX (never fails silently).
+ */
 function solveIA(d, opts, target) {
-  let lo = 0, hi = I_A_SEARCH_MAX;
-  if (target(operatingPoint(d, lo, opts)) > 0) throw new Error('Target is below the no-load point');
+  if (target(operatingPoint(d, 0, opts)) > 0) throw new Error('The target is below the no-load point');
+  let lo = 0, hi = null;
+  for (let I = I_A_SCAN_STEP_A; I <= I_A_SEARCH_MAX; I += I_A_SCAN_STEP_A) {
+    const op = operatingPoint(d, I, opts);
+    if (!(op.n > 0)) break;                                               // E_A has fallen to zero
+    if (target(op) >= 0) { hi = I; break; }
+    lo = I;
+  }
+  if (hi === null) throw new Error('This motor cannot deliver the load: the shaft power peaks below the target');
   for (let i = 0; i < MAX_BISECTION_ITER && hi - lo > I_A_TOL_A; i++) {
     const mid = 0.5 * (lo + hi);
     if (target(operatingPoint(d, mid, opts)) < 0) lo = mid; else hi = mid;
