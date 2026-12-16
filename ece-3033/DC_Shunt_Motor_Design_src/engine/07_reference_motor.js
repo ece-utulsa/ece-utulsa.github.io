@@ -29,13 +29,15 @@ const REFERENCE_DESIGN = Object.freeze({
   // Brushes: 4 arms, 8 mm (thickness, along the commutator) by 12.5 mm, μ = 0.18, 20 kPa, 2.0 V drop
   brushArms: 4, t_brush: 8e-3, w_brush: 12.5e-3, mu_brush: 0.18, p_spring: 20e3, V_BD: 2.0,
   // Poles: body 45 mm wide, total height 56 mm including an 8 mm shoe; leakage σ = 1.15
+  // h_p = 56 mm total height, used as the pole path length and in D_o (confirmed by Doug, 16 Dec 2026)
   w_p: 0.045, h_p: 0.056, t_shoe: 0.008, sigma: 1.15,
   poleSteel: CONFIRMED_BY_DOUG.Q1_poleSteel,
   // Field coil: N_F = 2200 per pole, AWG 25, coil height 40 mm
   N_F: 2200, A_fw: awgArea(25), h_f: 0.040,
   // Frame: 18 mm thick, 157 mm long, 1020 steel
   t_y: 0.018, L_fr: 0.157, frameSteel: 'Steel1020',
-  // Shaft and bearings: 35 mm bore, total bearing load 882 N (with 490 N belt pull), μ_b = 0.0015
+  // Shaft and bearings: 35 mm bore, total bearing load 882 N (with 490 N belt pull), μ_b = 0.0015.
+  // F_b stays 882 N for every design (Doug, 16 Dec 2026)
   d_b: 0.035, F_b: 882, mu_b: 0.0015, d_shaft: 0.038, L_shaft: 0.480,
   // Windage: k_r = 5, air 1.2 kg/m³ and 1.8e-5 Pa·s
   k_r: 5, rho_air: 1.2, mu_air: 1.8e-5,

@@ -1,7 +1,6 @@
 /* TOC (this file): MECHANICAL PARTS — part masses from the drawing dimensions.
  * [Brief §Weight, inertia and cost: "Calculate each part's volume from the drawing dimensions,
- * then multiply by density"]. Rules not written in the brief are marked with Doug's confirmation or, for the
- * pole mass, as an open question.
+ * then multiply by density"]. Rules not written in the brief are marked with Doug's confirmation (16 Dec 2026).
  */
 
 /* ═══ CONSTANTS ═══ */
@@ -18,7 +17,7 @@ function coreBackMass(d, gm) {
   return Math.PI / 4 * (Dr * Dr - d.D_bore * d.D_bore) * gm.L_i * DENSITY_LAMINATION;
 }
 
-/** Pole body + shoe mass (kg), all P poles. OPEN QUESTION (pole-mass rule not in the brief): laminated at 7650 kg/m³,
+/** Pole body + shoe mass (kg), all P poles. Rule confirmed by Doug, 16 Dec 2026 (not in the brief): laminated at 7650 kg/m³,
  *  stacking 0.95, body w_p × (h_p − t_shoe), shoe arc ψτ × t_shoe. */
 function poleMass(d, gm) {
   const body = d.w_p * (d.h_p - d.t_shoe);

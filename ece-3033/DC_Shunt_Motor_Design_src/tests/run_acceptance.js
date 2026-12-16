@@ -34,9 +34,8 @@ const P_RATED = REF.P_rated_W;
 /* ═══ RESULT TABLE ═══ */
 const rows = [];
 
-/** Add one comparison row; zero references compare against the published rounding.
- *  ref may be given as a string to keep the brief's printed decimals (e.g. '1.0'). A FAIL stays a FAIL;
- *  its note only says whether the computed value rounds to the printed figure. */
+/** Add one comparison row. PASS: within 1 %, or the computed value rounds to the figure the brief
+ *  prints (Doug's ruling, 16 Dec 2026). ref may be a string to keep the printed decimals (e.g. '1.0'). */
 function check(group, kase, quantity, unit, refIn, computed, note) {
   const refText = String(refIn);
   const ref = Number(refIn);
@@ -50,9 +49,12 @@ function check(group, kase, quantity, unit, refIn, computed, note) {
   let rounding = '';
   if (!pass && typeof computed === 'number') {
     const dp = (refText.split('.')[1] || '').length;
-    rounding = Number(computed.toFixed(dp)) === ref
-      ? 'Rounds to the printed ' + refText + ' (brief gives ' + dp + ' decimal place' + (dp === 1 ? '' : 's') + ')'
-      : 'Does not round to the printed ' + refText;
+    if (Number(computed.toFixed(dp)) === ref) {
+      pass = true;
+      rounding = 'Over 1 %, but rounds to the printed ' + refText;
+    } else {
+      rounding = 'Does not round to the printed ' + refText;
+    }
   }
   rows.push({ group, kase, quantity, unit, ref: refText, computed, err, pass, rounding, note: note || '' });
 }
@@ -86,7 +88,7 @@ check(G1, R, 'Armature current density', 'A/mm²', '4.0', fl.J_A / 1e6);
 check(G1, R, 'Slot fill, bare copper', '', 0.35, E.slotFill(REF, w));
 check(G1, R, 'Volts per bar', 'V', 8.2, E.voltsPerBar(REF, w, REF.V_T));
 check(G1, R, 'Commutation voltage e_r', 'V', 0.26, fl.e_r);
-check(G1, R, 'Estimated weight', 'kg', 66, fl.masses.total, 'Uses the pole-mass rule (open question 1)');
+check(G1, R, 'Estimated weight', 'kg', 66, fl.masses.total, 'Pole-mass rule confirmed by Doug, 16 Dec 2026');
 check(G1, R, 'Speed', 'rpm', 1757, fl.n);
 check(G1, R, 'Armature current I_A', 'A', 16.8, fl.I_A);
 const L = fl.losses;
@@ -113,7 +115,7 @@ check(G1, 'Friction and windage at 1,757 rpm', 'Total', 'W', 35.1,
 /* Part masses (weight table) */
 const M = fl.masses, MC = 'Part masses';
 check(G1, MC, 'Armature laminations', 'kg', '10.0', M.laminations);
-check(G1, MC, 'Poles and shoes', 'kg', 7.9, M.poles, 'Pole-mass rule (open question 1)');
+check(G1, MC, 'Poles and shoes', 'kg', 7.9, M.poles, 'Pole-mass rule confirmed by Doug, 16 Dec 2026');
 check(G1, MC, 'Frame', 'kg', 20.4, M.frame);
 check(G1, MC, 'Shaft', 'kg', 4.3, M.shaft);
 check(G1, MC, 'Commutator copper', 'kg', 2.8, M.commutator);
@@ -155,14 +157,15 @@ const oneChange = {};
 for (const [name, ch, n, eta, Bt] of ONE_CHANGE) {
   const op = E.atShaftPower(E.withChanges(ch), P_RATED);
   oneChange[name] = op;
-  const note = /AWG/.test(name) ? AWG_NOTE : (name.startsWith('Core length') ? 'Bearing load F_b kept at 882 N (open question 2)' : '');
+  const note = /AWG/.test(name) ? AWG_NOTE : (name.startsWith('Core length') ? 'F_b kept at 882 N (Doug, 16 Dec 2026)' : '');
   check(G3, name, 'Speed', 'rpm', n, op.n, note);
   check(G3, name, 'Efficiency', '%', eta.toFixed(1), op.eta * 100, note);
   check(G3, name, 'B_t', 'T', Bt.toFixed(2), op.mag.B_t, note);
 }
 check(G3, 'Frame 18 → 12 mm', 'B_y (lesson column)', 'T', '1.56', oneChange['Frame 18 → 12 mm'].mag.B_y);
 check(G3, 'Armature wire AWG 14 → 16', 'Armature rise (lesson column)', '°C', 41, oneChange['Armature wire AWG 14 → 16'].dT_A, AWG_NOTE);
-check(G3, 'Turns per coil 3 → 4, AWG 15', 'Armature rise (lesson column)', '°C', 48, oneChange['Turns per coil 3 → 4, AWG 15'].dT_A, AWG_NOTE);
+check(G3, 'Turns per coil 3 → 4, AWG 15', 'Armature rise (lesson column)', '°C', 48, oneChange['Turns per coil 3 → 4, AWG 15'].dT_A,
+  AWG_NOTE + '. Open: source of 48 °C not known (Doug, 16 Dec 2026). 48.0 °C would need about 1.67 mm², which is not an AWG size and would print the speed as 1307 rpm, not 1306; 48.5 °C may have been truncated');
 
 /* ═══ FURTHER CHECKS (brief values outside the acceptance set) ═══ */
 const G4 = 'D. Further checks against the brief (informational, not acceptance)';
@@ -260,8 +263,8 @@ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const groups = [...new Set(rows.map(r => r.group))];
 let md = '', html = '';
 for (const g of groups) {
-  md += '\n### ' + g + '\n\n| Case | Quantity | Reference | Computed | Error % | Result | Rounding (fails only) | Note |\n|---|---|---|---|---|---|---|---|\n';
-  html += '<h2>' + esc(g) + '</h2>\n<table>\n<thead><tr><th>Case</th><th>Quantity</th><th>Reference value</th><th>Computed value</th><th>Error (%)</th><th>Result</th><th>Rounding check (fails only)</th><th>Note</th></tr></thead>\n<tbody>\n';
+  md += '\n### ' + g + '\n\n| Case | Quantity | Reference | Computed | Error % | Result | Rounding rule | Note |\n|---|---|---|---|---|---|---|---|\n';
+  html += '<h2>' + esc(g) + '</h2>\n<table>\n<thead><tr><th>Case</th><th>Quantity</th><th>Reference value</th><th>Computed value</th><th>Error (%)</th><th>Result</th><th>Rounding rule</th><th>Note</th></tr></thead>\n<tbody>\n';
   for (const r of rows.filter(x => x.group === g)) {
     const u = r.unit ? ' ' + r.unit : '';
     const e = r.err === null ? '—' : (r.err >= 0 ? '+' : '') + r.err.toFixed(2);

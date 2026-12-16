@@ -1,7 +1,7 @@
 
 ### A. Reference motor, rated load (acceptance)
 
-| Case | Quantity | Reference | Computed | Error % | Result | Rounding (fails only) | Note |
+| Case | Quantity | Reference | Computed | Error % | Result | Rounding rule | Note |
 |---|---|---|---|---|---|---|---|
 | Reference, 5 hp | R_A at 75 °C | 0.563 Ω | 0.5633 Ω | +0.05 | PASS |  |  |
 | Reference, 5 hp | R_F at 75 °C | 409 Ω | 409.12 Ω | +0.03 | PASS |  |  |
@@ -19,14 +19,14 @@
 | Reference, 5 hp | Line current I_L | 17.37 A | 17.374 A | +0.02 | PASS |  |  |
 | Reference, 5 hp | E_A | 228.5 V | 228.54 V | +0.02 | PASS |  |  |
 | Reference, 5 hp | Efficiency | 89.5 % | 89.452 % | -0.05 | PASS |  |  |
-| Reference, 5 hp | Speed regulation | 1.9 % | 1.929 % | +1.53 | FAIL | Rounds to the printed 1.9 (brief gives 1 decimal place) |  |
+| Reference, 5 hp | Speed regulation | 1.9 % | 1.929 % | +1.53 | PASS | Over 1 %, but rounds to the printed 1.9 |  |
 | Reference, 5 hp | Armature rise | 26 °C | 26.061 °C | +0.24 | PASS |  |  |
 | Reference, 5 hp | Field-coil rise | 54 °C | 54.254 °C | +0.47 | PASS |  |  |
 | Reference, 5 hp | Armature current density | 4.0 A/mm² | 4.035 A/mm² | +0.89 | PASS |  |  |
 | Reference, 5 hp | Slot fill, bare copper | 0.35 | 0.3467 | -0.95 | PASS |  |  |
 | Reference, 5 hp | Volts per bar | 8.2 V | 8.205 V | +0.06 | PASS |  |  |
 | Reference, 5 hp | Commutation voltage e_r | 0.26 V | 0.2603 V | +0.11 | PASS |  |  |
-| Reference, 5 hp | Estimated weight | 66 kg | 66.130 kg | +0.20 | PASS |  | Uses the pole-mass rule (open question 1) |
+| Reference, 5 hp | Estimated weight | 66 kg | 66.130 kg | +0.20 | PASS |  | Pole-mass rule confirmed by Doug, 16 Dec 2026 |
 | Reference, 5 hp | Speed | 1757 rpm | 1757.4 rpm | +0.02 | PASS |  |  |
 | Reference, 5 hp | Armature current I_A | 16.8 A | 16.788 A | -0.07 | PASS |  |  |
 | Reference, 5 hp | Loss: armature copper | 158.7 W | 158.75 W | +0.03 | PASS |  |  |
@@ -45,18 +45,18 @@
 | Friction and windage at 1,757 rpm | Brush friction | 15.9 W | 15.897 W | -0.02 | PASS |  |  |
 | Friction and windage at 1,757 rpm | Total | 35.1 W | 35.133 W | +0.09 | PASS |  |  |
 | Part masses | Armature laminations | 10.0 kg | 10.023 kg | +0.23 | PASS |  |  |
-| Part masses | Poles and shoes | 7.9 kg | 7.933 kg | +0.42 | PASS |  | Pole-mass rule (open question 1) |
+| Part masses | Poles and shoes | 7.9 kg | 7.933 kg | +0.42 | PASS |  | Pole-mass rule confirmed by Doug, 16 Dec 2026 |
 | Part masses | Frame | 20.4 kg | 20.378 kg | -0.11 | PASS |  |  |
 | Part masses | Shaft | 4.3 kg | 4.273 kg | -0.62 | PASS |  |  |
-| Part masses | Commutator copper | 2.8 kg | 2.770 kg | -1.06 | FAIL | Rounds to the printed 2.8 (brief gives 1 decimal place) |  |
-| Part masses | Armature copper | 4.2 kg | 4.153 kg | -1.11 | FAIL | Rounds to the printed 4.2 (brief gives 1 decimal place) |  |
+| Part masses | Commutator copper | 2.8 kg | 2.770 kg | -1.06 | PASS | Over 1 %, but rounds to the printed 2.8 |  |
+| Part masses | Armature copper | 4.2 kg | 4.153 kg | -1.11 | PASS | Over 1 %, but rounds to the printed 4.2 |  |
 | Part masses | Field copper | 4.6 kg | 4.597 kg | -0.06 | PASS |  |  |
 
 ### B. Reference motor, load run (acceptance)
 
-| Case | Quantity | Reference | Computed | Error % | Result | Rounding (fails only) | Note |
+| Case | Quantity | Reference | Computed | Error % | Result | Rounding rule | Note |
 |---|---|---|---|---|---|---|---|
-| 0 % load | I_A | 0.3 A | 0.3112 A | +3.72 | FAIL | Rounds to the printed 0.3 (brief gives 1 decimal place) |  |
+| 0 % load | I_A | 0.3 A | 0.3112 A | +3.72 | PASS | Over 1 %, but rounds to the printed 0.3 |  |
 | 0 % load | Speed | 1791 rpm | 1791.3 rpm | +0.01 | PASS |  |  |
 | 0 % load | Torque | 0.0 N·m | -0.0000 N·m | — | PASS |  |  |
 | 0 % load | Efficiency | 0.0 % | -0.0000 % | — | PASS |  |  |
@@ -87,7 +87,7 @@
 
 ### C. Change one thing (acceptance)
 
-| Case | Quantity | Reference | Computed | Error % | Result | Rounding (fails only) | Note |
+| Case | Quantity | Reference | Computed | Error % | Result | Rounding rule | Note |
 |---|---|---|---|---|---|---|---|
 | Reference | Speed | 1757 rpm | 1757.4 rpm | +0.02 | PASS |  |  |
 | Reference | Efficiency | 89.5 % | 89.452 % | -0.05 | PASS |  |  |
@@ -104,9 +104,9 @@
 | Field turns 2,200 → 3,000 | Speed | 1791 rpm | 1790.5 rpm | -0.03 | PASS |  |  |
 | Field turns 2,200 → 3,000 | Efficiency | 90.4 % | 90.347 % | -0.06 | PASS |  |  |
 | Field turns 2,200 → 3,000 | B_t | 1.75 T | 1.749 T | -0.06 | PASS |  |  |
-| Core length 97 → 120 mm, frame to 180 mm | Speed | 1488 rpm | 1487.8 rpm | -0.01 | PASS |  | Bearing load F_b kept at 882 N (open question 2) |
-| Core length 97 → 120 mm, frame to 180 mm | Efficiency | 90.0 % | 89.973 % | -0.03 | PASS |  | Bearing load F_b kept at 882 N (open question 2) |
-| Core length 97 → 120 mm, frame to 180 mm | B_t | 1.70 T | 1.696 T | -0.21 | PASS |  | Bearing load F_b kept at 882 N (open question 2) |
+| Core length 97 → 120 mm, frame to 180 mm | Speed | 1488 rpm | 1487.8 rpm | -0.01 | PASS |  | F_b kept at 882 N (Doug, 16 Dec 2026) |
+| Core length 97 → 120 mm, frame to 180 mm | Efficiency | 90.0 % | 89.973 % | -0.03 | PASS |  | F_b kept at 882 N (Doug, 16 Dec 2026) |
+| Core length 97 → 120 mm, frame to 180 mm | B_t | 1.70 T | 1.696 T | -0.21 | PASS |  | F_b kept at 882 N (Doug, 16 Dec 2026) |
 | Slot width 5.4 → 6.4 mm | Speed | 2036 rpm | 2035.8 rpm | -0.01 | PASS |  |  |
 | Slot width 5.4 → 6.4 mm | Efficiency | 89.0 % | 88.974 % | -0.03 | PASS |  |  |
 | Slot width 5.4 → 6.4 mm | B_t | 1.89 T | 1.892 T | +0.11 | PASS |  |  |
@@ -124,11 +124,11 @@
 | Turns per coil 3 → 4, AWG 15 | B_t | 1.75 T | 1.745 T | -0.26 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
 | Frame 18 → 12 mm | B_y (lesson column) | 1.56 T | 1.561 T | +0.08 | PASS |  |  |
 | Armature wire AWG 14 → 16 | Armature rise (lesson column) | 41 °C | 40.932 °C | -0.17 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
-| Turns per coil 3 → 4, AWG 15 | Armature rise (lesson column) | 48 °C | 48.506 °C | +1.05 | FAIL | Does not round to the printed 48 | Wire area from the AWG formula (Doug, 16 Dec 2026) |
+| Turns per coil 3 → 4, AWG 15 | Armature rise (lesson column) | 48 °C | 48.506 °C | +1.05 | FAIL | Does not round to the printed 48 | Wire area from the AWG formula (Doug, 16 Dec 2026). Open: source of 48 °C not known (Doug, 16 Dec 2026). 48.0 °C would need about 1.67 mm², which is not an AWG size and would print the speed as 1307 rpm, not 1306; 48.5 °C may have been truncated |
 
 ### D. Further checks against the brief (informational, not acceptance)
 
-| Case | Quantity | Reference | Computed | Error % | Result | Rounding (fails only) | Note |
+| Case | Quantity | Reference | Computed | Error % | Result | Rounding rule | Note |
 |---|---|---|---|---|---|---|---|
 | Magnetization curve at 1,750 rpm | E_A at I_F = 0.2 A | 109 V | 109.32 V | +0.29 | PASS |  |  |
 | Magnetization curve at 1,750 rpm | E_A at I_F = 0.4 A | 202 V | 201.71 V | -0.15 | PASS |  |  |
@@ -154,9 +154,9 @@
 | Winding choice: single-layer simplex wave, S 38, T_c 6, AWG 14 | Volts per bar | 16.8 V | 16.842 V | +0.25 | PASS |  |  |
 | Winding choice: single-layer simplex wave, S 38, T_c 6, AWG 14 | e_r | 1.0 V | 1.056 V | +5.58 | FAIL | Does not round to the printed 1.0 |  |
 | Winding choice: double-layer simplex lap, S 38, T_c 6, AWG 17 | Speed | 1783 rpm | 1782.7 rpm | -0.02 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
-| Winding choice: double-layer simplex lap, S 38, T_c 6, AWG 17 | e_r | 0.3 V | 0.2640 V | -12.01 | FAIL | Rounds to the printed 0.3 (brief gives 1 decimal place) |  |
+| Winding choice: double-layer simplex lap, S 38, T_c 6, AWG 17 | e_r | 0.3 V | 0.2640 V | -12.01 | PASS | Over 1 %, but rounds to the printed 0.3 |  |
 | Winding choice: double-layer duplex wave, S 38, T_c 6, AWG 17 | Speed | 1783 rpm | 1782.7 rpm | -0.02 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
-| Winding choice: double-layer duplex wave, S 38, T_c 6, AWG 17 | e_r | 0.5 V | 0.5279 V | +5.58 | FAIL | Rounds to the printed 0.5 (brief gives 1 decimal place) |  |
+| Winding choice: double-layer duplex wave, S 38, T_c 6, AWG 17 | e_r | 0.5 V | 0.5279 V | +5.58 | PASS | Over 1 %, but rounds to the printed 0.5 |  |
 | Winding choice: double-layer duplex lap, S 38, T_c 12, AWG 20 | Speed | 1783 rpm | 1782.5 rpm | -0.03 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
-| Winding choice: double-layer duplex lap, S 38, T_c 12, AWG 20 | e_r | 0.5 V | 0.5279 V | +5.58 | FAIL | Rounds to the printed 0.5 (brief gives 1 decimal place) |  |
+| Winding choice: double-layer duplex lap, S 38, T_c 12, AWG 20 | e_r | 0.5 V | 0.5279 V | +5.58 | PASS | Over 1 %, but rounds to the printed 0.5 |  |
 | Winding choice: double-layer simplex wave, S 38 | Rejected: does not close | rejected | rejected | — | PASS |  |  |
