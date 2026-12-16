@@ -1,0 +1,192 @@
+[
+ {
+  "name": "1366x768 title",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1366x768 no window test hooks",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1366x768 reference speed 1757 rpm",
+  "ok": true,
+  "detail": "1757 rpm"
+ },
+ {
+  "name": "1366x768 no overlapping panels, no sideways scroll",
+  "ok": true,
+  "detail": "{\"bad\":[],\"wide\":false}"
+ },
+ {
+  "name": "decision 1 locks and opens decision 5",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "S = 38 wave is red and cannot be locked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "winding view says it does not close",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "now at decision 8",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "T_c = 2 gives 2639 rpm (one-change table)",
+  "ok": true,
+  "detail": "2639 rpm"
+ },
+ {
+  "name": "prediction \"up\" marked right",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "stepper shows coil 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "play advances and pauses",
+  "ok": true,
+  "detail": "Coil 5 of 117"
+ },
+ {
+  "name": "armature AWG 16 gives 1714 rpm",
+  "ok": true,
+  "detail": "1714 rpm"
+ },
+ {
+  "name": "reference is within Class F",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "armature AWG 20: Class F rise exceeded, red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "N_F 3000 gives 1791 rpm",
+  "ok": true,
+  "detail": "1790 rpm"
+ },
+ {
+  "name": "N_F 4000, AWG 22: coil does not fit, red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "all seven open decisions locked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "B–H readout for the frame",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 12 shows reference values",
+  "ok": true,
+  "detail": "Decision 12: Frame steel and thicknessTrade-off: Weight against saturation. Live check: Frame flux density on the B–H curve.Locked at the reference values in the Guided level.Frame thickness ty18.0 mm (0.709 in)Frame length157.0 mm (6.181 in)Frame steel1020 steelLive checks for this decision Frame flux density By: 1.13 T (1.1 to 1.4 T)"
+ },
+ {
+  "name": "data page lists placeholders",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kept red change: decision 5 unlocked, decision 7 red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lap S 38 T_c 3: rotor too fast, red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "double-layer simplex lap, S 38, T_c 6, AWG 17 gives 1783 rpm",
+  "ok": true,
+  "detail": "1783 rpm "
+ },
+ {
+  "name": "lap design: all seven locked",
+  "ok": true,
+  "detail": "Decision 1: Motor size and terminal voltage, locked in / Decision 2: Poles and air gap, reference, checks OK / Decision 3: Rotor diameter and length, reference, checks OK / Decision 4: Slots, reference, checks warning / Decision 5: Single or double layer, locked in, checks warning / Decision 6: Lap or wave, locked in / Decision 7: Simplex, duplex or triplex, locked in, checks OK / Decision 8: Turns per coil, locked in, checks warning / Decision 9: Armature wire gauge, locked in, checks OK / Decision 10: Commutator and brushes, reference, checks OK / Decision 11: Poles, field coil and field wire, locked in, checks warning / Decision 12: Frame steel and thickness, reference, checks OK / Decision 13: Shaft, bearings and fan, reference / Decision 14: Housing and fasteners, reference"
+ },
+ {
+  "name": "stale results flagged after a design change",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "reference trial score 80.6",
+  "ok": true,
+  "detail": "Trial score: 80.6 of 100 (lap design: Trial score: 79.0 of 100)"
+ },
+ {
+  "name": "overload: armature fails first at 225 %, prediction right",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "bench at 100 % shows 1757 rpm",
+  "ok": true,
+  "detail": "1757"
+ },
+ {
+  "name": "bench with 400 Ω in the field: 2633 rpm",
+  "ok": true,
+  "detail": "2633"
+ },
+ {
+  "name": "power flow: armature copper about 158.7 W (brief) and the balance closes",
+  "ok": true,
+  "detail": "Losses of a few watts are thinner than a line; their values are in the labels and the list.Click a bandShunt field: 140.8 WArmature copper: 158.8 WBrush contact: 33.6 WCore: 35.0 WBearings: 4.3 WWindage, rotor and fan: 15.0 WBrush friction: 15.9 WStray load: 36.5 WShaft output: 3,730.0 WArmature copperP = IA² RA = 16.79² × 0.563 Ω = 158.8 WLosses 439.8 W + output 3,730.0 W = 4,169.8 W; input 4,169.8 W. Efficiency"
+ },
+ {
+  "name": "certificate shows nameplate and score",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "print shows only the certificate",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "zoom125 title",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "zoom125 no window test hooks",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "zoom125 reference speed 1757 rpm",
+  "ok": true,
+  "detail": "1757 rpm"
+ },
+ {
+  "name": "zoom125 no overlapping panels, no sideways scroll",
+  "ok": true,
+  "detail": "{\"bad\":[],\"wide\":false}"
+ },
+ {
+  "name": "no console errors, warnings or CSP violations",
+  "ok": true,
+  "detail": ""
+ }
+]

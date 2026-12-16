@@ -90,3 +90,26 @@ tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
 @media (max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.figwrap{grid-template-columns:minmax(0,1fr)}}
 .fig .part,.fig [role=button]{cursor:pointer}
 .legend .sw{display:inline-block}
+/* Phase 3: test bench, charts, score, certificate */
+.benchgrid{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:12px;align-items:start}
+.knobs{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.knob{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:.9rem}
+.knob input{grid-column:1 / span 2}
+.knob output{font-variant-numeric:tabular-nums}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.meter{border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.meter .lbl{font-size:.78rem;color:var(--muted)}
+.meter .val{font-size:1rem;font-variant-numeric:tabular-nums}
+.meter.bad{background:var(--failbg);border-color:var(--fail)}
+.chartkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem}
+.twocharts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+svg.chart{max-height:330px}
+.scorecard{border:2px solid var(--accent);border-radius:8px;padding:8px 10px;margin:8px 0}
+.gates{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:.9rem}
+.bar{display:inline-block;width:90px;height:10px;border:1px solid #8a98a6;background:#fff;vertical-align:middle}
+.barfill{display:block;height:100%;background:var(--accent)}
+.failview{border:1px solid var(--fail);background:#fff8f7;border-radius:8px;padding:8px 10px;margin:8px 0}
+.failview svg.fig{max-height:280px}
+.nameplate{border:2px solid var(--ink);border-radius:6px;padding:8px 12px;max-width:560px}
+@media (max-width:1000px){.benchgrid,.twocharts{grid-template-columns:minmax(0,1fr)}}
+@media print{header .actions,#app,footer,.noprint,#dataPage{display:none !important}body{background:#fff}.cert{border:none;margin:0;max-width:none}}

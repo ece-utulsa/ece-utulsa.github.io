@@ -512,7 +512,7 @@ function renderView() {
   body.setAttribute('aria-labelledby', 'tab-' + state.view);
   if (state.view !== 'winding') stopWinding();
   const r = shown();
-  const f = { section: viewSection, slot: viewSlot, winding: viewWinding, bh: viewBH }[state.view];
+  const f = { section: viewSection, slot: viewSlot, winding: viewWinding, bh: viewBH, bench: viewBench, flow: viewFlow, tests: viewTests }[state.view];
   fill(body, f(r));
 }
 
@@ -557,15 +557,17 @@ function readout(info) {
     el('dl', { class: 'kv' }, info.rows.map(([k, v]) => [el('dt', null, mt(k.replace(/_(\w+)/g, '_{$1}'))), el('dd', null, v)])));
 }
 
-/** Transverse section drawn to scale from the design. */
-function viewSection(r) {
+/** Transverse section drawn to scale from the design; opts.hot marks failed parts, opts.compact gives the drawing only. */
+function viewSection(r, opts) {
+  const hot = (opts && opts.hot) || new Set();
+  const HOT = '#d0362c';
   const d = r.d, gm = r.gm, fc = r.fc, m = r.op ? r.op.mag : null;
   const k = M_TO_MM;
   const Ro = gm.D_o / 2 * k, Rfi = Ro - d.t_y * k, Ra = d.D / 2 * k, Rs = (d.D / 2 - d.d_s) * k, Rb = d.D_bore / 2 * k;
   const r1 = Ra + d.g * k, r2 = r1 + d.t_shoe * k, base = r2;
   const wp = d.w_p * k / 2, df = fc.d_f * k, hf = d.h_f * k, half = d.psi * Math.PI / d.P;
   const sel = state.selPart;
-  const col = (part, B, plain) => state.colorByB && m ? bColor(B) : plain;
+  const col = (part, B, plain) => state.colorByB && m && !(opts && opts.compact) ? bColor(B) : plain;
   const pick = part => ({ onclick: () => { state.selPart = part; renderView(); }, class: 'part', 'data-part': part });
   const outline = part => sel === part ? { stroke: '#1f5fa8', 'stroke-width': 2.2 } : { stroke: '#333', 'stroke-width': 0.6 };
   const g = sv('g');
@@ -574,10 +576,11 @@ function viewSection(r) {
   g.append(sv('circle', Object.assign({ r: Rs, fill: col('core', m && m.B_c, '#d3dae1') }, outline('core'), pick('core'))));
   for (let i = 0; i < d.S; i++) {
     const a = 360 * i / d.S;
-    g.append(sv('rect', Object.assign({ x: -d.w_s * k / 2, y: -Ra, width: d.w_s * k, height: d.d_s * k, fill: '#b8692e', transform: 'rotate(' + a + ')' },
+    g.append(sv('rect', Object.assign({ x: -d.w_s * k / 2, y: -Ra, width: d.w_s * k, height: d.d_s * k, fill: hot.has('armature') ? HOT : '#b8692e', transform: 'rotate(' + a + ')' },
       { stroke: '#5a3416', 'stroke-width': 0.3 }, pick('teeth'))));
   }
   g.append(sv('circle', Object.assign({ r: Rb, fill: '#5f6b77' }, outline('shaft'), pick('shaft'))));
+  if (hot.has('rotor')) g.append(sv('circle', { r: Ra + 1.5, fill: 'none', stroke: HOT, 'stroke-width': 3, 'stroke-dasharray': '6 4' }));
   // gap ring (outline only, clickable)
   g.append(sv('circle', Object.assign({ r: (Ra + r1) / 2, fill: 'none', 'stroke-opacity': sel === 'gap' ? 1 : 0, stroke: '#1f5fa8', 'stroke-width': Math.max(d.g * k, 1.5) }, pick('gap'))));
   // poles
@@ -596,8 +599,8 @@ function viewSection(r) {
   for (let p = 0; p < d.P; p++) {
     const pg = sv('g', { transform: 'rotate(' + 360 * p / d.P + ')' });
     for (const s of [-1, 1]) {
-      pg.append(sv('rect', Object.assign({ x: s > 0 ? wp : -wp - df, y: -(base + hf), width: df, height: hf, fill: '#b8692e', 'fill-opacity': 0.85 },
-        bad ? { stroke: '#b3261e', 'stroke-width': 1.6 } : outline('coil'), pick('coil'))));
+      pg.append(sv('rect', Object.assign({ x: s > 0 ? wp : -wp - df, y: -(base + hf), width: df, height: hf, fill: hot.has('field') ? HOT : '#b8692e', 'fill-opacity': 0.85 },
+        bad || hot.has('field') ? { stroke: '#b3261e', 'stroke-width': 1.6 } : outline('coil'), pick('coil'))));
     }
     g.append(pg);
   }
@@ -617,6 +620,7 @@ function viewSection(r) {
   g.append(sv('text', { x: -Ro, y: -Ro - 10, 'font-size': 13 }, 'Frame outside diameter ' + mmIn(gm.D_o, 0)));
   const vb = [-Ro - 6, -Ro - 26, 2 * Ro + 130, 2 * Ro + 66];
   const svg = sv('svg', { class: 'fig', viewBox: vb.join(' '), role: 'img', 'aria-label': 'Transverse section through the poles, to scale. Frame outside diameter ' + mmIn(gm.D_o, 0) }, g);
+  if (opts && opts.compact) return svg;
   const parts = ['frame', 'pole', 'coil', 'gap', 'teeth', 'core', 'shaft'];
   const info = partInfo(r);
   const legend = el('div', { class: 'legend' }, el('strong', null, 'Click a part'),
@@ -872,6 +876,425 @@ function viewBH(r) {
       'M-19 is continued above 2.1 T with the slope of air; the other curves stop at the end of their data.' : 'This design does not run at 5 hp, so there are no operating points.')), side)];
 }
 
+/* ═══ CHARTS ═══ */
+
+/** About n round tick values from lo to hi. */
+function ticks(lo, hi, n) {
+  const span = hi - lo || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(s => s >= raw);
+  const out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+
+/** Line chart: series [{pts:[[x,y]], color, dash, label, width}], marks [{x,y,label,color}], hlines [{y,label}]. */
+function lineChart(o) {
+  const W = o.W || 560, H = o.H || 280, L = 62, T = 12, R = 16, B = 46;
+  const pw = W - L - R, ph = H - T - B;
+  const all = o.series.flatMap(s => s.pts).concat((o.marks || []).map(m => [m.x, m.y]));
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]).concat((o.hlines || []).map(h => h.y));
+  let [x0, x1] = o.xRange || [Math.min(...xs), Math.max(...xs)];
+  let [y0, y1] = o.yRange || [Math.min(...ys), Math.max(...ys)];
+  if (!o.yRange) { const pad = (y1 - y0) * 0.08 || Math.abs(y1) * 0.05 || 1; y0 -= pad; y1 += pad; if (o.yZero) y0 = Math.min(0, y0); }
+  const X = x => L + pw * (x - x0) / (x1 - x0), Y = y => T + ph * (1 - (y - y0) / (y1 - y0));
+  const g = sv('g');
+  ticks(x0, x1, 6).forEach(t => { g.append(sv('line', { x1: X(t), y1: T, x2: X(t), y2: T + ph, stroke: '#e1e6eb' }));
+    g.append(sv('text', { x: X(t), y: T + ph + 16, 'font-size': 11, 'text-anchor': 'middle' }, fx(t, o.xdp || 0))); });
+  ticks(y0, y1, 5).forEach(t => { g.append(sv('line', { x1: L, y1: Y(t), x2: L + pw, y2: Y(t), stroke: '#e1e6eb' }));
+    g.append(sv('text', { x: L - 6, y: Y(t) + 4, 'font-size': 11, 'text-anchor': 'end' }, fx(t, o.ydp || 0))); });
+  g.append(sv('rect', { x: L, y: T, width: pw, height: ph, fill: 'none', stroke: '#15202b', 'stroke-width': 0.8 }));
+  g.append(svText({ x: L + pw / 2, y: H - 8, 'font-size': 12, 'text-anchor': 'middle' }, o.xLabel));
+  g.append(svText({ x: 14, y: T + ph / 2, 'font-size': 12, 'text-anchor': 'middle', transform: 'rotate(-90 14 ' + (T + ph / 2) + ')' }, o.yLabel));
+  for (const h of o.hlines || []) {
+    g.append(sv('line', { x1: L, y1: Y(h.y), x2: L + pw, y2: Y(h.y), stroke: '#b3261e', 'stroke-dasharray': '6 3', 'stroke-width': 1.2 }));
+    g.append(sv('text', { x: L + pw - 4, y: Y(h.y) - 4, 'font-size': 11, 'text-anchor': 'end', fill: '#b3261e' }, h.label));
+  }
+  for (const s of o.series) {
+    if (s.pts.length < 2) continue;
+    g.append(sv('polyline', { points: s.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' '), fill: 'none', stroke: s.color, 'stroke-width': s.width || 2, 'stroke-dasharray': s.dash || null }));
+  }
+  for (const m of o.marks || []) {
+    g.append(sv('circle', { cx: X(m.x), cy: Y(m.y), r: 5, fill: m.color || '#b3261e' }));
+    const right = X(m.x) > L + pw * 0.8;
+    if (m.label) g.append(svText({ x: X(m.x) + (right ? -8 : 8), y: Y(m.y) - 8, 'font-size': 11, 'text-anchor': right ? 'end' : 'start' }, m.label));
+  }
+  const key = o.series.filter(s => s.label);
+  const svg = sv('svg', { class: 'fig chart', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria || (o.yLabel + ' against ' + o.xLabel) }, g);
+  if (!key.length) return svg;
+  const legend = el('div', { class: 'chartkey' }, key.map(s => el('span', null, keyLine(s), ' ', s.label)));
+  return el('div', null, svg, legend);
+}
+
+/** SVG text with subscripts written X_{s} or X_s, as tspans. */
+function svText(attrs, str) {
+  const t = sv('text', attrs);
+  const parts = String(str).replace(/_([A-Za-z]\w*)/g, '_{$1}').split(/_\{([^}]*)\}/);
+  parts.forEach((p, i) => { if (!p) return; if (i % 2) { t.append(sv('tspan', { 'baseline-shift': 'sub', 'font-size': '75%' }, p)); } else t.append(sv('tspan', null, p)); });
+  return t;
+}
+
+/** Small legend swatch for a series. */
+function keyLine(s) {
+  return sv('svg', { width: 26, height: 10, 'aria-hidden': 'true' }, sv('line', { x1: 0, y1: 5, x2: 26, y2: 5, stroke: s.color, 'stroke-width': 2.4, 'stroke-dasharray': s.dash || null }));
+}
+
+/* ═══ TESTS: STATE AND RUN ═══ */
+const BENCH_RANGES = { load: [0, 150, 5], vt: [216, 264, 2], radd: [0, 400, 10] }; // %, V, Ω (V_T ±10 %; field resistance as in Stage 4)
+const CURVE_QTY = {
+  n: { label: 'Speed n (rpm)', f: o => o.n, dp: 0 },
+  I_L: { label: 'Line current I_L (A)', f: o => o.I_L, dp: 1 },
+  torque: { label: 'Torque (N·m)', f: o => o.torque, dp: 1 },
+  eta: { label: 'Efficiency (%)', f: o => o.eta * 100, dp: 1 }
+};
+const OVERLOAD_PARTS = [
+  { part: 'armature', label: 'Armature winding overheats' }, { part: 'field', label: 'Field coil overheats' },
+  { part: 'commutator', label: 'Brushes spark heavily' }, { part: 'rotor', label: 'Rotor too fast' }
+];
+const tests = { key: null, res: null, prev: null, running: false, prediction: null };
+const bench = { load: 100, vt: 240, radd: 0, qty: 'n', key: null, op: null, err: null, curveKey: null, curve: null, raf: 0, flow: 'P_out' };
+
+/** Key of the design on screen (for stale results). */
+function designKey() { return JSON.stringify(shown().ch); }
+
+/** Run the full test program on the design on screen (about a second), then redraw. */
+function runTests() {
+  if (tests.running) return;
+  tests.running = true;
+  renderView();
+  setTimeout(() => {
+    const r = shown();
+    if (tests.res && tests.key !== designKey()) tests.prev = tests.res;
+    try { tests.res = testProgram(r.d); tests.res.ch = r.ch; } catch (e) { tests.res = { error: e.message }; }
+    tests.key = designKey(); tests.running = false; tests.prediction = null;
+    renderView();
+  }, 30);
+}
+
+/** Run the tests if needed, then call next. */
+function runTestsThen(next) {
+  const r = shown();
+  try { if (tests.res && tests.key !== designKey()) tests.prev = tests.res; tests.res = testProgram(r.d); tests.res.ch = r.ch; tests.key = designKey(); tests.prediction = null; }
+  catch (e) { tests.res = { error: e.message }; }
+  next();
+}
+
+/** Bench operating point at the knob settings (one solve). */
+function benchSolve() {
+  const r = shown();
+  const key = designKey() + '|' + bench.load + '|' + bench.vt + '|' + bench.radd;
+  if (bench.key === key) return;
+  bench.key = key;
+  try { bench.op = atShaftPower(r.d, r.d.P_rated_W * bench.load / 100, { V_T: bench.vt, R_add: bench.radd }); bench.err = null; }
+  catch (e) { bench.op = null; bench.err = e.message; }
+}
+
+/** Load run at the knob voltage and field resistance (13 solves); cached. */
+function benchCurve() {
+  const r = shown();
+  const key = designKey() + '|' + bench.vt + '|' + bench.radd;
+  if (bench.curveKey === key) return bench.curve;
+  bench.curveKey = key;
+  bench.curve = LOAD_RUN_PERCENTS.map(p => { try { return { p, op: atShaftPower(r.d, r.d.P_rated_W * p / 100, { V_T: bench.vt, R_add: bench.radd }) }; } catch (e) { return { p, op: null }; } });
+  return bench.curve;
+}
+
+/** Problems at a bench point, in plain words (never silent). */
+function benchWarnings(d, op) {
+  const out = [];
+  const a = classCheck(d, op.dT_A), f = classCheck(d, op.dT_F);
+  if (!a.ok) out.push('Armature winding too hot if held here: hot spot ' + fx(a.hot, 0) + ' °C (Class F limit ' + a.hotLimit + ' °C).');
+  if (!f.ok) out.push('Field coil too hot if held here: hot spot ' + fx(f.hot, 0) + ' °C (limit ' + f.hotLimit + ' °C).');
+  if (op.e_r > LIGHT_SPARKING_E_R) out.push('Sparking at the brushes: e_r = ' + fx(op.e_r, 2) + ' V (light sparking up to ' + LIGHT_SPARKING_E_R + ' V).');
+  if (op.v_rotor > LIMITS.rotorSpeedMax) out.push('Rotor surface speed ' + fx(op.v_rotor, 1) + ' m/s is over ' + LIMITS.rotorSpeedMax + ' m/s.');
+  if (op.mag.tipReversed) out.push('Heavy overload: the armature reaction X exceeds F_gt, so the flux at one pole tip reverses (the model treats Φ(F) as odd).');
+  return out;
+}
+
+/* ═══ VIEW: TEST BENCH ═══ */
+
+/** Slider with label and live value. */
+function knob(id, label, range, value, unit, onInput, onChange) {
+  const out = el('output', { for: id }, fx(value, 0) + ' ' + unit);
+  return el('div', { class: 'knob' }, el('label', { for: id }, mt(label)),
+    el('input', { type: 'range', id, min: range[0], max: range[1], step: range[2], value, 'aria-valuetext': fx(value, 0) + ' ' + unit,
+      oninput: e => { out.textContent = fx(Number(e.target.value), 0) + ' ' + unit; e.target.setAttribute('aria-valuetext', out.textContent); onInput(Number(e.target.value)); },
+      onchange: e => onChange(Number(e.target.value)) }), out);
+}
+
+/** Schedule one bench redraw on the next frame (knob drags). */
+function benchLater() {
+  if (bench.raf) return;
+  bench.raf = requestAnimationFrame(() => { bench.raf = 0; renderView(); });
+}
+
+/** Test bench: knobs, meters and live curves. */
+function viewBench(r) {
+  if (!r.op) return [el('div', { class: 'status fail' }, el('span', null, 'This design does not run at 5 hp (' + (r.err || 'not solved') + '), so it cannot go on the bench. Fix the red checks first.'))];
+  benchSolve();
+  const op = bench.op;
+  const knobs = el('div', { class: 'knobs' },
+    knob('kLoad', 'Load (% of 5 hp)', BENCH_RANGES.load, bench.load, '%', v => { bench.load = v; benchLater(); }, v => { bench.load = v; renderView(); }),
+    knob('kVt', 'Supply voltage V_T', BENCH_RANGES.vt, bench.vt, 'V', v => { bench.vt = v; benchLater(); }, v => { bench.vt = v; renderView(); }),
+    knob('kRadd', 'Field rheostat (added to R_F)', BENCH_RANGES.radd, bench.radd, 'Ω', v => { bench.radd = v; benchLater(); }, v => { bench.radd = v; renderView(); }));
+  const meter = (lbl, v, unit, bad) => el('div', { class: 'meter' + (bad ? ' bad' : '') }, el('div', { class: 'lbl' }, mt(lbl)), el('div', { class: 'val' }, v + ' ' + unit));
+  const warns = op ? benchWarnings(r.d, op) : [];
+  const meters = op ? el('div', { class: 'meters', 'aria-live': 'polite' },
+    meter('V_T', fx(op.V_T, 0), 'V'), meter('I_A', fx(op.I_A, 2), 'A'), meter('I_F', fx(op.I_F, 3), 'A'), meter('I_L', fx(op.I_L, 2), 'A'),
+    meter('Speed n', fx(op.n, 0), 'rpm', op.v_rotor > LIMITS.rotorSpeedMax), meter('Torque', fx(op.torque, 2), 'N·m'),
+    meter('P_out', fx(op.P_out, 0), 'W'), meter('Efficiency', fx(op.eta * 100, 1), '%'),
+    meter('e_r', fx(op.e_r, 2), 'V', op.e_r > LIGHT_SPARKING_E_R), meter('Armature rise', fx(op.dT_A, 0), '°C', !classCheck(r.d, op.dT_A).ok),
+    meter('Field-coil rise', fx(op.dT_F, 0), '°C', !classCheck(r.d, op.dT_F).ok))
+    : el('div', { class: 'status fail' }, el('span', null, 'No operating point: ' + bench.err + '.'));
+  const curve = benchCurve().filter(x => x.op);
+  const q = CURVE_QTY[bench.qty];
+  const series = [{ pts: curve.map(x => [x.p, q.f(x.op)]), color: '#1f5fa8', label: 'This design at ' + bench.vt + ' V, ' + bench.radd + ' Ω added' }];
+  if (tests.prev && tests.prev.run) series.push({ pts: tests.prev.run.filter(x => x.op).map(x => [x.percent, q.f(x.op)]), color: '#7b8691', dash: '6 4', label: 'Previous tested design (240 V, no added resistance)' });
+  const chart = lineChart({ series, xRange: [0, 150], xLabel: 'Load (% of rated 5 hp shaft power)', yLabel: q.label, ydp: q.dp, yZero: bench.qty !== 'n',
+    marks: op ? [{ x: bench.load, y: q.f(op), label: fx(q.f(op), q.dp) }] : [] });
+  const qbtns = el('div', { class: 'toolbar', role: 'group', 'aria-label': 'Curve to show' }, Object.entries(CURVE_QTY).map(([k, v]) =>
+    el('button', { type: 'button', 'aria-pressed': String(bench.qty === k), onclick: () => { bench.qty = k; renderView(); } }, mt(v.label.replace(/ \(.*/, '')))));
+  return [el('div', { class: 'benchgrid' }, el('div', null, knobs, meters), el('div', null, qbtns, chart,
+    el('p', { class: 'caption' }, 'Live curve: the load run from 0 to 150 % at the knob voltage and field resistance; the dot is the knob point. Temperatures are steady-state values, as if the motor were held at that point. ' +
+      'The supply range is ±10 % of 240 V; the rheostat range follows the field-weakening test.'))),
+  warns.length ? el('div', { class: 'status warn', role: 'status' }, el('span', null, warns.join(' '))) : null];
+}
+
+
+/* ═══ VIEW: POWER FLOW ═══ */
+
+/** Loss bands of an operating point, each with its equation and live values. */
+function flowBands(d, op) {
+  const L = op.losses, w = op.w, n = op.n, om = n * RPM_TO_RAD_S;
+  return [
+    { id: 'P_field', name: 'Shunt field', W: L.P_field, eq: 'P = V_{T} I_{F} = ' + fx(op.V_T, 0) + ' V × ' + fx(op.I_F, 3) + ' A = ' + fx(L.P_field, 1) + ' W' },
+    { id: 'P_cu', name: 'Armature copper', W: L.P_cu, eq: 'P = I_{A}² R_{A} = ' + fx(op.I_A, 2) + '² × ' + fx(op.R_A, 3) + ' Ω = ' + fx(L.P_cu, 1) + ' W' },
+    { id: 'P_contact', name: 'Brush contact', W: L.P_contact, eq: 'P = V_{BD} I_{A} = ' + fx(d.V_BD, 1) + ' V × ' + fx(op.I_A, 2) + ' A = ' + fx(L.P_contact, 1) + ' W' },
+    { id: 'P_core', name: 'Core', W: L.P_core, eq: 'P = 2.0 × 1.36 W/kg × B² × (f/60)^{1.5} × mass, f = Pn/120 = ' + fx(d.P * n / 120, 1) + ' Hz: teeth ' + fx(L.P_coreTeeth, 1) + ' W (B_{t} ' + fx(op.mag.B_t, 2) + ' T) + core ' + fx(L.P_coreBack, 1) + ' W (B_{c} ' + fx(op.mag.B_c, 2) + ' T) = ' + fx(L.P_core, 1) + ' W' },
+    { id: 'P_bearing', name: 'Bearings', W: L.P_bearing, eq: 'P = ½ μ_{b} F_{b} d_{b} ω = 0.5 × ' + d.mu_b + ' × ' + d.F_b + ' N × ' + fx(d.d_b, 3) + ' m × ' + fx(om, 1) + ' rad/s = ' + fx(L.P_bearing, 1) + ' W' },
+    { id: 'P_wind', name: 'Windage, rotor and fan', W: L.P_rotor + L.P_fan, eq: 'Rotor k_{r} C_{f} π ρ ω³ r⁴ L = ' + fx(L.P_rotor, 1) + ' W; fan Q Δp/η_{fan} (n/1750)³ = ' + fx(d.Q_fan, 4) + ' × ' + d.dp_fan + ' / ' + d.eta_fan + ' × (' + fx(n, 0) + '/1750)³ = ' + fx(L.P_fan, 1) + ' W' },
+    { id: 'P_brushFric', name: 'Brush friction', W: L.P_brushFric, eq: 'P = μ p A v × ' + d.brushArms + ' brushes = ' + d.mu_brush + ' × ' + fx(d.p_spring / 1e3, 0) + ' kPa × ' + fx(d.t_brush * d.w_brush * 1e6, 0) + ' mm² × ' + fx(commutatorSpeed(d, n), 2) + ' m/s × ' + d.brushArms + ' = ' + fx(L.P_brushFric, 1) + ' W' },
+    { id: 'P_stray', name: 'Stray load', W: L.P_stray, eq: 'P = 1 % × 3,730 W × (I_{A}/17 A)² × (n/1750) = 37.3 × (' + fx(op.I_A, 2) + '/17)² × (' + fx(n, 0) + '/1750) = ' + fx(L.P_stray, 1) + ' W' },
+    { id: 'P_out', name: 'Shaft output', W: op.P_out, out: true, eq: 'P_{out} = E_{A} I_{A} − core − friction − windage − stray = ' + fx(op.E_A, 1) + ' V × ' + fx(op.I_A, 2) + ' A − … = ' + fx(op.P_out, 0) + ' W; torque = P_{out}/ω = ' + fx(op.torque, 2) + ' N·m' }
+  ];
+}
+
+/** Power-flow diagram: input splits into each loss and the output, band widths to scale. */
+function viewFlow(r) {
+  if (!r.op) return [el('div', { class: 'status fail' }, el('span', null, 'This design does not run at 5 hp, so there is no power flow to draw.'))];
+  benchSolve();
+  const op = bench.op || r.op;
+  const bands = flowBands(r.d, op);
+  const W = 640, H = 420, x0 = 20, y0 = 40, thick = 150, k = thick / op.P_in, xEnd = W - 120, colW = 46;
+  const g = sv('g');
+  let th = thick, x = x0 + 60;
+  g.append(svText({ x: x0, y: y0 - 10, 'font-size': 12 }, 'Input V_T I_L = ' + fx(op.V_T, 0) + ' V × ' + fx(op.I_L, 2) + ' A = ' + fx(op.P_in, 0) + ' W'));
+  g.append(sv('rect', { x: x0, y: y0, width: 60, height: thick, fill: '#7ea6d6' }));
+  const losses = bands.filter(b => !b.out);
+  losses.forEach((b, i) => {
+    const t = Math.max(b.W * k, 0);
+    g.append(sv('rect', { x, y: y0, width: colW, height: th, fill: '#7ea6d6' }));            // main band up to this branch
+    const on = bench.flow === b.id;
+    g.append(sv('rect', { x: x + colW - t, y: y0 + th - t, width: Math.max(t, 0.0001), height: H - 150 - (y0 + th - t), fill: on ? '#b3261e' : '#e6a24a', class: 'part',
+      onclick: () => { bench.flow = b.id; renderView(); } }));
+    g.append(sv('line', { x1: x + colW - t / 2, y1: y0 + th, x2: x + colW - t / 2, y2: H - 150, stroke: on ? '#b3261e' : '#9a5b12', 'stroke-width': 0.6 }));
+    g.append(sv('text', { x: x + colW - t / 2, y: H - 140, 'font-size': 11, transform: 'rotate(40 ' + (x + colW - t / 2) + ' ' + (H - 140) + ')' }, b.name + ' ' + fx(b.W, 1) + ' W'));
+    th -= t; x += colW;
+  });
+  const outB = bands.find(b => b.out);
+  g.append(sv('path', { d: 'M' + x + ' ' + y0 + ' L' + (xEnd) + ' ' + y0 + ' L' + (xEnd + 24) + ' ' + (y0 + th / 2) + ' L' + xEnd + ' ' + (y0 + th) + ' L' + x + ' ' + (y0 + th) + ' Z',
+    fill: bench.flow === 'P_out' ? '#1f5fa8' : '#3f7fc4', class: 'part', onclick: () => { bench.flow = 'P_out'; renderView(); } }));
+  g.append(sv('text', { x: xEnd - 70, y: y0 + th + 18, 'font-size': 12 }, 'Output ' + fx(op.P_out, 0) + ' W'));
+  const svg = sv('svg', { class: 'fig', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Power flow at ' + bench.load + ' % load: input ' + fx(op.P_in, 0) + ' W, output ' + fx(op.P_out, 0) + ' W' }, g);
+  const sel = bands.find(b => b.id === bench.flow) || outB;
+  const sum = losses.reduce((a, b) => a + b.W, 0);
+  const side = el('div', null, el('div', { class: 'legend' }, el('strong', null, 'Click a band'),
+    bands.map(b => el('button', { type: 'button', 'aria-pressed': String(sel.id === b.id), onclick: () => { bench.flow = b.id; renderView(); } }, b.name + ': ' + fx(b.W, 1) + ' W'))),
+  el('div', { class: 'readout', 'aria-live': 'polite' }, el('strong', null, sel.name), el('div', { class: 'eq' }, mt(sel.eq))),
+  el('p', { class: 'note' }, 'Losses ' + fx(sum, 1) + ' W + output ' + fx(op.P_out, 1) + ' W = ' + fx(sum + op.P_out, 1) + ' W; input ' + fx(op.P_in, 1) + ' W. Efficiency ' + fx(op.eta * 100, 1) + ' %.'));
+  return [el('p', null, 'Operating point from the test bench knobs: ' + bench.load + ' % load, ' + fx(op.V_T, 0) + ' V, ' + bench.radd + ' Ω added to the field.'),
+    el('div', { class: 'figwrap' }, el('div', null, svg, el('p', { class: 'caption' }, 'Band widths are to scale with power. Losses of a few watts are thinner than a line; their values are in the labels and the list.')), side)];
+}
+
+/* ═══ VIEW: TESTS AND SCORE ═══ */
+
+/** Row of a test table. */
+function trow(test, result, pass, ref) {
+  return el('tr', { class: pass === false ? 'fail' : pass === 'warn' ? 'warn' : '' }, el('td', null, mt(test)), el('td', null, mt(result)),
+    el('td', null, pass === null ? 'shown, not judged' : pass === 'warn' ? 'see note' : pass ? 'pass' : 'fail'), el('td', { class: 'note' }, mt(ref)));
+}
+
+/** Test table with a heading. */
+function ttable(title, rows) {
+  return [el('h3', null, title), el('table', null, el('thead', null, el('tr', null, ['Test', 'Result', 'Pass', 'Reference motor'].map(h => el('th', { scope: 'col' }, h)))), el('tbody', null, rows))];
+}
+
+/** Tests and score view. */
+function viewTests(r) {
+  const stale = tests.res && tests.key !== designKey();
+  const head = el('div', { class: 'toolbar' },
+    el('button', { type: 'button', class: 'primary', disabled: tests.running, onclick: runTests }, tests.running ? 'Running the tests…' : tests.res ? 'Run the tests again' : 'Run the tests'),
+    el('button', { type: 'button', disabled: !tests.res || stale || !!tests.res.error, onclick: () => togglePage('cert', true) }, 'Test certificate'),
+    el('span', { class: 'note', 'aria-live': 'polite' }, tests.running ? 'Running about 40 operating points…' : stale ? 'The design has changed since these results: run the tests again.' : ''));
+  if (!tests.res) return [head, el('p', null, 'Runs the simulated test program on the design shown: build check, no-load tests, load tests and limits, then the trial score.')];
+  if (tests.res.error) return [head, el('div', { class: 'status fail' }, el('span', null, 'The tests stopped: ' + tests.res.error))];
+  const t = tests.res, d = t.d, fl = t.fl;
+  const parts = [head];
+  if (stale) parts.push(el('div', { class: 'status warn' }, el('span', null, 'These results are for an earlier design.')));
+  parts.push(scoreBlock(t));
+  parts.push(failureBlock(t));
+  const s1 = t.stage1;
+  parts.push(ttable('Stage 1: build check', [
+    trow('Winding closes', s1.closes ? 'y_c = ' + s1.pitches.join(' or ') : 'commutator pitch is not a whole number', s1.closes, 'y_c = 58 or 59'),
+    trow('Parts fit', Number.isFinite(s1.spare) ? mmIn(s1.spare) + ' to spare at the field coil' : 'field coil wider than the frame', s1.fitOk, '1.9 mm to spare at the field coil'),
+    trow('Insulation strength', 'test voltage 1,000 V + 2 × ' + d.V_T + ' V = ' + fx(s1.testVoltage, 0) + ' V; slot liner not yet in the data, so not judged', null, '1,480 V'),
+    trow('Winding resistance at 25 °C', 'R_A ' + fx(s1.R_A25, 3) + ' Ω, R_F ' + fx(s1.R_F25, 0) + ' Ω', null, 'R_A 0.472 Ω, R_F 343 Ω'),
+    trow('Rotor clearance (provisional)', s1.shaft ? 'deflection ' + fx(s1.shaft.delta * 1e3, 4) + ' mm under ' + fx(s1.shaft.W, 0) + ' N rotor weight; 10 % of the gap is ' + fx(s1.shaft.deltaLimit * 1e3, 2) + ' mm' : '—', null, '0.008 mm in a 1.2 mm gap'),
+    trow('Shaft stress (provisional)', s1.shaft ? 'required diameter ' + fx(s1.shaft.d_req * 1e3, 1) + ' mm against the ' + fx(s1.shaft.d_journal * 1e3, 0) + ' mm journal' : '—', null, 'not given')]));
+  const s2 = t.stage2;
+  parts.push(ttable('Stage 2: no load', [
+    trow('Magnetization curve at 1,750 rpm', s2.mag.filter(m => m.I_F === 0.2 || m.I_F === 0.4).map(m => fx(m.E, 0) + ' V at ' + m.I_F + ' A').join(', ') + (s2.magRated ? ', ' + fx(s2.magRated.E, 0) + ' V at ' + fx(s2.magRated.I_F, 3) + ' A' : ''), null, '109 V at 0.2 A, 202 V at 0.4 A, 232 V at 0.587 A'),
+    trow('No-load run', s2.nl ? fx(s2.nl.n, 0) + ' rpm, line current ' + fx(s2.nl.I_L, 2) + ' A' : s2.nlErr, null, '1,791 rpm, 0.90 A'),
+    trow('Overspeed, 125 % for 1 minute', s2.overspeed ? fx(s2.overspeed.n, 0) + ' rpm, ' + fx(s2.overspeed.v, 1) + ' m/s (limit 30 m/s)' : '—', s2.overspeed ? s2.overspeed.ok : false, '2,190 rpm, 18 m/s')]));
+  parts.push(el('div', { class: 'twocharts' }, lineChart({ W: 420, H: 250, series: [{ pts: s2.mag.map(m => [m.I_F, m.E]), color: '#1f5fa8' }], marks: s2.magRated ? [{ x: s2.magRated.I_F, y: s2.magRated.E, label: 'rated I_F' }] : [],
+    xLabel: 'Field current I_F (A)', yLabel: 'E_A at 1,750 rpm (V)', xdp: 1, yZero: true, aria: 'Magnetization curve' }), heatChart(t)));
+  if (fl) {
+    const s3 = t.stage3;
+    const at = p => t.run.find(x => x.percent === p);
+    const steadyTxt = s3.steady ? 'speed falls steadily to 125 %' : 'speed rises somewhere below 125 % load (armature reaction)';
+    parts.push(ttable('Stage 3: load', [
+      trow('Load run, 0 to 150 %', 'rated: ' + fx(fl.n, 0) + ' rpm, ' + fx(fl.eta * 100, 1) + ' %' + (at(150) && at(150).op ? '; 150 %: ' + fx(at(150).op.n, 0) + ' rpm' : '; does not reach 150 %'), true, '1,757 rpm, 89.5 %'),
+      trow('Speed regulation and stability', (s3.SR === null ? '—' : fx(s3.SR * 100, 1) + ' %') + '; ' + steadyTxt, s3.steady ? true : 'warn', '1.9 %; speed rises above full load'),
+      trow('Commutation, 100 % and 150 %', s3.commutation.map(c => c.percent + ' %: ' + (c.e_r === null ? 'not reached' : 'e_r ' + fx(c.e_r, 2) + ' V')).join('; '), s3.commutation.every(c => c.ok), 'e_r 0.26 V at full load'),
+      trow('Heat run', 'armature ' + fx(s3.heat.arm.rise, 0) + ' °C rise (hot spot ' + fx(s3.heat.arm.hot, 0) + ' °C), field ' + fx(s3.heat.field.rise, 0) + ' °C rise (hot spot ' + fx(s3.heat.field.hot, 0) + ' °C); Class F', s3.heat.arm.ok && s3.heat.field.ok, 'armature 26 °C, field 54 °C rise'),
+      trow('Cold and hot, rated torque', s3.cold ? fx(s3.cold.n, 0) + ' rpm cold (25 °C), ' + fx(fl.n, 0) + ' rpm hot (75 °C)' : '—', null, '1,684 rpm cold, 1,757 rpm hot'),
+      trow('Voltage 10 % low and high, rated torque', s3.voltage.map(v => fx(v.k * d.V_T, 0) + ' V: ' + (v.op ? fx(v.op.n, 0) + ' rpm, ' + fx(v.op.I_A, 1) + ' A' : 'does not run')).join('; '), s3.voltage.every(v => v.ok), '1,635 rpm at 17.5 A; 1,886 rpm at 16.3 A')]));
+    const s4 = t.stage4;
+    parts.push(ttable('Stage 4: limits', [
+      trow('Field weakening at 5 hp', s4.weakening.map(x => x.R + ' Ω: ' + (x.op ? fx(x.op.n, 0) + ' rpm, e_r ' + fx(x.op.e_r, 2) + ' V' + (x.stable ? '' : ', speed rises 100→125 %') : 'does not run')).join('; '),
+        s4.weakening.every(x => x.op && x.commutates) ? (s4.weakening.every(x => x.stable) ? true : 'warn') : false, '100 Ω: 1,918 rpm; 200 Ω: 2,112 rpm; 400 Ω: 2,633 rpm')]));
+    parts.push(overloadBlock(t));
+  }
+  return parts;
+}
+
+/** Heat-run chart: one thermal mass per winding, rise against time with the Class F limit. */
+function heatChart(t) {
+  if (!t.fl) return null;
+  const h = t.stage3.heat, pts = (rise, tau) => Array.from({ length: 61 }, (_, i) => { const m = i * h.minutes / 60; return [m, rise * (1 - Math.exp(-m * 60 / tau))]; });
+  return el('div', null, lineChart({ W: 420, H: 250, xRange: [0, h.minutes], yZero: true,
+    series: [{ pts: pts(h.arm.rise, h.tau.tauA_s), color: '#1f5fa8', label: 'Armature, τ = ' + fx(h.tau.tauA_s / 60, 1) + ' min' },
+      { pts: pts(h.field.rise, h.tau.tauF_s), color: '#b8692e', dash: '7 3', label: 'Field coil, τ = ' + fx(h.tau.tauF_s / 60, 1) + ' min' }],
+    hlines: [{ y: h.arm.riseLimit, label: 'Class F rise limit ' + h.arm.riseLimit + ' °C' }],
+    xLabel: 'Time at rated load (min)', yLabel: 'Temperature rise (°C)', aria: 'Heat run' }),
+  el('p', { class: 'caption' }, 'One thermal mass per winding (armature copper + laminations; one field coil\'s copper), copper 385 and steel 460 J/(kg·°C). Real motors heat more slowly because the poles and frame heat too.'));
+}
+
+/** Score card: gates, then categories and the trial total. */
+function scoreBlock(t) {
+  const s = t.score;
+  if (!s) return el('div', { class: 'status fail' }, el('span', null, 'No score: the motor does not reach rated output.'));
+  const gates = el('ul', { class: 'gates' }, s.gates.map(g => el('li', null, el('span', { class: 'light ' + (g.notJudged ? 'none' : g.ok ? 'ok' : 'fail'), 'aria-hidden': 'true' }), ' ',
+    g.label + (g.notJudged ? ': shown, not judged yet' : g.ok ? '' : ': fails (decision ' + g.decisions.join(', ') + ')'))));
+  if (!s.gatesPass) return el('section', { class: 'scorecard' }, el('h3', null, 'Trial score: no score'), el('p', null, 'A design must pass every gate before it earns points.'), gates);
+  const rows = s.cats.map(c => el('tr', null, el('td', null, mt(c.name)), el('td', { class: 'n' }, c.id === 'stab' ? (c.value ? 'falls steadily' : 'rises') : fx(c.value, c.id === 'eff' ? 1 : c.id === 'speed' ? 2 : c.id === 'tpk' || c.id === 'temp' || c.id === 'cost' ? 3 : 2) + (c.unit ? ' ' + c.unit : '')),
+    el('td', null, c.id === 'stab' ? 'full if it falls steadily to 125 %; half if it rises' : 'full at ' + c.full + ', zero at ' + c.zero),
+    el('td', { class: 'n' }, fx(c.earned, 1) + ' / ' + c.pts), el('td', null, el('span', { class: 'bar' }, el('span', { class: 'barfill', 'data-w': c.frac })))));
+  const card = el('section', { class: 'scorecard' }, el('h3', null, 'Trial score: ' + fx(s.total, 1) + ' of 100'),
+    el('p', { class: 'note' }, 'Weights and end points are proposals for the 5 hp, 240 V rating; the reference motor scores 80.6. Material prices are placeholders. Scored linearly between the ends.'),
+    gates, el('table', null, el('thead', null, el('tr', null, ['Category', 'Your motor', 'Ends', 'Points', ''].map(h => el('th', { scope: 'col' }, h)))), el('tbody', null, rows)));
+  card.querySelectorAll('.barfill').forEach(b => { b.style.width = (100 * Number(b.dataset.w)).toFixed(0) + '%'; });
+  return card;
+}
+
+/** Failure view: what failed, where, and which decision fixes it. */
+function failureBlock(t) {
+  const fails = [];
+  if (t.score) for (const g of t.score.gates) for (const c of g.failed) fails.push({ text: c.label + (c.value ? ': ' + c.value : ''), decision: c.decision, part: partOfCheck(c.id) });
+  if (!t.fl) fails.push({ text: 'Does not reach 5 hp: ' + (t.err || ''), decision: 8, part: null });
+  if (!fails.length) return null;
+  return failView('What failed', fails);
+}
+
+/** Part of the cross section a check belongs to. */
+function partOfCheck(id) {
+  return { armRise: 'armature', fieldRise: 'field', coilFit: 'field', coilNeighbour: 'field', rotorSpeed: 'rotor', coreDepth: 'rotor' }[id] || null;
+}
+
+/** Failure list with jump buttons and the cross section showing the failed parts. */
+function failView(title, fails) {
+  const hot = new Set(fails.map(f => f.part).filter(Boolean));
+  return el('section', { class: 'failview' }, el('h3', null, title),
+    el('div', { class: 'figwrap' }, el('div', null, el('ul', null, fails.map(f => el('li', null, mt(f.text), ' ',
+      OPEN_DECISIONS.includes(f.decision) ? el('button', { type: 'button', onclick: () => goTo(f.decision) }, 'Go to decision ' + f.decision + ': ' + decision(f.decision).title)
+        : el('span', { class: 'note' }, '(decision ' + f.decision + ', locked at the Guided level: fix it through the open decisions)'))))),
+      hot.size ? el('div', null, viewSection(shown(), { hot, compact: true })) : null));
+}
+
+/** Overload to failure: predict the weakest part, then see what failed first. */
+function overloadBlock(t) {
+  const o = t.stage4.overload;
+  const box = el('section', { class: 'step' }, el('h3', null, 'Stage 4: overload to failure'));
+  if (!tests.prediction) {
+    box.append(el('div', { class: 'predict' }, el('p', null, 'The load rises from 100 % in steps of 25 % until a part fails. Which part fails first?'),
+      el('div', { class: 'btns' }, OVERLOAD_PARTS.map(p => el('button', { type: 'button', onclick: () => { tests.prediction = p.part; renderView(); } }, p.label)))));
+    return box;
+  }
+  const first = o.fails[0];
+  const right = first && first.part === tests.prediction;
+  box.append(el('div', { class: 'outcome ' + (!first ? 'wrong' : right ? 'right' : 'wrong') }, el('p', null,
+    'You predicted: ' + OVERLOAD_PARTS.find(p => p.part === tests.prediction).label.toLowerCase() + '. ' +
+    (first ? 'Failed first at ' + o.failedAt + ' % load: ' + o.fails.map(f => f.what).join('; ') + '.' : 'Nothing failed up to ' + OVERLOAD_MAX_PERCENT + ' % load.'))));
+  box.append(el('table', null, el('thead', null, el('tr', null, ['Load', 'I_A', 'Speed', 'Armature rise', 'Field rise', 'e_r'].map(h => el('th', { scope: 'col' }, mt(h))))),
+    el('tbody', null, o.steps.filter(s => s.op).map(s => el('tr', { class: s.fails.length ? 'fail' : '' }, el('td', null, s.percent + ' %'), el('td', { class: 'n' }, fx(s.op.I_A, 1) + ' A'),
+      el('td', { class: 'n' }, fx(s.op.n, 0) + ' rpm'), el('td', { class: 'n' }, fx(s.op.dT_A, 0) + ' °C'), el('td', { class: 'n' }, fx(s.op.dT_F, 0) + ' °C'), el('td', { class: 'n' }, fx(s.op.e_r, 2) + ' V'))))));
+  box.append(el('p', { class: 'caption' }, 'Failure limits (placeholders): winding hot spot above 155 °C (Class F, steady-state temperature at that load), e_r above 1.5 V, rotor surface speed above 30 m/s. Loss of field is left out until a residual flux is given.'));
+  if (first) box.append(failView('Where it failed', o.fails.map(f => ({ text: f.what, decision: f.decision, part: f.part }))));
+  return box;
+}
+
+/* ═══ TEST CERTIFICATE ═══ */
+
+/** One-page certificate: nameplate, measured results, score. */
+function renderCertificate() {
+  const page = document.getElementById('certPage');
+  const t = tests.res;
+  if (!t || !t.fl) { fill(page, el('p', null, 'Run the tests first.'), el('button', { type: 'button', onclick: () => togglePage('cert', false) }, 'Back to the design')); return; }
+  const fl = t.fl, s = t.score, d = t.d;
+  const kv = rows => el('dl', { class: 'kv' }, rows.map(([k, v]) => [el('dt', null, mt(k)), el('dd', null, mt(v))]));
+  const w = t.w;
+  fill(page,
+    el('div', { class: 'row noprint' }, el('button', { type: 'button', class: 'primary', onclick: () => window.print() }, 'Print or save as PDF'),
+      el('button', { type: 'button', onclick: () => togglePage('cert', false) }, 'Back to the design')),
+    el('h2', null, 'Test certificate — DC shunt motor, simulated'),
+    el('p', { class: 'note' }, 'DC Shunt Motor Design Simulation v0.3.0 · ECE 3033 · simulated tests from the first-order design model, not a measured motor.'),
+    el('h3', null, 'Nameplate'),
+    el('div', { class: 'nameplate' }, kv([['Output', '5 hp (3,730 W)'], ['Volts', fx(d.V_T, 0) + ' V'], ['Amps (line, rated load)', fx(fl.I_L, 1) + ' A'],
+      ['Speed', fx(fl.n, 0) + ' rpm'], ['Insulation class', d.insulationClass], ['Efficiency', fx(fl.eta * 100, 1) + ' %'], ['Winding', (d.N_layer === 2 ? 'double' : 'single') + ' layer, ' + ['', 'simplex', 'duplex', 'triplex'][d.plex] + ' ' + d.windingType + ', S ' + d.S + ', T_c ' + d.T_c + ', AWG ' + t.ch.armAWG],
+      ['Field', 'N_F ' + fx(d.N_F, 0) + ' per pole, AWG ' + t.ch.fieldAWG]])),
+    el('h3', null, 'Measured results'),
+    kv([['R_A, R_F at 25 °C', fx(t.stage1.R_A25, 3) + ' Ω, ' + fx(t.stage1.R_F25, 0) + ' Ω'], ['No load', t.stage2.nl ? fx(t.stage2.nl.n, 0) + ' rpm, ' + fx(t.stage2.nl.I_L, 2) + ' A' : '—'],
+      ['Rated load', fx(fl.n, 0) + ' rpm, ' + fx(fl.torque, 2) + ' N·m, I_A ' + fx(fl.I_A, 2) + ' A, E_A ' + fx(fl.E_A, 1) + ' V'],
+      ['Speed regulation', fx(t.stage3.SR * 100, 1) + ' %' + (t.stage3.steady ? '' : ' (speed rises with load)')], ['Commutation e_r', t.stage3.commutation.map(c => c.percent + ' %: ' + (c.e_r === null ? '—' : fx(c.e_r, 2) + ' V')).join(', ')],
+      ['Temperature rise', 'armature ' + fx(fl.dT_A, 0) + ' °C, field ' + fx(fl.dT_F, 0) + ' °C (Class F limit 105 °C)'], ['Overspeed 125 %', fx(t.stage2.overspeed.n, 0) + ' rpm, ' + fx(t.stage2.overspeed.v, 1) + ' m/s'],
+      ['Weight', fx(fl.masses.total, 1) + ' kg'], ['Volts per bar', fx(voltsPerBar(d, w, d.V_T), 1) + ' V'], ['Overload', t.stage4.overload.failedAt ? 'first failure at ' + t.stage4.overload.failedAt + ' %: ' + t.stage4.overload.fails[0].what : 'no failure up to 400 %']]),
+    el('h3', null, s && s.total !== null ? 'Trial score ' + fx(s.total, 1) + ' of 100' : 'Trial score: no score (a gate failed)'),
+    s && s.cats.length ? el('table', null, el('tbody', null, s.cats.map(c => el('tr', null, el('td', null, mt(c.name)), el('td', { class: 'n' }, fx(c.earned, 1) + ' / ' + c.pts))))) : null,
+    el('p', { class: 'note' }, 'Weights, end points and material prices are proposals and placeholders (see the data page).'));
+}
+
+/** Show or hide the data page or the certificate. */
+function togglePage(which, open) {
+  state.dataOpen = open ? which : false;
+  document.getElementById('app').hidden = !!open;
+  document.getElementById('dataPage').hidden = !(open && which === 'data');
+  document.getElementById('certPage').hidden = !(open && which === 'cert');
+  if (open) {
+    stopWinding();
+    if (which === 'data') renderDataPage(); else renderCertificate();
+    document.getElementById(which === 'data' ? 'dataPage' : 'certPage').querySelector('button').focus();
+  } else { render(); }
+}
+
 /* ═══ DATA PAGE ═══ */
 
 /** Simple table from a header and rows. */
@@ -903,6 +1326,15 @@ function renderDataPage() {
       ['Field turns per pole N_{F} offered', '1,000 to 4,000 in steps of 100', 'placeholder range (ruling 16 Dec 2026)'],
       ['Field wire offered', 'AWG 22 to 28', 'placeholder range (ruling 16 Dec 2026)'],
       ['Prediction "about the same"', 'speed within ±1 %', 'placeholder'],
+      ['Score weights and end points', 'as in the brief; reference motor 80.6', 'proposals; shown as a trial score'],
+      ['Relative material prices per kg', 'laminations and poles 2.5, frame and shaft 1.2, copper 11', 'placeholders (not market data)'],
+      ['Overspeed test', '125 % of the rated-load speed for 1 minute', 'starting value'],
+      ['Light sparking', 'e_{r} up to 1.0 V', 'starting value'],
+      ['Overload failure limits', 'hot spot above 155 °C; e_{r} above 1.5 V; rotor surface speed above 30 m/s', 'placeholders (ruling 16 Dec 2026)'],
+      ['Overload steps', '100 % to 400 % in steps of 25 %', 'placeholder'],
+      ['Specific heat for the heat run', 'copper 385, lamination steel 460 J/(kg·°C)', 'handbook values (ruling 16 Dec 2026)'],
+      ['Shaft deflection load', 'rotor weight (laminations, armature copper, commutator, shaft)', 'provisional; shown, not judged'],
+      ['Shaft stress', 'd = [16/(π τ_{allow}) √((K_{b} M)² + (K_{t} T)²)]^{1/3}, M = 1.5 × 490 N × 60 mm, K_{b} 1.5, K_{t} 1.0, τ_{allow} 41 MPa', 'provisional; shown, not judged'],
       ['Class F winding rise limit', '105 °C by resistance, 40 °C ambient', 'AC motor table used as a stand-in for DC'],
       ['Hot-spot allowance', '10 °C added to the calculated rise', 'starting value'],
       ['Wire areas not listed in the source', 'AWG definition: d = 0.127 mm × 92^((36 − n)/39)', 'ruling 16 Dec 2026']]),
@@ -916,11 +1348,16 @@ function renderDataPage() {
       ['Total bearing load F_{b}', '882 N, fixed'],
       ['Insulation class', 'Class F (155 °C total)'],
       ['Slots in the Guided level', 'S = 38 or 39, offered in decision 5'],
-      ['Longitudinal section', 'left out until its dimensions are stated']]),
+      ['Longitudinal section', 'left out until its dimensions are stated'],
+      ['Red designs', 'may be kept unlocked and fixed in another decision'],
+      ['Rotor-speed gate', 'at the 125 % overspeed test'],
+      ['Stage 4', 'overload to failure with the limits above; loss of field left out']]),
     el('h3', null, 'Data still missing'),
     table(['Missing', 'Until then'], [
       ['Reference motor and starting design for other ratings', 'Only 5 hp, 240 V, 1750 rpm is offered'],
-      ['Slot liner and wedge thickness, wire insulation', 'Slot detail shows bare copper; fill limit 0.40 used'],
+      ['Slot liner and wedge thickness, wire insulation', 'Slot detail shows bare copper; fill limit 0.40 used; insulation test shows the test voltage only'],
+      ['Residual flux', 'Loss-of-field test left out; magnetization curve starts at 0 V'],
+      ['Load for the rotor-deflection rule; whether K_{b} applies twice in the shaft rule', 'Shaft values shown as provisional, not gated'],
       ['B–H data above the measured points for 1020 steel, steel casting and gray iron', 'Slope of air used and the result flagged on screen'],
       ['Material prices', 'No cost result in this release'],
       ['Bearing load ratings', 'Bearing life not shown'],
@@ -933,19 +1370,14 @@ function renderDataPage() {
 }
 
 /** Show or hide the data page. */
-function toggleData(open) {
-  state.dataOpen = open;
-  document.getElementById('app').hidden = open;
-  document.getElementById('dataPage').hidden = !open;
-  if (open) { stopWinding(); renderDataPage(); document.getElementById('dataPage').querySelector('button').focus(); }
-  else { render(); document.getElementById('btnData').focus(); }
-}
+function toggleData(open) { togglePage('data', open); }
 
 /* ═══ START ═══ */
 
 /** Wire the fixed controls and draw the first screen. */
 function start() {
-  document.getElementById('btnData').addEventListener('click', () => toggleData(!state.dataOpen));
+  document.getElementById('btnData').addEventListener('click', () => togglePage('data', state.dataOpen !== 'data'));
+  document.getElementById('btnCert').addEventListener('click', () => { if (!tests.res || tests.key !== designKey()) runTestsThen(() => togglePage('cert', true)); else togglePage('cert', true); });
   document.getElementById('btnRestart').addEventListener('click', restart);
   for (const b of document.querySelectorAll('.tabs button')) {
     b.addEventListener('click', () => { state.view = b.dataset.view; renderView(); });

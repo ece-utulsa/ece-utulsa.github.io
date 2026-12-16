@@ -1,4 +1,4 @@
-/* UI smoke test (developer test, not acceptance) for DC_Shunt_Motor_Design_v0.2.1.html.
+/* UI smoke test (developer test, not acceptance) for DC_Shunt_Motor_Design_v0.3.0.html.
  * Usage: node tests/ui_smoke.js <out-dir>
  * Loads the built page in Chromium, fails on any console error or CSP violation, drives the
  * guided decisions, checks a few results against the engine's one-change table, opens every view
@@ -9,7 +9,7 @@ const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
 
-const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.2.1.html');
+const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.3.0.html');
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
 const results = [];
 
@@ -49,7 +49,7 @@ async function overlaps(page) {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(vp.name + ': ' + m.text()); });
     page.on('pageerror', e => errors.push(vp.name + ': ' + e.message));
     await page.goto('file://' + FILE);
-    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation v0.2.1');
+    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation v0.3.0');
     check(vp.name + ' no window test hooks', await page.evaluate(() => Object.keys(window).filter(k => k.startsWith('__')).length === 0));
     const n0 = await speed(page);
     check(vp.name + ' reference speed 1757 rpm', Math.abs(n0 - 1757) <= 1, n0 + ' rpm');
@@ -170,6 +170,53 @@ async function overlaps(page) {
     check('lap design: all seven locked', (await page.locator('#progress').textContent()).includes('Locked 7 of 7'), (await page.locator('#path button').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))).join(' / '));
     await page.getByRole('tab', { name: 'Winding diagram' }).click();
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_winding_lap.png') });
+    // Phase 3: tests and score on the lap design, then on the reference
+    await page.getByRole('tab', { name: 'Tests and score' }).click();
+    await page.getByRole('button', { name: 'Run the tests' }).click();
+    await page.getByRole('heading', { name: /^Trial score/ }).waitFor({ timeout: 20000 });
+    const lapScore = await page.getByRole('heading', { name: /^Trial score/ }).textContent();
+    await page.getByRole('button', { name: 'Start again from the reference motor' }).click();
+    await page.getByRole('tab', { name: 'Tests and score' }).click();
+    check('stale results flagged after a design change', (await page.locator('#viewBody').textContent()).includes('design has changed'));
+    await page.getByRole('button', { name: 'Run the tests again' }).click();
+    await page.getByRole('heading', { name: /^Trial score/ }).waitFor({ timeout: 20000 });
+    await page.waitForFunction(() => !document.querySelector('#viewBody').textContent.includes('Running'));
+    const refScore = await page.getByRole('heading', { name: /^Trial score/ }).textContent();
+    check('reference trial score 80.6', refScore.includes('80.6'), refScore + ' (lap design: ' + lapScore + ')');
+    await page.locator('#views').screenshot({ path: path.join(OUT, 'view_tests_top.png') });
+    await page.getByRole('button', { name: 'Armature winding overheats' }).click();
+    const ovText = await page.locator('#viewBody').textContent();
+    check('overload: armature fails first at 225 %, prediction right', ovText.includes('Failed first at 225 %') && (await page.locator('.outcome.right').count()) === 1);
+    await page.locator('.failview').last().screenshot({ path: path.join(OUT, 'view_failure.png') });
+    await page.screenshot({ path: path.join(OUT, '1366x768_tests.png'), fullPage: true });
+    // bench and power flow
+    await page.getByRole('tab', { name: 'Test bench' }).click();
+    const meterSpeed = async () => Number((await page.locator('.meter').nth(4).locator('.val').textContent()).replace(/[^\d.]/g, ''));
+    check('bench at 100 % shows 1757 rpm', Math.abs(await meterSpeed() - 1757) <= 1, String(await meterSpeed()));
+    await page.locator('#kRadd').fill('400');
+    await page.locator('#kRadd').dispatchEvent('change');
+    await page.waitForTimeout(300);
+    check('bench with 400 Ω in the field: 2633 rpm', Math.abs(await meterSpeed() - 2633) / 2633 < 0.01, String(await meterSpeed()));
+    await page.locator('#kRadd').fill('0'); await page.locator('#kRadd').dispatchEvent('change');
+    await page.locator('#kLoad').fill('150'); await page.locator('#kLoad').dispatchEvent('change');
+    await page.getByRole('button', { name: 'Efficiency', exact: true }).click();
+    await page.locator('#views').screenshot({ path: path.join(OUT, 'view_bench.png') });
+    await page.locator('#kLoad').fill('100'); await page.locator('#kLoad').dispatchEvent('change');
+    await page.getByRole('tab', { name: 'Power flow' }).click();
+    await page.getByRole('button', { name: /^Armature copper/ }).click();
+    const fl = await page.locator('#viewBody').textContent();
+    check('power flow: armature copper about 158.7 W (brief) and the balance closes', /Armature copper: 158\.[5-9] W/.test(fl) && /Losses ([\d,.]+) W \+ output ([\d,.]+) W = ([\d,.]+) W; input \3 W/.test(fl), (fl.match(/Losses.*?Efficiency/) || [''])[0]);
+    await page.locator('#views').screenshot({ path: path.join(OUT, 'view_flow.png') });
+    // certificate
+    await page.getByRole('button', { name: 'Test certificate' }).first().click();
+    const cert = await page.locator('#certPage').textContent();
+    check('certificate shows nameplate and score', cert.includes('Nameplate') && cert.includes('80.6') && cert.includes('Insulation class'));
+    await page.screenshot({ path: path.join(OUT, '1366x768_certificate.png'), fullPage: true });
+    await page.emulateMedia({ media: 'print' });
+    await page.screenshot({ path: path.join(OUT, 'certificate_print.png'), fullPage: true });
+    check('print shows only the certificate', await page.evaluate(() => getComputedStyle(document.getElementById('app')).display === 'none' && getComputedStyle(document.querySelector('header .actions')).display === 'none'));
+    await page.emulateMedia({ media: 'screen' });
+    await page.getByRole('button', { name: 'Back to the design' }).click();
     await page.close();
   }
   check('no console errors, warnings or CSP violations', errors.length === 0, errors.join(' | '));

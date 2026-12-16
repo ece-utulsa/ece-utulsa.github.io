@@ -32,6 +32,7 @@ const LIMITS = {
   slotDepthToWidthMax: 3.5,    // about 3, 3.5 at most [Still Art. 25–27]
   airGap: [0.8e-3, 2e-3]       // m, 1 to 25 hp (starting value) [Brief]
 };
+const OVERSPEED_FACTOR = 1.25;  // overspeed test, 125 % of the rated-load speed [Brief §Test program, Stage 2] (starting value)
 
 /* ═══ FUNCTIONS ═══ */
 
@@ -102,8 +103,8 @@ function designChecks(d, op, solveError) {
   add('ratedOutput', 'Motor reaches rated output (5 hp)', 8, 'physical', !!op, op ? (op.P_out / W_PER_HP).toFixed(2) + ' hp' : String(solveError || 'not solved'), '5 hp', 'Brief, gates');
   if (!op) return { checks: out, fit, w, gm, fc };
 
-  const v = op.v_rotor;
-  add('rotorSpeed', 'Rotor surface speed', 3, 'physical', v <= LIMITS.rotorSpeedMax, v.toFixed(1) + ' m/s', '≤ 30 m/s', 'Sathyabama notes (gate)');
+  const v = OVERSPEED_FACTOR * op.v_rotor;                                // gate at the 125 % overspeed test (Doug, 16 Dec 2026)
+  add('rotorSpeed', 'Rotor surface speed at 125 % overspeed', 3, 'physical', v <= LIMITS.rotorSpeedMax, v.toFixed(1) + ' m/s', '≤ 30 m/s', 'Sathyabama notes (gate)');
   const m = op.mag;
   add('toothB', 'Tooth flux density B_t', 4, 'practice', m.B_t <= LIMITS.toothB_max, m.B_t.toFixed(2) + ' T', '≤ 2.0 T (upper limit at 40 Hz)', 'Still Art. 32');
   add('coreB', 'Core flux density B_c', 3, 'practice', m.B_c <= LIMITS.coreB_max, m.B_c.toFixed(2) + ' T', '≤ 1.2 T (at 40 Hz)', 'Still Art. 32');

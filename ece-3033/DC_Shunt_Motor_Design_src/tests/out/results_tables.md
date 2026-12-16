@@ -160,3 +160,25 @@
 | Winding choice: double-layer duplex lap, S 38, T_c 12, AWG 20 | Speed | 1783 rpm | 1782.5 rpm | -0.03 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
 | Winding choice: double-layer duplex lap, S 38, T_c 12, AWG 20 | e_r | 0.5 V | 0.5279 V | +5.58 | PASS | Over 1 %, but rounds to the printed 0.5 |  |
 | Winding choice: double-layer simplex wave, S 38 | Rejected: does not close | rejected | rejected | — | PASS |  |  |
+| Stage 1, rotor clearance (provisional) | Deflection | 0.008 mm | 0.0069 mm | -13.22 | FAIL | Does not round to the printed 0.008 | Load W not stated; rotor weight used (Doug: show, do not gate) |
+
+### E. Test program and score, reference motor (acceptance, Phase 3)
+
+| Case | Quantity | Reference | Computed | Error % | Result | Rounding rule | Note |
+|---|---|---|---|---|---|---|---|
+| Trial score | Total | 80.6 points | 80.557 points | -0.05 | PASS |  |  |
+| Trial score | Efficiency at rated load | 21.5 points | 21.482 points | -0.08 | PASS |  |  |
+| Trial score | Speed at rated load | 15.0 points | 15.000 points | +0.00 | PASS |  |  |
+| Trial score | Temperature rise / class limit | 15.0 points | 15.000 points | +0.00 | PASS |  |  |
+| Trial score | Torque per kilogram | 7.8 points | 7.825 points | +0.32 | PASS |  |  |
+| Trial score | Commutation voltage e_r | 10.0 points | 10.000 points | +0.00 | PASS |  |  |
+| Trial score | Speed stability | 5.0 points | 5.000 points | +0.00 | PASS |  |  |
+| Trial score | Material cost / reference cost | 6.3 points | 6.250 points | -0.79 | PASS |  |  |
+| Weight, inertia and cost | Cost index | 201 | 201.21 | +0.10 | PASS |  |  |
+| Stage 1 | Insulation test voltage | 1480 V | 1480.0 V | +0.00 | PASS |  |  |
+| Stage 2, no-load run | Line current | 0.90 A | 0.8978 A | -0.25 | PASS |  |  |
+| Stage 2, overspeed 125 % | Speed | 2190 rpm | 2196.7 rpm | +0.31 | PASS |  | Overspeed taken as 1.25 × the rated-load speed (Doug, 16 Dec 2026) |
+| Stage 2, overspeed 125 % | Surface speed | 18 m/s | 18.403 m/s | +2.24 | PASS | Over 1 %, but rounds to the printed 18 |  |
+| Stage 3, heat run | Armature time constant | 14 min | 13.919 min | -0.58 | PASS |  | Brief: about 14 min; copper 385, steel 460 J/(kg·°C) (Doug, 16 Dec 2026) |
+| Stage 3, heat run | Field-coil time constant | 11 min | 11.368 min | +3.35 | PASS | Over 1 %, but rounds to the printed 11 | Brief: about 11 min |
+| Stage 3, speed stability | Speed rises above full load | rises | rises | — | PASS |  |  |

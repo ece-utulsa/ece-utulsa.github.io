@@ -26,7 +26,7 @@ const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(source + '\n;this.E = { REFERENCE_DESIGN, withChanges, atShaftPower, atTorque, speedRegulation,' +
   ' loadRun, magnetizationEMF, operatingPoint, windingLayout, slotFill, barPitch, voltsPerBar, awgArea,' +
-  ' armatureResistance, fieldCoil, bearingLoss, rotorWindage, fanLoss, brushFriction, T_COLD_WINDING_C };', ctx);
+  ' armatureResistance, fieldCoil, bearingLoss, rotorWindage, fanLoss, brushFriction, T_COLD_WINDING_C, testProgram, materialCost };', ctx);
 const E = ctx.E;
 const REF = E.REFERENCE_DESIGN;
 const P_RATED = REF.P_rated_W;
@@ -216,6 +216,26 @@ let rejected = false;
 try { E.operatingPoint(E.withChanges({ S: 38 }), 16); } catch (e) { rejected = /does not close/.test(e.message); }
 rows.push({ group: G4, kase: 'Winding choice: double-layer simplex wave, S 38', quantity: 'Rejected: does not close', unit: '',
   ref: 'rejected', computed: rejected ? 'rejected' : 'accepted', err: null, pass: rejected, rounding: '', note: '' });
+
+/* ═══ PHASE 3: TEST PROGRAM AND SCORE ═══ */
+const G5 = 'E. Test program and score, reference motor (acceptance, Phase 3)';
+const tp = E.testProgram(REF);
+const sc = tp.score;
+check(G5, 'Trial score', 'Total', 'points', '80.6', sc.total);
+for (const [id, pts] of [['eff', '21.5'], ['speed', '15.0'], ['temp', '15.0'], ['tpk', '7.8'], ['er', '10.0'], ['stab', '5.0'], ['cost', '6.3']]) {
+  const c = sc.cats.find(x => x.id === id);
+  check(G5, 'Trial score', c.name, 'points', pts, c.earned);
+}
+check(G5, 'Weight, inertia and cost', 'Cost index', '', 201, E.materialCost(tp.fl.masses));
+check(G5, 'Stage 1', 'Insulation test voltage', 'V', 1480, tp.stage1.testVoltage);
+check(G5, 'Stage 2, no-load run', 'Line current', 'A', '0.90', tp.stage2.nl.I_L);
+check(G5, 'Stage 2, overspeed 125 %', 'Speed', 'rpm', 2190, tp.stage2.overspeed.n, 'Overspeed taken as 1.25 × the rated-load speed (Doug, 16 Dec 2026)');
+check(G5, 'Stage 2, overspeed 125 %', 'Surface speed', 'm/s', '18', tp.stage2.overspeed.v);
+check(G5, 'Stage 3, heat run', 'Armature time constant', 'min', '14', tp.stage3.heat.tau.tauA_s / 60, 'Brief: about 14 min; copper 385, steel 460 J/(kg·°C) (Doug, 16 Dec 2026)');
+check(G5, 'Stage 3, heat run', 'Field-coil time constant', 'min', '11', tp.stage3.heat.tau.tauF_s / 60, 'Brief: about 11 min');
+rows.push({ group: G5, kase: 'Stage 3, speed stability', quantity: 'Speed rises above full load', unit: '', ref: 'rises', computed: tp.stage3.steady ? 'falls' : 'rises',
+  err: null, pass: !tp.stage3.steady, rounding: '', note: '' });
+check(G4, 'Stage 1, rotor clearance (provisional)', 'Deflection', 'mm', '0.008', tp.stage1.shaft.delta * 1e3, 'Load W not stated; rotor weight used (Doug: show, do not gate)');
 
 /* ═══ RANDOM SWEEP: PHYSICS IDENTITIES ═══ */
 let seed = SWEEP_SEED;

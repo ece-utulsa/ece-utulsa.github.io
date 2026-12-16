@@ -1,8 +1,8 @@
 {
  "summary": {
-  "acceptanceTotal": 112,
-  "acceptancePass": 112,
-  "furtherTotal": 30,
+  "acceptanceTotal": 128,
+  "acceptancePass": 128,
+  "furtherTotal": 31,
   "furtherPass": 29,
   "sweep": {
    "cases": 300,
@@ -20,7 +20,8 @@
    "05_losses.js",
    "06_test_bench.js",
    "07_reference_motor.js",
-   "08_checks.js"
+   "08_checks.js",
+   "09_tests_score.js"
   ]
  },
  "rows": [
@@ -1727,6 +1728,210 @@
    "pass": true,
    "rounding": "",
    "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Trial score",
+   "quantity": "Total",
+   "unit": "points",
+   "ref": "80.6",
+   "computed": 80.55711604667168,
+   "err": -0.053205897429669795,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Trial score",
+   "quantity": "Efficiency at rated load",
+   "unit": "points",
+   "ref": "21.5",
+   "computed": 21.482335453807234,
+   "err": -0.08216067996635155,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Trial score",
+   "quantity": "Speed at rated load",
+   "unit": "points",
+   "ref": "15.0",
+   "computed": 15,
+   "err": 0,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Trial score",
+   "quantity": "Temperature rise / class limit",
+   "unit": "points",
+   "ref": "15.0",
+   "computed": 15,
+   "err": 0,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Trial score",
+   "quantity": "Torque per kilogram",
+   "unit": "points",
+   "ref": "7.8",
+   "computed": 7.824780592864439,
+   "err": 0.3176999085184503,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Trial score",
+   "quantity": "Commutation voltage e_r",
+   "unit": "points",
+   "ref": "10.0",
+   "computed": 10,
+   "err": 0,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Trial score",
+   "quantity": "Speed stability",
+   "unit": "points",
+   "ref": "5.0",
+   "computed": 5,
+   "err": 0,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Trial score",
+   "quantity": "Material cost / reference cost",
+   "unit": "points",
+   "ref": "6.3",
+   "computed": 6.25,
+   "err": -0.7936507936507908,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Weight, inertia and cost",
+   "quantity": "Cost index",
+   "unit": "",
+   "ref": "201",
+   "computed": 201.20848710782178,
+   "err": 0.10372492926456794,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Stage 1",
+   "quantity": "Insulation test voltage",
+   "unit": "V",
+   "ref": "1480",
+   "computed": 1480,
+   "err": 0,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Stage 2, no-load run",
+   "quantity": "Line current",
+   "unit": "A",
+   "ref": "0.90",
+   "computed": 0.8977905306229346,
+   "err": -0.2454965974517171,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Stage 2, overspeed 125 %",
+   "quantity": "Speed",
+   "unit": "rpm",
+   "ref": "2190",
+   "computed": 2196.690526488676,
+   "err": 0.3055034926336034,
+   "pass": true,
+   "rounding": "",
+   "note": "Overspeed taken as 1.25 × the rated-load speed (Doug, 16 Dec 2026)"
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Stage 2, overspeed 125 %",
+   "quantity": "Surface speed",
+   "unit": "m/s",
+   "ref": "18",
+   "computed": 18.402951520605654,
+   "err": 2.2386195589203024,
+   "pass": true,
+   "rounding": "Over 1 %, but rounds to the printed 18",
+   "note": ""
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Stage 3, heat run",
+   "quantity": "Armature time constant",
+   "unit": "min",
+   "ref": "14",
+   "computed": 13.918835448730528,
+   "err": -0.5797467947819435,
+   "pass": true,
+   "rounding": "",
+   "note": "Brief: about 14 min; copper 385, steel 460 J/(kg·°C) (Doug, 16 Dec 2026)"
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Stage 3, heat run",
+   "quantity": "Field-coil time constant",
+   "unit": "min",
+   "ref": "11",
+   "computed": 11.36824314012279,
+   "err": 3.347664910207177,
+   "pass": true,
+   "rounding": "Over 1 %, but rounds to the printed 11",
+   "note": "Brief: about 11 min"
+  },
+  {
+   "group": "E. Test program and score, reference motor (acceptance, Phase 3)",
+   "kase": "Stage 3, speed stability",
+   "quantity": "Speed rises above full load",
+   "unit": "",
+   "ref": "rises",
+   "computed": "rises",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "D. Further checks against the brief (informational, not acceptance)",
+   "kase": "Stage 1, rotor clearance (provisional)",
+   "quantity": "Deflection",
+   "unit": "mm",
+   "ref": "0.008",
+   "computed": 0.006942282861409314,
+   "err": -13.221464232383578,
+   "pass": false,
+   "rounding": "Does not round to the printed 0.008",
+   "note": "Load W not stated; rotor weight used (Doug: show, do not gate)"
   }
  ]
 }

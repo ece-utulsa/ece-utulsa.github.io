@@ -23,8 +23,8 @@ Developer test (not acceptance):
 
 It writes `results.json`, `results_tables.html` and `results_tables.md` (default `tests/out/`).
 
-## Phase 2: guided design page (v0.2.1)
+## Phase 2 and 3: guided design, test bench and score (v0.3.0)
 
 - `ui/page.html`, `ui/page.css`, `ui/app.js` — the page. `app.js` uses the engine functions; the build joins engine and page into one strict-mode script (nothing on `window`).
-- `python3 build.py` writes `../DC_Shunt_Motor_Design_v0.2.1.html` and prints the CSP hashes. The build is deterministic.
+- `python3 build.py` writes `../DC_Shunt_Motor_Design_v0.3.0.html` and prints the CSP hashes. The build is deterministic.
 - `node tests/ui_smoke.js <out-dir>` — developer UI smoke test (Playwright/Chromium): no console or CSP errors, drives the guided decisions, checks speeds against the one-change table, opens every view and the data page, screenshots at 1366×768 and 125 % zoom.

@@ -40,6 +40,8 @@ const REFERENCE_DESIGN = Object.freeze({
   // Shaft and bearings: 35 mm bore, total bearing load 882 N (with 490 N belt pull), μ_b = 0.0015.
   // F_b stays 882 N for every design (Doug, 16 Dec 2026)
   d_b: 0.035, F_b: 882, mu_b: 0.0015, d_shaft: 0.038, L_shaft: 0.480,
+  // Bearing span 320 mm; belt pull 490 N at 60 mm overhang [Brief §Inputs]
+  bearingSpan: 0.320, F_belt: 490, beltOverhang: 0.060,
   // Windage: k_r = 5, air 1.2 kg/m³ and 1.8e-5 Pa·s
   k_r: 5, rho_air: 1.2, mu_air: 1.8e-5,
   // Fan: Q = 0.0222 m³/s, 150 Pa, 25 %
