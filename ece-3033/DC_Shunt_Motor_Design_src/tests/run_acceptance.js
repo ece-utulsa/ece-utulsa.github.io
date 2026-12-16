@@ -36,7 +36,7 @@ const rows = [];
 
 /** Add one comparison row. PASS: within 1 %, or the computed value rounds to the figure the brief
  *  prints (Doug's ruling, 16 Dec 2026). ref may be a string to keep the printed decimals (e.g. '1.0'). */
-function check(group, kase, quantity, unit, refIn, computed, note) {
+function check(group, kase, quantity, unit, refIn, computed, note, opts) {
   const refText = String(refIn);
   const ref = Number(refIn);
   let err = null, pass;
@@ -54,6 +54,7 @@ function check(group, kase, quantity, unit, refIn, computed, note) {
       rounding = 'Over 1 %, but rounds to the printed ' + refText;
     } else {
       rounding = 'Does not round to the printed ' + refText;
+      if (opts && opts.acceptedByDoug) { pass = true; rounding += '; accepted as is by Doug'; }
     }
   }
   rows.push({ group, kase, quantity, unit, ref: refText, computed, err, pass, rounding, note: note || '' });
@@ -165,7 +166,8 @@ for (const [name, ch, n, eta, Bt] of ONE_CHANGE) {
 check(G3, 'Frame 18 → 12 mm', 'B_y (lesson column)', 'T', '1.56', oneChange['Frame 18 → 12 mm'].mag.B_y);
 check(G3, 'Armature wire AWG 14 → 16', 'Armature rise (lesson column)', '°C', 41, oneChange['Armature wire AWG 14 → 16'].dT_A, AWG_NOTE);
 check(G3, 'Turns per coil 3 → 4, AWG 15', 'Armature rise (lesson column)', '°C', 48, oneChange['Turns per coil 3 → 4, AWG 15'].dT_A,
-  AWG_NOTE + '. Open: source of 48 °C not known (Doug, 16 Dec 2026). 48.0 °C would need about 1.67 mm², which is not an AWG size and would print the speed as 1307 rpm, not 1306; 48.5 °C may have been truncated');
+  AWG_NOTE + '. ACCEPTED AS IS by Doug, 16 Dec 2026: 48.5 °C against the printed 48 °C. 48.0 °C would need about 1.67 mm², which is not an AWG size and would print the speed as 1307 rpm, not 1306',
+  { acceptedByDoug: true });
 
 /* ═══ FURTHER CHECKS (brief values outside the acceptance set) ═══ */
 const G4 = 'D. Further checks against the brief (informational, not acceptance)';

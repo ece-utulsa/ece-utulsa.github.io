@@ -124,7 +124,7 @@
 | Turns per coil 3 → 4, AWG 15 | B_t | 1.75 T | 1.745 T | -0.26 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
 | Frame 18 → 12 mm | B_y (lesson column) | 1.56 T | 1.561 T | +0.08 | PASS |  |  |
 | Armature wire AWG 14 → 16 | Armature rise (lesson column) | 41 °C | 40.932 °C | -0.17 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
-| Turns per coil 3 → 4, AWG 15 | Armature rise (lesson column) | 48 °C | 48.506 °C | +1.05 | FAIL | Does not round to the printed 48 | Wire area from the AWG formula (Doug, 16 Dec 2026). Open: source of 48 °C not known (Doug, 16 Dec 2026). 48.0 °C would need about 1.67 mm², which is not an AWG size and would print the speed as 1307 rpm, not 1306; 48.5 °C may have been truncated |
+| Turns per coil 3 → 4, AWG 15 | Armature rise (lesson column) | 48 °C | 48.506 °C | +1.05 | PASS | Does not round to the printed 48; accepted as is by Doug | Wire area from the AWG formula (Doug, 16 Dec 2026). ACCEPTED AS IS by Doug, 16 Dec 2026: 48.5 °C against the printed 48 °C. 48.0 °C would need about 1.67 mm², which is not an AWG size and would print the speed as 1307 rpm, not 1306 |
 
 ### D. Further checks against the brief (informational, not acceptance)
 

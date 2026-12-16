@@ -1,7 +1,7 @@
 {
  "summary": {
   "acceptanceTotal": 112,
-  "acceptancePass": 111,
+  "acceptancePass": 112,
   "furtherTotal": 30,
   "furtherPass": 29,
   "sweep": {
@@ -1363,9 +1363,9 @@
    "ref": "48",
    "computed": 48.505648871059634,
    "err": 1.0534351480409043,
-   "pass": false,
-   "rounding": "Does not round to the printed 48",
-   "note": "Wire area from the AWG formula (Doug, 16 Dec 2026). Open: source of 48 °C not known (Doug, 16 Dec 2026). 48.0 °C would need about 1.67 mm², which is not an AWG size and would print the speed as 1307 rpm, not 1306; 48.5 °C may have been truncated"
+   "pass": true,
+   "rounding": "Does not round to the printed 48; accepted as is by Doug",
+   "note": "Wire area from the AWG formula (Doug, 16 Dec 2026). ACCEPTED AS IS by Doug, 16 Dec 2026: 48.5 °C against the printed 48 °C. 48.0 °C would need about 1.67 mm², which is not an AWG size and would print the speed as 1307 rpm, not 1306"
   },
   {
    "group": "D. Further checks against the brief (informational, not acceptance)",
