@@ -1,4 +1,4 @@
-/* UI smoke test (developer test, not acceptance) for DC_Shunt_Motor_Design_v0.4.0.html.
+/* UI smoke test (developer test, not acceptance) for DC_Shunt_Motor_Design_v0.4.1.html.
  * Usage: node tests/ui_smoke.js <out-dir>
  * Loads the built page in Chromium, fails on any console error or CSP violation, drives the
  * guided decisions, checks a few results against the engine's one-change table, opens every view
@@ -9,7 +9,7 @@ const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
 
-const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.4.0.html');
+const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.4.1.html');
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
 const results = [];
 
@@ -49,7 +49,7 @@ async function overlaps(page) {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(vp.name + ': ' + m.text()); });
     page.on('pageerror', e => errors.push(vp.name + ': ' + e.message));
     await page.goto('file://' + FILE);
-    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation v0.4.0');
+    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation v0.4.1');
     check(vp.name + ' no window test hooks', await page.evaluate(() => Object.keys(window).filter(k => k.startsWith('__')).length === 0));
     const n0 = await speed(page);
     check(vp.name + ' reference speed 1757 rpm', Math.abs(n0 - 1757) <= 1, n0 + ' rpm');
@@ -227,7 +227,7 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('tab', { name: 'Homework' }).click();
     const hwText = await page.locator('#viewBody').textContent();
-    check('homework marked DRAFT; tests and overload tasks done for the reference', hwText.includes('DRAFT homework') &&
+    check('homework: no DRAFT label; tests and overload done; decision 7 (no-change prediction only) not counted', !hwText.includes('DRAFT') && hwText.includes('Predicted in 5 of 6 (decisions 5, 6, 8, 9, 11)') && !hwText.includes('Predict before you look — done') &&
       hwText.includes('Meet the rating and pass every gate — done') && hwText.includes('Predict the weakest part — done') && !hwText.includes('Lock every open decision — done'), hwText.slice(0, 300));
     await page.locator('#hwName').fill('Team Test');
     await page.locator('#hw-q2').fill('Gauge moves the speed more: turns cancel out of N_F I_F.');
@@ -237,7 +237,7 @@ async function overlaps(page) {
     const cert = await page.locator('#certPage').textContent();
     check('certificate open: the design app is hidden on screen', await page.evaluate(() => getComputedStyle(document.getElementById('app')).display === 'none'));
     check('certificate shows nameplate and score', cert.includes('Nameplate') && cert.includes('80.6') && cert.includes('Insulation class'));
-    check('certificate carries the homework, the answer and the predictions (not graded)', cert.includes('Homework (draft) — Team Test') && cert.includes('turns cancel out of N_F I_F') &&
+    check('certificate carries the homework, the answer and the predictions (not graded)', cert.includes('Homework — Team Test') && !cert.includes('DRAFT') && cert.includes('turns cancel out of N_F I_F') &&
       cert.includes('Predictions (not graded)') && cert.includes('NF 2200 → 3000') && cert.includes('Armature winding overheats'), cert.slice(cert.indexOf('Homework'), cert.indexOf('Homework') + 400));
     await page.screenshot({ path: path.join(OUT, '1366x768_certificate.png'), fullPage: true });
     await page.emulateMedia({ media: 'print' });

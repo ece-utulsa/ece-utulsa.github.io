@@ -152,7 +152,7 @@
 | Winding choice: double-layer simplex lap, S 38, T_c 3, AWG 14 | Volts per bar | 8.4 V | 8.421 V | +0.25 | PASS |  |  |
 | Winding choice: single-layer simplex wave, S 38, T_c 6, AWG 14 | Speed | 1783 rpm | 1782.8 rpm | -0.01 | PASS |  |  |
 | Winding choice: single-layer simplex wave, S 38, T_c 6, AWG 14 | Volts per bar | 16.8 V | 16.842 V | +0.25 | PASS |  |  |
-| Winding choice: single-layer simplex wave, S 38, T_c 6, AWG 14 | e_r | 1.0 V | 1.056 V | +5.58 | FAIL | Does not round to the printed 1.0 |  |
+| Winding choice: single-layer simplex wave, S 38, T_c 6, AWG 14 | e_r | 1.0 V | 1.056 V | +5.58 | PASS | Does not round to the printed 1.0; accepted as is by Doug | ACCEPTED AS IS by Doug, 16 Dec 2026: 1.056 V against the printed 1.0 V; the design is rejected on volts per bar either way |
 | Winding choice: double-layer simplex lap, S 38, T_c 6, AWG 17 | Speed | 1783 rpm | 1782.7 rpm | -0.02 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
 | Winding choice: double-layer simplex lap, S 38, T_c 6, AWG 17 | e_r | 0.3 V | 0.2640 V | -12.01 | PASS | Over 1 %, but rounds to the printed 0.3 |  |
 | Winding choice: double-layer duplex wave, S 38, T_c 6, AWG 17 | Speed | 1783 rpm | 1782.7 rpm | -0.02 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
@@ -160,7 +160,7 @@
 | Winding choice: double-layer duplex lap, S 38, T_c 12, AWG 20 | Speed | 1783 rpm | 1782.5 rpm | -0.03 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
 | Winding choice: double-layer duplex lap, S 38, T_c 12, AWG 20 | e_r | 0.5 V | 0.5279 V | +5.58 | PASS | Over 1 %, but rounds to the printed 0.5 |  |
 | Winding choice: double-layer simplex wave, S 38 | Rejected: does not close | rejected | rejected | — | PASS |  |  |
-| Stage 1, rotor clearance (provisional) | Deflection | 0.008 mm | 0.0069 mm | -13.22 | FAIL | Does not round to the printed 0.008 | Load W not stated; rotor weight used (Doug: show, do not gate) |
+| Stage 1, rotor clearance (provisional) | Deflection | 0.008 mm | 0.0069 mm | -13.22 | FAIL | Does not round to the printed 0.008 | Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference |
 
 ### E. Test program and score, reference motor (acceptance, Phase 3)
 

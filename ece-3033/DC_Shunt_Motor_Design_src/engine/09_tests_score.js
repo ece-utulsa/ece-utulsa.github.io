@@ -20,14 +20,14 @@ const INSULATION_TEST_BASE_V = 1000;        // test voltage 1,000 V + 2 × rated
 const LOAD_RUN_PERCENTS = [0, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100, 112.5, 125, 137.5, 150];
 const STABILITY_TOP_PERCENT = 125;          // speed must fall steadily up to 125 % load [Brief §Overall score]
 const COMMUTATION_PERCENTS = [100, 150];    // commutation test loads [Brief §Test program, Stage 3]
-const LIGHT_SPARKING_E_R = 1.0;             // V, "no more than light sparking" = the e_r starting value
+const LIGHT_SPARKING_E_R = 1.0;             // V, "no more than light sparking" (ruling, Doug 16 Dec 2026)
 const VOLTAGE_TEST_FACTORS = [0.9, 1.1];    // voltage 10 % low and high, at rated torque
 const FIELD_WEAKENING_OHMS = [100, 200, 400]; // Ω added to the field [Brief §Stage 4]
 const MAG_CURVE_IF = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]; // A, magnetization points at 1,750 rpm
 const HEAT_RUN_MINUTES = 90;                // length of the simulated heat run
-const OVERLOAD_STEP_PERCENT = 25;           // overload to failure: load raised in these steps (placeholder)
-const OVERLOAD_MAX_PERCENT = 400;           // highest load tried (placeholder)
-const FAIL_SPARKING_E_R = 1.5;              // V, heavy sparking: the score's zero end (placeholder, Doug's ruling)
+const OVERLOAD_STEP_PERCENT = 25;           // overload to failure: load raised in these steps (ruling, Doug 16 Dec 2026)
+const OVERLOAD_MAX_PERCENT = 400;           // highest load tried (ruling, Doug 16 Dec 2026)
+const FAIL_SPARKING_E_R = 1.5;              // V, heavy sparking: the score's zero end and an overload failure (ruling, Doug 16 Dec 2026)
 const MATERIAL_PRICE = { laminations: 2.5, poles: 2.5, frame: 1.2, shaft: 1.2, copper: 11 }; // relative price per kg (placeholders) [Brief]
 const SCORE_TABLE = [                       // weights and ends: proposals [Brief §Overall score]
   { id: 'eff', name: 'Efficiency at rated load', pts: 25, full: 91, zero: 80, unit: '%' },

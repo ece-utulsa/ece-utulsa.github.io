@@ -3,7 +3,7 @@
   "acceptanceTotal": 128,
   "acceptancePass": 128,
   "furtherTotal": 31,
-  "furtherPass": 29,
+  "furtherPass": 30,
   "sweep": {
    "cases": 300,
    "maxBalanceW": 2.7284841053187847e-12,
@@ -1641,9 +1641,9 @@
    "ref": "1.0",
    "computed": 1.0558246474205075,
    "err": 5.582464742050752,
-   "pass": false,
-   "rounding": "Does not round to the printed 1.0",
-   "note": ""
+   "pass": true,
+   "rounding": "Does not round to the printed 1.0; accepted as is by Doug",
+   "note": "ACCEPTED AS IS by Doug, 16 Dec 2026: 1.056 V against the printed 1.0 V; the design is rejected on volts per bar either way"
   },
   {
    "group": "D. Further checks against the brief (informational, not acceptance)",
@@ -1931,7 +1931,7 @@
    "err": -13.221464232383578,
    "pass": false,
    "rounding": "Does not round to the printed 0.008",
-   "note": "Load W not stated; rotor weight used (Doug: show, do not gate)"
+   "note": "Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference"
   }
  ]
 }

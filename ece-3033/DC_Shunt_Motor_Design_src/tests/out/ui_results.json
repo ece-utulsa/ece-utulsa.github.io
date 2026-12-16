@@ -190,9 +190,9 @@
   "detail": ""
  },
  {
-  "name": "homework marked DRAFT; tests and overload tasks done for the reference",
+  "name": "homework: no DRAFT label; tests and overload done; decision 7 (no-change prediction only) not counted",
   "ok": true,
-  "detail": "DRAFT homework for review. The tasks and questions are drawn from the design reference and are not yet approved.First homework: a 5 hp, 240 V shunt motor of your own (Guided)Start from the reference motor. Work through the open decisions, predict before each result, and hand in the test certificate."
+  "detail": "First homework: a 5 hp, 240 V shunt motor of your own (Guided)Start from the reference motor. Work through the open decisions, predict before each result, and hand in the test certificate.○Lock every open decisionDecisions 5 to 9 and 11, each locked (green or amber).Locked 0 of 6.○Predict before you"
  },
  {
   "name": "certificate open: the design app is hidden on screen",
@@ -207,7 +207,7 @@
  {
   "name": "certificate carries the homework, the answer and the predictions (not graded)",
   "ok": true,
-  "detail": "Homework (draft) — Team Test○ not doneLock every open decisionLocked 0 of 6.✓ donePredict before you lookPredicted in 6 of 6 (decisions 5, 6, 7, 8, 9, 11).○ not doneMake the design your ownNo locked decision differs from the reference yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.✓ donePredict the weakest partPredicted and run.○ not doneExplain1 of 3 answered.1. Your tr"
+  "detail": "Homework — Team Test○ not doneLock every open decisionLocked 0 of 6.○ not donePredict before you lookPredicted in 5 of 6 (decisions 5, 6, 8, 9, 11).○ not doneMake the design your ownNo locked decision differs from the reference yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.✓ donePredict the weakest partPredicted and run.○ not doneExplain1 of 3 answered.1. Your trial sco"
  },
  {
   "name": "print shows only the certificate",

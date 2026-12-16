@@ -101,7 +101,7 @@ function mmIn(m, dp) { const mm = m * M_TO_MM; return fx(mm, dp === undefined ? 
 function flagText(f) {
   const m = /^B above data on (\w+) \(([\d.]+) T > ([\d.]+) T\)/.exec(f);
   if (m) return 'Flux density ' + m[2] + ' T is above the measured B–H data for ' + (BH_CURVES[m[1]] ? BH_CURVES[m[1]].label : m[1]) +
-    ' (top point ' + m[3] + ' T). H is extended with the slope of air; that rule is not yet confirmed for this material.';
+    ' (top point ' + m[3] + ' T). H is extended with the slope of air above the last data point (ruling 16 Dec 2026); the result is less certain there.';
   return f;
 }
 
@@ -1248,7 +1248,7 @@ function overloadBlock(t) {
   box.append(el('table', null, el('thead', null, el('tr', null, ['Load', 'I_A', 'Speed', 'Armature rise', 'Field rise', 'e_r'].map(h => el('th', { scope: 'col' }, mt(h))))),
     el('tbody', null, o.steps.filter(s => s.op).map(s => el('tr', { class: s.fails.length ? 'fail' : '' }, el('td', null, s.percent + ' %'), el('td', { class: 'n' }, fx(s.op.I_A, 1) + ' A'),
       el('td', { class: 'n' }, fx(s.op.n, 0) + ' rpm'), el('td', { class: 'n' }, fx(s.op.dT_A, 0) + ' °C'), el('td', { class: 'n' }, fx(s.op.dT_F, 0) + ' °C'), el('td', { class: 'n' }, fx(s.op.e_r, 2) + ' V'))))));
-  box.append(el('p', { class: 'caption' }, 'Failure limits (placeholders): winding hot spot above 155 °C (Class F, steady-state temperature at that load), e_r above 1.5 V, rotor surface speed above 30 m/s. Loss of field is left out until a residual flux is given.'));
+  box.append(el('p', { class: 'caption' }, 'Failure limits (ruling 16 Dec 2026): winding hot spot above 155 °C (Class F, steady-state temperature at that load), e_r above 1.5 V, rotor surface speed above 30 m/s. Loss of field is left out until a residual flux is given.'));
   if (first) box.append(failView('Where it failed', o.fails.map(f => ({ text: f.what, decision: f.decision, part: f.part }))));
   return box;
 }
@@ -1298,7 +1298,7 @@ function togglePage(which, open) {
 }
 
 /* ═══ LESSON LAYER: WHAT THIS CHANGES ═══ */
-// Notes drafted from the brief's decision table, winding, shunt-field and one-change sections (Phase 4 draft, for Doug's review).
+// Notes drawn from the brief's decision table, winding, shunt-field and one-change sections (approved with Phase 4, Doug 16 Dec 2026).
 const WHAT_CHANGES = {
   1: ['Sets every later target: the rated torque T = P/ω and the current the design must carry.', 'Only 5 hp at 240 V is offered until reference motors for other ratings are given.'],
   2: ['A bigger air gap takes more of the field ampere-turns, so there is less flux and the speed rises.', 'A smaller gap saves field copper but is harder to build, and the gain is limited: the teeth saturate.'],
@@ -1324,6 +1324,7 @@ function whatChanges(no) {
 
 /* ═══ LESSON LAYER: PREDICTION LOG ═══ */
 const CHOICE_LABEL = { N_layer: 'layers', S: 'S', windingType: 'winding', plex: 'plex m', T_c: 'T_c', armAWG: 'armature AWG', N_F: 'N_F', fieldAWG: 'field AWG' };
+const NO_CHANGE = 'no change';
 const MOVE_WORD = { up: 'up', down: 'down', same: 'about the same', cannot: 'did not run at 5 hp' };
 const predLog = [];          // every decision prediction: {no, change, predicted, actual}
 const overloadLog = [];      // every overload prediction: {predicted, actual}
@@ -1331,7 +1332,7 @@ const overloadLog = [];      // every overload prediction: {predicted, actual}
 /** Words for the difference between two choice sets, e.g. "T_c 3 → 2". */
 function describeChange(from, to) {
   const parts = Object.keys(CHOICE_LABEL).filter(k => from[k] !== to[k]).map(k => CHOICE_LABEL[k] + ' ' + from[k] + ' → ' + to[k]);
-  return parts.length ? parts.join(', ') : 'no change';
+  return parts.length ? parts.join(', ') : NO_CHANGE;
 }
 
 /** Add a decision prediction to the log. */
@@ -1426,7 +1427,7 @@ function viewLessons(r) {
 }
 
 /* ═══ LESSON LAYER: HOMEWORK ═══ */
-// First homework, Guided level. DRAFT drawn from the brief (Guided level, prediction flow, Stage 4, lessons); not yet approved by Doug.
+// First homework, Guided level, drawn from the brief (Guided level, prediction flow, Stage 4, lessons). Wording approved by Doug, 16 Dec 2026.
 const HW_REFERENCE_SCORE = 80.6;     // reference motor trial score (engine, Phase 3)
 const HW_MIN_CHANGED = 2;            // open decisions locked at a value different from the reference
 const HW_TEXT_MAX = 1500;            // characters per written answer
@@ -1450,13 +1451,13 @@ function homeworkStatus() {
   const s = tested ? tests.res.score : null;
   const allLocked = OPEN_DECISIONS.filter(n => n !== 1).every(n => state.locked.has(n));
   const changed = Object.keys(DECISION_KEYS).filter(n => state.locked.has(Number(n)) && DECISION_KEYS[n].some(k => ch[k] !== REFERENCE_CHOICE[k]));
-  const predicted = OPEN_DECISIONS.filter(n => n !== 1 && predLog.some(p => p.no === n));
+  const predicted = OPEN_DECISIONS.filter(n => n !== 1 && predLog.some(p => p.no === n && p.change !== NO_CHANGE)); // only predictions on a real change count (ruling 16 Dec 2026)
   const overloadDone = tested && overloadLog.some(o => o.key === key);
   const answered = HW_QUESTIONS.filter(q => hw.answers[q.id].trim()).length;
   return [
     { id: 'h1', title: 'Lock every open decision', text: 'Decisions 5 to 9 and 11, each locked (green or amber).', done: allLocked,
       now: 'Locked ' + OPEN_DECISIONS.filter(n => n !== 1 && state.locked.has(n)).length + ' of 6.' },
-    { id: 'h2', title: 'Predict before you look', text: 'Make at least one speed prediction in each open decision before seeing the result. Predictions are not graded.', done: predicted.length === 6,
+    { id: 'h2', title: 'Predict before you look', text: 'Make at least one speed prediction in each open decision before seeing the result. Only a prediction made on a change counts. Predictions are not graded.', done: predicted.length === 6,
       now: 'Predicted in ' + predicted.length + ' of 6' + (predicted.length ? ' (decisions ' + predicted.join(', ') + ').' : '.') },
     { id: 'h3', title: 'Make the design your own', text: 'Lock at least ' + HW_MIN_CHANGED + ' open decisions at a value different from the reference motor.', done: changed.length >= HW_MIN_CHANGED,
       now: changed.length ? 'Changed: decisions ' + changed.join(', ') + '.' : 'No locked decision differs from the reference yet.' },
@@ -1473,7 +1474,6 @@ function viewHomework() {
   const st = homeworkStatus();
   const nameId = 'hwName';
   return el('div', { class: 'homework' },
-    el('p', { class: 'draftbanner', role: 'note' }, 'DRAFT homework for review. The tasks and questions are drawn from the design reference and are not yet approved.'),
     el('h3', null, 'First homework: a 5 hp, 240 V shunt motor of your own (Guided)'),
     el('p', null, 'Start from the reference motor. Work through the open decisions, predict before each result, and hand in the test certificate.'),
     el('ol', { class: 'tasks' }, st.map(t => el('li', { class: t.done ? 'done' : '' },
@@ -1496,7 +1496,7 @@ function certificateLessonPart() {
     el('td', null, MOVE_WORD[p.predicted]), el('td', null, MOVE_WORD[p.actual]), el('td', null, p.predicted === p.actual ? 'yes' : 'no'));
   const partWord = id => { const p = OVERLOAD_PARTS.find(x => x.part === id); return p ? p.label : 'nothing failed'; };
   return [
-    el('h3', null, 'Homework (draft)' + (hw.name.trim() ? ' — ' + hw.name.trim() : '')),
+    el('h3', null, 'Homework' + (hw.name.trim() ? ' — ' + hw.name.trim() : '')),
     el('table', null, el('tbody', null, st.map(t => el('tr', null, el('td', null, t.done ? '✓ done' : '○ not done'), el('td', null, t.title), el('td', { class: 'note' }, mt(t.now)))))),
     HW_QUESTIONS.map((q, i) => el('div', { class: 'answer' }, el('p', null, el('strong', null, mt((i + 1) + '. ' + q.text))), el('p', { class: 'answertext' }, hw.answers[q.id].trim() || '(no answer)'))),
     el('h3', null, 'Predictions (not graded)'),
@@ -1541,19 +1541,13 @@ function renderDataPage() {
       ['Score weights and end points', 'as in the brief; reference motor 80.6', 'proposals; shown as a trial score'],
       ['Relative material prices per kg', 'laminations and poles 2.5, frame and shaft 1.2, copper 11', 'placeholders (not market data)'],
       ['Overspeed test', '125 % of the rated-load speed for 1 minute', 'starting value'],
-      ['Light sparking', 'e_{r} up to 1.0 V', 'starting value'],
-      ['Overload failure limits', 'hot spot above 155 °C; e_{r} above 1.5 V; rotor surface speed above 30 m/s', 'placeholders (ruling 16 Dec 2026)'],
-      ['Overload steps', '100 % to 400 % in steps of 25 %', 'placeholder'],
       ['Specific heat for the heat run', 'copper 385, lamination steel 460 J/(kg·°C)', 'handbook values (ruling 16 Dec 2026)'],
-      ['Shaft deflection load', 'rotor weight (laminations, armature copper, commutator, shaft)', 'provisional; shown, not judged'],
-      ['Shaft stress', 'd = [16/(π τ_{allow}) √((K_{b} M)² + (K_{t} T)²)]^{1/3}, M = 1.5 × 490 N × 60 mm, K_{b} 1.5, K_{t} 1.0, τ_{allow} 41 MPa', 'provisional; shown, not judged'],
+      ['Shaft deflection load', 'rotor weight (laminations, armature copper, commutator, shaft); 0.0069 mm against the printed 0.008 mm', 'provisional, kept by ruling 16 Dec 2026; shown, not judged'],
+      ['Shaft stress', 'd = [16/(π τ_{allow}) √((K_{b} M)² + (K_{t} T)²)]^{1/3}, M = 1.5 × 490 N × 60 mm, K_{b} 1.5, K_{t} 1.0, τ_{allow} 41 MPa', 'provisional; K_{b} kept on top of the 1.5 belt factor (ruling 16 Dec 2026); shown, not judged'],
       ['Class F winding rise limit', '105 °C by resistance, 40 °C ambient', 'AC motor table used as a stand-in for DC'],
       ['Hot-spot allowance', '10 °C added to the calculated rise', 'starting value'],
       ['Wire areas not listed in the source', 'AWG definition: d = 0.127 mm × 92^((36 − n)/39)', 'ruling 16 Dec 2026'],
-      ['First homework (Homework tab)', 'six tasks and three questions drawn from the design reference', 'DRAFT, not yet approved (ruling 16 Dec 2026: draft from the brief)'],
-      ['"What this changes" notes and lesson text', 'drafted from the design reference\'s decision, winding, shunt-field and one-change sections', 'draft for review'],
-      ['Homework: open decisions to change', 'at least 2 locked away from the reference', 'placeholder'],
-      ['Homework answers', 'up to 1,500 characters each; kept only while the page is open (not saved)', 'placeholder'],
+      ['Homework answer length', 'up to 1,500 characters each', 'placeholder'],
       ['Armature-reaction lesson', 'field wire AWG 26 against the reference AWG 25', 'from the design reference']]),
     el('h3', null, 'Rulings that fixed values'),
     table(['Item', 'Ruling'], [
@@ -1569,7 +1563,17 @@ function renderDataPage() {
       ['Red designs', 'may be kept unlocked and fixed in another decision'],
       ['Rotor-speed gate', 'at the 125 % overspeed test'],
       ['Stage 4', 'overload to failure with the limits above; loss of field left out'],
-      ['Homework', 'drafted from the design reference, inside the tool; handed in on the test certificate'],
+      ['Homework', 'drawn from the design reference, inside the tool; handed in on the test certificate; wording approved (six tasks, three questions, at least 2 decisions changed)'],
+      ['Homework answers', 'not saved; kept only while the page is open'],
+      ['Prediction task', 'only a prediction made on a change counts'],
+      ['"What this changes" notes and lesson text', 'approved with Phase 4'],
+      ['Overload failure limits', 'hot spot above 155 °C; e_{r} above 1.5 V; rotor surface speed above 30 m/s; 100 % to 400 % in steps of 25 %'],
+      ['Light sparking', 'e_{r} up to 1.0 V'],
+      ['Voltage test', '±10 % V_{T} at rated torque'],
+      ['Speed stability score', 'the brief\'s rule: any rise from 0 to 125 % load gives half marks'],
+      ['B–H above the measured data', 'slope of air above the top data point, for every material; flagged on screen'],
+      ['Brushes', 'one brush per arm, 8 × 12.5 mm, 4 arms'],
+      ['Single-layer e_{r}', '1.056 V against the printed 1.0 V, accepted as is (the design is rejected on volts per bar either way)'],
       ['Predictions', 'recorded on the test certificate, not graded'],
       ['Stabilizing series winding', 'not included; explained in the lesson text (brief default)']]),
     el('h3', null, 'Data still missing'),
@@ -1577,8 +1581,7 @@ function renderDataPage() {
       ['Reference motor and starting design for other ratings', 'Only 5 hp, 240 V, 1750 rpm is offered'],
       ['Slot liner and wedge thickness, wire insulation', 'Slot detail shows bare copper; fill limit 0.40 used; insulation test shows the test voltage only'],
       ['Residual flux', 'Loss-of-field test left out; magnetization curve starts at 0 V'],
-      ['Load for the rotor-deflection rule; whether K_{b} applies twice in the shaft rule', 'Shaft values shown as provisional, not gated'],
-      ['B–H data above the measured points for 1020 steel, steel casting and gray iron', 'Slope of air used and the result flagged on screen'],
+      ['Load for the rotor-deflection rule', 'Rotor weight used; shaft values shown as provisional, not gated'],
       ['Material prices', 'Relative prices above are used for the trial cost category'],
       ['Bearing load ratings', 'Bearing life not shown'],
       ['End-shield stiffness and enclosure cooling', 'Housing locked; drip-proof only'],

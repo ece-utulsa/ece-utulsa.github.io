@@ -202,7 +202,8 @@ const sl = E.withChanges({ S: 38, N_layer: 1, T_c: 6 });
 const slOp = E.atShaftPower(sl, P_RATED);
 check(G4, 'Winding choice: single-layer simplex wave, S 38, T_c 6, AWG 14', 'Speed', 'rpm', 1783, slOp.n);
 check(G4, 'Winding choice: single-layer simplex wave, S 38, T_c 6, AWG 14', 'Volts per bar', 'V', 16.8, E.voltsPerBar(sl, slOp.w, 240));
-check(G4, 'Winding choice: single-layer simplex wave, S 38, T_c 6, AWG 14', 'e_r', 'V', '1.0', slOp.e_r);
+check(G4, 'Winding choice: single-layer simplex wave, S 38, T_c 6, AWG 14', 'e_r', 'V', '1.0', slOp.e_r,
+  'ACCEPTED AS IS by Doug, 16 Dec 2026: 1.056 V against the printed 1.0 V; the design is rejected on volts per bar either way', { acceptedByDoug: true });
 for (const [lbl, ch, n, er] of [
   ['double-layer simplex lap, S 38, T_c 6, AWG 17', { S: 38, windingType: 'lap', T_c: 6, A_w: E.awgArea(17) }, 1783, 0.3],
   ['double-layer duplex wave, S 38, T_c 6, AWG 17', { S: 38, plex: 2, T_c: 6, A_w: E.awgArea(17) }, 1783, 0.5],
@@ -235,7 +236,7 @@ check(G5, 'Stage 3, heat run', 'Armature time constant', 'min', '14', tp.stage3.
 check(G5, 'Stage 3, heat run', 'Field-coil time constant', 'min', '11', tp.stage3.heat.tau.tauF_s / 60, 'Brief: about 11 min');
 rows.push({ group: G5, kase: 'Stage 3, speed stability', quantity: 'Speed rises above full load', unit: '', ref: 'rises', computed: tp.stage3.steady ? 'falls' : 'rises',
   err: null, pass: !tp.stage3.steady, rounding: '', note: '' });
-check(G4, 'Stage 1, rotor clearance (provisional)', 'Deflection', 'mm', '0.008', tp.stage1.shaft.delta * 1e3, 'Load W not stated; rotor weight used (Doug: show, do not gate)');
+check(G4, 'Stage 1, rotor clearance (provisional)', 'Deflection', 'mm', '0.008', tp.stage1.shaft.delta * 1e3, 'Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference');
 
 /* ═══ RANDOM SWEEP: PHYSICS IDENTITIES ═══ */
 let seed = SWEEP_SEED;

@@ -116,7 +116,6 @@ svg.chart{max-height:330px}
 [hidden]{display:none !important}
 .whatchanges{background:#f4f7fa;border:1px solid #d5dde5;border-radius:6px;padding:6px 10px;margin:8px 0}
 .whatchanges h3{margin:2px 0 4px}.whatchanges ul{margin:0;padding-left:1.2em}.whatchanges li{margin:2px 0}
-.draftbanner{background:var(--warnbg);border:1px solid #d9b44a;border-radius:6px;padding:6px 10px;font-weight:600}
 .tasks{list-style:none;padding:0;margin:6px 0}
 .tasks li{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #e1e6eb;padding:6px 0}
 .tasks li p{margin:2px 0}.tasks .tick{font-size:1.2rem;width:1.4em;text-align:center;flex:none}
