@@ -1,0 +1,24 @@
+# DC Shunt Motor Design Simulation — calculation engine (Phase 1, v0.1.0)
+
+Plain JavaScript calculation functions with no display code, as the build brief's Phase 1 asks
+("DC Shunt Motor Design Simulation: Design Reference and Build Brief", Dropbox `20 Courses/ECE 3033`).
+No UI and no shipped HTML yet: the single-file tool is Phase 2.
+
+| File | Module (brief: "keep these as separate modules") |
+| --- | --- |
+| `engine/01_materials.js` | Material data: B–H curves, copper, densities, core-loss law, AWG areas |
+| `engine/02_winding.js` | Winding: C, Z, a, commutator pitch and closure, R_A, slot fill, volts per bar |
+| `engine/03_magnetic.js` | Magnetic circuit and shunt field: Carter factor, part densities, Φ(F), Simpson armature reaction, R_F |
+| `engine/04_mechanical.js` | Part masses |
+| `engine/05_losses.js` | Losses, e_r, temperature rise |
+| `engine/06_test_bench.js` | Operating point, solve for power or torque, speed regulation, load run, magnetization curve |
+| `engine/07_reference_motor.js` | Reference 5 hp, 240 V, 1750 rpm inputs |
+
+The files are classic scripts that share one scope, in file-name order, so a later build can inline
+them into one HTML file.
+
+Developer test (not acceptance):
+
+    node tests/run_acceptance.js [outDir]
+
+It writes `results.json`, `results_tables.html` and `results_tables.md` (default `tests/out/`).
