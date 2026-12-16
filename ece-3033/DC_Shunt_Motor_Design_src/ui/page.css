@@ -112,4 +112,19 @@ svg.chart{max-height:330px}
 .failview svg.fig{max-height:280px}
 .nameplate{border:2px solid var(--ink);border-radius:6px;padding:8px 12px;max-width:560px}
 @media (max-width:1000px){.benchgrid,.twocharts{grid-template-columns:minmax(0,1fr)}}
+/* Phase 4: lesson layer */
+[hidden]{display:none !important}
+.whatchanges{background:#f4f7fa;border:1px solid #d5dde5;border-radius:6px;padding:6px 10px;margin:8px 0}
+.whatchanges h3{margin:2px 0 4px}.whatchanges ul{margin:0;padding-left:1.2em}.whatchanges li{margin:2px 0}
+.draftbanner{background:var(--warnbg);border:1px solid #d9b44a;border-radius:6px;padding:6px 10px;font-weight:600}
+.tasks{list-style:none;padding:0;margin:6px 0}
+.tasks li{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #e1e6eb;padding:6px 0}
+.tasks li p{margin:2px 0}.tasks .tick{font-size:1.2rem;width:1.4em;text-align:center;flex:none}
+.tasks li.done .tick{color:#1e7a34}
+.question{margin:8px 0}.question label{display:block;margin-bottom:4px;white-space:normal;margin-right:0}
+.question textarea{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:#fff;border:1px solid #9aa7b4;border-radius:4px;padding:6px}
+.homework input[type=text]{font:inherit;padding:3px 6px;border:1px solid #9aa7b4;border-radius:4px;min-width:16em}
+.warnnote{color:#7a4b00}
+.answer p{margin:4px 0}.answertext{white-space:pre-wrap;border-left:3px solid #c5cfd9;padding-left:8px}
+.lessons table td{vertical-align:top}
 @media print{header .actions,#app,footer,.noprint,#dataPage{display:none !important}body{background:#fff}.cert{border:none;margin:0;max-width:none}}

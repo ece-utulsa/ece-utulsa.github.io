@@ -1,7 +1,8 @@
-/* TOC (this file): PAGE — guided design screens for the 5 hp, 240 V, 1750 rpm rating.
+/* TOC (this file): PAGE — guided design, test bench, lessons and homework for the 5 hp, 240 V, 1750 rpm rating.
  *  CONSTANTS · DOM HELPERS · FORMATTING · DESIGN STATE AND SOLVE · DECISIONS · DECISION CARD ·
  *  RESULTS STRIP · CHECKS TABLE · VIEW: CROSS SECTION · VIEW: SLOT DETAIL · VIEW: WINDING ·
- *  VIEW: B–H CHART · DATA PAGE · START
+ *  VIEW: B–H CHART · CHARTS · TESTS · VIEW: TEST BENCH · VIEW: POWER FLOW · VIEW: TESTS AND SCORE ·
+ *  TEST CERTIFICATE · LESSON LAYER (what this changes, prediction log, lessons, homework) · DATA PAGE · START
  * Uses the engine functions (engine/*.js), which the build puts in the same scope.
  * Units: SI inside; mm with inches beside on screen; speed in rpm. Motor convention for currents.
  */
@@ -179,7 +180,7 @@ function goTo(no) {
 }
 
 /** Record a prediction and show the trial. */
-function predict(p) { state.prediction = p; state.phase = 'shown'; resetWinding(); render(); }
+function predict(p) { logPrediction(state.current, p); state.prediction = p; state.phase = 'shown'; resetWinding(); render(); }
 
 /** Lock the current decision with the trial (not when red). */
 function lockDecision() {
@@ -337,11 +338,11 @@ function renderDecision() {
   box.setAttribute('tabindex', '-1');
   const x = decision(state.current);
   const head = [el('h2', null, mt('Decision ' + x.no + ': ' + x.title)), el('p', { class: 'trade' }, mt('Trade-off: ' + x.trade + '. Live check: ' + x.live + '.'))];
-  if (x.no === 1) { fill(box, head, decisionOne()); return; }
+  if (x.no === 1) { fill(box, head, whatChanges(1), decisionOne()); return; }
   if (!OPEN_DECISIONS.includes(x.no)) {
     const cur = evaluate(state.committed);
     const mine = cur.chk.checks.filter(c => c.decision === x.no);
-    fill(box, head, el('p', null, 'Locked at the reference values in the Guided level.'),
+    fill(box, head, el('p', null, 'Locked at the reference values in the Guided level.'), whatChanges(x.no),
       el('dl', { class: 'kv' }, lockedValues(x.no).map(([k, v]) => [el('dt', null, mt(k.replace(/_(\w+)/g, '_{$1}'))), el('dd', null, v)])),
       mine.length ? el('div', { class: 'step' }, el('h3', null, 'Live checks for this decision'), checkList(mine)) : null);
     return;
@@ -361,7 +362,7 @@ function renderDecision() {
   } else {
     rest = [showStep(before, after), el('div', { class: 'step' }, el('h3', null, '4 · Explain'), explainFor(x.no, after)), lockStep(after)];
   }
-  fill(box, head, ask, rest);
+  fill(box, head, whatChanges(x.no), ask, rest);
 }
 
 /** Speed movement class for two results. */
@@ -512,7 +513,7 @@ function renderView() {
   body.setAttribute('aria-labelledby', 'tab-' + state.view);
   if (state.view !== 'winding') stopWinding();
   const r = shown();
-  const f = { section: viewSection, slot: viewSlot, winding: viewWinding, bh: viewBH, bench: viewBench, flow: viewFlow, tests: viewTests }[state.view];
+  const f = { section: viewSection, slot: viewSlot, winding: viewWinding, bh: viewBH, bench: viewBench, flow: viewFlow, tests: viewTests, lessons: viewLessons, homework: viewHomework }[state.view];
   fill(body, f(r));
 }
 
@@ -1236,7 +1237,7 @@ function overloadBlock(t) {
   const box = el('section', { class: 'step' }, el('h3', null, 'Stage 4: overload to failure'));
   if (!tests.prediction) {
     box.append(el('div', { class: 'predict' }, el('p', null, 'The load rises from 100 % in steps of 25 % until a part fails. Which part fails first?'),
-      el('div', { class: 'btns' }, OVERLOAD_PARTS.map(p => el('button', { type: 'button', onclick: () => { tests.prediction = p.part; renderView(); } }, p.label)))));
+      el('div', { class: 'btns' }, OVERLOAD_PARTS.map(p => el('button', { type: 'button', onclick: () => { tests.prediction = p.part; logOverload(p.part, t); renderView(); } }, p.label)))));
     return box;
   }
   const first = o.fails[0];
@@ -1266,7 +1267,7 @@ function renderCertificate() {
     el('div', { class: 'row noprint' }, el('button', { type: 'button', class: 'primary', onclick: () => window.print() }, 'Print or save as PDF'),
       el('button', { type: 'button', onclick: () => togglePage('cert', false) }, 'Back to the design')),
     el('h2', null, 'Test certificate — DC shunt motor, simulated'),
-    el('p', { class: 'note' }, 'DC Shunt Motor Design Simulation v0.3.0 · ECE 3033 · simulated tests from the first-order design model, not a measured motor.'),
+    el('p', { class: 'note' }, 'DC Shunt Motor Design Simulation ' + document.querySelector('meta[name="version"]').content + ' · ECE 3033 · simulated tests from the first-order design model, not a measured motor.'),
     el('h3', null, 'Nameplate'),
     el('div', { class: 'nameplate' }, kv([['Output', '5 hp (3,730 W)'], ['Volts', fx(d.V_T, 0) + ' V'], ['Amps (line, rated load)', fx(fl.I_L, 1) + ' A'],
       ['Speed', fx(fl.n, 0) + ' rpm'], ['Insulation class', d.insulationClass], ['Efficiency', fx(fl.eta * 100, 1) + ' %'], ['Winding', (d.N_layer === 2 ? 'double' : 'single') + ' layer, ' + ['', 'simplex', 'duplex', 'triplex'][d.plex] + ' ' + d.windingType + ', S ' + d.S + ', T_c ' + d.T_c + ', AWG ' + t.ch.armAWG],
@@ -1279,7 +1280,8 @@ function renderCertificate() {
       ['Weight', fx(fl.masses.total, 1) + ' kg'], ['Volts per bar', fx(voltsPerBar(d, w, d.V_T), 1) + ' V'], ['Overload', t.stage4.overload.failedAt ? 'first failure at ' + t.stage4.overload.failedAt + ' %: ' + t.stage4.overload.fails[0].what : 'no failure up to 400 %']]),
     el('h3', null, s && s.total !== null ? 'Trial score ' + fx(s.total, 1) + ' of 100' : 'Trial score: no score (a gate failed)'),
     s && s.cats.length ? el('table', null, el('tbody', null, s.cats.map(c => el('tr', null, el('td', null, mt(c.name)), el('td', { class: 'n' }, fx(c.earned, 1) + ' / ' + c.pts))))) : null,
-    el('p', { class: 'note' }, 'Weights, end points and material prices are proposals and placeholders (see the data page).'));
+    el('p', { class: 'note' }, 'Weights, end points and material prices are proposals and placeholders (see the data page).'),
+    certificateLessonPart());
 }
 
 /** Show or hide the data page or the certificate. */
@@ -1293,6 +1295,216 @@ function togglePage(which, open) {
     if (which === 'data') renderDataPage(); else renderCertificate();
     document.getElementById(which === 'data' ? 'dataPage' : 'certPage').querySelector('button').focus();
   } else { render(); }
+}
+
+/* ═══ LESSON LAYER: WHAT THIS CHANGES ═══ */
+// Notes drafted from the brief's decision table, winding, shunt-field and one-change sections (Phase 4 draft, for Doug's review).
+const WHAT_CHANGES = {
+  1: ['Sets every later target: the rated torque T = P/ω and the current the design must carry.', 'Only 5 hp at 240 V is offered until reference motors for other ratings are given.'],
+  2: ['A bigger air gap takes more of the field ampere-turns, so there is less flux and the speed rises.', 'A smaller gap saves field copper but is harder to build, and the gain is limited: the teeth saturate.'],
+  3: ['D²L sets how much torque the rotor can make (output equation).', 'A longer core gives more flux, less speed and more torque. A larger diameter raises the rotor surface speed.'],
+  4: ['More slots run smoother but leave thinner teeth.', 'Wider slots hold more copper but choke the flux in the teeth (B_t rises), so the speed rises.'],
+  5: ['Layers and slots set the number of coils C, which is also the number of commutator bars.', 'Fewer bars means more volts between neighbouring bars (15 V at most without interpoles).', 'The winding must close: with 38 slots a simplex wave winding does not close.'],
+  6: ['Lap gives a = mP parallel paths; wave gives a = 2m.', 'Keep the turns and change only lap or wave, and the speed of this 4-pole motor doubles.', 'With the same copper in the slots, lap and wave give the same motor: the choice decides wire size, brush arms, equalizers and commutation.'],
+  7: ['Plex m multiplies the parallel paths. Windings beyond duplex are uncommon.', 'The winding may split into separate closed circuits: gcd(C, y_c) of them.', 'The brush must cover at least m bars.'],
+  8: ['Turns per coil set the number of conductors Z.', 'The flux hardly moves, so the speed falls almost in proportion as the turns rise. More turns also mean a hotter armature at the same wire size.'],
+  9: ['Thinner wire raises R_A: more copper loss, lower efficiency and a hotter armature.', 'Thicker wire needs more of the slot: bare copper may fill at most 0.40 of it (starting value).'],
+  10: ['Brushes trade a low contact drop against good commutation.', 'Without interpoles, keep the commutation voltage e_r below about 1 V (starting value).'],
+  11: ['Wire gauge sets the field ampere-turns; the number of turns hardly changes them.', 'More turns lower the field current and the field loss, but make the coil deeper.', 'A weaker field lets armature reaction take a larger share of the flux, and the speed can rise with load (see Lessons).'],
+  12: ['The frame is part of the magnetic circuit.', 'A thinner frame saves weight but saturates: the flux falls and the speed rises.'],
+  13: ['Shaft stiffness and fan cooling against friction and windage.', 'Bearing life stays hidden until bearing load ratings are given.'],
+  14: ['Housing is a fit check only in this release (drip-proof). Fasteners are not modelled yet.']
+};
+
+/** "What this changes" box for a decision. */
+function whatChanges(no) {
+  const notes = WHAT_CHANGES[no] || [];
+  return notes.length ? el('div', { class: 'whatchanges' }, el('h3', null, 'What this changes'), el('ul', null, notes.map(s => el('li', null, mt(s))))) : null;
+}
+
+/* ═══ LESSON LAYER: PREDICTION LOG ═══ */
+const CHOICE_LABEL = { N_layer: 'layers', S: 'S', windingType: 'winding', plex: 'plex m', T_c: 'T_c', armAWG: 'armature AWG', N_F: 'N_F', fieldAWG: 'field AWG' };
+const MOVE_WORD = { up: 'up', down: 'down', same: 'about the same', cannot: 'did not run at 5 hp' };
+const predLog = [];          // every decision prediction: {no, change, predicted, actual}
+const overloadLog = [];      // every overload prediction: {predicted, actual}
+
+/** Words for the difference between two choice sets, e.g. "T_c 3 → 2". */
+function describeChange(from, to) {
+  const parts = Object.keys(CHOICE_LABEL).filter(k => from[k] !== to[k]).map(k => CHOICE_LABEL[k] + ' ' + from[k] + ' → ' + to[k]);
+  return parts.length ? parts.join(', ') : 'no change';
+}
+
+/** Add a decision prediction to the log. */
+function logPrediction(no, predicted) {
+  predLog.push({ no, change: describeChange(state.committed, state.trial), predicted,
+    actual: movement(evaluate(state.committed), evaluate(state.trial)) });
+}
+
+/** Add an overload prediction to the log. */
+function logOverload(predicted, t) {
+  const first = t.stage4.overload.fails[0];
+  overloadLog.push({ predicted, actual: first ? first.part : 'none', at: t.stage4.overload.failedAt, key: JSON.stringify(t.ch) });
+}
+
+/* ═══ LESSON LAYER: LESSONS VIEW ═══ */
+// The one-change table [Brief §Change one thing]: label, engine changes, printed speed (rpm), efficiency (%), B_t (T), lesson,
+// and where a Guided student can try it (decision, choice changes) or null when the input is locked at the Guided level.
+const LESSON_ROWS = [
+  ['Air gap 1.2 → 1.8 mm', { g: 1.8e-3 }, 1953, 89.2, 1.60, 'Bigger gap, less flux, more speed', null],
+  ['Air gap 1.2 → 0.8 mm', { g: 0.8e-3 }, 1675, 89.6, 1.87, 'Saturation limits the gain', null],
+  ['Field wire AWG 25 → 24', { A_fw: awgArea(24) }, 1667, 88.9, 1.88, 'Wire gauge sets ampere-turns', { no: 11, ch: { fieldAWG: 24 } }],
+  ['Field turns 2,200 → 3,000', { N_F: 3000 }, 1791, 90.4, 1.75, 'Turns cut field loss, barely move speed', { no: 11, ch: { N_F: 3000 } }],
+  ['Core length 97 → 120 mm, frame to 180 mm', { L: 0.120, L_fr: 0.180 }, 1488, 90.0, 1.70, 'More flux, less speed, more torque', null],
+  ['Slot width 5.4 → 6.4 mm', { w_s: 6.4e-3 }, 2036, 89.0, 1.89, 'Thin teeth choke the flux', null],
+  ['Frame 18 → 12 mm', { t_y: 0.012 }, 1909, 89.3, 1.64, 'The frame is part of the magnetic circuit', null],
+  ['Armature wire AWG 14 → 16', { A_w: awgArea(16) }, 1714, 87.2, 1.78, 'R_A rises; the armature runs hotter', { no: 9, ch: { armAWG: 16 } }],
+  ['Turns per coil 3 → 2', { T_c: 2 }, 2639, 88.5, 1.80, 'Fewer conductors, much higher speed', { no: 8, ch: { T_c: 2 } }],
+  ['Turns per coil 3 → 4, AWG 15', { T_c: 4, A_w: awgArea(15) }, 1306, 87.7, 1.75, 'More conductors, lower speed, hotter armature', { no: 8, ch: { T_c: 4, armAWG: 15 } }]
+];
+const WEAK_FIELD_AWG = 26;   // field wire for the armature-reaction lesson [Brief §The hidden lesson]
+const lesson = { rows: null, ar: null };
+
+/** Engine results for the one-change rows (computed once). */
+function lessonRows() {
+  if (lesson.rows) return lesson.rows;
+  lesson.rows = LESSON_ROWS.map(row => { try { return atShaftPower(withChanges(row[1]), REFERENCE_DESIGN.P_rated_W, {}); } catch (e) { return null; } });
+  return lesson.rows;
+}
+
+/** Speed against load for the reference field and the weak field (computed once). */
+function armatureReactionRuns() {
+  if (lesson.ar) return lesson.ar;
+  const run = ch => LOAD_RUN_PERCENTS.map(p => { try { return [p, atShaftPower(designOf(ch), REFERENCE_DESIGN.P_rated_W * p / 100, {}).n]; } catch (e) { return null; } }).filter(Boolean);
+  lesson.ar = { ref: run(REFERENCE_CHOICE), weak: run(Object.assign({}, REFERENCE_CHOICE, { fieldAWG: WEAK_FIELD_AWG })) };
+  return lesson.ar;
+}
+
+/** Try a one-change row in its Guided decision: the student predicts first. */
+function tryLesson(t) {
+  state.current = t.no;
+  state.trial = Object.assign({}, state.committed, t.ch);
+  state.phase = 'ask'; state.prediction = null;
+  render();
+  document.getElementById('decision').focus();
+}
+
+/** Lessons view: one-change table, the shunt-field equation, lap or wave, armature reaction and the series winding. */
+function viewLessons(r) {
+  const rows = lessonRows();
+  const ar = armatureReactionRuns();
+  const d = r.d;
+  const NI = d.V_T * d.A_fw / (rhoCopper(T_RATED_WINDING_C) * d.P * r.fc.L_f);
+  return el('div', { class: 'lessons' },
+    el('h3', null, 'Change one thing'),
+    el('p', null, 'Each row changes one input of the reference motor and reloads it to 5 hp. "This model" is calculated now; "printed" is the value in the design reference. Rows you can change at the Guided level have a Try button: it takes you to that decision, sets the change, and asks you to predict first.'),
+    el('table', null, el('thead', null, el('tr', null, ['Change', 'Speed (rpm)', 'Efficiency (%)', 'B_t (T)', 'Lesson', ''].map(h => el('th', { scope: 'col' }, mt(h))))),
+      el('tbody', null, el('tr', null, el('td', null, 'Reference'), el('td', { class: 'n' }, '1,757'), el('td', { class: 'n' }, '89.5'), el('td', { class: 'n' }, '1.78'), el('td', null, 'Starting point'), el('td', null, '')),
+        LESSON_ROWS.map((row, i) => {
+          const op = rows[i];
+          const v = (calc, printed, dp) => op ? fx(calc, dp) + ' (printed ' + fx(printed, dp) + ')' : 'does not run';
+          return el('tr', null, el('td', null, row[0]), el('td', { class: 'n' }, v(op && op.n, row[2], 0)), el('td', { class: 'n' }, v(op && op.eta * 100, row[3], 1)),
+            el('td', { class: 'n' }, v(op && op.mag.B_t, row[4], 2)), el('td', null, mt(row[5])),
+            el('td', null, row[6] ? el('button', { type: 'button', onclick: () => tryLesson(row[6]) }, 'Try in decision ' + row[6].no) : el('span', { class: 'note' }, 'locked in Guided')));
+        }))),
+    el('p', { class: 'note' }, 'Try applies the change to your locked design, which may differ from the reference, so your numbers can differ from the row.'),
+    el('h3', null, 'Wire gauge sets the field ampere-turns'),
+    el('p', null, mt('With the field across V_T, the turns cancel out of the ampere-turns: R_F grows with N_F, so I_F falls in step. Only the wire area A_fw and the mean turn length L_f remain.')),
+    el('div', { class: 'eq' }, mt('N_{F} I_{F} = V_{T} A_{fw} / (ρ P L_{f}) = 240 × ' + fx(d.A_fw * 1e6, 4) + ' mm² / (' + fx(rhoCopper(T_RATED_WINDING_C) * 1e8, 3) + '×10⁻⁸ Ω·m × ' + d.P + ' × ' + fx(r.fc.L_f, 3) + ' m) = ' + fx(NI, 0) + ' A-t')),
+    el('p', null, 'More turns lower the field current and the field loss, so efficiency rises a little; the speed barely moves.'),
+    el('h3', null, 'Lap or wave'),
+    el('p', null, 'With the same copper in the slots, lap and wave give the same motor. The choice decides the wire size, the brush arms, the equalizers and the commutation. If only lap or wave is changed and the turns are kept, the speed doubles, because a lap winding of this 4-pole motor has twice the parallel paths.'),
+    el('div', { class: 'eq' }, mt('n = 60 a E_{A} / (P Z Φ): lap a = m P = 4, wave a = 2 m = 2 (simplex)')),
+    el('h3', null, 'The hidden lesson: armature reaction'),
+    lineChart({ series: [{ pts: ar.ref, color: '#1f5fa8', label: 'Reference field, AWG 25' }, { pts: ar.weak, color: '#b3261e', dash: '6 3', label: 'Thinner field wire, AWG ' + WEAK_FIELD_AWG }],
+      xLabel: 'Load (% of rated 5 hp shaft power)', yLabel: 'Speed n (rpm)', aria: 'Speed against load for field wire AWG 25 and AWG ' + WEAK_FIELD_AWG }),
+    el('p', { class: 'caption' }, 'Calculated with this model (first-order, Simpson armature reaction); field wire gauge is the only change. Everything else is the reference motor.'),
+    el('p', null, 'The armature weakens one pole tip and strengthens the other. Saturated teeth lose more than they gain, so the total flux falls as the load rises. A thinner field wire gives a weaker field, so armature reaction takes a larger share of the flux. The speed then climbs with load, and that can be unstable. The reference motor does the same, mildly, above full load.'),
+    el('div', { class: 'eq' }, mt('Φ = ⅙ [Φ(F_{gt} − X) + 4 Φ(F_{gt}) + Φ(F_{gt} + X)],  X = ψ I_{A} Z / (2 a P)')),
+    el('h3', null, 'The stabilizing series winding'),
+    el('p', null, 'Manufacturers offer stabilized shunt motors, which add a small series winding to prevent the rise. A few turns on each pole carry the armature current, so their ampere-turns grow with the load and make up for the flux that armature reaction takes away; the speed then falls with load again.'),
+    el('p', { class: 'note' }, 'This tool does not include a series winding. To keep the speed from rising here, work with the shunt field (decision 11) and the armature winding.'));
+}
+
+/* ═══ LESSON LAYER: HOMEWORK ═══ */
+// First homework, Guided level. DRAFT drawn from the brief (Guided level, prediction flow, Stage 4, lessons); not yet approved by Doug.
+const HW_REFERENCE_SCORE = 80.6;     // reference motor trial score (engine, Phase 3)
+const HW_MIN_CHANGED = 2;            // open decisions locked at a value different from the reference
+const HW_TEXT_MAX = 1500;            // characters per written answer
+const HW_NAME_MAX = 80;              // characters for the name or team
+const HW_QUESTIONS = [
+  { id: 'q1', text: 'Your trial score against the reference motor (' + HW_REFERENCE_SCORE + '): which score categories moved, and which of your decisions moved them?' },
+  { id: 'q2', text: 'Field wire gauge or field turns: which moves the speed more, and why? Use N_F I_F = V_T A_fw / (ρ P L_f).' },
+  { id: 'q3', text: 'Does your motor\'s speed rise or fall between 100 % and 125 % load? What makes the speed of a shunt motor rise with load, and how do manufacturers prevent it?' }
+];
+const hw = { name: '', answers: { q1: '', q2: '', q3: '' } };
+
+/** Choice keys an open decision sets. */
+const DECISION_KEYS = { 5: ['N_layer', 'S'], 6: ['windingType'], 7: ['plex'], 8: ['T_c'], 9: ['armAWG'], 11: ['N_F', 'fieldAWG'] };
+
+/** Status of each homework task for the locked design. */
+function homeworkStatus() {
+  const ch = state.committed;
+  const r = evaluate(ch);
+  const key = JSON.stringify(ch);
+  const tested = tests.res && !tests.res.error && JSON.stringify(tests.res.ch) === key;
+  const s = tested ? tests.res.score : null;
+  const allLocked = OPEN_DECISIONS.filter(n => n !== 1).every(n => state.locked.has(n));
+  const changed = Object.keys(DECISION_KEYS).filter(n => state.locked.has(Number(n)) && DECISION_KEYS[n].some(k => ch[k] !== REFERENCE_CHOICE[k]));
+  const predicted = OPEN_DECISIONS.filter(n => n !== 1 && predLog.some(p => p.no === n));
+  const overloadDone = tested && overloadLog.some(o => o.key === key);
+  const answered = HW_QUESTIONS.filter(q => hw.answers[q.id].trim()).length;
+  return [
+    { id: 'h1', title: 'Lock every open decision', text: 'Decisions 5 to 9 and 11, each locked (green or amber).', done: allLocked,
+      now: 'Locked ' + OPEN_DECISIONS.filter(n => n !== 1 && state.locked.has(n)).length + ' of 6.' },
+    { id: 'h2', title: 'Predict before you look', text: 'Make at least one speed prediction in each open decision before seeing the result. Predictions are not graded.', done: predicted.length === 6,
+      now: 'Predicted in ' + predicted.length + ' of 6' + (predicted.length ? ' (decisions ' + predicted.join(', ') + ').' : '.') },
+    { id: 'h3', title: 'Make the design your own', text: 'Lock at least ' + HW_MIN_CHANGED + ' open decisions at a value different from the reference motor.', done: changed.length >= HW_MIN_CHANGED,
+      now: changed.length ? 'Changed: decisions ' + changed.join(', ') + '.' : 'No locked decision differs from the reference yet.' },
+    { id: 'h4', title: 'Meet the rating and pass every gate', text: 'Run the tests on the locked design: it must reach 5 hp with every score gate passed.', done: !!(s && s.gatesPass && r.op),
+      now: !tested ? 'Tests not run on the locked design yet.' : s && s.gatesPass ? 'Gates pass; trial score ' + fx(s.total, 1) + '.' : 'A gate fails: ' + (s ? s.gates.filter(g => !g.ok).map(g => g.label).join(', ') : 'no score') + '.' },
+    { id: 'h5', title: 'Predict the weakest part', text: 'In Tests and score, predict which part fails first in Stage 4, then see the result.', done: !!overloadDone,
+      now: overloadDone ? 'Predicted and run.' : 'Not yet, for the locked design.' },
+    { id: 'h6', title: 'Explain', text: 'Answer the three questions below in your own words.', done: answered === HW_QUESTIONS.length, now: answered + ' of ' + HW_QUESTIONS.length + ' answered.' }
+  ];
+}
+
+/** Homework view: tasks with live ticks, written answers and the hand-in route. */
+function viewHomework() {
+  const st = homeworkStatus();
+  const nameId = 'hwName';
+  return el('div', { class: 'homework' },
+    el('p', { class: 'draftbanner', role: 'note' }, 'DRAFT homework for review. The tasks and questions are drawn from the design reference and are not yet approved.'),
+    el('h3', null, 'First homework: a 5 hp, 240 V shunt motor of your own (Guided)'),
+    el('p', null, 'Start from the reference motor. Work through the open decisions, predict before each result, and hand in the test certificate.'),
+    el('ol', { class: 'tasks' }, st.map(t => el('li', { class: t.done ? 'done' : '' },
+      el('span', { class: 'tick', 'aria-hidden': 'true' }, t.done ? '✓' : '○'),
+      el('div', null, el('strong', null, t.title + (t.done ? ' — done' : '')), el('p', null, mt(t.text)), el('p', { class: 'note' }, mt(t.now)))))),
+    el('h3', null, 'Questions'),
+    el('p', null, el('label', { for: nameId }, 'Name or team '),
+      el('input', { id: nameId, type: 'text', maxlength: HW_NAME_MAX, value: hw.name, oninput: e => { hw.name = e.target.value; } })),
+    HW_QUESTIONS.map((q, i) => el('div', { class: 'question' },
+      el('label', { for: 'hw-' + q.id }, mt((i + 1) + '. ' + q.text)),
+      el('textarea', { id: 'hw-' + q.id, rows: 4, maxlength: HW_TEXT_MAX, oninput: e => { hw.answers[q.id] = e.target.value; } }, hw.answers[q.id]))),
+    el('p', { class: 'note warnnote' }, 'Answers are kept only while this page is open; nothing is saved. Print the test certificate (it includes your answers and predictions) before you close the page.'),
+    el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: () => document.getElementById('btnCert').click() }, 'Open the test certificate')));
+}
+
+/** Homework and prediction sections for the certificate. */
+function certificateLessonPart() {
+  const st = homeworkStatus();
+  const moveRow = p => el('tr', { class: p.predicted === p.actual ? '' : 'warn' }, el('td', null, String(p.no)), el('td', null, mt(p.change)),
+    el('td', null, MOVE_WORD[p.predicted]), el('td', null, MOVE_WORD[p.actual]), el('td', null, p.predicted === p.actual ? 'yes' : 'no'));
+  const partWord = id => { const p = OVERLOAD_PARTS.find(x => x.part === id); return p ? p.label : 'nothing failed'; };
+  return [
+    el('h3', null, 'Homework (draft)' + (hw.name.trim() ? ' — ' + hw.name.trim() : '')),
+    el('table', null, el('tbody', null, st.map(t => el('tr', null, el('td', null, t.done ? '✓ done' : '○ not done'), el('td', null, t.title), el('td', { class: 'note' }, mt(t.now)))))),
+    HW_QUESTIONS.map((q, i) => el('div', { class: 'answer' }, el('p', null, el('strong', null, mt((i + 1) + '. ' + q.text))), el('p', { class: 'answertext' }, hw.answers[q.id].trim() || '(no answer)'))),
+    el('h3', null, 'Predictions (not graded)'),
+    predLog.length ? el('table', null, el('thead', null, el('tr', null, ['Decision', 'Change', 'Predicted speed', 'Speed went', 'Right'].map(h => el('th', { scope: 'col' }, h)))),
+      el('tbody', null, predLog.map(moveRow))) : el('p', null, 'No decision predictions made.'),
+    overloadLog.length ? el('table', null, el('thead', null, el('tr', null, ['Overload: predicted first failure', 'Failed first', 'Right'].map(h => el('th', { scope: 'col' }, h)))),
+      el('tbody', null, overloadLog.map(o => el('tr', null, el('td', null, partWord(o.predicted)), el('td', null, partWord(o.actual) + (o.at ? ' at ' + o.at + ' %' : '')), el('td', null, o.predicted === o.actual ? 'yes' : 'no'))))) : null
+  ];
 }
 
 /* ═══ DATA PAGE ═══ */
@@ -1337,7 +1549,12 @@ function renderDataPage() {
       ['Shaft stress', 'd = [16/(π τ_{allow}) √((K_{b} M)² + (K_{t} T)²)]^{1/3}, M = 1.5 × 490 N × 60 mm, K_{b} 1.5, K_{t} 1.0, τ_{allow} 41 MPa', 'provisional; shown, not judged'],
       ['Class F winding rise limit', '105 °C by resistance, 40 °C ambient', 'AC motor table used as a stand-in for DC'],
       ['Hot-spot allowance', '10 °C added to the calculated rise', 'starting value'],
-      ['Wire areas not listed in the source', 'AWG definition: d = 0.127 mm × 92^((36 − n)/39)', 'ruling 16 Dec 2026']]),
+      ['Wire areas not listed in the source', 'AWG definition: d = 0.127 mm × 92^((36 − n)/39)', 'ruling 16 Dec 2026'],
+      ['First homework (Homework tab)', 'six tasks and three questions drawn from the design reference', 'DRAFT, not yet approved (ruling 16 Dec 2026: draft from the brief)'],
+      ['"What this changes" notes and lesson text', 'drafted from the design reference\'s decision, winding, shunt-field and one-change sections', 'draft for review'],
+      ['Homework: open decisions to change', 'at least 2 locked away from the reference', 'placeholder'],
+      ['Homework answers', 'up to 1,500 characters each; kept only while the page is open (not saved)', 'placeholder'],
+      ['Armature-reaction lesson', 'field wire AWG 26 against the reference AWG 25', 'from the design reference']]),
     el('h3', null, 'Rulings that fixed values'),
     table(['Item', 'Ruling'], [
       ['Pole steel', 'M-19 laminations'],
@@ -1351,7 +1568,10 @@ function renderDataPage() {
       ['Longitudinal section', 'left out until its dimensions are stated'],
       ['Red designs', 'may be kept unlocked and fixed in another decision'],
       ['Rotor-speed gate', 'at the 125 % overspeed test'],
-      ['Stage 4', 'overload to failure with the limits above; loss of field left out']]),
+      ['Stage 4', 'overload to failure with the limits above; loss of field left out'],
+      ['Homework', 'drafted from the design reference, inside the tool; handed in on the test certificate'],
+      ['Predictions', 'recorded on the test certificate, not graded'],
+      ['Stabilizing series winding', 'not included; explained in the lesson text (brief default)']]),
     el('h3', null, 'Data still missing'),
     table(['Missing', 'Until then'], [
       ['Reference motor and starting design for other ratings', 'Only 5 hp, 240 V, 1750 rpm is offered'],
@@ -1359,7 +1579,7 @@ function renderDataPage() {
       ['Residual flux', 'Loss-of-field test left out; magnetization curve starts at 0 V'],
       ['Load for the rotor-deflection rule; whether K_{b} applies twice in the shaft rule', 'Shaft values shown as provisional, not gated'],
       ['B–H data above the measured points for 1020 steel, steel casting and gray iron', 'Slope of air used and the result flagged on screen'],
-      ['Material prices', 'No cost result in this release'],
+      ['Material prices', 'Relative prices above are used for the trial cost category'],
       ['Bearing load ratings', 'Bearing life not shown'],
       ['End-shield stiffness and enclosure cooling', 'Housing locked; drip-proof only'],
       ['Fan curve', 'Fixed reference fan'],

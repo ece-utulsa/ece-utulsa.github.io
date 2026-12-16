@@ -1,10 +1,15 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.3.0
-  Released: not released (Phase 2 prototype for principal review, 2026-12-16)
+  Version: v0.4.0
+  Released: not released (Phase 4 prototype for principal review, 2026-12-16)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.3.0 — Phase 3: test bench and trial score. Test bench with load, voltage and field-rheostat knobs, meters and
+  Changelog: v0.4.0 — Phase 4: lesson layer. "What this changes" notes on all 14 decisions; Lessons tab (one-change
+  table computed by the model beside the printed values, with Try buttons into the Guided decisions; field ampere-turns;
+  lap or wave; armature reaction chart for field AWG 25 and 26; the stabilizing series winding explained, not modelled);
+  Homework tab with the first homework (DRAFT drawn from the design reference, live task ticks, three written questions,
+  answers not saved); predictions logged and printed on the test certificate, not graded (Doug, 16 Dec 2026).
+  v0.3.0 — Phase 3: test bench and trial score. Test bench with load, voltage and field-rheostat knobs, meters and
   live curves (overlay of the previously tested design); power-flow diagram to scale with each band's equation; simulated
   test program (Stages 1 to 4, overload to failure with a prediction; loss of field left out); failure view naming the
   decision to revisit; trial score with gates and categories; printable test certificate. Rotor-speed gate moved to the
@@ -27,15 +32,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.3.0">
-<title>DC Shunt Motor Design Simulation v0.3.0</title>
+<meta name="version" content="v0.4.0">
+<title>DC Shunt Motor Design Simulation v0.4.0</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.3.0</span>
+    <span class="badge">ECE 3033 · Guided · v0.4.0</span>
     <span class="chip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">
@@ -63,6 +68,8 @@
         <button type="button" role="tab" id="tab-bench" data-view="bench">Test bench</button>
         <button type="button" role="tab" id="tab-flow" data-view="flow">Power flow</button>
         <button type="button" role="tab" id="tab-tests" data-view="tests">Tests and score</button>
+        <button type="button" role="tab" id="tab-lessons" data-view="lessons">Lessons</button>
+        <button type="button" role="tab" id="tab-homework" data-view="homework">Homework</button>
       </div>
       <div id="viewBody" role="tabpanel"></div>
     </section>
@@ -71,7 +78,7 @@
 </main>
 <section id="dataPage" class="card datapage" hidden aria-label="Data page"></section>
 <section id="certPage" class="card datapage cert" hidden aria-label="Test certificate"></section>
-<footer>Phase 3 prototype: guided design, test bench and trial score for one rating. The lesson layer, longitudinal section and other ratings come in later phases. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
+<footer>Phase 4 prototype: guided design, test bench, trial score, lessons and a draft first homework for one rating. The longitudinal section and other ratings wait for their data. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
 <script>__JS__</script>
 </body>
 </html>

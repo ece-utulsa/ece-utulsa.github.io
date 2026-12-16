@@ -13,7 +13,7 @@ import hashlib
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v0.3.0'
+VERSION = 'v0.4.0'
 OUT = os.path.join(HERE, '..', 'DC_Shunt_Motor_Design_%s.html' % VERSION)
 
 
