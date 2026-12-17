@@ -1,10 +1,14 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.7.1
-  Released: not released (v0.7.1 working build, before the gates, 2026-12-17)
+  Version: v0.7.2
+  Released: not released (v0.7.2 working build, before the gates, 2026-12-17)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.7.1 — Doug, 17 Dec 2026 ("Proceed with the sidebar layout"): the decision path and the decision card
+  Changelog: v0.7.2 — Doug, 17 Dec 2026 ("Open decisions 10 and 12"): every decision is open. Decision 10 at the overview
+  level: commutator diameter and length, brush thickness and length; a gate that the brush sits on the commutator;
+  brush current density and commutator speed shown, not graded; the brush grade held at the reference (data gap).
+  Decision 12: frame thickness and material (1020 steel, cast steel, gray cast iron, FEMM B–H curves).
+  v0.7.1 — Doug, 17 Dec 2026 ("Proceed with the sidebar layout"): the decision path and the decision card
   move into a sidebar that stays in view while the drawings and checks scroll; the fit band heads the drawings column.
   v0.7.0 — Doug, 17 Dec 2026 (v0.7.0 order: shaft, bearing, fan and housing/fasteners first; overview level;
   "Move the design fit drawing to the top"): decisions 13 and 14 open at the overview level (shaft diameter, bearing
@@ -73,15 +77,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.7.1">
-<title>DC Shunt Motor Design Simulation v0.7.1</title>
+<meta name="version" content="v0.7.2">
+<title>DC Shunt Motor Design Simulation v0.7.2</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.7.1</span>
+    <span class="badge">ECE 3033 · Guided · v0.7.2</span>
     <span class="chip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">

@@ -148,6 +148,7 @@ function designChecks(d, op, solveError) {
   const barsUnderBrush = d.t_brush / bp;
   add('brushBars', 'Brush (' + mmIn(d.t_brush) + ' along the commutator) covers at least m bars', DEC.PLEX, 'physical', barsUnderBrush >= w.m,
     fx(barsUnderBrush, DP.bars) + ' bars', '≥ m = ' + w.m, 'Brief, checks on any winding (gate, ruling 17 Dec 2026)');
+  add('brushOnComm', 'Brush sits on the commutator (w_{brush} ≤ L_{comm})', DEC.BRUSHES, 'physical', d.w_brush <= d.L_comm, mmIn(d.w_brush), '≤ commutator length ' + mmIn(d.L_comm), 'fit (gate, v0.7.2)');
   const vpb = voltsPerBar(d, w, d.V_T);
   add('voltsPerBar', 'Average volts per commutator bar', DEC.LAYERS, 'physical', vpb <= LIMITS.voltsPerBarMax, fx(vpb, DP.vpb) + ' V', '≤ ' + LIMITS.voltsPerBarMax + ' V', 'Still Art. 27; AAIEC notes (gate)');
   add('barPitchReject', 'Commutator bar pitch', DEC.LAYERS, 'physical', bp >= LIMITS.barPitchReject_m, mmIn(bp), '≥ ' + mmIn(LIMITS.barPitchReject_m) + ' (reject below)', 'starting value (gate)');

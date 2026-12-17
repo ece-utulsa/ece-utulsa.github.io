@@ -32,23 +32,31 @@ const CONTROL_RANGES = {               // [lo, hi, step]; proposed ranges, marke
   w_s_mm: [4.0, 8.0, 0.1], d_s_mm: [12, 30, 0.5], // mm, slot width and depth (v0.5.0 proposal; the checks judge them)
   u: [1, 4],                           // coil sides per layer in each slot (v0.5.0 proposal)
   d_shaft_mm: [30, 40, 2], d_b_mm: [25, 35, 5],     // mm, shaft Ø between the bearings and bearing bore (v0.7.0 proposal)
-  span_mm: [260, 380, 20], overhang_mm: [40, 80, 10] // mm, bearing span and belt overhang (v0.7.0 proposal)
+  span_mm: [260, 380, 20], overhang_mm: [40, 80, 10], // mm, bearing span and belt overhang (v0.7.0 proposal)
+  D_comm_mm: [100, 130, 5], L_comm_mm: [20, 60, 5],  // mm, commutator diameter and length (v0.7.2 proposal; D_comm stays below the smallest D offered)
+  t_brush_mm: [6, 16, 1], w_brush_mm: [10, 25, 2.5], // mm, brush thickness along the commutator and length along the axis (v0.7.2 proposal)
+  t_y_mm: [10, 30, 1]                  // mm, frame thickness (v0.7.2 proposal)
 };
+const FRAME_STEELS = ['Steel1020', 'SteelCastingAsCast', 'GrayCastIronAsCast']; // frame materials offered: the three frame curves in the B–H library (v0.7.2)
 const BOLT_COUNTS = [1, 2];            // pole bolts per pole offered (v0.7.0 proposal)
 const BOLT_SIZES = ['M8', 'M10', 'M12']; // ISO metric coarse sizes offered (v0.7.0 proposal)
 const SHAFT_END_ALLOW_M = REFERENCE_DESIGN.L_shaft - REFERENCE_DESIGN.bearingSpan; // m, shaft length = bearing span + this (the reference's 480 − 320 mm)
 const POLE_CHOICES = [2, 4, 6];        // P offered (Doug, 17 Dec 2026: "picks the number of poles too")
-const OPEN_DECISIONS = [DEC.RATING, DEC.POLES_GAP, DEC.ROTOR, DEC.SLOTS, DEC.LAYERS, DEC.LAP_WAVE, DEC.PLEX, DEC.TURNS, DEC.ARM_WIRE, DEC.FIELD, DEC.SHAFT, DEC.HOUSING]; // Guided level, v0.7.0
+const OPEN_DECISIONS = [DEC.RATING, DEC.POLES_GAP, DEC.ROTOR, DEC.SLOTS, DEC.LAYERS, DEC.LAP_WAVE, DEC.PLEX, DEC.TURNS, DEC.ARM_WIRE, DEC.BRUSHES, DEC.FIELD, DEC.FRAME, DEC.SHAFT, DEC.HOUSING]; // Guided level, v0.7.2: all open
 const FRAME_END_ALLOW_M = REFERENCE_DESIGN.L_fr - REFERENCE_DESIGN.L;  // m, frame length = L + this (the reference's 157 − 97 = 60 mm), v0.5.0 rule
 const POLE_BODY_TO_PITCH = REFERENCE_DESIGN.w_p / (Math.PI * REFERENCE_DESIGN.D / REFERENCE_DESIGN.P); // pole body width / pole pitch, held at the reference's value
 const MM_PER_M = 1000;                 // m → mm for the choices kept in mm
 const UM_PER_M = 1e6;                  // m → µm (shaft deflection)
 const PA_PER_MPA = 1e6;                // Pa in a MPa (bolt stress)
+const M2_TO_CM2 = 1e4;                 // cm² per m² (brush area and current density)
+const MS_PER_S = 1e3;                  // ms per s (commutation time)
+const BRUSH_POLARITIES = 2;            // the arms split into + and − sets; each set carries the whole I_A
 const PLEX_NAMES = ['', 'simplex', 'duplex', 'triplex'];
 const PLEX_TRIPLEX = 3;                // m for a triplex winding
 const REFERENCE_CHOICE = Object.freeze({ P: 4, g_mm: 1.2, D_mm: 160, L_mm: 97, S: 39, w_s_mm: 5.4, d_s_mm: 20, N_layer: 2, u: 3,
   windingType: 'wave', plex: 1, T_c: 3, armAWG: 14, N_F: 2200, fieldAWG: 25,
-  d_shaft_mm: 38, d_b_mm: 35, span_mm: 320, overhang_mm: 60, boltsPerPole: 2, boltSize: 'M10' }); // pole bolts: not in the data, starting picks     // lengths in mm, so every choice is an exact menu value
+  d_shaft_mm: 38, d_b_mm: 35, span_mm: 320, overhang_mm: 60, boltsPerPole: 2, boltSize: 'M10',
+  D_comm_mm: 120, L_comm_mm: 45, t_brush_mm: 8, w_brush_mm: 12.5, t_y_mm: 18, frameSteel: 'Steel1020' }); // pole bolts: not in the data, starting picks     // lengths in mm, so every choice is an exact menu value
 const AWG_AREA_DP = { arm: 3, field: 4 }; // mm² decimals shown for armature and field wire
 const RHO_DISPLAY_SCALE = 1e8;         // ρ shown as ×10⁻⁸ Ω·m
 const PHI_TO_MWB = 1e3;                // Wb to mWb
@@ -76,7 +84,8 @@ const DP_SHOWN = Object.freeze({        // display decimals, by quantity
   inWhole: 2,        // inches beside lengths of about 100 mm and more
   mmHundredth: 2,    // lengths shown to 0.01 mm (air gap, tooth width, slot pitch, path lengths, deflection limit)
   inAlone: 2,        // inches shown on their own (scale bar, NEMA shaft heights)
-  commSpeed: 2       // commutator surface speed, m/s
+  commSpeed: 2,      // commutator surface speed, m/s
+  ms: 2              // commutation time, ms
 });
 const SCRIPT_FONT_SCALE = '75%';      // subscript and superscript size in drawings
 const STATUS_GLYPH = { ok: '✓', warn: '!', fail: '✕', none: '–' }; // shape beside the colour of every status light
@@ -335,7 +344,9 @@ function designOf(ch) {
     A_w: awgArea(ch.armAWG), N_F: ch.N_F, A_fw: awgArea(ch.fieldAWG),
     brushArms: ch.P, L_fr: L + FRAME_END_ALLOW_M, w_p: POLE_BODY_TO_PITCH * Math.PI * D / ch.P,
     d_shaft: ch.d_shaft_mm / MM_PER_M, d_b: ch.d_b_mm / MM_PER_M, bearingSpan: ch.span_mm / MM_PER_M, beltOverhang: ch.overhang_mm / MM_PER_M,
-    L_shaft: ch.span_mm / MM_PER_M + SHAFT_END_ALLOW_M });
+    L_shaft: ch.span_mm / MM_PER_M + SHAFT_END_ALLOW_M,
+    D_comm: ch.D_comm_mm / MM_PER_M, L_comm: ch.L_comm_mm / MM_PER_M, t_brush: ch.t_brush_mm / MM_PER_M, w_brush: ch.w_brush_mm / MM_PER_M,
+    t_y: ch.t_y_mm / MM_PER_M, frameSteel: ch.frameSteel });
 }
 
 /** Solve a design at rated output (5 hp) and run its checks; cached by choice. */
@@ -481,7 +492,7 @@ function controlsFor(no) {
     case DEC.ROTOR: return [
       rangeSelect('dia', 'Rotor diameter D', R.D_mm, t.D_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ D_mm: v })),
       rangeSelect('len', 'Core length L', R.L_mm, t.L_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ L_mm: v })),
-      el('p', { class: 'note' }, 'The stator bore is D + 2g. The frame is ' + mmIn(FRAME_END_ALLOW_M, 0) + ' longer than the core, as on the reference motor; the shaft bore, shaft, bearings and commutator stay at the reference sizes. ' +
+      el('p', { class: 'note' }, 'The stator bore is D + 2g. The frame is ' + mmIn(FRAME_END_ALLOW_M, 0) + ' longer than the core, as on the reference motor; the shaft bore stays at the reference size; the commutator is chosen in decision 10, the frame in 12 and the shaft and bearings in 13. ' +
         'Ranges D ' + rangeText([R.D_mm[0], R.D_mm[1]], 'mm') + ' and L ' + rangeText([R.L_mm[0], R.L_mm[1]], 'mm') + ' are placeholders from a sweep of the model (see the data page).')];
     case DEC.SLOTS: return [
       rangeSelect('slots', 'Slots S', R.S, t.S, v => 'S = ' + v + ' (' + fx(v / t.P, 2) + ' per pole)', v => setTrial({ S: v })),
@@ -499,9 +510,23 @@ function controlsFor(no) {
       el('p', { class: 'note' }, 'Range ' + rangeText(R.T_c) + ' is a placeholder (see the data page).')];
     case DEC.ARM_WIRE: return [rangeSelect('awgA', 'Armature wire', R.armAWG, t.armAWG, v => awgWords(v, AWG_AREA_DP.arm), v => setTrial({ armAWG: v })),
       el('p', { class: 'note' }, 'Range AWG ' + rangeText(R.armAWG) + ' is a placeholder (see the data page). Copper only in this release.')];
+    case DEC.BRUSHES: return [
+      rangeSelect('dcomm', 'Commutator diameter D_comm', R.D_comm_mm, t.D_comm_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ D_comm_mm: v })),
+      rangeSelect('lcomm', 'Commutator length L_comm', R.L_comm_mm, t.L_comm_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ L_comm_mm: v })),
+      rangeSelect('tb', 'Brush thickness along the commutator t_brush', R.t_brush_mm, t.t_brush_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ t_brush_mm: v })),
+      rangeSelect('wb', 'Brush length along the axis w_brush', R.w_brush_mm, t.w_brush_mm, v => mmIn(v / MM_PER_M, 1, DP_SHOWN.inFine), v => setTrial({ w_brush_mm: v })),
+      el('p', { class: 'note' }, 'Overview level: the brush grade stays at the reference (μ ' + fx(REFERENCE_DESIGN.mu_brush, DP.ratio) + ', spring ' + fx(REFERENCE_DESIGN.p_spring / PA_PER_KPA, 0) + ' kPa, total drop ' +
+        fx(REFERENCE_DESIGN.V_BD, 1) + ' V) until brush-grade data are given. Brush current density and commutator surface speed are shown, not graded: their limits depend on the grade. ' +
+        'The brush must sit on the commutator, the bar pitch must not fall below ' + mmIn(LIMITS.barPitchReject_m) + ', and the brush must cover at least m bars (decision 7): those are gates. ' +
+        'A longer commutator pushes the bearings apart (decision 13). One brush per arm, one arm per pole. Ranges are placeholders.')];
     case DEC.FIELD: return [rangeSelect('nf', 'Field turns per pole N_F', R.N_F, t.N_F, v => fx(v, 0), v => setTrial({ N_F: v })),
       rangeSelect('awgF', 'Field wire', R.fieldAWG, t.fieldAWG, v => awgWords(v, AWG_AREA_DP.field), v => setTrial({ fieldAWG: v })),
       el('p', { class: 'note' }, 'Ranges are placeholders (see the data page). Pole body, pole height and coil height stay at the reference values.')];
+    case DEC.FRAME: return [
+      rangeSelect('ty', 'Frame thickness t_y', R.t_y_mm, t.t_y_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ t_y_mm: v })),
+      radios('steel', 'Frame material', FRAME_STEELS.map(k => ({ value: k, label: BH_CURVES[k].label + (k === REFERENCE_DESIGN.frameSteel ? ' (reference)' : '') })), t.frameSteel, v => setTrial({ frameSteel: v })),
+      el('p', { class: 'note' }, 'Overview level: the frame flux density is judged against the usual range (amber outside it). There is no minimum wall-thickness check yet (data gap). ' +
+        'The frame mass uses ' + fx(DENSITY_FRAME_SHAFT, 0) + ' kg/m³ and one price for all three materials; cast iron is lighter and cheaper (data pending). The frame is L + ' + mmIn(FRAME_END_ALLOW_M, 0) + ' long. Range is a placeholder.')];
     case DEC.SHAFT: return [
       rangeSelect('dsh', 'Shaft Ø between the bearings', R.d_shaft_mm, t.d_shaft_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ d_shaft_mm: v })),
       rangeSelect('db', 'Bearing bore (journal)', R.d_b_mm, t.d_b_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ d_b_mm: v })),
@@ -570,6 +595,26 @@ function explainFor(no, r) {
         fx(d.A_w * M2_TO_MM2, AWG_AREA_DP.arm) + ' mm² × ' + w.a + '²) = ' + (w.closes ? fx(armatureResistance(d, w, T_RATED_WINDING_C), DP_SHOWN.ohm) + ' Ω' : 'not defined (the winding does not close)')),
       eq('Slot fill = (Z/S) A_{w} / (w_{s} d_{s}) = (' + w.Z + '/' + d.S + ') × ' + fx(d.A_w * M2_TO_MM2, AWG_AREA_DP.arm) + ' mm² / (' + fx(d.w_s * M_TO_MM, DP.mm) + ' mm × ' + fx(d.d_s * M_TO_MM, DP.mm) + ' mm) = ' +
         fx(slotFill(d, w), DP.ratio) + ' (at most ' + fx(LIMITS.slotFillMax, DP.ratio) + ')')];
+    case DEC.BRUSHES: {
+      const bp = barPitch(d, w);
+      const base = [el('p', null, 'A thicker brush shorts each coil for longer, so the current reverses more slowly and e_r falls; but it covers more bars. A larger commutator gives wider bars but a faster, more rubbing surface. A longer commutator pushes the bearings apart.'),
+        eq('Bar pitch = π D_{comm} / C = π × ' + mmIn(d.D_comm, 0) + ' / ' + fx(w.C, 0) + ' = ' + mmIn(bp, DP_SHOWN.mmHundredth, DP.in) + '; bars under a brush = ' + fx(d.t_brush * M_TO_MM, DP.mm) + ' / ' + fx(bp * M_TO_MM, DP.bars) + ' = ' + fx(d.t_brush / bp, DP.bars) + ' (at least m = ' + d.plex + ')'),
+        eq('Brush on the commutator: w_{brush} = ' + mmIn(d.w_brush, 1) + ' ≤ L_{comm} = ' + mmIn(d.L_comm, 0))];
+      if (!op) return base.concat(el('p', null, 'This design does not run at ' + RATED_HP + ' hp, so the brush current and e_r are not worked out.'));
+      const v = commutatorSpeed(d, op.n), Jb = BRUSH_POLARITIES * op.I_A / (d.brushArms * d.t_brush * d.w_brush);
+      return base.concat(
+        eq('T_{comm} = t_{brush} / v_{comm} = ' + fx(d.t_brush * M_TO_MM, DP.mm) + ' mm / ' + fx(v, DP_SHOWN.commSpeed) + ' m/s = ' + fx(d.t_brush / v * MS_PER_S, DP_SHOWN.ms) + ' ms; e_{r} = ' + fx(op.e_r, DP.V) + ' V (about ' + fx(LIMITS.e_r_max, 1) + ' V at most)'),
+        eq('v_{comm} = π D_{comm} n / 60 = π × ' + fx(d.D_comm, 3) + ' m × ' + fx(op.n, 0) + ' rpm / 60 = ' + fx(v, DP_SHOWN.commSpeed) + ' m/s (shown, not graded)'),
+        eq('J_{brush} = 2 I_{A} / (arms × t_{brush} w_{brush}) = 2 × ' + fx(op.I_A, 1) + ' A / (' + d.brushArms + ' × ' + fx(d.t_brush * d.w_brush * M2_TO_CM2, 2) + ' cm²) = ' + fx(Jb / M2_TO_CM2, 1) + ' A/cm² (shown, not graded)'),
+        eq('P_{brush friction} = ' + fx(op.losses.P_brushFric, 1) + ' W; P_{contact} = V_{BD} I_{A} = ' + fx(d.V_BD, 1) + ' V × ' + fx(op.I_A, 1) + ' A = ' + fx(d.V_BD * op.I_A, 0) + ' W'));
+    }
+    case DEC.FRAME: {
+      const m = op && op.mag;
+      return [el('p', null, 'The frame carries half the pole flux each way round. A thinner frame or a steel that saturates early needs more ampere-turns for the same flux, so the flux falls and the speed rises. A thicker frame is heavier and makes the motor larger.'),
+        m ? eq('B_{y} = σ Φ / (2 t_{y} L_{fr}) = ' + fx(d.sigma, DP.ratio) + ' × ' + fx(op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb) + ' mWb / (2 × ' + mmIn(d.t_y, 0) + ' × ' + mmIn(d.L_fr, 0) + ') = ' + fx(m.B_y, DP.T) + ' T on ' + BH_CURVES[d.frameSteel].label) : eq('B_{y}: this design does not run at ' + RATED_HP + ' hp'),
+        m ? eq('F_{frame} = H_{y} l_{y} = ' + fx(m.H_y, 0) + ' A/m × ' + mmIn(r.gm.l_y, 0) + ' = ' + fx(m.F_y, 0) + ' A-t of ' + fx(op.NI, 0) + ' A-t per pole') : null,
+        eq('Frame Ø D_{o} = D + 2g + 2h_{p} + 2t_{y} = ' + mmIn(r.gm.D_o, 0) + '; frame mass ' + fx(partMasses(d, w, r.gm, r.fc).frame, 1) + ' kg'), eq(nLine)];
+    }
     case DEC.FIELD:
       return [el('p', null, 'Wire gauge sets the field ampere-turns; the number of turns hardly changes them. More turns lower the field current and the field loss, but make the coil deeper.'),
         eq(fieldATEq(r)),
@@ -596,17 +641,6 @@ function explainFor(no, r) {
   }
 }
 
-/** Reference values of a locked decision, for display. */
-function lockedValues(no) {
-  const d = REFERENCE_DESIGN;
-  const rows = {
-    [DEC.BRUSHES]: [['Commutator diameter', mmIn(d.D_comm)], ['Commutator length', mmIn(d.L_comm)], ['Brush arms', 'one per pole (P), one brush per arm'],
-      ['Brush thickness along the commutator', mmIn(d.t_brush)], ['Brush length along the axis', mmIn(d.w_brush)], ['Brush friction μ', fx(d.mu_brush, DP.ratio)],
-      ['Spring pressure', fx(d.p_spring / PA_PER_KPA, 0) + ' kPa'], ['Total brush drop V_BD', fx(d.V_BD, 1) + ' V']],
-    [DEC.FRAME]: [['Frame thickness t_y', mmIn(d.t_y)], ['Frame length', 'core length L + ' + mmIn(FRAME_END_ALLOW_M, 0)], ['Frame steel', '1020 steel']],
-  };
-  return rows[no] || [];
-}
 // ── END DECISIONS ────────────────────────────────────────────────────────────────────────────────
 
 // ── DECISION CARD ────────────────────────────────────────────────────────────────────────────────
@@ -616,10 +650,9 @@ function renderPath() {
   const nav = document.getElementById('path');
   const cur = evaluate(state.committed);
   const list = el('ol', null, DECISIONS.map(x => {
-    const open = OPEN_DECISIONS.includes(x.no);
     const mine = cur.chk.checks.filter(c => c.decision === x.no);
     const st = mine.length ? worstStatus(mine) : 'none';
-    const tag = open ? (state.locked.has(x.no) ? 'locked in' : 'open') : 'reference';
+    const tag = state.locked.has(x.no) ? 'locked in' : 'open';
     return el('li', null, el('button', { type: 'button', 'aria-current': state.current === x.no ? 'step' : null,
       'aria-label': 'Decision ' + x.no + ': ' + x.title + ', ' + tag + (st !== 'none' ? ', checks ' + statusWord(st) : ''),
       onclick: () => goTo(x.no) },
@@ -639,14 +672,6 @@ function renderDecision() {
   const x = decision(state.current);
   const head = [el('h2', null, mt('Decision ' + x.no + ': ' + x.title)), el('p', { class: 'trade' }, mt('Trade-off: ' + x.trade + '. Live check: ' + x.live + '.'))];
   if (x.no === DEC.RATING) { fill(box, head, whatChanges(x.no), decisionOne()); return; }
-  if (!OPEN_DECISIONS.includes(x.no)) {
-    const cur = evaluate(state.committed);
-    const mine = cur.chk.checks.filter(c => c.decision === x.no);
-    fill(box, head, el('p', null, 'Locked at the reference values in the Guided level.'), whatChanges(x.no),
-      kvList(lockedValues(x.no)),
-      mine.length ? el('div', { class: 'step' }, el('h3', null, 'Live checks for this decision'), checkList(mine)) : null);
-    return;
-  }
   const before = evaluate(state.committed);
   const after = evaluate(state.trial);
   const ask = el('div', { class: 'step' }, el('h3', null, '1 · Ask'), controlsFor(x.no));
@@ -727,8 +752,7 @@ function seeIt(no) {
 /** Plain words for the red checks of a result and the decisions that fix them. */
 function redMessage(fails) {
   return 'Red: this design cannot be built or does not run. Revisit ' + [...new Set(fails.map(c => 'decision ' + c.decision))].join(', ') + ': ' +
-    fails.map(c => c.label + (c.value ? ' ' + c.value : '')).join('; ') + '.' +
-    (fails.some(c => !OPEN_DECISIONS.includes(c.decision)) ? ' A decision that is locked at the Guided level cannot be changed: fix this through the open decisions.' : '');
+    fails.map(c => c.label + (c.value ? ' ' + c.value : '')).join('; ') + '.';
 }
 
 /** Status line with its light. */
@@ -918,7 +942,7 @@ function partInfo(r) {
   const d = r.d, gm = r.gm, fc = r.fc, m = r.op ? r.op.mag : null, fit = r.chk.fit;
   const B = v => m ? fx(v, DP.T) + ' T' : '—';
   return {
-    frame: { name: 'Frame', rows: [['Outside diameter D_{o}', mmIn(gm.D_o)], ['Thickness t_{y}', mmIn(d.t_y)], ['Length', mmIn(d.L_fr)], ['Material', '1020 steel'], ['Flux density B_{y}', B(m && m.B_y)]] },
+    frame: { name: 'Frame', rows: [['Outside diameter D_{o}', mmIn(gm.D_o)], ['Thickness t_{y}', mmIn(d.t_y)], ['Length', mmIn(d.L_fr)], ['Material', BH_CURVES[d.frameSteel].label], ['Flux density B_{y}', B(m && m.B_y)]] },
     pole: { name: 'Pole', rows: [['Body width w_{p}', mmIn(d.w_p)], ['Total height h_{p}', mmIn(d.h_p)], ['Shoe thickness', mmIn(d.t_shoe)], ['Pole arc ψτ', mmIn(d.psi * gm.tau)], ['Steel', 'M-19 laminations'], ['Body flux density B_{p}', B(m && m.B_p)]] },
     coil: { name: 'Field coil', rows: [['Turns per pole N_{F}', fx(d.N_F, 0)], ['Wire', awgWords(r.ch.fieldAWG, AWG_AREA_DP.field)], ['Coil height h_{f}', mmIn(d.h_f)], ['Coil depth d_{f}', mmIn(fc.d_f)],
       ['Spare to frame bore', Number.isFinite(fit.spare) ? mmIn(fit.spare) : 'coil wider than the frame'], ['Half-width x vs neighbour limit', mmIn(fit.x) + ' vs ' + mmIn(fit.neighbourLimit)]] },
@@ -995,7 +1019,7 @@ function sectionSvg(r, wpx, opts) {
   return svg;
 }
 
-const FIT_IDS = ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'shaftBore', 'bearingShoulder', 'bearingSpanFit']; // checks the fit band lists
+const FIT_IDS = ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm']; // checks the fit band lists
 
 /** Fit band at the top of the page (Doug, 17 Dec 2026: "Move the design fit drawing to the top"): half section and the fit checks of the design on screen. */
 function renderFitBand() {
@@ -1967,9 +1991,13 @@ const WHAT_CHANGES = {
   [DEC.PLEX]: ['Plex m multiplies the parallel paths. Windings beyond duplex are uncommon.', 'The winding may split into separate closed circuits: gcd(C, y_c) of them.', 'The brush must cover at least m bars (a red check and a gate).'],
   [DEC.TURNS]: ['Turns per coil set the number of conductors Z.', 'The flux hardly moves, so the speed falls almost in proportion as the turns rise. More turns also mean a hotter armature at the same wire size.'],
   [DEC.ARM_WIRE]: ['Thinner wire raises R_A: more copper loss, lower efficiency and a hotter armature.', 'Thicker wire needs more of the slot: bare copper may fill at most ' + fx(LIMITS.slotFillMax, DP.ratio) + ' of it (starting value; a red check and a gate).'],
-  [DEC.BRUSHES]: ['Brushes trade a low contact drop against good commutation.', 'Without interpoles, keep the commutation voltage e_r at or below about ' + fx(LIMITS.e_r_max, 1) + ' V, light sparking (starting value).'],
+  [DEC.BRUSHES]: ['A thicker brush lengthens the commutation time, so e_r falls; it also covers more bars. Without interpoles, keep e_r at or below about ' + fx(LIMITS.e_r_max, 1) + ' V, light sparking (starting value).',
+    'A larger commutator widens the bars but runs faster under the brushes: more brush friction. A longer commutator pushes the bearings apart (decision 13).',
+    'Overview level: the brush grade stays at the reference; brush current density and commutator speed are shown, not graded, until brush-grade data are given.'],
   [DEC.FIELD]: ['Wire gauge sets the field ampere-turns; the number of turns hardly changes them.', 'More turns lower the field current and the field loss, but make the coil deeper.', 'A weaker field lets armature reaction take a larger share of the flux, and the speed can rise with load (see Lessons).'],
-  [DEC.FRAME]: ['The frame is part of the magnetic circuit.', 'A thinner frame saves weight but saturates: the flux falls and the speed rises.'],
+  [DEC.FRAME]: ['The frame is part of the magnetic circuit.', 'A thinner frame saves weight but saturates: the flux falls and the speed rises.',
+    'At the same flux density cast steel needs somewhat more ampere-turns than 1020 steel, and gray cast iron many times more (its curve flattens early), so a cast-iron frame must be much thicker.',
+    'Overview level: no wall-thickness check yet (data gap); the frame mass and price use one value for all three materials.'],
   [DEC.SHAFT]: ['Shaft stiffness against size: a thicker shaft or a shorter span bends less and raises the critical speed; a longer belt overhang raises the bending moment at the drive-end bearing. The bearing bore sets the bearing friction loss.', 'Overview level: deflection, critical speed and shaft stress are shown, not graded; the fit (shaft through the bore, bearing shoulder, bearings clear of the commutator) is a gate. The fan is locked. Bearing life stays hidden until bearing load ratings are given.'],
   [DEC.HOUSING]: ['The pole bolts carry the magnetic pull on each pole and its weight: more or larger bolts lower the stress in each.', 'Overview level: bolt stress shown, not graded. The enclosure stays drip-proof (locked). The frame size is shown against the AC T-frame table (provisional, not judged).']
 };
@@ -1982,7 +2010,8 @@ function whatChanges(no) {
 // ── END LESSON LAYER: WHAT THIS CHANGES ──────────────────────────────────────────────────────────
 
 // ── LESSON LAYER: PREDICTION LOG ─────────────────────────────────────────────────────────────────
-const CHOICE_LABEL = { P: 'poles P', g_mm: 'gap g (mm)', D_mm: 'D (mm)', L_mm: 'L (mm)', w_s_mm: 'w_s (mm)', d_s_mm: 'd_s (mm)', u: 'u', N_layer: 'layers', S: 'S', windingType: 'winding', plex: 'plex m', T_c: 'T_c', armAWG: 'armature AWG', N_F: 'N_F', fieldAWG: 'field AWG', d_shaft_mm: 'shaft Ø (mm)', d_b_mm: 'bearing bore (mm)', span_mm: 'bearing span (mm)', overhang_mm: 'belt overhang (mm)', boltsPerPole: 'bolts per pole', boltSize: 'bolt size' };
+const CHOICE_LABEL = { P: 'poles P', g_mm: 'gap g (mm)', D_mm: 'D (mm)', L_mm: 'L (mm)', w_s_mm: 'w_s (mm)', d_s_mm: 'd_s (mm)', u: 'u', N_layer: 'layers', S: 'S', windingType: 'winding', plex: 'plex m', T_c: 'T_c', armAWG: 'armature AWG', N_F: 'N_F', fieldAWG: 'field AWG', d_shaft_mm: 'shaft Ø (mm)', d_b_mm: 'bearing bore (mm)', span_mm: 'bearing span (mm)', overhang_mm: 'belt overhang (mm)', boltsPerPole: 'bolts per pole', boltSize: 'bolt size',
+  D_comm_mm: 'commutator Ø (mm)', L_comm_mm: 'commutator length (mm)', t_brush_mm: 'brush thickness (mm)', w_brush_mm: 'brush length (mm)', t_y_mm: 'frame t_y (mm)', frameSteel: 'frame material' };
 const NO_CHANGE = 'no change';
 const MOVE_WORD = { up: 'up', down: 'down', same: 'about the same', cannot: 'did not run at 5 hp' };
 const predLog = [];          // decision predictions: {no, change, predicted, actual}, the last LOG_MAX kept
@@ -2122,7 +2151,7 @@ const HW_QUESTIONS = [
   { id: 'q3', text: () => 'Does your motor\'s speed rise or fall between ' + RATED_PERCENT + ' % and ' + STABILITY_TOP_PERCENT + ' % load? What makes the speed of a shunt motor rise with load, and how do manufacturers prevent it?' }
 ];
 const hw = { name: '', answers: { q1: '', q2: '', q3: '' } };
-const DECISION_KEYS = { [DEC.POLES_GAP]: ['P', 'g_mm'], [DEC.ROTOR]: ['D_mm', 'L_mm'], [DEC.SLOTS]: ['S', 'w_s_mm', 'd_s_mm'], [DEC.LAYERS]: ['N_layer', 'u'], [DEC.LAP_WAVE]: ['windingType'], [DEC.PLEX]: ['plex'], [DEC.TURNS]: ['T_c'], [DEC.ARM_WIRE]: ['armAWG'], [DEC.FIELD]: ['N_F', 'fieldAWG'], [DEC.SHAFT]: ['d_shaft_mm', 'd_b_mm', 'span_mm', 'overhang_mm'], [DEC.HOUSING]: ['boltsPerPole', 'boltSize'] }; // choice keys each open decision sets
+const DECISION_KEYS = { [DEC.POLES_GAP]: ['P', 'g_mm'], [DEC.ROTOR]: ['D_mm', 'L_mm'], [DEC.SLOTS]: ['S', 'w_s_mm', 'd_s_mm'], [DEC.LAYERS]: ['N_layer', 'u'], [DEC.LAP_WAVE]: ['windingType'], [DEC.PLEX]: ['plex'], [DEC.TURNS]: ['T_c'], [DEC.ARM_WIRE]: ['armAWG'], [DEC.BRUSHES]: ['D_comm_mm', 'L_comm_mm', 't_brush_mm', 'w_brush_mm'], [DEC.FIELD]: ['N_F', 'fieldAWG'], [DEC.FRAME]: ['t_y_mm', 'frameSteel'], [DEC.SHAFT]: ['d_shaft_mm', 'd_b_mm', 'span_mm', 'overhang_mm'], [DEC.HOUSING]: ['boltsPerPole', 'boltSize'] }; // choice keys each open decision sets
 const HW_DECISIONS = OPEN_DECISIONS.filter(n => n !== DEC.RATING);   // the open decisions the homework counts
 
 /** Status of each homework task for the locked design. */
@@ -2237,6 +2266,12 @@ function renderDataPage() {
       ['Slots S, slot width and depth offered', 'S ' + rangeText(CONTROL_RANGES.S) + ', w_{s} ' + rangeText(CONTROL_RANGES.w_s_mm, 'mm', 1, 1) + ', d_{s} ' + rangeText(CONTROL_RANGES.d_s_mm, 'mm', 1, 1), 'placeholder ranges (v0.5.0)'],
       ['Coil sides per layer u offered', rangeText(CONTROL_RANGES.u), 'placeholder range (v0.5.0)'],
       ['Shaft, bearing bore, span and belt overhang offered', 'shaft Ø ' + rangeText(CONTROL_RANGES.d_shaft_mm, 'mm') + ', bore ' + rangeText(CONTROL_RANGES.d_b_mm, 'mm') + ', span ' + rangeText(CONTROL_RANGES.span_mm, 'mm') + ', overhang ' + rangeText(CONTROL_RANGES.overhang_mm, 'mm'), 'placeholder ranges (v0.7.0 proposal)'],
+      ['Commutator and brushes offered', 'D_{comm} ' + rangeText(CONTROL_RANGES.D_comm_mm, 'mm') + ', L_{comm} ' + rangeText(CONTROL_RANGES.L_comm_mm, 'mm') + ', t_{brush} ' + rangeText(CONTROL_RANGES.t_brush_mm, 'mm') + ', w_{brush} ' + rangeText(CONTROL_RANGES.w_brush_mm, 'mm', 1, 1), 'placeholder ranges (v0.7.2 proposal)'],
+      ['Brush grade', 'reference: μ ' + fx(R.mu_brush, DP.ratio) + ', spring ' + fx(R.p_spring / PA_PER_KPA, 0) + ' kPa, total drop ' + fx(R.V_BD, 1) + ' V', 'held at the reference (data gap: a brush-grade table is needed to offer grades)'],
+      ['Brush current density and commutator surface speed', 'shown in decision 10, not graded', 'data gap: the limits depend on the brush grade'],
+      ['Frame thickness offered', rangeText(CONTROL_RANGES.t_y_mm, 'mm') + '; materials: ' + FRAME_STEELS.map(k => BH_CURVES[k].label).join('; '), 'placeholder range (v0.7.2 proposal); B–H curves from the FEMM library'],
+      ['Frame density and price', fx(DENSITY_FRAME_SHAFT, 0) + ' kg/m³ and price ' + MATERIAL_PRICE.frame + ' for every frame material', 'placeholder (data gap: cast-iron and cast-steel density and price)'],
+      ['Frame wall thickness', 'no minimum checked', 'data gap: a minimum-thickness or stiffness rule, or a ruling that none applies'],
       ['Pole bolts offered', BOLT_COUNTS.join(' or ') + ' per pole, ' + BOLT_SIZES.join(', ') + ' (stress areas ISO 898-1)', 'placeholder choices (v0.7.0 proposal)'],
       ['Frame length', 'core length L + ' + mmIn(FRAME_END_ALLOW_M, 0) + ' (the reference motor\u2019s ' + mmIn(REFERENCE_DESIGN.L_fr, 0) + ' − ' + mmIn(REFERENCE_DESIGN.L, 0) + ')', 'rule assumed in v0.5.0, not in the design reference'],
       ['Pole body width w_{p}', fx(POLE_BODY_TO_PITCH * PER_CENT, 1) + ' % of the pole pitch τ (the reference motor\u2019s ' + mmIn(REFERENCE_DESIGN.w_p, 0) + ' at τ = ' + mmIn(Math.PI * REFERENCE_DESIGN.D / REFERENCE_DESIGN.P, 1) + ')', 'rule assumed in v0.5.0, not in the design reference'],
@@ -2275,7 +2310,7 @@ function renderDataPage() {
       ['Pole height h_{p}', mmIn(R.h_p, 0) + ' total, including the ' + mmIn(R.t_shoe, 0) + ' shoe'],
       ['Total bearing load F_{b}', fx(R.F_b, 0) + ' N, fixed'],
       ['Insulation class', 'Class ' + R.insulationClass + ' (' + ins.totalC + ' °C total)'],
-      ['Decisions open at the Guided level', OPEN_DECISIONS.join(', ') + ' (v0.5.0: poles, gap, D, L and slots; v0.7.0: shaft, bearings and pole bolts at the overview level; fan and enclosure locked; Doug, 17 Dec 2026)'],
+      ['Decisions open at the Guided level', OPEN_DECISIONS.join(', ') + ' (v0.5.0: poles, gap, D, L and slots; v0.7.0: shaft, bearings and pole bolts at the overview level; v0.7.2: commutator, brushes and frame at the overview level; brush grade, fan and enclosure held at the reference; Doug, 17 Dec 2026)'],
       ['Longitudinal section and isometric', 'drawn from the design; sizes not in the data are drawn schematically and named on screen (end-winding overhang, commutator position, brush height, bearing outside diameter and width, commutator hub)'],
       ['Pole bolts (housing view)', '2 × M10 per pole, starting picks until decision 14 opens; bolt stress areas ISO 898-1'],
       ['Red designs', 'may be kept unlocked and fixed in another decision; no decision, decision 1 included, locks while a check is red'],

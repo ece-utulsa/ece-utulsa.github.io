@@ -20,7 +20,22 @@
   "detail": "{\"bad\":[],\"wide\":false}"
  },
  {
-  "name": "decision 1 locks and opens decision 5",
+  "name": "decision 1 locks and opens decision 2",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 2: impact table with the losses and a See it link",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "See it opens the machine views at the field under load",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decisions 2 and 3 locked; now at decision 4",
   "ok": true,
   "detail": ""
  },
@@ -75,6 +90,26 @@
   "detail": ""
  },
  {
+  "name": "now at decision 10",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "commutator 20 mm long under a 12.5 mm brush is fine; 25 mm brush on it is red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "brush 25 mm on a 20 mm commutator: red, fit band says no",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 10 explains commutation time, brush current density and commutator speed",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "name": "N_F 3000 gives 1791 rpm",
   "ok": true,
   "detail": "1790 rpm"
@@ -85,9 +120,84 @@
   "detail": ""
  },
  {
-  "name": "all seven open decisions locked",
+  "name": "now at decision 12, three frame materials offered",
   "ok": true,
   "detail": ""
+ },
+ {
+  "name": "gray cast iron frame at 18 mm: flux falls, speed rises",
+  "ok": true,
+  "detail": "1757 → 2651 rpm"
+ },
+ {
+  "name": "thicker cast-iron frame brings the speed back down",
+  "ok": true,
+  "detail": "2651 → 2012 rpm"
+ },
+ {
+  "name": "now at decision 13",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "bearing span 260 mm: bearings sit on the commutator, red; fit band says no",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shaft 30 mm with a 35 mm bearing bore: no shoulder, red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 13 explains deflection and critical speed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 14: bolt stress shown with M12",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "all fourteen decisions locked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "machine view \"Fit and size\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "machine view \"Running motor\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "machine view \"Field under load\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "machine view \"Commutation\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "machine view \"Parts (isometric)\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "machine view \"Shaft and bearings\" draws",
+  "ok": true,
+  "detail": "4 canvas"
+ },
+ {
+  "name": "machine view \"Housing and fasteners\" draws",
+  "ok": true,
+  "detail": "1 canvas"
  },
  {
   "name": "B–H readout for the frame",
@@ -95,9 +205,9 @@
   "detail": ""
  },
  {
-  "name": "decision 12 shows reference values",
+  "name": "decision 12 reopens with 1020 steel chosen",
   "ok": true,
-  "detail": "Decision 12: Frame steel and thicknessTrade-off: Weight against saturation. Live check: Frame flux density on the B–H curve.Locked at the reference values in the Guided level.What this changesThe frame is part of the magnetic circuit.A thinner frame saves weight but saturates: the flux falls and the speed rises.Frame thickness ty18.0 mm (0.709 in)Frame length157.0 mm (6.181 in)Frame steel1020 steelLive checks for this decision✓ Frame flux density By: 1.13 T (1.1 to 1.4 T)"
+  "detail": ""
  },
  {
   "name": "data page lists placeholders",
@@ -110,7 +220,7 @@
   "detail": ""
  },
  {
-  "name": "kept red change: decision 5 unlocked, decision 7 red",
+  "name": "kept red change: decision 4 unlocked, decision 7 red",
   "ok": true,
   "detail": ""
  },
@@ -125,9 +235,9 @@
   "detail": "1783 rpm "
  },
  {
-  "name": "lap design: all seven locked",
+  "name": "lap design: all fourteen locked",
   "ok": true,
-  "detail": "Decision 1: Motor size and terminal voltage, locked in / Decision 2: Poles and air gap, reference, checks OK / Decision 3: Rotor diameter and length, reference, checks OK / Decision 4: Slots, reference, checks warning / Decision 5: Single or double layer, locked in, checks warning / Decision 6: Lap or wave, locked in / Decision 7: Simplex, duplex or triplex, locked in, checks OK / Decision 8: Turns per coil, locked in, checks warning / Decision 9: Armature wire gauge, locked in, checks OK / Decision 10: Commutator and brushes, reference, checks OK / Decision 11: Poles, field coil and field wire, locked in, checks warning / Decision 12: Frame steel and thickness, reference, checks OK / Decision 13: Shaft, bearings and fan, reference / Decision 14: Housing and fasteners, reference"
+  "detail": "Decision 1: Motor size and terminal voltage, locked in / Decision 2: Poles and air gap, locked in, checks OK / Decision 3: Rotor diameter and length, locked in, checks OK / Decision 4: Slots, locked in, checks warning / Decision 5: Single or double layer, locked in, checks warning / Decision 6: Lap or wave, locked in / Decision 7: Simplex, duplex or triplex, locked in, checks OK / Decision 8: Turns per coil, locked in, checks warning / Decision 9: Armature wire gauge, locked in, checks OK / Decision 10: Commutator and brushes, locked in, checks OK / Decision 11: Poles, field coil and field wire, locked in, checks warning / Decision 12: Frame steel and thickness, locked in, checks OK / Decision 13: Shaft, bearings and fan, locked in, checks OK / Decision 14: Housing and fasteners, locked in"
  },
  {
   "name": "stale results flagged after a design change",
@@ -180,7 +290,7 @@
   "detail": ""
  },
  {
-  "name": "locked decision 12 shows \"What this changes\"",
+  "name": "decision 12 shows \"What this changes\"",
   "ok": true,
   "detail": ""
  },
@@ -205,9 +315,9 @@
   "detail": ""
  },
  {
-  "name": "homework: no DRAFT label; tests and overload done; decision 7 (no-change prediction only) not counted",
+  "name": "homework: no DRAFT label; tests and overload done; decisions 3, 5 and 7 (no-change predictions only) not counted",
   "ok": true,
-  "detail": "First homework: a 5 hp, 240 V shunt motor of your own (Guided)Start from the reference motor. Work through the open decisions, predict before each result, and hand in the test certificate.○Lock every open decisionDecisions 5, 6, 7, 8, 9, 11, each locked (green or amber).Locked 0 of 6.○Predict before"
+  "detail": "Predicted in 10 of 13 (decisions 2, 4, 6, 8, 9, 10, 11, 12, 13, 14)."
  },
  {
   "name": "certificate open: the design app is hidden on screen",
@@ -222,7 +332,7 @@
  {
   "name": "certificate carries the homework, the answer and the predictions (not graded)",
   "ok": true,
-  "detail": "Homework — Team Test○ not doneLock every open decisionLocked 0 of 6.○ not donePredict before you lookPredicted in 5 of 6 (decisions 5, 6, 8, 9, 11).○ not doneMake the design your ownNo locked decision differs from the reference yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.✓ donePredict the weakest partPredicted and run.○ not doneExplain1 of 3 answered.1. Your trial sco"
+  "detail": "Homework — Team Test○ not doneLock every open decisionLocked 0 of 13.○ not donePredict before you lookPredicted in 10 of 13 (decisions 2, 4, 6, 8, 9, 10, 11, 12, 13, 14).○ not doneMake the design your ownNo locked decision differs from the reference yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.✓ donePredict the weakest partPredicted and run.○ not doneExplain1 of 3 answ"
  },
  {
   "name": "print shows only the certificate",
@@ -237,7 +347,7 @@
  {
   "name": "certificate for a red design names the failed gate and the decision",
   "ok": true,
-  "detail": "Trial score: no scoreGates failed:Parts fit (field coils, core depth, conductors in the slot): Conductors fit the slot (bare copper / slot area) 0.69 — fix in decision 9: Armature wire gaugeWeights, e"
+  "detail": "Trial score: no scoreGates failed:Parts fit (field coils, core depth, conductors in the slot, shaft and bearings, brushes): Conductors fit the slot (bare copper / slot area) 0.69 — fix in decision 9: "
  },
  {
   "name": "zoom125 title",
