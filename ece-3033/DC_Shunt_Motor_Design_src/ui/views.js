@@ -1065,6 +1065,20 @@ function subBody(id, D) {
   }
 }
 
+const SYMBOLS = Object.freeze([          // one symbols panel for every view (symbol, meaning, unit)
+  ['P', 'number of poles', '–'], ['S', 'number of slots', '–'], ['C', 'number of coils (= commutator bars)', '–'], ['a', 'parallel paths through the armature', '–'],
+  ['u', 'coil sides side by side in one layer of a slot', '–'], ['T_{c}', 'turns per coil', '–'], ['D', 'armature diameter', 'm'], ['L', 'armature core length', 'm'],
+  ['g', 'air gap', 'm'], ['d_{s}', 'slot depth', 'm'], ['d_{f}', 'field coil depth', 'm'], ['N_{F}', 'field turns per pole', '–'], ['n', 'speed', 'rpm'],
+  ['I_{A}', 'armature current', 'A'], ['Φ', 'flux per pole', 'Wb'], ['B', 'flux density', 'T'], ['F_{gt}', 'field MMF across gap and teeth', 'A-t'],
+  ['X', 'armature-reaction MMF at a pole tip', 'A-t'], ['e_{r}', 'reactance voltage of the coil being commutated', 'V'], ['I_{c}', 'current in one coil, I_{A}/a', 'A'],
+  ['L_{c}', 'inductance of one coil', 'H'], ['T_{comm}', 'time a brush shorts one coil', 's'], ['M', 'bending moment in the shaft', 'N·m']
+]);
+
+/** The symbols panel, folded. */
+function symbolsPanel() {
+  return more('Symbols used in these views', el('dl', { class: 'kv' }, SYMBOLS.map(([s, m, u]) => [el('dt', null, mt(s)), el('dd', null, m + (u === '–' ? '' : ', ' + u))])));
+}
+
 /** Assumed sizes in words (shown on screen wherever they are drawn). */
 function assumedWords() {
   return 'end-winding overhang ' + ASSUMED.endWindingOverhang_m * MM + ' mm, commutator ' + ASSUMED.commGap_m * MM + ' mm beyond the end winding, brush height ' + ASSUMED.brushHeight_m * MM +
@@ -1091,7 +1105,7 @@ function mount(after, before) {
     'P = ' + mv.D.d.P + ' poles, S = ' + mv.D.d.S + ' slots, C = ' + mv.D.w.C + ' coils, a = ' + mv.D.w.a + ' paths.';
   const parts = [nav, which, el('h3', { class: 'mvq' }, sv[2]), el('p', { class: 'lookfor' }, el('b', null, 'Look for: '), mt(sv[3])), mt(who),
     sv[0] === 'fit' ? null : controlsRow(ANIMATED.has(sv[0]) && !!mv.D.op),
-    mv.D.op ? null : el('p', { class: 'warnline' }, mv.D.err), subBody(sv[0], mv.D), el('p', null, instr)];
+    mv.D.op ? null : el('p', { class: 'warnline' }, mv.D.err), subBody(sv[0], mv.D), symbolsPanel(), el('p', null, instr)];
   requestAnimationFrame(() => { drawNow(); if (mv.playing && ANIMATED.has(mv.sub) && mv.D.op) setPlay(true); });
   return el('div', { class: 'mviews' }, parts);
 }
