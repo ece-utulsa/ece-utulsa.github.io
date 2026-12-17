@@ -24,14 +24,23 @@ const B_SCALE_CELL_MID = 0.5;          // each key block shows the colour at its
 const B_SCALE_LABELS_T = [0, 1, 2];    // T, labels on the colour key
 const RESULT_CACHE_MAX = 60;           // designs kept in the result cache
 const LOG_MAX = 200;                   // entries kept in each prediction log and in the undo history
-const CONTROL_RANGES = {               // Doug's ruling 16 Dec 2026: proposed ranges, marked as placeholders
-  T_c: [1, 6], armAWG: [12, 20], N_F: [1000, 4000, 100], fieldAWG: [22, 28]
+const CONTROL_RANGES = {               // [lo, hi, step]; proposed ranges, marked as placeholders on the data page
+  T_c: [1, 6], armAWG: [12, 20], N_F: [1000, 4000, 100], fieldAWG: [22, 28],       // Doug's ruling 16 Dec 2026
+  g_mm: [0.8, 4.0, 0.1],               // mm; above 2.0 mm is amber (Doug, 17 Dec 2026: "maybe even allow larger than nominal air gaps")
+  D_mm: [130, 190, 1], L_mm: [70, 125, 1], // mm; from the engine sweep (ruling 17 Dec 2026, open decisions 2 and 3); not from a source
+  S: [18, 72],                         // slots; wide enough for 9 slots per pole at 2 to 6 poles (v0.5.0 proposal)
+  w_s_mm: [4.0, 8.0, 0.1], d_s_mm: [12, 30, 0.5], // mm, slot width and depth (v0.5.0 proposal; the checks judge them)
+  u: [1, 4]                            // coil sides per layer in each slot (v0.5.0 proposal)
 };
-const OPEN_DECISIONS = [DEC.RATING, DEC.LAYERS, DEC.LAP_WAVE, DEC.PLEX, DEC.TURNS, DEC.ARM_WIRE, DEC.FIELD]; // Guided level [Brief §Defaults]
-const SLOT_CHOICES = [39, 38];         // S offered in decision 5 (ruling 16 Dec 2026)
+const POLE_CHOICES = [2, 4, 6];        // P offered (Doug, 17 Dec 2026: "picks the number of poles too")
+const OPEN_DECISIONS = [DEC.RATING, DEC.POLES_GAP, DEC.ROTOR, DEC.SLOTS, DEC.LAYERS, DEC.LAP_WAVE, DEC.PLEX, DEC.TURNS, DEC.ARM_WIRE, DEC.FIELD]; // Guided level, v0.5.0
+const FRAME_END_ALLOW_M = REFERENCE_DESIGN.L_fr - REFERENCE_DESIGN.L;  // m, frame length = L + this (the reference's 157 − 97 = 60 mm), v0.5.0 rule
+const POLE_BODY_TO_PITCH = REFERENCE_DESIGN.w_p / (Math.PI * REFERENCE_DESIGN.D / REFERENCE_DESIGN.P); // pole body width / pole pitch, held at the reference's value
+const MM_PER_M = 1000;                 // m → mm for the choices kept in mm
 const PLEX_NAMES = ['', 'simplex', 'duplex', 'triplex'];
 const PLEX_TRIPLEX = 3;                // m for a triplex winding
-const REFERENCE_CHOICE = Object.freeze({ N_layer: 2, S: 39, windingType: 'wave', plex: 1, T_c: 3, armAWG: 14, N_F: 2200, fieldAWG: 25 });
+const REFERENCE_CHOICE = Object.freeze({ P: 4, g_mm: 1.2, D_mm: 160, L_mm: 97, S: 39, w_s_mm: 5.4, d_s_mm: 20, N_layer: 2, u: 3,
+  windingType: 'wave', plex: 1, T_c: 3, armAWG: 14, N_F: 2200, fieldAWG: 25 });     // lengths in mm, so every choice is an exact menu value
 const AWG_AREA_DP = { arm: 3, field: 4 }; // mm² decimals shown for armature and field wire
 const RHO_DISPLAY_SCALE = 1e8;         // ρ shown as ×10⁻⁸ Ω·m
 const PHI_TO_MWB = 1e3;                // Wb to mWb
@@ -306,10 +315,17 @@ const state = {
 };
 const cache = new Map();
 
-/** Engine design object for a set of guided choices; everything else at the reference. */
+/**
+ * Engine design object for a set of guided choices; everything else at the reference, with the dependent-geometry
+ * rules of v0.5.0 (shown on the data page): brush arms = P; frame length = L + 60 mm; pole body width = the
+ * reference's share of the pole pitch, so ψ and the pole shape keep their proportions when P or D change.
+ */
 function designOf(ch) {
-  return withChanges({ N_layer: ch.N_layer, S: ch.S, windingType: ch.windingType, plex: ch.plex, T_c: ch.T_c,
-    A_w: awgArea(ch.armAWG), N_F: ch.N_F, A_fw: awgArea(ch.fieldAWG) });
+  const D = ch.D_mm / MM_PER_M, L = ch.L_mm / MM_PER_M;
+  return withChanges({ P: ch.P, g: ch.g_mm / MM_PER_M, D, L, S: ch.S, w_s: ch.w_s_mm / MM_PER_M, d_s: ch.d_s_mm / MM_PER_M,
+    N_layer: ch.N_layer, u: ch.u, windingType: ch.windingType, plex: ch.plex, T_c: ch.T_c,
+    A_w: awgArea(ch.armAWG), N_F: ch.N_F, A_fw: awgArea(ch.fieldAWG),
+    brushArms: ch.P, L_fr: L + FRAME_END_ALLOW_M, w_p: POLE_BODY_TO_PITCH * Math.PI * D / ch.P });
 }
 
 /** Solve a design at rated output (5 hp) and run its checks; cached by choice. */
@@ -425,11 +441,12 @@ function radios(name, legend, options, value, onPick) {
         onchange: () => onPick(o.value) }), ' ', o.label)));
 }
 
-/** Labelled select over a whole-number range. */
+/** Labelled select over a range [lo, hi, step]; values are rounded to the step's decimals so 0.1 mm steps stay exact. */
 function rangeSelect(id, label, range, value, fmt, onPick) {
   const [lo, hi, step] = range;
+  const st = step || 1, dec = (String(st).split('.')[1] || '').length, n = Math.round((hi - lo) / st);
   const opts = [];
-  for (let v = lo; v <= hi; v += (step || 1)) opts.push(el('option', { value: v, selected: v === value }, fmt(v)));
+  for (let i = 0; i <= n; i++) { const v = Number((lo + i * st).toFixed(dec)); opts.push(el('option', { value: v, selected: v === value }, fmt(v))); }
   return el('p', null, el('label', { for: id }, mt(label), ' '),
     el('select', { id, onchange: e => onPick(Number(e.target.value)) }, opts));
 }
@@ -445,10 +462,26 @@ function controlsFor(no) {
   const t = state.trial;
   const R = CONTROL_RANGES;
   switch (no) {
+    case DEC.POLES_GAP: return [
+      radios('poles', 'Poles P', POLE_CHOICES.map(p => ({ value: p, label: p + ' poles' + (p === REFERENCE_DESIGN.P ? ' (reference)' : '') })), t.P, v => setTrial({ P: v })),
+      rangeSelect('gap', 'Air gap g', R.g_mm, t.g_mm, v => mmIn(v / MM_PER_M, 1, DP.in), v => setTrial({ g_mm: v })),
+      el('p', { class: 'note' }, 'Brush arms follow the poles (one arm per pole). The pole body keeps the reference share of the pole pitch, so it widens at fewer poles. ' +
+        'Gaps above ' + mmIn(LIMITS.airGap[1], 1) + ' are allowed and shown amber: more field ampere-turns go into the gap, so the flux falls and the speed rises. Range ' +
+        fx(R.g_mm[0], 1) + ' to ' + fx(R.g_mm[1], 1) + ' mm is a placeholder (see the data page).')];
+    case DEC.ROTOR: return [
+      rangeSelect('dia', 'Rotor diameter D', R.D_mm, t.D_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ D_mm: v })),
+      rangeSelect('len', 'Core length L', R.L_mm, t.L_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ L_mm: v })),
+      el('p', { class: 'note' }, 'The stator bore is D + 2g. The frame is ' + mmIn(FRAME_END_ALLOW_M, 0) + ' longer than the core, as on the reference motor; the shaft bore, shaft, bearings and commutator stay at the reference sizes. ' +
+        'Ranges D ' + rangeText([R.D_mm[0], R.D_mm[1]], 'mm') + ' and L ' + rangeText([R.L_mm[0], R.L_mm[1]], 'mm') + ' are placeholders from a sweep of the model (see the data page).')];
+    case DEC.SLOTS: return [
+      rangeSelect('slots', 'Slots S', R.S, t.S, v => 'S = ' + v + ' (' + fx(v / t.P, 2) + ' per pole)', v => setTrial({ S: v })),
+      rangeSelect('ws', 'Slot width w_s', R.w_s_mm, t.w_s_mm, v => mmIn(v / MM_PER_M, 1, DP.in), v => setTrial({ w_s_mm: v })),
+      rangeSelect('ds', 'Slot depth d_s', R.d_s_mm, t.d_s_mm, v => mmIn(v / MM_PER_M, 1, DP.in), v => setTrial({ d_s_mm: v })),
+      el('p', { class: 'note' }, 'Whether a winding closes depends on S together with decisions 5 to 7; the checks say so in words. Ranges are placeholders (see the data page).')];
     case DEC.LAYERS: return [
       radios('layers', 'Layers', [{ value: 2, label: 'Double layer (normal)' }, { value: 1, label: 'Single layer' }], t.N_layer, v => setTrial({ N_layer: v })),
-      radios('slots', 'Slots S (decision 4 offers ' + SLOT_CHOICES.slice().sort().join(' or ') + ' here)', SLOT_CHOICES.map(s => ({ value: s, label: 'S = ' + s })), t.S, v => setTrial({ S: v })),
-      el('p', { class: 'note' }, 'Coil sides per layer u = ' + REFERENCE_DESIGN.u + ' stays at the reference value.')];
+      rangeSelect('u', 'Coil sides per layer in each slot u', R.u, t.u, v => String(v), v => setTrial({ u: v })),
+      el('p', { class: 'note' }, 'Slots S are chosen in decision 4. With u a multiple of 3, a simplex or duplex wave winding on 6 poles cannot close: (C ± m) must divide by P/2 = 3.')];
     case DEC.LAP_WAVE: return [radios('lapwave', 'Winding type', [{ value: 'wave', label: 'Wave' }, { value: 'lap', label: 'Lap' }], t.windingType, v => setTrial({ windingType: v }))];
     case DEC.PLEX: return [radios('plex', 'Plex m', [{ value: 1, label: 'Simplex (m = 1)' }, { value: 2, label: 'Duplex (m = 2)' },
       { value: PLEX_TRIPLEX, label: 'Triplex (m = ' + PLEX_TRIPLEX + '), uncommon' }], t.plex, v => setTrial({ plex: v }))];
@@ -480,6 +513,24 @@ function explainFor(no, r) {
   const nLine = op ? 'n = 60 a E_{A} / (P Z Φ) = 60 × ' + w.a + ' × ' + fx(op.E_A, 1) + ' V / (' + d.P + ' × ' + w.Z + ' × ' + fx(op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb) + ' mWb) = ' + fx(op.n, 0) + ' rpm'
     : 'n = 60 a E_{A} / (P Z Φ): this design does not run at ' + RATED_HP + ' hp';
   switch (no) {
+    case DEC.POLES_GAP: {
+      const m = op && op.mag;
+      return [el('p', null, 'More poles shorten the pole pitch and the flux path, but raise the frequency in the iron. A bigger gap needs more ampere-turns for the same flux: ' +
+        'with the same field coil on the same supply, the field current and the field copper loss do not change with the gap; the flux does, and the speed follows. ' +
+        'Field copper is saved only when you then use fewer turns or thinner field wire (decision 11).'),
+        eq('τ = π D / P = π × ' + mmIn(d.D, 0) + ' / ' + d.P + ' = ' + mmIn(r.gm.tau, 1)),
+        m ? eq('F_{gap} = B_{g} k_{c} g / μ_{0} = ' + fx(m.B_g, DP.T) + ' T × ' + fx(r.gm.k_c, DP.ratio) + ' × ' + mmIn(d.g, DP_SHOWN.mmHundredth, DP.in) + ' / μ_{0} = ' + fx(m.F_gap, 0) + ' A-t of ' + fx(op.NI, 0) + ' A-t per pole') : eq('F_{gap}: this design does not run at ' + RATED_HP + ' hp'),
+        op ? eq('f = P n / ' + RPM_TO_HZ_PER_POLE_PAIR + ' = ' + d.P + ' × ' + fx(op.n, 0) + ' / ' + RPM_TO_HZ_PER_POLE_PAIR + ' = ' + fx(armatureFrequency(d, op.n), DP.Hz) + ' Hz') : null, eq(nLine)];
+    }
+    case DEC.ROTOR: return [el('p', null, 'D²L sets how much torque the rotor can make at a given loading. A wide, short rotor runs faster at its surface; a narrow, long one is lighter on the commutator but longer in the frame.'),
+      eq('D²L = ' + fx(d.D, 3) + '² × ' + fx(d.L, 3) + ' = ' + fx(d.D * d.D * d.L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³'),
+      op ? eq('Surface speed v = π D n / ' + SECONDS_PER_MINUTE + ' = π × ' + fx(d.D, 3) + ' m × ' + fx(op.n, 0) + ' rpm / ' + SECONDS_PER_MINUTE + ' = ' + fx(op.v_rotor, DP.speed_mps) + ' m/s (' + fx(OVERSPEED_FACTOR * op.v_rotor, DP.speed_mps) + ' m/s at the overspeed test)') : null,
+      eq('Frame length = L + ' + mmIn(FRAME_END_ALLOW_M, 0) + ' = ' + mmIn(d.L_fr, 0)), eq(nLine)];
+    case DEC.SLOTS: return [el('p', null, 'More slots give more, thinner teeth; a wider or deeper slot holds more copper but leaves less iron for the flux.'),
+      eq('Slot pitch λ_{s} = π D / S = ' + mmIn(r.gm.lambda_s, DP_SHOWN.mmHundredth, DP.in)),
+      eq('Tooth width w_{t} = π(D − 4d_{s}/3)/S − w_{s} = ' + mmIn(r.gm.w_t, DP_SHOWN.mmHundredth, DP.in)),
+      eq('Slots per pole S/P = ' + d.S + '/' + d.P + ' = ' + fx(d.S / d.P, DP.ratio) + ' (at least ' + LIMITS.slotsPerPoleMin + ')'),
+      op ? eq('B_{t} = Φ / [(S/P) ψ w_{t} L_{i}] = ' + fx(op.mag.B_t, DP.T) + ' T') : null];
     case DEC.LAYERS: return [el('p', null, 'The layers and the slot count set the number of coils, which is also the number of commutator bars. Fewer bars means more volts between neighbouring bars.'),
       eq('C = (N_{layer}/2) S u = (' + d.N_layer + '/2) × ' + d.S + ' × ' + d.u + ' = ' + fx(w.C, 1)),
       eq('Volts per bar = V_{T} P / C = ' + fx(d.V_T, 0) + ' × ' + d.P + ' / ' + fx(w.C, 1) + ' = ' + fx(voltsPerBar(d, w, d.V_T), DP.vpb) + ' V')];
@@ -510,13 +561,10 @@ function explainFor(no, r) {
 function lockedValues(no) {
   const d = REFERENCE_DESIGN;
   const rows = {
-    [DEC.POLES_GAP]: [['Poles P', String(d.P)], ['Pole-arc ratio ψ', fx(d.psi, DP.ratio)], ['Air gap g', mmIn(d.g)]],
-    [DEC.ROTOR]: [['Diameter D', mmIn(d.D)], ['Core length L', mmIn(d.L)], ['Shaft bore', mmIn(d.D_bore)], ['Lamination steel', 'M-19, 29 gauge']],
-    [DEC.SLOTS]: [['Slot width w_s', mmIn(d.w_s)], ['Slot depth d_s', mmIn(d.d_s)], ['Slots S', 'chosen in decision 5 (' + SLOT_CHOICES.slice().sort().join(' or ') + ')']],
-    [DEC.BRUSHES]: [['Commutator diameter', mmIn(d.D_comm)], ['Commutator length', mmIn(d.L_comm)], ['Brush arms', String(d.brushArms) + ', one brush per arm'],
+    [DEC.BRUSHES]: [['Commutator diameter', mmIn(d.D_comm)], ['Commutator length', mmIn(d.L_comm)], ['Brush arms', 'one per pole (P), one brush per arm'],
       ['Brush thickness along the commutator', mmIn(d.t_brush)], ['Brush length along the axis', mmIn(d.w_brush)], ['Brush friction μ', fx(d.mu_brush, DP.ratio)],
       ['Spring pressure', fx(d.p_spring / PA_PER_KPA, 0) + ' kPa'], ['Total brush drop V_BD', fx(d.V_BD, 1) + ' V']],
-    [DEC.FRAME]: [['Frame thickness t_y', mmIn(d.t_y)], ['Frame length', mmIn(d.L_fr)], ['Frame steel', '1020 steel']],
+    [DEC.FRAME]: [['Frame thickness t_y', mmIn(d.t_y)], ['Frame length', 'core length L + ' + mmIn(FRAME_END_ALLOW_M, 0)], ['Frame steel', '1020 steel']],
     [DEC.SHAFT]: [['Bearing bore', mmIn(d.d_b)], ['Total bearing load F_b', fx(d.F_b, 0) + ' N'], ['Shaft mean diameter', mmIn(d.d_shaft)],
       ['Shaft length', mmIn(d.L_shaft)], ['Bearing span', mmIn(d.bearingSpan)], ['Fan airflow', fx(d.Q_fan, DP_SHOWN.flow) + ' m³/s'], ['Fan pressure, efficiency', fx(d.dp_fan, 0) + ' Pa, ' + fx(d.eta_fan * PER_CENT, 0) + ' %']],
     [DEC.HOUSING]: [['Housing', 'Drip-proof only; fit check only (data gap)'], ['Frame size', 'shown in Stage 1 of the tests (provisional, not judged)'], ['Fasteners', 'Not modelled in this release']]
@@ -1700,7 +1748,7 @@ function failureBlock(t) {
 
 /** Part of the cross section a check belongs to. */
 function partOfCheck(id) {
-  return { armRise: 'armature', fieldRise: 'field', coilFit: 'field', coilNeighbour: 'field', rotorSpeed: 'rotor', coreDepth: 'rotor', slotFill: 'armature' }[id] || null;
+  return { armRise: 'armature', fieldRise: 'field', coilFit: 'field', coilNeighbour: 'field', coilAxial: 'field', rotorSpeed: 'rotor', coreDepth: 'rotor', slotFill: 'armature' }[id] || null;
 }
 
 /** Failure list with jump buttons and the cross section showing the failed parts. */
@@ -1835,7 +1883,7 @@ function whatChanges(no) {
 // ── END LESSON LAYER: WHAT THIS CHANGES ──────────────────────────────────────────────────────────
 
 // ── LESSON LAYER: PREDICTION LOG ─────────────────────────────────────────────────────────────────
-const CHOICE_LABEL = { N_layer: 'layers', S: 'S', windingType: 'winding', plex: 'plex m', T_c: 'T_c', armAWG: 'armature AWG', N_F: 'N_F', fieldAWG: 'field AWG' };
+const CHOICE_LABEL = { P: 'poles P', g_mm: 'gap g (mm)', D_mm: 'D (mm)', L_mm: 'L (mm)', w_s_mm: 'w_s (mm)', d_s_mm: 'd_s (mm)', u: 'u', N_layer: 'layers', S: 'S', windingType: 'winding', plex: 'plex m', T_c: 'T_c', armAWG: 'armature AWG', N_F: 'N_F', fieldAWG: 'field AWG' };
 const NO_CHANGE = 'no change';
 const MOVE_WORD = { up: 'up', down: 'down', same: 'about the same', cannot: 'did not run at 5 hp' };
 const predLog = [];          // decision predictions: {no, change, predicted, actual}, the last LOG_MAX kept
@@ -1975,7 +2023,7 @@ const HW_QUESTIONS = [
   { id: 'q3', text: () => 'Does your motor\'s speed rise or fall between ' + RATED_PERCENT + ' % and ' + STABILITY_TOP_PERCENT + ' % load? What makes the speed of a shunt motor rise with load, and how do manufacturers prevent it?' }
 ];
 const hw = { name: '', answers: { q1: '', q2: '', q3: '' } };
-const DECISION_KEYS = { [DEC.LAYERS]: ['N_layer', 'S'], [DEC.LAP_WAVE]: ['windingType'], [DEC.PLEX]: ['plex'], [DEC.TURNS]: ['T_c'], [DEC.ARM_WIRE]: ['armAWG'], [DEC.FIELD]: ['N_F', 'fieldAWG'] }; // choice keys each open decision sets
+const DECISION_KEYS = { [DEC.POLES_GAP]: ['P', 'g_mm'], [DEC.ROTOR]: ['D_mm', 'L_mm'], [DEC.SLOTS]: ['S', 'w_s_mm', 'd_s_mm'], [DEC.LAYERS]: ['N_layer', 'u'], [DEC.LAP_WAVE]: ['windingType'], [DEC.PLEX]: ['plex'], [DEC.TURNS]: ['T_c'], [DEC.ARM_WIRE]: ['armAWG'], [DEC.FIELD]: ['N_F', 'fieldAWG'] }; // choice keys each open decision sets
 const HW_DECISIONS = OPEN_DECISIONS.filter(n => n !== DEC.RATING);   // the open decisions the homework counts
 
 /** Status of each homework task for the locked design. */
@@ -2085,6 +2133,13 @@ function renderDataPage() {
       ['Armature wire offered', 'AWG ' + rangeText(CONTROL_RANGES.armAWG), ph],
       ['Field turns per pole N_{F} offered', rangeText(CONTROL_RANGES.N_F) + ' in steps of ' + CONTROL_RANGES.N_F[2], ph],
       ['Field wire offered', 'AWG ' + rangeText(CONTROL_RANGES.fieldAWG), ph],
+      ['Air gap g offered', rangeText(CONTROL_RANGES.g_mm, 'mm', 1, 1) + '; amber above ' + mmIn(LIMITS.airGap[1], 1), 'placeholder range (Doug, 17 Dec 2026: "maybe"; upper value proposed, not from a source)'],
+      ['Rotor diameter D and core length L offered', 'D ' + rangeText(CONTROL_RANGES.D_mm, 'mm') + ', L ' + rangeText(CONTROL_RANGES.L_mm, 'mm'), 'placeholder ranges from a sweep of the model (ruling 17 Dec 2026)'],
+      ['Slots S, slot width and depth offered', 'S ' + rangeText(CONTROL_RANGES.S) + ', w_{s} ' + rangeText(CONTROL_RANGES.w_s_mm, 'mm', 1, 1) + ', d_{s} ' + rangeText(CONTROL_RANGES.d_s_mm, 'mm', 1, 1), 'placeholder ranges (v0.5.0)'],
+      ['Coil sides per layer u offered', rangeText(CONTROL_RANGES.u), 'placeholder range (v0.5.0)'],
+      ['Frame length', 'core length L + ' + mmIn(FRAME_END_ALLOW_M, 0) + ' (the reference motor\u2019s ' + mmIn(REFERENCE_DESIGN.L_fr, 0) + ' − ' + mmIn(REFERENCE_DESIGN.L, 0) + ')', 'rule assumed in v0.5.0, not in the design reference'],
+      ['Pole body width w_{p}', fx(POLE_BODY_TO_PITCH * PER_CENT, 1) + ' % of the pole pitch τ (the reference motor\u2019s ' + mmIn(REFERENCE_DESIGN.w_p, 0) + ' at τ = ' + mmIn(Math.PI * REFERENCE_DESIGN.D / REFERENCE_DESIGN.P, 1) + ')', 'rule assumed in v0.5.0, not in the design reference'],
+      ['Brush arms', 'one per pole (P)', 'rule assumed in v0.5.0 (lap needs P arms; wave could run with 2)'],
       ['Prediction "about the same"', 'speed within ±' + fx(PREDICT_SAME_BAND * PER_CENT, 0) + ' %', 'placeholder'],
       ['Score weights and end points', 'as in the brief; reference motor ' + refScoreText(), 'proposals; shown as a trial score'],
       ['Relative material prices per kg', 'laminations and poles ' + MATERIAL_PRICE.laminations + ', frame and shaft ' + MATERIAL_PRICE.frame + ', copper ' + MATERIAL_PRICE.copper, 'placeholders (not market data)'],
@@ -2117,7 +2172,7 @@ function renderDataPage() {
       ['Pole height h_{p}', mmIn(R.h_p, 0) + ' total, including the ' + mmIn(R.t_shoe, 0) + ' shoe'],
       ['Total bearing load F_{b}', fx(R.F_b, 0) + ' N, fixed'],
       ['Insulation class', 'Class ' + R.insulationClass + ' (' + ins.totalC + ' °C total)'],
-      ['Slots in the Guided level', 'S = ' + SLOT_CHOICES.slice().sort().join(' or ') + ', offered in decision ' + DEC.LAYERS],
+      ['Decisions open at the Guided level', OPEN_DECISIONS.join(', ') + ' (v0.5.0: poles, gap, D, L and slots open; Doug, 17 Dec 2026)'],
       ['Longitudinal section', 'left out until its dimensions are stated'],
       ['Red designs', 'may be kept unlocked and fixed in another decision; no decision, decision 1 included, locks while a check is red'],
       ['Score gates', 'every red check is a gate, slot fill, brush coverage and bar pitch included; the score, the certificate score and the homework tick wait until all pass; a failed gate is named with its decision' + J],

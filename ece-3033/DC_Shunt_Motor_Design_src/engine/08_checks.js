@@ -77,14 +77,15 @@ function mmInRange(r, dp) {
 
 // ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
-/** Field-coil fit [Brief §Fit check]: spare (m) between the coil's outer corner and the frame bore, and the neighbour check. */
+/** Field-coil fit [Brief §Fit check]: spare (m) between the coil's outer corner and the frame bore, the neighbour check, and the coil's axial length (m). */
 function fieldCoilFit(d, gm, fc) {
   const R_fi = gm.D_o / 2 - d.t_y;                                        // frame inside radius
   const x = d.w_p / 2 + fc.d_f;
   const base = d.D / 2 + d.g + d.t_shoe;                                  // coil inner face, along the pole axis
   const spare = (x < R_fi ? Math.sqrt(R_fi * R_fi - x * x) : -Infinity) - base - d.h_f;
   const neighbourLimit = base * Math.tan(Math.PI / d.P);
-  return { R_fi, x, base, spare, neighbourLimit, neighboursClear: x < neighbourLimit };
+  const axialLength = d.L + 2 * fc.d_f;                                   // the coil wraps the pole body, which is as long as the core
+  return { R_fi, x, base, spare, neighbourLimit, neighboursClear: x < neighbourLimit, axialLength };
 }
 
 /** Coil span in slots: the whole number nearest S/P; on a tie a single-layer winding takes the odd one. */
@@ -143,6 +144,8 @@ function designChecks(d, op, solveError) {
   add('slotFill', 'Conductors fit the slot (bare copper / slot area)', DEC.ARM_WIRE, 'physical', fill <= LIMITS.slotFillMax, fx(fill, DP.ratio), '≤ ' + fx(LIMITS.slotFillMax, DP.ratio), 'starting value (gate, ruling 17 Dec 2026)');
   add('coilFit', 'Field coil clears the frame bore', DEC.FIELD, 'physical', fit.spare >= 0, Number.isFinite(fit.spare) ? mmIn(fit.spare) + ' to spare' : 'coil wider than the frame', 'not negative', 'Brief, fit check (gate)');
   add('coilNeighbour', 'Neighbouring field coils clear', DEC.FIELD, 'physical', fit.neighboursClear, mmIn(fit.x), '< ' + mmIn(fit.neighbourLimit), 'Brief, fit check (gate)');
+  add('coilAxial', 'Field coil fits the frame length (L + 2 d_{f})', DEC.FIELD, 'physical', fit.axialLength <= d.L_fr, mmIn(fit.axialLength), '≤ frame length ' + mmIn(d.L_fr),
+    'axial fit check added in v0.5.0 (briefing V5-09; gate)');
   add('coreDepth', 'Core depth h_c is positive', DEC.ROTOR, 'physical', gm.h_c > 0, mmIn(gm.h_c), 'greater than zero', 'Brief, fit check (gate)');
   add('ratedOutput', 'Motor reaches rated output (5 hp)', w.closes ? DEC.TURNS : DEC.PLEX, 'physical', !!op,
     op ? fx(op.P_out / W_PER_HP, DP.hp) + ' hp' : String(solveError || 'not solved'), fx(d.P_rated_W / W_PER_HP, 0) + ' hp', 'Brief, gates');
@@ -188,6 +191,9 @@ function designChecks(d, op, solveError) {
       fx(rise, DP.temp) + ' °C rise; hot spot ' + fx(hot, DP.temp) + ' °C', '≤ ' + ins.riseC + ' °C rise; hot spot ≤ ' + ins.totalC + ' °C',
       'Brief, insulation class (gate)');
   }
+  add('tipReversed', 'Armature reaction within the model: X below F_{gt}', DEC.POLES_GAP, 'practice', !m.tipReversed,
+    'X ' + fx(m.X, 0) + ' A-t, F_{gt} ' + fx(m.F_gt, 0) + ' A-t' + (m.tipReversed ? ': the flux at one pole tip reverses, outside the linear armature-reaction model; treat speed and flux as rough' : ''),
+    'X < F_{gt}', 'Brief, armature reaction (model validity)');
   add('airGap', 'Air gap g', DEC.POLES_GAP, 'practice', d.g >= LIMITS.airGap[0] && d.g <= LIMITS.airGap[1], mmIn(d.g), mmInRange(LIMITS.airGap, 1), 'starting value');
   return { checks: out, fit, w, gm, fc, extra: { Bav, ac, armAT, ratio, Jf, barPitch: bp, voltsPerBar: vpb, fill, f } };
 }
