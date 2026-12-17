@@ -1,4 +1,6 @@
-/* TOC (this file): REFERENCE MOTOR — 5 hp, 240 V, 1750 rpm inputs, each traced to the brief.
+/* TOC (this file): REFERENCE MOTOR
+ *   CONSTANTS — values confirmed by Doug, the reference design (5 hp, 240 V, 1750 rpm), each traced to the brief
+ *   FUNCTIONS — withChanges
  * [Brief §Reference motor and check values, Inputs; §Friction and windage; §Losses]
  * SI units. CONFIRMED_BY_DOUG marks a value the brief does not state that Doug confirmed on 16 Dec 2026.
  */
@@ -26,7 +28,8 @@ const REFERENCE_DESIGN = Object.freeze({
   N_layer: 2, windingType: 'wave', plex: 1, u: 3, T_c: 3, A_w: awgArea(14),
   // Commutator: 120 mm diameter, 45 mm long, 75 mm bore
   D_comm: 0.120, L_comm: 0.045, D_comm_bore: 0.075,
-  // Brushes: 4 arms, 8 mm (thickness, along the commutator) by 12.5 mm, μ = 0.18, 20 kPa, 2.0 V drop
+  // Brushes: 4 arms; 8 mm thick along the commutator circumference by 12.5 mm along the axis (ruling 17 Dec 2026, J4);
+  // μ = 0.18, 20 kPa, 2.0 V drop
   brushArms: 4, t_brush: 8e-3, w_brush: 12.5e-3, mu_brush: 0.18, p_spring: 20e3, V_BD: 2.0,
   // Poles: body 45 mm wide, total height 56 mm including an 8 mm shoe; leakage σ = 1.15
   // h_p = 56 mm total height, used as the pole path length and in D_o (confirmed by Doug, 16 Dec 2026)

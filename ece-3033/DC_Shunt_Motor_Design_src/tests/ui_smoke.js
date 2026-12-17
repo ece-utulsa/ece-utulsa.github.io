@@ -1,4 +1,4 @@
-/* UI smoke test (developer test, not acceptance) for DC_Shunt_Motor_Design_v0.4.1.html.
+/* UI smoke test (developer test, not acceptance) for DC_Shunt_Motor_Design_v0.4.2.html.
  * Usage: node tests/ui_smoke.js <out-dir>
  * Loads the built page in Chromium, fails on any console error or CSP violation, drives the
  * guided decisions, checks a few results against the engine's one-change table, opens every view
@@ -9,7 +9,7 @@ const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
 
-const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.4.1.html');
+const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.4.2.html');
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
 const results = [];
 
@@ -49,7 +49,7 @@ async function overlaps(page) {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(vp.name + ': ' + m.text()); });
     page.on('pageerror', e => errors.push(vp.name + ': ' + e.message));
     await page.goto('file://' + FILE);
-    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation v0.4.1');
+    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation v0.4.2');
     check(vp.name + ' no window test hooks', await page.evaluate(() => Object.keys(window).filter(k => k.startsWith('__')).length === 0));
     const n0 = await speed(page);
     check(vp.name + ' reference speed 1757 rpm', Math.abs(n0 - 1757) <= 1, n0 + ' rpm');
@@ -199,6 +199,18 @@ async function overlaps(page) {
     await page.waitForTimeout(300);
     check('bench with 400 Ω in the field: 2633 rpm', Math.abs(await meterSpeed() - 2633) / 2633 < 0.01, String(await meterSpeed()));
     await page.locator('#kRadd').fill('0'); await page.locator('#kRadd').dispatchEvent('change');
+    await page.locator('#kVt').focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(200);
+    check('bench: keyboard keeps focus on the slider and steps it (240 → 246 V)', await page.evaluate(() => document.activeElement && document.activeElement.id === 'kVt') &&
+      (await page.locator('#kVtOut').textContent()).includes('246'), await page.locator('#kVtOut').textContent());
+    const box = await page.locator('#kLoad').boundingBox();
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2); await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2, { steps: 5 }); await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2, { steps: 5 });
+    await page.mouse.up(); await page.waitForTimeout(200);
+    const dragged = Number((await page.locator('#kLoadOut').textContent()).replace(/[^\d]/g, ''));
+    check('bench: a mouse drag moves the load slider past the first step', dragged >= 100, dragged + ' %');
+    await page.locator('#kVt').fill('240'); await page.locator('#kVt').dispatchEvent('change');
     await page.locator('#kLoad').fill('150'); await page.locator('#kLoad').dispatchEvent('change');
     await page.getByRole('button', { name: 'Efficiency', exact: true }).click();
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_bench.png') });
@@ -208,16 +220,21 @@ async function overlaps(page) {
     const fl = await page.locator('#viewBody').textContent();
     check('power flow: armature copper about 158.7 W (brief) and the balance closes', /Armature copper: 158\.[5-9] W/.test(fl) && /Losses ([\d,.]+) W \+ output ([\d,.]+) W = ([\d,.]+) W; input \3 W/.test(fl), (fl.match(/Losses.*?Efficiency/) || [''])[0]);
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_flow.png') });
+    // v0.4.2: chart text size at this width
+    await page.getByRole('tab', { name: 'Tests and score' }).click();
+    const minFont = await page.evaluate(() => Math.min(...[...document.querySelectorAll('#viewBody svg text')].map(t => parseFloat(getComputedStyle(t).fontSize) * (t.closest('svg').getBoundingClientRect().width / t.closest('svg').viewBox.baseVal.width))));
+    check('tests view: chart text at least 11 px', minFont >= 11, minFont.toFixed(1) + ' px');
     // Phase 4: lesson layer
     await openDecision(page, 11);
     check('decision 11 shows "What this changes"', (await page.locator('#decision .whatchanges').textContent()).includes('Wire gauge sets the field ampere-turns'));
     await openDecision(page, 12);
     check('locked decision 12 shows "What this changes"', (await page.locator('#decision .whatchanges').textContent()).includes('part of the magnetic circuit'));
     await page.getByRole('tab', { name: 'Lessons' }).click();
+    await page.locator('#viewBody .lessons table').waitFor({ timeout: 20000 });
     const les = await page.locator('#viewBody').textContent();
     const m24 = les.match(/Field wire AWG 25 → 24([\d,]+) \(printed 1,667\)/);
     check('lessons: one-change row AWG 24 within 1 % of the printed 1667 rpm', m24 && Math.abs(Number(m24[1].replace(/,/g, '')) - 1667) / 1667 < 0.01, m24 ? m24[1] : les.slice(0, 200));
-    check('lessons: armature-reaction chart and series winding text', (await page.locator('#viewBody svg.chart').count()) === 1 && les.includes('stabilized shunt motors'));
+    check('lessons: armature-reaction chart and series winding text', (await page.locator('#viewBody .chartwrap svg.fig').count()) === 1 && les.includes('stabilized shunt motors'));
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_lessons.png') });
     await page.locator('tr', { hasText: 'Field turns 2,200 → 3,000' }).getByRole('button').click();
     check('Try takes the student to decision 11 with N_F 3,000, asking for a prediction', (await page.locator('#decision h2').textContent()).includes('Decision 11') &&
@@ -244,6 +261,22 @@ async function overlaps(page) {
     await page.screenshot({ path: path.join(OUT, 'certificate_print.png'), fullPage: true });
     check('print shows only the certificate', await page.evaluate(() => getComputedStyle(document.getElementById('app')).display === 'none' && getComputedStyle(document.querySelector('header .actions')).display === 'none'));
     await page.emulateMedia({ media: 'screen' });
+    await page.getByRole('button', { name: 'Back to the design' }).click();
+    // v0.4.2: a kept red design (slot fill) earns no score and the certificate names the gate and decision
+    await page.getByRole('button', { name: 'Start again from the reference motor' }).click();
+    await page.getByRole('button', { name: 'Lock and go on' }).click();
+    await openDecision(page, 8);
+    await page.locator('#tc').selectOption('6');
+    await page.getByRole('button', { name: 'Speed goes down' }).click();
+    await page.getByRole('button', { name: 'Keep this change and go to decision 9' }).click();
+    await page.getByRole('tab', { name: 'Tests and score' }).click();
+    await page.getByRole('button', { name: /^Run the tests/ }).click();
+    await page.getByRole('heading', { name: /^Trial score/ }).waitFor({ timeout: 20000 });
+    check('red slot fill: no score, gate names decision 9', (await page.getByRole('heading', { name: /^Trial score/ }).textContent()).includes('no score') &&
+      (await page.locator('.gates').textContent()).includes('decision 9'));
+    await page.getByRole('button', { name: 'Test certificate' }).first().click();
+    const cert2 = await page.locator('#certPage').textContent();
+    check('certificate for a red design names the failed gate and the decision', cert2.includes('Gates failed') && cert2.includes('Conductors fit the slot') && cert2.includes('decision 9'), cert2.slice(cert2.indexOf('Trial score'), cert2.indexOf('Trial score') + 200));
     await page.getByRole('button', { name: 'Back to the design' }).click();
     await page.close();
   }

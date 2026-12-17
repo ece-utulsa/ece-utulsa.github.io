@@ -1,13 +1,25 @@
-/* DC Shunt Motor Design Simulation — calculation engine v0.1.0 (Phase 1)
+/* DC Shunt Motor Design Simulation — calculation engine (the version is in the page header).
  * Owner: Douglas Jussaume, University of Tulsa ECE. Author: Claude Code.
  * Source of every equation and value: "DC Shunt Motor Design Simulation: Design Reference
  * and Build Brief" (.md, 16 Dec 2026), cited below as [Brief §section].
  *
- * TOC (this file): MATERIAL DATA — physical constants, B–H curves, copper, densities, core-loss law.
+ * TOC (this file): MATERIAL DATA
+ *   CONSTANTS — unit conversions, physical constants, copper, densities, core-loss law, AWG definition
+ *   INSULATION CLASSES — rise and total temperature limits
+ *   B–H CURVES — tabulated curves of the four steels
+ *   FUNCTIONS — hFromB, rhoCopper, circleArea, awgArea
  * Units: SI throughout (m, m², T, Wb, A/m, A, V, W, kg, °C). Speeds in rpm where named *_rpm.
  */
 
 /* ═══ CONSTANTS ═══ */
+const M_TO_MM = 1e3;                        // mm per m (display)
+const MM_PER_IN = 25.4;                     // mm per inch (display: inches beside mm)
+const M2_TO_MM2 = 1e6;                      // mm² per m² (display)
+const PA_PER_KPA = 1e3;                     // Pa per kPa (display)
+const PER_CENT = 100;                       // percent per unit fraction
+const SECONDS_PER_MINUTE = 60;              // s/min, for rpm ↔ rev/s
+const BISECT_MID = 0.5;                     // midpoint of a bisection bracket
+const CIRCLE_AREA_FACTOR = Math.PI / 4;     // area = (π/4) d²
 const MU0 = 4e-7 * Math.PI;                 // permeability of free space, H/m
 
 const RHO_CU_20C = 1.724e-8;                // copper resistivity at 20 °C, Ω·m [Brief §Winding and induced voltage]
@@ -31,10 +43,12 @@ const AWG_AREA_M2 = {
   14: 2.08e-6,                              // "AWG 14 copper (2.08 mm²)" [Brief §Reference motor, Inputs]
   25: 0.1624e-6                             // "AWG 25 (0.1624 mm²)" [same]
 };
+const AWG_REF_GAUGE = 36;                   // the AWG definition is anchored at gauge 36
 const AWG_D36_M = 0.127e-3;                 // AWG 36 diameter, m (AWG definition)
 const AWG_RATIO = 92;                       // diameter ratio from AWG 36 to AWG 0000 over 39 steps
 const AWG_STEPS = 39;
 const AWG_MIN = 0, AWG_MAX = 40;            // gauges accepted
+const B_FLAG_DP = 3;                        // decimals of B in the "above data" flag
 
 /* ═══ INSULATION CLASSES ═══ */
 /* [Brief §Conductors, insulation and structural materials]: total temperature, and winding rise by
@@ -92,9 +106,9 @@ function hFromB(curveName, B, flags) {
     const t = (b - c.B[i - 1]) / (c.B[i] - c.B[i - 1]);
     return s * (c.H[i - 1] + t * (c.H[i] - c.H[i - 1]));
   }
-  // Beyond the data: the brief gives the air slope for M-19 only. For other curves the
-  // rule is not stated; the air slope is used and the result is flagged, never silently.
-  if (c.aboveTop !== 'airSlope' && flags) flags.add('B above data on ' + curveName + ' (' + b.toFixed(3) + ' T > ' + c.B[n - 1] + ' T); air-slope extrapolation, rule not stated in brief');
+  // Beyond the data: slope of air above the top data point, for every material (ruling 16 Dec 2026).
+  // The result is always flagged so the student sees it (never silently), M-19 included.
+  if (flags) flags.add('B above data on ' + curveName + ' (' + b.toFixed(B_FLAG_DP) + ' T > ' + c.B[n - 1] + ' T); slope of air above the data');
   return s * (c.H[n - 1] + (b - c.B[n - 1]) / MU0);
 }
 
@@ -103,10 +117,13 @@ function rhoCopper(T_C) {
   return RHO_CU_20C * (CU_TEMP_CONST_C + T_C) / (CU_TEMP_CONST_C + CU_TEMP_REF_C);
 }
 
+/** Area (m²) of a circle of diameter dia (m). */
+function circleArea(dia) { return CIRCLE_AREA_FACTOR * dia * dia; }
+
 /** Bare conductor area (m²) for AWG gauge n: the brief's value if stated, else the AWG definition. */
 function awgArea(gauge) {
   if (AWG_AREA_M2[gauge] !== undefined) return AWG_AREA_M2[gauge];
   if (!Number.isInteger(gauge) || gauge < AWG_MIN || gauge > AWG_MAX) throw new Error('AWG gauge must be a whole number from 0 to 40');
-  const dia = AWG_D36_M * Math.pow(AWG_RATIO, (36 - gauge) / AWG_STEPS);
-  return Math.PI / 4 * dia * dia;
+  const dia = AWG_D36_M * Math.pow(AWG_RATIO, (AWG_REF_GAUGE - gauge) / AWG_STEPS);
+  return circleArea(dia);
 }

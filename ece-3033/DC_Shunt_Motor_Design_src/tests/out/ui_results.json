@@ -97,7 +97,7 @@
  {
   "name": "decision 12 shows reference values",
   "ok": true,
-  "detail": "Decision 12: Frame steel and thicknessTrade-off: Weight against saturation. Live check: Frame flux density on the B–H curve.Locked at the reference values in the Guided level.What this changesThe frame is part of the magnetic circuit.A thinner frame saves weight but saturates: the flux falls and the speed rises.Frame thickness ty18.0 mm (0.709 in)Frame length157.0 mm (6.181 in)Frame steel1020 steelLive checks for this decision Frame flux density By: 1.13 T (1.1 to 1.4 T)"
+  "detail": "Decision 12: Frame steel and thicknessTrade-off: Weight against saturation. Live check: Frame flux density on the B–H curve.Locked at the reference values in the Guided level.What this changesThe frame is part of the magnetic circuit.A thinner frame saves weight but saturates: the flux falls and the speed rises.Frame thickness ty18.0 mm (0.709 in)Frame length157.0 mm (6.181 in)Frame steel1020 steelLive checks for this decision✓ Frame flux density By: 1.13 T (1.1 to 1.4 T)"
  },
  {
   "name": "data page lists placeholders",
@@ -155,9 +155,24 @@
   "detail": "2633"
  },
  {
+  "name": "bench: keyboard keeps focus on the slider and steps it (240 → 246 V)",
+  "ok": true,
+  "detail": "246 V"
+ },
+ {
+  "name": "bench: a mouse drag moves the load slider past the first step",
+  "ok": true,
+  "detail": "115 %"
+ },
+ {
   "name": "power flow: armature copper about 158.7 W (brief) and the balance closes",
   "ok": true,
-  "detail": "Losses of a few watts are thinner than a line; their values are in the labels and the list.Click a bandShunt field: 140.8 WArmature copper: 158.8 WBrush contact: 33.6 WCore: 35.0 WBearings: 4.3 WWindage, rotor and fan: 15.0 WBrush friction: 15.9 WStray load: 36.5 WShaft output: 3,730.0 WArmature copperP = IA² RA = 16.79² × 0.563 Ω = 158.8 WLosses 439.8 W + output 3,730.0 W = 4,169.8 W; input 4,169.8 W. Efficiency"
+  "detail": "Losses are numbered as in the list; losses of a few watts are thinner than a line, and their values are in the list.Click a band1Field coil: 140.8 W2Field rheostat: 0.0 W3Armature copper: 158.8 W4Brush contact: 33.6 W5Core: 35.0 W6Bearings: 4.3 W7Windage, rotor and fan: 15.0 W8Brush friction: 15.9 W9Stray load: 36.5 WShaft output: 3,730.0 WArmature copperP = IA² RA = 16.79² × 0.563 Ω = 158.8 WLosses 439.8 W + output 3,730.0 W = 4,169.8 W; input 4,169.8 W. Efficiency"
+ },
+ {
+  "name": "tests view: chart text at least 11 px",
+  "ok": true,
+  "detail": "12.0 px"
  },
  {
   "name": "decision 11 shows \"What this changes\"",
@@ -192,7 +207,7 @@
  {
   "name": "homework: no DRAFT label; tests and overload done; decision 7 (no-change prediction only) not counted",
   "ok": true,
-  "detail": "First homework: a 5 hp, 240 V shunt motor of your own (Guided)Start from the reference motor. Work through the open decisions, predict before each result, and hand in the test certificate.○Lock every open decisionDecisions 5 to 9 and 11, each locked (green or amber).Locked 0 of 6.○Predict before you"
+  "detail": "First homework: a 5 hp, 240 V shunt motor of your own (Guided)Start from the reference motor. Work through the open decisions, predict before each result, and hand in the test certificate.○Lock every open decisionDecisions 5, 6, 7, 8, 9, 11, each locked (green or amber).Locked 0 of 6.○Predict before"
  },
  {
   "name": "certificate open: the design app is hidden on screen",
@@ -213,6 +228,16 @@
   "name": "print shows only the certificate",
   "ok": true,
   "detail": ""
+ },
+ {
+  "name": "red slot fill: no score, gate names decision 9",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "certificate for a red design names the failed gate and the decision",
+  "ok": true,
+  "detail": "Trial score: no scoreGates failed:Parts fit (field coils, core depth, conductors in the slot): Conductors fit the slot (bare copper / slot area) 0.69 — fix in decision 9: Armature wire gaugeWeights, e"
  },
  {
   "name": "zoom125 title",

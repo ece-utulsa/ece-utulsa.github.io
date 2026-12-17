@@ -182,3 +182,19 @@
 | Stage 3, heat run | Armature time constant | 14 min | 13.919 min | -0.58 | PASS |  | Brief: about 14 min; copper 385, steel 460 J/(kg·°C) (Doug, 16 Dec 2026) |
 | Stage 3, heat run | Field-coil time constant | 11 min | 11.368 min | +3.35 | PASS | Over 1 %, but rounds to the printed 11 | Brief: about 11 min |
 | Stage 3, speed stability | Speed rises above full load | rises | rises | — | PASS |  |  |
+
+### F. Score gates (developer, v0.4.2)
+
+| Case | Quantity | Reference | Computed | Error % | Result | Rounding rule | Note |
+|---|---|---|---|---|---|---|---|
+| T_c 6, AWG 14 (slot fill 0.69) | No score | null | null | — | PASS |  |  |
+| T_c 6, AWG 14 (slot fill 0.69) | Failed gate names check slotFill and decision 9 | true | true | — | PASS |  |  |
+| triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars) | No score | null | null | — | PASS |  |  |
+| triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars) | Failed gate names check brushBars and decision 7 | true | true | — | PASS |  |  |
+| duplex wave, S 39 (winding does not close) | No score | null | null | — | PASS |  |  |
+| duplex wave, S 39 (winding does not close) | Failed gate names check wind-closes and decision 7 | true | true | — | PASS |  |  |
+| 7 designs, 7 red checks | Red checks outside every gate | 0 | 0 | — | PASS |  |  |
+| Reference | Temperature score names the hotter winding | field coil | field coil | — | PASS |  |  |
+| Reference | Frame size (provisional) | 254T | 254T | — | PASS |  |  |
+| Reference | Critical speed above 1.3 × overspeed speed | true | true | — | PASS |  |  |
+| Reference | e_r at 1.0 V or below is not a warning (light sparking) | ok | ok | — | PASS |  |  |

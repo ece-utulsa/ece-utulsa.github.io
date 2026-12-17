@@ -1,7 +1,7 @@
 {
  "summary": {
-  "acceptanceTotal": 128,
-  "acceptancePass": 128,
+  "acceptanceTotal": 139,
+  "acceptancePass": 139,
   "furtherTotal": 31,
   "furtherPass": 30,
   "sweep": {
@@ -547,8 +547,8 @@
    "quantity": "Frame",
    "unit": "kg",
    "ref": "20.4",
-   "computed": 20.37835179349297,
-   "err": -0.10611865934817338,
+   "computed": 20.37835179349298,
+   "err": -0.10611865934813855,
    "pass": true,
    "rounding": "",
    "note": ""
@@ -1932,6 +1932,138 @@
    "pass": false,
    "rounding": "Does not round to the printed 0.008",
    "note": "Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference"
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "T_c 6, AWG 14 (slot fill 0.69)",
+   "quantity": "No score",
+   "unit": "",
+   "ref": "null",
+   "computed": "null",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "T_c 6, AWG 14 (slot fill 0.69)",
+   "quantity": "Failed gate names check slotFill and decision 9",
+   "unit": "",
+   "ref": "true",
+   "computed": "true",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars)",
+   "quantity": "No score",
+   "unit": "",
+   "ref": "null",
+   "computed": "null",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars)",
+   "quantity": "Failed gate names check brushBars and decision 7",
+   "unit": "",
+   "ref": "true",
+   "computed": "true",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "duplex wave, S 39 (winding does not close)",
+   "quantity": "No score",
+   "unit": "",
+   "ref": "null",
+   "computed": "null",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "duplex wave, S 39 (winding does not close)",
+   "quantity": "Failed gate names check wind-closes and decision 7",
+   "unit": "",
+   "ref": "true",
+   "computed": "true",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "7 designs, 7 red checks",
+   "quantity": "Red checks outside every gate",
+   "unit": "",
+   "ref": "0",
+   "computed": "0",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "Reference",
+   "quantity": "Temperature score names the hotter winding",
+   "unit": "",
+   "ref": "field coil",
+   "computed": "field coil",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "Reference",
+   "quantity": "Frame size (provisional)",
+   "unit": "",
+   "ref": "254T",
+   "computed": "254T",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "Reference",
+   "quantity": "Critical speed above 1.3 × overspeed speed",
+   "unit": "",
+   "ref": "true",
+   "computed": "true",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
+  },
+  {
+   "group": "F. Score gates (developer, v0.4.2)",
+   "kase": "Reference",
+   "quantity": "e_r at 1.0 V or below is not a warning (light sparking)",
+   "unit": "",
+   "ref": "ok",
+   "computed": "ok",
+   "err": null,
+   "pass": true,
+   "rounding": "",
+   "note": ""
   }
  ]
 }

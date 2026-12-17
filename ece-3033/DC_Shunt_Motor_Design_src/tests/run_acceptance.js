@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* DC Shunt Motor Design Simulation — Phase 1 engine: developer acceptance run.
+/* DC Shunt Motor Design Simulation — engine: developer acceptance run (v0.4.2).
  * Usage: node tests/run_acceptance.js [outDir]
  * Loads engine/*.js in file order into one VM context (as the later single-file build will),
  * runs the reference motor and every row of the one-change table, compares each value with
@@ -24,10 +24,17 @@ const files = fs.readdirSync(ENGINE_DIR).filter(f => f.endsWith('.js')).sort();
 const source = files.map(f => fs.readFileSync(path.join(ENGINE_DIR, f), 'utf8')).join('\n');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(source + '\n;this.E = { REFERENCE_DESIGN, withChanges, atShaftPower, atTorque, speedRegulation,' +
-  ' loadRun, magnetizationEMF, operatingPoint, windingLayout, slotFill, barPitch, voltsPerBar, awgArea,' +
+vm.runInContext(source + '\n;this.E = { REFERENCE_DESIGN, withChanges, atShaftPower, atTorque,' +
+  ' magnetizationEMF, designChecks, SCORE_GATES, LIMITS, scoreDesign, operatingPoint, windingLayout, slotFill, barPitch, voltsPerBar, awgArea,' +
   ' armatureResistance, fieldCoil, bearingLoss, rotorWindage, fanLoss, brushFriction, T_COLD_WINDING_C, testProgram, materialCost };', ctx);
 const E = ctx.E;
+
+/** No-load and full-load points and the speed regulation (kept here: the shipped engine no longer needs it). */
+function speedRegulation(d, opts) {
+  const nl = E.atShaftPower(d, 0, opts);
+  const fl = E.atShaftPower(d, d.P_rated_W, opts);
+  return { nl, fl, SR: (nl.n - fl.n) / fl.n };
+}
 const REF = E.REFERENCE_DESIGN;
 const P_RATED = REF.P_rated_W;
 
@@ -62,7 +69,7 @@ function check(group, kase, quantity, unit, refIn, computed, note, opts) {
 
 /* ═══ REFERENCE MOTOR AT RATED LOAD ═══ */
 const G1 = 'A. Reference motor, rated load (acceptance)';
-const sr = E.speedRegulation(REF);
+const sr = speedRegulation(REF);
 const fl = sr.fl;
 const w = fl.w;
 const R = 'Reference, 5 hp';
@@ -237,6 +244,39 @@ check(G5, 'Stage 3, heat run', 'Field-coil time constant', 'min', '11', tp.stage
 rows.push({ group: G5, kase: 'Stage 3, speed stability', quantity: 'Speed rises above full load', unit: '', ref: 'rises', computed: tp.stage3.steady ? 'falls' : 'rises',
   err: null, pass: !tp.stage3.steady, rounding: '', note: '' });
 check(G4, 'Stage 1, rotor clearance (provisional)', 'Deflection', 'mm', '0.008', tp.stage1.shaft.delta * 1e3, 'Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference');
+
+/* ═══ v0.4.2: EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ═══ */
+const G6 = 'F. Score gates (developer, v0.4.2)';
+/** Record a yes/no developer check. */
+function flag(group, kase, quantity, expected, got) {
+  rows.push({ group, kase, quantity, unit: '', ref: String(expected), computed: String(got), err: null, pass: String(expected) === String(got), rounding: '', note: '' });
+}
+for (const [lbl, ch, gateId, dec] of [
+  ['T_c 6, AWG 14 (slot fill 0.69)', { T_c: 6 }, 'slotFill', 9],
+  ['triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars)', { plex: 3, T_c: 6, A_w: E.awgArea(17) }, 'brushBars', 7],
+  ['duplex wave, S 39 (winding does not close)', { plex: 2 }, 'wind-closes', 7]]) {
+  const t = E.testProgram(E.withChanges(ch));
+  const g = t.score.gates.find(x => x.failed.some(c => c.id === gateId));
+  flag(G6, lbl, 'No score', 'null', t.score.total);
+  flag(G6, lbl, 'Failed gate names check ' + gateId + ' and decision ' + dec, 'true', !!g && g.decisions.includes(dec));
+}
+{ // every physical check of a range of designs falls in a gate
+  let orphans = 0, n = 0;
+  for (const ch of [{}, { T_c: 6 }, { plex: 2 }, { plex: 3, T_c: 6, A_w: E.awgArea(17) }, { S: 38, windingType: 'lap' }, { A_w: E.awgArea(20) }, { N_F: 4000, A_fw: E.awgArea(22) }]) {
+    const d = E.withChanges(ch);
+    let op = null, err = null;
+    try { op = E.atShaftPower(d, P_RATED); } catch (e) { err = e.message; }
+    const chk = E.designChecks(d, op, err).checks;
+    const sc = E.scoreDesign(d, op, chk, []);
+    const gated = new Set(sc.gates.flatMap(g => g.failed.map(c => c.id)));
+    for (const c of chk.filter(x => x.status === 'fail')) { n++; if (!gated.has(c.id)) orphans++; }
+  }
+  flag(G6, '7 designs, ' + n + ' red checks', 'Red checks outside every gate', 0, orphans);
+}
+flag(G6, 'Reference', 'Temperature score names the hotter winding', 'field coil', tp.score.temp.winding);
+flag(G6, 'Reference', 'Frame size (provisional)', '254T', tp.stage1.frame.frame && tp.stage1.frame.frame.name);
+flag(G6, 'Reference', 'Critical speed above 1.3 × overspeed speed', 'true', tp.stage1.shaft.nCrit >= tp.stage1.shaft.nCritRequired);
+flag(G6, 'Reference', 'e_r at 1.0 V or below is not a warning (light sparking)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(c => c.id === 'e_r').status);
 
 /* ═══ RANDOM SWEEP: PHYSICS IDENTITIES ═══ */
 let seed = SWEEP_SEED;

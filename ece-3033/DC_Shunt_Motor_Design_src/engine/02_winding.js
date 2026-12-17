@@ -1,11 +1,14 @@
-/* TOC (this file): ARMATURE WINDING — coils, conductors, paths, commutator pitch and closure,
- * R_A, current density, slot fill, commutator bar pitch, volts per bar.
+/* TOC (this file): ARMATURE WINDING
+ *   CONSTANTS — mean-turn length terms, whole-pitch tolerance
+ *   FUNCTIONS — polePitch, windingLayout, gcd, meanTurnLength, armatureResistance,
+ *               armatureCurrentDensity, slotFill, barPitch, voltsPerBar
  * [Brief §Winding and induced voltage; §Armature winding decisions]
  */
 
 /* ═══ CONSTANTS ═══ */
 const L_MT_TURN_FACTOR = 2.8;               // L_mt = 2L + 2.8 τ + 2 d_s + 0.051 (m) [Brief]
 const L_MT_END_ALLOWANCE_M = 0.051;         // m, same equation
+const WHOLE_PITCH_TOL = 1e-9;               // a pitch this close to a whole number counts as whole (bars)
 
 /* ═══ FUNCTIONS ═══ */
 
@@ -27,7 +30,7 @@ function windingLayout(d) {
   } else {
     throw new Error('windingType must be "lap" or "wave"');
   }
-  const wholePitches = pitches.filter(y => Number.isInteger(y) || Math.abs(y - Math.round(y)) < 1e-9).map(Math.round);
+  const wholePitches = pitches.filter(y => Number.isInteger(y) || Math.abs(y - Math.round(y)) < WHOLE_PITCH_TOL).map(Math.round);
   const closes = Number.isInteger(C) && wholePitches.length > 0;
   const circuits = closes ? gcd(C, Math.abs(wholePitches[0])) : null; // separate closed circuits = gcd(C, y_c)
   return { C, Z, a, m, pitches, wholePitches, closes, circuits };

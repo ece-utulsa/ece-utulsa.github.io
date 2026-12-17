@@ -1,10 +1,17 @@
-/* TOC (this file): TEST PROGRAM AND SCORE — the simulated test stages, overload to failure,
- * material cost, shaft values (provisional) and the trial score. Pure functions; no display code.
+/* TOC (this file): TEST PROGRAM AND SCORE
+ *   CONSTANTS — heat run, shaft (provisional), critical speed and frame size (provisional, shown, not judged),
+ *               test program loads, overload limits, material prices, score gates and categories
+ *   FUNCTIONS — materialCost, referenceCost, classCheck, thermalTimeConstants, shaftValues, frameSize, lin,
+ *               speedFallsSteadily, scoreDesign, overloadSteps, overloadToFailure, testProgramSteps, testProgram
+ * The simulated test stages, overload to failure, material cost, shaft values and the trial score.
+ * Pure functions; no display code. The test program is a generator so the page can run it in short
+ * steps (one operating point per step) without holding the page.
  * [Brief §Test program; §From tests to score; §Overall score; §Weight, inertia and cost;
- *  §Key, deflection, critical speed, bearings; §Shaft]
+ *  §Key, deflection, critical speed, bearings; §Shaft; §NEMA mounting dimensions]
  * Doug's rulings, 16 Dec 2026: heat run with copper 385 and steel 460 J/(kg·°C); overload to
  * failure with the limits already in the tool (loss of field left out); shaft values shown, not
- * gated; rotor-speed gate at 125 % overspeed.
+ * gated; rotor-speed gate at 125 % overspeed. 17 Dec 2026 (J5, J7, J8): the hotter winding sets the
+ * temperature score; critical speed and frame size shown, not judged; every red check is a gate.
  */
 
 /* ═══ CONSTANTS ═══ */
@@ -15,12 +22,22 @@ const E_SHAFT_PA = 200e9;                   // shaft steel modulus [Brief §Cond
 const SHAFT_KB = 1.5, SHAFT_KT = 1.0;       // shaft-code factors (starting values) [Brief §Shaft]
 const SHAFT_TAU_ALLOW_PA = 41e6;            // allowable shear with a keyway (starting value) [Brief §Shaft]
 const BELT_MOMENT_FACTOR = 1.5;             // M = 1.5 (belt pull) × overhang [Brief §Shaft]
+const SHAFT_I_DIVISOR = 64;                 // I = π d⁴ / 64, round shaft
+const SHAFT_I_EXPONENT = 4;
+const BEAM_CENTRE_LOAD_DIVISOR = 48;        // δ = W ℓ³ / (48 E I), load at mid-span
+const BEAM_SPAN_EXPONENT = 3;
+const SHAFT_STRESS_COEFF = 16;              // d = [16/(π τ) √((K_b M)² + (K_t T)²)]^(1/3) [Brief §Shaft]
 const DEFLECTION_GAP_FRACTION = 0.10;       // deflection under 10 % of the gap (starting value)
+const CRIT_SPEED_MARGIN = 1.3;              // critical speed at least 1.3 × the overspeed test speed (starting value) [Brief]
+const NEMA_HEIGHT_DIVISOR = 4;              // NEMA shaft height (in) = first two frame digits / 4 [Brief §Fit check]
+const NEMA_FRAMES = ['186', '215T', '254T', '256T']; // 186: commercial 5 hp frame named in the brief; T-frames from its AC table (provisional)
+const COMMERCIAL_5HP_FRAME = '186';         // [Brief §NEMA mounting dimensions]
 const INSULATION_TEST_BASE_V = 1000;        // test voltage 1,000 V + 2 × rated [Brief §Test program]
 const LOAD_RUN_PERCENTS = [0, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100, 112.5, 125, 137.5, 150];
+const RATED_PERCENT = 100;                  // rated load, % of 5 hp
 const STABILITY_TOP_PERCENT = 125;          // speed must fall steadily up to 125 % load [Brief §Overall score]
 const COMMUTATION_PERCENTS = [100, 150];    // commutation test loads [Brief §Test program, Stage 3]
-const LIGHT_SPARKING_E_R = 1.0;             // V, "no more than light sparking" (ruling, Doug 16 Dec 2026)
+const LIGHT_SPARKING_E_R = LIMITS.e_r_max;  // V, "no more than light sparking" (ruling, Doug 16 Dec 2026)
 const VOLTAGE_TEST_FACTORS = [0.9, 1.1];    // voltage 10 % low and high, at rated torque
 const FIELD_WEAKENING_OHMS = [100, 200, 400]; // Ω added to the field [Brief §Stage 4]
 const MAG_CURVE_IF = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]; // A, magnetization points at 1,750 rpm
@@ -29,16 +46,28 @@ const OVERLOAD_STEP_PERCENT = 25;           // overload to failure: load raised 
 const OVERLOAD_MAX_PERCENT = 400;           // highest load tried (ruling, Doug 16 Dec 2026)
 const FAIL_SPARKING_E_R = 1.5;              // V, heavy sparking: the score's zero end and an overload failure (ruling, Doug 16 Dec 2026)
 const MATERIAL_PRICE = { laminations: 2.5, poles: 2.5, frame: 1.2, shaft: 1.2, copper: 11 }; // relative price per kg (placeholders) [Brief]
+const RATED_SPEED_TARGET_RPM = REFERENCE_DESIGN.n_rated_rpm; // base speed 1750 rpm, fixed [Brief §Defaults]
 const SCORE_TABLE = [                       // weights and ends: proposals [Brief §Overall score]
-  { id: 'eff', name: 'Efficiency at rated load', pts: 25, full: 91, zero: 80, unit: '%' },
-  { id: 'speed', name: 'Speed at rated load', pts: 15, full: 1, zero: 10, unit: '% off 1750 rpm' },
-  { id: 'temp', name: 'Temperature rise / class limit', pts: 15, full: 0.70, zero: 1.00, unit: '' },
-  { id: 'tpk', name: 'Torque per kilogram', pts: 15, full: 0.45, zero: 0.15, unit: 'N·m/kg' },
-  { id: 'er', name: 'Commutation voltage e_r', pts: 10, full: 0.5, zero: 1.5, unit: 'V' },
-  { id: 'stab', name: 'Speed stability', pts: 10, full: null, zero: null, unit: '' },
-  { id: 'cost', name: 'Material cost / reference cost', pts: 10, full: 0.70, zero: 1.50, unit: '' }
+  { id: 'eff', name: 'Efficiency at rated load', pts: 25, full: 91, zero: 80, unit: '%', dp: 1 },
+  { id: 'speed', name: 'Speed at rated load', pts: 15, full: 1, zero: 10, unit: '% off ' + RATED_SPEED_TARGET_RPM + ' rpm', dp: 2 },
+  { id: 'temp', name: 'Temperature rise / class limit', pts: 15, full: 0.70, zero: 1.00, unit: '', dp: 3 },
+  { id: 'tpk', name: 'Torque per kilogram', pts: 15, full: 0.45, zero: 0.15, unit: 'N·m/kg', dp: 3 },
+  { id: 'er', name: 'Commutation voltage e_r', pts: 10, full: 0.5, zero: FAIL_SPARKING_E_R, unit: 'V', dp: 2 },
+  { id: 'stab', name: 'Speed stability', pts: 10, full: null, zero: null, unit: '', dp: 0 },
+  { id: 'cost', name: 'Material cost / reference cost', pts: 10, full: 0.70, zero: 1.50, unit: '', dp: 3 }
 ];
 const STABILITY_HALF = 0.5;                 // half credit if speed rises with load [Brief]
+/* Score gates [Brief §Overall score]. Every physical (red) check is a gate (ruling 17 Dec 2026, J8): a check
+ * that matches none of the named groups lands in the last one, so no red check can be scored past. */
+const SCORE_GATES = [
+  { label: 'Parts fit (field coils, core depth, conductors in the slot)', ids: ['coilFit', 'coilNeighbour', 'coreDepth', 'slotFill'] },
+  { label: 'Winding closes and the brushes cover m bars', prefix: 'wind-', ids: ['brushBars'] },
+  { label: 'Insulation within its class', ids: ['armRise', 'fieldRise'] },
+  { label: 'Commutator: volts per bar and bar pitch', ids: ['voltsPerBar', 'barPitchReject'] },
+  { label: 'Rotor speed at 125 % overspeed', ids: ['rotorSpeed'] },
+  { label: 'Reaches rated output', ids: ['ratedOutput'] }
+];
+const OTHER_GATE_LABEL = 'Every other check that must pass';
 
 /* ═══ FUNCTIONS ═══ */
 
@@ -71,16 +100,26 @@ function thermalTimeConstants(d, op) {
   return { C_A, C_F, tauA_s: C_A / G_A, tauF_s: C_F / G_F };
 }
 
-/** Shaft values, provisional (shown, not gated): deflection under rotor weight and required diameter. */
+/** Shaft values, provisional (shown, not gated): deflection under rotor weight, critical speed and required diameter. */
 function shaftValues(d, op) {
   const m = op.masses;
   const W = (m.laminations + m.armatureCopper + m.commutator + m.shaft) * G0; // rotor weight, N (Doug: shown, rule not confirmed)
-  const I = Math.PI * Math.pow(d.d_shaft, 4) / 64;
-  const delta = W * Math.pow(d.bearingSpan, 3) / (48 * E_SHAFT_PA * I);   // δ = W ℓ³ / (48 E I)
+  const I = Math.PI * Math.pow(d.d_shaft, SHAFT_I_EXPONENT) / SHAFT_I_DIVISOR;
+  const delta = W * Math.pow(d.bearingSpan, BEAM_SPAN_EXPONENT) / (BEAM_CENTRE_LOAD_DIVISOR * E_SHAFT_PA * I); // δ = W ℓ³ / (48 E I)
+  const nCrit = SECONDS_PER_MINUTE / (2 * Math.PI) * Math.sqrt(G0 / delta);                 // n_crit = (60/2π) √(g0/δ), rpm
+  const nCritRequired = CRIT_SPEED_MARGIN * OVERSPEED_FACTOR * op.n;                       // 1.3 × the overspeed test speed
   const M = BELT_MOMENT_FACTOR * d.F_belt * d.beltOverhang;              // N·m
   const T = op.torque;
-  const d_req = Math.cbrt(16 / (Math.PI * SHAFT_TAU_ALLOW_PA) * Math.hypot(SHAFT_KB * M, SHAFT_KT * T));
-  return { W, delta, deltaLimit: DEFLECTION_GAP_FRACTION * d.g, M, d_req, d_journal: d.d_b };
+  const d_req = Math.cbrt(SHAFT_STRESS_COEFF / (Math.PI * SHAFT_TAU_ALLOW_PA) * Math.hypot(SHAFT_KB * M, SHAFT_KT * T));
+  return { W, delta, deltaLimit: DEFLECTION_GAP_FRACTION * d.g, nCrit, nCritRequired, M, d_req, d_journal: d.d_b };
+}
+
+/** NEMA frame size, provisional (shown, not judged): the smallest listed frame whose shaft height covers the frame radius. */
+function frameSize(gm) {
+  const radius_m = gm.D_o / 2;
+  const frames = NEMA_FRAMES.map(name => ({ name, height_m: Number(name.slice(0, 2)) / NEMA_HEIGHT_DIVISOR * MM_PER_IN / M_TO_MM }));
+  const fit = frames.find(f => f.height_m >= radius_m) || null;
+  return { radius_m, frame: fit, largest: frames[frames.length - 1], commercial: frames.find(f => f.name === COMMERCIAL_5HP_FRAME) };
 }
 
 /** Linear fraction of a score category between its zero and full ends, clamped to 0…1. */
@@ -95,58 +134,53 @@ function speedFallsSteadily(run) {
 
 /** Trial score: gates first, then up to 100 points [Brief §Overall score]. */
 function scoreDesign(d, op, checks, run) {
-  const has = id => checks.find(c => c.id === id);
-  const gateIds = [
-    ['Parts fit', c => /^(coilFit|coilNeighbour|coreDepth)$/.test(c.id)],
-    ['Winding closes', c => c.id.startsWith('wind-')],
-    ['Insulation within its class', c => /^(armRise|fieldRise)$/.test(c.id)],
-    ['Volts per bar', c => c.id === 'voltsPerBar'],
-    ['Rotor speed at 125 % overspeed', c => c.id === 'rotorSpeed'],
-    ['Reaches rated output', c => c.id === 'ratedOutput']
-  ];
-  const gates = gateIds.map(([label, f]) => {
-    const mine = checks.filter(f);
+  const inGate = (g, c) => g.ids.includes(c.id) || (g.prefix && c.id.startsWith(g.prefix));
+  const gates = SCORE_GATES.map(g => {
+    const mine = checks.filter(c => inGate(g, c));
     const bad = mine.filter(c => c.status === 'fail');
-    return { label, ok: mine.length > 0 && bad.length === 0, failed: bad, decisions: [...new Set(bad.map(c => c.decision))] };
+    return { label: g.label, ok: mine.length > 0 && bad.length === 0, notRun: mine.length === 0, failed: bad, decisions: [...new Set(bad.map(c => c.decision))] };
   });
+  const other = checks.filter(c => c.kind === 'physical' && !SCORE_GATES.some(g => inGate(g, c)));
+  if (other.length) {
+    const bad = other.filter(c => c.status === 'fail');
+    gates.push({ label: OTHER_GATE_LABEL, ok: bad.length === 0, failed: bad, decisions: [...new Set(bad.map(c => c.decision))] });
+  }
   gates.push({ label: 'Shaft stress', ok: true, notJudged: true, failed: [], decisions: [] });
   const gatesPass = gates.every(g => g.ok);
   if (!op || !gatesPass) return { gates, gatesPass, cats: [], total: null };
   const ins = INSULATION_CLASSES[d.insulationClass];
   const tpk = op.torque / op.masses.total;
   const costRatio = materialCost(op.masses) / referenceCost();
-  const speedOff = Math.abs(op.n - RATED_SPEED_TARGET_RPM) / RATED_SPEED_TARGET_RPM * 100;
-  const tempRatio = Math.max(op.dT_A, op.dT_F) / ins.riseC;
+  const speedOff = Math.abs(op.n - RATED_SPEED_TARGET_RPM) / RATED_SPEED_TARGET_RPM * PER_CENT;
+  const fieldHotter = op.dT_F >= op.dT_A;
+  const tempRatio = Math.max(op.dT_A, op.dT_F) / ins.riseC;              // the hotter winding sets it (ruling 17 Dec 2026, J5)
   const steady = speedFallsSteadily(run);
-  const val = {
-    eff: [op.eta * 100, lin(op.eta * 100, 91, 80)],
-    speed: [speedOff, lin(speedOff, 1, 10)],
-    temp: [tempRatio, lin(tempRatio, 0.70, 1.00)],
-    tpk: [tpk, lin(tpk, 0.45, 0.15)],
-    er: [op.e_r, lin(op.e_r, 0.5, 1.5)],
-    stab: [steady ? 1 : 0, steady ? 1 : STABILITY_HALF],
-    cost: [costRatio, lin(costRatio, 0.70, 1.50)]
-  };
-  const cats = SCORE_TABLE.map(s => ({ ...s, value: val[s.id][0], frac: val[s.id][1], earned: s.pts * val[s.id][1] }));
-  return { gates, gatesPass, cats, total: cats.reduce((a, c) => a + c.earned, 0), tpk, costRatio, tempRatio, steady };
+  const metric = { eff: op.eta * PER_CENT, speed: speedOff, temp: tempRatio, tpk, er: op.e_r, cost: costRatio };
+  const cats = SCORE_TABLE.map(s => {
+    const value = s.id === 'stab' ? (steady ? 1 : 0) : metric[s.id];
+    const frac = s.id === 'stab' ? (steady ? 1 : STABILITY_HALF) : lin(value, s.full, s.zero);
+    return { ...s, value, frac, earned: s.pts * frac };
+  });
+  const temp = { winding: fieldHotter ? 'field coil' : 'armature', riseA: op.dT_A, riseF: op.dT_F, limit: ins.riseC };
+  return { gates, gatesPass, cats, total: cats.reduce((a, c) => a + c.earned, 0), tpk, costRatio, tempRatio, temp, steady };
 }
-const RATED_SPEED_TARGET_RPM = 1750;        // base speed, fixed [Brief §Defaults]
 
-/** Overload to failure: raise the load until a part crosses a limit; steady-state temperatures. */
-function overloadToFailure(d) {
+/** Overload to failure, one load step per yield: raise the load until a part crosses a limit; steady-state temperatures. */
+function* overloadSteps(d) {
   const steps = [];
-  for (let p = 100; p <= OVERLOAD_MAX_PERCENT; p += OVERLOAD_STEP_PERCENT) {
+  for (let p = RATED_PERCENT; p <= OVERLOAD_MAX_PERCENT; p += OVERLOAD_STEP_PERCENT) {
     let op = null;
-    try { op = atShaftPower(d, d.P_rated_W * p / 100, {}); } catch (e) {
-      steps.push({ percent: p, op: null, fails: [{ part: 'armature', what: 'The motor cannot carry this load: shaft power peaks below it (it stalls)', decision: 8 }] });
+    try { op = atShaftPower(d, d.P_rated_W * p / PER_CENT, {}); } catch (e) {
+      steps.push({ percent: p, op: null, fails: [{ part: 'armature', what: 'The motor cannot carry this load: shaft power peaks below it (it stalls)', decision: DEC.TURNS }] });
       break;
     }
+    yield;
     const a = classCheck(d, op.dT_A), f = classCheck(d, op.dT_F);
     const fails = [];
-    if (!a.ok) fails.push({ part: 'armature', what: 'Armature winding burns: hot spot ' + a.hot.toFixed(0) + ' °C over ' + a.hotLimit + ' °C', decision: 9 });
-    if (!f.ok) fails.push({ part: 'field', what: 'Field coil burns: hot spot ' + f.hot.toFixed(0) + ' °C over ' + f.hotLimit + ' °C', decision: 11 });
-    if (op.e_r > FAIL_SPARKING_E_R) fails.push({ part: 'commutator', what: 'Heavy sparking at the brushes: e_r ' + op.e_r.toFixed(2) + ' V over ' + FAIL_SPARKING_E_R + ' V', decision: 10 });
-    if (op.v_rotor > LIMITS.rotorSpeedMax) fails.push({ part: 'rotor', what: 'Rotor surface speed ' + op.v_rotor.toFixed(1) + ' m/s over ' + LIMITS.rotorSpeedMax + ' m/s', decision: 3 });
+    if (!a.ok) fails.push({ part: 'armature', what: 'Armature winding burns: hot spot ' + fx(a.hot, 0) + ' °C over ' + a.hotLimit + ' °C', decision: DEC.ARM_WIRE });
+    if (!f.ok) fails.push({ part: 'field', what: 'Field coil burns: hot spot ' + fx(f.hot, 0) + ' °C over ' + f.hotLimit + ' °C', decision: DEC.FIELD });
+    if (op.e_r > FAIL_SPARKING_E_R) fails.push({ part: 'commutator', what: 'Heavy sparking at the brushes: e_r ' + fx(op.e_r, DP.V) + ' V over ' + FAIL_SPARKING_E_R + ' V', decision: DEC.BRUSHES });
+    if (op.v_rotor > LIMITS.rotorSpeedMax) fails.push({ part: 'rotor', what: 'Rotor surface speed ' + fx(op.v_rotor, DP.speed_mps) + ' m/s over ' + LIMITS.rotorSpeedMax + ' m/s', decision: DEC.ROTOR });
     steps.push({ percent: p, op, fails });
     if (fails.length) break;
   }
@@ -154,55 +188,70 @@ function overloadToFailure(d) {
   return { steps, failedAt: last && last.fails.length ? last.percent : null, fails: last ? last.fails : [] };
 }
 
-/** The whole simulated test program for one design (Stages 1 to 4). Throws nothing: errors are reported. */
-function testProgram(d) {
+/** Overload to failure, run to the end in one call. */
+function overloadToFailure(d) { const it = overloadSteps(d); let r = it.next(); while (!r.done) r = it.next(); return r.value; }
+
+/** One operating point, or null with the reason kept (never silent). */
+function tryPoint(f) { try { return { op: f(), err: null }; } catch (e) { return { op: null, err: e.message }; } }
+
+/** The whole simulated test program (Stages 1 to 4), yielding after each operating point. Throws nothing: errors are reported. */
+function* testProgramSteps(d) {
   const w = windingLayout(d), gm = magneticGeometry(d), fc = fieldCoil(d, T_RATED_WINDING_C);
-  let fl = null, err = null;
-  try { fl = atShaftPower(d, d.P_rated_W, {}); } catch (e) { err = e.message; }
+  const first = tryPoint(() => atShaftPower(d, d.P_rated_W, {}));
+  const fl = first.op, err = first.err;
+  yield;
   const chk = designChecks(d, fl, err);
   const out = { d, w, gm, fc, fl, err, chk };
-  // Stage 1: build check
+  // Stage 1: build check (R_A only for a winding that can be built)
   out.stage1 = {
-    closes: w.closes, pitches: w.wholePitches, spare: chk.fit.spare, fitOk: chk.checks.filter(c => /^(coilFit|coilNeighbour|coreDepth)$/.test(c.id)).every(c => c.status !== 'fail'),
+    closes: w.closes, pitches: w.wholePitches, spare: chk.fit.spare, fitOk: chk.checks.filter(c => /^(coilFit|coilNeighbour|coreDepth|slotFill)$/.test(c.id)).every(c => c.status !== 'fail'),
     testVoltage: INSULATION_TEST_BASE_V + 2 * d.V_T,
-    R_A25: armatureResistance(d, w, T_COLD_WINDING_C), R_F25: fieldCoil(d, T_COLD_WINDING_C).R_F,
-    shaft: fl ? shaftValues(d, fl) : null
+    R_A25: w.closes ? armatureResistance(d, w, T_COLD_WINDING_C) : null, R_F25: fieldCoil(d, T_COLD_WINDING_C).R_F,
+    shaft: fl ? shaftValues(d, fl) : null, frame: frameSize(gm)
   };
-  // Stage 2: no load
-  out.stage2 = { mag: MAG_CURVE_IF.map(I_F => ({ I_F, E: I_F > 0 ? magnetizationEMF(d, I_F, RATED_SPEED_TARGET_RPM) : 0 })) }; // no residual flux in the model
-  if (fl) {
-    out.stage2.magRated = { I_F: fl.I_F, E: magnetizationEMF(d, fl.I_F, RATED_SPEED_TARGET_RPM) };
-    try { out.stage2.nl = atShaftPower(d, 0, {}); } catch (e) { out.stage2.nlErr = e.message; }
-    out.stage2.overspeed = { n: OVERSPEED_FACTOR * fl.n, v: OVERSPEED_FACTOR * fl.v_rotor, ok: OVERSPEED_FACTOR * fl.v_rotor <= LIMITS.rotorSpeedMax };
-  }
-  if (!fl) return out;
+  // Stage 2: no load (no residual flux in the model, so the curve starts at 0 V)
+  out.stage2 = { mag: MAG_CURVE_IF.map(I_F => ({ I_F, E: I_F > 0 ? magnetizationEMF(d, I_F, RATED_SPEED_TARGET_RPM) : 0 })) };
+  if (!fl) { out.score = scoreDesign(d, null, chk.checks, []); return out; }
+  out.stage2.magRated = { I_F: fl.I_F, E: magnetizationEMF(d, fl.I_F, RATED_SPEED_TARGET_RPM) };
+  const nl = tryPoint(() => atShaftPower(d, 0, {}));
+  out.stage2.nl = nl.op; out.stage2.nlErr = nl.err;
+  out.stage2.overspeed = { n: OVERSPEED_FACTOR * fl.n, v: OVERSPEED_FACTOR * fl.v_rotor, ok: OVERSPEED_FACTOR * fl.v_rotor <= LIMITS.rotorSpeedMax };
+  yield;
   // Stage 3: load
-  out.run = LOAD_RUN_PERCENTS.map(percent => {
-    try { return { percent, op: atShaftPower(d, d.P_rated_W * percent / 100, {}) }; } catch (e) { return { percent, op: null, err: e.message }; }
-  });
-  const nl = out.stage2.nl;
+  out.run = [];
+  for (const percent of LOAD_RUN_PERCENTS) {
+    const r = tryPoint(() => atShaftPower(d, d.P_rated_W * percent / PER_CENT, {}));
+    out.run.push({ percent, op: r.op, err: r.err });
+    yield;
+  }
+  const cold = tryPoint(() => atTorque(d, fl.torque, { T_C: T_COLD_WINDING_C }));
+  yield;
+  const voltage = [];
+  for (const k of VOLTAGE_TEST_FACTORS) {
+    const r = tryPoint(() => atTorque(d, fl.torque, { V_T: k * d.V_T }));
+    voltage.push(r.op ? { k, op: r.op, ok: classCheck(d, r.op.dT_A).ok && classCheck(d, r.op.dT_F).ok } : { k, op: null, ok: false, err: r.err });
+    yield;
+  }
   out.stage3 = {
-    SR: nl ? (nl.n - fl.n) / fl.n : null,
+    SR: out.stage2.nl ? (out.stage2.nl.n - fl.n) / fl.n : null,
     steady: speedFallsSteadily(out.run),
     commutation: COMMUTATION_PERCENTS.map(p => { const r = out.run.find(x => x.percent === p); return { percent: p, e_r: r && r.op ? r.op.e_r : null, ok: !!(r && r.op && r.op.e_r <= LIGHT_SPARKING_E_R) }; }),
-    heat: { arm: classCheck(d, fl.dT_A), field: classCheck(d, fl.dT_F), tau: thermalTimeConstants(d, fl), minutes: HEAT_RUN_MINUTES },
-    cold: (() => { try { return atTorque(d, fl.torque, { T_C: T_COLD_WINDING_C }); } catch (e) { return null; } })(),
-    voltage: VOLTAGE_TEST_FACTORS.map(k => {
-      try { const op = atTorque(d, fl.torque, { V_T: k * d.V_T }); return { k, op, ok: classCheck(d, op.dT_A).ok && classCheck(d, op.dT_F).ok }; }
-      catch (e) { return { k, op: null, ok: false, err: e.message }; }
-    })
+    heat: { arm: classCheck(d, fl.dT_A), field: classCheck(d, fl.dT_F), tau: thermalTimeConstants(d, fl), minutes: HEAT_RUN_MINUTES, cooling: armatureCooling(d, fl.n) },
+    cold: cold.op, voltage
   };
   // Stage 4: limits
-  out.stage4 = {
-    weakening: FIELD_WEAKENING_OHMS.map(R => {
-      try {
-        const op = atShaftPower(d, d.P_rated_W, { R_add: R });
-        const over = atShaftPower(d, d.P_rated_W * STABILITY_TOP_PERCENT / 100, { R_add: R });
-        return { R, op, stable: over.n <= op.n, commutates: op.e_r <= LIGHT_SPARKING_E_R };
-      } catch (e) { return { R, op: null, err: e.message }; }
-    }),
-    overload: overloadToFailure(d)
-  };
+  const weakening = [];
+  for (const R of FIELD_WEAKENING_OHMS) {
+    const a = tryPoint(() => atShaftPower(d, d.P_rated_W, { R_add: R }));
+    const b = a.op ? tryPoint(() => atShaftPower(d, d.P_rated_W * STABILITY_TOP_PERCENT / PER_CENT, { R_add: R })) : { op: null, err: a.err };
+    weakening.push(a.op && b.op ? { R, op: a.op, stable: b.op.n <= a.op.n, commutates: a.op.e_r <= LIGHT_SPARKING_E_R } : { R, op: null, err: a.err || b.err });
+    yield;
+  }
+  const overload = yield* overloadSteps(d);
+  out.stage4 = { weakening, overload };
   out.score = scoreDesign(d, fl, chk.checks, out.run);
   return out;
 }
+
+/** The whole simulated test program, run to the end in one call. */
+function testProgram(d) { const it = testProgramSteps(d); let r = it.next(); while (!r.done) r = it.next(); return r.value; }

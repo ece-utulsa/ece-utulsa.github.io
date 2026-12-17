@@ -1,6 +1,7 @@
-/* TOC (this file): MAGNETIC CIRCUIT AND SHUNT FIELD — geometry, Carter factor, part flux
- * densities, ampere-turns per pole, gap-and-teeth curve Φ(F), Simpson armature reaction,
- * flux solution; shunt field coil d_f, L_f, R_F.
+/* TOC (this file): MAGNETIC CIRCUIT AND SHUNT FIELD
+ *   CONSTANTS — stacking, Carter, tooth width, field-coil fill, Simpson weights, solver tolerances
+ *   FUNCTIONS — magneticGeometry, fGapTeeth, phiOfF, simpsonFlux, fIronReturn, armatureReactionX,
+ *               solveFlux, fieldCoil
  * [Brief §Magnetic circuit; §Shunt field; §Armature reaction; §Solution order]
  * Sign convention: Φ and F positive in the main-pole direction; Φ(F) is odd, Φ(−F) = −Φ(F).
  */
@@ -14,6 +15,8 @@ const FIELD_TURN_END_ALLOWANCE_M = 0.02;    // L_f = 2(L + w_p) + π d_f + 0.02 
 const PHI_REL_TOL = 1e-12;                  // Φ(F) bisection stops when the bracket is below this fraction of Φ
 const F_GT_TOL_AT = 1e-9;                   // F_gt bisection stops when the bracket is below this, A-t
 const MAX_BISECTION_ITER = 200;             // safety cap on any bisection
+const SIMPSON_MID_WEIGHT = 4;               // Simpson's rule over the pole face: [1, 4, 1] / 6
+const SIMPSON_DIVISOR = 6;
 
 /* ═══ FUNCTIONS ═══ */
 
@@ -52,15 +55,15 @@ function phiOfF(d, gm, F, flags) {
   const Fa = Math.abs(F);
   let lo = 0, hi = Fa * MU0 * gm.A_gap / (gm.k_c * d.g);                 // gap-only flux bounds Φ from above
   for (let i = 0; i < MAX_BISECTION_ITER && hi - lo > PHI_REL_TOL * hi; i++) {
-    const mid = 0.5 * (lo + hi);
+    const mid = BISECT_MID * (lo + hi);
     if (fGapTeeth(d, gm, mid, flags) < Fa) lo = mid; else hi = mid;
   }
-  return s * 0.5 * (lo + hi);
+  return s * BISECT_MID * (lo + hi);
 }
 
 /** Simpson average over the pole face: Φ = [Φ(F−X) + 4Φ(F) + Φ(F+X)]/6. */
 function simpsonFlux(d, gm, F_gt, X, flags) {
-  return (phiOfF(d, gm, F_gt - X, flags) + 4 * phiOfF(d, gm, F_gt, flags) + phiOfF(d, gm, F_gt + X, flags)) / 6;
+  return (phiOfF(d, gm, F_gt - X, flags) + SIMPSON_MID_WEIGHT * phiOfF(d, gm, F_gt, flags) + phiOfF(d, gm, F_gt + X, flags)) / SIMPSON_DIVISOR;
 }
 
 /** Core, pole and frame ampere-turns per pole for flux Φ, with leakage σ on pole and frame. */
@@ -89,10 +92,10 @@ function solveFlux(d, gm, NI, X, flags) {
   };
   let lo = 0, hi = NI;                                                    // residual is −(iron AT) at 0 and ≥ 0 at NI
   for (let i = 0; i < MAX_BISECTION_ITER && hi - lo > F_GT_TOL_AT; i++) {
-    const mid = 0.5 * (lo + hi);
+    const mid = BISECT_MID * (lo + hi);
     if (resid(mid) < 0) lo = mid; else hi = mid;
   }
-  const F_gt = 0.5 * (lo + hi);
+  const F_gt = BISECT_MID * (lo + hi);
   const phi = simpsonFlux(d, gm, F_gt, X, flags);
   const iron = fIronReturn(d, gm, phi, flags);
   const B_g = phi / gm.A_gap;

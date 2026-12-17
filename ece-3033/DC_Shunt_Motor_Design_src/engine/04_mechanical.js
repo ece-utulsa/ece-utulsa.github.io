@@ -1,4 +1,8 @@
-/* TOC (this file): MECHANICAL PARTS — part masses from the drawing dimensions.
+/* TOC (this file): MECHANICAL PARTS
+ *   CONSTANTS — housing and hardware allowance
+ *   FUNCTIONS — toothMass, coreBackMass, poleMass, frameMass, shaftMass, commutatorMass,
+ *               armatureCopperMass, fieldCopperMass, partMasses
+ * Part masses from the drawing dimensions.
  * [Brief §Weight, inertia and cost: "Calculate each part's volume from the drawing dimensions,
  * then multiply by density"]. Rules not written in the brief are marked with Doug's confirmation (16 Dec 2026).
  */
@@ -14,7 +18,7 @@ function toothMass(d, gm) { return d.S * gm.w_t * d.d_s * gm.L_i * DENSITY_LAMIN
 /** Armature core-back mass (kg): annulus from slot bottom to shaft bore × L_i × 7650. Confirmed by Doug, 16 Dec 2026. */
 function coreBackMass(d, gm) {
   const Dr = d.D - 2 * d.d_s;
-  return Math.PI / 4 * (Dr * Dr - d.D_bore * d.D_bore) * gm.L_i * DENSITY_LAMINATION;
+  return (circleArea(Dr) - circleArea(d.D_bore)) * gm.L_i * DENSITY_LAMINATION;
 }
 
 /** Pole body + shoe mass (kg), all P poles. Rule confirmed by Doug, 16 Dec 2026 (not in the brief): laminated at 7650 kg/m³,
@@ -28,15 +32,15 @@ function poleMass(d, gm) {
 /** Frame mass (kg): ring D_o by t_y, length L_fr, 7850 kg/m³. */
 function frameMass(d, gm) {
   const Di = gm.D_o - 2 * d.t_y;
-  return Math.PI / 4 * (gm.D_o * gm.D_o - Di * Di) * d.L_fr * DENSITY_FRAME_SHAFT;
+  return (circleArea(gm.D_o) - circleArea(Di)) * d.L_fr * DENSITY_FRAME_SHAFT;
 }
 
 /** Shaft mass (kg): mean diameter × length, 7850 kg/m³. */
-function shaftMass(d) { return Math.PI / 4 * d.d_shaft * d.d_shaft * d.L_shaft * DENSITY_FRAME_SHAFT; }
+function shaftMass(d) { return circleArea(d.d_shaft) * d.L_shaft * DENSITY_FRAME_SHAFT; }
 
 /** Commutator copper mass (kg): ring D_comm by bore, length L_comm, 8933 kg/m³ (mica not deducted). */
 function commutatorMass(d) {
-  return Math.PI / 4 * (d.D_comm * d.D_comm - d.D_comm_bore * d.D_comm_bore) * d.L_comm * DENSITY_COPPER;
+  return (circleArea(d.D_comm) - circleArea(d.D_comm_bore)) * d.L_comm * DENSITY_COPPER;
 }
 
 /** Armature copper mass (kg): (Z/2) turns × L_mt × A_w × 8933. */

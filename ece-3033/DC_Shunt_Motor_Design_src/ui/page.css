@@ -1,4 +1,4 @@
-/* DC Shunt Motor Design Simulation v0.2.0 — light view: dark text on light backgrounds. */
+/* DC Shunt Motor Design Simulation — light view: dark text on light backgrounds. */
 :root{
   --bg:#f4f6f8; --card:#ffffff; --ink:#15202b; --muted:#4a5866; --line:#c5ced8; --accent:#1f5fa8;
   --ok:#1b7a33; --okbg:#e3f3e7; --warn:#8a5a00; --warnbg:#fff3d6; --fail:#b3261e; --failbg:#fde7e5;
@@ -35,8 +35,8 @@ footer{max-width:1500px;margin:0 auto;padding:4px 16px 18px;font-size:.85rem;col
 #path .num{width:1.6em;text-align:right;flex:none;color:var(--muted)}
 #path .ttl{flex:1;min-width:0}
 #path .tag{font-size:.75rem;color:var(--muted);flex:none}
-.light{display:inline-block;width:.85em;height:.85em;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.35)}
-.light.ok{background:#2e9e4f}.light.warn{background:#e6a700}.light.fail{background:#d0362c}.light.none{background:#d5dbe1}
+.light{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;border-radius:50%;flex:none;border:1.5px solid #15202b;font-size:.75em;font-weight:bold;line-height:1;vertical-align:middle}
+.light.ok{background:#1b7a33;color:#fff}.light.warn{background:#f2b705;color:#15202b}.light.fail{background:#b3261e;color:#fff}.light.none{background:#e6eaee;color:#15202b}
 /* decision card */
 .step{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .step h3{margin:0 0 6px;font-size:.95rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
@@ -44,6 +44,8 @@ footer{max-width:1500px;margin:0 auto;padding:4px 16px 18px;font-size:.85rem;col
 fieldset{border:1px solid var(--line);border-radius:6px;margin:6px 0;padding:6px 10px}
 legend{font-weight:bold;padding:0 4px}
 label{margin-right:12px;white-space:nowrap}
+label.radio{display:inline-flex;align-items:center;gap:4px;min-height:24px;min-width:24px}
+label.radio input{width:18px;height:18px;margin:0}
 select,input[type=number]{font:inherit;font-size:.95rem;padding:2px 4px}
 input[type=range]{width:100%}
 .note{font-size:.88rem;color:var(--muted)}
@@ -69,12 +71,15 @@ sub{font-size:.72em}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
 .tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .figwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,250px);gap:10px;align-items:start}
-svg.fig{width:100%;height:auto;max-height:470px;display:block;background:#fff}
+#viewBody{container-type:inline-size}
+.fighold{width:100%;min-width:0}
+svg.fig{max-width:100%;height:auto;display:block;background:#fff}
 svg text{font-family:Arial,Helvetica,sans-serif;fill:#15202b}
 .caption{font-size:.86rem;color:var(--muted);margin:6px 0 0}
 .legend{display:flex;flex-direction:column;gap:3px}
 .legend button{display:flex;align-items:center;gap:6px;text-align:left;font-size:.88rem;padding:2px 6px}
-.legend button[aria-pressed="true"]{border-color:var(--sel);background:#e2ecf7}
+button[aria-pressed="true"]{border:2px solid var(--sel);background:#e2ecf7;font-weight:bold}
+button[aria-pressed="true"]::before{content:"✓ "}
 .sw{width:14px;height:14px;border:1px solid #333;flex:none}
 .sw.frame{background:var(--iron)}.sw.pole{background:var(--iron2)}.sw.coil{background:var(--copper)}.sw.teeth{background:#aeb9c4}.sw.core{background:#d3dae1}.sw.shaft{background:var(--shaft)}.sw.slot{background:var(--copper)}.sw.gap{background:#fff}
 .readout{font-size:.9rem;border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-top:6px}
@@ -87,7 +92,7 @@ tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
 /* data page */
 .datapage{max-width:1100px;margin:12px auto}
 .datapage td,.datapage th{font-size:.88rem}
-@media (max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.figwrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
 .fig .part,.fig [role=button]{cursor:pointer}
 .legend .sw{display:inline-block}
 /* Phase 3: test bench, charts, score, certificate */
@@ -103,15 +108,13 @@ tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
 .meter.bad{background:var(--failbg);border-color:var(--fail)}
 .chartkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem}
 .twocharts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
-svg.chart{max-height:330px}
 .scorecard{border:2px solid var(--accent);border-radius:8px;padding:8px 10px;margin:8px 0}
-.gates{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:.9rem}
+.gates{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-direction:column;gap:3px;font-size:.9rem}
 .bar{display:inline-block;width:90px;height:10px;border:1px solid #8a98a6;background:#fff;vertical-align:middle}
 .barfill{display:block;height:100%;background:var(--accent)}
 .failview{border:1px solid var(--fail);background:#fff8f7;border-radius:8px;padding:8px 10px;margin:8px 0}
-.failview svg.fig{max-height:280px}
+.failview ul{margin:0}
 .nameplate{border:2px solid var(--ink);border-radius:6px;padding:8px 12px;max-width:560px}
-@media (max-width:1000px){.benchgrid,.twocharts{grid-template-columns:minmax(0,1fr)}}
 /* Phase 4: lesson layer */
 [hidden]{display:none !important}
 .whatchanges{background:#f4f7fa;border:1px solid #d5dde5;border-radius:6px;padding:6px 10px;margin:8px 0}
@@ -126,4 +129,21 @@ svg.chart{max-height:330px}
 .warnnote{color:#7a4b00}
 .answer p{margin:4px 0}.answertext{white-space:pre-wrap;border-left:3px solid #c5cfd9;padding-left:8px}
 .lessons table td{vertical-align:top}
-@media print{header .actions,#app,footer,.noprint,#dataPage{display:none !important}body{background:#fff}.cert{border:none;margin:0;max-width:none}}
+.lessons td.n{white-space:normal}
+/* v0.4.2 */
+.bscale{display:flex;height:14px;border:1px solid #333;margin-top:6px}.bscale span{flex:1}
+.bscalelbl{display:flex;justify-content:space-between;font-size:.85rem}
+.bandno{display:inline-block;min-width:1.5em;font-weight:bold}
+.eq.small{font-size:.92rem}
+.chartwrap{margin:4px 0}
+.certgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.checklist{padding-left:1em}
+/* narrow view panel (1024 px screens, 125 % zoom): stack the side panels under the drawings */
+@container (max-width:800px){.figwrap,.twocharts{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:860px){.benchgrid{grid-template-columns:minmax(0,1fr)}}
+@page{margin:10mm}
+@media print{header .actions,#app,footer,.noprint,#dataPage{display:none !important}body{background:#fff;font-size:8pt;line-height:1.25}
+  header{padding:0 0 2px;border:none}header h1{font-size:11pt}.badge,.chip{font-size:7.5pt;padding:0 4px}
+  .cert{border:none;margin:0;max-width:none;padding:0}.cert h2{font-size:10.5pt;margin:2px 0}.cert h3{font-size:9pt;margin:5px 0 2px}
+  .cert p{margin:2px 0}.cert table,.cert td,.cert th,.cert .kv,.cert .note{font-size:7.5pt}.cert td,.cert th{padding:1px 3px}
+  .cert .nameplate{padding:3px 6px}.cert .kv{gap:0 8px}.answer p{margin:1px 0}.certgrid{gap:8px}}
