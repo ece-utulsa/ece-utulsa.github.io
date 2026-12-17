@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* DC Shunt Motor Design Simulation — engine: developer acceptance run (v0.4.2).
+/* DC Shunt Motor Design Simulation — engine: developer acceptance run (the engine of the build named in build.py).
  * Usage: node tests/run_acceptance.js [outDir]
  * Loads engine/*.js in file order into one VM context (as the later single-file build will),
  * runs the reference motor and every row of the one-change table, compares each value with

@@ -53,8 +53,12 @@ const MM2_PER_M2_J = 1e6;       // A/m² to A/mm² (display)
 
 // ── FORMAT ───────────────────────────────────────────────────────────────────────────────────────
 
-/** Number with fixed decimals and thousands separators. */
-function fx(v, dp) { return Number(v).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
+/** Number with fixed decimals and thousands separators; a value that rounds to zero at these decimals is shown as 0, never −0 (solver noise). */
+function fx(v, dp) {
+  const n = Number(v);
+  const shown = Number(n.toFixed(dp)) === 0 ? 0 : n;
+  return shown.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+}
 
 /** Length in metres shown as mm with inches beside (dp, dpIn: optional decimals for mm and in). */
 function mmIn(m, dp, dpIn) { const mm = m * M_TO_MM; return fx(mm, dp === undefined ? DP.mm : dp) + ' mm (' + fx(mm / MM_PER_IN, dpIn === undefined ? DP.in : dpIn) + ' in)'; }
@@ -98,7 +102,7 @@ function windingRules(d, w) {
   const rules = [];
   rules.push({ id: 'closes', decision: DEC.PLEX, ok: w.closes, text: w.closes
     ? 'Commutator pitch y_c = ' + w.wholePitches.join(' or ') + ' bars, a whole number'
-    : 'Commutator pitch y_c = ' + w.pitches.map(y => fx(y, DP.ratio)).join(' or ') + ' bars is not a whole number, so the winding does not close (decisions 5, 6 or 7)' });
+    : 'Commutator pitch y_c = ' + w.pitches.map(y => fx(y, DP.bars)).join(' or ') + ' bars is not a whole number, so the winding does not close (decisions 5, 6 or 7)' });
   if (d.windingType === 'lap') {
     const ok = d.S % (d.P / 2) === 0;
     rules.push({ id: 'lapSlots', decision: DEC.LAYERS, ok, text: 'Lap: S must be a multiple of P/2 = ' + (d.P / 2) + (ok ? '' : '; S = ' + d.S + ' is not') });

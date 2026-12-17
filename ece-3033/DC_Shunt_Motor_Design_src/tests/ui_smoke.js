@@ -1,4 +1,5 @@
-/* UI smoke test (developer test, not acceptance) for DC_Shunt_Motor_Design_v0.4.2.html.
+/* UI smoke test (developer test, not acceptance) for the built DC_Shunt_Motor_Design_v<VERSION>.html;
+ * VERSION is read from build.py, so the test always loads the file the build just wrote.
  * Usage: node tests/ui_smoke.js <out-dir>
  * Loads the built page in Chromium, fails on any console error or CSP violation, drives the
  * guided decisions, checks a few results against the engine's one-change table, opens every view
@@ -9,7 +10,8 @@ const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
 
-const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.4.2.html');
+const VERSION = fs.readFileSync(path.resolve(__dirname, '..', 'build.py'), 'utf8').match(/^VERSION = '(v[0-9.]+)'$/m)[1];   // e.g. 'v0.4.4'
+const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_' + VERSION + '.html');
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
 const results = [];
 
@@ -49,7 +51,7 @@ async function overlaps(page) {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(vp.name + ': ' + m.text()); });
     page.on('pageerror', e => errors.push(vp.name + ': ' + e.message));
     await page.goto('file://' + FILE);
-    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation v0.4.2');
+    check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation ' + VERSION);
     check(vp.name + ' no window test hooks', await page.evaluate(() => Object.keys(window).filter(k => k.startsWith('__')).length === 0));
     const n0 = await speed(page);
     check(vp.name + ' reference speed 1757 rpm', Math.abs(n0 - 1757) <= 1, n0 + ' rpm');

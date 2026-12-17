@@ -56,8 +56,12 @@ const DP_SHOWN = Object.freeze({        // display decimals, by quantity
   mmFine: 1,         // lesson-table lengths shown to 0.1 mm (gap, slot width)
   mmWhole: 0,        // lesson-table lengths shown to 1 mm (core, frame)
   inFine: 3,         // inches beside lengths under about 25 mm
-  inWhole: 2         // inches beside lengths of about 100 mm and more
+  inWhole: 2,        // inches beside lengths of about 100 mm and more
+  mmHundredth: 2,    // lengths shown to 0.01 mm (air gap, tooth width, slot pitch, path lengths, deflection limit)
+  inAlone: 2,        // inches shown on their own (scale bar, NEMA shaft heights)
+  commSpeed: 2       // commutator surface speed, m/s
 });
+const SCRIPT_FONT_SCALE = '75%';      // subscript and superscript size in drawings
 const STATUS_GLYPH = { ok: '✓', warn: '!', fail: '✕', none: '–' }; // shape beside the colour of every status light
 
 const COLOR = Object.freeze({          // named colours (light theme: dark text on light)
@@ -162,20 +166,28 @@ function setAttrs(e, attrs) {
   }
 }
 
-/** Split "X_{sub}" or "X_sub" into [text, sub, text, …] (odd entries are subscripts). */
-function subParts(str) { return String(str).replace(/_([A-Za-z]\w*)/g, '_{$1}').split(/_\{([^}]*)\}/); }
+/** Split "X_{sub}", "X_sub" or "X^{sup}" into parts {text, kind}, kind '' (plain), 'sub' or 'sup'. */
+function mathParts(str) {
+  const bits = String(str).replace(/_([A-Za-z]\w*)/g, '_{$1}').split(/([_^])\{([^}]*)\}/);
+  const out = [];
+  for (let i = 0; i < bits.length; i += 3) {
+    if (bits[i]) out.push({ text: bits[i], kind: '' });
+    if (i + 2 < bits.length && bits[i + 2]) out.push({ text: bits[i + 2], kind: bits[i + 1] === '_' ? 'sub' : 'sup' });
+  }
+  return out;
+}
 
-/** Text with subscripts, returned as an HTML span. */
+/** Text with subscripts and superscripts, returned as an HTML span. */
 function mt(str) {
   const span = el('span');
-  subParts(str).forEach((p, i) => { if (p) span.append(i % 2 ? el('sub', null, p) : p); });
+  mathParts(str).forEach(p => span.append(p.kind ? el(p.kind, null, p.text) : p.text));
   return span;
 }
 
-/** SVG text with subscripts, as tspans. */
+/** SVG text with subscripts and superscripts, as tspans. */
 function svText(attrs, str) {
   const t = sv('text', attrs);
-  subParts(str).forEach((p, i) => { if (p) t.append(i % 2 ? sv('tspan', { 'baseline-shift': 'sub', 'font-size': '75%' }, p) : sv('tspan', null, p)); });
+  mathParts(str).forEach(p => t.append(p.kind ? sv('tspan', { 'baseline-shift': p.kind === 'sub' ? 'sub' : 'super', 'font-size': SCRIPT_FONT_SCALE }, p.text) : sv('tspan', null, p.text)));
   return t;
 }
 
@@ -701,13 +713,6 @@ function renderResults() {
 
 // ── CHECKS TABLE ─────────────────────────────────────────────────────────────────────────────────
 
-/** Plain-words source of a check (no textbook names on screen). */
-function sourceWord(c) {
-  const gate = c.kind === 'physical' ? '; a gate in the score' : '';
-  if (/starting value/.test(c.source)) return 'starting value (placeholder)' + gate;
-  return (c.kind === 'physical' ? 'must pass' : 'usual design range') + gate;
-}
-
 /** Why each reference-motor amber is there, only as the design reference gives it (PPR-DSM-014) [Brief §Reference motor, §Design limits]. */
 const REFERENCE_AMBER_REASON = {
   barPitchWarn: 'left as a deliberate warning for students to improve',
@@ -715,12 +720,21 @@ const REFERENCE_AMBER_REASON = {
 };
 const REFERENCE_AMBER_OTHER = 'outside the usual range; the design reference gives no reason'; // every other amber (field current density, slot depth / width)
 
+/** Plain-words source of a check (no textbook names on screen). */
+function sourceWord(c) {
+  const gate = c.kind === 'physical' ? '; a gate in the score' : '';
+  if (/starting value/.test(c.source)) return 'starting value (placeholder)' + gate;
+  return (c.kind === 'physical' ? 'must pass' : 'usual design range') + gate;
+}
+
 /** One line on why the reference motor itself has amber checks (ruling 17 Dec 2026, J3), built from its own checks. */
 function referenceNote() {
   const warns = evaluate(REFERENCE_CHOICE).chk.checks.filter(c => c.status === 'warn');
   if (!warns.length) return null;
-  return el('p', { class: 'note' }, 'The reference motor is itself outside ' + warns.length + ' usual range' + (warns.length > 1 ? 's' : '') + ': ',
-    warns.map((c, i) => [i ? '; ' : '', mt(c.label + ' ' + c.value), ' — ' + (REFERENCE_AMBER_REASON[c.id] || REFERENCE_AMBER_OTHER)]), '. Amber is allowed.');
+  // One sentence, then one list item per amber, so each reason reads on its own line (VIS-DSM-016).
+  return el('div', { class: 'note' },
+    el('p', null, 'The reference motor is itself outside ' + warns.length + ' usual range' + (warns.length > 1 ? 's' : '') + '. Amber is allowed.'),
+    el('ul', null, warns.map(c => el('li', null, mt(c.label + ' ' + c.value), ' — ' + (REFERENCE_AMBER_REASON[c.id] || REFERENCE_AMBER_OTHER)))));
 }
 
 /** The live checks table, worst first. */
@@ -787,8 +801,8 @@ function partInfo(r) {
     pole: { name: 'Pole', rows: [['Body width w_{p}', mmIn(d.w_p)], ['Total height h_{p}', mmIn(d.h_p)], ['Shoe thickness', mmIn(d.t_shoe)], ['Pole arc ψτ', mmIn(d.psi * gm.tau)], ['Steel', 'M-19 laminations'], ['Body flux density B_{p}', B(m && m.B_p)]] },
     coil: { name: 'Field coil', rows: [['Turns per pole N_{F}', fx(d.N_F, 0)], ['Wire', awgWords(r.ch.fieldAWG, AWG_AREA_DP.field)], ['Coil height h_{f}', mmIn(d.h_f)], ['Coil depth d_{f}', mmIn(fc.d_f)],
       ['Spare to frame bore', Number.isFinite(fit.spare) ? mmIn(fit.spare) : 'coil wider than the frame'], ['Half-width x vs neighbour limit', mmIn(fit.x) + ' vs ' + mmIn(fit.neighbourLimit)]] },
-    gap: { name: 'Air gap', rows: [['Gap g', mmIn(d.g, DP.ratio)], ['Carter factor k_{c}', fx(gm.k_c, DP_SHOWN.factor)], ['Gap flux density B_{g}', B(m && m.B_g)]] },
-    teeth: { name: 'Teeth and slots', rows: [['Slots S', String(d.S)], ['Slot width w_{s}', mmIn(d.w_s)], ['Slot depth d_{s}', mmIn(d.d_s)], ['Tooth width w_{t} (one third down)', mmIn(gm.w_t)], ['Tooth flux density B_{t}', B(m && m.B_t)]] },
+    gap: { name: 'Air gap', rows: [['Gap g', mmIn(d.g, DP_SHOWN.mmHundredth)], ['Carter factor k_{c}', fx(gm.k_c, DP_SHOWN.factor)], ['Gap flux density B_{g}', B(m && m.B_g)]] },
+    teeth: { name: 'Teeth and slots', rows: [['Slots S', String(d.S)], ['Slot width w_{s}', mmIn(d.w_s)], ['Slot depth d_{s}', mmIn(d.d_s)], ['Tooth width w_{t} (two thirds down the slot)', mmIn(gm.w_t)], ['Tooth flux density B_{t}', B(m && m.B_t)]] },
     core: { name: 'Armature core', rows: [['Diameter D', mmIn(d.D)], ['Core length L', mmIn(d.L)], ['Core depth h_{c}', mmIn(gm.h_c)], ['Core flux density B_{c}', B(m && m.B_c)]] },
     shaft: { name: 'Shaft', rows: [['Bore in the core', mmIn(d.D_bore)], ['Shaft mean diameter', mmIn(d.d_shaft)], ['Shaft length', mmIn(d.L_shaft)]] }
   };
@@ -855,7 +869,7 @@ function sectionSvg(r, wpx, opts) {
     .map(([text, [x, y]]) => { const [px, py] = P(x, y); return { text, x: px, y: py }; }), lx, top, cy + Ro * s);
   const yb = cy + Ro * s + FIG.dimGap;
   svg.append(sv('line', { x1: FIG.pad, y1: yb, x2: FIG.pad + FIG.scaleBarMm * s, y2: yb, stroke: COLOR.ink, 'stroke-width': FIG.selStroke }));
-  svg.append(sv('text', { x: FIG.pad, y: yb + FIG.dimGap + FONT.label, 'font-size': FONT.label }, FIG.scaleBarMm + ' mm (' + fx(FIG.scaleBarMm / MM_PER_IN, DP.ratio) + ' in)'));
+  svg.append(sv('text', { x: FIG.pad, y: yb + FIG.dimGap + FONT.label, 'font-size': FONT.label }, FIG.scaleBarMm + ' mm (' + fx(FIG.scaleBarMm / MM_PER_IN, DP_SHOWN.inAlone) + ' in)'));
   svg.append(sv('text', { x: FIG.pad, y: FIG.pad + FONT.label, 'font-size': FONT.label }, 'Frame outside diameter ' + mmIn(gm.D_o, 0)));
   return svg;
 }
@@ -900,7 +914,7 @@ function slotSvg(r, wpx) {
   const span = FIG.slotSpanPitches * pitch;
   const half = Math.sin(span) * Ra;
   const depthMm = ds + FIG.slotMarginMm;
-  const texts = ['slot width ' + mmIn(d.w_s), 'slot depth ' + mmIn(d.d_s), 'tooth ' + mmIn(gm.w_t, DP.ratio)];
+  const texts = ['slot width ' + mmIn(d.w_s), 'slot depth ' + mmIn(d.d_s), 'tooth ' + mmIn(gm.w_t, DP_SHOWN.mmHundredth)];
   const s = Math.min((wpx - 2 * FIG.pad - labelColFor(texts)) / (2 * half), FIG.slotMaxH / depthMm);
   const ox = FIG.pad + half * s, oy = FIG.pad + FONT.label + Ra * s;    // px of the rotor centre
   const P = (x, y) => [ox + x * s, oy + y * s];
@@ -924,9 +938,11 @@ function slotSvg(r, wpx) {
   const yt = -(Ra - ds * TOOTH_DIM_DEPTH);
   const [tx0, ty] = P(ws / 2, yt), [tx1] = P(Math.sin(pitch) * (Ra - ds * TOOTH_DIM_DEPTH) - ws / 2, yt);
   dim(tx0, ty, tx1, ty, COLOR.accent);
+  for (const tx of [tx0, tx1]) dim(tx, ty - FIG.dimTick, tx, ty + FIG.dimTick, COLOR.accent);   // end marks: where the width is measured (VIS-DSM-015)
+  // The tooth leader starts at the right end mark, so it does not run over the dimension (VIS-DSM-015).
   leaderLabels(svg, [{ text: texts[0], x: (xl + xr) / 2, y: yt0 - FIG.dimGap },
     { text: texts[1], x: xr + FIG.dimGap, y: (yt0 + yb0) / 2 },
-    { text: texts[2], x: (tx0 + tx1) / 2, y: ty, color: COLOR.accent }], ox + half * s + FIG.labelGap, FIG.pad + FONT.label, H - FIG.pad);
+    { text: texts[2], x: tx1, y: ty, color: COLOR.accent }], ox + half * s + FIG.labelGap, FIG.pad + FONT.label, H - FIG.pad);
   return svg;
 }
 
@@ -942,8 +958,8 @@ function viewSlot(r) {
     kvList([['Conductors per slot Z/S', fx(perSlot, 0) + ' = ' + d.N_layer + ' layer' + (d.N_layer > 1 ? 's' : '') + ' × u ' + d.u + ' × T_{c} ' + d.T_c],
       ['Wire', 'AWG ' + r.ch.armAWG + ', bare ' + mmIn(dw, DP_SHOWN.wire_mm)],
       ['Bare-copper fill', fx(fillV, DP.ratio) + ' (limit ' + fx(LIMITS.slotFillMax, DP.ratio) + (fillV > LIMITS.slotFillMax ? ': too full, red' : '') + ')'],
-      ['Tooth width w_{t}', mmIn(gm.w_t, DP.ratio)],
-      ['Slot pitch at the surface', mmIn(gm.lambda_s, DP.ratio)]]));
+      ['Tooth width w_{t}', mmIn(gm.w_t, DP_SHOWN.mmHundredth)],
+      ['Slot pitch at the surface', mmIn(gm.lambda_s, DP_SHOWN.mmHundredth)]]));
   return el('div', { class: 'figwrap' }, el('div', null, figHolder(wpx => slotSvg(r, wpx)),
     el('p', { class: 'caption' }, 'One slot and its neighbours, to scale. Bare round conductors, packed in rows from the slot bottom (dark: bottom layer, light: top layer). ' +
       'The slot liner, wedge and wire insulation are not drawn: their thicknesses are not yet in the data (data gap); the ' + fx(LIMITS.slotFillMax, DP.ratio) + ' fill limit stands in for them.' +
@@ -1065,7 +1081,7 @@ function viewWinding(r) {
   if (W.playing) W.seq = s;                                              // the shown design can change while playing (revise, undo): follow it
   if (W.step !== null && W.step > C) W.step = C;
   const controls = el('div', { class: 'toolbar' },
-    el('button', { type: 'button', id: 'wStep', onclick: () => { stopWinding(); W.step = W.step === null ? 1 : Math.min(W.step + 1, C); updateWinding(); }, disabled: W.step !== null && W.step >= C }, 'Step one coil'),
+    el('button', { type: 'button', id: 'wStep', onclick: () => { const wasPlaying = W.playing; stopWinding(); W.step = W.step === null ? 1 : Math.min(W.step + 1, C); if (wasPlaying) renderView(); else updateWinding(); }, disabled: W.step !== null && W.step >= C }, 'Step one coil'),
     el('button', { type: 'button', id: 'wPlay', onclick: () => {
       if (W.playing) { stopWinding(); renderView(); return; }
       if (W.step === null || W.step >= C) W.step = 0;
@@ -1246,7 +1262,7 @@ function viewBH(r) {
     el('div', { class: 'legend' }, el('strong', null, 'Click a point'), pts.map(p => el('button', { type: 'button', id: 'bh-' + p.id, 'aria-pressed': String(state.bhSel === p.id),
       onclick: () => { state.bhSel = p.id; renderView(); } }, p.name))),
     sel ? el('div', { class: 'readout', 'aria-live': 'polite' }, el('strong', null, sel.name),
-      kvList([['B', fx(sel.B, DP_SHOWN.B) + ' T'], ['H', fx(sel.H, 0) + ' A/m'], [sel.lenWord || 'Path length per pole', mmIn(sel.len, sel.curve ? DP.mm : DP.ratio)],
+      kvList([['B', fx(sel.B, DP_SHOWN.B) + ' T'], ['H', fx(sel.H, 0) + ' A/m'], [sel.lenWord || 'Path length per pole', mmIn(sel.len, sel.curve ? DP.mm : DP_SHOWN.mmHundredth)],
         ['Ampere-turns', fx(sel.F, 0) + ' A-t'], ['Material', sel.curve ? BH_CURVES[sel.curve].label : 'air, B = μ₀H']])) : null,
     atTable);
   return el('div', { class: 'figwrap' }, el('div', null, r.op ? figHolder(w => bhSvg(r, pts, w)) : null,
@@ -1463,7 +1479,7 @@ function flowBands(d, op, R_add) {
     { id: 'P_wind', name: 'Windage, rotor and fan', W: L.P_rotor + L.P_fan, eq: 'Rotor k_{r} C_{f} π ρ ω³ r⁴ L = ' + fx(L.P_rotor, 1) + ' W; fan Q Δp/η_{fan} (n/' + d.n_rated_rpm + ')³ = ' + fx(d.Q_fan, DP_SHOWN.flow) + ' × ' + d.dp_fan + ' / ' + d.eta_fan +
       ' × (' + fx(n, 0) + '/' + d.n_rated_rpm + ')³ = ' + fx(L.P_fan, 1) + ' W' },
     { id: 'P_brushFric', name: 'Brush friction', W: L.P_brushFric, eq: 'P = μ p A v × ' + d.brushArms + ' brushes = ' + d.mu_brush + ' × ' + fx(d.p_spring / PA_PER_KPA, 0) + ' kPa × ' + fx(d.t_brush * d.w_brush * M2_TO_MM2, 0) + ' mm² × ' +
-      fx(commutatorSpeed(d, n), DP.ratio) + ' m/s × ' + d.brushArms + ' = ' + fx(L.P_brushFric, 1) + ' W' },
+      fx(commutatorSpeed(d, n), DP_SHOWN.commSpeed) + ' m/s × ' + d.brushArms + ' = ' + fx(L.P_brushFric, 1) + ' W' },
     { id: 'P_stray', name: 'Stray load', W: L.P_stray, eq: 'P = ' + fx(d.stray_frac * PER_CENT, 0) + ' % × ' + fx(d.P_rated_W, 0) + ' W × (I_{A}/' + d.stray_I_ref + ' A)² × (n/' + d.stray_n_ref + ') = ' + fx(d.stray_frac * d.P_rated_W, 1) +
       ' × (' + fx(op.I_A, DP_SHOWN.current) + '/' + d.stray_I_ref + ')² × (' + fx(n, 0) + '/' + d.stray_n_ref + ') = ' + fx(L.P_stray, 1) + ' W' },
     { id: 'P_out', name: 'Shaft output', W: op.P_out, out: true, eq: 'P_{out} = E_{A} I_{A} − core − friction − windage − stray = ' + fx(op.E_A, 1) + ' V × ' + fx(op.I_A, DP_SHOWN.current) + ' A − … = ' + fx(op.P_out, 0) + ' W; torque = P_{out}/ω = ' + fx(op.torque, DP_SHOWN.torque) + ' N·m' }
@@ -1565,7 +1581,7 @@ function stage1Rows(t) {
       s1.fitOk, PRINTED_REF.fit),
     trow('Insulation strength', 'test voltage ' + fx(INSULATION_TEST_BASE_V, 0) + ' V + 2 × ' + d.V_T + ' V = ' + fx(s1.testVoltage, 0) + ' V; slot liner not yet in the data, so not judged', null, PRINTED_REF.insulation),
     trow('Winding resistance at ' + T_COLD_WINDING_C + ' °C', (s1.R_A25 === null ? 'R_A not defined (the winding does not close)' : 'R_A ' + fx(s1.R_A25, DP_SHOWN.ohm) + ' Ω') + ', R_F ' + fx(s1.R_F25, 0) + ' Ω', null, PRINTED_REF.resist),
-    trow('Rotor clearance (provisional)', sh ? 'deflection ' + mmIn(sh.delta, DP_SHOWN.deflection_mm, DP_SHOWN.deflection_in) + ' under ' + fx(sh.W, 0) + ' N rotor weight; ' + fx(DEFLECTION_GAP_FRACTION * PER_CENT, 0) + ' % of the gap is ' + mmIn(sh.deltaLimit, DP.ratio) : '—', null, PRINTED_REF.deflection),
+    trow('Rotor clearance (provisional)', sh ? 'deflection ' + mmIn(sh.delta, DP_SHOWN.deflection_mm, DP_SHOWN.deflection_in) + ' under ' + fx(sh.W, 0) + ' N rotor weight; ' + fx(DEFLECTION_GAP_FRACTION * PER_CENT, 0) + ' % of the gap is ' + mmIn(sh.deltaLimit, DP_SHOWN.mmHundredth) : '—', null, PRINTED_REF.deflection),
     trow('Critical speed (provisional)', nCritEq, null, 'not given'),
     trow('Shaft stress (provisional)', sh ? 'required diameter ' + mmIn(sh.d_req) + ' against the ' + mmIn(sh.d_journal, 0) + ' journal' : '—', null, 'not given'),
     trow('Frame size (provisional, AC T-frame table)', frameTxt, null, '254 frame')];
@@ -1700,11 +1716,12 @@ function failView(title, fails) {
 /** Overload to failure: predict the weakest part, then see what failed first. */
 function overloadBlock(t) {
   const o = t.stage4.overload;
-  const box = el('section', { class: 'step' }, el('h3', null, 'Stage 4, part 2: overload to failure'));
+  const box = el('section', { class: 'step' });
+  const head = el('h3', null, 'Stage 4, part 2: overload to failure');   // same level as part 1 and Stages 1–3 (VIS-DSM-013)
   if (!tests.prediction) {
     box.append(el('div', { class: 'predict' }, el('p', null, 'The load rises from ' + RATED_PERCENT + ' % in steps of ' + OVERLOAD_STEP_PERCENT + ' % until a part fails. Which part fails first?'),
       el('div', { class: 'btns' }, OVERLOAD_PARTS.map(p => el('button', { type: 'button', onclick: () => { tests.prediction = p.part; logOverload(p.part, t); renderView(); } }, p.label)))));
-    return box;
+    return [head, box];
   }
   const first = o.fails[0];
   const right = first && first.part === tests.prediction;
@@ -1720,7 +1737,7 @@ function overloadBlock(t) {
   box.append(el('p', { class: 'caption' }, 'Failure limits (ruling 16 Dec 2026): winding hot spot above ' + INSULATION_CLASSES[t.d.insulationClass].totalC + ' °C (Class ' + t.d.insulationClass +
     ', steady-state temperature at that load), e_r above ' + FAIL_SPARKING_E_R + ' V, rotor surface speed above ' + LIMITS.rotorSpeedMax + ' m/s. Loss of field is left out until a residual flux is given.'));
   if (first) box.append(failView('Where it failed', o.fails.map(f => ({ text: f.what, decision: f.decision, part: f.part }))));
-  return box;
+  return [head, box];
 }
 // ── END VIEW: TESTS AND SCORE ────────────────────────────────────────────────────────────────────
 
@@ -1742,7 +1759,7 @@ function renderCertificate() {
     ['Temperature rise', 'armature ' + fx(fl.dT_A, 0) + ' °C, field coil ' + fx(fl.dT_F, 0) + ' °C (Class ' + d.insulationClass + ' limit ' + ins.riseC + ' °C)'],
     ['Overspeed ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' %', fx(t.stage2.overspeed.n, 0) + ' rpm, ' + fx(t.stage2.overspeed.v, DP.speed_mps) + ' m/s'],
     ['Weight', fx(fl.masses.total, 1) + ' kg'], ['Volts per bar', fx(voltsPerBar(d, w, d.V_T), DP.vpb) + ' V'],
-    ['Overload', t.stage4.overload.failedAt ? 'first failure at ' + t.stage4.overload.failedAt + ' %: ' + t.stage4.overload.fails[0].what : 'no failure up to ' + OVERLOAD_MAX_PERCENT + ' %']]
+    ['Overload', !tests.prediction ? 'not shown yet: make the Stage 4 prediction in Tests and score first' : t.stage4.overload.failedAt ? 'first failure at ' + t.stage4.overload.failedAt + ' %: ' + t.stage4.overload.fails[0].what : 'no failure up to ' + OVERLOAD_MAX_PERCENT + ' %']]
     : [['Rated load', 'not reached: ' + (t.err || 'not solved')]];
   const failedGates = s.gates.filter(g => !g.ok && !g.notJudged);
   const scorePart = s.gatesPass
@@ -1844,12 +1861,27 @@ function logOverload(predicted, t) {
 // ── END LESSON LAYER: PREDICTION LOG ─────────────────────────────────────────────────────────────
 
 // ── LESSON LAYER: LESSONS VIEW ───────────────────────────────────────────────────────────────────
-// The one-change table [Brief §Change one thing]: label, engine changes, printed speed (rpm), efficiency (%), B_t (T), lesson,
-// and where a Guided student can try it (decision, choice changes) or null when the input is locked at the Guided level.
 const LESSON = Object.freeze({        // changes tried in the lesson table (m, turns, AWG)
   gWide: 1.8e-3, gNarrow: 0.8e-3, fieldAWG: 24, N_F: 3000, L: 0.120, L_fr: 0.180, w_s: 6.4e-3, t_y: 0.012, armAWG: 16, T_cFew: 2, T_cMany: 4, armAWGMany: 15
 });
-const R0 = REFERENCE_DESIGN, C0 = REFERENCE_CHOICE;
+const LESSON_BASE = REFERENCE_DESIGN, LESSON_BASE_CHOICE = REFERENCE_CHOICE; // the lesson changes are made from the reference motor
+// The one-change table [Brief §Change one thing]: label, engine changes, printed speed (rpm), efficiency (%), B_t (T), lesson,
+// and where a Guided student can try it (decision, choice changes) or null when the input is locked at the Guided level.
+const LESSON_ROWS = [
+  [stepMm('Air gap', LESSON_BASE.g, LESSON.gWide, DP_SHOWN.mmFine, DP_SHOWN.inFine), { g: LESSON.gWide }, 1953, 89.2, 1.60, 'Bigger gap, less flux, more speed', null],
+  [stepMm('Air gap', LESSON_BASE.g, LESSON.gNarrow, DP_SHOWN.mmFine, DP_SHOWN.inFine), { g: LESSON.gNarrow }, 1675, 89.6, 1.87, 'Saturation limits the gain', null],
+  [step('Field wire AWG', LESSON_BASE_CHOICE.fieldAWG, LESSON.fieldAWG), { A_fw: awgArea(LESSON.fieldAWG) }, 1667, 88.9, 1.88, 'Wire gauge sets ampere-turns', { no: DEC.FIELD, ch: { fieldAWG: LESSON.fieldAWG } }],
+  [step('Field turns', LESSON_BASE.N_F, LESSON.N_F), { N_F: LESSON.N_F }, 1791, 90.4, 1.75, 'Turns cut field loss, barely move speed', { no: DEC.FIELD, ch: { N_F: LESSON.N_F } }],
+  [stepMm('Core length', LESSON_BASE.L, LESSON.L, DP_SHOWN.mmWhole, DP_SHOWN.inWhole) + ', frame to ' + mmIn(LESSON.L_fr, DP_SHOWN.mmWhole, DP_SHOWN.inWhole), { L: LESSON.L, L_fr: LESSON.L_fr }, 1488, 90.0, 1.70, 'More flux, less speed, more torque', null],
+  [stepMm('Slot width', LESSON_BASE.w_s, LESSON.w_s, DP_SHOWN.mmFine, DP_SHOWN.inFine), { w_s: LESSON.w_s }, 2036, 89.0, 1.89, 'Thin teeth choke the flux', null],
+  [stepMm('Frame', LESSON_BASE.t_y, LESSON.t_y, DP_SHOWN.mmWhole, DP_SHOWN.inFine), { t_y: LESSON.t_y }, 1909, 89.3, 1.64, 'The frame is part of the magnetic circuit', null],
+  [step('Armature wire AWG', LESSON_BASE_CHOICE.armAWG, LESSON.armAWG), { A_w: awgArea(LESSON.armAWG) }, 1714, 87.2, 1.78, 'R_A rises; the armature runs hotter', { no: DEC.ARM_WIRE, ch: { armAWG: LESSON.armAWG } }],
+  [step('Turns per coil', LESSON_BASE.T_c, LESSON.T_cFew), { T_c: LESSON.T_cFew }, 2639, 88.5, 1.80, 'Fewer conductors, much higher speed', { no: DEC.TURNS, ch: { T_c: LESSON.T_cFew } }],
+  [step('Turns per coil', LESSON_BASE.T_c, LESSON.T_cMany) + ', AWG ' + LESSON.armAWGMany, { T_c: LESSON.T_cMany, A_w: awgArea(LESSON.armAWGMany) }, 1306, 87.7, 1.75, 'More conductors, lower speed, hotter armature', { no: DEC.TURNS, ch: { T_c: LESSON.T_cMany, armAWG: LESSON.armAWGMany } }]
+];
+const LESSON_REF_PRINTED = { n: 1757, eta: 89.5, B_t: 1.78 };   // reference row as printed
+const WEAK_FIELD_AWG = 26;   // field wire for the armature-reaction lesson [Brief §The hidden lesson]
+const lesson = { rows: null, ar: null, job: null };
 
 /** "name a → b" for a counted change (turns, AWG). */
 function step(name, a, b) { return name + ' ' + fx(a, 0) + ' → ' + fx(b, 0); }
@@ -1858,21 +1890,6 @@ function step(name, a, b) { return name + ' ' + fx(a, 0) + ' → ' + fx(b, 0); }
 function stepMm(name, a, b, dpMm, dpIn) {
   return name + ' ' + fx(a * M_TO_MM, dpMm) + ' → ' + fx(b * M_TO_MM, dpMm) + ' mm (' + fx(a * M_TO_MM / MM_PER_IN, dpIn) + ' → ' + fx(b * M_TO_MM / MM_PER_IN, dpIn) + ' in)';
 }
-const LESSON_ROWS = [
-  [stepMm('Air gap', R0.g, LESSON.gWide, DP_SHOWN.mmFine, DP_SHOWN.inFine), { g: LESSON.gWide }, 1953, 89.2, 1.60, 'Bigger gap, less flux, more speed', null],
-  [stepMm('Air gap', R0.g, LESSON.gNarrow, DP_SHOWN.mmFine, DP_SHOWN.inFine), { g: LESSON.gNarrow }, 1675, 89.6, 1.87, 'Saturation limits the gain', null],
-  [step('Field wire AWG', C0.fieldAWG, LESSON.fieldAWG), { A_fw: awgArea(LESSON.fieldAWG) }, 1667, 88.9, 1.88, 'Wire gauge sets ampere-turns', { no: DEC.FIELD, ch: { fieldAWG: LESSON.fieldAWG } }],
-  [step('Field turns', R0.N_F, LESSON.N_F), { N_F: LESSON.N_F }, 1791, 90.4, 1.75, 'Turns cut field loss, barely move speed', { no: DEC.FIELD, ch: { N_F: LESSON.N_F } }],
-  [stepMm('Core length', R0.L, LESSON.L, DP_SHOWN.mmWhole, DP_SHOWN.inWhole) + ', frame to ' + mmIn(LESSON.L_fr, DP_SHOWN.mmWhole, DP_SHOWN.inWhole), { L: LESSON.L, L_fr: LESSON.L_fr }, 1488, 90.0, 1.70, 'More flux, less speed, more torque', null],
-  [stepMm('Slot width', R0.w_s, LESSON.w_s, DP_SHOWN.mmFine, DP_SHOWN.inFine), { w_s: LESSON.w_s }, 2036, 89.0, 1.89, 'Thin teeth choke the flux', null],
-  [stepMm('Frame', R0.t_y, LESSON.t_y, DP_SHOWN.mmWhole, DP_SHOWN.inFine), { t_y: LESSON.t_y }, 1909, 89.3, 1.64, 'The frame is part of the magnetic circuit', null],
-  [step('Armature wire AWG', C0.armAWG, LESSON.armAWG), { A_w: awgArea(LESSON.armAWG) }, 1714, 87.2, 1.78, 'R_A rises; the armature runs hotter', { no: DEC.ARM_WIRE, ch: { armAWG: LESSON.armAWG } }],
-  [step('Turns per coil', R0.T_c, LESSON.T_cFew), { T_c: LESSON.T_cFew }, 2639, 88.5, 1.80, 'Fewer conductors, much higher speed', { no: DEC.TURNS, ch: { T_c: LESSON.T_cFew } }],
-  [step('Turns per coil', R0.T_c, LESSON.T_cMany) + ', AWG ' + LESSON.armAWGMany, { T_c: LESSON.T_cMany, A_w: awgArea(LESSON.armAWGMany) }, 1306, 87.7, 1.75, 'More conductors, lower speed, hotter armature', { no: DEC.TURNS, ch: { T_c: LESSON.T_cMany, armAWG: LESSON.armAWGMany } }]
-];
-const LESSON_REF_PRINTED = { n: 1757, eta: 89.5, B_t: 1.78 };   // reference row as printed
-const WEAK_FIELD_AWG = 26;   // field wire for the armature-reaction lesson [Brief §The hidden lesson]
-const lesson = { rows: null, ar: null, job: null };
 
 /** Generator: the one-change rows, then the two armature-reaction load runs, one solve per step. */
 function* lessonSteps() {
@@ -2032,7 +2049,6 @@ function certificateLessonPart() {
 
 // ── DATA PAGE ────────────────────────────────────────────────────────────────────────────────────
 
-/** The data page: placeholders, rulings and data gaps. */
 /** Redraw an open data page in place (VIS-DSM-011), keeping the scroll position and the keyboard focus on the page. */
 function redrawDataPage() {
   const page = document.getElementById('dataPage'), y = window.scrollY, hadFocus = page.contains(document.activeElement);
@@ -2041,12 +2057,13 @@ function redrawDataPage() {
   if (hadFocus) page.querySelector('button').focus({ preventScroll: true });
 }
 
+/** The data page: placeholders, rulings and data gaps. */
 function renderDataPage() {
   const page = document.getElementById('dataPage');
   const R = REFERENCE_DESIGN, ins = INSULATION_CLASSES[R.insulationClass];
   const ph = 'placeholder range (ruling 16 Dec 2026)';
   const J = ' (ruling ' + DATE_OF_RULING_J + ')';
-  const frames = NEMA_FRAMES.map(n => n + ' ' + fx(Number(n.slice(0, 2)) / NEMA_HEIGHT_DIVISOR, DP.ratio) + ' in').join(', ');
+  const frames = NEMA_FRAMES.map(n => n + ' ' + fx(Number(n.slice(0, 2)) / NEMA_HEIGHT_DIVISOR, DP_SHOWN.inAlone) + ' in').join(', ');
   fill(page,
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: () => togglePage('data', false) }, 'Back to the design')),
     el('h2', null, 'Data page'),
