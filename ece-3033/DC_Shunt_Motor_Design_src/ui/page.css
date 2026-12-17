@@ -138,6 +138,13 @@ tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
 .chartwrap{margin:4px 0}
 .certgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .checklist{padding-left:1em}
+/* Fit band at the top of the page (v0.7.0) */
+.fitband{grid-column:1 / -1;padding:6px 10px}.fitband summary{font-weight:600;cursor:pointer}
+.fitband .fitgrid{display:grid;grid-template-columns:minmax(0,900px) minmax(260px,400px);gap:12px;align-items:start;margin-top:4px}
+.fitband canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
+.fitband ul{margin:0;padding-left:1.1em}.fitband li{margin:2px 0}
+@container (max-width:1100px){.fitband .fitgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1150px){.fitband .fitgrid{grid-template-columns:minmax(0,1fr)}}
 /* Machine views (v0.5.0) */
 .mviews canvas{display:block;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff;margin:6px 0}
 .subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.subtabs button[aria-pressed=true],.mvbar button[aria-pressed=true]{background:#1f5fa8;color:#fff;border-color:#1f5fa8}

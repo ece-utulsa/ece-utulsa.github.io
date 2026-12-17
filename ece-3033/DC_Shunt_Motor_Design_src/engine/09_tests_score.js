@@ -1,7 +1,7 @@
 /* TOC (this file): TEST PROGRAM AND SCORE
  *   CONSTANTS — heat run, shaft (provisional), critical speed and frame size (provisional, shown, not judged),
  *               test program loads, overload limits, material prices, score gates and categories
- *   FUNCTIONS — materialCost, referenceCost, classCheck, thermalTimeConstants, shaftValues, frameSize, lin,
+ *   FUNCTIONS — materialCost, referenceCost, classCheck, thermalTimeConstants, shaftValues, poleBolts, frameSize, lin,
  *               speedFallsSteadily, scoreDesign, overloadSteps, tryPoint, testProgramSteps
  * The simulated test stages, overload to failure, material cost, shaft values and the trial score.
  * Pure functions; no display code. The test program is a generator so the page can run it in short
@@ -60,13 +60,14 @@ const STABILITY_HALF = 0.5;                 // half credit if speed rises with l
 /* Score gates [Brief §Overall score]. Every physical (red) check is a gate (ruling 17 Dec 2026, J8): a check
  * that matches none of the named groups lands in the last one, so no red check can be scored past. */
 const SCORE_GATES = [
-  { label: 'Parts fit (field coils, core depth, conductors in the slot)', ids: ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'slotFill'] },
+  { label: 'Parts fit (field coils, core depth, conductors in the slot, shaft and bearings)', ids: ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'slotFill', 'shaftBore', 'bearingShoulder', 'bearingSpanFit'] },
   { label: 'Winding closes and the brushes cover m bars', prefix: 'wind-', ids: ['brushBars'] },
   { label: 'Insulation within its class', ids: ['armRise', 'fieldRise'] },
   { label: 'Commutator: volts per bar and bar pitch', ids: ['voltsPerBar', 'barPitchReject'] },
   { label: 'Rotor speed at 125 % overspeed', ids: ['rotorSpeed'] },
   { label: 'Reaches rated output', ids: ['ratedOutput'] }
 ];
+const BOLT_AREA_MM2 = Object.freeze({ M8: 36.6, M10: 58.0, M12: 84.3 }); // tensile stress area of ISO metric coarse bolts, mm² [ISO 898-1]
 const OTHER_GATE_LABEL = 'Every other check that must pass';
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
@@ -113,6 +114,17 @@ function shaftValues(d, op) {
   const T = op.torque;
   const d_req = Math.cbrt(SHAFT_STRESS_COEFF / (Math.PI * SHAFT_TAU_ALLOW_PA) * Math.hypot(SHAFT_KB * M, SHAFT_KT * T));
   return { W, delta, deltaLimit: DEFLECTION_GAP_FRACTION * d.g, nCrit, nCritRequired, M, d_req, d_journal: d.d_b };
+}
+
+/**
+ * Pole bolts, overview level (shown, not judged; ruling 17 Dec 2026): magnetic pull on one pole face B_g² A_gap / (2 μ0)
+ * (uniform gap, no armature reaction) plus the pole's weight, shared by its bolts; tensile stress in one bolt, Pa.
+ */
+function poleBolts(d, op, gm, boltsPerPole, boltSize) {
+  const pull = op.mag.B_g * op.mag.B_g * gm.A_gap / (2 * MU0);            // N per pole
+  const poleWeight = op.masses.poles / d.P * G0;                         // N, one pole hanging at the top (worst case)
+  const boltLoad = (pull + poleWeight) / boltsPerPole;                   // N per bolt
+  return { pull, poleWeight, boltLoad, boltStress: boltLoad / (BOLT_AREA_MM2[boltSize] / M2_TO_MM2), area_mm2: BOLT_AREA_MM2[boltSize] };
 }
 
 /** NEMA frame size, provisional (shown, not judged): the smallest listed frame whose shaft height covers the frame radius. */
@@ -203,7 +215,7 @@ function* testProgramSteps(d) {
   const out = { d, w, gm, fc, fl, err, chk };
   // Stage 1: build check (R_A only for a winding that can be built)
   out.stage1 = {
-    closes: w.closes, pitches: w.wholePitches, spare: chk.fit.spare, fitOk: chk.checks.filter(c => /^(coilFit|coilNeighbour|coilAxial|coreDepth|slotFill)$/.test(c.id)).every(c => c.status !== 'fail'),
+    closes: w.closes, pitches: w.wholePitches, spare: chk.fit.spare, fitOk: chk.checks.filter(c => /^(coilFit|coilNeighbour|coilAxial|coreDepth|slotFill|shaftBore|bearingShoulder|bearingSpanFit)$/.test(c.id)).every(c => c.status !== 'fail'),
     testVoltage: INSULATION_TEST_BASE_V + 2 * d.V_T,
     R_A25: w.closes ? armatureResistance(d, w, T_COLD_WINDING_C) : null, R_F25: fieldCoil(d, T_COLD_WINDING_C).R_F,
     shaft: fl ? shaftValues(d, fl) : null, frame: frameSize(gm)

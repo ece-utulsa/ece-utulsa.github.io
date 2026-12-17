@@ -131,7 +131,25 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
-    check('all ten open decisions locked', (await page.locator('#progress').textContent()).includes('Locked 10 of 10'));
+    // v0.7.0: decision 13 (shaft, bearings) and 14 (pole bolts) at the overview level
+    check('now at decision 13', (await page.locator('#decision h2').textContent()).includes('Decision 13'));
+    await page.locator('#span').selectOption('260');
+    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
+    check('bearing span 260 mm: bearings sit on the commutator, red; fit band says no', (await page.locator('#decision .status.fail').textContent()).includes('Bearings clear the core') &&
+      (await page.locator('#fitband summary').textContent()).includes('No'));
+    await page.getByRole('button', { name: 'Revise: undo this change' }).click();
+    await page.locator('#dsh').selectOption('30');
+    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
+    check('shaft 30 mm with a 35 mm bearing bore: no shoulder, red', (await page.locator('#decision .status.fail').textContent()).includes('shoulder'));
+    await page.getByRole('button', { name: 'Revise: undo this change' }).click();
+    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
+    check('decision 13 explains deflection and critical speed', (await page.locator('#decision').textContent()).includes('n_crit') || (await page.locator('#decision').textContent()).includes('ncrit'));
+    await page.getByRole('button', { name: /^Lock/ }).click();
+    await page.getByRole('radio', { name: 'M12' }).check();
+    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
+    check('decision 14: bolt stress shown with M12', (await page.locator('#decision').textContent()).includes('84.3 mm²'));
+    await page.getByRole('button', { name: /^Lock/ }).click();
+    check('all twelve open decisions locked', (await page.locator('#progress').textContent()).includes('Locked 12 of 12'));
     // views
     for (const [tab, shot] of [['Cross section', 'view_section'], ['Slot detail', 'view_slot'], ['Winding diagram', 'view_winding'], ['B–H chart', 'view_bh']]) {
       await page.getByRole('tab', { name: tab }).click();
@@ -189,10 +207,10 @@ async function overlaps(page) {
     const nLap = await speed(page);
     check('double-layer simplex lap, S 38, T_c 6, AWG 17 gives 1783 rpm', Math.abs(nLap - 1783) / 1783 < 0.01, nLap + ' rpm ');
     await page.getByRole('button', { name: /^Lock/ }).click();
-    for (let i = 0; i < 12 && !(await page.locator('#progress').textContent()).includes('Locked 10 of 10'); i++) {
+    for (let i = 0; i < 14 && !(await page.locator('#progress').textContent()).includes('Locked 12 of 12'); i++) {
       await page.getByRole('button', { name: 'About the same (within 1 %)' }).click(); await page.getByRole('button', { name: /^Lock/ }).click();
     }
-    check('lap design: all ten locked', (await page.locator('#progress').textContent()).includes('Locked 10 of 10'), (await page.locator('#path button').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))).join(' / '));
+    check('lap design: all twelve locked', (await page.locator('#progress').textContent()).includes('Locked 12 of 12'), (await page.locator('#path button').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))).join(' / '));
     await page.getByRole('tab', { name: 'Winding diagram' }).click();
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_winding_lap.png') });
     // Phase 3: tests and score on the lap design, then on the reference
@@ -268,7 +286,7 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('tab', { name: 'Homework' }).click();
     const hwText = await page.locator('#viewBody').textContent();
-    check('homework: no DRAFT label; tests and overload done; decisions 3, 5 and 7 (no-change predictions only) not counted', !hwText.includes('DRAFT') && hwText.includes('Predicted in 6 of 9 (decisions 2, 4, 6, 8, 9, 11)') && !hwText.includes('Predict before you look — done') &&
+    check('homework: no DRAFT label; tests and overload done; decisions 3, 5 and 7 (no-change predictions only) not counted', !hwText.includes('DRAFT') && hwText.includes('Predicted in 8 of 11 (decisions 2, 4, 6, 8, 9, 11, 13, 14)') && !hwText.includes('Predict before you look — done') &&
       hwText.includes('Meet the rating and pass every gate — done') && hwText.includes('Predict the weakest part — done') && !hwText.includes('Lock every open decision — done'), (hwText.match(/Predicted in [^.]*\./) || [hwText.slice(0, 300)])[0]);
     await page.locator('#hwName').fill('Team Test');
     await page.locator('#hw-q2').fill('Gauge moves the speed more: turns cancel out of N_F I_F.');

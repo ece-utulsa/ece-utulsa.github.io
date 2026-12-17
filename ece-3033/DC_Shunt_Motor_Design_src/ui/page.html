@@ -1,10 +1,16 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.5.0
-  Released: not released (v0.5.0 working build, before the gates, 2026-12-17)
+  Version: v0.7.0
+  Released: not released (v0.7.0 working build, before the gates, 2026-12-17)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.5.0 — Doug, 17 Dec 2026 ("start v0.5.0 … get to where we want to be and then go through the gates"):
+  Changelog: v0.7.0 — Doug, 17 Dec 2026 (v0.7.0 order: shaft, bearing, fan and housing/fasteners first; overview level;
+  "Move the design fit drawing to the top"): decisions 13 and 14 open at the overview level (shaft diameter, bearing
+  bore, bearing span, belt overhang; pole bolts per pole and size); fit gates for the shaft through the core bore, the
+  bearing shoulder and bearings clear of the commutator; deflection, critical speed, shaft and bolt stress shown, not
+  graded; fan and enclosure stay locked. "Does my design fit?" band at the top of the page with the half section and
+  the fit checks. The student's choice of horsepower (planned as v0.6.0) is folded in after Doug's feedback.
+  v0.5.0 — Doug, 17 Dec 2026 ("start v0.5.0 … get to where we want to be and then go through the gates"):
   decisions 2, 3 and 4 open at the Guided level: poles 2, 4 or 6 and the air gap; rotor diameter and core length; slots,
   slot width and depth; coil sides per slot u in decision 5. Dependent geometry stated on the data page (brush arms = P,
   frame length = L + 60 mm, pole body a fixed share of the pole pitch). New checks: field coil fits the frame length;
@@ -65,15 +71,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.5.0">
-<title>DC Shunt Motor Design Simulation v0.5.0</title>
+<meta name="version" content="v0.7.0">
+<title>DC Shunt Motor Design Simulation v0.7.0</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.5.0</span>
+    <span class="badge">ECE 3033 · Guided · v0.7.0</span>
     <span class="chip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">
@@ -86,6 +92,7 @@
 <noscript><p class="noscript">This tool needs JavaScript.</p></noscript>
 <p id="fatal" class="fatal" role="alert" hidden></p>
 <main id="app">
+  <section class="card fitband" id="fitband" aria-label="Does my design fit?"></section>
   <section class="col left">
     <nav class="card" id="path" aria-label="Decision path"></nav>
     <section class="card" id="decision" aria-live="polite"></section>
@@ -112,7 +119,7 @@
 </main>
 <section id="dataPage" class="card datapage" hidden aria-label="Data page"></section>
 <section id="certPage" class="card datapage cert" hidden aria-label="Test certificate"></section>
-<footer>Guided design, test bench, trial score, lessons and the first homework for one rating. The longitudinal section and other ratings wait for their data. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
+<footer>Guided design, machine views, test bench, trial score, lessons and the first homework for one rating. Other ratings wait for their data. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
 <script>__JS__</script>
 </body>
 </html>

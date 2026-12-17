@@ -1,7 +1,7 @@
 /* TOC (this file): CHECKS
  *   CONSTANTS — decision numbers, design limits (each with its source), display decimals
  *   FORMAT — fx, mmIn, rangeText, mmInRange (shared with the page so every limit is written from one value)
- *   FUNCTIONS — fieldCoilFit, coilSpan, windingRules, armatureFrequency, designChecks
+ *   FUNCTIONS — fieldCoilFit, shaftLayout, coilSpan, windingRules, armatureFrequency, designChecks
  * Fit check, winding rules and design limits for one design and its rated operating point.
  * [Brief §Fit check; §Armature winding decisions; §Design limits the tool should check;
  *  §Room for creative designs: three kinds of limit; §Overall score, gates]
@@ -43,6 +43,12 @@ const LIMITS = {
   slotDepthToWidthMax: 3.5,    // at most [Still Art. 25–27]
   airGap: [0.8e-3, 2e-3]       // m, 1 to 25 hp (starting value) [Brief]
 };
+const LAYOUT_ASSUMED = Object.freeze({   // axial layout sizes not in the design data (drawn schematically and named on screen)
+  endWindingOverhang_m: 0.025,            // end-winding projection beyond the core, each end, m (not in the data)
+  commGap_m: 0.012,                       // gap from the end winding to the commutator riser, m (not in the data)
+  bearingWidth_m: 0.017,                  // bearing width, m (not in the data)
+  journalShoulder_m: 0.002                // bearing bore at least this much under the shaft seat, so the bearing has a shoulder, m (drawing rule, assumed)
+});
 const AC_NOTE = 'about 12,600 A/m at 10 kW; the range comes from larger machines'; // [Still Art. 19; Brief cautions]
 const OVERSPEED_FACTOR = 1.25;  // overspeed test, 125 % of the rated-load speed [Brief §Test program, Stage 2] (starting value)
 const DP = Object.freeze({      // display decimals
@@ -76,6 +82,12 @@ function mmInRange(r, dp) {
 // ── END FORMAT ───────────────────────────────────────────────────────────────────────────────────
 
 // ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
+
+/** Axial layout of decision 13: the span the core, end windings and commutator need between the bearing centres, m. */
+function shaftLayout(d) {
+  const commEnd = d.L / 2 + LAYOUT_ASSUMED.endWindingOverhang_m + LAYOUT_ASSUMED.commGap_m + d.L_comm;   // m, core centre to the commutator's outer end
+  return { commEnd, spanNeeded: 2 * (commEnd + LAYOUT_ASSUMED.bearingWidth_m / 2) };
+}
 
 /** Field-coil fit [Brief §Fit check]: spare (m) between the coil's outer corner and the frame bore, the neighbour check, and the coil's axial length (m). */
 function fieldCoilFit(d, gm, fc) {
@@ -146,6 +158,12 @@ function designChecks(d, op, solveError) {
   add('coilNeighbour', 'Neighbouring field coils clear', DEC.FIELD, 'physical', fit.neighboursClear, mmIn(fit.x), '< ' + mmIn(fit.neighbourLimit), 'Brief, fit check (gate)');
   add('coilAxial', 'Field coil fits the frame length (L + 2 d_{f})', DEC.FIELD, 'physical', fit.axialLength <= d.L_fr, mmIn(fit.axialLength), '≤ frame length ' + mmIn(d.L_fr),
     'axial fit check added in v0.5.0 (briefing V5-09; gate)');
+  const lay = shaftLayout(d);
+  add('shaftBore', 'Shaft passes through the core bore', DEC.SHAFT, 'physical', d.d_shaft <= d.D_bore, mmIn(d.d_shaft), '≤ core bore ' + mmIn(d.D_bore), 'fit (gate, v0.7.0)');
+  add('bearingShoulder', 'Bearing bore leaves a shoulder on the shaft', DEC.SHAFT, 'physical', d.d_b <= d.d_shaft - LAYOUT_ASSUMED.journalShoulder_m, mmIn(d.d_b),
+    '≤ shaft − ' + mmIn(LAYOUT_ASSUMED.journalShoulder_m, 0) + ' = ' + mmIn(d.d_shaft - LAYOUT_ASSUMED.journalShoulder_m), 'drawing rule, assumed (gate, v0.7.0)');
+  add('bearingSpanFit', 'Bearings clear the core, end windings and commutator', DEC.SHAFT, 'physical', d.bearingSpan >= lay.spanNeeded, mmIn(d.bearingSpan, 0),
+    '≥ ' + mmIn(lay.spanNeeded, 0) + ' (end-winding and commutator positions assumed)', 'fit (gate, v0.7.0)');
   add('coreDepth', 'Core depth h_c is positive', DEC.ROTOR, 'physical', gm.h_c > 0, mmIn(gm.h_c), 'greater than zero', 'Brief, fit check (gate)');
   add('ratedOutput', 'Motor reaches rated output (5 hp)', w.closes ? DEC.TURNS : DEC.PLEX, 'physical', !!op,
     op ? fx(op.P_out / W_PER_HP, DP.hp) + ' hp' : String(solveError || 'not solved'), fx(d.P_rated_W / W_PER_HP, 0) + ' hp', 'Brief, gates');
