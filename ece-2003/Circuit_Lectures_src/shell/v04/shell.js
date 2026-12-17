@@ -2,13 +2,15 @@
    The scrolling-page player of Doug's approved C3b mockup (C3b_KVL_v3.3.0_mockups.html), ported from its script:
    string templates became DOM builders (no innerHTML), and the browser voice became the recorded narration clips.
    Contents: CONSTANTS · DOM BUILDERS · THEME AND MOTION · GEOMETRY · CURRENT DOTS AND TEST CHARGE · POTENTIAL GRAPH ·
-   NARRATION AUDIO · STAGED PLAYER
+   NARRATION AUDIO · NARRATION TEXT · STAGED PLAYER
    0.4.1 (C3a v3.4.0, Doug's approved change page C3a_KCL_v3.4.0_approved_change_mockup.html, 17 Dec 2026): a Restart
    button, the Read aloud box becomes a Voice on switch that starts on, and Pause motion is renamed Freeze dots.
+   0.4.2 (C3b v3.4.0, Doug's approved change page C3b_KVL_v3.4.0_approved_change_mockup.html, 17 Dec 2026): a narration
+   text writes x_{ab} as an italic x with ab as a subscript (v_{R2} shows as v with subscript R2), built as DOM nodes.
    Uses from the circuit core: SVG_NS. The lecture supplies NOTES and CLIPS (one list per player) and startLecture(). */
 
 /* ═══ CONSTANTS ═══ */
-const SHELL_VERSION = '0.4.1';
+const SHELL_VERSION = '0.4.2';
 const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
 const THEME_KEY = 'ece2003-theme';        /* localStorage key shared by the ECE 2003 lectures: "light" or "dark" */
 const STAGE_MS = 7500;                    /* ms a stage stays up while playing (longer if its clip is still speaking) */
@@ -237,6 +239,20 @@ function stopClip() {
   if (d) d();
 }
 
+/* ═══ NARRATION TEXT ═══ */
+const SUB_RE = /([A-Za-z])_\{([^{}]+)\}/g;  /* x_{ab} in a narration text: italic symbol x with subscript ab */
+/** Put narration text s into el: each x_{ab} becomes <i>x</i><sub>ab</sub>, everything else plain text. */
+function setNarration(el, s) {
+  el.textContent = '';
+  let at = 0, m;
+  SUB_RE.lastIndex = 0;
+  while ((m = SUB_RE.exec(s)) !== null) {
+    append(el, [s.slice(at, m.index), H('i', {}, [m[1]]), H('sub', {}, [m[2]])]);
+    at = m.index + m[0].length;
+  }
+  append(el, [s.slice(at)]);
+}
+
 /* ═══ STAGED PLAYER ═══ Restart / Back / Play / Next, "Stage n of N", Voice on, progress bar and pips under each figure */
 /** Player for the box data-p=p, narration N (one text per stage), clips C, and render(stage, rows). */
 function Player(p, N, C, render) {
@@ -253,7 +269,7 @@ function Player(p, N, C, render) {
   let st = 0, timer = null, playing = false, tok = 0;
   /** Draw the current stage. */
   function show() {
-    txt.textContent = N[st]; cue.textContent = st + 1; pos.textContent = 'Stage ' + (st + 1) + ' of ' + N.length;
+    setNarration(txt, N[st]); cue.textContent = st + 1; pos.textContent = 'Stage ' + (st + 1) + ' of ' + N.length;
     pips.forEach(function (e, k) { e.classList.toggle('on', k <= st); });
     render(st, rows);
   }
