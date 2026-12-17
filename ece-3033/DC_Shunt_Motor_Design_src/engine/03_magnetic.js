@@ -6,7 +6,7 @@
  * Sign convention: Φ and F positive in the main-pole direction; Φ(F) is odd, Φ(−F) = −Φ(F).
  */
 
-/* ═══ CONSTANTS ═══ */
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const STACKING_FACTOR = 0.95;               // L_i = 0.95 L; pole body area 0.95 w_p L [Brief]
 const CARTER_GAP_MULT = 5;                  // k_c = λ_s / (λ_s − w_s²/(w_s + 5g)) [Brief]
 const TOOTH_WIDTH_DEPTH_FRACTION = 4 / 3;   // w_t = π(D − 4d_s/3)/S − w_s [Brief]
@@ -18,8 +18,9 @@ const MAX_BISECTION_ITER = 200;             // safety cap on any bisection
 const SIMPSON_MID_WEIGHT = 4;               // Simpson's rule over the pole face: [1, 4, 1] / 6
 const SIMPSON_DIVISOR = 6;
 const POLE_FACE_FLAG = '; teeth under the pole face, with armature reaction';  // suffix on a flag raised at a Simpson point
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FUNCTIONS ═══ */
+// ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
 /** Fixed geometry of the magnetic circuit (all m or m²). */
 function magneticGeometry(d) {
@@ -116,3 +117,4 @@ function fieldCoil(d, T_C) {
   const R_F = rhoCopper(T_C) * d.P * d.N_F * L_f / d.A_fw;                // all P coils in series, Ω
   return { d_f, L_f, R_F };
 }
+// ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────

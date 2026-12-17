@@ -13,7 +13,9 @@ import hashlib
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v0.4.2'
+VERSION = 'v0.4.3'
+DELIM_WIDTH = 100     # characters in a section delimiter line
+DELIM_MIN_RULE = 3    # shortest rule after a long name
 OUT = os.path.join(HERE, '..', 'DC_Shunt_Motor_Design_%s.html' % VERSION)
 
 
@@ -28,11 +30,22 @@ def sha256_b64(text):
     return base64.b64encode(hashlib.sha256(text.encode('utf-8')).digest()).decode('ascii')
 
 
+def delimiter(name):
+    """Section delimiter in the code-standard form (code_quality_standards_v1 §2.3), padded to DELIM_WIDTH."""
+    head = '// \u2500\u2500 ' + name + ' '
+    return head + '\u2500' * max(DELIM_MIN_RULE, DELIM_WIDTH - len(head))
+
+
+def wrap(name, text):
+    """A source file inside an opening and a closing delimiter."""
+    return delimiter(name) + '\n' + text.rstrip('\n') + '\n' + delimiter('END ' + name)
+
+
 def main():
     """Assemble the page, compute the CSP hashes and write the output file."""
     engine = sorted(glob.glob(os.path.join(HERE, 'engine', '*.js')))
-    parts = ['/* ═══ ENGINE: %s ═══ */\n%s' % (os.path.basename(p), read(os.path.relpath(p, HERE))) for p in engine]
-    parts.append('/* ═══ PAGE: app.js ═══ */\n' + read('ui/app.js'))
+    parts = [wrap('ENGINE: ' + os.path.basename(p), read(os.path.relpath(p, HERE))) for p in engine]
+    parts.append(wrap('PAGE: app.js', read('ui/app.js')))
     js = '\n(function () {\n\'use strict\';\n' + '\n'.join(parts) + '\n})();\n'
     css = read('ui/page.css')
     html = read('ui/page.html')

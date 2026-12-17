@@ -1,7 +1,7 @@
 /* TOC (this file): CHECKS
  *   CONSTANTS — decision numbers, design limits (each with its source), display decimals
- *   FORMAT — fx, mmIn, rangeText (shared with the page so every limit is written from one value)
- *   FUNCTIONS — fieldCoilFit, coilSpan, windingRules, designChecks
+ *   FORMAT — fx, mmIn, rangeText, mmInRange (shared with the page so every limit is written from one value)
+ *   FUNCTIONS — fieldCoilFit, coilSpan, windingRules, armatureFrequency, designChecks
  * Fit check, winding rules and design limits for one design and its rated operating point.
  * [Brief §Fit check; §Armature winding decisions; §Design limits the tool should check;
  *  §Room for creative designs: three kinds of limit; §Overall score, gates]
@@ -12,7 +12,7 @@
  *   status 'ok' | 'warn' | 'fail'.
  */
 
-/* ═══ CONSTANTS ═══ */
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const DEC = Object.freeze({                 // decision numbers [Brief §Guided decisions]
   RATING: 1, POLES_GAP: 2, ROTOR: 3, SLOTS: 4, LAYERS: 5, LAP_WAVE: 6, PLEX: 7, TURNS: 8,
   ARM_WIRE: 9, BRUSHES: 10, FIELD: 11, FRAME: 12, SHAFT: 13, HOUSING: 14
@@ -36,9 +36,11 @@ const LIMITS = {
   armATmax: 5000,              // armature ampere-turns per pole, up to 100 kW [Sathyabama]
   fieldToArmAT: [1.1, 2.5],    // field / armature ampere-turns [AAIEC]
   psi: [0.60, 0.80],           // pole-arc ratio [Still Art. 19, 32]
-  slotsPerPoleMin: 9,          // [Sathyabama] (Still: 10)
+  slotsPerPoleMin: 9,          // [Sathyabama]
+  slotsPerPoleStill: 10,       // Still's figure, shown beside the check [Still]
   slotWidthToPitch: [0.4, 0.6],// [Still Art. 25–27]
-  slotDepthToWidthMax: 3.5,    // about 3, 3.5 at most [Still Art. 25–27]
+  slotDepthToWidthUsual: 3,    // usual slot depth / width [Still Art. 25–27]
+  slotDepthToWidthMax: 3.5,    // at most [Still Art. 25–27]
   airGap: [0.8e-3, 2e-3]       // m, 1 to 25 hp (starting value) [Brief]
 };
 const AC_NOTE = 'about 12,600 A/m at 10 kW; the range comes from larger machines'; // [Still Art. 19; Brief cautions]
@@ -47,14 +49,15 @@ const DP = Object.freeze({      // display decimals
   mm: 1, in: 3, T: 2, V: 2, ratio: 2, J: 2, speed_mps: 1, hp: 2, temp: 0, Hz: 1, bars: 2, vpb: 1
 });
 const MM2_PER_M2_J = 1e6;       // A/m² to A/mm² (display)
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FORMAT ═══ */
+// ── FORMAT ───────────────────────────────────────────────────────────────────────────────────────
 
 /** Number with fixed decimals and thousands separators. */
 function fx(v, dp) { return Number(v).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
 
-/** Length in metres shown as mm with inches beside. */
-function mmIn(m, dp) { const mm = m * M_TO_MM; return fx(mm, dp === undefined ? DP.mm : dp) + ' mm (' + fx(mm / MM_PER_IN, DP.in) + ' in)'; }
+/** Length in metres shown as mm with inches beside (dp, dpIn: optional decimals for mm and in). */
+function mmIn(m, dp, dpIn) { const mm = m * M_TO_MM; return fx(mm, dp === undefined ? DP.mm : dp) + ' mm (' + fx(mm / MM_PER_IN, dpIn === undefined ? DP.in : dpIn) + ' in)'; }
 
 /** "lo to hi unit" from a two-value range, scaled for display. */
 function rangeText(r, unit, scale, dp) {
@@ -66,8 +69,9 @@ function rangeText(r, unit, scale, dp) {
 function mmInRange(r, dp) {
   return rangeText(r, 'mm', M_TO_MM, dp) + ' (' + rangeText(r, 'in', M_TO_MM / MM_PER_IN, DP.in) + ')';
 }
+// ── END FORMAT ───────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FUNCTIONS ═══ */
+// ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
 /** Field-coil fit [Brief §Fit check]: spare (m) between the coil's outer corner and the frame bore, and the neighbour check. */
 function fieldCoilFit(d, gm, fc) {
@@ -168,11 +172,11 @@ function designChecks(d, op, solveError) {
   const ratio = op.NI / armAT;
   add('ATratio', 'Field / armature ampere-turns', DEC.FIELD, 'practice', ratio >= LIMITS.fieldToArmAT[0] && ratio <= LIMITS.fieldToArmAT[1], fx(ratio, DP.ratio), rangeText(LIMITS.fieldToArmAT, '', 1, 1), 'AAIEC notes');
   add('psi', 'Pole-arc ratio ψ', DEC.POLES_GAP, 'practice', d.psi >= LIMITS.psi[0] && d.psi <= LIMITS.psi[1], fx(d.psi, DP.ratio), rangeText(LIMITS.psi, '', 1, DP.ratio), 'Still Art. 19, 32');
-  add('slotsPerPole', 'Slots per pole', DEC.SLOTS, 'practice', d.S / d.P >= LIMITS.slotsPerPoleMin, fx(d.S / d.P, DP.ratio), '≥ ' + LIMITS.slotsPerPoleMin + ' (some designers use 10)', 'Sathyabama notes; Still');
+  add('slotsPerPole', 'Slots per pole', DEC.SLOTS, 'practice', d.S / d.P >= LIMITS.slotsPerPoleMin, fx(d.S / d.P, DP.ratio), '≥ ' + LIMITS.slotsPerPoleMin + ' (some designers use ' + LIMITS.slotsPerPoleStill + ')', 'Sathyabama notes; Still');
   const swr = d.w_s / gm.lambda_s;
   add('slotWidth', 'Slot width / slot pitch', DEC.SLOTS, 'practice', swr >= LIMITS.slotWidthToPitch[0] && swr <= LIMITS.slotWidthToPitch[1], fx(swr, DP.ratio), rangeText(LIMITS.slotWidthToPitch, '', 1, 1), 'Still Art. 25–27');
   const sdr = d.d_s / d.w_s;
-  add('slotDepth', 'Slot depth / slot width', DEC.SLOTS, 'practice', sdr <= LIMITS.slotDepthToWidthMax, fx(sdr, DP.ratio), 'about 3, ' + fx(LIMITS.slotDepthToWidthMax, 1) + ' at most', 'Still Art. 25–27');
+  add('slotDepth', 'Slot depth / slot width', DEC.SLOTS, 'practice', sdr <= LIMITS.slotDepthToWidthMax, fx(sdr, DP.ratio), 'about ' + LIMITS.slotDepthToWidthUsual + ', ' + fx(LIMITS.slotDepthToWidthMax, 1) + ' at most', 'Still Art. 25–27');
   const ins = INSULATION_CLASSES[d.insulationClass];
   for (const [id, label, dec, rise] of [['armRise', 'Armature temperature rise', DEC.ARM_WIRE, op.dT_A], ['fieldRise', 'Field-coil temperature rise', DEC.FIELD, op.dT_F]]) {
     const hot = AMBIENT_C + rise + HOT_SPOT_ADD_C;                       // hot-spot temperature, °C
@@ -183,3 +187,4 @@ function designChecks(d, op, solveError) {
   add('airGap', 'Air gap g', DEC.POLES_GAP, 'practice', d.g >= LIMITS.airGap[0] && d.g <= LIMITS.airGap[1], mmIn(d.g), mmInRange(LIMITS.airGap, 1), 'starting value');
   return { checks: out, fit, w, gm, fc, extra: { Bav, ac, armAT, ratio, Jf, barPitch: bp, voltsPerBar: vpb, fill, f } };
 }
+// ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────

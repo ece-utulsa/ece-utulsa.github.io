@@ -5,12 +5,13 @@
  * [Brief §Winding and induced voltage; §Armature winding decisions]
  */
 
-/* ═══ CONSTANTS ═══ */
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const L_MT_TURN_FACTOR = 2.8;               // L_mt = 2L + 2.8 τ + 2 d_s + 0.051 (m) [Brief]
 const L_MT_END_ALLOWANCE_M = 0.051;         // m, same equation
 const WHOLE_PITCH_TOL = 1e-9;               // a pitch this close to a whole number counts as whole (bars)
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FUNCTIONS ═══ */
+// ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
 /** Pole pitch τ = πD/P (m). */
 function polePitch(d) { return Math.PI * d.D / d.P; }
@@ -60,3 +61,4 @@ function barPitch(d, w) { return Math.PI * d.D_comm / w.C; }
 
 /** Average volts per commutator bar = V_T P / C. Rule confirmed by Doug, 16 Dec 2026 (not written in the brief). */
 function voltsPerBar(d, w, V_T) { return V_T * d.P / w.C; }
+// ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────

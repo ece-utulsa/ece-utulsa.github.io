@@ -11,7 +11,7 @@
  * Units: SI throughout (m, m², T, Wb, A/m, A, V, W, kg, °C). Speeds in rpm where named *_rpm.
  */
 
-/* ═══ CONSTANTS ═══ */
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const M_TO_MM = 1e3;                        // mm per m (display)
 const MM_PER_IN = 25.4;                     // mm per inch (display: inches beside mm)
 const M2_TO_MM2 = 1e6;                      // mm² per m² (display)
@@ -49,8 +49,9 @@ const AWG_RATIO = 92;                       // diameter ratio from AWG 36 to AWG
 const AWG_STEPS = 39;
 const AWG_MIN = 0, AWG_MAX = 40;            // gauges accepted
 const B_FLAG_DP = 3;                        // decimals of B in the "above data" flag
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ INSULATION CLASSES ═══ */
+// ── INSULATION CLASSES ───────────────────────────────────────────────────────────────────────────
 /* [Brief §Conductors, insulation and structural materials]: total temperature, and winding rise by
  * resistance at 40 °C ambient (the brief uses the AC motor table as a stand-in). Hot spot +10 °C is a
  * starting value [Brief §Temperature rise]. */
@@ -59,8 +60,9 @@ const INSULATION_CLASSES = {
 };
 const AMBIENT_C = 40;                       // ambient for the rise limits, °C
 const HOT_SPOT_ADD_C = 10;                  // hot-spot allowance added to the calculated rise, °C (starting value)
+// ── END INSULATION CLASSES ───────────────────────────────────────────────────────────────────────
 
-/* ═══ B–H CURVES ═══ */
+// ── B–H CURVES ───────────────────────────────────────────────────────────────────────────────────
 /* Each curve: B in T, H in A/m, ascending. aboveTop: rule beyond the last point. */
 const BH_CURVES = {
   M19_29ga: {
@@ -90,8 +92,9 @@ const BH_CURVES = {
     aboveTop: 'notStated'
   }
 };
+// ── END B–H CURVES ───────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FUNCTIONS ═══ */
+// ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
 /** H (A/m) for flux density B (T) on a named curve; odd in B; linear interpolation. */
 function hFromB(curveName, B, flags) {
@@ -127,3 +130,4 @@ function awgArea(gauge) {
   const dia = AWG_D36_M * Math.pow(AWG_RATIO, (AWG_REF_GAUGE - gauge) / AWG_STEPS);
   return circleArea(dia);
 }
+// ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────

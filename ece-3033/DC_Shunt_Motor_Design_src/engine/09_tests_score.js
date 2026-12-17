@@ -2,7 +2,7 @@
  *   CONSTANTS — heat run, shaft (provisional), critical speed and frame size (provisional, shown, not judged),
  *               test program loads, overload limits, material prices, score gates and categories
  *   FUNCTIONS — materialCost, referenceCost, classCheck, thermalTimeConstants, shaftValues, frameSize, lin,
- *               speedFallsSteadily, scoreDesign, overloadSteps, overloadToFailure, testProgramSteps, testProgram
+ *               speedFallsSteadily, scoreDesign, overloadSteps, tryPoint, testProgramSteps
  * The simulated test stages, overload to failure, material cost, shaft values and the trial score.
  * Pure functions; no display code. The test program is a generator so the page can run it in short
  * steps (one operating point per step) without holding the page.
@@ -14,7 +14,7 @@
  * temperature score; critical speed and frame size shown, not judged; every red check is a gate.
  */
 
-/* ═══ CONSTANTS ═══ */
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const C_COPPER = 385;                       // J/(kg·°C), handbook value (Doug, 16 Dec 2026)
 const C_STEEL = 460;                        // J/(kg·°C), lamination steel, handbook value (same ruling)
 const G0 = 9.81;                            // m/s², gravity
@@ -68,8 +68,9 @@ const SCORE_GATES = [
   { label: 'Reaches rated output', ids: ['ratedOutput'] }
 ];
 const OTHER_GATE_LABEL = 'Every other check that must pass';
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FUNCTIONS ═══ */
+// ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
 /** Relative material cost index of a motor from its part masses [Brief §Weight, inertia and cost]. */
 function materialCost(m) {
@@ -171,7 +172,8 @@ function* overloadSteps(d) {
   for (let p = RATED_PERCENT; p <= OVERLOAD_MAX_PERCENT; p += OVERLOAD_STEP_PERCENT) {
     let op = null;
     try { op = atShaftPower(d, d.P_rated_W * p / PER_CENT, {}); } catch (e) {
-      steps.push({ percent: p, op: null, fails: [{ part: 'armature', what: 'The motor cannot carry this load: shaft power peaks below it (it stalls)', decision: DEC.TURNS }] });
+      const what = e.message === STALL_MESSAGE ? 'The motor cannot carry this load: shaft power peaks below it (it stalls)' : 'No operating point at this load: ' + e.message;
+      steps.push({ percent: p, op: null, fails: [{ part: 'armature', what, decision: DEC.TURNS }] });
       break;
     }
     yield;
@@ -187,9 +189,6 @@ function* overloadSteps(d) {
   const last = steps[steps.length - 1];
   return { steps, failedAt: last && last.fails.length ? last.percent : null, fails: last ? last.fails : [] };
 }
-
-/** Overload to failure, run to the end in one call. */
-function overloadToFailure(d) { const it = overloadSteps(d); let r = it.next(); while (!r.done) r = it.next(); return r.value; }
 
 /** One operating point, or null with the reason kept (never silent). */
 function tryPoint(f) { try { return { op: f(), err: null }; } catch (e) { return { op: null, err: e.message }; } }
@@ -252,6 +251,4 @@ function* testProgramSteps(d) {
   out.score = scoreDesign(d, fl, chk.checks, out.run);
   return out;
 }
-
-/** The whole simulated test program, run to the end in one call. */
-function testProgram(d) { const it = testProgramSteps(d); let r = it.next(); while (!r.done) r = it.next(); return r.value; }
+// ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────

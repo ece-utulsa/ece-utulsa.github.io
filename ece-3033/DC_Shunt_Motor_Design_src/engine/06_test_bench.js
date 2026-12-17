@@ -6,13 +6,15 @@
  * Motor convention: I_A, I_F, I_L positive into the motor; P_out is shaft output.
  */
 
-/* ═══ CONSTANTS ═══ */
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const W_PER_HP = 746;                       // 1 hp = 746 W [Brief §Step 1]
 const I_A_SEARCH_MAX = 400;                 // A, highest armature current the search tries
 const I_A_SCAN_STEP_A = 5;                  // A, scan step before bisection (finds the rising branch)
 const I_A_TOL_A = 1e-9;                     // I_A bisection stops when the bracket is below this, A
+const STALL_MESSAGE = 'This motor cannot deliver the load: the shaft power peaks below the target'; // also recognised by the overload test
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FUNCTIONS ═══ */
+// ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
 /**
  * One operating point at armature current I_A.
@@ -76,7 +78,7 @@ function solveIA(d, opts, target) {
     if (target(op) >= 0) { hi = I; break; }
     lo = I;
   }
-  if (hi === null) throw new Error('This motor cannot deliver the load: the shaft power peaks below the target');
+  if (hi === null) throw new Error(STALL_MESSAGE);
   for (let i = 0; i < MAX_BISECTION_ITER && hi - lo > I_A_TOL_A; i++) {
     const mid = BISECT_MID * (lo + hi);
     if (target(operatingPoint(d, mid, opts)) < 0) lo = mid; else hi = mid;
@@ -97,3 +99,4 @@ function magnetizationEMF(d, I_F, n_rpm) {
   const mag = solveFlux(d, gm, d.N_F * I_F, 0, new Set());
   return d.P * mag.phi * w.Z * n_rpm / (SECONDS_PER_MINUTE * w.a);
 }
+// ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────

@@ -6,7 +6,7 @@
  * Power in W, speed n in rpm, ω in rad/s.
  */
 
-/* ═══ CONSTANTS ═══ */
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const RPM_TO_RAD_S = 2 * Math.PI / SECONDS_PER_MINUTE;
 const RPM_TO_HZ_PER_POLE_PAIR = SECONDS_PER_MINUTE * 2; // f = P n / 120 (Hz, n in rpm, P poles)
 const BEARING_HALF = 0.5;                   // P = ½ μ_b F_b d_b ω [Brief]
@@ -27,8 +27,9 @@ const ARM_COOL_DIV = 100000;
 const ARM_SURFACE_LENGTH_ADD_M = 0.08;      // m: A_s = πD(L + 0.08 m) + πD²/4 (m²) [Brief]; metres by ruling 17 Dec 2026 (J1)
 const FIELD_COOL_COEFF = 0.15;              // ΔT_F = (V_T I_F / P)(0.15/(1 + 0.1 v_a))/A_f [Brief]
 const FIELD_COOL_SPEED_COEFF = 0.1;         // per m/s
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FUNCTIONS ═══ */
+// ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
 /** Core loss (W), teeth and core-back separately: build × 1.36 W/kg × B² × (f/60)^1.5 × mass; f = P n/120. */
 function coreLoss(d, masses, B_t, B_c, n) {
@@ -109,3 +110,4 @@ function fieldRise(d, fc, P_field, n) {
   const A_f = 2 * (2 * (d.L + d.w_p) + Math.PI * fc.d_f) * (d.h_f + fc.d_f);
   return (P_field / d.P) * (FIELD_COOL_COEFF / (1 + FIELD_COOL_SPEED_COEFF * v_a)) / A_f;
 }
+// ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────

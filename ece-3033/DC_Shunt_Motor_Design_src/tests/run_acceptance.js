@@ -11,22 +11,23 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-/* ═══ CONSTANTS ═══ */
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const TOL_PERCENT = 1.0;                    // Doug: every value within 1 %
 const HERE = __dirname;
 const ENGINE_DIR = path.join(HERE, '..', 'engine');
 const OUT_DIR = process.argv[2] || path.join(HERE, 'out');
 const SWEEP_CASES = 300;                    // random-input identity sweep size
 const SWEEP_SEED = 20261216;
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ LOAD ENGINE ═══ */
+// ── LOAD ENGINE ──────────────────────────────────────────────────────────────────────────────────
 const files = fs.readdirSync(ENGINE_DIR).filter(f => f.endsWith('.js')).sort();
 const source = files.map(f => fs.readFileSync(path.join(ENGINE_DIR, f), 'utf8')).join('\n');
 const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(source + '\n;this.E = { REFERENCE_DESIGN, withChanges, atShaftPower, atTorque,' +
   ' magnetizationEMF, designChecks, SCORE_GATES, LIMITS, scoreDesign, operatingPoint, windingLayout, slotFill, barPitch, voltsPerBar, awgArea,' +
-  ' armatureResistance, fieldCoil, bearingLoss, rotorWindage, fanLoss, brushFriction, T_COLD_WINDING_C, testProgram, materialCost };', ctx);
+  ' armatureResistance, fieldCoil, bearingLoss, rotorWindage, fanLoss, brushFriction, T_COLD_WINDING_C, testProgramSteps, materialCost };', ctx);
 const E = ctx.E;
 
 /** No-load and full-load points and the speed regulation (kept here: the shipped engine no longer needs it). */
@@ -35,10 +36,13 @@ function speedRegulation(d, opts) {
   const fl = E.atShaftPower(d, d.P_rated_W, opts);
   return { nl, fl, SR: (nl.n - fl.n) / fl.n };
 }
+/** The whole simulated test program run to the end (kept here: the shipped page runs it in steps). */
+function testProgram(d) { const it = E.testProgramSteps(d); let r = it.next(); while (!r.done) r = it.next(); return r.value; }
 const REF = E.REFERENCE_DESIGN;
 const P_RATED = REF.P_rated_W;
+// ── END LOAD ENGINE ──────────────────────────────────────────────────────────────────────────────
 
-/* ═══ RESULT TABLE ═══ */
+// ── RESULT TABLE ─────────────────────────────────────────────────────────────────────────────────
 const rows = [];
 
 /** Add one comparison row. PASS: within 1 %, or the computed value rounds to the figure the brief
@@ -66,8 +70,9 @@ function check(group, kase, quantity, unit, refIn, computed, note, opts) {
   }
   rows.push({ group, kase, quantity, unit, ref: refText, computed, err, pass, rounding, note: note || '' });
 }
+// ── END RESULT TABLE ─────────────────────────────────────────────────────────────────────────────
 
-/* ═══ REFERENCE MOTOR AT RATED LOAD ═══ */
+// ── REFERENCE MOTOR AT RATED LOAD ────────────────────────────────────────────────────────────────
 const G1 = 'A. Reference motor, rated load (acceptance)';
 const sr = speedRegulation(REF);
 const fl = sr.fl;
@@ -129,8 +134,9 @@ check(G1, MC, 'Shaft', 'kg', 4.3, M.shaft);
 check(G1, MC, 'Commutator copper', 'kg', 2.8, M.commutator);
 check(G1, MC, 'Armature copper', 'kg', 4.2, M.armatureCopper);
 check(G1, MC, 'Field copper', 'kg', 4.6, M.fieldCopper);
+// ── END REFERENCE MOTOR AT RATED LOAD ────────────────────────────────────────────────────────────
 
-/* ═══ LOAD RUN ═══ */
+// ── LOAD RUN ─────────────────────────────────────────────────────────────────────────────────────
 const G2 = 'B. Reference motor, load run (acceptance)';
 const LOAD_RUN = [
   [0, 0.3, 1791, 0.0, 0.0], [25, 4.3, 1776, 5.0, 79.9], [50, 8.3, 1765, 10.1, 87.0], [75, 12.5, 1758, 15.2, 89.0],
@@ -144,8 +150,9 @@ for (const [pct, ia, n, T, eta] of LOAD_RUN) {
   check(G2, k, 'Torque', 'N·m', T.toFixed(1), op.torque);
   check(G2, k, 'Efficiency', '%', eta.toFixed(1), op.eta * 100);
 }
+// ── END LOAD RUN ─────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ CHANGE ONE THING ═══ */
+// ── CHANGE ONE THING ─────────────────────────────────────────────────────────────────────────────
 const G3 = 'C. Change one thing (acceptance)';
 const ONE_CHANGE = [
   ['Reference', {}, 1757, 89.5, 1.78],
@@ -175,8 +182,9 @@ check(G3, 'Armature wire AWG 14 → 16', 'Armature rise (lesson column)', '°C',
 check(G3, 'Turns per coil 3 → 4, AWG 15', 'Armature rise (lesson column)', '°C', 48, oneChange['Turns per coil 3 → 4, AWG 15'].dT_A,
   AWG_NOTE + '. ACCEPTED AS IS by Doug, 16 Dec 2026: 48.5 °C against the printed 48 °C. 48.0 °C would need about 1.67 mm², which is not an AWG size and would print the speed as 1307 rpm, not 1306',
   { acceptedByDoug: true });
+// ── END CHANGE ONE THING ─────────────────────────────────────────────────────────────────────────
 
-/* ═══ FURTHER CHECKS (brief values outside the acceptance set) ═══ */
+// ── FURTHER CHECKS (brief values outside the acceptance set) ─────────────────────────────────────
 const G4 = 'D. Further checks against the brief (informational, not acceptance)';
 const mag = [[0.2, 109], [0.4, 202], [0.587, 232]];
 for (const [i, v] of mag) check(G4, 'Magnetization curve at 1,750 rpm', 'E_A at I_F = ' + i + ' A', 'V', v, E.magnetizationEMF(REF, i, 1750));
@@ -224,10 +232,11 @@ let rejected = false;
 try { E.operatingPoint(E.withChanges({ S: 38 }), 16); } catch (e) { rejected = /does not close/.test(e.message); }
 rows.push({ group: G4, kase: 'Winding choice: double-layer simplex wave, S 38', quantity: 'Rejected: does not close', unit: '',
   ref: 'rejected', computed: rejected ? 'rejected' : 'accepted', err: null, pass: rejected, rounding: '', note: '' });
+// ── END FURTHER CHECKS (brief values outside the acceptance set) ─────────────────────────────────
 
-/* ═══ PHASE 3: TEST PROGRAM AND SCORE ═══ */
+// ── PHASE 3: TEST PROGRAM AND SCORE ──────────────────────────────────────────────────────────────
 const G5 = 'E. Test program and score, reference motor (acceptance, Phase 3)';
-const tp = E.testProgram(REF);
+const tp = testProgram(REF);
 const sc = tp.score;
 check(G5, 'Trial score', 'Total', 'points', '80.6', sc.total);
 for (const [id, pts] of [['eff', '21.5'], ['speed', '15.0'], ['temp', '15.0'], ['tpk', '7.8'], ['er', '10.0'], ['stab', '5.0'], ['cost', '6.3']]) {
@@ -244,8 +253,9 @@ check(G5, 'Stage 3, heat run', 'Field-coil time constant', 'min', '11', tp.stage
 rows.push({ group: G5, kase: 'Stage 3, speed stability', quantity: 'Speed rises above full load', unit: '', ref: 'rises', computed: tp.stage3.steady ? 'falls' : 'rises',
   err: null, pass: !tp.stage3.steady, rounding: '', note: '' });
 check(G4, 'Stage 1, rotor clearance (provisional)', 'Deflection', 'mm', '0.008', tp.stage1.shaft.delta * 1e3, 'Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference');
+// ── END PHASE 3: TEST PROGRAM AND SCORE ──────────────────────────────────────────────────────────
 
-/* ═══ v0.4.2: EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ═══ */
+// ── v0.4.2: EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ───────────────────────────────────
 const G6 = 'F. Score gates (developer, v0.4.2)';
 /** Record a yes/no developer check. */
 function flag(group, kase, quantity, expected, got) {
@@ -255,7 +265,7 @@ for (const [lbl, ch, gateId, dec] of [
   ['T_c 6, AWG 14 (slot fill 0.69)', { T_c: 6 }, 'slotFill', 9],
   ['triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars)', { plex: 3, T_c: 6, A_w: E.awgArea(17) }, 'brushBars', 7],
   ['duplex wave, S 39 (winding does not close)', { plex: 2 }, 'wind-closes', 7]]) {
-  const t = E.testProgram(E.withChanges(ch));
+  const t = testProgram(E.withChanges(ch));
   const g = t.score.gates.find(x => x.failed.some(c => c.id === gateId));
   flag(G6, lbl, 'No score', 'null', t.score.total);
   flag(G6, lbl, 'Failed gate names check ' + gateId + ' and decision ' + dec, 'true', !!g && g.decisions.includes(dec));
@@ -277,8 +287,9 @@ flag(G6, 'Reference', 'Temperature score names the hotter winding', 'field coil'
 flag(G6, 'Reference', 'Frame size (provisional)', '254T', tp.stage1.frame.frame && tp.stage1.frame.frame.name);
 flag(G6, 'Reference', 'Critical speed above 1.3 × overspeed speed', 'true', tp.stage1.shaft.nCrit >= tp.stage1.shaft.nCritRequired);
 flag(G6, 'Reference', 'e_r at 1.0 V or below is not a warning (light sparking)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(c => c.id === 'e_r').status);
+// ── END v0.4.2: EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ───────────────────────────────
 
-/* ═══ RANDOM SWEEP: PHYSICS IDENTITIES ═══ */
+// ── RANDOM SWEEP: PHYSICS IDENTITIES ─────────────────────────────────────────────────────────────
 let seed = SWEEP_SEED;
 /** Deterministic uniform random number in [0, 1). */
 function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
@@ -302,8 +313,9 @@ for (let i = 0; i < SWEEP_CASES; i++) {
     sweep.maxSimpsonFluxIdentity = Math.max(sweep.maxSimpsonFluxIdentity, Math.abs(loop));
   } catch (e) { sweep.failures.push(JSON.stringify(ch) + ': ' + e.message); }
 }
+// ── END RANDOM SWEEP: PHYSICS IDENTITIES ─────────────────────────────────────────────────────────
 
-/* ═══ OUTPUT ═══ */
+// ── OUTPUT ───────────────────────────────────────────────────────────────────────────────────────
 fs.mkdirSync(OUT_DIR, { recursive: true });
 const acc = rows.filter(r => !r.group.startsWith('D.'));
 const summary = {
@@ -341,3 +353,4 @@ fs.writeFileSync(path.join(OUT_DIR, 'results_tables.md'), md);
 fs.writeFileSync(path.join(OUT_DIR, 'results_tables.html'), html);
 console.log(JSON.stringify(summary, null, 1));
 for (const r of rows.filter(x => !x.pass)) console.log('FAIL', r.group.slice(0, 2), r.kase, '|', r.quantity, r.ref, fmt(r.computed), r.err && r.err.toFixed(2), '|', r.rounding);
+// ── END OUTPUT ───────────────────────────────────────────────────────────────────────────────────

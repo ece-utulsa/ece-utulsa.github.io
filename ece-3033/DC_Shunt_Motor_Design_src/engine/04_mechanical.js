@@ -7,10 +7,11 @@
  * then multiply by density"]. Rules not written in the brief are marked with Doug's confirmation (16 Dec 2026).
  */
 
-/* ═══ CONSTANTS ═══ */
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const HOUSING_HARDWARE_ALLOWANCE_KG = 12.0;  // "Housing and hardware allowance 12.0 kg" [Brief]
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FUNCTIONS ═══ */
+// ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
 /** Tooth iron mass (kg) = S w_t d_s L_i × 7650. Confirmed by Doug, 16 Dec 2026. */
 function toothMass(d, gm) { return d.S * gm.w_t * d.d_s * gm.L_i * DENSITY_LAMINATION; }
@@ -66,3 +67,4 @@ function partMasses(d, w, gm, fc) {
   m.total = m.laminations + m.poles + m.frame + m.shaft + m.commutator + m.armatureCopper + m.fieldCopper + m.allowance;
   return m;
 }
+// ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────

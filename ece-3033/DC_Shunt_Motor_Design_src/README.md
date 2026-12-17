@@ -1,4 +1,4 @@
-# DC Shunt Motor Design Simulation — source (engine, page and tests; current build v0.4.2)
+# DC Shunt Motor Design Simulation — source (engine, page and tests; current build v0.4.3)
 
 Plain JavaScript calculation functions with no display code, as the build brief's Phase 1 asks
 ("DC Shunt Motor Design Simulation: Design Reference and Build Brief", Dropbox `20 Courses/ECE 3033`).
@@ -25,10 +25,10 @@ Developer test (not acceptance):
 
 It writes `results.json`, `results_tables.html` and `results_tables.md` (default `tests/out/`).
 
-## Phases 2 to 4: guided design, test bench and score, lesson layer (v0.4.2)
+## Phases 2 to 4: guided design, test bench and score, lesson layer (v0.4.3)
 
 - `ui/page.html`, `ui/page.css`, `ui/app.js` — the page. `app.js` uses the engine functions; the build joins engine and page into one strict-mode script (nothing on `window`).
-- `python3 build.py` writes `../DC_Shunt_Motor_Design_v0.4.2.html` and prints the CSP hashes. The build is deterministic.
+- `python3 build.py` writes `../DC_Shunt_Motor_Design_v0.4.3.html` and prints the CSP hashes. The build is deterministic.
 - `node tests/ui_smoke.js <out-dir>` — developer UI smoke test (Playwright/Chromium): no console or CSP errors, drives the guided decisions, checks speeds against the one-change table, opens every view and the data page, screenshots at 1366×768 and 125 % zoom.
-- Phase 4 (lesson layer) lives in the LESSON LAYER section of `ui/app.js`: "What this changes" notes, the prediction log, the Lessons tab and the draft Homework tab. Homework answers are kept in memory only.
+- Phase 4 (lesson layer) lives in the LESSON LAYER section of `ui/app.js`: "What this changes" notes, the prediction log, the Lessons tab and the Homework tab. Homework answers are kept in memory only.
 - `tests/out/*.png` screenshots are local evidence and are not committed.

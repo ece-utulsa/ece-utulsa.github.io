@@ -5,7 +5,7 @@
  * SI units. CONFIRMED_BY_DOUG marks a value the brief does not state that Doug confirmed on 16 Dec 2026.
  */
 
-/* ═══ CONSTANTS ═══ */
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 /** Values the brief does not state, confirmed by Doug on 16 Dec 2026 (to be written into the brief). */
 const CONFIRMED_BY_DOUG = {
   Q1_poleSteel: 'M19_29ga',                 // pole steel: M-19 laminations
@@ -52,8 +52,10 @@ const REFERENCE_DESIGN = Object.freeze({
   // Stray load: 1 % of rated output × (I_A/17 A)² × (n/1750)
   stray_frac: 0.01, stray_I_ref: 17, stray_n_ref: 1750
 });
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FUNCTIONS ═══ */
+// ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
 /** Copy of the reference design with some inputs changed. */
 function withChanges(changes) { return Object.assign({}, REFERENCE_DESIGN, changes); }
+// ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────
