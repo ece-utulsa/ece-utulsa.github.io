@@ -182,7 +182,10 @@ function flagText(f) {
   const m = /^B above data on (\w+) \(([\d.]+) T > ([\d.]+) T\)/.exec(f);
   if (!m) return f;
   const [, curve, b, top] = m;
-  return 'Flux density ' + b + ' T is above the measured B–H data for ' + (BH_CURVES[curve] ? BH_CURVES[curve].label : curve) +
+  const what = f.endsWith(POLE_FACE_FLAG)
+    ? 'Tooth flux density under one side of the pole face (armature reaction crowds the flux there) reaches ' + b + ' T. That is above'
+    : 'Flux density ' + b + ' T is above';
+  return what + ' the measured B–H data for ' + (BH_CURVES[curve] ? BH_CURVES[curve].label : curve) +
     ' (top point ' + top + ' T). H is extended with the slope of air above the last data point (ruling 16 Dec 2026); the result is less certain there.';
 }
 
@@ -1305,6 +1308,7 @@ function knob(id, label, range, key, unit) {
   const out = el('output', { for: id, id: id + 'Out' }, words(bench[key]));
   const act = e => {
     const v = Number(e.target.value);
+    if (v === bench[key]) return;                                         // change after input: nothing new to draw
     bench[key] = v;
     out.textContent = words(v);
     e.target.setAttribute('aria-valuetext', words(v));

@@ -17,6 +17,7 @@ const F_GT_TOL_AT = 1e-9;                   // F_gt bisection stops when the bra
 const MAX_BISECTION_ITER = 200;             // safety cap on any bisection
 const SIMPSON_MID_WEIGHT = 4;               // Simpson's rule over the pole face: [1, 4, 1] / 6
 const SIMPSON_DIVISOR = 6;
+const POLE_FACE_FLAG = '; teeth under the pole face, with armature reaction';  // suffix on a flag raised at a Simpson point
 
 /* ═══ FUNCTIONS ═══ */
 
@@ -48,7 +49,7 @@ function fGapTeeth(d, gm, phi, flags) {
   return B_g / MU0 * gm.k_c * d.g + hFromB(d.armatureSteel, B_t, flags) * d.d_s;
 }
 
-/** Inverse of the gap-and-teeth curve: Φ(F) by bisection; odd function. */
+/** Inverse of the gap-and-teeth curve: Φ(F) by bisection; odd function. Flags only the result. */
 function phiOfF(d, gm, F, flags) {
   if (F === 0) return 0;
   const s = F < 0 ? -1 : 1;
@@ -56,9 +57,11 @@ function phiOfF(d, gm, F, flags) {
   let lo = 0, hi = Fa * MU0 * gm.A_gap / (gm.k_c * d.g);                 // gap-only flux bounds Φ from above
   for (let i = 0; i < MAX_BISECTION_ITER && hi - lo > PHI_REL_TOL * hi; i++) {
     const mid = BISECT_MID * (lo + hi);
-    if (fGapTeeth(d, gm, mid, flags) < Fa) lo = mid; else hi = mid;
+    if (fGapTeeth(d, gm, mid, null) < Fa) lo = mid; else hi = mid;        // trial values: never flagged
   }
-  return s * BISECT_MID * (lo + hi);
+  const phi = BISECT_MID * (lo + hi);
+  if (flags) fGapTeeth(d, gm, phi, { add: f => flags.add(f + POLE_FACE_FLAG) });  // flag only the converged tooth density
+  return s * phi;
 }
 
 /** Simpson average over the pole face: Φ = [Φ(F−X) + 4Φ(F) + Φ(F+X)]/6. */
@@ -87,7 +90,7 @@ function armatureReactionX(d, w, I_A) { return d.psi * I_A * w.Z / (2 * w.a * d.
 function solveFlux(d, gm, NI, X, flags) {
   if (!(NI > 0)) throw new Error('Field ampere-turns must be positive');
   const resid = F => {
-    const r = fIronReturn(d, gm, simpsonFlux(d, gm, F, X, flags), flags);
+    const r = fIronReturn(d, gm, simpsonFlux(d, gm, F, X, null), null);   // trial values: never flagged
     return F + r.F_c + r.F_p + r.F_y - NI;
   };
   let lo = 0, hi = NI;                                                    // residual is −(iron AT) at 0 and ≥ 0 at NI
