@@ -350,6 +350,35 @@ async function overlaps(page) {
     const cert2 = await page.locator('#certPage').textContent();
     check('certificate for a red design names the failed gate and the decision', cert2.includes('Gates failed') && cert2.includes('Conductors fit the slot') && cert2.includes('decision 9'), cert2.slice(cert2.indexOf('Trial score'), cert2.indexOf('Trial score') + 200));
     await page.getByRole('button', { name: 'Back to the design' }).click();
+    // v0.7.3: the rating. 25 hp loads its starting design, which runs near 1750 rpm with no red check
+    await page.getByRole('button', { name: 'Start again from the reference motor' }).click();
+    await page.getByRole('radio', { name: '25 hp' }).check();
+    const d1 = await page.locator('#decision').textContent();
+    check('1 and 2 hp are named but not offered', await page.getByRole('radio', { name: '1 hp' }).isDisabled() && await page.getByRole('radio', { name: '2 hp' }).isDisabled());
+    await page.getByRole('button', { name: 'Lock and go on' }).click();
+    const n25 = await speed(page);
+    check('header chip names the locked rating', (await page.locator('#ratingChip').textContent()) === '25 hp · 240 V · 1750 rpm');
+    check('25 hp: starting design runs within 5 % of 1750 rpm (start is 1672, flagged), Baldor D2025P shown, no red, results titled 25 hp', d1.includes('D2025P') && d1.includes('89.2') && Math.abs(n25 - 1750) / 1750 < 0.05 &&
+      !(await page.locator('#checks tr.fail').count()) && (await page.locator('#results h2').textContent()).includes('25 hp'), n25 + ' rpm');
+    check('25 hp locked: decision 2 next, 1 of 14 locked', (await page.locator('#decision h2').textContent()).includes('Decision 2') && (await page.locator('#progress').textContent()).includes('Locked 1 of 14'));
+    await openDecision(page, 3);
+    const dias = await page.locator('#dia option').evaluateAll(o => o.map(x => Number(x.value)));
+    check('25 hp: rotor diameter range scales with the rating', dias[0] > 190 && dias.includes(Number(await page.locator('#dia').inputValue())), dias[0] + '–' + dias[dias.length - 1] + ' mm');
+    await page.getByRole('tab', { name: 'Machine views' }).click();
+    for (const sub of ['Fit and size', 'Running motor', 'Parts (isometric)', 'Shaft and bearings']) {
+      await page.locator('#viewBody .subtabs button', { hasText: sub }).click();
+      await page.waitForTimeout(120);
+    }
+    await page.locator('#views').screenshot({ path: path.join(OUT, 'view_machine_25hp_shaft.png') });
+    check('25 hp: fit band says every part fits', (await page.locator('#fitband summary').textContent()).includes('Yes'));
+    await openDecision(page, 1);
+    await page.getByRole('radio', { name: '3 hp' }).check();
+    const d3 = await page.locator('#decision').textContent();
+    check('results stay on the locked 25 hp design until 3 hp is locked', (await page.locator('#results h2').textContent()).includes('25 hp'));
+    await page.getByRole('button', { name: 'Lock and go on' }).click();
+    const n3 = await speed(page);
+    check('3 hp: starting design runs within 3 % of 1750 rpm, Baldor CD2003P-2 shown, locks reset to 1 of 14', d3.includes('CD2003P-2') && Math.abs(n3 - 1750) / 1750 < 0.03 &&
+      (await page.locator('#progress').textContent()).includes('Locked 1 of 14'), n3 + ' rpm');
     await page.close();
   }
   check('no console errors, warnings or CSP violations', errors.length === 0, errors.join(' | '));

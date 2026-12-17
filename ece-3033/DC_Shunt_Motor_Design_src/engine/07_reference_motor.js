@@ -1,6 +1,7 @@
 /* TOC (this file): REFERENCE MOTOR
  *   CONSTANTS — values confirmed by Doug, the reference design (5 hp, 240 V, 1750 rpm), each traced to the brief
- *   FUNCTIONS — withChanges
+ *   CATALOG RATINGS — Baldor 240 V, 1750 rpm straight-shunt motors offered as ratings (research rev1)
+ *   FUNCTIONS — withChanges, catalogRating, ratedBase
  * [Brief §Reference motor and check values, Inputs; §Friction and windage; §Losses]
  * SI units. CONFIRMED_BY_DOUG marks a value the brief does not state that Doug confirmed on 16 Dec 2026.
  */
@@ -16,6 +17,7 @@ const CONFIRMED_BY_DOUG = {
 const REFERENCE_DESIGN = Object.freeze({
   // Rating [Brief §Step 1; §Change one thing "reloads the motor to 5 hp"]
   P_rated_W: 5 * W_PER_HP,                  // 3730 W shaft output
+  scale: 1,                                 // linear scale against this motor (ratedBase); 1 for the reference itself
   V_T: 240,                                 // V
   n_rated_rpm: 1750,                        // fan law n_rated [Brief §Friction and windage]
   // Layout
@@ -54,8 +56,49 @@ const REFERENCE_DESIGN = Object.freeze({
 });
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
+// ── CATALOG RATINGS ──────────────────────────────────────────────────────────────────────────────
+/* The ratings offered in decision 1 (v0.7.3), each with Baldor's round-frame drip-proof straight-shunt motor at
+ * 240 V armature, 1750 rpm base, read by Research on 17 Dec 2026 (research rev1, Table 1 and Table 3):
+ * product pages [S2] and dimension sheets 879, 880-1, 876-1 and the 287AT–2813AT sheet [S3]. These motors have
+ * commutating poles and are rated on rectified (NEMA Type C) supply; they are a comparison, not a target.
+ * frameHeight_in is the NEMA shaft height D of that frame [S3]. 1 and 2 hp are not offered: no 240 V current was found. */
+const CATALOG_RATINGS = Object.freeze([
+  { hp: 3, cat: 'CD2003P-2', I_A: 10.60, frame: 'L186ATC', frameHeight_in: 4.50, shaft_in: 1.125, bearings: '6205 / 6206' },
+  { hp: 5, cat: 'CD2005P-2', I_A: 17.70, frame: 'L186ATC', frameHeight_in: 4.50, shaft_in: 1.125, bearings: '6205 / 6206' },
+  { hp: 7.5, cat: 'CD2007P-2', I_A: 27.80, frame: '1810ATC', frameHeight_in: 4.50, shaft_in: 1.125, bearings: '6205 / 6206' },
+  { hp: 10, cat: 'CD2010P-2', I_A: 36.60, frame: '219ATC', frameHeight_in: 5.25, shaft_in: 1.375, bearings: '6207 / 6207' },
+  { hp: 15, cat: 'CD2015P-2', I_A: 55.00, frame: '258ATC', frameHeight_in: 6.25, shaft_in: 1.624, bearings: '6207 / 6209' },
+  { hp: 20, cat: 'D2020P', I_A: 70.50, frame: '259AT', frameHeight_in: 6.25, shaft_in: 1.624, bearings: '6207 / 6209' },
+  { hp: 25, cat: 'D2025P', I_A: 89.20, frame: '288AT', frameHeight_in: 7.00, shaft_in: 1.875, bearings: '6209 / 6210' }
+]);
+/* Sizes held at the reference motor that a design of another rating scales by k = (P_rated / 3730 W)^(1/3):
+ * geometric similarity at the reference's loadings, since the output equation gives D²L in proportion to power
+ * [Still 1921 p. 74; Still and Siskind 1954 pp. 9–10]. A rule assumed in v0.7.3, listed on the data page. */
+const RATING_SCALED_LENGTHS = ['D_bore', 'h_p', 't_shoe', 'h_f', 'D_comm_bore'];
+/* Loads held at the reference that scale with the rating ratio P_rated / 3730 W: belt pull and bearing load (shaft
+ * torque at the same speed and pulley ratio; rotor weight goes as k³, also the ratio) and the stray-load reference
+ * current (armature current at the same voltage). Assumed in v0.7.3. */
+const RATING_SCALED_LOADS = ['F_b', 'F_belt', 'stray_I_ref'];
+// ── END CATALOG RATINGS ──────────────────────────────────────────────────────────────────────────
+
 // ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
 /** Copy of the reference design with some inputs changed. */
 function withChanges(changes) { return Object.assign({}, REFERENCE_DESIGN, changes); }
+
+/** The catalog motor of a design's rating (CATALOG_RATINGS); throws for a rating not offered. */
+function catalogRating(d) {
+  const c = CATALOG_RATINGS.find(x => x.hp * W_PER_HP === d.P_rated_W);
+  if (!c) throw new Error('No catalog motor for ' + d.P_rated_W / W_PER_HP + ' hp');
+  return c;
+}
+
+/** Base design for a rating of hp (shaft output at 240 V, 1750 rpm): the reference with its held sizes and loads scaled. */
+function ratedBase(hp) {
+  const ratio = hp * W_PER_HP / REFERENCE_DESIGN.P_rated_W, k = Math.cbrt(ratio);
+  const out = { P_rated_W: hp * W_PER_HP, scale: k };
+  for (const f of RATING_SCALED_LENGTHS) out[f] = REFERENCE_DESIGN[f] * k;
+  for (const f of RATING_SCALED_LOADS) out[f] = REFERENCE_DESIGN[f] * ratio;
+  return Object.assign({}, REFERENCE_DESIGN, out);
+}
 // ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────

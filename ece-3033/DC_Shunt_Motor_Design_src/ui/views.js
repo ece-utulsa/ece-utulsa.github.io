@@ -39,10 +39,10 @@ const COMM_SLOW = 5000;                    // close-up slow-motion factor (displ
 const STEP_CLOCK_S = 0.25;                 // close-up display time advanced by one Step press, s
 
 // Isometric: axial positions not in the design data (shown on screen as assumptions)
-const ASSUMED = Object.freeze(Object.assign({}, LAYOUT_ASSUMED, { // the engine's axial layout (also used by the decision 13 fit checks), plus:
-  brushHeight_m: 0.025,                   // brush height above the commutator, m (not in the data)
-  bearingOD_factor: 2.0                   // bearing outside diameter = 2 × bore (not in the data)
-}));
+const ASSUMED = Object.freeze({          // drawn sizes not in the data, besides the engine's axial layout (layoutOf, also used by the decision 13 fit checks):
+  brushHeight_m: 0.025,                   // brush height above the commutator at 5 hp, m (× k with the rating)
+  bearingOD_factor: 2.0                   // bearing outside diameter = 2 × bore
+});
 const EXPLODE = Object.freeze({ rotorClear_m: 0.06, brushLift_m: 0.035, bearingSlide_m: 0.07 }); // exploded-view travel at 100 %, m (display only)
 const AX_W = 900, AX_H = 640;             // longitudinal section canvas, CSS px
 const AX_LEFT = 40, AX_LABEL_X = 690;      // drawing's left margin and the label column, px
@@ -345,8 +345,8 @@ function buildModel(D, theta, cut, cutAt, ex) {
   const Ro = gm.D_o / 2, Rfi = Ro - d.t_y, Ra = d.D / 2, Rs = Ra - d.d_s, Rsh = d.d_shaft / 2;
   const r1 = Ra + d.g, r2 = r1 + d.t_shoe, hw = d.w_p / 2, df = fc.d_f, hf = d.h_f;
   const L2 = d.L / 2, Lf2 = d.L_fr / 2;
-  const ow = ASSUMED.endWindingOverhang_m;
-  const cx0 = L2 + ow + ASSUMED.commGap_m, cx1 = cx0 + d.L_comm;     // commutator axial extent (schematic position)
+  const ow = layoutOf(d).endWindingOverhang_m;
+  const cx0 = L2 + ow + layoutOf(d).commGap_m, cx1 = cx0 + d.L_comm;     // commutator axial extent (schematic position)
   const bx = d.bearingSpan / 2;
   const sh0 = -d.L_shaft / 2, sh1 = d.L_shaft / 2;
   const P = (x, r, a) => [x, r * Math.cos(a), r * Math.sin(a)];       // cylindrical → xyz (a from +y toward +z)
@@ -430,14 +430,14 @@ function buildModel(D, theta, cut, cutAt, ex) {
   for (let p = 0; p < d.brushArms; p++) {
     const a = p * TWO_PI / d.brushArms + ISO_POLE_OFFSET + Math.PI / d.P; // midway between neighbouring poles
     const xm = (cx0 + cx1) / 2;
-    box(xm - d.w_brush / 2, xm + d.w_brush / 2, d.D_comm / 2, d.D_comm / 2 + ASSUMED.brushHeight_m, -d.t_brush / 2, d.t_brush / 2, a, C.brush, 'Brush');
+    box(xm - d.w_brush / 2, xm + d.w_brush / 2, d.D_comm / 2, d.D_comm / 2 + ASSUMED.brushHeight_m * d.scale, -d.t_brush / 2, d.t_brush / 2, a, C.brush, 'Brush');
   }
   // shaft and bearings
   const Rj = d.d_b / 2;                                               // journal = bearing bore; step at the bearing face (assumed)
-  shell(-bx + ASSUMED.bearingWidth_m / 2, bx - ASSUMED.bearingWidth_m / 2, 0, Rsh, C.shaft, 'Shaft', false, 24);
-  shell(sh0, -bx + ASSUMED.bearingWidth_m / 2, 0, Rj, C.shaft, 'Shaft', false, 24);
-  shell(bx - ASSUMED.bearingWidth_m / 2, sh1, 0, Rj, C.shaft, 'Shaft', false, 24);
-  for (const x of [-bx, bx]) shell(x - ASSUMED.bearingWidth_m / 2, x + ASSUMED.bearingWidth_m / 2, Rj, d.d_b / 2 * ASSUMED.bearingOD_factor, C.bearing, 'Bearing (schematic)', false, 36);
+  shell(-bx + layoutOf(d).bearingWidth_m / 2, bx - layoutOf(d).bearingWidth_m / 2, 0, Rsh, C.shaft, 'Shaft', false, 24);
+  shell(sh0, -bx + layoutOf(d).bearingWidth_m / 2, 0, Rj, C.shaft, 'Shaft', false, 24);
+  shell(bx - layoutOf(d).bearingWidth_m / 2, sh1, 0, Rj, C.shaft, 'Shaft', false, 24);
+  for (const x of [-bx, bx]) shell(x - layoutOf(d).bearingWidth_m / 2, x + layoutOf(d).bearingWidth_m / 2, Rj, d.d_b / 2 * ASSUMED.bearingOD_factor, C.bearing, 'Bearing (schematic)', false, 36);
   return F;
 }
 
@@ -551,8 +551,8 @@ function drawAxial(ctx, D, half) {
   const { d, gm, fc } = D;
   const H = half ? AX_HALF_H : AX_H, CY = half ? AX_HALF_CY : AX_CY;   // half: upper half only (the machine is symmetric about its axis), for the fit band
   const Ro = gm.D_o / 2, Rfi = Ro - d.t_y, Ra = d.D / 2, Rs = Ra - d.d_s, Rsh = d.d_shaft / 2, Rcb = d.D_bore / 2;
-  const r1 = Ra + d.g, r2 = r1 + d.t_shoe, L2 = d.L / 2, Lf2 = d.L_fr / 2, df = fc.d_f, hf = d.h_f, ow = ASSUMED.endWindingOverhang_m;
-  const cx0 = L2 + ow + ASSUMED.commGap_m, cx1 = cx0 + d.L_comm, bx = d.bearingSpan / 2, bw = ASSUMED.bearingWidth_m / 2;
+  const r1 = Ra + d.g, r2 = r1 + d.t_shoe, L2 = d.L / 2, Lf2 = d.L_fr / 2, df = fc.d_f, hf = d.h_f, ow = layoutOf(d).endWindingOverhang_m;
+  const cx0 = L2 + ow + layoutOf(d).commGap_m, cx1 = cx0 + d.L_comm, bx = d.bearingSpan / 2, bw = layoutOf(d).bearingWidth_m / 2;
   const Rb = d.d_b / 2, RbO = Rb * ASSUMED.bearingOD_factor, Rc = d.D_comm / 2, Rcbore = d.D_comm_bore / 2;
   const rTop = Math.max(Ro, r2 + hf);
   const s = Math.min((AX_LABEL_X - 60 - AX_LEFT) / d.L_shaft, (CY - 40) / rTop);       // px per metre, one scale for both axes
@@ -590,14 +590,14 @@ function drawAxial(ctx, D, half) {
     for (const x of [-bx, bx]) hatchRect(ctx, X(x - bw), Y(k * Rb), X(x + bw), Y(k * RbO), C.bearing, -1);
   });
   // brush: the brushes sit midway between the poles, behind this section plane, so drawn dashed
-  hatchRect(ctx, X((cx0 + cx1) / 2 - d.w_brush / 2), Y(Rc), X((cx0 + cx1) / 2 + d.w_brush / 2), Y(Rc + ASSUMED.brushHeight_m), null, 0, true);
+  hatchRect(ctx, X((cx0 + cx1) / 2 - d.w_brush / 2), Y(Rc), X((cx0 + cx1) / 2 + d.w_brush / 2), Y(Rc + ASSUMED.brushHeight_m * d.scale), null, 0, true);
   // centre line
   ctx.save(); ctx.setLineDash([14, 4, 3, 4]); ctx.strokeStyle = C.muted; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(X(-d.L_shaft / 2) - 10, CY); ctx.lineTo(X(d.L_shaft / 2) + 10, CY); ctx.stroke(); ctx.restore();
   Object.assign(anchors, {
     'Frame': [X(-Lf2 * 0.4), Y(Ro - d.t_y / 2)], 'Pole and shoe': [X(-L2 * 0.2), Y(r2 + (Rfi - r2) / 2)], 'Field coil': [X(L2 + df / 2), Y(r2 + hf * 0.6)],
     'Armature core (laminated)': [X(L2 * 0.3), Y(Rcb + (Rs - Rcb) / 2)], 'Armature winding in a slot': [X(L2 * 0.6), Y(Rs + d.d_s / 2)],
     'End winding (schematic)': [X(L2 + ow / 2), Y(Ra - d.d_s * 0.3)], 'Commutator bars': [X((cx0 + cx1) / 2 + d.L_comm * 0.3), Y(Rcbore + (Rc - Rcbore) / 2)],
-    'Commutator hub (schematic)': [X(cx1 - 0.004), Y(Rsh + (Rcbore - Rsh) * 0.8)], 'Brush (behind the section, dashed)': [X((cx0 + cx1) / 2), Y(Rc + ASSUMED.brushHeight_m * 0.7)],
+    'Commutator hub (schematic)': [X(cx1 - 0.004), Y(Rsh + (Rcbore - Rsh) * 0.8)], 'Brush (behind the section, dashed)': [X((cx0 + cx1) / 2), Y(Rc + ASSUMED.brushHeight_m * d.scale * 0.7)],
     'Bearing (schematic)': [X(bx), Y(Rb + (RbO - Rb) / 2)], 'Air gap': [X(L2 * 0.7), Y(Ra + d.g / 2)]
   });
   // leader labels, sorted top to bottom so leaders do not cross
@@ -654,7 +654,7 @@ function mechNow(D) {
   const yMid = y[Math.round(l / 2 / h)];
   const { pull, poleWeight, boltLoad, boltStress } = poleBolts(d, op, gm, ch.boltsPerPole, ch.boltSize); // engine: pull + weight shared by the bolts
   return { sv, l, a, W, F, R_A, R_B, M_B: -F * a, M_mid: R_A * l / 2, M_design: sv.M, u, M, y, yMid, EI, pull, poleWeight, boltLoad, boltStress,
-    frame: frameSize(gm), P_bearing: op.losses.P_bearing, P_fan: op.losses.P_fan };
+    frame: frameSize(d, gm), P_bearing: op.losses.P_bearing, P_fan: op.losses.P_fan };
 }
 
 /** Arrow from (x0,y0) to (x1,y1) with a head at the end. */
@@ -665,7 +665,7 @@ function arrow(ctx, x0, y0, x1, y1, color, lw) {
 
 /** Shaft diagram: profile to scale, loads and reactions, bending moment, deflected shape (exaggerated, stated). */
 function drawShaft(ctx, D, m) {
-  const { d } = D, bx = d.bearingSpan / 2, Ls = d.L_shaft, bw = ASSUMED.bearingWidth_m / 2, ow = ASSUMED.endWindingOverhang_m;
+  const { d } = D, bx = d.bearingSpan / 2, Ls = d.L_shaft, bw = layoutOf(d).bearingWidth_m / 2, ow = layoutOf(d).endWindingOverhang_m;
   ctx.fillStyle = C.white; ctx.fillRect(0, 0, SH_W, SH_H);
   const left = 60, right = SH_W - 60, y1 = 150, half = 120;
   const s = Math.min((right - left) / Ls, half / (d.D / 2));           // px per metre, same on both axes in the profile
@@ -676,7 +676,7 @@ function drawShaft(ctx, D, m) {
   // core, end windings and commutator in outline; shaft hatched; bearings; fan and pulley dashed (not in the data)
   ctx.save(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([5, 3]);
   ctx.strokeRect(X(-d.L / 2), Y(d.D / 2), d.L * s, d.D * s);
-  const cx0 = d.L / 2 + ow + ASSUMED.commGap_m; ctx.strokeRect(X(cx0), Y(d.D_comm / 2), d.L_comm * s, d.D_comm * s);
+  const cx0 = d.L / 2 + ow + layoutOf(d).commGap_m; ctx.strokeRect(X(cx0), Y(d.D_comm / 2), d.L_comm * s, d.D_comm * s);
   const fz = -(d.L / 2 + ow + FAN_DRAW.gap_m), fr = FAN_DRAW.r_frac * d.D; ctx.strokeRect(X(fz - FAN_DRAW.w_m), Y(fr), FAN_DRAW.w_m * s, 2 * fr * s);
   const pz = -bx - m.a; ctx.strokeRect(X(pz - PULLEY_DRAW.w_m / 2), Y(PULLEY_DRAW.d_m / 2), PULLEY_DRAW.w_m * s, PULLEY_DRAW.d_m * s);
   ctx.restore();
@@ -746,7 +746,7 @@ function drawCrit(ctx, D, m) {
 /** Bearing close-up: half-section of a deep-groove ball bearing on the journal (bore from the design; other sizes assumed). */
 function drawBearing(ctx, D) {
   const { d } = D; ctx.fillStyle = C.white; ctx.fillRect(0, 0, BRG_W, BRG_H);
-  const Rb = d.d_b / 2, Ro = Rb * ASSUMED.bearingOD_factor, w = ASSUMED.bearingWidth_m, t = (Ro - Rb) * 0.22, rb = (Ro - Rb) * 0.3;
+  const Rb = d.d_b / 2, Ro = Rb * ASSUMED.bearingOD_factor, w = layoutOf(d).bearingWidth_m, t = (Ro - Rb) * 0.22, rb = (Ro - Rb) * 0.3;
   const s = 140 / Ro, cx = 110, ya = BRG_H - 40, X = z => cx + z * s, Y = r => ya - r * s;
   hatchRect(ctx, X(-w), Y(Rb), X(w), Y(0), C.shaft + '55', 1);
   for (const [r0, r1] of [[Rb, Rb + t], [Ro - t, Ro]]) hatchRect(ctx, X(-w / 2), Y(r0), X(w / 2), Y(r1), C.bearing, -1);
@@ -993,9 +993,9 @@ function subBody(id, D) {
         fit.spare < 0 || over > 0 ? el('p', { class: 'warnline' }, mt((fit.spare < 0 ? 'This field coil does not fit: its corner reaches past the frame bore. ' : '') +
           (over > 0 ? 'It is also longer than the frame: L + 2 d_{f} = ' + mmIn(d.L + 2 * D.fc.d_f) + ' against a frame ' + mmIn(d.L_fr) + ' long. Drawn as it would be.' : ''))) : null,
         more('More: this design\u2019s sizes and the drawing\u2019s assumptions', el('p', null, mt('This design: armature D = ' + mmIn(d.D) + ', core L = ' + mmIn(d.L) + ', gap g = ' + mmIn(d.g, DP_SHOWN.mmHundredth) +
-          ', slot depth d_{s} = ' + mmIn(d.d_s) + ', field coil ' + mmIn(D.fc.d_f, 1) + ' deep × ' + mmIn(d.h_f) + ' high (N_{F} = ' + fx(d.N_F, 0) + ' turns), frame ' + mmIn(d.t_y) + ' thick and ' + mmIn(d.L_fr) + ' long (L + ' + mmIn(FRAME_END_ALLOW_M, 0) + ').')),
+          ', slot depth d_{s} = ' + mmIn(d.d_s) + ', field coil ' + mmIn(D.fc.d_f, 1) + ' deep × ' + mmIn(d.h_f) + ' high (N_{F} = ' + fx(d.N_F, 0) + ' turns), frame ' + mmIn(d.t_y) + ' thick and ' + mmIn(d.L_fr) + ' long (L + ' + mmIn(d.L_fr - d.L, 0) + ').')),
           el('p', null, 'The section plane contains the shaft axis and the axes of two opposite poles; cut material is hatched. The brushes sit midway between the poles, behind this plane, so one is drawn dashed. Same scale on both axes. ' +
-            'Not in the design data, drawn schematically: ' + assumedWords() + ' End shields not drawn.')), tryBox('fit')];
+            'Not in the design data, drawn schematically: ' + assumedWords(d) + ' End shields not drawn.')), tryBox('fit')];
     }
     case 'run': {
       const boxes = [['currents', 'Conductor and field currents'], ['flux', 'Main flux paths'], ['brushes', 'Brush (commutation) axes'], ['torque', 'Direction of rotation and torque']]
@@ -1030,7 +1030,7 @@ function subBody(id, D) {
       return [canvas('iso', ISO_W, ISO_H, 'Isometric cutaway of this design'),
         el('div', { class: 'mvbar' }, slider('az', 'View angle', VIEW_ANGLE_RANGE.az, '°', 1), slider('el', 'Look down', VIEW_ANGLE_RANGE.el, '°', 1), slider('explode', 'Take apart', [0, PER_CENT], ' %', PER_CENT),
           el('label', { class: 'radio' }, el('input', { type: 'checkbox', checked: mv.cut, onchange: e => { mv.cut = e.target.checked; drawNow(); } }), ' Cut away the frame')),
-        more('More: what is drawn from the data and what is assumed', el('p', null, 'Not in the design data, drawn schematically: ' + assumedWords() + ' Every other size is the design\u2019s own: frame ' + mmIn(D.gm.D_o, 0) + ' × ' + mmIn(d.L_fr, 0) +
+        more('More: what is drawn from the data and what is assumed', el('p', null, 'Not in the design data, drawn schematically: ' + assumedWords(d) + ' Every other size is the design\u2019s own: frame ' + mmIn(D.gm.D_o, 0) + ' × ' + mmIn(d.L_fr, 0) +
           ', core D ' + mmIn(d.D, 0) + ' × L ' + mmIn(d.L, 0) + ', commutator ' + mmIn(d.D_comm, 0) + ' × ' + mmIn(d.L_comm, 0) + ', shaft ' + mmIn(d.d_shaft, 0) + ' × ' + mmIn(d.L_shaft, 0) + '.')),
         tryBox('iso')];
     }
@@ -1078,9 +1078,10 @@ function symbolsPanel() {
 }
 
 /** Assumed sizes in words (shown on screen wherever they are drawn). */
-function assumedWords() {
-  return 'end-winding overhang ' + ASSUMED.endWindingOverhang_m * MM + ' mm, commutator ' + ASSUMED.commGap_m * MM + ' mm beyond the end winding, brush height ' + ASSUMED.brushHeight_m * MM +
-    ' mm, bearing outside diameter ' + ASSUMED.bearingOD_factor + ' × bore and width ' + ASSUMED.bearingWidth_m * MM + ' mm, pole axial length = core length L, commutator hub, shaft step at the bearing face.';
+function assumedWords(d) {
+  const A = layoutOf(d);
+  return 'end-winding overhang ' + fx(A.endWindingOverhang_m * MM, 0) + ' mm, commutator ' + fx(A.commGap_m * MM, 0) + ' mm beyond the end winding, brush height ' + fx(ASSUMED.brushHeight_m * d.scale * MM, 0) +
+    ' mm, bearing outside diameter ' + ASSUMED.bearingOD_factor + ' × bore and width ' + fx(A.bearingWidth_m * MM, 0) + ' mm (each × k = ' + fx(d.scale, 2) + ' for this rating), pole axial length = core length L, commutator hub, shaft step at the bearing face.';
 }
 
 /**

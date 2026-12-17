@@ -30,11 +30,10 @@ const SHAFT_STRESS_COEFF = 16;              // d = [16/(π τ) √((K_b M)² + (
 const DEFLECTION_GAP_FRACTION = 0.10;       // deflection under 10 % of the gap (starting value)
 const CRIT_SPEED_MARGIN = 1.3;              // critical speed at least 1.3 × the overspeed test speed (starting value) [Brief]
 const NEMA_HEIGHT_DIVISOR = 4;              // NEMA shaft height (in) = first two frame digits / 4 [Brief §Fit check]
-const NEMA_FRAMES = ['186', '215T', '254T', '256T']; // 186: commercial 5 hp frame named in the brief; T-frames from its AC table (provisional)
-const COMMERCIAL_5HP_FRAME = '186';         // [Brief §NEMA mounting dimensions]
+const NEMA_FRAMES = ['186', '215T', '254T', '256T', '288AT']; // 186: commercial 5 hp frame named in the brief; T-frames from its AC table (provisional); 288AT: DC frame of the 25 hp catalog motor [research rev1, S3]
 const INSULATION_TEST_BASE_V = 1000;        // test voltage 1,000 V + 2 × rated [Brief §Test program]
 const LOAD_RUN_PERCENTS = [0, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100, 112.5, 125, 137.5, 150];
-const RATED_PERCENT = 100;                  // rated load, % of 5 hp
+const RATED_PERCENT = 100;                  // rated load, % of the rating
 const STABILITY_TOP_PERCENT = 125;          // speed must fall steadily up to 125 % load [Brief §Overall score]
 const COMMUTATION_PERCENTS = [100, 150];    // commutation test loads [Brief §Test program, Stage 3]
 const LIGHT_SPARKING_E_R = LIMITS.e_r_max;  // V, "no more than light sparking" (ruling, Doug 16 Dec 2026)
@@ -128,11 +127,12 @@ function poleBolts(d, op, gm, boltsPerPole, boltSize) {
 }
 
 /** NEMA frame size, provisional (shown, not judged): the smallest listed frame whose shaft height covers the frame radius. */
-function frameSize(gm) {
+function frameSize(d, gm) {
   const radius_m = gm.D_o / 2;
   const frames = NEMA_FRAMES.map(name => ({ name, height_m: Number(name.slice(0, 2)) / NEMA_HEIGHT_DIVISOR * MM_PER_IN / M_TO_MM }));
   const fit = frames.find(f => f.height_m >= radius_m) || null;
-  return { radius_m, frame: fit, largest: frames[frames.length - 1], commercial: frames.find(f => f.name === COMMERCIAL_5HP_FRAME) };
+  const cat = catalogRating(d);
+  return { radius_m, frame: fit, largest: frames[frames.length - 1], commercial: { name: cat.frame, height_m: cat.frameHeight_in * MM_PER_IN / M_TO_MM } };
 }
 
 /** Linear fraction of a score category between its zero and full ends, clamped to 0…1. */
@@ -218,7 +218,7 @@ function* testProgramSteps(d) {
     closes: w.closes, pitches: w.wholePitches, spare: chk.fit.spare, fitOk: chk.checks.filter(c => /^(coilFit|coilNeighbour|coilAxial|coreDepth|slotFill|shaftBore|bearingShoulder|bearingSpanFit|brushOnComm)$/.test(c.id)).every(c => c.status !== 'fail'),
     testVoltage: INSULATION_TEST_BASE_V + 2 * d.V_T,
     R_A25: w.closes ? armatureResistance(d, w, T_COLD_WINDING_C) : null, R_F25: fieldCoil(d, T_COLD_WINDING_C).R_F,
-    shaft: fl ? shaftValues(d, fl) : null, frame: frameSize(gm)
+    shaft: fl ? shaftValues(d, fl) : null, frame: frameSize(d, gm)
   };
   // Stage 2: no load (no residual flux in the model, so the curve starts at 0 V)
   out.stage2 = { mag: MAG_CURVE_IF.map(I_F => ({ I_F, E: I_F > 0 ? magnetizationEMF(d, I_F, RATED_SPEED_TARGET_RPM) : 0 })) };

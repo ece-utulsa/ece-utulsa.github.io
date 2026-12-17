@@ -332,7 +332,7 @@
  {
   "name": "certificate carries the homework, the answer and the predictions (not graded)",
   "ok": true,
-  "detail": "Homework — Team Test○ not doneLock every open decisionLocked 0 of 13.○ not donePredict before you lookPredicted in 10 of 13 (decisions 2, 4, 6, 8, 9, 10, 11, 12, 13, 14).○ not doneMake the design your ownNo locked decision differs from the reference yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.✓ donePredict the weakest partPredicted and run.○ not doneExplain1 of 3 answ"
+  "detail": "Homework — Team Test○ not doneLock every open decisionLocked 0 of 13.○ not donePredict before you lookPredicted in 10 of 13 (decisions 2, 4, 6, 8, 9, 10, 11, 12, 13, 14).○ not doneMake the design your ownNo locked decision differs from the starting design yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.✓ donePredict the weakest partPredicted and run.○ not doneExplain1 of "
  },
  {
   "name": "print shows only the certificate",
@@ -348,6 +348,46 @@
   "name": "certificate for a red design names the failed gate and the decision",
   "ok": true,
   "detail": "Trial score: no scoreGates failed:Parts fit (field coils, core depth, conductors in the slot, shaft and bearings, brushes): Conductors fit the slot (bare copper / slot area) 0.69 — fix in decision 9: "
+ },
+ {
+  "name": "1 and 2 hp are named but not offered",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "header chip names the locked rating",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "25 hp: starting design runs within 5 % of 1750 rpm (start is 1672, flagged), Baldor D2025P shown, no red, results titled 25 hp",
+  "ok": true,
+  "detail": "1672 rpm"
+ },
+ {
+  "name": "25 hp locked: decision 2 next, 1 of 14 locked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "25 hp: rotor diameter range scales with the rating",
+  "ok": true,
+  "detail": "222–325 mm"
+ },
+ {
+  "name": "25 hp: fit band says every part fits",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "results stay on the locked 25 hp design until 3 hp is locked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "3 hp: starting design runs within 3 % of 1750 rpm, Baldor CD2003P-2 shown, locks reset to 1 of 14",
+  "ok": true,
+  "detail": "1764 rpm"
  },
  {
   "name": "zoom125 title",

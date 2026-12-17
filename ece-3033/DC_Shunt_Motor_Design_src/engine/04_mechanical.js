@@ -8,7 +8,8 @@
  */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const HOUSING_HARDWARE_ALLOWANCE_KG = 12.0;  // "Housing and hardware allowance 12.0 kg" [Brief]
+const HOUSING_HARDWARE_ALLOWANCE_KG = 12.0;  // "Housing and hardware allowance 12.0 kg" [Brief], at 5 hp
+const VOLUME_SCALE_EXPONENT = 3;            // a mass scales as k³ with the linear size
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
@@ -61,7 +62,7 @@ function partMasses(d, w, gm, fc) {
     commutator: commutatorMass(d),
     armatureCopper: armatureCopperMass(d, w),
     fieldCopper: fieldCopperMass(d, fc),
-    allowance: HOUSING_HARDWARE_ALLOWANCE_KG
+    allowance: HOUSING_HARDWARE_ALLOWANCE_KG * Math.pow(d.scale, VOLUME_SCALE_EXPONENT)   // × k³ for another rating (v0.7.3, assumed)
   };
   m.laminations = m.teeth + m.coreBack;
   m.total = m.laminations + m.poles + m.frame + m.shaft + m.commutator + m.armatureCopper + m.fieldCopper + m.allowance;

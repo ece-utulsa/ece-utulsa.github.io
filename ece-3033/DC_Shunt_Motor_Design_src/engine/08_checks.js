@@ -1,7 +1,7 @@
 /* TOC (this file): CHECKS
  *   CONSTANTS — decision numbers, design limits (each with its source), display decimals
  *   FORMAT — fx, mmIn, rangeText, mmInRange (shared with the page so every limit is written from one value)
- *   FUNCTIONS — fieldCoilFit, shaftLayout, coilSpan, windingRules, armatureFrequency, designChecks
+ *   FUNCTIONS — fieldCoilFit, layoutOf, shaftLayout, coilSpan, windingRules, armatureFrequency, designChecks
  * Fit check, winding rules and design limits for one design and its rated operating point.
  * [Brief §Fit check; §Armature winding decisions; §Design limits the tool should check;
  *  §Room for creative designs: three kinds of limit; §Overall score, gates]
@@ -83,10 +83,17 @@ function mmInRange(r, dp) {
 
 // ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
 
+/** The assumed axial sizes for a design, scaled with its rating (k = d.scale; 1 for the reference). */
+function layoutOf(d) {
+  return { endWindingOverhang_m: LAYOUT_ASSUMED.endWindingOverhang_m * d.scale, commGap_m: LAYOUT_ASSUMED.commGap_m * d.scale,
+    bearingWidth_m: LAYOUT_ASSUMED.bearingWidth_m * d.scale, journalShoulder_m: LAYOUT_ASSUMED.journalShoulder_m * d.scale };
+}
+
 /** Axial layout of decision 13: the span the core, end windings and commutator need between the bearing centres, m. */
 function shaftLayout(d) {
-  const commEnd = d.L / 2 + LAYOUT_ASSUMED.endWindingOverhang_m + LAYOUT_ASSUMED.commGap_m + d.L_comm;   // m, core centre to the commutator's outer end
-  return { commEnd, spanNeeded: 2 * (commEnd + LAYOUT_ASSUMED.bearingWidth_m / 2) };
+  const A = layoutOf(d);
+  const commEnd = d.L / 2 + A.endWindingOverhang_m + A.commGap_m + d.L_comm;   // m, core centre to the commutator's outer end
+  return { commEnd, spanNeeded: 2 * (commEnd + A.bearingWidth_m / 2) };
 }
 
 /** Field-coil fit [Brief §Fit check]: spare (m) between the coil's outer corner and the frame bore, the neighbour check, and the coil's axial length (m). */
@@ -161,8 +168,8 @@ function designChecks(d, op, solveError) {
     'axial fit check added in v0.5.0 (briefing V5-09; gate)');
   const lay = shaftLayout(d);
   add('shaftBore', 'Shaft passes through the core bore', DEC.SHAFT, 'physical', d.d_shaft <= d.D_bore, mmIn(d.d_shaft), '≤ core bore ' + mmIn(d.D_bore), 'fit (gate, v0.7.0)');
-  add('bearingShoulder', 'Bearing bore leaves a shoulder on the shaft', DEC.SHAFT, 'physical', d.d_b <= d.d_shaft - LAYOUT_ASSUMED.journalShoulder_m, mmIn(d.d_b),
-    '≤ shaft − ' + mmIn(LAYOUT_ASSUMED.journalShoulder_m, 0) + ' = ' + mmIn(d.d_shaft - LAYOUT_ASSUMED.journalShoulder_m), 'drawing rule, assumed (gate, v0.7.0)');
+  add('bearingShoulder', 'Bearing bore leaves a shoulder on the shaft', DEC.SHAFT, 'physical', d.d_b <= d.d_shaft - layoutOf(d).journalShoulder_m, mmIn(d.d_b),
+    '≤ shaft − ' + mmIn(layoutOf(d).journalShoulder_m, 1) + ' = ' + mmIn(d.d_shaft - layoutOf(d).journalShoulder_m), 'drawing rule, assumed (gate, v0.7.0)');
   add('bearingSpanFit', 'Bearings clear the core, end windings and commutator', DEC.SHAFT, 'physical', d.bearingSpan >= lay.spanNeeded, mmIn(d.bearingSpan, 0),
     '≥ ' + mmIn(lay.spanNeeded, 0) + ' (end-winding and commutator positions assumed)', 'fit (gate, v0.7.0)');
   add('coreDepth', 'Core depth h_c is positive', DEC.ROTOR, 'physical', gm.h_c > 0, mmIn(gm.h_c), 'greater than zero', 'Brief, fit check (gate)');
