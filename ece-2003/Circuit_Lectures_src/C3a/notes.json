@@ -3,7 +3,8 @@
   [
    "In 1827 Georg Ohm showed that the current in a closed loop is set by the voltage and the resistance: V equals I R. That works for one loop.",
    "Real circuits are networks with many branches. Ohm's law gives the current in one element, but not how the currents divide where branches meet.",
-   "In 1845 Gustav Kirchhoff, a 21-year-old student at Königsberg, extended Ohm's work to networks with any number of branches. He stated two laws. The current law is this lecture. The voltage law is the next one."
+   "In 1845 Gustav Kirchhoff, a 21-year-old student of Franz Neumann at Königsberg, was studying how current spreads through a thin conducting plate. To handle networks of wires, he stated two laws. At any junction, the currents meeting there sum to zero. Around any closed loop, the voltages sum to zero. The first is the current law, this lecture. The second is the voltage law, the next one.",
+   "Two years later he showed that his two laws, with Ohm's law for each element, always give exactly enough equations to find every current in a network. Nodal and mesh analysis, later in this course, are built on that result."
   ],
   [
    "A branch is a single two-terminal element, such as a resistor or a source. A node is an electrical connection between two or more branches. All the wire that joins them belongs to the same node, and the node stores no charge.",
@@ -11,7 +12,7 @@
    "Keep track of the charge q(t) at the node. It changes at the rate charge arrives minus the rate it leaves. That is the charge balance: dq/dt = i1 + i2 − i3 − i4.",
    "What if more charge came in than went out? Slow time down. Suppose branch 3 carried 3 amps, not 4, so 1 amp more enters than leaves. In one microsecond, one microcoulomb piles up. Model the junction as a sphere of radius 1 centimetre, an order-of-magnitude model: about 1.11 picofarads. So v = q/C is about 0.90 megavolts. Not possible. The charge cloud collapses.",
    "Charge is conserved, and the node cannot store any, so q never changes: dq/dt = 0. The left side of the charge balance is zero at every instant.",
-   "So the branch currents sum to zero: 3 + 2 − 4 − 1 = 0. That is Kirchhoff's current law. It holds instant by instant, for DC, transients and AC alike. It rests on the lumped assumption: where charge can build up, as on one plate of a capacitor, KCL at that point fails."
+   "So the branch currents sum to zero: 3 + 2 − 4 − 1 = 0. That is Kirchhoff's current law. It holds at every instant, whether the currents are steady or changing. It rests on the lumped-circuit model: each element is a two-terminal branch, whatever current enters one terminal leaves by the other, and the wires that make up a node hold no charge. Every circuit in this course is drawn that way, so KCL holds at every node, for every element you will meet."
   ],
   [
    "Here is the circuit for the rest of this lecture: a 12 volt source and R1 = 2 Ω, then R2 = 3 Ω on one side and R3 = 4 Ω above R4 = 2 Ω on the other.",
@@ -42,5 +43,12 @@
    "A negative current is not a mistake. It means the current flows opposite to the arrow you drew.",
    "KCL also holds over any closed surface: the net current crossing it is zero. Now try the exit ticket."
   ]
- ]
+ ],
+ "spoken": {
+  "s3_1": "Here is the circuit for the rest of this lecture: a 12 volt source and R one, 2 ohms, then R two, 3 ohms, on one side, and R three, 4 ohms, above R four, 2 ohms, on the other.",
+  "s3_2": "First find the nodes, using the definition from slide 1. This circuit has four: node 1, node A, node B between R three and R four, and the reference node along the bottom.",
+  "s3_3": "Next count the branches. There are five branches: the source, R one, R two, R three and R four.",
+  "s3_4": "Now give every branch a current and an assumed direction. The resistors differ, so their currents differ: 3 amps through R one, 2 amps through R two and 1 amp through R three, as Ohm's law from C2 gives. Watch the spacing of the dots: the path with less resistance carries more current. i sub s and i four come on slide 3.",
+  "s3_5": "Apply KCL at node A. Current i one enters; i two and i three leave. So i one equals i two plus i three: 3 amps equals 2 amps plus 1 amp. The current divides at the node, but none is lost."
+ }
 }

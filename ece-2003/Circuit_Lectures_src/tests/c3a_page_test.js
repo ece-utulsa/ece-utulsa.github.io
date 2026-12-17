@@ -1,9 +1,12 @@
-/* Developer test of C3a v3.3.0 (shell v0.4, one scrolling page). Not acceptance.
+/* Developer test of C3a v3.4.0 (shell v0.4.1, one scrolling page). Not acceptance.
    Usage: node tests/c3a_page_test.js <absolute path to the built C3a html>
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
-   scroll; every player stepped through every stage with no clipped box, no overlapping SVG labels, and (light) text
-   contrast ≥ 4.5:1. Then the lab (random slider sweep against a hand solution, node and closed-surface KCL sums, arrow
-   flips), experiments, slide 1's what-if stage, theme memory, Pause motion and the Read aloud wiring. Prints one line per failure and a summary. */
+   scroll; every player stepped through every stage with no clipped box, no overlapping SVG labels, and text contrast
+   ≥ 4.5:1 in both views (SVG text is measured against the page colour, not the figure's faint top tint). Then the lab
+   (random slider sweep against a hand solution, node and closed-surface KCL sums, arrow flips), experiments, slide 1's
+   what-if stage, theme memory, Freeze dots, Restart and the Voice on switch, and the v3.4.0 changes (title, filled
+   opening shapes, portrait and caption, four opening stages, slide 4 node markers and surface, i4 purple, summary
+   wording, no "KCL fails"). Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
 
@@ -37,7 +40,10 @@ function audit(args) {
     if (!own || !shown(el)) return;
     const isSvg = el instanceof SVGElement, fg = parse(isSvg ? s.fill : s.color);
     if (!fg) return;
-    const bg = bgOf(isSvg ? el.ownerSVGElement : el), L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    const disc = isSvg && el.previousElementSibling && el.previousElementSibling.tagName === 'circle' ? el.previousElementSibling : null;   /* text on a filled disc (branch numbers) */
+    const dr = disc && disc.getBoundingClientRect(), tr = el.getBoundingClientRect(), cx = tr.left + tr.width / 2, cy = tr.top + tr.height / 2;
+    const onDisc = dr && cx > dr.left && cx < dr.right && cy > dr.top && cy < dr.bottom && parse(getComputedStyle(disc).fill);
+    const bg = onDisc || bgOf(isSvg ? el.ownerSVGElement : el), L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
     if (ratio < minContrast) out.contrast.push('"' + el.textContent.trim().slice(0, 30) + '" ' + ratio.toFixed(2));
   });
   document.querySelectorAll('svg').forEach(function (svg) {
@@ -81,7 +87,7 @@ async function walkAll(browser, view, theme) {
     for (let k = 0; k < n; k++) {
       await box.scrollIntoViewIfNeeded();
       await page.waitForTimeout(650);     /* fades are 0.5–0.6 s */
-      await check(page, tag0 + ' ' + p + ' stage ' + (k + 1), theme === 'light');
+      await check(page, tag0 + ' ' + p + ' stage ' + (k + 1), true);
       if (k < n - 1) await box.locator('.ctl .n').click();
     }
   }
@@ -89,13 +95,13 @@ async function walkAll(browser, view, theme) {
   for (const b of await page.$$('#exps button[data-ans]')) await b.click();
   await page.click('#preBtn');
   await page.waitForTimeout(300);
-  await check(page, tag0 + ' answers shown', theme === 'light');
-  for (let i = 0; i < 4; i++) { await page.click('#exps button[data-set="' + i + '"]'); await page.waitForTimeout(300); await check(page, tag0 + ' experiment ' + (i + 1) + ' set up', theme === 'light'); }
+  await check(page, tag0 + ' answers shown', true);
+  for (let i = 0; i < 4; i++) { await page.click('#exps button[data-set="' + i + '"]'); await page.waitForTimeout(300); await check(page, tag0 + ' experiment ' + (i + 1) + ' set up', true); }
   ok(errors.length === 0, tag0 + ': errors ' + errors.join(' | '));
   await ctx.close();
 }
 
-/** Lab behaviour, experiments, slide stages, theme memory, Pause motion and Read aloud at 1366×768. */
+/** Lab behaviour, experiments, slide stages, theme memory, Freeze dots, Restart, Voice on and the v3.4.0 changes at 1366×768. */
 async function behaviour(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   await ctx.addInitScript(function () {   /* record clip playback and end each clip at once */
@@ -173,20 +179,51 @@ async function behaviour(browser) {
   ok((await flat('s3-i4')) === 'nodeB:i4=i3=1A', 'slide 3 stage 5 finds i4 = 1 A');
   await page.click('[data-p="s4"] .ctl .n');
   ok((await page.$eval('#s4u-l2', function (t) { return t.lastChild.textContent; })) === ' = −2 A', 'slide 4 stage 2: i2 = −2 A');
-  /* Pause motion: dots stand still */
+  /* Freeze dots: dots stand still */
   const dotPos = function () { return page.$eval('#lab-dots', function (g) { return Array.prototype.map.call(g.children, function (c) { return c.getAttribute('cx'); }).join(); }); };
   await page.click('#motion');
   const a = await dotPos(); await page.waitForTimeout(300); const b = await dotPos();
-  ok(a === b && (await page.textContent('#motion')) === 'Resume motion', 'Pause motion stops the dots');
+  ok(a === b && (await page.textContent('#motion')) === 'Resume dots' && (await page.getAttribute('#motion', 'aria-pressed')) === 'true', 'Freeze dots stops the dots');
   await page.click('#motion'); await page.waitForTimeout(300);
-  ok((await dotPos()) !== b, 'Resume motion moves the dots again');
+  ok((await dotPos()) !== b && (await page.textContent('#motion')) === 'Freeze dots', 'Resume dots moves the dots again');
   /* dot density follows the current: i1 (3 A) path has more dots per px than i3 (1 A) */
   ok(await page.evaluate(function () { const g = document.getElementById('lab-dots').children; return g.length > 0; }), 'lab shows charge dots');
-  /* Read aloud: Play with the box ticked plays the stage's clip, then moves on */
-  await page.check('[data-p="op"] .spk'); await page.click('[data-p="op"] .pl');
-  await page.waitForTimeout(300);
-  ok((await page.getAttribute('html', 'data-clips')) === '1', 'Read aloud plays one clip per stage');
+  /* Voice on: a switch, on from the start; Play speaks the stage's clip; unticked, Play is silent */
+  const vo = await page.$$eval('.ctl label.vo', function (ls) { return ls.map(function (l) { const i = l.querySelector('input'); return [l.textContent.trim(), i.checked, i.getAttribute('role')].join('|'); }); });
+  ok(vo.length === 6 && vo.every(function (v) { return v === 'Voice on|true|switch'; }), 'every player has a Voice on switch, on by default: ' + vo.join(' '));
+  ok(!(await page.evaluate(function () { return document.body.innerText.includes('Read aloud') || document.body.innerText.includes('Pause motion'); })), 'no Read aloud box or Pause motion label left');
   await page.click('[data-p="op"] .pl');
+  await page.waitForTimeout(300);
+  ok((await page.getAttribute('html', 'data-clips')) === '1', 'Play with Voice on plays one clip per stage');
+  await page.click('[data-p="op"] .pl');
+  ok((await page.textContent('[data-p="op"] .pl')) === '▶ Play', 'Pause stops playing');
+  await page.uncheck('[data-p="op"] .spk'); await page.click('[data-p="op"] .pl'); await page.waitForTimeout(300);
+  ok((await page.getAttribute('html', 'data-clips')) === '1' && (await page.textContent('[data-p="op"] .pl')) === '❚❚ Pause', 'Voice off: Play runs silently');
+  await page.click('[data-p="op"] .pl'); await page.check('[data-p="op"] .spk');
+  /* Restart: before Back, goes to stage 1 and plays */
+  const s2 = page.locator('[data-p="s2"]');
+  ok((await s2.locator('.ctl button').first().textContent()) === '↺ Restart', 'Restart is the first control, before Back');
+  await s2.locator('.ctl .n').click(); await s2.locator('.ctl .n').click();
+  await s2.locator('.ctl .rs').click(); await page.waitForTimeout(100);
+  ok((await s2.locator('.pos').textContent()) === 'Stage 1 of 5' && (await s2.locator('.pl').textContent()) === '❚❚ Pause', 'Restart goes to stage 1 and plays');
+  await s2.locator('.pl').click();
+  /* v3.4.0 changes */
+  ok((await page.textContent('h1')) === "Kirchhoff's Current Law (KCL)" && (await page.title()) === "Kirchhoff's Current Law (KCL) v3.4.0", 'title without "C3a": ' + (await page.title()));
+  ok((await page.locator('[data-p="op"] .pos').textContent()).endsWith('of 4'), 'opening has 4 stages');
+  ok((await page.textContent('#opening .side h3')) === 'How KCL arrived' && (await page.$$('#opening .side .row')).length === 4, 'opening panel: How KCL arrived, four rows');
+  const fills = await page.$$eval('#op-ohm .wire.bgf, #op-net .wire.bgf, #slide-1 g.wire.bgf rect', function (es) { return es.map(function (e) { return getComputedStyle(e).fill; }); });
+  ok(fills.length === 13 && fills.every(function (f) { return f !== 'none'; }), 'opening and slide 1 shapes are filled: ' + fills.join());
+  const img = await page.$eval('#opening .portrait img', function (i) { return { src: i.src, alt: i.alt, w: i.naturalWidth }; });
+  ok(img.src.startsWith('data:image/jpeg;base64,') && Math.floor((img.src.length - 23) * 3 / 4) <= 60 * 1024 && img.w === 400 && img.alt.length > 20 && !/21/.test(img.alt), 'portrait embedded (JPEG ≤ 60 KB), alt text without an age');
+  ok((await page.textContent('#opening .portrait figcaption')) === 'Gustav Kirchhoff (1824–1887). Library of Congress photograph, public domain. No picture of him at 21 is known; this is a later portrait.', 'portrait caption exact');
+  ok((await page.$$('#s4-svg circle[r="8"]')).length === 0 && (await page.getAttribute('#s4-surf path', 'd')) === 'M330,30 H664 V178 H500 V86 H330 Z', 'slide 4: rings gone, surface redrawn');
+  ok(JSON.stringify(await page.$$eval('#s4-nodes circle', function (cs) { return cs.map(function (c) { return [c.getAttribute('cx'), c.getAttribute('cy'), c.getAttribute('r'), c.getAttribute('class')]; }); }))
+    === JSON.stringify([['420', '60', '11', 'node-a'], ['420', '60', '4.5', 'f-ink'], ['560', '162', '11', 'node-b'], ['560', '162', '4.5', 'f-ink']]), 'slide 4 node markers A and B');
+  ok(JSON.stringify(await page.$$eval('#s4-nl text', function (ts) { return ts.slice(1, 3).map(function (t) { return [t.textContent, t.getAttribute('x'), t.getAttribute('y'), t.getAttribute('text-anchor')]; }); }))
+    === JSON.stringify([['node A', '420', '20', 'middle'], ['node B', '590', '168', 'start']]), 'slide 4 node labels moved');
+  ok((await page.$$('#slide-3 .c-red, #slide-3 .s-red, #slide-3 .f-red')).length === 0, 'i4 is not drawn red on slide 3');
+  ok((await page.textContent('#slide-5 .sum li[data-r="1"]')).replace(/\s+/g, ' ').includes('It holds because charge is conserved and the wires of a node store none, so'), 'summary: why it holds');
+  ok(!(await page.evaluate(function () { const js = document.querySelector('script').textContent, m = js.match(/const NOTES = (\[.*?\]);\n/); return !m || /fails/i.test(document.body.innerText + m[1] + document.title); })), 'nowhere on the page or in the narration says KCL fails');
   ok(!(await page.evaluate(function () { return document.documentElement.outerHTML.includes('speechSynthesis'); })), 'no speechSynthesis in the page');
   /* theme memory */
   await page.click('#theme');
@@ -209,7 +246,7 @@ async function main() {
   const con = uniq(fails.filter(function (f) { return / contrast /.test(f); })), other = uniq(fails.filter(function (f) { return !/ contrast /.test(f); }));
   other.forEach(function (f) { console.log('FAIL ' + f); });
   con.forEach(function (f) { console.log('CONTRAST ' + f); });
-  console.log(checks + ' checks; ' + other.length + ' distinct failures; ' + con.length + ' distinct text runs below ' + MIN_CONTRAST + ':1 (light view)');
+  console.log(checks + ' checks; ' + other.length + ' distinct failures; ' + con.length + ' distinct text runs below ' + MIN_CONTRAST + ':1 (light and dark views)');
   process.exit(fails.length ? 1 : 0);
 }
 main().catch(function (e) { console.log('FATAL ' + e); process.exit(2); });

@@ -1,16 +1,18 @@
 {
  "id": "C3a",
- "title": "Kirchhoff's current law",
+ "title": "Kirchhoff's Current Law (KCL)",
+ "id_in_title": false,
  "stem": "C3a_Kirchhoffs_Current_Law",
  "week": 1,
- "version": "v3.3.0",
+ "version": "v3.4.0",
  "shell": "v04",
  "modules": [
   "core/kcl_kit.js",
   "core/charge_dots.js"
  ],
- "released": "v3.3.0 built 2026-12-15 to Doug's approved page C3a_KCL_v3.3.0_approved_mockups.html; waits for Doug's OK before merging",
+ "released": "v3.4.0 built 2026-12-17 to Doug's approved change page C3a_KCL_v3.4.0_approved_change_mockup.html; waits for Doug's OK before merging",
  "changelog": [
+  "v3.4.0 — the changes of Doug's approved change page C3a_KCL_v3.4.0_approved_change_mockup.html (17 Dec 2026, briefing 2026-12-17_ClaudeCode_briefing_ECE2003-C3a_v3.4.0.md): title \"Kirchhoff's Current Law (KCL)\"; shell 0.4.1 adds a Restart button, a Voice on switch (on by default) in place of Read aloud, and renames Pause motion to Freeze dots; the opening's source and resistor shapes are filled so the loop no longer shows through them, its side panel becomes \"How KCL arrived\" (1827 Ohm, the gap, 1845 Kirchhoff at 21, 1847), its narration gains a fourth stage, and a Library of Congress portrait (public domain, a later photograph) sits beside the schematic; slide 1's last stage and the summary state the lumped-circuit model without saying KCL fails; slide 2's narration is re-recorded with spoken symbols (R one, i sub s, equals); slide 4 marks node A and node B with filled markers and a redrawn closed surface; more colour (tinted title band, coloured slide tabs and side-panel rows, figure tint), the darker light-view blue #1a64bd, and i4 purple on slide 3.",
   "v3.3.0 — rebuilt to match Doug's approved page C3a_KCL_v3.3.0_approved_mockups.html (15 Dec 2026): one scrolling page with the opening (Ohm 1827, Kirchhoff 1845), five staged slides (why KCL holds: charge cannot pile up at a node; the circuit's nodes, branches and currents; KCL at every node and why one equation is spare; a negative current and KCL over a closed surface; summary and exit ticket), the live lab (sliders, arrow flips, closed-surface picks) and four experiments. Green = charge entering, orange = leaving, purple = the right-hand path; dot spacing shows current. Recorded narration in the C3b v3.3.0 voice, one clip per stage. One addition to the page, at Doug's decisions of 14 Dec: slide 1's slowed what-if stage (1 A extra for 1 µs on a 1 cm sphere: 1.11 pF, 0.90 MV, not possible). Light view by default, theme key ece2003-theme shared with C3b; C3b's darker green and orange. Shell v04 (C3b's), new module core/charge_dots.js for the coloured dots.",
   "v3.2.0 — revision from Doug’s slide-by-slide review (briefing 2026-12-14_Main_briefing_ECE2003-C3a_next-version.md): five slides; slide 1 opens with Kirchhoff (1845) and the branch/node definitions, then green entering and orange leaving charge, dq/dt = i1 + i2 − i3 − i4, the slowed what-if, and KCL at every instant under the lumped assumption; the car is replaced everywhere by one resistor circuit (12 V, R1 2 Ω, R2 3 Ω ∥ (R3 4 Ω + R4 2 Ω)); slide 3 builds KCL node by node and adds the four equations to show n − 1; slide 4 a deliberately reversed arrow and a closed surface around A and B; slide 5 summary and four-question exit ticket; new Lab and four Experiments on the same circuit; light/dark theme switch (opens light, remembered). The circuit, the charge dots and the node-by-node KCL build live in the reusable core/kcl_kit.js. Shell 0.3.0 gains the end slide and the theme switch.",
   "v3.1.0 — developmental revision (the user, 2026-12-14): slide 1 rebuilt as a four-stage build-up tied to the narration (charge crossing a plane; charge in and out of a node, tallied; a slowed thought experiment, q = Cv on a 1.1 pF junction; the balance at every instant, then the law), with what KCL says and why it holds on the board; “How this lecture works” moves to the board with animated demonstrations; nine objectives at engineering level, each with the slide that teaches it; slide 4 adds the count of equations still needed from KVL; exit ticket gains a closed-surface question and a negative-current question. Shell 0.3.0 (C3a only).",
@@ -23,5 +25,8 @@
   "slide 1 node currents 3, 2, 4 and 1 A are illustrative. What-if stage: branch 3 at 3 A gives 1 A extra; 1 µs gives 1 µC; junction as a conducting sphere of radius 1 cm (order of magnitude), C = 4π ε0 r ≈ 1.11 pF, v = q/C ≈ 0.90 MV; shown slowed down (1 µs over 5 s).",
   "charge dots: spacing max(11 px, 90 px·A / i), speed 60 px/s; schematic, not to scale. Lab: source 0–24 V, R1–R4 0.5–10 Ω."
  ],
- "body": "body.html"
+ "body": "body.html",
+ "styles": [
+  "C3a/c3a.css"
+ ]
 }

@@ -1,5 +1,6 @@
-/* ═══ C3a KIRCHHOFF'S CURRENT LAW v3.3.0 ═══
-   Built to match Doug's approved page C3a_KCL_v3.3.0_approved_mockups.html (15 Dec 2026): opening, five slides, lab and
+/* ═══ C3a KIRCHHOFF'S CURRENT LAW v3.4.0 ═══
+   Built to match Doug's approved page C3a_KCL_v3.3.0_approved_mockups.html (15 Dec 2026), with the changes of his approved
+   change page C3a_KCL_v3.4.0_approved_change_mockup.html (17 Dec 2026): opening, five slides, lab and
    four experiments on one circuit. The page markup is C3a/body.html; this script draws the circuit, runs each player and
    the lab. Ported from the page's own script with DOM builders in place of HTML strings. One addition, not on the page:
    slide 1's slowed "what if" stage (charge piling up on the node), between the charge balance and dq/dt = 0.
@@ -25,6 +26,7 @@ const PATH = { s1: [[100, 260], [100, 60], [340, 60]], a2: [[340, 60], [420, 60]
   a3: [[340, 60], [560, 60], [560, 260], [100, 260]] };                                      /* dot paths of i1, i2, i3 */
 const I0 = { s: 3, 1: 3, 2: 2, 3: 1, 4: 1 };   /* A: currents of the default circuit (checked against solveLadder at start) */
 const V0 = { A: 6, B: 2 };                /* V: node voltages of the default circuit (checked at start) */
+const NL_A = [360, 44, 'middle'], NL_B = [580, 168, 'start'];   /* px: node A and B labels, [x, y, anchor] */
 const SUB_DY = 5, SUB_SIZE = 12;          /* px: subscript drop and size in SVG labels */
 const ARROW_W = 2.6;                      /* px, current arrow stroke */
 const LAB_DEF = { V: 12, R1: 2, R2: 3, R3: 4, R4: 2 };   /* V, Ω: the lab's Reset values */
@@ -46,9 +48,11 @@ function arrow(p, k, label, flip) {
     S('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': 's-' + A.cls, 'stroke-width': ARROW_W, 'marker-end': 'url(#mk-' + A.cls + ')' }),
     T(A.l[0], A.l[1], [S('tspan', { 'font-style': 'italic' }, ['i']), sub(A.n), up(label)], 'tl f-' + A.cls, A.l[2] || 'start', p + '-l' + k)]);
 }
-/** The circuit SVG with ids prefixed p; o: nl (node labels shown), bl (branch numbers), arrows [[k, label, flip]], extra0/extra. */
+/** The circuit SVG with ids prefixed p; o: nl (node labels shown), nlA/nlB ([x, y, anchor] of the node A / B labels),
+    bl (branch numbers), arrows [[k, label, flip]], extra0 (under the wires) / extra (over the dots). */
 function circuit(p, o) {
   o = o || {};
+  const la = o.nlA || NL_A, lb = o.nlB || NL_B;
   const rl = function (k, x, y, val, anchor) { return T(x, y, ['R', sub(String(k)), up(val, p + '-r' + k)], 'tl', anchor); };
   return S('svg', { viewBox: '0 0 680 310', role: 'img', 'aria-label': o.aria || 'Circuit: 12 V source, R1 2 ohm, R2 3 ohm, R3 4 ohm in series with R4 2 ohm' }, [
     Object.keys(GLOW).map(function (k) { return S('path', { id: p + '-g' + k, d: GLOW[k], 'class': 'glow fade s-' + GCLS[k], opacity: 0 }); }),
@@ -59,16 +63,16 @@ function circuit(p, o) {
       S('polyline', { points: '420,100 409,110 431,125 409,140 431,155 409,170 431,185 409,200 420,210 420,220' }),
       S('polyline', { points: '560,80 551,86 569,96 551,106 569,116 551,126 560,134 560,140' }),
       S('polyline', { points: '560,185 551,191 569,201 551,211 569,221 551,231 560,239 560,245' }),
-      S('circle', { cx: 100, cy: 160, r: 26, fill: 'var(--bg)' })]),
+      S('circle', { cx: 100, cy: 160, r: 26, 'class': 'bgf' })]),
     T(100, 154, ['+'], 'tl', 'middle'), T(100, 176, ['−'], 'tl', 'middle'),
     T(66, 166, ['12 V'], 'tl', 'end', p + '-vl'),
     rl(1, 230, 34, ' = 2 Ω', 'middle'), rl(2, 442, 150, ' = 3 Ω'), rl(3, 580, 114, ' = 4 Ω'), rl(4, 580, 222, ' = 2 Ω'),
     S('circle', { cx: 420, cy: 60, r: 4.5, 'class': 'f-ink' }), S('circle', { cx: 420, cy: 260, r: 4.5, 'class': 'f-ink' }),
-    S('g', { id: p + '-nl', 'class': 'fade', opacity: o.nl ? 1 : 0 }, [T(116, 44, ['node 1'], 'tl f-pur'), T(360, 44, ['node A'], 'tl f-blue', 'middle'),
-      T(580, 168, ['node B'], 'tl f-in'), T(330, 296, ['reference node'], 'tl f-gray', 'middle')]),
+    S('g', { id: p + '-nl', 'class': 'fade', opacity: o.nl ? 1 : 0 }, [T(116, 44, ['node 1'], 'tl f-pur'), T(la[0], la[1], ['node A'], 'tl f-blue', la[2]),
+      T(lb[0], lb[1], ['node B'], 'tl f-in', lb[2]), T(330, 296, ['reference node'], 'tl f-gray', 'middle')]),
     o.bl ? S('g', { id: p + '-bl', 'class': 'fade', opacity: 0 }, BADGES.map(function (b) {
       return [S('circle', { cx: b[0], cy: b[1], r: BADGE_R, 'class': 'f-acc' }),
-        S('text', { x: b[0], y: b[1] + BADGE_DY, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#fff' }, [b[2]])];
+        S('text', { x: b[0], y: b[1] + BADGE_DY, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, 'class': 'bgf' }, [b[2]])];
     })) : null,
     S('g', { id: p + '-dots' }),
     o.extra || null,
@@ -88,7 +92,7 @@ function ik(k) { return [H('i', {}, ['i']), H('sub', {}, [String(k)])]; }
 function Rk(k) { return ['R', H('sub', {}, [String(k)])]; }
 
 /* ═══ OPENING ═══ */
-/** Opening player: Ohm 1827, networks, Kirchhoff 1845. */
+/** Opening player: Ohm 1827, the gap (networks), Kirchhoff 1845, his 1847 result (side-panel row only). */
 function opening() {
   Player('op', NOTES[0], CLIPS[0], function (st, rows) {
     vis('op-t1', 1); vis('op-ohm', 1); vis('op-t2', st >= 1); vis('op-net', st >= 1); vis('op-q', st === 1); vis('op-k', st >= 2); rowsUpTo(rows, st);
@@ -128,7 +132,7 @@ const EPS0 = 8.854e-12;                   /* F/m, permittivity of free space */
 const WI_R_SPHERE = 0.01;                 /* m: the junction modelled as a conducting sphere of radius 1 cm (order of magnitude) */
 const WI_C = 4 * Math.PI * EPS0 * WI_R_SPHERE;   /* F: C = 4π ε0 r ≈ 1.11 pF */
 const WI_Q = WI_I * WI_T;                 /* C: 1 µC */
-/* The stage runs on a fraction p (0–1) of its length: the clip's own play position when Read aloud is on (so the picture
+/* The stage runs on a fraction p (0–1) of its length: the clip's own play position when Voice on is ticked (so the picture
    follows the voice, whatever the clip's length), else the clock over WI_SPAN_S. Cue fractions measured on clip s2_4
    (36.0 s): "In one microsecond" 12.5 s, "Not possible" 31.6 s, "The charge cloud collapses" 33.4 s. */
 const WI_SPAN_S = 7;                      /* s: the stage's length without the voice (the player holds a stage 7.5 s) */
@@ -209,15 +213,18 @@ function slide3() {
   });
 }
 
-/* ═══ SLIDE 4 ═══ */
+/* ═══ SLIDE 4 ═══ px in the circuit viewBox, as on Doug's change page (block E) */
+const S4_SURF = 'M330,30 H664 V178 H500 V86 H330 Z';   /* the closed surface around nodes A and B: i1, i2 and i4 cross it */
+const S4_NODE_A = [420, 60], S4_NODE_B = [560, 162];  /* node markers: A at the junction of R1, R2 and R3; B between R3 and R4 */
+const NODE_MARK_R = 11, NODE_DOT_R = 4.5;             /* px: node marker ring radius, junction dot radius */
 /** Slide 4 player: a negative current, and KCL over a closed surface. */
 function slide4() {
-  const ring = function (cx, cy) { return S('circle', { cx: cx, cy: cy, r: 8, fill: 'none', 'class': 's-out', 'stroke-width': 2.4 }); };
+  const mark = function (q, cls) { return [S('circle', { cx: q[0], cy: q[1], r: NODE_MARK_R, 'class': cls }), S('circle', { cx: q[0], cy: q[1], r: NODE_DOT_R, 'class': 'f-ink' })]; };
   const surf = S('g', { id: 's4-surf', 'class': 'fade', opacity: 0 }, [
-    S('path', { d: 'M300,40 H622 V178 H500 V86 H300 Z', fill: 'var(--c-out)', 'fill-opacity': '.07', 'class': 's-out', 'stroke-width': 2.4, 'stroke-dasharray': '8 6' }),
-    ring(300, 60), ring(420, 86), ring(560, 178)]);
-  mountCircuit('s4-svg', 's4', { nl: true, extra0: surf, arrows: [['1', ' = 3 A'], ['3', ' = 1 A'], ['4', ' = 1 A']],
-    extra: [S('g', { id: 's4-up', 'class': 'fade' }, [arrow('s4u', '2', ' = ?', true)]),
+    S('path', { d: S4_SURF, fill: 'var(--c-out)', 'fill-opacity': '.08', 'class': 's-out', 'stroke-width': 2.4, 'stroke-dasharray': '8 6' })]);
+  mountCircuit('s4-svg', 's4', { nl: true, nlA: [420, 20, 'middle'], nlB: [590, 168, 'start'], extra0: surf, arrows: [['1', ' = 3 A'], ['3', ' = 1 A'], ['4', ' = 1 A']],
+    extra: [S('g', { id: 's4-nodes' }, [mark(S4_NODE_A, 'node-a'), mark(S4_NODE_B, 'node-b')]),
+      S('g', { id: 's4-up', 'class': 'fade' }, [arrow('s4u', '2', ' = ?', true)]),
       S('g', { id: 's4-dn', 'class': 'fade', opacity: 0 }, [arrow('s4d', '2', ' = 2 A')])] });
   addFlows('s4');
   Player('s4', NOTES[4], CLIPS[4], function (st, rows) {

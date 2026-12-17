@@ -112,3 +112,9 @@ svg text{font-family:Figtree,system-ui,sans-serif}
 .hbtns{display:flex;gap:8px;flex-wrap:wrap}
 .badge{white-space:nowrap}
 footer{max-width:1240px;margin:0 auto;padding:10px 20px 24px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;font-size:15px;color:var(--ink2)}
+/* 0.4.1 (C3a v3.4.0, Doug's approved change page of 17 Dec 2026): the Restart button and the Voice on switch; .bgf fills a
+   shape with the page colour so a wire behind it does not show through (.wire alone sets fill:none). */
+button.rs{border-color:var(--c-pur);color:var(--c-pur);font-weight:700}
+.ctl label.vo{font-weight:600;color:var(--c-in)}
+.vo input{accent-color:var(--c-in)}
+.bgf,.wire.bgf{fill:var(--bg)}

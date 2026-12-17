@@ -88,7 +88,7 @@ def build(lec):
     if meta.get('body'):                                   # shell v0.4: the lecture's own page markup
         html = html.replace('__BODY__', read(lec, meta['body']))
     for key, val in [('__HEADER__', header), ('__SCRIPT_HASH__', sha256_b64(js)), ('__STYLE_HASH__', sha256_b64(css)),
-                     ('__VERSION__', meta['version']), ('__TITLE__', meta['id'] + ' · ' + meta['title']),
+                     ('__VERSION__', meta['version']), ('__TITLE__', (meta['id'] + ' · ' if meta.get('id_in_title', True) else '') + meta['title']),
                      ('__SHORT__', meta['id']), ('__NSLIDES__', str(len(notes))), ('__SHELL__', shell_v), ('__CORE__', core_v),
                      ('__CSS__', css), ('__JS__', js)]:
         html = html.replace(key, val)
