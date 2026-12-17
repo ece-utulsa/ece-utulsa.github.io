@@ -47,7 +47,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WEy/b0h2Zbo1a+/cQW4s9e2KVgEVUjldvQ1DLGbRgd8='; style-src 'sha256-CSlmvRqSFuCWT3Frk8dogdomq0bIVJEk6I0X6CvG3+o='; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DZQ6xGDXlkfPHmZsZqLQkx7RpYSW5i4sYGE/2CmLllQ='; style-src 'sha256-CSlmvRqSFuCWT3Frk8dogdomq0bIVJEk6I0X6CvG3+o='; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="version" content="v0.4.3">
 <title>DC Shunt Motor Design Simulation v0.4.3</title>
@@ -2365,7 +2365,7 @@ function stopWinding() { state.wind.playing = false; state.wind.seq = null; if (
 function windTick(t) {
   const W = state.wind;
   if (!W.playing) return;
-  const s = W.seq;                                                       // taken once at Play: the design cannot change while the loop runs
+  const s = W.seq;                                                       // set at Play and by each redraw of this view, never per frame
   if (!s) { stopWinding(); renderView(); return; }
   if (t - W.last >= WIND_STEP_MS) {
     W.last = t;
@@ -2432,11 +2432,14 @@ function viewWinding(r) {
   const w = r.w, d = r.d;
   const s = windingSequence(r);
   if (!s) {
+    stopWinding();                                                       // nothing to animate for a winding that does not close
     return statusBox('fail', mt('This winding does not close: the commutator pitch y_c = ' + w.pitches.map(y => fx(y, DP.bars)).join(' or ') +
       ' bars is not a whole number, so it cannot be drawn or built. Change the slots (decision ' + DEC.LAYERS + '), lap or wave (' + DEC.LAP_WAVE + ') or the plex (' + DEC.PLEX + ').'));
   }
   const W = state.wind;
   const C = s.seq.length;
+  if (W.playing) W.seq = s;                                              // the shown design can change while playing (revise, undo): follow it
+  if (W.step !== null && W.step > C) W.step = C;
   const controls = el('div', { class: 'toolbar' },
     el('button', { type: 'button', id: 'wStep', onclick: () => { stopWinding(); W.step = W.step === null ? 1 : Math.min(W.step + 1, C); updateWinding(); }, disabled: W.step !== null && W.step >= C }, 'Step one coil'),
     el('button', { type: 'button', id: 'wPlay', onclick: () => {
