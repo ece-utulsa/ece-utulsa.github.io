@@ -8,7 +8,11 @@
   decisions 2, 3 and 4 open at the Guided level: poles 2, 4 or 6 and the air gap; rotor diameter and core length; slots,
   slot width and depth; coil sides per slot u in decision 5. Dependent geometry stated on the data page (brush arms = P,
   frame length = L + 60 mm, pole body a fixed share of the pole pitch). New checks: field coil fits the frame length;
-  armature reaction within the model. Machine views inside the decisions.
+  armature reaction within the model. New Machine views tab: longitudinal fit section, running section with currents,
+  flux and brush axes, air-gap field under load, commutation close-up, isometric cutaway (turn, take apart), shaft and
+  bearings, housing and fasteners; each with a question, a Look-for line, More folds and a Try this; instructor
+  toggle. Step 3 of each decision shows a before-and-after table (speed, current, flux, torque, e_r, efficiency and
+  each loss) and a See it link to the view where the decision shows.
   v0.4.4 — Gate fixes on v0.4.3, 17 Dec 2026: no −0.00 shown for values that round to zero; the
   Section view's tooth label says two thirds down the slot; Step during Play stops the animation and the button reads
   Play; the certificate hides the overload result until the Stage 4 prediction is scored; the overload part has a
@@ -90,6 +94,7 @@
     <section class="card" id="results" aria-label="Results at 5 hp"></section>
     <section class="card" id="views" aria-label="Views">
       <div class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-machine" data-view="machine">Machine views</button>
         <button type="button" role="tab" id="tab-section" data-view="section">Cross section</button>
         <button type="button" role="tab" id="tab-slot" data-view="slot">Slot detail</button>
         <button type="button" role="tab" id="tab-winding" data-view="winding">Winding diagram</button>

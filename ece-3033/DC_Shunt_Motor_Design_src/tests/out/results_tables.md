@@ -193,7 +193,7 @@
 | triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars) | Failed gate names check brushBars and decision 7 | true | true | — | PASS |  |  |
 | duplex wave, S 39 (winding does not close) | No score | null | null | — | PASS |  |  |
 | duplex wave, S 39 (winding does not close) | Failed gate names check wind-closes and decision 7 | true | true | — | PASS |  |  |
-| 7 designs, 7 red checks | Red checks outside every gate | 0 | 0 | — | PASS |  |  |
+| 7 designs, 8 red checks | Red checks outside every gate | 0 | 0 | — | PASS |  |  |
 | Reference | Temperature score names the hotter winding | field coil | field coil | — | PASS |  |  |
 | Reference | Frame size (provisional) | 254T | 254T | — | PASS |  |  |
 | Reference | Critical speed above 1.3 × overspeed speed | true | true | — | PASS |  |  |

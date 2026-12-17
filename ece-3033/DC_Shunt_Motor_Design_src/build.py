@@ -2,7 +2,7 @@
 """Build ece-3033/DC_Shunt_Motor_Design_v<version>.html from this folder.
 
 Usage: python3 build.py            (writes ../DC_Shunt_Motor_Design_v<VERSION>.html)
-Inputs: ui/page.html (shell), ui/page.css, engine/*.js (in filename order), ui/app.js.
+Inputs: ui/page.html (shell), ui/page.css, engine/*.js (in filename order), ui/views.js, ui/app.js.
 The engine files and the page script are joined into one script inside a strict-mode function,
 so nothing is left on window. The build is deterministic: the same inputs give the same bytes.
 The CSP hashes are recomputed from the final style and script text on every build and printed.
@@ -45,6 +45,7 @@ def main():
     """Assemble the page, compute the CSP hashes and write the output file."""
     engine = sorted(glob.glob(os.path.join(HERE, 'engine', '*.js')))
     parts = [wrap('ENGINE: ' + os.path.basename(p), read(os.path.relpath(p, HERE))) for p in engine]
+    parts.append(wrap('PAGE: views.js', read('ui/views.js')))
     parts.append(wrap('PAGE: app.js', read('ui/app.js')))
     js = '\n(function () {\n\'use strict\';\n' + '\n'.join(parts) + '\n})();\n'
     css = read('ui/page.css')

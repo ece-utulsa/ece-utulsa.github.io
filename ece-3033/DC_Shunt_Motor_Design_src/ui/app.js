@@ -649,7 +649,43 @@ function showStep(before, after) {
   return el('div', { class: 'step' }, el('h3', null, '3 · Show'),
     el('div', { class: 'outcome ' + (mv === 'cannot' ? 'cannot' : right ? 'right' : 'wrong') },
       el('p', null, 'You predicted ' + pw + '. The speed ' + words[mv] + '.'), el('p', null, line)),
+    impactTable(before, after), seeIt(state.current),
     el('p', { class: 'note' }, 'The views on the right and the checks below now show this trial.'));
+}
+
+/** Rows of the before-and-after table: label, value from a result's operating point, decimals, unit. */
+const IMPACT_ROWS = Object.freeze([
+  ['Speed n', op => op.n, 0, 'rpm'], ['Armature current I_{A}', op => op.I_A, 2, 'A'], ['Flux per pole Φ', op => op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb, 'mWb'],
+  ['Torque', op => op.torque, 2, 'N·m'], ['Reactance voltage e_{r}', op => op.e_r, DP.V, 'V'], ['Efficiency η', op => op.eta * PER_CENT, 1, '%'],
+  ['Losses: armature copper', op => op.losses.P_cu, 1, 'W'], ['brush contact', op => op.losses.P_contact, 1, 'W'], ['field copper', op => op.losses.P_field, 1, 'W'],
+  ['core (hysteresis and eddy)', op => op.losses.P_core, 1, 'W'], ['friction: bearings and brushes', op => op.losses.P_bearing + op.losses.P_brushFric, 1, 'W'],
+  ['windage: rotor and fan', op => op.losses.P_rotor + op.losses.P_fan, 1, 'W'], ['stray load', op => op.losses.P_stray, 1, 'W'], ['total losses, P_{in} − P_{out}', op => op.P_in - op.P_out, 1, 'W']
+]);
+
+/** Step 3 table: what the change did, before → after, at rated output; losses split as the course lists them; '–' where a design does not run. */
+function impactTable(before, after) {
+  if (!after.op && !before.op) return null;
+  const v = (op, row) => op ? fx(row[1](op), row[2]) : '–';
+  return el('table', { class: 'impact' }, el('caption', null, 'What the change did at ' + RATED_HP + ' hp' + (after.op ? '' : ' (after: does not run, so no values)')), headRow(['Quantity', 'Before', 'After', 'Unit']),
+    el('tbody', null, IMPACT_ROWS.map(row => el('tr', null, el('th', { scope: 'row' }, mt(row[0])), el('td', { class: 'v' }, v(before.op, row)), el('td', { class: 'v' }, v(after.op, row)), el('td', null, row[3])))));
+}
+
+/** Where each decision is seen: tab and machine sub-view (Doug, 17 Dec 2026: accepted mapping). */
+const SEE_IT = Object.freeze({ [DEC.POLES_GAP]: ['machine', 'gap'], [DEC.ROTOR]: ['machine', 'fit'], [DEC.SLOTS]: ['machine', 'run'], [DEC.LAYERS]: ['machine', 'run'],
+  [DEC.LAP_WAVE]: ['machine', 'comm'], [DEC.PLEX]: ['machine', 'comm'], [DEC.TURNS]: ['machine', 'comm'], [DEC.ARM_WIRE]: ['slot', null], [DEC.BRUSHES]: ['machine', 'comm'],
+  [DEC.FIELD]: ['machine', 'fit'], [DEC.FRAME]: ['machine', 'fit'], [DEC.SHAFT]: ['machine', 'shaft'], [DEC.HOUSING]: ['machine', 'end'] });
+const SEE_IT_WORDS = Object.freeze({ gap: 'the field under load', fit: 'the fit and size drawing', run: 'the running motor', comm: 'the commutation close-up', shaft: 'the shaft and bearings', end: 'the housing and fasteners' });
+
+/** "See it" button: opens the view where this decision shows. */
+function seeIt(no) {
+  const to = SEE_IT[no];
+  if (!to) return null;
+  const words = to[1] ? SEE_IT_WORDS[to[1]] : 'the slot detail';
+  return el('p', null, el('button', { type: 'button', id: 'seeIt', onclick: () => {
+    if (to[1]) MachineViews.show(to[1]);
+    state.view = to[0]; renderView();
+    const tab = document.getElementById('tab-' + to[0]); if (tab) tab.focus();
+  } }, 'See it: ' + words));
 }
 
 /** Plain words for the red checks of a result and the decisions that fix them. */
@@ -812,8 +848,9 @@ function renderView() {
   const act = document.activeElement;
   const fid = act && act !== body && body.contains(act) && act.id ? act.id : null;
   if (state.view !== 'winding') stopWinding();
+  if (state.view !== 'machine') MachineViews.stop();
   const r = shown();
-  const f = { section: viewSection, slot: viewSlot, winding: viewWinding, bh: viewBH, bench: viewBench, flow: viewFlow, tests: viewTests, lessons: viewLessons, homework: viewHomework }[state.view];
+  const f = { machine: viewMachine, section: viewSection, slot: viewSlot, winding: viewWinding, bh: viewBH, bench: viewBench, flow: viewFlow, tests: viewTests, lessons: viewLessons, homework: viewHomework }[state.view];
   pendingFigs.length = 0;
   fill(body, f(r));
   drawFigures();
@@ -920,6 +957,12 @@ function sectionSvg(r, wpx, opts) {
   svg.append(sv('text', { x: FIG.pad, y: yb + FIG.dimGap + FONT.label, 'font-size': FONT.label }, FIG.scaleBarMm + ' mm (' + fx(FIG.scaleBarMm / MM_PER_IN, DP_SHOWN.inAlone) + ' in)'));
   svg.append(sv('text', { x: FIG.pad, y: FIG.pad + FONT.label, 'font-size': FONT.label }, 'Frame outside diameter ' + mmIn(gm.D_o, 0)));
   return svg;
+}
+
+/** Machine views tab: the design on screen and, while a changed trial is shown, the locked design for before-and-after. */
+function viewMachine(r) {
+  const before = state.phase === 'shown' && trialChanged() ? evaluate(state.committed) : null;
+  return MachineViews.mount(r, before);
 }
 
 /** Cross-section view with part buttons and readout. */
@@ -2173,7 +2216,8 @@ function renderDataPage() {
       ['Total bearing load F_{b}', fx(R.F_b, 0) + ' N, fixed'],
       ['Insulation class', 'Class ' + R.insulationClass + ' (' + ins.totalC + ' °C total)'],
       ['Decisions open at the Guided level', OPEN_DECISIONS.join(', ') + ' (v0.5.0: poles, gap, D, L and slots open; Doug, 17 Dec 2026)'],
-      ['Longitudinal section', 'left out until its dimensions are stated'],
+      ['Longitudinal section and isometric', 'drawn from the design; sizes not in the data are drawn schematically and named on screen (end-winding overhang, commutator position, brush height, bearing outside diameter and width, commutator hub)'],
+      ['Pole bolts (housing view)', '2 × M10 per pole, starting picks until decision 14 opens; bolt stress areas ISO 898-1'],
       ['Red designs', 'may be kept unlocked and fixed in another decision; no decision, decision 1 included, locks while a check is red'],
       ['Score gates', 'every red check is a gate, slot fill, brush coverage and bar pitch included; the score, the certificate score and the homework tick wait until all pass; a failed gate is named with its decision' + J],
       ['Rotor-speed gate', 'at the ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed test'],
