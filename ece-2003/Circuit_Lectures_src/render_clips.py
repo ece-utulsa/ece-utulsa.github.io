@@ -7,7 +7,8 @@ Voice en-GB-SoniaNeural at rate -4 % (edge-tts; same voice as the Laplace L1-L10
 ffmpeg to mono 24 kHz 32 kbit/s mp3 with no metadata. This step needs the network and is not byte-reproducible;
 the rendered clips are committed, and build.py only reads them.
 The spoken text is the note text with markup turned into words: a leading watch-cue mark is dropped, _{ab} is read
-as its letters, and the symbols listed in SPOKEN are read as words. Prints each clip's length and words per minute
+as its letters, and the symbols listed in SPOKEN are read as words. notes.json may also hold "spoken": {clip name: text},
+the words to speak for that clip in place of its screen text (C3a v3.4.0 slide 2: "R one", "i sub s", "equals"). Prints each clip's length and words per minute
 (standard N-6: 100-280 wpm).
 """
 import asyncio
@@ -42,6 +43,9 @@ def clip_list(lec):
     data = json.load(open(os.path.join(HERE, lec, 'notes.json'), encoding='utf-8'))
     out = {'s%d_%d' % (s + 1, k + 1): spoken(t) for s, seg in enumerate(data['slides']) for k, t in enumerate(seg)}
     out.update({'b_' + k: spoken(t) for k, t in sorted(data.get('branches', {}).items())})   # shell v0.2 branch clips
+    for name, t in data.get('spoken', {}).items():   # per-clip spoken text where the screen text reads badly aloud
+        assert name in out, 'spoken text for an unknown clip: ' + name
+        out[name] = spoken(t)
     return out
 
 

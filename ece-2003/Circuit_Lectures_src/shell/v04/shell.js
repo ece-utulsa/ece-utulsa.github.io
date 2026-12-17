@@ -3,10 +3,12 @@
    string templates became DOM builders (no innerHTML), and the browser voice became the recorded narration clips.
    Contents: CONSTANTS · DOM BUILDERS · THEME AND MOTION · GEOMETRY · CURRENT DOTS AND TEST CHARGE · POTENTIAL GRAPH ·
    NARRATION AUDIO · STAGED PLAYER
+   0.4.1 (C3a v3.4.0, Doug's approved change page C3a_KCL_v3.4.0_approved_change_mockup.html, 17 Dec 2026): a Restart
+   button, the Read aloud box becomes a Voice on switch that starts on, and Pause motion is renamed Freeze dots.
    Uses from the circuit core: SVG_NS. The lecture supplies NOTES and CLIPS (one list per player) and startLecture(). */
 
 /* ═══ CONSTANTS ═══ */
-const SHELL_VERSION = '0.4.0';
+const SHELL_VERSION = '0.4.1';
 const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
 const THEME_KEY = 'ece2003-theme';        /* localStorage key shared by the ECE 2003 lectures: "light" or "dark" */
 const STAGE_MS = 7500;                    /* ms a stage stays up while playing (longer if its clip is still speaking) */
@@ -70,12 +72,12 @@ function initTheme() {
   setTheme(saved === 'dark' ? 'dark' : 'light');
   $('theme').onclick = function () { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); };
 }
-let motionOn = !RM;                       /* dots and test charges move; off under reduced motion or after Pause motion */
+let motionOn = !RM;                       /* dots and test charges move; off under reduced motion or after Freeze dots */
 let rafId = 0;
-/** Wire the Pause motion button (WCAG 2.2 SC 2.3.3); paused, the dots stand still and each test charge waits at its start. */
+/** Wire the Freeze dots button (WCAG 2.2 SC 2.3.3); frozen, the dots stand still and each test charge waits at its start. */
 function initMotion() {
   const b = $('motion');
-  const label = function () { b.textContent = motionOn ? 'Pause motion' : 'Resume motion'; b.setAttribute('aria-pressed', !motionOn); };
+  const label = function () { b.textContent = motionOn ? 'Freeze dots' : 'Resume dots'; b.setAttribute('aria-pressed', !motionOn); };
   b.onclick = function () {
     motionOn = !motionOn;
     walkers.forEach(function (w) { w.restart(); });
@@ -235,14 +237,16 @@ function stopClip() {
   if (d) d();
 }
 
-/* ═══ STAGED PLAYER ═══ Back / Play / Next, "Stage n of N", Read aloud, progress bar and pips under each figure */
+/* ═══ STAGED PLAYER ═══ Restart / Back / Play / Next, "Stage n of N", Voice on, progress bar and pips under each figure */
 /** Player for the box data-p=p, narration N (one text per stage), clips C, and render(stage, rows). */
 function Player(p, N, C, render) {
   const box = document.querySelector('[data-p="' + p + '"]'), txt = box.querySelector('.txt'), cue = box.querySelector('.cue'), ctl = box.querySelector('.ctl');
+  const rs = H('button', { 'class': 'rs', 'aria-label': 'Restart from stage 1' }, ['↺ Restart']);
   const back = H('button', { 'class': 'b', 'aria-label': 'Back' }, ['◀ Back']), pl = H('button', { 'class': 'pri pl' }, ['▶ Play']);
   const nx = H('button', { 'class': 'n', 'aria-label': 'Next' }, ['Next ▶']), pos = H('span', { 'class': 'pos' });
-  const spk = H('input', { type: 'checkbox', 'class': 'spk' });
-  append(ctl, [back, pl, nx, pos, H('label', {}, [spk, ' Read aloud'])]);
+  const spk = H('input', { type: 'checkbox', role: 'switch', 'class': 'spk' });   /* Voice on: Play speaks each stage; untick to read silently */
+  spk.checked = true;
+  append(ctl, [rs, back, pl, nx, pos, H('label', { 'class': 'vo' }, [spk, ' Voice on'])]);
   const bar = H('i'), pips = N.map(function () { return H('span'); });
   ctl.after(H('div', { 'class': 'bar' }, [bar]), H('div', { 'class': 'pips' }, pips));
   const rows = Array.prototype.slice.call(box.querySelectorAll('[data-r]'));
@@ -259,7 +263,7 @@ function Player(p, N, C, render) {
     bar.style.transition = 'none'; bar.style.width = '0';
     stopClip();
   }
-  /** Play the current stage; move on when its time is up and, with Read aloud, its clip has ended. */
+  /** Play the current stage; move on when its time is up and, with Voice on, its clip has ended. */
   function run() {
     const my = ++tok;
     bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth;
@@ -269,7 +273,10 @@ function Player(p, N, C, render) {
     timer = setTimeout(function () { tDone = true; next(); }, STAGE_MS);
     if (!sDone) playClip(C[st], function () { sDone = true; next(); });
   }
-  pl.onclick = function () { if (playing) { stop(); return; } if (st === N.length - 1) st = 0; playing = true; pl.textContent = '❚❚ Pause'; show(); run(); };
+  /** Start playing from the current stage. */
+  function play() { playing = true; pl.textContent = '❚❚ Pause'; show(); run(); }
+  pl.onclick = function () { if (playing) { stop(); return; } if (st === N.length - 1) st = 0; play(); };
+  rs.onclick = function () { stop(); st = 0; play(); };
   nx.onclick = function () { stop(); st = Math.min(N.length - 1, st + 1); show(); };
   back.onclick = function () { stop(); st = Math.max(0, st - 1); show(); };
   box.addEventListener('keydown', function (e) {

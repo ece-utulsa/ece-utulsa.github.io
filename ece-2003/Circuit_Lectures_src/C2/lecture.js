@@ -192,7 +192,7 @@ const C2_SLIDES = [
       { label: 'Open circuit', slide: 3, math: function () { return M.math(M.i('i'), M.o('='), M.n('0')); } },
       { label: 'Short circuit', slide: 3, math: function () { return M.math(M.i('v'), M.o('='), M.n('0')); } }
     ],
-    next: { title: 'C3 · Kirchhoff’s Current and Voltage Laws', file: 'C3_Kirchhoffs_Current_and_Voltage_Laws_v1.0.0.html' },
+    next: { title: 'Kirchhoff’s Current Law (KCL)', file: 'C3a_Kirchhoffs_Current_Law_v3.4.0.html' },
     seeAlso: [] }
 ];
 
