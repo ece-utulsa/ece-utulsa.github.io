@@ -360,9 +360,9 @@
   "detail": ""
  },
  {
-  "name": "25 hp: starting design runs within 5 % of 1750 rpm (start is 1672, flagged), Baldor D2025P shown, no red, results titled 25 hp",
+  "name": "25 hp: starting design runs within 3 % of 1750 rpm and passes the overspeed surface-speed gate, Baldor D2025P shown, no red, results titled 25 hp",
   "ok": true,
-  "detail": "1672 rpm"
+  "detail": "1750 rpm"
  },
  {
   "name": "25 hp locked: decision 2 next, 1 of 14 locked",

@@ -358,7 +358,7 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Lock and go on' }).click();
     const n25 = await speed(page);
     check('header chip names the locked rating', (await page.locator('#ratingChip').textContent()) === '25 hp · 240 V · 1750 rpm');
-    check('25 hp: starting design runs within 5 % of 1750 rpm (start is 1672, flagged), Baldor D2025P shown, no red, results titled 25 hp', d1.includes('D2025P') && d1.includes('89.2') && Math.abs(n25 - 1750) / 1750 < 0.05 &&
+    check('25 hp: starting design runs within 3 % of 1750 rpm and passes the overspeed surface-speed gate, Baldor D2025P shown, no red, results titled 25 hp', d1.includes('D2025P') && d1.includes('89.2') && !(await page.locator('#checks tr.fail').allTextContents()).some(x => x.includes('surface speed')) && Math.abs(n25 - 1750) / 1750 < 0.03 &&
       !(await page.locator('#checks tr.fail').count()) && (await page.locator('#results h2').textContent()).includes('25 hp'), n25 + ' rpm');
     check('25 hp locked: decision 2 next, 1 of 14 locked', (await page.locator('#decision h2').textContent()).includes('Decision 2') && (await page.locator('#progress').textContent()).includes('Locked 1 of 14'));
     await openDecision(page, 3);

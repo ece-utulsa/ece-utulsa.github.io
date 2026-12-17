@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.7.3
-  Released: not released (v0.7.3 working build, before the gates, 2026-12-17)
+  Version: v0.7.4
+  Released: not released (v0.7.4 working build, before the gates, 2026-12-17)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.7.3 — Doug, 17 Dec 2026 ("Add the hp choice"): decision 1 offers 3 to 25 hp at 240 V, 1750 rpm. Each
+  Changelog: v0.7.4 — Doug, 17 Dec 2026 ("Tighten 25 hp start"): the scaled 25 hp rotor (274 mm) could not reach
+    1750 rpm without passing the 30 m/s overspeed surface-speed gate. The starting-point rule now cuts such a rotor to
+    the largest diameter that passes and lengthens it at the same D²L: 25 hp starts at 256 × 191 mm, 1750 rpm.
+  v0.7.3 — Doug, 17 Dec 2026 ("Add the hp choice"): decision 1 offers 3 to 25 hp at 240 V, 1750 rpm. Each
   rating starts from a starting design scaled from the reference motor (D²L in proportion to the rating) and tuned
   with the engine; choice ranges scale with it. The Baldor catalog motor of each rating is shown for comparison.
   v0.7.2 — Doug, 17 Dec 2026 ("Open decisions 10 and 12"): every decision is open. Decision 10 at the overview
@@ -80,15 +83,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.7.3">
-<title>DC Shunt Motor Design Simulation v0.7.3</title>
+<meta name="version" content="v0.7.4">
+<title>DC Shunt Motor Design Simulation v0.7.4</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.7.3</span>
+    <span class="badge">ECE 3033 · Guided · v0.7.4</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">
