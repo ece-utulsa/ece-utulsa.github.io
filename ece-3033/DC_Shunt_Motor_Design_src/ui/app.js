@@ -457,7 +457,7 @@ function rangeSelect(id, label, range, value, fmt, onPick) {
   const st = step || 1, dec = (String(st).split('.')[1] || '').length, n = Math.round((hi - lo) / st);
   const opts = [];
   for (let i = 0; i <= n; i++) { const v = Number((lo + i * st).toFixed(dec)); opts.push(el('option', { value: v, selected: v === value }, fmt(v))); }
-  return el('p', null, el('label', { for: id }, mt(label), ' '),
+  return el('p', { class: 'sel' }, el('label', { for: id }, mt(label), ' '),
     el('select', { id, onchange: e => onPick(Number(e.target.value)) }, opts));
 }
 
@@ -1012,7 +1012,7 @@ function renderFitBand() {
   const more = el('p', null, el('button', { type: 'button', onclick: () => { MachineViews.show('fit'); state.view = 'machine'; renderView(); } }, 'Full section with every dimension'));
   const open = box.querySelector('details') ? box.querySelector('details').open : true;
   fill(box, el('details', { open: open || null }, sum, el('div', { class: 'fitgrid' }, MachineViews.fitCanvas(r),
-    el('div', null, list, el('p', { class: 'note' }, 'Upper half of the longitudinal section, drawn to scale (the machine is symmetric about its axis). End windings, commutator position, brush and bearings are schematic.'), more))));
+    el('div', { class: 'fitlist' }, list, el('div', null, el('p', { class: 'note' }, 'Upper half of the longitudinal section, drawn to scale (the machine is symmetric about its axis). End windings, commutator position, brush and bearings are schematic.'), more)))));
 }
 
 /** Machine views tab: the design on screen and, while a changed trial is shown, the locked design for before-and-after. */

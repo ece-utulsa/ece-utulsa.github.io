@@ -22,7 +22,11 @@ button:disabled{color:#7b8691;border-color:#c5ced8;cursor:not-allowed;background
 button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 button.primary:hover{background:#174a85}
 button.primary:disabled{background:#9db4cf;border-color:#9db4cf;color:#fff}
-main{display:grid;grid-template-columns:minmax(330px,410px) minmax(0,1fr);gap:12px;padding:12px;max-width:1500px;margin:0 auto}
+main{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:12px;padding:12px;max-width:1500px;margin:0 auto}
+/* sidebar (v0.7.1, Doug 17 Dec 2026): the decision path and the decision card stay in view while the drawings and checks scroll */
+@media (min-width:1001px){.sidebar{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px;box-sizing:border-box}}
+.sel{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.sel label{white-space:normal;margin-right:0}.sel select{max-width:100%;min-width:0}
+.sidebar label{white-space:normal}.sidebar #path{padding:6px 8px}.sidebar #path h2{font-size:1rem;margin:2px 0 4px}.sidebar #path button{padding:2px 6px}
 .col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
 footer{max-width:1500px;margin:0 auto;padding:4px 16px 18px;font-size:.85rem;color:var(--muted)}
@@ -139,12 +143,11 @@ tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
 .certgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .checklist{padding-left:1em}
 /* Fit band at the top of the page (v0.7.0) */
-.fitband{grid-column:1 / -1;padding:6px 10px}.fitband summary{font-weight:600;cursor:pointer}
-.fitband .fitgrid{display:grid;grid-template-columns:minmax(0,900px) minmax(260px,400px);gap:12px;align-items:start;margin-top:4px}
+.fitband{padding:6px 10px}.fitband summary{font-weight:600;cursor:pointer}
+.fitband .fitgrid{display:grid;grid-template-columns:minmax(0,900px);gap:8px;align-items:start;margin-top:4px}
+.fitband .fitlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 16px}
 .fitband canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
 .fitband ul{margin:0;padding-left:1.1em}.fitband li{margin:2px 0}
-@container (max-width:1100px){.fitband .fitgrid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:1150px){.fitband .fitgrid{grid-template-columns:minmax(0,1fr)}}
 /* Machine views (v0.5.0) */
 .mviews canvas{display:block;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff;margin:6px 0}
 .subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.subtabs button[aria-pressed=true],.mvbar button[aria-pressed=true]{background:#1f5fa8;color:#fff;border-color:#1f5fa8}
