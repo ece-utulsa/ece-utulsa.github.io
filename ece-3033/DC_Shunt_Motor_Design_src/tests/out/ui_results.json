@@ -1,0 +1,417 @@
+[
+ {
+  "name": "1366x768 title",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1366x768 no window test hooks",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1366x768 reference speed 1757 rpm",
+  "ok": true,
+  "detail": "1757 rpm"
+ },
+ {
+  "name": "1366x768 no overlapping panels, no sideways scroll",
+  "ok": true,
+  "detail": "{\"bad\":[],\"wide\":false}"
+ },
+ {
+  "name": "decision 1 locks and opens decision 2",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 2: impact table with the losses and a See it link",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "See it opens the machine views at the field under load",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decisions 2 and 3 locked; now at decision 4",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "S = 38 wave is red and cannot be locked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "winding view says it does not close",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "now at decision 8",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "T_c = 2 gives 2639 rpm (one-change table)",
+  "ok": true,
+  "detail": "2639 rpm"
+ },
+ {
+  "name": "prediction \"up\" marked right",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "stepper shows coil 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "play advances and pauses",
+  "ok": true,
+  "detail": "Coil 5 of 117"
+ },
+ {
+  "name": "armature AWG 16 gives 1714 rpm",
+  "ok": true,
+  "detail": "1714 rpm"
+ },
+ {
+  "name": "reference is within Class F",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "armature AWG 20: Class F rise exceeded, red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "now at decision 10",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "commutator 20 mm long under a 12.5 mm brush is fine; 25 mm brush on it is red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "brush 25 mm on a 20 mm commutator: red, fit band says no",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 10 explains commutation time, brush current density and commutator speed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "N_F 3000 gives 1791 rpm",
+  "ok": true,
+  "detail": "1790 rpm"
+ },
+ {
+  "name": "N_F 4000, AWG 22: coil does not fit, red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "now at decision 12, three frame materials offered",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "gray cast iron frame at 18 mm: flux falls, speed rises",
+  "ok": true,
+  "detail": "1757 → 2651 rpm"
+ },
+ {
+  "name": "thicker cast-iron frame brings the speed back down",
+  "ok": true,
+  "detail": "2651 → 2012 rpm"
+ },
+ {
+  "name": "now at decision 13",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "bearing span 260 mm: bearings sit on the commutator, red; fit band says no",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shaft 30 mm with a 35 mm bearing bore: no shoulder, red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 13 explains deflection and critical speed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 14: bolt stress shown with M12",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "all fourteen decisions locked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "machine view \"Fit and size\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "machine view \"Running motor\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "machine view \"Field under load\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "machine view \"Commutation\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "machine view \"Parts (isometric)\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "machine view \"Shaft and bearings\" draws",
+  "ok": true,
+  "detail": "4 canvas"
+ },
+ {
+  "name": "machine view \"Housing and fasteners\" draws",
+  "ok": true,
+  "detail": "1 canvas"
+ },
+ {
+  "name": "B–H readout for the frame",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 12 reopens with 1020 steel chosen",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "data page lists placeholders",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "data page open: the design app is hidden on screen",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kept red change: decision 4 unlocked, decision 7 red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lap S 38 T_c 3: rotor too fast, red",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "double-layer simplex lap, S 38, T_c 6, AWG 17 gives 1783 rpm",
+  "ok": true,
+  "detail": "1783 rpm "
+ },
+ {
+  "name": "lap design: all fourteen locked",
+  "ok": true,
+  "detail": "Decision 1: Motor size and terminal voltage, locked in / Decision 2: Poles and air gap, locked in, checks OK / Decision 3: Rotor diameter and length, locked in, checks OK / Decision 4: Slots, locked in, checks warning / Decision 5: Single or double layer, locked in, checks warning / Decision 6: Lap or wave, locked in / Decision 7: Simplex, duplex or triplex, locked in, checks OK / Decision 8: Turns per coil, locked in, checks warning / Decision 9: Armature wire gauge, locked in, checks OK / Decision 10: Commutator and brushes, locked in, checks OK / Decision 11: Poles, field coil and field wire, locked in, checks warning / Decision 12: Frame steel and thickness, locked in, checks OK / Decision 13: Shaft, bearings and fan, locked in, checks OK / Decision 14: Housing and fasteners, locked in"
+ },
+ {
+  "name": "stale results flagged after a design change",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "reference trial score 80.6",
+  "ok": true,
+  "detail": "Trial score: 80.6 of 100 (lap design: Trial score: 79.0 of 100)"
+ },
+ {
+  "name": "overload: armature fails first at 225 %, prediction right",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "bench at 100 % shows 1757 rpm",
+  "ok": true,
+  "detail": "1757"
+ },
+ {
+  "name": "bench with 400 Ω in the field: 2633 rpm",
+  "ok": true,
+  "detail": "2633"
+ },
+ {
+  "name": "bench: keyboard keeps focus on the slider and steps it (240 → 246 V)",
+  "ok": true,
+  "detail": "246 V"
+ },
+ {
+  "name": "bench: a mouse drag moves the load slider past the first step",
+  "ok": true,
+  "detail": "115 %"
+ },
+ {
+  "name": "power flow: armature copper about 158.7 W (brief) and the balance closes",
+  "ok": true,
+  "detail": "Losses are numbered as in the list; losses of a few watts are thinner than a line, and their values are in the list.Click a band1Field coil: 140.8 W2Field rheostat: 0.0 W3Armature copper: 158.8 W4Brush contact: 33.6 W5Core: 35.0 W6Bearings: 4.3 W7Windage, rotor and fan: 15.0 W8Brush friction: 15.9 W9Stray load: 36.5 WShaft output: 3,730.0 WArmature copperP = IA² RA = 16.79² × 0.563 Ω = 158.8 WLosses 439.8 W + output 3,730.0 W = 4,169.8 W; input 4,169.8 W. Efficiency"
+ },
+ {
+  "name": "tests view: chart text at least 11 px",
+  "ok": true,
+  "detail": "12.0 px"
+ },
+ {
+  "name": "decision 11 shows \"What this changes\"",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 12 shows \"What this changes\"",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lessons: one-change row AWG 24 within 1 % of the printed 1667 rpm",
+  "ok": true,
+  "detail": "1,667"
+ },
+ {
+  "name": "lessons: armature-reaction chart and series winding text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Try takes the student to decision 11 with N_F 3,000, asking for a prediction",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "prediction shown against the result (speed rises)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "homework: no DRAFT label; tests and overload done; decisions 3, 5 and 7 (no-change predictions only) not counted",
+  "ok": true,
+  "detail": "Predicted in 10 of 13 (decisions 2, 4, 6, 8, 9, 10, 11, 12, 13, 14)."
+ },
+ {
+  "name": "certificate open: the design app is hidden on screen",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "certificate shows nameplate and score",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "certificate carries the homework, the answer and the predictions (not graded)",
+  "ok": true,
+  "detail": "Homework — Team Test○ not doneLock every open decisionLocked 0 of 13.○ not donePredict before you lookPredicted in 10 of 13 (decisions 2, 4, 6, 8, 9, 10, 11, 12, 13, 14).○ not doneMake the design your ownNo locked decision differs from the starting design yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.✓ donePredict the weakest partPredicted and run.○ not doneExplain1 of "
+ },
+ {
+  "name": "print shows only the certificate",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "red slot fill: no score, gate names decision 9",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "certificate for a red design names the failed gate and the decision",
+  "ok": true,
+  "detail": "Trial score: no scoreGates failed:Parts fit (field coils, core depth, conductors in the slot, shaft and bearings, brushes): Conductors fit the slot (bare copper / slot area) 0.69 — fix in decision 9: "
+ },
+ {
+  "name": "1 and 2 hp are named but not offered",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "header chip names the locked rating",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "25 hp: starting design runs within 3 % of 1750 rpm and passes the overspeed surface-speed gate, Baldor D2025P shown, no red, results titled 25 hp",
+  "ok": true,
+  "detail": "1748 rpm"
+ },
+ {
+  "name": "25 hp locked: decision 2 next, 1 of 14 locked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "25 hp: rotor diameter range scales with the rating",
+  "ok": true,
+  "detail": "208–305 mm"
+ },
+ {
+  "name": "25 hp: fit band says every part fits",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "results stay on the locked 25 hp design until 3 hp is locked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "3 hp: starting design runs within 3 % of 1750 rpm, Baldor CD2003P-2 shown, locks reset to 1 of 14",
+  "ok": true,
+  "detail": "1749 rpm"
+ },
+ {
+  "name": "zoom125 title",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "zoom125 no window test hooks",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "zoom125 reference speed 1757 rpm",
+  "ok": true,
+  "detail": "1757 rpm"
+ },
+ {
+  "name": "zoom125 no overlapping panels, no sideways scroll",
+  "ok": true,
+  "detail": "{\"bad\":[],\"wide\":false}"
+ },
+ {
+  "name": "no console errors, warnings or CSP violations",
+  "ok": true,
+  "detail": ""
+ }
+]

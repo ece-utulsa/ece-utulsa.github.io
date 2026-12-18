@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!--
+  DC Shunt Motor Design Simulation — ECE 3033
+  Version: v0.7.5
+  Released: not released (v0.7.5 working build, before the gates, 2026-12-17)
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Changelog: v0.7.5 — Doug, 18 Dec 2026 ("Adopt Rule S"): another rating scales the reference motor by Rule S, the
+    textbook output equation (Still 1921; Still and Siskind 1954; Gray 1913) with the gap flux density rising with
+    output, in place of k = (hp/5)^(1/3). 20 and 25 hp start smaller (239 × 145 and 256 × 155 mm).
+  v0.7.4 — Doug, 17 Dec 2026 ("Tighten 25 hp start"): the scaled 25 hp rotor (274 mm) could not reach
+    1750 rpm without passing the 30 m/s overspeed surface-speed gate. The starting-point rule now cuts such a rotor to
+    the largest diameter that passes and lengthens it at the same D²L: 25 hp starts at 256 × 191 mm, 1750 rpm.
+  v0.7.3 — Doug, 17 Dec 2026 ("Add the hp choice"): decision 1 offers 3 to 25 hp at 240 V, 1750 rpm. Each
+  rating starts from a starting design scaled from the reference motor (D²L in proportion to the rating) and tuned
+  with the engine; choice ranges scale with it. The Baldor catalog motor of each rating is shown for comparison.
+  v0.7.2 — Doug, 17 Dec 2026 ("Open decisions 10 and 12"): every decision is open. Decision 10 at the overview
+  level: commutator diameter and length, brush thickness and length; a gate that the brush sits on the commutator;
+  brush current density and commutator speed shown, not graded; the brush grade held at the reference (data gap).
+  Decision 12: frame thickness and material (1020 steel, cast steel, gray cast iron, FEMM B–H curves).
+  v0.7.1 — Doug, 17 Dec 2026 ("Proceed with the sidebar layout"): the decision path and the decision card
+  move into a sidebar that stays in view while the drawings and checks scroll; the fit band heads the drawings column.
+  v0.7.0 — Doug, 17 Dec 2026 (v0.7.0 order: shaft, bearing, fan and housing/fasteners first; overview level;
+  "Move the design fit drawing to the top"): decisions 13 and 14 open at the overview level (shaft diameter, bearing
+  bore, bearing span, belt overhang; pole bolts per pole and size); fit gates for the shaft through the core bore, the
+  bearing shoulder and bearings clear of the commutator; deflection, critical speed, shaft and bolt stress shown, not
+  graded; fan and enclosure stay locked. "Does my design fit?" band at the top of the page with the half section and
+  the fit checks. The student's choice of horsepower (planned as v0.6.0) is folded in after Doug's feedback.
+  v0.5.0 — Doug, 17 Dec 2026 ("start v0.5.0 … get to where we want to be and then go through the gates"):
+  decisions 2, 3 and 4 open at the Guided level: poles 2, 4 or 6 and the air gap; rotor diameter and core length; slots,
+  slot width and depth; coil sides per slot u in decision 5. Dependent geometry stated on the data page (brush arms = P,
+  frame length = L + 60 mm, pole body a fixed share of the pole pitch). New checks: field coil fits the frame length;
+  armature reaction within the model. New Machine views tab: longitudinal fit section, running section with currents,
+  flux and brush axes, air-gap field under load, commutation close-up, isometric cutaway (turn, take apart), shaft and
+  bearings, housing and fasteners; each with a question, a Look-for line, More folds and a Try this; instructor
+  toggle. Step 3 of each decision shows a before-and-after table (speed, current, flux, torque, e_r, efficiency and
+  each loss) and a See it link to the view where the decision shows.
+  v0.4.4 — Gate fixes on v0.4.3, 17 Dec 2026: no −0.00 shown for values that round to zero; the
+  Section view's tooth label says two thirds down the slot; Step during Play stops the animation and the button reads
+  Play; the certificate hides the overload result until the Stage 4 prediction is scored; the overload part has a
+  heading like part 1; subscripts and superscripts drawn as such everywhere (no raw ^{ }); tooth-width dimension with
+  end marks and a leader that does not run over it; the reference motor's note split into one line per amber; lengths
+  shown with decimals named for lengths, not ratios; constants before use in the checks and lessons sections; the
+  smoke test reads the version from build.py.
+  v0.4.3 — Gate fixes on v0.4.2, 17 Dec 2026: section delimiters in the master-standard form; contents
+  lists completed; unused test helpers taken out of the build; the winding animation takes its sequence once, at Play;
+  display decimals named by quantity, text and colours built from named values; shaft deflection shown with enough
+  digits in inches; no-load current labelled I_L on the certificate; tooth-width dimension drawn two thirds down the
+  slot, where w_t is taken; the reference motor's amber checks each give only the design reference's reason; the data
+  page is redrawn when the reference motor's score is ready; the two Stage 4 headings named apart.
+  v0.4.2 — Gate fixes (CQ, Test, PPR and Visual findings on v0.4.1) and Doug's rulings J1–J8,
+  17 Dec 2026: every red check is a score gate (slot fill and brush coverage included) and the certificate names
+  the failed gate and decision; hotter winding named for the temperature score with both rises shown; armature-rise
+  formula shown with units and live values; I_A and I_L both shown in the voltage test; critical speed and frame size
+  shown as provisional; tooth and core limits shown with the motor's frequency; one redraw per bench interaction;
+  figures drawn at their shown width (text at least 11 px); inches beside mm; one-page certificate; failed solves
+  stated; named constants throughout.
+  v0.4.1 — Rulings of Doug, 16 Dec 2026, on the open questions: homework wording approved (DRAFT label
+  removed); answers not saved; only predictions on a change count toward the prediction task; overload limits, light
+  sparking, ±10 % voltage test at rated torque, stability rule, B–H slope of air for every material, brushes, shaft
+  factors and deflection load recorded as rulings; single-layer e_r accepted as is. No change to the model.
+  v0.4.0 — Phase 4: lesson layer. "What this changes" notes on all 14 decisions; Lessons tab (one-change
+  table computed by the model beside the printed values, with Try buttons into the Guided decisions; field ampere-turns;
+  lap or wave; armature reaction chart for field AWG 25 and 26; the stabilizing series winding explained, not modelled);
+  Homework tab with the first homework (DRAFT drawn from the design reference, live task ticks, three written questions,
+  answers not saved); predictions logged and printed on the test certificate, not graded (Doug, 16 Dec 2026).
+  v0.3.0 — Phase 3: test bench and trial score. Test bench with load, voltage and field-rheostat knobs, meters and
+  live curves (overlay of the previously tested design); power-flow diagram to scale with each band's equation; simulated
+  test program (Stages 1 to 4, overload to failure with a prediction; loss of field left out); failure view naming the
+  decision to revisit; trial score with gates and categories; printable test certificate. Rotor-speed gate moved to the
+  125 % overspeed test. Rulings of Doug, 16 Dec 2026, on heat-run specific heats, Stage 4, shaft values and overspeed.
+  v0.2.1 — Class F insulation (Doug, 16 Dec 2026): armature and field-coil temperature rises checked against
+  105 °C rise and 155 °C hot spot (40 °C ambient + rise + 10 °C), as a gate (red); data page updated.
+  v0.2.0 — Phase 2: guided design screens for the 5 hp, 240 V, 1750 rpm rating. Decision path (14 decisions;
+  Guided opens 1, 5 to 9 and 11, with S = 38 or 39 offered in decision 5 by Doug's ruling of 16 Dec 2026), ask, predict,
+  show, explain, lock or revise; live limit checks (green, amber, red); transverse section and slot detail drawn to
+  scale from the design; winding diagram stepped one coil at a time; B–H chart with the operating point of each iron
+  part; data page listing every placeholder. The longitudinal section is left out until its dimensions are in the brief
+  (Doug, 16 Dec 2026). Built from DC_Shunt_Motor_Design_src/ with build.py.
+  v0.1.0 — Phase 1 calculation engine only (no page).
+  Model: the calculation engine of the build brief "DC Shunt Motor Design Simulation: Design Reference and Build Brief"
+  (16 Dec 2026): magnetic circuit with Simpson armature reaction, shunt field, winding, losses, temperature rise.
+  Steady state, first-order magnetic-circuit model; not a field solution. SI units; speed in rpm.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v0.7.5">
+<title>DC Shunt Motor Design Simulation v0.7.5</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>DC Shunt Motor Design Simulation</h1>
+    <span class="badge">ECE 3033 · Guided · v0.7.5</span>
+    <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
+  </div>
+  <div class="actions">
+    <span id="progress" aria-live="polite"></span>
+    <button type="button" id="btnCert">Test certificate</button>
+    <button type="button" id="btnData">Data page</button>
+    <button type="button" id="btnRestart">Start again from the reference motor</button>
+  </div>
+</header>
+<noscript><p class="noscript">This tool needs JavaScript.</p></noscript>
+<p id="fatal" class="fatal" role="alert" hidden></p>
+<main id="app">
+  <aside class="col left sidebar" aria-label="Design decisions">
+    <nav class="card" id="path" aria-label="Decision path"></nav>
+    <section class="card" id="decision" aria-live="polite"></section>
+  </aside>
+  <section class="col right">
+    <section class="card fitband" id="fitband" aria-label="Does my design fit?"></section>
+    <section class="card" id="results" aria-label="Results at 5 hp"></section>
+    <section class="card" id="views" aria-label="Views">
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-machine" data-view="machine">Machine views</button>
+        <button type="button" role="tab" id="tab-section" data-view="section">Cross section</button>
+        <button type="button" role="tab" id="tab-slot" data-view="slot">Slot detail</button>
+        <button type="button" role="tab" id="tab-winding" data-view="winding">Winding diagram</button>
+        <button type="button" role="tab" id="tab-bh" data-view="bh">B–H chart</button>
+        <button type="button" role="tab" id="tab-bench" data-view="bench">Test bench</button>
+        <button type="button" role="tab" id="tab-flow" data-view="flow">Power flow</button>
+        <button type="button" role="tab" id="tab-tests" data-view="tests">Tests and score</button>
+        <button type="button" role="tab" id="tab-lessons" data-view="lessons">Lessons</button>
+        <button type="button" role="tab" id="tab-homework" data-view="homework">Homework</button>
+      </div>
+      <div id="viewBody" role="tabpanel"></div>
+    </section>
+    <section class="card" id="checks" aria-label="Limit checks"></section>
+  </section>
+</main>
+<section id="dataPage" class="card datapage" hidden aria-label="Data page"></section>
+<section id="certPage" class="card datapage cert" hidden aria-label="Test certificate"></section>
+<footer>Guided design, machine views, test bench, trial score, lessons and the first homework for one rating. Other ratings wait for their data. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
+<script>__JS__</script>
+</body>
+</html>
