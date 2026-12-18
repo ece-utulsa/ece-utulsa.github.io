@@ -668,8 +668,8 @@ const devGapIssues = page => page.evaluate(() => {
       && !((await text(page, '#specM3')) || '').includes('∞'), [c.slice(0, 300), await text(page, '#specM3')]);
     // PPR-RFC-005: mismatch loss
     await click(page, '#cReset'); await click(page, '#stage [data-src]'); await setInput(page, '#zs', '25'); c = await cres();
-    check('PPR-RFC-005, -015: Zs = 25 Ω: P_in 4.4444 mW, P_avs 5.0000 mW, not accepted P_avs − P_in 555.5556 µW (11.1% of P_avs), named as a power; reflected wave named (re Z0)',
-      c.includes('4.4444 mW') && c.includes('5.0000 mW') && /not accepted, Pavs − Pin\s+555\.5556 µW \(−2\.55 dBm\), 11\.1% of Pavs/.test(c) && !/mismatch loss/.test(c) && c.includes('reflected wave ½|b₁|² (re Z0)'), c.slice(0, 600));
+    check('PPR-RFC-005, -015: Zs = 25 Ω: P_in 4.4444 mW, P_avs 5.0000 mW, not accepted P_avs − P_in 555.5556 µW (11.1% of P_avs), named as a power; reflected wave named (re Z₀)',
+      c.includes('4.4444 mW') && c.includes('5.0000 mW') && /not accepted, Pavs − Pin\s+555\.5556 µW \(−2\.55 dBm\), 11\.1% of Pavs/.test(c) && !/mismatch loss/.test(c) && c.includes('reflected wave ½|b₁|² (re Z₀)'), c.slice(0, 600));
     // CQ-RFC-014 / DEFECT-RFC-005: P_avs undefined for a lossless source
     await setInput(page, '#zs', '0+j50'); c = await cres();
     check('DEFECT-RFC-005: Zs = j50: P_avs "undefined: |Γs| = 1 (lossless source)", no −∞ dBm', /undefined: \|Γs\| = 1 \(lossless source\), no finite available power/.test(c) && !c.includes('−∞ dBm'), c.slice(0, 500));
@@ -678,7 +678,7 @@ const devGapIssues = page => page.evaluate(() => {
     check('PPR-RFC-006: divider rows name their basis; the footnote says divider % are of the power into the divider', /% of the divider input/.test(c) && /Divider % are of the power into the divider/.test(await page.evaluate(() => document.getElementById('panel').innerText)));
     // PPR-RFC-010, -012
     await click(page, '#stage [data-div]');
-    check('PPR-RFC-012: Wilkinson note: the resistor dissipates only power returning from the branches', (await page.evaluate(() => document.getElementById('panel').innerText)).includes('only power returning from the branches'));
+    check('PPR-RFC-012, -020: Wilkinson note: the resistor absorbs only the difference (odd mode) of the branches\' returning waves', (await page.evaluate(() => document.getElementById('panel').innerText)).includes('absorbs only the difference (odd mode) of the branches\' returning waves'));
     await click(page, '#cReset'); await page.selectOption('#kType', 'phase'); await page.waitForTimeout(60);
     check('PPR-RFC-010: "Phase lag φ"; an ideal phase shifter, not a time delay', (await page.evaluate(() => document.getElementById('panel').innerText)).includes('an ideal phase shifter, not a time delay') && !!(await page.$('label[for="kp_ph"]')) && (await text(page, 'label[for="kp_ph"]')) === 'Phase lag φ');
     // DEFECT-RFC-006: data-v on V_tot, V1+, V2+, specM*, chainLine*
@@ -714,20 +714,20 @@ const devGapIssues = page => page.evaluate(() => {
     await reset(); await click(page, '#stage [data-load="L"]'); await setInput(page, '#zl', '-50');
     let m = await err('zl');
     check('DEFECT-RFC-012, PPR-RFC-018: Z_L = −50 (Z0 50) refused: Γ_L infinite, the Z0 wave model cannot represent it; no "try another Z0"; no "steady state" claim; no NaN',
-      /^Refused: ΓL would be infinite \(ZL = −Z0\), which the wave model referenced to Z0 cannot represent; keeping/.test(m) && !/try another|steady state/.test(m) && (await nanCount()) === 0, m);
+      /^Refused: ΓL would be infinite \(ZL = −Z₀\), which the wave model referenced to Z₀ cannot represent; keeping/.test(m) && !/try another|steady state/.test(m) && (await nanCount()) === 0, m);
     await reset(); await click(page, '#stage [data-src]'); await setInput(page, '#z0', '75'); await setInput(page, '#zs', '-75'); m = await err('zs');
-    check('DEFECT-RFC-016: Z_s = −75 (Z0 75) refused naming Γs infinite (not "not a complex impedance")', /^Refused: Γs would be infinite \(Zs = −Z0\)/.test(m) && !/not a complex/.test(m), m);
+    check('DEFECT-RFC-016: Z_s = −75 (Z0 75) refused naming Γs infinite (not "not a complex impedance")', /^Refused: Γs would be infinite \(Zs = −Z₀\)/.test(m) && !/not a complex/.test(m), m);
     await setInput(page, '#zs', '-50'); check('Z_s = −50 with Z0 = 75 is accepted (not a pole of the Z0 frame)', (await err('zs')) === '' && (await nanCount()) === 0);
     await setInput(page, '#z0', '50'); m = await err('z0');
-    check('DEFECT-RFC-012: Z0 = 50 refused while Z_s = −50 (the reflection would be infinite), cause named', /^Refused: Γs would be infinite \(Zs = −Z0\)/.test(m), m);
+    check('DEFECT-RFC-012: Z0 = 50 refused while Z_s = −50 (the reflection would be infinite), cause named', /^Refused: Γs would be infinite \(Zs = −Z₀\)/.test(m), m);
     await reset(); await page.click('#stage [data-add="main:3"]'); await page.waitForTimeout(60); await click(page, '#add_div');
     for(const b of ['A', 'B']){ await click(page, '#stage [data-load="' + b + '"]'); await setInput(page, '#zl', '-50');
-      check('DEFECT-RFC-012: divider Load ' + b + ' = −50 refused (Γ_L' + b + ' infinite)', new RegExp('^Refused: ΓL' + b + ' would be infinite \\(ZL' + b + ' = −Z0\\)').test(await err('zl')), await err('zl')); }
+      check('DEFECT-RFC-012: divider Load ' + b + ' = −50 refused (Γ_L' + b + ' infinite)', new RegExp('^Refused: ΓL' + b + ' would be infinite \\(ZL' + b + ' = −Z₀\\)').test(await err('zl')), await err('zl')); }
     // DEFECT-RFC-012 (J5 A rule 2): physical loop poles are accepted and stated in words; readouts "undefined"; no NaN
     await reset(); await toCustom(0); await setInput(page, '#ks11', '1.2'); await setInput(page, '#ks21', '1'); await click(page, '#stage [data-src]'); await setInput(page, '#zs', '550');
     let c = await cres();
     check('DEFECT-RFC-012: Γs·S11 = 1 (S11 1.2, Z_s 550 Ω): "No finite steady state at the input …", powers, V, I and G_T undefined, no G_T sign text, no NaN',
-      /^No finite steady state at the input, between the source and the circuit: the reflections there reinforce without limit \(Γ·Γ′ = 1\)\. The voltages, currents and powers are undefined\./m.test(c)
+      /^No finite steady state at the input, between source and circuit: the reflections reinforce without limit \(Γ·Γ′ = 1\); voltages, currents and powers are undefined\./m.test(c)
       && /P\s*in into the circuit\s+undefined/.test(c) && /transducer gain\s+undefined/.test(c) && !/G_T < 0/.test(c) && !/^Active circuit/m.test(c) && (await nanCount()) === 0, c.slice(0, 700));
     await reset(); await toCustom(2); await setInput(page, '#ks22', '1.5'); await click(page, '#stage [data-load="L"]'); await setInput(page, '#zl', '250');
     c = await cres();
@@ -774,7 +774,7 @@ const devGapIssues = page => page.evaluate(() => {
     check('PPR-RFC-013: divider, Z_s = 0: "(P_LA / P_avs)" and "(P_LB / P_avs)" read undefined, never a number', /\(PLA \/ Pavs\)\s+undefined/.test(c) && /\(PLB \/ Pavs\)\s+undefined/.test(c), c.slice(0, 1200));
     // PPR-RFC-016: the band-plot legend names the reflected wave as Results does
     await reset(); await click(page, '#seg_band');
-    check('PPR-RFC-016: band-plot legend "reflected wave (re Z0)"', (await page.$$eval('#stage .legend', e => e.map(x => x.textContent))).includes('reflected wave (re Z0)'));
+    check('PPR-RFC-016: band-plot legend "reflected wave (re Z₀)"', (await page.$$eval('#stage .legend', e => e.map(x => x.textContent))).includes('reflected wave (re Z₀)'));
     await click(page, '#seg_chain');
     check('v1.8.2 section: no console errors, no network', log.console.length === 0 && log.requests.every(u => u.startsWith('file:')), log);
     await ctx.close(); }
@@ -835,6 +835,66 @@ const devGapIssues = page => page.evaluate(() => {
     const an = await page.evaluate(() => document.getElementById('activeNote').textContent.trim().split(/\s+/).length);
     check('VIS-RFC-012: active-circuit note ≤ 25 words', an <= 25, an);
     check('v1.8.3 section: no console errors, no network', log.console.length === 0 && log.requests.every(u => u.startsWith('file:')), log);
+    await ctx.close(); }
+  console.log('v1.8.4 fixes (developer checks of the briefed items)');
+  { const { ctx, page, log } = await open(browser, { viewport: { width: 1366, height: 768 } });
+    const cres = () => page.evaluate(() => document.getElementById('cres').innerText);
+    const reset = async () => { await goto(page, '#view=cascade'); await click(page, '#cReset'); };
+    const setType = async (blk, t) => { await click(page, '#stage [data-blk="' + blk + '"]'); await page.selectOption('#kType', t); await page.waitForTimeout(60); };
+    const single = async () => { await reset(); for(const k of ['main:2', 'main:1']){ await click(page, '#stage [data-del="' + k + '"]'); } };
+    const words = s => s.trim().split(/\s+/).length;
+    // DEFECT-RFC-019: Devices Through ℓ/λ = 0.499999 … 0.4999999999: the computed S21 and S12 angle boxes read 180, never −180
+    await goto(page, '#view=devices&device=through&drive=fwd');
+    for(const l of ['0.499999', '0.4999999', '0.49999999', '0.499999999', '0.4999999999']){
+      await setInput(page, '#lenN', l);
+      const a = await page.evaluate(() => ['cs21a', 'cs12a'].map(id => { const e = document.getElementById(id); return e ? e.value : null; }));
+      check('DEFECT-RFC-019: Devices Through ℓ = ' + l + ' λ: S21 and S12 angle boxes read 180 (never −180)', a.every(v => v === '180'), a); }
+    // VIS-RFC-017: a legal entry is shown in full in #lenN, the S boxes and #fmN, at 1366×768 and at 125 % (1093×614 @1.25)
+    for(const vp of [{ width: 1366, height: 768, dsf: 1 }, { width: 1093, height: 614, dsf: 1.25 }]){
+      const c2 = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dsf }), p2 = await c2.newPage();
+      await p2.route(u => !u.toString().startsWith('file:'), r => r.abort());
+      await p2.goto(URL0 + '#view=devices&device=through&drive=fwd'); await p2.waitForTimeout(250);
+      const f = (sel, v) => p2.evaluate(([sel, v]) => { const e = document.querySelector(sel); if(!e) return null; e.value = v; return [e.scrollWidth, e.clientWidth]; }, [sel, v]);
+      const res = { lenN: await f('#lenN', '0.499999'), cs21m: await f('#cs21m', '0.499999'), cs21a: await f('#cs21a', '-179.9996'), cs12a: await f('#cs12a', '-179.999') };
+      await p2.goto(URL0 + '#view=cascade'); await p2.waitForTimeout(250); res.fmN = await f('#fmN', '0.499999');
+      const ov = await p2.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('top').scrollWidth <= document.getElementById('top').clientWidth);
+      check('VIS-RFC-017 (' + vp.width + '×' + vp.height + ' @' + vp.dsf + '): 0.499999 / −179.9996 shown in full in #lenN, #cs21m, #cs21a, #cs12a, #fmN; no page overflow',
+        Object.values(res).every(r => r && r[0] <= r[1]) && ov, [res, ov]);
+      await c2.close(); }
+    // VIS-RFC-014 / CQ-RFC-028: the in-frame notice sits on a clear box drawn after the marker and the traces, covering the words
+    await single(); await setType('main:0', 'custom'); for(const k of ['ks11', 'ks12', 'ks21', 'ks22']) await setInput(page, '#' + k, '0.5');
+    await click(page, '#stage [data-src]'); await setInput(page, '#zs', '150'); await click(page, '#stage [data-load="L"]'); await setInput(page, '#zl', '-150');
+    const notice = () => page.evaluate(() => { const g = document.querySelector('#stage .notice'); if(!g) return null;
+      const bg = g.querySelector('.noticebg'), t = g.querySelector('.notrace'), a = bg.getBoundingClientRect(), b = t.getBoundingClientRect();
+      const after = [...document.querySelectorAll('#stage .marker, #stage path.curve, #stage path.clipped')].every(x => x.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return { covers: a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom, after, fill: getComputedStyle(bg).fill, bodyBg: getComputedStyle(document.body).backgroundColor }; });
+    await click(page, '#seg_band'); const nb = await notice();
+    await click(page, '#seg_chain'); const nc = await notice();
+    check('VIS-RFC-014: "No finite steady state" notice on an opaque page-colour box after the marker and every trace (band and chain plots)',
+      [nb, nc].every(n => n && n.covers && n.after && n.fill !== 'none'), [nb, nc]);
+    // PPR-RFC-021: P_in < 0 (Custom 0.5-all, Z_s 150, Z_L −150.001): "not accepted" defines no power, no dB, no %
+    await setInput(page, '#zl', '-150.001'); let c = await cres();
+    const na = (c.match(/not accepted, Pavs − Pin\t([^\n]*)/) || [])[1];
+    check('PPR-RFC-021: P_in < 0: "not accepted" reads "none defined: the circuit returns power to the source (P_in < 0)", no dB, no %',
+      /^none defined: the circuit returns power to the source \(Pin < 0\)$/.test(na || '') && !/dB|%/.test(na), na);
+    // VIS-RFC-015: pole notes at the input and at a branch junction ≤ 25 words
+    await single(); await setType('main:0', 'thru'); await setInput(page, '#kp_l', '1');
+    await click(page, '#stage [data-src]'); await setInput(page, '#zs', '550'); await click(page, '#stage [data-load="L"]'); await setInput(page, '#zl', '-550');
+    const pin = await page.evaluate(() => { const e = document.getElementById('poleNote'); return e ? e.textContent : ''; });
+    check('VIS-RFC-015: pole note at the input ≤ 25 words', /at the input/.test(pin) && words(pin) <= 25, [words(pin), pin]);
+    // PPR-RFC-022: T-junction (and Ideal) with Load A = Load B = 100 Ω and open/open: dissipated 0 W (0.0 %)
+    for(const type of ['tee', 'ideal']) for(const [a, b] of [['100', '100'], ['open', 'open'], ['100', '50']]){
+      await reset(); await page.click('#stage [data-add="main:1"]'); await page.waitForTimeout(60); await click(page, '#add_div');
+      await page.selectOption('#divType', type); await page.waitForTimeout(60);
+      await click(page, '#stage [data-load="A"]'); await setInput(page, '#zl', a); await click(page, '#stage [data-load="B"]'); await setInput(page, '#zl', b);
+      c = await cres(); const d = (c.match(/dissipated\t([^\n]*)/) || [])[1];
+      check('PPR-RFC-022: ' + type + ' A/B = ' + a + '/' + b + ': dissipated 0 W (0.0% of the divider input)', d === '0 W (0.0% of the divider input)', d); }
+    // VIS-RFC-016: Z0 written one way (Z₀) on Cascade and Devices: no plain "Z0" in any visible text
+    await reset(); await click(page, '#stage [data-src]'); const casc = await page.evaluate(() => document.body.innerText);
+    await goto(page, '#view=devices&device=through&drive=fwd'); const dev = await page.evaluate(() => document.body.innerText);
+    check('VIS-RFC-016: no plain "Z0" on Cascade (source panel open) or Devices; the Z₀ label and the √Z₀ footnote use the subscript',
+      !/Z0(?![12])/.test(casc) && !/Z0(?![12])/.test(dev) && /Z₀ reference impedance/.test(casc) && /√Z₀/.test(dev), [casc.match(/.{20}Z0.{20}/), dev.match(/.{20}Z0.{20}/)]);
+    check('v1.8.4 section: no console errors, no network', log.console.length === 0 && log.requests.every(u => u.startsWith('file:')), log);
     await ctx.close(); }
   // VIS-RFC-009: at 1024×768 windowed nothing in the top bar is clipped; help and the version stamp are on screen
   { const { ctx, page } = await open(browser, { viewport: { width: 1024, height: 768 } });

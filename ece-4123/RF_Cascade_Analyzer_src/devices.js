@@ -85,7 +85,7 @@ const customS = e => devPolar(e.s11, e.s21, e.s12, e.s22);
 // A two-port's S as a Custom entry set { e: { s11: [mag, deg], … }, recip } (6 significant figures).
 function sEntries(S){
   const e = {};
-  for(const k of S_KEYS){ const m = cabs(S[k]); e[k] = [boxNum(m), m < S_ZERO ? 0 : boxNum(wrapDeg(carg(S[k]) * DEG))]; }
+  for(const k of S_KEYS){ const m = cabs(S[k]); e[k] = [boxNum(m), m < S_ZERO ? 0 : boxAngle(carg(S[k]) * DEG)]; }
   return { e, recip: cabs(csub(S.s12, S.s21)) <= EPS_BADGE };
 }
 // S of device kind with parameters p.
@@ -290,7 +290,7 @@ function devicePower(){
   const fwd = D.drive === 'fwd', w = deviceWaves(curS()), out = fwd ? 'b2' : 'b1', inn = fwd ? 'a1' : 'a2', pw = cabs(w[out]) ** 2 / cabs(w[inn]) ** 2;
   return ['power out ÷ in = |' + out.replace(/\d/, '_$&') + '|²/|' + inn.replace(/\d/, '_$&') + '|²', pw > 1 + EXACT ? sig2(pw) + ' × input' : pct2(pw)];
 }
-const WAVE_CAPTION = 'a, b = normalized waves (a = V⁺/√Z0, peak phasors). A wave carries ½|a|² of power; |b|²/|a|² is the power ratio.';
+const WAVE_CAPTION = 'a, b = normalized waves (a = V⁺/√Z_0, peak phasors). A wave carries ½|a|² of power; |b|²/|a|² is the power ratio.';
 const DEV_NOTE = { through: 'A matched line only delays the wave: S21 = 1∠−βℓ, and βℓ grows with the length.',
   atten: 'A matched attenuator: nothing reflects, and the same loss applies in both directions.',
   amp: 'Power out of port 2 is the gain times the power in; nothing gets back through (S12 = 0). Linear, small-signal model: the output is not limited (no compression).',
