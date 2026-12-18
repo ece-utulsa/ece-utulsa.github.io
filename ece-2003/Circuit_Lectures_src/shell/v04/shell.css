@@ -118,3 +118,5 @@ button.rs{border-color:var(--c-pur);color:var(--c-pur);font-weight:700}
 .ctl label.vo{font-weight:600;color:var(--c-in)}
 .vo input{accent-color:var(--c-in)}
 .bgf,.wire.bgf{fill:var(--bg)}
+/* 0.4.2 (C3b v3.4.0, Doug's approved change page of 17 Dec 2026): a subscript in the narration text, as v_{R2} */
+.nar .txt sub{font-size:.72em}
