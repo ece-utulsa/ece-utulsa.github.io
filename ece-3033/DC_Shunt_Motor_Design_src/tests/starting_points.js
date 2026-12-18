@@ -1,13 +1,14 @@
-/* Starting-point generator (developer tool, not acceptance) for decision 1, v0.7.4.
+/* Starting-point generator (developer tool, not acceptance) for decision 1, v0.7.5.
  * Usage: node tests/starting_points.js            (writes engine/11_starting_points.js)
  *        node tests/starting_points.js --check    (exit 1 if the committed file differs from a fresh run)
- * For each rating other than 5 hp: every length choice of the reference motor × k = (hp/5)^(1/3), snapped to its
- * menu step; P, S, u, wave simplex and the materials kept. If that rotor would pass the surface-speed gate at
+ * For each rating other than 5 hp: every length choice of the reference motor × k (Rule S, ratingScale), snapped to its
+ * menu step (the bearing bore snapped down if it would leave no shaft shoulder); P, S, u, wave simplex and the materials kept. If that rotor would pass the surface-speed gate at
  * 125 % overspeed when running 2 % above 1750 rpm, the diameter is cut to the largest that passes (and one 5 mm step
  * below) and the length raised to keep D²L (v0.7.4: the 25 hp rotor). Then a search with the engine over the gap (1.2 mm and
  * 1.2 mm × k), turns per coil (3/k² ± 1), armature wire (the reference gauge shifted with the current ± 1), field
  * wire (whole range) and field turns (every 500 turns, then every menu value next to the best of those). Kept: designs that run at the rating with no red check.
  * Chosen: the fewest amber checks plus the speed error in per cent of 1750 rpm (one amber = 1 %). Ties: first found.
+ * Then a local polish: the gap, slot width, slot depth and N_F moved one menu step at a time while the score falls (v0.7.5).
  * At 5 hp the starting point is the reference motor itself.
  */
 'use strict';
@@ -17,9 +18,12 @@ const OUT = path.join(SRC, 'engine', '11_starting_points.js');
 const engineFiles = fs.readdirSync(path.join(SRC, 'engine')).filter(f => /^\d\d_.*\.js$/.test(f) && f !== '11_starting_points.js').sort();
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(engineFiles.map(f => fs.readFileSync(path.join(SRC, 'engine', f), 'utf8')).join('\n') +
-  '\nthis.E = { LIMITS, OVERSPEED_FACTOR, REFERENCE_CHOICE, CONTROL_RANGES, RANGE_LENGTH_KEYS, RATINGS_HP, REFERENCE_HP, rangesFor, snapTo, designOf, atShaftPower, designChecks };', ctx);
+  '\nthis.E = { LAYOUT_ASSUMED, ratingScale, LIMITS, OVERSPEED_FACTOR, REFERENCE_CHOICE, CONTROL_RANGES, RANGE_LENGTH_KEYS, RATINGS_HP, REFERENCE_HP, rangesFor, snapTo, designOf, atShaftPower, designChecks };', ctx);
 const E = ctx.E;
-const NF_COARSE_STEP = 500;            // turns, coarse pass over N_F before the fine pass
+const MM_PER_M = 1000;                 // mm per m
+const NF_COARSE_STEP = 500;
+const POLISH_KEYS = ['g_mm', 'w_s_mm', 'd_s_mm', 'N_F']; // choices the local polish moves one menu step at a time
+const POLISH_ROUNDS_MAX = 40;          // rounds of the local polish (each tries every key up and down once)            // turns, coarse pass over N_F before the fine pass
 const SPEED_ALLOWANCE = 1.02;          // the rotor-size cap allows the start to run up to 2 % above 1750 rpm
 const D_STEP_DOWN_MM = 5;              // mm, a second capped diameter one step below the cap
 const TARGET_RPM = 1750, PCT = 100, GAP_REF_MM = E.REFERENCE_CHOICE.g_mm, GAP_STEP = E.CONTROL_RANGES.g_mm[2];
@@ -51,9 +55,13 @@ function rotorSizes(base, R) {
 /** The starting point for one rating (see the header). */
 function startFor(hp) {
   if (hp === E.REFERENCE_HP) return { ch: Object.assign({}, E.REFERENCE_CHOICE), best: judge(E.REFERENCE_CHOICE) };
-  const R = E.rangesFor(hp), k = Math.cbrt(hp / E.REFERENCE_HP);
+  const R = E.rangesFor(hp), k = E.ratingScale(hp);
   const base = Object.assign({}, E.REFERENCE_CHOICE, { hp });
   for (const key of E.RANGE_LENGTH_KEYS) base[key] = E.snapTo(E.REFERENCE_CHOICE[key] * k, E.CONTROL_RANGES[key][2]);
+  // Bearing bore: the scaled bore snapped down, if needed, to the largest menu step that leaves the journal shoulder
+  // (the decision 13 gate); snapping shaft and bore separately can otherwise leave no shoulder (v0.7.5).
+  const boreStep = E.CONTROL_RANGES.d_b_mm[2], shoulder_mm = E.LAYOUT_ASSUMED.journalShoulder_m * MM_PER_M * k;
+  base.d_b_mm = Math.max(R.d_b_mm[0], Math.min(base.d_b_mm, Math.floor((base.d_shaft_mm - shoulder_mm) / boreStep) * boreStep));
   const armMid = E.REFERENCE_CHOICE.armAWG - (E.CONTROL_RANGES.armAWG[0] - R.armAWG[0]);
   const tcMid = Math.round(E.REFERENCE_CHOICE.T_c / (k * k));
   let best = null, bestCh = null;
@@ -74,7 +82,23 @@ function startFor(hp) {
           if (localNF !== null) span(Math.max(R.N_F[0], localNF - NF_COARSE_STEP), Math.min(R.N_F[1], localNF + NF_COARSE_STEP), R.N_F[2]).filter(v => (v - R.N_F[0]) % NF_COARSE_STEP).forEach(tryNF);
         }
   if (!best) throw new Error('No starting point found for ' + hp + ' hp');
-  return { ch: bestCh, best };
+  return polish(bestCh, best, R);
+}
+
+/** Local polish (v0.7.5): move the gap, slot width, slot depth and N_F one menu step at a time, keeping any move that
+ *  lowers the score, until no single step helps or POLISH_ROUNDS_MAX rounds have run. */
+function polish(ch, best, R) {
+  for (let round = 0; round < POLISH_ROUNDS_MAX; round++) {
+    let moved = false;
+    for (const key of POLISH_KEYS) for (const sign of [-1, 1]) {
+      const [lo, hi, step] = R[key], v = Number((ch[key] + sign * step).toFixed(3));
+      if (v < lo || v > hi) continue;
+      const c = Object.assign({}, ch, { [key]: v }), j = judge(c);
+      if (j && j.score < best.score) { ch = c; best = j; moved = true; }
+    }
+    if (!moved) break;
+  }
+  return { ch, best };
 }
 
 const table = {};
@@ -89,7 +113,7 @@ const lines = E.RATINGS_HP.map(hp => '  ' + JSON.stringify(String(hp)) + ': Obje
 const text = '/* TOC (this file): STARTING POINTS — GENERATED by tests/starting_points.js; do not edit by hand.\n' +
   ' *   CONSTANTS — STARTING_POINTS: the design each rating of decision 1 starts from (choices, lengths in mm)\n' +
   ' *   FUNCTIONS — startingPoint\n' +
-  ' * Rule (v0.7.4, assumed, on the data page): the reference motor scaled by k = (hp/5)^(1/3); a rotor too wide for the\n' +
+  ' * Rule (v0.7.5, on the data page): the reference motor scaled by k from Rule S (ratingScale, sourced); a rotor too wide for the\n' +
   ' * overspeed surface-speed gate made narrower and longer at the same D²L; then the gap, turns, armature\n' +
   ' * wire and field coil chosen with the engine for no red check, fewest amber checks and the speed nearest 1750 rpm.\n' +
   ' * At 5 hp it is the reference motor. Rerun the generator whenever the engine changes; --check confirms the file is current.\n' +

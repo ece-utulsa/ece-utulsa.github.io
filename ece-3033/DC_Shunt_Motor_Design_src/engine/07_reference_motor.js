@@ -1,7 +1,7 @@
 /* TOC (this file): REFERENCE MOTOR
  *   CONSTANTS — values confirmed by Doug, the reference design (5 hp, 240 V, 1750 rpm), each traced to the brief
  *   CATALOG RATINGS — Baldor 240 V, 1750 rpm straight-shunt motors offered as ratings (research rev1)
- *   FUNCTIONS — withChanges, catalogRating, ratedBase
+ *   FUNCTIONS — withChanges, catalogRating, ruleSGapDensity, ratingScale, ratedBase
  * [Brief §Reference motor and check values, Inputs; §Friction and windage; §Losses]
  * SI units. CONFIRMED_BY_DOUG marks a value the brief does not state that Doug confirmed on 16 Dec 2026.
  */
@@ -71,9 +71,19 @@ const CATALOG_RATINGS = Object.freeze([
   { hp: 20, cat: 'D2020P', I_A: 70.50, frame: '259AT', frameHeight_in: 6.25, shaft_in: 1.624, bearings: '6207 / 6209' },
   { hp: 25, cat: 'D2025P', I_A: 89.20, frame: '288AT', frameHeight_in: 7.00, shaft_in: 1.875, bearings: '6209 / 6210' }
 ]);
-/* Sizes held at the reference motor that a design of another rating scales by k = (P_rated / 3730 W)^(1/3):
- * geometric similarity at the reference's loadings, since the output equation gives D²L in proportion to power
- * [Still 1921 p. 74; Still and Siskind 1954 pp. 9–10]. A rule assumed in v0.7.3, listed on the data page. */
+/* RULE S (Doug, 18 Dec 2026: "Adopt Rule S"; research report "scaling rule" rev0_r1 §3.1 and §3.7).
+ * Output equation D²L = P / (π² ψ B_g ac n/60) [Still 1921 p. 74 eq. 43; Still and Siskind 1954 pp. 9–10 eq. 7;
+ * Gray 1913 p. 114 eq. 19], with design power P = armature input = V_T × catalog I_A [Still and Siskind p. 154].
+ * Anchored at the Brief's 5 hp motor, with n, ψ and ac (350 A-cond/in, the S&S p. 12 non-interpole floor) held, so
+ *   D²L(hp) / D²L(5 hp) = [P(hp) / P(5 hp)] × [B_g(5 hp) / B_g(hp)],
+ * and every length scales by k = that ratio^(1/3) (same shape: L/τ held at the reference's 0.77).
+ * B_g from Still and Siskind 1954 p. 11, by output, linear in kW between entries; below the first entry (5 kW) the
+ * first entry is held — Research's choice, not the source's, flagged on the data page (3 and 5 hp). */
+const RULE_S_BG_LINES = Object.freeze([          // [output W, B_g lines/in²]  [Still and Siskind 1954 p. 11]
+  [5000, 37000], [10000, 42000], [20000, 45000], [30000, 47000]
+]);
+const WB_PER_LINE = 1e-8;                        // 1 line (maxwell) = 1e-8 Wb
+/* Sizes held at the reference motor that a design of another rating scales by k (Rule S, ratingScale). */
 const RATING_SCALED_LENGTHS = ['D_bore', 'h_p', 't_shoe', 'h_f', 'D_comm_bore'];
 /* Loads held at the reference that scale with the rating ratio P_rated / 3730 W: belt pull and bearing load (shaft
  * torque at the same speed and pulley ratio; rotor weight goes as k³, also the ratio) and the stray-load reference
@@ -93,9 +103,24 @@ function catalogRating(d) {
   return c;
 }
 
+/** Gap flux density (T) the Rule S table gives at an output of P watts (held at the first entry below it). */
+function ruleSGapDensity(P) {
+  const t = RULE_S_BG_LINES, toT = WB_PER_LINE / M2_PER_IN2;
+  if (P <= t[0][0]) return t[0][1] * toT;
+  for (let i = 1; i < t.length; i++) if (P <= t[i][0]) return (t[i - 1][1] + (t[i][1] - t[i - 1][1]) * (P - t[i - 1][0]) / (t[i][0] - t[i - 1][0])) * toT;
+  throw new Error('Rule S table ends at ' + t[t.length - 1][0] + ' W');
+}
+
+/** Rule S linear scale k for a rating of hp against the 5 hp reference: (D²L ratio)^(1/3); throws for a rating not offered. */
+function ratingScale(hp) {
+  const P = REFERENCE_DESIGN.V_T * catalogRating({ P_rated_W: hp * W_PER_HP }).I_A;
+  const P5 = REFERENCE_DESIGN.V_T * catalogRating(REFERENCE_DESIGN).I_A;
+  return Math.cbrt((P / P5) * (ruleSGapDensity(P5) / ruleSGapDensity(P)));
+}
+
 /** Base design for a rating of hp (shaft output at 240 V, 1750 rpm): the reference with its held sizes and loads scaled. */
 function ratedBase(hp) {
-  const ratio = hp * W_PER_HP / REFERENCE_DESIGN.P_rated_W, k = Math.cbrt(ratio);
+  const ratio = hp * W_PER_HP / REFERENCE_DESIGN.P_rated_W, k = ratingScale(hp);
   const out = { P_rated_W: hp * W_PER_HP, scale: k };
   for (const f of RATING_SCALED_LENGTHS) out[f] = REFERENCE_DESIGN[f] * k;
   for (const f of RATING_SCALED_LOADS) out[f] = REFERENCE_DESIGN[f] * ratio;

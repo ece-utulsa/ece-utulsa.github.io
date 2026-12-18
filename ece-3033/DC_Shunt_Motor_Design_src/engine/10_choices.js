@@ -3,7 +3,7 @@
  *   FUNCTIONS — snapTo, rangesFor, designOf
  * The guided level stores a design as choices (lengths in mm, so every choice is an exact menu value); designOf turns
  * them into an engine design object. For a rating other than 5 hp the ranges and the held sizes scale by
- * k = (P_rated / 3730 W)^(1/3) (ratedBase, 07_reference_motor.js). Every range here is a placeholder (data page).
+ * k from Rule S (ratingScale, 07_reference_motor.js). Every range here is a placeholder (data page).
  */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
@@ -51,7 +51,7 @@ function snapTo(v, step) {
 
 /** Choice ranges for a rating of hp: the 5 hp ranges, lengths × k and wire gauges shifted (see RANGE_LENGTH_KEYS). */
 function rangesFor(hp) {
-  const ratio = hp / REFERENCE_HP, k = Math.cbrt(ratio);
+  const ratio = hp / REFERENCE_HP, k = ratingScale(hp);
   const out = Object.assign({}, CONTROL_RANGES);
   for (const key of RANGE_LENGTH_KEYS) {
     const [lo, hi, step] = CONTROL_RANGES[key];

@@ -28,6 +28,7 @@ const UM_PER_M = 1e6;                  // m → µm (shaft deflection)
 const PA_PER_MPA = 1e6;                // Pa in a MPa (bolt stress)
 const M2_TO_CM2 = 1e4;                 // cm² per m² (brush area and current density)
 const MS_PER_S = 1e3;                  // ms per s (commutation time)
+const W_PER_KW = 1e3;                  // W per kW (Rule S table on the data page)
 const BRUSH_POLARITIES = 2;            // the arms split into + and − sets; each set carries the whole I_A
 const PLEX_NAMES = ['', 'simplex', 'duplex', 'triplex'];
 const PLEX_TRIPLEX = 3;                // m for a triplex winding
@@ -443,7 +444,7 @@ function awgWords(g, dp) {
 /** Controls for an open decision. */
 function controlsFor(no) {
   const t = state.trial;
-  const R = rangesFor(t.hp), k = Math.cbrt(t.hp / REFERENCE_HP);
+  const R = rangesFor(t.hp), k = ratingScale(t.hp);
   switch (no) {
     case DEC.POLES_GAP: return [
       radios('poles', 'Poles P', POLE_CHOICES.map(p => ({ value: p, label: p + ' poles' + (p === REFERENCE_DESIGN.P ? ' (reference)' : '') })), t.P, v => setTrial({ P: v })),
@@ -758,7 +759,7 @@ function decisionOne() {
     radios('vt', 'Terminal voltage V_T', vt, d.V_T, () => {}),
     el('p', { class: 'note' }, mt('Offered: ' + RATINGS_HP[0] + ' to ' + RATINGS_HP[RATINGS_HP.length - 1] + ' hp at ' + fx(d.V_T, 0) + ' V; base speed ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm. ' +
       RATING_HP_LIST.filter(h => !RATINGS_HP.includes(h)).join(' and ') + ' hp are named but not offered: no ' + fx(d.V_T, 0) + ' V catalog current was found (data gap). ' +
-      'A rating loads its starting design: the ' + REFERENCE_HP + ' hp reference motor scaled to the rating (every size × k = (hp/' + REFERENCE_HP + ')^{1/3}; at 25 hp a narrower, longer rotor to keep the overspeed surface speed within ' + LIMITS.rotorSpeedMax + ' m/s) and tuned with this model. Every later decision starts from it and its ranges scale with it (data page).')),
+      'A rating loads its starting design: the ' + REFERENCE_HP + ' hp reference motor scaled to the rating (every size × k, where k³ is the D²L the textbook output equation gives for the rating against ' + REFERENCE_HP + ' hp, with the gap flux density rising with output) and tuned with this model. Every later decision starts from it and its ranges scale with it (data page).')),
     changing && state.locked.size > 1 ? statusBox('warn', 'Locking a new rating replaces your design with its starting design and unlocks the other decisions. Undo last lock brings your design back.') : null,
     el('div', { class: 'step' }, el('h3', null, 'Targets'),
       kvList([['Rated output', hp + ' hp = ' + fx(d.P_rated_W, 0) + ' W'],
@@ -2208,7 +2209,7 @@ function renderDataPage() {
   const R = REFERENCE_DESIGN, ins = INSULATION_CLASSES[R.insulationClass];
   const ph = 'placeholder range (ruling 16 Dec 2026)';
   const J = ' (ruling ' + DATE_OF_RULING_J + ')';
-  const RG = rangesFor(hpNow()), k = Math.cbrt(hpNow() / REFERENCE_HP);
+  const RG = rangesFor(hpNow()), k = ratingScale(hpNow());
   const frames = NEMA_FRAMES.map(n => n + ' ' + fx(Number(n.slice(0, 2)) / NEMA_HEIGHT_DIVISOR, DP_SHOWN.inAlone) + ' in').join(', ');
   fill(page,
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: () => togglePage('data', false) }, 'Back to the design')),
@@ -2243,10 +2244,10 @@ function renderDataPage() {
       ['Frame density and price', fx(DENSITY_FRAME_SHAFT, 0) + ' kg/m³ and price ' + MATERIAL_PRICE.frame + ' for every frame material', 'placeholder (data gap: cast-iron and cast-steel density and price)'],
       ['Frame wall thickness', 'no minimum checked', 'data gap: a minimum-thickness or stiffness rule, or a ruling that none applies'],
       ['Ratings offered', RATINGS_HP.join(', ') + ' hp at 240 V, 1750 rpm; each with its Baldor catalog motor for comparison', 'catalog data read by Research, 17 Dec 2026 (research rev1, Tables 1 and 3)'],
-      ['Scaling for another rating', 'k = (hp/' + REFERENCE_HP + ')^{1/3}, from D²L in proportion to power at the reference’s loadings (output equation); this rating: k = ' + fx(k, DP_SHOWN.factor) +
-        '. Held sizes × k: core bore, pole height, shoe, coil height, commutator bore, frame and shaft end allowances, the axial layout and the brush height. × hp/' + REFERENCE_HP + ': belt pull, bearing load, stray-load reference current. × k³: housing allowance', 'rule assumed in v0.7.3, not from a source'],
+      ['Scaling for another rating (Rule S)', 'k³ = D²L / D²L at ' + REFERENCE_HP + ' hp = [P / P_{' + REFERENCE_HP + '}] × [B_{g,' + REFERENCE_HP + '} / B_{g}], from the output equation D²L = P / (π² ψ B_{g} ac n/60) with n, ψ and ac held; P = ' + REFERENCE_DESIGN.V_T + ' V × catalog I_{A}; B_{g} by output from the textbook table (' + RULE_S_BG_LINES.map(r => fx(r[0] / W_PER_KW, 0) + ' kW ' + fx(ruleSGapDensity(r[0]), DP_SHOWN.factor) + ' T').join(', ') + '; held at the 5 kW value below it, so 3 and 5 hp use the same B_{g}). This rating: P = ' + fx(REFERENCE_DESIGN.V_T * catalogRating({ P_rated_W: hpNow() * W_PER_HP }).I_A, 0) + ' W, B_{g} = ' + fx(ruleSGapDensity(REFERENCE_DESIGN.V_T * catalogRating({ P_rated_W: hpNow() * W_PER_HP }).I_A), DP_SHOWN.factor) + ' T, k = ' + fx(k, DP_SHOWN.factor) +
+        '. Held sizes × k: core bore, pole height, shoe, coil height, commutator bore, frame and shaft end allowances, the axial layout and the brush height. × hp/' + REFERENCE_HP + ': belt pull, bearing load, stray-load reference current. × k³: housing allowance', 'Rule S adopted by Doug, 18 Dec 2026: Still 1921 p. 74; Still and Siskind 1954 pp. 9–11, 154; Gray 1913 p. 114 (research “scaling rule” rev0_r1). B_{g} below 5 kW held at the first entry (Research’s choice, not the source’s); the loads × hp/' + REFERENCE_HP + ' and housing × k³ remain assumed'],
       ['Choice ranges for another rating', 'the 5 hp ranges with every length × k (snapped to its step); armature wire shifted by 3 gauges per doubling of current, field wire by 3 gauges per doubling of k (the mean turn); poles, slots, u, turns, N_{F} and the gap unchanged', 'placeholder ranges (v0.7.3)'],
-      ['Starting design for another rating', 'the reference motor scaled by k; where that rotor would pass the ' + LIMITS.rotorSpeedMax + ' m/s surface-speed gate at ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed (of the ratings offered, only 25 hp), D is cut to the largest that passes and L raised to keep D²L; then the gap, turns per coil, armature wire, field wire and N_{F} chosen with this model: no red check, fewest amber checks, speed nearest ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm (tests/starting_points.js)', 'rule assumed in v0.7.3, rotor cap added in v0.7.4; a starting point, not an optimum'],
+      ['Starting design for another rating', 'the reference motor scaled by k (Rule S); where that rotor would pass the ' + LIMITS.rotorSpeedMax + ' m/s surface-speed gate at ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed, D is cut to the largest that passes and L raised to keep D²L; the bearing bore snapped down if it would leave no shaft shoulder; then the gap, turns per coil, armature wire, field wire and N_{F} chosen with this model, and the gap, slot width, slot depth and N_{F} polished one step at a time: no red check, fewest amber checks, speed nearest ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm (tests/starting_points.js)', 'scaled by Rule S (v0.7.5); the search rule and rotor cap are assumed (v0.7.3, v0.7.4); a starting point, not an optimum'],
       ['Fan for another rating', 'held at the ' + REFERENCE_HP + ' hp reference (Q ' + REFERENCE_DESIGN.Q_fan + ' m³/s); the fan does not change the cooling in this model', 'fan locked (ruling 17 Dec 2026); a larger motor would have a larger fan'],
       ['Pole bolts offered', BOLT_COUNTS.join(' or ') + ' per pole, ' + BOLT_SIZES.join(', ') + ' (stress areas ISO 898-1)', 'placeholder choices (v0.7.0 proposal)'],
       ['Frame length', 'core length L + ' + mmIn(FRAME_END_ALLOW_M, 0) + ' × k' + ' (the reference motor\u2019s ' + mmIn(REFERENCE_DESIGN.L_fr, 0) + ' − ' + mmIn(REFERENCE_DESIGN.L, 0) + ')', 'rule assumed in v0.5.0, not in the design reference'],

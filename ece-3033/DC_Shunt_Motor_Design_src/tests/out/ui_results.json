@@ -362,7 +362,7 @@
  {
   "name": "25 hp: starting design runs within 3 % of 1750 rpm and passes the overspeed surface-speed gate, Baldor D2025P shown, no red, results titled 25 hp",
   "ok": true,
-  "detail": "1750 rpm"
+  "detail": "1748 rpm"
  },
  {
   "name": "25 hp locked: decision 2 next, 1 of 14 locked",
@@ -372,7 +372,7 @@
  {
   "name": "25 hp: rotor diameter range scales with the rating",
   "ok": true,
-  "detail": "222–325 mm"
+  "detail": "208–305 mm"
  },
  {
   "name": "25 hp: fit band says every part fits",
@@ -387,7 +387,7 @@
  {
   "name": "3 hp: starting design runs within 3 % of 1750 rpm, Baldor CD2003P-2 shown, locks reset to 1 of 14",
   "ok": true,
-  "detail": "1764 rpm"
+  "detail": "1749 rpm"
  },
  {
   "name": "zoom125 title",
