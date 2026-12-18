@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+ const errs=[]; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
+ await p.goto('file://' + process.argv[2]); await p.waitForTimeout(1200);
+ await p.click('text=▶ Start'); await p.waitForTimeout(300); await p.keyboard.press('Space');
+ const r = await p.locator('[role="slider"][aria-label="Seek, seconds"]').boundingBox();
+ await p.mouse.click(r.x + r.width - 2, r.y + r.height / 2); await p.waitForTimeout(500);
+ await p.click('button:has-text("Show solution")'); await p.waitForTimeout(400);
+ console.log((await p.innerText('body')).split('\n').filter(l => /i₁ =|i₂\(t\) =/.test(l)).join(' || '));
+ await p.screenshot({ path: '/tmp/claude-0/shots/new_yt.png' }); console.log('errors', JSON.stringify(errs)); await b.close(); })();
