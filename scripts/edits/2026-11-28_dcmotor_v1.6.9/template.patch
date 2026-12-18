@@ -1,0 +1,335 @@
+--- a/template.html
++++ b/template.html
+@@ -2,8 +2,8 @@
+ <html lang="en"><head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-<meta name="version" content="v1.6.8">
+-<title>DC Motor Simulation v1.6.8</title>
++<meta name="version" content="v1.6.9">
++<title>DC Motor Simulation v1.6.9</title>
+ <style>/* vietnamese */
+ @font-face {
+   font-family: 'Archivo';
+@@ -875,7 +875,7 @@
+ 
+ 
+ <div class="topnav">
+-    <div class="topnav-brand"><span class="tn-dot"></span>DC Motor Simulation <span class="tn-ver">v1.6.8</span></div>
++    <div class="topnav-brand"><span class="tn-dot"></span>DC Motor Simulation <span class="tn-ver">v1.6.9</span></div>
+     <div class="topnav-right">
+         <div class="topnav-tabs" id="pageTabs">
+             <button class="active" data-page="tutorialPage">Tutorial</button>
+@@ -1233,7 +1233,7 @@
+ <script>
+ (function () {
+ /* ============================================================
+-   DC MOTOR SIMULATION v1.6.8 — power flow and performance
++   DC MOTOR SIMULATION v1.6.9 — power flow and performance
+    (the whole script runs inside one function scope: no application globals on window)
+    TABLE OF CONTENTS
+    1. Constants (model, solver, bounds, display)
+@@ -1293,7 +1293,7 @@
+ const SWEEP_REL_EPS = 1e-4, IDX_REL_EPS = 1e-6;   // relative margins when splitting a sweep at the current limit
+ const RISING_PROBE = 0.01;                     // ±1 % I_A probe for the sign of dn/dτ at the operating point
+ const GOLDEN = 0.6180339887, GOLDEN_ITER = 40;   // golden-section refinement of the pull-out torque (ratio, steps)
+-const PULLOUT_REL = 1e-3;                      // a running-point shaft torque more than 0.1 % above the locked-rotor one is named as the pull-out torque
++const PULLOUT_REL = 1e-3;                      // a running-point shaft torque more than 0.1 % above the locked-rotor one is named as the maximum shaft torque
+ const FIELD_LOSS_FRAC = 0.10;                  // R_F at 1/0.10 = 10× design or more: "field nearly open"; I_F below 10 % of rated with the field intact: "weak field"
+ const LR_LEVEL_FRAC = 0.9;                     // I_A at 90 % of the locked-rotor current or more is called "locked-rotor-level" (PPR-DCM-029)
+ const SWEEP_N_LIMIT = 160, SWEEP_N_EXT = 70, SWEEP_N_STALL = 90;   // sweep samples: to the current limit, to the operating point, to stall
+@@ -1384,6 +1384,12 @@
+ const SANKEY_FIT_ITER = 4;                     // passes that grow the power-flow label area until the labels fit it
+ const SANKEY_TRUNK_MIN = 40;                   // px, least height of the power-flow trunk
+ const SANKEY_BOTTOM_PAD = 12, SANKEY_FIT_SLACK = 4, SANKEY_EDGE = 2;   // px × scale: margin under the labels, label-height slack, label clearance from the canvas edge
++const SANKEY_LABEL_PAD = 4;                    // px × scale: clearance added to each side of a power-flow label
++const SANKEY_ROW_GAP = 10;                     // px × scale: gap between two rows of power-flow labels
++const SANKEY_LABEL_TOP = 8;                    // px × scale: a label's box starts this far above its row line
++const SANKEY_LABEL_H0 = 96;                    // px × scale: first guess of the power-flow label-area height
++const SCHEM_LABEL_GAP = 4;                     // px × scale: least gap between the I_L and I_F schematic labels (VIS-DCM-029)
++const TWO_STATE_REL = 1e-3;                    // relative τ_load difference treated as the same load torque (PPR-DCM-034)
+ const SANKEY_LEADER_GAP = 8, SANKEY_LEADER_ALPHA = 0.6;   // px × scale above a moved label where its leader line ends; leader opacity
+ const MAG_NOTE_PX = 9.5, MAG_NOTE_WT = 600;    // magnetization-view note size (px × scale) and weight
+ const MAG_RATED_GAP = 7, MAG_RATED_RISE = 11;  // px × scale: "rated" label offset beside and above its marker
+@@ -1420,9 +1426,11 @@
+     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+     document.getElementById(id).classList.add('active');
+     document.querySelectorAll('#pageTabs button').forEach(b => { const on = b.dataset.page === id; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+-    if (id === 'perfPage' && perfStale) updatePerf();
+-    if (id === 'simPage' || id === 'perfPage') requestResize();
+-    markDirty();
++    // a page with canvases is drawn once, by the resize, after its canvases have their new size (CQ-DCM-033)
++    const canvases = id === 'simPage' || id === 'perfPage';
++    if (canvases) requestResize(true);
++    if (id === 'perfPage' && perfStale) updatePerf();   // rebuilds the data; its draw is left to the pending resize
++    if (!canvases) markDirty();
+ }
+ /* Open or close the Tweaks panel: a same-document DOM event (no cross-window messaging) */
+ function toggleTweaks() { document.dispatchEvent(new CustomEvent(TWEAKS_TOGGLE_EVENT)); }
+@@ -1508,7 +1516,7 @@
+     if (rescale) { root.fontSize = (UI_FONT_PX * t.uiScale / PCT).toFixed(2) + 'px'; lastUiScale = t.uiScale; }
+     if (typeof t.flow === 'number') CFG.flow = t.flow / PCT;
+     if (typeof t.showFlowParticles === 'boolean') CFG.showFlowParticles = t.showFlowParticles;
+-    if (rescale) requestResize();
++    if (rescale) requestResize(true);
+     else if (redraw) { markDirty(); if (el('perfPage') && el('perfPage').classList.contains('active')) requestPerfDraw(); }
+ }
+ document.addEventListener(TWEAKS_APPLY_EVENT, (e) => applyTweaks(e.detail));   // values from the Tweaks panel
+@@ -2537,20 +2545,30 @@
+ /* Canvas element and its 2-D context */
+ function setupCanvas(id) { const c = el(id); return { c, x: c.getContext('2d') }; }
+ let resizeQueued = false;
+-/* Coalesce resize requests (window, page switch, Tweaks) into one resize on the next frame */
+-function requestResize() { if (resizeQueued) return; resizeQueued = true; requestAnimationFrame(() => { resizeQueued = false; resizeAll(); }); }
+-/* Size every visible canvas to its box at the device pixel ratio, then redraw once */
++let resizeDraw = false;                // the next resize redraws even if no canvas changed size (page switch, UI scale)
++/* Coalesce resize requests (window, canvas size change, page switch, Tweaks) into one resize on the next frame;
++   draw === true asks for a redraw even when no canvas size changes (an Event argument does not) */
++function requestResize(draw) {
++    if (draw === true) resizeDraw = true;
++    if (resizeQueued) return;
++    resizeQueued = true; requestAnimationFrame(() => { resizeQueued = false; resizeAll(); });
++}
++/* Size every visible canvas to its box at the device pixel ratio; redraw once if a size changed or a redraw was asked */
+ function resizeAll() {
+     const dpr = devicePixelRatio || 1;
+     const all = Object.values(cv).concat(Object.values(PCV));
++    let changed = false;
+     for (const o of all) {
+         const { c, x } = o;
+         const r = c.getBoundingClientRect();
+         if (r.width === 0) continue;
++        if (o.w === r.width && o.h === r.height && o.dpr === dpr) continue;   // backing store already matches its box
+         c.width = r.width * dpr; c.height = r.height * dpr;
+         x.setTransform(dpr, 0, 0, dpr, 0, 0);
+-        o.w = r.width; o.h = r.height;
++        o.w = r.width; o.h = r.height; o.dpr = dpr; changed = true;
+     }
++    if (!changed && !resizeDraw) return;
++    resizeDraw = false;
+     if (el('perfPage') && el('perfPage').classList.contains('active')) drawPerfCharts();
+     markDirty();
+ }
+@@ -2695,7 +2713,7 @@
+     const seg = (f0, f1, col, label, above) => {
+         if (f1 - f0 <= 1e-9) return;
+         x.fillStyle = col; x.fillRect(px(f0), yb - bh / 2, px(f1) - px(f0), bh);
+-        T(label, (px(f0) + px(f1)) / 2, yb - (above ? 12 : -13) * s, col, 'center', 700, Math.round(9.5 * s));
++        T(label, (px(f0) + px(f1)) / 2, yb - (above ? 12 : -13) * s, col, 'center', 700, Math.round(MAG_NOTE_PX * s));
+     };
+     const Fsh = mt === 'series' ? 0 : OP.Ish;
+     if (mt !== 'series') seg(0, Fsh, COL.fieldcu, 'I_F', true);
+@@ -2710,7 +2728,7 @@
+     // armature-reaction drop
+     if (!OP.runaway && Psi0 - OP.Psi > AR_DROP_SHOW * Mm.Psi_sat) {
+         x.strokeStyle = COL.tq; x.lineWidth = 1.6; x.beginPath(); x.moveTo(px(Fop) + 10 * s, py(Psi0)); x.lineTo(px(Fop) + 10 * s, py(OP.Psi)); x.stroke();
+-        T('armature reaction', px(Fop) + 14 * s, (py(Psi0) + py(OP.Psi)) / 2, COL.tq, 'left', 600, Math.round(9.5 * s));
++        T('armature reaction', px(Fop) + 14 * s, (py(Psi0) + py(OP.Psi)) / 2, COL.tq, 'left', 600, Math.round(MAG_NOTE_PX * s));
+     }
+     {   // "rated" beside its marker, on the side the knee line does not cross (VIS-DCM-011)
+         const rs = Math.round(MAG_NOTE_PX * s), rw = richW(x, 'rated', rs, MAG_NOTE_WT), xr = px(M.If_r), xk = px(Mm.Iknee), gap = MAG_RATED_GAP * s;
+@@ -2804,6 +2822,7 @@
+     if (hasSh) cuParts.push(['P_F', r.Psh, COL.fieldcu]);
+     if (hasSe) cuParts.push(['P_S', r.Pse, COL.series]);
+     const AF = "'Archivo', sans-serif";
++    const Prot = r.Pcore + Pmech, rotLbl = 'P_rot = P_core + P_mech = ' + W(Prot) + ' · ' + pct(Prot);   // P_rot bracket label
+     /* One layout pass for a given label-area height: band thicknesses (true scale, floor minT),
+        branch positions pushed right so no branch overlaps the previous one or the P_conv line,
+        then labels placed on the first row where they collide with nothing. */
+@@ -2832,7 +2851,9 @@
+         const yDrop = yTop + Hin + dropLen;
+         const bc = L[2], bm = L[3];
+         const br = { x0: bc.xd - 34 * s, x1: bm.xd + 34 * s };
+-        const placed = [{ x0: br.x0, x1: br.x1, y0: -10 * s, y1: 14 * s }];
++        // the reserved box covers the P_rot label too, which can be wider than its bracket (VIS-DCM-028: Brush losses overprinted)
++        const rotHalf = richW(x, rotLbl, fsf, 700) / 2 + SANKEY_LABEL_PAD * s, brMid = (br.x0 + br.x1) / 2;
++        const placed = [{ x0: Math.min(br.x0, brMid - rotHalf), x1: Math.max(br.x1, brMid + rotHalf), y0: -10 * s, y1: 14 * s }];
+         let need = 40 * s;
+         for (const b of L) {
+             const lines = b.key === 'cu' ? 4 : 3, hgt = (lines === 4 ? 50 : 38) * s;
+@@ -2841,20 +2862,20 @@
+             // sideways pass (only when the stacked labels would not fit the canvas): on each row, try the label centred on
+             // its arrow, then shifted sideways inside the canvas, before moving it down a row (stall: core, mechanical
+             // and stray all near 0 W), so every label stays inside the canvas (VIS-DCM-028)
+-            const half = wl / 2 + 4 * s, shifts = [0];
++            const half = wl / 2 + SANKEY_LABEL_PAD * s, shifts = [0];
+             if (sideways) for (let k = 1; k <= SANKEY_SHIFTS; k++) shifts.push(k * half * SANKEY_SHIFT_STEP, -k * half * SANKEY_SHIFT_STEP);
+             const fit = (cx) => Math.min(w - half - SANKEY_EDGE * s, Math.max(half + SANKEY_EDGE * s, cx));
+             let row = 0, cx = fit(b.xd);
+             for (let tries = 0; tries < 6; tries++) {
+-                const y0 = row - 8 * s, y1 = row + hgt;
++                const y0 = row - SANKEY_LABEL_TOP * s, y1 = row + hgt;
+                 const free = shifts.map(d => fit(b.xd + d)).find(c => !placed.some(q => rectsOverlap({ x0: c - half, x1: c + half, y0, y1 }, q)));
+                 if (free != null) { cx = free; break; }
+                 const hit = placed.find(q => rectsOverlap({ x0: fit(b.xd) - half, x1: fit(b.xd) + half, y0, y1 }, q)) || placed.find(q => q.y1 > row);
+-                row = hit ? hit.y1 + 10 * s : row + hgt + 10 * s;
++                row = hit ? hit.y1 + SANKEY_ROW_GAP * s : row + hgt + SANKEY_ROW_GAP * s;
+                 cx = fit(b.xd);
+             }
+             b.row = row; b.lw = wl; b.lx = cx;
+-            placed.push({ x0: cx - half, x1: cx + half, y0: row - 8 * s, y1: row + hgt });
++            placed.push({ x0: cx - half, x1: cx + half, y0: row - SANKEY_LABEL_TOP * s, y1: row + hgt });
+             need = Math.max(need, row + hgt + 18 * s);
+         }
+         return { Hin, k, L, xDev, yDrop, need, br };
+@@ -2862,7 +2883,7 @@
+     // the band widths (and so the label rows) depend on the label height given: grow it until the labels fit it;
+     // if they cannot fit above the trunk's 40 px floor, place them sideways as well (VIS-DCM-028)
+     const labelRoom = h - yTop - dropLen - SANKEY_TRUNK_MIN - SANKEY_BOTTOM_PAD * s;   // label height at which the trunk reaches its floor
+-    let labelH = 96 * s, Lay = null;
++    let labelH = SANKEY_LABEL_H0 * s, Lay = null;
+     for (const sideways of [false, true]) {
+         for (let i = 0; i < SANKEY_FIT_ITER; i++) {
+             Lay = layout(Math.min(labelH, labelRoom), sideways);
+@@ -2870,7 +2891,7 @@
+             labelH = Lay.need;
+         }
+         if (Lay.need <= labelRoom + SANKEY_FIT_SLACK * s) break;
+-        labelH = 96 * s;
++        labelH = SANKEY_LABEL_H0 * s;
+     }
+     const { Hin, L, yDrop } = Lay;
+     const xDev = Lay.xDev;
+@@ -2931,8 +2952,7 @@
+         const x0 = Lay.br.x0, x1 = Lay.br.x1, yB = yDrop + 6 * s;
+         x.strokeStyle = TH.ink2; x.lineWidth = 1.3;
+         x.beginPath(); x.moveTo(x0, yB - 5 * s); x.lineTo(x0, yB); x.lineTo(x1, yB); x.lineTo(x1, yB - 5 * s); x.stroke();
+-        const Prot = r.Pcore + Pmech;
+-        const lbl = 'P_rot = P_core + P_mech = ' + W(Prot) + ' · ' + pct(Prot);
++        const lbl = rotLbl;
+         const lw = richW(x, lbl, fsf, 700); x.fillStyle = TH.fill; x.fillRect((x0 + x1) / 2 - lw / 2 - 4, yB + 3 * s, lw + 8, 14 * s);
+         T(lbl, (x0 + x1) / 2, yB + 10 * s, TH.ink, 'center', 700, fsf);
+     }
+@@ -2963,8 +2983,10 @@
+         T(W(r.Pout), ox, yMid - 7 * s, COL.out, 'right', 800, Math.round(13 * s));
+         T('η = ' + r.eta.toFixed(1) + '%', ox, yMid + 9 * s, TH.ink2, 'right', 700, fsm);
+     } else T(W(r.Pout) + ' · η = ' + r.eta.toFixed(1) + '%', ox, yTop - 28 * s, COL.out, 'right', 700, fsm);
+-    // at no load the developed power only covers the rotational and stray losses
+-    if (r.Pin > 1 && r.Pout < 0.005 * r.Pin) T('No load: P_{conv} = P_{rot} + P_{stray}, so P_{out} = 0 and η = 0', 10 * s, h - 10 * s, TH.mut, 'left', 600, fsf);
++    // at no load (τ_load = 0) the developed power only covers the rotational and stray losses; at standstill
++    // (ω = 0) P_out = 0 because the rotor does not turn, not because the motor is unloaded (PPR-DCM-030, DEFECT-DCM-024)
++    if (r.stalled || r.rpm === 0) { if (r.Pin > 1) T('At standstill ω_{m} = 0, so P_{conv} = E_{A}I_{A} = 0 and P_{out} = 0', 10 * s, h - 10 * s, TH.mut, 'left', 600, fsf); }
++    else if (r.Pin > 1 && r.Tload === 0 && r.Pout < 0.005 * r.Pin) T('No load: P_{conv} = P_{rot} + P_{stray}, so P_{out} = 0 and η = 0', 10 * s, h - 10 * s, TH.mut, 'left', 600, fsf);
+     return out;
+ }
+ 
+@@ -2990,8 +3012,11 @@
+     const q = (s) => OP.runaway ? '—' : s;          // runaway: no operating-point values (PPR-DCM-002)
+     /* text with subscripts: 'R_F' → R + subscript f */
+     const T = textWriter(x, fs);
++    /* schematic label (rich text) at (tx, ty) */
+     function txt(str, tx, ty, color, align = 'left', size = fs, weight = 700) { return T(str, tx, ty, color, align, weight, size); }
++    /* straight wire from (x0, y0) to (x1, y1) */
+     function line(x0, y0, x1, y1, col = WIRE, lw = LW) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); }
++    /* junction dot at (px, py) */
+     function dot(px, py) { x.fillStyle = WIRE; x.beginPath(); x.arc(px, py, 3.2 * s, 0, TWO_PI); x.fill(); }
+     function zigV(xc, y0, y1, col) {             // vertical resistor
+         const n = 6, a = 6 * s, L = y1 - y0;
+@@ -3017,6 +3042,7 @@
+         for (let i = 0; i < n; i++) x.arc(x0 + r * (2 * i + 1), yc, r, Math.PI, 0, false);
+         x.stroke();
+     }
++    /* filled arrowhead with its tip at (px, py), pointing along ang (rad) */
+     function arrowHead(px, py, ang, col, size = 7 * s) {
+         x.fillStyle = col; x.beginPath();
+         x.moveTo(px, py);
+@@ -3058,9 +3084,11 @@
+     } else line(xS, yT, xEnd, yT);
+     line(xS, yB, xEnd, yB);
+ 
+-    // line current
++    // line current; it moves down a line when it would run into the I_F label (three-digit I_L, VIS-DCM-029)
+     currentArrow(xS + 22 * s, yT, 'right', COL.in);
+-    txt('I_L ' + q(OP.IL.toFixed(1) + ' A'), xS + 8 * s, yT + 15 * s, COL.in, 'left', fsv);
++    const ilTxt = 'I_L ' + q(OP.IL.toFixed(1) + ' A'), ifTxt = hasShunt ? 'I_F ' + q(OP.Ish.toFixed(2) + ' A') : '';
++    const ilClash = hasShunt && xS + 8 * s + richW(x, ilTxt, fsv) + SCHEM_LABEL_GAP * s > xF - 9 * s - richW(x, ifTxt, fsv);
++    txt(ilTxt, xS + 8 * s, yT + 15 * s + (ilClash ? fsv + SCHEM_LABEL_GAP * s : 0), COL.in, 'left', fsv);
+ 
+     // ── vertical branch layout helper: places elements evenly between y0 and y1
+     function branch(xc, y0, y1, elems) {
+@@ -3092,7 +3120,7 @@
+             } }
+         ]);
+         currentArrow(xF, yT + 14 * s, 'down', COL.fieldcu);
+-        txt('I_F ' + q(OP.Ish.toFixed(2) + ' A'), xF - 9 * s, yT + 14 * s, COL.fieldcu, 'right', fsv);
++        txt(ifTxt, xF - 9 * s, yT + 14 * s, COL.fieldcu, 'right', fsv);
+     }
+ 
+     // ── armature branch: [R_S + L_S] → R_A → brushes/armature
+@@ -3536,7 +3564,7 @@
+     if (famNote) note.push(note.length ? ' ' : '', B('Family:'), ' ' + famNote);
+     el('pRunaway').style.display = note.length ? '' : 'none';
+     setKids(el('pRunaway'), note);
+-    if (el('perfPage').classList.contains('active')) drawPerfCharts();
++    if (el('perfPage').classList.contains('active') && !resizeQueued) drawPerfCharts();   // a pending resize draws instead (CQ-DCM-033)
+ }
+ /* Classic comparison figures for one connection:
+    no-load and full-load (rated-torque) speed, speed regulation SR = (n_nl − n_fl)/n_fl,
+@@ -3588,26 +3616,32 @@
+     }
+     const c = r.clampedFrom;
+     if (c && c.why === 'aboveCap') {
+-        const what = c.kind === 'speed' ? `the requested ${askedText(c)} is above ${limit}` : `the requested ${askedText(c)} would run the motor above ${limit}`;
++        const capRpm = `${fmtN(RUNAWAY_SPEED_X * S.nr, DISP_SIG)} rpm`;
++        const what = c.kind === 'speed' ? `the requested ${askedText(c)} is above ${capRpm}` : `the requested ${askedText(c)} would run the motor above ${capRpm}`;
++        // cause, request and limit in fewer words (VIS-DCM-030); the refusal is the model's, not physics' (PPR-DCM-031)
+         const ar = !c.ar ? '' : c.kind === 'speed'
+-            ? ' Armature reaction is the cause: only its flux weakening at heavy current makes this speed reachable, where the motor races (demagnetization runaway; the protection must trip).'
+-            : ' Armature reaction is the cause: at this current it weakens the flux so far that the motor races (demagnetization runaway; the protection must trip).';
++            ? ' Cause: armature reaction; only its flux weakening at heavy current reaches this speed, where the motor races (demagnetization runaway; the protection must trip).'
++            : ' Cause: armature reaction weakens the flux until the motor races (demagnetization runaway; the protection must trip).';
+         const gen = c.gen && !c.ar ? ' It is also above every motoring speed: the shaft would have to be driven (generator action).' : '';
+-        return [B('Above the speed limit:'), ` ${what}, the model's limit, so there is no operating point.${ar}${gen} ${shownText(shown)}`];
++        return [B('Above the speed limit:'), ` ${what}: there is no operating point within the model's ${RUNAWAY_SPEED_X}× rated-speed limit.${ar}${gen} ${shownText(shown)}`];
+     }
+     if (c && c.why !== 'aboveLr') {
+         const a = c.at;
+         const why = c.why === 'aboveNl' ? `${askedText(c)} is above every motoring speed: the shaft would have to be driven (generator action).`
+             : c.why === 'belowIa0' ? `${askedText(c)} is below the no-load current; less current cannot turn the unloaded motor.`
+             : !a ? `no armature current gives ${askedText(c)} with a positive shaft torque, so it is not a motoring point.`
+-            : c.kind === 'speed' ? `at ${askedText(c)} the armature current would be I_A = ${fmtN(a.Ia, DISP_SIG)} A, where the losses (${fmtN(a.Tloss, DISP_SIG)} N·m) exceed the developed torque (${fmtN(a.Tem, DISP_SIG)} N·m), so it is not a motoring point.`
+-            : `at ${askedText(c)} the motor would run at n = ${fmtN(a.rpm, DISP_SIG)} rpm, where the losses (${fmtN(a.Tloss, DISP_SIG)} N·m) exceed the developed torque (${fmtN(a.Tem, DISP_SIG)} N·m), so it is not a motoring point.`;
++            : c.kind === 'speed' ? `at ${askedText(c)} the armature current would be I_A = ${fmtN(a.Ia, DISP_SIG)} A, where the loss torque (${fmtN(a.Tloss, DISP_SIG)} N·m) exceeds the developed torque (${fmtN(a.Tem, DISP_SIG)} N·m), so it is not a motoring point.`
++            : `at ${askedText(c)} the motor would run at n = ${fmtN(a.rpm, DISP_SIG)} rpm, where the loss torque (${fmtN(a.Tloss, DISP_SIG)} N·m) exceeds the developed torque (${fmtN(a.Tem, DISP_SIG)} N·m), so it is not a motoring point.`;
+         return [B('Outside the motor region:'), ` ${why} ${shownText(shown)}`];
+     }
+     if (shown === r || !r.stalled) return null;
+     const ask = r.specFrom ? askedText(r.specFrom) : null;
+     const cause = (c && c.why === 'aboveLr') ? `the requested ${askedText(c)} exceeds the locked-rotor current ${fmtN(c.limit, DISP_SIG)} A, so the Performance tab shows the locked-rotor point.`
+         : `the requested ${ask} is the locked-rotor point (standstill), shown on the Performance tab.`;
++    // same load torque, two steady states: standstill (Performance) and the running point this tab shows (PPR-DCM-034)
++    const sameT = v => Math.abs(shown.Tload - v) <= TWO_STATE_REL * Math.max(1, Math.abs(v));
++    if (!shown.stalled && !shown.runaway && shown.Tload > 0 && (sameT(r.Tload) || sameT(r.Tshaft)))
++        return [B('Stalled request:'), ` ${cause} At τ_load = ${fmtN(shown.Tload, DISP_SIG)} N·m this motor has two steady states: standstill (Performance tab) and the running point this tab shows, n = ${fmtN(shown.rpm, DISP_SIG)} rpm, I_A = ${fmtN(shown.Ia, DISP_SIG)} A.`];
+     return [B('Stalled request:'), ` ${cause} ${shownText(shown)}`];
+ }
+ /* Plain-words statements about an operating point outside normal, steady motoring (shared by both tabs) */
+@@ -3622,7 +3656,7 @@
+         const cause = (c && c.why === 'aboveLr') ? `the requested ${askedText(c)} exceeds the locked-rotor current, so the locked-rotor point is shown`
+             : (sp && sp.kind === 'speed') ? `the requested ${askedText(sp)} is standstill, the locked-rotor point`
+             : sp ? `the requested ${askedText(sp)} is the locked-rotor current`
+-            : (po && r.Tload > po.Tshaft) ? `the load torque ${fmtN(r.Tload, DISP_SIG)} N·m exceeds the pull-out torque ${fmtN(po.Tshaft, DISP_SIG)} N·m (the largest shaft torque this motor develops, at n = ${fmtN(po.rpm, DISP_SIG)} rpm; ${fmtN(r.Tshaft, DISP_SIG)} N·m at locked rotor), so the motor stands still`
++            : (po && r.Tload > po.Tshaft) ? `the load torque ${fmtN(r.Tload, DISP_SIG)} N·m exceeds the maximum shaft torque ${fmtN(po.Tshaft, DISP_SIG)} N·m (the largest shaft torque this motor develops, at n = ${fmtN(po.rpm, DISP_SIG)} rpm; ${fmtN(r.Tshaft, DISP_SIG)} N·m at locked rotor), so the motor stands still`
+             : (r.Tload > 0 && r.Tload > r.Tshaft) ? `the load torque ${fmtN(r.Tload, DISP_SIG)} N·m exceeds the locked-rotor shaft torque ${fmtN(r.Tshaft, DISP_SIG)} N·m, so the motor stands still`
+             : (r.Tem <= r.Tloss) ? `the developed torque at standstill ${fmtN(r.Tem, DISP_SIG)} N·m does not overcome the static friction ${fmtN(r.Tloss, DISP_SIG)} N·m, so the motor stands still`
+             : 'the motor stands still';
+@@ -4047,7 +4081,7 @@
+    chevrons move every frame, and not at all while the flow is paused (CQ-DCM-004, -018) */
+ function frame(now) {
+     const dt = Math.min(DT_MAX, (now - last) / MS_PER_S); last = now;
+-    if (el('simPage').classList.contains('active')) {
++    if (el('simPage').classList.contains('active') && !resizeQueued) {   // a pending resize redraws first (CQ-DCM-033)
+         const animate = CFG.showFlowParticles && !flowPaused && CFG.flow > 0;
+         if (dirty) { drawMag(); drawSchematic(); drawPlot(); } else if (plotDirty) drawPlot();
+         if (dirty || animate) drawSankey(dt, dirty);
+@@ -4068,6 +4102,10 @@
+     wire();
+     recompute();
+     resizeAll();
++    // a canvas whose box changes without a window resize (a statement box appearing, a reflow) gets a fresh
++    // backing store at once, so no canvas is drawn stretched (DEFECT-DCM-025)
++    const ro = new ResizeObserver(() => requestResize());
++    for (const o of Object.values(cv).concat(Object.values(PCV))) ro.observe(o.c);
+     requestAnimationFrame(frame);
+ });
+ window.addEventListener('resize', requestResize);
