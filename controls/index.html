@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-LrIWeymbOf7kkbtAtt5qoe4/1eJy7Nj4O+fAt5o9Dk8='; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controls — Tools</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <style>
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f9; color: #1a1a1a; min-height: 100vh; padding: 2rem;
+      display: flex; justify-content: center; align-items: flex-start;
+    }
+    .container {
+      background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      padding: 2.5rem 3rem; max-width: 640px; width: 100%;
+    }
+    h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.35rem; color: #111; }
+    .subtitle { font-size: 0.95rem; color: #555; margin-bottom: 1.75rem; }
+    .back { display: inline-block; margin-bottom: 1.25rem; color: #1d4ed8; font-size: 0.95rem; }
+    ul { list-style: none; }
+    li { margin-bottom: 0.75rem; }
+    a.card {
+      display: block; padding: 1rem 1.25rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      text-decoration: none; color: #1e293b; font-weight: 600;
+    }
+    a.card:hover, a.card:focus-visible { background: #eff6ff; border-color: #93c5fd; }
+    a:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    .blurb { display: block; font-size: 0.9rem; color: #475569; font-weight: 400; margin-top: 0.35rem; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back" href="../">&larr; Course Index</a>
+    <h1>Controls</h1>
+    <p class="subtitle">Tools for the Controls course</p>
+    <ul>
+      <li>
+        <a class="card" href="PID_Feedback_Control_Simulator_v1.0.0.html">
+          PID Feedback Control Simulator
+          <span class="blurb">A P, PI or PID controller (filtered derivative) in a unity-feedback loop with a first- or second-order plant. Step input (magnitude, delay) or sinusoid (amplitude, frequency, phase delay). Live block diagram, plots of r(t), y(t), u(t) and e(t), step metrics, closed-loop poles, and a light view with an optional dark view. v1.0.0.</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</body>
+</html>

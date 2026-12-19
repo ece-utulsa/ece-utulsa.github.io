@@ -1,0 +1,452 @@
+[
+ {
+  "id": "V1",
+  "name": "First order, P, step: defaults",
+  "pass": true,
+  "detail": "max error 2.55e-15"
+ },
+ {
+  "id": "V1",
+  "name": "First order, P, step: Kp = 0.5",
+  "pass": true,
+  "detail": "max error 1.78e-15"
+ },
+ {
+  "id": "V1",
+  "name": "First order, P, step: Kp = 10",
+  "pass": true,
+  "detail": "max error 6.62e-14"
+ },
+ {
+  "id": "V1",
+  "name": "First order, P, step: τ = 0.1 s",
+  "pass": true,
+  "detail": "max error 2.66e-12"
+ },
+ {
+  "id": "V1",
+  "name": "First order, P, step: τ = 5 s",
+  "pass": true,
+  "detail": "max error 6.44e-15"
+ },
+ {
+  "id": "V2",
+  "name": "Second order, P, step, ζc = 0.2",
+  "pass": true,
+  "detail": "max error 8.88e-15"
+ },
+ {
+  "id": "V2",
+  "name": "Peak overshoot ζc = 0.2 (closed form 52.662 %)",
+  "pass": true,
+  "detail": "readout 52.6621 %"
+ },
+ {
+  "id": "V2",
+  "name": "Peak time ζc = 0.2 (closed form 0.8016 s)",
+  "pass": true,
+  "detail": "readout 0.80159 s"
+ },
+ {
+  "id": "V2",
+  "name": "Second order, P, step, ζc = 1",
+  "pass": true,
+  "detail": "max error 5.40e-14"
+ },
+ {
+  "id": "V2",
+  "name": "Second order, P, step, ζc = 2",
+  "pass": true,
+  "detail": "max error 1.43e-14"
+ },
+ {
+  "id": "V3",
+  "name": "P steady-state error A/(1 + Kc), first order P",
+  "pass": true,
+  "detail": "e(T_end) = 0.333333, A/(1+Kc) = 0.333333"
+ },
+ {
+  "id": "V3",
+  "name": "P steady-state error A/(1 + Kc), second order P",
+  "pass": true,
+  "detail": "e(T_end) = 0.500000, A/(1+Kc) = 0.500000"
+ },
+ {
+  "id": "V3",
+  "name": "P steady-state error A/(1 + Kc), first order P, A = −3",
+  "pass": true,
+  "detail": "e(T_end) = -1.00000, A/(1+Kc) = -1.00000"
+ },
+ {
+  "id": "V3",
+  "name": "Integral action |e(T_end)| < 1e−3·|A|, first order PI",
+  "pass": true,
+  "detail": "|e| = 1.39e-13"
+ },
+ {
+  "id": "V3",
+  "name": "Integral action |e(T_end)| < 1e−3·|A|, first order PID",
+  "pass": true,
+  "detail": "|e| = 4.55e-11"
+ },
+ {
+  "id": "V3",
+  "name": "Integral action |e(T_end)| < 1e−3·|A|, second order PI",
+  "pass": true,
+  "detail": "|e| = 1.45e-13"
+ },
+ {
+  "id": "V3",
+  "name": "Integral action |e(T_end)| < 1e−3·|A|, second order PID",
+  "pass": true,
+  "detail": "|e| = 8.29e-11"
+ },
+ {
+  "id": "V4",
+  "name": "first order PI, defaults",
+  "pass": true,
+  "detail": "max error 2.33e-15"
+ },
+ {
+  "id": "V4",
+  "name": "first order PI, Kp 0.5, Ki 5, τ 0.5",
+  "pass": true,
+  "detail": "max error 4.00e-15"
+ },
+ {
+  "id": "V4",
+  "name": "first order PID (filtered, third order)",
+  "pass": true,
+  "detail": "max error 8.59e-11"
+ },
+ {
+  "id": "V4",
+  "name": "first order PID, Kp 5, Ki 3, Kd 1, N 50, A −2",
+  "pass": true,
+  "detail": "max error 5.23e-10"
+ },
+ {
+  "id": "V4",
+  "name": "second order PID",
+  "pass": true,
+  "detail": "max error 9.96e-12"
+ },
+ {
+  "id": "V5",
+  "name": "first order P, ω = 0.5 rad/s",
+  "pass": true,
+  "detail": "ratio 0.65760 vs |T| 0.65760; phase -9.462° vs -9.462°"
+ },
+ {
+  "id": "V5",
+  "name": "first order P, ω = 2 rad/s",
+  "pass": true,
+  "detail": "ratio 0.55469 vs |T| 0.55470; phase -33.687° vs -33.690°"
+ },
+ {
+  "id": "V5",
+  "name": "first order P, ω = 10 rad/s",
+  "pass": true,
+  "detail": "ratio 0.19152 vs |T| 0.19157; phase -73.316° vs -73.301°"
+ },
+ {
+  "id": "V5",
+  "name": "first order PI, ω = 0.5 rad/s",
+  "pass": true,
+  "detail": "ratio 0.97015 vs |T| 0.97014; phase -14.036° vs -14.036°"
+ },
+ {
+  "id": "V5",
+  "name": "first order PI, ω = 2 rad/s",
+  "pass": true,
+  "detail": "ratio 0.70708 vs |T| 0.70711; phase -44.997° vs -45.000°"
+ },
+ {
+  "id": "V5",
+  "name": "first order PI, ω = 10 rad/s",
+  "pass": true,
+  "detail": "ratio 0.19607 vs |T| 0.19612; phase -78.707° vs -78.690°"
+ },
+ {
+  "id": "V5",
+  "name": "second order PID, ω = 0.5 rad/s",
+  "pass": true,
+  "detail": "ratio 0.80574 vs |T| 0.80574; phase -14.128° vs -14.127°"
+ },
+ {
+  "id": "V5",
+  "name": "second order PID, ω = 2 rad/s",
+  "pass": true,
+  "detail": "ratio 0.82712 vs |T| 0.82712; phase -22.695° vs -22.697°"
+ },
+ {
+  "id": "V5",
+  "name": "second order PID, ω = 10 rad/s",
+  "pass": true,
+  "detail": "ratio 0.23057 vs |T| 0.23060; phase -92.630° vs -92.610°"
+ },
+ {
+  "id": "V5",
+  "name": "second order P, ω = 0.5 rad/s",
+  "pass": true,
+  "detail": "ratio 0.51189 vs |T| 0.51189; phase -7.352° vs -7.352°"
+ },
+ {
+  "id": "V5",
+  "name": "second order P, ω = 2 rad/s",
+  "pass": true,
+  "detail": "ratio 0.70708 vs |T| 0.70711; phase -44.997° vs -45.000°"
+ },
+ {
+  "id": "V5",
+  "name": "second order P, ω = 10 rad/s",
+  "pass": true,
+  "detail": "ratio 0.04249 vs |T| 0.04249; phase -167.738° vs -167.735°"
+ },
+ {
+  "id": "V6",
+  "name": "first order PID: y = 0 exactly before t_d",
+  "pass": true,
+  "detail": "max |y| before t_d = 0"
+ },
+ {
+  "id": "V6",
+  "name": "first order PID: y(t; t_d) = y(t − t_d; 0)",
+  "pass": true,
+  "detail": "max difference 0.00e+0"
+ },
+ {
+  "id": "V6",
+  "name": "second order PI: y = 0 exactly before t_d",
+  "pass": true,
+  "detail": "max |y| before t_d = 0"
+ },
+ {
+  "id": "V6",
+  "name": "second order PI: y(t; t_d) = y(t − t_d; 0)",
+  "pass": true,
+  "detail": "max difference 0.00e+0"
+ },
+ {
+  "id": "V7",
+  "name": "Routh limit Ki = 2ζωn(1 + K·Kp)/K = 4",
+  "pass": true,
+  "detail": "limit 4"
+ },
+ {
+  "id": "V7",
+  "name": "Ki = 3.6 settles",
+  "pass": true,
+  "detail": "verdict stable, settled true, |e(T_end)| 6.91e-5"
+ },
+ {
+  "id": "V7",
+  "name": "Ki = 4.4 gives the unstable verdict, no metrics, no NaN",
+  "pass": true,
+  "detail": "verdict unstable, metrics unstable, stopped null"
+ },
+ {
+  "id": "V7",
+  "name": "Strongly unstable (Ki = 40): run stops at |y| > 1e6·max(|A|,1), no NaN",
+  "pass": true,
+  "detail": "stopped at t = 9.011 s"
+ },
+ {
+  "id": "V8",
+  "name": "Halving dt: defaults",
+  "pass": true,
+  "detail": "max change 6.44e-15"
+ },
+ {
+  "id": "V8",
+  "name": "Halving dt: first order PID",
+  "pass": true,
+  "detail": "max change 8.06e-11"
+ },
+ {
+  "id": "V8",
+  "name": "Halving dt: second order PID, ζ 0.1",
+  "pass": true,
+  "detail": "max change 9.18e-12"
+ },
+ {
+  "id": "V8",
+  "name": "Halving dt: fast loop Kp 20, K 5, τ 0.5 s (pole −202 1/s)",
+  "pass": true,
+  "detail": "max change 4.63e-10"
+ },
+ {
+  "id": "V9",
+  "name": "P mode with Ki = 37, Kd = 9 equals Ki = Kd = 0",
+  "pass": true,
+  "detail": "max difference 0"
+ },
+ {
+  "id": "V9",
+  "name": "PI mode with Kd = 9 equals Kd = 0",
+  "pass": true,
+  "detail": "max difference 0"
+ },
+ {
+  "id": "V10",
+  "name": "r(0) = −A·sin φ, φ = 0°",
+  "pass": true,
+  "detail": "r(0) = 0.0000000"
+ },
+ {
+  "id": "V10",
+  "name": "r(0) = −A·sin φ, φ = 45°",
+  "pass": true,
+  "detail": "r(0) = -1.4142136"
+ },
+ {
+  "id": "V10",
+  "name": "r(0) = −A·sin φ, φ = 90°",
+  "pass": true,
+  "detail": "r(0) = -2.0000000"
+ },
+ {
+  "id": "V10",
+  "name": "φ = 90°: r(t) = −A·cos(ωt)",
+  "pass": true,
+  "detail": "max difference 1.76e-14"
+ },
+ {
+  "id": "V10",
+  "name": "r(0) = −A·sin φ, φ = 200°",
+  "pass": true,
+  "detail": "r(0) = 0.68404029"
+ },
+ {
+  "id": "V10",
+  "name": "Steady-state phase of y against r unchanged by φ (0°, 45°, 90°, 200°)",
+  "pass": true,
+  "detail": "phases -18.435, -18.435, -18.435, -18.435°; spread 6.53e-4°"
+ },
+ {
+  "id": "V11",
+  "name": "ζc = 0.2 overshoot vs closed form",
+  "pass": true,
+  "detail": "52.6621 % vs 52.6621 %"
+ },
+ {
+  "id": "V11",
+  "name": "ζc = 0.2 peak time vs closed form",
+  "pass": true,
+  "detail": "0.80159 s vs 0.80159 s"
+ },
+ {
+  "id": "V11",
+  "name": "ζc = 0.2 rise time vs dt/10 run",
+  "pass": true,
+  "detail": "0.30086 s vs 0.30086 s"
+ },
+ {
+  "id": "V11",
+  "name": "ζc = 0.2 settling time vs dt/10 run",
+  "pass": true,
+  "detail": "4.90048 s vs 4.90048 s"
+ },
+ {
+  "id": "V11",
+  "name": "ζc = 0.2 steady-state error vs V3",
+  "pass": true,
+  "detail": "0.250000 vs 0.250000"
+ },
+ {
+  "id": "V11",
+  "name": "ζc = 0.5 overshoot vs closed form",
+  "pass": true,
+  "detail": "16.3034 % vs 16.3034 %"
+ },
+ {
+  "id": "V11",
+  "name": "ζc = 0.5 peak time vs closed form",
+  "pass": true,
+  "detail": "0.90690 s vs 0.90690 s"
+ },
+ {
+  "id": "V11",
+  "name": "ζc = 0.5 rise time vs dt/10 run",
+  "pass": true,
+  "detail": "0.40939 s vs 0.40939 s"
+ },
+ {
+  "id": "V11",
+  "name": "ζc = 0.5 settling time vs dt/10 run",
+  "pass": true,
+  "detail": "2.01909 s vs 2.01909 s"
+ },
+ {
+  "id": "V11",
+  "name": "ζc = 0.5 steady-state error vs V3",
+  "pass": true,
+  "detail": "0.250000 vs 0.250000"
+ },
+ {
+  "id": "V12",
+  "name": "First order P: one pole at −(1 + Kc)/τ = −18",
+  "pass": true,
+  "detail": "[[-18,0]]"
+ },
+ {
+  "id": "V12",
+  "name": "Second order P: −ζc·ωc ± jωc·√(1 − ζc²)",
+  "pass": true,
+  "detail": "[[-1.2,3.8157568056677826],[-1.2,-3.8157568056677826]]"
+ },
+ {
+  "id": "V12",
+  "name": "First order PI: roots of τs² + (1 + K·Kp)s + K·Ki",
+  "pass": true,
+  "detail": "[[-1.709430584957905,0],[-3.290569415042095,0]]"
+ },
+ {
+  "id": "V12",
+  "name": "V7 boundary: complex pair Re < 0 at Ki = 3.6, Re > 0 and flagged at Ki = 4.4",
+  "pass": true,
+  "detail": "Re at 3.6: -0.06980; Re at 4.4: 0.06386 (unstable)"
+ },
+ {
+  "id": "V12",
+  "name": "Second order PID (with filter pole): engine poles vs independent Durand–Kerner",
+  "pass": true,
+  "detail": "4 poles"
+ },
+ {
+  "id": "V12",
+  "name": "e = r − y and u = controller law at every plotted point",
+  "pass": true,
+  "detail": "max deviation 0.00e+0·|A|"
+ },
+ {
+  "id": "SWEEP",
+  "name": "300 random step cases: no NaN or Infinity on any trace",
+  "pass": true,
+  "detail": "0 cases with non-finite values"
+ },
+ {
+  "id": "SWEEP",
+  "name": "Engine stability verdict agrees with independent roots",
+  "pass": true,
+  "detail": "0 mismatches"
+ },
+ {
+  "id": "SWEEP",
+  "name": "Trajectory vs partial fractions (198 stable cases, 102 skipped: unstable, capped or repeated poles)",
+  "pass": true,
+  "detail": "worst 3.16e-8·|A|"
+ },
+ {
+  "id": "SWEEP",
+  "name": "e = r − y and u = law on the full grid",
+  "pass": true,
+  "detail": "worst 0.00e+0"
+ },
+ {
+  "id": "SWEEP",
+  "name": "Final value T(0) matches the textbook DC gain",
+  "pass": true,
+  "detail": "worst 1.11e-16"
+ }
+]
