@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+  PID Feedback Control Simulator — Controls
+  Version: v1.0.0
+  Released: not released (v1.0.0 working build, before the gates, 2026-12-19)
+  Changelog: v1.0.0 — first version, from the briefing of 19 Dec 2026 (Doug's go, 19 Dec 2026): PID controller
+    (P, PI or PID, filtered derivative) in a unity-feedback loop with a first- or second-order plant; step input
+    (magnitude, delay) or sinusoid (amplitude, frequency, phase delay); block diagram with live values; plots of
+    r(t), y(t), u(t) and e(t); step metrics; closed-loop poles; light view with an optional dark view.
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE. Course: Controls (Dr. Tai).
+  Model: linear, unity negative feedback; controller in parallel form on the error; fixed-step classical RK4;
+  no actuator saturation, no anti-windup; all states start at zero. Time in s, frequency in rad/s.
+  Built from PID_Feedback_Control_Simulator_src/ with build.py.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v1.0.0">
+<title>PID Feedback Control Simulator v1.0.0</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header class="top">
+  <h1>PID Feedback Control Simulator</h1>
+  <span class="badge" id="badge">Controls · v1.0.0</span>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Settings">
+    <section class="group" aria-labelledby="h-system">
+      <h2 id="h-system">System G(s)</h2>
+      <div class="seg" role="group" aria-label="Plant order" id="seg-order"></div>
+      <div id="ctl-system"></div>
+    </section>
+    <section class="group" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl">Controller C(s)</h2>
+      <div class="seg" role="group" aria-label="Controller type" id="seg-mode"></div>
+      <div id="ctl-ctrl"></div>
+    </section>
+    <section class="group" aria-labelledby="h-input">
+      <h2 id="h-input">Input r(t)</h2>
+      <div class="seg" role="group" aria-label="Input type" id="seg-input"></div>
+      <p class="formula" id="input-formula"></p>
+      <div id="ctl-input"></div>
+    </section>
+    <section class="group" aria-labelledby="h-sim">
+      <h2 id="h-sim">Simulation</h2>
+      <div id="ctl-sim"></div>
+      <details id="advanced">
+        <summary>Advanced</summary>
+        <p class="hint" id="filter-hint"></p>
+        <div id="ctl-adv"></div>
+      </details>
+    </section>
+    <section class="group" aria-labelledby="h-view">
+      <h2 id="h-view">View</h2>
+      <div class="seg" role="group" aria-label="Colour view" id="seg-view"></div>
+    </section>
+  </aside>
+  <main class="main" id="main">
+    <section class="card" aria-labelledby="h-schem">
+      <h2 id="h-schem">Block diagram</h2>
+      <svg id="schem" class="schem" viewBox="0 30 960 172" role="img" aria-label="Block diagram"></svg>
+      <p class="caption">Unity negative feedback, e = r − y. Linear model: no actuator saturation; all states start at zero.</p>
+    </section>
+    <section class="card" aria-labelledby="h-plot1">
+      <h2 id="h-plot1">Input and output</h2>
+      <div class="legend" id="legend1"></div>
+      <canvas id="plot1" class="plot" role="img" aria-label="Plot of r(t) and y(t)"></canvas>
+      <h2 id="h-plot2" class="sub-h">Controller output and error</h2>
+      <div class="legend" id="legend2"></div>
+      <canvas id="plot2" class="plot" role="img" aria-label="Plot of u(t) and e(t)"></canvas>
+      <p class="caption" id="numerics"></p>
+      <p class="caption warn" id="numerics-warn"></p>
+    </section>
+    <div class="readouts">
+      <section class="card" aria-labelledby="h-metrics">
+        <h2 id="h-metrics">Step response metrics</h2>
+        <div id="metrics"></div>
+      </section>
+      <section class="card" aria-labelledby="h-poles">
+        <h2 id="h-poles">Closed-loop poles</h2>
+        <p class="formula" id="charpoly"></p>
+        <div id="poles"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>__JS__</script>
+</body>
+</html>

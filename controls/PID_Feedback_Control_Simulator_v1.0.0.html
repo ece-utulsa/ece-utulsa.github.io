@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<!--
+  PID Feedback Control Simulator — Controls
+  Version: v1.0.0
+  Released: not released (v1.0.0 working build, before the gates, 2026-12-19)
+  Changelog: v1.0.0 — first version, from the briefing of 19 Dec 2026 (Doug's go, 19 Dec 2026): PID controller
+    (P, PI or PID, filtered derivative) in a unity-feedback loop with a first- or second-order plant; step input
+    (magnitude, delay) or sinusoid (amplitude, frequency, phase delay); block diagram with live values; plots of
+    r(t), y(t), u(t) and e(t); step metrics; closed-loop poles; light view with an optional dark view.
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE. Course: Controls (Dr. Tai).
+  Model: linear, unity negative feedback; controller in parallel form on the error; fixed-step classical RK4;
+  no actuator saturation, no anti-windup; all states start at zero. Time in s, frequency in rad/s.
+  Built from PID_Feedback_Control_Simulator_src/ with build.py.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PVxAjgOkxdYYIAsHdXMZS650N4elswzNK4+xEGCfYFU='; style-src 'sha256-LoAgt4N1f9yeofdognr7D0KS1kBPR+6+ZaeUxFkWpRw='; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v1.0.0">
+<title>PID Feedback Control Simulator v1.0.0</title>
+<style>/* PID Feedback Control Simulator — light view (default): dark text on light backgrounds; dark view optional. */
+:root{
+  --bg:#eef1f5; --card:#ffffff; --ink:#14202c; --muted:#4a5866; --line:#b9c3cf; --accent:#1f5fa8;
+  --seg-on:#1f5fa8; --seg-on-ink:#ffffff; --field:#ffffff;
+  --warn:#8a4b00; --warnbg:#fff3d6; --fail:#b3261e; --failbg:#fde7e5; --ok:#1b6e33;
+  --sidebar-w:340px; --header-h:52px;
+}
+:root[data-theme="dark"]{
+  --bg:#12161c; --card:#1b2129; --ink:#e7ebf0; --muted:#aab5c2; --line:#46515e; --accent:#8fb8ff;
+  --seg-on:#8fb8ff; --seg-on-ink:#0d1420; --field:#10151b;
+  --warn:#ffcf7a; --warnbg:#3a2c10; --fail:#ff9a90; --failbg:#3d1b18; --ok:#8ad69c;
+}
+*{box-sizing:border-box}
+html{font-size:15px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.4}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1{font-size:1.3rem;margin:0}
+h2{font-size:1.02rem;margin:0 0 8px}
+sub{font-size:0.78em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--header-h);padding:8px 16px;
+  background:var(--card);border-bottom:1px solid var(--line)}
+.badge{border:1px solid var(--line);border-radius:12px;padding:3px 10px;font-size:0.9rem;color:var(--muted);white-space:nowrap}
+.layout{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);height:calc(100vh - var(--header-h))}
+.sidebar{overflow-y:auto;padding:10px 12px 24px;border-right:1px solid var(--line);background:var(--card)}
+.main{overflow-y:auto;padding:12px 16px 24px;min-width:0}
+.group{padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.group:last-child{border-bottom:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.seg button{flex:1 1 auto;min-height:30px;padding:4px 10px;font:inherit;font-size:0.95rem;color:var(--ink);background:var(--field);
+  border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-ink);border-color:var(--seg-on);font-weight:bold}
+.ctl{margin:6px 0 8px}
+.ctl label{display:block;font-size:0.95rem;margin-bottom:2px}
+.ctl-line{display:flex;align-items:center;gap:8px}
+.ctl-line input[type="range"]{flex:1 1 auto;min-width:0;height:26px;margin:0;accent-color:var(--accent)}
+.ctl-line input[type="number"]{width:6.2em;min-height:28px;padding:2px 4px;font:inherit;color:var(--ink);background:var(--field);
+  border:1px solid var(--line);border-radius:4px}
+.unit{min-width:3.2em;font-size:0.92rem;color:var(--muted)}
+.note{font-size:0.88rem;color:var(--muted);min-height:0}
+.note.warn,.caption.warn{color:var(--warn);font-weight:bold}
+.ctl.off label,.ctl.off .unit{color:var(--muted)}
+.ctl.off input{opacity:0.75}
+.formula{font-size:0.95rem;margin:2px 0 6px}
+.hint{font-size:0.88rem;color:var(--muted);margin:4px 0}
+details summary{cursor:pointer;min-height:26px;padding:3px 0;font-weight:bold}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.sub-h{margin-top:10px}
+.schem{display:block;width:100%;height:auto}
+.schem .wire{stroke:var(--ink);stroke-width:2;fill:none}
+.schem .blk{fill:var(--field);stroke:var(--ink);stroke-width:2}
+.schem .dot{fill:var(--ink)}
+.schem .arrowhead{fill:var(--ink)}
+.schem text{fill:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:18px}
+.schem text.sig{font-size:19px;font-style:italic}
+.schem text.title{font-size:17px;fill:var(--muted)}
+.schem text.law{font-size:20px}
+.schem text.sym{font-size:17px;fill:var(--muted)}
+.schem text.sgn{font-size:24px;font-weight:bold}
+.schem .sub{font-size:13px}
+.caption{font-size:0.9rem;color:var(--muted);margin:6px 0 0}
+.caption.warn:empty{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:0.92rem;margin:0 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:34px;height:12px}
+.plot{display:block;width:100%;height:230px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 12px}
+table{border-collapse:collapse;width:100%;font-size:0.95rem}
+th,td{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:bold}
+td.num{font-variant-numeric:tabular-nums}
+.bad{color:var(--fail);font-weight:bold}
+.edge{color:var(--warn);font-weight:bold}
+.good{color:var(--ok)}
+.msg{font-size:0.95rem;margin:4px 0}
+.msg.bad{background:var(--failbg);padding:6px 8px;border-radius:4px}
+@media (max-width:1100px){
+  :root{--sidebar-w:300px}
+}
+@media (max-width:760px){
+  .layout{grid-template-columns:1fr;height:auto}
+  .sidebar,.main{overflow:visible}
+  .sidebar{border-right:none;border-bottom:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>PID Feedback Control Simulator</h1>
+  <span class="badge" id="badge">Controls · v1.0.0</span>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Settings">
+    <section class="group" aria-labelledby="h-system">
+      <h2 id="h-system">System G(s)</h2>
+      <div class="seg" role="group" aria-label="Plant order" id="seg-order"></div>
+      <div id="ctl-system"></div>
+    </section>
+    <section class="group" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl">Controller C(s)</h2>
+      <div class="seg" role="group" aria-label="Controller type" id="seg-mode"></div>
+      <div id="ctl-ctrl"></div>
+    </section>
+    <section class="group" aria-labelledby="h-input">
+      <h2 id="h-input">Input r(t)</h2>
+      <div class="seg" role="group" aria-label="Input type" id="seg-input"></div>
+      <p class="formula" id="input-formula"></p>
+      <div id="ctl-input"></div>
+    </section>
+    <section class="group" aria-labelledby="h-sim">
+      <h2 id="h-sim">Simulation</h2>
+      <div id="ctl-sim"></div>
+      <details id="advanced">
+        <summary>Advanced</summary>
+        <p class="hint" id="filter-hint"></p>
+        <div id="ctl-adv"></div>
+      </details>
+    </section>
+    <section class="group" aria-labelledby="h-view">
+      <h2 id="h-view">View</h2>
+      <div class="seg" role="group" aria-label="Colour view" id="seg-view"></div>
+    </section>
+  </aside>
+  <main class="main" id="main">
+    <section class="card" aria-labelledby="h-schem">
+      <h2 id="h-schem">Block diagram</h2>
+      <svg id="schem" class="schem" viewBox="0 30 960 172" role="img" aria-label="Block diagram"></svg>
+      <p class="caption">Unity negative feedback, e = r − y. Linear model: no actuator saturation; all states start at zero.</p>
+    </section>
+    <section class="card" aria-labelledby="h-plot1">
+      <h2 id="h-plot1">Input and output</h2>
+      <div class="legend" id="legend1"></div>
+      <canvas id="plot1" class="plot" role="img" aria-label="Plot of r(t) and y(t)"></canvas>
+      <h2 id="h-plot2" class="sub-h">Controller output and error</h2>
+      <div class="legend" id="legend2"></div>
+      <canvas id="plot2" class="plot" role="img" aria-label="Plot of u(t) and e(t)"></canvas>
+      <p class="caption" id="numerics"></p>
+      <p class="caption warn" id="numerics-warn"></p>
+    </section>
+    <div class="readouts">
+      <section class="card" aria-labelledby="h-metrics">
+        <h2 id="h-metrics">Step response metrics</h2>
+        <div id="metrics"></div>
+      </section>
+      <section class="card" aria-labelledby="h-poles">
+        <h2 id="h-poles">Closed-loop poles</h2>
+        <p class="formula" id="charpoly"></p>
+        <div id="poles"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+(function () {
+'use strict';
+// ── ENGINE: pid_engine.js ────────────────────────────────────────────────────────────────────────
+/* ============================================================
+   TABLE OF CONTENTS — engine (pid_engine.js)
+   1. Engine constants
+   2. Polynomial and complex helpers — products, sums, evaluation, roots
+   3. Loop model — effective gains, controller and plant polynomials, closed loop
+   4. Time step — the step-size rule and its binding term
+   5. Simulation — fixed-step RK4 on the loop states
+   6. Plot decimation — min/max buckets on the full grid
+   7. Step metrics — rise, peak, overshoot, settling, steady-state error
+   ============================================================
+   Model. Unity negative feedback: e = r − y, u = C(s)·e, y = G(s)·u.
+   Plant, first order:  G(s) = K/(τs + 1);  τ·dy/dt = −y + K·u.
+   Plant, second order: G(s) = K·ωn²/(s² + 2ζωn·s + ωn²);  d²y/dt² + 2ζωn·dy/dt + ωn²·y = K·ωn²·u.
+   Controller, parallel form on the error: u = Kp·e + Ki·x_i + Kd·N·(e − x_f),
+   with dx_i/dt = e (integrator) and dx_f/dt = N·(e − x_f) (derivative filter, D(s) = Kd·N·s/(s + N)).
+   Units: time in s, frequencies in rad/s, angles in degrees at the interface; signals in arbitrary
+   consistent units (y, r and e in output units, u in actuator units, K converts u to y).
+   Linear model: no actuator saturation, no anti-windup (out of scope for v1.0.0). All states start at zero. */
+
+// ── ENGINE CONSTANTS ─────────────────────────────────────────────────────────────────────────────
+const STEPS_PER_RUN = 4000;           // dt ≤ T_end/4000
+const STEPS_PER_TIME_CONSTANT = 50;   // dt ≤ τ_min/50, τ_min = τ (first order) or 1/ωn (second order)
+const STEPS_PER_FILTER = 50;          // dt ≤ 1/(50·N)
+const STEPS_PER_PERIOD = 200;         // dt ≤ T_period/200 (sinusoid only)
+const STEPS_PER_FASTEST_POLE = 50;    // dt ≤ 1/(50·|p|max), fastest closed-loop pole (flagged addition)
+const MAX_STEPS = 200000;             // step cap; when it binds the screen says so
+const PLOT_BUCKETS = 1000;            // min/max buckets → about 2,000 plotted points per trace
+const BLOWUP_FACTOR = 1e6;            // stop when |y| > 1e6·max(|A|, 1)
+const RK4_REAL_AXIS_LIMIT = 2.785;    // classical RK4 is stable for real λ·dt in (−2.785, 0)
+const RK4_IMAG_AXIS_LIMIT = 2.828;    // and for imaginary λ·dt up to 2√2
+const RISE_LOW = 0.1;                 // rise time from 10 % ...
+const RISE_HIGH = 0.9;                // ... to 90 % of the final value
+const SETTLE_BAND = 0.02;             // 2 % settling band
+const POLE_AXIS_REL_TOL = 1e-7;       // |Re p| ≤ tol·|p|max counts as on the jω axis
+const REAL_POLE_REL_TOL = 1e-9;       // |Im p| ≤ tol·|p| counts as a real pole
+const ROOT_MAX_ITER = 500;            // Aberth iterations
+const ROOT_REL_TOL = 1e-15;           // Aberth stop: every correction below tol·|z|
+const ROOT_POLISH_ITER = 3;           // Newton polishing passes on the full polynomial
+const ROOT_START_ANGLE = 0.4;         // rad, offset of the Aberth starting circle (avoids symmetric stalls)
+const LEADING_ZERO_REL = 1e-300;
+const GRID_FIT_SLACK = 1e-9;         // whole-step counts: 4.000000001 steps count as 4      // a leading coefficient this small relative to the rest is dropped
+const TWO_PI = 2 * Math.PI;
+const DEG_PER_RAD = 180 / Math.PI;
+const STATE_SIZE = 4;                 // [y, dy/dt, x_i, x_f]; dy/dt unused for the first-order plant
+const IDX_Y = 0, IDX_V = 1, IDX_I = 2, IDX_F = 3;
+
+// ── POLYNOMIAL AND COMPLEX HELPERS ───────────────────────────────────────────────────────────────
+/* Polynomials are arrays of real coefficients in descending powers of s: [a_n, …, a_1, a_0]. */
+
+/** Product of two polynomials. */
+function polyMul(a, b) {
+  const out = new Array(a.length + b.length - 1).fill(0);
+  for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) out[i + j] += a[i] * b[j];
+  return out;
+}
+
+/** Sum of two polynomials (aligned at the constant term). */
+function polyAdd(a, b) {
+  const n = Math.max(a.length, b.length);
+  const out = new Array(n).fill(0);
+  for (let i = 0; i < a.length; i++) out[n - a.length + i] += a[i];
+  for (let i = 0; i < b.length; i++) out[n - b.length + i] += b[i];
+  return out;
+}
+
+/** Polynomial times a scalar. */
+function polyScale(a, k) { return a.map(function (c) { return c * k; }); }
+
+/** Real polynomial value at real s. */
+function polyEvalReal(a, s) { let v = 0; for (let i = 0; i < a.length; i++) v = v * s + a[i]; return v; }
+
+/** Complex polynomial value at z = (re, im), returned as [re, im] (Horner). */
+function polyEvalComplex(a, re, im) {
+  let vr = 0, vi = 0;
+  for (let i = 0; i < a.length; i++) {
+    const nr = vr * re - vi * im + a[i];
+    vi = vr * im + vi * re;
+    vr = nr;
+  }
+  return [vr, vi];
+}
+
+/** Derivative of a polynomial. */
+function polyDeriv(a) {
+  const n = a.length - 1;
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(a[i] * (n - i));
+  return out.length ? out : [0];
+}
+
+/** Complex division (ar + j·ai)/(br + j·bi) as [re, im]. */
+function cdiv(ar, ai, br, bi) {
+  const d = br * br + bi * bi;
+  return [(ar * br + ai * bi) / d, (ai * br - ar * bi) / d];
+}
+
+/** Leading coefficients that are zero (relative to the largest) removed. */
+function polyTrim(a) {
+  const big = a.reduce(function (m, c) { return Math.max(m, Math.abs(c)); }, 0);
+  let k = 0;
+  while (k < a.length - 1 && Math.abs(a[k]) <= big * LEADING_ZERO_REL) k++;
+  return a.slice(k);
+}
+
+/** All complex roots of a real polynomial (Aberth–Ehrlich, then Newton polish); [{re, im}]. */
+function polyRoots(coeffs) {
+  let a = polyTrim(coeffs);
+  const roots = [];
+  while (a.length > 1 && a[a.length - 1] === 0) { roots.push({ re: 0, im: 0 }); a = a.slice(0, -1); }
+  const n = a.length - 1;
+  if (n < 1) return roots;
+  const monic = polyScale(a, 1 / a[0]);
+  if (n === 1) { roots.push({ re: -monic[1], im: 0 }); return roots; }
+  const d = polyDeriv(monic);
+  // Starting circle: radius from the Cauchy bound scaled to the geometric mean of the roots.
+  const radius = Math.pow(Math.abs(monic[n]), 1 / n) || 1;
+  const zr = [], zi = [];
+  for (let k = 0; k < n; k++) {
+    const ang = TWO_PI * k / n + ROOT_START_ANGLE;
+    zr.push(radius * Math.cos(ang)); zi.push(radius * Math.sin(ang));
+  }
+  for (let it = 0; it < ROOT_MAX_ITER; it++) {
+    let worst = 0;
+    for (let k = 0; k < n; k++) {
+      const p = polyEvalComplex(monic, zr[k], zi[k]);
+      const dp = polyEvalComplex(d, zr[k], zi[k]);
+      if (p[0] === 0 && p[1] === 0) continue;
+      const ratio = cdiv(p[0], p[1], dp[0], dp[1]);
+      let sr = 0, si = 0;
+      for (let j = 0; j < n; j++) {
+        if (j === k) continue;
+        const inv = cdiv(1, 0, zr[k] - zr[j], zi[k] - zi[j]);
+        sr += inv[0]; si += inv[1];
+      }
+      // w = ratio / (1 − ratio·Σ)
+      const denR = 1 - (ratio[0] * sr - ratio[1] * si);
+      const denI = -(ratio[0] * si + ratio[1] * sr);
+      const w = cdiv(ratio[0], ratio[1], denR, denI);
+      zr[k] -= w[0]; zi[k] -= w[1];
+      const mag = Math.hypot(zr[k], zi[k]) || 1;
+      worst = Math.max(worst, Math.hypot(w[0], w[1]) / mag);
+    }
+    if (worst < ROOT_REL_TOL) break;
+  }
+  for (let k = 0; k < n; k++) {
+    for (let it = 0; it < ROOT_POLISH_ITER; it++) {
+      const p = polyEvalComplex(monic, zr[k], zi[k]);
+      const dp = polyEvalComplex(d, zr[k], zi[k]);
+      if (dp[0] === 0 && dp[1] === 0) break;
+      const w = cdiv(p[0], p[1], dp[0], dp[1]);
+      if (!isFinite(w[0]) || !isFinite(w[1])) break;
+      zr[k] -= w[0]; zi[k] -= w[1];
+    }
+    const mag = Math.hypot(zr[k], zi[k]);
+    roots.push({ re: zr[k], im: Math.abs(zi[k]) <= REAL_POLE_REL_TOL * mag ? 0 : zi[k] });
+  }
+  return roots;
+}
+
+// ── LOOP MODEL ───────────────────────────────────────────────────────────────────────────────────
+/** Gains that act in the selected mode: P zeroes Ki and Kd, PI zeroes Kd; slider values are kept elsewhere. */
+function effectiveGains(ctrl) {
+  return {
+    Kp: ctrl.Kp,
+    Ki: ctrl.mode === 'P' ? 0 : ctrl.Ki,
+    Kd: ctrl.mode === 'PID' ? ctrl.Kd : 0,
+    N: ctrl.N
+  };
+}
+
+/** Controller C(s) = num/den in minimal form for the acting gains (a zero gain drops its pole). */
+function controllerTF(ctrl) {
+  const g = effectiveGains(ctrl);
+  const hasI = g.Ki > 0, hasD = g.Kd > 0;
+  const sPoly = [1, 0], filt = [1, g.N];
+  let den = [1];
+  if (hasI) den = polyMul(den, sPoly);
+  if (hasD) den = polyMul(den, filt);
+  let num = polyScale(den, g.Kp);
+  if (hasI) num = polyAdd(num, polyScale(hasD ? filt : [1], g.Ki));
+  if (hasD) num = polyAdd(num, polyScale(hasI ? [1, 0, 0] : sPoly, g.Kd * g.N));
+  return { num: num, den: den };
+}
+
+/** Plant G(s) = num/den for the selected order. */
+function plantTF(plant) {
+  if (plant.order === 1) return { num: [plant.K], den: [plant.tau, 1] };
+  const wn2 = plant.wn * plant.wn;
+  return { num: [plant.K * wn2], den: [1, 2 * plant.zeta * plant.wn, wn2] };
+}
+
+/** Closed loop T(s) = C·G/(1 + C·G) as {num, den}; den is the characteristic polynomial. */
+function closedLoopTF(cfg) {
+  const c = controllerTF(cfg.ctrl), p = plantTF(cfg.plant);
+  const num = polyMul(c.num, p.num);
+  const den = polyTrim(polyAdd(polyMul(c.den, p.den), num));
+  return { num: num, den: den };
+}
+
+/** DC gain T(0) of the closed loop (1 whenever the integrator acts). */
+function closedLoopDC(cfg) {
+  const t = closedLoopTF(cfg);
+  return polyEvalReal(t.num, 0) / polyEvalReal(t.den, 0);
+}
+
+/** Closed-loop poles with classification: [{re, im, status}] and the loop verdict. */
+function closedLoopPoles(cfg) {
+  const roots = polyRoots(closedLoopTF(cfg).den);
+  const rho = roots.reduce(function (m, r) { return Math.max(m, Math.hypot(r.re, r.im)); }, 0);
+  const tol = POLE_AXIS_REL_TOL * Math.max(rho, Number.MIN_VALUE);
+  let verdict = 'stable';
+  roots.forEach(function (r) {
+    if (r.re > tol) { r.status = 'unstable'; verdict = 'unstable'; }
+    else if (r.re >= -tol) { r.status = 'marginal'; if (verdict === 'stable') verdict = 'marginal'; }
+    else r.status = 'stable';
+  });
+  roots.sort(function (a, b) { return b.re - a.re || Math.abs(b.im) - Math.abs(a.im); });
+  return { poles: roots, verdict: verdict, rho: rho };
+}
+
+/** Reference r at time t; the step is evaluated per interval by the caller so RK4 stages agree. */
+function sineInput(input, t) {
+  return input.A * Math.sin(input.w * t - input.phiDeg / DEG_PER_RAD);
+}
+
+// ── TIME STEP ────────────────────────────────────────────────────────────────────────────────────
+/** Step-size rule: dt = min of the terms below, shortened so t_d falls on the grid, then capped; dtFixed (> 0) overrides. */
+function chooseStep(cfg, rho, dtFixed) {
+  const p = cfg.plant;
+  const tauMin = p.order === 1 ? p.tau : 1 / p.wn;
+  const terms = [
+    { name: 'run length T_end/4000', dt: cfg.Tend / STEPS_PER_RUN },
+    { name: 'plant time constant τ_min/50', dt: tauMin / STEPS_PER_TIME_CONSTANT },
+    { name: 'derivative filter 1/(50·N)', dt: 1 / (STEPS_PER_FILTER * cfg.ctrl.N) }
+  ];
+  if (cfg.input.type === 'sine') terms.push({ name: 'sinusoid period T/200', dt: TWO_PI / cfg.input.w / STEPS_PER_PERIOD });
+  if (rho > 0) terms.push({ name: 'fastest closed-loop pole 1/(50·|p|)', dt: 1 / (STEPS_PER_FASTEST_POLE * rho) });
+  let bind = terms[0];
+  terms.forEach(function (t) { if (t.dt < bind.dt) bind = t; });
+  const fixed = dtFixed > 0;
+  let dt = fixed ? dtFixed : bind.dt;
+  const td = cfg.input.type === 'step' ? cfg.input.td : 0;
+  // Put the step delay on a grid point: dt = t_d/k for the smallest whole k that keeps dt within the rule.
+  if (!fixed && td > 0) dt = td / Math.ceil(td / dt - GRID_FIT_SLACK);
+  let n = Math.ceil(cfg.Tend / dt - GRID_FIT_SLACK);
+  if (!fixed && td === 0) dt = cfg.Tend / n;       // no delay to place: end the grid exactly at T_end
+  const capped = !fixed && n > MAX_STEPS;     // a forced dt (reference runs) is not capped
+  if (capped) { n = MAX_STEPS; dt = cfg.Tend / n; }
+  // RK4 can only follow the fastest pole when |λ|·dt stays inside its stability region.
+  const coarse = rho * dt > Math.min(RK4_REAL_AXIS_LIMIT, RK4_IMAG_AXIS_LIMIT);
+  return { dt: dt, n: n, capped: capped, binding: bind.name, coarse: coarse };
+}
+
+// ── SIMULATION ───────────────────────────────────────────────────────────────────────────────────
+/** State derivatives into out[] for the state (y, v, x_i, x_f) and reference value r (fixed over one RK4 stage). */
+function derivatives(m, y, v, xi, xf, r, out) {
+  const e = r - y;
+  const u = m.Kp * e + m.Ki * xi + m.KdN * (e - xf);
+  if (m.order === 1) {
+    out[IDX_Y] = (m.K * u - y) / m.tau;
+    out[IDX_V] = 0;
+  } else {
+    out[IDX_Y] = v;
+    out[IDX_V] = m.Kwn2 * u - m.twoZetaWn * v - m.wn2 * y;
+  }
+  out[IDX_I] = e;
+  out[IDX_F] = m.filterRate * (e - xf);
+}
+
+/** Controller output u from the stored states at one grid point. */
+function controlLaw(m, e, xi, xf) {
+  return m.Kp * e + m.Ki * xi + m.KdN * (e - xf);
+}
+
+/** Run the loop: full-grid arrays y, r, e, u, x_i, x_f and the run facts (step, delay, stop); opts.dtFixed forces dt. */
+function simulate(cfg, opts) {
+  const o = opts || {};
+  const g = effectiveGains(cfg.ctrl);
+  const pole = closedLoopPoles(cfg);
+  const step = chooseStep(cfg, pole.rho, o.dtFixed);
+  const dt = step.dt, n = step.n;
+  const p = cfg.plant, inp = cfg.input;
+  const m = {
+    order: p.order, K: p.K, tau: p.tau,
+    twoZetaWn: p.order === 2 ? 2 * p.zeta * p.wn : 0,
+    wn2: p.order === 2 ? p.wn * p.wn : 0,
+    Kwn2: p.order === 2 ? p.K * p.wn * p.wn : 0,
+    Kp: g.Kp, Ki: g.Ki,
+    KdN: g.Kd > 0 ? g.Kd * g.N : 0,        // derivative gain on (e − x_f); 0 when D does not act
+    filterRate: g.Kd > 0 ? g.N : 0          // x_f is frozen at 0 when D does not act
+  };
+  const isStep = inp.type === 'step';
+  // Delay on the grid (exact unless the cap binds): the step acts from index kd on, so all four RK4 stages agree.
+  const kd = isStep ? Math.min(n, Math.round(inp.td / dt)) : 0;
+  const tdEff = kd * dt;
+  const limit = BLOWUP_FACTOR * Math.max(Math.abs(inp.A), 1);
+  const y = new Float64Array(n + 1), xi = new Float64Array(n + 1), xf = new Float64Array(n + 1);
+  const r = new Float64Array(n + 1);
+  const k1 = new Float64Array(STATE_SIZE), k2 = new Float64Array(STATE_SIZE);
+  const k3 = new Float64Array(STATE_SIZE), k4 = new Float64Array(STATE_SIZE);
+  const half = dt / 2, sixth = dt / 6;
+  let sy = 0, sv = 0, si = 0, sf = 0;     // state: y, dy/dt, x_i, x_f (all start at zero)
+  let last = n, stopped = null;
+  r[0] = isStep ? (kd === 0 ? inp.A : 0) : sineInput(inp, 0);
+  for (let i = 0; i < n; i++) {
+    const t = i * dt;
+    let r1, r2, r3;
+    if (isStep) { r1 = r2 = r3 = i >= kd ? inp.A : 0; }
+    else { r1 = sineInput(inp, t); r2 = sineInput(inp, t + half); r3 = sineInput(inp, t + dt); }
+    derivatives(m, sy, sv, si, sf, r1, k1);
+    derivatives(m, sy + half * k1[0], sv + half * k1[1], si + half * k1[2], sf + half * k1[3], r2, k2);
+    derivatives(m, sy + half * k2[0], sv + half * k2[1], si + half * k2[2], sf + half * k2[3], r2, k3);
+    derivatives(m, sy + dt * k3[0], sv + dt * k3[1], si + dt * k3[2], sf + dt * k3[3], r3, k4);
+    sy += sixth * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    sv += sixth * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    si += sixth * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+    sf += sixth * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+    y[i + 1] = sy; xi[i + 1] = si; xf[i + 1] = sf;
+    r[i + 1] = isStep ? (i + 1 >= kd ? inp.A : 0) : sineInput(inp, t + dt);
+    if (!(Math.abs(sy) <= limit)) {   // also catches NaN
+      last = i + 1;
+      stopped = pole.verdict === 'unstable' ? 'unstable' : 'numerical';
+      break;
+    }
+  }
+  const e = new Float64Array(last + 1), u = new Float64Array(last + 1);
+  for (let i = 0; i <= last; i++) { e[i] = r[i] - y[i]; u[i] = controlLaw(m, e[i], xi[i], xf[i]); }
+  return {
+    dt: dt, n: n, last: last, capped: step.capped, coarse: step.coarse, binding: step.binding,
+    kd: kd, tdEff: tdEff, stopped: stopped, tStop: last * dt, limit: limit,
+    y: y.subarray(0, last + 1), r: r.subarray(0, last + 1), e: e, u: u,
+    xi: xi.subarray(0, last + 1), xf: xf.subarray(0, last + 1),
+    gains: g, poles: pole
+  };
+}
+
+// ── PLOT DECIMATION ──────────────────────────────────────────────────────────────────────────────
+/** Indices to plot for one trace: first, last, the step edge, and each bucket's min and max in order. */
+function decimate(series, extra) {
+  const n = series.length - 1;
+  const idx = [0];
+  const width = Math.max(1, Math.ceil(n / PLOT_BUCKETS));
+  for (let b = 1; b <= n; b += width) {
+    const end = Math.min(n, b + width - 1);
+    let lo = b, hi = b;
+    for (let i = b + 1; i <= end; i++) { if (series[i] < series[lo]) lo = i; if (series[i] > series[hi]) hi = i; }
+    if (lo < hi) { idx.push(lo); if (hi !== lo) idx.push(hi); } else { idx.push(hi); if (lo !== hi) idx.push(lo); }
+  }
+  (extra || []).forEach(function (k) { if (k >= 0 && k <= n) idx.push(k); });
+  idx.push(n);
+  idx.sort(function (a, b) { return a - b; });
+  return idx.filter(function (v, i) { return i === 0 || v !== idx[i - 1]; });
+}
+
+// ── STEP METRICS ─────────────────────────────────────────────────────────────────────────────────
+/** First time after index k0 that z reaches level (linear interpolation), as time since t_d; or null. */
+function firstCrossing(z, k0, level, dt) {
+  for (let i = k0 + 1; i < z.length; i++) {
+    if (z[i] >= level) {
+      const f = (level - z[i - 1]) / (z[i] - z[i - 1]);
+      return (i - 1 - k0 + f) * dt;
+    }
+  }
+  return null;
+}
+
+/** Step-response metrics measured from t_d on the full grid; status says when they are not defined. */
+function stepMetrics(sim, cfg) {
+  if (cfg.input.type !== 'step') return { status: 'not-step' };
+  if (sim.stopped || sim.poles.verdict === 'unstable') return { status: 'unstable' };
+  const A = cfg.input.A;
+  const yss = A * closedLoopDC(cfg);
+  if (A === 0) return { status: 'zero-step' };
+  if (!(Math.abs(yss) > 0)) return { status: 'zero-final' };
+  const k0 = sim.kd, dt = sim.dt, N = sim.y.length;
+  const z = new Float64Array(N);
+  for (let i = 0; i < N; i++) z[i] = sim.y[i] / yss;
+  const out = { status: 'ok', yss: yss, A: A };
+  const t10 = firstCrossing(z, k0, RISE_LOW, dt), t90 = firstCrossing(z, k0, RISE_HIGH, dt);
+  out.rise = (t10 !== null && t90 !== null) ? t90 - t10 : null;
+  // Peak: largest normalised value after t_d, refined by a parabola through its neighbours.
+  let kp = k0;
+  for (let i = k0; i < N; i++) if (z[i] > z[kp]) kp = i;
+  if (z[kp] > 1 && kp < N - 1 && kp > k0) {
+    const a = z[kp - 1], b = z[kp], c = z[kp + 1];
+    const den = a - 2 * b + c;
+    const off = den !== 0 ? 0.5 * (a - c) / den : 0;
+    out.peakTime = (kp - k0 + off) * dt;
+    out.overshoot = 100 * (b - 0.25 * (a - c) * off - 1);
+    out.peakState = 'peak';
+  } else if (z[kp] > 1) {
+    out.peakState = 'end';         // still rising above the final value at T_end
+    out.overshoot = 100 * (z[kp] - 1);
+  } else {
+    out.peakState = 'none';        // no overshoot
+    out.overshoot = 0;
+  }
+  // Settling: last exit from the ±2 % band; settled only if the run ends inside the band.
+  const endIn = Math.abs(z[N - 1] - 1) <= SETTLE_BAND;
+  out.settled = endIn && !sim.stopped;
+  if (out.settled) {
+    let j = N - 1;
+    while (j > k0 && Math.abs(z[j] - 1) <= SETTLE_BAND) j--;
+    const dj = Math.abs(z[j] - 1), dj1 = Math.abs(z[j + 1] - 1);
+    const f = dj > dj1 ? (dj - SETTLE_BAND) / (dj - dj1) : 0;
+    out.settling = (j - k0 + f) * dt;
+    out.ess = sim.e[N - 1];
+  }
+  return out;
+}
+// ── END ENGINE: pid_engine.js ────────────────────────────────────────────────────────────────────
+// ── PAGE: app.js ─────────────────────────────────────────────────────────────────────────────────
+/* ============================================================
+   TABLE OF CONTENTS — page (app.js)
+   1. Page constants — control ranges and defaults, layout, colours, text
+   2. State — the settings the student has chosen
+   3. Formatting helpers — numbers, polynomials, DOM and SVG builders
+   4. Sidebar — segmented choices and slider / number-box rows, validation
+   5. Schematic — block diagram with the live transfer functions
+   6. Plots — r(t), y(t) and u(t), e(t) on one time axis
+   7. Readouts — step metrics, closed-loop poles, numerics line
+   8. Render cycle — one redraw per interaction (requestAnimationFrame)
+   9. Start-up
+   ============================================================ */
+
+// ── PAGE CONSTANTS ───────────────────────────────────────────────────────────────────────────────
+const LOG_POSITIONS = 1000;            // slider positions on a log scale (position 0 = exact 0 where allowed)
+const SIG_DIGITS = 4;                  // significant digits for readouts
+const SIG_DIGITS_BLOCK = 3;            // significant digits inside the block diagram
+const SIG_DIGITS_BOX = 6;              // significant digits written back into a number box
+const ZERO_SNAP = 1e-12;               // |x| below this prints as 0 (no "−0")
+const VIEW_KEY = 'pid-feedback-control-simulator.view';   // sessionStorage key this tool writes
+const DEG_PER_RAD_UI = 180 / Math.PI;
+const HZ_PER_RAD_S = 1 / (2 * Math.PI);
+const TD_MAX_FRACTION = 0.5;           // step delay at most half the run length
+const SIG_DIGITS_DELAY = 6;            // digits when the applied step time is shown
+const MS_PER_S = 1000;
+const PERCENT = 100;
+const HALF = 0.5;
+const POINTS_PER_BUCKET = 2;          // decimation keeps the minimum and maximum of each interval
+const QUARTER_TURN = Math.PI / 2;      // rad, rotation of the vertical axis title
+const NICE_STEPS = [1, 2, 2.5, 5, 10]; // tick spacings × a power of ten
+const TICK_EPS = 1e-9;                 // tick loop slack, as a fraction of the spacing
+const SCI_ABOVE = 1e4;                 // tick labels at or above this magnitude use the e-notation
+const SCI_DIGITS = 3;                  // significant digits of an e-notation tick label
+const EMPTY_HALF_RANGE = 1;            // ± range of a plot whose traces are all zero
+const LEGEND = { w: 34, h: 12, inset: 1, width: 2.5 };   // legend line sample (px)
+
+/* Control rows: label parts (strings, or {sub} for a subscript), unit, range, slider scale and default. */
+const SPECS = {
+  K1:    { label: ['Plant gain K'], unit: '', min: 0.1, max: 10, step: 0.01, scale: 'lin', def: 1 },
+  tau:   { label: ['Time constant τ'], unit: 's', min: 0.05, max: 10, step: 0.01, scale: 'lin', def: 1 },
+  K2:    { label: ['Plant gain K'], unit: '', min: 0.1, max: 10, step: 0.01, scale: 'lin', def: 1 },
+  zeta:  { label: ['Damping ratio ζ'], unit: '', min: 0, max: 2, step: 0.01, scale: 'lin', def: 0.5 },
+  wn:    { label: ['Natural frequency ω', { sub: 'n' }], unit: 'rad/s', min: 0.5, max: 20, step: 0.1, scale: 'lin', def: 2 },
+  Kp:    { label: ['Proportional gain K', { sub: 'p' }], unit: '', min: 0, max: 100, logMin: 0.01, scale: 'log0', def: 2 },
+  Ki:    { label: ['Integral gain K', { sub: 'i' }], unit: '1/s', min: 0, max: 100, logMin: 0.01, scale: 'log0', def: 2 },
+  Kd:    { label: ['Derivative gain K', { sub: 'd' }], unit: 's', min: 0, max: 20, logMin: 0.001, scale: 'log0', def: 0.2 },
+  stepA: { label: ['Step magnitude A'], unit: '', min: -10, max: 10, step: 0.1, scale: 'lin', def: 1 },
+  td:    { label: ['Step delay t', { sub: 'd' }], unit: 's', min: 0, max: 5, step: 0.01, scale: 'lin', def: 1 },
+  sineA: { label: ['Amplitude A'], unit: '', min: 0, max: 10, step: 0.1, scale: 'lin', def: 1 },
+  w:     { label: ['Frequency ω'], unit: 'rad/s', min: 0.05, max: 50, scale: 'log', def: 1 },
+  phi:   { label: ['Phase delay φ'], unit: '°', min: 0, max: 360, step: 1, scale: 'lin', def: 0 },
+  Tend:  { label: ['Run length T', { sub: 'end' }], unit: 's', min: 1, max: 100, step: 0.5, scale: 'lin', def: 10 },
+  N:     { label: ['Derivative filter N'], unit: 'rad/s', min: 10, max: 1000, scale: 'log', def: 100 }
+};
+const ROWS = {
+  system1: ['K1', 'tau'], system2: ['K2', 'zeta', 'wn'], ctrl: ['Kp', 'Ki', 'Kd'],
+  step: ['stepA', 'td'], sine: ['sineA', 'w', 'phi'], sim: ['Tend'], adv: ['N']
+};
+
+/* Schematic geometry (SVG user units, viewBox 960 × 172 starting at y = 30). */
+const SC = {
+  wireY: 90, rStartX: 14, sumX: 140, sumR: 16,
+  ctrlX: 206, ctrlW: 344, blkTop: 46, blkH: 88,
+  plantX: 616, plantW: 244, outEndX: 952, tapX: 906, fbY: 190,
+  arrow: 9, arrowHalf: 5, dotR: 4,
+  sigDy: -10, titleDy: 21, lawDy: 58, numDy: 44, barDy: 52, denDy: 74, symDy: 21,
+  barHalf: 100, plusDx: -30, plusDy: -8, minusDx: 10, minusDy: 38, subDy: 5, subUp: -5
+};
+
+/* Plot geometry (CSS px) and styles. */
+const PL = {
+  left: 84, right: 18, top: 12, bottom: 44, tickLen: 5, ticksX: 10, ticksY: 6,
+  pad: 0.08, font: '13px Arial, Helvetica, sans-serif', fontBold: 'bold 15px Arial, Helvetica, sans-serif',
+  labelGap: 4, axisTitleDy: 34, tickLabelDy: 18, yLabelDx: 8, msgPadX: 14, msgPadY: 10, msgLine: 20,
+  gridAlpha: 0.18, markerAlpha: 0.7, markerDash: [2, 4], traceWidth: 2.2, axisWidth: 1, msgBorder: 1.5
+};
+const TRACE_STYLES = {
+  light: { r: '#1d4ed8', y: '#b91c1c', u: '#6b21a8', e: '#a14800', axis: '#14202c', grid: '#14202c', bg: '#ffffff', msgBg: '#fde7e5', msgInk: '#8f1d16' },
+  dark:  { r: '#8fb8ff', y: '#ff8a80', u: '#d6b0ff', e: '#ffc061', axis: '#e7ebf0', grid: '#e7ebf0', bg: '#1b2129', msgBg: '#3d1b18', msgInk: '#ffb3ab' }
+};
+const DASH = { r: [8, 5], y: [], u: [], e: [3, 3] };
+
+const TEXT = {
+  offP: 'Not used in P mode. The value is kept for PI and PID.',
+  offPI: 'Not used in PI mode. The value is kept for PID.',
+  unstable: 'Closed loop is unstable for these settings',
+  numerical: 'Numerical step too coarse for these settings: run stopped',
+  filterHint: ['Derivative term K', { sub: 'd' }, 'N s/(s + N): a larger N is closer to an ideal derivative.']
+};
+
+// ── STATE ────────────────────────────────────────────────────────────────────────────────────────
+const state = {
+  order: 1, mode: 'P', input: 'step', view: 'light',
+  values: {}            // current value of every control row, keyed as in SPECS
+};
+Object.keys(SPECS).forEach(function (k) { state.values[k] = SPECS[k].def; });
+const rowEls = {};      // DOM handles of every control row
+const notes = {};       // persistent warning text per row (clamped or refused entries)
+let frameRequested = false;
+
+/** Settings in the engine's form. */
+function buildConfig() {
+  const v = state.values;
+  return {
+    plant: state.order === 1 ? { order: 1, K: v.K1, tau: v.tau } : { order: 2, K: v.K2, zeta: v.zeta, wn: v.wn },
+    ctrl: { mode: state.mode, Kp: v.Kp, Ki: v.Ki, Kd: v.Kd, N: v.N },
+    input: state.input === 'step' ? { type: 'step', A: v.stepA, td: v.td } : { type: 'sine', A: v.sineA, w: v.w, phiDeg: v.phi },
+    Tend: v.Tend
+  };
+}
+
+// ── FORMATTING HELPERS ───────────────────────────────────────────────────────────────────────────
+/** Number with a set count of significant digits, no exponent in the usual range, no "−0", true minus sign. */
+function fmt(x, digits) {
+  if (!isFinite(x)) return String(x);
+  if (Math.abs(x) < ZERO_SNAP) return '0';
+  let s = String(parseFloat(x.toPrecision(digits || SIG_DIGITS)));
+  if (s.indexOf('e') >= 0) s = x.toPrecision(digits || SIG_DIGITS);
+  return s.replace('-', '\u2212');
+}
+
+/** Coefficient text in a polynomial: "" for 1 (unless it is the constant term). */
+function coefText(c, isConst, digits) {
+  if (!isConst && Math.abs(c - 1) < ZERO_SNAP) return '';
+  return fmt(c, digits);
+}
+
+/** Polynomial in s as text, e.g. "s² + 2s + 4"; zero terms left out. */
+function polyText(coeffs, digits) {
+  const n = coeffs.length - 1, sup = ['', '', '\u00b2', '\u00b3', '\u2074', '\u2075'];
+  const parts = [];
+  coeffs.forEach(function (c, i) {
+    const p = n - i;
+    if (Math.abs(c) < ZERO_SNAP) return;
+    const mag = coefText(Math.abs(c), p === 0, digits) + (p === 0 ? '' : 's' + sup[p]);
+    parts.push({ neg: c < 0, text: mag });
+  });
+  if (!parts.length) return '0';
+  return parts.map(function (t, i) {
+    if (i === 0) return (t.neg ? '\u2212' : '') + t.text;
+    return (t.neg ? ' \u2212 ' : ' + ') + t.text;
+  }).join('');
+}
+
+/** New element with a class and optional text. */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/** Append label parts (strings and {sub}) to a DOM node. */
+function appendParts(node, parts) {
+  parts.forEach(function (p) {
+    if (typeof p === 'string') node.appendChild(document.createTextNode(p));
+    else node.appendChild(el('sub', null, p.sub));
+  });
+}
+
+/** Plain-text form of label parts (for aria-label). */
+function partsText(parts) {
+  return parts.map(function (p) { return typeof p === 'string' ? p : p.sub; }).join('');
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+/** New SVG element with attributes. */
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(SVG_NS, tag);
+  Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/** Set an SVG text node's content from parts; {sub} parts become lowered, smaller tspans. */
+function setSvgText(node, parts) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+  parts.forEach(function (p) {
+    if (typeof p === 'string') { svgEl('tspan', {}, node).textContent = p; return; }
+    svgEl('tspan', { class: 'sub', dy: SC.subDy }, node).textContent = p.sub;
+    svgEl('tspan', { dy: SC.subUp }, node).textContent = '\u200a';
+  });
+}
+
+// ── SIDEBAR ──────────────────────────────────────────────────────────────────────────────────────
+/** Segmented button group; onPick(value) is called on a click. */
+function buildSegmented(id, options, current, onPick) {
+  const host = document.getElementById(id);
+  const buttons = options.map(function (o) {
+    const b = el('button', null, o.label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(o.value === current));
+    b.addEventListener('click', function () {
+      buttons.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      onPick(o.value);
+    });
+    host.appendChild(b);
+    return b;
+  });
+}
+
+/** Slider position (0 … LOG_POSITIONS or the value itself) for a value on a row's scale. */
+function toPosition(spec, v) {
+  if (spec.scale === 'lin') return v;
+  const lo = spec.scale === 'log0' ? spec.logMin : spec.min;
+  if (spec.scale === 'log0' && v <= 0) return 0;
+  const first = spec.scale === 'log0' ? 1 : 0;
+  const span = LOG_POSITIONS - first;
+  const f = Math.log(Math.max(v, lo) / lo) / Math.log(spec.max / lo);
+  return Math.round(first + f * span);
+}
+
+/** Value for a slider position on a row's scale. */
+function fromPosition(spec, pos) {
+  if (spec.scale === 'lin') return pos;
+  if (spec.scale === 'log0' && pos <= 0) return 0;
+  const lo = spec.scale === 'log0' ? spec.logMin : spec.min;
+  const first = spec.scale === 'log0' ? 1 : 0;
+  const f = (pos - first) / (LOG_POSITIONS - first);
+  return parseFloat((lo * Math.pow(spec.max / lo, f)).toPrecision(SIG_DIGITS_BLOCK));
+}
+
+/** Current upper limit of a row (the step delay follows the run length). */
+function maxOf(key) {
+  return key === 'td' ? TD_MAX_FRACTION * state.values.Tend : SPECS[key].max;
+}
+
+/** One control row: label, slider, number box, unit and a note line. */
+function buildRow(key, host) {
+  const spec = SPECS[key];
+  const row = el('div', 'ctl');
+  const label = el('label');
+  label.htmlFor = 'num-' + key;
+  appendParts(label, spec.label);
+  const line = el('div', 'ctl-line');
+  const range = el('input');
+  range.type = 'range'; range.id = 'rng-' + key;
+  range.setAttribute('aria-label', partsText(spec.label) + (spec.unit ? ' (' + spec.unit + ')' : '') + ', slider');
+  if (spec.scale === 'lin') { range.min = spec.min; range.max = spec.max; range.step = spec.step; }
+  else { range.min = 0; range.max = LOG_POSITIONS; range.step = 1; }
+  const num = el('input');
+  num.type = 'number'; num.id = 'num-' + key; num.step = 'any';
+  num.min = spec.min; num.max = spec.max;
+  const unit = el('span', 'unit', spec.unit);
+  const note = el('div', 'note');
+  note.id = 'note-' + key;
+  note.setAttribute('aria-live', 'polite');
+  range.setAttribute('aria-describedby', note.id);
+  num.setAttribute('aria-describedby', note.id);
+  line.appendChild(range); line.appendChild(num); line.appendChild(unit);
+  row.appendChild(label); row.appendChild(line); row.appendChild(note);
+  host.appendChild(row);
+  rowEls[key] = { row: row, range: range, num: num, note: note };
+  range.addEventListener('input', function () {
+    notes[key] = '';
+    setValue(key, fromPosition(spec, Number(range.value)), 'slider');
+  });
+  num.addEventListener('change', function () { onNumberEntry(key); });
+  showValue(key);
+}
+
+/** Validate a typed entry: refuse non-numbers, clamp to the range and say so. */
+function onNumberEntry(key) {
+  const spec = SPECS[key], box = rowEls[key].num;
+  const v = box.value === '' ? NaN : Number(box.value);
+  const lo = spec.min, hi = maxOf(key);
+  if (!isFinite(v)) {
+    notes[key] = 'Not a number. Enter a value from ' + fmt(lo) + ' to ' + fmt(hi) + '; kept ' + fmt(state.values[key]) + '.';
+    showValue(key); scheduleRender(); return;
+  }
+  let use = v;
+  if (v < lo) { use = lo; notes[key] = 'Entered ' + fmt(v) + ' is below the minimum; using ' + fmt(lo) + '.'; }
+  else if (v > hi) {
+    use = hi;
+    notes[key] = 'Entered ' + fmt(v) + ' is above the maximum' + (key === 'td' ? ' (half the run length)' : '') + '; using ' + fmt(hi) + '.';
+  } else notes[key] = '';
+  setValue(key, use, 'box');
+}
+
+/** Store a value, keep dependent limits consistent, refresh the row and schedule a redraw. */
+function setValue(key, v, source) {
+  state.values[key] = v;
+  if (key === 'Tend') limitDelay();
+  showValue(key, source);
+  scheduleRender();
+}
+
+/** Keep the step delay within half the run length; say so when it is reduced. */
+function limitDelay() {
+  const hi = maxOf('td');
+  const r = rowEls.td;
+  if (r) r.range.max = hi;
+  if (state.values.td > hi) {
+    state.values.td = hi;
+    notes.td = 'Delay reduced to ' + fmt(hi) + ' s: it may be at most half the run length.';
+    showValue('td');
+  }
+}
+
+/** Write a row's value into its slider and number box (the box keeps what the student typed when valid). */
+function showValue(key, source) {
+  const r = rowEls[key];
+  if (!r) return;
+  const spec = SPECS[key], v = state.values[key];
+  if (source !== 'slider') r.range.value = toPosition(spec, v);
+  if (source !== 'box' || notes[key]) r.num.value = String(parseFloat(v.toPrecision(SIG_DIGITS_BOX)));
+}
+
+/** Notes under each row: refusals and clamps (warning colour), mode reasons, equivalents (Hz, time delay). */
+function updateNotes(cfg, sim) {
+  const v = state.values;
+  const info = {};
+  info.w = '= ' + fmt(v.w * HZ_PER_RAD_S) + ' Hz';
+  info.phi = 'equivalent time delay φ/ω = ' + fmt(v.phi / DEG_PER_RAD_UI / v.w) + ' s';
+  if (cfg.input.type === 'step' && Math.abs(sim.tdEff - v.td) > ZERO_SNAP) {
+    info.td = 'Step applied at t = ' + fmt(sim.tdEff, SIG_DIGITS_DELAY) + ' s (nearest time step).';
+  }
+  const off = {};
+  if (state.mode === 'P') { off.Ki = TEXT.offP; off.Kd = TEXT.offP; }
+  if (state.mode === 'PI') off.Kd = TEXT.offPI;
+  Object.keys(rowEls).forEach(function (k) {
+    const r = rowEls[k];
+    const isOff = !!off[k];
+    r.row.classList.toggle('off', isOff);
+    r.range.disabled = isOff; r.num.disabled = isOff;
+    const warn = notes[k];
+    r.note.textContent = warn || off[k] || info[k] || '';
+    r.note.classList.toggle('warn', !!warn);
+  });
+  const f = document.getElementById('input-formula');
+  while (f.firstChild) f.removeChild(f.firstChild);
+  if (cfg.input.type === 'step') {
+    appendParts(f, ['r(t) = A·u', { sub: 's' }, '(t − t', { sub: 'd' }, ') = ' + fmt(v.stepA) + '·u', { sub: 's' },
+      '(t − ' + fmt(v.td) + ' s)']);
+  } else {
+    appendParts(f, ['r(t) = A·sin(ωt − φ) = ' + fmt(v.sineA) + '·sin(' + fmt(v.w) + 't − ' + fmt(v.phi) + '°)']);
+  }
+}
+
+/** Show the rows of the selected plant and input only. */
+function showRowSets() {
+  ROWS.system1.forEach(function (k) { rowEls[k].row.hidden = state.order !== 1; });
+  ROWS.system2.forEach(function (k) { rowEls[k].row.hidden = state.order !== 2; });
+  ROWS.step.forEach(function (k) { rowEls[k].row.hidden = state.input !== 'step'; });
+  ROWS.sine.forEach(function (k) { rowEls[k].row.hidden = state.input !== 'sine'; });
+}
+
+/** Apply the light or dark view and remember it for this session. */
+function applyView(view) {
+  state.view = view;
+  document.documentElement.setAttribute('data-theme', view);
+  try { window.sessionStorage.setItem(VIEW_KEY, view); } catch (err) { /* storage blocked: the view still applies */ }
+}
+
+/** Build the whole sidebar. */
+function buildSidebar() {
+  buildSegmented('seg-order', [{ label: 'First order', value: 1 }, { label: 'Second order', value: 2 }], state.order,
+    function (v) { state.order = v; showRowSets(); scheduleRender(); });
+  buildSegmented('seg-mode', [{ label: 'P', value: 'P' }, { label: 'PI', value: 'PI' }, { label: 'PID', value: 'PID' }], state.mode,
+    function (v) { state.mode = v; scheduleRender(); });
+  buildSegmented('seg-input', [{ label: 'Step', value: 'step' }, { label: 'Sinusoid', value: 'sine' }], state.input,
+    function (v) { state.input = v; showRowSets(); scheduleRender(); });
+  buildSegmented('seg-view', [{ label: 'Light view', value: 'light' }, { label: 'Dark view', value: 'dark' }], state.view,
+    function (v) { applyView(v); scheduleRender(); });
+  const sys = document.getElementById('ctl-system');
+  ROWS.system1.concat(ROWS.system2).forEach(function (k) { buildRow(k, sys); });
+  ROWS.ctrl.forEach(function (k) { buildRow(k, document.getElementById('ctl-ctrl')); });
+  ROWS.step.concat(ROWS.sine).forEach(function (k) { buildRow(k, document.getElementById('ctl-input')); });
+  ROWS.sim.forEach(function (k) { buildRow(k, document.getElementById('ctl-sim')); });
+  ROWS.adv.forEach(function (k) { buildRow(k, document.getElementById('ctl-adv')); });
+  appendParts(document.getElementById('filter-hint'), TEXT.filterHint);
+  limitDelay();
+  showRowSets();
+}
+
+// ── SCHEMATIC ────────────────────────────────────────────────────────────────────────────────────
+const schem = {};       // SVG text nodes updated on every render
+
+/** Wire with an arrowhead at its end (horizontal or vertical segments). */
+function arrowWire(svg, x1, y1, x2, y2) {
+  svgEl('line', { class: 'wire', x1: x1, y1: y1, x2: x2, y2: y2 }, svg);
+  const dx = Math.sign(x2 - x1), dy = Math.sign(y2 - y1);
+  const bx = x2 - dx * SC.arrow, by = y2 - dy * SC.arrow;
+  const px = dy * SC.arrowHalf, py = dx * SC.arrowHalf;
+  svgEl('polygon', { class: 'arrowhead', points: [x2, y2, bx + px, by + py, bx - px, by - py].join(' ') }, svg);
+}
+
+/** Text node at a position with a class. */
+function svgText(svg, x, y, cls, anchor) {
+  return svgEl('text', { x: x, y: y, class: cls || '', 'text-anchor': anchor || 'middle' }, svg);
+}
+
+/** Draw the fixed parts of the block diagram once and keep handles to the live text. */
+function buildSchematic() {
+  const svg = document.getElementById('schem');
+  const y = SC.wireY, top = SC.blkTop;
+  const ctrlR = SC.ctrlX + SC.ctrlW, plantR = SC.plantX + SC.plantW;
+  arrowWire(svg, SC.rStartX, y, SC.sumX - SC.sumR, y);
+  svgEl('circle', { class: 'blk', cx: SC.sumX, cy: y, r: SC.sumR }, svg);
+  svgText(svg, SC.sumX + SC.plusDx, y + SC.plusDy, 'sgn').textContent = '+';
+  svgText(svg, SC.sumX + SC.minusDx, y + SC.minusDy, 'sgn', 'start').textContent = '\u2212';
+  arrowWire(svg, SC.sumX + SC.sumR, y, SC.ctrlX, y);
+  svgEl('rect', { class: 'blk', x: SC.ctrlX, y: top, width: SC.ctrlW, height: SC.blkH }, svg);
+  arrowWire(svg, ctrlR, y, SC.plantX, y);
+  svgEl('rect', { class: 'blk', x: SC.plantX, y: top, width: SC.plantW, height: SC.blkH }, svg);
+  arrowWire(svg, plantR, y, SC.outEndX, y);
+  svgEl('circle', { class: 'dot', cx: SC.tapX, cy: y, r: SC.dotR }, svg);
+  svgEl('polyline', { class: 'wire', points: [SC.tapX, y, SC.tapX, SC.fbY, SC.sumX, SC.fbY].join(' ') }, svg);
+  arrowWire(svg, SC.sumX, SC.fbY, SC.sumX, y + SC.sumR);
+  setSvgText(svgText(svg, (SC.rStartX + SC.sumX - SC.sumR) * HALF, y + SC.sigDy, 'sig'), ['R(s)']);
+  setSvgText(svgText(svg, (SC.sumX + SC.sumR + SC.ctrlX) * HALF, y + SC.sigDy, 'sig'), ['E(s)']);
+  setSvgText(svgText(svg, (ctrlR + SC.plantX) * HALF, y + SC.sigDy, 'sig'), ['U(s)']);
+  setSvgText(svgText(svg, (SC.tapX + SC.outEndX) * HALF, y + SC.sigDy, 'sig'), ['Y(s)']);
+  const cx = SC.ctrlX + SC.ctrlW * HALF, px = SC.plantX + SC.plantW * HALF;
+  schem.ctrlTitle = svgText(svg, cx, top + SC.titleDy, 'title');
+  schem.ctrlLaw = svgText(svg, cx, top + SC.lawDy, 'law');
+  schem.ctrlSym = svgText(svg, cx, top + SC.blkH + SC.symDy, 'sym');
+  schem.plantTitle = svgText(svg, px, top + SC.titleDy, 'title');
+  schem.plantNum = svgText(svg, px, top + SC.numDy, 'law');
+  svgEl('line', { class: 'wire', x1: px - SC.barHalf, y1: top + SC.barDy, x2: px + SC.barHalf, y2: top + SC.barDy }, svg);
+  schem.plantDen = svgText(svg, px, top + SC.denDy, 'law');
+  schem.plantSym = svgText(svg, px, top + SC.blkH + SC.symDy, 'sym');
+}
+
+/** Controller law with the acting terms and current values, e.g. "2 + 2/s". */
+function controllerLawText(g) {
+  const terms = [];
+  if (g.Kp !== 0) terms.push(fmt(g.Kp, SIG_DIGITS_BLOCK));
+  if (g.Ki !== 0) terms.push(fmt(g.Ki, SIG_DIGITS_BLOCK) + '/s');
+  if (g.Kd !== 0) terms.push(fmt(g.Kd, SIG_DIGITS_BLOCK) + '·' + fmt(g.N, SIG_DIGITS_BLOCK) + 's/(s + ' + fmt(g.N, SIG_DIGITS_BLOCK) + ')');
+  return terms.length ? terms.join(' + ') : '0';
+}
+
+/** Update the live text of the block diagram. */
+function drawSchematic(cfg, sim) {
+  const g = sim.gains;
+  setSvgText(schem.ctrlTitle, ['Controller C(s), ' + state.mode]);
+  setSvgText(schem.ctrlLaw, [controllerLawText(g)]);
+  const sym = { P: ['C(s) = K', { sub: 'p' }],
+    PI: ['C(s) = K', { sub: 'p' }, ' + K', { sub: 'i' }, '/s'],
+    PID: ['C(s) = K', { sub: 'p' }, ' + K', { sub: 'i' }, '/s + K', { sub: 'd' }, 'N s/(s + N)'] };
+  setSvgText(schem.ctrlSym, sym[state.mode]);
+  const p = cfg.plant;
+  if (p.order === 1) {
+    setSvgText(schem.plantTitle, ['Plant G(s), first order']);
+    setSvgText(schem.plantNum, [fmt(p.K, SIG_DIGITS_BLOCK)]);
+    setSvgText(schem.plantDen, [polyText([p.tau, 1], SIG_DIGITS_BLOCK)]);
+    setSvgText(schem.plantSym, ['G(s) = K/(τs + 1)']);
+  } else {
+    setSvgText(schem.plantTitle, ['Plant G(s), second order']);
+    setSvgText(schem.plantNum, [fmt(p.K * p.wn * p.wn, SIG_DIGITS_BLOCK)]);
+    setSvgText(schem.plantDen, [polyText([1, 2 * p.zeta * p.wn, p.wn * p.wn], SIG_DIGITS_BLOCK)]);
+    setSvgText(schem.plantSym, ['G(s) = Kω', { sub: 'n' }, '²/(s² + 2ζω', { sub: 'n' }, 's + ω', { sub: 'n' }, '²)']);
+  }
+  document.getElementById('schem').setAttribute('aria-label', 'Block diagram: R(s) to a summing junction, E(s) to C(s) = ' +
+    controllerLawText(g) + ', U(s) to G(s) = ' + schem.plantNum.textContent + ' over ' + schem.plantDen.textContent +
+    ', Y(s) fed back with a minus sign.');
+}
+
+// ── PLOTS ────────────────────────────────────────────────────────────────────────────────────────
+/** About n "nice" tick values covering [lo, hi]. */
+function niceTicks(lo, hi, n) {
+  const raw = (hi - lo) / n;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  let step = NICE_STEPS[NICE_STEPS.length - 1] * mag;
+  for (let i = 0; i < NICE_STEPS.length; i++) { if (NICE_STEPS[i] * mag >= raw) { step = NICE_STEPS[i] * mag; break; } }
+  const out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * TICK_EPS; v += step) out.push(Math.abs(v) < step * TICK_EPS ? 0 : v);
+  return out;
+}
+
+/** Tick label: plain numbers, or a short e-notation (e.g. "−1.5e6") for large values so labels stay narrow. */
+function tickText(v) {
+  if (Math.abs(v) < SCI_ABOVE) return fmt(v);
+  const ex = Math.floor(Math.log10(Math.abs(v)));
+  return fmt(v / Math.pow(10, ex), SCI_DIGITS) + 'e' + ex;
+}
+
+/** Size a canvas to its CSS box at the device pixel ratio; returns the 2-D context and CSS size. */
+function prepareCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx: ctx, w: w, h: h };
+}
+
+/** Legend entries: a line sample in the trace's colour and dash, then the name and unit. */
+function drawLegend(id, items, colors) {
+  const host = document.getElementById(id);
+  while (host.firstChild) host.removeChild(host.firstChild);
+  items.forEach(function (it) {
+    const span = el('span');
+    const sv = svgEl('svg', { viewBox: [0, 0, LEGEND.w, LEGEND.h].join(' '), 'aria-hidden': 'true' });
+    svgEl('line', { x1: LEGEND.inset, y1: LEGEND.h * HALF, x2: LEGEND.w - LEGEND.inset, y2: LEGEND.h * HALF,
+      stroke: colors[it.key], 'stroke-width': LEGEND.width,
+      'stroke-dasharray': DASH[it.key].length ? DASH[it.key].join(' ') : 'none' }, sv);
+    span.appendChild(sv);
+    span.appendChild(document.createTextNode(it.text));
+    host.appendChild(span);
+  });
+}
+
+/** Draw one plot: axes, grid, ticks, step-delay marker, traces and any stop message. */
+function drawPlot(cv, sim, cfg, traces, yTitle, colors) {
+  const c = prepareCanvas(cv), ctx = c.ctx;
+  const x0 = PL.left, x1 = c.w - PL.right, y0 = PL.top, y1 = c.h - PL.bottom;
+  ctx.fillStyle = colors.bg; ctx.fillRect(0, 0, c.w, c.h);
+  // Range over the plotted points of every trace, including 0.
+  let lo = 0, hi = 0;
+  traces.forEach(function (tr) { tr.idx.forEach(function (i) { const v = tr.data[i]; if (v < lo) lo = v; if (v > hi) hi = v; }); });
+  if (hi - lo <= ZERO_SNAP) { hi = EMPTY_HALF_RANGE; lo = -EMPTY_HALF_RANGE; }
+  const pad = (hi - lo) * PL.pad; lo -= pad; hi += pad;
+  const T = cfg.Tend;
+  const sx = function (t) { return x0 + (x1 - x0) * t / T; };
+  const sy = function (v) { return y1 - (y1 - y0) * (v - lo) / (hi - lo); };
+  ctx.font = PL.font; ctx.lineWidth = PL.axisWidth;
+  // Grid and tick labels.
+  ctx.strokeStyle = colors.grid; ctx.fillStyle = colors.axis;
+  ctx.globalAlpha = PL.gridAlpha;
+  const tx = niceTicks(0, T, PL.ticksX), ty = niceTicks(lo, hi, PL.ticksY);
+  ctx.beginPath();
+  tx.forEach(function (t) { ctx.moveTo(sx(t), y0); ctx.lineTo(sx(t), y1); });
+  ty.forEach(function (v) { ctx.moveTo(x0, sy(v)); ctx.lineTo(x1, sy(v)); });
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = colors.axis;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  tx.forEach(function (t) { ctx.fillText(tickText(t), sx(t), y1 + PL.tickLabelDy); });
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ty.forEach(function (v) { ctx.fillText(tickText(v), x0 - PL.tickLen - PL.labelGap, sy(v)); });
+  ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('t (s)', x1, y1 + PL.axisTitleDy);
+  ctx.save();
+  ctx.translate(PL.yLabelDx + PL.labelGap, (y0 + y1) * HALF); ctx.rotate(-QUARTER_TURN);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText(yTitle, 0, 0);
+  ctx.restore();
+  // Step-delay marker on the time axis.
+  if (cfg.input.type === 'step' && sim.tdEff > 0) {
+    const xm = sx(sim.tdEff);
+    ctx.save(); ctx.globalAlpha = PL.markerAlpha; ctx.setLineDash(PL.markerDash);
+    ctx.beginPath(); ctx.moveTo(xm, y0); ctx.lineTo(xm, y1); ctx.stroke(); ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('\u25b2 step at ' + fmt(sim.tdEff) + ' s', xm - PL.tickLen, y1 + PL.axisTitleDy);
+  }
+  // Traces.
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
+  ctx.lineWidth = PL.traceWidth; ctx.lineJoin = 'round';
+  traces.forEach(function (tr) {
+    ctx.strokeStyle = colors[tr.key]; ctx.setLineDash(DASH[tr.key]);
+    ctx.beginPath();
+    tr.idx.forEach(function (i, k) {
+      const X = sx(i * sim.dt), Y = sy(tr.data[i]);
+      if (k === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+    });
+    ctx.stroke();
+  });
+  ctx.restore();
+  ctx.setLineDash([]);
+  // Stop or instability message.
+  const lines = [];
+  if (sim.stopped === 'numerical') lines.push(TEXT.numerical + ' at t = ' + fmt(sim.tStop) + ' s');
+  else if (sim.stopped === 'unstable' || sim.poles.verdict === 'unstable') {
+    lines.push(TEXT.unstable);
+    if (sim.stopped) lines.push('Run stopped at t = ' + fmt(sim.tStop) + ' s: |y| passed ' + tickText(sim.limit) + '.');
+  }
+  if (lines.length) drawMessage(ctx, lines, (x0 + x1) * HALF, (y0 + y1) * HALF, colors);
+}
+
+/** Boxed message centred on the plot. */
+function drawMessage(ctx, lines, cx, cy, colors) {
+  ctx.font = PL.fontBold;
+  const w = Math.max.apply(null, lines.map(function (s) { return ctx.measureText(s).width; })) + 2 * PL.msgPadX;
+  const h = lines.length * PL.msgLine + 2 * PL.msgPadY;
+  ctx.fillStyle = colors.msgBg; ctx.strokeStyle = colors.msgInk; ctx.lineWidth = PL.msgBorder;
+  ctx.fillRect(cx - w * HALF, cy - h * HALF, w, h); ctx.strokeRect(cx - w * HALF, cy - h * HALF, w, h);
+  ctx.fillStyle = colors.msgInk; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach(function (s, i) { ctx.fillText(s, cx, cy - h * HALF + PL.msgPadY + (i + HALF) * PL.msgLine); });
+  ctx.font = PL.font;
+}
+
+/** Both plots and their legends. */
+function drawPlots(cfg, sim) {
+  const colors = TRACE_STYLES[state.view];
+  const extra = sim.kd > 0 ? [sim.kd - 1, sim.kd] : [];
+  const tr = function (key, data) { return { key: key, data: data, idx: decimate(data, extra) }; };
+  drawLegend('legend1', [{ key: 'r', text: 'r(t), reference input (output units)' },
+    { key: 'y', text: 'y(t), plant output (output units)' }], colors);
+  drawLegend('legend2', [{ key: 'u', text: 'u(t), controller output (actuator units)' },
+    { key: 'e', text: 'e(t) = r(t) − y(t), error (output units)' }], colors);
+  drawPlot(document.getElementById('plot1'), sim, cfg, [tr('r', sim.r), tr('y', sim.y)], 'r(t), y(t)', colors);
+  drawPlot(document.getElementById('plot2'), sim, cfg, [tr('u', sim.u), tr('e', sim.e)], 'u(t), e(t)', colors);
+  const yEnd = sim.y[sim.y.length - 1];
+  document.getElementById('plot1').setAttribute('aria-label', 'Plot of r(t) and y(t) against time from 0 to ' + fmt(cfg.Tend) +
+    ' s; y at the end of the run is ' + fmt(yEnd) + '.');
+  document.getElementById('plot2').setAttribute('aria-label', 'Plot of u(t) and e(t) against time; e at the end of the run is ' +
+    fmt(sim.e[sim.e.length - 1]) + '.');
+}
+
+// ── READOUTS ─────────────────────────────────────────────────────────────────────────────────────
+/** Table with a header row and body rows; each cell is text or {text, cls}. */
+function table(head, rows) {
+  const t = el('table'), thead = el('thead'), tb = el('tbody'), hr = el('tr');
+  head.forEach(function (h) { hr.appendChild(el('th', null, h)); });
+  thead.appendChild(hr); t.appendChild(thead);
+  rows.forEach(function (r) {
+    const tr = el('tr');
+    r.forEach(function (c) {
+      const cell = typeof c === 'string' ? { text: c } : c;
+      tr.appendChild(el('td', cell.cls || '', cell.text));
+    });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  return t;
+}
+
+/** Replace a container's content. */
+function fill(id, nodes) {
+  const host = document.getElementById(id);
+  while (host.firstChild) host.removeChild(host.firstChild);
+  nodes.forEach(function (n) { host.appendChild(n); });
+}
+
+/** Step metrics readout, or the reason it is not shown. */
+function showMetrics(met, sim) {
+  const why = {
+    'not-step': 'Step metrics apply to the step input only.',
+    'unstable': 'No metrics: the closed loop is unstable for these settings.',
+    'zero-step': 'No metrics: the step magnitude A is 0.',
+    'zero-final': 'No metrics: the final value is 0 for these settings.'
+  };
+  if (met.status !== 'ok') { fill('metrics', [el('p', met.status === 'unstable' ? 'msg bad' : 'msg', why[met.status])]); return; }
+  const s = function (t) { return t === null || t === undefined ? 'not reached in this run' : fmt(t) + ' s'; };
+  const notSettled = { text: 'not settled in this run', cls: 'edge' };
+  let peakT = 'no overshoot', os = '0 % (no overshoot)';
+  if (met.peakState === 'peak') { peakT = s(met.peakTime); os = fmt(met.overshoot) + ' %'; }
+  if (met.peakState === 'end') { peakT = 'peak not reached in this run'; os = 'at least ' + fmt(met.overshoot) + ' %'; }
+  const rows = [
+    ['Final value y(∞) = A·T(0)', { text: fmt(met.yss), cls: 'num' }],
+    ['Rise time, 10 % to 90 %', { text: s(met.rise), cls: 'num' }],
+    ['Peak time', { text: peakT, cls: 'num' }],
+    ['Percent overshoot', { text: os, cls: 'num' }],
+    ['Settling time, 2 %', met.settled ? { text: s(met.settling), cls: 'num' } : notSettled],
+    ['Steady-state error, e at the end of the run', met.settled ? { text: fmt(met.ess) + ' (' + fmt(PERCENT * met.ess / met.A) + ' % of A)', cls: 'num' } : notSettled]
+  ];
+  fill('metrics', [table(['Quantity', 'Value'], rows),
+    el('p', 'caption', 'Times measured from the step at t = ' + fmt(sim.tdEff) + ' s.')]);
+}
+
+/** Closed-loop poles readout: real poles and complex pairs σ ± jω_d with ζ and ω_n; unstable poles flagged in words. */
+function showPoles(cfg, sim) {
+  const tf = closedLoopTF(cfg);
+  document.getElementById('charpoly').textContent = 'Characteristic equation 1 + C(s)G(s) = 0: ' + polyText(tf.den, SIG_DIGITS) + ' = 0';
+  const rows = [];
+  const status = function (p) {
+    if (p.status === 'unstable') return { text: 'unstable (Re > 0)', cls: 'bad' };
+    if (p.status === 'marginal') return { text: 'on the jω axis (marginal)', cls: 'edge' };
+    return { text: 'stable', cls: 'good' };
+  };
+  sim.poles.poles.forEach(function (p) {
+    if (p.im < 0) return;    // the lower member of a pair is shown with its upper member
+    const mag = Math.hypot(p.re, p.im);
+    if (p.im === 0) rows.push([{ text: fmt(p.re), cls: 'num' }, '—', '—', status(p)]);
+    else rows.push([{ text: fmt(p.re) + ' ± j' + fmt(p.im), cls: 'num' }, { text: fmt(-p.re / mag), cls: 'num' },
+      { text: fmt(mag) + ' rad/s', cls: 'num' }, status(p)]);
+  });
+  const nodes = [table(['Pole s (1/s)', 'ζ', 'ω\u2099', 'Status'], rows)];
+  const v = sim.poles.verdict;
+  if (v === 'unstable') nodes.push(el('p', 'msg bad', 'Unstable: at least one pole has a positive real part.'));
+  if (v === 'marginal') nodes.push(el('p', 'msg edge', 'Marginal: a pole lies on the jω axis; the response does not decay.'));
+  fill('poles', nodes);
+}
+
+/** Numerics line: method, step size and its binding rule; warnings when the cap binds or the step is coarse. */
+function showNumerics(sim) {
+  document.getElementById('numerics').textContent = 'Classical RK4, fixed step dt = ' + fmt(sim.dt * MS_PER_S) + ' ms (' +
+    sim.n.toLocaleString('en-US') + ' steps), set by the ' + sim.binding + ' rule. Plotted from about ' +
+    (POINTS_PER_BUCKET * PLOT_BUCKETS).toLocaleString('en-US') + ' points per trace (the minimum and maximum of each interval).';
+  const w = [];
+  if (sim.capped) w.push('Step cap of ' + MAX_STEPS.toLocaleString('en-US') + ' steps binds: dt is longer than the step rule asks for.');
+  if (sim.coarse) w.push('The fastest closed-loop pole is too fast for this dt; the plotted response may be wrong.');
+  document.getElementById('numerics-warn').textContent = w.join(' ');
+}
+
+// ── RENDER CYCLE ─────────────────────────────────────────────────────────────────────────────────
+/** Ask for one redraw on the next animation frame (several changes in one frame give one redraw). */
+function scheduleRender() {
+  if (frameRequested) return;
+  frameRequested = true;
+  window.requestAnimationFrame(render);
+}
+
+/** Simulate and redraw everything once. */
+function render() {
+  frameRequested = false;
+  const cfg = buildConfig();
+  const sim = simulate(cfg);
+  updateNotes(cfg, sim);
+  drawSchematic(cfg, sim);
+  drawPlots(cfg, sim);
+  showMetrics(stepMetrics(sim, cfg), sim);
+  showPoles(cfg, sim);
+  showNumerics(sim);
+}
+
+// ── START-UP ─────────────────────────────────────────────────────────────────────────────────────
+/** Restore the session's view, build the page and draw it. */
+function start() {
+  let view = 'light';
+  try { if (window.sessionStorage.getItem(VIEW_KEY) === 'dark') view = 'dark'; } catch (err) { /* storage blocked: light view */ }
+  state.view = view;
+  applyView(view);
+  buildSidebar();
+  buildSchematic();
+  window.addEventListener('resize', scheduleRender);
+  render();
+}
+
+start();
+// ── END PAGE: app.js ─────────────────────────────────────────────────────────────────────────────
+})();
+</script>
+</body>
+</html>
