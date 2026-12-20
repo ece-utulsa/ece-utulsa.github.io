@@ -65,6 +65,11 @@
   "detail": ""
  },
  {
+  "name": "decision 3 (v0.8.6): ac shown live, 11,723 A/m below the usual range, amber, and this decision's status is amber",
+  "ok": true,
+  "detail": "Electric loading ac = (IA/a) Z / (πD) = (16.79 A / 2) × 702 / (π × 160 mm) = 11,723 A/m (usual 15,000 to 50,000 A/m; about 12,600 A/m at 10 kW; the range comes from larger machines; AAIEC notes, Still Art. 19): below the usual range. At a fixed rating, a large rotor needs few ampere-conductors per metre; a smaller D or L raises ac. | !Amber: allowed, with 1 value of this or an earlier decision outside the usual range (see the checks)."
+ },
+ {
   "name": "decision 3: L 97 → 121 mm names torque per ampere 1.242 → 1.471 N·m/A and the speed fall",
   "ok": true,
   "detail": "Speed 1,757 → 1,479 rpm (-15.9 %) · efficiency 89.5 → 90.0 % · IL 17.37 → 17.27 A · torque per ampere 1.242 → 1.471 N·m/A (+18.5 %) · Field current density now green."
@@ -105,9 +110,9 @@
   "detail": ""
  },
  {
-  "name": "decision 7 (v0.8.5): later note names the decision by title first, \"Turns per coil (decision 8)\"",
+  "name": "decision 7 (v0.8.5): later note names the decision by title first; ac no longer listed for a later decision (v0.8.6)",
   "ok": true,
-  "detail": "–Still to settle in later decisions (they do not hold up this one): Turns per coil (decision 8): Electric loading ac 11,723 A/m · Commutator and brushes (decision 10): Commutator bar pitch 3.2 mm (0.127 in) · Poles, field coil and field wire (decision 11): Field current density 3.61 A/mm²."
+  "detail": "–Still to settle in later decisions (they do not hold up this one): Commutator and brushes (decision 10): Commutator bar pitch 3.2 mm (0.127 in) · Poles, field coil and field wire (decision 11): Field current density 3.61 A/mm²."
  },
  {
   "name": "u = 2 wave is red at decision 7 and cannot be locked",
@@ -292,7 +297,7 @@
  {
   "name": "lap at decision 4: lock on; rotor speed (decision 8) and lap slots (decision 6) listed as still to settle",
   "ok": true,
-  "detail": "–Still to settle in later decisions (they do not hold up this one): Slots (decision 6): Winding: Lap: S must be a multiple of P/2 = 2; S = 39 is not; Slot depth / slot width 3.70 · Turns per coil (decision 8): Rotor surface speed at 125 % overspeed 37.3 m/s; Electric loading ac 6,044 A/m · Armature wire gauge (decision 9): Armature current density 2.08 A/mm² · Commutator and brushes (decision 10): Commutator bar pitch 3.2 mm (0.127 in) · Poles, field coil and field wire (decision 11): Field current density 3.61 A/mm²; Field / armature ampere-turns 3.40."
+  "detail": "–Still to settle in later decisions (they do not hold up this one): Slots (decision 6): Winding: Lap: S must be a multiple of P/2 = 2; S = 39 is not; Slot depth / slot width 3.70 · Turns per coil (decision 8): Rotor surface speed at 125 % overspeed 37.3 m/s · Armature wire gauge (decision 9): Armature current density 2.08 A/mm² · Commutator and brushes (decision 10): Commutator bar pitch 3.2 mm (0.127 in) · Poles, field coil and field wire (decision 11): Field current density 3.61 A/mm²; Field / armature ampere-turns 3.40."
  },
  {
   "name": "double-layer simplex lap, S 38, T_c 6, AWG 17 gives 1783 rpm",
@@ -302,7 +307,7 @@
  {
   "name": "lap design: all fourteen locked",
   "ok": true,
-  "detail": "Decision 1: Motor size and terminal voltage, locked in / Decision 2: Poles and air gap, locked in, checks OK / Decision 3: Rotor diameter and length, locked in / Decision 4: Lap or wave, locked in / Decision 5: Simplex, duplex or triplex, locked in / Decision 6: Slots, locked in, checks warning / Decision 7: Single or double layer, locked in, checks OK / Decision 8: Turns per coil, locked in, checks warning / Decision 9: Armature wire gauge, locked in, checks OK / Decision 10: Commutator and brushes, locked in, checks warning / Decision 11: Poles, field coil and field wire, locked in, checks warning / Decision 12: Frame steel and thickness, locked in, checks OK / Decision 13: Shaft, bearings and fan, locked in, checks OK / Decision 14: Housing and fasteners, locked in"
+  "detail": "Decision 1: Motor size and terminal voltage, locked in / Decision 2: Poles and air gap, locked in, checks OK / Decision 3: Rotor diameter and length, locked in, checks warning / Decision 4: Lap or wave, locked in / Decision 5: Simplex, duplex or triplex, locked in / Decision 6: Slots, locked in, checks warning / Decision 7: Single or double layer, locked in, checks OK / Decision 8: Turns per coil, locked in, checks OK / Decision 9: Armature wire gauge, locked in, checks OK / Decision 10: Commutator and brushes, locked in, checks warning / Decision 11: Poles, field coil and field wire, locked in, checks warning / Decision 12: Frame steel and thickness, locked in, checks OK / Decision 13: Shaft, bearings and fan, locked in, checks OK / Decision 14: Housing and fasteners, locked in"
  },
  {
   "name": "stale results flagged after a design change",

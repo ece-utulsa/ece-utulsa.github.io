@@ -203,7 +203,8 @@ function designChecks(d, op, solveError) {
   const Bav = d.psi * m.B_g;
   add('Bav', 'Average gap density B_av = ψ B_g', DEC.POLES_GAP, 'practice', Bav >= LIMITS.Bav[0] && Bav <= LIMITS.Bav[1], fx(Bav, DP.T) + ' T', rangeText(LIMITS.Bav, 'T', 1, 1), 'AAIEC notes');
   const ac = (op.I_A / w.a) * w.Z / (Math.PI * d.D);
-  add('ac', 'Electric loading ac', DEC.TURNS, 'practice', ac >= LIMITS.ac[0] && ac <= LIMITS.ac[1], fx(ac, 0) + ' A/m', rangeText(LIMITS.ac, 'A/m') + ' (' + AC_NOTE + ')', 'AAIEC notes; Still Art. 19');
+  add('ac', 'Electric loading ac', DEC.ROTOR,  /* decision 3 (Doug, 20 Dec 2026: "Move ac to decision 3"): a low ac means the rotor is large for the rating */
+     'practice', ac >= LIMITS.ac[0] && ac <= LIMITS.ac[1], fx(ac, 0) + ' A/m', rangeText(LIMITS.ac, 'A/m') + ' (' + AC_NOTE + ')', 'AAIEC notes; Still Art. 19');
   const armAT = op.I_A * w.Z / (2 * w.a * d.P);
   add('armAT', 'Armature ampere-turns per pole', DEC.TURNS, 'practice', armAT <= LIMITS.armATmax, fx(armAT, 0) + ' A-t', '≤ ' + fx(LIMITS.armATmax, 0) + ' A-t', 'Sathyabama notes');
   const ratio = op.NI / armAT;

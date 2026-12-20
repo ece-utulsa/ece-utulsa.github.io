@@ -122,7 +122,7 @@ const GUIDE_D_STEP = 1.10;             // design guide: diameter × 1.10 for the
 const DECISIONS = [  // in the order the student takes them (v0.8.3: lap or wave and plex before slots and layers; numbers match DEC)
   { no: 1, title: 'Motor size and terminal voltage', trade: 'Sets every later target', live: 'Rated torque and estimated current' },
   { no: 2, title: 'Poles and air gap', trade: 'Small gap saves field copper but is harder to build', live: 'Field ampere-turns' },
-  { no: 3, title: 'Rotor diameter and length', trade: 'Wide and short, or narrow and long', live: 'D²L, surface speed' },
+  { no: 3, title: 'Rotor diameter and length', trade: 'Wide and short, or narrow and long', live: 'D²L, surface speed, electric loading ac' },
   { no: 4, title: 'Lap or wave', trade: 'Parallel paths against wire size', live: 'Paths a, brush arms' },
   { no: 5, title: 'Simplex, duplex or triplex', trade: 'More paths and more complicated connections', live: 'Paths a; the m bars each brush must cover (decision 10)' },
   { no: 6, title: 'Slots', trade: 'More slots run smoother but leave thin teeth', live: 'Tooth flux density on the B–H curve' },
@@ -462,6 +462,16 @@ function slotRatioLine(t) {
     'Slot depth / slot width = ' + fx(sdr, DP.ratio) + ' (about ' + LIMITS.slotDepthToWidthUsual + ', ' + fx(LIMITS.slotDepthToWidthMax, 1) + ' at most' + (sdOk ? '' : ': deeper than usual') + '). Source: Still 1921, Arts. 25–27.'));
 }
 
+/** Live electric loading under the decision-3 choices (v0.8.6, Doug 20 Dec 2026: "Move ac to decision 3"); amber, in words, outside the usual range.
+ *  ac = (I_A/a) Z / (πD), A/m, at the full-load point of the design on screen (later decisions at their current values). */
+function acLine() {
+  const r = shown();
+  if (!r.op) return el('p', { class: 'note' }, 'Electric loading ac: the design does not run yet, so it has no full-load current.');
+  const ac = r.chk.extra.ac, lo = ac < LIMITS.ac[0], hi = ac > LIMITS.ac[1];
+  return el('p', { class: 'note ratios ' + (lo || hi ? 'warn' : 'ok') }, mt('Electric loading ac = (I_{A}/a) Z / (πD) = (' + fx(r.op.I_A, 2) + ' A / ' + r.chk.w.a + ') × ' + fx(r.chk.w.Z, 0) + ' / (π × ' + fx(r.d.D * MM_PER_M, 0) + ' mm) = ' + fx(ac, 0) + ' A/m (usual ' + rangeText(LIMITS.ac, 'A/m') + '; ' + AC_NOTE + '; AAIEC notes, Still Art. 19)' +
+    (lo ? ': below the usual range. At a fixed rating, a large rotor needs few ampere-conductors per metre; a smaller D or L raises ac.' : hi ? ': above the usual range. The armature copper runs hot; a larger rotor lowers ac.' : '.')));
+}
+
 /** Controls for an open decision. */
 function controlsFor(no) {
   const t = state.trial;
@@ -477,7 +487,8 @@ function controlsFor(no) {
       rangeSelect('dia', 'Rotor diameter D', R.D_mm, t.D_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ D_mm: v })),
       rangeSelect('len', 'Core length L', R.L_mm, t.L_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ L_mm: v })),
       el('p', { class: 'note' }, 'The stator bore is D + 2g. The frame is ' + mmIn(FRAME_END_ALLOW_M * k, 0) + ' longer than the core, as on the reference motor (× k for other ratings); the shaft bore is ' + mmIn(REFERENCE_DESIGN.D_bore * k, 0) + '; the commutator is chosen in decision 10, the frame in 12 and the shaft and bearings in 13. ' +
-        'Ranges D ' + rangeText([R.D_mm[0], R.D_mm[1]], 'mm') + ' and L ' + rangeText([R.L_mm[0], R.L_mm[1]], 'mm') + ' are placeholders from a sweep of the model (see the data page).')];
+        'Ranges D ' + rangeText([R.D_mm[0], R.D_mm[1]], 'mm') + ' and L ' + rangeText([R.L_mm[0], R.L_mm[1]], 'mm') + ' are placeholders from a sweep of the model (see the data page).'),
+      acLine()];
     case DEC.SLOTS: return [
       rangeSelect('slots', 'Slots S', R.S, t.S, v => 'S = ' + v + ' (' + fx(v / t.P, 2) + ' per pole)', v => setTrial({ S: v })),
       rangeSelect('ws', 'Slot width w_s', R.w_s_mm, t.w_s_mm, v => mmIn(v / MM_PER_M, 1, DP.in) + ' — ' + fx(v / slotPitchMm(t), DP.ratio) + ' of the slot pitch', v => setTrial({ w_s_mm: v })),

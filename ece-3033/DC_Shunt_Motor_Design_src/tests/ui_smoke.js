@@ -88,6 +88,10 @@ async function overlaps(page) {
       (await page.locator('#viewBody .subtabs button[aria-pressed=true]').textContent()).includes('Field under load'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
+    // v0.8.6: electric loading ac belongs to decision 3 and is shown there live, amber on the reference
+    const ac3 = await page.locator('#decision .note.ratios').textContent(), st3 = await page.locator('#decision .status').first().textContent();
+    check('decision 3 (v0.8.6): ac shown live, 11,723 A/m below the usual range, amber, and this decision\'s status is amber', ac3.includes('= 11,723 A/m') && ac3.includes('below the usual range') &&
+      (await page.locator('#decision .note.ratios.warn').count()) === 1 && (await page.locator('#decision .status.warn').count()) >= 1, ac3 + ' | ' + st3);
     // v0.8.2: a longer core gives more torque per ampere, named in the What moved line and in the decision 3 equations
     await page.locator('#len').selectOption('121');
     const mv3 = await page.locator('#decision .moved').textContent();
@@ -119,7 +123,7 @@ async function overlaps(page) {
     // Decision 7: u = 2 makes the wave winding not close: red here, and Lock is off
     check('now at decision 7, layers', (await page.locator('#decision h2').textContent()).includes('Decision 7'));
     const later7 = await page.locator('#decision .status.none').textContent();
-    check('decision 7 (v0.8.5): later note names the decision by title first, "Turns per coil (decision 8)"', later7.includes('Turns per coil (decision 8): Electric loading') && !later7.includes('decision 8 (turns per coil)'), later7);
+    check('decision 7 (v0.8.5): later note names the decision by title first; ac no longer listed for a later decision (v0.8.6)', later7.includes('Commutator and brushes (decision 10): Commutator bar pitch') && !later7.includes('decision 10 (commutator') && !later7.includes('Electric loading'), later7);
     await page.locator('#u').selectOption('2');
     check('u = 2 wave is red at decision 7 and cannot be locked', (await page.locator('#decision .status.fail').count()) === 1 && await page.getByRole('button', { name: /^Lock/ }).isDisabled(),
       await page.locator('#decision .status.fail').textContent());
