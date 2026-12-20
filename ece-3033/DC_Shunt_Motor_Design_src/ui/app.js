@@ -469,7 +469,7 @@ function acLine() {
   if (!r.op) return el('p', { class: 'note' }, 'Electric loading ac: the design does not run yet, so it has no full-load current.');
   const ac = r.chk.extra.ac, lo = ac < LIMITS.ac[0], hi = ac > LIMITS.ac[1];
   return el('p', { class: 'note ratios ' + (lo || hi ? 'warn' : 'ok') }, mt('Electric loading ac = (I_{A}/a) Z / (πD) = (' + fx(r.op.I_A, 2) + ' A / ' + r.chk.w.a + ') × ' + fx(r.chk.w.Z, 0) + ' / (π × ' + fx(r.d.D * MM_PER_M, 0) + ' mm) = ' + fx(ac, 0) + ' A/m (usual ' + rangeText(LIMITS.ac, 'A/m') + '; ' + AC_NOTE + '; AAIEC notes, Still Art. 19)' +
-    (lo ? ': below the usual range. At a fixed rating, a large rotor needs few ampere-conductors per metre; a smaller D or L raises ac.' : hi ? ': above the usual range. The armature copper runs hot; a larger rotor lowers ac.' : '.')));
+    (lo ? ': below the usual range. The same ampere-conductors are spread round a large circumference: a smaller diameter D raises ac (the core length L hardly changes it), and so do more conductors (decision ' + DEC.TURNS + ').' : hi ? ': above the usual range. The armature copper runs hot; a larger diameter D lowers ac.' : '.')));
 }
 
 /** Controls for an open decision. */
@@ -668,12 +668,16 @@ function renderDecision() {
   const box = document.getElementById('decision');
   box.setAttribute('tabindex', '-1');
   const x = decision(state.current);
-  const head = [el('h2', null, mt('Decision ' + x.no + ': ' + x.title)), el('p', { class: 'trade' }, mt('Trade-off: ' + x.trade + '. Live check: ' + x.live + '.'))];
+  const head = [el('h2', null, mt('Decision ' + x.no + ': ' + x.title)), el('p', { class: 'trade' }, mt('Trade-off: ' + x.trade + '.'))];
   if (x.no === DEC.RATING) { fill(box, head, decisionOne(), whatChanges(x.no)); return; }
   const before = evaluate(state.committed);
   const after = evaluate(state.trial);
+  const ctrls = [controlsFor(x.no)].flat(Infinity).filter(Boolean);
+  const isNote = n => n.classList && n.classList.contains('note');   // v0.8.7: the notes under the choices are folded (less text by default)
+  const notes = ctrls.filter(isNote);
   fill(box, head,
-    el('div', { class: 'step' }, el('h3', null, '1 · Choose'), controlsFor(x.no)),
+    el('div', { class: 'step' }, el('h3', null, '1 · Choose'), ctrls.filter(n => !isNote(n)),
+      notes.length ? el('details', { class: 'fold notes' }, el('summary', null, 'Why: notes on these choices'), notes) : null),
     movedStep(before, after),
     lockStep(after),
     el('details', { class: 'step fold' }, el('summary', null, 'Explain: the equations with this design\u2019s values'), explainFor(x.no, after)),
@@ -708,12 +712,52 @@ function whatMoved(before, after) {
   return parts.join(' · ') + (moved.length ? ' · ' + moved.join(' · ') : '') + '.';
 }
 
+/** Rows of the "what moved" bars (v0.8.7): label, value from an operating point, decimals, unit. */
+const MOVED_ROWS = Object.freeze([
+  ['Speed', op => op.n, 0, 'rpm'], ['Torque per ampere k_{T}', op => torquePerAmp(op), DP_SHOWN.kT, 'N·m/A'],
+  ['Efficiency η', op => op.eta * PER_CENT, 1, '%'], ['Line current I_{L}', op => op.I_L, DP_SHOWN.current, 'A']
+]);
+const MOVED_AXIS_STEPS = Object.freeze([5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200]);   // % ends offered for the bar axis
+const MOVED_AXIS_HEADROOM = 1.25;                                    // the longest bar fills at most 1/1.25 of its half
+const MOVED_W = 340, MOVED_LABEL_W = 150, MOVED_ROW_H = 38, MOVED_TOP = 6;  // px, drawing layout
+
+/** "What moved" as bars: the change of each quantity in % of its value before, with before → after under its name. */
+function movedBars(before, after) {
+  const rows = MOVED_ROWS.map(([name, f, dp, unit]) => { const a = f(before.op), b = f(after.op); return { name, a, b, dp, unit, pct: PER_CENT * (b - a) / a }; });
+  const big = Math.max(...rows.map(r => Math.abs(r.pct))) * MOVED_AXIS_HEADROOM;
+  const M = MOVED_AXIS_STEPS.find(v => v >= big) || MOVED_AXIS_STEPS[MOVED_AXIS_STEPS.length - 1];
+  const x0 = MOVED_LABEL_W, half = (MOVED_W - x0 - 8) / 2, c = x0 + half, px = p => c + Math.max(-1, Math.min(1, p / M)) * half;
+  const H = MOVED_TOP + rows.length * MOVED_ROW_H + 30;
+  const g = [sv('line', { x1: c, y1: MOVED_TOP, x2: c, y2: H - 28, stroke: '#15202b', 'stroke-width': 1.2 })];
+  for (const t of [-M, M]) g.push(sv('line', { x1: px(t), y1: MOVED_TOP, x2: px(t), y2: H - 28, stroke: '#d5dbe1' }), svText({ x: px(t), y: H - 16, 'font-size': 11, 'text-anchor': t > 0 ? 'end' : 'middle', fill: '#4a5866' }, (t > 0 ? '+' : '−') + M + ' %'));
+  g.push(svText({ x: c, y: H - 16, 'font-size': 11, 'text-anchor': 'middle', fill: '#4a5866' }, '0'), svText({ x: c, y: H - 3, 'font-size': 11, 'text-anchor': 'middle', fill: '#4a5866' }, 'change, % of the value before'));
+  rows.forEach((r, i) => {
+    const y = MOVED_TOP + i * MOVED_ROW_H, shown1 = Number(fx(Math.abs(r.pct), 1).replace(/,/g, '')), sign = shown1 === 0 ? '' : r.pct > 0 ? '+' : '−';  // no sign on a change that rounds to 0.0
+    g.push(svText({ x: 2, y: y + 14, 'font-size': 13, 'font-weight': 'bold' }, r.name + '  ' + sign + fx(Math.abs(r.pct), 1) + ' %'),
+      svText({ x: 2, y: y + 30, 'font-size': 12, fill: '#4a5866' }, fx(r.a, r.dp) + ' → ' + fx(r.b, r.dp) + ' ' + r.unit),
+      sv('rect', { x: Math.min(c, px(r.pct)), y: y + 8, width: Math.max(1.5, Math.abs(px(r.pct) - c)), height: 20, fill: '#2c5f8a' }));
+    if (Math.abs(r.pct) > M) g.push(svText({ x: r.pct > 0 ? MOVED_W - 2 : x0 + 2, y: y + 23, 'font-size': 12, 'text-anchor': r.pct > 0 ? 'end' : 'start', fill: '#fff' }, r.pct > 0 ? '›' : '‹'));
+  });
+  return sv('svg', { class: 'movedbars', viewBox: '0 0 ' + MOVED_W + ' ' + H, width: '100%', 'aria-hidden': 'true' }, g);
+}
+
+/** Checks that changed colour with this change, each with its new light. */
+function statusChanges(before, after) {
+  const was = new Map(before.chk.checks.map(c => [c.id, c.status]));
+  const word = { ok: 'green', warn: 'amber', fail: 'red' };
+  const moved = after.chk.checks.filter(c => was.has(c.id) && was.get(c.id) !== c.status);
+  return moved.length ? el('ul', { class: 'chips', 'aria-hidden': 'true' }, moved.map(c => el('li', null, light(c.status), ' ', mt(c.label + ': ' + word[was.get(c.id)] + ' → '), el('b', null, word[c.status])))) : null;
+}
+
 /** Step 2: what the change moved, at once; the full before-and-after table folded. */
 function movedStep(before, after) {
   const own = decisionStatus(after, state.current);
   const st = !trialChanged() ? 'none' : own === 'fail' ? 'fail' : !after.op ? 'none' : own;
+  const drawn = trialChanged() && before.op && after.op;
   return el('div', { class: 'step' }, el('h3', null, '2 · What moved'),
-    el('p', { class: 'moved ' + st, role: 'status' }, mt(whatMoved(before, after))),
+    el('div', { class: 'moved ' + st + (drawn ? ' drawn' : ''), role: 'status' },
+      el('p', { class: drawn ? 'sr-only' : null }, mt(whatMoved(before, after))),   // the words stay for screen readers; the bars show them (v0.8.7)
+      drawn ? [movedBars(before, after), statusChanges(before, after)] : null),
     trialChanged() ? el('details', { class: 'fold' }, el('summary', null, 'Every quantity, before and after'), impactTable(before, after)) : null,
     seeIt(state.current));
 }
@@ -762,14 +806,62 @@ function redMessage(fails) {
 /** Status line with its light. */
 function statusBox(st, msg) { return el('div', { class: 'status ' + st, role: 'status' }, light(st), el('span', null, msg)); }
 
-/** Still-to-settle note: checks owned by later decisions that are not green, grouped by decision, in neutral grey. */
+const GAUGE_W = 330, GAUGE_H = 44, GAUGE_TRACK_Y = 20, GAUGE_TRACK_H = 10;  // px, gauge layout (v0.8.7)
+const GAUGE_PAD = 0.18;                                                  // axis margin beyond the limits and the value, share of the span
+const GAUGE_FILL = Object.freeze({ ok: '#a9d8b4', warn: '#f6d98a', fail: '#eea9a3', grey: '#dde2e7', greyOk: '#c4ccd4' });
+
+/** One check drawn as a gauge: the usual (green) band, amber or red beyond it, a marker at the value; grey when it belongs to a later decision. */
+function gaugeSvg(c, grey) {
+  const g = c.gauge, ok = g.ok, red = g.red;
+  const ends = [ok[0], ok[1], red && red[0], red && red[1], g.x].filter(v => v !== null && v !== undefined && Number.isFinite(v));
+  let lo = Math.min(...ends), hi = Math.max(...ends);
+  const fromZero = ok[0] === null && lo >= 0;                            // only an upper limit: the axis starts at zero
+  if (fromZero) lo = 0;
+  const span = (hi - lo) || Math.abs(hi) || 1;
+  if (!fromZero) lo -= GAUGE_PAD * span;
+  hi += GAUGE_PAD * span;
+  const px = v => (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * GAUGE_W;
+  const hard = red && red[0] === ok[0] && red[1] === ok[1];               // physical: outside the allowed band blocks
+  const out = [sv('rect', { x: 0, y: GAUGE_TRACK_Y, width: GAUGE_W, height: GAUGE_TRACK_H, fill: grey ? GAUGE_FILL.grey : hard ? GAUGE_FILL.fail : GAUGE_FILL.warn })];
+  if (red && !hard && !grey) {
+    if (red[0] !== null) out.push(sv('rect', { x: 0, y: GAUGE_TRACK_Y, width: px(red[0]), height: GAUGE_TRACK_H, fill: GAUGE_FILL.fail }));
+    if (red[1] !== null) out.push(sv('rect', { x: px(red[1]), y: GAUGE_TRACK_Y, width: GAUGE_W - px(red[1]), height: GAUGE_TRACK_H, fill: GAUGE_FILL.fail }));
+  }
+  const a = ok[0] === null ? lo : ok[0], b = ok[1] === null ? hi : ok[1];
+  out.push(sv('rect', { x: px(a), y: GAUGE_TRACK_Y, width: Math.max(0, px(b) - px(a)), height: GAUGE_TRACK_H, fill: grey ? GAUGE_FILL.greyOk : GAUGE_FILL.ok }));
+  for (const t of [ok[0], ok[1], red && !hard ? red[0] : null, red && !hard ? red[1] : null]) {
+    if (t === null || t === undefined) continue;
+    const x = px(t), anchor = x < 20 ? 'start' : x > GAUGE_W - 20 ? 'end' : 'middle';
+    out.push(svText({ x, y: GAUGE_TRACK_Y + GAUGE_TRACK_H + 12, 'font-size': 10.5, 'text-anchor': anchor, fill: '#4a5866' }, fx(t, g.dp)));
+  }
+  const xm = px(g.x), anchor = xm < 50 ? 'start' : xm > GAUGE_W - 50 ? 'end' : 'middle';
+  out.push(sv('line', { x1: xm, y1: GAUGE_TRACK_Y - 3, x2: xm, y2: GAUGE_TRACK_Y + GAUGE_TRACK_H + 2, stroke: '#15202b', 'stroke-width': 2.5 }),
+    sv('path', { d: 'M' + (xm - 5) + ' ' + (GAUGE_TRACK_Y - 9) + ' L' + (xm + 5) + ' ' + (GAUGE_TRACK_Y - 9) + ' L' + xm + ' ' + (GAUGE_TRACK_Y - 3) + ' Z', fill: '#15202b' }),
+    svText({ x: xm, y: GAUGE_TRACK_Y - 11, 'font-size': 12, 'font-weight': 'bold', 'text-anchor': anchor }, fx(g.x, g.dp) + (g.unit ? ' ' + g.unit : '')));
+  return sv('svg', { class: 'gauge' + (grey ? ' grey' : ''), viewBox: '0 0 ' + GAUGE_W + ' ' + GAUGE_H, width: '100%', role: 'img',
+    'aria-label': c.label + ': ' + fx(g.x, g.dp) + (g.unit ? ' ' + g.unit : '') + ', ' + (c.limit || '') + ' (' + statusWord(c.status) + ')' }, out);
+}
+
+/** A check as a row: light, label (and its decision when not this one), then its gauge, or its value in words when it has no gauge. */
+function checkRow(c, opts) {
+  const o = opts || {}, grey = !!o.grey;
+  const tag = o.showDecision ? decision(c.decision).title + ' (decision ' + c.decision + '): ' : '';
+  return el('div', { class: 'chk' + (grey ? ' grey' : '') },
+    el('div', { class: 'chkhead' }, light(grey ? 'none' : c.status), ' ', mt(tag + c.label)),
+    c.gauge ? gaugeSvg(c, grey) : el('div', { class: 'chkval' }, mt(c.value || (c.status === 'ok' ? 'passes' : statusWord(c.status)))));
+}
+
+/** The checks shown under a decision: its own, and any check of an earlier decision that is not green (bar pitch: one gauge for both checks). */
+function decisionChecks(r, no) {
+  return judgedChecks(r, no).filter(c => (c.decision === no || c.status !== 'ok') && c.id !== 'barPitchReject');
+}
+
+/** Still-to-settle note: checks owned by later decisions that are not green, drawn grey (v0.8.7); they do not hold up this decision. */
 function laterNote(r, no) {
-  const later = laterChecks(r, no);
+  const later = laterChecks(r, no).filter(c => c.id !== 'barPitchReject').sort((a, b) => a.decision - b.decision);
   if (!later.length) return null;
-  const by = new Map();
-  for (const c of later) { if (!by.has(c.decision)) by.set(c.decision, []); by.get(c.decision).push(c.label + (c.value ? ' ' + c.value : '')); }
-  return statusBox('none', mt('Still to settle in later decisions (they do not hold up this one): ' +
-    [...by.keys()].sort((a, b) => a - b).map(n => decision(n).title + ' (decision ' + n + '): ' + by.get(n).join('; ')).join(' · ') + '.'));  // title first, so 'decision 8 (turns per coil)' is not read as '8 turns' (v0.8.5)
+  return el('div', { class: 'status none later', role: 'status' }, el('p', { class: 'laterhead' }, light('none'), ' Still to settle in later decisions (they do not hold up this one):'),
+    later.map(c => checkRow(c, { grey: true, showDecision: true })));   // title first, so 'decision 8 (turns per coil)' is not read as '8 turns' (v0.8.5)
 }
 
 /** Step 3: lock or revise. The decision is judged on its own checks and those of earlier decisions (v0.8.3). */
@@ -779,9 +871,12 @@ function lockStep(r) {
   const warns = own.filter(c => c.status === 'warn');
   const st = worstStatus(own);
   const msg = st === 'fail' ? redMessage(fails)
-    : st === 'warn' ? 'Amber: allowed, with ' + warns.length + ' value' + (warns.length > 1 ? 's' : '') + ' of this or an earlier decision outside the usual range (see the checks).'
+    : st === 'warn' ? 'Amber: you may lock; ' + warns.length + ' value' + (warns.length > 1 ? 's are' : ' is') + ' outside the usual range (amber on the gauges).'
       : 'Green: every check of this and the earlier decisions passes.';
-  return el('div', { class: 'step' }, el('h3', null, '3 · Lock or revise'), statusBox(st, msg), laterNote(r, state.current),
+  const shown = decisionChecks(r, state.current);
+  return el('div', { class: 'step' }, el('h3', null, '3 · Check, then lock or revise'),
+    shown.length ? el('div', { class: 'checks' }, shown.map(c => checkRow(c, { showDecision: c.decision !== state.current }))) : null,
+    statusBox(st, msg), laterNote(r, state.current),
     el('div', { class: 'row' },
       el('button', { type: 'button', class: 'primary', disabled: st === 'fail', 'aria-describedby': st === 'fail' ? 'lockWhy' : null, onclick: lockDecision },
         st === 'warn' ? 'Lock with warning and go on' : 'Lock and go on'),

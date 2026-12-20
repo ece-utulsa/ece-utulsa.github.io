@@ -1,10 +1,16 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.8.6
+  Version: v0.8.7
   Status: working build for review, before the gates (2026-12-20); published only on Doug's approval (v0.7.5 was the demo release of 18 Dec 2026)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.8.6 — Doug, 20 Dec 2026 ("Move ac to decision 3"): the electric loading check belongs to
+  Changelog: v0.8.7 — Doug, 20 Dec 2026 ("The student is seeing only words and lots of them. How can we make
+    this more visual"; he agreed to gauges, "What moved" as bars and less text by default): each check of the decision
+    is drawn as a gauge (green usual band, amber or red beyond, a marker at the value); checks still to settle in later
+    decisions are drawn grey; "What moved" is a bar chart of the change in speed, torque per ampere, efficiency and line
+    current, in % of the value before, with the checks that changed colour; the notes under the choices are folded
+    ("Why"). The ac note no longer says a shorter core raises ac (it hardly changes it).
+  v0.8.6 — Doug, 20 Dec 2026 ("Move ac to decision 3"): the electric loading check belongs to
     decision 3 (rotor diameter and length), where a low ac means the rotor is large for the rating; decision 3 shows
     ac = (I_A/a) Z/(πD) live with its values, amber in words outside the usual range. The limits are unchanged.
   v0.8.5 — Doug, 20 Dec 2026 ("In your limits check for slot depth / slot width youo give a ratio, good,
@@ -122,15 +128,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.8.6">
-<title>DC Shunt Motor Design Simulation v0.8.6</title>
+<meta name="version" content="v0.8.7">
+<title>DC Shunt Motor Design Simulation v0.8.7</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.8.6</span>
+    <span class="badge">ECE 3033 · Guided · v0.8.7</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">

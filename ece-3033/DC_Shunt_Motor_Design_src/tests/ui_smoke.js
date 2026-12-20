@@ -95,6 +95,10 @@ async function overlaps(page) {
     // v0.8.2: a longer core gives more torque per ampere, named in the What moved line and in the decision 3 equations
     await page.locator('#len').selectOption('121');
     const mv3 = await page.locator('#decision .moved').textContent();
+    check('decision 3 (v0.8.7): what moved drawn as bars, the ac check drawn as a gauge, the ac note does not credit a shorter core', (await page.locator('#decision .moved svg.movedbars').count()) === 1 &&
+      (await page.locator('#decision .checks svg.gauge').evaluateAll(g => g.map(x => x.getAttribute('aria-label')).join('|'))).includes('Electric loading ac: 11,698 A/m') &&
+      (await page.locator('#decision .note.ratios').textContent()).includes('the core length L hardly changes it') && (await page.locator('#decision details.notes').count()) === 1,
+      await page.locator('#decision .checks').textContent());
     check('decision 3: L 97 → 121 mm names torque per ampere 1.242 → 1.471 N·m/A and the speed fall', mv3.includes('torque per ampere 1.242 → 1.471') && mv3.includes('Speed 1,757 → 1,479'), mv3);
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
@@ -102,6 +106,8 @@ async function overlaps(page) {
     // Decisions 4 and 5 locked as they stand; decision 6 is slots
     for (let i = 0; i < 2; i++) await page.getByRole('button', { name: /^Lock/ }).click();
     check('now at decision 6, slots', (await page.locator('#decision h2').textContent()).includes('Decision 6') && (await page.locator('#decision h2').textContent()).includes('Slots'));
+    check('decision 6 (v0.8.7): its own checks as gauges (tooth B 1.78 T), later decisions drawn grey', (await page.locator('#decision .checks svg.gauge').evaluateAll(g => g.map(x => x.getAttribute('aria-label')).join('|'))).includes('Tooth flux density B_t: 1.78 T') &&
+      (await page.locator('#decision .status.later svg.gauge.grey').count()) >= 1);
     // v0.8.5: decision 6 shows the slot ratios the checks use, amber when outside the usual range
     const ratios6 = await page.locator('#decision .note.ratios').textContent();
     check('decision 6 (v0.8.5): slot pitch and both slot ratios shown; reference depth/width 3.70 amber', ratios6.includes('Slot width / slot pitch = 0.42') && ratios6.includes('Slot depth / slot width = 3.70') &&

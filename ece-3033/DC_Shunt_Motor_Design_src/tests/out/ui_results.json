@@ -52,7 +52,7 @@
  {
   "name": "decision 2 with 6 poles: not red here, lock on, the winding listed as still to settle in decision 7",
   "ok": true,
-  "detail": "–Still to settle in later decisions (they do not hold up this one): Single or double layer (decision 7): Winding: Commutator pitch yc = 39.33 or 38.67 bars is not a whole number, so the winding does not close (decisions 4, 5, 6 or 7); Motor reaches rated output (5 hp) Winding does not close: commutator pitch is not a whole number · Commutator and brushes (decision 10): Commutator bar pitch 3.2 mm (0.127 in)."
+  "detail": "– Still to settle in later decisions (they do not hold up this one):– Single or double layer (decision 7): Winding: Commutator pitch yc = 39.33 or 38.67 bars is not a whole number, so the winding does not close (decisions 4, 5, 6 or 7)blocks– Single or double layer (decision 7): Motor reaches rated output (5 hp)Winding does not close: commutator pitch is not a whole number– Commutator and brushes (decision 10): Commutator bar pitch4.02.53.2 mm"
  },
  {
   "name": "no prediction buttons anywhere",
@@ -67,12 +67,17 @@
  {
   "name": "decision 3 (v0.8.6): ac shown live, 11,723 A/m below the usual range, amber, and this decision's status is amber",
   "ok": true,
-  "detail": "Electric loading ac = (IA/a) Z / (πD) = (16.79 A / 2) × 702 / (π × 160 mm) = 11,723 A/m (usual 15,000 to 50,000 A/m; about 12,600 A/m at 10 kW; the range comes from larger machines; AAIEC notes, Still Art. 19): below the usual range. At a fixed rating, a large rotor needs few ampere-conductors per metre; a smaller D or L raises ac. | !Amber: allowed, with 1 value of this or an earlier decision outside the usual range (see the checks)."
+  "detail": "Electric loading ac = (IA/a) Z / (πD) = (16.79 A / 2) × 702 / (π × 160 mm) = 11,723 A/m (usual 15,000 to 50,000 A/m; about 12,600 A/m at 10 kW; the range comes from larger machines; AAIEC notes, Still Art. 19): below the usual range. The same ampere-conductors are spread round a large circumference: a smaller diameter D raises ac (the core length L hardly changes it), and so do more conductors (decision 8). | !Amber: you may lock; 1 value is outside the usual range (amber on the gauges)."
+ },
+ {
+  "name": "decision 3 (v0.8.7): what moved drawn as bars, the ac check drawn as a gauge, the ac note does not credit a shorter core",
+  "ok": true,
+  "detail": "! Electric loading ac15,00050,00011,698 A/m"
  },
  {
   "name": "decision 3: L 97 → 121 mm names torque per ampere 1.242 → 1.471 N·m/A and the speed fall",
   "ok": true,
-  "detail": "Speed 1,757 → 1,479 rpm (-15.9 %) · efficiency 89.5 → 90.0 % · IL 17.37 → 17.27 A · torque per ampere 1.242 → 1.471 N·m/A (+18.5 %) · Field current density now green."
+  "detail": "Speed 1,757 → 1,479 rpm (-15.9 %) · efficiency 89.5 → 90.0 % · IL 17.37 → 17.27 A · torque per ampere 1.242 → 1.471 N·m/A (+18.5 %) · Field current density now green.−25 %+25 %0change, % of the value beforeSpeed  −15.9 %1,757 → 1,479 rpmTorque per ampere kT  +18.5 %1.242 → 1.471 N·m/AEfficiency η  +0.6 %89.5 → 90.0 %Line current IL  −0.6 %17.37 → 17.27 A✓ Field current density: amber → green"
  },
  {
   "name": "decisions 2 and 3 locked; now at decision 4, lap or wave (v0.8.3 order)",
@@ -81,6 +86,11 @@
  },
  {
   "name": "now at decision 6, slots",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 6 (v0.8.7): its own checks as gauges (tooth B 1.78 T), later decisions drawn grey",
   "ok": true,
   "detail": ""
  },
@@ -97,7 +107,7 @@
  {
   "name": "S = 38 wave at decision 6: not red here, closure listed for decision 7",
   "ok": true,
-  "detail": "–Still to settle in later decisions (they do not hold up this one): Single or double layer (decision 7): Winding: Commutator pitch yc = 57.50 or 56.50 bars is not a whole number, so the winding does not close (decisions 4, 5, 6 or 7); Motor reaches rated output (5 hp) Winding does not close: commutator pitch is not a whole number · Commutator and brushes (decision 10): Commutator bar pitch 3.3 mm (0.130 in)."
+  "detail": "– Still to settle in later decisions (they do not hold up this one):– Single or double layer (decision 7): Winding: Commutator pitch yc = 57.50 or 56.50 bars is not a whole number, so the winding does not close (decisions 4, 5, 6 or 7)blocks– Single or double layer (decision 7): Motor reaches rated output (5 hp)Winding does not close: commutator pitch is not a whole number– Commutator and brushes (decision 10): Commutator bar pitch4.02.53.3 mm"
  },
  {
   "name": "winding view says it does not close",
@@ -112,7 +122,7 @@
  {
   "name": "decision 7 (v0.8.5): later note names the decision by title first; ac no longer listed for a later decision (v0.8.6)",
   "ok": true,
-  "detail": "–Still to settle in later decisions (they do not hold up this one): Commutator and brushes (decision 10): Commutator bar pitch 3.2 mm (0.127 in) · Poles, field coil and field wire (decision 11): Field current density 3.61 A/mm²."
+  "detail": "– Still to settle in later decisions (they do not hold up this one):– Commutator and brushes (decision 10): Commutator bar pitch4.02.53.2 mm– Poles, field coil and field wire (decision 11): Field current density3.503.61 A/mm²"
  },
  {
   "name": "u = 2 wave is red at decision 7 and cannot be locked",
@@ -132,7 +142,7 @@
  {
   "name": "what moved names the speed change",
   "ok": true,
-  "detail": "Speed 1,757 → 2,639 rpm (+50.2 %) · efficiency 89.5 → 88.5 % · IL 17.37 → 17.57 A · torque per ampere 1.242 → 0.838 N·m/A (-32.5 %) · Field / armature ampere-turns now amber."
+  "detail": "Speed 1,757 → 2,639 rpm (+50.2 %) · efficiency 89.5 → 88.5 % · IL 17.37 → 17.57 A · torque per ampere 1.242 → 0.838 N·m/A (-32.5 %) · Field / armature ampere-turns now amber.−75 %+75 %0change, % of the value beforeSpeed  +50.2 %1,757 → 2,639 rpmTorque per ampere kT  −32.5 %1.242 → 0.838 N·m/AEfficiency η  −1.1 %89.5 → 88.5 %Line current IL  +1.1 %17.37 → 17.57 A! Field / armature ampere-turns: green → amber"
  },
  {
   "name": "stepper shows coil 1",
@@ -297,7 +307,7 @@
  {
   "name": "lap at decision 4: lock on; rotor speed (decision 8) and lap slots (decision 6) listed as still to settle",
   "ok": true,
-  "detail": "–Still to settle in later decisions (they do not hold up this one): Slots (decision 6): Winding: Lap: S must be a multiple of P/2 = 2; S = 39 is not; Slot depth / slot width 3.70 · Turns per coil (decision 8): Rotor surface speed at 125 % overspeed 37.3 m/s · Armature wire gauge (decision 9): Armature current density 2.08 A/mm² · Commutator and brushes (decision 10): Commutator bar pitch 3.2 mm (0.127 in) · Poles, field coil and field wire (decision 11): Field current density 3.61 A/mm²; Field / armature ampere-turns 3.40."
+  "detail": "– Still to settle in later decisions (they do not hold up this one):– Slots (decision 6): Winding: Lap: S must be a multiple of P/2 = 2; S = 39 is notblocks– Slots (decision 6): Slot depth / slot width3.503.70– Turns per coil (decision 8): Rotor surface speed at 125 % overspeed30.037.3 m/s– Armature wire gauge (decision 9): Armature current density2.304.702.08 A/mm²– Commutator and brushes (decision 10): Commutator bar pitch4.02.53.2 mm– Poles, field coil and field wire (decision 11): Field current density3.503.61 A/mm²– Poles, field coil and field wire (decision 11): Field / armature ampere-turns1.102.503.40"
  },
  {
   "name": "double-layer simplex lap, S 38, T_c 6, AWG 17 gives 1783 rpm",
@@ -377,7 +387,7 @@
  {
   "name": "Try takes the student to decision 11 with N_F 3,000 and shows the result at once (speed rises)",
   "ok": true,
-  "detail": "Speed 1,757 → 1,790 rpm (+1.9 %) · efficiency 89.5 → 90.3 % · IL 17.37 → 17.20 A · torque per ampere 1.242 → 1.219 N·m/A (-1.9 %) · Field coil clears the frame bore now red · Field current density now green."
+  "detail": "Speed 1,757 → 1,790 rpm (+1.9 %) · efficiency 89.5 → 90.3 % · IL 17.37 → 17.20 A · torque per ampere 1.242 → 1.219 N·m/A (-1.9 %) · Field coil clears the frame bore now red · Field current density now green.−5 %+5 %0change, % of the value beforeSpeed  +1.9 %1,757 → 1,790 rpmTorque per ampere kT  −1.9 %1.242 → 1.219 N·m/AEfficiency η  +1.0 %89.5 → 90.3 %Line current IL  −1.0 %17.37 → 17.20 A✕ Field coil clears the frame bore: green → red✓ Field current density: amber → green"
  },
  {
   "name": "homework closed until the design is locked and tested",

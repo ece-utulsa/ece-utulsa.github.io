@@ -173,3 +173,13 @@ table.impact{margin:6px 0}table.impact th[scope=row]{text-align:left;font-weight
   .cert p{margin:2px 0}.cert table,.cert td,.cert th,.cert .kv,.cert .note{font-size:7.5pt}.cert td,.cert th{padding:1px 3px}
   .cert .nameplate{padding:3px 6px}.cert .kv{gap:0 8px}.answer p{margin:1px 0}.certgrid{gap:8px}}
 .note.ratios.ok{background:var(--okbg);padding:3px 6px}.note.ratios.warn{background:var(--warnbg);padding:3px 6px}  /* decision-6 slot ratios (v0.8.5) */
+/* v0.8.7: checks as gauges, "what moved" as bars, notes folded */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.checks{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+.chk{border:1px solid var(--line);border-radius:6px;padding:4px 6px 0;background:#fff}
+.chk .chkhead{font-size:.9rem;font-weight:bold}.chk .chkval{font-size:.88rem;padding:2px 0 5px}
+.chk svg.gauge{display:block;max-width:100%;height:auto}
+.chk.grey{background:#f6f7f8;border-style:dashed}.chk.grey .chkhead{font-weight:normal;color:var(--muted)}
+.status.later{display:block}.status.later .chk{margin-top:5px}.laterhead{margin:0}
+.moved.drawn{padding:6px}.moved svg.movedbars{display:block;max-width:100%;height:auto}
+ul.chips{list-style:none;margin:6px 0 0;padding:0;font-size:.88rem}ul.chips li{margin:2px 0}
