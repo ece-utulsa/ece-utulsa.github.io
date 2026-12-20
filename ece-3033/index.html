@@ -295,6 +295,11 @@ const TOOLS = [
     blurb:"Design a 240 V, 1750 rpm shunt motor of 3 to 25 hp one decision at a time: poles and air gap, rotor diameter and length, lap or wave, plex, slots, layers, turns per coil, armature wire, commutator and brushes, field turns and wire, frame steel and thickness, shaft and bearings, pole bolts. Every change shows at once in the machine views (fit and size, the running motor, the field under load, commutation, an isometric cutaway, the shaft and the housing), drawn with one colour per part, with a cross section and slot detail to scale, a winding diagram traced coil by coil, the B\u2013H operating point of each iron part and live limit checks. Then run the test bench: load curves, power flow, heat run, overload to failure, a trial score and a printable test certificate. A design guide to the decisions and the method, lessons on each decision, and a first homework at the end, handed in on the certificate. Guided level, before the gates. v0.8.4.",
     tags:["design","shunt","winding","magnetic circuit","B\u2013H","armature"] },
 
+  { file:"Designing_a_DC_Shunt_Motor_reader_v0.1.0.pdf",
+    title:"Designing a DC Shunt Motor \u2014 student reader", kind:"reading", group:"DC Machines",
+    blurb:"A stand-alone reader to go with the DC Shunt Motor Design Simulation: the fourteen design decisions in order, the output equation and how rotor length and diameter set the torque, poles and air gap, lap and wave windings, slots and teeth, the magnetic circuit, the shunt field, armature reaction, commutation, the shaft, losses, temperature, tests and score, the worked 5 hp reference motor and a table of design limits with their sources. Figures drawn by the simulation. PDF, 18 pages. Draft v0.1.0.",
+    tags:["design","reader","PDF","output equation","winding"] },
+
   { file:"Commutation_Simulation_v3.2.3.html",
     title:"Commutation Simulation \u2014 Simple DC Motor", kind:"animation", group:"DC Machines",
     blurb:"Orbit a 3-D loop and watch the split ring reverse the coil current at the neutral line so the torque never changes direction. Slip rings vs. commutator vs. four coils, with a tutorial, seven lab experiments, and a light view with an optional dark view. v3.2.3.",
@@ -350,7 +355,7 @@ function matches(t, q){
 
 function cardHTML(t){
   const tags = (t.tags||[]).map(x => `<span class="tag">${x}</span>`).join("");
-  const kindLabel = t.kind === "animation" ? "Animation" : "Tool";
+  const kindLabel = t.kind === "animation" ? "Animation" : t.kind === "reading" ? "Reader · PDF" : "Tool";
   const cls = "card" + (t.kind === "animation" ? " card-anim" : "") + (t.file ? "" : " card-todo");
   const inner = `
     <span class="card-kind">${kindLabel}</span>
