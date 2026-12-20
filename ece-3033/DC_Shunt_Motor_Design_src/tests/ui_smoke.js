@@ -68,6 +68,7 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Design guide', exact: true }).click();
     const tut = await page.locator('#tutPage').textContent();
     check('design guide: decisions, output equation, rotor size and torque, Rule S and the decision chain, with this design\'s values', tut.includes('Design guide') && tut.includes('The decisions you make') && tut.includes('The output equation sizes the rotor') && tut.includes('Rotor size and torque') && tut.includes('1.242') && tut.includes('Rule S') && tut.includes('How each decision feeds the next') && tut.includes('k = 1.000'), tut.slice(0, 120));
+    check('design guide (v0.8.4): rotor table has a status column naming amber checks; sources listed', tut.includes('Status (every check)') && tut.includes('Amber: Commutator bar pitch') && tut.includes('Still and Siskind 1954') && tut.includes('Gray 1913') && tut.includes('Further reading'), '');
     await page.screenshot({ path: path.join(OUT, '1366x768_design_guide.png'), fullPage: true });
     await page.getByRole('button', { name: 'Back to the design' }).click();
     // Decision 1 → lock; goes to 2. Decisions 2 and 3 locked as they stand

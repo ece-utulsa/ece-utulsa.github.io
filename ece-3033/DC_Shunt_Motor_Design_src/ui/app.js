@@ -2031,6 +2031,31 @@ const TUT_CHAIN = Object.freeze([
   [[DEC.SHAFT, DEC.HOUSING], 'the shaft, bearings and pole bolts', 'the mechanical fit, deflection and stresses']
 ]);
 
+/** Sources of the design guide (v0.8.4, Doug 20 Dec 2026: use the brief's references). [short name, full citation, used for].
+ *  Only sources the course team read are listed as sources; those found but not read in full are further reading. */
+const GUIDE_SOURCES = Object.freeze([
+  ['Still 1921', 'A. Still, Principles of Electrical Design: D.C. and A.C. Generators, 2nd ed., McGraw-Hill, New York, 1921 (Internet Archive principleselect00stilrich).', 'the output equation (p. 74, eq. 43), loadings, slots, insulation, losses, cooling and commutation (Arts. 19 to 33)'],
+  ['Still and Siskind 1954', 'A. Still and C. S. Siskind, Elements of Electrical Machine Design, 3rd ed., McGraw-Hill, New York, 1954 (Internet Archive dli.ernet.19374).', 'the output equation (pp. 9–10, eq. 7) and the gap flux density by output (p. 11) used in Rule S'],
+  ['Gray 1913', 'A. Gray, Electrical Machine Design: The Design and Specification of Direct and Alternating Current Machinery, 1st ed., McGraw-Hill, New York, 1913 (Internet Archive electricalmachin00grayrich).', 'the output equation (p. 114, eq. 19) and the armature surface-speed limit of 6,000 ft/min, about 30 m/s (p. 142)'],
+  ['AAIEC notes', 'Design of electrical machines, lecture notes (aalimec.ac.in).', 'the gap flux density and electric loading ranges, the field coil, commutator and brush rules'],
+  ['Sathyabama notes', 'SEE1304 course notes, Sathyabama Institute of Science and Technology.', 'the output equation, the choice of poles and slots, the surface-speed gate'],
+  ['RMD notes', 'Design of electrical machines, unit 1 notes (rmd.ac.in).', 'air-gap ampere-turns, stacking factor'],
+  ['NPTEL; Altair', 'NPTEL (IIT Madras), notes on armature windings; Altair FluxMotor help, DC windings.', 'the winding rules: parallel paths, commutator pitch, brush arms; windings beyond duplex are uncommon'],
+  ['MIT M-19 data; FEMM', 'M-19 steel data, MIT 6.061 (2007); FEMM library of soft magnetic materials.', 'the B–H curves of the lamination and frame steels'],
+  ['Schunk', 'Schunk carbon brush grades, technical data sheet.', 'brush contact drop and friction'],
+  ['Penn State shaft notes', 'ME 360 notes on shafts, Penn State.', 'shaft and key sizing'],
+  ['Baldor-Reliance catalog', 'ABB/Baldor-Reliance integral-horsepower DC motor catalog 9AKK107331.', 'the catalog motor shown beside decision 1: armature current, frame, shaft and bearings'],
+  ['Build brief', 'DC Shunt Motor Design Simulation: Design Reference and Build Brief, 16 Dec 2026 (course team).', 'the reference motor, the model equations and the starting values marked on the data page']
+]);
+/** Further reading: found by the course team, not read in full, so nothing in the tool rests on them. */
+const GUIDE_FURTHER = Object.freeze([
+  'A. S. Langsdorf, Principles of Direct-Current Machines (Internet Archive principlesofdire00langrich): the magnetization curve and armature reaction.',
+  'MIT OpenCourseWare 6.685 Electric Machines (Fall 2013), class notes, chapter 6: DC machine theory.'
+]);
+
+/** A short source line under a guide section. */
+function srcLine(text) { return el('p', { class: 'src' }, mt('Source: ' + text)); }
+
 /** One row of the rotor-size table: a design with D and L (mm) set, clamped to the offered ranges; the clamp is named. */
 function guideRotorRow(label, base, D_mm, L_mm) {
   const R = rangesFor(base.hp);
@@ -2038,8 +2063,24 @@ function guideRotorRow(label, base, D_mm, L_mm) {
   const clamp = (Dc !== snapTo(D_mm, R.D_mm[2]) || Lc !== snapTo(L_mm, R.L_mm[2])) ? ' (held at the end of the offered range)' : '';
   const r = evaluate(Object.assign({}, base, { D_mm: Dc, L_mm: Lc }));
   const dims = fx(Dc, 0) + ' × ' + fx(Lc, 0);
-  if (!r.op) return [label + clamp, dims, fx(Math.pow(Dc / MM_PER_M, 2) * (Lc / MM_PER_M) * D2L_SCALE, DP_SHOWN.D2L), 'does not run', '–', '–', '–'];
-  return [label + clamp, dims, fx(Math.pow(Dc / MM_PER_M, 2) * (Lc / MM_PER_M) * D2L_SCALE, DP_SHOWN.D2L), fx(r.op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb), fx(torquePerAmp(r.op), DP_SHOWN.kT), fx(torqueAtCatalogCurrent(r), 1), fx(r.op.n, 0)];
+  const d2l = fx(Math.pow(Dc / MM_PER_M, 2) * (Lc / MM_PER_M) * D2L_SCALE, DP_SHOWN.D2L);
+  const cells = r.op ? [label + clamp, dims, d2l, fx(r.op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb), fx(torquePerAmp(r.op), DP_SHOWN.kT), fx(torqueAtCatalogCurrent(r), 1), fx(r.op.n, 0)]
+    : [label + clamp, dims, d2l, 'does not run', '–', '–', '–'];
+  return { cells, status: guideStatusCell(r) };
+}
+
+/** Status cell of a rotor-table row (v0.8.4, Doug 20 Dec 2026: "Add a status column to the rotor table"): the whole design's checks; red or amber ones named. */
+function guideStatusCell(r) {
+  const fails = r.chk.checks.filter(c => c.status === 'fail'), warns = r.chk.checks.filter(c => c.status === 'warn');
+  const words = r.status === 'fail' ? 'Red: ' + fails.map(c => c.label + ' (decision ' + c.decision + ')').join('; ')
+    : r.status === 'warn' ? 'Amber: ' + warns.map(c => c.label).join('; ') : 'Green: every check passes';
+  return el('td', { class: 'st ' + r.status }, light(r.status), ' ', mt(words));
+}
+
+/** The rotor-size table: numbers of each row, then its status. */
+function guideRotorTable(head, rows) {
+  return el('table', { class: 'rotortab' }, headRow(head.concat(['Status (every check)'])),
+    el('tbody', null, rows.map(x => el('tr', null, x.cells.map(c => el('td', null, mt(c))), x.status))));
 }
 
 /** The design guide page: the decisions, and how the motor is designed, with this design's numbers. */
@@ -2065,32 +2106,41 @@ function renderGuide() {
     r.op ? el('div', { class: 'eq small' }, mt('Your design: π² × ' + fx(r.chk.extra.Bav, DP_SHOWN.B) + ' T × ' + fx(r.chk.extra.ac, 0) + ' A/m × ' + fx(D2L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³ × ' + fx(r.op.n, 0) + '/60 = ' +
       fx(Math.PI * Math.PI * r.chk.extra.Bav * r.chk.extra.ac * D2L * r.op.n / SECONDS_PER_MINUTE, 0) + ' W, against E_{A} I_{A} = ' + fx(r.op.E_A * r.op.I_A, 0) + ' W')) : el('p', { class: 'note' }, 'Your design does not run at ' + hp + ' hp, so its values are not shown.'),
     el('p', null, mt('Choose the loadings and the speed, and D²L follows. Then split it into D and L (decision 3): a larger D gives a faster rotor surface (the gate is ' + LIMITS.rotorSpeedMax + ' m/s at the ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed test); a longer L gives a longer, narrower machine.')),
+    srcLine('Still 1921, p. 74, eq. 43; Still and Siskind 1954, pp. 9–10, eq. 7; Gray 1913, p. 114, eq. 19 (all in inch units; written here in SI). Surface-speed limit: Gray 1913, p. 142.'),
     el('h3', null, 'Rotor size and torque (decision 3)'),
     el('p', null, mt('Divide the output equation by ω = 2πn/60 and the speed drops out: the torque the rotor can make goes with its volume.')),
     el('div', { class: 'eq' }, mt('T = P_{a} / ω = (π/2) B_{av} (ac) D² L')),
     el('p', null, mt('At the same loadings, a longer core gives more torque in proportion (L × 1.25 gives 25 % more), and a larger diameter gives more as its square (D × 1.10 gives 21 % more). In the motor this shows as more flux per pole Φ, so more torque per ampere, k_{T} = P Z Φ / (2π a).')),
-    r.op ? table(['Rotor', 'D × L (mm)', 'D²L (×10⁻³ m³)', 'Φ (mWb)', 'k_{T} (N·m/A)', 'T at I_{A} = ' + fx(catalogRating(d).I_A, 2) + ' A (N·m)', 'Speed (rpm)'], [
+    r.op ? guideRotorTable(['Rotor', 'D × L (mm)', 'D²L (×10⁻³ m³)', 'Φ (mWb)', 'k_{T} (N·m/A)', 'T at I_{A} = ' + fx(catalogRating(d).I_A, 2) + ' A (N·m)', 'Speed (rpm)'], [
       guideRotorRow('Your rotor', r.ch, r.ch.D_mm, r.ch.L_mm),
       guideRotorRow('Longer core, L × ' + fx(GUIDE_L_STEP, 2), r.ch, r.ch.D_mm, r.ch.L_mm * GUIDE_L_STEP),
       guideRotorRow('Larger diameter, D × ' + fx(GUIDE_D_STEP, 2), r.ch, r.ch.D_mm * GUIDE_D_STEP, r.ch.L_mm)]) : null,
-    el('p', { class: 'note' }, mt('Read the table with care. The flux grows less than D²L because the field coil is held: the same field ampere-turns must drive the larger flux, and the iron moves further up its B–H curve. The motor still delivers ' + hp + ' hp, so at full load the extra torque per ampere shows as a lower speed. To bring the speed back, use fewer conductors (decision 8): the bigger rotor then runs at lower loadings, cooler and further from saturation. The torque column is the developed torque at the catalog armature current with the flux of each operating point.')),
+    el('p', { class: 'note' }, mt('Read the table with care. The flux grows less than D²L because the field coil is held: the same field ampere-turns must drive the larger flux, and the iron moves further up its B–H curve. The motor still delivers ' + hp + ' hp, so at full load the extra torque per ampere shows as a lower speed. To bring the speed back, use fewer conductors (decision 8): the bigger rotor then runs at lower loadings, cooler and further from saturation. The torque column is the developed torque at the catalog armature current with the flux of each operating point. The status column judges every check of each design, as the tests would, and names the checks that are not green.')),
     el('h3', null, '3. Rule S: the gap flux density rises with output'),
     el('p', null, mt('Larger machines are run at a higher gap flux density. With the speed and the electric loading held, the rotor volume of another rating scales from the ' + REFERENCE_HP + ' hp reference motor as')),
     el('div', { class: 'eq' }, mt('k³ = D²L / D²L_{' + REFERENCE_HP + '} = [P / P_{' + REFERENCE_HP + '}] × [B_{g,' + REFERENCE_HP + '} / B_{g}]')),
     el('p', null, mt('Every length of the starting design is the reference length × k. For ' + hp + ' hp: P = ' + fx(P_cat, 0) + ' W (' + fx(REFERENCE_DESIGN.V_T, 0) + ' V × the catalog armature current), B_{g} = ' + fx(Bg, DP_SHOWN.factor) + ' T, k = ' + fx(k, DP_SHOWN.factor) + '. The B_{g} table: ' +
-      RULE_S_BG_LINES.map(x => fx(x[0] / W_PER_KW, 0) + ' kW ' + fx(ruleSGapDensity(x[0]), DP_SHOWN.factor) + ' T').join(', ') + ' (sources on the data page).')),
+      RULE_S_BG_LINES.map(x => fx(x[0] / W_PER_KW, 0) + ' kW ' + fx(ruleSGapDensity(x[0]), DP_SHOWN.factor) + ' T').join(', ') + ' (Still and Siskind 1954, p. 11; below 5 kW the first entry is held, which is the course team\u2019s choice, not the source\u2019s).')),
     el('h3', null, '4. The winding gives the speed'),
     el('div', { class: 'eq' }, mt('E_{A} = V_{T} − I_{A} R_{A} − V_{BD},   n = 60 a E_{A} / (P Z Φ)')),
     el('p', null, mt('With E_{A} nearly fixed by the supply, the speed falls as the conductors Z or the flux Φ rise, and rises with the parallel paths a. Lap or wave, plex, slots, layers and turns per coil (decisions 4 to 8) set Z and a; the wire gauge (decision 9) sets R_{A}.')),
+    srcLine('winding rules: NPTEL; Altair. E_{A} and the winding equations: build brief.'),
     el('h3', null, '5. The field supplies the flux'),
     el('div', { class: 'eq' }, mt('N_{F} I_{F} = V_{T} A_{fw} / (ρ P L_{f})')),
     el('p', null, mt('The field ampere-turns drive the flux round the magnetic circuit: gap, teeth, armature core, pole and frame, each read from its B–H curve. The field wire area sets the ampere-turns; more turns mainly cut the field loss. Under load, armature reaction takes some flux away (see Lessons).')),
+    srcLine('build brief; field coil rules: AAIEC notes. B–H curves: MIT M-19 data; FEMM.'),
     el('h3', null, '6. Commutation, fit and mechanics'),
     el('p', null, mt('The coil being commutated must reverse its current while the brush shorts it; keep e_{r} at or below about ' + fx(LIMITS.e_r_max, 1) + ' V and the volts per bar at or below ' + LIMITS.voltsPerBarMax + ' V. Then every part must fit (field coils in the frame, shaft through the core, bearings clear of the commutator) and the shaft and bolts must carry their loads.')),
+    srcLine('volts per bar: Still 1921, Art. 27; AAIEC notes. The e_{r} limit of about 1 V is a starting value, not from a source. Shafts: Penn State shaft notes.'),
     el('h3', null, 'How each decision feeds the next'),
     el('ol', { class: 'chain' }, TUT_CHAIN.map(([nos, sets, feeds]) => el('li', null, mt('Decision' + (nos.length > 1 ? 's ' : ' ') + decWords(nos) + ': set ' + sets + ', which sets ' + feeds + '.')))),
     el('h3', null, '7. Test, then the homework'),
     el('p', null, 'When every decision is locked, run the tests (Tests and score): resistance, no load, rated load, heat run, overspeed and overload. The trial score needs every gate to pass. The homework opens after the tests; hand it in on the test certificate.'),
+    el('h3', null, 'Sources'),
+    el('p', { class: 'note' }, 'The guide and the tool rest on these. Values the sources do not give are marked starting value or placeholder on the data page.'),
+    el('ol', { class: 'srclist' }, GUIDE_SOURCES.map(([k, cite, use]) => el('li', null, el('b', null, k + '. '), cite + ' Used for ', mt(use), '.'))),
+    el('h4', null, 'Further reading (found, not read in full by the course team)'),
+    el('ul', { class: 'srclist' }, GUIDE_FURTHER.map(t => el('li', null, t))),
     el('p', { class: 'note' }, 'Model: first-order magnetic-circuit design equations, steady state; not a field solution. The data page lists every placeholder and source.'));
 }
 // ── END DESIGN GUIDE ─────────────────────────────────────────────────────────────────────────────────

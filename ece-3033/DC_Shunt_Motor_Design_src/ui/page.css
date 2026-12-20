@@ -149,6 +149,7 @@ tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
 .fitline{padding:2px 8px}.fitline .status{margin:2px 0}
 .fitchecks{margin:4px 0}.fitchecks ul{margin:2px 0;padding-left:1.1em}.okline{margin:2px 0}
 /* Design guide page (v0.8.0; named the Design guide in v0.8.2) */
+.tut .src{font-size:.88em;color:#3d4752;margin:2px 0 8px}.tut .srclist li{margin:3px 0}  /* source lines and list (v0.8.4) */
 .tut h3{margin-top:16px}.tut ol.chain{padding-left:1.3em}.tut ol.chain li{margin:4px 0}
 /* Machine views (v0.5.0) */
 .mviews canvas{display:block;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff;margin:6px 0}
@@ -160,6 +161,7 @@ tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
 .okw{color:#1e7a34;font-weight:600}.warnw{color:#9a2b1e;font-weight:600}.checklines{padding-left:1.2em}
 .trybox{border:1px solid #c5cfd9;border-radius:6px;padding:6px 10px;margin:10px 0;background:#f7f9fb}
 .trybox .radio{display:block;margin:2px 0}.tryok{color:#1e7a34}.tryno{color:#9a2b1e}
+td.st.ok{background:var(--okbg)}td.st.warn{background:var(--warnbg)}td.st.fail{background:var(--failbg)}  /* rotor-table status (v0.8.4) */
 table.impact{margin:6px 0}table.impact th[scope=row]{text-align:left;font-weight:normal}
 /* narrow view panel (1024 px screens, 125 % zoom): stack the side panels under the drawings */
 @container (max-width:800px){.figwrap,.twocharts{grid-template-columns:minmax(0,1fr)}}

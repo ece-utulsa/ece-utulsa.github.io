@@ -1,10 +1,15 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.8.3
+  Version: v0.8.4
   Status: working build for review, before the gates (2026-12-20); published only on Doug's approval (v0.7.5 was the demo release of 18 Dec 2026)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.8.3 — Doug, 20 Dec 2026 ("Build v0.8.3 with item 1 and the reorder"), after "Decision 1 results in an
+  Changelog: v0.8.4 — Doug, 20 Dec 2026 ("Add a status column to the rotor table", and use the build brief's
+    references for the design guide): the rotor-size table has a status column (every check of each design; red and
+    amber checks named). The Design guide has source lines under its sections and a Sources list (Still 1921, Still and
+    Siskind 1954, Gray 1913, the lecture notes, steel, brush and catalog data, the build brief), with further reading
+    marked as not read in full.
+  v0.8.3 — Doug, 20 Dec 2026 ("Build v0.8.3 with item 1 and the reorder"), after "Decision 1 results in an
     amber warning - is this the best place" and "Should an early design decision really be dependent on later
     decisions? Should the decisions order be reworked": each decision is judged on its own checks and those of earlier
     decisions; checks of later decisions are listed in grey as still to settle and do not hold up the lock. The tests
@@ -109,15 +114,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.8.3">
-<title>DC Shunt Motor Design Simulation v0.8.3</title>
+<meta name="version" content="v0.8.4">
+<title>DC Shunt Motor Design Simulation v0.8.4</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.8.3</span>
+    <span class="badge">ECE 3033 · Guided · v0.8.4</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">
