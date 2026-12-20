@@ -66,6 +66,7 @@ button.linkish{border:none;background:none;padding:0;color:var(--accent);text-de
 .eq{font-family:"Cambria Math","Times New Roman",serif;font-size:1.05rem;background:#f6f8fa;border-left:3px solid var(--accent);padding:4px 8px;margin:6px 0;overflow-x:auto}
 .status{display:flex;align-items:flex-start;gap:8px;border-radius:6px;padding:6px 8px;margin:6px 0}
 .status.ok{background:var(--okbg)}.status.warn{background:var(--warnbg)}.status.fail{background:var(--failbg)}
+.status.none{background:#f6f8fa;border:1px solid var(--line)}  /* still to settle in later decisions (v0.8.3) */
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 sub{font-size:.72em}
 /* results */

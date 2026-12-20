@@ -13,7 +13,7 @@ import hashlib
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v0.8.2'
+VERSION = 'v0.8.3'
 DELIM_WIDTH = 100     # characters in a section delimiter line
 DELIM_MIN_RULE = 3    # shortest rule after a long name
 OUT = os.path.join(HERE, '..', 'DC_Shunt_Motor_Design_%s.html' % VERSION)

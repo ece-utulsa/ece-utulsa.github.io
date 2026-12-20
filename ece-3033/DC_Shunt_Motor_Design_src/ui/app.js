@@ -22,7 +22,7 @@ const B_SCALE_CELL_MID = 0.5;          // each key block shows the colour at its
 const B_SCALE_LABELS_T = [0, 1, 2];    // T, labels on the colour key
 const RESULT_CACHE_MAX = 60;           // designs kept in the result cache
 const LOG_MAX = 200;                   // locks kept in the undo history
-const OPEN_DECISIONS = [DEC.RATING, DEC.POLES_GAP, DEC.ROTOR, DEC.SLOTS, DEC.LAYERS, DEC.LAP_WAVE, DEC.PLEX, DEC.TURNS, DEC.ARM_WIRE, DEC.BRUSHES, DEC.FIELD, DEC.FRAME, DEC.SHAFT, DEC.HOUSING]; // Guided level, v0.7.2: all open
+const OPEN_DECISIONS = [DEC.RATING, DEC.POLES_GAP, DEC.ROTOR, DEC.LAP_WAVE, DEC.PLEX, DEC.SLOTS, DEC.LAYERS, DEC.TURNS, DEC.ARM_WIRE, DEC.BRUSHES, DEC.FIELD, DEC.FRAME, DEC.SHAFT, DEC.HOUSING]; // Guided level, v0.7.2: all open
 const UM_PER_M = 1e6;                  // m → µm (shaft deflection)
 const PA_PER_MPA = 1e6;                // Pa in a MPa (bolt stress)
 const M2_TO_CM2 = 1e4;                 // cm² per m² (brush area and current density)
@@ -119,17 +119,17 @@ const TORQUE_MOVED_MIN_FRAC = 0.01;     // the "What moved" line names the torqu
 const GUIDE_L_STEP = 1.25;             // design guide: core length × 1.25 for the "longer rotor" row
 const GUIDE_D_STEP = 1.10;             // design guide: diameter × 1.10 for the "larger diameter" row
 
-const DECISIONS = [
+const DECISIONS = [  // in the order the student takes them (v0.8.3: lap or wave and plex before slots and layers; numbers match DEC)
   { no: 1, title: 'Motor size and terminal voltage', trade: 'Sets every later target', live: 'Rated torque and estimated current' },
   { no: 2, title: 'Poles and air gap', trade: 'Small gap saves field copper but is harder to build', live: 'Field ampere-turns' },
   { no: 3, title: 'Rotor diameter and length', trade: 'Wide and short, or narrow and long', live: 'D²L, surface speed' },
-  { no: 4, title: 'Slots', trade: 'More slots run smoother but leave thin teeth', live: 'Tooth flux density on the B–H curve' },
-  { no: 5, title: 'Single or double layer', trade: 'Coil count against simplicity', live: 'Volts per commutator bar' },
-  { no: 6, title: 'Lap or wave', trade: 'Parallel paths against wire size', live: 'Paths a, brush arms' },
-  { no: 7, title: 'Simplex, duplex or triplex', trade: 'More paths and more complicated connections', live: 'Does the winding close? Do the brushes cover m bars?' },
+  { no: 4, title: 'Lap or wave', trade: 'Parallel paths against wire size', live: 'Paths a, brush arms' },
+  { no: 5, title: 'Simplex, duplex or triplex', trade: 'More paths and more complicated connections', live: 'Paths a; the m bars each brush must cover (decision 10)' },
+  { no: 6, title: 'Slots', trade: 'More slots run smoother but leave thin teeth', live: 'Tooth flux density on the B–H curve' },
+  { no: 7, title: 'Single or double layer', trade: 'Coil count against simplicity', live: 'Does the winding close? Volts per commutator bar' },
   { no: 8, title: 'Turns per coil', trade: 'Turns set speed', live: 'E_{A} and no-load speed' },
   { no: 9, title: 'Armature wire gauge', trade: 'Copper loss against slot space', live: 'R_{A}, slot fill, current density' },
-  { no: 10, title: 'Commutator and brushes', trade: 'Low drop against good commutation', live: 'Commutation voltage, friction loss' },
+  { no: 10, title: 'Commutator and brushes', trade: 'Low drop against good commutation', live: 'Commutation voltage, bar pitch, brush covers m bars, friction loss' },
   { no: 11, title: 'Poles, field coil and field wire', trade: 'Gauge sets ampere-turns; turns set loss', live: 'Flux, coil fit' },
   { no: 12, title: 'Frame steel and thickness', trade: 'Weight against saturation', live: 'Frame flux density on the B–H curve' },
   { no: 13, title: 'Shaft, bearings and fan', trade: 'Stiffness and cooling against friction and windage', live: 'Deflection, critical speed, loss' },
@@ -326,6 +326,15 @@ function evaluate(ch) {
   return r;
 }
 
+/** Checks a decision is judged on: its own and those of earlier decisions (v0.8.3, Doug 20 Dec 2026: an early decision is not judged on later ones). */
+function judgedChecks(r, no) { return r.chk.checks.filter(c => c.decision <= no); }
+
+/** Status of the design as decision no sees it: the worst of its own checks and those of earlier decisions. */
+function decisionStatus(r, no) { return worstStatus(judgedChecks(r, no)); }
+
+/** Checks owned by later decisions that are not green: shown as still to settle, not as this decision's warning. */
+function laterChecks(r, no) { return r.chk.checks.filter(c => c.decision > no && c.status !== 'ok'); }
+
 /** Worst status over a list of checks: 'fail' > 'warn' > 'ok'. */
 function worstStatus(checks) {
   if (checks.some(c => c.status === 'fail')) return 'fail';
@@ -377,10 +386,10 @@ function pushHistory() {
   if (pushCapped(state.history, { committed: Object.assign({}, state.committed), locked: new Set(state.locked), current: state.current })) state.historyDropped = true;
 }
 
-/** Lock the current decision with the trial (never when red, decision 1 included). */
+/** Lock the current decision with the trial (never while a check of this or an earlier decision is red). */
 function lockDecision() {
   const r = evaluate(state.trial);
-  if (r.status === 'fail') return;
+  if (decisionStatus(r, state.current) === 'fail') return;
   pushHistory();
   if (state.current === DEC.RATING && state.trial.hp !== state.committed.hp) state.locked = new Set(); // a new rating starts a new design
   state.committed = Object.assign({}, state.trial);
@@ -460,11 +469,11 @@ function controlsFor(no) {
       rangeSelect('slots', 'Slots S', R.S, t.S, v => 'S = ' + v + ' (' + fx(v / t.P, 2) + ' per pole)', v => setTrial({ S: v })),
       rangeSelect('ws', 'Slot width w_s', R.w_s_mm, t.w_s_mm, v => mmIn(v / MM_PER_M, 1, DP.in), v => setTrial({ w_s_mm: v })),
       rangeSelect('ds', 'Slot depth d_s', R.d_s_mm, t.d_s_mm, v => mmIn(v / MM_PER_M, 1, DP.in), v => setTrial({ d_s_mm: v })),
-      el('p', { class: 'note' }, 'Whether a winding closes depends on S together with decisions 5 to 7; the checks say so in words. Ranges are placeholders (see the data page).')];
+      el('p', { class: 'note' }, 'The winding type (decision ' + DEC.LAP_WAVE + ') and plex (decision ' + DEC.PLEX + ') are already chosen; S must suit them (a lap winding needs S a multiple of P/2). Whether the winding closes is settled with the coil sides in decision ' + DEC.LAYERS + '; the checks say so in words. Ranges are placeholders (see the data page).')];
     case DEC.LAYERS: return [
       radios('layers', 'Layers', [{ value: 2, label: 'Double layer (normal)' }, { value: 1, label: 'Single layer' }], t.N_layer, v => setTrial({ N_layer: v })),
       rangeSelect('u', 'Coil sides per layer in each slot u', R.u, t.u, v => String(v), v => setTrial({ u: v })),
-      el('p', { class: 'note' }, 'Slots S are chosen in decision 4. With u a multiple of 3, a simplex or duplex wave winding on 6 poles cannot close: (C ± m) must divide by P/2 = 3.')];
+      el('p', { class: 'note' }, 'Slots S are chosen in decision ' + DEC.SLOTS + '. With u a multiple of 3, a simplex or duplex wave winding on 6 poles cannot close: (C ± m) must divide by P/2 = 3.')];
     case DEC.LAP_WAVE: return [radios('lapwave', 'Winding type', [{ value: 'wave', label: 'Wave' }, { value: 'lap', label: 'Lap' }], t.windingType, v => setTrial({ windingType: v }))];
     case DEC.PLEX: return [radios('plex', 'Plex m', [{ value: 1, label: 'Simplex (m = 1)' }, { value: 2, label: 'Duplex (m = 2)' },
       { value: PLEX_TRIPLEX, label: 'Triplex (m = ' + PLEX_TRIPLEX + '), uncommon' }], t.plex, v => setTrial({ plex: v }))];
@@ -479,7 +488,7 @@ function controlsFor(no) {
       rangeSelect('wb', 'Brush length along the axis w_brush', R.w_brush_mm, t.w_brush_mm, v => mmIn(v / MM_PER_M, 1, DP_SHOWN.inFine), v => setTrial({ w_brush_mm: v })),
       el('p', { class: 'note' }, 'Overview level: the brush grade stays at the reference (μ ' + fx(REFERENCE_DESIGN.mu_brush, DP.ratio) + ', spring ' + fx(REFERENCE_DESIGN.p_spring / PA_PER_KPA, 0) + ' kPa, total drop ' +
         fx(REFERENCE_DESIGN.V_BD, 1) + ' V) until brush-grade data are given. Brush current density and commutator surface speed are shown, not graded: their limits depend on the grade. ' +
-        'The brush must sit on the commutator, the bar pitch must not fall below ' + mmIn(LIMITS.barPitchReject_m) + ', and the brush must cover at least m bars (decision 7): those are gates. ' +
+        'The brush must sit on the commutator, the bar pitch must not fall below ' + mmIn(LIMITS.barPitchReject_m) + ', and the brush must cover at least m bars (m is the plex, decision ' + DEC.PLEX + '): those are gates. ' +
         'A longer commutator pushes the bearings apart (decision 13). One brush per arm, one arm per pole. Ranges are placeholders.')];
     case DEC.FIELD: return [rangeSelect('nf', 'Field turns per pole N_F', R.N_F, t.N_F, v => fx(v, 0), v => setTrial({ N_F: v })),
       rangeSelect('awgF', 'Field wire', R.fieldAWG, t.fieldAWG, v => awgWords(v, AWG_AREA_DP.field), v => setTrial({ fieldAWG: v })),
@@ -658,7 +667,8 @@ function torqueAtCatalogCurrent(r) { return torquePerAmp(r.op) * catalogRating(r
 /** One "what moved" line for a change: speed, efficiency, line current and the checks that changed colour. */
 function whatMoved(before, after) {
   if (!trialChanged()) return 'No change yet. Change a choice above: the speed, the checks and the drawings follow at once.';
-  if (!after.op) return 'With this change the motor does not run at ' + hpNow() + ' hp: ' + (after.err || 'not solved') + '.';
+  if (!after.op) return 'With this change the motor does not run at ' + hpNow() + ' hp: ' + (after.err || 'not solved') + '.' +
+    (decisionStatus(after, state.current) === 'fail' ? '' : ' That is settled in a later decision (see the note under Lock).');
   const parts = [];
   if (before.op) {
     parts.push('Speed ' + fx(before.op.n, 0) + ' → ' + fx(after.op.n, 0) + ' rpm (' + pctChange(before.op.n, after.op.n) + ')',
@@ -675,7 +685,8 @@ function whatMoved(before, after) {
 
 /** Step 2: what the change moved, at once; the full before-and-after table folded. */
 function movedStep(before, after) {
-  const st = !trialChanged() ? 'none' : !after.op ? 'fail' : after.status;
+  const own = decisionStatus(after, state.current);
+  const st = !trialChanged() ? 'none' : own === 'fail' ? 'fail' : !after.op ? 'none' : own;
   return el('div', { class: 'step' }, el('h3', null, '2 · What moved'),
     el('p', { class: 'moved ' + st, role: 'status' }, mt(whatMoved(before, after))),
     trialChanged() ? el('details', { class: 'fold' }, el('summary', null, 'Every quantity, before and after'), impactTable(before, after)) : null,
@@ -726,21 +737,32 @@ function redMessage(fails) {
 /** Status line with its light. */
 function statusBox(st, msg) { return el('div', { class: 'status ' + st, role: 'status' }, light(st), el('span', null, msg)); }
 
-/** Step 3: lock or revise. */
+/** Still-to-settle note: checks owned by later decisions that are not green, grouped by decision, in neutral grey. */
+function laterNote(r, no) {
+  const later = laterChecks(r, no);
+  if (!later.length) return null;
+  const by = new Map();
+  for (const c of later) { if (!by.has(c.decision)) by.set(c.decision, []); by.get(c.decision).push(c.label + (c.value ? ' ' + c.value : '')); }
+  return statusBox('none', mt('Still to settle in later decisions (they do not hold up this one): ' +
+    [...by.keys()].sort((a, b) => a - b).map(n => 'decision ' + n + ' (' + decision(n).title.toLowerCase() + '): ' + by.get(n).join('; ')).join(' · ') + '.'));
+}
+
+/** Step 3: lock or revise. The decision is judged on its own checks and those of earlier decisions (v0.8.3). */
 function lockStep(r) {
-  const fails = r.chk.checks.filter(c => c.status === 'fail');
-  const warns = r.chk.checks.filter(c => c.status === 'warn');
-  const st = r.status;
+  const own = judgedChecks(r, state.current);
+  const fails = own.filter(c => c.status === 'fail');
+  const warns = own.filter(c => c.status === 'warn');
+  const st = worstStatus(own);
   const msg = st === 'fail' ? redMessage(fails)
-    : st === 'warn' ? 'Amber: allowed, with ' + warns.length + ' value' + (warns.length > 1 ? 's' : '') + ' outside the usual range (see the checks).'
-      : 'Green: every check passes.';
-  return el('div', { class: 'step' }, el('h3', null, '3 · Lock or revise'), statusBox(st, msg),
+    : st === 'warn' ? 'Amber: allowed, with ' + warns.length + ' value' + (warns.length > 1 ? 's' : '') + ' of this or an earlier decision outside the usual range (see the checks).'
+      : 'Green: every check of this and the earlier decisions passes.';
+  return el('div', { class: 'step' }, el('h3', null, '3 · Lock or revise'), statusBox(st, msg), laterNote(r, state.current),
     el('div', { class: 'row' },
       el('button', { type: 'button', class: 'primary', disabled: st === 'fail', 'aria-describedby': st === 'fail' ? 'lockWhy' : null, onclick: lockDecision },
         st === 'warn' ? 'Lock with warning and go on' : 'Lock and go on'),
       el('button', { type: 'button', onclick: () => { state.trial = Object.assign({}, state.committed); setTrial({}); } }, 'Revise: undo this change'),
       el('button', { type: 'button', disabled: !state.history.length, onclick: undoLock }, 'Undo last lock')),
-    st === 'fail' ? el('p', { class: 'note', id: 'lockWhy' }, 'Lock is off while a check is red.') : null,
+    st === 'fail' ? el('p', { class: 'note', id: 'lockWhy' }, 'Lock is off while a check of this or an earlier decision is red.') : null,
     st === 'fail' && trialChanged() ? el('div', { class: 'row' },
       [...new Set(fails.map(c => c.decision))].filter(n => n !== state.current && OPEN_DECISIONS.includes(n))
         .map(n => el('button', { type: 'button', onclick: () => keepAndGo(n) }, 'Keep this change and go to decision ' + n)),
@@ -749,13 +771,13 @@ function lockStep(r) {
     state.historyDropped ? el('p', { class: 'note' }, 'Undo keeps the last ' + LOG_MAX + ' locks; older ones were dropped.') : null);
 }
 
-/** Decision 1: the rating; the answer (the rotor size) first, the targets and the output equation with values folded (Doug, 20 Dec 2026). It cannot be locked while red. */
+/** Decision 1: the rating; the answer (the rotor size) first, the targets and the output equation with values folded (Doug, 20 Dec 2026). Later checks are not judged here (v0.8.3). */
 function decisionOne() {
   const r = evaluate(state.trial);
   const d = r.d, hp = state.trial.hp, cat = catalogRating(d);
   const T_rated = d.P_rated_W / (RATED_SPEED_TARGET_RPM * RPM_TO_RAD_S);
   const D2L = d.D * d.D * d.L;
-  const red = r.status === 'fail';
+  const red = decisionStatus(r, DEC.RATING) === 'fail';                  // decision 1 owns no check: later ones are settled later (v0.8.3)
   const changing = hp !== state.committed.hp;
   const hps = RATING_HP_LIST.map(h => ({ value: h, label: h + ' hp' + (h === REFERENCE_HP ? ' (reference motor)' : ''), disabled: !RATINGS_HP.includes(h) }));
   const vt = RATING_V_LIST.map(v => ({ value: v, label: v + ' V', disabled: v !== d.V_T }));
@@ -771,10 +793,10 @@ function decisionOne() {
     el('div', { class: 'step' }, el('h3', null, '2 · The answer'), answer),
     el('div', { class: 'step' }, el('h3', null, '3 · Lock'),
       changing && state.locked.size > 1 ? statusBox('warn', 'Locking a new rating replaces your design with its starting design and unlocks the other decisions. Undo last lock brings your design back.') : null,
-      red ? statusBox('fail', redMessage(r.chk.checks.filter(c => c.status === 'fail'))) : null,
+      red ? statusBox('fail', redMessage(judgedChecks(r, DEC.RATING).filter(c => c.status === 'fail'))) : null,
       el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', disabled: red, 'aria-describedby': red ? 'lockWhy1' : null, onclick: lockDecision }, 'Lock and go on'),
         el('button', { type: 'button', disabled: !state.history.length, onclick: undoLock }, 'Undo last lock')),
-      red ? el('p', { class: 'note', id: 'lockWhy1' }, 'Lock is off while the design has a red check. Fix it in the decision named above.') : null),
+      red ? el('p', { class: 'note', id: 'lockWhy1' }, 'Lock is off while a check of this decision is red. Fix it in the decision named above.') : null),
     el('details', { class: 'step fold' }, el('summary', null, 'Targets, the catalog motor and the output equation with values'),
       el('p', { class: 'note' }, mt('Offered: ' + RATINGS_HP[0] + ' to ' + RATINGS_HP[RATINGS_HP.length - 1] + ' hp at ' + fx(d.V_T, 0) + ' V; base speed ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm. ' +
         RATING_HP_LIST.filter(h => !RATINGS_HP.includes(h)).join(' and ') + ' hp are named but not offered: no ' + fx(d.V_T, 0) + ' V catalog current was found (data gap). ' +
@@ -2002,7 +2024,7 @@ function openCertificate() {
 const TUT_CHAIN = Object.freeze([
   [[DEC.RATING], 'the power P and the rated torque T = P/ω', 'the rotor volume D²L (output equation)'],
   [[DEC.POLES_GAP, DEC.ROTOR], 'the rotor size and the gap the field must drive flux across', 'the flux per pole Φ and the room for slots'],
-  [[DEC.SLOTS, DEC.LAYERS, DEC.LAP_WAVE, DEC.PLEX, DEC.TURNS], 'the conductors Z and the parallel paths a', 'the speed, through E_{A} = P Z Φ n / (60 a)'],
+  [[DEC.LAP_WAVE, DEC.PLEX, DEC.SLOTS, DEC.LAYERS, DEC.TURNS], 'the conductors Z and the parallel paths a', 'the speed, through E_{A} = P Z Φ n / (60 a)'],
   [[DEC.ARM_WIRE], 'the armature resistance R_{A} and the slot fill', 'the copper loss, efficiency and armature temperature'],
   [[DEC.BRUSHES], 'the commutator and the brush that shorts each coil', 'the commutation voltage e_{r} (sparking)'],
   [[DEC.FIELD, DEC.FRAME], 'the field ampere-turns and the iron path they drive', 'the flux Φ, so the speed again; the field loss; the coil fit'],
@@ -2059,7 +2081,7 @@ function renderGuide() {
       RULE_S_BG_LINES.map(x => fx(x[0] / W_PER_KW, 0) + ' kW ' + fx(ruleSGapDensity(x[0]), DP_SHOWN.factor) + ' T').join(', ') + ' (sources on the data page).')),
     el('h3', null, '4. The winding gives the speed'),
     el('div', { class: 'eq' }, mt('E_{A} = V_{T} − I_{A} R_{A} − V_{BD},   n = 60 a E_{A} / (P Z Φ)')),
-    el('p', null, mt('With E_{A} nearly fixed by the supply, the speed falls as the conductors Z or the flux Φ rise, and rises with the parallel paths a. Slots, layers, lap or wave, plex and turns per coil (decisions 4 to 8) set Z and a; the wire gauge (decision 9) sets R_{A}.')),
+    el('p', null, mt('With E_{A} nearly fixed by the supply, the speed falls as the conductors Z or the flux Φ rise, and rises with the parallel paths a. Lap or wave, plex, slots, layers and turns per coil (decisions 4 to 8) set Z and a; the wire gauge (decision 9) sets R_{A}.')),
     el('h3', null, '5. The field supplies the flux'),
     el('div', { class: 'eq' }, mt('N_{F} I_{F} = V_{T} A_{fw} / (ρ P L_{f})')),
     el('p', null, mt('The field ampere-turns drive the flux round the magnetic circuit: gap, teeth, armature core, pole and frame, each read from its B–H curve. The field wire area sets the ampere-turns; more turns mainly cut the field loss. Under load, armature reaction takes some flux away (see Lessons).')),
@@ -2391,7 +2413,7 @@ function renderDataPage() {
       ['Decisions open at the Guided level', OPEN_DECISIONS.join(', ') + ' (v0.5.0: poles, gap, D, L and slots; v0.7.0: shaft, bearings and pole bolts at the overview level; v0.7.2: commutator, brushes and frame at the overview level; brush grade, fan and enclosure held at the reference; Doug, 17 Dec 2026)'],
       ['Longitudinal section and isometric', 'drawn from the design; sizes not in the data are drawn schematically and named on screen (end-winding overhang, commutator position, brush height, bearing outside diameter and width, commutator hub)'],
       ['Pole bolts (housing view)', '2 × M10 per pole, starting picks until decision 14 opens; bolt stress areas ISO 898-1'],
-      ['Red designs', 'may be kept unlocked and fixed in another decision; no decision, decision 1 included, locks while a check is red'],
+      ['Red designs', 'may be kept unlocked and fixed in another decision; a decision is judged on its own checks and those of earlier decisions, and does not lock while one of them is red. Checks of later decisions are listed as still to settle (v0.8.3). The tests and the homework judge the whole design'],
       ['Score gates', 'every red check is a gate, slot fill, brush coverage and bar pitch included; the score, the certificate score and the homework tick wait until all pass; a failed gate is named with its decision' + J],
       ['Rotor-speed gate', 'at the ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed test'],
       ['Stage 4', 'overload to failure with the limits above; loss of field left out'],

@@ -77,6 +77,10 @@ async function overlaps(page) {
     await page.getByLabel('6 poles').check();
     check('decision 2: the change shows at once (6 poles: this winding does not close, so it does not run), impact table folded, See it link', (await page.locator('#decision .moved').textContent()).includes('does not run at 5 hp: Winding does not close') &&
       (await page.locator('#decision table.impact').textContent()).includes('brush contact') && (await page.locator('#seeIt').count()) === 1, await page.locator('#decision .moved').textContent());
+    // v0.8.3: decision 2 is judged on its own checks; the winding is settled later, so 6 poles can be locked, with a grey note
+    const later2 = await page.locator('#decision .status.none').textContent();
+    check('decision 2 with 6 poles: not red here, lock on, the winding listed as still to settle in decision 7', !(await page.getByRole('button', { name: /^Lock/ }).isDisabled()) &&
+      (await page.locator('#decision .status.fail').count()) === 0 && later2.includes('decision 7') && later2.includes('Winding'), later2);
     check('no prediction buttons anywhere', (await page.getByRole('button', { name: /Speed goes|About the same/ }).count()) === 0);
     await page.locator('#seeIt').click();
     check('See it opens the machine views at the field under load', (await page.getByRole('tab', { name: 'Machine views' }).getAttribute('aria-selected')) === 'true' &&
@@ -89,24 +93,31 @@ async function overlaps(page) {
     check('decision 3: L 97 → 121 mm names torque per ampere 1.242 → 1.471 N·m/A and the speed fall', mv3.includes('torque per ampere 1.242 → 1.471') && mv3.includes('Speed 1,757 → 1,479'), mv3);
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
-    check('decisions 2 and 3 locked; now at decision 4', (await page.locator('#decision h2').textContent()).includes('Decision 4'));
+    check('decisions 2 and 3 locked; now at decision 4, lap or wave (v0.8.3 order)', (await page.locator('#decision h2').textContent()).includes('Decision 4') && (await page.locator('#decision h2').textContent()).includes('Lap or wave'));
+    // Decisions 4 and 5 locked as they stand; decision 6 is slots
+    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: /^Lock/ }).click();
+    check('now at decision 6, slots', (await page.locator('#decision h2').textContent()).includes('Decision 6') && (await page.locator('#decision h2').textContent()).includes('Slots'));
     // v0.8.0 (Doug's review: "changing the slot values did nothing"): a slot-width change moves the results at once
     const nWs0 = await speed(page);
     await page.locator('#ws').selectOption({ index: 0 });
     const nWs1 = await speed(page);
-    check('decision 4: a slot-width change moves the speed at once', nWs1 !== nWs0 && (await page.locator('#results h2').textContent()).includes('your trial'), nWs0 + ' → ' + nWs1 + ' rpm');
+    check('decision 6: a slot-width change moves the speed at once', nWs1 !== nWs0 && (await page.locator('#results h2').textContent()).includes('your trial'), nWs0 + ' → ' + nWs1 + ' rpm');
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
-    // Decision 4: S = 38 with wave does not close → red
+    // S = 38 with wave does not close: settled in decision 7, so not red at decision 6
     await page.locator('#slots').selectOption('38');
-    const red = await page.locator('#decision .status.fail').count();
-    const lockDisabled = await page.getByRole('button', { name: /^Lock/ }).isDisabled();
-    check('S = 38 wave is red and cannot be locked', red === 1 && lockDisabled);
+    const later6 = await page.locator('#decision .status.none').textContent();
+    check('S = 38 wave at decision 6: not red here, closure listed for decision 7', (await page.locator('#decision .status.fail').count()) === 0 && later6.includes('decision 7'), later6);
     await page.getByRole('tab', { name: 'Winding diagram' }).click();
     check('winding view says it does not close', (await page.locator('#viewBody').textContent()).includes('does not close'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
-    // Decisions 5, 6 and 7 locked as they stand
-    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: /^Lock/ }).click();
+    // Decision 7: u = 2 makes the wave winding not close: red here, and Lock is off
+    check('now at decision 7, layers', (await page.locator('#decision h2').textContent()).includes('Decision 7'));
+    await page.locator('#u').selectOption('2');
+    check('u = 2 wave is red at decision 7 and cannot be locked', (await page.locator('#decision .status.fail').count()) === 1 && await page.getByRole('button', { name: /^Lock/ }).isDisabled(),
+      await page.locator('#decision .status.fail').textContent());
+    await page.getByRole('button', { name: 'Revise: undo this change' }).click();
+    await page.getByRole('button', { name: /^Lock/ }).click();
     // Decision 8: T_c = 2 → 2639 rpm
     check('now at decision 8', (await page.locator('#decision h2').textContent()).includes('Decision 8'));
     await page.locator('#tc').selectOption('2');
@@ -222,17 +233,18 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Start again from the reference motor' }).click();
     await page.getByRole('button', { name: 'Lock and go on' }).click();
     await openDecision(page, 4);
-    await page.locator('#slots').selectOption('38');
-    await page.getByRole('button', { name: 'Keep this change and fix it in another decision' }).click();
-    check('kept red change: decision 4 unlocked, decision 7 red', (await page.locator('#path button').nth(3).getAttribute('aria-label')).includes('open') &&
-      (await page.locator('#path button').nth(6).getAttribute('aria-label')).includes('checks blocks'));
-    await openDecision(page, 6);
     await page.getByRole('radio', { name: 'Lap' }).check();
-    check('lap S 38 T_c 3: rotor too fast, red', (await page.locator('#decision .status.fail').textContent()).includes('Rotor surface speed'));
-    await page.getByRole('button', { name: 'Keep this change and fix it in another decision' }).click();
+    const later4 = await page.locator('#decision .status.none').textContent();
+    check('lap at decision 4: lock on; rotor speed (decision 8) and lap slots (decision 6) listed as still to settle', !(await page.getByRole('button', { name: /^Lock/ }).isDisabled()) &&
+      later4.includes('Rotor surface speed') && later4.includes('decision 8') && later4.includes('decision 6'), later4);
+    await page.getByRole('button', { name: /^Lock/ }).click();
+    await openDecision(page, 6);
+    await page.locator('#slots').selectOption('38');
+    await page.getByRole('button', { name: /^Lock/ }).click();
     await openDecision(page, 8);
     await page.locator('#tc').selectOption('6');
-    await page.getByRole('button', { name: 'Keep this change and go to decision 9' }).click();
+    await page.getByRole('button', { name: /^Lock/ }).click();
+    await openDecision(page, 9);
     await page.locator('#awgA').selectOption('17');
     const nLap = await speed(page);
     check('double-layer simplex lap, S 38, T_c 6, AWG 17 gives 1783 rpm', Math.abs(nLap - 1783) / 1783 < 0.01, nLap + ' rpm ');
@@ -338,7 +350,9 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Lock and go on' }).click();
     await openDecision(page, 8);
     await page.locator('#tc').selectOption('6');
-    await page.getByRole('button', { name: 'Keep this change and go to decision 9' }).click();
+    await page.getByRole('button', { name: /^Lock/ }).click();   // v0.8.3: the slot fill belongs to decision 9, so decision 8 locks
+    await openDecision(page, 9);
+    check('T_c 6 locked at decision 8; decision 9 is red (slot fill)', (await page.locator('#decision h2').textContent()).includes('Decision 9') && (await page.locator('#decision .status.fail').count()) === 1);
     await page.getByRole('tab', { name: 'Tests and score' }).click();
     await page.getByRole('button', { name: /^Run the tests/ }).click();
     await page.getByRole('heading', { name: /^Trial score/ }).waitFor({ timeout: 20000 });
