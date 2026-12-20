@@ -43,6 +43,7 @@ const DP_SHOWN = Object.freeze({        // display decimals, by quantity
   fieldCurrent: 3,   // field current I_F, A
   current: 2,        // armature and line current, A
   torque: 2,         // N·m
+  kT: 3,             // torque per ampere k_T, N·m/A
   D2L: 3,            // D²L, ×10⁻³ m³
   B: 3,              // flux density, T
   factor: 3,         // dimensionless factors such as Carter's k_c
@@ -114,6 +115,9 @@ const H_KILO = 1e3, H_MEGA = 1e6;       // A/m, tick-label prefixes k and M
 const SECTION_LABEL_ANGLE = { frame: Math.PI / 5, gap: Math.PI / 6, teeth: Math.PI / 3, core: Math.PI / 2 }; // rad, where each label's leader meets its part
 const TOOTH_DIM_DEPTH = 2 / 3;          // tooth-width dimension drawn this far down the slot, where w_t = π(D − 4d_s/3)/S − w_s is taken (PPR-DSM-012)
 const HW_ROWS = 4;                      // textarea rows per homework answer
+const TORQUE_MOVED_MIN_FRAC = 0.01;     // the "What moved" line names the torque per ampere once it moves by 1 % or more
+const GUIDE_L_STEP = 1.25;             // design guide: core length × 1.25 for the "longer rotor" row
+const GUIDE_D_STEP = 1.10;             // design guide: diameter × 1.10 for the "larger diameter" row
 
 const DECISIONS = [
   { no: 1, title: 'Motor size and terminal voltage', trade: 'Sets every later target', live: 'Rated torque and estimated current' },
@@ -526,8 +530,10 @@ function explainFor(no, r) {
         m ? eq('F_{gap} = B_{g} k_{c} g / μ_{0} = ' + fx(m.B_g, DP.T) + ' T × ' + fx(r.gm.k_c, DP.ratio) + ' × ' + mmIn(d.g, DP_SHOWN.mmHundredth, DP.in) + ' / μ_{0} = ' + fx(m.F_gap, 0) + ' A-t of ' + fx(op.NI, 0) + ' A-t per pole') : eq('F_{gap}: this design does not run at ' + hpNow() + ' hp'),
         op ? eq('f = P n / ' + RPM_TO_HZ_PER_POLE_PAIR + ' = ' + d.P + ' × ' + fx(op.n, 0) + ' / ' + RPM_TO_HZ_PER_POLE_PAIR + ' = ' + fx(armatureFrequency(d, op.n), DP.Hz) + ' Hz') : null, eq(nLine)];
     }
-    case DEC.ROTOR: return [el('p', null, 'D²L sets how much torque the rotor can make at a given loading. A wide, short rotor runs faster at its surface; a narrow, long one is lighter on the commutator but longer in the frame.'),
+    case DEC.ROTOR: return [el('p', null, 'D²L sets how much torque the rotor can make at a given loading: a longer core or a larger diameter gives more flux per pole, so more torque per ampere. At a fixed rating the extra flux shows as a lower speed. A wide, short rotor runs faster at its surface; a narrow, long one is lighter on the commutator but longer in the frame.'),
       eq('D²L = ' + fx(d.D, 3) + '² × ' + fx(d.L, 3) + ' = ' + fx(d.D * d.D * d.L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³'),
+      eq('T = P_{a} / ω = (π/2) B_{av} (ac) D² L   (torque goes with D² L at the same loadings)'),
+      op ? eq('k_{T} = P Z Φ / (2π a) = ' + d.P + ' × ' + w.Z + ' × ' + fx(op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb) + ' mWb / (2π × ' + w.a + ') = ' + fx(torquePerAmp(op), DP_SHOWN.kT) + ' N·m/A') : null,
       op ? eq('Surface speed v = π D n / ' + SECONDS_PER_MINUTE + ' = π × ' + fx(d.D, 3) + ' m × ' + fx(op.n, 0) + ' rpm / ' + SECONDS_PER_MINUTE + ' = ' + fx(op.v_rotor, DP.speed_mps) + ' m/s (' + fx(OVERSPEED_FACTOR * op.v_rotor, DP.speed_mps) + ' m/s at the overspeed test)') : null,
       eq('Frame length = L + ' + mmIn(d.L_fr - d.L, 0) + ' = ' + mmIn(d.L_fr, 0)), eq(nLine)];
     case DEC.SLOTS: return [el('p', null, 'More slots give more, thinner teeth; a wider or deeper slot holds more copper but leaves less iron for the flux.'),
@@ -643,6 +649,12 @@ function renderDecision() {
 /** Signed per cent change from a to b, one decimal. */
 function pctChange(a, b) { const p = PER_CENT * (b - a) / a; return (p >= 0 ? '+' : '') + fx(p, 1) + ' %'; }
 
+/** Torque per ampere k_{T} = E_{A}/ω = P Z Φ / (2π a), N·m/A, at the operating point (developed torque per armature ampere). */
+function torquePerAmp(op) { return op.E_A / (op.n * RPM_TO_RAD_S); }
+
+/** Developed torque (N·m) at the catalog armature current of a design's rating, with the flux of its operating point. */
+function torqueAtCatalogCurrent(r) { return torquePerAmp(r.op) * catalogRating(r.d).I_A; }
+
 /** One "what moved" line for a change: speed, efficiency, line current and the checks that changed colour. */
 function whatMoved(before, after) {
   if (!trialChanged()) return 'No change yet. Change a choice above: the speed, the checks and the drawings follow at once.';
@@ -652,6 +664,8 @@ function whatMoved(before, after) {
     parts.push('Speed ' + fx(before.op.n, 0) + ' → ' + fx(after.op.n, 0) + ' rpm (' + pctChange(before.op.n, after.op.n) + ')',
       'efficiency ' + fx(before.op.eta * PER_CENT, 1) + ' → ' + fx(after.op.eta * PER_CENT, 1) + ' %',
       'I_{L} ' + fx(before.op.I_L, DP_SHOWN.current) + ' → ' + fx(after.op.I_L, DP_SHOWN.current) + ' A');
+    const k0 = torquePerAmp(before.op), k1 = torquePerAmp(after.op);
+    if (Math.abs(k1 - k0) >= TORQUE_MOVED_MIN_FRAC * k0) parts.push('torque per ampere ' + fx(k0, DP_SHOWN.kT) + ' → ' + fx(k1, DP_SHOWN.kT) + ' N·m/A (' + pctChange(k0, k1) + ')');
   } else parts.push('Speed ' + fx(after.op.n, 0) + ' rpm (the design before did not run)');
   const was = new Map(before.chk.checks.map(c => [c.id, c.status]));
   const word = { ok: 'green', warn: 'amber', fail: 'red' };
@@ -671,7 +685,7 @@ function movedStep(before, after) {
 /** Rows of the before-and-after table: label, value from a result's operating point, decimals, unit. */
 const IMPACT_ROWS = Object.freeze([
   ['Speed n', op => op.n, 0, 'rpm'], ['Armature current I_{A}', op => op.I_A, 2, 'A'], ['Flux per pole Φ', op => op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb, 'mWb'],
-  ['Torque', op => op.torque, 2, 'N·m'], ['Reactance voltage e_{r}', op => op.e_r, DP.V, 'V'], ['Efficiency η', op => op.eta * PER_CENT, 1, '%'],
+  ['Torque at rated output, P/ω', op => op.torque, 2, 'N·m'], ['Torque per ampere k_{T} = E_{A}/ω', op => torquePerAmp(op), DP_SHOWN.kT, 'N·m/A'], ['Reactance voltage e_{r}', op => op.e_r, DP.V, 'V'], ['Efficiency η', op => op.eta * PER_CENT, 1, '%'],
   ['Losses: armature copper', op => op.losses.P_cu, 1, 'W'], ['brush contact', op => op.losses.P_contact, 1, 'W'], ['field copper', op => op.losses.P_field, 1, 'W'],
   ['core (hysteresis and eddy)', op => op.losses.P_core, 1, 'W'], ['friction: bearings and brushes', op => op.losses.P_bearing + op.losses.P_brushFric, 1, 'W'],
   ['windage: rotor and fan', op => op.losses.P_rotor + op.losses.P_fan, 1, 'W'], ['stray load', op => op.losses.P_stray, 1, 'W'], ['total losses, P_{in} − P_{out}', op => op.P_in - op.P_out, 1, 'W']
@@ -749,7 +763,7 @@ function decisionOne() {
     el('p', { class: 'big' }, 'Rotor about ' + fx(d.D * M_TO_MM, 0) + ' mm × ' + fx(d.L * M_TO_MM, 0) + ' mm (diameter × length) for ' + hp + ' hp' + (r.op ? ', running at ' + fx(r.op.n, 0) + ' rpm.' : '.')),
     el('div', { class: 'eq' }, mt('D² L = P_{a} / (π² B_{av} (ac) n/60)')),
     el('p', { class: 'note' }, 'More output needs a bigger rotor. How the size is found: ',
-      el('button', { type: 'button', class: 'linkish', onclick: () => togglePage('tut', true) }, 'open the Tutorial'), '.'));
+      el('button', { type: 'button', class: 'linkish', onclick: () => togglePage('tut', true) }, 'open the Design guide'), '.'));
   return [
     el('div', { class: 'step' }, el('h3', null, '1 · Choose'),
       radios('hp', 'Motor size (shaft output)', hps, hp, h => { state.trial = startingPoint(h); setTrial({}); }),
@@ -812,6 +826,7 @@ function renderResults() {
       item('R_{A} at ' + T_RATED_WINDING_C + ' °C', o => fx(o.R_A, DP_SHOWN.ohm), 'Ω'),
       item('R_{F} at ' + T_RATED_WINDING_C + ' °C', o => fx(o.R_F, 0), 'Ω'),
       item('Torque', o => fx(o.torque, DP_SHOWN.torque), 'N·m'),
+      item('Torque per ampere k_{T}', o => fx(torquePerAmp(o), DP_SHOWN.kT), 'N·m/A'),
       item('Commutation e_{r}', o => fx(o.e_r, DP.V), 'V'),
       item('Armature rise (limit ' + ins.riseC + ')', o => fx(o.dT_A, 0), '°C'),
       item('Field-coil rise (limit ' + ins.riseC + ')', o => fx(o.dT_F, 0), '°C'),
@@ -1954,7 +1969,7 @@ function renderCertificate() {
 
 const PAGE_IDS = Object.freeze({ data: 'dataPage', cert: 'certPage', tut: 'tutPage' }); // full pages shown in place of the design
 
-/** Show or hide the data page, the certificate or the tutorial. */
+/** Show or hide the data page, the certificate or the design guide. */
 function togglePage(which, open) {
   state.dataOpen = open ? which : false;
   document.getElementById('app').hidden = !!open;
@@ -1963,7 +1978,7 @@ function togglePage(which, open) {
   document.getElementById('tutPage').hidden = !(open && which === 'tut');
   if (open) {
     stopWinding(); MachineViews.stop();
-    ({ data: renderDataPage, cert: renderCertificate, tut: renderTutorial })[which]();
+    ({ data: renderDataPage, cert: renderCertificate, tut: renderGuide })[which]();
     document.getElementById(PAGE_IDS[which]).querySelector('button').focus();
   } else { render(); }
 }
@@ -1978,9 +1993,10 @@ function openCertificate() {
 }
 // ── END TEST CERTIFICATE ─────────────────────────────────────────────────────────────────────────
 
-// ── TUTORIAL ─────────────────────────────────────────────────────────────────────────────────────
-// The method in the order the course teaches it (v0.8.0, Doug 20 Dec 2026: "We might need a tutorial page"): rating, output
-// equation, Rule S, then how each decision feeds the next, and test. Live values are those of the design on screen.
+// ── DESIGN GUIDE ─────────────────────────────────────────────────────────────────────────────────
+// The method in the order the course teaches it (v0.8.0, Doug 20 Dec 2026: "We might need a tutorial page"; renamed the
+// Design guide in v0.8.2, Doug 20 Dec 2026): the decisions the student makes, rating, output equation and rotor size against
+// torque, Rule S, then how each decision feeds the next, and test. Live values are those of the design on screen.
 
 /** One step of the decision chain: decision numbers, what they set, and what that feeds. */
 const TUT_CHAIN = Object.freeze([
@@ -1993,8 +2009,19 @@ const TUT_CHAIN = Object.freeze([
   [[DEC.SHAFT, DEC.HOUSING], 'the shaft, bearings and pole bolts', 'the mechanical fit, deflection and stresses']
 ]);
 
-/** The tutorial page: how the motor is designed, with this design's numbers. */
-function renderTutorial() {
+/** One row of the rotor-size table: a design with D and L (mm) set, clamped to the offered ranges; the clamp is named. */
+function guideRotorRow(label, base, D_mm, L_mm) {
+  const R = rangesFor(base.hp);
+  const Dc = Math.min(Math.max(snapTo(D_mm, R.D_mm[2]), R.D_mm[0]), R.D_mm[1]), Lc = Math.min(Math.max(snapTo(L_mm, R.L_mm[2]), R.L_mm[0]), R.L_mm[1]);
+  const clamp = (Dc !== snapTo(D_mm, R.D_mm[2]) || Lc !== snapTo(L_mm, R.L_mm[2])) ? ' (held at the end of the offered range)' : '';
+  const r = evaluate(Object.assign({}, base, { D_mm: Dc, L_mm: Lc }));
+  const dims = fx(Dc, 0) + ' × ' + fx(Lc, 0);
+  if (!r.op) return [label + clamp, dims, fx(Math.pow(Dc / MM_PER_M, 2) * (Lc / MM_PER_M) * D2L_SCALE, DP_SHOWN.D2L), 'does not run', '–', '–', '–'];
+  return [label + clamp, dims, fx(Math.pow(Dc / MM_PER_M, 2) * (Lc / MM_PER_M) * D2L_SCALE, DP_SHOWN.D2L), fx(r.op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb), fx(torquePerAmp(r.op), DP_SHOWN.kT), fx(torqueAtCatalogCurrent(r), 1), fx(r.op.n, 0)];
+}
+
+/** The design guide page: the decisions, and how the motor is designed, with this design's numbers. */
+function renderGuide() {
   const page = document.getElementById('tutPage');
   const r = shown(), d = r.d, hp = r.ch.hp;
   const P_cat = REFERENCE_DESIGN.V_T * catalogRating({ P_rated_W: hp * W_PER_HP }).I_A, Bg = ruleSGapDensity(P_cat), k = ratingScale(hp);
@@ -2002,8 +2029,11 @@ function renderTutorial() {
   const decWords = nos => nos.map(n => n + ' ' + decision(n).title.toLowerCase()).join(', ');
   fill(page,
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: () => togglePage('tut', false) }, 'Back to the design')),
-    el('h2', null, 'Tutorial: how a DC shunt motor is designed'),
+    el('h2', null, 'Design guide: how a DC shunt motor is designed'),
     el('p', null, 'The design runs from the outside requirement inward: the rating fixes the power, the power fixes the rotor size, the rotor is filled with a winding that gives the speed, the field supplies the flux, and the parts must fit and hold together. Then the motor is tested. Numbers below are for your design on screen (' + hp + ' hp).'),
+    el('h3', null, 'The decisions you make'),
+    el('p', null, 'You make fourteen decisions, in this order. Each trades one thing against another; the last column is what to watch when you change it.'),
+    table(['Decision', 'The trade', 'What to watch'], DECISIONS.map(x => [x.no + '. ' + x.title, x.trade, x.live])),
     el('h3', null, '1. The rating sets the targets (decision 1)'),
     el('div', { class: 'eq' }, mt('P = ' + hp + ' hp × ' + fx(W_PER_HP, 0) + ' W/hp = ' + fx(d.P_rated_W, 0) + ' W;   T = P / ω = ' + fx(d.P_rated_W, 0) + ' W / (' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm × 2π/60) = ' + fx(T_rated, DP_SHOWN.torque) + ' N·m')),
     el('p', null, mt('The motor runs at ' + fx(REFERENCE_DESIGN.V_T, 0) + ' V and should turn at ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm at full load. The armature current follows from the power: E_{A} I_{A} is the power converted.')),
@@ -2013,6 +2043,15 @@ function renderTutorial() {
     r.op ? el('div', { class: 'eq small' }, mt('Your design: π² × ' + fx(r.chk.extra.Bav, DP_SHOWN.B) + ' T × ' + fx(r.chk.extra.ac, 0) + ' A/m × ' + fx(D2L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³ × ' + fx(r.op.n, 0) + '/60 = ' +
       fx(Math.PI * Math.PI * r.chk.extra.Bav * r.chk.extra.ac * D2L * r.op.n / SECONDS_PER_MINUTE, 0) + ' W, against E_{A} I_{A} = ' + fx(r.op.E_A * r.op.I_A, 0) + ' W')) : el('p', { class: 'note' }, 'Your design does not run at ' + hp + ' hp, so its values are not shown.'),
     el('p', null, mt('Choose the loadings and the speed, and D²L follows. Then split it into D and L (decision 3): a larger D gives a faster rotor surface (the gate is ' + LIMITS.rotorSpeedMax + ' m/s at the ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed test); a longer L gives a longer, narrower machine.')),
+    el('h3', null, 'Rotor size and torque (decision 3)'),
+    el('p', null, mt('Divide the output equation by ω = 2πn/60 and the speed drops out: the torque the rotor can make goes with its volume.')),
+    el('div', { class: 'eq' }, mt('T = P_{a} / ω = (π/2) B_{av} (ac) D² L')),
+    el('p', null, mt('At the same loadings, a longer core gives more torque in proportion (L × 1.25 gives 25 % more), and a larger diameter gives more as its square (D × 1.10 gives 21 % more). In the motor this shows as more flux per pole Φ, so more torque per ampere, k_{T} = P Z Φ / (2π a).')),
+    r.op ? table(['Rotor', 'D × L (mm)', 'D²L (×10⁻³ m³)', 'Φ (mWb)', 'k_{T} (N·m/A)', 'T at I_{A} = ' + fx(catalogRating(d).I_A, 2) + ' A (N·m)', 'Speed (rpm)'], [
+      guideRotorRow('Your rotor', r.ch, r.ch.D_mm, r.ch.L_mm),
+      guideRotorRow('Longer core, L × ' + fx(GUIDE_L_STEP, 2), r.ch, r.ch.D_mm, r.ch.L_mm * GUIDE_L_STEP),
+      guideRotorRow('Larger diameter, D × ' + fx(GUIDE_D_STEP, 2), r.ch, r.ch.D_mm * GUIDE_D_STEP, r.ch.L_mm)]) : null,
+    el('p', { class: 'note' }, mt('Read the table with care. The flux grows less than D²L because the field coil is held: the same field ampere-turns must drive the larger flux, and the iron moves further up its B–H curve. The motor still delivers ' + hp + ' hp, so at full load the extra torque per ampere shows as a lower speed. To bring the speed back, use fewer conductors (decision 8): the bigger rotor then runs at lower loadings, cooler and further from saturation. The torque column is the developed torque at the catalog armature current with the flux of each operating point.')),
     el('h3', null, '3. Rule S: the gap flux density rises with output'),
     el('p', null, mt('Larger machines are run at a higher gap flux density. With the speed and the electric loading held, the rotor volume of another rating scales from the ' + REFERENCE_HP + ' hp reference motor as')),
     el('div', { class: 'eq' }, mt('k³ = D²L / D²L_{' + REFERENCE_HP + '} = [P / P_{' + REFERENCE_HP + '}] × [B_{g,' + REFERENCE_HP + '} / B_{g}]')),
@@ -2032,7 +2071,7 @@ function renderTutorial() {
     el('p', null, 'When every decision is locked, run the tests (Tests and score): resistance, no load, rated load, heat run, overspeed and overload. The trial score needs every gate to pass. The homework opens after the tests; hand it in on the test certificate.'),
     el('p', { class: 'note' }, 'Model: first-order magnetic-circuit design equations, steady state; not a field solution. The data page lists every placeholder and source.'));
 }
-// ── END TUTORIAL ─────────────────────────────────────────────────────────────────────────────────
+// ── END DESIGN GUIDE ─────────────────────────────────────────────────────────────────────────────────
 
 // ── LESSON LAYER: WHAT THIS CHANGES ──────────────────────────────────────────────────────────────
 // Notes drawn from the brief's decision table, winding, shunt-field and one-change sections (approved with Phase 4, Doug 16 Dec 2026).

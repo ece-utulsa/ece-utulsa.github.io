@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.8.1
+  Version: v0.8.2
   Status: working build for review, before the gates (2026-12-20); published only on Doug's approval (v0.7.5 was the demo release of 18 Dec 2026)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.8.1 — Doug, 20 Dec 2026 ("Remove it too", on the Stage 4 overload prediction): the overload test shows
+  Changelog: v0.8.2 — Doug, 20 Dec 2026 ("longer rotor more torque, larger rotor diameter more torque … this is the
+    different design decisions we want the student to make. This needs to be in the tutorial … what about calling it a
+    design guide"): the Tutorial is now the Design guide. It opens with the fourteen decisions and what each trades,
+    and has a section on rotor size and torque: T = (π/2) B_av (ac) D² L, with a live table of your rotor, a longer core
+    and a larger diameter (flux, torque per ampere, torque at the catalog current, speed). Torque per ampere
+    k_T = E_A/ω is shown in the results, the decision 3 equations and the before-and-after table, and in the
+    "What moved" line when it moves by 1 % or more.
+  v0.8.1 — Doug, 20 Dec 2026 ("Remove it too", on the Stage 4 overload prediction): the overload test shows
     what failed first without asking for a prediction first; the homework task "Predict the weakest part" and the
     certificate's prediction table are gone (four tasks).
   v0.8.0 — Doug, 20 Dec 2026 ("Remove the prediction and start v0.8.0 … the student [should] design and test
@@ -95,21 +102,21 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.8.1">
-<title>DC Shunt Motor Design Simulation v0.8.1</title>
+<meta name="version" content="v0.8.2">
+<title>DC Shunt Motor Design Simulation v0.8.2</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.8.1</span>
+    <span class="badge">ECE 3033 · Guided · v0.8.2</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">
     <span id="progress" aria-live="polite"></span>
     <button type="button" id="btnCert">Test certificate</button>
-    <button type="button" id="btnTut">Tutorial</button>
+    <button type="button" id="btnTut">Design guide</button>
     <button type="button" id="btnData">Data page</button>
     <button type="button" id="btnRestart">Start again from the reference motor</button>
   </div>
@@ -144,8 +151,8 @@
 </main>
 <section id="dataPage" class="card datapage" hidden aria-label="Data page"></section>
 <section id="certPage" class="card datapage cert" hidden aria-label="Test certificate"></section>
-<section id="tutPage" class="card datapage tut" hidden aria-label="Tutorial: how the motor is designed"></section>
-<footer>Guided design of a 3 to 25 hp shunt motor: machine views, test bench, trial score, lessons, a tutorial and the first homework. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
+<section id="tutPage" class="card datapage tut" hidden aria-label="Design guide: how the motor is designed"></section>
+<footer>Guided design of a 3 to 25 hp shunt motor: machine views, test bench, trial score, lessons, a design guide and the first homework. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
 <script>__JS__</script>
 </body>
 </html>

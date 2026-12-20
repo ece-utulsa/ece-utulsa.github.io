@@ -60,15 +60,15 @@ async function overlaps(page) {
     await page.screenshot({ path: path.join(OUT, vp.name + '_start.png'), fullPage: true });
     if (vp.name !== '1366x768') { await page.close(); continue; }
 
-    // v0.8.0: machine views first, a one-line fit verdict, decision 1 answer first, the tutorial, no static section
+    // v0.8.0: machine views first, a one-line fit verdict, decision 1 answer first, the design guide, no static section
     check('machine views open first, above the results; one-line fit verdict; no Full section button', (await page.getByRole('tab', { name: 'Machine views' }).getAttribute('aria-selected')) === 'true' &&
       await page.evaluate(() => document.getElementById('views').getBoundingClientRect().top < document.getElementById('results').getBoundingClientRect().top) &&
       (await page.locator('#fitline').textContent()).includes('Fits') && (await page.getByRole('button', { name: /Full section/ }).count()) === 0, await page.locator('#fitline').textContent());
     check('decision 1 shows the answer first: rotor 160 mm × 97 mm for 5 hp', (await page.locator('#decision .answer1').textContent()).includes('Rotor about 160 mm × 97 mm (diameter × length) for 5 hp'), await page.locator('#decision .answer1').textContent());
-    await page.getByRole('button', { name: 'Tutorial', exact: true }).click();
+    await page.getByRole('button', { name: 'Design guide', exact: true }).click();
     const tut = await page.locator('#tutPage').textContent();
-    check('tutorial: output equation, Rule S and the decision chain, with this design\'s values', tut.includes('The output equation sizes the rotor') && tut.includes('Rule S') && tut.includes('How each decision feeds the next') && tut.includes('k = 1.000'), tut.slice(0, 120));
-    await page.screenshot({ path: path.join(OUT, '1366x768_tutorial.png'), fullPage: true });
+    check('design guide: decisions, output equation, rotor size and torque, Rule S and the decision chain, with this design\'s values', tut.includes('Design guide') && tut.includes('The decisions you make') && tut.includes('The output equation sizes the rotor') && tut.includes('Rotor size and torque') && tut.includes('1.242') && tut.includes('Rule S') && tut.includes('How each decision feeds the next') && tut.includes('k = 1.000'), tut.slice(0, 120));
+    await page.screenshot({ path: path.join(OUT, '1366x768_design_guide.png'), fullPage: true });
     await page.getByRole('button', { name: 'Back to the design' }).click();
     // Decision 1 → lock; goes to 2. Decisions 2 and 3 locked as they stand
     await page.getByRole('button', { name: 'Lock and go on' }).click();
@@ -82,7 +82,13 @@ async function overlaps(page) {
     check('See it opens the machine views at the field under load', (await page.getByRole('tab', { name: 'Machine views' }).getAttribute('aria-selected')) === 'true' &&
       (await page.locator('#viewBody .subtabs button[aria-pressed=true]').textContent()).includes('Field under load'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
-    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: /^Lock/ }).click();
+    await page.getByRole('button', { name: /^Lock/ }).click();
+    // v0.8.2: a longer core gives more torque per ampere, named in the What moved line and in the decision 3 equations
+    await page.locator('#len').selectOption('121');
+    const mv3 = await page.locator('#decision .moved').textContent();
+    check('decision 3: L 97 → 121 mm names torque per ampere 1.242 → 1.471 N·m/A and the speed fall', mv3.includes('torque per ampere 1.242 → 1.471') && mv3.includes('Speed 1,757 → 1,479'), mv3);
+    await page.getByRole('button', { name: 'Revise: undo this change' }).click();
+    await page.getByRole('button', { name: /^Lock/ }).click();
     check('decisions 2 and 3 locked; now at decision 4', (await page.locator('#decision h2').textContent()).includes('Decision 4'));
     // v0.8.0 (Doug's review: "changing the slot values did nothing"): a slot-width change moves the results at once
     const nWs0 = await speed(page);

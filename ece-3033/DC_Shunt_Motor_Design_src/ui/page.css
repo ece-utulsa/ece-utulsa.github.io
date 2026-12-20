@@ -147,7 +147,7 @@ tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
 /* One-line fit verdict at the top of the drawings (v0.8.0) */
 .fitline{padding:2px 8px}.fitline .status{margin:2px 0}
 .fitchecks{margin:4px 0}.fitchecks ul{margin:2px 0;padding-left:1.1em}.okline{margin:2px 0}
-/* Tutorial page (v0.8.0) */
+/* Design guide page (v0.8.0; named the Design guide in v0.8.2) */
 .tut h3{margin-top:16px}.tut ol.chain{padding-left:1.3em}.tut ol.chain li{margin:4px 0}
 /* Machine views (v0.5.0) */
 .mviews canvas{display:block;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff;margin:6px 0}
