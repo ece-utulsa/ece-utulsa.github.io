@@ -187,4 +187,5 @@ ul.chips{list-style:none;margin:6px 0 0;padding:0;font-size:.88rem}ul.chips li{m
 .drawpair{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;align-items:start}
 .drawcol{margin:0;min-width:0}.drawcol figcaption{font-size:.9rem;margin-bottom:2px}
 b.prev,.drawnums li.prev{color:#5d6d7e}b.now,.drawnums li.now{color:#1f5fa8}
+p.status{margin:0}.drawstack{display:grid;gap:8px}
 ul.drawnums{list-style:none;margin:4px 0 0;padding:0;font-size:.85rem;line-height:1.3}.drawnums li.bad{color:#b3261e;font-weight:bold}

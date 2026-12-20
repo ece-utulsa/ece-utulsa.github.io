@@ -455,6 +455,31 @@
   "detail": "Trial score: no scoreGates failed:Parts fit (field coils, core depth, conductors in the slot, shaft and bearings, brushes): Conductors fit the slot (bare copper / slot area) 0.69 — fix in decision 9: "
  },
  {
+  "name": "decision 4 (v0.8.10): winding circles, wave y_c 59 bars beside lap y_c 1 bar, a = 4",
+  "ok": true,
+  "detail": "Locked1112131415161718191101111Wave, simplex (m = 1)C = 117 bars; a = 2 parallel pathsEach coil steps yc = 59 barsYour change1112131415161718191101111Lap, simplex (m = 1)C = 117 bars; a = 4 parallel pathsEach coil steps yc = 1 bar"
+ },
+ {
+  "name": "decision 10 (v0.8.10): commutator end views, 117 bars, brush covers 2.5 bars when locked",
+  "ok": true,
+  "detail": "LockedØ 120 × 45 mm long; 117 barsBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 120 × 45 mm long; 117 barsBar pitch 3.2 mmBrush 6.0 mm thick covers 1.9 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
+ },
+ {
+  "name": "decision 11 (v0.8.10): pole close-up, N_F 3000 coil hits the frame bore, named in red",
+  "ok": true,
+  "detail": "LockedNF 2,200 turns, AWG 25Coil 17.9 deep × 40 mm high1.9 mm to the frame boreClears the next coilYour changeNF 3,000 turns, AWG 22Coil 24.4 deep × 40 mm high-0.3 mm to the frame bore: hits itClears the next coil"
+ },
+ {
+  "name": "decision 13 (v0.8.10): shaft side views stacked; a short span is named in red",
+  "ok": true,
+  "detail": "LockedSpan 320 mm (needs ≥ 278 mm to clear the core and commutator)Shaft Ø 38 mm, journals Ø 35 mm, belt overhang 60 mmDeflection 6.9 µm (shown, limit 120 µm)Shaft Ø needed for the belt and torque 20.5 mmYour changeSpan 260 mm (needs ≥ 278 mm to clear the core and commutator)Shaft Ø 38 mm, journals Ø 35 mm, belt overhang 60 mmDeflection 3.6 µm (shown, limit 120 µm)Shaft Ø needed for the belt and torque 20.5 mm"
+ },
+ {
+  "name": "decision 14 (v0.8.10): pole plan views with the bolts, M10 beside M12",
+  "ok": true,
+  "detail": "Locked2 × M10 per pole (stress area 58.0 mm²)Pole 45 × 97 mmLoad per bolt 785 N, stress 13.5 MPaYour change2 × M12 per pole (stress area 84.3 mm²)Pole 45 × 97 mmLoad per bolt 785 N, stress 9.3 MPa"
+ },
+ {
   "name": "1 and 2 hp are named but not offered",
   "ok": true,
   "detail": ""

@@ -690,7 +690,8 @@ function renderDecision() {
 /* ═══ DECISION DRAWINGS ═══ */
 // v0.8.9 (Doug, 20 Dec 2026: "Start the drawings in each decision"): a to-scale drawing under the choices of decisions 2, 3, 6 to 9 and 12,
 // the locked design (grey) beside or under the trial ("your change"), both at one scale so a change in size is seen as one.
-// Contents: decisionDrawing → rotorSide (3), slotPair (6–9), sectionPair (2, 12).
+// Contents: decisionDrawing → rotorSide (3), slotPair (6–9), sectionPair (2, 12), windPair (4, 5), commPair (10), polePair (11),
+// shaftRows (13), boltPair (14); pairCols lays out the locked design and the trial.
 const DEC_DRAW = Object.freeze({
   rotorMaxH: 150,          // px, tallest rotor drawn in the side view
   slotMaxH: 190,           // px, deepest slot drawn
@@ -700,10 +701,20 @@ const DEC_DRAW = Object.freeze({
   shaftExt: 0.18,          // shaft drawn this share of L past each end of the core, side view
   shaftDia: 0.22,          // shaft drawn at this share of D, side view (schematic; the shaft is sized in decision 13)
   dash: '5 3',             // locked design outline in the side view
-  centreDash: '8 3 2 3'    // shaft centre line
+  centreDash: '8 3 2 3',   // shaft centre line
+  windMax: 170,            // px, largest winding circle in a pair
+  commMax: 150,            // px, largest commutator end view
+  brushH: 1.6,             // brush radial height drawn as this many brush thicknesses (schematic: not in the data)
+  poleMarginMm: 10,        // mm of armature and frame shown round the pole in the field close-up
+  shaftRowH: 120,          // px, tallest row of the shaft side view
+  bearingOD: 2.2,          // bearing outside Ø drawn as this many journal Ø (schematic: not in the data)
+  arrowPx: 26,             // px, belt-pull arrow
+  boltMaxH: 150            // px, longest pole drawn in the bolt plan view
 });
+const BOLT_NOMINAL_MM = size => Number(size.slice(1));   // ISO metric coarse: M10 → 10 mm nominal diameter
 const DRAW_SLOT = [DEC.SLOTS, DEC.LAYERS, DEC.TURNS, DEC.ARM_WIRE];
 const DRAW_SECTION = [DEC.POLES_GAP, DEC.FRAME];
+const DRAW_WIND = [DEC.LAP_WAVE, DEC.PLEX];
 
 /** The drawing step of decision no: {node, draw} (draw() after the panel is in the page, at its width), or null when the decision has none yet. */
 function decisionDrawing(no, before, after) {
@@ -717,6 +728,22 @@ function decisionDrawing(no, before, after) {
   } else if (DRAW_SECTION.includes(no)) {
     build = w => sectionPair(before, after, w);
     caption = 'Transverse section, to scale, both at one scale. The air gap is marked wider than it is so it can be seen.';
+  }
+  else if (DRAW_WIND.includes(no)) {
+    build = w => windPair(before, after, w);
+    caption = 'The winding diagram of the Winding view, every coil drawn: commutator bars round the circle, each coil a line from the bar where it starts to the bar where it ends, coloured by parallel path. Lap: short steps to a nearby bar (a ring); wave: long steps across the commutator (a star).';
+  } else if (no === DEC.BRUSHES) {
+    build = w => commPair(before, after, w);
+    caption = 'End view of the commutator to scale: one line per bar, one brush per pole (dark). The brush height is schematic (not in the data); its thickness along the commutator is to scale.';
+  } else if (no === DEC.FIELD) {
+    build = w => polePair(before, after, w);
+    caption = 'Close-up of the top pole from the transverse section, to scale: pole and shoe (green-grey), the field coil either side (orange), the frame above. A coil that hits the frame bore or its neighbour is outlined in red.';
+  } else if (no === DEC.SHAFT) {
+    build = w => shaftRows(before, after, w);
+    caption = 'Side view along the shaft, to scale in length and diameter: core, commutator, bearings and the belt end. End windings, bearing outside diameters and the shaft ends are schematic (not in the data). The arrow is the belt pull.';
+  } else if (no === DEC.HOUSING) {
+    build = w => boltPair(before, after, w);
+    caption = 'One pole seen from outside the frame, to scale: the pole body (core length L by pole width w_p) and its bolts at their nominal diameter. The bolt stress is shown, not graded (ruling 17 Dec 2026).';
   }
   if (!build) return null;
   const hold = el('div', { class: 'fighold decdraw' });
@@ -818,6 +845,140 @@ function sectionPair(before, after, wpx) {
     sectionSvg(r, colW, { compact: true, px: Math.max(1, (colW - 2 * FIG.pad) * r.gm.D_o / maxDo) }),
     el('ul', { class: 'drawnums' }, el('li', null, r.d.P + ' poles, gap ' + fx(r.d.g * M_TO_MM, 1) + ' mm'),
       el('li', null, 'Frame ' + fx(r.d.t_y * M_TO_MM, 0) + ' mm thick, outside Ø ' + fx(r.gm.D_o * M_TO_MM, 0) + ' mm')))));
+}
+
+/** The locked design and the trial (or the design alone before a change), each [result, title, css class]. */
+function pairList(before, after) { return trialChanged() ? [[before, 'Locked', 'prev'], [after, 'Your change', 'now']] : [[after, 'Your design', 'now']]; }
+
+/** Columns (or rows, if stacked) of drawings: draw(r, colW) gives the drawing, nums(r) the lines under it as [text, bad]. */
+function pairCols(list, wpx, draw, nums, stacked) {
+  const colW = stacked ? wpx : Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  return el('div', { class: stacked ? 'drawstack' : 'drawpair' }, list.map(([r, title, cls]) => el('figure', { class: 'drawcol' },
+    el('figcaption', null, el('b', { class: cls }, title)), draw(r, colW),
+    el('ul', { class: 'drawnums' }, nums(r).filter(Boolean).map(([t, bad]) => el('li', { class: bad ? 'bad' : null }, mt(t)))))));
+}
+
+/** Decisions 4 and 5: the winding circle with every coil, locked and trial; a winding that does not close is said in words. */
+function windPair(before, after, wpx) {
+  const list = pairList(before, after);
+  return pairCols(list, wpx, (r, colW) => {
+    const sq = windingSequence(r);
+    if (!sq) return el('p', { class: 'status fail' }, mt('Does not close: y_{c} = ' + r.w.pitches.map(y => fx(y, DP.bars)).join(' or ') + ' bars is not a whole number, so it cannot be drawn or built.'));
+    return windSvg(r, sq, Math.min(colW, DEC_DRAW.windMax), true);
+  }, r => [[(r.d.windingType === 'lap' ? 'Lap' : 'Wave') + ', ' + ['', 'simplex', 'duplex', 'triplex'][r.d.plex] + ' (m = ' + r.d.plex + ')', false],
+    ['C = ' + r.w.C + ' bars; a = ' + r.w.a + ' parallel paths', false],
+    [r.w.closes ? 'Each coil steps y_{c} = ' + Math.abs(r.w.wholePitches[0]) + ' bar' + (Math.abs(r.w.wholePitches[0]) === 1 ? '' : 's') + (r.w.circuits > 1 ? '; ' + r.w.circuits + ' separate circuits' : '') : 'y_{c} not whole: the winding does not close', !r.w.closes]]);
+}
+
+/** Decision 10: commutator end views at one scale, bars and brushes. */
+function commPair(before, after, wpx) {
+  const list = pairList(before, after), k = M_TO_MM;
+  const colW = Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  const maxR = Math.max(...list.map(([r]) => r.d.D_comm / 2 + DEC_DRAW.brushH * r.d.t_brush)) * k;
+  const s = Math.min((colW - 2 * FIG.pad) / (2 * maxR), DEC_DRAW.commMax / (2 * maxR));     // px per mm, shared
+  return pairCols(list, wpx, r => {
+    const d = r.d, C = r.w.C, Rc = d.D_comm / 2 * k, Rb = d.D_comm_bore / 2 * k, size = 2 * maxR * s + 2 * FIG.pad, c0 = size / 2;
+    const svg = pxSvg(size, size, 'Commutator end view: diameter ' + mmIn(d.D_comm, 0) + ', ' + C + ' bars, ' + d.P + ' brushes ' + mmIn(d.t_brush, 0) + ' thick');
+    svg.append(sv('circle', { cx: c0, cy: c0, r: Rc * s, fill: PART_COLOR.comm, stroke: COLOR.copperEdge, 'stroke-width': FIG.stroke }));
+    svg.append(sv('circle', { cx: c0, cy: c0, r: Rb * s, fill: COLOR.shaft, stroke: COLOR.outline, 'stroke-width': FIG.stroke }));
+    for (let b = 0; b < C; b++) {
+      const t = 2 * Math.PI * b / C, cs = Math.cos(t), sn = Math.sin(t);
+      svg.append(sv('line', { x1: c0 + Rb * s * cs, y1: c0 + Rb * s * sn, x2: c0 + Rc * s * cs, y2: c0 + Rc * s * sn, stroke: COLOR.copperEdge, 'stroke-width': FIG.thinStroke }));
+    }
+    const tb = d.t_brush * k * s, hb = DEC_DRAW.brushH * d.t_brush * k * s;
+    for (let p = 0; p < d.P; p++) svg.append(sv('rect', { x: c0 - tb / 2, y: c0 - Rc * s - hb, width: tb, height: hb, fill: PART_COLOR.brush, stroke: COLOR.outline, 'stroke-width': FIG.stroke,
+      transform: 'rotate(' + (DEG_PER_TURN * (p + 0.5) / d.P) + ' ' + c0 + ' ' + c0 + ')' }));
+    return svg;
+  }, r => {
+    const d = r.d, bp = barPitch(d, r.w), covers = d.t_brush / bp;
+    return [['Ø ' + fx(d.D_comm * k, 0) + ' × ' + fx(d.L_comm * k, 0) + ' mm long; ' + r.w.C + ' bars', false],
+      ['Bar pitch ' + fx(bp * k, DP.mm) + ' mm', bp < LIMITS.barPitchReject_m],
+      ['Brush ' + fx(d.t_brush * k, 1) + ' mm thick covers ' + fx(covers, 1) + ' bars (needs ≥ m = ' + d.plex + ')', covers < d.plex],
+      ['Brush ' + fx(d.w_brush * k, 1) + ' mm along the axis on the ' + fx(d.L_comm * k, 0) + ' mm commutator', d.w_brush > d.L_comm]];
+  });
+}
+
+/** Decision 11: the top pole and its field coil, cut from the transverse section, both at one scale. */
+function polePair(before, after, wpx) {
+  const list = pairList(before, after), k = M_TO_MM;
+  const colW = Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  const hw = Math.max(...list.map(([r]) => r.d.w_p / 2 + Math.max(r.fc.d_f, 0))) * k + DEC_DRAW.poleMarginMm;      // half-width of the window, mm
+  const RoMax = Math.max(...list.map(([r]) => r.gm.D_o / 2)) * k, RaMin = Math.min(...list.map(([r]) => r.d.D / 2)) * k;
+  const top = RoMax, bot = RaMin - DEC_DRAW.poleMarginMm;                                                       // window, mm above the centre
+  const S = (colW - 2 * FIG.pad) / (2 * hw);                                                                    // px per mm, shared
+  return pairCols(list, wpx, r => {
+    const Ro = r.gm.D_o / 2 * k, svg = sectionSvg(r, colW, { compact: true, px: 2 * Ro * S });
+    const c = FIG.pad + Ro * S;                                                                                 // section centre, px (compact layout)
+    const vw = 2 * hw * S, vh = (top - bot) * S;
+    svg.setAttribute('viewBox', (c - hw * S) + ' ' + (c - top * S) + ' ' + vw + ' ' + vh);
+    svg.setAttribute('width', Math.round(vw)); svg.setAttribute('height', Math.round(vh));
+    svg.setAttribute('aria-label', 'Close-up of one pole and its field coil to scale: coil ' + mmIn(r.fc.d_f, 1) + ' deep by ' + mmIn(r.d.h_f, 0) + ' high');
+    return svg;
+  }, r => {
+    const fit = fieldCoilFit(r.d, r.gm, r.fc);
+    return [['N_{F} ' + fx(r.d.N_F, 0) + ' turns, AWG ' + r.ch.fieldAWG, false],
+      ['Coil ' + fx(r.fc.d_f * k, 1) + ' deep × ' + fx(r.d.h_f * k, 0) + ' mm high', false],
+      [Number.isFinite(fit.spare) ? fx(fit.spare * k, 1) + ' mm to the frame bore' + (fit.spare < 0 ? ': hits it' : '') : 'Coil wider than the frame', !(fit.spare >= 0)],
+      [fit.neighboursClear ? 'Clears the next coil' : 'Hits the next coil', !fit.neighboursClear]];
+  });
+}
+
+/** Decision 13: side view along the shaft, one row per design, one scale: core, commutator, bearings, journals, belt end. */
+function shaftRows(before, after, wpx) {
+  const list = pairList(before, after), k = M_TO_MM;
+  const ext = r => { const A = layoutOf(r.d); return { left: r.d.bearingSpan / 2 + r.d.beltOverhang, right: Math.max(r.d.bearingSpan / 2 + A.bearingWidth_m, shaftLayout(r.d).commEnd) }; };
+  const left = Math.max(...list.map(([r]) => ext(r).left)) * k, right = Math.max(...list.map(([r]) => ext(r).right)) * k;
+  const maxD = Math.max(...list.map(([r]) => r.d.D)) * k;
+  const s = Math.min((wpx - 2 * FIG.pad - DEC_DRAW.arrowPx) / (left + right), DEC_DRAW.shaftRowH / maxD);         // px per mm, shared
+  return pairCols(list, wpx, r => {
+    const d = r.d, A = layoutOf(d), H = maxD * s + 2 * FIG.pad, cy = H / 2;
+    const X = u => FIG.pad + DEC_DRAW.arrowPx + (left + u * k) * s;                                             // u in m along the axis, 0 at the core centre; + toward the commutator
+    const svg = pxSvg(wpx, H, 'Shaft side view: bearing span ' + mmIn(d.bearingSpan, 0) + ', shaft ' + mmIn(d.d_shaft, 0) + ', journals ' + mmIn(d.d_b, 0) + ', belt overhang ' + mmIn(d.beltOverhang, 0));
+    const bar = (u0, u1, dia, attrs) => sv('rect', Object.assign({ x: X(u0), y: cy - dia / 2 * k * s, width: (u1 - u0) * k * s, height: dia * k * s, 'stroke-width': FIG.stroke, stroke: COLOR.outline }, attrs));
+    const bx = d.bearingSpan / 2, bw = A.bearingWidth_m;
+    svg.append(bar(-bx - d.beltOverhang, -bx, d.d_b, { fill: COLOR.shaft }));                                    // drive-end journal and belt end
+    svg.append(bar(bx, ext(r).right, d.d_b, { fill: COLOR.shaft }));                                             // commutator-end journal
+    svg.append(bar(-bx, bx, d.d_shaft, { fill: COLOR.shaft }));                                                  // shaft between the bearings
+    svg.append(bar(-d.L / 2, d.L / 2, d.D, { fill: COLOR.teeth }));                                              // armature core
+    const c0 = d.L / 2 + A.endWindingOverhang_m + A.commGap_m;
+    svg.append(bar(c0, c0 + d.L_comm, d.D_comm, { fill: PART_COLOR.comm, stroke: COLOR.copperEdge }));       // commutator
+    const clash = d.bearingSpan < shaftLayout(d).spanNeeded;
+    for (const u of [-bx, bx]) svg.append(bar(u - bw / 2, u + bw / 2, DEC_DRAW.bearingOD * d.d_b, { fill: PART_COLOR.bearing, 'fill-opacity': 0.85, stroke: clash ? COLOR.fail : COLOR.outline, 'stroke-width': clash ? FIG.hotStroke : FIG.stroke }));
+    const xa = X(-bx - d.beltOverhang);                                                                          // belt pull, downward at the belt end
+    svg.append(sv('line', { x1: xa, y1: cy - d.d_b / 2 * k * s - DEC_DRAW.arrowPx, x2: xa, y2: cy - d.d_b / 2 * k * s, stroke: COLOR.fail, 'stroke-width': FIG.selStroke }));
+    svg.append(sv('path', { d: 'M' + (xa - 4) + ' ' + (cy - d.d_b / 2 * k * s - 7) + ' L' + xa + ' ' + (cy - d.d_b / 2 * k * s) + ' L' + (xa + 4) + ' ' + (cy - d.d_b / 2 * k * s - 7) + ' Z', fill: COLOR.fail }));
+    return svg;
+  }, r => {
+    const d = r.d, need = shaftLayout(d).spanNeeded, sv0 = r.op ? shaftValues(d, r.op) : null;
+    return [['Span ' + fx(d.bearingSpan * k, 0) + ' mm (needs ≥ ' + fx(need * k, 0) + ' mm to clear the core and commutator)', d.bearingSpan < need],
+      ['Shaft Ø ' + fx(d.d_shaft * k, 0) + ' mm, journals Ø ' + fx(d.d_b * k, 0) + ' mm, belt overhang ' + fx(d.beltOverhang * k, 0) + ' mm', false],
+      sv0 ? ['Deflection ' + fx(sv0.delta * UM_PER_M, 1) + ' µm (shown, limit ' + fx(sv0.deltaLimit * UM_PER_M, 0) + ' µm)', false] : null,
+      sv0 ? ['Shaft Ø needed for the belt and torque ' + fx(sv0.d_req * k, 1) + ' mm', sv0.d_req > d.d_b] : null];
+  }, true);
+}
+
+/** Decision 14: one pole seen from outside the frame with its bolts, to scale, both at one scale. */
+function boltPair(before, after, wpx) {
+  const list = pairList(before, after), k = M_TO_MM;
+  const colW = Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  const maxW = Math.max(...list.map(([r]) => r.d.w_p)) * k, maxL = Math.max(...list.map(([r]) => r.d.L)) * k;
+  const s = Math.min((colW - 2 * FIG.pad) / maxW, DEC_DRAW.boltMaxH / maxL);                                      // px per mm, shared
+  return pairCols(list, wpx, r => {
+    const d = r.d, n = r.ch.boltsPerPole, db = BOLT_NOMINAL_MM(r.ch.boltSize), W = maxW * s + 2 * FIG.pad, H = maxL * s + 2 * FIG.pad;
+    const svg = pxSvg(W, H, 'Pole seen from outside: ' + fx(d.w_p * k, 0) + ' by ' + fx(d.L * k, 0) + ' mm with ' + n + ' ' + r.ch.boltSize + ' bolt' + (n > 1 ? 's' : ''));
+    const x0 = (W - d.w_p * k * s) / 2, y0 = (H - d.L * k * s) / 2;
+    svg.append(sv('rect', { x: x0, y: y0, width: d.w_p * k * s, height: d.L * k * s, fill: COLOR.pole, stroke: COLOR.outline, 'stroke-width': FIG.stroke }));
+    for (let i = 0; i < n; i++) {
+      const cy = y0 + d.L * k * s * (i + 1) / (n + 1);                                                           // bolts spaced evenly along the pole
+      svg.append(sv('circle', { cx: W / 2, cy, r: db / 2 * s, fill: COLOR.shaft, stroke: COLOR.ink, 'stroke-width': FIG.selStroke }));
+    }
+    return svg;
+  }, r => {
+    const b = r.op ? poleBolts(r.d, r.op, r.gm, r.ch.boltsPerPole, r.ch.boltSize) : null;
+    return [[r.ch.boltsPerPole + ' × ' + r.ch.boltSize + ' per pole (stress area ' + fx(BOLT_AREA_MM2[r.ch.boltSize], 1) + ' mm²)', false],
+      ['Pole ' + fx(r.d.w_p * k, 0) + ' × ' + fx(r.d.L * k, 0) + ' mm', false],
+      b ? ['Load per bolt ' + fx(b.boltLoad, 0) + ' N, stress ' + fx(b.boltStress / PA_PER_MPA, 1) + ' MPa', false] : ['The motor does not run, so the pole pull is not worked out', false]];
+  });
 }
 
 /** Signed per cent change from a to b, one decimal. */
@@ -1509,14 +1670,14 @@ function updateWinding() {
   if (b) b.disabled = windCount(s) >= s.seq.length;
 }
 
-/** Commutator bars on a circle; coils traced bar to bar, coloured by parallel path; px layout. */
-function windSvg(r, s, wpx) {
+/** Commutator bars on a circle; coils traced bar to bar, coloured by parallel path (all: every coil, else up to the stepper); px layout. */
+function windSvg(r, s, wpx, all) {
   const C = r.w.C;
   const size = Math.min(wpx, FIG.windMaxPx);
   const R = size / 2 - FIG.windMargin, c0 = size / 2;
   const ang = b => 2 * Math.PI * b / C;
   const P = (rr, b) => { const [x, y] = pt(rr, ang(b)); return [c0 + x, c0 + y]; };
-  const n = windCount(s);
+  const n = all ? s.seq.length : windCount(s);
   const svg = pxSvg(size, size, 'Winding diagram: ' + C + ' commutator bars, ' + n + ' coils drawn');
   svg.append(sv('circle', { cx: c0, cy: c0, r: R, fill: 'none', stroke: COLOR.frame, 'stroke-width': FIG.stroke }));
   for (let b = 0; b < C; b++) {

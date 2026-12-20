@@ -390,6 +390,30 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Back to the design' }).click();
     // v0.7.3: the rating. 25 hp loads its starting design, which runs near 1750 rpm with no red check
     await page.getByRole('button', { name: 'Start again from the reference motor' }).click();
+    // v0.8.10: drawings in decisions 4, 5, 10, 11, 13 and 14 (locked beside the change, one scale)
+    const drawText = async () => page.locator('#decision .decdraw').textContent();
+    const undoTrial = async () => page.getByRole('button', { name: 'Revise: undo this change' }).click();
+    await openDecision(page, 4); await page.getByRole('radio', { name: 'Lap' }).check();
+    let dt = await drawText();
+    check('decision 4 (v0.8.10): winding circles, wave y_c 59 bars beside lap y_c 1 bar, a = 4', (await page.locator('#decision .decdraw svg').count()) === 2 && dt.includes('steps yc = 59 bars') && dt.includes('steps yc = 1 bar') && dt.includes('a = 4 parallel paths'), dt);
+    await undoTrial();
+    await openDecision(page, 10); await page.locator('#tb').selectOption({ index: 0 });
+    dt = await drawText();
+    check('decision 10 (v0.8.10): commutator end views, 117 bars, brush covers 2.5 bars when locked', (await page.locator('#decision .decdraw svg').count()) === 2 && dt.includes('117 bars') && dt.includes('covers 2.5 bars'), dt);
+    await undoTrial();
+    await openDecision(page, 11); await page.locator('#nf').selectOption('3000');
+    dt = await drawText();
+    check('decision 11 (v0.8.10): pole close-up, N_F 3000 coil hits the frame bore, named in red', (await page.locator('#decision .decdraw svg').count()) === 2 && (await page.locator('#decision .decdraw li.bad').textContent()).includes('hits it'), dt);
+    await undoTrial();
+    await openDecision(page, 13); await page.locator('#span').selectOption({ index: 0 });
+    dt = await drawText();
+    check('decision 13 (v0.8.10): shaft side views stacked; a short span is named in red', (await page.locator('#decision .drawstack svg').count()) === 2 && (await page.locator('#decision .decdraw li.bad').count()) >= 1 && dt.includes('needs ≥ 278 mm'), dt);
+    await undoTrial();
+    await openDecision(page, 14); await page.getByRole('radio', { name: 'M12' }).check();
+    dt = await drawText();
+    check('decision 14 (v0.8.10): pole plan views with the bolts, M10 beside M12', (await page.locator('#decision .decdraw svg circle').count()) === 4 && dt.includes('2 × M10') && dt.includes('2 × M12'), dt);
+    await undoTrial();
+    await page.getByRole('button', { name: 'Start again from the reference motor' }).click();
     await page.getByRole('radio', { name: '25 hp' }).check();
     const d1 = await page.locator('#decision').textContent();
     check('1 and 2 hp are named but not offered', await page.getByRole('radio', { name: '1 hp' }).isDisabled() && await page.getByRole('radio', { name: '2 hp' }).isDisabled());
