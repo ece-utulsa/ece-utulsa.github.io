@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.8.8
+  Version: v0.8.9
   Status: working build for review, before the gates (2026-12-20); published only on Doug's approval (v0.7.5 was the demo release of 18 Dec 2026)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.8.8 — Doug, 20 Dec 2026 (the gauges and the impacts "should be more prominent"; take out "Try this",
-    the symbols and "open all details" and use that area for them): a new card under the machine views shows what moved
-    (bars) beside the gauges of this decision, with the later decisions' grey gauges below; the decision panel keeps the
-    choices, the status and the lock buttons, with a button that jumps to the card. "Try this" moved to the Lessons view,
-    the symbols to the Design guide, the instructor "open all details" button to the Data page.
+  Changelog: v0.8.9 — Doug, 20 Dec 2026 ("Start the drawings in each decision - I do not like v0.8.8"): built on v0.8.7
+    (the v0.8.8 impact card is withdrawn). Under the choices, a to-scale drawing of what the decision changes, the locked
+    design beside the trial at one scale: decision 3 a side view of the armature core (D × L, locked dashed); decisions 6 to
+    9 one slot pitch drawn flat with its bare conductors (slots, layers, turns per coil, wire); decisions 2 and 12 the
+    transverse section (poles, gap, frame). The other decisions follow.
   Changelog: v0.8.7 — Doug, 20 Dec 2026 ("The student is seeing only words and lots of them. How can we make
     this more visual"; he agreed to gauges, "What moved" as bars and less text by default): each check of the decision
     is drawn as a gauge (green usual band, amber or red beyond, a marker at the value); checks still to settle in later
@@ -133,15 +133,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.8.8">
-<title>DC Shunt Motor Design Simulation v0.8.8</title>
+<meta name="version" content="v0.8.9">
+<title>DC Shunt Motor Design Simulation v0.8.9</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.8.8</span>
+    <span class="badge">ECE 3033 · Guided · v0.8.9</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">
@@ -176,7 +176,6 @@
       </div>
       <div id="viewBody" role="tabpanel"></div>
     </section>
-    <section class="card impact" id="impact" tabindex="-1" aria-label="What your change does: what moved and the checks"></section>
     <section class="card" id="results" aria-label="Results at the rated output"></section>
     <section class="card" id="checks" aria-label="Limit checks"></section>
   </section>

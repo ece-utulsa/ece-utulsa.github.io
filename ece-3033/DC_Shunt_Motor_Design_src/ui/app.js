@@ -669,38 +669,155 @@ function renderDecision() {
   box.setAttribute('tabindex', '-1');
   const x = decision(state.current);
   const head = [el('h2', null, mt('Decision ' + x.no + ': ' + x.title)), el('p', { class: 'trade' }, mt('Trade-off: ' + x.trade + '.'))];
-  const impact = document.getElementById('impact');
-  if (x.no === DEC.RATING) { impact.hidden = true; fill(impact); fill(box, head, decisionOne(), whatChanges(x.no)); return; }
+  if (x.no === DEC.RATING) { fill(box, head, decisionOne(), whatChanges(x.no)); return; }
   const before = evaluate(state.committed);
   const after = evaluate(state.trial);
   const ctrls = [controlsFor(x.no)].flat(Infinity).filter(Boolean);
   const isNote = n => n.classList && n.classList.contains('note');   // v0.8.7: the notes under the choices are folded (less text by default)
   const notes = ctrls.filter(isNote);
+  const pic = decisionDrawing(x.no, before, after);
   fill(box, head,
     el('div', { class: 'step' }, el('h3', null, '1 · Choose'), ctrls.filter(n => !isNote(n)),
       notes.length ? el('details', { class: 'fold notes' }, el('summary', null, 'Why: notes on these choices'), notes) : null),
-    el('div', { class: 'step' }, el('h3', null, '2 · What moved, and the checks'),
-      el('p', null, el('button', { type: 'button', id: 'toImpact', onclick: () => { const c = document.getElementById('impact'); c.scrollIntoView({ block: 'start' }); c.focus(); } }, 'Show them: bars and gauges under the drawings')),
-      seeIt(state.current)),
+    pic ? pic.node : null,
+    movedStep(before, after),
     lockStep(after),
     el('details', { class: 'step fold' }, el('summary', null, 'Explain: the equations with this design\u2019s values'), explainFor(x.no, after)),
     whatChanges(x.no));
-  impact.hidden = false;
-  fill(impact, impactPanel(before, after));
+  if (pic) pic.draw();
 }
 
-/** The impact card under the drawings (v0.8.8, Doug 20 Dec 2026: the gauges and the impacts "should be more prominent"):
- *  what moved as bars on the left, this decision's checks as gauges on the right, later decisions' checks grey below. */
-function impactPanel(before, after) {
-  const no = state.current, own = judgedChecks(after, no), st = worstStatus(own);
-  const shown = decisionChecks(after, no);
-  return [el('h2', null, mt('Decision ' + no + ': what your change does')),
-    statusBox(st, lockMessage(own)),
-    el('div', { class: 'impgrid' },
-      el('div', { class: 'impcol' }, movedStep(before, after)),
-      el('div', { class: 'impcol' }, el('h3', null, 'Checks of this decision'),
-        shown.length ? el('div', { class: 'checks' }, shown.map(c => checkRow(c, { showDecision: c.decision !== no }))) : el('p', { class: 'note' }, 'This decision has no checks of its own.'))),
-    laterNote(after, no)];
+/* ═══ DECISION DRAWINGS ═══ */
+// v0.8.9 (Doug, 20 Dec 2026: "Start the drawings in each decision"): a to-scale drawing under the choices of decisions 2, 3, 6 to 9 and 12,
+// the locked design (grey) beside or under the trial ("your change"), both at one scale so a change in size is seen as one.
+// Contents: decisionDrawing → rotorSide (3), slotPair (6–9), sectionPair (2, 12).
+const DEC_DRAW = Object.freeze({
+  rotorMaxH: 150,          // px, tallest rotor drawn in the side view
+  slotMaxH: 190,           // px, deepest slot drawn
+  colGap: 12,              // px between the two drawings of a pair
+  titleH: 18,              // px for the "Locked" / "Your change" title above each drawing
+  lineH: 16,               // px per line of text under a drawing
+  shaftExt: 0.18,          // shaft drawn this share of L past each end of the core, side view
+  shaftDia: 0.22,          // shaft drawn at this share of D, side view (schematic; the shaft is sized in decision 13)
+  dash: '5 3',             // locked design outline in the side view
+  centreDash: '8 3 2 3'    // shaft centre line
+});
+const DRAW_SLOT = [DEC.SLOTS, DEC.LAYERS, DEC.TURNS, DEC.ARM_WIRE];
+const DRAW_SECTION = [DEC.POLES_GAP, DEC.FRAME];
+
+/** The drawing step of decision no: {node, draw} (draw() after the panel is in the page, at its width), or null when the decision has none yet. */
+function decisionDrawing(no, before, after) {
+  let build = null, caption = '';
+  if (no === DEC.ROTOR) {
+    build = w => rotorSide(before, after, w);
+    caption = 'Side view of the armature core, to scale: diameter D up, core length L across. Grey dashed: locked; blue: your change. The shaft is schematic (sized in decision ' + DEC.SHAFT + ').';
+  } else if (DRAW_SLOT.includes(no)) {
+    build = w => slotPair(before, after, w);
+    caption = 'One slot pitch at the rotor surface, drawn flat, to scale, with the bare round conductors packed from the slot bottom (dark: bottom layer, light: top layer). Insulation, liner and wedge not drawn (data gap). Conductors drawn above the slot opening do not fit.';
+  } else if (DRAW_SECTION.includes(no)) {
+    build = w => sectionPair(before, after, w);
+    caption = 'Transverse section, to scale, both at one scale. The air gap is marked wider than it is so it can be seen.';
+  }
+  if (!build) return null;
+  const hold = el('div', { class: 'fighold decdraw' });
+  const node = el('div', { class: 'step' }, el('h3', null, trialChanged() ? 'To scale: locked and your change' : 'To scale: your design'), hold, el('p', { class: 'caption' }, caption));
+  const draw = () => {
+    let fig;
+    try { fig = build(Math.max(hold.clientWidth || FIG.minW, FIG.minW)); }
+    catch (e) { fig = statusBox('fail', 'This design cannot be drawn: ' + e.message); }   // never a blank space: say why
+    fill(hold, fig);
+  };
+  return { node, draw };
+}
+
+/** Side view of the armature core of the locked design (dashed) and the trial (filled), one scale, with D and L marked; the numbers below in HTML. */
+function rotorSide(before, after, wpx) {
+  const k = M_TO_MM, a = after.d, b = before.d, both = trialChanged();
+  const maxL = Math.max(a.L, b.L) * k * (1 + 2 * DEC_DRAW.shaftExt), maxD = Math.max(a.D, b.D) * k;
+  const labelW = labelColFor(['D ' + fx(a.D * k, 0) + ' mm']);
+  const s = Math.min((wpx - 2 * FIG.pad - FIG.dimGap * 1.5 - labelW) / maxL, DEC_DRAW.rotorMaxH / maxD);    // px per mm
+  const x0 = FIG.pad + Math.max(a.L, b.L) * k * DEC_DRAW.shaftExt * s;                        // left end of the cores, px
+  const cy = FIG.pad + maxD / 2 * s;                                                          // shaft axis, px
+  const yb = cy + maxD / 2 * s + FIG.dimGap;                                                  // L dimension line, px
+  const svg = pxSvg(wpx, yb + DEC_DRAW.lineH + FIG.pad, 'Side view of the armature core to scale: your change D ' + mmIn(a.D, 0) + ' by L ' + mmIn(a.L, 0) + (both ? '; locked D ' + mmIn(b.D, 0) + ' by L ' + mmIn(b.L, 0) : ''));
+  const sh = maxD * DEC_DRAW.shaftDia * s, shL = maxL * s;
+  svg.append(sv('rect', { x: FIG.pad, y: cy - sh / 2, width: shL, height: sh, fill: COLOR.shaft, stroke: COLOR.outline, 'stroke-width': FIG.stroke }));
+  const core = (d, attrs) => sv('rect', Object.assign({ x: x0, y: cy - d.D / 2 * k * s, width: d.L * k * s, height: d.D * k * s }, attrs));
+  svg.append(core(a, { fill: COLOR.teeth, stroke: COLOR.accent, 'stroke-width': FIG.selStroke }));
+  if (both) svg.append(core(b, { fill: 'none', stroke: COLOR.prev, 'stroke-width': FIG.selStroke, 'stroke-dasharray': DEC_DRAW.dash }));
+  svg.append(sv('line', { x1: FIG.pad, y1: cy, x2: FIG.pad + shL, y2: cy, stroke: COLOR.outline, 'stroke-width': FIG.thinStroke, 'stroke-dasharray': DEC_DRAW.centreDash }));   // centre line
+  const xr = FIG.pad + shL + FIG.dimGap;                                                      // D dimension, right of the shaft end
+  svg.append(sv('line', { x1: xr, y1: cy - a.D / 2 * k * s, x2: xr, y2: cy + a.D / 2 * k * s, stroke: COLOR.accent, 'stroke-width': FIG.selStroke }));
+  svg.append(sv('text', { x: xr + FIG.dimGap / 2, y: cy + FONT.label * TEXT_MID, 'font-size': FONT.label, fill: COLOR.accent }, 'D ' + fx(a.D * k, 0) + ' mm'));
+  svg.append(sv('line', { x1: x0, y1: yb, x2: x0 + a.L * k * s, y2: yb, stroke: COLOR.accent, 'stroke-width': FIG.selStroke }));
+  svg.append(sv('text', { x: x0 + a.L * k * s + FIG.dimGap / 2, y: yb + FONT.label * TEXT_MID, 'font-size': FONT.label, fill: COLOR.accent }, 'L ' + fx(a.L * k, 0) + ' mm'));
+  const d2l = d => fx(d.D * d.D * d.L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³';
+  return [svg, el('ul', { class: 'drawnums' },
+    el('li', { class: 'now' }, mt((both ? 'Your change' : 'Your design') + ': D × L = ' + fx(a.D * k, 0) + ' × ' + fx(a.L * k, 0) + ' mm, D²L = ' + d2l(a))),
+    both ? el('li', { class: 'prev' }, mt('Locked (grey dashed): ' + fx(b.D * k, 0) + ' × ' + fx(b.L * k, 0) + ' mm, D²L = ' + d2l(b))) : null)];
+}
+
+/** Bare conductor diameter of design d, mm. */
+function bareDiaMm(d) { return Math.sqrt(d.A_w / CIRCLE_AREA_FACTOR) * M_TO_MM; }
+
+/** Rows and columns of bare conductors packed in the slot of design r, from the slot bottom. */
+function slotPacking(r) {
+  const d = r.d, dw = bareDiaMm(d), perSlot = r.w.Z / d.S;
+  const cols = Math.max(1, Math.floor(d.w_s * M_TO_MM / dw + FIG.slotRowsGap));
+  return { dw, perSlot, cols, rows: Math.ceil(perSlot / cols) };
+}
+
+/** Height in mm a flat slot drawing of r needs: the slot (or the conductor stack, if taller) and the core margin. */
+function flatSlotHeightMm(r) { const p = slotPacking(r); return Math.max(p.rows * p.dw, r.d.d_s * M_TO_MM) + FIG.slotMarginMm; }
+
+/** One slot pitch of design r drawn flat at s px/mm in an svg hPx tall (bottoms aligned): teeth either side, the slot, its bare conductors. */
+function flatSlotSvg(r, s, wPx, hPx, title) {
+  const d = r.d, k = M_TO_MM, p = slotPacking(r);
+  const ws = d.w_s * k, ds = d.d_s * k, lam = r.gm.lambda_s * k, perLayer = d.u * d.T_c;
+  const top = hPx - FIG.pad - (ds + FIG.slotMarginMm) * s, ox = (wPx - lam * s) / 2;      // px of the slot pitch's top-left (the rotor surface)
+  const svg = pxSvg(wPx, hPx, title + ': one slot to scale, ' + fx(p.perSlot, 0) + ' bare conductors in a slot ' + fx(ws, 1) + ' by ' + fx(ds, 1) + ' mm');
+  const g = sv('g', { transform: 'translate(' + ox + ' ' + top + ') scale(' + s + ')' });
+  const nss = { 'vector-effect': 'non-scaling-stroke' };
+  const xs = (lam - ws) / 2;
+  g.append(sv('rect', Object.assign({ x: 0, y: 0, width: lam, height: ds + FIG.slotMarginMm, fill: COLOR.toothRegion, stroke: COLOR.outline, 'stroke-width': FIG.stroke }, nss)));
+  g.append(sv('rect', Object.assign({ x: xs, y: 0, width: ws, height: ds, fill: COLOR.white, stroke: COLOR.outline, 'stroke-width': FIG.stroke }, nss)));
+  for (let i = 0; i < p.perSlot; i++) {
+    const row = Math.floor(i / p.cols), c = i % p.cols, outside = (row + 1) * p.dw > ds + FIG.slotRowsGap;
+    g.append(sv('circle', Object.assign({ cx: xs + p.dw / 2 + c * p.dw, cy: ds - p.dw / 2 - row * p.dw, r: p.dw / 2 * FIG.conductorFill,
+      fill: Math.floor(i / perLayer) % 2 ? COLOR.copperLight : COLOR.copperDark, stroke: outside ? COLOR.fail : COLOR.copperEdge, 'stroke-width': outside ? FIG.selStroke : FIG.thinStroke }, nss)));
+  }
+  svg.append(g);
+  return svg;
+}
+
+/** The locked slot and the trial slot side by side at one scale, with the numbers under each (HTML, so they wrap). */
+function slotPair(before, after, wpx) {
+  const both = trialChanged(), list = both ? [[before, 'Locked', 'prev'], [after, 'Your change', 'now']] : [[after, 'Your design', 'now']];
+  const colW = Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  const maxW = Math.max(...list.map(([r]) => r.gm.lambda_s * M_TO_MM)), maxH = Math.max(...list.map(([r]) => flatSlotHeightMm(r)));
+  const s = Math.min((colW - 2 * FIG.pad) / maxW, DEC_DRAW.slotMaxH / maxH);              // px per mm, shared
+  const hPx = Math.ceil(maxH * s + 2 * FIG.pad);
+  return el('div', { class: 'drawpair' }, list.map(([r, title, cls]) => {
+    const p = slotPacking(r), fillV = slotFill(r.d, r.w), over = p.rows * p.dw > r.d.d_s * M_TO_MM + FIG.slotRowsGap, bad = fillV > LIMITS.slotFillMax || over;
+    return el('figure', { class: 'drawcol' }, el('figcaption', null, el('b', { class: cls }, title)), flatSlotSvg(r, s, colW, hPx, title),
+      el('ul', { class: 'drawnums' },
+        el('li', null, mt('S ' + r.d.S + ', slot ' + fx(r.d.w_s * M_TO_MM, 1) + ' × ' + fx(r.d.d_s * M_TO_MM, 1) + ' mm')),
+        el('li', null, fx(p.perSlot, 0) + ' conductors per slot'),
+        el('li', null, mt('= ' + r.d.N_layer + ' layer' + (r.d.N_layer > 1 ? 's' : '') + ' × u ' + r.d.u + ' × T_{c} ' + r.d.T_c)),
+        el('li', null, mt('AWG ' + r.ch.armAWG + ', bare Ø ' + fx(p.dw, DP_SHOWN.wire_mm) + ' mm')),
+        el('li', { class: bad ? 'bad' : null }, 'Fill ' + fx(fillV, DP.ratio) + ' (limit ' + fx(LIMITS.slotFillMax, DP.ratio) + ')' + (over ? ': does not fit even as bare copper' : fillV > LIMITS.slotFillMax ? ': too full' : ''))));
+  }));
+}
+
+/** Compact transverse sections of the locked design and the trial at one scale (the larger frame fills its column). */
+function sectionPair(before, after, wpx) {
+  const both = trialChanged(), list = both ? [[before, 'Locked', 'prev'], [after, 'Your change', 'now']] : [[after, 'Your design', 'now']];
+  const colW = Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  const maxDo = Math.max(...list.map(([r]) => r.gm.D_o));
+  return el('div', { class: 'drawpair' }, list.map(([r, title, cls]) => el('figure', { class: 'drawcol' }, el('figcaption', null, el('b', { class: cls }, title)),
+    sectionSvg(r, colW, { compact: true, px: Math.max(1, (colW - 2 * FIG.pad) * r.gm.D_o / maxDo) }),
+    el('ul', { class: 'drawnums' }, el('li', null, r.d.P + ' poles, gap ' + fx(r.d.g * M_TO_MM, 1) + ' mm'),
+      el('li', null, 'Frame ' + fx(r.d.t_y * M_TO_MM, 0) + ' mm thick, outside Ø ' + fx(r.gm.D_o * M_TO_MM, 0) + ' mm')))));
 }
 
 /** Signed per cent change from a to b, one decimal. */
@@ -773,11 +890,12 @@ function movedStep(before, after) {
   const own = decisionStatus(after, state.current);
   const st = !trialChanged() ? 'none' : own === 'fail' ? 'fail' : !after.op ? 'none' : own;
   const drawn = trialChanged() && before.op && after.op;
-  return el('div', { class: 'step' }, el('h3', null, 'What moved'),
+  return el('div', { class: 'step' }, el('h3', null, '2 · What moved'),
     el('div', { class: 'moved ' + st + (drawn ? ' drawn' : ''), role: 'status' },
       el('p', { class: drawn ? 'sr-only' : null }, mt(whatMoved(before, after))),   // the words stay for screen readers; the bars show them (v0.8.7)
       drawn ? [movedBars(before, after), statusChanges(before, after)] : null),
-    trialChanged() ? el('details', { class: 'fold' }, el('summary', null, 'Every quantity, before and after'), impactTable(before, after)) : null);
+    trialChanged() ? el('details', { class: 'fold' }, el('summary', null, 'Every quantity, before and after'), impactTable(before, after)) : null,
+    seeIt(state.current));
 }
 
 /** Rows of the before-and-after table: label, value from a result's operating point, decimals, unit. */
@@ -882,23 +1000,19 @@ function laterNote(r, no) {
     later.map(c => checkRow(c, { grey: true, showDecision: true })));   // title first, so 'decision 8 (turns per coil)' is not read as '8 turns' (v0.8.5)
 }
 
-/** The lock message for a decision's judged checks: red names them; amber counts them; green says so. */
-function lockMessage(own) {
-  const st = worstStatus(own), fails = own.filter(c => c.status === 'fail'), warns = own.filter(c => c.status === 'warn');
-  return st === 'fail' ? redMessage(fails)
-    : st === 'warn' ? 'Amber: you may lock; ' + warns.length + ' value' + (warns.length > 1 ? 's are' : ' is') + ' outside the usual range (amber on the gauges).'
-      : 'Green: every check of this and the earlier decisions passes.';
-}
-
 /** Step 3: lock or revise. The decision is judged on its own checks and those of earlier decisions (v0.8.3). */
 function lockStep(r) {
   const own = judgedChecks(r, state.current);
   const fails = own.filter(c => c.status === 'fail');
   const warns = own.filter(c => c.status === 'warn');
   const st = worstStatus(own);
-  const msg = lockMessage(own);
-  return el('div', { class: 'step' }, el('h3', null, '3 · Lock or revise'),
-    statusBox(st, msg),
+  const msg = st === 'fail' ? redMessage(fails)
+    : st === 'warn' ? 'Amber: you may lock; ' + warns.length + ' value' + (warns.length > 1 ? 's are' : ' is') + ' outside the usual range (amber on the gauges).'
+      : 'Green: every check of this and the earlier decisions passes.';
+  const shown = decisionChecks(r, state.current);
+  return el('div', { class: 'step' }, el('h3', null, '3 · Check, then lock or revise'),
+    shown.length ? el('div', { class: 'checks' }, shown.map(c => checkRow(c, { showDecision: c.decision !== state.current }))) : null,
+    statusBox(st, msg), laterNote(r, state.current),
     el('div', { class: 'row' },
       el('button', { type: 'button', class: 'primary', disabled: st === 'fail', 'aria-describedby': st === 'fail' ? 'lockWhy' : null, onclick: lockDecision },
         st === 'warn' ? 'Lock with warning and go on' : 'Lock and go on'),
@@ -1106,7 +1220,7 @@ function readout(info) {
   return el('div', { class: 'readout', 'aria-live': 'polite' }, el('strong', null, info.name), kvList(info.rows));
 }
 
-/** Transverse section drawn to scale at width wpx; opts.hot marks failed parts, opts.compact gives a small unlabelled drawing. */
+/** Transverse section drawn to scale at width wpx; opts.hot marks failed parts, opts.compact gives a small unlabelled drawing (opts.px wide across the frame, default FIG.compactPx). */
 function sectionSvg(r, wpx, opts) {
   const compact = !!(opts && opts.compact);
   const hot = (opts && opts.hot) || new Set();
@@ -1115,7 +1229,7 @@ function sectionSvg(r, wpx, opts) {
   const Ro = gm.D_o / 2 * k, Rfi = Ro - d.t_y * k, Ra = d.D / 2 * k, Rs = (d.D / 2 - d.d_s) * k, Rb = d.D_bore / 2 * k;
   const r1 = Ra + d.g * k, r2 = r1 + d.t_shoe * k, base = r2;
   const wp = d.w_p * k / 2, df = fc.d_f * k, hf = d.h_f * k, half = d.psi * Math.PI / d.P;
-  const room = compact ? FIG.compactPx : Math.min(wpx - 2 * FIG.pad - labelColFor(['Teeth and slots']) - FIG.labelGap, FIG.sectionMaxPx);
+  const room = compact ? ((opts && opts.px) || FIG.compactPx) : Math.min(wpx - 2 * FIG.pad - labelColFor(['Teeth and slots']) - FIG.labelGap, FIG.sectionMaxPx);
   const s = room / (2 * Ro);                                            // px per mm
   const top = compact ? FIG.pad : FIG.pad + FONT.label + FIG.dimGap;
   const cx = FIG.pad + Ro * s, cy = top + Ro * s;
@@ -2278,8 +2392,6 @@ function renderGuide() {
     el('ol', { class: 'chain' }, TUT_CHAIN.map(([nos, sets, feeds]) => el('li', null, mt('Decision' + (nos.length > 1 ? 's ' : ' ') + decWords(nos) + ': set ' + sets + ', which sets ' + feeds + '.')))),
     el('h3', null, '7. Test, then the homework'),
     el('p', null, 'When every decision is locked, run the tests (Tests and score): resistance, no load, rated load, heat run, overspeed and overload. The trial score needs every gate to pass. The homework opens after the tests; hand it in on the test certificate.'),
-    el('h3', null, 'Symbols'),
-    MachineViews.symbolsPanel(),
     el('h3', null, 'Sources'),
     el('p', { class: 'note' }, 'The guide and the tool rest on these. Values the sources do not give are marked starting value or placeholder on the data page.'),
     el('ol', { class: 'srclist' }, GUIDE_SOURCES.map(([k, cite, use]) => el('li', null, el('b', null, k + '. '), cite + ' Used for ', mt(use), '.'))),
@@ -2383,19 +2495,8 @@ function tryLesson(t) {
   document.getElementById('decision').focus();
 }
 
-/** Lessons view, with the machine views' "Try this" questions at the end (moved here in v0.8.8). */
-function viewLessons(r) {
-  const body = viewLessonsBody(r);
-  if (!lesson.rows) return body;
-  appendAll(body, [el('h3', null, 'Try this in the machine views'),
-    el('p', null, 'Each question goes with one machine view. Open the view, look, then answer.'),
-    MachineViews.tryAll().map(([id, label, box]) => el('div', { class: 'tryitem' },
-      el('p', null, el('button', { type: 'button', onclick: () => { MachineViews.show(id); state.view = 'machine'; renderView(); const t = document.getElementById('tab-machine'); if (t) t.focus(); } }, 'Open the view: ' + label)), box))]);
-  return body;
-}
-
 /** Lessons view: one-change table, the shunt-field equation, lap or wave, armature reaction and the series winding. */
-function viewLessonsBody(r) {
+function viewLessons(r) {
   startLessons();
   if (!lesson.rows) return el('div', { class: 'lessons' }, el('p', { role: 'status' }, 'Calculating the one-change table and the armature-reaction runs…'));
   const ar = lesson.ar;
@@ -2543,7 +2644,6 @@ function renderDataPage() {
   fill(page,
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: () => togglePage('data', false) }, 'Back to the design')),
     el('h2', null, 'Data page'),
-    el('p', null, MachineViews.instructorToggle(renderDataPage)),
     el('p', null, 'Every placeholder and starting value used in this release, the rulings that fixed values the source left open, and the data still missing. A placeholder stays listed here until it is replaced.'),
     el('h3', null, 'Placeholders and starting values'),
     table(['Item', 'Value used', 'Status'], [
