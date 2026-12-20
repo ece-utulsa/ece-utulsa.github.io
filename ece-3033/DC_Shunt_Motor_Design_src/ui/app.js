@@ -2,7 +2,7 @@
  *  CONSTANTS · DOM HELPERS · BACKGROUND JOBS · FIGURES · DESIGN STATE AND SOLVE · DECISIONS · DECISION CARD ·
  *  RESULTS STRIP · CHECKS TABLE · VIEW: CROSS SECTION · VIEW: SLOT DETAIL · VIEW: WINDING · CHARTS ·
  *  VIEW: B–H CHART · TESTS: STATE AND RUN · VIEW: TEST BENCH · VIEW: POWER FLOW · VIEW: TESTS AND SCORE ·
- *  TEST CERTIFICATE · TUTORIAL · LESSON LAYER (what this changes, overload prediction log, lessons, homework) · DATA PAGE · START
+ *  TEST CERTIFICATE · TUTORIAL · LESSON LAYER (what this changes, lessons, homework) · DATA PAGE · START
  * Uses the engine functions and constants (engine/*.js), which the build puts in the same scope.
  * Units: SI inside; mm with inches beside on screen; speed in rpm. Motor convention for currents.
  * Drawings are laid out in CSS pixels at the width they are shown, so text keeps its size at any zoom.
@@ -21,7 +21,7 @@ const B_COLOR_HALF = 0.5;              // the colour scale's middle stop sits at
 const B_SCALE_CELL_MID = 0.5;          // each key block shows the colour at its own centre
 const B_SCALE_LABELS_T = [0, 1, 2];    // T, labels on the colour key
 const RESULT_CACHE_MAX = 60;           // designs kept in the result cache
-const LOG_MAX = 200;                   // entries kept in the overload prediction log and in the undo history
+const LOG_MAX = 200;                   // locks kept in the undo history
 const OPEN_DECISIONS = [DEC.RATING, DEC.POLES_GAP, DEC.ROTOR, DEC.SLOTS, DEC.LAYERS, DEC.LAP_WAVE, DEC.PLEX, DEC.TURNS, DEC.ARM_WIRE, DEC.BRUSHES, DEC.FIELD, DEC.FRAME, DEC.SHAFT, DEC.HOUSING]; // Guided level, v0.7.2: all open
 const UM_PER_M = 1e6;                  // m → µm (shaft deflection)
 const PA_PER_MPA = 1e6;                // Pa in a MPa (bolt stress)
@@ -1457,11 +1457,7 @@ const CURVE_QTY = {
   torque: { label: 'Torque (N·m)', f: o => o.torque, dp: 1 },
   eta: { label: 'Efficiency (%)', f: o => o.eta * PER_CENT, dp: 1 }
 };
-const OVERLOAD_PARTS = [
-  { part: 'armature', label: 'Armature winding overheats' }, { part: 'field', label: 'Field coil overheats' },
-  { part: 'commutator', label: 'Brushes spark heavily' }, { part: 'rotor', label: 'Rotor too fast' }
-];
-const tests = { key: null, res: null, prev: null, running: false, prediction: null, job: null, then: null };
+const tests = { key: null, res: null, prev: null, running: false, job: null, then: null };
 const bench = { load: RATED_PERCENT, vt: REFERENCE_DESIGN.V_T, radd: 0, qty: 'n', key: null, op: null, err: null,
   curveKey: null, curve: null, curveJob: null, curveWant: null, raf: 0, flow: 'P_out' };
 const refRun = { res: null, job: null };   // the reference motor's own test program (for its score)
@@ -1479,7 +1475,7 @@ function runTests(then) {
   tests.job = startJob(testProgramSteps(r.d), (res, err) => {
     if (tests.res && tests.key !== key) tests.prev = tests.res;
     tests.res = err ? { error: err.message } : Object.assign(res, { ch: r.ch });
-    tests.key = key; tests.running = false; tests.prediction = null; tests.job = null;
+    tests.key = key; tests.running = false; tests.job = null;
     if (key === JSON.stringify(REFERENCE_CHOICE) && !err) refRun.res = res;
     const next = tests.then; tests.then = null;
     if (next) next(); else if (!state.dataOpen) renderView();
@@ -1890,20 +1886,14 @@ function failView(title, fails) {
     hot.size ? el('div', null, sectionSvg(shown(), FIG.compactPx, { hot, compact: true })) : null));
 }
 
-/** Overload to failure: predict the weakest part, then see what failed first. */
+/** Overload to failure: what failed first, and the load steps (v0.8.1: no prediction asked first; Doug, 20 Dec 2026). */
 function overloadBlock(t) {
   const o = t.stage4.overload;
   const box = el('section', { class: 'step' });
   const head = el('h3', null, 'Stage 4, part 2: overload to failure');   // same level as part 1 and Stages 1–3 (VIS-DSM-013)
-  if (!tests.prediction) {
-    box.append(el('div', { class: 'predict' }, el('p', null, 'The load rises from ' + RATED_PERCENT + ' % in steps of ' + OVERLOAD_STEP_PERCENT + ' % until a part fails. Which part fails first?'),
-      el('div', { class: 'btns' }, OVERLOAD_PARTS.map(p => el('button', { type: 'button', onclick: () => { tests.prediction = p.part; logOverload(p.part, t); renderView(); } }, p.label)))));
-    return [head, box];
-  }
   const first = o.fails[0];
-  const right = first && first.part === tests.prediction;
-  box.append(el('div', { class: 'outcome ' + (!first ? 'wrong' : right ? 'right' : 'wrong') }, el('p', null,
-    'You predicted: ' + OVERLOAD_PARTS.find(p => p.part === tests.prediction).label.toLowerCase() + '. ' +
+  box.append(el('p', null, 'The load rises from ' + RATED_PERCENT + ' % in steps of ' + OVERLOAD_STEP_PERCENT + ' % until a part fails.'));
+  box.append(el('div', { class: 'status ' + (first ? 'warn' : 'ok'), role: 'status' }, light(first ? 'warn' : 'ok'), el('span', null,
     (first ? 'Failed first at ' + o.failedAt + ' % load: ' + o.fails.map(f => f.what).join('; ') + '.' : 'Nothing failed up to ' + OVERLOAD_MAX_PERCENT + ' % load.'))));
   const skipped = o.steps.filter(s => !s.op).map(s => s.percent + ' %');
   box.append(el('table', null, headRow(['Load', 'I_A', 'Speed', 'Armature rise', 'Field rise', 'e_r']),
@@ -1920,7 +1910,7 @@ function overloadBlock(t) {
 
 // ── TEST CERTIFICATE ─────────────────────────────────────────────────────────────────────────────
 
-/** One-page certificate: nameplate, measured results, score (or the failed gates), homework and the overload prediction. */
+/** One-page certificate: nameplate, measured results, score (or the failed gates) and the homework. */
 function renderCertificate() {
   const page = document.getElementById('certPage');
   const back = el('button', { type: 'button', onclick: () => togglePage('cert', false) }, 'Back to the design');
@@ -1936,7 +1926,7 @@ function renderCertificate() {
     ['Temperature rise', 'armature ' + fx(fl.dT_A, 0) + ' °C, field coil ' + fx(fl.dT_F, 0) + ' °C (Class ' + d.insulationClass + ' limit ' + ins.riseC + ' °C)'],
     ['Overspeed ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' %', fx(t.stage2.overspeed.n, 0) + ' rpm, ' + fx(t.stage2.overspeed.v, DP.speed_mps) + ' m/s'],
     ['Weight', fx(fl.masses.total, 1) + ' kg'], ['Volts per bar', fx(voltsPerBar(d, w, d.V_T), DP.vpb) + ' V'],
-    ['Overload', !tests.prediction ? 'not shown yet: make the Stage 4 prediction in Tests and score first' : t.stage4.overload.failedAt ? 'first failure at ' + t.stage4.overload.failedAt + ' %: ' + t.stage4.overload.fails[0].what : 'no failure up to ' + OVERLOAD_MAX_PERCENT + ' %']]
+    ['Overload', t.stage4.overload.failedAt ? 'first failure at ' + t.stage4.overload.failedAt + ' %: ' + t.stage4.overload.fails[0].what : 'no failure up to ' + OVERLOAD_MAX_PERCENT + ' %']]
     : [['Rated load', 'not reached: ' + (t.err || 'not solved')]];
   const failedGates = s.gates.filter(g => !g.ok && !g.notJudged);
   const scorePart = s.gatesPass
@@ -2074,17 +2064,6 @@ function whatChanges(no) {
 }
 // ── END LESSON LAYER: WHAT THIS CHANGES ──────────────────────────────────────────────────────────
 
-// ── LESSON LAYER: OVERLOAD PREDICTION LOG ────────────────────────────────────────────────────────
-// v0.8.0: the decision predictions are gone (Doug, 20 Dec 2026, "Remove the prediction"); the Stage 4 overload prediction stays (flagged for a ruling).
-const overloadLog = [];      // overload predictions: {predicted, actual, at, key}, the last LOG_MAX kept
-const logDropped = { overload: false };
-
-/** Add an overload prediction to the log. */
-function logOverload(predicted, t) {
-  const first = t.stage4.overload.fails[0];
-  if (pushCapped(overloadLog, { predicted, actual: first ? first.part : 'none', at: t.stage4.overload.failedAt, key: JSON.stringify(t.ch) })) logDropped.overload = true;
-}
-// ── END LESSON LAYER: OVERLOAD PREDICTION LOG ────────────────────────────────────────────────────
 
 // ── LESSON LAYER: LESSONS VIEW ───────────────────────────────────────────────────────────────────
 const LESSON = Object.freeze({        // changes tried in the lesson table (m, turns, AWG)
@@ -2192,7 +2171,7 @@ function viewLessons(r) {
 
 // ── LESSON LAYER: HOMEWORK ───────────────────────────────────────────────────────────────────────
 // First homework, Guided level, drawn from the brief (Guided level, Stage 4, lessons). Wording approved by Doug, 16 Dec 2026; v0.8.0: opens after the design is
-// locked and tested, and the decision-prediction task is gone with the prediction step (Doug, 20 Dec 2026).
+// locked and tested; the two prediction tasks are gone with the predictions (Doug, 20 Dec 2026; v0.8.0 and v0.8.1).
 const HW_MIN_CHANGED = 2;            // open decisions locked at a value different from the rating's starting point
 const HW_TEXT_MAX = 1500;            // characters per written answer
 const HW_NAME_MAX = 80;              // characters for the name or team
@@ -2221,7 +2200,6 @@ function homeworkStatus() {
   const N = HW_DECISIONS.length;
   const lockedN = HW_DECISIONS.filter(n => state.locked.has(n)).length;
   const changed = HW_DECISIONS.filter(n => state.locked.has(n) && DECISION_KEYS[n].some(k => ch[k] !== startingPoint(ch.hp)[k]));
-  const overloadDone = gate.tested && overloadLog.some(o => o.key === JSON.stringify(ch));
   const answered = HW_QUESTIONS.filter(q => hw.answers[q.id].trim()).length;
   return [
     { id: 'h1', title: 'Lock every open decision', text: 'Decisions ' + HW_DECISIONS.join(', ') + ', each locked (green or amber).', done: lockedN === N, now: 'Locked ' + lockedN + ' of ' + N + '.' },
@@ -2229,9 +2207,7 @@ function homeworkStatus() {
       now: changed.length ? 'Changed: decisions ' + changed.join(', ') + '.' : 'No locked decision differs from the starting design yet.' },
     { id: 'h3', title: 'Meet the rating and pass every gate', text: 'Run the tests on the locked design: it must reach ' + ch.hp + ' hp with every score gate passed and no red check.', done: !!(s && s.gatesPass && r.op && r.status !== 'fail'),
       now: !gate.tested ? 'Tests not run on the locked design yet.' : s && s.gatesPass ? 'Gates pass; trial score ' + fx(s.total, 1) + '.' : 'A gate fails: ' + s.gates.filter(g => !g.ok && !g.notJudged).map(g => g.label).join(', ') + '.' },
-    { id: 'h4', title: 'Predict the weakest part', text: 'In Tests and score, predict which part fails first in Stage 4, then see the result.', done: !!overloadDone,
-      now: overloadDone ? 'Predicted and run.' : 'Not yet, for the locked design.' },
-    { id: 'h5', title: 'Explain', text: 'Answer the ' + HW_QUESTIONS.length + ' questions below in your own words.', done: answered === HW_QUESTIONS.length, now: answered + ' of ' + HW_QUESTIONS.length + ' answered.' }
+    { id: 'h4', title: 'Explain', text: 'Answer the ' + HW_QUESTIONS.length + ' questions below in your own words.', done: answered === HW_QUESTIONS.length, now: answered + ' of ' + HW_QUESTIONS.length + ' answered.' }
   ];
 }
 
@@ -2269,17 +2245,13 @@ function viewHomework() {
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: openCertificate }, 'Open the test certificate')));
 }
 
-/** Homework and overload-prediction sections for the certificate. */
+/** Homework section for the certificate. */
 function certificateLessonPart() {
   const st = homeworkStatus();
-  const partWord = id => { const p = OVERLOAD_PARTS.find(x => x.part === id); return p ? p.label : 'nothing failed'; };
   return [
     el('h3', null, 'Homework' + (hw.name.trim() ? ' — ' + hw.name.trim() : '')),
     el('table', { class: 'compact' }, el('tbody', null, st.map(t => el('tr', null, el('td', null, t.done ? '✓ done' : '○ not done'), el('td', null, t.title), el('td', { class: 'note' }, mt(t.now)))))),
-    HW_QUESTIONS.map((q, i) => el('div', { class: 'answer' }, el('p', null, el('strong', null, mt((i + 1) + '. ' + q.text()))), el('p', { class: 'answertext' }, hw.answers[q.id].trim() || '(no answer)'))),
-    overloadLog.length ? [el('h3', null, 'Overload prediction (not graded)'), el('table', { class: 'compact' }, headRow(['Predicted first failure', 'Failed first', 'Right']),
-      el('tbody', null, overloadLog.map(o => el('tr', null, el('td', null, partWord(o.predicted)), el('td', null, partWord(o.actual) + (o.at ? ' at ' + o.at + ' %' : '')), el('td', null, o.predicted === o.actual ? 'yes' : 'no')))))] : null,
-    logDropped.overload ? el('p', { class: 'note' }, 'Only the last ' + LOG_MAX + ' overload predictions are listed.') : null
+    HW_QUESTIONS.map((q, i) => el('div', { class: 'answer' }, el('p', null, el('strong', null, mt((i + 1) + '. ' + q.text()))), el('p', { class: 'answertext' }, hw.answers[q.id].trim() || '(no answer)')))
   ];
 }
 // ── END LESSON LAYER: HOMEWORK ───────────────────────────────────────────────────────────────────
@@ -2361,7 +2333,7 @@ function renderDataPage() {
       ['Hot-spot allowance', HOT_SPOT_ADD_C + ' °C added to the calculated rise', 'starting value'],
       ['Wire areas not listed in the source', 'AWG definition: d = ' + fx(AWG_D36_M * M_TO_MM, DP_SHOWN.wire_mm) + ' mm × ' + AWG_RATIO + '^((' + AWG_REF_GAUGE + ' − n)/' + AWG_STEPS + ')', 'ruling 16 Dec 2026'],
       ['Homework answer length', 'up to ' + fx(HW_TEXT_MAX, 0) + ' characters each', 'placeholder'],
-      ['Logs kept on the page', 'the last ' + LOG_MAX + ' overload predictions and the last ' + LOG_MAX + ' locks for undo', 'placeholder'],
+      ['Undo history', 'the last ' + LOG_MAX + ' locks', 'placeholder'],
       ['Armature-reaction lesson', 'field wire AWG ' + WEAK_FIELD_AWG + ' against the reference AWG ' + REFERENCE_CHOICE.fieldAWG, 'from the design reference']]),
     el('h3', null, 'Formulas used for the temperature rises'),
     table(['Winding', 'Formula'], [
@@ -2384,9 +2356,9 @@ function renderDataPage() {
       ['Score gates', 'every red check is a gate, slot fill, brush coverage and bar pitch included; the score, the certificate score and the homework tick wait until all pass; a failed gate is named with its decision' + J],
       ['Rotor-speed gate', 'at the ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed test'],
       ['Stage 4', 'overload to failure with the limits above; loss of field left out'],
-      ['Homework', 'drawn from the design reference, inside the tool; handed in on the test certificate; wording approved (three questions, at least ' + HW_MIN_CHANGED + ' decisions changed); opens after the design is locked and tested, five tasks (v0.8.0, Doug 20 Dec 2026)'],
+      ['Homework', 'drawn from the design reference, inside the tool; handed in on the test certificate; wording approved (three questions, at least ' + HW_MIN_CHANGED + ' decisions changed); opens after the design is locked and tested, four tasks (v0.8.0 and v0.8.1, Doug 20 Dec 2026)'],
       ['Homework answers', 'not saved; kept only while the page is open'],
-      ['Decision predictions', 'removed in v0.8.0: a change shows at once with a line saying what moved (Doug, 20 Dec 2026); the Stage 4 overload prediction stays'],
+      ['Predictions', 'removed: in v0.8.0 a change shows at once with a line saying what moved; in v0.8.1 the overload test shows what failed first without a prediction (Doug, 20 Dec 2026)'],
       ['"What this changes" notes and lesson text', 'approved with Phase 4'],
       ['Overload failure limits', 'hot spot above ' + ins.totalC + ' °C; e_{r} above ' + FAIL_SPARKING_E_R + ' V; rotor surface speed above ' + LIMITS.rotorSpeedMax + ' m/s; ' + RATED_PERCENT + ' % to ' + OVERLOAD_MAX_PERCENT + ' % in steps of ' + OVERLOAD_STEP_PERCENT + ' %'],
       ['Light sparking', 'e_{r} up to ' + fx(LIGHT_SPARKING_E_R, 1) + ' V: light sparking, not a failure; above it: more than light sparking (amber)'],
@@ -2399,7 +2371,6 @@ function renderDataPage() {
       ['Critical speed and frame size', 'shown in Stage 1 as provisional, not judged' + J],
       ['Armature-rise formula', 'the ' + ARM_SURFACE_LENGTH_ADD_M + ' term in A_{s} is in metres; the formula is shown with units' + J],
       ['Single-layer e_{r}', '1.056 V against the printed 1.0 V, accepted as is (the design is rejected on volts per bar either way)'],
-      ['Overload prediction', 'recorded on the test certificate, not graded'],
       ['Stabilizing series winding', 'not included; explained in the lesson text (brief default)']]),
     el('h3', null, 'Data still missing'),
     table(['Missing', 'Until then'], [

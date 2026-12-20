@@ -249,9 +249,8 @@ async function overlaps(page) {
     const refScore = await page.getByRole('heading', { name: /^Trial score/ }).textContent();
     check('reference trial score 80.6', refScore.includes('80.6'), refScore + ' (lap design: ' + lapScore + ')');
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_tests_top.png') });
-    await page.getByRole('button', { name: 'Armature winding overheats' }).click();
     const ovText = await page.locator('#viewBody').textContent();
-    check('overload: armature fails first at 225 %, prediction right', ovText.includes('Failed first at 225 %') && (await page.locator('.outcome.right').count()) === 1);
+    check('overload: armature fails first at 225 %, shown without a prediction (v0.8.1)', ovText.includes('Failed first at 225 %') && !ovText.includes('Which part fails first') && !ovText.includes('You predicted'));
     await page.locator('.failview').last().screenshot({ path: path.join(OUT, 'view_failure.png') });
     await page.screenshot({ path: path.join(OUT, '1366x768_tests.png'), fullPage: true });
     // bench and power flow
@@ -310,8 +309,8 @@ async function overlaps(page) {
     for (let i = 0; i < 16 && !(await page.locator('#progress').textContent()).includes('Locked 14 of 14'); i++) await page.getByRole('button', { name: /^Lock/ }).click();
     await page.getByRole('tab', { name: 'Homework' }).click();
     const hwText = await page.locator('#viewBody').textContent();
-    check('homework opens once every decision is locked and the tests ran: five tasks, no prediction task, tests and overload done', !hwText.includes('DRAFT') && !hwText.includes('Predict before you look') &&
-      hwText.includes('Lock every open decision — done') && hwText.includes('Meet the rating and pass every gate — done') && hwText.includes('Predict the weakest part — done') && (await page.locator('#viewBody ol.tasks > li').count()) === 5, hwText.slice(0, 300));
+    check('homework opens once every decision is locked and the tests ran: four tasks, no prediction task, tests done', !hwText.includes('DRAFT') && !hwText.includes('Predict') &&
+      hwText.includes('Lock every open decision — done') && hwText.includes('Meet the rating and pass every gate — done') && (await page.locator('#viewBody ol.tasks > li').count()) === 4, hwText.slice(0, 300));
     await page.locator('#hwName').fill('Team Test');
     await page.locator('#hw-q2').fill('Gauge moves the speed more: turns cancel out of N_F I_F.');
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_homework.png') });
@@ -320,8 +319,8 @@ async function overlaps(page) {
     const cert = await page.locator('#certPage').textContent();
     check('certificate open: the design app is hidden on screen', await page.evaluate(() => getComputedStyle(document.getElementById('app')).display === 'none'));
     check('certificate shows nameplate and score', cert.includes('Nameplate') && cert.includes('80.6') && cert.includes('Insulation class'));
-    check('certificate carries the homework, the answer and the predictions (not graded)', cert.includes('Homework — Team Test') && !cert.includes('DRAFT') && cert.includes('turns cancel out of N_F I_F') &&
-      cert.includes('Overload prediction (not graded)') && !cert.includes('Predicted speed') && cert.includes('Armature winding overheats'), cert.slice(cert.indexOf('Homework'), cert.indexOf('Homework') + 400));
+    check('certificate carries the homework and the answer, no prediction table', cert.includes('Homework — Team Test') && !cert.includes('DRAFT') && cert.includes('turns cancel out of N_F I_F') &&
+      !cert.includes('prediction') && cert.includes('first failure at 225 %'), cert.slice(cert.indexOf('Homework'), cert.indexOf('Homework') + 400));
     await page.screenshot({ path: path.join(OUT, '1366x768_certificate.png'), fullPage: true });
     await page.emulateMedia({ media: 'print' });
     await page.screenshot({ path: path.join(OUT, 'certificate_print.png'), fullPage: true });

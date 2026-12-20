@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.8.0
+  Version: v0.8.1
   Status: working build for review, before the gates (2026-12-20); published only on Doug's approval (v0.7.5 was the demo release of 18 Dec 2026)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.8.0 — Doug, 20 Dec 2026 ("Remove the prediction and start v0.8.0 … the student [should] design and test
+  Changelog: v0.8.1 — Doug, 20 Dec 2026 ("Remove it too", on the Stage 4 overload prediction): the overload test shows
+    what failed first without asking for a prediction first; the homework task "Predict the weakest part" and the
+    certificate's prediction table are gone (four tasks).
+  v0.8.0 — Doug, 20 Dec 2026 ("Remove the prediction and start v0.8.0 … the student [should] design and test
     their motor design … [homework] until the end"), after his review of v0.7.5: the prediction step is gone; a change
     shows at once with a line saying what moved. Machine views head the page; the static fit section and its button are
     gone, with a one-line fit verdict in their place. Only failing or near-limit fit checks are listed, the rest folded.
@@ -92,15 +95,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.8.0">
-<title>DC Shunt Motor Design Simulation v0.8.0</title>
+<meta name="version" content="v0.8.1">
+<title>DC Shunt Motor Design Simulation v0.8.1</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.8.0</span>
+    <span class="badge">ECE 3033 · Guided · v0.8.1</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">

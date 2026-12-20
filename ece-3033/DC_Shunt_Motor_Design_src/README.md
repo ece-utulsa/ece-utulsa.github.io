@@ -1,4 +1,4 @@
-# DC Shunt Motor Design Simulation — source (engine, page and tests; current build v0.8.0)
+# DC Shunt Motor Design Simulation — source (engine, page and tests; current build v0.8.1)
 
 Plain JavaScript calculation functions with no display code, as the build brief's Phase 1 asks
 ("DC Shunt Motor Design Simulation: Design Reference and Build Brief", Dropbox `20 Courses/ECE 3033`).
@@ -27,11 +27,11 @@ Developer test (not acceptance):
 
 It writes `results.json`, `results_tables.html` and `results_tables.md` (default `tests/out/`).
 
-## Phases 2 to 4: guided design, test bench and score, lesson layer (v0.8.0)
+## Phases 2 to 4: guided design, test bench and score, lesson layer (v0.8.1)
 
 - `ui/page.html`, `ui/page.css`, `ui/views.js`, `ui/app.js` — the page. `views.js` holds `PART_COLOR` and `partLegend` (one colour per part, used by every drawing) and the Machine views tab (canvas drawings) inside one function, `MachineViews`, that returns mount, stop and show. `app.js` uses the engine functions; the build joins engine and page into one strict-mode script (nothing on `window`).
-- `python3 build.py` writes `../DC_Shunt_Motor_Design_v0.8.0.html` and prints the CSP hashes. The build is deterministic.
+- `python3 build.py` writes `../DC_Shunt_Motor_Design_v0.8.1.html` and prints the CSP hashes. The build is deterministic.
 - `node tests/ui_smoke.js <out-dir>` — developer UI smoke test (Playwright/Chromium): no console or CSP errors, drives the guided decisions, checks speeds against the one-change table, opens every view (each machine sub-view included) and the data page, screenshots at 1366×768 and 125 % zoom.
-- Phase 4 (lesson layer) lives in the LESSON LAYER section of `ui/app.js`: "What this changes" notes, the overload prediction log, the Lessons tab and the Homework tab (opens once the design is locked and tested). Homework answers are kept in memory only. The TUTORIAL section holds the Tutorial page.
+- Phase 4 (lesson layer) lives in the LESSON LAYER section of `ui/app.js`: "What this changes" notes, the Lessons tab and the Homework tab (opens once the design is locked and tested). Homework answers are kept in memory only. The TUTORIAL section holds the Tutorial page.
 - `node tests/starting_points.js` — searches the starting design for each rating other than 5 hp (about 5 min) and writes `engine/11_starting_points.js`; `--check` reports whether that file still matches the engine. Rerun it whenever the engine changes.
 - `tests/out/*.png` screenshots are local evidence and are not committed.
