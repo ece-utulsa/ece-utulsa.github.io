@@ -13,8 +13,12 @@
  */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const DEC = Object.freeze({                 // decision numbers [Brief §Guided decisions]
-  RATING: 1, POLES_GAP: 2, ROTOR: 3, SLOTS: 4, LAYERS: 5, LAP_WAVE: 6, PLEX: 7, TURNS: 8,
+// Decision numbers [Brief §Guided decisions], in the order the student takes them. v0.8.3 (Doug, 20 Dec 2026, "Build v0.8.3
+// with item 1 and the reorder"): lap or wave and plex come before slots and coil sides, so the winding type is chosen
+// before the slot count that must suit it. Each check belongs to the last decision whose choice it depends on and that
+// fixes it, because a decision is judged only on its own checks and those of earlier decisions.
+const DEC = Object.freeze({
+  RATING: 1, POLES_GAP: 2, ROTOR: 3, LAP_WAVE: 4, PLEX: 5, SLOTS: 6, LAYERS: 7, TURNS: 8,
   ARM_WIRE: 9, BRUSHES: 10, FIELD: 11, FRAME: 12, SHAFT: 13, HOUSING: 14
 });
 const LIMITS = {
@@ -120,12 +124,12 @@ function coilSpan(d) {
 /** Winding rules that decide whether the armature can be built [Brief §Armature winding decisions]. */
 function windingRules(d, w) {
   const rules = [];
-  rules.push({ id: 'closes', decision: DEC.PLEX, ok: w.closes, text: w.closes
+  rules.push({ id: 'closes', decision: DEC.LAYERS, ok: w.closes, text: w.closes
     ? 'Commutator pitch y_c = ' + w.wholePitches.join(' or ') + ' bars, a whole number'
-    : 'Commutator pitch y_c = ' + w.pitches.map(y => fx(y, DP.bars)).join(' or ') + ' bars is not a whole number, so the winding does not close (decisions 5, 6 or 7)' });
+    : 'Commutator pitch y_c = ' + w.pitches.map(y => fx(y, DP.bars)).join(' or ') + ' bars is not a whole number, so the winding does not close (decisions ' + [DEC.LAP_WAVE, DEC.PLEX, DEC.SLOTS].join(', ') + ' or ' + DEC.LAYERS + ')' });
   if (d.windingType === 'lap') {
     const ok = d.S % (d.P / 2) === 0;
-    rules.push({ id: 'lapSlots', decision: DEC.LAYERS, ok, text: 'Lap: S must be a multiple of P/2 = ' + (d.P / 2) + (ok ? '' : '; S = ' + d.S + ' is not') });
+    rules.push({ id: 'lapSlots', decision: DEC.SLOTS, ok, text: 'Lap: S must be a multiple of P/2 = ' + (d.P / 2) + (ok ? '' : '; S = ' + d.S + ' is not') });
   }
   if (d.N_layer === 1) {
     const even = d.S % 2 === 0;
@@ -146,81 +150,87 @@ function designChecks(d, op, solveError) {
   const fc = fieldCoil(d, T_RATED_WINDING_C);
   const fit = fieldCoilFit(d, gm, fc);
   const out = [];
-  /** Add one check. */
-  const add = (id, label, decision, kind, pass, value, limit, source) =>
-    out.push({ id, label, decision, kind, status: pass ? 'ok' : (kind === 'physical' ? 'fail' : 'warn'), value, limit, source });
+  /** Add one check; gauge (optional, v0.8.7) is the value and its range in display units, drawn as a bar in the decision panel. */
+  const add = (id, label, decision, kind, pass, value, limit, source, gauge) =>
+    out.push({ id, label, decision, kind, status: pass ? 'ok' : (kind === 'physical' ? 'fail' : 'warn'), value, limit, source, gauge: gauge || null });
+  /** Gauge spec: x in display units; ok = [lo, hi] usual or allowed band (null = open end); red = [lo, hi] beyond which it blocks (physical checks: red = ok). */
+  const G = (x, unit, dp, ok, red) => (Number.isFinite(x) ? { x, unit, dp, ok, red: red || null } : null);
 
   for (const r of windingRules(d, w)) add('wind-' + r.id, 'Winding: ' + r.text, r.decision, 'physical', r.ok, '', '', 'Brief, armature winding decisions (gate)');
   const bp = barPitch(d, w);
   const barsUnderBrush = d.t_brush / bp;
-  add('brushBars', 'Brush (' + mmIn(d.t_brush) + ' along the commutator) covers at least m bars', DEC.PLEX, 'physical', barsUnderBrush >= w.m,
-    fx(barsUnderBrush, DP.bars) + ' bars', '≥ m = ' + w.m, 'Brief, checks on any winding (gate, ruling 17 Dec 2026)');
-  add('brushOnComm', 'Brush sits on the commutator (w_{brush} ≤ L_{comm})', DEC.BRUSHES, 'physical', d.w_brush <= d.L_comm, mmIn(d.w_brush), '≤ commutator length ' + mmIn(d.L_comm), 'fit (gate, v0.7.2)');
+  add('brushBars', 'Brush (' + mmIn(d.t_brush) + ' along the commutator) covers at least m bars', DEC.BRUSHES, 'physical', barsUnderBrush >= w.m,
+    fx(barsUnderBrush, DP.bars) + ' bars', '≥ m = ' + w.m, 'Brief, checks on any winding (gate, ruling 17 Dec 2026)', G(barsUnderBrush, 'bars', DP.bars, [w.m, null], [w.m, null]));
+  add('brushOnComm', 'Brush sits on the commutator (w_{brush} ≤ L_{comm})', DEC.BRUSHES, 'physical', d.w_brush <= d.L_comm, mmIn(d.w_brush), '≤ commutator length ' + mmIn(d.L_comm), 'fit (gate, v0.7.2)', G(d.w_brush * M_TO_MM, 'mm', DP.mm, [null, d.L_comm * M_TO_MM], [null, d.L_comm * M_TO_MM]));
   const vpb = voltsPerBar(d, w, d.V_T);
-  add('voltsPerBar', 'Average volts per commutator bar', DEC.LAYERS, 'physical', vpb <= LIMITS.voltsPerBarMax, fx(vpb, DP.vpb) + ' V', '≤ ' + LIMITS.voltsPerBarMax + ' V', 'Still Art. 27; AAIEC notes (gate)');
-  add('barPitchReject', 'Commutator bar pitch', DEC.LAYERS, 'physical', bp >= LIMITS.barPitchReject_m, mmIn(bp), '≥ ' + mmIn(LIMITS.barPitchReject_m) + ' (reject below)', 'starting value (gate)');
-  add('barPitchWarn', 'Commutator bar pitch', DEC.LAYERS, 'practice', bp >= LIMITS.barPitchWarn_m, mmIn(bp), '≥ ' + mmIn(LIMITS.barPitchWarn_m) + ' (warn below)', 'starting value');
+  add('voltsPerBar', 'Average volts per commutator bar', DEC.LAYERS, 'physical', vpb <= LIMITS.voltsPerBarMax, fx(vpb, DP.vpb) + ' V', '≤ ' + LIMITS.voltsPerBarMax + ' V', 'Still Art. 27; AAIEC notes (gate)', G(vpb, 'V', DP.vpb, [null, LIMITS.voltsPerBarMax], [null, LIMITS.voltsPerBarMax]));
+  add('barPitchReject', 'Commutator bar pitch', DEC.BRUSHES, 'physical', bp >= LIMITS.barPitchReject_m, mmIn(bp), '≥ ' + mmIn(LIMITS.barPitchReject_m) + ' (reject below)', 'starting value (gate)');
+  add('barPitchWarn', 'Commutator bar pitch', DEC.BRUSHES, 'practice', bp >= LIMITS.barPitchWarn_m, mmIn(bp), '≥ ' + mmIn(LIMITS.barPitchWarn_m) + ' (warn below)', 'starting value',
+    G(bp * M_TO_MM, 'mm', DP.mm, [LIMITS.barPitchWarn_m * M_TO_MM, null], [LIMITS.barPitchReject_m * M_TO_MM, null]));  // one gauge for both bar-pitch checks
   const fill = slotFill(d, w);
-  add('slotFill', 'Conductors fit the slot (bare copper / slot area)', DEC.ARM_WIRE, 'physical', fill <= LIMITS.slotFillMax, fx(fill, DP.ratio), '≤ ' + fx(LIMITS.slotFillMax, DP.ratio), 'starting value (gate, ruling 17 Dec 2026)');
-  add('coilFit', 'Field coil clears the frame bore', DEC.FIELD, 'physical', fit.spare >= 0, Number.isFinite(fit.spare) ? mmIn(fit.spare) + ' to spare' : 'coil wider than the frame', 'not negative', 'Brief, fit check (gate)');
-  add('coilNeighbour', 'Neighbouring field coils clear', DEC.FIELD, 'physical', fit.neighboursClear, mmIn(fit.x), '< ' + mmIn(fit.neighbourLimit), 'Brief, fit check (gate)');
+  add('slotFill', 'Conductors fit the slot (bare copper / slot area)', DEC.ARM_WIRE, 'physical', fill <= LIMITS.slotFillMax, fx(fill, DP.ratio), '≤ ' + fx(LIMITS.slotFillMax, DP.ratio), 'starting value (gate, ruling 17 Dec 2026)', G(fill, '', DP.ratio, [null, LIMITS.slotFillMax], [null, LIMITS.slotFillMax]));
+  add('coilFit', 'Field coil clears the frame bore', DEC.FIELD, 'physical', fit.spare >= 0, Number.isFinite(fit.spare) ? mmIn(fit.spare) + ' to spare' : 'coil wider than the frame', 'not negative', 'Brief, fit check (gate)', G(fit.spare * M_TO_MM, 'mm to spare', DP.mm, [0, null], [0, null]));
+  add('coilNeighbour', 'Neighbouring field coils clear', DEC.FIELD, 'physical', fit.neighboursClear, mmIn(fit.x), '< ' + mmIn(fit.neighbourLimit), 'Brief, fit check (gate)', G(fit.x * M_TO_MM, 'mm', DP.mm, [null, fit.neighbourLimit * M_TO_MM], [null, fit.neighbourLimit * M_TO_MM]));
   add('coilAxial', 'Field coil fits the frame length (L + 2 d_{f})', DEC.FIELD, 'physical', fit.axialLength <= d.L_fr, mmIn(fit.axialLength), '≤ frame length ' + mmIn(d.L_fr),
-    'axial fit check added in v0.5.0 (briefing V5-09; gate)');
+    'axial fit check added in v0.5.0 (briefing V5-09; gate)', G(fit.axialLength * M_TO_MM, 'mm', 0, [null, d.L_fr * M_TO_MM], [null, d.L_fr * M_TO_MM]));
   const lay = shaftLayout(d);
-  add('shaftBore', 'Shaft passes through the core bore', DEC.SHAFT, 'physical', d.d_shaft <= d.D_bore, mmIn(d.d_shaft), '≤ core bore ' + mmIn(d.D_bore), 'fit (gate, v0.7.0)');
+  add('shaftBore', 'Shaft passes through the core bore', DEC.SHAFT, 'physical', d.d_shaft <= d.D_bore, mmIn(d.d_shaft), '≤ core bore ' + mmIn(d.D_bore), 'fit (gate, v0.7.0)', G(d.d_shaft * M_TO_MM, 'mm', DP.mm, [null, d.D_bore * M_TO_MM], [null, d.D_bore * M_TO_MM]));
   add('bearingShoulder', 'Bearing bore leaves a shoulder on the shaft', DEC.SHAFT, 'physical', d.d_b <= d.d_shaft - layoutOf(d).journalShoulder_m, mmIn(d.d_b),
-    '≤ shaft − ' + mmIn(layoutOf(d).journalShoulder_m, 1) + ' = ' + mmIn(d.d_shaft - layoutOf(d).journalShoulder_m), 'drawing rule, assumed (gate, v0.7.0)');
+    '≤ shaft − ' + mmIn(layoutOf(d).journalShoulder_m, 1) + ' = ' + mmIn(d.d_shaft - layoutOf(d).journalShoulder_m), 'drawing rule, assumed (gate, v0.7.0)',
+    G(d.d_b * M_TO_MM, 'mm', DP.mm, [null, (d.d_shaft - layoutOf(d).journalShoulder_m) * M_TO_MM], [null, (d.d_shaft - layoutOf(d).journalShoulder_m) * M_TO_MM]));
   add('bearingSpanFit', 'Bearings clear the core, end windings and commutator', DEC.SHAFT, 'physical', d.bearingSpan >= lay.spanNeeded, mmIn(d.bearingSpan, 0),
-    '≥ ' + mmIn(lay.spanNeeded, 0) + ' (end-winding and commutator positions assumed)', 'fit (gate, v0.7.0)');
-  add('coreDepth', 'Core depth h_c is positive', DEC.ROTOR, 'physical', gm.h_c > 0, mmIn(gm.h_c), 'greater than zero', 'Brief, fit check (gate)');
-  add('ratedOutput', 'Motor reaches rated output (5 hp)', w.closes ? DEC.TURNS : DEC.PLEX, 'physical', !!op,
+    '≥ ' + mmIn(lay.spanNeeded, 0) + ' (end-winding and commutator positions assumed)', 'fit (gate, v0.7.0)', G(d.bearingSpan * M_TO_MM, 'mm', 0, [lay.spanNeeded * M_TO_MM, null], [lay.spanNeeded * M_TO_MM, null]));
+  add('coreDepth', 'Core depth h_c is positive', DEC.SLOTS, 'physical', gm.h_c > 0, mmIn(gm.h_c), 'greater than zero', 'Brief, fit check (gate)', G(gm.h_c * M_TO_MM, 'mm', DP.mm, [0, null], [0, null]));
+  add('ratedOutput', 'Motor reaches rated output (5 hp)', w.closes ? DEC.TURNS : DEC.LAYERS, 'physical', !!op,
     op ? fx(op.P_out / W_PER_HP, DP.hp) + ' hp' : String(solveError || 'not solved'), fx(d.P_rated_W / W_PER_HP, 0) + ' hp', 'Brief, gates');
   if (!op) return { checks: out, fit, w, gm, fc };
 
   const v = OVERSPEED_FACTOR * op.v_rotor;                                // gate at the 125 % overspeed test (Doug, 16 Dec 2026)
-  add('rotorSpeed', 'Rotor surface speed at ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed', DEC.ROTOR, 'physical', v <= LIMITS.rotorSpeedMax,
-    fx(v, DP.speed_mps) + ' m/s', '≤ ' + LIMITS.rotorSpeedMax + ' m/s', 'Sathyabama notes (gate)');
+  add('rotorSpeed', 'Rotor surface speed at ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed', DEC.TURNS, 'physical', v <= LIMITS.rotorSpeedMax,
+    fx(v, DP.speed_mps) + ' m/s', '≤ ' + LIMITS.rotorSpeedMax + ' m/s', 'Sathyabama notes (gate)', G(v, 'm/s', DP.speed_mps, [null, LIMITS.rotorSpeedMax], [null, LIMITS.rotorSpeedMax]));
   const m = op.mag;
   const f = armatureFrequency(d, op.n);
   const atF = ' at f = ' + fx(f, DP.Hz) + ' Hz';
   const fNote = ' (given only up to ' + LIMITS.limitFreqHz + ' Hz; lower at higher f)';
-  add('toothB', 'Tooth flux density B_t', DEC.SLOTS, 'practice', m.B_t <= LIMITS.toothB_max, fx(m.B_t, DP.T) + ' T' + atF, '≤ ' + fx(LIMITS.toothB_max, 1) + ' T' + fNote, 'Still Art. 32');
-  add('coreB', 'Core flux density B_c', DEC.ROTOR, 'practice', m.B_c <= LIMITS.coreB_max, fx(m.B_c, DP.T) + ' T' + atF, '≤ ' + fx(LIMITS.coreB_max, 1) + ' T' + fNote, 'Still Art. 32');
-  add('poleB', 'Pole-body flux density B_p', DEC.FIELD, 'practice', m.B_p >= LIMITS.poleB[0] && m.B_p <= LIMITS.poleB[1], fx(m.B_p, DP.T) + ' T', rangeText(LIMITS.poleB, 'T', 1, 1), 'AAIEC notes');
-  add('frameB', 'Frame flux density B_y', DEC.FRAME, 'practice', m.B_y >= LIMITS.frameB[0] && m.B_y <= LIMITS.frameB[1], fx(m.B_y, DP.T) + ' T', rangeText(LIMITS.frameB, 'T', 1, 1), 'starting value');
+  add('toothB', 'Tooth flux density B_t', DEC.SLOTS, 'practice', m.B_t <= LIMITS.toothB_max, fx(m.B_t, DP.T) + ' T' + atF, '≤ ' + fx(LIMITS.toothB_max, 1) + ' T' + fNote, 'Still Art. 32', G(m.B_t, 'T', DP.T, [null, LIMITS.toothB_max]));
+  add('coreB', 'Core flux density B_c', DEC.SLOTS, 'practice', m.B_c <= LIMITS.coreB_max, fx(m.B_c, DP.T) + ' T' + atF, '≤ ' + fx(LIMITS.coreB_max, 1) + ' T' + fNote, 'Still Art. 32', G(m.B_c, 'T', DP.T, [null, LIMITS.coreB_max]));
+  add('poleB', 'Pole-body flux density B_p', DEC.FIELD, 'practice', m.B_p >= LIMITS.poleB[0] && m.B_p <= LIMITS.poleB[1], fx(m.B_p, DP.T) + ' T', rangeText(LIMITS.poleB, 'T', 1, 1), 'AAIEC notes', G(m.B_p, 'T', DP.T, LIMITS.poleB));
+  add('frameB', 'Frame flux density B_y', DEC.FRAME, 'practice', m.B_y >= LIMITS.frameB[0] && m.B_y <= LIMITS.frameB[1], fx(m.B_y, DP.T) + ' T', rangeText(LIMITS.frameB, 'T', 1, 1), 'starting value', G(m.B_y, 'T', DP.T, LIMITS.frameB));
   const J = op.J_A;
   add('armJ', 'Armature current density', DEC.ARM_WIRE, 'practice', J >= LIMITS.armJ[0] && J <= LIMITS.armJ[1], fx(J / MM2_PER_M2_J, DP.J) + ' A/mm²',
-    rangeText(LIMITS.armJ, 'A/mm²', 1 / MM2_PER_M2_J, 1), 'Still Art. 29');
+    rangeText(LIMITS.armJ, 'A/mm²', 1 / MM2_PER_M2_J, 1), 'Still Art. 29', G(J / MM2_PER_M2_J, 'A/mm²', DP.J, LIMITS.armJ.map(x => x / MM2_PER_M2_J)));
   const Jf = op.I_F / d.A_fw;
-  add('fieldJ', 'Field current density', DEC.FIELD, 'practice', Jf <= LIMITS.fieldJ_max, fx(Jf / MM2_PER_M2_J, DP.J) + ' A/mm²', '≤ ' + fx(LIMITS.fieldJ_max / MM2_PER_M2_J, 1) + ' A/mm²', 'AAIEC notes');
+  add('fieldJ', 'Field current density', DEC.FIELD, 'practice', Jf <= LIMITS.fieldJ_max, fx(Jf / MM2_PER_M2_J, DP.J) + ' A/mm²', '≤ ' + fx(LIMITS.fieldJ_max / MM2_PER_M2_J, 1) + ' A/mm²', 'AAIEC notes', G(Jf / MM2_PER_M2_J, 'A/mm²', DP.J, [null, LIMITS.fieldJ_max / MM2_PER_M2_J]));
   const light = op.e_r <= LIMITS.e_r_max;
   add('e_r', 'Commutation voltage e_r', DEC.BRUSHES, 'practice', light, fx(op.e_r, DP.V) + ' V: ' + (light ? 'light sparking at most, not a failure' : 'more than light sparking'),
-    '≤ ' + fx(LIMITS.e_r_max, 1) + ' V, light sparking (no interpoles)', 'ruling 16 Dec 2026');
+    '≤ ' + fx(LIMITS.e_r_max, 1) + ' V, light sparking (no interpoles)', 'ruling 16 Dec 2026', G(op.e_r, 'V', DP.V, [null, LIMITS.e_r_max]));
   const Bav = d.psi * m.B_g;
-  add('Bav', 'Average gap density B_av = ψ B_g', DEC.POLES_GAP, 'practice', Bav >= LIMITS.Bav[0] && Bav <= LIMITS.Bav[1], fx(Bav, DP.T) + ' T', rangeText(LIMITS.Bav, 'T', 1, 1), 'AAIEC notes');
+  add('Bav', 'Average gap density B_av = ψ B_g', DEC.POLES_GAP, 'practice', Bav >= LIMITS.Bav[0] && Bav <= LIMITS.Bav[1], fx(Bav, DP.T) + ' T', rangeText(LIMITS.Bav, 'T', 1, 1), 'AAIEC notes', G(Bav, 'T', DP.T, LIMITS.Bav));
   const ac = (op.I_A / w.a) * w.Z / (Math.PI * d.D);
-  add('ac', 'Electric loading ac', DEC.TURNS, 'practice', ac >= LIMITS.ac[0] && ac <= LIMITS.ac[1], fx(ac, 0) + ' A/m', rangeText(LIMITS.ac, 'A/m') + ' (' + AC_NOTE + ')', 'AAIEC notes; Still Art. 19');
+  add('ac', 'Electric loading ac', DEC.ROTOR,  /* decision 3 (Doug, 20 Dec 2026: "Move ac to decision 3"): a low ac means the rotor is large for the rating */
+     'practice', ac >= LIMITS.ac[0] && ac <= LIMITS.ac[1], fx(ac, 0) + ' A/m', rangeText(LIMITS.ac, 'A/m') + ' (' + AC_NOTE + ')', 'AAIEC notes; Still Art. 19', G(ac, 'A/m', 0, LIMITS.ac));
   const armAT = op.I_A * w.Z / (2 * w.a * d.P);
-  add('armAT', 'Armature ampere-turns per pole', DEC.TURNS, 'practice', armAT <= LIMITS.armATmax, fx(armAT, 0) + ' A-t', '≤ ' + fx(LIMITS.armATmax, 0) + ' A-t', 'Sathyabama notes');
+  add('armAT', 'Armature ampere-turns per pole', DEC.TURNS, 'practice', armAT <= LIMITS.armATmax, fx(armAT, 0) + ' A-t', '≤ ' + fx(LIMITS.armATmax, 0) + ' A-t', 'Sathyabama notes', G(armAT, 'A-t', 0, [null, LIMITS.armATmax]));
   const ratio = op.NI / armAT;
-  add('ATratio', 'Field / armature ampere-turns', DEC.FIELD, 'practice', ratio >= LIMITS.fieldToArmAT[0] && ratio <= LIMITS.fieldToArmAT[1], fx(ratio, DP.ratio), rangeText(LIMITS.fieldToArmAT, '', 1, 1), 'AAIEC notes');
-  add('psi', 'Pole-arc ratio ψ', DEC.POLES_GAP, 'practice', d.psi >= LIMITS.psi[0] && d.psi <= LIMITS.psi[1], fx(d.psi, DP.ratio), rangeText(LIMITS.psi, '', 1, DP.ratio), 'Still Art. 19, 32');
-  add('slotsPerPole', 'Slots per pole', DEC.SLOTS, 'practice', d.S / d.P >= LIMITS.slotsPerPoleMin, fx(d.S / d.P, DP.ratio), '≥ ' + LIMITS.slotsPerPoleMin + ' (some designers use ' + LIMITS.slotsPerPoleStill + ')', 'Sathyabama notes; Still');
+  add('ATratio', 'Field / armature ampere-turns', DEC.FIELD, 'practice', ratio >= LIMITS.fieldToArmAT[0] && ratio <= LIMITS.fieldToArmAT[1], fx(ratio, DP.ratio), rangeText(LIMITS.fieldToArmAT, '', 1, 1), 'AAIEC notes', G(ratio, '', DP.ratio, LIMITS.fieldToArmAT));
+  add('psi', 'Pole-arc ratio ψ', DEC.POLES_GAP, 'practice', d.psi >= LIMITS.psi[0] && d.psi <= LIMITS.psi[1], fx(d.psi, DP.ratio), rangeText(LIMITS.psi, '', 1, DP.ratio), 'Still Art. 19, 32', G(d.psi, '', DP.ratio, LIMITS.psi));
+  add('slotsPerPole', 'Slots per pole', DEC.SLOTS, 'practice', d.S / d.P >= LIMITS.slotsPerPoleMin, fx(d.S / d.P, DP.ratio), '≥ ' + LIMITS.slotsPerPoleMin + ' (some designers use ' + LIMITS.slotsPerPoleStill + ')', 'Sathyabama notes; Still', G(d.S / d.P, '', DP.ratio, [LIMITS.slotsPerPoleMin, null]));
   const swr = d.w_s / gm.lambda_s;
-  add('slotWidth', 'Slot width / slot pitch', DEC.SLOTS, 'practice', swr >= LIMITS.slotWidthToPitch[0] && swr <= LIMITS.slotWidthToPitch[1], fx(swr, DP.ratio), rangeText(LIMITS.slotWidthToPitch, '', 1, 1), 'Still Art. 25–27');
+  add('slotWidth', 'Slot width / slot pitch', DEC.SLOTS, 'practice', swr >= LIMITS.slotWidthToPitch[0] && swr <= LIMITS.slotWidthToPitch[1], fx(swr, DP.ratio), rangeText(LIMITS.slotWidthToPitch, '', 1, 1), 'Still Art. 25–27', G(swr, '', DP.ratio, LIMITS.slotWidthToPitch));
   const sdr = d.d_s / d.w_s;
-  add('slotDepth', 'Slot depth / slot width', DEC.SLOTS, 'practice', sdr <= LIMITS.slotDepthToWidthMax, fx(sdr, DP.ratio), 'about ' + LIMITS.slotDepthToWidthUsual + ', ' + fx(LIMITS.slotDepthToWidthMax, 1) + ' at most', 'Still Art. 25–27');
+  add('slotDepth', 'Slot depth / slot width', DEC.SLOTS, 'practice', sdr <= LIMITS.slotDepthToWidthMax, fx(sdr, DP.ratio), 'about ' + LIMITS.slotDepthToWidthUsual + ', ' + fx(LIMITS.slotDepthToWidthMax, 1) + ' at most', 'Still Art. 25–27', G(sdr, '', DP.ratio, [null, LIMITS.slotDepthToWidthMax]));
   const ins = INSULATION_CLASSES[d.insulationClass];
   for (const [id, label, dec, rise] of [['armRise', 'Armature temperature rise', DEC.ARM_WIRE, op.dT_A], ['fieldRise', 'Field-coil temperature rise', DEC.FIELD, op.dT_F]]) {
     const hot = AMBIENT_C + rise + HOT_SPOT_ADD_C;                       // hot-spot temperature, °C
+    const riseMax = Math.min(ins.riseC, ins.totalC - AMBIENT_C - HOT_SPOT_ADD_C); // °C, the rise both limits allow (gauge)
     add(id, label + ' (Class ' + d.insulationClass + ')', dec, 'physical', rise <= ins.riseC && hot <= ins.totalC,
       fx(rise, DP.temp) + ' °C rise; hot spot ' + fx(hot, DP.temp) + ' °C', '≤ ' + ins.riseC + ' °C rise; hot spot ≤ ' + ins.totalC + ' °C',
-      'Brief, insulation class (gate)');
+      'Brief, insulation class (gate)', G(rise, '°C rise', DP.temp, [null, riseMax], [null, riseMax]));
   }
   add('tipReversed', 'Armature reaction within the model: X below F_{gt}', DEC.POLES_GAP, 'practice', !m.tipReversed,
     'X ' + fx(m.X, 0) + ' A-t, F_{gt} ' + fx(m.F_gt, 0) + ' A-t' + (m.tipReversed ? ': the flux at one pole tip reverses, outside the linear armature-reaction model; treat speed and flux as rough' : ''),
     'X < F_{gt}', 'Brief, armature reaction (model validity)');
-  add('airGap', 'Air gap g', DEC.POLES_GAP, 'practice', d.g >= LIMITS.airGap[0] && d.g <= LIMITS.airGap[1], mmIn(d.g), mmInRange(LIMITS.airGap, 1), 'starting value');
+  add('airGap', 'Air gap g', DEC.POLES_GAP, 'practice', d.g >= LIMITS.airGap[0] && d.g <= LIMITS.airGap[1], mmIn(d.g), mmInRange(LIMITS.airGap, 1), 'starting value', G(d.g * M_TO_MM, 'mm', DP.mm, LIMITS.airGap.map(x => x * M_TO_MM)));
   return { checks: out, fit, w, gm, fc, extra: { Bav, ac, armAT, ratio, Jf, barPitch: bp, voltsPerBar: vpb, fill, f } };
 }
 // ── END FUNCTIONS ────────────────────────────────────────────────────────────────────────────────

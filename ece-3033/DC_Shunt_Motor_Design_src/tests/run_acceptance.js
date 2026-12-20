@@ -263,7 +263,7 @@ function flag(group, kase, quantity, expected, got) {
 }
 for (const [lbl, ch, gateId, dec] of [
   ['T_c 6, AWG 14 (slot fill 0.69)', { T_c: 6 }, 'slotFill', 9],
-  ['triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars)', { plex: 3, T_c: 6, A_w: E.awgArea(17) }, 'brushBars', 7],
+  ['triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars)', { plex: 3, T_c: 6, A_w: E.awgArea(17) }, 'brushBars', 10],   // v0.8.3: the brush covering m bars belongs to decision 10
   ['duplex wave, S 39 (winding does not close)', { plex: 2 }, 'wind-closes', 7]]) {
   const t = testProgram(E.withChanges(ch));
   const g = t.score.gates.find(x => x.failed.some(c => c.id === gateId));

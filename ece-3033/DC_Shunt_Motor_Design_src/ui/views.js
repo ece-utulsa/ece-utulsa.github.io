@@ -10,15 +10,50 @@
  *   SHAFT, BEARINGS, FAN AND HOUSING
  *   TRY THIS             the "Try this" prompts
  *   MOUNT                the tab: sub-views, shared controls, animation loop
- * Everything is inside one function so its names do not clash with the page script; it returns mount, stop, show and fitCanvas.
+ * Everything is inside one function so its names do not clash with the page script; it returns mount, stop and show.
+ * PART_COLOR and partLegend sit outside it: the page script's cross section and slot detail use the same colours (v0.8.0).
  */
+// ── PART COLOURS ─────────────────────────────────────────────────────────────────────────────────
+// One colour per part, the same in every view (Doug, 20 Dec 2026: "more colours"). Light fills under dark text and outlines;
+// every part is also named by a label or a legend, so colour is never the only clue.
+const PART_COLOR = Object.freeze({
+  copper: '#e07b2a',      // copper windings: armature and field coils (orange)
+  copperEdge: '#6b3510',  // outline of copper
+  armature: '#93aecb',    // armature iron, teeth and core (blue-grey laminations)
+  pole: '#a3c4a0',        // pole iron, body and shoe (green-grey laminations)
+  frame: '#6f7b88',       // frame / yoke (darker slate)
+  comm: '#b5894a',        // commutator bars (bronze)
+  brush: '#3a3a3a',       // brushes (charcoal)
+  shaft: '#c9d1d8',       // shaft (light steel)
+  bearing: '#8a8fb8',     // bearings, schematic (grey-violet)
+  gap: '#ffd23f'          // air gap, highlighted (yellow)
+});
+const GAP_MARK_PX = 3;                  // the air gap is marked by a line at least this wide (px), wider than the gap where it is thinner
+const PART_WORDS = Object.freeze({      // legend text by part
+  copper: 'Copper windings (armature and field)', armature: 'Armature iron (laminations)', pole: 'Pole iron (body and shoe)', frame: 'Frame (yoke)',
+  comm: 'Commutator (bronze bars)', brush: 'Brushes (carbon)', shaft: 'Shaft (steel)', bearing: 'Bearings (schematic)', gap: 'Air gap (marked; the mark may be wider than the gap)'
+});
+const LEGEND_SW_PX = 14;                // legend swatch size, px
+
+/** A colour swatch for a part (SVG, so no inline style is needed under the page's CSP). */
+function partSwatch(key) {
+  return sv('svg', { width: LEGEND_SW_PX, height: LEGEND_SW_PX, viewBox: '0 0 ' + LEGEND_SW_PX + ' ' + LEGEND_SW_PX, 'aria-hidden': 'true', class: 'sw' },
+    sv('rect', { x: 0.5, y: 0.5, width: LEGEND_SW_PX - 1, height: LEGEND_SW_PX - 1, fill: PART_COLOR[key], stroke: '#333333' }));
+}
+
+/** The colour legend for the parts a drawing shows. */
+function partLegend(keys) {
+  return el('ul', { class: 'partlegend', 'aria-label': 'Colour key' }, keys.map(k => el('li', null, partSwatch(k), ' ', PART_WORDS[k])));
+}
+// ── END PART COLOURS ─────────────────────────────────────────────────────────────────────────────
+
 const MachineViews = (function () {
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const C = Object.freeze({
-  ink: '#15202b', muted: '#4a5866', accent: '#1f5fa8', copper: '#b8692e', copperEdge: '#5a3416',
-  teeth: '#aeb9c4', core: '#d3dae1', pole: '#c3ccd5', frame: '#9aa7b4', shaft: '#5f6b77', white: '#ffffff',
-  outC: '#b3261e', inC: '#1f5fa8', comm: '#e6a700', flux: '#2e8b57', torque: '#7a2e8c', brush: '#333333',
-  bearing: '#8a96a3', commBar: '#c9822f', mica: '#6b4a2b'
+const C = Object.freeze({                 // parts take PART_COLOR; comm is the amber of a coil being commutated, not the commutator
+  ink: '#15202b', muted: '#4a5866', accent: '#1f5fa8', copper: PART_COLOR.copper, copperEdge: PART_COLOR.copperEdge,
+  teeth: PART_COLOR.armature, core: PART_COLOR.armature, pole: PART_COLOR.pole, frame: PART_COLOR.frame, shaft: PART_COLOR.shaft, white: '#ffffff',
+  outC: '#b3261e', inC: '#1f5fa8', comm: '#e6a700', flux: '#2e8b57', torque: '#7a2e8c', brush: PART_COLOR.brush,
+  bearing: PART_COLOR.bearing, commBar: PART_COLOR.comm, mica: '#5a3d22', gap: PART_COLOR.gap, hub: '#e8edf1'
 });
 const FONT_PX = 13;                       // label text, CSS px
 const TWO_PI = 2 * Math.PI;
@@ -47,7 +82,6 @@ const EXPLODE = Object.freeze({ rotorClear_m: 0.06, brushLift_m: 0.035, bearingS
 const AX_W = 900, AX_H = 640;             // longitudinal section canvas, CSS px
 const AX_LEFT = 40, AX_LABEL_X = 690;      // drawing's left margin and the label column, px
 const AX_CY = 300;                         // shaft axis height on the canvas, px
-const AX_HALF_H = 340, AX_HALF_CY = 312;   // half-section (top-of-page fit band): canvas height and axis height, px
 const AX_LABEL_STEP_MAX = 30;              // largest spacing of the leader labels, px
 const AX_DIM_ROW = 26;                     // spacing of stacked dimension rows, px
 const HATCH_PX = 7;                        // section-hatching pitch, px
@@ -115,6 +149,9 @@ function drawSection(ctx, D, theta, show) {
       if (show.currents) symbol(ctx, x + df / 2, -(r2 + hf / 2), Math.min(df, hf) * 0.28, out ? 1 : -1, lw);
     }
     ctx.restore();
+    // air gap under the pole face, marked (at least GAP_MARK_PX wide)
+    ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.arc(0, 0, (Ra + r1) / 2, -Math.PI / 2 - half, -Math.PI / 2 + half);
+    ctx.strokeStyle = C.gap; ctx.lineWidth = Math.max(r1 - Ra, GAP_MARK_PX / s); ctx.stroke(); ctx.restore();
     // pole letter inside the pole body
     const rl = (Rfi + r2) / 2, ax = Math.sin(a) * rl, ay = -Math.cos(a) * rl;
     text(ctx, north ? 'N' : 'S', ax, ay, 16 / s, 'center', C.ink, true);
@@ -148,7 +185,7 @@ function drawSection(ctx, D, theta, show) {
   const Rshaft = d.d_shaft / 2 * MM;                                  // shaft (38 mm) inside the core bore (40 mm): the data leaves 1 mm radial clearance
   ctx.beginPath(); ctx.arc(0, 0, Rshaft, 0, TWO_PI); ctx.fillStyle = C.shaft; ctx.fill(); ctx.stroke();
   // key mark on the shaft so rotation is visible
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -Rshaft); ctx.strokeStyle = C.white; ctx.lineWidth = 3 * lw; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -Rshaft); ctx.strokeStyle = C.ink; ctx.lineWidth = 3 * lw; ctx.stroke();
   ctx.restore();
   // flux paths over the armature (main field only; armature reaction not drawn)
   if (show.flux) fluxLoops(ctx, d, { Ro, Rfi, Ra, Rs, Rb, r2 }, lw);
@@ -425,7 +462,7 @@ function buildModel(D, theta, cut, cutAt, ex) {
     quad([P(cx0, d.D_comm / 2 - 0.0005, a1), P(cx1, d.D_comm / 2 - 0.0005, a1), P(cx1, d.D_comm / 2 - 0.0005, a0 + barAng), P(cx0, d.D_comm / 2 - 0.0005, a0 + barAng)], C.mica, 'Commutator');
   }
   shell(cx0, cx1, d.D_comm_bore / 2, d.D_comm / 2 - 0.0008, C.commBar, 'Commutator', false, 36);
-  shell(cx0, cx1, Rsh, d.D_comm_bore / 2, C.core, 'Commutator', false, 36);   // hub filling the bore (not in the data)
+  shell(cx0, cx1, Rsh, d.D_comm_bore / 2, C.hub, 'Commutator', false, 36);   // hub filling the bore (not in the data)
   // brushes on the interpolar axes, 8 mm along the circumference × 12.5 mm along the axis
   for (let p = 0; p < d.brushArms; p++) {
     const a = p * TWO_PI / d.brushArms + ISO_POLE_OFFSET + Math.PI / d.P; // midway between neighbouring poles
@@ -547,9 +584,9 @@ function dimText(ctx, lines, x, y, align) {
 function extLine(ctx, x0, y0, x1, y1) { ctx.strokeStyle = 'rgba(31,95,168,0.55)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
 
 /** Longitudinal section through the shaft axis and the axes of two opposite poles, to scale, from the design's own sizes. */
-function drawAxial(ctx, D, half) {
+function drawAxial(ctx, D) {
   const { d, gm, fc } = D;
-  const H = half ? AX_HALF_H : AX_H, CY = half ? AX_HALF_CY : AX_CY;   // half: upper half only (the machine is symmetric about its axis), for the fit band
+  const H = AX_H, CY = AX_CY;
   const Ro = gm.D_o / 2, Rfi = Ro - d.t_y, Ra = d.D / 2, Rs = Ra - d.d_s, Rsh = d.d_shaft / 2, Rcb = d.D_bore / 2;
   const r1 = Ra + d.g, r2 = r1 + d.t_shoe, L2 = d.L / 2, Lf2 = d.L_fr / 2, df = fc.d_f, hf = d.h_f, ow = layoutOf(d).endWindingOverhang_m;
   const cx0 = L2 + ow + layoutOf(d).commGap_m, cx1 = cx0 + d.L_comm, bx = d.bearingSpan / 2, bw = layoutOf(d).bearingWidth_m / 2;
@@ -558,13 +595,12 @@ function drawAxial(ctx, D, half) {
   const s = Math.min((AX_LABEL_X - 60 - AX_LEFT) / d.L_shaft, (CY - 40) / rTop);       // px per metre, one scale for both axes
   const X = x => AX_LEFT + (x + d.L_shaft / 2) * s, Y = r => CY - r * s;
   ctx.fillStyle = C.white; ctx.fillRect(0, 0, AX_W, H);
-  const both = (fnc) => { fnc(1); if (!half) fnc(-1); };                                // upper and lower halves (mirror about the axis)
+  const both = (fnc) => { fnc(1); fnc(-1); };                                           // upper and lower halves (mirror about the axis)
   const anchors = {};
   // shaft: d_shaft between the bearings, stepped to the bearing bore d_b at the journals (step position assumed at the bearing face)
-  const rLow = half ? 0 : 1;                                                             // shaft drawn down to the axis in the half-section
-  hatchRect(ctx, X(-bx + bw), Y(Rsh), X(bx - bw), Y(-Rsh * rLow), C.shaft + '55', 1);
-  hatchRect(ctx, X(-d.L_shaft / 2), Y(Rb), X(-bx + bw), Y(-Rb * rLow), C.shaft + '55', 1);
-  hatchRect(ctx, X(bx - bw), Y(Rb), X(d.L_shaft / 2), Y(-Rb * rLow), C.shaft + '55', 1);
+  hatchRect(ctx, X(-bx + bw), Y(Rsh), X(bx - bw), Y(-Rsh), C.shaft, 1);
+  hatchRect(ctx, X(-d.L_shaft / 2), Y(Rb), X(-bx + bw), Y(-Rb), C.shaft, 1);
+  hatchRect(ctx, X(bx - bw), Y(Rb), X(d.L_shaft / 2), Y(-Rb), C.shaft, 1);
   anchors['Shaft'] = [X(bx + 0.03), Y(Rb * 0.5)];
   both(k => {
     // frame
@@ -585,9 +621,11 @@ function drawAxial(ctx, D, half) {
     ctx.strokeStyle = C.copperEdge; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(L2 + ow), Y(k * (Rs + d.d_s * 0.3))); ctx.lineTo(X(cx0 + 0.004), Y(k * (Rc - 0.002))); ctx.stroke();
     // commutator bars on a hub (hub not in the data: drawn schematic, light)
     hatchRect(ctx, X(cx0), Y(k * Rcbore), X(cx1), Y(k * Rc), C.commBar, 1);
-    hatchRect(ctx, X(cx0), Y(k * Rsh), X(cx1), Y(k * Rcbore), '#e8edf1', -1);
+    hatchRect(ctx, X(cx0), Y(k * Rsh), X(cx1), Y(k * Rcbore), C.hub, -1);
     // bearings (schematic)
     for (const x of [-bx, bx]) hatchRect(ctx, X(x - bw), Y(k * Rb), X(x + bw), Y(k * RbO), C.bearing, -1);
+    // air gap along the pole face, marked (at least GAP_MARK_PX wide)
+    ctx.fillStyle = C.gap; ctx.fillRect(X(-L2), Y(k * (Ra + d.g / 2)) - Math.max(d.g * s, GAP_MARK_PX) / 2, X(L2) - X(-L2), Math.max(d.g * s, GAP_MARK_PX));
   });
   // brush: the brushes sit midway between the poles, behind this section plane, so drawn dashed
   hatchRect(ctx, X((cx0 + cx1) / 2 - d.w_brush / 2), Y(Rc), X((cx0 + cx1) / 2 + d.w_brush / 2), Y(Rc + ASSUMED.brushHeight_m * d.scale), null, 0, true);
@@ -603,7 +641,7 @@ function drawAxial(ctx, D, half) {
   // leader labels, sorted top to bottom so leaders do not cross
   ctx.font = FONT_PX + 'px Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   const names = Object.keys(anchors).sort((p, q) => anchors[p][1] - anchors[q][1]);
-  const y0 = half ? 16 : 30, step = Math.min(AX_LABEL_STEP_MAX, ((half ? H - 16 : CY + 40) - y0) / (names.length - 1));
+  const y0 = 30, step = Math.min(AX_LABEL_STEP_MAX, (CY + 40 - y0) / (names.length - 1));
   names.forEach((n, i) => {
     const [ax, ay] = anchors[n], ly = y0 + i * step;
     ctx.strokeStyle = C.muted; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(AX_LABEL_X - 6, ly); ctx.stroke();
@@ -612,14 +650,12 @@ function drawAxial(ctx, D, half) {
   });
   // diameters: frame outside diameter near the shaft end, armature D left of the end winding, commutator right of it
   const xDo = AX_LEFT + 18, xD = X(-L2 - ow) - 0.02 * s, xC = X(cx1) + 0.012 * s;
-  const lowR = r => half ? 0 : -r;                                                       // half-section: diameters dimensioned from the axis (radius drawn, Ø stated)
-  extLine(ctx, X(-Lf2), Y(Ro), xDo - 6, Y(Ro)); if (!half) extLine(ctx, X(-Lf2), Y(-Ro), xDo - 6, Y(-Ro));
-  dimLine(ctx, xDo, Y(Ro), xDo, Y(lowR(Ro)));
+  extLine(ctx, X(-Lf2), Y(Ro), xDo - 6, Y(Ro)); extLine(ctx, X(-Lf2), Y(-Ro), xDo - 6, Y(-Ro));
+  dimLine(ctx, xDo, Y(Ro), xDo, Y(-Ro));
   dimText(ctx, ['frame Ø ' + mmIn(gm.D_o)], xDo - 8, Y(Ro) - 14, 'left');
-  extLine(ctx, X(-L2 - ow), Y(Ra), xD - 6, Y(Ra)); if (!half) extLine(ctx, X(-L2 - ow), Y(-Ra), xD - 6, Y(-Ra));
-  dimLine(ctx, xD, Y(Ra), xD, Y(lowR(Ra)));
+  extLine(ctx, X(-L2 - ow), Y(Ra), xD - 6, Y(Ra)); extLine(ctx, X(-L2 - ow), Y(-Ra), xD - 6, Y(-Ra));
+  dimLine(ctx, xD, Y(Ra), xD, Y(-Ra));
   dimText(ctx, ['armature Ø D', mmIn(d.D)], Math.min(xD, X(-L2 - df)) - 6, Y(Ra) - 22, 'right');
-  if (half) return { s, D_mm: d.D * MM, Do_mm: gm.D_o * MM };                           // the fit band states the lengths and the scale in words
   extLine(ctx, X(cx1), Y(Rc), xC + 6, Y(Rc)); extLine(ctx, X(cx1), Y(-Rc), xC + 6, Y(-Rc));
   dimLine(ctx, xC, Y(Rc), xC, Y(-Rc));
   dimText(ctx, ['commutator Ø ' + mmIn(d.D_comm)], X(cx0) + 4, Y(-Rc) + 14, 'left');
@@ -680,9 +716,9 @@ function drawShaft(ctx, D, m) {
   const fz = -(d.L / 2 + ow + FAN_DRAW.gap_m), fr = FAN_DRAW.r_frac * d.D; ctx.strokeRect(X(fz - FAN_DRAW.w_m), Y(fr), FAN_DRAW.w_m * s, 2 * fr * s);
   const pz = -bx - m.a; ctx.strokeRect(X(pz - PULLEY_DRAW.w_m / 2), Y(PULLEY_DRAW.d_m / 2), PULLEY_DRAW.w_m * s, PULLEY_DRAW.d_m * s);
   ctx.restore();
-  hatchRect(ctx, X(-bx + bw), Y(d.d_shaft / 2), X(bx - bw), Y(-d.d_shaft / 2), C.shaft + '55', 1);
-  hatchRect(ctx, X(-Ls / 2), Y(d.d_b / 2), X(-bx + bw), Y(-d.d_b / 2), C.shaft + '55', 1);
-  hatchRect(ctx, X(bx - bw), Y(d.d_b / 2), X(Ls / 2), Y(-d.d_b / 2), C.shaft + '55', 1);
+  hatchRect(ctx, X(-bx + bw), Y(d.d_shaft / 2), X(bx - bw), Y(-d.d_shaft / 2), C.shaft, 1);
+  hatchRect(ctx, X(-Ls / 2), Y(d.d_b / 2), X(-bx + bw), Y(-d.d_b / 2), C.shaft, 1);
+  hatchRect(ctx, X(bx - bw), Y(d.d_b / 2), X(Ls / 2), Y(-d.d_b / 2), C.shaft, 1);
   const RbO = d.d_b / 2 * ASSUMED.bearingOD_factor;
   for (const z of [-bx, bx]) for (const k of [1, -1]) hatchRect(ctx, X(z - bw), Y(k * d.d_b / 2), X(z + bw), Y(k * RbO), C.bearing, -1);
   ctx.font = FONT_PX + 'px Arial, sans-serif';
@@ -748,7 +784,7 @@ function drawBearing(ctx, D) {
   const { d } = D; ctx.fillStyle = C.white; ctx.fillRect(0, 0, BRG_W, BRG_H);
   const Rb = d.d_b / 2, Ro = Rb * ASSUMED.bearingOD_factor, w = layoutOf(d).bearingWidth_m, t = (Ro - Rb) * 0.22, rb = (Ro - Rb) * 0.3;
   const s = 140 / Ro, cx = 110, ya = BRG_H - 40, X = z => cx + z * s, Y = r => ya - r * s;
-  hatchRect(ctx, X(-w), Y(Rb), X(w), Y(0), C.shaft + '55', 1);
+  hatchRect(ctx, X(-w), Y(Rb), X(w), Y(0), C.shaft, 1);
   for (const [r0, r1] of [[Rb, Rb + t], [Ro - t, Ro]]) hatchRect(ctx, X(-w / 2), Y(r0), X(w / 2), Y(r1), C.bearing, -1);
   ctx.fillStyle = '#e7ebef'; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(X(0), Y((Rb + Ro) / 2), rb * s, 0, TWO_PI); ctx.fill(); ctx.stroke();
   ctx.save(); ctx.setLineDash([14, 4, 3, 4]); ctx.strokeStyle = C.muted; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(10, ya); ctx.lineTo(BRG_W - 10, ya); ctx.stroke(); ctx.restore();
@@ -872,6 +908,10 @@ const SUBVIEWS = Object.freeze([           // id, button label, question title, 
   ['end', 'Housing and fasteners', 'What holds the poles in, and what size frame is it?', 'the magnetic pull on each pole, carried by its bolts.']
 ]);
 const ANIMATED = new Set(['run', 'comm', 'iso']);  // sub-views that move while playing
+const LEGEND_PARTS = Object.freeze({      // the parts each sub-view draws, for its colour key (v0.8.0)
+  fit: ['frame', 'pole', 'copper', 'armature', 'gap', 'comm', 'bearing', 'shaft'], run: ['frame', 'pole', 'copper', 'armature', 'gap', 'shaft'],
+  comm: ['comm', 'brush'], iso: ['frame', 'pole', 'copper', 'armature', 'comm', 'brush', 'bearing', 'shaft'], shaft: ['shaft', 'bearing'], end: ['frame', 'pole', 'copper', 'armature', 'shaft']
+});
 const LOAD_RANGE = [10, 150, 5];          // %, load slider for the views
 const VIEW_ANGLE_RANGE = { az: [-80, 80], el: [0, 60] }; // degrees, isometric view sliders
 const MAX_FRAME_DT_S = 0.1;               // longest animation step taken from one frame, s
@@ -984,12 +1024,12 @@ function checkLine(label, value, limit, ok, note) {
 }
 
 /** Body of one sub-view for the drawn design. */
-function subBody(id, D) {
+function subBody(id, D, fitBlock) {
   const d = D.d, cant = el('p', { class: 'note' }, 'This view needs an operating point, so it is not drawn.');
   switch (id) {
     case 'fit': {
       const fit = fieldCoilFit(d, D.gm, D.fc), over = (d.L + 2 * D.fc.d_f - d.L_fr) / 2;
-      return [canvas('ax', AX_W, AX_H, 'Longitudinal section of this design, to scale'),
+      return [fitBlock, canvas('ax', AX_W, AX_H, 'Longitudinal section of this design, to scale'),
         fit.spare < 0 || over > 0 ? el('p', { class: 'warnline' }, mt((fit.spare < 0 ? 'This field coil does not fit: its corner reaches past the frame bore. ' : '') +
           (over > 0 ? 'It is also longer than the frame: L + 2 d_{f} = ' + mmIn(d.L + 2 * D.fc.d_f) + ' against a frame ' + mmIn(d.L_fr) + ' long. Drawn as it would be.' : ''))) : null,
         more('More: this design\u2019s sizes and the drawing\u2019s assumptions', el('p', null, mt('This design: armature D = ' + mmIn(d.D) + ', core L = ' + mmIn(d.L) + ', gap g = ' + mmIn(d.g, DP_SHOWN.mmHundredth) +
@@ -1085,10 +1125,10 @@ function assumedWords(d) {
 }
 
 /**
- * The machine-views panel for the result on screen (after) and, while a trial is shown, the locked design (before).
- * Returns the elements to put in the view body and draws once they are in the page.
+ * The machine-views panel for the result on screen (after) and, while the trial differs from it, the locked design (before);
+ * fitFn(result) gives the page's fit-check list for the Fit and size view. Returns the elements to put in the view body and draws once they are in the page.
  */
-function mount(after, before) {
+function mount(after, before, fitFn) {
   if (!mv.started) { mv.started = true; mv.playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   const r = before && mv.which === 'before' ? before : after;
   mv.D = viewDesign(r); mv.cv = {};
@@ -1104,7 +1144,7 @@ function mount(after, before) {
     'P = ' + mv.D.d.P + ' poles, S = ' + mv.D.d.S + ' slots, C = ' + mv.D.w.C + ' coils, a = ' + mv.D.w.a + ' paths.';
   const parts = [nav, which, el('h3', { class: 'mvq' }, sv[2]), el('p', { class: 'lookfor' }, el('b', null, 'Look for: '), mt(sv[3])), mt(who),
     sv[0] === 'fit' ? null : controlsRow(ANIMATED.has(sv[0]) && !!mv.D.op),
-    mv.D.op ? null : el('p', { class: 'warnline' }, mv.D.err), subBody(sv[0], mv.D), symbolsPanel(), el('p', null, instr)];
+    mv.D.op ? null : el('p', { class: 'warnline' }, mv.D.err), LEGEND_PARTS[sv[0]] ? partLegend(LEGEND_PARTS[sv[0]]) : null, subBody(sv[0], mv.D, sv[0] === 'fit' && fitFn ? fitFn(r) : null), symbolsPanel(), el('p', null, instr)];
   requestAnimationFrame(() => { drawNow(); if (mv.playing && ANIMATED.has(mv.sub) && mv.D.op) setPlay(true); });
   return el('div', { class: 'mviews' }, parts);
 }
@@ -1112,14 +1152,6 @@ function mount(after, before) {
 /** Open the machine views at one sub-view (the "See it" links of the decisions). */
 function show(sub) { mv.sub = sub; mv.which = 'after'; }
 
-/** The fit band's drawing: half longitudinal section of a result, drawn once it is in the page. */
-function fitCanvas(r) {
-  const cv = el('canvas', { role: 'img', 'aria-label': 'Half longitudinal section of the design on screen, to scale: does it fit?' });
-  const ctx = hiDpi(cv, AX_W, AX_HALF_H), D = { d: r.d, gm: r.gm, fc: r.fc };
-  requestAnimationFrame(() => { if (cv.isConnected) drawAxial(ctx, D, true); });
-  return cv;
-}
-
-return { mount, stop, show, fitCanvas };
+return { mount, stop, show };
 // ── END MOUNT ────────────────────────────────────────────────────────────────────────────────────
 })();

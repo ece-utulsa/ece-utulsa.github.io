@@ -1,10 +1,61 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.7.5
-  Released: not released (v0.7.5 working build, before the gates, 2026-12-17)
+  Version: v0.8.10
+  Status: working build for review, before the gates (2026-12-20); published only on Doug's approval (v0.7.5 was the demo release of 18 Dec 2026)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Changelog: v0.7.5 — Doug, 18 Dec 2026 ("Adopt Rule S"): another rating scales the reference motor by Rule S, the
+  Changelog: v0.8.10 — Doug, 20 Dec 2026 ("Draw the rest"): the to-scale step in the remaining decisions. 4 and 5: the
+    winding circle with every coil (lap a ring, wave a star); 10: commutator end view with bars and brushes; 11: the top pole
+    and its field coil cut from the section (red when it hits the frame or its neighbour); 13: side view along the shaft
+    (core, commutator, bearings, belt end; red when the span is too short); 14: one pole seen from outside with its bolts.
+  Changelog: v0.8.9 — Doug, 20 Dec 2026 ("Start the drawings in each decision - I do not like v0.8.8"): built on v0.8.7
+    (the v0.8.8 impact card is withdrawn). Under the choices, a to-scale drawing of what the decision changes, the locked
+    design beside the trial at one scale: decision 3 a side view of the armature core (D × L, locked dashed); decisions 6 to
+    9 one slot pitch drawn flat with its bare conductors (slots, layers, turns per coil, wire); decisions 2 and 12 the
+    transverse section (poles, gap, frame). 
+  Changelog: v0.8.7 — Doug, 20 Dec 2026 ("The student is seeing only words and lots of them. How can we make
+    this more visual"; he agreed to gauges, "What moved" as bars and less text by default): each check of the decision
+    is drawn as a gauge (green usual band, amber or red beyond, a marker at the value); checks still to settle in later
+    decisions are drawn grey; "What moved" is a bar chart of the change in speed, torque per ampere, efficiency and line
+    current, in % of the value before, with the checks that changed colour; the notes under the choices are folded
+    ("Why"). The ac note no longer says a shorter core raises ac (it hardly changes it).
+  v0.8.6 — Doug, 20 Dec 2026 ("Move ac to decision 3"): the electric loading check belongs to
+    decision 3 (rotor diameter and length), where a low ac means the rotor is large for the rating; decision 3 shows
+    ac = (I_A/a) Z/(πD) live with its values, amber in words outside the usual range. The limits are unchanged.
+  v0.8.5 — Doug, 20 Dec 2026 ("In your limits check for slot depth / slot width youo give a ratio, good,
+    but no ration is available in the Decision", and the note "decision 8 (turns per coil)" was read as 8 turns per coil): decision 6 shows the slot pitch,
+    slot width / slot pitch and slot depth / slot width live, in each option and in a line under the choices, amber in
+    words when outside the usual range. The "still to settle" note names each later decision by title first,
+    e.g. "Turns per coil (decision 8)".
+  v0.8.4 — Doug, 20 Dec 2026 ("Add a status column to the rotor table", and use the build brief's
+    references for the design guide): the rotor-size table has a status column (every check of each design; red and
+    amber checks named). The Design guide has source lines under its sections and a Sources list (Still 1921, Still and
+    Siskind 1954, Gray 1913, the lecture notes, steel, brush and catalog data, the build brief), with further reading
+    marked as not read in full.
+  v0.8.3 — Doug, 20 Dec 2026 ("Build v0.8.3 with item 1 and the reorder"), after "Decision 1 results in an
+    amber warning - is this the best place" and "Should an early design decision really be dependent on later
+    decisions? Should the decisions order be reworked": each decision is judged on its own checks and those of earlier
+    decisions; checks of later decisions are listed in grey as still to settle and do not hold up the lock. The tests
+    and the homework still judge the whole design. Lap or wave (now 4) and plex (5) come before slots (6) and layers (7).
+    Checks moved to the last decision that sets them: winding closes and "does not run" (unclosed) to 7, lap slots and
+    core depth and core flux to 6, bar pitch and brush covers m bars to 10, rotor surface speed to 8.
+  v0.8.2 — Doug, 20 Dec 2026 ("longer rotor more torque, larger rotor diameter more torque … this is the
+    different design decisions we want the student to make. This needs to be in the tutorial … what about calling it a
+    design guide"): the Tutorial is now the Design guide. It opens with the fourteen decisions and what each trades,
+    and has a section on rotor size and torque: T = (π/2) B_av (ac) D² L, with a live table of your rotor, a longer core
+    and a larger diameter (flux, torque per ampere, torque at the catalog current, speed). Torque per ampere
+    k_T = E_A/ω is shown in the results, the decision 3 equations and the before-and-after table, and in the
+    "What moved" line when it moves by 1 % or more.
+  v0.8.1 — Doug, 20 Dec 2026 ("Remove it too", on the Stage 4 overload prediction): the overload test shows
+    what failed first without asking for a prediction first; the homework task "Predict the weakest part" and the
+    certificate's prediction table are gone (four tasks).
+  v0.8.0 — Doug, 20 Dec 2026 ("Remove the prediction and start v0.8.0 … the student [should] design and test
+    their motor design … [homework] until the end"), after his review of v0.7.5: the prediction step is gone; a change
+    shows at once with a line saying what moved. Machine views head the page; the static fit section and its button are
+    gone, with a one-line fit verdict in their place. Only failing or near-limit fit checks are listed, the rest folded.
+    One colour per part in every view, with a legend. Decision 1 shows the answer first. New Tutorial page with the
+    method. Homework opens after the design is locked and tested.
+  v0.7.5 — Doug, 18 Dec 2026 ("Adopt Rule S"): another rating scales the reference motor by Rule S, the
     textbook output equation (Still 1921; Still and Siskind 1954; Gray 1913) with the gap flux density rising with
     output, in place of k = (hp/5)^(1/3). 20 and 25 hp start smaller (239 × 145 and 256 × 155 mm).
   v0.7.4 — Doug, 17 Dec 2026 ("Tighten 25 hp start"): the scaled 25 hp rotor (274 mm) could not reach
@@ -86,20 +137,21 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.7.5">
-<title>DC Shunt Motor Design Simulation v0.7.5</title>
+<meta name="version" content="v0.8.10">
+<title>DC Shunt Motor Design Simulation v0.8.10</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.7.5</span>
+    <span class="badge">ECE 3033 · Guided · v0.8.10</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">
     <span id="progress" aria-live="polite"></span>
     <button type="button" id="btnCert">Test certificate</button>
+    <button type="button" id="btnTut">Design guide</button>
     <button type="button" id="btnData">Data page</button>
     <button type="button" id="btnRestart">Start again from the reference motor</button>
   </div>
@@ -112,8 +164,7 @@
     <section class="card" id="decision" aria-live="polite"></section>
   </aside>
   <section class="col right">
-    <section class="card fitband" id="fitband" aria-label="Does my design fit?"></section>
-    <section class="card" id="results" aria-label="Results at 5 hp"></section>
+    <section class="card fitline" id="fitline" aria-label="Does my design fit?" aria-live="polite"></section>
     <section class="card" id="views" aria-label="Views">
       <div class="tabs" role="tablist" aria-label="Views">
         <button type="button" role="tab" id="tab-machine" data-view="machine">Machine views</button>
@@ -129,12 +180,14 @@
       </div>
       <div id="viewBody" role="tabpanel"></div>
     </section>
+    <section class="card" id="results" aria-label="Results at the rated output"></section>
     <section class="card" id="checks" aria-label="Limit checks"></section>
   </section>
 </main>
 <section id="dataPage" class="card datapage" hidden aria-label="Data page"></section>
 <section id="certPage" class="card datapage cert" hidden aria-label="Test certificate"></section>
-<footer>Guided design, machine views, test bench, trial score, lessons and the first homework for one rating. Other ratings wait for their data. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
+<section id="tutPage" class="card datapage tut" hidden aria-label="Design guide: how the motor is designed"></section>
+<footer>Guided design of a 3 to 25 hp shunt motor: machine views, test bench, trial score, lessons, a design guide and the first homework. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
 <script>__JS__</script>
 </body>
 </html>
