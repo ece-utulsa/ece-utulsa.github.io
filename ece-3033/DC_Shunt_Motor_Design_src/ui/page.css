@@ -2,7 +2,7 @@
 :root{
   --bg:#f4f6f8; --card:#ffffff; --ink:#15202b; --muted:#4a5866; --line:#c5ced8; --accent:#1f5fa8;
   --ok:#1b7a33; --okbg:#e3f3e7; --warn:#8a5a00; --warnbg:#fff3d6; --fail:#b3261e; --failbg:#fde7e5;
-  --copper:#b8692e; --iron:#9aa7b4; --iron2:#c3ccd5; --shaft:#5f6b77; --sel:#1f5fa8;
+  --sel:#1f5fa8;
 }
 *{box-sizing:border-box}
 html{font-size:15px}
@@ -59,7 +59,14 @@ input[type=range]{width:100%}
 .predict{background:#eef4fb;border:1px solid #b6cbe3;border-radius:6px;padding:8px}
 .predict .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .outcome{border-radius:6px;padding:6px 8px;margin:6px 0}
-.outcome.right{background:var(--okbg)}.outcome.wrong{background:var(--warnbg)}.outcome.cannot{background:var(--failbg)}
+.outcome.right{background:var(--okbg)}.outcome.wrong{background:var(--warnbg)}
+.moved{border-radius:6px;padding:6px 8px;margin:4px 0;background:#f6f8fa;border:1px solid var(--line)}
+.moved.ok{background:var(--okbg)}.moved.warn{background:var(--warnbg)}.moved.fail{background:var(--failbg)}
+details.fold{margin:6px 0}details.fold>summary{cursor:pointer;color:var(--accent);font-weight:600}
+.answer1 .big{font-size:1.15rem;font-weight:600;margin:2px 0 4px}
+button.linkish{border:none;background:none;padding:0;color:var(--accent);text-decoration:underline;font-size:inherit}
+.partlegend{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;padding:0;margin:6px 0;font-size:.88rem}
+.partlegend li{display:flex;align-items:center;gap:4px}
 .eq{font-family:"Cambria Math","Times New Roman",serif;font-size:1.05rem;background:#f6f8fa;border-left:3px solid var(--accent);padding:4px 8px;margin:6px 0;overflow-x:auto}
 .status{display:flex;align-items:flex-start;gap:8px;border-radius:6px;padding:6px 8px;margin:6px 0}
 .status.ok{background:var(--okbg)}.status.warn{background:var(--warnbg)}.status.fail{background:var(--failbg)}
@@ -84,8 +91,7 @@ svg text{font-family:Arial,Helvetica,sans-serif;fill:#15202b}
 .legend button{display:flex;align-items:center;gap:6px;text-align:left;font-size:.88rem;padding:2px 6px}
 button[aria-pressed="true"]{border:2px solid var(--sel);background:#e2ecf7;font-weight:bold}
 button[aria-pressed="true"]::before{content:"✓ "}
-.sw{width:14px;height:14px;border:1px solid #333;flex:none}
-.sw.frame{background:var(--iron)}.sw.pole{background:var(--iron2)}.sw.coil{background:var(--copper)}.sw.teeth{background:#aeb9c4}.sw.core{background:#d3dae1}.sw.shaft{background:var(--shaft)}.sw.slot{background:var(--copper)}.sw.gap{background:#fff}
+.sw{width:14px;height:14px;flex:none}
 .readout{font-size:.9rem;border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-top:6px}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
@@ -142,12 +148,11 @@ tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
 .chartwrap{margin:4px 0}
 .certgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .checklist{padding-left:1em}
-/* Fit band at the top of the page (v0.7.0) */
-.fitband{padding:6px 10px}.fitband summary{font-weight:600;cursor:pointer}
-.fitband .fitgrid{display:grid;grid-template-columns:minmax(0,900px);gap:8px;align-items:start;margin-top:4px}
-.fitband .fitlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 16px}
-.fitband canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
-.fitband ul{margin:0;padding-left:1.1em}.fitband li{margin:2px 0}
+/* One-line fit verdict at the top of the drawings (v0.8.0) */
+.fitline{padding:2px 8px}.fitline .status{margin:2px 0}
+.fitchecks{margin:4px 0}.fitchecks ul{margin:2px 0;padding-left:1.1em}.okline{margin:2px 0}
+/* Tutorial page (v0.8.0) */
+.tut h3{margin-top:16px}.tut ol.chain{padding-left:1.3em}.tut ol.chain li{margin:4px 0}
 /* Machine views (v0.5.0) */
 .mviews canvas{display:block;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff;margin:6px 0}
 .subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.subtabs button[aria-pressed=true],.mvbar button[aria-pressed=true]{background:#1f5fa8;color:#fff;border-color:#1f5fa8}
@@ -163,7 +168,7 @@ table.impact{margin:6px 0}table.impact th[scope=row]{text-align:left;font-weight
 @container (max-width:800px){.figwrap,.twocharts{grid-template-columns:minmax(0,1fr)}}
 @container (max-width:860px){.benchgrid{grid-template-columns:minmax(0,1fr)}}
 @page{margin:10mm}
-@media print{header .actions,#app,footer,.noprint,#dataPage{display:none !important}body{background:#fff;font-size:8pt;line-height:1.25}
+@media print{header .actions,#app,footer,.noprint,#dataPage,#tutPage{display:none !important}body{background:#fff;font-size:8pt;line-height:1.25}
   header{padding:0 0 2px;border:none}header h1{font-size:11pt}.badge,.chip{font-size:7.5pt;padding:0 4px}
   .cert{border:none;margin:0;max-width:none;padding:0}.cert h2{font-size:10.5pt;margin:2px 0}.cert h3{font-size:9pt;margin:5px 0 2px}
   .cert p{margin:2px 0}.cert table,.cert td,.cert th,.cert .kv,.cert .note{font-size:7.5pt}.cert td,.cert th{padding:1px 3px}

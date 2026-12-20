@@ -30,7 +30,7 @@ async function openDecision(page, no) { await page.locator('#path button').nth(n
 /** Find any element pair whose boxes overlap among visible text blocks of the main layout. */
 async function overlaps(page) {
   return page.evaluate(() => {
-    const sel = ['header', '#path', '#decision', '#results', '#views', '#checks'];
+    const sel = ['header', '#path', '#decision', '#fitline', '#views', '#results', '#checks'];
     const boxes = sel.map(s => [s, document.querySelector(s).getBoundingClientRect()]);
     const bad = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -60,39 +60,53 @@ async function overlaps(page) {
     await page.screenshot({ path: path.join(OUT, vp.name + '_start.png'), fullPage: true });
     if (vp.name !== '1366x768') { await page.close(); continue; }
 
+    // v0.8.0: machine views first, a one-line fit verdict, decision 1 answer first, the tutorial, no static section
+    check('machine views open first, above the results; one-line fit verdict; no Full section button', (await page.getByRole('tab', { name: 'Machine views' }).getAttribute('aria-selected')) === 'true' &&
+      await page.evaluate(() => document.getElementById('views').getBoundingClientRect().top < document.getElementById('results').getBoundingClientRect().top) &&
+      (await page.locator('#fitline').textContent()).includes('Fits') && (await page.getByRole('button', { name: /Full section/ }).count()) === 0, await page.locator('#fitline').textContent());
+    check('decision 1 shows the answer first: rotor 160 mm × 97 mm for 5 hp', (await page.locator('#decision .answer1').textContent()).includes('Rotor about 160 mm × 97 mm (diameter × length) for 5 hp'), await page.locator('#decision .answer1').textContent());
+    await page.getByRole('button', { name: 'Tutorial', exact: true }).click();
+    const tut = await page.locator('#tutPage').textContent();
+    check('tutorial: output equation, Rule S and the decision chain, with this design\'s values', tut.includes('The output equation sizes the rotor') && tut.includes('Rule S') && tut.includes('How each decision feeds the next') && tut.includes('k = 1.000'), tut.slice(0, 120));
+    await page.screenshot({ path: path.join(OUT, '1366x768_tutorial.png'), fullPage: true });
+    await page.getByRole('button', { name: 'Back to the design' }).click();
     // Decision 1 → lock; goes to 2. Decisions 2 and 3 locked as they stand
     await page.getByRole('button', { name: 'Lock and go on' }).click();
     check('decision 1 locks and opens decision 2', (await page.locator('#decision h2').textContent()).includes('Decision 2'));
     // v0.5.0: decision 2 with P = 6 shows the impact table and a See it link into the machine views
     await page.getByLabel('6 poles').check();
-    await page.getByRole('button', { name: 'Speed goes up' }).click();
-    check('decision 2: impact table with the losses and a See it link', (await page.locator('#decision table.impact').textContent()).includes('brush contact') && (await page.locator('#seeIt').count()) === 1);
+    check('decision 2: the change shows at once (6 poles: this winding does not close, so it does not run), impact table folded, See it link', (await page.locator('#decision .moved').textContent()).includes('does not run at 5 hp: Winding does not close') &&
+      (await page.locator('#decision table.impact').textContent()).includes('brush contact') && (await page.locator('#seeIt').count()) === 1, await page.locator('#decision .moved').textContent());
+    check('no prediction buttons anywhere', (await page.getByRole('button', { name: /Speed goes|About the same/ }).count()) === 0);
     await page.locator('#seeIt').click();
     check('See it opens the machine views at the field under load', (await page.getByRole('tab', { name: 'Machine views' }).getAttribute('aria-selected')) === 'true' &&
       (await page.locator('#viewBody .subtabs button[aria-pressed=true]').textContent()).includes('Field under load'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
-    for (let i = 0; i < 2; i++) { await page.getByRole('button', { name: 'About the same (within 1 %)' }).click(); await page.getByRole('button', { name: /^Lock/ }).click(); }
+    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: /^Lock/ }).click();
     check('decisions 2 and 3 locked; now at decision 4', (await page.locator('#decision h2').textContent()).includes('Decision 4'));
+    // v0.8.0 (Doug's review: "changing the slot values did nothing"): a slot-width change moves the results at once
+    const nWs0 = await speed(page);
+    await page.locator('#ws').selectOption({ index: 0 });
+    const nWs1 = await speed(page);
+    check('decision 4: a slot-width change moves the speed at once', nWs1 !== nWs0 && (await page.locator('#results h2').textContent()).includes('your trial'), nWs0 + ' → ' + nWs1 + ' rpm');
+    await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     // Decision 4: S = 38 with wave does not close → red
     await page.locator('#slots').selectOption('38');
-    await page.getByRole('button', { name: 'Speed goes down' }).click();
     const red = await page.locator('#decision .status.fail').count();
     const lockDisabled = await page.getByRole('button', { name: /^Lock/ }).isDisabled();
     check('S = 38 wave is red and cannot be locked', red === 1 && lockDisabled);
     await page.getByRole('tab', { name: 'Winding diagram' }).click();
     check('winding view says it does not close', (await page.locator('#viewBody').textContent()).includes('does not close'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
     // Decisions 5, 6 and 7 locked as they stand
-    for (let i = 0; i < 3; i++) { await page.getByRole('button', { name: 'About the same (within 1 %)' }).click(); await page.getByRole('button', { name: /^Lock/ }).click(); }
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: /^Lock/ }).click();
     // Decision 8: T_c = 2 → 2639 rpm
     check('now at decision 8', (await page.locator('#decision h2').textContent()).includes('Decision 8'));
     await page.locator('#tc').selectOption('2');
-    await page.getByRole('button', { name: 'Speed goes up' }).click();
     const n2 = await speed(page);
     check('T_c = 2 gives 2639 rpm (one-change table)', Math.abs(n2 - 2639) / 2639 < 0.01, n2 + ' rpm');
-    check('prediction "up" marked right', (await page.locator('.outcome.right').count()) === 1);
+    check('what moved names the speed change', (await page.locator('#decision .moved').textContent()).includes('Speed 1,757 → 2,6'), await page.locator('#decision .moved').textContent());
     // winding stepper
     await page.getByRole('button', { name: 'Reset' }).click();
     await page.getByRole('button', { name: 'Step one coil' }).click();
@@ -104,80 +118,65 @@ async function overlaps(page) {
     check('play advances and pauses', /Coil ([2-9]|\d\d) of 117/.test(t), (t.match(/Coil \d+ of 117/) || [''])[0]);
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     // Decision 8 back to reference; lock. Decision 9: AWG 16 → 1714 rpm
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
     await page.locator('#awgA').selectOption('16');
-    await page.getByRole('button', { name: 'Speed goes down' }).click();
     const n16 = await speed(page);
     check('armature AWG 16 gives 1714 rpm', Math.abs(n16 - 1714) / 1714 < 0.01, n16 + ' rpm');
     check('reference is within Class F', !(await page.locator('#checks tr.fail').allTextContents()).some(x => x.includes('Class F')));
     await page.locator('#awgA').selectOption('20');
-    await page.getByRole('button', { name: 'Speed goes down' }).click();
     check('armature AWG 20: Class F rise exceeded, red', (await page.locator('#checks tr.fail').allTextContents()).some(x => x.includes('Armature temperature rise (Class F)')));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
     // v0.7.2: decision 10 (commutator and brushes) at the overview level
     check('now at decision 10', (await page.locator('#decision h2').textContent()).includes('Decision 10'));
     await page.locator('#lcomm').selectOption('20');
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     check('commutator 20 mm long under a 12.5 mm brush is fine; 25 mm brush on it is red', !(await page.locator('#decision .status.fail').count()));
     await page.locator('#wb').selectOption('25');
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     check('brush 25 mm on a 20 mm commutator: red, fit band says no', (await page.locator('#decision .status.fail').textContent()).includes('Brush sits on the commutator') &&
-      (await page.locator('#fitband summary').textContent()).includes('No'));
+      (await page.locator('#fitline').textContent()).includes('Does not fit: the brush is longer than the commutator'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.locator('#tb').selectOption('12');
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     const d10 = await page.locator('#decision').textContent();
     check('decision 10 explains commutation time, brush current density and commutator speed', d10.includes('A/cm²') && d10.includes('ms; e') && d10.includes('m/s (shown, not graded)'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
     // Decision 11: N_F 3000 → 1791; N_F 4000 with AWG 22 → coil fit red
     await page.locator('#nf').selectOption('3000');
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     const n3000 = await speed(page);
     check('N_F 3000 gives 1791 rpm', Math.abs(n3000 - 1791) / 1791 < 0.01, n3000 + ' rpm');
     await page.locator('#nf').selectOption('4000');
     await page.locator('#awgF').selectOption('22');
-    await page.getByRole('button', { name: 'Speed goes up' }).click();
     check('N_F 4000, AWG 22: coil does not fit, red', (await page.locator('#checks tr.fail').allTextContents()).some(s => s.includes('Field coil clears')));
     await page.getByRole('tab', { name: 'Cross section' }).click();
     await page.screenshot({ path: path.join(OUT, '1366x768_coil_red.png'), fullPage: true });
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
     // v0.7.2: decision 12 (frame steel and thickness)
     check('now at decision 12, three frame materials offered', (await page.locator('#decision h2').textContent()).includes('Decision 12') && (await page.locator('#decision input[name="steel"]').count()) === 3);
     const nRefFrame = await speed(page);
     await page.getByRole('radio', { name: /Gray cast iron/ }).check();
-    await page.getByRole('button', { name: 'Speed goes up' }).click();
     const nIron = await speed(page), d12t = await page.locator('#decision').textContent();
     check('gray cast iron frame at 18 mm: flux falls, speed rises', nIron > nRefFrame && d12t.includes('Gray cast iron'), nRefFrame + ' → ' + nIron + ' rpm');
     await page.locator('#ty').selectOption('30');
-    await page.getByRole('button', { name: 'Speed goes down' }).click();
     const nIron30 = await speed(page);
     check('thicker cast-iron frame brings the speed back down', nIron30 < nIron, nIron + ' → ' + nIron30 + ' rpm');
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
     // v0.7.0: decision 13 (shaft, bearings) and 14 (pole bolts) at the overview level
     check('now at decision 13', (await page.locator('#decision h2').textContent()).includes('Decision 13'));
     await page.locator('#span').selectOption('260');
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     check('bearing span 260 mm: bearings sit on the commutator, red; fit band says no', (await page.locator('#decision .status.fail').textContent()).includes('Bearings clear the core') &&
-      (await page.locator('#fitband summary').textContent()).includes('No'));
+      (await page.locator('#fitline').textContent()).includes('Does not fit: the bearings hit'));
+    await page.locator('#fitSee').click();
+    check('fit line opens Machine views at Fit and size, which lists the failing fit check first', (await page.locator('#viewBody .subtabs button[aria-pressed=true]').textContent()).includes('Fit and size') &&
+      (await page.locator('#viewBody .fitchecks > ul').textContent()).includes('Bearings clear the core'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.locator('#dsh').selectOption('30');
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     check('shaft 30 mm with a 35 mm bearing bore: no shoulder, red', (await page.locator('#decision .status.fail').textContent()).includes('shoulder'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     check('decision 13 explains deflection and critical speed', (await page.locator('#decision').textContent()).includes('n_crit') || (await page.locator('#decision').textContent()).includes('ncrit'));
     await page.getByRole('button', { name: /^Lock/ }).click();
     await page.getByRole('radio', { name: 'M12' }).check();
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     check('decision 14: bolt stress shown with M12', (await page.locator('#decision').textContent()).includes('84.3 mm²'));
     await page.getByRole('button', { name: /^Lock/ }).click();
     check('all fourteen decisions locked', (await page.locator('#progress').textContent()).includes('Locked 14 of 14'));
@@ -216,30 +215,23 @@ async function overlaps(page) {
     // lap S38 T_c 6 AWG 17 → 1783 rpm, through decisions 5, 6, 8, 9 (trial of each locked)
     await page.getByRole('button', { name: 'Start again from the reference motor' }).click();
     await page.getByRole('button', { name: 'Lock and go on' }).click();
-    const step = async (act, p) => { await act(); await page.getByRole('button', { name: p }).click(); await page.getByRole('button', { name: /^Lock/ }).click(); };
     await openDecision(page, 4);
     await page.locator('#slots').selectOption('38');
-    await page.getByRole('button', { name: 'Speed goes up' }).click();
     await page.getByRole('button', { name: 'Keep this change and fix it in another decision' }).click();
     check('kept red change: decision 4 unlocked, decision 7 red', (await page.locator('#path button').nth(3).getAttribute('aria-label')).includes('open') &&
       (await page.locator('#path button').nth(6).getAttribute('aria-label')).includes('checks blocks'));
     await openDecision(page, 6);
     await page.getByRole('radio', { name: 'Lap' }).check();
-    await page.getByRole('button', { name: 'Speed goes up' }).click();
     check('lap S 38 T_c 3: rotor too fast, red', (await page.locator('#decision .status.fail').textContent()).includes('Rotor surface speed'));
     await page.getByRole('button', { name: 'Keep this change and fix it in another decision' }).click();
     await openDecision(page, 8);
     await page.locator('#tc').selectOption('6');
-    await page.getByRole('button', { name: 'Speed goes down' }).click();
     await page.getByRole('button', { name: 'Keep this change and go to decision 9' }).click();
     await page.locator('#awgA').selectOption('17');
-    await page.getByRole('button', { name: 'About the same (within 1 %)' }).click();
     const nLap = await speed(page);
     check('double-layer simplex lap, S 38, T_c 6, AWG 17 gives 1783 rpm', Math.abs(nLap - 1783) / 1783 < 0.01, nLap + ' rpm ');
     await page.getByRole('button', { name: /^Lock/ }).click();
-    for (let i = 0; i < 16 && !(await page.locator('#progress').textContent()).includes('Locked 14 of 14'); i++) {
-      await page.getByRole('button', { name: 'About the same (within 1 %)' }).click(); await page.getByRole('button', { name: /^Lock/ }).click();
-    }
+    for (let i = 0; i < 16 && !(await page.locator('#progress').textContent()).includes('Locked 14 of 14'); i++) await page.getByRole('button', { name: /^Lock/ }).click();
     check('lap design: all fourteen locked', (await page.locator('#progress').textContent()).includes('Locked 14 of 14'), (await page.locator('#path button').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))).join(' / '));
     await page.getByRole('tab', { name: 'Winding diagram' }).click();
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_winding_lap.png') });
@@ -309,15 +301,17 @@ async function overlaps(page) {
     check('lessons: armature-reaction chart and series winding text', (await page.locator('#viewBody .chartwrap svg.fig').count()) === 1 && les.includes('stabilized shunt motors'));
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_lessons.png') });
     await page.locator('tr', { hasText: 'Field turns 2,200 → 3,000' }).getByRole('button').click();
-    check('Try takes the student to decision 11 with N_F 3,000, asking for a prediction', (await page.locator('#decision h2').textContent()).includes('Decision 11') &&
-      (await page.locator('#nf').inputValue()) === '3000' && (await page.locator('#decision .predict').count()) === 1);
-    await page.getByRole('button', { name: 'Speed goes down' }).click();
-    check('prediction shown against the result (speed rises)', (await page.locator('#decision .outcome').textContent()).includes('You predicted down. The speed went up.'));
+    check('Try takes the student to decision 11 with N_F 3,000 and shows the result at once (speed rises)', (await page.locator('#decision h2').textContent()).includes('Decision 11') &&
+      (await page.locator('#nf').inputValue()) === '3000' && (await page.locator('#decision .moved').textContent()).includes('Speed 1,757 → 1,79'), await page.locator('#decision .moved').textContent());
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('tab', { name: 'Homework' }).click();
+    const hwClosed = await page.locator('#viewBody').textContent();
+    check('homework closed until the design is locked and tested', hwClosed.includes('The homework comes at the end') && hwClosed.includes('Locked 0 of 14') && !(await page.locator('#hw-q1').count()), hwClosed.slice(0, 200));
+    for (let i = 0; i < 16 && !(await page.locator('#progress').textContent()).includes('Locked 14 of 14'); i++) await page.getByRole('button', { name: /^Lock/ }).click();
+    await page.getByRole('tab', { name: 'Homework' }).click();
     const hwText = await page.locator('#viewBody').textContent();
-    check('homework: no DRAFT label; tests and overload done; decisions 3, 5 and 7 (no-change predictions only) not counted', !hwText.includes('DRAFT') && hwText.includes('Predicted in 10 of 13 (decisions 2, 4, 6, 8, 9, 10, 11, 12, 13, 14)') && !hwText.includes('Predict before you look — done') &&
-      hwText.includes('Meet the rating and pass every gate — done') && hwText.includes('Predict the weakest part — done') && !hwText.includes('Lock every open decision — done'), (hwText.match(/Predicted in [^.]*\./) || [hwText.slice(0, 300)])[0]);
+    check('homework opens once every decision is locked and the tests ran: five tasks, no prediction task, tests and overload done', !hwText.includes('DRAFT') && !hwText.includes('Predict before you look') &&
+      hwText.includes('Lock every open decision — done') && hwText.includes('Meet the rating and pass every gate — done') && hwText.includes('Predict the weakest part — done') && (await page.locator('#viewBody ol.tasks > li').count()) === 5, hwText.slice(0, 300));
     await page.locator('#hwName').fill('Team Test');
     await page.locator('#hw-q2').fill('Gauge moves the speed more: turns cancel out of N_F I_F.');
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_homework.png') });
@@ -327,7 +321,7 @@ async function overlaps(page) {
     check('certificate open: the design app is hidden on screen', await page.evaluate(() => getComputedStyle(document.getElementById('app')).display === 'none'));
     check('certificate shows nameplate and score', cert.includes('Nameplate') && cert.includes('80.6') && cert.includes('Insulation class'));
     check('certificate carries the homework, the answer and the predictions (not graded)', cert.includes('Homework — Team Test') && !cert.includes('DRAFT') && cert.includes('turns cancel out of N_F I_F') &&
-      cert.includes('Predictions (not graded)') && cert.includes('NF 2200 → 3000') && cert.includes('Armature winding overheats'), cert.slice(cert.indexOf('Homework'), cert.indexOf('Homework') + 400));
+      cert.includes('Overload prediction (not graded)') && !cert.includes('Predicted speed') && cert.includes('Armature winding overheats'), cert.slice(cert.indexOf('Homework'), cert.indexOf('Homework') + 400));
     await page.screenshot({ path: path.join(OUT, '1366x768_certificate.png'), fullPage: true });
     await page.emulateMedia({ media: 'print' });
     await page.screenshot({ path: path.join(OUT, 'certificate_print.png'), fullPage: true });
@@ -339,7 +333,6 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Lock and go on' }).click();
     await openDecision(page, 8);
     await page.locator('#tc').selectOption('6');
-    await page.getByRole('button', { name: 'Speed goes down' }).click();
     await page.getByRole('button', { name: 'Keep this change and go to decision 9' }).click();
     await page.getByRole('tab', { name: 'Tests and score' }).click();
     await page.getByRole('button', { name: /^Run the tests/ }).click();
@@ -370,11 +363,12 @@ async function overlaps(page) {
       await page.waitForTimeout(120);
     }
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_machine_25hp_shaft.png') });
-    check('25 hp: fit band says every part fits', (await page.locator('#fitband summary').textContent()).includes('Yes'));
+    check('25 hp: fit line says it fits', (await page.locator('#fitline').textContent()).includes('Fits'), await page.locator('#fitline').textContent());
+    check('machine view has a colour key naming the copper windings and the air gap', (await page.locator('#viewBody .partlegend').count()) === 1);
     await openDecision(page, 1);
     await page.getByRole('radio', { name: '3 hp' }).check();
     const d3 = await page.locator('#decision').textContent();
-    check('results stay on the locked 25 hp design until 3 hp is locked', (await page.locator('#results h2').textContent()).includes('25 hp'));
+    check('3 hp shows at once as a trial, before it is locked', (await page.locator('#results h2').textContent()).includes('3 hp: your trial'));
     await page.getByRole('button', { name: 'Lock and go on' }).click();
     const n3 = await speed(page);
     check('3 hp: starting design runs within 3 % of 1750 rpm, Baldor CD2003P-2 shown, locks reset to 1 of 14', d3.includes('CD2003P-2') && Math.abs(n3 - 1750) / 1750 < 0.03 &&

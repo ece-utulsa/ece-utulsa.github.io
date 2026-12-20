@@ -2,7 +2,7 @@
  *  CONSTANTS · DOM HELPERS · BACKGROUND JOBS · FIGURES · DESIGN STATE AND SOLVE · DECISIONS · DECISION CARD ·
  *  RESULTS STRIP · CHECKS TABLE · VIEW: CROSS SECTION · VIEW: SLOT DETAIL · VIEW: WINDING · CHARTS ·
  *  VIEW: B–H CHART · TESTS: STATE AND RUN · VIEW: TEST BENCH · VIEW: POWER FLOW · VIEW: TESTS AND SCORE ·
- *  TEST CERTIFICATE · LESSON LAYER (what this changes, prediction log, lessons, homework) · DATA PAGE · START
+ *  TEST CERTIFICATE · TUTORIAL · LESSON LAYER (what this changes, overload prediction log, lessons, homework) · DATA PAGE · START
  * Uses the engine functions and constants (engine/*.js), which the build puts in the same scope.
  * Units: SI inside; mm with inches beside on screen; speed in rpm. Motor convention for currents.
  * Drawings are laid out in CSS pixels at the width they are shown, so text keeps its size at any zoom.
@@ -10,7 +10,6 @@
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const PREDICT_SAME_BAND = 0.01;        // "about the same" = speed within ±1 % (placeholder threshold)
 const CATALOG_I_L = [{ who: 'GE', amps: 17.2 }, { who: 'Baldor', amps: 17.7 }]; // A, catalog 5 hp 240 V motors [Brief §Step 1]
 const RATING_HP_LIST = [1, 2, 3, 5, 7.5, 10, 15, 20, 25];                // hp sizes named in decision 1; RATINGS_HP (engine) are offered
 const RATING_V_LIST = [120, 240, 500];                                   // V, terminal voltages named in decision 1 (only 240 V offered)
@@ -22,7 +21,7 @@ const B_COLOR_HALF = 0.5;              // the colour scale's middle stop sits at
 const B_SCALE_CELL_MID = 0.5;          // each key block shows the colour at its own centre
 const B_SCALE_LABELS_T = [0, 1, 2];    // T, labels on the colour key
 const RESULT_CACHE_MAX = 60;           // designs kept in the result cache
-const LOG_MAX = 200;                   // entries kept in each prediction log and in the undo history
+const LOG_MAX = 200;                   // entries kept in the overload prediction log and in the undo history
 const OPEN_DECISIONS = [DEC.RATING, DEC.POLES_GAP, DEC.ROTOR, DEC.SLOTS, DEC.LAYERS, DEC.LAP_WAVE, DEC.PLEX, DEC.TURNS, DEC.ARM_WIRE, DEC.BRUSHES, DEC.FIELD, DEC.FRAME, DEC.SHAFT, DEC.HOUSING]; // Guided level, v0.7.2: all open
 const UM_PER_M = 1e6;                  // m → µm (shaft deflection)
 const PA_PER_MPA = 1e6;                // Pa in a MPa (bolt stress)
@@ -65,17 +64,17 @@ const DP_SHOWN = Object.freeze({        // display decimals, by quantity
 const SCRIPT_FONT_SCALE = '75%';      // subscript and superscript size in drawings
 const STATUS_GLYPH = { ok: '✓', warn: '!', fail: '✕', none: '–' }; // shape beside the colour of every status light
 
-const COLOR = Object.freeze({          // named colours (light theme: dark text on light)
+const COLOR = Object.freeze({          // named colours (light theme: dark text on light); parts take PART_COLOR (views.js), the same in every view
   ink: '#15202b', grid: '#e1e6eb', accent: '#1f5fa8', fail: '#b3261e', hot: '#d0362c', prev: '#5d6d7e',
-  outline: '#333333', white: '#ffffff', copper: '#b8692e', copperDark: '#a85a22', copperLight: '#d48a4f', copperEdge: '#5a3416',
-  teeth: '#aeb9c4', core: '#d3dae1', pole: '#c3ccd5', frame: '#9aa7b4', shaft: '#5f6b77', toothRegion: '#c9d2db',
+  outline: '#333333', white: '#ffffff', copper: PART_COLOR.copper, copperDark: '#c8641a', copperLight: '#f0a35e', copperEdge: PART_COLOR.copperEdge,
+  teeth: PART_COLOR.armature, core: PART_COLOR.armature, pole: PART_COLOR.pole, frame: PART_COLOR.frame, shaft: PART_COLOR.shaft, gap: PART_COLOR.gap, toothRegion: PART_COLOR.armature,
   flowMain: '#7ea6d6', flowLoss: '#e6a24a', flowLossEdge: '#9a5b12', flowOut: '#3f7fc4', air: '#5d6d7e',
   red: '#c0392b', green: '#2e8b57', purple: '#8e44ad', amber: '#b06f00', teal: '#13808f', brown: '#7f5539',
   castSteel: '#3d7a1f', castIron: '#6b3fa0'
 });
 const CURVE_STYLE = {
   M19_29ga: { color: COLOR.accent, dash: '', name: 'M-19, 29 ga (armature, poles)' },
-  Steel1020: { color: COLOR.copper, dash: '8 4', name: '1020 steel (frame)' },
+  Steel1020: { color: COLOR.frame, dash: '8 4', name: '1020 steel (frame)' },
   SteelCastingAsCast: { color: COLOR.castSteel, dash: '3 3', name: 'Steel casting, as cast' },
   GrayCastIronAsCast: { color: COLOR.castIron, dash: '10 3 2 3', name: 'Gray cast iron, as cast' }
 };
@@ -299,9 +298,9 @@ function leaderLabels(g, items, x, yTop, yBottom) {
 const state = {
   committed: Object.assign({}, REFERENCE_CHOICE),  // the design as locked so far
   trial: Object.assign({}, REFERENCE_CHOICE),      // the current decision's trial
-  current: DEC.RATING, phase: 'ask', prediction: null,
+  current: DEC.RATING,
   locked: new Set(), history: [], historyDropped: false,
-  view: 'section', colorByB: false, selPart: 'frame', bhLog: true, bhSel: 'teeth',
+  view: 'machine', colorByB: false, selPart: 'frame', bhLog: true, bhSel: 'teeth',
   wind: { step: null, playing: false, last: 0, raf: 0, seq: null }, // seq: the winding sequence taken when Play starts
   dataOpen: false, viewWidth: 0
 };
@@ -330,8 +329,8 @@ function worstStatus(checks) {
   return 'ok';
 }
 
-/** The design on screen: the trial once shown, else the locked design. */
-function shown() { return evaluate(state.phase === 'shown' ? state.trial : state.committed); }
+/** The design on screen: the trial (equal to the locked design until a choice changes); a change shows at once (v0.8.0). */
+function shown() { return evaluate(state.trial); }
 
 /** The rating on screen, hp (the trial's; it differs from the locked design's only while decision 1 is being changed). */
 function hpNow() { return state.trial.hp; }
@@ -348,16 +347,16 @@ function decisionName(no) { return 'decision ' + no + ': ' + decision(no).title;
 /** Redraw everything once (one redraw per interaction). */
 function render() {
   if (state.dataOpen) return;
-  renderFitBand(); renderPath(); renderDecision(); renderResults(); renderView(); renderChecks();
+  renderFitLine(); renderPath(); renderDecision(); renderResults(); renderView(); renderChecks();
   const done = OPEN_DECISIONS.filter(n => state.locked.has(n)).length;
   document.getElementById('ratingChip').textContent = state.committed.hp + ' hp · ' + REFERENCE_DESIGN.V_T + ' V · ' + RATED_SPEED_TARGET_RPM + ' rpm';
   document.getElementById('progress').textContent = 'Locked ' + done + ' of ' + OPEN_DECISIONS.length + ' open decisions';
 }
 
-/** Start a new trial from the locked design (used when a control changes or on revise). */
+/** Apply a change to the trial and show it at once (used when a control changes or on revise). */
 function setTrial(changes) {
   Object.assign(state.trial, changes);
-  state.phase = 'ask'; state.prediction = null;
+  resetWinding();
   render();
 }
 
@@ -365,13 +364,9 @@ function setTrial(changes) {
 function goTo(no) {
   state.current = no;
   state.trial = Object.assign({}, state.committed);
-  state.phase = 'ask'; state.prediction = null;
   render();
   document.getElementById('decision').focus();
 }
-
-/** Record a prediction and show the trial. */
-function predict(p) { logPrediction(state.current, p); state.prediction = p; state.phase = 'shown'; resetWinding(); render(); }
 
 /** Save the design state for "Undo last lock" (capped). */
 function pushHistory() {
@@ -628,53 +623,49 @@ function renderPath() {
 /** Word for a status. */
 function statusWord(s) { return { ok: 'OK', warn: 'warning', fail: 'blocks', none: 'no checks' }[s]; }
 
-/** The current decision: ask, predict, show, explain, lock or revise. */
+/** The current decision: choose, see what moved, explain, lock or revise (v0.8.0: no prediction step; a change shows at once). */
 function renderDecision() {
   const box = document.getElementById('decision');
   box.setAttribute('tabindex', '-1');
   const x = decision(state.current);
   const head = [el('h2', null, mt('Decision ' + x.no + ': ' + x.title)), el('p', { class: 'trade' }, mt('Trade-off: ' + x.trade + '. Live check: ' + x.live + '.'))];
-  if (x.no === DEC.RATING) { fill(box, head, whatChanges(x.no), decisionOne()); return; }
+  if (x.no === DEC.RATING) { fill(box, head, decisionOne(), whatChanges(x.no)); return; }
   const before = evaluate(state.committed);
   const after = evaluate(state.trial);
-  const ask = el('div', { class: 'step' }, el('h3', null, '1 · Ask'), controlsFor(x.no));
-  let rest;
-  if (state.phase === 'ask') {
-    rest = el('div', { class: 'step predict' }, el('h3', null, '2 · Predict'),
-      el('p', null, trialChanged() ? 'With this change, what will the speed at ' + hpNow() + ' hp do?' : 'No change yet. Change the choice above, or predict for the design as it stands.'),
-      el('div', { class: 'btns' },
-        el('button', { type: 'button', onclick: () => predict('up') }, 'Speed goes up'),
-        el('button', { type: 'button', onclick: () => predict('down') }, 'Speed goes down'),
-        el('button', { type: 'button', onclick: () => predict('same') }, 'About the same (within ' + fx(PREDICT_SAME_BAND * PER_CENT, 0) + ' %)')),
-      el('p', { class: 'note' }, 'Your prediction is not graded. The ' + fx(PREDICT_SAME_BAND * PER_CENT, 0) + ' % band is a placeholder.'));
-  } else {
-    rest = [showStep(before, after), el('div', { class: 'step' }, el('h3', null, '4 · Explain'), explainFor(x.no, after)), lockStep(after)];
-  }
-  fill(box, head, whatChanges(x.no), ask, rest);
+  fill(box, head,
+    el('div', { class: 'step' }, el('h3', null, '1 · Choose'), controlsFor(x.no)),
+    movedStep(before, after),
+    lockStep(after),
+    el('details', { class: 'step fold' }, el('summary', null, 'Explain: the equations with this design\u2019s values'), explainFor(x.no, after)),
+    whatChanges(x.no));
 }
 
-/** Speed movement class for two results. */
-function movement(before, after) {
-  if (!after.op) return 'cannot';
-  if (!before.op) return 'up';
-  const rel = (after.op.n - before.op.n) / before.op.n;
-  return rel > PREDICT_SAME_BAND ? 'up' : rel < -PREDICT_SAME_BAND ? 'down' : 'same';
+/** Signed per cent change from a to b, one decimal. */
+function pctChange(a, b) { const p = PER_CENT * (b - a) / a; return (p >= 0 ? '+' : '') + fx(p, 1) + ' %'; }
+
+/** One "what moved" line for a change: speed, efficiency, line current and the checks that changed colour. */
+function whatMoved(before, after) {
+  if (!trialChanged()) return 'No change yet. Change a choice above: the speed, the checks and the drawings follow at once.';
+  if (!after.op) return 'With this change the motor does not run at ' + hpNow() + ' hp: ' + (after.err || 'not solved') + '.';
+  const parts = [];
+  if (before.op) {
+    parts.push('Speed ' + fx(before.op.n, 0) + ' → ' + fx(after.op.n, 0) + ' rpm (' + pctChange(before.op.n, after.op.n) + ')',
+      'efficiency ' + fx(before.op.eta * PER_CENT, 1) + ' → ' + fx(after.op.eta * PER_CENT, 1) + ' %',
+      'I_{L} ' + fx(before.op.I_L, DP_SHOWN.current) + ' → ' + fx(after.op.I_L, DP_SHOWN.current) + ' A');
+  } else parts.push('Speed ' + fx(after.op.n, 0) + ' rpm (the design before did not run)');
+  const was = new Map(before.chk.checks.map(c => [c.id, c.status]));
+  const word = { ok: 'green', warn: 'amber', fail: 'red' };
+  const moved = after.chk.checks.filter(c => was.has(c.id) && was.get(c.id) !== c.status).map(c => c.label + ' now ' + word[c.status]);
+  return parts.join(' · ') + (moved.length ? ' · ' + moved.join(' · ') : '') + '.';
 }
 
-/** Step 3: what happened, against the prediction. */
-function showStep(before, after) {
-  const mv = movement(before, after);
-  const words = { up: 'went up', down: 'went down', same: 'stayed about the same', cannot: 'cannot be found: the motor does not run at ' + hpNow() + ' hp' };
-  const pw = { up: 'up', down: 'down', same: 'about the same' }[state.prediction];
-  const right = mv === state.prediction;
-  const line = after.op && before.op
-    ? 'Speed at ' + hpNow() + ' hp: ' + fx(before.op.n, 0) + ' → ' + fx(after.op.n, 0) + ' rpm (' + (after.op.n >= before.op.n ? '+' : '') + fx(PER_CENT * (after.op.n - before.op.n) / before.op.n, 1) + ' %).'
-    : after.op ? 'Speed at ' + hpNow() + ' hp: ' + fx(after.op.n, 0) + ' rpm.' : 'Reason: ' + (after.err || 'not solved') + '.';
-  return el('div', { class: 'step' }, el('h3', null, '3 · Show'),
-    el('div', { class: 'outcome ' + (mv === 'cannot' ? 'cannot' : right ? 'right' : 'wrong') },
-      el('p', null, 'You predicted ' + pw + '. The speed ' + words[mv] + '.'), el('p', null, line)),
-    impactTable(before, after), seeIt(state.current),
-    el('p', { class: 'note' }, 'The views on the right and the checks below now show this trial.'));
+/** Step 2: what the change moved, at once; the full before-and-after table folded. */
+function movedStep(before, after) {
+  const st = !trialChanged() ? 'none' : !after.op ? 'fail' : after.status;
+  return el('div', { class: 'step' }, el('h3', null, '2 · What moved'),
+    el('p', { class: 'moved ' + st, role: 'status' }, mt(whatMoved(before, after))),
+    trialChanged() ? el('details', { class: 'fold' }, el('summary', null, 'Every quantity, before and after'), impactTable(before, after)) : null,
+    seeIt(state.current));
 }
 
 /** Rows of the before-and-after table: label, value from a result's operating point, decimals, unit. */
@@ -686,7 +677,7 @@ const IMPACT_ROWS = Object.freeze([
   ['windage: rotor and fan', op => op.losses.P_rotor + op.losses.P_fan, 1, 'W'], ['stray load', op => op.losses.P_stray, 1, 'W'], ['total losses, P_{in} − P_{out}', op => op.P_in - op.P_out, 1, 'W']
 ]);
 
-/** Step 3 table: what the change did, before → after, at rated output; losses split as the course lists them; '–' where a design does not run. */
+/** Before-and-after table: what the change did, at rated output; losses split as the course lists them; '–' where a design does not run. */
 function impactTable(before, after) {
   if (!after.op && !before.op) return null;
   const v = (op, row) => op ? fx(row[1](op), row[2]) : '–';
@@ -721,7 +712,7 @@ function redMessage(fails) {
 /** Status line with its light. */
 function statusBox(st, msg) { return el('div', { class: 'status ' + st, role: 'status' }, light(st), el('span', null, msg)); }
 
-/** Step 5: lock or revise. */
+/** Step 3: lock or revise. */
 function lockStep(r) {
   const fails = r.chk.checks.filter(c => c.status === 'fail');
   const warns = r.chk.checks.filter(c => c.status === 'warn');
@@ -729,7 +720,7 @@ function lockStep(r) {
   const msg = st === 'fail' ? redMessage(fails)
     : st === 'warn' ? 'Amber: allowed, with ' + warns.length + ' value' + (warns.length > 1 ? 's' : '') + ' outside the usual range (see the checks).'
       : 'Green: every check passes.';
-  return el('div', { class: 'step' }, el('h3', null, '5 · Lock or revise'), statusBox(st, msg),
+  return el('div', { class: 'step' }, el('h3', null, '3 · Lock or revise'), statusBox(st, msg),
     el('div', { class: 'row' },
       el('button', { type: 'button', class: 'primary', disabled: st === 'fail', 'aria-describedby': st === 'fail' ? 'lockWhy' : null, onclick: lockDecision },
         st === 'warn' ? 'Lock with warning and go on' : 'Lock and go on'),
@@ -744,7 +735,7 @@ function lockStep(r) {
     state.historyDropped ? el('p', { class: 'note' }, 'Undo keeps the last ' + LOG_MAX + ' locks; older ones were dropped.') : null);
 }
 
-/** Decision 1: rating, fixed in this release; it cannot be locked while the design is red. */
+/** Decision 1: the rating; the answer (the rotor size) first, the targets and the output equation with values folded (Doug, 20 Dec 2026). It cannot be locked while red. */
 function decisionOne() {
   const r = evaluate(state.trial);
   const d = r.d, hp = state.trial.hp, cat = catalogRating(d);
@@ -754,30 +745,38 @@ function decisionOne() {
   const changing = hp !== state.committed.hp;
   const hps = RATING_HP_LIST.map(h => ({ value: h, label: h + ' hp' + (h === REFERENCE_HP ? ' (reference motor)' : ''), disabled: !RATINGS_HP.includes(h) }));
   const vt = RATING_V_LIST.map(v => ({ value: v, label: v + ' V', disabled: v !== d.V_T }));
+  const answer = el('div', { class: 'answer1', role: 'status' },
+    el('p', { class: 'big' }, 'Rotor about ' + fx(d.D * M_TO_MM, 0) + ' mm × ' + fx(d.L * M_TO_MM, 0) + ' mm (diameter × length) for ' + hp + ' hp' + (r.op ? ', running at ' + fx(r.op.n, 0) + ' rpm.' : '.')),
+    el('div', { class: 'eq' }, mt('D² L = P_{a} / (π² B_{av} (ac) n/60)')),
+    el('p', { class: 'note' }, 'More output needs a bigger rotor. How the size is found: ',
+      el('button', { type: 'button', class: 'linkish', onclick: () => togglePage('tut', true) }, 'open the Tutorial'), '.'));
   return [
-    radios('hp', 'Motor size (shaft output)', hps, hp, h => { state.trial = startingPoint(h); setTrial({}); }),
-    radios('vt', 'Terminal voltage V_T', vt, d.V_T, () => {}),
-    el('p', { class: 'note' }, mt('Offered: ' + RATINGS_HP[0] + ' to ' + RATINGS_HP[RATINGS_HP.length - 1] + ' hp at ' + fx(d.V_T, 0) + ' V; base speed ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm. ' +
-      RATING_HP_LIST.filter(h => !RATINGS_HP.includes(h)).join(' and ') + ' hp are named but not offered: no ' + fx(d.V_T, 0) + ' V catalog current was found (data gap). ' +
-      'A rating loads its starting design: the ' + REFERENCE_HP + ' hp reference motor scaled to the rating (every size × k, where k³ is the D²L the textbook output equation gives for the rating against ' + REFERENCE_HP + ' hp, with the gap flux density rising with output) and tuned with this model. Every later decision starts from it and its ranges scale with it (data page).')),
-    changing && state.locked.size > 1 ? statusBox('warn', 'Locking a new rating replaces your design with its starting design and unlocks the other decisions. Undo last lock brings your design back.') : null,
-    el('div', { class: 'step' }, el('h3', null, 'Targets'),
+    el('div', { class: 'step' }, el('h3', null, '1 · Choose'),
+      radios('hp', 'Motor size (shaft output)', hps, hp, h => { state.trial = startingPoint(h); setTrial({}); }),
+      radios('vt', 'Terminal voltage V_T', vt, d.V_T, () => {})),
+    el('div', { class: 'step' }, el('h3', null, '2 · The answer'), answer),
+    el('div', { class: 'step' }, el('h3', null, '3 · Lock'),
+      changing && state.locked.size > 1 ? statusBox('warn', 'Locking a new rating replaces your design with its starting design and unlocks the other decisions. Undo last lock brings your design back.') : null,
+      red ? statusBox('fail', redMessage(r.chk.checks.filter(c => c.status === 'fail'))) : null,
+      el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', disabled: red, 'aria-describedby': red ? 'lockWhy1' : null, onclick: lockDecision }, 'Lock and go on'),
+        el('button', { type: 'button', disabled: !state.history.length, onclick: undoLock }, 'Undo last lock')),
+      red ? el('p', { class: 'note', id: 'lockWhy1' }, 'Lock is off while the design has a red check. Fix it in the decision named above.') : null),
+    el('details', { class: 'step fold' }, el('summary', null, 'Targets, the catalog motor and the output equation with values'),
+      el('p', { class: 'note' }, mt('Offered: ' + RATINGS_HP[0] + ' to ' + RATINGS_HP[RATINGS_HP.length - 1] + ' hp at ' + fx(d.V_T, 0) + ' V; base speed ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm. ' +
+        RATING_HP_LIST.filter(h => !RATINGS_HP.includes(h)).join(' and ') + ' hp are named but not offered: no ' + fx(d.V_T, 0) + ' V catalog current was found (data gap). ' +
+        'A rating loads its starting design: the ' + REFERENCE_HP + ' hp reference motor scaled to the rating (every size × k, where k³ is the D²L the textbook output equation gives for the rating against ' + REFERENCE_HP + ' hp, with the gap flux density rising with output) and tuned with this model. Every later decision starts from it and its ranges scale with it (data page).')),
+      el('h4', null, 'Targets'),
       kvList([['Rated output', hp + ' hp = ' + fx(d.P_rated_W, 0) + ' W'],
         ['Rated torque at ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm', fx(T_rated, DP_SHOWN.torque) + ' N·m'],
         ['Armature current I_{A}, this design', r.op ? fx(r.op.I_A, DP_SHOWN.current) + ' A (line current ' + fx(r.op.I_L, DP_SHOWN.current) + ' A)' : 'does not run'],
         ['Catalog motor, ' + hp + ' hp ' + fx(d.V_T, 0) + ' V (Baldor ' + cat.cat + ')', 'I_{A} ' + fx(cat.I_A, 1) + ' A; frame ' + cat.frame + ' (shaft height ' + fx(cat.frameHeight_in, 2) + ' in); shaft ' + cat.shaft_in + ' in; bearings ' + cat.bearings],
         hp === REFERENCE_HP ? ['Catalog line currents in the brief', CATALOG_I_L.map(c => c.who + ' ' + fx(c.amps, 1) + ' A').join(', ')] : null,
         ['Rotor size D²L, this design', fx(D2L * D2L_SCALE, DP_SHOWN.D2L) + ' ×10⁻³ m³']].filter(Boolean)),
-      el('p', { class: 'note' }, 'The catalog motor has commutating poles and is rated on rectified (NEMA Type C) supply; this tool models a motor without them on smooth DC. Compare with it; it is not a target (research rev1).')),
-    r.op ? el('div', { class: 'step' }, el('h3', null, 'Output equation'),
-      el('p', null, 'Rotor volume ties the air-gap flux density and the electric loading to the power converted.'),
-      el('div', { class: 'eq' }, mt('P_{a} = π² B_{av} (ac) D² L n/60 = π² × ' + fx(r.chk.extra.Bav, DP_SHOWN.B) + ' T × ' + fx(r.chk.extra.ac, 0) + ' A/m × ' + fx(D2L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³ × ' +
-        fx(r.op.n, 0) + '/60 = ' + fx(Math.PI * Math.PI * r.chk.extra.Bav * r.chk.extra.ac * D2L * r.op.n / SECONDS_PER_MINUTE, 0) + ' W')),
-      el('div', { class: 'eq' }, mt('E_{A} I_{A} = ' + fx(r.op.E_A, 1) + ' V × ' + fx(r.op.I_A, DP_SHOWN.current) + ' A = ' + fx(r.op.E_A * r.op.I_A, 0) + ' W'))) : null,
-    red ? statusBox('fail', redMessage(r.chk.checks.filter(c => c.status === 'fail'))) : null,
-    el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', disabled: red, 'aria-describedby': red ? 'lockWhy1' : null, onclick: lockDecision }, 'Lock and go on'),
-      el('button', { type: 'button', disabled: !state.history.length, onclick: undoLock }, 'Undo last lock')),
-    red ? el('p', { class: 'note', id: 'lockWhy1' }, 'Lock is off while the design has a red check. Fix it in the decision named above.') : null
+      el('p', { class: 'note' }, 'The catalog motor has commutating poles and is rated on rectified (NEMA Type C) supply; this tool models a motor without them on smooth DC. Compare with it; it is not a target (research rev1).'),
+      r.op ? [el('h4', null, 'Output equation with this design\u2019s values'),
+        el('div', { class: 'eq' }, mt('P_{a} = π² B_{av} (ac) D² L n/60 = π² × ' + fx(r.chk.extra.Bav, DP_SHOWN.B) + ' T × ' + fx(r.chk.extra.ac, 0) + ' A/m × ' + fx(D2L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³ × ' +
+          fx(r.op.n, 0) + '/60 = ' + fx(Math.PI * Math.PI * r.chk.extra.Bav * r.chk.extra.ac * D2L * r.op.n / SECONDS_PER_MINUTE, 0) + ' W')),
+        el('div', { class: 'eq' }, mt('E_{A} I_{A} = ' + fx(r.op.E_A, 1) + ' V × ' + fx(r.op.I_A, DP_SHOWN.current) + ' A = ' + fx(r.op.E_A * r.op.I_A, 0) + ' W'))] : null)
   ];
 }
 
@@ -799,7 +798,7 @@ function renderResults() {
     el('div', { class: 'lbl' }, mt(lbl)),
     el('div', { class: 'val' }, op ? f(op, r) + ' ' + unit : '—'),
     el('div', { class: 'ref' }, refWord + ' ' + (ro ? f(ro, ref) + ' ' + unit : '—')));
-  const title = state.phase === 'shown' && trialChanged() ? 'Results at ' + r.ch.hp + ' hp: your trial (not locked)' : 'Results at ' + r.ch.hp + ' hp: your locked design';
+  const title = trialChanged() ? 'Results at ' + r.ch.hp + ' hp: your trial (not locked)' : 'Results at ' + r.ch.hp + ' hp: your locked design';
   const flags = op ? op.flags : [];
   fill(document.getElementById('results'), el('h2', null, title),
     op ? null : el('p', { class: 'status fail' }, 'This design does not run at ' + r.ch.hp + ' hp: ' + (r.err || 'not solved') + '.'),
@@ -961,6 +960,8 @@ function sectionSvg(r, wpx, opts) {
     const pg = sv('g', { transform: 'rotate(' + DEG_PER_TURN * p / d.P + ')' });
     pg.append(sv('rect', Object.assign({ x: -wp, y: -Rfi, width: 2 * wp, height: Rfi - base, fill: col(m && m.B_p, COLOR.pole) }, outline('pole'), pick('pole'))));
     pg.append(sv('path', Object.assign({ d: sectorPath(r1, r2 + FIG.slotRowsGap, -half, half), fill: col(m && m.B_p, COLOR.pole) }, outline('pole'), pick('pole'))));
+    const rg = (Ra + r1) / 2, [gx0, gy0] = pt(rg, -half), [gx1, gy1] = pt(rg, half);        // air gap under the pole face, marked at least GAP_MARK_PX wide
+    pg.append(sv('path', Object.assign({ d: 'M' + gx0 + ' ' + gy0 + ' A' + rg + ' ' + rg + ' 0 0 1 ' + gx1 + ' ' + gy1, fill: 'none', stroke: COLOR.gap, 'stroke-width': Math.max(d.g * k * s, GAP_MARK_PX) }, nss, pick('gap'))));
     g.append(pg);
   }
   g.append(sv('path', Object.assign({ d: 'M' + Ro + ' 0 A' + Ro + ' ' + Ro + ' 0 1 1 ' + (-Ro) + ' 0 A' + Ro + ' ' + Ro + ' 0 1 1 ' + Ro + ' 0 Z M' + Rfi + ' 0 A' + Rfi + ' ' + Rfi + ' 0 1 0 ' + (-Rfi) + ' 0 A' + Rfi + ' ' + Rfi + ' 0 1 0 ' + Rfi + ' 0 Z',
@@ -989,31 +990,66 @@ function sectionSvg(r, wpx, opts) {
   return svg;
 }
 
-const FIT_IDS = ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm']; // checks the fit band lists
+const FIT_IDS = ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm']; // the fit checks
+const FIT_NEAR_M = 0.002;               // m: a fit check with less clearance than this (2 mm) is listed as close to its limit (placeholder, v0.8.0)
+const FIT_NAMES = Object.freeze({        // short words for the fit verdict, by check
+  coilFit: 'the field coil hits the frame bore', coilNeighbour: 'neighbouring field coils touch', coilAxial: 'the field coil is longer than the frame',
+  coreDepth: 'no core is left under the slots', shaftBore: 'the shaft is wider than the core bore', bearingShoulder: 'the bearing bore leaves no shoulder on the shaft',
+  bearingSpanFit: 'the bearings hit the end windings or commutator', brushOnComm: 'the brush is longer than the commutator'
+});
+const FIT_CLOSE_NAMES = Object.freeze({  // words for the clearance of a fit check that passes but is close
+  coilFit: 'field coil to frame bore', coilNeighbour: 'between neighbouring field coils', coilAxial: 'field coil to frame ends (both together)', bearingSpanFit: 'bearings to end windings and commutator'
+});
 
-/** Fit band at the top of the page (Doug, 17 Dec 2026: "Move the design fit drawing to the top"): half section and the fit checks of the design on screen. */
-function renderFitBand() {
-  const box = document.getElementById('fitband');
-  const r = shown();
-  const fits = r.chk.checks.filter(c => FIT_IDS.includes(c.id));
-  const bad = fits.filter(c => c.status === 'fail');
-  const fr = frameSize(r.d, r.gm);
-  const sum = el('summary', null, 'Does my design fit? ', el('span', { class: bad.length ? 'warnw' : 'okw' }, bad.length ? 'No: ' + bad.length + ' fit check' + (bad.length > 1 ? 's' : '') + ' fail' : 'Yes, every part fits'),
-    ' · ' + (state.phase === 'shown' && trialChanged() ? 'your trial' : 'the locked design'));
-  const list = el('ul', null, fits.map(c => el('li', null, light(c.status === 'fail' ? 'fail' : 'ok'), ' ', mt(c.label + ': ' + c.value + (c.limit ? ' (' + c.limit + ')' : '')))),
-    el('li', null, mt('Core L = ' + mmIn(r.d.L, 0) + ', frame ' + mmIn(r.d.L_fr, 0) + ', bearing span ' + mmIn(r.d.bearingSpan, 0) + ', shaft ' + mmIn(r.d.L_shaft, 0) + '.')),
-    el('li', null, 'Frame size (provisional, not judged): ' + (fr.frame ? fr.frame.name : 'none of the listed frames') + '.'));
-  const more = el('p', null, el('button', { type: 'button', onclick: () => { MachineViews.show('fit'); state.view = 'machine'; renderView(); } }, 'Full section with every dimension'));
-  const open = box.querySelector('details') ? box.querySelector('details').open : true;
-  fill(box, el('details', { open: open || null }, sum, el('div', { class: 'fitgrid' }, MachineViews.fitCanvas(r),
-    el('div', { class: 'fitlist' }, list, el('div', null, el('p', { class: 'note' }, 'Upper half of the longitudinal section, drawn to scale (the machine is symmetric about its axis). End windings, commutator position, brush and bearings are schematic.'), more)))));
+/** Clearance (m) left by the fit checks that have a physical gap: used to list those close to their limit. */
+function fitClearance(r) {
+  const d = r.d, f = r.chk.fit;
+  return { coilFit: f.spare, coilNeighbour: f.neighbourLimit - f.x, coilAxial: d.L_fr - f.axialLength, bearingSpanFit: d.bearingSpan - shaftLayout(d).spanNeeded };
 }
 
-/** Machine views tab: the design on screen and, while a changed trial is shown, the locked design for before-and-after. */
+/** Fit checks of a result: all of them, the failing ones, and the passing ones with less than FIT_NEAR_M clearance (with that clearance). */
+function fitSplit(r) {
+  const all = r.chk.checks.filter(c => FIT_IDS.includes(c.id));
+  const gap = fitClearance(r);
+  const fail = all.filter(c => c.status === 'fail');
+  const near = all.filter(c => c.status !== 'fail' && Number.isFinite(gap[c.id]) && gap[c.id] < FIT_NEAR_M).map(c => ({ c, gap: gap[c.id] }));
+  return { all, fail, near };
+}
+
+/** One-line fit verdict at the top of the drawings (v0.8.0: replaces the fit band; the section and every check are in Machine views › Fit and size). */
+function renderFitLine() {
+  const r = shown(), f = fitSplit(r);
+  const who = trialChanged() ? 'your change' : 'your locked design';
+  const st = f.fail.length ? 'fail' : 'ok';                                  // close is information, not a check result: it stays green
+  const msg = f.fail.length ? 'Does not fit: ' + f.fail.map(c => FIT_NAMES[c.id] + ' (decision ' + c.decision + ')').join('; ') + '.'
+    : f.near.length ? 'Fits. Close to a limit: ' + f.near.map(x => FIT_CLOSE_NAMES[x.c.id] + ' ' + mmIn(x.gap, 1)).join('; ') + '.'
+      : 'Fits: every part clears.';
+  fill(document.getElementById('fitline'), el('div', { class: 'status ' + st }, light(st), el('span', null, el('strong', null, 'Fit (' + who + '): '), msg, ' '),
+    el('button', { type: 'button', class: 'linkish', id: 'fitSee', onclick: () => { MachineViews.show('fit'); state.view = 'machine'; renderView(); document.getElementById('views').scrollIntoView({ block: 'start' }); } }, 'See the fit drawing')));
+}
+
+/** Fit checks for the Fit and size view: the failing and close ones listed, every one in a fold. */
+function fitChecksBlock(r) {
+  const f = fitSplit(r), fr = frameSize(r.d, r.gm);
+  const line = c => el('li', null, light(c.status === 'fail' ? 'fail' : 'ok'), ' ', mt(c.label + ': ' + c.value + (c.limit ? ' (' + c.limit + ')' : '')));
+  const short = f.fail.length || f.near.length
+    ? el('ul', { class: 'checklist' }, f.fail.map(line), f.near.map(x => el('li', null, light('ok'), ' ', mt(x.c.label + ': passes, but only ' + mmIn(x.gap, 1) + ' clearance'))))
+    : el('p', { class: 'okline' }, light('ok'), ' Every fit check passes with at least ' + mmIn(FIT_NEAR_M, 0) + ' to spare.');
+  return el('div', { class: 'fitchecks' }, short,
+    el('details', { class: 'fold' }, el('summary', null, 'More: every fit check, the lengths and the frame size'),
+      el('ul', { class: 'checklist' }, f.all.map(line),
+        el('li', null, mt('Core L = ' + mmIn(r.d.L, 0) + ', frame ' + mmIn(r.d.L_fr, 0) + ', bearing span ' + mmIn(r.d.bearingSpan, 0) + ', shaft ' + mmIn(r.d.L_shaft, 0) + '.')),
+        el('li', null, 'Frame size (provisional, not judged): ' + (fr.frame ? fr.frame.name : 'none of the listed frames') + '.')),
+      el('p', { class: 'note' }, 'Close means less than ' + mmIn(FIT_NEAR_M, 0) + ' clearance (a placeholder); the shaft, bearing-bore and core-depth checks are pass or fail only.')));
+}
+
+/** Machine views tab: the design on screen and, while the trial differs from it, the locked design for before-and-after. */
 function viewMachine(r) {
-  const before = state.phase === 'shown' && trialChanged() ? evaluate(state.committed) : null;
-  return MachineViews.mount(r, before);
+  const before = trialChanged() ? evaluate(state.committed) : null;
+  return MachineViews.mount(r, before, fitChecksBlock);
 }
+
+const SECTION_PART_COLOR = Object.freeze({ frame: 'frame', pole: 'pole', coil: 'copper', gap: 'gap', teeth: 'armature', core: 'armature', shaft: 'shaft' }); // part button → PART_COLOR key
 
 /** Cross-section view with part buttons and readout. */
 function viewSection(r) {
@@ -1023,7 +1059,7 @@ function viewSection(r) {
   const bad = !(r.chk.fit.spare >= 0) || !r.chk.fit.neighboursClear;
   const legend = el('div', { class: 'legend' }, el('strong', null, 'Click a part'),
     parts.map(p => el('button', { type: 'button', id: 'part-' + p, 'aria-pressed': String(sel === p), onclick: () => { state.selPart = p; renderView(); } },
-      el('span', { class: 'sw ' + p, 'aria-hidden': 'true' }), info[p].name)),
+      partSwatch(SECTION_PART_COLOR[p]), info[p].name)),
     el('label', null, el('input', { type: 'checkbox', id: 'colorByB', checked: state.colorByB, onchange: e => { state.colorByB = e.target.checked; renderView(); } }), ' Colour by flux density'),
     state.colorByB ? colorScale() : null,
     readout(info[sel]));
@@ -1884,7 +1920,7 @@ function overloadBlock(t) {
 
 // ── TEST CERTIFICATE ─────────────────────────────────────────────────────────────────────────────
 
-/** One-page certificate: nameplate, measured results, score (or the failed gates), homework and predictions. */
+/** One-page certificate: nameplate, measured results, score (or the failed gates), homework and the overload prediction. */
 function renderCertificate() {
   const page = document.getElementById('certPage');
   const back = el('button', { type: 'button', onclick: () => togglePage('cert', false) }, 'Back to the design');
@@ -1926,16 +1962,19 @@ function renderCertificate() {
     certificateLessonPart());
 }
 
-/** Show or hide the data page or the certificate. */
+const PAGE_IDS = Object.freeze({ data: 'dataPage', cert: 'certPage', tut: 'tutPage' }); // full pages shown in place of the design
+
+/** Show or hide the data page, the certificate or the tutorial. */
 function togglePage(which, open) {
   state.dataOpen = open ? which : false;
   document.getElementById('app').hidden = !!open;
   document.getElementById('dataPage').hidden = !(open && which === 'data');
   document.getElementById('certPage').hidden = !(open && which === 'cert');
+  document.getElementById('tutPage').hidden = !(open && which === 'tut');
   if (open) {
-    stopWinding();
-    if (which === 'data') renderDataPage(); else renderCertificate();
-    document.getElementById(which === 'data' ? 'dataPage' : 'certPage').querySelector('button').focus();
+    stopWinding(); MachineViews.stop();
+    ({ data: renderDataPage, cert: renderCertificate, tut: renderTutorial })[which]();
+    document.getElementById(PAGE_IDS[which]).querySelector('button').focus();
   } else { render(); }
 }
 
@@ -1949,10 +1988,66 @@ function openCertificate() {
 }
 // ── END TEST CERTIFICATE ─────────────────────────────────────────────────────────────────────────
 
+// ── TUTORIAL ─────────────────────────────────────────────────────────────────────────────────────
+// The method in the order the course teaches it (v0.8.0, Doug 20 Dec 2026: "We might need a tutorial page"): rating, output
+// equation, Rule S, then how each decision feeds the next, and test. Live values are those of the design on screen.
+
+/** One step of the decision chain: decision numbers, what they set, and what that feeds. */
+const TUT_CHAIN = Object.freeze([
+  [[DEC.RATING], 'the power P and the rated torque T = P/ω', 'the rotor volume D²L (output equation)'],
+  [[DEC.POLES_GAP, DEC.ROTOR], 'the rotor size and the gap the field must drive flux across', 'the flux per pole Φ and the room for slots'],
+  [[DEC.SLOTS, DEC.LAYERS, DEC.LAP_WAVE, DEC.PLEX, DEC.TURNS], 'the conductors Z and the parallel paths a', 'the speed, through E_{A} = P Z Φ n / (60 a)'],
+  [[DEC.ARM_WIRE], 'the armature resistance R_{A} and the slot fill', 'the copper loss, efficiency and armature temperature'],
+  [[DEC.BRUSHES], 'the commutator and the brush that shorts each coil', 'the commutation voltage e_{r} (sparking)'],
+  [[DEC.FIELD, DEC.FRAME], 'the field ampere-turns and the iron path they drive', 'the flux Φ, so the speed again; the field loss; the coil fit'],
+  [[DEC.SHAFT, DEC.HOUSING], 'the shaft, bearings and pole bolts', 'the mechanical fit, deflection and stresses']
+]);
+
+/** The tutorial page: how the motor is designed, with this design's numbers. */
+function renderTutorial() {
+  const page = document.getElementById('tutPage');
+  const r = shown(), d = r.d, hp = r.ch.hp;
+  const P_cat = REFERENCE_DESIGN.V_T * catalogRating({ P_rated_W: hp * W_PER_HP }).I_A, Bg = ruleSGapDensity(P_cat), k = ratingScale(hp);
+  const D2L = d.D * d.D * d.L, T_rated = d.P_rated_W / (RATED_SPEED_TARGET_RPM * RPM_TO_RAD_S);
+  const decWords = nos => nos.map(n => n + ' ' + decision(n).title.toLowerCase()).join(', ');
+  fill(page,
+    el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: () => togglePage('tut', false) }, 'Back to the design')),
+    el('h2', null, 'Tutorial: how a DC shunt motor is designed'),
+    el('p', null, 'The design runs from the outside requirement inward: the rating fixes the power, the power fixes the rotor size, the rotor is filled with a winding that gives the speed, the field supplies the flux, and the parts must fit and hold together. Then the motor is tested. Numbers below are for your design on screen (' + hp + ' hp).'),
+    el('h3', null, '1. The rating sets the targets (decision 1)'),
+    el('div', { class: 'eq' }, mt('P = ' + hp + ' hp × ' + fx(W_PER_HP, 0) + ' W/hp = ' + fx(d.P_rated_W, 0) + ' W;   T = P / ω = ' + fx(d.P_rated_W, 0) + ' W / (' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm × 2π/60) = ' + fx(T_rated, DP_SHOWN.torque) + ' N·m')),
+    el('p', null, mt('The motor runs at ' + fx(REFERENCE_DESIGN.V_T, 0) + ' V and should turn at ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm at full load. The armature current follows from the power: E_{A} I_{A} is the power converted.')),
+    el('h3', null, '2. The output equation sizes the rotor'),
+    el('p', null, mt('The power converted in the armature is the product of two loadings and the rotor volume. B_{av} is the average flux density in the air gap (the magnetic loading); ac is the number of ampere-conductors per metre round the armature (the electric loading). Both are limited: B_{av} by saturation of the teeth, ac by heating.')),
+    el('div', { class: 'eq' }, mt('P_{a} = π² B_{av} (ac) D² L n/60   so   D² L = P_{a} / (π² B_{av} (ac) n/60)')),
+    r.op ? el('div', { class: 'eq small' }, mt('Your design: π² × ' + fx(r.chk.extra.Bav, DP_SHOWN.B) + ' T × ' + fx(r.chk.extra.ac, 0) + ' A/m × ' + fx(D2L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³ × ' + fx(r.op.n, 0) + '/60 = ' +
+      fx(Math.PI * Math.PI * r.chk.extra.Bav * r.chk.extra.ac * D2L * r.op.n / SECONDS_PER_MINUTE, 0) + ' W, against E_{A} I_{A} = ' + fx(r.op.E_A * r.op.I_A, 0) + ' W')) : el('p', { class: 'note' }, 'Your design does not run at ' + hp + ' hp, so its values are not shown.'),
+    el('p', null, mt('Choose the loadings and the speed, and D²L follows. Then split it into D and L (decision 3): a larger D gives a faster rotor surface (the gate is ' + LIMITS.rotorSpeedMax + ' m/s at the ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed test); a longer L gives a longer, narrower machine.')),
+    el('h3', null, '3. Rule S: the gap flux density rises with output'),
+    el('p', null, mt('Larger machines are run at a higher gap flux density. With the speed and the electric loading held, the rotor volume of another rating scales from the ' + REFERENCE_HP + ' hp reference motor as')),
+    el('div', { class: 'eq' }, mt('k³ = D²L / D²L_{' + REFERENCE_HP + '} = [P / P_{' + REFERENCE_HP + '}] × [B_{g,' + REFERENCE_HP + '} / B_{g}]')),
+    el('p', null, mt('Every length of the starting design is the reference length × k. For ' + hp + ' hp: P = ' + fx(P_cat, 0) + ' W (' + fx(REFERENCE_DESIGN.V_T, 0) + ' V × the catalog armature current), B_{g} = ' + fx(Bg, DP_SHOWN.factor) + ' T, k = ' + fx(k, DP_SHOWN.factor) + '. The B_{g} table: ' +
+      RULE_S_BG_LINES.map(x => fx(x[0] / W_PER_KW, 0) + ' kW ' + fx(ruleSGapDensity(x[0]), DP_SHOWN.factor) + ' T').join(', ') + ' (sources on the data page).')),
+    el('h3', null, '4. The winding gives the speed'),
+    el('div', { class: 'eq' }, mt('E_{A} = V_{T} − I_{A} R_{A} − V_{BD},   n = 60 a E_{A} / (P Z Φ)')),
+    el('p', null, mt('With E_{A} nearly fixed by the supply, the speed falls as the conductors Z or the flux Φ rise, and rises with the parallel paths a. Slots, layers, lap or wave, plex and turns per coil (decisions 4 to 8) set Z and a; the wire gauge (decision 9) sets R_{A}.')),
+    el('h3', null, '5. The field supplies the flux'),
+    el('div', { class: 'eq' }, mt('N_{F} I_{F} = V_{T} A_{fw} / (ρ P L_{f})')),
+    el('p', null, mt('The field ampere-turns drive the flux round the magnetic circuit: gap, teeth, armature core, pole and frame, each read from its B–H curve. The field wire area sets the ampere-turns; more turns mainly cut the field loss. Under load, armature reaction takes some flux away (see Lessons).')),
+    el('h3', null, '6. Commutation, fit and mechanics'),
+    el('p', null, mt('The coil being commutated must reverse its current while the brush shorts it; keep e_{r} at or below about ' + fx(LIMITS.e_r_max, 1) + ' V and the volts per bar at or below ' + LIMITS.voltsPerBarMax + ' V. Then every part must fit (field coils in the frame, shaft through the core, bearings clear of the commutator) and the shaft and bolts must carry their loads.')),
+    el('h3', null, 'How each decision feeds the next'),
+    el('ol', { class: 'chain' }, TUT_CHAIN.map(([nos, sets, feeds]) => el('li', null, mt('Decision' + (nos.length > 1 ? 's ' : ' ') + decWords(nos) + ': set ' + sets + ', which sets ' + feeds + '.')))),
+    el('h3', null, '7. Test, then the homework'),
+    el('p', null, 'When every decision is locked, run the tests (Tests and score): resistance, no load, rated load, heat run, overspeed and overload. The trial score needs every gate to pass. The homework opens after the tests; hand it in on the test certificate.'),
+    el('p', { class: 'note' }, 'Model: first-order magnetic-circuit design equations, steady state; not a field solution. The data page lists every placeholder and source.'));
+}
+// ── END TUTORIAL ─────────────────────────────────────────────────────────────────────────────────
+
 // ── LESSON LAYER: WHAT THIS CHANGES ──────────────────────────────────────────────────────────────
 // Notes drawn from the brief's decision table, winding, shunt-field and one-change sections (approved with Phase 4, Doug 16 Dec 2026).
 const WHAT_CHANGES = {
-  [DEC.RATING]: ['Sets every later target: the rated torque T = P/ω and the current the design must carry.', 'A new rating loads its starting design and scales the choice ranges; the results panel changes when you lock it.'],
+  [DEC.RATING]: ['Sets every later target: the rated torque T = P/ω and the current the design must carry.', 'A new rating loads its starting design and scales the choice ranges; the results and drawings show it at once, and locking it keeps it.'],
   [DEC.POLES_GAP]: ['A bigger air gap takes more of the field ampere-turns, so there is less flux and the speed rises.', 'A smaller gap saves field copper but is harder to build, and the gain is limited: the teeth saturate.'],
   [DEC.ROTOR]: ['D²L sets how much torque the rotor can make (output equation).', 'A longer core gives more flux, less speed and more torque. A larger diameter raises the rotor surface speed.'],
   [DEC.SLOTS]: ['More slots run smoother but leave thinner teeth.', 'Wider slots hold more copper but choke the flux in the teeth (B_t rises), so the speed rises.'],
@@ -1972,39 +2067,24 @@ const WHAT_CHANGES = {
   [DEC.HOUSING]: ['The pole bolts carry the magnetic pull on each pole and its weight: more or larger bolts lower the stress in each.', 'Overview level: bolt stress shown, not graded. The enclosure stays drip-proof (locked). The frame size is shown against the AC T-frame table (provisional, not judged).']
 };
 
-/** "What this changes" box for a decision. */
+/** "What this changes" notes for a decision, folded (v0.8.0: everything beyond the choice and its result is one click away). */
 function whatChanges(no) {
   const notes = WHAT_CHANGES[no] || [];
-  return notes.length ? el('div', { class: 'whatchanges' }, el('h3', null, 'What this changes'), el('ul', null, notes.map(s => el('li', null, mt(s))))) : null;
+  return notes.length ? el('details', { class: 'whatchanges fold' }, el('summary', null, 'What this decision changes'), el('ul', null, notes.map(s => el('li', null, mt(s))))) : null;
 }
 // ── END LESSON LAYER: WHAT THIS CHANGES ──────────────────────────────────────────────────────────
 
-// ── LESSON LAYER: PREDICTION LOG ─────────────────────────────────────────────────────────────────
-const CHOICE_LABEL = { hp: 'rating (hp)', P: 'poles P', g_mm: 'gap g (mm)', D_mm: 'D (mm)', L_mm: 'L (mm)', w_s_mm: 'w_s (mm)', d_s_mm: 'd_s (mm)', u: 'u', N_layer: 'layers', S: 'S', windingType: 'winding', plex: 'plex m', T_c: 'T_c', armAWG: 'armature AWG', N_F: 'N_F', fieldAWG: 'field AWG', d_shaft_mm: 'shaft Ø (mm)', d_b_mm: 'bearing bore (mm)', span_mm: 'bearing span (mm)', overhang_mm: 'belt overhang (mm)', boltsPerPole: 'bolts per pole', boltSize: 'bolt size',
-  D_comm_mm: 'commutator Ø (mm)', L_comm_mm: 'commutator length (mm)', t_brush_mm: 'brush thickness (mm)', w_brush_mm: 'brush length (mm)', t_y_mm: 'frame t_y (mm)', frameSteel: 'frame material' };
-const NO_CHANGE = 'no change';
-const MOVE_WORD = { up: 'up', down: 'down', same: 'about the same', cannot: 'did not run at 5 hp' };
-const predLog = [];          // decision predictions: {no, change, predicted, actual}, the last LOG_MAX kept
+// ── LESSON LAYER: OVERLOAD PREDICTION LOG ────────────────────────────────────────────────────────
+// v0.8.0: the decision predictions are gone (Doug, 20 Dec 2026, "Remove the prediction"); the Stage 4 overload prediction stays (flagged for a ruling).
 const overloadLog = [];      // overload predictions: {predicted, actual, at, key}, the last LOG_MAX kept
-const logDropped = { pred: false, overload: false };
-
-/** Words for the difference between two choice sets, e.g. "T_c 3 → 2". */
-function describeChange(from, to) {
-  const parts = Object.keys(CHOICE_LABEL).filter(k => from[k] !== to[k]).map(k => CHOICE_LABEL[k] + ' ' + from[k] + ' → ' + to[k]);
-  return parts.length ? parts.join(', ') : NO_CHANGE;
-}
-
-/** Add a decision prediction to the log. */
-function logPrediction(no, predicted) {
-  if (pushCapped(predLog, { no, change: describeChange(state.committed, state.trial), predicted, actual: movement(evaluate(state.committed), evaluate(state.trial)) })) logDropped.pred = true;
-}
+const logDropped = { overload: false };
 
 /** Add an overload prediction to the log. */
 function logOverload(predicted, t) {
   const first = t.stage4.overload.fails[0];
   if (pushCapped(overloadLog, { predicted, actual: first ? first.part : 'none', at: t.stage4.overload.failedAt, key: JSON.stringify(t.ch) })) logDropped.overload = true;
 }
-// ── END LESSON LAYER: PREDICTION LOG ─────────────────────────────────────────────────────────────
+// ── END LESSON LAYER: OVERLOAD PREDICTION LOG ────────────────────────────────────────────────────
 
 // ── LESSON LAYER: LESSONS VIEW ───────────────────────────────────────────────────────────────────
 const LESSON = Object.freeze({        // changes tried in the lesson table (m, turns, AWG)
@@ -2060,11 +2140,11 @@ function startLessons() {
   });
 }
 
-/** Try a one-change row in its Guided decision: the student predicts first. */
+/** Try a one-change row in its Guided decision: the change is applied and its result shows at once. */
 function tryLesson(t) {
   state.current = t.no;
   state.trial = Object.assign({}, state.committed, t.ch);
-  state.phase = 'ask'; state.prediction = null;
+  resetWinding();
   render();
   document.getElementById('decision').focus();
 }
@@ -2079,7 +2159,7 @@ function viewLessons(r) {
   const PR = LESSON_REF_PRINTED;
   return el('div', { class: 'lessons' },
     el('h3', null, 'Change one thing'),
-    el('p', null, 'Each row changes one input of the ' + REFERENCE_HP + ' hp reference motor and reloads it to ' + REFERENCE_HP + ' hp. "This model" is calculated now; "printed" is the value in the design reference. Rows you can change at the Guided level have a Try button: it takes you to that decision, sets the change, and asks you to predict first.'),
+    el('p', null, 'Each row changes one input of the ' + REFERENCE_HP + ' hp reference motor and reloads it to ' + REFERENCE_HP + ' hp. "This model" is calculated now; "printed" is the value in the design reference. Rows you can change at the Guided level have a Try button: it takes you to that decision and sets the change, and the result shows at once.'),
     el('table', null, headRow(['Change', 'Speed (rpm)', 'Efficiency (%)', 'B_t (T)', 'Lesson', '']),
       el('tbody', null, el('tr', null, el('td', null, 'Reference'), el('td', { class: 'n' }, fx(PR.n, 0)), el('td', { class: 'n' }, fx(PR.eta, 1)), el('td', { class: 'n' }, fx(PR.B_t, DP.T)), el('td', null, 'Starting point'), el('td', null, '')),
         LESSON_ROWS.map(([label, , nPr, etaPr, btPr, text, tryIt], i) => {
@@ -2111,7 +2191,8 @@ function viewLessons(r) {
 // ── END LESSON LAYER: LESSONS VIEW ───────────────────────────────────────────────────────────────
 
 // ── LESSON LAYER: HOMEWORK ───────────────────────────────────────────────────────────────────────
-// First homework, Guided level, drawn from the brief (Guided level, prediction flow, Stage 4, lessons). Wording approved by Doug, 16 Dec 2026.
+// First homework, Guided level, drawn from the brief (Guided level, Stage 4, lessons). Wording approved by Doug, 16 Dec 2026; v0.8.0: opens after the design is
+// locked and tested, and the decision-prediction task is gone with the prediction step (Doug, 20 Dec 2026).
 const HW_MIN_CHANGED = 2;            // open decisions locked at a value different from the rating's starting point
 const HW_TEXT_MAX = 1500;            // characters per written answer
 const HW_NAME_MAX = 80;              // characters for the name or team
@@ -2124,41 +2205,56 @@ const hw = { name: '', answers: { q1: '', q2: '', q3: '' } };
 const DECISION_KEYS = { [DEC.POLES_GAP]: ['P', 'g_mm'], [DEC.ROTOR]: ['D_mm', 'L_mm'], [DEC.SLOTS]: ['S', 'w_s_mm', 'd_s_mm'], [DEC.LAYERS]: ['N_layer', 'u'], [DEC.LAP_WAVE]: ['windingType'], [DEC.PLEX]: ['plex'], [DEC.TURNS]: ['T_c'], [DEC.ARM_WIRE]: ['armAWG'], [DEC.BRUSHES]: ['D_comm_mm', 'L_comm_mm', 't_brush_mm', 'w_brush_mm'], [DEC.FIELD]: ['N_F', 'fieldAWG'], [DEC.FRAME]: ['t_y_mm', 'frameSteel'], [DEC.SHAFT]: ['d_shaft_mm', 'd_b_mm', 'span_mm', 'overhang_mm'], [DEC.HOUSING]: ['boltsPerPole', 'boltSize'] }; // choice keys each open decision sets
 const HW_DECISIONS = OPEN_DECISIONS.filter(n => n !== DEC.RATING);   // the open decisions the homework counts
 
+/** Whether the homework is open: every open decision locked and the tests run on the locked design (v0.8.0, Doug 20 Dec 2026: homework at the end). */
+function homeworkGate() {
+  const lockedN = OPEN_DECISIONS.filter(n => state.locked.has(n)).length;
+  const tested = !!(tests.res && !tests.res.error && JSON.stringify(tests.res.ch) === JSON.stringify(state.committed));
+  return { lockedN, allLocked: lockedN === OPEN_DECISIONS.length, tested, open: lockedN === OPEN_DECISIONS.length && tested };
+}
+
 /** Status of each homework task for the locked design. */
 function homeworkStatus() {
   const ch = state.committed;
   const r = evaluate(ch);
-  const key = JSON.stringify(ch);
-  const tested = tests.res && !tests.res.error && JSON.stringify(tests.res.ch) === key;
-  const s = tested ? tests.res.score : null;
+  const gate = homeworkGate();
+  const s = gate.tested ? tests.res.score : null;
   const N = HW_DECISIONS.length;
   const lockedN = HW_DECISIONS.filter(n => state.locked.has(n)).length;
   const changed = HW_DECISIONS.filter(n => state.locked.has(n) && DECISION_KEYS[n].some(k => ch[k] !== startingPoint(ch.hp)[k]));
-  const predicted = HW_DECISIONS.filter(n => predLog.some(p => p.no === n && p.change !== NO_CHANGE)); // only predictions on a real change count (ruling 16 Dec 2026)
-  const overloadDone = tested && overloadLog.some(o => o.key === key);
+  const overloadDone = gate.tested && overloadLog.some(o => o.key === JSON.stringify(ch));
   const answered = HW_QUESTIONS.filter(q => hw.answers[q.id].trim()).length;
   return [
     { id: 'h1', title: 'Lock every open decision', text: 'Decisions ' + HW_DECISIONS.join(', ') + ', each locked (green or amber).', done: lockedN === N, now: 'Locked ' + lockedN + ' of ' + N + '.' },
-    { id: 'h2', title: 'Predict before you look', text: 'Make at least one speed prediction in each open decision before seeing the result. Only a prediction made on a change counts. Predictions are not graded.', done: predicted.length === N,
-      now: 'Predicted in ' + predicted.length + ' of ' + N + (predicted.length ? ' (decisions ' + predicted.join(', ') + ').' : '.') },
-    { id: 'h3', title: 'Make the design your own', text: 'Lock at least ' + HW_MIN_CHANGED + ' open decisions at a value different from the starting design of your rating (the reference motor at ' + REFERENCE_HP + ' hp).', done: changed.length >= HW_MIN_CHANGED,
+    { id: 'h2', title: 'Make the design your own', text: 'Lock at least ' + HW_MIN_CHANGED + ' open decisions at a value different from the starting design of your rating (the reference motor at ' + REFERENCE_HP + ' hp).', done: changed.length >= HW_MIN_CHANGED,
       now: changed.length ? 'Changed: decisions ' + changed.join(', ') + '.' : 'No locked decision differs from the starting design yet.' },
-    { id: 'h4', title: 'Meet the rating and pass every gate', text: 'Run the tests on the locked design: it must reach ' + hpNow() + ' hp with every score gate passed and no red check.', done: !!(s && s.gatesPass && r.op && r.status !== 'fail'),
-      now: !tested ? 'Tests not run on the locked design yet.' : s && s.gatesPass ? 'Gates pass; trial score ' + fx(s.total, 1) + '.' : 'A gate fails: ' + s.gates.filter(g => !g.ok && !g.notJudged).map(g => g.label).join(', ') + '.' },
-    { id: 'h5', title: 'Predict the weakest part', text: 'In Tests and score, predict which part fails first in Stage 4, then see the result.', done: !!overloadDone,
+    { id: 'h3', title: 'Meet the rating and pass every gate', text: 'Run the tests on the locked design: it must reach ' + ch.hp + ' hp with every score gate passed and no red check.', done: !!(s && s.gatesPass && r.op && r.status !== 'fail'),
+      now: !gate.tested ? 'Tests not run on the locked design yet.' : s && s.gatesPass ? 'Gates pass; trial score ' + fx(s.total, 1) + '.' : 'A gate fails: ' + s.gates.filter(g => !g.ok && !g.notJudged).map(g => g.label).join(', ') + '.' },
+    { id: 'h4', title: 'Predict the weakest part', text: 'In Tests and score, predict which part fails first in Stage 4, then see the result.', done: !!overloadDone,
       now: overloadDone ? 'Predicted and run.' : 'Not yet, for the locked design.' },
-    { id: 'h6', title: 'Explain', text: 'Answer the ' + HW_QUESTIONS.length + ' questions below in your own words.', done: answered === HW_QUESTIONS.length, now: answered + ' of ' + HW_QUESTIONS.length + ' answered.' }
+    { id: 'h5', title: 'Explain', text: 'Answer the ' + HW_QUESTIONS.length + ' questions below in your own words.', done: answered === HW_QUESTIONS.length, now: answered + ' of ' + HW_QUESTIONS.length + ' answered.' }
   ];
 }
 
-/** Homework view: tasks with live ticks, written answers and the hand-in route. */
+/** Homework view: closed until the design is locked and tested; then the tasks with live ticks, written answers and the hand-in route. */
 function viewHomework() {
   startReferenceRun();
+  const gate = homeworkGate();
+  const title = el('h3', null, 'First homework: a ' + state.committed.hp + ' hp, ' + fx(REFERENCE_DESIGN.V_T, 0) + ' V shunt motor of your own (Guided)');
+  if (!gate.open) {
+    const stepLi = (done, text, now) => el('li', { class: done ? 'done' : '' }, el('span', { class: 'tick', 'aria-hidden': 'true' }, done ? '✓' : '○'),
+      el('div', null, el('strong', null, text + (done ? ' — done' : '')), el('p', { class: 'note' }, now)));
+    return el('div', { class: 'homework' }, title,
+      el('p', null, 'The homework comes at the end. Design your motor and test it first; the questions open here once both are done.'),
+      el('ol', { class: 'tasks' },
+        stepLi(gate.allLocked, 'Design: lock every open decision', 'Locked ' + gate.lockedN + ' of ' + OPEN_DECISIONS.length + '.'),
+        stepLi(gate.tested, 'Test: run the tests on the locked design', gate.tested ? 'Tests run.' : gate.allLocked ? 'Open Tests and score and run the tests.' : 'Once every decision is locked, run the tests in Tests and score.')),
+      gate.allLocked && !gate.tested ? el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: () => { state.view = 'tests'; renderView(); document.getElementById('tab-tests').focus(); } }, 'Go to Tests and score')) : null,
+      Object.values(hw.answers).some(a => a.trim()) ? el('p', { class: 'note' }, 'Your answers so far are kept while this page is open; they show again when the homework reopens.') : null);
+  }
   const st = homeworkStatus();
   const nameId = 'hwName';
-  return el('div', { class: 'homework' },
-    el('h3', null, 'First homework: a ' + hpNow() + ' hp, ' + fx(REFERENCE_DESIGN.V_T, 0) + ' V shunt motor of your own (Guided)'),
-    el('p', null, 'Start from the reference motor. Work through the open decisions, predict before each result, and hand in the test certificate.'),
+  return el('div', { class: 'homework' }, title,
+    el('p', null, 'Your design is locked and tested. Check the tasks, answer the questions and hand in the test certificate.'),
     el('ol', { class: 'tasks' }, st.map(t => el('li', { class: t.done ? 'done' : '' },
       el('span', { class: 'tick', 'aria-hidden': 'true' }, t.done ? '✓' : '○'),
       el('div', null, el('strong', null, t.title + (t.done ? ' — done' : '')), el('p', null, mt(t.text)), el('p', { class: 'note' }, mt(t.now)))))),
@@ -2169,25 +2265,20 @@ function viewHomework() {
       el('label', { for: 'hw-' + q.id }, mt((i + 1) + '. ' + q.text())),
       el('textarea', { id: 'hw-' + q.id, rows: HW_ROWS, maxlength: HW_TEXT_MAX, oninput: e => { hw.answers[q.id] = e.target.value; },
         onfocus: e => e.target.scrollIntoView({ block: 'nearest' }) }, hw.answers[q.id]))),
-    el('p', { class: 'note warnnote' }, 'Answers are kept only while this page is open; nothing is saved. Print the test certificate (it includes your answers and predictions) before you close the page.'),
+    el('p', { class: 'note warnnote' }, 'Answers are kept only while this page is open; nothing is saved. Print the test certificate (it includes your answers) before you close the page.'),
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: openCertificate }, 'Open the test certificate')));
 }
 
-/** Homework and prediction sections for the certificate. */
+/** Homework and overload-prediction sections for the certificate. */
 function certificateLessonPart() {
   const st = homeworkStatus();
-  const moveRow = p => el('tr', { class: p.predicted === p.actual ? '' : 'warn' }, el('td', null, String(p.no)), el('td', null, mt(p.change)),
-    el('td', null, MOVE_WORD[p.predicted]), el('td', null, MOVE_WORD[p.actual]), el('td', null, p.predicted === p.actual ? 'yes' : 'no'));
   const partWord = id => { const p = OVERLOAD_PARTS.find(x => x.part === id); return p ? p.label : 'nothing failed'; };
   return [
     el('h3', null, 'Homework' + (hw.name.trim() ? ' — ' + hw.name.trim() : '')),
     el('table', { class: 'compact' }, el('tbody', null, st.map(t => el('tr', null, el('td', null, t.done ? '✓ done' : '○ not done'), el('td', null, t.title), el('td', { class: 'note' }, mt(t.now)))))),
     HW_QUESTIONS.map((q, i) => el('div', { class: 'answer' }, el('p', null, el('strong', null, mt((i + 1) + '. ' + q.text()))), el('p', { class: 'answertext' }, hw.answers[q.id].trim() || '(no answer)'))),
-    el('h3', null, 'Predictions (not graded)'),
-    predLog.length ? el('table', { class: 'compact' }, headRow(['Decision', 'Change', 'Predicted speed', 'Speed went', 'Right']), el('tbody', null, predLog.map(moveRow))) : el('p', null, 'No decision predictions made.'),
-    logDropped.pred ? el('p', { class: 'note' }, 'Only the last ' + LOG_MAX + ' decision predictions are listed.') : null,
-    overloadLog.length ? el('table', { class: 'compact' }, headRow(['Overload: predicted first failure', 'Failed first', 'Right']),
-      el('tbody', null, overloadLog.map(o => el('tr', null, el('td', null, partWord(o.predicted)), el('td', null, partWord(o.actual) + (o.at ? ' at ' + o.at + ' %' : '')), el('td', null, o.predicted === o.actual ? 'yes' : 'no'))))) : null,
+    overloadLog.length ? [el('h3', null, 'Overload prediction (not graded)'), el('table', { class: 'compact' }, headRow(['Predicted first failure', 'Failed first', 'Right']),
+      el('tbody', null, overloadLog.map(o => el('tr', null, el('td', null, partWord(o.predicted)), el('td', null, partWord(o.actual) + (o.at ? ' at ' + o.at + ' %' : '')), el('td', null, o.predicted === o.actual ? 'yes' : 'no')))))] : null,
     logDropped.overload ? el('p', { class: 'note' }, 'Only the last ' + LOG_MAX + ' overload predictions are listed.') : null
   ];
 }
@@ -2255,7 +2346,6 @@ function renderDataPage() {
       ['Brush arms', 'one per pole (P)', 'rule assumed in v0.5.0 (lap needs P arms; wave could run with 2)'],
       ['Shaft length', 'bearing span + ' + mmIn(SHAFT_END_ALLOW_M, 0) + ' × k' + ' (the reference motor\u2019s ' + mmIn(REFERENCE_DESIGN.L_shaft, 0) + ' − ' + mmIn(REFERENCE_DESIGN.bearingSpan, 0) + ')', 'rule assumed in v0.7.0, not in the design reference'],
       ['Axial layout for the bearing fit', 'end-winding overhang ' + mmIn(LAYOUT_ASSUMED.endWindingOverhang_m, 0) + ', gap to the commutator ' + mmIn(LAYOUT_ASSUMED.commGap_m, 0) + ', bearing width ' + mmIn(LAYOUT_ASSUMED.bearingWidth_m, 0) + ', bearing shoulder ' + mmIn(LAYOUT_ASSUMED.journalShoulder_m, 0), 'assumed (not in the data); used by the decision 13 fit gates'],
-      ['Prediction "about the same"', 'speed within ±' + fx(PREDICT_SAME_BAND * PER_CENT, 0) + ' %', 'placeholder'],
       ['Score weights and end points', 'as in the brief; reference motor ' + refScoreText(), 'proposals; shown as a trial score'],
       ['Relative material prices per kg', 'laminations and poles ' + MATERIAL_PRICE.laminations + ', frame and shaft ' + MATERIAL_PRICE.frame + ', copper ' + MATERIAL_PRICE.copper, 'placeholders (not market data)'],
       ['Overspeed test', fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % of the rated-load speed for 1 minute', 'starting value'],
@@ -2271,7 +2361,7 @@ function renderDataPage() {
       ['Hot-spot allowance', HOT_SPOT_ADD_C + ' °C added to the calculated rise', 'starting value'],
       ['Wire areas not listed in the source', 'AWG definition: d = ' + fx(AWG_D36_M * M_TO_MM, DP_SHOWN.wire_mm) + ' mm × ' + AWG_RATIO + '^((' + AWG_REF_GAUGE + ' − n)/' + AWG_STEPS + ')', 'ruling 16 Dec 2026'],
       ['Homework answer length', 'up to ' + fx(HW_TEXT_MAX, 0) + ' characters each', 'placeholder'],
-      ['Logs kept on the page', 'the last ' + LOG_MAX + ' predictions of each kind and the last ' + LOG_MAX + ' locks for undo', 'placeholder'],
+      ['Logs kept on the page', 'the last ' + LOG_MAX + ' overload predictions and the last ' + LOG_MAX + ' locks for undo', 'placeholder'],
       ['Armature-reaction lesson', 'field wire AWG ' + WEAK_FIELD_AWG + ' against the reference AWG ' + REFERENCE_CHOICE.fieldAWG, 'from the design reference']]),
     el('h3', null, 'Formulas used for the temperature rises'),
     table(['Winding', 'Formula'], [
@@ -2294,9 +2384,9 @@ function renderDataPage() {
       ['Score gates', 'every red check is a gate, slot fill, brush coverage and bar pitch included; the score, the certificate score and the homework tick wait until all pass; a failed gate is named with its decision' + J],
       ['Rotor-speed gate', 'at the ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed test'],
       ['Stage 4', 'overload to failure with the limits above; loss of field left out'],
-      ['Homework', 'drawn from the design reference, inside the tool; handed in on the test certificate; wording approved (six tasks, three questions, at least ' + HW_MIN_CHANGED + ' decisions changed)'],
+      ['Homework', 'drawn from the design reference, inside the tool; handed in on the test certificate; wording approved (three questions, at least ' + HW_MIN_CHANGED + ' decisions changed); opens after the design is locked and tested, five tasks (v0.8.0, Doug 20 Dec 2026)'],
       ['Homework answers', 'not saved; kept only while the page is open'],
-      ['Prediction task', 'only a prediction made on a change counts'],
+      ['Decision predictions', 'removed in v0.8.0: a change shows at once with a line saying what moved (Doug, 20 Dec 2026); the Stage 4 overload prediction stays'],
       ['"What this changes" notes and lesson text', 'approved with Phase 4'],
       ['Overload failure limits', 'hot spot above ' + ins.totalC + ' °C; e_{r} above ' + FAIL_SPARKING_E_R + ' V; rotor surface speed above ' + LIMITS.rotorSpeedMax + ' m/s; ' + RATED_PERCENT + ' % to ' + OVERLOAD_MAX_PERCENT + ' % in steps of ' + OVERLOAD_STEP_PERCENT + ' %'],
       ['Light sparking', 'e_{r} up to ' + fx(LIGHT_SPARKING_E_R, 1) + ' V: light sparking, not a failure; above it: more than light sparking (amber)'],
@@ -2309,7 +2399,7 @@ function renderDataPage() {
       ['Critical speed and frame size', 'shown in Stage 1 as provisional, not judged' + J],
       ['Armature-rise formula', 'the ' + ARM_SURFACE_LENGTH_ADD_M + ' term in A_{s} is in metres; the formula is shown with units' + J],
       ['Single-layer e_{r}', '1.056 V against the printed 1.0 V, accepted as is (the design is rejected on volts per bar either way)'],
-      ['Predictions', 'recorded on the test certificate, not graded'],
+      ['Overload prediction', 'recorded on the test certificate, not graded'],
       ['Stabilizing series winding', 'not included; explained in the lesson text (brief default)']]),
     el('h3', null, 'Data still missing'),
     table(['Missing', 'Until then'], [
@@ -2347,6 +2437,7 @@ function watchWidth() {
 /** Wire the fixed controls and draw the first screen. */
 function start() {
   document.getElementById('btnData').addEventListener('click', () => togglePage('data', state.dataOpen !== 'data'));
+  document.getElementById('btnTut').addEventListener('click', () => togglePage('tut', state.dataOpen !== 'tut'));
   document.getElementById('btnCert').addEventListener('click', openCertificate);
   document.getElementById('btnRestart').addEventListener('click', restart);
   for (const b of document.querySelectorAll('.tabs button')) {
