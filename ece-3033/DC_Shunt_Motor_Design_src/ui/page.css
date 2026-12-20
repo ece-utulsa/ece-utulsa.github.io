@@ -183,3 +183,10 @@ table.impact{margin:6px 0}table.impact th[scope=row]{text-align:left;font-weight
 .status.later{display:block}.status.later .chk{margin-top:5px}.laterhead{margin:0}
 .moved.drawn{padding:6px}.moved svg.movedbars{display:block;max-width:100%;height:auto}
 ul.chips{list-style:none;margin:6px 0 0;padding:0;font-size:.88rem}ul.chips li{margin:2px 0}
+/* v0.8.8: the impact card under the drawings, large */
+.impact h2{font-size:1.15rem}.impgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.impgrid{grid-template-columns:minmax(0,1fr)}}
+.impact .step h3,.impact .impcol>h3{margin-top:6px}
+.impact .status.later{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}.impact .status.later .laterhead{grid-column:1/-1}.impact .status.later .chk{margin-top:0}
+.tryitem{margin:8px 0}
+.impact .impcol>.step{border-top:0;padding-top:0;margin-top:0}

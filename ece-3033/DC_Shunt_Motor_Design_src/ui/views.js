@@ -1035,7 +1035,7 @@ function subBody(id, D, fitBlock) {
         more('More: this design\u2019s sizes and the drawing\u2019s assumptions', el('p', null, mt('This design: armature D = ' + mmIn(d.D) + ', core L = ' + mmIn(d.L) + ', gap g = ' + mmIn(d.g, DP_SHOWN.mmHundredth) +
           ', slot depth d_{s} = ' + mmIn(d.d_s) + ', field coil ' + mmIn(D.fc.d_f, 1) + ' deep × ' + mmIn(d.h_f) + ' high (N_{F} = ' + fx(d.N_F, 0) + ' turns), frame ' + mmIn(d.t_y) + ' thick and ' + mmIn(d.L_fr) + ' long (L + ' + mmIn(d.L_fr - d.L, 0) + ').')),
           el('p', null, 'The section plane contains the shaft axis and the axes of two opposite poles; cut material is hatched. The brushes sit midway between the poles, behind this plane, so one is drawn dashed. Same scale on both axes. ' +
-            'Not in the design data, drawn schematically: ' + assumedWords(d) + ' End shields not drawn.')), tryBox('fit')];
+            'Not in the design data, drawn schematically: ' + assumedWords(d) + ' End shields not drawn.'))];
     }
     case 'run': {
       const boxes = [['currents', 'Conductor and field currents'], ['flux', 'Main flux paths'], ['brushes', 'Brush (commutation) axes'], ['torque', 'Direction of rotation and torque']]
@@ -1043,22 +1043,19 @@ function subBody(id, D, fitBlock) {
       return [canvas('sec', SECTION_PX, SECTION_PX, 'Transverse section of this design, turning'), el('p', { id: 'mvSecLive', class: 'note', 'aria-live': 'off' }),
         el('fieldset', null, el('legend', null, 'Show'), boxes),
         el('p', { class: 'note' }, '● current out of the page (red ring, dot) · ✕ into the page (blue ring, cross) · ◌ coil being commutated (amber) · ↻ rotation and torque · — main flux, N pole → gap → teeth → core → S pole → frame'),
-        more('More: how this view is drawn', el('p', null, mt('Under a N pole the armature currents come out of the page and under a S pole they go in, so every force F = B I L pushes the same way. Each symbol stands for the u coil sides side by side in that layer (u T_{c} conductors); they commutate one after another, drawn as one reversal (simplified). Flux paths are the main field only. Drawn to scale from the design; the commutator and brushes lie behind this section, so only their axes are marked.'))),
-        tryBox('run')];
+        more('More: how this view is drawn', el('p', null, mt('Under a N pole the armature currents come out of the page and under a S pole they go in, so every force F = B I L pushes the same way. Each symbol stands for the u coil sides side by side in that layer (u T_{c} conductors); they commutate one after another, drawn as one reversal (simplified). Flux paths are the main field only. Drawn to scale from the design; the commutator and brushes lie behind this section, so only their axes are marked.')))];
     }
     case 'gap': return D.op ? [canvas('gap', GAP_W, GAP_H, 'Air-gap flux density round the machine'),
       el('p', { class: 'note' }, mt('Solid: with armature reaction at this load (the model the score uses: F = F_{gt} ∓ X across each pole face, B = Φ(F)/A_{gap}). Dashed: the same field without armature reaction.')),
       D.op.mag.tipReversed ? el('p', { class: 'warnline' }, mt('At this load X = ' + fx(D.op.mag.X, 0) + ' A-t exceeds F_{gt} = ' + fx(D.op.mag.F_gt, 0) + ' A-t: the model predicts reversed flux at one pole tip. That is outside the linear armature-reaction model, so treat the speed and flux as rough.')) : null,
-      more('More: the model behind the curve', el('p', null, 'Under each pole the flux crowds toward the tip where the conductors enter and thins where they leave (the field shifts against the rotation, as in any motor); saturation of the teeth limits the rise. Between the pole faces the model has no flux (fringing is not modelled), so the curve drops to zero there. Move the load slider to see the shift grow.')),
-      tryBox('gap')] : [cant];
+      more('More: the model behind the curve', el('p', null, 'Under each pole the flux crowds toward the tip where the conductors enter and thins where they leave (the field shifts against the rotation, as in any motor); saturation of the teeth limits the rise. Between the pole faces the model has no flux (fringing is not modelled), so the curve drops to zero there. Move the load slider to see the shift grow.'))] : [cant];
     case 'comm': {
       if (!D.op) return [cant];
       const cv = commutationVoltage(d, D.w, D.gm, D.op.I_A, D.op.n);
       return [el('p', { class: 'keynum' }, mt('e_{r} = ' + fx(D.op.e_r, DP.V) + ' V for this design at this load (light sparking up to ' + fx(LIMITS.e_r_max, 1) + ' V).')),
         canvas('comm', COMM_W, COMM_H, 'Commutator bars passing under one brush, and the current of the coil being commutated'),
         more('More: the numbers and the model', el('p', null, mt('I_{c} = I_{A}/a = ' + fx(cv.I_c, 2) + ' A, T_{comm} = t_{brush}/v = ' + fx(cv.T_comm * MM, 3) + ' ms, coil inductance L_{c} = ' + fx(cv.L_c * UM, 1) + ' µH, e_{r} = k · 2 I_{c} L_{c} / T_{comm} with k = ' +
-          (d.windingType === 'wave' ? 'P/2 = ' + d.P / 2 + ' for a wave winding' : '1 for a lap winding') + '. Each arc is a coil between neighbouring bars, red before the brush (+I_{c}), blue after (−I_{c}), amber while the brush shorts it. Linear commutation is assumed, as in the e_{r} formula. Shown ' + COMM_SLOW + '× slower than real.'))),
-        tryBox('comm')];
+          (d.windingType === 'wave' ? 'P/2 = ' + d.P / 2 + ' for a wave winding' : '1 for a lap winding') + '. Each arc is a coil between neighbouring bars, red before the brush (+I_{c}), blue after (−I_{c}), amber while the brush shorts it. Linear commutation is assumed, as in the e_{r} formula. Shown ' + COMM_SLOW + '× slower than real.')))];
     }
     case 'iso': {
       const slider = (key, label, range, unit, scale) => {
@@ -1071,8 +1068,7 @@ function subBody(id, D, fitBlock) {
         el('div', { class: 'mvbar' }, slider('az', 'View angle', VIEW_ANGLE_RANGE.az, '°', 1), slider('el', 'Look down', VIEW_ANGLE_RANGE.el, '°', 1), slider('explode', 'Take apart', [0, PER_CENT], ' %', PER_CENT),
           el('label', { class: 'radio' }, el('input', { type: 'checkbox', checked: mv.cut, onchange: e => { mv.cut = e.target.checked; drawNow(); } }), ' Cut away the frame')),
         more('More: what is drawn from the data and what is assumed', el('p', null, 'Not in the design data, drawn schematically: ' + assumedWords(d) + ' Every other size is the design\u2019s own: frame ' + mmIn(D.gm.D_o, 0) + ' × ' + mmIn(d.L_fr, 0) +
-          ', core D ' + mmIn(d.D, 0) + ' × L ' + mmIn(d.L, 0) + ', commutator ' + mmIn(d.D_comm, 0) + ' × ' + mmIn(d.L_comm, 0) + ', shaft ' + mmIn(d.d_shaft, 0) + ' × ' + mmIn(d.L_shaft, 0) + '.')),
-        tryBox('iso')];
+          ', core D ' + mmIn(d.D, 0) + ' × L ' + mmIn(d.L, 0) + ', commutator ' + mmIn(d.D_comm, 0) + ' × ' + mmIn(d.L_comm, 0) + ', shaft ' + mmIn(d.d_shaft, 0) + ' × ' + mmIn(d.L_shaft, 0) + '.'))];
     }
     case 'shaft': {
       if (!D.op) return [cant];
@@ -1087,7 +1083,7 @@ function subBody(id, D, fitBlock) {
           checkLine('First critical speed', fx(m.sv.nCrit, 0) + ' rpm', 'at least ' + fx(m.sv.nCritRequired, 0) + ' rpm = 1.3 × the overspeed test speed, starting value', m.sv.nCrit >= m.sv.nCritRequired),
           checkLine('Shaft diameter the stress rule needs', mmIn(m.sv.d_req, 1), 'journal ' + mmIn(d.d_b, 0), m.sv.d_req <= d.d_b),
           checkLine('Bearing friction loss', fx(m.P_bearing, 2) + ' W', 'F_{b} = ' + fx(d.F_b, 0) + ' N for every design (ruling 16 Dec 2026)', null)),
-        el('p', { class: 'note' }, 'Overview level (ruling 17 Dec 2026): these numbers are shown, not graded; the fit checks (shaft through the bore, bearing shoulder, bearings clear of the commutator) are gates. The fan is locked at the reference (ruling 17 Dec 2026).'), tryBox('shaft')];
+        el('p', { class: 'note' }, 'Overview level (ruling 17 Dec 2026): these numbers are shown, not graded; the fit checks (shaft through the bore, bearing shoulder, bearings clear of the commutator) are gates. The fan is locked at the reference (ruling 17 Dec 2026).')];
     }
     case 'end': {
       if (!D.op) return [cant];
@@ -1112,7 +1108,7 @@ const SYMBOLS = Object.freeze([          // one symbols panel for every view (sy
   ['L_{c}', 'inductance of one coil', 'H'], ['T_{comm}', 'time a brush shorts one coil', 's'], ['M', 'bending moment in the shaft', 'N·m']
 ]);
 
-/** The symbols panel, folded. */
+/** The symbols panel, folded (shown in the Design guide since v0.8.8). */
 function symbolsPanel() {
   return more('Symbols used in these views', el('dl', { class: 'kv' }, SYMBOLS.map(([s, m, u]) => [el('dt', null, mt(s)), el('dd', null, m + (u === '–' ? '' : ', ' + u))])));
 }
@@ -1137,14 +1133,12 @@ function mount(after, before, fitFn) {
     SUBVIEWS.map(([id, label]) => el('button', { type: 'button', 'aria-pressed': String(id === mv.sub), onclick: () => { mv.sub = id; renderView(); } }, label)));
   const which = before ? el('div', { class: 'mvbar' }, el('span', null, 'Draw: '),
     ['after', 'before'].map(w => el('button', { type: 'button', 'aria-pressed': String(mv.which === w), onclick: () => { mv.which = w; renderView(); } }, w === 'after' ? 'Your change (after)' : 'Before the change'))) : null;
-  const instr = el('button', { type: 'button', 'aria-pressed': String(mv.instructor), onclick: () => { mv.instructor = !mv.instructor; renderView(); } },
-    mv.instructor ? 'Close all details' : 'Open all details (instructor view)');
   const who = (r === after && before ? 'Your change' : r === before ? 'Before the change' : 'Your design') + ' at ' + mv.load + ' % of rated load' +
     (mv.D.op ? ': n = ' + fx(mv.D.op.n, 0) + ' rpm, I_{A} = ' + fx(mv.D.op.I_A, 2) + ' A, Φ = ' + fx(mv.D.op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb) + ' mWb, torque ' + fx(mv.D.op.torque, 2) + ' N·m. ' : '. ') +
     'P = ' + mv.D.d.P + ' poles, S = ' + mv.D.d.S + ' slots, C = ' + mv.D.w.C + ' coils, a = ' + mv.D.w.a + ' paths.';
   const parts = [nav, which, el('h3', { class: 'mvq' }, sv[2]), el('p', { class: 'lookfor' }, el('b', null, 'Look for: '), mt(sv[3])), mt(who),
     sv[0] === 'fit' ? null : controlsRow(ANIMATED.has(sv[0]) && !!mv.D.op),
-    mv.D.op ? null : el('p', { class: 'warnline' }, mv.D.err), LEGEND_PARTS[sv[0]] ? partLegend(LEGEND_PARTS[sv[0]]) : null, subBody(sv[0], mv.D, sv[0] === 'fit' && fitFn ? fitFn(r) : null), symbolsPanel(), el('p', null, instr)];
+    mv.D.op ? null : el('p', { class: 'warnline' }, mv.D.err), LEGEND_PARTS[sv[0]] ? partLegend(LEGEND_PARTS[sv[0]]) : null, subBody(sv[0], mv.D, sv[0] === 'fit' && fitFn ? fitFn(r) : null)];  // v0.8.8: Try this → Lessons, symbols → Design guide, all-details toggle → Data page (Doug, 20 Dec 2026)
   requestAnimationFrame(() => { drawNow(); if (mv.playing && ANIMATED.has(mv.sub) && mv.D.op) setPlay(true); });
   return el('div', { class: 'mviews' }, parts);
 }
@@ -1152,6 +1146,15 @@ function mount(after, before, fitFn) {
 /** Open the machine views at one sub-view (the "See it" links of the decisions). */
 function show(sub) { mv.sub = sub; mv.which = 'after'; }
 
-return { mount, stop, show };
+/** The "Try this" prompts with the sub-view each belongs to, for the Lessons view (v0.8.8): [sub-view id, its button label, the box]. */
+function tryAll() { return SUBVIEWS.filter(([id]) => TRY[id]).map(([id, label]) => [id, label, tryBox(id)]); }
+
+/** The all-details (instructor) toggle, for the Data page (v0.8.8): opens every "More" fold in the machine views. */
+function instructorToggle(after) {
+  return el('button', { type: 'button', 'aria-pressed': String(mv.instructor), onclick: () => { mv.instructor = !mv.instructor; after(); } },
+    mv.instructor ? 'Close all details in the machine views' : 'Open all details in the machine views (instructor view)');
+}
+
+return { mount, stop, show, tryAll, symbolsPanel, instructorToggle };
 // ── END MOUNT ────────────────────────────────────────────────────────────────────────────────────
 })();

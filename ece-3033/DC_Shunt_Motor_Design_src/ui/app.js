@@ -669,7 +669,8 @@ function renderDecision() {
   box.setAttribute('tabindex', '-1');
   const x = decision(state.current);
   const head = [el('h2', null, mt('Decision ' + x.no + ': ' + x.title)), el('p', { class: 'trade' }, mt('Trade-off: ' + x.trade + '.'))];
-  if (x.no === DEC.RATING) { fill(box, head, decisionOne(), whatChanges(x.no)); return; }
+  const impact = document.getElementById('impact');
+  if (x.no === DEC.RATING) { impact.hidden = true; fill(impact); fill(box, head, decisionOne(), whatChanges(x.no)); return; }
   const before = evaluate(state.committed);
   const after = evaluate(state.trial);
   const ctrls = [controlsFor(x.no)].flat(Infinity).filter(Boolean);
@@ -678,10 +679,28 @@ function renderDecision() {
   fill(box, head,
     el('div', { class: 'step' }, el('h3', null, '1 · Choose'), ctrls.filter(n => !isNote(n)),
       notes.length ? el('details', { class: 'fold notes' }, el('summary', null, 'Why: notes on these choices'), notes) : null),
-    movedStep(before, after),
+    el('div', { class: 'step' }, el('h3', null, '2 · What moved, and the checks'),
+      el('p', null, el('button', { type: 'button', id: 'toImpact', onclick: () => { const c = document.getElementById('impact'); c.scrollIntoView({ block: 'start' }); c.focus(); } }, 'Show them: bars and gauges under the drawings')),
+      seeIt(state.current)),
     lockStep(after),
     el('details', { class: 'step fold' }, el('summary', null, 'Explain: the equations with this design\u2019s values'), explainFor(x.no, after)),
     whatChanges(x.no));
+  impact.hidden = false;
+  fill(impact, impactPanel(before, after));
+}
+
+/** The impact card under the drawings (v0.8.8, Doug 20 Dec 2026: the gauges and the impacts "should be more prominent"):
+ *  what moved as bars on the left, this decision's checks as gauges on the right, later decisions' checks grey below. */
+function impactPanel(before, after) {
+  const no = state.current, own = judgedChecks(after, no), st = worstStatus(own);
+  const shown = decisionChecks(after, no);
+  return [el('h2', null, mt('Decision ' + no + ': what your change does')),
+    statusBox(st, lockMessage(own)),
+    el('div', { class: 'impgrid' },
+      el('div', { class: 'impcol' }, movedStep(before, after)),
+      el('div', { class: 'impcol' }, el('h3', null, 'Checks of this decision'),
+        shown.length ? el('div', { class: 'checks' }, shown.map(c => checkRow(c, { showDecision: c.decision !== no }))) : el('p', { class: 'note' }, 'This decision has no checks of its own.'))),
+    laterNote(after, no)];
 }
 
 /** Signed per cent change from a to b, one decimal. */
@@ -754,12 +773,11 @@ function movedStep(before, after) {
   const own = decisionStatus(after, state.current);
   const st = !trialChanged() ? 'none' : own === 'fail' ? 'fail' : !after.op ? 'none' : own;
   const drawn = trialChanged() && before.op && after.op;
-  return el('div', { class: 'step' }, el('h3', null, '2 · What moved'),
+  return el('div', { class: 'step' }, el('h3', null, 'What moved'),
     el('div', { class: 'moved ' + st + (drawn ? ' drawn' : ''), role: 'status' },
       el('p', { class: drawn ? 'sr-only' : null }, mt(whatMoved(before, after))),   // the words stay for screen readers; the bars show them (v0.8.7)
       drawn ? [movedBars(before, after), statusChanges(before, after)] : null),
-    trialChanged() ? el('details', { class: 'fold' }, el('summary', null, 'Every quantity, before and after'), impactTable(before, after)) : null,
-    seeIt(state.current));
+    trialChanged() ? el('details', { class: 'fold' }, el('summary', null, 'Every quantity, before and after'), impactTable(before, after)) : null);
 }
 
 /** Rows of the before-and-after table: label, value from a result's operating point, decimals, unit. */
@@ -864,19 +882,23 @@ function laterNote(r, no) {
     later.map(c => checkRow(c, { grey: true, showDecision: true })));   // title first, so 'decision 8 (turns per coil)' is not read as '8 turns' (v0.8.5)
 }
 
+/** The lock message for a decision's judged checks: red names them; amber counts them; green says so. */
+function lockMessage(own) {
+  const st = worstStatus(own), fails = own.filter(c => c.status === 'fail'), warns = own.filter(c => c.status === 'warn');
+  return st === 'fail' ? redMessage(fails)
+    : st === 'warn' ? 'Amber: you may lock; ' + warns.length + ' value' + (warns.length > 1 ? 's are' : ' is') + ' outside the usual range (amber on the gauges).'
+      : 'Green: every check of this and the earlier decisions passes.';
+}
+
 /** Step 3: lock or revise. The decision is judged on its own checks and those of earlier decisions (v0.8.3). */
 function lockStep(r) {
   const own = judgedChecks(r, state.current);
   const fails = own.filter(c => c.status === 'fail');
   const warns = own.filter(c => c.status === 'warn');
   const st = worstStatus(own);
-  const msg = st === 'fail' ? redMessage(fails)
-    : st === 'warn' ? 'Amber: you may lock; ' + warns.length + ' value' + (warns.length > 1 ? 's are' : ' is') + ' outside the usual range (amber on the gauges).'
-      : 'Green: every check of this and the earlier decisions passes.';
-  const shown = decisionChecks(r, state.current);
-  return el('div', { class: 'step' }, el('h3', null, '3 · Check, then lock or revise'),
-    shown.length ? el('div', { class: 'checks' }, shown.map(c => checkRow(c, { showDecision: c.decision !== state.current }))) : null,
-    statusBox(st, msg), laterNote(r, state.current),
+  const msg = lockMessage(own);
+  return el('div', { class: 'step' }, el('h3', null, '3 · Lock or revise'),
+    statusBox(st, msg),
     el('div', { class: 'row' },
       el('button', { type: 'button', class: 'primary', disabled: st === 'fail', 'aria-describedby': st === 'fail' ? 'lockWhy' : null, onclick: lockDecision },
         st === 'warn' ? 'Lock with warning and go on' : 'Lock and go on'),
@@ -2256,6 +2278,8 @@ function renderGuide() {
     el('ol', { class: 'chain' }, TUT_CHAIN.map(([nos, sets, feeds]) => el('li', null, mt('Decision' + (nos.length > 1 ? 's ' : ' ') + decWords(nos) + ': set ' + sets + ', which sets ' + feeds + '.')))),
     el('h3', null, '7. Test, then the homework'),
     el('p', null, 'When every decision is locked, run the tests (Tests and score): resistance, no load, rated load, heat run, overspeed and overload. The trial score needs every gate to pass. The homework opens after the tests; hand it in on the test certificate.'),
+    el('h3', null, 'Symbols'),
+    MachineViews.symbolsPanel(),
     el('h3', null, 'Sources'),
     el('p', { class: 'note' }, 'The guide and the tool rest on these. Values the sources do not give are marked starting value or placeholder on the data page.'),
     el('ol', { class: 'srclist' }, GUIDE_SOURCES.map(([k, cite, use]) => el('li', null, el('b', null, k + '. '), cite + ' Used for ', mt(use), '.'))),
@@ -2359,8 +2383,19 @@ function tryLesson(t) {
   document.getElementById('decision').focus();
 }
 
-/** Lessons view: one-change table, the shunt-field equation, lap or wave, armature reaction and the series winding. */
+/** Lessons view, with the machine views' "Try this" questions at the end (moved here in v0.8.8). */
 function viewLessons(r) {
+  const body = viewLessonsBody(r);
+  if (!lesson.rows) return body;
+  appendAll(body, [el('h3', null, 'Try this in the machine views'),
+    el('p', null, 'Each question goes with one machine view. Open the view, look, then answer.'),
+    MachineViews.tryAll().map(([id, label, box]) => el('div', { class: 'tryitem' },
+      el('p', null, el('button', { type: 'button', onclick: () => { MachineViews.show(id); state.view = 'machine'; renderView(); const t = document.getElementById('tab-machine'); if (t) t.focus(); } }, 'Open the view: ' + label)), box))]);
+  return body;
+}
+
+/** Lessons view: one-change table, the shunt-field equation, lap or wave, armature reaction and the series winding. */
+function viewLessonsBody(r) {
   startLessons();
   if (!lesson.rows) return el('div', { class: 'lessons' }, el('p', { role: 'status' }, 'Calculating the one-change table and the armature-reaction runs…'));
   const ar = lesson.ar;
@@ -2508,6 +2543,7 @@ function renderDataPage() {
   fill(page,
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: () => togglePage('data', false) }, 'Back to the design')),
     el('h2', null, 'Data page'),
+    el('p', null, MachineViews.instructorToggle(renderDataPage)),
     el('p', null, 'Every placeholder and starting value used in this release, the rulings that fixed values the source left open, and the data still missing. A placeholder stays listed here until it is replaced.'),
     el('h3', null, 'Placeholders and starting values'),
     table(['Item', 'Value used', 'Status'], [

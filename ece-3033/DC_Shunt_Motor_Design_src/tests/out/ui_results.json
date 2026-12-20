@@ -40,6 +40,11 @@
   "detail": ""
  },
  {
+  "name": "design guide (v0.8.8): the symbols of the machine views are listed here",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "name": "decision 1 locks and opens decision 2",
   "ok": true,
   "detail": ""
@@ -68,6 +73,16 @@
   "name": "decision 3 (v0.8.6): ac shown live, 11,723 A/m below the usual range, amber, and this decision's status is amber",
   "ok": true,
   "detail": "Electric loading ac = (IA/a) Z / (πD) = (16.79 A / 2) × 702 / (π × 160 mm) = 11,723 A/m (usual 15,000 to 50,000 A/m; about 12,600 A/m at 10 kW; the range comes from larger machines; AAIEC notes, Still Art. 19): below the usual range. The same ampere-conductors are spread round a large circumference: a smaller diameter D raises ac (the core length L hardly changes it), and so do more conductors (decision 8). | !Amber: you may lock; 1 value is outside the usual range (amber on the gauges)."
+ },
+ {
+  "name": "decision 3 (v0.8.8): the impact card under the drawings is shown, with bars and gauges side by side, and a jump button in the panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "machine views (v0.8.8): no Try this box, no symbols fold, no instructor button under the drawings",
+  "ok": true,
+  "detail": ""
  },
  {
   "name": "decision 3 (v0.8.7): what moved drawn as bars, the ac check drawn as a gauge, the ac note does not credit a shorter core",
@@ -300,6 +315,11 @@
   "detail": ""
  },
  {
+  "name": "data page (v0.8.8): the instructor \"open all details\" button is here",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "name": "data page open: the design app is hidden on screen",
   "ok": true,
   "detail": ""
@@ -385,6 +405,11 @@
   "detail": ""
  },
  {
+  "name": "lessons (v0.8.8): the Try this questions of the machine views, each with a button to its view",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "name": "Try takes the student to decision 11 with N_F 3,000 and shows the result at once (speed rises)",
   "ok": true,
   "detail": "Speed 1,757 → 1,790 rpm (+1.9 %) · efficiency 89.5 → 90.3 % · IL 17.37 → 17.20 A · torque per ampere 1.242 → 1.219 N·m/A (-1.9 %) · Field coil clears the frame bore now red · Field current density now green.−5 %+5 %0change, % of the value beforeSpeed  +1.9 %1,757 → 1,790 rpmTorque per ampere kT  −1.9 %1.242 → 1.219 N·m/AEfficiency η  +1.0 %89.5 → 90.3 %Line current IL  −1.0 %17.37 → 17.20 A✕ Field coil clears the frame bore: green → red✓ Field current density: amber → green"
@@ -466,6 +491,11 @@
  },
  {
   "name": "machine view has a colour key naming the copper windings and the air gap",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 1 (v0.8.8): the impact card is hidden",
   "ok": true,
   "detail": ""
  },
