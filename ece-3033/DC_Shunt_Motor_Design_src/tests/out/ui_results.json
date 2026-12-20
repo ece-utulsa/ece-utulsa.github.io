@@ -20,12 +20,42 @@
   "detail": "{\"bad\":[],\"wide\":false}"
  },
  {
+  "name": "machine views open first, above the results; one-line fit verdict; no Full section button",
+  "ok": true,
+  "detail": "✓Fit (your locked design): Fits. Close to a limit: field coil to frame bore 1.9 mm (0.076 in). See the fit drawing"
+ },
+ {
+  "name": "decision 1 shows the answer first: rotor 160 mm × 97 mm for 5 hp",
+  "ok": true,
+  "detail": "Rotor about 160 mm × 97 mm (diameter × length) for 5 hp, running at 1,757 rpm.D² L = Pa / (π² Bav (ac) n/60)More output needs a bigger rotor. How the size is found: open the Design guide."
+ },
+ {
+  "name": "design guide: decisions, output equation, rotor size and torque, Rule S and the decision chain, with this design's values",
+  "ok": true,
+  "detail": "Back to the designDesign guide: how a DC shunt motor is designedThe design runs from the outside requirement inward: the"
+ },
+ {
+  "name": "design guide (v0.8.4): rotor table has a status column naming amber checks; sources listed",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "name": "decision 1 locks and opens decision 2",
   "ok": true,
   "detail": ""
  },
  {
-  "name": "decision 2: impact table with the losses and a See it link",
+  "name": "decision 2: the change shows at once (6 poles: this winding does not close, so it does not run), impact table folded, See it link",
+  "ok": true,
+  "detail": "With this change the motor does not run at 5 hp: Winding does not close: commutator pitch is not a whole number. That is settled in a later decision (see the note under Lock)."
+ },
+ {
+  "name": "decision 2 with 6 poles: not red here, lock on, the winding listed as still to settle in decision 7",
+  "ok": true,
+  "detail": "–Still to settle in later decisions (they do not hold up this one): Single or double layer (decision 7): Winding: Commutator pitch yc = 39.33 or 38.67 bars is not a whole number, so the winding does not close (decisions 4, 5, 6 or 7); Motor reaches rated output (5 hp) Winding does not close: commutator pitch is not a whole number · Commutator and brushes (decision 10): Commutator bar pitch 3.2 mm (0.127 in)."
+ },
+ {
+  "name": "no prediction buttons anywhere",
   "ok": true,
   "detail": ""
  },
@@ -35,19 +65,54 @@
   "detail": ""
  },
  {
-  "name": "decisions 2 and 3 locked; now at decision 4",
+  "name": "decision 3: L 97 → 121 mm names torque per ampere 1.242 → 1.471 N·m/A and the speed fall",
+  "ok": true,
+  "detail": "Speed 1,757 → 1,479 rpm (-15.9 %) · efficiency 89.5 → 90.0 % · IL 17.37 → 17.27 A · torque per ampere 1.242 → 1.471 N·m/A (+18.5 %) · Field current density now green."
+ },
+ {
+  "name": "decisions 2 and 3 locked; now at decision 4, lap or wave (v0.8.3 order)",
   "ok": true,
   "detail": ""
  },
  {
-  "name": "S = 38 wave is red and cannot be locked",
+  "name": "now at decision 6, slots",
   "ok": true,
   "detail": ""
+ },
+ {
+  "name": "decision 6 (v0.8.5): slot pitch and both slot ratios shown; reference depth/width 3.70 amber",
+  "ok": true,
+  "detail": "Slot pitch λs = πD/S = π × 160 mm / 39 = 12.9 mm. Slot width / slot pitch = 0.42 (usual 0.4 to 0.6). Slot depth / slot width = 3.70 (about 3, 3.5 at most: deeper than usual). Source: Still 1921, Arts. 25–27."
+ },
+ {
+  "name": "decision 6: a slot-width change moves the speed at once",
+  "ok": true,
+  "detail": "1757 → 1624 rpm"
+ },
+ {
+  "name": "S = 38 wave at decision 6: not red here, closure listed for decision 7",
+  "ok": true,
+  "detail": "–Still to settle in later decisions (they do not hold up this one): Single or double layer (decision 7): Winding: Commutator pitch yc = 57.50 or 56.50 bars is not a whole number, so the winding does not close (decisions 4, 5, 6 or 7); Motor reaches rated output (5 hp) Winding does not close: commutator pitch is not a whole number · Commutator and brushes (decision 10): Commutator bar pitch 3.3 mm (0.130 in)."
  },
  {
   "name": "winding view says it does not close",
   "ok": true,
   "detail": ""
+ },
+ {
+  "name": "now at decision 7, layers",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision 7 (v0.8.5): later note names the decision by title first, \"Turns per coil (decision 8)\"",
+  "ok": true,
+  "detail": "–Still to settle in later decisions (they do not hold up this one): Turns per coil (decision 8): Electric loading ac 11,723 A/m · Commutator and brushes (decision 10): Commutator bar pitch 3.2 mm (0.127 in) · Poles, field coil and field wire (decision 11): Field current density 3.61 A/mm²."
+ },
+ {
+  "name": "u = 2 wave is red at decision 7 and cannot be locked",
+  "ok": true,
+  "detail": "✕Red: this design cannot be built or does not run. Revisit decision 7: Winding: Commutator pitch y_c = 39.50 or 38.50 bars is not a whole number, so the winding does not close (decisions 4, 5, 6 or 7); Motor reaches rated output (5 hp) Winding does not close: commutator pitch is not a whole number."
  },
  {
   "name": "now at decision 8",
@@ -60,9 +125,9 @@
   "detail": "2639 rpm"
  },
  {
-  "name": "prediction \"up\" marked right",
+  "name": "what moved names the speed change",
   "ok": true,
-  "detail": ""
+  "detail": "Speed 1,757 → 2,639 rpm (+50.2 %) · efficiency 89.5 → 88.5 % · IL 17.37 → 17.57 A · torque per ampere 1.242 → 0.838 N·m/A (-32.5 %) · Field / armature ampere-turns now amber."
  },
  {
   "name": "stepper shows coil 1",
@@ -145,6 +210,11 @@
   "detail": ""
  },
  {
+  "name": "fit line opens Machine views at Fit and size, which lists the failing fit check first",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "name": "shaft 30 mm with a 35 mm bearing bore: no shoulder, red",
   "ok": true,
   "detail": ""
@@ -220,14 +290,9 @@
   "detail": ""
  },
  {
-  "name": "kept red change: decision 4 unlocked, decision 7 red",
+  "name": "lap at decision 4: lock on; rotor speed (decision 8) and lap slots (decision 6) listed as still to settle",
   "ok": true,
-  "detail": ""
- },
- {
-  "name": "lap S 38 T_c 3: rotor too fast, red",
-  "ok": true,
-  "detail": ""
+  "detail": "–Still to settle in later decisions (they do not hold up this one): Slots (decision 6): Winding: Lap: S must be a multiple of P/2 = 2; S = 39 is not; Slot depth / slot width 3.70 · Turns per coil (decision 8): Rotor surface speed at 125 % overspeed 37.3 m/s; Electric loading ac 6,044 A/m · Armature wire gauge (decision 9): Armature current density 2.08 A/mm² · Commutator and brushes (decision 10): Commutator bar pitch 3.2 mm (0.127 in) · Poles, field coil and field wire (decision 11): Field current density 3.61 A/mm²; Field / armature ampere-turns 3.40."
  },
  {
   "name": "double-layer simplex lap, S 38, T_c 6, AWG 17 gives 1783 rpm",
@@ -237,7 +302,7 @@
  {
   "name": "lap design: all fourteen locked",
   "ok": true,
-  "detail": "Decision 1: Motor size and terminal voltage, locked in / Decision 2: Poles and air gap, locked in, checks OK / Decision 3: Rotor diameter and length, locked in, checks OK / Decision 4: Slots, locked in, checks warning / Decision 5: Single or double layer, locked in, checks warning / Decision 6: Lap or wave, locked in / Decision 7: Simplex, duplex or triplex, locked in, checks OK / Decision 8: Turns per coil, locked in, checks warning / Decision 9: Armature wire gauge, locked in, checks OK / Decision 10: Commutator and brushes, locked in, checks OK / Decision 11: Poles, field coil and field wire, locked in, checks warning / Decision 12: Frame steel and thickness, locked in, checks OK / Decision 13: Shaft, bearings and fan, locked in, checks OK / Decision 14: Housing and fasteners, locked in"
+  "detail": "Decision 1: Motor size and terminal voltage, locked in / Decision 2: Poles and air gap, locked in, checks OK / Decision 3: Rotor diameter and length, locked in / Decision 4: Lap or wave, locked in / Decision 5: Simplex, duplex or triplex, locked in / Decision 6: Slots, locked in, checks warning / Decision 7: Single or double layer, locked in, checks OK / Decision 8: Turns per coil, locked in, checks warning / Decision 9: Armature wire gauge, locked in, checks OK / Decision 10: Commutator and brushes, locked in, checks warning / Decision 11: Poles, field coil and field wire, locked in, checks warning / Decision 12: Frame steel and thickness, locked in, checks OK / Decision 13: Shaft, bearings and fan, locked in, checks OK / Decision 14: Housing and fasteners, locked in"
  },
  {
   "name": "stale results flagged after a design change",
@@ -250,7 +315,7 @@
   "detail": "Trial score: 80.6 of 100 (lap design: Trial score: 79.0 of 100)"
  },
  {
-  "name": "overload: armature fails first at 225 %, prediction right",
+  "name": "overload: armature fails first at 225 %, shown without a prediction (v0.8.1)",
   "ok": true,
   "detail": ""
  },
@@ -305,19 +370,19 @@
   "detail": ""
  },
  {
-  "name": "Try takes the student to decision 11 with N_F 3,000, asking for a prediction",
+  "name": "Try takes the student to decision 11 with N_F 3,000 and shows the result at once (speed rises)",
   "ok": true,
-  "detail": ""
+  "detail": "Speed 1,757 → 1,790 rpm (+1.9 %) · efficiency 89.5 → 90.3 % · IL 17.37 → 17.20 A · torque per ampere 1.242 → 1.219 N·m/A (-1.9 %) · Field coil clears the frame bore now red · Field current density now green."
  },
  {
-  "name": "prediction shown against the result (speed rises)",
+  "name": "homework closed until the design is locked and tested",
   "ok": true,
-  "detail": ""
+  "detail": "First homework: a 5 hp, 240 V shunt motor of your own (Guided)The homework comes at the end. Design your motor and test it first; the questions open here once both are done.○Design: lock every open de"
  },
  {
-  "name": "homework: no DRAFT label; tests and overload done; decisions 3, 5 and 7 (no-change predictions only) not counted",
+  "name": "homework opens once every decision is locked and the tests ran: four tasks, no prediction task, tests done",
   "ok": true,
-  "detail": "Predicted in 10 of 13 (decisions 2, 4, 6, 8, 9, 10, 11, 12, 13, 14)."
+  "detail": "First homework: a 5 hp, 240 V shunt motor of your own (Guided)Your design is locked and tested. Check the tasks, answer the questions and hand in the test certificate.✓Lock every open decision — doneDecisions 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, each locked (green or amber).Locked 13 of 13.○M"
  },
  {
   "name": "certificate open: the design app is hidden on screen",
@@ -330,12 +395,17 @@
   "detail": ""
  },
  {
-  "name": "certificate carries the homework, the answer and the predictions (not graded)",
+  "name": "certificate carries the homework and the answer, no prediction table",
   "ok": true,
-  "detail": "Homework — Team Test○ not doneLock every open decisionLocked 0 of 13.○ not donePredict before you lookPredicted in 10 of 13 (decisions 2, 4, 6, 8, 9, 10, 11, 12, 13, 14).○ not doneMake the design your ownNo locked decision differs from the starting design yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.✓ donePredict the weakest partPredicted and run.○ not doneExplain1 of "
+  "detail": "Homework — Team Test✓ doneLock every open decisionLocked 13 of 13.○ not doneMake the design your ownNo locked decision differs from the starting design yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.○ not doneExplain1 of 3 answered.1. Your trial score against the reference motor (80.6): which score categories moved, and which of your decisions moved them?(no answer)2. Fi"
  },
  {
   "name": "print shows only the certificate",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "T_c 6 locked at decision 8; decision 9 is red (slot fill)",
   "ok": true,
   "detail": ""
  },
@@ -375,12 +445,17 @@
   "detail": "208–305 mm"
  },
  {
-  "name": "25 hp: fit band says every part fits",
+  "name": "25 hp: fit line says it fits",
+  "ok": true,
+  "detail": "✓Fit (your locked design): Fits: every part clears. See the fit drawing"
+ },
+ {
+  "name": "machine view has a colour key naming the copper windings and the air gap",
   "ok": true,
   "detail": ""
  },
  {
-  "name": "results stay on the locked 25 hp design until 3 hp is locked",
+  "name": "3 hp shows at once as a trial, before it is locked",
   "ok": true,
   "detail": ""
  },

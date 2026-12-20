@@ -449,6 +449,19 @@ function awgWords(g, dp) {
   return 'AWG ' + g + ' — ' + fx(a * M2_TO_MM2, dp) + ' mm² (' + fx(a * M2_TO_MM2 / (MM_PER_IN * MM_PER_IN), dp + 2) + ' in²)';
 }
 
+/** Slot pitch λ_s = πD/S of the trial design, mm. */
+function slotPitchMm(t) { return Math.PI * t.D_mm / t.S; }
+
+/** Live slot proportions under the decision-6 choices (v0.8.5, Doug 20 Dec 2026: the checks give a ratio but the decision did not);
+ *  amber, in words, when a ratio is outside the usual range. Same limits and ratios as the checks (engine/08_checks.js). */
+function slotRatioLine(t) {
+  const lam = slotPitchMm(t), swr = t.w_s_mm / lam, sdr = t.d_s_mm / t.w_s_mm;
+  const swOk = swr >= LIMITS.slotWidthToPitch[0] && swr <= LIMITS.slotWidthToPitch[1], sdOk = sdr <= LIMITS.slotDepthToWidthMax;
+  return el('p', { class: 'note ratios ' + (swOk && sdOk ? 'ok' : 'warn') }, mt('Slot pitch λ_{s} = πD/S = π × ' + fx(t.D_mm, 0) + ' mm / ' + t.S + ' = ' + fx(lam, 1) + ' mm. ' +
+    'Slot width / slot pitch = ' + fx(swr, DP.ratio) + ' (usual ' + rangeText(LIMITS.slotWidthToPitch, '', 1, 1) + (swOk ? '' : ': outside the usual range') + '). ' +
+    'Slot depth / slot width = ' + fx(sdr, DP.ratio) + ' (about ' + LIMITS.slotDepthToWidthUsual + ', ' + fx(LIMITS.slotDepthToWidthMax, 1) + ' at most' + (sdOk ? '' : ': deeper than usual') + '). Source: Still 1921, Arts. 25–27.'));
+}
+
 /** Controls for an open decision. */
 function controlsFor(no) {
   const t = state.trial;
@@ -467,8 +480,9 @@ function controlsFor(no) {
         'Ranges D ' + rangeText([R.D_mm[0], R.D_mm[1]], 'mm') + ' and L ' + rangeText([R.L_mm[0], R.L_mm[1]], 'mm') + ' are placeholders from a sweep of the model (see the data page).')];
     case DEC.SLOTS: return [
       rangeSelect('slots', 'Slots S', R.S, t.S, v => 'S = ' + v + ' (' + fx(v / t.P, 2) + ' per pole)', v => setTrial({ S: v })),
-      rangeSelect('ws', 'Slot width w_s', R.w_s_mm, t.w_s_mm, v => mmIn(v / MM_PER_M, 1, DP.in), v => setTrial({ w_s_mm: v })),
-      rangeSelect('ds', 'Slot depth d_s', R.d_s_mm, t.d_s_mm, v => mmIn(v / MM_PER_M, 1, DP.in), v => setTrial({ d_s_mm: v })),
+      rangeSelect('ws', 'Slot width w_s', R.w_s_mm, t.w_s_mm, v => mmIn(v / MM_PER_M, 1, DP.in) + ' — ' + fx(v / slotPitchMm(t), DP.ratio) + ' of the slot pitch', v => setTrial({ w_s_mm: v })),
+      rangeSelect('ds', 'Slot depth d_s', R.d_s_mm, t.d_s_mm, v => mmIn(v / MM_PER_M, 1, DP.in) + ' — ' + fx(v / t.w_s_mm, DP.ratio) + ' × the slot width', v => setTrial({ d_s_mm: v })),
+      slotRatioLine(t),
       el('p', { class: 'note' }, 'The winding type (decision ' + DEC.LAP_WAVE + ') and plex (decision ' + DEC.PLEX + ') are already chosen; S must suit them (a lap winding needs S a multiple of P/2). Whether the winding closes is settled with the coil sides in decision ' + DEC.LAYERS + '; the checks say so in words. Ranges are placeholders (see the data page).')];
     case DEC.LAYERS: return [
       radios('layers', 'Layers', [{ value: 2, label: 'Double layer (normal)' }, { value: 1, label: 'Single layer' }], t.N_layer, v => setTrial({ N_layer: v })),
@@ -744,7 +758,7 @@ function laterNote(r, no) {
   const by = new Map();
   for (const c of later) { if (!by.has(c.decision)) by.set(c.decision, []); by.get(c.decision).push(c.label + (c.value ? ' ' + c.value : '')); }
   return statusBox('none', mt('Still to settle in later decisions (they do not hold up this one): ' +
-    [...by.keys()].sort((a, b) => a - b).map(n => 'decision ' + n + ' (' + decision(n).title.toLowerCase() + '): ' + by.get(n).join('; ')).join(' · ') + '.'));
+    [...by.keys()].sort((a, b) => a - b).map(n => decision(n).title + ' (decision ' + n + '): ' + by.get(n).join('; ')).join(' · ') + '.'));  // title first, so 'decision 8 (turns per coil)' is not read as '8 turns' (v0.8.5)
 }
 
 /** Step 3: lock or revise. The decision is judged on its own checks and those of earlier decisions (v0.8.3). */

@@ -190,7 +190,7 @@
 | T_c 6, AWG 14 (slot fill 0.69) | No score | null | null | — | PASS |  |  |
 | T_c 6, AWG 14 (slot fill 0.69) | Failed gate names check slotFill and decision 9 | true | true | — | PASS |  |  |
 | triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars) | No score | null | null | — | PASS |  |  |
-| triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars) | Failed gate names check brushBars and decision 7 | true | true | — | PASS |  |  |
+| triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars) | Failed gate names check brushBars and decision 10 | true | true | — | PASS |  |  |
 | duplex wave, S 39 (winding does not close) | No score | null | null | — | PASS |  |  |
 | duplex wave, S 39 (winding does not close) | Failed gate names check wind-closes and decision 7 | true | true | — | PASS |  |  |
 | 7 designs, 8 red checks | Red checks outside every gate | 0 | 0 | — | PASS |  |  |

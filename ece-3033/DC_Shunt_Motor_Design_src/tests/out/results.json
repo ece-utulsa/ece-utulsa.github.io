@@ -21,7 +21,9 @@
    "06_test_bench.js",
    "07_reference_motor.js",
    "08_checks.js",
-   "09_tests_score.js"
+   "09_tests_score.js",
+   "10_choices.js",
+   "11_starting_points.js"
   ]
  },
  "rows": [
@@ -1972,7 +1974,7 @@
   {
    "group": "F. Score gates (developer, v0.4.2)",
    "kase": "triplex wave, S 39, T_c 6, AWG 17 (brush covers fewer than m bars)",
-   "quantity": "Failed gate names check brushBars and decision 7",
+   "quantity": "Failed gate names check brushBars and decision 10",
    "unit": "",
    "ref": "true",
    "computed": "true",

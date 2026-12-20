@@ -172,3 +172,4 @@ table.impact{margin:6px 0}table.impact th[scope=row]{text-align:left;font-weight
   .cert{border:none;margin:0;max-width:none;padding:0}.cert h2{font-size:10.5pt;margin:2px 0}.cert h3{font-size:9pt;margin:5px 0 2px}
   .cert p{margin:2px 0}.cert table,.cert td,.cert th,.cert .kv,.cert .note{font-size:7.5pt}.cert td,.cert th{padding:1px 3px}
   .cert .nameplate{padding:3px 6px}.cert .kv{gap:0 8px}.answer p{margin:1px 0}.certgrid{gap:8px}}
+.note.ratios.ok{background:var(--okbg);padding:3px 6px}.note.ratios.warn{background:var(--warnbg);padding:3px 6px}  /* decision-6 slot ratios (v0.8.5) */

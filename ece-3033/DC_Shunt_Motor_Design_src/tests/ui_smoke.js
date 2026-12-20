@@ -98,6 +98,10 @@ async function overlaps(page) {
     // Decisions 4 and 5 locked as they stand; decision 6 is slots
     for (let i = 0; i < 2; i++) await page.getByRole('button', { name: /^Lock/ }).click();
     check('now at decision 6, slots', (await page.locator('#decision h2').textContent()).includes('Decision 6') && (await page.locator('#decision h2').textContent()).includes('Slots'));
+    // v0.8.5: decision 6 shows the slot ratios the checks use, amber when outside the usual range
+    const ratios6 = await page.locator('#decision .note.ratios').textContent();
+    check('decision 6 (v0.8.5): slot pitch and both slot ratios shown; reference depth/width 3.70 amber', ratios6.includes('Slot width / slot pitch = 0.42') && ratios6.includes('Slot depth / slot width = 3.70') &&
+      (await page.locator('#decision .note.ratios.warn').count()) === 1 && (await page.locator('#ds option:checked').textContent()).includes('3.70 × the slot width'), ratios6);
     // v0.8.0 (Doug's review: "changing the slot values did nothing"): a slot-width change moves the results at once
     const nWs0 = await speed(page);
     await page.locator('#ws').selectOption({ index: 0 });
@@ -114,6 +118,8 @@ async function overlaps(page) {
     await page.getByRole('button', { name: /^Lock/ }).click();
     // Decision 7: u = 2 makes the wave winding not close: red here, and Lock is off
     check('now at decision 7, layers', (await page.locator('#decision h2').textContent()).includes('Decision 7'));
+    const later7 = await page.locator('#decision .status.none').textContent();
+    check('decision 7 (v0.8.5): later note names the decision by title first, "Turns per coil (decision 8)"', later7.includes('Turns per coil (decision 8): Electric loading') && !later7.includes('decision 8 (turns per coil)'), later7);
     await page.locator('#u').selectOption('2');
     check('u = 2 wave is red at decision 7 and cannot be locked', (await page.locator('#decision .status.fail').count()) === 1 && await page.getByRole('button', { name: /^Lock/ }).isDisabled(),
       await page.locator('#decision .status.fail').textContent());

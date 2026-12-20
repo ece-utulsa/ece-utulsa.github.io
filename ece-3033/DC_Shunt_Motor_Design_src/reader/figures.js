@@ -4,7 +4,8 @@
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
-const TOOL = path.join(__dirname, '..', '..', 'DC_Shunt_Motor_Design_v0.8.4.html');
+const VERSION = fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8').match(/^VERSION = '(v[0-9.]+)'$/m)[1]; // the tool build the figures come from
+const TOOL = path.join(__dirname, '..', '..', 'DC_Shunt_Motor_Design_' + VERSION + '.html');
 const RAW = path.join(__dirname, 'fig_raw');
 const SETTLE_MS = 1500;                                  // ms for a view to draw (and its opening animation to finish) after a click
 const MACHINE_VIEWS = ['Running motor', 'Field under load', 'Commutation', 'Parts (isometric)', 'Shaft and bearings', 'Fit and size'];
