@@ -59,3 +59,5 @@ nav a:hover{background:var(--panel)}
 .row b{font-weight:700}
 /* text on the accent colour uses the page colour, as on the change page, so it reads in both views */
 button.pri,.nar .cue{color:var(--bg)}
+/* v3.5.1: the Previous and Next line under the exit ticket (lectures linked in order C1 → C2 → C3a → C3b → C4) */
+.navline{font-size:15px;color:var(--ink2);margin:12px 0 0}

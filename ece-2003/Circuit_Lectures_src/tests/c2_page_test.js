@@ -1,4 +1,4 @@
-/* Developer test of C2 The Lumped Circuit Model v2.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C2 The Lumped Circuit Model v2.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c2_page_test.js <absolute path to the built C2 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -166,9 +166,9 @@ async function labRead(page) {
   const browser = await chromium.launch();
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
-  ok(ver === 'v2.0.0', 'meta version ' + ver);
-  ok(/<title>The Lumped Circuit Model v2\.0\.0<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.0\.0\n/.test(html), 'header comment version');
+  ok(ver === 'v2.0.1', 'meta version ' + ver);
+  ok(/<title>The Lumped Circuit Model v2\.0\.1<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.0\.1\n/.test(html), 'header comment version');
   ok(!/innerHTML|window\.__|eval\(|document\.write/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   for (const theme of ['light', 'dark']) {
@@ -184,7 +184,7 @@ async function labRead(page) {
       await page.goto('file://' + FILE);
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
-      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.0' && document.getElementById('ver').textContent.indexOf('v2.0.0') === 0; }), tag + ': badge/footer version');
+      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.1' && document.getElementById('ver').textContent.indexOf('v2.0.1') === 0; }), tag + ': badge/footer version');
       if (SHOTS && vw.w === 1366) await page.screenshot({ path: SHOTS + '/' + theme + '_header.png', clip: { x: 0, y: 0, width: vw.w, height: 420 } });
       dotCounts = { s3: [], s4: [] };
       for (const pl of PLAYERS) {
@@ -305,7 +305,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C2_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · The Lumped Circuit Model v2\.0\.0 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Open the switch\nsource falls to 2\.4 A/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
+  ok(/^ECE 2003 · The Lumped Circuit Model v2\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Open the switch\nsource falls to 2\.4 A/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C2_worksheet.txt.', 'export status');
   /* Restored: a fresh context that holds exactly what the page stored (sharing storage between tabs or across a reload
      races the browser's batched writes in this headless set-up, so the stored text is handed over directly). */

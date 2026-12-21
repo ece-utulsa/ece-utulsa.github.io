@@ -1,0 +1,454 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<main>
+<header>
+<div><h1>The Passive Sign Convention and Power Balance</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 1 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+<div class="side model" id="model">
+<h3>Model and assumptions</h3><p>Ideal source, ideal battery (a constant voltage, no internal resistance or state of charge), resistors obeying Ohm's law, DC steady state, lumped-circuit model. Dot spacing shows current; all dots move at one speed; dots run backwards where a current is negative against its arrow.</p></div>
+<nav aria-label="Slides">
+<a href="#opening" class="t0">Opening</a>
+<a href="#slide-1" class="t1">1 The rule</a>
+<a href="#slide-2" class="t2">2 Σp = 0</a>
+<a href="#slide-3" class="t3">3 A wrong guess</a>
+<a href="#slide-4" class="t4">4 A source absorbing</a>
+<a href="#worked" class="t5">5 Worked example</a>
+<a href="#summary" class="t2">6 Summary</a>
+<a href="#lab" class="t6">Lab</a>
+<a href="#experiments" class="t0">Experiments</a></nav>
+<div class="side pre"><b>Before you start: predict.</b> Does a source always deliver power? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>No.</b> A battery being charged absorbs power. Slide 4 shows one.</span></div>
+<section id="opening">
+<p class="kicker">Opening</p>
+<h2>Why circuits need a sign rule for power</h2>
+<div class="grid" data-p="op">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 300" role="img" aria-label="Load view and generator view of power">
+<g class="st" data-s="1">
+<g transform="translate(30,20)">
+<rect width="300" height="250" rx="12" class="sc c-gray"/>
+<text x="150" y="32" text-anchor="middle" class="tl">From the power lecture</text>
+<text x="150" y="80" text-anchor="middle" class="tl f-in">the source delivers 36 W</text>
+<text x="150" y="112" text-anchor="middle" class="tl f-out">the resistors absorb 36 W</text>
+<text x="150" y="160" text-anchor="middle" class="ts">decided by looking at the circuit</text>
+<g class="st" data-s="2">
+<text x="150" y="206" text-anchor="middle" class="tl f-out">In a big circuit you can't look:</text>
+<text x="150" y="230" text-anchor="middle" class="tl f-out">the arrows come first</text></g></g></g>
+<g class="st" data-s="3">
+<g transform="translate(350,20)">
+<rect width="300" height="120" rx="12" class="sc c-out"/>
+<text x="150" y="32" text-anchor="middle" class="tl">load view</text>
+<text x="150" y="64" text-anchor="middle" class="ts">count power going in</text>
+<text x="150" y="90" text-anchor="middle" class="ts">circuit theory, motors, appliances</text></g>
+<g transform="translate(350,150)">
+<rect width="300" height="120" rx="12" class="sc c-in"/>
+<text x="150" y="32" text-anchor="middle" class="tl">generator view</text>
+<text x="150" y="64" text-anchor="middle" class="ts">count power coming out</text>
+<text x="150" y="90" text-anchor="middle" class="ts">power stations</text></g></g></svg></div>
+<div class="key"></div>
+<div class="ctl"></div>
+<div class="chips" id="op-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Why a sign rule</h3>
+<div class="row k-gray st" data-s="1"><b>So far, by eye</b><small>in the power lecture the source delivered and the resistors absorbed: we could see it</small></div>
+<div class="row k-out st" data-s="2"><b>Arrows come first</b><small>in a larger circuit you draw voltage and current references before you know the answers; some come out negative</small></div>
+<div class="row k-in st" data-s="3"><b>Two bookkeeping views</b><small>the load view counts power going in; the generator view counts power coming out. Circuit theory takes the load view</small></div>
+<div class="row k-blue st" data-s="4"><b>The passive sign convention</b><small>one rule that turns any pair of references into the power absorbed, with its sign. It is also called associated reference directions</small></div></div></div></section>
+<section id="slide-1">
+<p class="kicker">Slide 1</p>
+<h2>The passive sign convention</h2>
+<div class="grid" data-p="s1">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 300" role="img" aria-label="One element with its voltage and current references" id="pscsvg">
+<line x1="200" y1="30" x2="200" y2="90" class="wire"/>
+<rect x="160" y="90" width="80" height="120" rx="8" class="wire bgf"/>
+<line x1="200" y1="210" x2="200" y2="270" class="wire"/>
+<text x="200" y="156" text-anchor="middle" class="tl">element</text>
+<circle cx="200" cy="30" r="5" class="term"/>
+<circle cx="200" cy="270" r="5" class="term"/>
+<text x="262" y="110" class="tl f-out" font-size="24">+</text>
+<text x="262" y="206" class="tl f-out" font-size="24">−</text>
+<text x="276" y="162" class="tl f-out"><tspan font-style="italic">v</tspan> = <tspan id="pv">6</tspan> V</text>
+<g class="st" data-s="1">
+<text x="270" y="22" class="ts">across variable: between the terminals</text>
+<text x="20" y="292" class="ts">through variable: along the wire</text></g>
+<g id="arrIn">
+<line x1="176" y1="36" x2="176" y2="80" class="s-in" stroke-width="3.5" marker-end="url(#mk-in)"/></g>
+<g id="arrOut" class="away">
+<line x1="176" y1="80" x2="176" y2="36" class="s-in" stroke-width="3.5" marker-end="url(#mk-in)"/></g>
+<text x="160" y="64" text-anchor="end" class="tl f-in"><tspan font-style="italic">i</tspan> = <tspan id="pi">2</tspan> A</text>
+<g class="st" data-s="2">
+<text id="prule" x="470" y="70" text-anchor="middle" class="tl">arrow enters +: p = v i</text>
+<text id="pval" x="470" y="104" text-anchor="middle" class="tl f-out">p = (6)(2) = 12 W</text>
+<line x1="470" y1="140" x2="470" y2="250" class="axis"/>
+<rect id="pbar" x="470" y="170" width="120" height="44" class="f-out"/>
+<text x="470" y="268" text-anchor="middle" class="ts">0</text>
+<text x="640" y="268" text-anchor="end" class="ts f-out">absorbs</text>
+<text x="300" y="268" class="ts f-in">delivers</text>
+<text id="pverb" x="470" y="292" text-anchor="middle" class="tl" aria-live="polite"></text></g></svg>
+<div class="wctl st" data-s="2">
+<label class="sl2"><i>v</i> <input type="range" id="pvs" min="-10" max="10" step="1" value="6" aria-label="element voltage v" aria-valuetext="6 volts"></label>
+<label class="sl2"><i>i</i> <input type="range" id="pis" min="-3" max="3" step="0.5" value="2" aria-label="element current i" aria-valuetext="2 amperes"></label>
+<button type="button" id="pflip" aria-pressed="false">Flip the arrow</button></div></div>
+<div class="key">
+<span class="k k-in">current reference</span>
+<span class="k k-out">voltage reference, and absorbed</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>The passive sign convention</h3>
+<div class="row k-gray st" data-s="1"><b>Two references on every element</b><small>current, a through variable: an arrow. Voltage, an across variable: + and −. Both are chosen before solving</small></div>
+<div class="row k-out st" data-s="2"><b>Arrow enters the + terminal</b><small><math display="block"><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mo>&#8290;</mo><mi>i</mi></mrow></math>is the power the element absorbs</small></div>
+<div class="row k-out st" data-s="3"><b>Arrow enters the − terminal</b><small><math display="block"><mrow><mi>p</mi><mo>=</mo><mo>−</mo><mi>v</mi><mo>&#8290;</mo><mi>i</mi></mrow></math></small></div>
+<div class="row k-in st" data-s="4"><b>Read the sign</b><small><math><mrow><mi>p</mi><mo>&gt;</mo><mn>0</mn></mrow></math>: absorbs. <math><mrow><mi>p</mi><mo>&lt;</mo><mn>0</mn></mrow></math>: delivers</small></div>
+<div class="row k-blue st" data-s="5"><b>Flip the arrow and the sign of i</b><small>the same physical current: p comes out the same</small></div>
+<div class="row k-gray st" data-s="6"><b>For a resistor</b><small>draw + where the current arrow enters; then p = v i = i²R is always positive</small></div></div></div></section>
+<section id="slide-2">
+<p class="kicker">Slide 2</p>
+<h2>Every element on the same rule: the powers sum to zero</h2>
+<div class="grid" data-p="s2">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 310" role="img" aria-label="Lecture circuit with references on every element" id="s2c">
+<g id="s2c-base"></g>
+<g id="s2c-dots"></g>
+<g class="st" data-s="1">
+<text x="84" y="120" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="84" y="210" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="124" y1="232" x2="124" y2="196" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="130" y="222" text-anchor="start" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">s</tspan></text>
+<text x="170" y="92" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="290" y="92" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="306" y1="48" x2="346" y2="48" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="326" y="40" text-anchor="middle" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">1</tspan></text>
+<text x="400" y="116" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="400" y="214" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="442" y1="168" x2="442" y2="202" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="448" y="194" text-anchor="start" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">2</tspan></text>
+<text x="542" y="96" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="542" y="140" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<text x="542" y="200" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="542" y="246" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="500" y1="48" x2="538" y2="48" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="519" y="40" text-anchor="middle" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">3</tspan></text></g>
+<g class="st" data-s="2">
+<g>
+<rect x="8" y="240" width="104" height="26" rx="13" class="pill p-in"/>
+<text x="60" y="258" text-anchor="middle" class="tl f-in" font-size="15">−36 W</text></g></g>
+<g class="st" data-s="3">
+<g>
+<rect x="188" y="92" width="84" height="26" rx="13" class="pill p-out"/>
+<text x="230" y="110" text-anchor="middle" class="tl f-out" font-size="15">+18 W</text></g></g>
+<g class="st" data-s="4">
+<g>
+<rect x="330" y="120" width="68" height="26" rx="13" class="pill p-out"/>
+<text x="364" y="138" text-anchor="middle" class="tl f-out" font-size="15">+12 W</text></g>
+<g>
+<rect x="590" y="128" width="70" height="26" rx="13" class="pill p-out"/>
+<text x="625" y="146" text-anchor="middle" class="tl f-out" font-size="15">+4 W</text></g>
+<g>
+<rect x="590" y="252" width="70" height="26" rx="13" class="pill p-out"/>
+<text x="625" y="270" text-anchor="middle" class="tl f-out" font-size="15">+2 W</text></g></g></svg>
+<svg viewBox="0 0 680 140" role="img" aria-label="Signed power of each element" class="st" data-s="5">
+<line x1="340" y1="10" x2="340" y2="120" class="axis"/>
+<rect x="124" y="20" width="216" height="26" class="f-in"/>
+<text x="132" y="39" class="tw">source −36</text>
+<rect x="340" y="20" width="108" height="26" class="b1"/>
+<rect x="448" y="20" width="72" height="26" class="b2"/>
+<rect x="520" y="20" width="24" height="26" class="b3"/>
+<rect x="544" y="20" width="12" height="26" class="b4"/>
+<text x="394" y="39" text-anchor="middle" class="tw">R1</text>
+<text x="484" y="39" text-anchor="middle" class="tw tw2">R2</text>
+<text x="340" y="80" text-anchor="middle" class="tl">−36 + 18 + 12 + 4 + 2 = 0</text>
+<g class="st" data-s="6">
+<text x="340" y="112" text-anchor="middle" class="tl f-out">source counted as +36 by mistake: the sum is 72, not 0</text></g></svg></div>
+<div class="key">
+<span class="k k-in">current reference; delivered</span>
+<span class="k k-out">voltage reference; absorbed</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Every element on the same rule</h3>
+<div class="row k-gray st" data-s="1"><b>References on all five elements</b><small>source and resistors alike; the arrows are the KCL lecture's</small></div>
+<div class="row k-in st" data-s="2"><b>The source</b><small>its arrow enters the − terminal: <math><mrow><mi>p</mi><mo>=</mo><mo>−</mo><mrow><mo>(</mo><mn>12</mn><mo>)</mo></mrow><mrow><mo>(</mo><mn>3</mn><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mn>36</mn></mrow></math> W: it delivers</small></div>
+<div class="row k-out st" data-s="3"><b>R1</b><small>arrow enters +: (6)(3) = +18 W absorbed</small></div>
+<div class="row k-out st" data-s="4"><b>R2, R3, R4</b><small>+12, +4 and +2 W absorbed</small></div>
+<div class="row k-blue st" data-s="5"><b>Power balance</b><small><math display="block"><mrow><mo>∑</mo><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math>with every element on the convention, the powers add to zero</small></div>
+<div class="row k-out st" data-s="6"><b>A built-in check</b><small>a sign error shows up at once: the sum is not zero</small></div></div></div></section>
+<section id="slide-3">
+<p class="kicker">Slide 3</p>
+<h2>A wrong guess still gives the right power</h2>
+<div class="grid" data-p="s3">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 310" role="img" aria-label="R2 with its current arrow drawn the wrong way" id="s3c">
+<g id="s3c-base"></g>
+<g id="s3c-dots"></g>
+<g class="st" data-s="1">
+<rect x="434" y="160" width="40" height="48" class="bgr"/>
+<line x1="442" y1="202" x2="442" y2="168" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="448" y="194" text-anchor="start" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">2</tspan></text>
+<g>
+<rect x="330" y="120" width="80" height="26" rx="13" class="pill p-blue"/>
+<text x="370" y="138" text-anchor="middle" class="tl f-blue" font-size="15">i = −2 A</text></g></g>
+<g class="st" data-s="1" data-to="2">
+<text x="400" y="116" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="400" y="214" text-anchor="middle" class="tl f-out" font-size="20">−</text></g>
+<g class="st" data-s="2">
+<g>
+<rect x="330" y="156" width="80" height="26" rx="13" class="pill p-out"/>
+<text x="370" y="174" text-anchor="middle" class="tl f-out" font-size="15">+12 W</text></g></g>
+<g class="st" data-s="3">
+<text x="400" y="116" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<text x="400" y="214" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<g>
+<rect x="330" y="192" width="80" height="26" rx="13" class="pill p-gray"/>
+<text x="370" y="210" text-anchor="middle" class="tl f-gray" font-size="15">v = −6 V</text></g></g></svg></div>
+<div class="key">
+<span class="k k-blue">the reversed reference</span>
+<span class="k k-out">power absorbed</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>A wrong guess still works</h3>
+<div class="row k-blue st" data-s="1"><b>Draw R2's arrow upward</b><small>the current really flows down, so solving gives <math><mrow><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mo>−</mo><mn>2</mn></mrow></math> A</small></div>
+<div class="row k-out st" data-s="2"><b>Arrow now enters −</b><small><math><mrow><mi>p</mi><mo>=</mo><mo>−</mo><mi>v</mi><mi>i</mi><mo>=</mo><mo>−</mo><mrow><mo>(</mo><mn>6</mn><mo>)</mo></mrow><mrow><mo>(</mo><mo>−</mo><mn>2</mn><mo>)</mo></mrow><mo>=</mo><mo>+</mo><mn>12</mn></mrow></math> W</small></div>
+<div class="row k-gray st" data-s="3"><b>Flip the + and − too</b><small>now v = −6 V and the arrow enters +: (−6)(−2) = +12 W</small></div>
+<div class="row k-in st" data-s="4"><b>Same answer every time</b><small>R2 absorbs 12 W whatever references you pick, as long as you apply the rule</small></div></div></div></section>
+<section id="slide-4">
+<p class="kicker">Slide 4</p>
+<h2>Can a source absorb power?</h2>
+<div class="grid" data-p="s4">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 310" role="img" aria-label="Lecture circuit with a battery in place of R4" id="s4c">
+<g id="s4c-base"></g>
+<g id="s4c-dots"></g>
+<g class="st" data-s="1" data-to="3">
+<rect x="545" y="182" width="34" height="66" class="bgr"/>
+<path d="M560,185 V206 M560,224 V245" class="wire"/>
+<line x1="542" y1="206" x2="578" y2="206" class="wire" stroke-width="3"/>
+<line x1="550" y1="220" x2="570" y2="220" class="wire" stroke-width="5"/>
+<rect x="574" y="204" width="104" height="26" class="bgr"/>
+<text x="584" y="222" class="tl f-pur">2 V</text></g>
+<g class="st" data-s="4" data-to="4">
+<rect x="545" y="182" width="34" height="66" class="bgr"/>
+<path d="M560,185 V206 M560,224 V245" class="wire"/>
+<line x1="542" y1="206" x2="578" y2="206" class="wire" stroke-width="3"/>
+<line x1="550" y1="220" x2="570" y2="220" class="wire" stroke-width="5"/>
+<rect x="574" y="204" width="104" height="26" class="bgr"/>
+<text x="584" y="222" class="tl f-pur">8 V</text></g>
+<g class="st" data-s="5">
+<rect x="545" y="182" width="34" height="66" class="bgr"/>
+<path d="M560,185 V206 M560,224 V245" class="wire"/>
+<line x1="542" y1="206" x2="578" y2="206" class="wire" stroke-width="3"/>
+<line x1="550" y1="220" x2="570" y2="220" class="wire" stroke-width="5"/>
+<rect x="574" y="204" width="104" height="26" class="bgr"/>
+<text x="584" y="222" class="tl f-pur">7.2 V</text></g>
+<g class="st" data-s="1">
+<text x="542" y="200" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="542" y="246" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="500" y1="48" x2="538" y2="48" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="519" y="40" text-anchor="middle" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">3</tspan></text></g>
+<g class="st" data-s="2" data-to="3">
+<g>
+<rect x="590" y="128" width="82" height="26" rx="13" class="pill p-blue"/>
+<text x="631" y="146" text-anchor="middle" class="tl f-blue" font-size="15">1 A</text></g></g>
+<g class="st" data-s="3" data-to="3">
+<g>
+<rect x="586" y="252" width="90" height="26" rx="13" class="pill p-out"/>
+<text x="631" y="270" text-anchor="middle" class="tl f-out" font-size="15">+2 W</text></g></g>
+<g class="st" data-s="4" data-to="4">
+<g>
+<rect x="574" y="128" width="104" height="26" rx="13" class="pill p-blue"/>
+<text x="626" y="146" text-anchor="middle" class="tl f-blue" font-size="15">−0.15 A</text></g>
+<g>
+<rect x="578" y="252" width="100" height="26" rx="13" class="pill p-in"/>
+<text x="628" y="270" text-anchor="middle" class="tl f-in" font-size="15">−1.23 W</text></g></g>
+<g class="st" data-s="5">
+<g>
+<rect x="590" y="128" width="82" height="26" rx="13" class="pill p-blue"/>
+<text x="631" y="146" text-anchor="middle" class="tl f-blue" font-size="15">0 A</text></g>
+<g>
+<rect x="586" y="252" width="90" height="26" rx="13" class="pill p-gray"/>
+<text x="631" y="270" text-anchor="middle" class="tl f-gray" font-size="15">0 W</text></g></g></svg></div>
+<div class="key">
+<span class="k k-pur">battery</span>
+<span class="k k-out">absorbed</span>
+<span class="k k-in">delivered</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Can a source absorb power?</h3>
+<div class="row k-pur st" data-s="1"><b>Swap R4 for a 2 V battery</b><small>+ at the top. R4 had exactly 2 V across it, so nothing else changes</small></div>
+<div class="row k-blue st" data-s="2"><b>Same currents</b><small>3, 2 and 1 A: 1 A flows down into the battery's + terminal</small></div>
+<div class="row k-out st" data-s="3"><b>The battery absorbs</b><small>(2)(1) = <b>+2 W</b>. A source that absorbs power is being charged, like a phone battery</small></div>
+<div class="row k-in st" data-s="4"><b>Raise it to 8 V</b><small>the branch current reverses: −0.15 A. Now (8)(−0.15) = −1.23 W: the battery delivers</small></div>
+<div class="row k-gray st" data-s="5"><b>The changeover</b><small>at 7.2 V, node A's voltage with no branch current, the battery neither absorbs nor delivers. In every case Σp = 0</small></div></div></div></section>
+<section id="worked">
+<p class="kicker">Slide 5</p>
+<h2>Worked example: two sources, every sign from the rule</h2>
+<div class="grid" data-p="s5">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 310" role="img" aria-label="Worked example: a 15 V battery in place of R4" id="s5c">
+<g id="s5c-base"></g>
+<rect x="545" y="182" width="34" height="66" class="bgr"/>
+<path d="M560,185 V206 M560,224 V245" class="wire"/>
+<line x1="542" y1="206" x2="578" y2="206" class="wire" stroke-width="3"/>
+<line x1="550" y1="220" x2="570" y2="220" class="wire" stroke-width="5"/>
+<rect x="574" y="204" width="104" height="26" class="bgr"/>
+<text x="584" y="222" class="tl f-pur">15 V</text>
+<text x="84" y="120" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="84" y="210" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="124" y1="232" x2="124" y2="196" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="130" y="222" text-anchor="start" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">s</tspan></text>
+<text x="170" y="92" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="290" y="92" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="306" y1="48" x2="346" y2="48" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="326" y="40" text-anchor="middle" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">1</tspan></text>
+<text x="400" y="116" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="400" y="214" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="442" y1="168" x2="442" y2="202" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="448" y="194" text-anchor="start" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">2</tspan></text>
+<text x="542" y="96" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="542" y="140" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<text x="542" y="200" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="542" y="246" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="500" y1="48" x2="538" y2="48" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="519" y="40" text-anchor="middle" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">3</tspan></text>
+<g>
+<rect x="150" y="84" width="80" height="26" rx="13" class="pill p-gray"/>
+<text x="190" y="102" text-anchor="middle" class="tl f-gray" font-size="15">3 V</text></g>
+<g>
+<rect x="330" y="120" width="64" height="26" rx="13" class="pill p-gray"/>
+<text x="362" y="138" text-anchor="middle" class="tl f-gray" font-size="15">9 V</text></g>
+<g>
+<rect x="330" y="160" width="64" height="26" rx="13" class="pill p-blue"/>
+<text x="362" y="178" text-anchor="middle" class="tl f-blue" font-size="15">3 A</text></g>
+<g>
+<rect x="8" y="240" width="96" height="26" rx="13" class="pill p-blue"/>
+<text x="56" y="258" text-anchor="middle" class="tl f-blue" font-size="15">1.5 A</text></g>
+<g>
+<rect x="586" y="140" width="92" height="26" rx="13" class="pill p-blue"/>
+<text x="632" y="158" text-anchor="middle" class="tl f-blue" font-size="15">−1.5 A</text></g>
+<g>
+<rect x="474" y="96" width="64" height="26" rx="13" class="pill p-gray"/>
+<text x="506" y="114" text-anchor="middle" class="tl f-gray" font-size="15">−6 V</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">current reading</span>
+<span class="k k-gray">voltage reading</span>
+<span class="k k-out">+ and − references</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Worked example: a 15 V battery in place of R4</h3>
+<p class="ts2">Readings frozen, references as drawn. Find each power and check the sum.</p>
+<ol class="check">
+<li class="st" data-s="1"><span class="tick">✓</span>Source: arrow enters −: −(12)(1.5) = <b>−18 W</b>, delivers</li>
+<li class="st" data-s="2"><span class="tick">✓</span>R1: (3)(1.5) = <b>+4.5 W</b>; R2: (9)(3) = <b>+27 W</b></li>
+<li class="st" data-s="3"><span class="tick">✓</span>R3: arrow enters +, v = −6 V, i = −1.5 A: (−6)(−1.5) = <b>+9 W</b></li>
+<li class="st" data-s="4"><span class="tick">✓</span>Battery: arrow enters +: (15)(−1.5) = <b>−22.5 W</b>, delivers</li>
+<li class="st" data-s="5"><span class="tick">✓</span>Σp = −18 + 4.5 + 27 + 9 − 22.5 = <b>0</b> ✓</li>
+<li class="st" data-s="6"><span class="tick">✓</span>Both sources deliver; the battery supplies more than the 12 V source</li></ol></div></div></section>
+<section id="summary">
+<p class="kicker">Slide 6</p>
+<h2>Summary and exit ticket</h2>
+<div class="sumgrid">
+<div class="side">
+<h3>Five things to keep</h3>
+<ol class="sum">
+<li><b>References first:</b> a current arrow and a + and − on every element, before solving.</li>
+<li><b>Arrow enters +:</b> <math><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mi>i</mi></mrow></math>. <b>Arrow enters −:</b> <math><mrow><mi>p</mi><mo>=</mo><mo>−</mo><mi>v</mi><mi>i</mi></mrow></math>. Then <i>p</i> is the power absorbed.</li>
+<li><b>Sign:</b> <i>p</i> &gt; 0 absorbs; <i>p</i> &lt; 0 delivers. A wrong guess of direction still gives the right power.</li>
+<li><b>Power balance:</b> <math><mrow><mo>∑</mo><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math> over every element; a sum that is not zero means a sign error.</li>
+<li><b>Sources can absorb:</b> a battery being charged has current entering its + terminal.</li></ol></div>
+<div class="side">
+<h3>Key equations</h3>
+<table class="pt keq">
+<tr><td><math><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mi>i</mi></mrow></math> (enters +)</td><td>slide 1</td></tr>
+<tr><td><math><mrow><mi>p</mi><mo>=</mo><mo>−</mo><mi>v</mi><mi>i</mi></mrow></math> (enters −)</td><td>slide 1</td></tr>
+<tr><td><math><mrow><mo>∑</mo><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math></td><td>slide 2</td></tr>
+<tr><td>resistor: <math><mrow><mi>p</mi><mo>=</mo><msup><mi>i</mi><mn>2</mn></msup><mi>R</mi><mo>≥</mo><mn>0</mn></mrow></math></td><td>slide 1</td></tr></table>
+<p class="ts2">Previous: <a href="C3b_Kirchhoffs_Voltage_Law_v3.5.1.html">the KVL lecture</a>. Next: Week 2, on this same circuit.</p></div></div>
+<div class="side exit">
+<h3>Exit ticket</h3>
+<ol>
+<li><i>v</i> = 4 V and <i>i</i> = 2 A, with the current arrow leaving the + terminal. What is <i>p</i>? <input data-ans="-8" data-slide="1" aria-label="answer 1"> W</li>
+<li>With every element on the passive sign convention, the powers add to zero. <select data-ans="true" data-slide="2" aria-label="answer 2"><option value="">choose</option><option value="true">true</option><option value="false">false</option></select></li>
+<li>Can a source absorb power? <select data-ans="yes" data-slide="4" aria-label="answer 3"><option value="">choose</option><option value="yes">yes</option><option value="no">no</option></select></li>
+<li>R4 is replaced by a 2 V battery, + at the top. What power does the battery absorb? <input data-ans="2" data-slide="4" aria-label="answer 4"> W</li></ol>
+<button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
+<section id="lab">
+<p class="kicker">Lab</p>
+<h2>The circuit, live: signed power and a battery</h2>
+<div class="labgrid">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 310" role="img" aria-label="Lab circuit" id="labc">
+<g id="labc-base"></g>
+<g id="labc-dots"></g><g id="labover"></g>
+<text x="84" y="120" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="84" y="210" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="124" y1="232" x2="124" y2="196" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="130" y="222" text-anchor="start" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">s</tspan></text>
+<text x="170" y="92" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="290" y="92" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="306" y1="48" x2="346" y2="48" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="326" y="40" text-anchor="middle" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">1</tspan></text>
+<text x="400" y="116" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="400" y="214" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="442" y1="168" x2="442" y2="202" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="448" y="194" text-anchor="start" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">2</tspan></text>
+<text x="542" y="96" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="542" y="140" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<text x="542" y="200" text-anchor="middle" class="tl f-out" font-size="20">+</text>
+<text x="542" y="246" text-anchor="middle" class="tl f-out" font-size="20">−</text>
+<line x1="500" y1="48" x2="538" y2="48" class="s-in" stroke-width="2.8" marker-end="url(#mk-in)"/>
+<text x="519" y="40" text-anchor="middle" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">3</tspan></text>
+</svg></div>
+<p class="live" id="liveeq" aria-live="polite"></p>
+<p class="ts2" id="labnote"></p></div>
+<div class="side">
+<h3>Controls</h3>
+<label class="sl"><span>Source</span> <output id="vVs">12 V</output><input type="range" id="Vs" aria-valuetext="12 volts" min="0" max="24" step="0.5" value="12"></label>
+<div class="tog"><span>R4 position</span>
+<button type="button" data-t="r4" class="on" aria-pressed="true">resistor</button>
+<button type="button" data-t="r4" aria-pressed="false">battery</button></div>
+<label class="sl"><span>Battery</span> <output id="vVB">2 V</output><input type="range" id="VB" aria-valuetext="2 volts" min="0" max="20" step="0.1" value="2"></label>
+<table class="pt" id="labtab"></table>
+<p class="ts2">Energy since you last pressed Reset: <b id="labw" aria-live="off">0 J</b> <button id="labreset">Reset</button></p></div></div></section>
+<section id="experiments">
+<p class="kicker">Experiments</p>
+<h2>Four experiments to hand in</h2>
+<div class="side">
+<h3>Worksheet</h3>
+<div class="ws">
+<label>Name <input id="wsn" data-k="name"></label>
+<label>Section <input id="wss" data-k="section"></label>
+<label>Date <input id="wsd" data-k="date" type="date"></label></div>
+<div class="xp"><b>Experiment 1: A battery being charged</b><p>Put the battery in R4's place at 2 V. What is its power, and does it absorb or deliver?</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
+<details><summary>What you should see</summary><p>+2 W: it absorbs. Nothing else in the circuit changes.</p></details></div>
+<div class="xp"><b>Experiment 2: The changeover</b><p>Raise the battery voltage slowly. At what voltage does it stop absorbing and start delivering?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>7.2 V: there the branch carries no current.</p></details></div>
+<div class="xp"><b>Experiment 3: Two sources delivering</b><p>Set the battery to 15 V. Which elements have negative power? Check that the powers add to zero.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>The 12 V source (−18 W) and the battery (−22.5 W) deliver; the sum is zero.</p></details></div>
+<div class="xp"><b>Experiment 4: Your turn</b><p>Source 11 V, battery 4 V. Find the battery's power and say whether it absorbs or delivers.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<details><summary>What you should see</summary><p>Node A is at 6 V, the branch carries 0.5 A down into the battery's +: +2 W, it absorbs.</p></details></div>
+<button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>
