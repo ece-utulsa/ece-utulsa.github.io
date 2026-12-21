@@ -145,20 +145,64 @@ def c1():
 
 
 def c2():
-    """C2: wavelengths, open/short/load circuit, switch Your-turn and exit."""
-    t = src('C2')
-    check('C2', 'slide 2: λ at 1 MHz (m)', SPEED_OF_LIGHT / 1e6, 299.792458)
-    check('C2', 'slide 2 Show me: λ/10 at 1 GHz (m)', SPEED_OF_LIGHT / 1e9 / 10, 0.0299792458)
-    Vs, R, RL = const(t, 'VS0'), const(t, 'R'), const(t, 'RL')
-    check('C2', 'slide 3 open: v_ab = v_s (V)', Vs, 6.0)
-    check('C2', 'slide 3 short: i = v_s/R (A)', Vs / R, 0.02)
-    check('C2', 'slide 3 load: v_ab = v_s·R_L/(R+R_L) (V)', Vs * RL / (R + RL), 4.0)
-    check('C2', 'Your turn: i = 9 V / 450 Ω (mA)', 9 / 450 * 1e3, written_answer(t, 'yourTurn'))
-    errs = written_errors(t, 'yourTurn')
-    check('C2', 'Your-turn listed error: answer in A (number)', 9 / 450, errs[1])
-    check('C2', 'Your-turn listed error: R/v (number)', 450 / 9, errs[2])
-    check('C2', 'Your-turn listed error: v·R (number)', 9 * 450, errs[3])
-    check('C2', 'Exit 3: λ at 50 MHz (m)', SPEED_OF_LIGHT / 50e6, written_answer(t, '50 MHz'))
+    """C2 v2.0.0: wavelengths and the λ/10 rule, the lecture circuit with R4 open, R2 shorted and the switch open, exit
+    ticket and Experiments, by hand (series and parallel reduction) and against the circuit core's SW, SHORT and OPEN."""
+    t, b = src('C2'), body('C2')
+    check('C2', 'c as drawn (m/s)', jsconst(t, 'C_LIGHT'), SPEED_OF_LIGHT)
+    lam = lambda f: SPEED_OF_LIGHT / f
+    sig3 = lambda x: float('%.3g' % x)
+    for f, want in ((60, 5000e3), (1e6, 300), (1e9, 0.3), (50e6, 6)):
+        ROWS.append(('C2', 'slide 2: λ at %g Hz to 3 figures = %g m (exact %.6g m)' % (f, want, lam(f)), sig3(lam(f)), want, sig3(lam(f)) == want))
+    ROWS.append(('C2', 'slide 2: λ/10 at 1 GHz to 3 figures (m), page 3 cm', sig3(lam(1e9) / 10), 0.03, sig3(lam(1e9) / 10) == 0.03))
+    check('C2', 'slide 2: 10 cm board lumped below c / (10 · 0.1 m) (Hz), page about 300 MHz', SPEED_OF_LIGHT / (10 * 0.1), 299792458)
+    ROWS.append(('C2', 'slide 2: 10 cm board at 60 Hz is lumped', 0.1, lam(60) / 10, 0.1 < lam(60) / 10))
+    ROWS.append(('C2', 'slide 2: 10 cm board at 1 GHz is not lumped', 0.1, lam(1e9) / 10, not 0.1 < lam(1e9) / 10))
+    vs, r1, r2, r3, r4 = 12, 2, 3, 4, 2
+    h = ladder_hand(vs, r1, r2, r3, r4)
+    for k, want in (('s', 3), ('2', 2), ('3', 1)):
+        check('C2', 'normal: i_%s (A), page %g' % (k, want), h[k], want)
+    io = vs / (r1 + r2)                               # A: R4 open, or S open: R1 and R2 in series
+    check('C2', 'R4 open: 12 / (2 + 3) (A), page 2.4', io, 2.4)
+    check('C2', 'R4 open: node A = 2.4 · 3 (V), page 7.2', io * r2, 7.2)
+    check('C2', 'R4 open: voltage across the open = node A (no drop in R3) (V)', io * r2 - 0 * r3, 7.2)
+    ish = vs / r1                                     # A: R2 shorted, node A at 0 V
+    check('C2', 'R2 short: 12 / 2 (A), page 6', ish, 6)
+    check('C2', 'R2 short: R1 absorbs 6² · 2 (W), page 72', ish ** 2 * r1, 72)
+    check('C2', 'R2 short: 72 W is 4 × the normal 18 W', ish ** 2 * r1 / (h['1'] ** 2 * r1), 4)
+    check('C2', 'worked: R1 + R2 (Ω), page 5', r1 + r2, 5)
+    check('C2', 'worked: v_R1 (V), page 4.8', io * r1, 4.8)
+    check('C2', 'worked: v_R2 (V), page 7.2', io * r2, 7.2)
+    check('C2', 'worked: across S = 7.2 − 0 (V)', io * r2, 7.2)
+    check('C2', 'worked: p_R1 (W), page 11.52', io ** 2 * r1, 11.52)
+    check('C2', 'worked: p_R2 (W), page 17.28', io ** 2 * r2, 17.28)
+    check('C2', 'worked: source 12 · 2.4 (W), page 28.8', vs * io, 28.8)
+    check('C2', 'worked: balance 11.52 + 17.28 = 28.8 (W)', io ** 2 * (r1 + r2), vs * io)
+    i18 = 18 / (r1 + r2)
+    check('C2', 'experiment 4 (18 V, S open): source current (A), page 3.6', i18, 3.6)
+    check('C2', 'experiment 4: across S (V), page 10.8', i18 * r2, 10.8)
+    check('C2', 'experiment 4: source power (W), page 64.8', 18 * i18, 64.8)
+    check('C2', 'exit 1: λ at 50 MHz (m), page answer 6 (2 %)', lam(50e6), float(exit_ans(b, '50 MHz')))
+    ROWS.append(('C2', 'exit 2: an open always has zero current: true', 0, 0, exit_ans(b, 'zero current through it') == 'true'))
+    check('C2', 'exit 3: R2 shorted, source current (A)', ish, float(exit_ans(b, 'short is put across R2')))
+    ROWS.append(('C2', 'exit 4: 10 cm board at 1 GHz: no', 0, 0, exit_ans(b, '10 cm board lumped at 1 GHz') == 'no'))
+    net = lambda sw, sh, op: ("(function(){const e=[{id:'s',type:'V',a:'1',b:GROUND,value:%s},{id:'1',type:'R',a:'1',b:'A',value:2},"
+        "{id:'2',type:'R',a:'A',b:GROUND,value:3},{id:'S',type:'SW',a:'A',b:'C',closed:%s},{id:'3',type:'R',a:'C',b:'B',value:4}];"
+        "%s%s const r=solveDC({elements:e});return {is:-r.i('s'),vA:r.V('A'),vS:r.v('S'),v4:r.v('4'),p1:r.p('1')};})()")
+    def core(v, sw, sh, op):
+        return js_kit(net(sw, sh, op) % (v, 'true' if sw else 'false',
+            "e.push({id:'4',type:'OPEN',a:'B',b:GROUND});" if op else "e.push({id:'4',type:'R',a:'B',b:GROUND,value:2});",
+            "e.push({id:'sh',type:'SHORT',a:'A',b:GROUND});" if sh else ''))
+    c = core(12, True, False, True)
+    check('C2', 'core: R4 open, source current (A)', c['is'], io)
+    check('C2', 'core: R4 open, voltage across the open (V)', c['v4'], 7.2)
+    c = core(12, True, True, False)
+    check('C2', 'core: R2 shorted, source current (A)', c['is'], ish)
+    check('C2', 'core: R2 shorted, p_R1 (W)', c['p1'], 72)
+    c = core(12, False, False, False)
+    check('C2', 'core: S open, source current (A)', c['is'], io)
+    check('C2', 'core: S open, across S (V)', c['vS'], 7.2)
+    c = core(18, False, False, False)
+    check('C2', 'core: S open at 18 V, across S (V)', c['vS'], 10.8)
 
 
 def c3():

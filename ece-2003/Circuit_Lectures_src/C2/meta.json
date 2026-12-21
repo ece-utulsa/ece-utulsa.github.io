@@ -1,15 +1,29 @@
 {
  "id": "C2",
  "title": "The Lumped Circuit Model",
+ "id_in_title": false,
  "stem": "C2_Lumped_Circuit_Model",
  "week": 1,
- "version": "v1.0.0",
- "released": "not released (draft PR for Director's early read, 2026-12-09)",
+ "version": "v2.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [
+  "core/v2/ladder.js"
+ ],
+ "released": "2026-12-21",
  "changelog": [
+  "v2.0.0 — rebuilt to match Doug's approved page \"The Lumped Circuit Model: slide mockups\" (21 Dec 2026, briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C2_v2.0.0.md): an opening (Ohm 1827 and Kirchhoff 1845 to Maxwell 1865 and the lumped circuit model of 1969; the approved page's author names and book title are left out, as lecture_check bans author names), four staged slides (lumped elements, ideal wires and nodes with the lecture circuit's four nodes circled; when a circuit is lumped, with a moving wave, λ = c/f, a log size scale, the λ/10 zone, a frequency slider and four circuit sizes; open and short circuits on the lecture circuit; the switch as an open or a short), a worked example with the switch open, the summary with a checked four-question exit ticket, the live lab (source slider, switch, R2 short and R4 open toggles, v i p table with the switch and the short, power balance, energy counter) and four experiments with a worksheet saved in the browser and exported as a file. All on the KCL and KVL lectures' circuit. Recorded narration, one clip per stage. Shell v05 and core v2, built as C1 v2.0.0. Replaces v1.0.0 (the 300 Ω and 600 Ω circuit).",
   "v1.0.0 — new lecture (spec C2_Lumped_Circuit_Model_v1.0.0_slide_spec.md): 6 slides — objectives; lumped versus distributed (size against a tenth of the wavelength); open and short circuits; the switch as an open or a short, with a Your-turn; exit check; summary."
  ],
  "model": [
-  "λ = c/f with c = 299 792 458 m/s (free space); lumped while d < λ/10 (rule of thumb); f = 0 gives λ = ∞.",
-  "ideal source; ideal open (i = 0), short (v = 0) and switch; R = 300 Ω, R_L = 600 Ω; DC solve by the circuit core."
- ]
+  "Ideal source and wires, ideal opens, shorts and switches; resistors obey Ohm's law; DC steady state; lumped-circuit model. Circuit: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω, with switch S on the top wire of the R3 branch, solved by the circuit core (R, SW, SHORT and OPEN elements). Normal: 3, 2, 1 A. R4 open (or S open): 2.4 A in R1 and R2, node A 7.2 V, 7.2 V across the open. R2 shorted: 6 A, 12 V across R1, 72 W in R1. S open: 4.8 V and 7.2 V, 11.52 + 17.28 = 28.8 W; at 18 V 3.6 A, 10.8 V across S, 64.8 W.",
+  "Signs: the source current up through the source, out of its + terminal (delivers p = v i); each resistor's current enters its + end (absorbs p = v i); the switch's voltage is node A minus its far side; node voltages from the reference node.",
+  "Slide 2: λ = c/f with c = 299 792 458 m/s (free space); lumped while d < λ/10 (rule of thumb); f = 0 gives λ infinite. 60 Hz: 4997 km (shown to 3 figures, 5000 km); 1 MHz: 300 m; 1 GHz: 30 cm; 50 MHz: 5.996 m. A 10 cm board is lumped below about 300 MHz. Log size scale 1 mm to 10⁴ km, 56 px per decade; the wave is drawn schematically.",
+  "Charge dots: + charge moving with the arrow, spacing max(11 px, 90 px·A / i), speed 60 px/s (at their closest above about 8.2 A, said on screen); schematic, not to scale. Lab: source 0–24 V; switch, R2 short and R4 open toggles; with S and R4 both open the voltages across S and R4 are not set (shown as such); the balance line rounds powers to 0.01 W so they add up as shown."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C2/c2.css"
+ ],
+ "toc": true
 }
