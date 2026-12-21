@@ -4,12 +4,12 @@
 </defs></svg>
 <main>
 <header>
-<div><h1>C3b Kirchhoff's voltage law</h1>
-<p class="sub">ECE 2003 Circuit Analysis, week 1. <span class="badge" id="badge">Version __VERSION__</span></p></div>
-<div class="hbtns"><button id="motion" aria-pressed="false">Pause motion</button><button id="theme" aria-pressed="false">Dark view</button></div>
+<div><h1>Kirchhoff's Voltage Law (KVL)</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 1 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
 </header>
 
-<nav aria-label="Slides"><a href="#opening">Opening</a><a href="#slide-1">1 Why KVL holds</a><a href="#slide-2">2 The circuit</a><a href="#slide-3">3 KVL around every loop</a><a href="#slide-4">4 Signs and node voltages</a><a href="#slide-5">5 Summary</a><a href="#lab">Lab</a><a href="#experiments">Experiments</a></nav>
+<nav aria-label="Slides"><a href="#opening" class="t0">Opening</a><a href="#slide-1" class="t1">1 Why KVL holds</a><a href="#slide-2" class="t2">2 The circuit</a><a href="#slide-3" class="t3">3 KVL around every loop</a><a href="#slide-4" class="t4">4 Signs and node voltages</a><a href="#slide-5" class="t5">5 Summary</a><a href="#lab" class="t6">Lab</a><a href="#experiments" class="t0">Experiments</a></nav>
 
 <div class="box"><b>Before you start: predict.</b> Two different paths of resistors join node X to node Y. One path has a single resistor; the other has three resistors in series. Along which path is the voltage from X to Y larger?
 <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" class="ans" hidden>Neither. The voltage between two nodes is the same along every path. Slides 1 and 4 show why.</span></div>
@@ -33,22 +33,22 @@
 <path d="M370,40 H630 V190 H370 Z M450,40 V190 M540,40 V115 M540,115 H630 M450,115 H540 M540,115 V190" class="wire"/>
 <circle cx="370" cy="115" r="18" class="wire bgf"/><text x="370" y="110" text-anchor="middle" class="tl">+</text><text x="370" y="128" text-anchor="middle" class="tl">−</text>
 <rect x="400" y="30" width="30" height="20" class="wire bgf"/><rect x="440" y="62" width="20" height="30" class="wire bgf"/><rect x="530" y="62" width="20" height="30" class="wire bgf"/><rect x="575" y="105" width="30" height="20" class="wire bgf"/><rect x="440" y="140" width="20" height="30" class="wire bgf"/><rect x="620" y="140" width="20" height="30" class="wire bgf"/></g>
-<g id="op-n" class="fade" opacity="0"><circle cx="450" cy="115" r="7" class="f-gray"/><circle cx="540" cy="115" r="7" class="f-gray"/><text x="500" y="225" text-anchor="middle" class="ts">C3a: currents where branches meet</text></g>
-<g id="op-l" class="fade" opacity="0"><text x="500" y="225" text-anchor="middle" class="tl f-acc">C3b: voltages around closed paths</text></g>
+<g id="op-n" class="fade" opacity="0"><circle cx="450" cy="115" r="7" class="f-gray"/><circle cx="540" cy="115" r="7" class="f-gray"/><text x="500" y="225" text-anchor="middle" class="ts">KCL: currents where branches meet</text></g>
+<g id="op-l" class="fade" opacity="0"><text x="500" y="225" text-anchor="middle" class="tl f-out">KVL: voltages around closed paths</text></g>
 <text x="500" y="20" text-anchor="middle" class="tl f-in">Kirchhoff, age 21, Königsberg</text>
 </svg></div>
 <div class="nar"><span class="cue">1</span><span class="txt"></span></div>
 <div class="ctl"></div></div>
 <div class="side"><h3>The two laws</h3>
-<div class="row" data-r="0">1827, Ohm<small>one closed loop: <i>V</i> = <i>I R</i></small></div>
-<div class="row" data-r="1">1845, current law (C3a)<small>at a node, current in equals current out</small></div>
-<div class="row" data-r="2">1845, voltage law (C3b)<small>around a loop, the voltages sum to zero</small></div>
+<div class="row k-blue" data-r="0"><b>1827, Ohm</b><small>one closed loop: <i>V</i> = <i>I R</i></small></div>
+<div class="row k-in" data-r="1"><b>1845, current law (the KCL lecture)</b><small>at a node, current in equals current out: <b>charge is conserved</b></small></div>
+<div class="row k-out" data-r="2"><b>1845, voltage law (this lecture)</b><small>around a loop, the voltages sum to zero: <b>energy is conserved</b></small></div>
 </div></div>
 </section>
 
 <!-- SLIDE 1 -->
 <section id="slide-1">
-<p class="kicker">Slide 1</p><h2>Why KVL holds: a charge carried around a loop comes back with no net energy</h2>
+<p class="kicker">Slide 1</p><h2>Why KVL holds: energy is conserved around a loop</h2>
 <div class="player" data-p="s1">
 <div><div class="fig">
 <div class="top-eq" id="s1-eq"><math display="block"><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>v</mi><mi>m</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0</mn><mspace width="1.2em"/><mo>⟺</mo><mspace width="1.2em"/><munder><mo>∑</mo><mtext>rises</mtext></munder><mi>v</mi><mo>=</mo><munder><mo>∑</mo><mtext>drops</mtext></munder><mi>v</mi></math></div>
@@ -85,7 +85,7 @@
 <div class="row" data-r="0"><math><mi>v</mi><mo>=</mo><mfrac><mrow><mi>d</mi><mi>w</mi></mrow><mrow><mi>d</mi><mi>q</mi></mrow></mfrac></math><small>voltage is energy per unit charge</small></div>
 <div class="row" data-r="1"><math><mi>Δ</mi><mi>w</mi><mo>=</mo><mi>q</mi><mo>(</mo><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mi>a</mi></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mi>b</mi></msub></mrow><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mi>c</mi></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mi>d</mi></msub></mrow><mo>)</mo></math><small>energy the charge gives up in one trip: drops +, rises −</small></div>
 <div class="row" data-r="2"><math><mn>0</mn><mo>=</mo><mo>−</mo><msub><mi>v</mi><mi>a</mi></msub><mo>+</mo><msub><mi>v</mi><mi>b</mi></msub><mo>−</mo><msub><mi>v</mi><mi>c</mi></msub><mo>+</mo><msub><mi>v</mi><mi>d</mi></msub></math><small>back at the start node, same potential, so Δw = 0</small></div>
-<div class="row" data-r="3"><math><mrow class="c-in"><mo>−</mo><mn>9</mn></mrow><mrow class="c-out"><mo>+</mo><mn>7</mn></mrow><mrow class="c-in"><mo>−</mo><mn>3</mn></mrow><mrow class="c-out"><mo>+</mo><mn>5</mn></mrow><mo>=</mo><mn>0</mn></math><small>KVL with the numbers, at every instant</small></div>
+<div class="row" data-r="3"><math><mrow class="c-in"><mo>−</mo><mn>9</mn></mrow><mrow class="c-out"><mo>+</mo><mn>7</mn></mrow><mrow class="c-in"><mo>−</mo><mn>3</mn></mrow><mrow class="c-out"><mo>+</mo><mn>5</mn></mrow><mo>=</mo><mn>0</mn></math><small><b>energy is conserved around the loop</b>, as charge is conserved at a node (KCL)</small></div>
 </div></div>
 <div class="obj box"><b>By the end of this lecture you can</b><ol>
 <li>State KVL in both forms, with a consistent sign convention for rises and drops.</li>
@@ -108,7 +108,7 @@
 <div class="side"><h3>This circuit</h3>
 <table class="t"><tr><td><i>v</i><sub>R1</sub> (R<sub>1</sub>)</td><td id="s2-t1">?</td></tr><tr><td><i>v</i><sub>R2</sub> (R<sub>2</sub>)</td><td id="s2-t2">?</td></tr><tr><td><i>v</i><sub>R3</sub> (R<sub>3</sub>)</td><td id="s2-t3">?</td></tr><tr><td><i>v</i><sub>R4</sub> (R<sub>4</sub>)</td><td id="s2-t4">?</td></tr><tr><td>Loops found</td><td id="s2-tl">?</td></tr></table>
 <div class="row mt12" data-r="0"><math><msub><mi>v</mi><mi>R</mi></msub><mo>=</mo><mi>i</mi><mi>R</mi></math><small>Ohm's law; + where the current enters</small></div>
-<p class="small">Grey dots show the currents found in C3a: 3 A, 2 A, 1 A.</p></div></div>
+<p class="small">Grey dots show the currents found in the KCL lecture: 3 A, 2 A, 1 A.</p></div></div>
 </section>
 
 <!-- SLIDE 3 -->
@@ -148,7 +148,7 @@
 <div class="player" data-p="s5">
 <div><div class="fig figpad"><ol class="sum">
 <li data-r="0"><b>The law.</b> <math><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>v</mi><mi>m</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0</mn></math> around any closed path: the rises equal the drops.</li>
-<li data-r="1"><b>Why it holds.</b> Voltage is energy per unit charge, and each node has one potential at each instant under the lumped assumption. A charge carried around a loop comes back with no net energy.</li>
+<li data-r="1"><b>Why it holds: conservation of energy.</b> Voltage is energy per unit charge, and each node has one potential at each instant under the lumped assumption. A charge carried around a loop comes back with no net energy.</li>
 <li data-r="2"><b>How many equations.</b> <i>b</i> branches and <i>n</i> nodes give <i>b</i> − <i>n</i> + 1 independent KVL equations. With the <i>n</i> − 1 KCL equations, that is <i>b</i> equations for <i>b</i> branches.</li>
 <li data-r="3"><b>Negative voltage.</b> A negative answer means the polarity is opposite to the marks you drew. Keep the marks and the equation.</li>
 <li data-r="4"><b>Node voltages.</b> An element's voltage is the difference of the node voltages at its ends, so every closed path sums to zero.</li>

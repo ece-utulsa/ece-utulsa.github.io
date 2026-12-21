@@ -1,5 +1,6 @@
-/* ═══ C3b KIRCHHOFF'S VOLTAGE LAW v3.3.0 ═══
-   Built to match Doug's approved mockup C3b_KVL_v3.3.0_mockups.html (14 Dec 2026): opening, five slides, lab and four
+/* ═══ C3b KIRCHHOFF'S VOLTAGE LAW v3.4.0 ═══
+   Built to match Doug's approved mockup C3b_KVL_v3.3.0_mockups.html (14 Dec 2026) with the changes of his approved change
+   page C3b_KVL_v3.4.0_approved_change_mockup.html (17 Dec 2026): opening, five slides, lab and four
    experiments on the C3a circuit. The page markup is C3b/body.html; this script draws the circuit, runs each player and
    the lab. Ported from the mockup's own script with DOM builders in place of HTML strings.
    Contents: CIRCUIT DATA · CIRCUIT DRAWING · LOOP WALKS · LABELS · OPENING · SLIDE 1 · SLIDE 2 · SLIDE 3 · SLIDE 4 ·
@@ -10,6 +11,12 @@
    entering at its − mark adds −v (a rise). Colours: green = potential rise, orange = drop, grey dots = current. */
 
 /* ═══ CIRCUIT DATA ═══ coordinates are px in the 680×310 circuit viewBox */
+/* Slide 3 clockwise loop arrows (C3b v3.4.0 change E): loop 1 in the open lower half of the left window, centre (255, 212),
+   r 24; loop 2 between the R2 label and v_R4, centre (488, 186), r 17; each with its loop number at its centre. */
+const LOOP_ARROWS = [
+  { d: 'M231.0,212.0 A24,24 0 1,1 243.0,232.8', n: '1', x: 255, y: 218 },
+  { d: 'M471.0,186.0 A17,17 0 1,1 479.5,200.7', n: '2', x: 488, y: 192 }];
+const LOOP_ARROW_W = 2.8;                  /* px, loop arrow stroke */
 const BR = { s: ['R', '1'], 1: ['1', 'A'], 2: ['A', 'R'], 3: ['A', 'B'], 4: ['B', 'R'] };   /* branch end nodes (R = reference) */
 const BP = { s: [[100, 260], [100, 60]], 1: [[100, 60], [420, 60]], 2: [[420, 60], [420, 260]], 3: [[420, 60], [560, 60], [560, 162]], 4: [[560, 162], [560, 260]] };
 const EL = { s: [74, 126], 1: [70, 190], 2: [40, 160], 3: [160, 220], 4: [23, 83] };       /* px: element extent along each branch */
@@ -69,8 +76,10 @@ function circuit(p, o) {
         T(A.l[0], A.l[1], [S('tspan', { 'font-style': 'italic' }, ['i']), sub(A.n), up(a[1])], 'tl f-gray', A.l[2] || 'start')];
     })) : null,
     o.cw ? S('g', { id: p + '-cw', 'class': 'fade', opacity: 0 }, [
-      S('path', { d: 'M300,184 A26,26 0 1,1 312,210', fill: 'none', 'class': 's-acc', 'stroke-width': 2.6, 'marker-end': 'url(#mk-acc)' }),
-      S('path', { d: 'M478,166 A20,20 0 1,1 488,186', fill: 'none', 'class': 's-acc', 'stroke-width': 2.6, 'marker-end': 'url(#mk-acc)' })]) : null,
+      LOOP_ARROWS.map(function (L) {
+        return [S('path', { d: L.d, fill: 'none', 'class': 's-acc', 'stroke-width': LOOP_ARROW_W, 'marker-end': 'url(#mk-acc)' }),
+          T(L.x, L.y, [L.n], 'tl f-acc', 'middle')];
+      })]) : null,
     S('g', { id: p + '-walk' })]);
 }
 /** Mount a circuit into the element id host. */
