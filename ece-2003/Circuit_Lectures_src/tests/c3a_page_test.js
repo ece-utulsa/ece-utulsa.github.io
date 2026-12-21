@@ -1,4 +1,4 @@
-/* Developer test of C3a v3.4.0 (shell v0.4.1, one scrolling page). Not acceptance.
+/* Developer test of C3a v3.5.0 (shell 0.5.0, circuit core 0.2.0, one scrolling page). Not acceptance.
    Usage: node tests/c3a_page_test.js <absolute path to the built C3a html>
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage with no clipped box, no overlapping SVG labels, and text contrast
@@ -6,7 +6,10 @@
    (random slider sweep against a hand solution, node and closed-surface KCL sums, arrow flips), experiments, slide 1's
    what-if stage, theme memory, Freeze dots, Restart and the Voice on switch, and the v3.4.0 changes (title, filled
    opening shapes, portrait and caption, four opening stages, slide 4 node markers and surface, i4 purple, summary
-   wording, no "KCL fails"). Prints one line per failure and a summary. */
+   wording, no "KCL fails"). v3.5.0 adds: the what-if at one significant figure with ≈, the colour key, the Your-turn
+   problem and its feedback, the checked exit ticket with its closed-surface question, and the shared player: one player
+   at a time, Voice off stopping the clip, Play at the last stage playing it, and a failed clip's message.
+   Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
 
@@ -16,7 +19,8 @@ const OVERLAP_PX = 2;                     /* px: label boxes may touch sideways 
 const OVERLAP_FRAC = 0.35;                /* and overlap up and down by this fraction of the smaller box (a text box includes
                                              room above and below the letters, so stacked labels' boxes overlap without touching) */
 const SWEEP = 150;                        /* random lab settings */
-const SHOWN_TOL = 0.0051;                 /* A: shown to 2 decimals, so within half a hundredth (a value exactly on .xx5 may round either way) */
+const SHOWN_TOL = 0.0051;
+const IS_TOL = 0.0101;                    /* A: i_s and i1 are shown as i2 + i3 so rows balance (disclosed on the page), within one hundredth */                 /* A: shown to 2 decimals, so within half a hundredth (a value exactly on .xx5 may round either way) */
 const fails = [];
 let checks = 0;
 /** Record one check. */
@@ -132,7 +136,7 @@ async function behaviour(browser) {
     const h = hand(V, R[0], R[1], R[2], R[3]);
     const flips = await page.evaluate(function () { const o = {}; document.querySelectorAll('#lab-flip button').forEach(function (b) { o[b.dataset.k] = b.getAttribute('aria-pressed') === 'true'; }); return o; });
     const got = await Promise.all(['s', '1', '2', '3', '4'].map(cur));
-    const bad = ['s', '1', '2', '3', '4'].filter(function (b, j) { return Math.abs(got[j] - (flips[b] ? -1 : 1) * h[b]) > SHOWN_TOL; });
+    const bad = ['s', '1', '2', '3', '4'].filter(function (b, j) { return Math.abs(got[j] - (flips[b] ? -1 : 1) * h[b]) > (b === 's' || b === '1' ? IS_TOL : SHOWN_TOL); });
     ok(!bad.length, 'sweep ' + JSON.stringify([V, R, flips]) + ' currents ' + got + ' wrong at ' + bad);
     const s = await sums();
     ok(s.length === 5 && s.slice(0, 4).every(function (x) { return x === '0.00'; }) && (s[4] === '0.00' || s[4] === '-'), 'sweep ' + JSON.stringify([V, R]) + ' KCL sums ' + s);
@@ -162,7 +166,7 @@ async function behaviour(browser) {
   ok((await s1.locator('.pos').textContent()) === 'Stage 4 of 6' && (await page.getAttribute('#s1-wi', 'opacity')) === '1' && (await txt('s1-i3')) === ' = 3 A', 'slide 1 stage 4 is the what-if, with i3 = 3 A');
   ok((await txt('s1-qt')) === 'q = 0.00 µC', 'what-if starts at q = 0: ' + (await txt('s1-qt')));
   await page.waitForTimeout(4000);
-  ok((await txt('s1-wv')) === 't = 1.00 µs, v = q/C = 0.90 MV' && (await txt('s1-qt')) === 'q = 1.00 µC', 'what-if after 4 s: 1 µC, 0.90 MV: ' + (await txt('s1-wv')) + ' ' + (await txt('s1-qt')));
+  ok((await txt('s1-wv')) === 't = 1.00 µs, v = q/C ≈ 1 MV' && (await txt('s1-qt')) === 'q = 1.00 µC', 'what-if after 4 s: 1 µC, ≈ 1 MV: ' + (await txt('s1-wv')) + ' ' + (await txt('s1-qt')));
   await page.waitForTimeout(3000);
   ok((await txt('s1-qt')) === 'Not possible' && (await page.getAttribute('#s1-cloud', 'r')) === '0.0', 'what-if ends "Not possible", cloud collapsed');
   await s1.locator('.ctl .n').click();
@@ -171,21 +175,21 @@ async function behaviour(browser) {
   await s1.locator('.ctl .b').click();
   await page.click('#motion');
   await s1.locator('.ctl .b').click(); await s1.locator('.ctl .n').click();
-  ok((await txt('s1-qt')) === 'Not possible' && (await txt('s1-wv')) === 't = 1.00 µs, v = q/C = 0.90 MV', 'what-if with motion paused shows its end state');
+  ok((await txt('s1-qt')) === 'Not possible' && (await txt('s1-wv')) === 't = 1.00 µs, v = q/C ≈ 1 MV', 'what-if with motion paused shows its end state');
   await page.click('#motion');
   /* slides 3 and 4 */
   const s3 = page.locator('[data-p="s3"]');
   for (let k = 0; k < 4; k++) await s3.locator('.ctl .n').click();
   ok((await flat('s3-i4')) === 'nodeB:i4=i3=1A', 'slide 3 stage 5 finds i4 = 1 A');
   await page.click('[data-p="s4"] .ctl .n');
-  ok((await page.$eval('#s4u-l2', function (t) { return t.lastChild.textContent; })) === ' = −2 A', 'slide 4 stage 2: i2 = −2 A');
+  ok((await page.$eval('#s4-l2', function (t) { return t.lastChild.textContent; })) === ' = −2 A', 'slide 4 stage 2: i2 = −2 A');
   /* Freeze dots: dots stand still */
   const dotPos = function () { return page.$eval('#lab-dots', function (g) { return Array.prototype.map.call(g.children, function (c) { return c.getAttribute('cx'); }).join(); }); };
   await page.click('#motion');
   const a = await dotPos(); await page.waitForTimeout(300); const b = await dotPos();
-  ok(a === b && (await page.textContent('#motion')) === 'Resume dots' && (await page.getAttribute('#motion', 'aria-pressed')) === 'true', 'Freeze dots stops the dots');
+  ok(a === b && (await page.textContent('#motion')) === 'Freeze dots' && (await page.getAttribute('#motion', 'aria-pressed')) === 'true', 'Freeze dots stops the dots, one name, pressed');
   await page.click('#motion'); await page.waitForTimeout(300);
-  ok((await dotPos()) !== b && (await page.textContent('#motion')) === 'Freeze dots', 'Resume dots moves the dots again');
+  ok((await dotPos()) !== b && (await page.getAttribute('#motion', 'aria-pressed')) === 'false', 'unpressing Freeze dots moves the dots again');
   /* dot density follows the current: i1 (3 A) path has more dots per px than i3 (1 A) */
   ok(await page.evaluate(function () { const g = document.getElementById('lab-dots').children; return g.length > 0; }), 'lab shows charge dots');
   /* Voice on: a switch, on from the start; Play speaks the stage's clip; unticked, Play is silent */
@@ -208,7 +212,7 @@ async function behaviour(browser) {
   ok((await s2.locator('.pos').textContent()) === 'Stage 1 of 5' && (await s2.locator('.pl').textContent()) === '❚❚ Pause', 'Restart goes to stage 1 and plays');
   await s2.locator('.pl').click();
   /* v3.4.0 changes */
-  ok((await page.textContent('h1')) === "Kirchhoff's Current Law (KCL)" && (await page.title()) === "Kirchhoff's Current Law (KCL) v3.4.0", 'title without "C3a": ' + (await page.title()));
+  ok((await page.textContent('h1')) === "Kirchhoff's Current Law (KCL)" && (await page.title()) === "Kirchhoff's Current Law (KCL) v3.5.0", 'title without "C3a": ' + (await page.title()));
   ok((await page.locator('[data-p="op"] .pos').textContent()).endsWith('of 4'), 'opening has 4 stages');
   ok((await page.textContent('#opening .side h3')) === 'How KCL arrived' && (await page.$$('#opening .side .row')).length === 4, 'opening panel: How KCL arrived, four rows');
   const fills = await page.$$eval('#op-ohm .wire.bgf, #op-net .wire.bgf, #slide-1 g.wire.bgf rect', function (es) { return es.map(function (e) { return getComputedStyle(e).fill; }); });
@@ -216,22 +220,77 @@ async function behaviour(browser) {
   const img = await page.$eval('#opening .portrait img', function (i) { return { src: i.src, alt: i.alt, w: i.naturalWidth }; });
   ok(img.src.startsWith('data:image/jpeg;base64,') && Math.floor((img.src.length - 23) * 3 / 4) <= 60 * 1024 && img.w === 400 && img.alt.length > 20 && !/21/.test(img.alt), 'portrait embedded (JPEG ≤ 60 KB), alt text without an age');
   ok((await page.textContent('#opening .portrait figcaption')) === 'Gustav Kirchhoff (1824–1887). Library of Congress photograph, public domain. No picture of him at 21 is known; this is a later portrait.', 'portrait caption exact');
-  ok((await page.$$('#s4-svg circle[r="8"]')).length === 0 && (await page.getAttribute('#s4-surf path', 'd')) === 'M330,30 H664 V178 H500 V86 H330 Z', 'slide 4: rings gone, surface redrawn');
+  ok((await page.$$('#s4-svg circle[r="8"]')).length === 0 && (await page.getAttribute('#s4-surf path', 'd')) === 'M372,30 H664 V180 H528 V100 H372 Z', 'slide 4: rings gone, surface clear of every label (v3.5.0)');
   ok(JSON.stringify(await page.$$eval('#s4-nodes circle', function (cs) { return cs.map(function (c) { return [c.getAttribute('cx'), c.getAttribute('cy'), c.getAttribute('r'), c.getAttribute('class')]; }); }))
-    === JSON.stringify([['420', '60', '11', 'node-a'], ['420', '60', '4.5', 'f-ink'], ['560', '162', '11', 'node-b'], ['560', '162', '4.5', 'f-ink']]), 'slide 4 node markers A and B');
+    === JSON.stringify([['420', '60', '11', 'node-a'], ['420', '60', '4.5', 'f-ink'], ['560', '162', '11', 'node-a'], ['560', '162', '4.5', 'f-ink']]), 'slide 4 node markers A and B, both blue (one meaning per colour)');
   ok(JSON.stringify(await page.$$eval('#s4-nl text', function (ts) { return ts.slice(1, 3).map(function (t) { return [t.textContent, t.getAttribute('x'), t.getAttribute('y'), t.getAttribute('text-anchor')]; }); }))
     === JSON.stringify([['node A', '420', '20', 'middle'], ['node B', '590', '168', 'start']]), 'slide 4 node labels moved');
   ok((await page.$$('#slide-3 .c-red, #slide-3 .s-red, #slide-3 .f-red')).length === 0, 'i4 is not drawn red on slide 3');
-  ok((await page.textContent('#slide-5 .sum li[data-r="1"]')).replace(/\s+/g, ' ').includes('It holds because charge is conserved and the wires of a node store none, so'), 'summary: why it holds');
+  ok((await page.textContent('#slide-5 .sum li[data-r="1"]')).replace(/\s+/g, ' ').includes('Charge is conserved and, in the lumped-circuit model, a node stores none, so'), 'summary: why it holds');
   ok(!(await page.evaluate(function () { const js = document.querySelector('script').textContent, m = js.match(/const NOTES = (\[.*?\]);\n/); return !m || /fails/i.test(document.body.innerText + m[1] + document.title); })), 'nowhere on the page or in the narration says KCL fails');
   ok(!(await page.evaluate(function () { return document.documentElement.outerHTML.includes('speechSynthesis'); })), 'no speechSynthesis in the page');
+  /* v3.5.0: colour key, Your turn, exit ticket */
+  ok((await page.textContent('.key')).indexOf('Colour key') === 0 && (await page.$$('.key span')).length === 6, 'colour key with six entries');
+  await page.fill('#yt-s', '2'); await page.fill('#yt-1', '1'); await page.fill('#yt-4', '0.5'); await page.fill('#yt-surf', 'x'); await page.click('#yt button.pri');
+  ok((await page.textContent('#yt .fb')).indexOf('Enter a number in every box first') >= 0, 'Your turn refuses a non-number');
+  await page.fill('#yt-surf', '0'); await page.click('#yt button.pri');
+  ok((await page.textContent('#yt .fb')).indexOf('i1') >= 0 && (await page.textContent('#yt-1 ~ .mark')).indexOf('not yet') >= 0, 'Your turn names the i1 error');
+  await page.fill('#yt-1', '2.009'); await page.click('#yt button.pri');
+  ok((await page.textContent('#yt .fb')).indexOf('All four right') === 0, 'Your turn accepts within 0.01 A');
+  const tq = await page.$$('#s5-ticket .q');
+  ok(tq.length === 5, 'five exit questions');
+  ok((await tq[3].textContent()).indexOf('closed surface') >= 0, 'exit question 4 is the closed-surface question');
+  for (const q of tq) {
+    await (await q.$('.opts button:not([data-ok])')).click(); const no = await q.$eval('.fb', function (e) { return e.textContent; });
+    await (await q.$('.opts button[data-ok]')).click(); const yes = await q.$eval('.fb', function (e) { return e.textContent; });
+    ok(no.indexOf('✗ Not this one. Slide ') === 0 && yes.indexOf('✓ Right. Slide ') === 0, 'exit ticket feedback names the slide: ' + yes.slice(0, 40));
+  }
   /* theme memory */
   await page.click('#theme');
   ok((await page.evaluate(function () { return localStorage.getItem('ece2003-theme'); })) === 'dark', 'theme stored as ece2003-theme');
   await page.reload();
-  ok((await page.getAttribute('html', 'data-theme')) === 'dark' && (await page.textContent('#theme')) === 'Light view', 'theme remembered after reload');
+  ok((await page.getAttribute('html', 'data-theme')) === 'dark' && (await page.getAttribute('#theme', 'aria-pressed')) === 'true' && (await page.textContent('#theme')) === 'Dark view', 'theme remembered after reload, one button name');
   ok((await page.evaluate(function () { return Object.keys(localStorage).join(); })) === 'ece2003-theme', 'touches only its own localStorage key');
   ok(errors.length === 0, 'behaviour errors ' + errors.join(' | '));
+  await ctx.close();
+}
+
+/** The shared player (shell 0.5.0) with clips that play until stopped: one player at a time, Voice off stops the clip,
+    Play at the last stage plays it, and a clip that fails says so. */
+async function players(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  await ctx.addInitScript(function () {   /* clips never end on their own; count the playing ones; ?fail makes every clip fail */
+    let n = 0;
+    const mark = function () { document.documentElement.dataset.live = String(n); };
+    HTMLMediaElement.prototype.play = function () {
+      if (location.search === '?fail') return Promise.reject(new Error('blocked'));
+      if (!this.dataset.on) { this.dataset.on = '1'; n++; } mark(); return Promise.resolve();
+    };
+    HTMLMediaElement.prototype.pause = function () { if (this.dataset.on) { this.dataset.on = ''; n--; } mark(); };
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', function (e) { errors.push(String(e)); });
+  await page.goto('file://' + FILE);
+  const live = function () { return page.getAttribute('html', 'data-live'); };
+  const plText = function (p) { return page.textContent('[data-p="' + p + '"] .pl'); };
+  await page.click('[data-p="s2"] .pl'); await page.waitForTimeout(100);
+  await page.click('[data-p="s3"] .pl'); await page.waitForTimeout(100);
+  ok((await plText('s2')) === '▶ Play' && (await plText('s3')) === '❚❚ Pause' && (await live()) === '1', 'one player at a time, one clip (DEFECT-C3B-001): live ' + (await live()));
+  await page.waitForTimeout(8000);
+  ok((await page.textContent('[data-p="s3"] .pos')) === 'Stage 1 of 7', 'a stage waits for its own clip');
+  await page.uncheck('[data-p="s3"] .spk'); await page.waitForTimeout(100);
+  ok((await live()) === '0' && (await page.textContent('[data-p="s3"] .pos')) === 'Stage 2 of 7', 'Voice off stops the clip and moves on (DEFECT-C3B-004)');
+  await page.click('[data-p="s3"] .pl'); await page.check('[data-p="s3"] .spk');
+  for (let k = 0; k < 6; k++) await page.click('[data-p="s4"] .ctl .n');
+  await page.click('[data-p="s4"] .pl'); await page.waitForTimeout(100);
+  ok((await page.textContent('[data-p="s4"] .pos')) === 'Stage 4 of 4' && (await plText('s4')) === '❚❚ Pause' && (await live()) === '1', 'Play at the last stage plays that stage (DEFECT-C3B-003)');
+  await page.click('[data-p="s4"] .pl');
+  await page.goto('file://' + FILE + '?fail');
+  await page.click('[data-p="s2"] .pl'); await page.waitForTimeout(200);
+  const err = await page.$eval('[data-p="s2"] .clip-err', function (e) { return { hidden: e.hidden, text: e.textContent, role: e.getAttribute('role') }; });
+  ok(!err.hidden && err.role === 'alert' && err.text.indexOf('The narration for stage 1 did not play.') === 0 && (await plText('s2')) === '▶ Play', 'a failed clip says so: ' + err.text);
+  ok(errors.length === 0, 'player errors ' + errors.join(' | '));
   await ctx.close();
 }
 
@@ -241,6 +300,7 @@ async function main() {
   const views = [{ name: '1366×768', v: { width: 1366, height: 768 }, dpr: 1 }, { name: '125 %', v: { width: 1093, height: 614 }, dpr: 1.25 }];
   for (const v of views) for (const th of ['light', 'dark']) await walkAll(browser, v, th);
   await behaviour(browser);
+  await players(browser);
   await browser.close();
   const uniq = function (list) { return list.map(function (f) { return f.replace(/ (op|s\d) stage \d+| answers shown| experiment \d set up/, ''); }).filter(function (f, k, a) { return a.indexOf(f) === k; }); };
   const con = uniq(fails.filter(function (f) { return / contrast /.test(f); })), other = uniq(fails.filter(function (f) { return !/ contrast /.test(f); }));

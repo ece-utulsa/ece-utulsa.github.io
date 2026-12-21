@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W0F2wZtVeTvqrOF1kpMNPjKDV8vqYNS16yFD8BDTyss='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
+/* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/archivo-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/archivo-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* ============================================================
    TOKENS — sibling of the RF index; green phosphor instead of amber
    ============================================================ */
@@ -316,14 +322,14 @@ const TOOLS = [
     blurb:"When a circuit is small enough to be lumped, and the open circuit, short circuit and switch. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
     tags:["lumped","open","short","switch"] },
 
-  { file:"Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.4.0.html",
+  { file:"Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.5.0.html",
     title:"Kirchhoff’s Current Law (KCL)", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
-    blurb:"KCL from conservation of charge: charge in and out of a node, a slowed what-if of charge piling up, and why a node stores none. Then one resistor circuit: nodes and branches, KCL at every node, n − 1 independent equations, negative currents and closed surfaces. How KCL arrived, from Ohm (1827) to Kirchhoff (1845, 1847). Narrated stages with the voice on, a live lab and four experiments, with a light/dark switch. v3.4.1.",
+    blurb:"KCL from conservation of charge: charge in and out of a node, a slowed what-if of charge piling up, and why a node stores none. Then one resistor circuit: nodes and branches, KCL at every node, n − 1 independent equations, negative currents and closed surfaces. How KCL arrived, from Ohm (1827) to Kirchhoff (1845, 1847). Narrated stages with the voice on, a live lab and four experiments, with a Your-turn problem, a checked exit ticket and a light/dark switch. v3.5.0.",
     tags:["KCL","nodes","closed surface","supernode"] },
 
-  { file:"Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.4.1.html",
+  { file:"Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.5.0.html",
     title:"Kirchhoff’s Voltage Law (KVL)", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
-    blurb:"KVL from conservation of energy: a test charge carried around a loop, rises and drops, KVL around every loop of the KCL lecture’s circuit, why only b − n + 1 loops are independent, negative voltages and node voltages. Narrated stages with the voice on, a live lab and four experiments, with a light/dark switch. v3.4.1.",
+    blurb:"KVL from conservation of energy: a test charge carried around a loop, rises and drops, KVL around every loop of the KCL lecture’s circuit, why only b − n + 1 loops are independent, negative voltages and node voltages. Narrated stages with the voice on, a live lab and four experiments, with a Your-turn problem, a checked exit ticket and a light/dark switch. v3.5.0.",
     tags:["KVL","loops","node voltages","potential"] },
 
   { file:"Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html",
@@ -562,8 +568,8 @@ const SERIES = [
   { wk: 1, topic: "Voltage, Current, Charge, and Power · Lumped Circuit Model · KCL/KVL · Power/Passive Sign Convention", items: [
     { id: "C1", title: "Charge, Current, Voltage and Power", file: "Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v1.0.0.html", note: "Voltage, Current, Charge, and Power" },
     { id: "C2", title: "The Lumped Circuit Model", file: "Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v1.0.0.html", note: "Lumped Circuit Model" },
-    { id: "C3a", title: "Kirchhoff’s Current Law (KCL)", file: "Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.4.0.html", note: "KCL" },
-    { id: "C3b", title: "Kirchhoff’s Voltage Law (KVL)", file: "Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.4.1.html", note: "KVL" },
+    { id: "C3a", title: "Kirchhoff’s Current Law (KCL)", file: "Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.5.0.html", note: "KCL" },
+    { id: "C3b", title: "Kirchhoff’s Voltage Law (KVL)", file: "Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.5.0.html", note: "KVL" },
     { id: "C4", title: "The Passive Sign Convention and Power Balance", file: "Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html", note: "Power/Passive Sign Convention" } ] },
   { wk: 2, topic: "Impedance/Admittance · Complex Algebra/Phasors · Circuit Elements", items: [
     { id: "C5", title: "Impedance and Admittance", file: "Circuit_Lectures/Week_02/C5_Impedance_and_Admittance_v1.0.0.html", note: "Impedance/Admittance" },
@@ -689,53 +695,61 @@ function matches(t, q){
   return hay.includes(q);
 }
 
-function cardHTML(t){
-  const tags = (t.tags||[]).map(x => `<span class="tag">${x}</span>`).join("");
-  const kindLabel = t.kind === "tool" ? "Tool" : t.kind === "lecture" ? "Lecture" : "Animation";
-  const cls = "card" + (t.kind === "tool" ? " card-tool" : t.kind === "lecture" ? " card-lecture" : "") + (t.file ? "" : " card-todo");
-  const inner = `
-    <span class="card-kind">${kindLabel}</span>
-    <h3>${t.title}</h3>
-    <p>${t.blurb || ""}</p>
-    <div class="card-foot">
-      <div class="tags">${tags}</div>
-      <span class="card-go">${t.file ? "Open →" : "Add file"}</span>
-    </div>`;
-  if (t.file && t.download) {
-    const href = encodeURI(t.file);
-    return `<div class="${cls} card-dl">
-    <span class="card-kind">${kindLabel}</span>
-    <h3><a class="card-main" href="${href}">${t.title}</a></h3>
-    <p>${t.blurb || ""}</p>
-    <div class="card-foot">
-      <div class="tags">${tags}</div>
-      <a class="card-dlbtn" href="${href}" download title="Save a standalone copy that runs offline">Download \u2193</a>
-      <span class="card-go">Open \u2192</span>
-    </div></div>`;
-  }
-  return t.file
-    ? `<a class="${cls}" href="${encodeURI(t.file)}">${inner}</a>`
-    : `<div class="${cls}">${inner}</div>`;
+/** Element with a class and text: no markup is ever parsed (SEC-C3A-005). */
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
 }
 
+/** One card: a link when the file is wired up (with a Download button if asked), a box otherwise. */
+function card(t){
+  const kindLabel = t.kind === "tool" ? "Tool" : t.kind === "lecture" ? "Lecture" : "Animation";
+  const cls = "card" + (t.kind === "tool" ? " card-tool" : t.kind === "lecture" ? " card-lecture" : "") + (t.file ? "" : " card-todo");
+  const tags = el("div", "tags");
+  (t.tags||[]).forEach(x => tags.appendChild(el("span", "tag", x)));
+  const foot = el("div", "card-foot");
+  foot.appendChild(tags);
+  const h = el("h3");
+  let box;
+  if (t.file && t.download) {
+    const href = encodeURI(t.file);
+    box = el("div", cls + " card-dl");
+    const main = el("a", "card-main", t.title); main.href = href; h.appendChild(main);
+    const dl = el("a", "card-dlbtn", "Download \u2193"); dl.href = href; dl.setAttribute("download", ""); dl.title = "Save a standalone copy that runs offline";
+    foot.appendChild(dl);
+    foot.appendChild(el("span", "card-go", "Open \u2192"));
+  } else {
+    box = el(t.file ? "a" : "div", cls);
+    if (t.file) box.href = encodeURI(t.file);
+    h.textContent = t.title;
+    foot.appendChild(el("span", "card-go", t.file ? "Open \u2192" : "Add file"));
+  }
+  box.appendChild(el("span", "card-kind", kindLabel));
+  box.appendChild(h);
+  box.appendChild(el("p", null, t.blurb || ""));
+  box.appendChild(foot);
+  return box;
+}
+
+/** Redraw the card list for the current search and kind filter. */
 function render(){
   const q = searchEl.value.trim().toLowerCase();
   const items = TOOLS.filter(t => matches(t, q));
-
+  listEl.replaceChildren();
   if (!items.length){
-    listEl.innerHTML = `<p class="empty">Nothing matches that filter. Clear the search to see everything.</p>`;
+    listEl.appendChild(el("p", "empty", "Nothing matches that filter. Clear the search to see everything."));
   } else {
-    listEl.innerHTML = groupsOf(items).map(g => {
+    groupsOf(items).forEach(g => {
       const inGroup = items.filter(t => (t.group || "Other") === g);
-      return `
-      <section class="group">
-        <div class="group-head">
-          <h2>${g}</h2>
-          <span class="group-count">${String(inGroup.length).padStart(2,"0")}</span>
-        </div>
-        <div class="grid">${inGroup.map(cardHTML).join("")}</div>
-      </section>`;
-    }).join("");
+      const sec = el("section", "group"), head = el("div", "group-head"), grid = el("div", "grid");
+      head.appendChild(el("h2", null, g));
+      head.appendChild(el("span", "group-count", String(inGroup.length).padStart(2,"0")));
+      inGroup.forEach(t => grid.appendChild(card(t)));
+      sec.appendChild(head); sec.appendChild(grid);
+      listEl.appendChild(sec);
+    });
   }
 
   const lectures = TOOLS.filter(t => t.kind === "lecture").length;

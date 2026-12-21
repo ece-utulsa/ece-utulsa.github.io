@@ -1,50 +1,56 @@
 {
  "slides": [
   [
-   "Last lecture began here. In 1827 Georg Ohm showed that V equals I R for one closed loop. In 1845 Gustav Kirchhoff, a 21-year-old student at Königsberg, extended that to networks with many branches.",
+   "Last lecture began here. In 1827 Georg Ohm showed that v equals i R for one closed loop. In 1845 Gustav Kirchhoff, a 21-year-old student at Königsberg, extended that to networks with many branches.",
    "His first law, the current law from the KCL lecture, is about the nodes: where branches meet, the current that flows in equals the current that flows out. It tells us how currents divide, but it says nothing about voltages.",
    "His second law is about the closed paths through the network, the loops. Around any loop the voltages add to zero. That is Kirchhoff's voltage law, and it is this lecture. The current law comes from conservation of charge. The voltage law comes from conservation of energy."
   ],
   [
    "A loop is any closed path in a circuit. Start at a node, pass through branches, and come back to the same node without passing through any node twice. This loop has four branches, a, b, c and d, joined at four nodes.",
    "Voltage is energy per unit charge: v = dw/dq. A charge q that crosses an element gains or gives up energy q v. Where the potential rises, shown in green, the charge gains energy. Where it drops, in orange, the charge gives energy up.",
-   "Carry a test charge once around the loop, clockwise. Its potential climbs 9 volts through a, falls 7 through b, climbs 3 through c and falls 5 through d. The graph tracks its potential at every point of the walk.",
+   "Carry a positive test charge, plus q, once around the loop, clockwise. It is only a probe: it does not change the circuit. Its potential climbs 9 volts through a, falls 7 through b, climbs 3 through c and falls 5 through d. The graph tracks its potential at every point of the walk.",
    "In a lumped circuit each node has one potential at each instant, so the voltage between two nodes does not depend on the path you take. The charge ends at the node it started from, at the same potential, so its net energy change is zero.",
    "Energy given up minus energy gained is zero, so the drops minus the rises sum to zero: minus 9 plus 7 minus 3 plus 5 equals 0. That is Kirchhoff's voltage law. It is conservation of energy, in the same way that KCL is conservation of charge. Like KCL, it holds instant by instant, for DC, transients and AC, under the lumped assumption."
   ],
   [
    "Here is the circuit from the KCL lecture: a 12 volt source, R1 = 2 Ω, R2 = 3 Ω, and R3 = 4 Ω above R4 = 2 Ω. KCL gave the currents: 3 amps through R1, 2 through R2, and 1 through R3 and R4.",
    "Ohm's law gives each resistor's voltage, v = i R. R1 has 3 times 2, which is 6 volts. R2 has 2 times 3, also 6 volts. R3 has 4 volts and R4 has 2. The plus sign goes at the end where the current enters, the end at higher potential.",
-   "Now look for loops, using the definition from slide 1. Loop 1 is the left window: the source, R1 and R2.",
-   "Loop 2 is the right window: R2, R3 and R4. R2 belongs to both loops.",
-   "The outer loop runs around the outside: the source, R1, R3 and R4. That makes three loops. Do we need all three? Slide 3 answers that."
+   "Now look for loops, using the definition from slide 1. Loop 1, KVL1, is the left window: the source, R1 and R2.",
+   "Loop 2, KVL2, is the right window: R2, R3 and R4. R2 belongs to both loops.",
+   "The outer loop, KVL3, runs around the outside: the source, R1, R3 and R4. That makes three loops. Do we need all three? Slide 3 answers that."
   ],
   [
-   "Pick a direction around each loop and keep it; here, clockwise. Entering an element at its plus end is a drop, written plus v. Entering at its minus end is a rise, written minus v. The sum around the loop must be zero.",
-   "Loop 1. Up through the source, entering at its minus end: a rise, minus 12. Through R1: a drop, plus 6. Down through R2: a drop, plus 6. So minus 12 plus 6 plus 6 equals 0.",
-   "Loop 2. Down through R3, a drop of 4. Down through R4, a drop of 2. Then up through R2, entering at its minus end: a rise of 6. So v_{R2} = v_{R3} + v_{R4} = 6 volts. Compare the voltage across R2 with the voltage across the R3 and R4 path.",
-   "The outer loop: minus 12 plus 6 plus 4 plus 2 equals 0. KVL holds around every loop. Look at the three equations. Do we need all of them?",
-   "Add the loop 1 and loop 2 equations. The v_{R2} term appears once with plus and once with minus, and cancels. What is left is the outer loop's equation. So only 2 loops are independent: branches minus nodes plus one, 5 − 4 + 1 = 2. With the 3 KCL equations from the KCL lecture, that is 5 equations for 5 branch currents."
+   "Pick a direction around each loop and keep it; here, clockwise. Entering an element at its plus mark, write plus v. Entering at its minus mark, write minus v. A term whose value is positive is a drop; a negative one is a rise. The sum around the loop must be zero.",
+   "Loop 1, KVL1. Up through the source, entering at its minus end: a rise, minus 12. Through R1: a drop, plus 6. Down through R2: a drop, plus 6. So minus 12 plus 6 plus 6 equals 0.",
+   "Loop 2, KVL2. Down through R3, a drop of 4. Down through R4, a drop of 2. Then up through R2, entering at its minus end: a rise of 6. So v_{R2} = v_{R3} + v_{R4} = 6 volts. Compare the voltage across R2 with the voltage across the R3 and R4 path.",
+   "The outer loop, KVL3: minus 12 plus 6 plus 4 plus 2 equals 0. KVL holds around every loop. Look at the three equations. Do we need all of them?",
+   "Add the loop 1 and loop 2 equations. The v_{R2} term appears once with plus and once with minus, and cancels. What is left is the outer loop's equation. So only 2 loops are independent: branches minus nodes plus one, 5 − 4 + 1 = 2. With the 3 KCL equations from the KCL lecture, that is 5 equations, and Ohm's law for each resistor turns them into the 5 branch currents."
   ],
   [
-   "Suppose we mark R2's polarity the wrong way, with plus at the bottom. That's allowed. Write KVL around loop 1 exactly as before. Going down through R2 we now enter at its minus end, so the term is −v_{R2}: −12 + 6 − v_{R2} = 0.",
-   "Solve it: v_{R2} = −6 volts. The marks stay as drawn. The minus sign says the real polarity is the opposite one: the top of R2 is 6 volts above the bottom. Just as with currents in the KCL lecture, you may assume any polarity you like.",
+   "Suppose we mark R2's polarity the wrong way, with plus at the bottom. That's allowed. Write KVL around loop 1, KVL1, exactly as before. Going down through R2 we now enter at its minus end, so the term is −v_{R2}: −12 + 6 − v_{R2} = 0.",
+   "Solve it: v_{R2} = −6 volts. The marks stay as drawn. The minus sign says the real polarity is the opposite one: the top of R2 is 6 volts above the bottom. In KVL1 the term −v_{R2} is plus 6 volts, so going down through R2 is still a drop. Just as with currents in the KCL lecture, you may assume any polarity you like.",
    "Now call the reference node's potential 0. Every other node has one potential relative to it, its node voltage: node 1 is at 12 volts, node A at 6 and node B at 2. Each element's voltage is the difference of the node voltages at its ends: v_{R3} = v_{A} − v_{B} = 4 volts.",
    "Walk the outer loop and write each voltage as a difference of node voltages. Every node voltage appears once with plus and once with minus, so the sum is zero for any closed path. The graph shows the walk: up 12, down 6, 4 and 2, back to 0. Node voltages are where nodal analysis starts."
   ],
   [
    "Kirchhoff's voltage law: the voltages around any closed path sum to zero, at every instant. The rises equal the drops.",
    "It holds because voltage is energy per unit charge and each node has one potential, so a charge carried around a loop comes back with no net energy. That needs the lumped assumption.",
-   "A circuit with b branches and n nodes gives b − n + 1 independent loop equations. Add the n − 1 KCL equations and you have one equation for each branch.",
+   "A circuit with b branches and n nodes gives b − n + 1 independent loop equations. Add the n − 1 KCL equations and Ohm's law for each element, and you can find every branch current and every element voltage.",
    "A negative voltage is not a mistake. It means the real polarity is opposite to the marks you drew.",
    "Node voltages make KVL automatic: every element voltage is a difference of two node voltages, so every closed path sums to zero. Now try the exit ticket."
   ]
  ],
  "spoken": {
   "s4_3": "Loop 2. Down through R3, a drop of 4. Down through R4, a drop of 2. Then up through R2, entering at its minus end: a rise of 6. So v sub R two equals v sub R three plus v sub R four, which is 6 volts. Compare the voltage across R2 with the voltage across the R3 and R4 path.",
-  "s4_5": "Add the loop 1 and loop 2 equations. The v sub R two term appears once with plus and once with minus, and cancels. What is left is the outer loop's equation. So only 2 loops are independent: branches minus nodes plus one, 5 − 4 + 1 = 2. With the 3 KCL equations from the KCL lecture, that is 5 equations for 5 branch currents.",
+  "s4_5": "Add the loop 1 and loop 2 equations. The v sub R two term appears once with plus and once with minus, and cancels. What is left is the outer loop's equation. So only 2 loops are independent: branches minus nodes plus one, 5 − 4 + 1 = 2. With the 3 KCL equations from the KCL lecture, that is 5 equations, and Ohm's law for each resistor turns them into the 5 branch currents.",
   "s5_1": "Suppose we mark R2's polarity the wrong way, with plus at the bottom. That's allowed. Write KVL around loop 1 exactly as before. Going down through R2 we now enter at its minus end, so the term is minus v sub R two: minus 12 plus 6 minus v sub R two equals 0.",
-  "s5_2": "Solve it: v sub R two equals minus 6 volts. The marks stay as drawn. The minus sign says the real polarity is the opposite one: the top of R2 is 6 volts above the bottom. Just as with currents in the KCL lecture, you may assume any polarity you like.",
-  "s5_3": "Now call the reference node's potential 0. Every other node has one potential relative to it, its node voltage: node 1 is at 12 volts, node A at 6 and node B at 2. Each element's voltage is the difference of the node voltages at its ends: v sub R three equals v sub A minus v sub B, which is 4 volts."
+  "s5_2": "Solve it: v sub R two equals minus 6 volts. The marks stay as drawn. The minus sign says the real polarity is the opposite one: the top of R2 is 6 volts above the bottom. In KVL1 the term minus v sub R two is plus 6 volts, so going down through R2 is still a drop. Just as with currents in the KCL lecture, you may assume any polarity you like.",
+  "s5_3": "Now call the reference node's potential 0. Every other node has one potential relative to it, its node voltage: node 1 is at 12 volts, node A at 6 and node B at 2. Each element's voltage is the difference of the node voltages at its ends: v sub R three equals v sub A minus v sub B, which is 4 volts.",
+  "s1_1": "Last lecture began here. In 1827 Georg Ohm showed that V equals I R for one closed loop. In 1845 Gustav Kirchhoff, a 21-year-old student at Königsberg, extended that to networks with many branches.",
+  "s3_3": "Now look for loops, using the definition from slide 1. Loop 1 is the left window: the source, R1 and R2.",
+  "s3_4": "Loop 2 is the right window: R2, R3 and R4. R2 belongs to both loops.",
+  "s3_5": "The outer loop runs around the outside: the source, R1, R3 and R4. That makes three loops. Do we need all three? Slide 3 answers that.",
+  "s4_2": "Loop 1. Up through the source, entering at its minus end: a rise, minus 12. Through R1: a drop, plus 6. Down through R2: a drop, plus 6. So minus 12 plus 6 plus 6 equals 0.",
+  "s4_4": "The outer loop: minus 12 plus 6 plus 4 plus 2 equals 0. KVL holds around every loop. Look at the three equations. Do we need all of them?"
  }
 }

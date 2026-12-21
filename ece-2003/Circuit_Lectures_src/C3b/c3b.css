@@ -3,7 +3,11 @@
    blue #1a64bd for --acc and --c-blue in the light view (dark stays #73b2f5); a tinted title band with an 8 px accent edge;
    slide tabs in their slide's colour; the opening's side-panel rows with a 5 px coloured edge and tint (blue Ohm, green
    current law, orange voltage law). Light view stays dark text on light. --accbg (the highlight of the row in focus) keeps
-   the shell's value: the change page does not show it, and the ruled orange #ac5300 reaches only 4.49:1 on its #e3eeff. */
+   the shell's value: the change page does not show it, and the ruled orange #ac5300 reaches only 4.49:1 on its #e3eeff.
+   v3.5.0: one meaning per colour (PPR J6, Visual VIS-C3B-007), with a key under the nav: green = potential rise,
+   orange = drop, blue = the loop walked and the test charge, purple = a second loop, grey = current dots and elements
+   off the walk, red = an error. Checks, answers, the Voice switch and Restart therefore use the ink colour, not green
+   or purple. The slide tabs keep the change page's colours (flagged for Doug). */
 :root{
 --bg:light-dark(#ffffff,#0e1116);--panel:light-dark(#f1f6ff,#151c28);--line:light-dark(#cfd8e3,#2c3644);
 --ink:light-dark(#111418,#eef1f4);--ink2:light-dark(#46525e,#b3bdc7);--wire:light-dark(#1b1f24,#dfe4ea);
@@ -26,11 +30,20 @@ nav a.t6{border-color:var(--c-in);background:var(--t-in)}
 nav a:hover{background:var(--panel)}
 
 /* opening side-panel rows: coloured 5 px edge and tint; the row in focus keeps a 2 px ring in the accent colour */
-.row.k-in,.row.k-out,.row.k-blue{border-left:5px solid;border-radius:8px}
+.row.k-in,.row.k-out,.row.k-blue,.row.k-gray{border-left:5px solid;border-radius:8px}
+.row.k-gray{border-color:var(--c-gray);background:var(--t-gray)}
 .row.k-in{border-color:var(--c-in);background:var(--t-in)}.row.k-out{border-color:var(--c-out);background:var(--t-out)}
 .row.k-blue{border-color:var(--c-blue);background:var(--t-blue)}
-.row.k-in.cur,.row.k-out.cur,.row.k-blue.cur{box-shadow:inset 0 0 0 2px var(--acc)}
+.row.k-in.cur,.row.k-out.cur,.row.k-blue.cur,.row.k-gray.cur{box-shadow:inset 0 0 0 2px var(--acc)}
 .row b{font-weight:700}
 
 /* text on the accent colour uses the page colour, as on the change page, so it reads in both views */
 button.pri,.nar .cue{color:var(--bg)}
+
+/* v3.5.0: neutral checks and answers, the hidden legend, the Σ definition line, the misconception line */
+.ok,.ans,.ctl label.vo{color:var(--ink)}
+.vo input{accent-color:var(--acc)}
+button.rs{border-color:var(--ink2);color:var(--ink)}
+.legend.gone0{opacity:0}
+.eqdef{margin:2px 0 0;text-align:center}
+.mis{margin:10px 0 0}

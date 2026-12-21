@@ -1,10 +1,12 @@
-/* ═══ C3a v3.4.0 COLOUR ═══ block F of Doug's approved change page C3a_KCL_v3.4.0_approved_change_mockup.html (17 Dec
+/* C3a COLOUR (v3.4.0, kept in v3.5.0): block F of Doug's approved change page C3a_KCL_v3.4.0_approved_change_mockup.html (17 Dec
    2026), on top of the shell's styles: the page's lecture colours (its .L light and .D dark views), the darker blue
    #1a64bd for --acc and --c-blue in the light view (dark stays #73b2f5), a tinted title band with an 8 px accent edge,
    slide tabs in their slide's colour, side-panel rows with a 5 px coloured edge and tint, node markers filled in their
    node colour, and a faint top tint on the figure panels. Light view stays dark text on light. One departure: the page's
    light purple and blue tints (#ecebfd, #e3eeff) are one step lighter here (#eeedfd, #e7efff), because the ruled orange
-   #ac5300 reaches only 4.48 and 4.49:1 on them (slide 3 node A row); now 4.55 and 4.56:1. */
+   #ac5300 reaches only 4.48 and 4.49:1 on them (slide 3 node A row); now 4.55 and 4.56:1.
+   v3.5.0: one meaning per colour (Visual VIS-C3A-012, PPR J6): side-panel rows and node marks are blue (in focus) or
+   grey (reference, set aside); green, orange and purple mark currents only; the colour key sits under the nav. */
 :root{
 --bg:light-dark(#ffffff,#0e1116);--panel:light-dark(#f1f6ff,#151c28);--line:light-dark(#cfd8e3,#2c3644);
 --ink:light-dark(#111418,#eef1f4);--ink2:light-dark(#46525e,#b3bdc7);--wire:light-dark(#1b1f24,#dfe4ea);
@@ -35,8 +37,11 @@ nav a:hover{background:var(--panel)}
 .row.cur{box-shadow:inset 0 0 0 2px var(--acc)}
 .row.rowsep{border-top:2px solid var(--line)}
 
-/* node markers, filled in their node colour */
-.node-a{fill:var(--t-blue);stroke:var(--c-blue);stroke-width:2.6}.node-b{fill:var(--t-in);stroke:var(--c-in);stroke-width:2.6}
+/* node markers (blue: the node in focus), the closed surface, the hidden legend, the misconception line (v3.5.0) */
+.node-a{fill:var(--t-blue);stroke:var(--c-blue);stroke-width:2.6}
+.surf{fill:var(--c-blue);fill-opacity:.08}
+.legend.gone0{opacity:0}
+.mis{margin:10px 0 0}
 
 /* figure panels: a faint top tint */
 .fig{background:linear-gradient(var(--t-blue),var(--bg) 40%)}

@@ -291,7 +291,7 @@ def c3a():
     v0 = jsobj(t, 'V0')
     check('C3a', 'hand: node A = 6 V (drawn V0)', h['vA'], v0['A'])
     check('C3a', 'hand: node B = 2 V (drawn V0)', h['vB'], v0['B'])
-    js = js_kit('solveLadder({VS:12,R1:2,R2:3,R3:4,R4:2})')
+    js = js_kit('solveLadder({V:12,R1:2,R2:3,R3:4,R4:2})')
     for k in ('s', '1', '2', '3', '4'):
         check('C3a', 'circuit core vs hand: i_%s (A)' % k, js['i'][k], h[k])
     check('C3a', 'circuit core vs hand: v_A (V)', js['V']['A'], h['vA'])
@@ -322,6 +322,18 @@ def c3a():
     check('C3a', 'what-if: q = 1 A × 1 µs (C)', q, 1e-6)
     check('C3a', 'what-if: v = q/C ≈ 0.90 MV (2 dp)', round(q / c_node / 1e6, 2), 0.90)
     check('C3a', 'what-if: the page\'s ε0 8.854e-12 gives the same 0.90 MV', round(q / (4 * math.pi * jsconst(t, 'EPS0') * r) / 1e6, 2), 0.90)
+    check('C3a', 'what-if shown at 1 sig. fig.: C ≈ 1 pF', float('%.0e' % c_node) * 1e12, 1)
+    check('C3a', 'what-if shown at 1 sig. fig.: v = 1 µC / 1 pF ≈ 1 MV', q / 1e-12 / 1e6, 1)
+    # Your turn (v3.5.0): KCL alone from the meter readings, checked against the hand solution of the stated circuit
+    yt = jsobj(t, 'YT')
+    hy = ladder_hand(yt['V'], yt['R1'], yt['R2'], yt['R3'], yt['R4'])
+    check('C3a', 'Your turn: given i2 (A)', hy['2'], 1.5)
+    check('C3a', 'Your turn: given i3 (A)', hy['3'], 0.5)
+    for k, want in (('s', 2), ('1', 2), ('4', 0.5)):
+        check('C3a', 'Your turn: i_%s by KCL vs hand (A)' % k, {'s': 1.5 + 0.5, '1': 1.5 + 0.5, '4': 0.5}[k], hy[k])
+        check('C3a', 'Your turn: i_%s written answer (A)' % k, hy[k], want)
+    check0('C3a', 'Your turn: surface {A, B}, entering +: i1 − i2 − i4', hy['1'] - hy['2'] - hy['4'], 0.0)
+    check('C3a', 'Your turn: tolerance (A)', jsconst(t, 'YT_TOL'), 0.01)
     # exit ticket
     check('C3a', 'exit 1: 3 + 2 + 6 − 4 = 7 A leaving', 3 + 2 + 6 - 4, 7)
     check('C3a', 'exit 2: 6 nodes give 5', 6 - 1, 5)
@@ -337,9 +349,9 @@ def c3a():
 
 
 def js_kit(expr):
-    """Evaluate expr with the circuit core and the KCL kit loaded (the solver C3b v3.3.0 uses), in node."""
+    """Evaluate expr with circuit core 0.2.0 and the ladder module loaded (the solver C3a and C3b v3.5.0 use), in node."""
     code = ("const fs=require('fs'),vm=require('vm');const c={};vm.createContext(c);"
-            "for(const f of ['core/circuit_core.js','core/kcl_kit.js'])vm.runInContext(fs.readFileSync(%r+'/'+f,'utf8'),c);"
+            "for(const f of ['core/v2/circuit_core.js','core/v2/ladder.js'])vm.runInContext(fs.readFileSync(%r+'/'+f,'utf8'),c);"
             "process.stdout.write(JSON.stringify(vm.runInContext(%r,c)));") % (HERE, expr)
     return json.loads(subprocess.check_output(['node', '-e', code]))
 
@@ -357,7 +369,7 @@ def c3b():
         check('C3b', 'slide 2 v_R%d = i R (V)' % k, vr[k], want)
     for k, got in (('1', lab['V']), ('A', h['vA']), ('B', h['vB'])):
         check('C3b', 'node voltage v_%s: hand vs the drawn V0 (V)' % k, got, v0[k])
-    js = js_kit('solveLadder({VS:12,R1:2,R2:3,R3:4,R4:2}).V')
+    js = js_kit('solveLadder({V:12,R1:2,R2:3,R3:4,R4:2}).V')
     for k in ('1', 'A', 'B'):
         check('C3b', 'node voltage v_%s: circuit core vs hand (V)' % k, js[k], {'1': 12, 'A': h['vA'], 'B': h['vB']}[k])
     for name, terms in (('loop 1: −12 + 6 + 6', (-lab['V'], vr[1], vr[2])), ('loop 2: −6 + 4 + 2', (-vr[2], vr[3], vr[4])),
@@ -386,6 +398,19 @@ def c3b():
     check('C3b', 'exit 1: 10 + 4 − 3 − 5 (V, a drop)', 10 + 4 - 3 - 5, 6)
     check('C3b', 'exit 2: 9 − 6 + 1', 9 - 6 + 1, 4)
     check('C3b', 'exit 3: top above bottom by (V)', -(-4), 4)
+    # Your turn (v3.5.0): KVL from v_R1 and v_R4, against the hand solution of the stated circuit
+    yt = jsobj(t, 'YT')
+    hy = ladder_hand(yt['V'], yt['R1'], yt['R2'], yt['R3'], yt['R4'])
+    vy = {k: hy[str(k)] * yt['R%d' % k] for k in (1, 2, 3, 4)}
+    check('C3b', 'Your turn: given v_R1 (V)', vy[1], 8)
+    check('C3b', 'Your turn: given v_R4 (V)', vy[4], 3)
+    check('C3b', 'Your turn: v_R2 = 18 − 8 vs hand (V)', yt['V'] - 8, vy[2])
+    check('C3b', 'Your turn: v_R3 = 10 − 3 vs hand (V)', 10 - 3, vy[3])
+    check('C3b', 'Your turn: written answer v_R2 (V)', vy[2], jsobj(t, 'YT_ANS')['2'])
+    check('C3b', 'Your turn: written answer v_R3 (V)', vy[3], jsobj(t, 'YT_ANS')['3'])
+    check('C3b', 'Your turn: error "added v_R1 to the source" = 18 + 8 (V)', yt['V'] + 8, 26)
+    check('C3b', 'Your turn: error "added v_R4 instead of subtracting" = 10 + 3 (V)', vy[2] + vy[4], 13)
+    check('C3b', 'Your turn: tolerance (V)', jsconst(t, 'YT_TOL'), 0.05)
 
 
 def main():
