@@ -65,7 +65,7 @@ Copied from `00 Team/Roles/Design Claude/CLAUDE_Tools-ECE-Simulation.md` and `CL
 - Locked decisions (AD/PD/MD/MATH/OA registry in the Design files and standards) change only by principal ruling; flag ambiguity, do not reinterpret.
 - Writing: never invent citations; every number traces to a source; flag gaps rather than placeholder.
 
-## 9. Interactive lectures (proposed 2026-12-09, awaiting Douglas's approval in the ECE 2003 Week 1 PR)
+## 9. Interactive lectures (approved by Douglas, ruling 2026-12-21: `00 Team/Queue/2026-12-21_Doug_ruling_workflow_five_decisions.md`)
 - Every interactive lecture follows the Interactive Lecture Standard v1.0 (`00 Team/Standards for Claude/interactive_lecture_standard_v1.md`; ruling 2026-12-09). A spec `10 Tools/<Series>/<Lecture>_vX.Y.Z_slide_spec.md` comes before the build, and every lecture has an exit check (L-6).
 - Before a lecture PR is opened or merged, `python3 scripts/lecture_check.py <file> --spec <spec> --index <course index>` must pass. Report its output in the PR. A failing check blocks the merge.
 - ECE 2003 Circuit Analysis Lectures (C1–C23): demo release on completion, but only once lecture_check passes (ruling 2026-12-09). The gates follow after release. Every other lecture or tool still needs a publish briefing, or Douglas's words "demo release" for that item.
