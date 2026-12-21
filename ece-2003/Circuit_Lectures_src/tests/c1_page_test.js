@@ -1,4 +1,4 @@
-/* Developer test of C1 Charge, Current, Voltage and Power v2.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C1 Charge, Current, Voltage and Power v2.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c1_page_test.js <absolute path to the built C1 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, the current row ringed, its
@@ -132,9 +132,9 @@ async function labRead(page) {
   const browser = await chromium.launch();
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
-  ok(ver === 'v2.0.1', 'meta version ' + ver);
-  ok(/<title>Charge, Current, Voltage and Power v2\.0\.1<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.0\.1\n/.test(html), 'header comment version');
+  ok(ver === 'v2.0.2', 'meta version ' + ver);
+  ok(/<title>Charge, Current, Voltage and Power v2\.0\.2<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.0\.2\n/.test(html), 'header comment version');
   ok(!/innerHTML|window\.__|eval\(|document\.write/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   for (const theme of ['light', 'dark']) {
@@ -150,7 +150,7 @@ async function labRead(page) {
       await page.goto('file://' + FILE);
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
-      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.1' && document.getElementById('ver').textContent.indexOf('v2.0.1') === 0; }), tag + ': badge/footer version');
+      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.2' && document.getElementById('ver').textContent.indexOf('v2.0.2') === 0; }), tag + ': badge/footer version');
       if (SHOTS && vw.w === 1366) await page.screenshot({ path: SHOTS + '/' + theme + '_header.png', clip: { x: 0, y: 0, width: vw.w, height: 420 } });
       for (const pl of PLAYERS) {
         await stepPlayer(page, pl[0], pl[1], pl[2], tag);
@@ -240,15 +240,25 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C1_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Charge, Current, Voltage and Power v2\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Double the source\nevery current doubles/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
+  ok(/^ECE 2003 · Charge, Current, Voltage and Power v2\.0\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Double the source\nevery current doubles/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C1_worksheet.txt.', 'export status');
-  await page.reload(); await page.waitForTimeout(200);
-  ok(await page.evaluate(function () { return document.getElementById('wsn').value === 'Test Student' && document.querySelector('[data-k="e1"]').value === 'every current doubles' && document.getElementById('wsd').value === '2026-12-21'; }), 'worksheet restored');
+  /* Restored: a fresh context that holds exactly what the page stored (sharing storage across a reload races the
+     browser's batched writes in this headless set-up, so the stored text is handed over directly, as in the C2 test). */
+  const rc = await page.context().browser().newContext();
+  await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C1-worksheet', v); }, stored);
+  const tab = await rc.newPage();
+  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
+  const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value]; });
+  ok(back.join('|') === 'Test Student|every current doubles|2026-12-21', 'worksheet restored ' + back.join('|'));
+  await rc.close();
   for (const bad of ['{not json', '[1,2]', '{"name":5}', '{"hack":"x"}', '{"date":"yesterday"}']) {
-    await page.evaluate(function (b) { localStorage.setItem('ece2003-C1-worksheet', b); }, bad);
-    await page.waitForTimeout(300);   /* the browser writes storage to disk after a moment; a reload before that may read the old value */
-    await page.goto('file://' + FILE); await page.waitForTimeout(400);
-    const r = await page.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
+    /* A fresh context that stores the bad value before the page's scripts run. */
+    const c2 = await page.context().browser().newContext();
+    await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C1-worksheet', b); }, bad);
+    const p2 = await c2.newPage();
+    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
+    const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
+    await c2.close();
     ok(/were not loaded: .+\. The worksheet starts empty\.$/.test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
   }
   /* Freeze dots: readouts at their end; resume counts again. */

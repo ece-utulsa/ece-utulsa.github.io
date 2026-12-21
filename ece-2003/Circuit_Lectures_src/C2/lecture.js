@@ -1,4 +1,4 @@
-/* C2 THE LUMPED CIRCUIT MODEL v2.0.0 (C2/lecture.js)
+/* C2 THE LUMPED CIRCUIT MODEL v2.0.1 (C2/lecture.js)
    The page of Doug's approved "The Lumped Circuit Model: slide mockups" (artifact GwzoDP68HAUcLkCxMoXwnt, approved
    21 Dec 2026, briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C2_v2.0.0.md): the opening, four teaching slides, a worked
    example, the summary with a checked exit ticket, the lab and four experiments with a worksheet. The page markup is

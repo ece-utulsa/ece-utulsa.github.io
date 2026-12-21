@@ -227,39 +227,71 @@ def c3():
 
 
 def c4():
-    """C4: passive sign convention, power balance, charger, Your-turn and exit."""
-    t = src('C4')
-    check('C4', 'slide 2 start: p = v·i, arrow into + (W)', const(t, 'V0') * const(t, 'I0'), 12.0)
-    v1, v2, r = const(t, 'V1_0'), const(t, 'V2_0'), const(t, 'R0')
-    i = (v1 - v2) / r                                    # loop current, clockwise (left to right through R)
-    check('C4', 'slide 3 start: i (A)', i, -0.005)
-    check('C4', 'slide 3 start: p1 = −v1·i (W)', -v1 * i, 0.05)
-    check('C4', 'slide 3 start: p2 = +v2·i (W)', v2 * i, -0.06)
-    s = -v1 * i + i * i * r + v2 * i
-    ROWS.append(('C4', 'slide 3 start: Σp = 0 (W)', s, 0.0, abs(s) < 1e-12))
-    v2d = const(t, 'V2_DEMO')
-    i_d = (v1 - v2d) / r
-    check('C4', 'slide 3 Show me: i (A)', i_d, 0.01)
-    check('C4', 'slide 3 Show me: p2 absorbed (W)', v2d * i_d, 0.06)
-    check('C4', 'slide 3 Show me: p1 (W)', -v1 * i_d, -0.1)
-    check('C4', 'slide 3 Show me: pR (W)', i_d ** 2 * r, 0.04)
-    vc, rint, vb = const(t, 'VC0'), const(t, 'R_INT'), const(t, 'V_BAT')
-    ic = (vc - vb) / rint
-    check('C4', 'slide 4 start: i (A)', ic, 2.0)
-    check('C4', 'slide 4 start: battery absorbs (W)', vb * ic, 24.0)
-    check('C4', 'slide 4 start: charger absorbs (W)', -vc * ic, -26.0)
-    check('C4', 'slide 4 at 14 V: charger delivers (W)', 14 * (14 - vb) / rint, 56.0)
-    iy = (9 - 6) / 50
-    check('C4', 'Your turn: 6 V source absorbs (W)', 6 * iy, written_answer(t, 'yourTurn'))
-    errs = written_errors(t, 'yourTurn')
-    check('C4', 'Your-turn listed error: sign (W)', -6 * iy, errs[0])
-    check('C4', 'Your-turn listed error: 9 V source power (W)', 9 * iy, errs[1])
-    check('C4', 'Your-turn listed error: resistor i²R (W)', iy ** 2 * 50, errs[2])
-    check('C4', 'Your-turn listed error: current (A)', iy, errs[3])
-    check('C4', 'Your-turn listed error: mW (number)', 6 * iy * 1e3, errs[4])
-    bal = -9 * iy + iy ** 2 * 50 + 6 * iy
-    ROWS.append(('C4', 'Your turn: Σp = 0 (W)', bal, 0.0, abs(bal) < 1e-12))
-    check('C4', 'Exit 1: p = −v·i, arrow leaves + (W)', -4 * 2, written_answer(t, 'v = 4 V'))
+    """C4 v2.0.0: the passive sign convention, the power balance on the lecture circuit, the battery in R4's place (2 V, 8 V,
+    the 7.2 V changeover, the worked 15 V), Your turn, the exit ticket and the Experiments, by hand (series and parallel
+    reduction; node A by one KCL equation) and against the circuit core with the battery as a V element."""
+    t, b = src('C4'), body('C4')
+    shown = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+    vs, r1, r2, r3, r4 = 12, 2, 3, 4, 2
+    h = ladder_hand(vs, r1, r2, r3, r4)
+    pw = {'s': -vs * h['s'], '1': h['1'] ** 2 * r1, '2': h['2'] ** 2 * r2, '3': h['3'] ** 2 * r3, '4': h['4'] ** 2 * r4}
+    for k in ('s', '1', '2', '3', '4'):
+        check('C4', 'normal: p_%s absorbed (W), page %g' % (k, shown['normal']['p'][k]), pw[k], shown['normal']['p'][k])
+    check0('C4', 'normal: Σp = −36 + 18 + 12 + 4 + 2 (W)', sum(pw.values()), 0)
+    check('C4', 'normal: source as if absorbing, +12·3 counted twice in error (W), page 72', 36 + 18 + 12 + 4 + 2, shown['normal']['wrong'])
+    for k, key in (('s', 'is'), ('2', 'i2'), ('3', 'i3')):
+        check('C4', 'normal: %s (A)' % key, h[k], shown['normal'][key])
+    check('C4', 'normal: v_R1 (V)', h['1'] * r1, shown['normal']['v1'])
+    check('C4', 'slide 2 reversed R2 arrow: p = −v·i = −(6)(−2) (W)', -shown['rev2']['v2'] * shown['rev2']['i2'], shown['rev2']['p'])
+    check('C4', 'slide 2 reversed R2 arrow: same as i2²R2 (W)', h['2'] ** 2 * r2, shown['rev2']['p'])
+
+    def bat(v, vb):
+        """Hand solution with a battery vb (V, + at the top) in R4's place: KCL at node A, (v − vA)/R1 = vA/R2 + (vA − vb)/R3."""
+        va = (v / r1 + vb / r3) / (1 / r1 + 1 / r2 + 1 / r3)
+        i_s, i2, i3 = (v - va) / r1, va / r2, (va - vb) / r3
+        return {'vA': va, 'is': i_s, 'i2': i2, 'i3': i3, 'pB': vb * i3,
+                'p': {'s': -v * i_s, '1': i_s ** 2 * r1, '2': va * i2, '3': (va - vb) * i3, '4': vb * i3}}
+    va_coef = {k: float(x) for k, x in re.findall(r'(\w+): (-?[0-9.]+)', re.search(r'const VA_BAT = \{([^}]*)\}', t).group(1))}
+    for v, vb in ((12, 2), (12, 8), (11, 4), (12, 15), (20, 0), (0, 20)):
+        check('C4', 'node A formula (6Vs + 3VB)/13 at %g V, %g V (V)' % (v, vb), (va_coef['s'] * v + va_coef['b'] * vb) / va_coef['d'], bat(v, vb)['vA'])
+    b2 = bat(12, 2)
+    for key in ('is', 'i2', 'i3', 'pB'):
+        check('C4', 'slide 4 2 V battery: %s, page %g' % (key, shown['bat2'][key]), b2[key], shown['bat2'][key])
+    b8 = bat(12, 8)
+    check('C4', 'slide 4 8 V battery: vA = 96/13 (V)', b8['vA'], shown['bat8']['vA'])
+    for key in ('is', 'i2', 'i3', 'pB'):
+        check('C4', 'slide 4 8 V battery: %s to 2 dp, page %g' % (key, shown['bat8'][key]), round(b8[key], 2), shown['bat8'][key])
+    check0('C4', 'slide 4 8 V battery: Σp (W)', sum(b8['p'].values()), 0)
+    vc = vs * r2 / (r1 + r2)                         # V: with no branch current node A is the R1–R2 divider
+    check('C4', 'changeover battery = 12 · 3 / (2 + 3) (V), page %g' % shown['change']['VB'], vc, shown['change']['VB'])
+    check0('C4', 'changeover: i3 at 7.2 V (A)', bat(12, vc)['i3'], 0)
+    w, W = bat(12, 15), shown['worked']
+    for key in ('is', 'i2', 'i3'):
+        check('C4', 'worked 15 V: %s (A), page %g' % (key, W[key]), w[key], W[key])
+    check('C4', 'worked 15 V: v_R1 (V)', w['is'] * r1, W['v1'])
+    check('C4', 'worked 15 V: v_R2 (V)', w['vA'], W['v2'])
+    check('C4', 'worked 15 V: v_R3 (V)', w['vA'] - 15, W['v3'])
+    for k in ('s', '1', '2', '3', '4'):
+        check('C4', 'worked 15 V: p_%s (W), page %g' % (k, W['p'][k]), w['p'][k], W['p'][k])
+    check0('C4', 'worked 15 V: Σp (W)', sum(w['p'].values()), 0)
+    y, Y = bat(11, 4), shown['yourTurn']
+    check('C4', 'Your turn 11 V, 4 V: vA (V)', y['vA'], Y['vA'])
+    check('C4', 'Your turn: i3 (A)', y['i3'], Y['i3'])
+    check('C4', 'Your turn: battery absorbs (W)', y['pB'], Y['pB'])
+    check('C4', 'exit 1: arrow leaves +, p = −(4)(2) (W)', -shown['exit']['v'] * shown['exit']['i'], float(exit_ans(b, 'leaving the + terminal')))
+    ROWS.append(('C4', 'exit 2: Σp = 0 on the convention: true', 0, 0, exit_ans(b, 'With every element on the passive sign convention, the powers add to zero. <select') == 'true'))
+    ROWS.append(('C4', 'exit 3: a source can absorb (8 V battery, 2 V source): yes', b8['pB'], 0, exit_ans(b, 'Can a source absorb power? <select') == 'yes' and bat(2, 20)['p']['s'] > 0))
+    check('C4', 'exit 4: 2 V battery absorbs (W)', b2['pB'], float(exit_ans(b, 'replaced by a 2 V battery')))
+    for v, vb, key, want in ((12, 2, 'pB', 2), (12, 7.2, 'i3', 0), (12, 15, 'is', 1.5), (11, 4, 'pB', 2)):
+        check0('C4', 'Experiments: %g V, %g V battery: %s, page %g' % (v, vb, key, want), bat(v, vb)[key], want)
+    net = ("(function(){const r=solveDC({elements:[{id:'s',type:'V',a:'1',b:GROUND,value:%s},{id:'1',type:'R',a:'1',b:'A',value:2},"
+           "{id:'2',type:'R',a:'A',b:GROUND,value:3},{id:'3',type:'R',a:'A',b:'B',value:4},{id:'4',type:'V',a:'B',b:GROUND,value:%s}]});"
+           "return {is:-r.i('s'),vA:r.V('A'),i3:r.i('4'),p4:r.p('4'),ps:r.p('s')};})()")
+    for v, vb in ((12, 2), (12, 8), (12, 7.2), (12, 15), (11, 4)):
+        c, hb = js_kit(net % (v, vb)), bat(v, vb)
+        check('C4', 'core %g V, %g V: source current (A)' % (v, vb), c['is'], hb['is'])
+        check('C4', 'core %g V, %g V: node A (V)' % (v, vb), c['vA'], hb['vA'])
+        check0('C4', 'core %g V, %g V: battery current i3 (A)' % (v, vb), round(c['i3'], 9), round(hb['i3'], 9))
 
 
 def deg(z):

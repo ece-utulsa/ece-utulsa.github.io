@@ -1,32 +1,50 @@
 {
  "slides": [
   [
-   "In the first lecture, power was the rate at which an element absorbs energy: p equals v times i. This lecture asks a sharper question. From the signs alone, how do we tell whether an element absorbs power or delivers it?",
-   "① Here a battery charger is connected to a car battery. Both are sources. On the left is the mistake to watch for: thinking that a source always delivers power. By the end of this lecture you will see a source absorb it."
+   "In the power lecture we looked at the circuit and saw that the source delivered 36 watts and the resistors absorbed it.",
+   "In a larger circuit you cannot see which way current flows before you solve it. You draw a current arrow and a voltage polarity on every element first, and some answers come out negative.",
+   "Engineers keep the books for power in two ways. The load view counts power going into an element, as for a motor or an appliance. The generator view counts power coming out, as at a power station. Circuit theory takes the load view.",
+   "The passive sign convention is the load view written as one rule. It turns any choice of references into the power an element absorbs, with the right sign. It is also called associated reference directions."
   ],
   [
-   "① The plus and minus marks set the reference for the voltage v. A positive v means the plus terminal really is at the higher potential.",
-   "② The arrow sets the reference for the current i. When the arrow enters the plus terminal, the passive sign convention gives p equals v times i. When it enters the minus terminal, p equals minus v times i.",
-   "③ A positive p means the element absorbs power. A negative p means it delivers power. The bar goes up for power absorbed and down for power delivered.",
-   "Predict what happens to p if you reverse the arrow and also change the sign of i, then press Show me."
+   "Every element gets two references before we solve anything. Current is a through variable: an arrow along the wire. Voltage is an across variable: a plus and a minus at the two terminals.",
+   "If the current arrow enters the plus terminal, p equals v times i, and p is the power the element absorbs. Here v is 6 volts and i is 2 amperes: 12 watts absorbed.",
+   "If the arrow enters the minus terminal, p equals minus v times i. Flip the arrow and the same numbers give minus 12 watts.",
+   "Read the sign. Positive p: the element absorbs power. Negative p: it delivers power. Try the sliders.",
+   "Flip the arrow and change the sign of i: that is the same physical current, drawn the other way. The power comes out the same, 12 watts absorbed. The rule does not care which way you guessed.",
+   "For a resistor, draw the plus where the current arrow enters. Then p is v times i, which is i squared R: always positive. A resistor only absorbs."
   ],
   [
-   "① Two sources and a resistor form a single loop. The arrow shows the reference direction of the loop current i.",
-   "② Each element gets its power from the same rule. The current leaves the plus terminal of v one, so p one is minus v one times i. It enters the plus terminal of v two, so p two is plus v two times i.",
-   "③ Add the three powers. The sum is always zero: what the sources deliver, the other elements absorb. This is the power balance, and it is a quick check on any solution.",
-   "Right now v two is higher than v one, so the loop current is negative. Predict what happens to v two when you lower it to six volts, then press Show me."
+   "Put references on all five elements: the source and the four resistors. The current arrows are the ones from the KCL lecture.",
+   "The source's arrow enters its minus terminal, so p equals minus v times i: minus 12 times 3, minus 36 watts. Negative: the source delivers 36 watts.",
+   "R1's arrow enters its plus terminal: 6 volts times 3 amperes, plus 18 watts. It absorbs.",
+   "In the same way R2 absorbs 12 watts, R3 4 watts and R4 2 watts.",
+   "Add every element's power, with its sign: minus 36 plus 18 plus 12 plus 4 plus 2 is zero. With every element on the passive sign convention, the powers in a circuit add to zero.",
+   "That makes a built-in check. Count the source as plus 36 by mistake and the sum is 72, not zero. A sum that is not zero means a sign is wrong somewhere."
   ],
   [
-   "① A battery charger is a source too. Its output is v c, behind a small internal resistance of half an ohm.",
-   "② The battery is twelve volts. When the charger is above twelve volts, current enters the plus terminal of the battery, and the battery absorbs power. That is charging.",
-   "Drop the charger below twelve volts and the battery delivers power instead. Then try the Your turn question on the left: find the loop current first, then apply the sign convention."
+   "Draw R2's current arrow upward, the wrong way. The charge still flows down, so when you solve, i2 comes out as minus 2 amperes.",
+   "Keep the plus at the top. The arrow now enters the minus terminal, so p equals minus v times i: minus 6 times minus 2, plus 12 watts. R2 absorbs 12 watts, as before.",
+   "Flip the polarity marks as well. Now v is minus 6 volts and the arrow enters the plus terminal: minus 6 times minus 2, plus 12 watts again.",
+   "Whatever references you pick, the power comes out right, as long as you apply the rule. Choose references once, and let the signs do the work."
   ],
   [
-   "This is the exit check. Answer all three questions, then press Check my answers. If you miss one, the explanation names the slide to look at again."
+   "Take out R4 and put in a 2 volt battery, plus at the top. R4 had exactly 2 volts across it, so nothing else in the circuit changes.",
+   "The currents are the same: 3, 2 and 1 amperes. The 1 ampere flows down into the battery's plus terminal.",
+   "The arrow enters plus, so p equals v times i: 2 times 1, plus 2 watts. The battery absorbs power. A source that absorbs power is being charged, as a phone battery is on its charger.",
+   "Raise the battery to 8 volts. The branch current reverses to minus 0.15 amperes. Now p is 8 times minus 0.15: minus 1.23 watts. The battery delivers.",
+   "Between the two is a changeover at 7.2 volts, where the branch carries no current and the battery neither absorbs nor delivers. In every case the powers still add to zero."
   ],
   [
-   "Here are the results of this lecture, each beside the slide where you saw it. The sign convention gives every element a power with a sign: positive absorbed, negative delivered. The signed powers of a circuit add to zero.",
-   "This completes week one. The next lecture, on impedance and admittance, comes in week two."
+   "Replace R4 with a 15 volt battery and keep every reference as drawn. The readings are frozen on the schematic. Start with the 12 volt source: its arrow enters minus, so minus 12 times 1.5, minus 18 watts. It delivers.",
+   "R1 has 3 volts and 1.5 amperes: plus 4.5 watts. R2 has 9 volts and 3 amperes: plus 27 watts.",
+   "R3's arrow enters plus, but both its readings are negative: minus 6 volts and minus 1.5 amperes. Their product is plus 9 watts. R3 absorbs, as every resistor must.",
+   "The battery's arrow enters plus, and its current is minus 1.5 amperes: 15 times minus 1.5, minus 22.5 watts. The battery delivers.",
+   "Add them: minus 18 plus 4.5 plus 27 plus 9 minus 22.5 is zero. The balance checks.",
+   "Both sources deliver here, and the battery supplies more power than the 12 volt source."
   ]
- ]
+ ],
+ "spoken": {
+  "s4_1": "Draw R2's current arrow upward, the wrong way. The charge still flows down, so when you solve, i two comes out as minus 2 amperes."
+ }
 }

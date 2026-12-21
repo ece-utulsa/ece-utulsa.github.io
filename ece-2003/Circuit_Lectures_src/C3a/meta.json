@@ -4,13 +4,14 @@
  "id_in_title": false,
  "stem": "C3a_Kirchhoffs_Current_Law",
  "week": 1,
- "version": "v3.5.0",
+ "version": "v3.5.1",
  "shell": "v05",
  "modules": [
   "core/v2/ladder.js"
  ],
  "released": "2026-12-21",
  "changelog": [
+  "v3.5.1 — links only (21 Dec 2026, with C4 v2.0.0): the summary now links back to C2 v2.0.0 and on to C3b v3.5.1, so the Week 1 lectures link in order C1 → C2 → C3a → C3b → C4. Nothing else changed.",
   "v3.5.0 — fix pass on the gates' findings (briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C3a-C3b_v3.5.0_fixpass.md): shell v05 and core v2 (one narration player at a time, a failed clip shown, Play at the last stage, Voice off stops the clip, contrast and colour key); three objectives and a named misconception; a KCL Your-turn problem; a checked exit ticket with a closed-surface question; lab rows that balance as shown; slide 4 keeps i2 drawn up; order-of-magnitude values to one figure (≈ 1 pF, ≈ 1 MV); nine narration clips re-recorded.",
   "v3.4.0 — the changes of Doug's approved change page C3a_KCL_v3.4.0_approved_change_mockup.html (17 Dec 2026, briefing 2026-12-17_ClaudeCode_briefing_ECE2003-C3a_v3.4.0.md): title \"Kirchhoff's Current Law (KCL)\"; shell 0.4.1 adds a Restart button, a Voice on switch (on by default) in place of Read aloud, and renames Pause motion to Freeze dots; the opening's source and resistor shapes are filled so the loop no longer shows through them, its side panel becomes \"How KCL arrived\" (1827 Ohm, the gap, 1845 Kirchhoff at 21, 1847), its narration gains a fourth stage, and a Library of Congress portrait (public domain, a later photograph) sits beside the schematic; slide 1's last stage and the summary state the lumped-circuit model without saying KCL fails; slide 2's narration is re-recorded with spoken symbols (R one, i sub s, equals); slide 4 marks node A and node B with filled markers and a redrawn closed surface; more colour (tinted title band, coloured slide tabs and side-panel rows, figure tint), the darker light-view blue #1a64bd, and i4 purple on slide 3.",
   "v3.3.0 — rebuilt to match Doug's approved page C3a_KCL_v3.3.0_approved_mockups.html (15 Dec 2026): one scrolling page with the opening (Ohm 1827, Kirchhoff 1845), five staged slides (why KCL holds: charge cannot pile up at a node; the circuit's nodes, branches and currents; KCL at every node and why one equation is spare; a negative current and KCL over a closed surface; summary and exit ticket), the live lab (sliders, arrow flips, closed-surface picks) and four experiments. Green = charge entering, orange = leaving, purple = the right-hand path; dot spacing shows current. Recorded narration in the C3b v3.3.0 voice, one clip per stage. One addition to the page, at Doug's decisions of 14 Dec: slide 1's slowed what-if stage (1 A extra for 1 µs on a 1 cm sphere: 1.11 pF, 0.90 MV, not possible). Light view by default, theme key ece2003-theme shared with C3b; C3b's darker green and orange. Shell v04 (C3b's), new module core/charge_dots.js for the coloured dots.",

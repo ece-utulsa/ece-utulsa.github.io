@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-05MwLU5KDD7DzcWBYXquS+sk+M8lxcSS8kRYsR6l7F0='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YomSDE/5y6bHQ6N9stH2LQADcnJmhy4zlE93J0J6hoU='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -312,30 +312,30 @@ const TOOLS = [
     tags:["overview"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 1 (files in Circuit_Lectures/Week_01/) --- */
-  { file:"Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v2.0.1.html",
+  { file:"Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v2.0.2.html",
     title:"Charge, Current, Voltage and Power", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
-    blurb:"Where the four quantities came from, Franklin (1747) to the SI (2019). Charge and current as charge in motion, with drifting electrons, i = dq/dt and the drift speed; voltage as energy per charge, the reference node and the energy walk round the loop; power p = v i and the power balance; energy, kWh and why a resistor uses up energy, not current. A worked example at 18 V, all on the KCL and KVL circuit. Narrated stages with the voice on, a live lab with an energy counter, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.1.",
+    blurb:"Where the four quantities came from, Franklin (1747) to the SI (2019). Charge and current as charge in motion, with drifting electrons, i = dq/dt and the drift speed; voltage as energy per charge, the reference node and the energy walk round the loop; power p = v i and the power balance; energy, kWh and why a resistor uses up energy, not current. A worked example at 18 V, all on the KCL and KVL circuit. Narrated stages with the voice on, a live lab with an energy counter, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.2.",
     tags:["charge","current","voltage","power","energy"] },
 
-  { file:"Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v2.0.0.html",
+  { file:"Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v2.0.1.html",
     title:"The Lumped Circuit Model", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
-    blurb:"Where the lumped circuit model came from, Ohm (1827) and Kirchhoff (1845) to Maxwell (1865) and the lumped model of 1969. Lumped elements, ideal wires and nodes; when a circuit is lumped, with a moving wave, λ = c/f, the λ/10 rule, a frequency slider and four circuit sizes; open and short circuits; a switch as an open or a short; a worked example with the switch open. All on the KCL and KVL circuit. Narrated stages with the voice on, a live lab with switch, short and open toggles, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.0.",
+    blurb:"Where the lumped circuit model came from, Ohm (1827) and Kirchhoff (1845) to Maxwell (1865) and the lumped model of 1969. Lumped elements, ideal wires and nodes; when a circuit is lumped, with a moving wave, λ = c/f, the λ/10 rule, a frequency slider and four circuit sizes; open and short circuits; a switch as an open or a short; a worked example with the switch open. All on the KCL and KVL circuit. Narrated stages with the voice on, a live lab with switch, short and open toggles, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.1.",
     tags:["lumped","wavelength","open","short","switch"] },
 
-  { file:"Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.5.0.html",
+  { file:"Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.5.1.html",
     title:"Kirchhoff’s Current Law (KCL)", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
-    blurb:"KCL from conservation of charge: charge in and out of a node, a slowed what-if of charge piling up, and why a node stores none. Then one resistor circuit: nodes and branches, KCL at every node, n − 1 independent equations, negative currents and closed surfaces. How KCL arrived, from Ohm (1827) to Kirchhoff (1845, 1847). Narrated stages with the voice on, a live lab and four experiments, with a Your-turn problem, a checked exit ticket and a light/dark switch. v3.5.0.",
+    blurb:"KCL from conservation of charge: charge in and out of a node, a slowed what-if of charge piling up, and why a node stores none. Then one resistor circuit: nodes and branches, KCL at every node, n − 1 independent equations, negative currents and closed surfaces. How KCL arrived, from Ohm (1827) to Kirchhoff (1845, 1847). Narrated stages with the voice on, a live lab and four experiments, with a Your-turn problem, a checked exit ticket and a light/dark switch. v3.5.1.",
     tags:["KCL","nodes","closed surface","supernode"] },
 
-  { file:"Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.5.0.html",
+  { file:"Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.5.1.html",
     title:"Kirchhoff’s Voltage Law (KVL)", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
-    blurb:"KVL from conservation of energy: a test charge carried around a loop, rises and drops, KVL around every loop of the KCL lecture’s circuit, why only b − n + 1 loops are independent, negative voltages and node voltages. Narrated stages with the voice on, a live lab and four experiments, with a Your-turn problem, a checked exit ticket and a light/dark switch. v3.5.0.",
+    blurb:"KVL from conservation of energy: a test charge carried around a loop, rises and drops, KVL around every loop of the KCL lecture’s circuit, why only b − n + 1 loops are independent, negative voltages and node voltages. Narrated stages with the voice on, a live lab and four experiments, with a Your-turn problem, a checked exit ticket and a light/dark switch. v3.5.1.",
     tags:["KVL","loops","node voltages","potential"] },
 
-  { file:"Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html",
-    title:"C4 · The Passive Sign Convention and Power Balance", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
-    blurb:"Power absorbed or delivered from the signs alone, the power balance, and a source that absorbs power. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
-    tags:["passive sign convention","power balance"] },
+  { file:"Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.0.0.html",
+    title:"The Passive Sign Convention and Power Balance", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
+    blurb:"Why circuits need a sign rule for power: references first, then p = v i when the current arrow enters +, p = −v i when it enters −, and p is the power absorbed. Every element of the KCL and KVL circuit on the same rule, the powers summing to zero; a wrong guess of direction still giving the right power; a battery in R4’s place that absorbs, delivers and changes over at 7.2 V; a worked example with two sources. Narrated stages with the voice on, a live lab with a battery toggle and a signed power table, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.0.",
+    tags:["passive sign convention","power balance","absorbed","delivered","battery"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 2 (files in Circuit_Lectures/Week_02/) --- */
   { file:"Circuit_Lectures/Week_02/C5_Impedance_and_Admittance_v1.0.0.html",
@@ -566,11 +566,11 @@ const TOOLS = [
    ================================================================== */
 const SERIES = [
   { wk: 1, topic: "Voltage, Current, Charge, and Power · Lumped Circuit Model · KCL/KVL · Power/Passive Sign Convention", items: [
-    { id: "C1", title: "Charge, Current, Voltage and Power", file: "Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v2.0.1.html", note: "Voltage, Current, Charge, and Power" },
-    { id: "C2", title: "The Lumped Circuit Model", file: "Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v2.0.0.html", note: "Lumped Circuit Model" },
-    { id: "C3a", title: "Kirchhoff’s Current Law (KCL)", file: "Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.5.0.html", note: "KCL" },
-    { id: "C3b", title: "Kirchhoff’s Voltage Law (KVL)", file: "Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.5.0.html", note: "KVL" },
-    { id: "C4", title: "The Passive Sign Convention and Power Balance", file: "Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0.html", note: "Power/Passive Sign Convention" } ] },
+    { id: "C1", title: "Charge, Current, Voltage and Power", file: "Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v2.0.2.html", note: "Voltage, Current, Charge, and Power" },
+    { id: "C2", title: "The Lumped Circuit Model", file: "Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v2.0.1.html", note: "Lumped Circuit Model" },
+    { id: "C3a", title: "Kirchhoff’s Current Law (KCL)", file: "Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.5.1.html", note: "KCL" },
+    { id: "C3b", title: "Kirchhoff’s Voltage Law (KVL)", file: "Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.5.1.html", note: "KVL" },
+    { id: "C4", title: "The Passive Sign Convention and Power Balance", file: "Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.0.0.html", note: "Power/Passive Sign Convention" } ] },
   { wk: 2, topic: "Impedance/Admittance · Complex Algebra/Phasors · Circuit Elements", items: [
     { id: "C5", title: "Impedance and Admittance", file: "Circuit_Lectures/Week_02/C5_Impedance_and_Admittance_v1.0.0.html", note: "Impedance/Admittance" },
     { id: "C6", title: "Complex Algebra and Phasors", file: "Circuit_Lectures/Week_02/C6_Complex_Algebra_and_Phasors_v1.0.0.html", note: "Complex Algebra/Phasors" },

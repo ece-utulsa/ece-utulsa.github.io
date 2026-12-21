@@ -1,202 +1,388 @@
-/* ═══ LECTURE C4 · THE PASSIVE SIGN CONVENTION AND POWER BALANCE ═══
-   Spec: 10 Tools/ECE2003 Circuit Lectures/Week 01/C4_Passive_Sign_Convention_and_Power_Balance_v1.0.0_slide_spec.md
-   TOC: CONSTANTS · FIGURE HELPERS · SLIDES · LECTURE
-   Every power on screen comes from the circuit core (pscPower, solveDC); p is the power ABSORBED (passive sign convention). */
-/* ═══ CONSTANTS ═══ */
-const C4 = {
-  V0: 6, I0: 2,                        /* slide 2 start: element voltage (V), current along its arrow (A) */
-  V_MAX: 10, I_MAX: 3,                 /* slide 2 slider limits: ±10 V, ±3 A */
-  PX_PER_W_EL: 3,                      /* slide 2 bar: px per watt (|p| ≤ 30 W → 90 px) */
-  V1_0: 10, V2_0: 12, R0: 400,         /* slide 3 start: sources (V) and resistor (Ω) */
-  V2_DEMO: 6,                          /* slide 3 Show me: v2 lowered to 6 V */
-  BAR_FULL_PX: 90,                     /* slide 3 bars: the largest |p| on screen is drawn this tall (px) */
-  VC0: 13, VC_MIN: 10, VC_MAX: 14,     /* slide 4 charger output (V) */
-  R_INT: 0.5, V_BAT: 12,               /* slide 4 charger internal resistance (Ω), battery (V) */
-  PX_PER_W_CHG: 1.5,                   /* slide 4 bars: px per watt (|p| ≤ 56 W → 84 px) */
-  BAR_Y: 190, BAR_W: 34                /* bar baseline (px) and bar width (px) */
+/* C4 THE PASSIVE SIGN CONVENTION AND POWER BALANCE v2.0.0 (C4/lecture.js)
+   The page "The Passive Sign Convention and Power Balance: slide mockups" (artifact 4zHj9k1NVRDJJ2WjauYZMh, briefing
+   2026-12-21_ClaudeCode_briefing_ECE2003-C4_v2.0.0.md; a demo release that Doug reviews live): the opening, four teaching
+   slides, a worked example, the summary with a checked exit ticket, the lab and four experiments with a worksheet. The page
+   markup is C4/body.html; this script runs each player and its staged parts, draws the circuit and its charge dots, drives
+   slide 1's element, solves the lab and keeps the worksheet. Built on shell v05 and core/v2 (circuit core, ladder), as C1
+   and C2 v2.
+   Model: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω (the KCL and KVL lectures' circuit); R4's
+   place can hold instead an ideal battery (a constant voltage, + at the top, no internal resistance). Every case is solved
+   by the circuit core: voltages in V, currents in A, powers in W, energy in J.
+   Sign conventions (the references drawn on the page): the source current i_s is taken up through the source, entering its
+   − terminal; i1 from node 1 to node A through R1; i2 from A down through R2; i3 from A to B through R3 and on down into
+   the + terminal of R4 or of the battery. Every element is on the passive sign convention: p = v i when the current arrow
+   enters the + terminal, p = −v i when it enters the − terminal, and p is the power the element ABSORBS (negative p: it
+   delivers). Node voltages are measured from the reference node (0 V).
+   Charge dots are + charge moving the way the current flows: along the arrow for a positive current, against it for a
+   negative one. Spacing shows the size of the current; every dot moves at one speed (schematic, not to scale). */
+
+// ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
+const MINUS = '−';                        /* U+2212, the minus sign as the page prints it */
+/* Slide 1: the element's presets per stage [v (V), i (A), arrow enters +?], and the signed power bar (px of 680×300). */
+const S1_PRESET = [[6, 2, true], [6, 2, true], [6, 2, false], [6, 2, true], [6, -2, false], [6, 2, true]];
+const PBAR = { x0: 470, pxPerW: 5, maxW: 160, minW: 2 };   /* bar starts at x0 (p = 0); 5 px per W, at most 160 px */
+const P_ZERO = 1e-9;                      /* W: a slide-1 power smaller than this is 0 ("neither") */
+/* The circuit: the shell's ladder, a battery that can take R4's place, and the dot paths of i_s, i2 and i3. */
+const SRC_MARK = { plus: [100, 154], minus: [100, 176], val: [62, 166] };   /* px: source + and − marks, value label (right end) */
+const FLOW_PTS = [[[100, 260], [100, 60], [420, 60]], [[420, 60], [420, 260], [100, 260]], [[420, 60], [560, 60], [560, 260], [100, 260]]];
+const BAT = { cover: [545, 182, 34, 66], wire: 'M560,185 V206 M560,224 V245', long: [542, 206, 578, 206, 3], short: [550, 220, 570, 220, 5],
+  labCover: [574, 204, 104, 26], lab: [584, 222] };      /* px: the battery drawn over R4 (as on slides 4 and 5) */
+const S4_VB = [2, 2, 2, 8, 7.2];          /* V: slide 4's battery per stage */
+const VB_WORKED = 15;                     /* V: the worked example's battery */
+const DOT_SAT_A = DOT_STYLE.colour.gapPerA / DOT_STYLE.colour.gapMin;   /* A: above this the dots are at their closest (≈ 8.2 A) */
+/* Numbers the slides show, checked against the core in checkModel (A, V, W). */
+const SHOWN = {
+  normal: { p: { s: -36, 1: 18, 2: 12, 3: 4, 4: 2 }, wrong: 72, is: 3, i2: 2, i3: 1, v1: 6 },
+  rev2: { i2: -2, v2: 6, p: 12 },
+  bat2: { is: 3, i2: 2, i3: 1, pB: 2 },
+  bat8: { vA: 96 / 13, is: 2.31, i2: 2.46, i3: -0.15, pB: -1.23 },
+  change: { VB: 7.2 },
+  worked: { is: 1.5, v1: 3, v2: 9, i2: 3, v3: -6, i3: -1.5, p: { s: -18, 1: 4.5, 2: 27, 3: 9, 4: -22.5 } },
+  yourTurn: { V: 11, VB: 4, vA: 6, i3: 0.5, pB: 2 },
+  exit: { v: 4, i: 2, p: -8, pB: 2 }
 };
+const VA_BAT = { s: 6, b: 3, d: 13 };     /* node A with the battery: vA = (6 Vs + 3 VB) / 13 for R1 2, R2 3, R3 4 Ω */
+/* Lab. */
+const LAB_DEF = { V: 12, VB: 2 };         /* V: source and battery as the lab opens (R4 in place) */
+const CENTS = 100;                        /* per W: the Σp line rounds powers to 0.01 W */
+const LAB_ZERO = 0.005;                   /* V, A, W: smaller magnitudes show as 0 and neither absorb nor deliver */
+const KJ = 1000;                          /* J: the energy counter changes to kJ at this */
+const SNAP = 1e9;                         /* a value is rounded to 1e-9 of its unit before it is shown, so solver round-off
+                                             (9.9999999999 V) does not change the digits shown */
+/* Exit ticket and worksheet. */
+const EXIT_TOL = 0.02;                    /* relative tolerance of a numeric exit answer (2 %, as on the page) */
+const WS_KEY = 'ece2003-C4-worksheet';    /* localStorage key this lecture writes (the worksheet answers) */
+const WS_FIELDS = ['name', 'section', 'date', 'e1', 'e2', 'e3', 'e4'];
+const WS_MAX = 5000;                      /* characters: longest stored answer accepted on load */
+const DATE_RE = /^(\d{4}-\d{2}-\d{2})?$/;
+const WS_FILE = 'C4_worksheet.txt';
+const URL_HOLD_MS = 1000;                 /* ms the exported file's address is kept before it is released */
+/* Chip names: one per stage of each player (the page's "Watch:" buttons). */
+const CHIPS = {
+  op: ['By eye', 'Arrows first', 'Two views', 'One rule'],
+  s1: ['Two references', 'Enters +', 'Enters −', 'The sign', 'Flip both', 'Resistors'],
+  s2: ['References', 'The source', 'R1', 'R2 to R4', 'Σp = 0', 'The check'],
+  s3: ['Arrow upward', 'Enters −', 'Flip + and −', 'Same answer'],
+  s4: ['2 V battery', 'Same currents', 'It absorbs', '8 V: it delivers', 'Changeover'],
+  s5: ['The source', 'R1 and R2', 'R3', 'The battery', 'Σp = 0', 'Who delivers']
+};
+// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-/* ═══ FIGURE HELPERS ═══ */
-/** Two sources joined + to + through a resistor (one loop); labels name the parts. Returns the parts for cues. */
-function twoSourceLoop(st, lab) {
-  const base = st.part(true), s1 = st.part(), r = st.part(), s2 = st.part(), arrow = st.part();
-  symVSource(s1, 90, 130, 90, 250); svgText(s1, 56, 196, lab.s1, 'lbl t-volt', 'end');
-  symWire(base, [[90, 130], [90, 80], [160, 80]]);
-  symResistor(r, 160, 80, 300, 80); svgText(r, 230, 58, lab.r, 'lbl');
-  symWire(base, [[300, 80], [370, 80], [370, 130]]);
-  symVSource(s2, 370, 130, 370, 250); svgText(s2, 404, 196, lab.s2, 'lbl t-volt', 'start');
-  symWire(base, [[370, 250], [370, 300], [90, 300], [90, 250]]);
-  symArrow(arrow, 200, 104, 260, 104, 'iarrow'); svgText(arrow, 230, 126, 'i', 'lbl t-curr');
-  return { base: base, s1: s1, r: r, s2: s2, arrow: arrow };
+// ── CIRCUIT ──────────────────────────────────────────────────────────────────────────────────────
+/** Draw the circuit (wires, resistors, source with marks and value V volts) into the group p-base. */
+function mountBase(p, V) {
+  setKids($(p + '-base'), [ladderBody(p, LADDER),
+    svgT(SRC_MARK.plus[0], SRC_MARK.plus[1], ['+'], 'tl', 'middle'), svgT(SRC_MARK.minus[0], SRC_MARK.minus[1], ['−'], 'tl', 'middle'),
+    svgT(SRC_MARK.val[0], SRC_MARK.val[1], [V + ' V'], 'tl', 'end', p + '-vl')]);
 }
+/** Dots of a current that may be negative: two flows, one along the path and one back along it; set(i) runs the one
+    that matches the sign of i (A) and empties the other. */
+function SignedFlow(layer, pts, i) {
+  const back = pts.slice().reverse();
+  const f = { fwd: Flow(layer, pts, Math.max(i, 0), DOT_STYLE.colour, 'f-blue'), rev: Flow(layer, back, Math.max(-i, 0), DOT_STYLE.colour, 'f-blue') };
+  f.set = function (x) { f.fwd.set(Math.max(x, 0)); f.rev.set(Math.max(-x, 0)); };
+  f.count = function () { return f.fwd.dots.length + f.rev.dots.length; };
+  return f;
+}
+/** Blue charge dots of i_s, i2 and i3 (A) in the group p-dots; returns the three signed flows. */
+function addFlows(p, c) {
+  const L = $(p + '-dots');
+  return [c.s, c['2'], c['3']].map(function (i, k) { return SignedFlow(L, FLOW_PTS[k], i); });
+}
+/** Netlist at source V (V); k.bat puts a battery of k.VB (V, + at the top) in R4's place. */
+function c4Net(V, k) {
+  const R = LADDER;
+  return { elements: [{ id: 's', type: 'V', a: '1', b: GROUND, value: V }, { id: '1', type: 'R', a: '1', b: 'A', value: R.R1 },
+    { id: '2', type: 'R', a: 'A', b: GROUND, value: R.R2 }, { id: '3', type: 'R', a: 'A', b: 'B', value: R.R3 },
+    k.bat ? { id: '4', type: 'V', a: 'B', b: GROUND, value: k.VB } : { id: '4', type: 'R', a: 'B', b: GROUND, value: R.R4 }] };
+}
+/** Solve at source V (V) in case k. Returns node voltages V, element voltages v (+ mark minus − mark), currents i along
+    the drawn arrows and powers p ABSORBED on the passive sign convention, for s, 1, 2, 3 and 4 (R4 or the battery). */
+function solveC4(V, k) {
+  const r = solveDC(c4Net(V, k)), out = { V: { 1: r.V('1'), A: r.V('A'), B: r.V('B') }, v: {}, i: {}, p: {} };
+  ['s', '1', '2', '3', '4'].forEach(function (id) { out.v[id] = r.v(id); out.i[id] = r.i(id); });
+  out.i.s = -r.i('s');                    /* the core gives a source's current + → − inside; i_s is drawn up, entering − */
+  ['1', '2', '3', '4'].forEach(function (id) { out.p[id] = out.v[id] * out.i[id]; });   /* arrows enter + : p = v i */
+  out.p.s = -out.v.s * out.i.s;           /* i_s enters − : p = −v i */
+  return out;
+}
+/** Dot currents (A) of a solved case, by flow: source, R2, R3 branch. */
+function flowI(e) { return { s: e.i.s, 2: e.i['2'], 3: e.i['3'] }; }
+/** The battery drawn over R4, labelled VB volts. */
+function batteryG(VB) {
+  const c = BAT.cover, l = BAT.labCover;
+  return S('g', {}, [S('rect', { x: c[0], y: c[1], width: c[2], height: c[3], 'class': 'bgr' }), S('path', { d: BAT.wire, 'class': 'wire' }),
+    S('line', { x1: BAT.long[0], y1: BAT.long[1], x2: BAT.long[2], y2: BAT.long[3], 'class': 'wire', 'stroke-width': BAT.long[4] }),
+    S('line', { x1: BAT.short[0], y1: BAT.short[1], x2: BAT.short[2], y2: BAT.short[3], 'class': 'wire', 'stroke-width': BAT.short[4] }),
+    S('rect', { x: l[0], y: l[1], width: l[2], height: l[3], 'class': 'bgr' }), svgT(BAT.lab[0], BAT.lab[1], [VB + ' V'], 'tl f-pur', 'start')]);
+}
+// ── END CIRCUIT ──────────────────────────────────────────────────────────────────────────────────
 
-/** Signed power bars: absorbed up (purple), delivered down (brown); items = [{name, p}], scale in px per watt. */
-function powerBars(g, items, x0, pxPerW) {
-  clear(g);
-  const y0 = C4.BAR_Y;
-  svgText(g, x0 - 24, 70, '▲ absorbed', 'small t-pabs', 'start');
-  svgText(g, x0 - 24, 330, '▼ delivered', 'small t-pdel', 'start');
-  svgEl('line', { x1: x0 - 24, y1: y0, x2: x0 + items.length * 60, y2: y0, 'class': 'axis' }, g);
-  items.forEach(function (it, k) {
-    const x = x0 + k * 60, hgt = Math.abs(it.p) * pxPerW, abs = it.p >= 0;
-    svgEl('rect', { x: x - C4.BAR_W / 2 + 12, y: abs ? y0 - hgt : y0, width: C4.BAR_W, height: Math.max(hgt, 0.5), 'class': abs ? 'bar-abs' : 'bar-del' }, g);
-    svgText(g, x + 12, abs ? y0 + 20 : y0 - 8, it.name, 'small');
+// ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
+/* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
+   stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
+/** Go to stage k (from 0) of the player in box and play it, through the player's own buttons. */
+function playStage(box, n, k) {
+  const back = box.querySelector('.ctl .b'), nx = box.querySelector('.ctl .n');
+  for (let j = 0; j < n; j++) back.click();
+  for (let j = 0; j < k; j++) nx.click();
+  box.querySelector('.ctl .pl').click();
+}
+/** Player p on notes k: shows the parts of each stage, rings its row, presses its chip, then calls extra(st). */
+function staged(p, k, extra) {
+  const box = document.querySelector('[data-p="' + p + '"]'), sec = box.closest('section');
+  const parts = Array.prototype.slice.call(sec.querySelectorAll('.st[data-s]'));
+  const rows = parts.filter(function (e) { return e.classList.contains('row'); });
+  const chipBox = $(p + '-chips');
+  const chips = CHIPS[p].map(function (nm, i) { return H('button', { type: 'button', 'data-k': i, 'aria-pressed': 'false', 'aria-label': 'Play stage ' + (i + 1) + ': ' + nm }, [(i + 1) + ' ' + nm]); });
+  append(chipBox, chips);
+  chipBox.onclick = function (e) { const b = e.target.closest('button'); if (b) playStage(box, NOTES[k].length, +b.dataset.k); };
+  return Player(p, NOTES[k], CLIPS[k], function (st) {
+    parts.forEach(function (e) { e.classList.toggle('off', +e.dataset.s > st + 1 || (e.dataset.to !== undefined && st + 1 > +e.dataset.to)); });
+    rows.forEach(function (e) { e.classList.toggle('now', +e.dataset.s === st + 1); });
+    chips.forEach(function (b, i) { b.classList.toggle('on', i === st); b.setAttribute('aria-pressed', i === st); });
+    if (extra) extra(st);
   });
 }
-
-/** One-element figure of slide 2: box, polarity marks and a group for the voltage label; returns the parts. */
-function pscElement(st) {
-  const base = st.part(true), pol = st.part(), arr = st.part(), bar = st.part();
-  symBox(base, 250, 60, 250, 340, 34, 100);
-  symPolarity(pol, 214, 168, 214, 242);
-  const vg = svgEl('g', {}, pol);
-  return { base: base, pol: pol, arr: arr, bar: bar, vg: vg };
+/** Opening: the player and the predict question. */
+function opening() {
+  staged('op', 0);
+  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
+  $('preBtn').setAttribute('aria-expanded', 'false');
 }
+/** x as text with a true minus sign; −0 shows as 0. */
+function sgn(x) { return x < 0 ? MINUS + String(-x) : String(Math.abs(x)); }
+/** Slide 1: one element, its v and i sliders, the arrow flip, the rule, p, the signed bar and the verb. */
+function slide1() {
+  const pvs = $('pvs'), pis = $('pis'), flip = $('pflip');
+  let into = true;
+  /** Redraw the element from the sliders and the arrow. */
+  function psc() {
+    const v = +pvs.value, i = +pis.value, raw = into ? v * i : -v * i, p = Math.abs(raw) < P_ZERO ? 0 : raw;
+    $('pv').textContent = sgn(v); $('pi').textContent = sgn(i);
+    pvs.setAttribute('aria-valuetext', sgn(v) + ' volts'); pis.setAttribute('aria-valuetext', sgn(i) + ' amperes');
+    $('arrIn').classList.toggle('away', !into); $('arrOut').classList.toggle('away', into);
+    flip.setAttribute('aria-pressed', !into);
+    $('prule').textContent = into ? 'arrow enters +: p = v i' : 'arrow enters −: p = −v i';
+    $('pval').textContent = 'p = ' + (into ? '' : MINUS) + '(' + sgn(v) + ')(' + sgn(i) + ') = ' + sgn(p) + ' W';
+    const w = Math.min(PBAR.maxW, Math.abs(p) * PBAR.pxPerW), bar = $('pbar');
+    bar.setAttribute('x', p >= 0 ? PBAR.x0 : PBAR.x0 - w); bar.setAttribute('width', Math.max(PBAR.minW, w));
+    bar.setAttribute('class', p >= 0 ? 'f-out' : 'f-in');
+    const vb = $('pverb');
+    vb.textContent = p > 0 ? 'absorbs ' + sgn(p) + ' W' : p < 0 ? 'delivers ' + sgn(-p) + ' W' : 'neither';
+    vb.setAttribute('class', 'tl' + (p > 0 ? ' f-out' : p < 0 ? ' f-in' : ''));
+  }
+  pvs.addEventListener('input', psc); pis.addEventListener('input', psc);
+  flip.onclick = function () { into = !into; psc(); };
+  staged('s1', 1, function (s) { const q = S1_PRESET[s]; pvs.value = q[0]; pis.value = q[1]; into = q[2]; psc(); });
+}
+/** Slides 2 and 3: the lecture circuit with its references; the dots show the normal currents. */
+function plainSlide(p, k) {
+  mountBase(p + 'c', LADDER.VS);
+  addFlows(p + 'c', flowI(solveC4(LADDER.VS, { bat: false })));
+  staged(p, k);
+}
+/** Slide 4: a battery in R4's place; the dots follow each stage's battery voltage (backwards when i3 is negative). */
+function slide4() {
+  mountBase('s4c', LADDER.VS);
+  const F = addFlows('s4c', flowI(solveC4(LADDER.VS, { bat: true, VB: S4_VB[0] })));
+  staged('s4', 4, function (s) { const c = flowI(solveC4(LADDER.VS, { bat: true, VB: S4_VB[s] })); F[0].set(c.s); F[1].set(c['2']); F[2].set(c['3']); });
+}
+/** Slide 5: the worked example with a 15 V battery; readings are markup, frozen. */
+function slide5() {
+  mountBase('s5c', LADDER.VS);
+  staged('s5', 5);
+}
+// ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
 
-/* ═══ SLIDES ═══ */
-const C4_SLIDES = [
-  { kind: 'opening', title: 'The Passive Sign Convention and Power Balance',
-    objectives: ['apply the passive sign convention to any element and write its power as p = v·i or p = −v·i;',
-      'read the sign of p: positive means the element absorbs power, negative means it delivers power;',
-      'check a solved circuit with the power balance: the powers absorbed by all the elements add to zero.'],
-    misconception: 'a source always delivers power.',
-    build: function (st) {
-      const f = twoSourceLoop(st, { s1: 'charger', r: 'R_{int}', s2: 'battery' });
-      st.caption('A battery charger connected to a car battery. Both are sources. Which one delivers power?');
-      return { cues: { 1: [f.s2] } };
-    } },
+// ── EXIT TICKET ──────────────────────────────────────────────────────────────────────────────────
+/* Each answer box carries data-ans (a number, or a word for a choice) and data-slide (the slide that teaches it). A box
+   that does not hold a number is refused with that reason; a wrong answer names the slide to look at again. */
+/** Whether answer box el holds the right answer: 'ok', 'no' or 'nan' (not a number where one is asked). */
+function judge(el) {
+  const a = el.dataset.ans, v = el.value.trim().replace(MINUS, '-');
+  if (isNaN(+a)) return v === a ? 'ok' : 'no';
+  if (!NUM_RE.test(v)) return 'nan';
+  return Math.abs(parseFloat(v) - +a) <= EXIT_TOL * Math.abs(+a) ? 'ok' : 'no';
+}
+/** Wire the Check button of the exit ticket. */
+function exitCheck() {
+  const boxes = Array.prototype.slice.call(document.querySelectorAll('.exit [data-ans]'));
+  const marks = boxes.map(function (el) { return el.parentNode.appendChild(H('span', { 'class': 'mark', 'aria-live': 'polite' })); });
+  $('exitchk').onclick = function () {
+    let ok = 0;
+    boxes.forEach(function (el, k) {
+      const r = judge(el);
+      if (r === 'ok') ok++;
+      marks[k].className = 'mark ' + (r === 'ok' ? 'ok' : 'no');
+      marks[k].textContent = r === 'ok' ? ' ✓' : r === 'nan' ? ' ✗ enter a number' : ' ✗ try again (slide ' + el.dataset.slide + ')';
+    });
+    $('exitres').textContent = ok + ' of ' + boxes.length + ' right.';
+  };
+}
+// ── END EXIT TICKET ──────────────────────────────────────────────────────────────────────────────
 
-  { kind: 'teach', title: 'The passive sign convention',
-    text: ['Mark a + and a − for the voltage v and draw an arrow for the current i. If the arrow enters the + terminal, the element absorbs p = v·i. If it enters the − terminal, it absorbs p = −v·i.',
-      'A positive p means the element absorbs power. A negative p means it delivers power.'],
-    predict: { q: 'Reverse the current arrow and change the sign of i, so the same current flows. The power p…',
-      options: ['stays the same', 'changes sign', 'becomes zero'], correct: 0,
-      explain: 'Nothing in the element has changed, only how it is described. Two sign changes (the formula and the value of i) cancel, so p is the same.' },
-    build: function (st) {
-      const f = pscElement(st);
-      let v = C4.V0, i = C4.I0, intoPlus = true;
-      const rp = readout('Power absorbed, p', 'v-pabs'), rs = readout('The element');
-      const eq = st.eq();
-      /** Redraw the arrow and bar and recompute p from the passive sign convention. */
-      function update() {
-        const p = pscPower(v, i, intoPlus);
-        clear(f.vg); svgText(f.vg, 196, 210, 'v = ' + fmt(v, 'V'), 'lbl t-volt', 'end');
-        clear(f.arr);
-        if (intoPlus) { symArrow(f.arr, 284, 76, 284, 128, 'iarrow'); svgText(f.arr, 298, 108, 'i = ' + fmt(i, 'A'), 'lbl t-curr', 'start'); svgText(f.arr, 298, 128, 'arrow enters +', 'small', 'start'); }
-        else { symArrow(f.arr, 284, 324, 284, 272, 'iarrow'); svgText(f.arr, 298, 300, 'i = ' + fmt(i, 'A'), 'lbl t-curr', 'start'); svgText(f.arr, 298, 320, 'arrow enters −', 'small', 'start'); }
-        powerBars(f.bar, [{ name: 'p', p: p }], 500, C4.PX_PER_W_EL);
-        rp.set(fmt(p, 'W'));
-        rs.set(Math.abs(p) < ZERO_FLOOR ? 'neither (p = 0)' : p > 0 ? 'absorbs power' : 'delivers power');
-        clear(eq);
-        eq.appendChild(M.math(M.c('v-pabs', M.i('p')), M.o('='), intoPlus ? M.row() : M.o('−'), M.c('v-volt', M.i('v')), M.o('·'), M.c('v-curr', M.i('i'))));
-        eq.appendChild(M.math(M.c('v-pabs', M.i('p')), M.o('='), intoPlus ? M.row() : M.o('−'), M.c('v-volt', M.n(fmt(v, 'V'))), M.o('×'),
-          M.c('v-curr', M.n(i < 0 ? '(' + fmt(i, 'A') + ')' : fmt(i, 'A'))), M.o('='), M.c('v-pabs', M.n(fmt(p, 'W')))));
-      }
-      st.add(slider({ label: 'Voltage v', aria: 'Element voltage in volts, plus at the top', min: -C4.V_MAX, max: C4.V_MAX, step: 0.5, value: v, show: function (x) { return fmt(x, 'V'); }, onInput: function (x) { v = x; update(); } }));
-      const sI = st.add(slider({ label: 'Current i', aria: 'Element current in amperes along its arrow', min: -C4.I_MAX, max: C4.I_MAX, step: 0.25, value: i, show: function (x) { return fmt(x, 'A'); }, onInput: function (x) { i = x; update(); } }));
-      const sA = st.add(segmented({ label: 'Current arrow', options: [{ value: true, label: 'enters +' }, { value: false, label: 'enters −' }], value: intoPlus, onChange: function (x) { intoPlus = x; update(); } }));
-      [rp, rs].forEach(function (r) { st.add(r); });
-      st.side.appendChild(eq);
-      update();
-      st.caption('A general circuit element. The + and − marks and the arrow are references, chosen before solving; bar height is proportional to p.');
-      return { cues: { 1: [f.pol], 2: [f.arr], 3: [f.bar, rp.el, rs.el] },
-        demo: function () { const iNow = i; sA.set(!intoPlus); sI.set(-iNow); } };
-    } },
+// ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
+const LAB = { V: LAB_DEF.V, bat: false, VB: LAB_DEF.VB };
+const labE = { W: 0, t: 0, P: 0 };        /* energy counter: J the source delivered since Reset, time of the last count (ms),
+                                             power the source delivers now (W; negative while it absorbs) */
+let LF = null;
+/** A lab value x with unit u as the page shows it (3 significant places, true minus); below LAB_ZERO it is 0. */
+function labFmt(x, u) {
+  x = Math.round(x * SNAP) / SNAP; const a = Math.abs(x);
+  if (a < LAB_ZERO) return '0 ' + u;
+  return (a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : x.toFixed(2)).replace('-', MINUS) + ' ' + u;
+}
+/** Powers p (W) rounded to 0.01 W so that they add to exactly zero, as they do in the circuit: the rounding leftover goes,
+    a hundredth at a time, to the powers whose rounding moved them furthest the other way. Returns cents. */
+function zeroSumCents(p) {
+  const raw = p.map(function (x) { return x * CENTS; }), out = raw.map(Math.round);
+  let left = -out.reduce(function (s, x) { return s + x; }, 0);
+  const dir = Math.sign(left);
+  const order = raw.map(function (x, k) { return k; }).sort(function (a, b) { return dir * ((raw[b] - out[b]) - (raw[a] - out[a])); });
+  for (let j = 0; left !== 0 && j < order.length; j++, left -= dir) out[order[j]] += dir;
+  return out;
+}
+/** Add the energy delivered since the last count at the power then in force. */
+function labCount() { const now = performance.now(); labE.W += labE.P * (now - labE.t) / 1000; labE.t = now; }
+/** Show the energy counter. */
+function labShowW() {
+  labCount(); const a = Math.abs(labE.W);
+  $('labw').textContent = (a >= KJ ? (labE.W / KJ).toFixed(2) + ' kJ' : labE.W.toFixed(0) + ' J').replace('-', MINUS);
+}
+/** Solve the lab circuit and redraw its battery, labels, dots, table, Σp line and notes. */
+function labDraw() {
+  const e = solveC4(LAB.V, LAB), ids = ['s', '1', '2', '3', '4'];
+  const names = ['source', 'R1', 'R2', 'R3', LAB.bat ? 'battery' : 'R4'];
+  $('Vs').value = LAB.V; $('Vs').setAttribute('aria-valuetext', LAB.V + ' volts'); $('vVs').textContent = LAB.V + ' V';
+  $('VB').value = LAB.VB; $('VB').setAttribute('aria-valuetext', LAB.VB + ' volts'); $('vVB').textContent = LAB.VB + ' V';
+  $('VB').disabled = !LAB.bat;
+  $('labc-vl').textContent = LAB.V + ' V';
+  setKids($('labover'), LAB.bat ? [batteryG(LAB.VB)] : []);
+  document.querySelectorAll('.tog button').forEach(function (b) {
+    const on = (b.parentNode.querySelector('button') === b) === !LAB.bat;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  });
+  $('labc').setAttribute('aria-label', 'Lab circuit: source ' + LAB.V + ' V; in R4\'s place ' + (LAB.bat ? 'a ' + LAB.VB + ' V battery, + at the top' : 'R4, 2 ohm')
+    + '; source current ' + labFmt(e.i.s, 'A') + '; R3 branch current ' + labFmt(e.i['3'], 'A'));
+  const c = flowI(e); LF[0].set(c.s); LF[1].set(c['2']); LF[2].set(c['3']);
+  setKids($('labtab'), [H('tr', {}, [H('th'), H('th', {}, [H('i', {}, ['v'])]), H('th', {}, [H('i', {}, ['i'])]), H('th', {}, [H('i', {}, ['p']), ' (absorbed)'])]),
+    ids.map(function (id, n) {
+      const p = e.p[id], verb = p >= LAB_ZERO ? ' absorbs' : p <= -LAB_ZERO ? ' delivers' : '';
+      return H('tr', {}, [H('td', {}, [names[n]]), H('td', {}, [labFmt(e.v[id], 'V')]), H('td', {}, [labFmt(e.i[id], 'A')]),
+        H('td', p <= -LAB_ZERO ? { 'class': 'f-in' } : {}, [labFmt(p, 'W') + verb])]);
+    })]);
+  const cents = zeroSumCents(ids.map(function (id) { return e.p[id]; })), tot = cents.reduce(function (s, x) { return s + x; }, 0);
+  $('liveeq').textContent = 'Σp = ' + cents.map(function (x, n) {
+    const t = (Math.abs(x) / CENTS).toFixed(2);
+    return n === 0 ? (x < 0 ? MINUS : '') + t : (x < 0 ? ' ' + MINUS + ' ' : ' + ') + t;
+  }).join('') + ' = ' + (tot / CENTS).toFixed(2).replace('-', MINUS) + ' W';
+  const note = ['Powers in the Σp line are rounded to 0.01 W so that they add up as shown. The energy counter counts the energy the source delivers.'];
+  if (!LAB.bat) note.push(' The battery slider works when R4\'s position holds the battery.');
+  if (e.p.s >= LAB_ZERO) note.push(' The source is absorbing power now, so the energy counter goes down.');
+  if (Math.max(Math.abs(c.s), Math.abs(c['2']), Math.abs(c['3'])) > DOT_SAT_A) note.push(' Above ' + DOT_SAT_A.toFixed(1) + ' A the dots are at their closest, so their spacing no longer shows more current: read the table.');
+  if (LF.some(function (f, k) { return !f.count() && Math.abs([c.s, c['2'], c['3']][k]) > DOT_I_MIN; })) note.push(' A branch with too little current for one dot on its path shows none: read its current in the table.');
+  if ([c.s, c['2'], c['3']].some(function (x) { return x < -DOT_I_MIN; })) note.push(' Dots that run against an arrow show a negative current.');
+  setKids($('labnote'), note);
+  labCount(); labE.P = -e.p.s; labShowW();
+}
+/** Build the lab: circuit, dots, source and battery sliders, R4 position toggle, energy counter. */
+function lab() {
+  mountBase('labc', LAB_DEF.V);
+  LF = addFlows('labc', flowI(solveC4(LAB.V, LAB)));
+  labE.t = performance.now();
+  $('Vs').addEventListener('input', function (ev) { LAB.V = +ev.target.value; labDraw(); });
+  $('VB').addEventListener('input', function (ev) { LAB.VB = +ev.target.value; labDraw(); });
+  document.querySelectorAll('.tog button').forEach(function (b) {
+    b.onclick = function () { LAB.bat = b.parentNode.querySelector('button') !== b; labDraw(); };
+  });
+  $('labreset').onclick = function () { labCount(); labE.W = 0; labShowW(); };
+  tickers.push({ place: labShowW });
+  labDraw();
+}
+// ── END LAB ──────────────────────────────────────────────────────────────────────────────────────
 
-  { kind: 'teach', title: 'Power balance: the powers add to zero',
-    text: ['Apply the sign convention to every element, sources included. With the arrow i, the current leaves the + of v_{1}, so p_{1} = −v_{1}·i; it enters the + of v_{2}, so p_{2} = v_{2}·i; the resistor absorbs p_{R} = i²R.',
-      'In every circuit the powers absorbed add to zero: Σp = 0. What some elements deliver, the others absorb.'],
-    predict: { q: 'Now v_{2} = 12 V is above v_{1} = 10 V. Lower v_{2} to 6 V. Source v_{2} then…',
-      options: ['still delivers power', 'absorbs power', 'has zero power'], correct: 1,
-      explain: 'With v_{2} below v_{1}, the loop current reverses to +10 mA. It enters the + of v_{2}, so p_{2} = 6 V × 10 mA = +60 mW: v_{2} absorbs.' },
-    build: function (st) {
-      const f = twoSourceLoop(st, { s1: 'v_{1}', r: 'R', s2: 'v_{2}' }), bars = st.part();
-      let V1 = C4.V1_0, V2 = C4.V2_0, R = C4.R0;
-      const ri = readout('Loop current, i', 'v-curr'), r1 = readout('v_{1} absorbs, p_{1}', 'v-pabs'), rR = readout('R absorbs, p_{R}', 'v-pabs'),
-        r2 = readout('v_{2} absorbs, p_{2}', 'v-pabs');
-      const eq = st.eq();
-      /** Solve the loop, redraw the bars and refresh the balance. */
-      function update() {
-        const s = solveDC({ elements: [{ id: 'V1', type: 'V', a: 'n1', b: '0', value: V1 }, { id: 'R', type: 'R', a: 'n1', b: 'n2', value: R },
-          { id: 'V2', type: 'V', a: 'n2', b: '0', value: V2 }] });
-        const i = s.i('R'), p1 = s.p('V1'), pR = s.p('R'), p2 = s.p('V2'), sum = s.sumP();
-        const pMax = Math.max(Math.abs(p1), Math.abs(pR), Math.abs(p2));
-        powerBars(bars, [{ name: 'v_{1}', p: p1 }, { name: 'R', p: pR }, { name: 'v_{2}', p: p2 }], 480, pMax > ZERO_FLOOR ? C4.BAR_FULL_PX / pMax : 0);
-        ri.set(fmt(i, 'A')); r1.set(fmt(p1, 'W')); rR.set(fmt(pR, 'W')); r2.set(fmt(p2, 'W'));
-        clear(eq);
-        eq.appendChild(M.math(M.o('∑'), M.i('p'), M.o('='), M.s('p', '1'), M.o('+'), M.s('p', 'R'), M.o('+'), M.s('p', '2')));
-        eq.appendChild(M.math(M.o('='), M.c('v-pabs', M.n(fmt(p1, 'W'))), M.o('+'), M.c('v-pabs', M.n(fmt(pR, 'W'))), M.o('+'),
-          M.c('v-pabs', M.n(p2 < 0 ? '(' + fmt(p2, 'W') + ')' : fmt(p2, 'W')))));
-        eq.appendChild(M.math(M.o('='), M.c('v-pabs', M.n(fmt(sum, 'W')))));
-      }
-      st.add(slider({ label: 'Source v_{1}', aria: 'Source v1 in volts', min: 1, max: 12, step: 0.5, value: V1, show: function (x) { return fmt(x, 'V'); }, onInput: function (x) { V1 = x; update(); } }));
-      const s2 = st.add(slider({ label: 'Source v_{2}', aria: 'Source v2 in volts', min: 0, max: 12, step: 0.5, value: V2, show: function (x) { return fmt(x, 'V'); }, onInput: function (x) { V2 = x; update(); } }));
-      st.add(slider({ label: 'Resistor R', aria: 'Resistance in ohms', min: 100, max: 1000, step: 100, value: R, show: function (x) { return fmt(x, 'Ω'); }, onInput: function (x) { R = x; update(); } }));
-      [ri, r1, rR, r2].forEach(function (r) { st.add(r); });
-      st.side.appendChild(eq);
-      update();
-      st.caption('Ideal sources and resistor, solved by the circuit core. Bars: absorbed (up), delivered (down); the largest |p| on screen sets the bar scale.');
-      return { cues: { 1: [f.arrow, ri.el], 2: [f.s1, f.s2, r1.el, r2.el], 3: [bars, eq] }, demo: function () { s2.set(C4.V2_DEMO); } };
-    } },
+// ── WORKSHEET ────────────────────────────────────────────────────────────────────────────────────
+/* Name, section, date and the four experiment answers, kept in this browser under WS_KEY and exported as a text file to
+   hand in. Stored data is checked before it fills a box; anything that fails the check is left out and the reason shown. */
+/** The worksheet boxes by field. */
+function wsBoxes() { const o = {}; document.querySelectorAll('#experiments [data-k]').forEach(function (e) { o[e.dataset.k] = e; }); return o; }
+/** Check stored worksheet text s: returns {data} or {why}. */
+function wsParse(s) {
+  let d;
+  try { d = JSON.parse(s); } catch (e) { return { why: 'they are not in the worksheet format' }; }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return { why: 'they are not in the worksheet format' };
+  const bad = Object.keys(d).filter(function (k) { return WS_FIELDS.indexOf(k) < 0 || typeof d[k] !== 'string' || d[k].length > WS_MAX; });
+  if (bad.length) return { why: 'a field is unknown, not text or too long (' + bad.slice(0, 3).join(', ') + ')' };
+  if (d.date !== undefined && !DATE_RE.test(d.date)) return { why: 'the date is not a date' };
+  return { data: d };
+}
+/** Load saved answers, save on every change, and wire Export. */
+function worksheet() {
+  const B = wsBoxes(), note = $('wsnote');
+  let saved = null;
+  try { saved = localStorage.getItem(WS_KEY); } catch (e) { saved = null; }
+  if (saved !== null) {
+    const r = wsParse(saved);
+    if (r.data) WS_FIELDS.forEach(function (k) { if (r.data[k] !== undefined && B[k]) B[k].value = r.data[k]; });
+    else note.textContent = 'Answers saved earlier in this browser were not loaded: ' + r.why + '. The worksheet starts empty.';
+  }
+  /** Store every box. */
+  function save() {
+    const d = {};
+    WS_FIELDS.forEach(function (k) { if (B[k]) d[k] = B[k].value; });
+    try { localStorage.setItem(WS_KEY, JSON.stringify(d)); } catch (e) { note.textContent = 'This browser would not save the answers; Export them before you leave the page.'; }
+  }
+  WS_FIELDS.forEach(function (k) { if (B[k]) B[k].addEventListener('input', save); });
+  $('wsexp').onclick = function () {
+    const heads = Array.prototype.slice.call(document.querySelectorAll('#experiments .xp > b')).map(function (b) { return b.textContent; });
+    const lines = ['ECE 2003 · The Passive Sign Convention and Power Balance ' + LECTURE_VERSION + ' · Experiments', '',
+      'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + B.date.value, ''];
+    ['e1', 'e2', 'e3', 'e4'].forEach(function (k, n) { lines.push(heads[n] || 'Experiment ' + (n + 1)); lines.push(B[k].value, ''); });
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' })), a = H('a', { href: url, download: WS_FILE });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, URL_HOLD_MS);
+    note.textContent = 'Exported to ' + WS_FILE + '.';
+  };
+}
+// ── END WORKSHEET ────────────────────────────────────────────────────────────────────────────────
 
-  { kind: 'teach', title: 'Your turn: can a source absorb power?',
-    text: ['A battery charger is a source with a small internal resistance. Move its output v_{c} above and below the 12 V battery and watch the sign of the battery’s power.'],
-    yourTurn: { q: 'A 9 V source and a 6 V source are joined + to + through a 50 Ω resistor, as in the figure. What power does the 6 V source absorb?', unit: 'W',
-      answer: 0.36, errors: [
-        { value: -0.36, msg: 'The size is right; check the sign. The current enters the + of the 6 V source, so p = +v·i.' },
-        { value: 0.54, msg: 'That is the power the 9 V source delivers. The 6 V source absorbs v·i with its own voltage.' },
-        { value: 0.18, msg: 'That is the power in the 50 Ω resistor, i²R. Use the 6 V source’s own voltage and current.' },
-        { value: 0.06, msg: 'That is the current i, in amperes. Multiply it by the 6 V source’s voltage.' },
-        { value: 360, msg: 'Check the unit: the answer is asked in watts, not milliwatts.' }],
-      right: 'Right: i = (9 − 6) V ÷ 50 Ω = 60 mA enters the + of the 6 V source, so it absorbs p = 6 V × 60 mA = 0.36 W.',
-      wrong: 'Find the loop current first, then apply the sign convention to the 6 V source.',
-      solution: 'KVL: −9 + 50·i + 6 = 0, so i = 3 ÷ 50 = 0.06 A. The 6 V source: p = +6 × 0.06 = 0.36 W (absorbs). Check: 9 V source −0.54 W, resistor +0.18 W, 6 V source +0.36 W; the sum is 0.' },
-    build: function (st) {
-      const f = twoSourceLoop(st, { s1: 'v_{c}', r: 'R_{int} = ' + fmt(C4.R_INT, 'Ω'), s2: fmt(C4.V_BAT, 'V') }), bars = st.part();
-      svgText(f.s1, 56, 222, 'charger', 'small', 'end'); svgText(f.s2, 404, 222, 'battery', 'small', 'start');
-      let VC = C4.VC0;
-      const ri = readout('Current, i', 'v-curr'), rc = readout('Charger absorbs', 'v-pabs'), rR = readout('R_{int} absorbs', 'v-pabs'),
-        rb = readout('Battery absorbs', 'v-pabs'), rst = readout('Battery is');
-      /** Solve charger and battery and refresh the bars. */
-      function update() {
-        const s = solveDC({ elements: [{ id: 'VC', type: 'V', a: 'n1', b: '0', value: VC }, { id: 'R', type: 'R', a: 'n1', b: 'n2', value: C4.R_INT },
-          { id: 'VB', type: 'V', a: 'n2', b: '0', value: C4.V_BAT }] });
-        const pb = s.p('VB');
-        powerBars(bars, [{ name: 'v_{c}', p: s.p('VC') }, { name: 'R_{int}', p: s.p('R') }, { name: 'battery', p: pb }], 480, C4.PX_PER_W_CHG);
-        ri.set(fmt(s.i('R'), 'A')); rc.set(fmt(s.p('VC'), 'W')); rR.set(fmt(s.p('R'), 'W')); rb.set(fmt(pb, 'W'));
-        rst.set(Math.abs(pb) < ZERO_FLOOR ? 'idle (p = 0)' : pb > 0 ? 'charging: absorbs' : 'discharging: delivers');
-      }
-      st.add(slider({ label: 'Charger v_{c}', aria: 'Charger output in volts', min: C4.VC_MIN, max: C4.VC_MAX, step: 0.1, value: VC, show: function (x) { return fmt(x, 'V'); }, onInput: function (x) { VC = x; update(); } }));
-      [ri, rc, rR, rb, rst].forEach(function (r) { st.add(r); });
-      update();
-      st.caption('Ideal 12 V battery model and a charger with 0.5 Ω internal resistance. Bars: absorbed (up), delivered (down).');
-      return { cues: { 1: [f.s1, f.r], 2: [f.s2, rb.el, rst.el] } };
-    } },
-
-  { kind: 'exit', title: 'Exit check',
-    text: ['Three short questions on this lecture’s objectives. Answer them all, then press Check my answers.'],
-    questions: [
-      { type: 'num', q: 'An element has v = 4 V (+ at the top) and i = 2 A, with the current arrow leaving the + terminal. What power does it absorb?', unit: 'W', answer: -8,
-        errors: [{ value: 8, msg: 'The arrow leaves the + terminal (it enters −), so p = −v·i (slide 2).' }, { value: 2, msg: 'Multiply v and i; do not divide (slide 2).' }],
-        right: 'Right: the arrow enters the − terminal, so p = −v·i = −4 V × 2 A = −8 W: the element delivers 8 W.', wrong: 'Check which terminal the arrow enters, then use p = v·i or p = −v·i (slide 2).' },
-      { type: 'mc', q: 'With every element on the passive sign convention, the powers absorbed by all the elements of a circuit add to…',
-        options: ['the power of the largest source', 'zero', 'the power in the resistors'], correct: 1,
-        right: 'Right: Σp = 0. What some elements deliver, the others absorb (slide 3).', wrong: 'Each delivered watt is absorbed somewhere, so the signed sum is zero (slide 3).' },
-      { type: 'mc', q: 'A source in a circuit…', options: ['always delivers power', 'can absorb power, as a battery does while it charges', 'absorbs power only if it is a current source'], correct: 1,
-        right: 'Right: when the current enters its + terminal, a source absorbs power (slide 4).', wrong: 'A source absorbs power whenever its current enters its + terminal, as a charging battery does (slide 4).' }
-    ] },
-
-  { kind: 'summary', title: 'Summary',
-    text: ['Every element follows the same sign rule, sources included. A positive p is power absorbed, a negative p is power delivered, and the signed powers of a circuit add to zero.'],
-    equations: [
-      { label: 'Arrow enters +', slide: 2, math: function () { return M.math(M.i('p'), M.o('='), M.i('v'), M.o('·'), M.i('i')); } },
-      { label: 'Arrow enters −', slide: 2, math: function () { return M.math(M.i('p'), M.o('='), M.o('−'), M.i('v'), M.o('·'), M.i('i')); } },
-      { label: 'Absorbs when', slide: 2, math: function () { return M.math(M.i('p'), M.o('>'), M.n('0')); } },
-      { label: 'Power balance', slide: 3, math: function () { return M.math(M.o('∑'), M.i('p'), M.o('='), M.n('0')); } }
-    ],
-    nextNote: 'C5 · Impedance and Admittance is coming in Week 2.',
-    seeAlso: [] }
-];
-
-/* ═══ LECTURE ═══ */
-const LECTURE = { id: 'C4', title: 'The Passive Sign Convention and Power Balance', slides: C4_SLIDES };
+// ── START ────────────────────────────────────────────────────────────────────────────────────────
+/** Throw if a number the page shows disagrees with the circuit core or the physics. */
+function checkModel() {
+  const near = function (a, b, tol) { return Math.abs(a - b) <= tol; };
+  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
+  const at2 = function (x, y) { return near(x, y, ZERO_I); };          /* agrees to the 2 decimals shown */
+  const V = LADDER.VS, N = SHOWN, ids = ['s', '1', '2', '3', '4'];
+  const sum = function (e) { return ids.reduce(function (s, id) { return s + e.p[id]; }, 0); };
+  const n = solveC4(V, { bat: false });
+  ids.forEach(function (id) { if (!near(n.p[id], N.normal.p[id], ZERO_V)) fail('slide 2 power of ' + id); });
+  if (!near(sum(n), 0, ZERO_V) || !near(sum(n) - 2 * n.p.s, N.normal.wrong, ZERO_V)) fail('slide 2 power balance');
+  if (!at2(n.i.s, N.normal.is) || !at2(n.i['2'], N.normal.i2) || !at2(n.i['3'], N.normal.i3) || !near(n.v['1'], N.normal.v1, ZERO_V)) fail('normal currents');
+  const r = N.rev2;                                                    /* slide 3: R2's arrow reversed */
+  if (!at2(-n.i['2'], r.i2) || !near(-r.v2 * r.i2, r.p, ZERO_V) || !near(-r.v2 * r.i2, n.p['2'], ZERO_V)) fail('slide 3');
+  const S1 = S1_PRESET;                                                /* slide 1: 12 W absorbed, −12 W with the arrow flipped */
+  if (S1[0][0] * S1[0][1] !== n.p['2'] || -S1[2][0] * S1[2][1] !== -n.p['2'] || -S1[4][0] * S1[4][1] !== n.p['2']) fail('slide 1 presets');
+  const b2 = solveC4(V, { bat: true, VB: S4_VB[0] }), b8 = solveC4(V, { bat: true, VB: S4_VB[3] }), bc = solveC4(V, { bat: true, VB: S4_VB[4] });
+  if (!at2(b2.i.s, N.bat2.is) || !at2(b2.i['2'], N.bat2.i2) || !at2(b2.i['3'], N.bat2.i3) || !near(b2.p['4'], N.bat2.pB, ZERO_V)) fail('2 V battery');
+  if (!near(b8.V.A, N.bat8.vA, ZERO_V) || !at2(b8.i.s, N.bat8.is) || !at2(b8.i['2'], N.bat8.i2) || !at2(b8.i['3'], N.bat8.i3) || !at2(b8.p['4'], N.bat8.pB)) fail('8 V battery');
+  if (S4_VB[4] !== N.change.VB || !near(bc.i['3'], 0, ZERO_I) || !near(bc.p['4'], 0, ZERO_V)) fail('changeover');
+  const w = solveC4(V, { bat: true, VB: VB_WORKED }), W = N.worked;
+  if (!at2(w.i.s, W.is) || !near(w.v['1'], W.v1, ZERO_V) || !near(w.v['2'], W.v2, ZERO_V) || !at2(w.i['2'], W.i2) || !near(w.v['3'], W.v3, ZERO_V) || !at2(w.i['3'], W.i3)) fail('worked example readings');
+  ids.forEach(function (id) { if (!near(w.p[id], W.p[id], ZERO_V)) fail('worked example power of ' + id); });
+  [b2, b8, bc, w].forEach(function (e) { if (!near(sum(e), 0, ZERO_V)) fail('power balance with the battery'); });
+  const y = N.yourTurn, yt = solveC4(y.V, { bat: true, VB: y.VB });
+  if (!near(yt.V.A, y.vA, ZERO_V) || !at2(yt.i['3'], y.i3) || !near(yt.p['4'], y.pB, ZERO_V)) fail('experiment 4');
+  [[V, S4_VB[3]], [y.V, y.VB], [V, VB_WORKED]].forEach(function (q) {
+    if (!near(solveC4(q[0], { bat: true, VB: q[1] }).V.A, (VA_BAT.s * q[0] + VA_BAT.b * q[1]) / VA_BAT.d, ZERO_V)) fail('node A formula');
+  });
+  if (-N.exit.v * N.exit.i !== N.exit.p || !near(b2.p['4'], N.exit.pB, ZERO_V)) fail('exit ticket');
+}
+/** Check the model, then build every part of the page. */
+function startLecture() {
+  checkModel();
+  initTheme(); initMotion();
+  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
+  opening(); slide1(); plainSlide('s2', 2); plainSlide('s3', 3); slide4(); slide5(); exitCheck(); lab(); worksheet();
+}
+// ── END START ────────────────────────────────────────────────────────────────────────────────────

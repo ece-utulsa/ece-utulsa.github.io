@@ -1,4 +1,4 @@
-/* C3a KIRCHHOFF'S CURRENT LAW v3.5.0 (C3a/lecture.js)
+/* C3a KIRCHHOFF'S CURRENT LAW v3.5.1 (C3a/lecture.js)
    The page of Doug's approved C3a_KCL_v3.3.0_approved_mockups.html with the changes of his approved change page
    C3a_KCL_v3.4.0_approved_change_mockup.html (17 Dec 2026) and the v3.5.0 fix pass (briefing 2026-12-21, gate
    findings): opening, four teaching slides, a Your-turn problem, the summary with a checked exit ticket, the lab and
