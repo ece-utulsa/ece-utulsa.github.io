@@ -59,11 +59,11 @@ body:hover #bar{opacity:1}
 <div class="page"><section class="slide" style="justify-content:center;gap:36px">
 <p class="kick">TurtleBot3 Lab · Status briefing</p>
 <h1>Where we are,<br>and how to use it</h1>
-<p class="lede">A simulated TurtleBot3, a browser control page, a safety layer and swappable controllers are built and tested. The real robot is not connected yet.</p>
+<p class="lede">A simulated TurtleBot3, a browser control page, a safety layer and swappable controllers are built and tested. A real TurtleBot 4 has been inspected, but not driven yet.</p>
 <div class="row" style="gap:16px;flex-wrap:wrap">
-<span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">301 / 301 TESTS PASS</span><span class="chip c-ok">PHASES 1–5C, 5D-1 TO 5D-5: MERGED</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT YET</span>
+<span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">359 TESTS PASS, 1 KNOWN FAILURE</span><span class="chip c-ok">TURTLEBOT 4 PHASE 1: MERGED</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT DRIVEN YET</span>
 </div>
-<p class="small">Updated 8 December 2026 (first issued 18 November) · control page v0.10.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
+<p class="small">Updated 21 December 2026 (first issued 18 November) · control page v0.11.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
 </section></div>
 
 <!-- 2 Answers -->
@@ -73,11 +73,11 @@ body:hover #bar{opacity:1}
 <table class="t">
 <tr><th style="width:30%">Question</th><th>Answer</th><th style="width:14%">Status</th></tr>
 <tr data-build-in="rise order 1"><td><b>Is there working code?</b></td><td>Yes. Mock robot, control page, safety layer, 7 controllers and a deploy script, merged to <code>main</code>.</td><td><span class="chip c-ok">DONE</span></td></tr>
-<tr data-build-in="rise order 2"><td><b>Is there an environment to test the robot code?</b></td><td>Yes. A simulated TurtleBot3 Burger runs on an ordinary Windows computer, plus faster-than-real-time race runs. All 301 automatic tests pass (8 Dec).</td><td><span class="chip c-ok">WORKING</span></td></tr>
-<tr data-build-in="rise order 3"><td><b>Can we download the system to the TurtleBot?</b></td><td>The script is written and does a dry run: it checks, packages and prints the copy commands. Real copying is switched off until the robot is on the Wi-Fi.</td><td><span class="chip c-off">READY, OFF</span></td></tr>
-<tr data-build-in="rise order 4"><td><b>Has it run on the real robot?</b></td><td>No. The programs that will run on the robot's Raspberry Pi (ROS 2) are written but untested.</td><td><span class="chip c-no">WAITING</span></td></tr>
+<tr data-build-in="rise order 2"><td><b>Is there an environment to test the robot code?</b></td><td>Yes. A simulated TurtleBot3 or TurtleBot 4 runs on an ordinary Windows computer, plus faster-than-real-time race runs. 359 automatic tests pass, with 1 known failure (21 Dec).</td><td><span class="chip c-ok">WORKING</span></td></tr>
+<tr data-build-in="rise order 3"><td><b>Can we download the system to the TurtleBot?</b></td><td>The script is written and does a dry run: it checks, packages and prints the copy commands. Real copying is switched off until the robot session.</td><td><span class="chip c-off">READY, OFF</span></td></tr>
+<tr data-build-in="rise order 4"><td><b>Has it run on the real robot?</b></td><td>No. The robot, a TurtleBot 4, was inspected read-only on 18 Dec. The programs for its Raspberry Pi (ROS 2) are written but have not run on it.</td><td><span class="chip c-no">WAITING</span></td></tr>
 </table>
-<p class="foot">Source: turtlebot3-lab README and session handoffs; tests re-run 8 Dec 2026</p>
+<p class="foot">Source: turtlebot3-lab README and session handoffs; tests re-run 21 Dec 2026</p>
 </section></div>
 
 <!-- 2b New since 18 Nov -->
@@ -289,8 +289,8 @@ def step(s):               <span class="c"># 10 times a second</span>
 <p class="kick">Robot day · from a computer on the robot's Wi-Fi</p>
 <h2>Four steps, with no motion until step 3</h2>
 <div class="row" style="align-items:stretch">
-<div class="card" style="flex:1"><span class="num">1</span><h3>Inventory</h3><p class="mid">Read only. ROS version, robot model, LiDAR, memory, topics. <b>Stop and report.</b> If the robot runs ROS 1 Noetic (end of life May 2025), the instructor decides whether to keep it or re-flash.</p></div>
-<div class="card" style="flex:1"><span class="num">2</span><h3>Install</h3><p class="mid">Only after the instructor's go-ahead and an <b>SD-card backup</b>. Install rosbridge, switch on real deploy, serve the page from the Pi.</p></div>
+<div class="card" style="flex:1"><span class="num">1</span><h3>Inventory: done 18 Dec</h3><p class="mid">Read only. A <b>TurtleBot 4 standard</b>: Raspberry Pi 4, Ubuntu 24.04, ROS 2 Jazzy. Its LiDAR is mounted turned 90°, and the code now allows for that.</p></div>
+<div class="card" style="flex:1"><span class="num">2</span><h3>Install</h3><p class="mid">Only after the instructor's go-ahead. <b>Ubuntu updates first</b>, then install rosbridge, switch on real deploy, serve the page from the Pi.</p></div>
 <div class="card" style="flex:1"><span class="num">3</span><h3>First motion</h3><p class="mid"><b>On a stand, wheels off the floor.</b> E-STOP first, then hold-to-drive, watchdog, obstacle stop, runaway controller. Then on the floor at 0.10 m/s.</p></div>
 <div class="card" style="flex:1"><span class="num">4</span><h3>Calibrate</h3><p class="mid">Record speed steps and a 1 m square. Tune the simulator to match the real robot.</p></div>
 </div>
@@ -303,8 +303,8 @@ def step(s):               <span class="c"># 10 times a second</span>
 <p class="kick">What is open</p>
 <h2>Waiting on reviews, decisions and the robot</h2>
 <div class="row" style="align-items:stretch">
-<div class="card" style="flex:1"><h3>Reviews</h3><ul class="big"><li><b>Embedded Systems:</b> the safety layer and the robot-side ROS 2 programs; new finding: it does not watch the robot&rsquo;s sides (the hybrid driver now guards them itself)</li><li><b>Cybersecurity:</b> rosbridge on the network and the deploy path</li><li><b>The instructor's hands-on check</b> in the simulator</li></ul><span class="chip c-wait" style="align-self:flex-start">PENDING</span></div>
-<div class="card" style="flex:1"><h3>Open decisions</h3><ul class="big"><li>Is 0.5 s the right time limit for a controller step?</li><li>Should <code>demo_runaway</code> be installed on the robot, or stay in the simulator only?</li><li>Is the kit a <b>Burger</b> or a <b>Waffle Pi</b>? Check the label.</li><li>When will the robot be available?</li></ul></div>
+<div class="card" style="flex:1"><h3>Reviews</h3><ul class="big"><li><b>Embedded Systems:</b> the safety layer and the robot-side ROS 2 programs, now with TurtleBot 4 support; earlier finding: it does not watch the robot&rsquo;s sides (the hybrid driver now guards them itself)</li><li><b>Cybersecurity:</b> rosbridge on the network and the deploy path</li><li><b>The instructor's hands-on check</b> in the simulator</li></ul><span class="chip c-wait" style="align-self:flex-start">PENDING</span></div>
+<div class="card" style="flex:1"><h3>Open decisions</h3><ul class="big"><li>Is 0.5 s the right time limit for a controller step?</li><li>Should <code>demo_runaway</code> be installed on the robot, or stay in the simulator only?</li><li>TurtleBot 4 phase 2: self-driving controllers, and training the AI again for this robot?</li><li>The simulated Waffle Pi can touch a wall before it stops. Raise its stop distance?</li></ul></div>
 </div>
 <p class="mid" style="color:var(--grey)">Not yet tested without the robot: the ROS 2 programs, real speeds and drift, start-up time on the Pi 4, and what happens if the safety program itself dies (the robot may keep its last command).</p>
 </section></div>
@@ -319,15 +319,15 @@ def step(s):               <span class="c"># 10 times a second</span>
 <div class="step big"><span class="num">3</span><p><b>AI Lesson 1.</b> How the robot's fault detector learned, with its real weights and scores.</p></div>
 <div class="step big"><span class="num">4</span><p><b>The code's README.</b> In <code>ece-utulsa/turtlebot3-lab</code>: set up, start the simulator, stop, switch controllers, recover from a hang.</p></div>
 </div>
-<p class="big" style="color:var(--teal)"><b>Next step:</b> the first robot session, read-only with no motion: a 30-minute inventory of the real TurtleBot3 (robot-session checklist, Step 1).</p>
+<p class="big" style="color:var(--teal)"><b>Next step:</b> with the TurtleBot 4 on its dock, run its Ubuntu updates, then install rosbridge. No motion yet.</p>
 </section></div>
 </div>
 <div id="bar"><button id="prev" aria-label="Previous slide">◀</button><span id="pos"></span><button id="next" aria-label="Next slide">▶</button><button id="nbtn">Notes (N)</button><button id="fbtn">Full screen (F)</button></div>
 <div id="notes"><b>SPEAKER NOTES</b><p id="ntext"></p></div>
 <script>
 const NOTES=[
-"This briefing answers three questions: what has been built, whether there is a place to test it, and whether it can be sent to the robot. Short version: the code is built and tested against a simulated robot, it can be packaged for the robot, and the real robot has not been connected yet.",
-"Four questions, four answers. The code exists and is merged. The test environment is a simulated TurtleBot3 Burger that runs on an ordinary Windows computer, plus a race mode that runs controllers faster than real time. The deploy script works but only does a dry run. The robot-side programs are written and wait for the robot. All 234 automatic tests passed on 4 December.",
+"This briefing answers three questions: what has been built, whether there is a place to test it, and whether it can be sent to the robot. Short version: the code is built and tested against a simulated robot, it can be packaged for the robot, and the real robot, a TurtleBot 4, has been inspected but not driven yet.",
+"Four questions, four answers. The code exists and is merged. The test environment is a simulated TurtleBot3 or TurtleBot 4 that runs on an ordinary Windows computer, plus a race mode that runs controllers faster than real time. The deploy script works but only does a dry run. The robot-side programs are written and wait for the robot. On 21 December 359 automatic tests passed; one more is a known failure, kept on purpose: the simulated Waffle Pi can touch a wall before it stops.",
 "New since the first briefing (18 November): courses can be built in the browser, with obstacles that change from run to run. Every run is saved as data files that open in MATLAB, Python or Excel, and a Compare runs page puts runs side by side. Missions send the robot to several pads in turn. The picture shows why phase 3b mattered: a short mission completes, but on a long one the robot's own position estimate drifts about half a metre and it misses pads. Phase 3b fixes this by lining each LiDAR scan up with the known room. Phases 4a and 4b add sensor, motor and battery faults to the simulator, and 5a and 5b add a fault detector, first as hand-written rules and then trained on example runs. Phase 5c lets the supervisor act on a fault: it can slow the robot to half speed, stop it, ask for help or send it home, but never make it faster; the safety layer still has the last word. Phase 5d, in progress, trains an AI to drive by trial and error in the simulator; the tools work, and after tuning the reward the trained AI nearly matches goal_seek: the same four missions on thirty unseen runs, no collisions, and only slightly fewer pads. It can now be picked as a controller in the page; it still stalls on long routes, so longer training is next.",
 "Two places hold two different things. GitHub holds the code and the public course pages. Your computer holds a working copy of the code, which runs the simulator. Git keeps the two in step. A pull request is a proposed change that waits for review before it joins the main copy.",
 "Data flows left to right. The page sends your drive commands and choices. The controller host runs one controller, which only asks for a speed. The safety layer is the only program allowed to command the wheels, and it applies the limits. Sensor data flows back to everything. rosbridge carries ROS messages as text over a web socket, which is why a plain web page can talk to the robot.",
@@ -338,9 +338,9 @@ const NOTES=[
 "Three levels of testing, none of which need the robot. Level 1 is the automatic tests, 246 of them as of 4 December. Level 2 is the simulator with the page, including scored timed runs and a scope. Level 3 races controllers on a simulated clock: here goal_seek reached the goal in 33.6 seconds, and the other two ran out of time because they are not designed to seek a goal.",
 "This is what a student writes. Three settings at the top and a step function that returns forward speed and turn rate. The controller never touches the wheels directly, so a student mistake cannot get past the safety layer. A crash or a hang just stops the robot and switches to idle.",
 "Downloading means this script. It tests, checks, packages with a manifest of versions and fingerprints, then copies to the Pi over SSH. The copying step is switched off in the code until robot day, so today it prints what it would do.",
-"Robot day happens from a computer on the robot's Wi-Fi. Step 1 only looks and reports. Nothing changes on the robot until the instructor approves it and the SD card is backed up. First motion happens on a stand. The full checklist is in the repository.",
+"Robot day happens from a computer on the robot's Wi-Fi. Step 1 only looked and reported; it was done on 18 December. Nothing more is installed on the robot until the instructor approves it. The instructor chose not to make a memory-card backup; the way back is a fresh TurtleBot 4 image. First motion happens on a stand. The full checklist is in the repository.",
 "Two reviews are pending before this is called accepted, plus the instructor's hands-on check. Four decisions are still open. And some things simply cannot be tested until the robot is here.",
-"Where to look next: the status page on the course site, the How the Lab Works guide, AI Lesson 1, and the README in the code repository. The next step for the project is the first robot session: a read-only inventory, with no motion."];
+"Where to look next: the status page on the course site, the How the Lab Works guide, AI Lesson 1, and the README in the code repository. The next step for the project is to run the TurtleBot 4's Ubuntu updates and then install rosbridge, with no motion."];
 const S=[...document.querySelectorAll('.page')], stage=document.getElementById('stage');
 let i=0, step=0;
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`;}
