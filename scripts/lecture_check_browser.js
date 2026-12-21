@@ -10,7 +10,8 @@ const { chromium } = require('playwright');
 const VIEW = { width: 1366, height: 768 };
 const MIN_CONTRAST = 4.5;
 
-/** In-page audit of the current slide: scrollbars, clipping and text contrast. */
+/** In-page audit of the current slide: scrollbars, clipping and text contrast (text colour composited with the opacity of
+    the element and every ancestor, and its fill-opacity, over the first opaque background behind it). */
 function audit(minContrast) {
   const out = { scroll: null, clipped: [], contrast: [] };
   const se = document.scrollingElement;
@@ -30,9 +31,12 @@ function audit(minContrast) {
     const own = Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
     if (!own || !visible(el)) return;
     const isSvg = el instanceof SVGElement;
-    const fg = parse(isSvg ? s.fill : s.color);
+    let fg = parse(isSvg ? s.fill : s.color);
     if (!fg) return;
     const bg = bgOf(isSvg ? el.ownerSVGElement : el);
+    let alpha = fg.a * (isSvg ? Number(s.fillOpacity) : 1);                 /* composite the text over its background */
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) alpha *= Number(getComputedStyle(e).opacity);
+    fg = { r: fg.r * alpha + bg.r * (1 - alpha), g: fg.g * alpha + bg.g * (1 - alpha), b: fg.b * alpha + bg.b * (1 - alpha), a: 1 };
     const L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
     if (ratio < minContrast) out.contrast.push('"' + el.textContent.trim().slice(0, 40) + '" ' + ratio.toFixed(2) + ':1');
   });

@@ -1,6 +1,6 @@
 <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
 <marker id="mk-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-gray"/></marker>
-<marker id="mk-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker>
 </defs></svg>
 <main>
 <header>
@@ -9,10 +9,12 @@
 <div class="hbtns"><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
 </header>
 
-<nav aria-label="Slides"><a href="#opening" class="t0">Opening</a><a href="#slide-1" class="t1">1 Why KVL holds</a><a href="#slide-2" class="t2">2 The circuit</a><a href="#slide-3" class="t3">3 KVL around every loop</a><a href="#slide-4" class="t4">4 Signs and node voltages</a><a href="#slide-5" class="t5">5 Summary</a><a href="#lab" class="t6">Lab</a><a href="#experiments" class="t0">Experiments</a></nav>
+<nav aria-label="Slides"><a href="#opening" class="t0">Opening</a><a href="#slide-1" class="t1">1 Why KVL holds</a><a href="#slide-2" class="t2">2 The circuit</a><a href="#slide-3" class="t3">3 KVL around every loop</a><a href="#slide-4" class="t4">4 Signs and node voltages</a><a href="#your-turn" class="t0">Your turn</a><a href="#slide-5" class="t5">5 Summary</a><a href="#lab" class="t6">Lab</a><a href="#experiments" class="t0">Experiments</a></nav>
 
 <div class="box"><b>Before you start: predict.</b> Two different paths of resistors join node X to node Y. One path has a single resistor; the other has three resistors in series. Along which path is the voltage from X to Y larger?
 <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" class="ans" hidden>Neither. The voltage between two nodes is the same along every path. Slides 1 and 4 show why.</span></div>
+
+<div class="box key" role="note" aria-label="Colour key"><b>Colour key</b><span><i class="bg-in"></i>potential rise</span><span><i class="bg-out"></i>potential drop</span><span><i class="bg-blue"></i>the loop being walked, and the test charge</span><span><i class="bg-pur"></i>a second loop shown with it</span><span><i class="bg-gray"></i>current dots, and elements off the walk</span><span><i class="bg-red"></i>an error</span></div>
 
 <!-- OPENING -->
 <section id="opening">
@@ -20,29 +22,29 @@
 <div class="player" data-p="op">
 <div><div class="fig"><svg viewBox="0 0 680 300" role="img" aria-label="Timeline from Ohm's law in 1827 to Kirchhoff's two laws in 1845, with a loop of a network lit">
 <line x1="60" y1="250" x2="620" y2="250" class="wire"/>
-<g><circle cx="160" cy="250" r="9" class="f-blue"/><text x="160" y="284" text-anchor="middle" class="tl">1827</text></g>
-<g><circle cx="500" cy="250" r="9" class="f-in"/><text x="500" y="284" text-anchor="middle" class="tl">1845</text></g>
+<g><circle cx="160" cy="250" r="9" class="f-gray"/><text x="160" y="284" text-anchor="middle" class="tl">1827</text></g>
+<g><circle cx="500" cy="250" r="9" class="f-gray"/><text x="500" y="284" text-anchor="middle" class="tl">1845</text></g>
 <g>
 <rect x="70" y="40" width="180" height="150" rx="6" class="wire"/>
 <circle cx="70" cy="115" r="18" class="wire bgf"/><text x="70" y="110" text-anchor="middle" class="tl">+</text><text x="70" y="128" text-anchor="middle" class="tl">−</text>
 <rect x="234" y="85" width="32" height="60" class="wire bgf"/>
-<text x="160" y="125" text-anchor="middle" class="tl"><tspan font-style="italic">V</tspan> = <tspan font-style="italic">I R</tspan></text>
+<text x="160" y="125" text-anchor="middle" class="tl"><tspan font-style="italic">v</tspan> = <tspan font-style="italic">i R</tspan></text>
 <text x="160" y="225" text-anchor="middle" class="ts">Ohm: one closed loop</text></g>
-<g id="op-loop" class="fade" opacity="0"><path d="M370,40 H450 V190 H370 Z" class="glow s-acc"/></g>
+<g id="op-loop" class="fade" opacity="0"><path d="M370,40 H450 V190 H370 Z" class="glow s-blue"/></g>
 <g>
 <path d="M370,40 H630 V190 H370 Z M450,40 V190 M540,40 V115 M540,115 H630 M450,115 H540 M540,115 V190" class="wire"/>
 <circle cx="370" cy="115" r="18" class="wire bgf"/><text x="370" y="110" text-anchor="middle" class="tl">+</text><text x="370" y="128" text-anchor="middle" class="tl">−</text>
 <rect x="400" y="30" width="30" height="20" class="wire bgf"/><rect x="440" y="62" width="20" height="30" class="wire bgf"/><rect x="530" y="62" width="20" height="30" class="wire bgf"/><rect x="575" y="105" width="30" height="20" class="wire bgf"/><rect x="440" y="140" width="20" height="30" class="wire bgf"/><rect x="620" y="140" width="20" height="30" class="wire bgf"/></g>
 <g id="op-n" class="fade" opacity="0"><circle cx="450" cy="115" r="7" class="f-gray"/><circle cx="540" cy="115" r="7" class="f-gray"/><text x="500" y="225" text-anchor="middle" class="ts">KCL: currents where branches meet</text></g>
-<g id="op-l" class="fade" opacity="0"><text x="500" y="225" text-anchor="middle" class="tl f-out">KVL: voltages around closed paths</text></g>
-<text x="500" y="20" text-anchor="middle" class="tl f-in">Kirchhoff, age 21, Königsberg</text>
+<g id="op-l" class="fade" opacity="0"><text x="500" y="225" text-anchor="middle" class="tl">KVL: voltages around closed paths</text></g>
+<text x="500" y="20" text-anchor="middle" class="tl">Kirchhoff, age 21, Königsberg</text>
 </svg></div>
 <div class="nar"><span class="cue">1</span><span class="txt"></span></div>
 <div class="ctl"></div></div>
 <div class="side"><h3>The two laws</h3>
-<div class="row k-blue" data-r="0"><b>1827, Ohm</b><small>one closed loop: <i>V</i> = <i>I R</i></small></div>
-<div class="row k-in" data-r="1"><b>1845, current law (the KCL lecture)</b><small>at a node, current in equals current out: <b>charge is conserved</b></small></div>
-<div class="row k-out" data-r="2"><b>1845, voltage law (this lecture)</b><small>around a loop, the voltages sum to zero: <b>energy is conserved</b></small></div>
+<div class="row k-gray" data-r="0"><b>1827, Ohm</b><small>one closed loop: <i>v</i> = <i>i R</i></small></div>
+<div class="row k-gray" data-r="1"><b>1845, current law (the KCL lecture)</b><small>at a node, current in equals current out: <b>charge is conserved</b></small></div>
+<div class="row k-blue" data-r="2"><b>1845, voltage law (this lecture)</b><small>around a loop, the voltages sum to zero: <b>energy is conserved</b></small></div>
 </div></div>
 </section>
 
@@ -51,7 +53,7 @@
 <p class="kicker">Slide 1</p><h2>Why KVL holds: energy is conserved around a loop</h2>
 <div class="player" data-p="s1">
 <div><div class="fig">
-<div class="top-eq" id="s1-eq"><math display="block"><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>v</mi><mi>m</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0</mn><mspace width="1.2em"/><mo>⟺</mo><mspace width="1.2em"/><munder><mo>∑</mo><mtext>rises</mtext></munder><mi>v</mi><mo>=</mo><munder><mo>∑</mo><mtext>drops</mtext></munder><mi>v</mi></math></div>
+<div class="top-eq" id="s1-eq"><math display="block"><mstyle displaystyle="true"><munderover><mo largeop="true" movablelimits="false">∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>v</mi><mi>m</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0</mn><mspace width="1.2em"/><mo>⟺</mo><mspace width="1.2em"/><munder><mo largeop="true" movablelimits="false">∑</mo><mtext>rises</mtext></munder><mi>v</mi><mo>=</mo><munder><mo largeop="true" movablelimits="false">∑</mo><mtext>drops</mtext></munder><mi>v</mi></mstyle></math><p class="small eqdef"><i>M</i> voltages around the loop; <i>v</i><sub><i>m</i></sub> is the <i>m</i>-th.</p></div>
 <svg viewBox="0 0 680 250" role="img" aria-label="A loop of four branches a, b, c and d; a test charge walks around it clockwise">
 <path id="s1-glow" d="M150,210 V40 H530 V210 Z" class="glow s-blue fade" opacity="0"/>
 <path d="M150,210 V40 H530 V210 Z" class="wire"/>
@@ -59,17 +61,17 @@
 <g class="f-ink"><circle cx="150" cy="40" r="5"/><circle cx="530" cy="40" r="5"/><circle cx="530" cy="210" r="5"/><circle cx="150" cy="210" r="5"/></g>
 <g id="s1-names" class="fade"><text x="168" y="130" class="tl">a</text><text x="340" y="22" class="tl" text-anchor="middle">b</text><text x="504" y="130" class="tl" text-anchor="end">c</text><text x="340" y="242" class="tl" text-anchor="middle">d</text></g>
 <g id="s1-v" class="fade" opacity="0">
-<g class="f-in"><text x="128" y="110" class="tl f-in" text-anchor="middle">+</text><text x="128" y="152" class="tl f-in" text-anchor="middle">−</text><text x="114" y="136" class="tl f-in" text-anchor="end"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="12">a</tspan><tspan dy="-5"> = 9 V</tspan></text></g>
-<g><text x="306" y="64" class="tl f-out" text-anchor="middle">+</text><text x="374" y="64" class="tl f-out" text-anchor="middle">−</text><text x="340" y="80" class="tl f-out" text-anchor="middle"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="12">b</tspan><tspan dy="-5"> = 7 V</tspan></text></g>
-<g><text x="552" y="110" class="tl f-in" text-anchor="middle">−</text><text x="552" y="152" class="tl f-in" text-anchor="middle">+</text><text x="566" y="136" class="tl f-in"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="12">c</tspan><tspan dy="-5"> = 3 V</tspan></text></g>
-<g><text x="374" y="196" class="tl f-out" text-anchor="middle">+</text><text x="306" y="196" class="tl f-out" text-anchor="middle">−</text><text x="340" y="174" class="tl f-out" text-anchor="middle"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="12">d</tspan><tspan dy="-5"> = 5 V</tspan></text></g></g>
+<g class="f-in"><text x="128" y="110" class="tl f-in" text-anchor="middle">+</text><text x="128" y="152" class="tl f-in" text-anchor="middle">−</text><text x="114" y="136" class="tl f-in" text-anchor="end"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="13">a</tspan><tspan dy="-5"> = 9 V</tspan></text></g>
+<g><text x="306" y="64" class="tl f-out" text-anchor="middle">+</text><text x="374" y="64" class="tl f-out" text-anchor="middle">−</text><text x="340" y="80" class="tl f-out" text-anchor="middle"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="13">b</tspan><tspan dy="-5"> = 7 V</tspan></text></g>
+<g><text x="552" y="110" class="tl f-in" text-anchor="middle">−</text><text x="552" y="152" class="tl f-in" text-anchor="middle">+</text><text x="566" y="136" class="tl f-in"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="13">c</tspan><tspan dy="-5"> = 3 V</tspan></text></g>
+<g><text x="374" y="196" class="tl f-out" text-anchor="middle">+</text><text x="306" y="196" class="tl f-out" text-anchor="middle">−</text><text x="340" y="174" class="tl f-out" text-anchor="middle"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="13">d</tspan><tspan dy="-5"> = 5 V</tspan></text></g></g>
 <g id="s1-def" class="fade" opacity="0"><text x="340" y="132" class="ts" text-anchor="middle">a closed path: back to the start node,</text><text x="340" y="152" class="ts" text-anchor="middle">no node passed twice</text></g>
 <g id="s1-start" class="fade" opacity="0"><text x="150" y="234" class="ts" text-anchor="middle">start and end</text></g>
-<g id="s1-cw" class="fade" opacity="0"><path d="M318,120 A26,26 0 1,1 330,146" fill="none" class="s-acc" stroke-width="2.6" marker-end="url(#mk-acc)"/></g>
+<g id="s1-cw" class="fade" opacity="0"><path d="M318,120 A26,26 0 1,1 330,146" fill="none" class="s-blue" stroke-width="2.6" marker-end="url(#mk-blue)"/></g>
 <g id="s1-walk"></g>
 </svg>
 <svg class="graph" id="s1-graph" viewBox="0 0 680 190" role="img" aria-label="Potential of the test charge at each point of the walk"></svg>
-<div class="legend fade" id="s1-leg"><span><i class="bg-in"></i>Potential rises</span><span><i class="bg-out"></i>Potential drops</span><span><i class="bg-acc"></i>Test charge</span></div>
+<div class="legend fade" id="s1-leg"><span><i class="bg-in"></i>Potential rises</span><span><i class="bg-out"></i>Potential drops</span><span><i class="bg-blue"></i>Positive test charge +<i>q</i> (a probe)</span></div>
 </div>
 <div class="nar"><span class="cue">1</span><span class="txt"></span></div>
 <div class="ctl"></div></div>
@@ -88,14 +90,10 @@
 <div class="row" data-r="3"><math><mrow class="c-in"><mo>−</mo><mn>9</mn></mrow><mrow class="c-out"><mo>+</mo><mn>7</mn></mrow><mrow class="c-in"><mo>−</mo><mn>3</mn></mrow><mrow class="c-out"><mo>+</mo><mn>5</mn></mrow><mo>=</mo><mn>0</mn></math><small><b>energy is conserved around the loop</b>, as charge is conserved at a node (KCL)</small></div>
 </div></div>
 <div class="obj box"><b>By the end of this lecture you can</b><ol>
-<li>State KVL in both forms, with a consistent sign convention for rises and drops.</li>
-<li>Derive KVL from conservation of energy and the lumped-circuit assumption.</li>
-<li>Find the loops of a circuit and mark each element's voltage polarity.</li>
-<li>Write KVL around any loop, and explain why <i>b</i> branches and <i>n</i> nodes give only <i>b</i> − <i>n</i> + 1 independent loop equations.</li>
-<li>Interpret a negative voltage as a polarity opposite to the one marked.</li>
-<li>Find any element voltage from node voltages, and explain why every closed path sums to zero.</li>
-<li>Solve for unknown voltages with KVL, KCL and Ohm's law together.</li>
-<li>Explain why KVL is the basis of mesh analysis and the voltage divider.</li></ol></div>
+<li>State KVL in both forms and derive it from conservation of energy and the lumped-circuit model (slide 1).</li>
+<li>Write KVL around every loop with one sign convention, and explain why <i>b</i> branches and <i>n</i> nodes give only <i>b</i> − <i>n</i> + 1 independent loop equations (slides 2 and 3).</li>
+<li>Read a negative voltage as a polarity opposite to the marks drawn, and find any element voltage from node voltages (slide 4).</li></ol>
+<p class="mis"><b>A common misconception:</b> “the voltage between two nodes depends on the path taken.” Slides 3 and 4 answer it: from node A to the reference node, <i>v</i><sub>R2</sub> = 6 V on the direct path, and <i>v</i><sub>R3</sub> + <i>v</i><sub>R4</sub> = 4 + 2 = 6 V on the right-hand path.</p></div>
 </section>
 
 <!-- SLIDE 2 -->
@@ -119,11 +117,11 @@
 <div class="nar"><span class="cue">1</span><span class="txt"></span></div>
 <div class="ctl"></div></div>
 <div class="side"><h3>KVL, clockwise</h3>
-<div class="row" data-r="0">enter at + → <span class="c-out">+<i>v</i></span>, enter at − → <span class="c-in">−<i>v</i></span><small>sign convention: drops +, rises −</small></div>
-<div class="row" data-r="1"><math><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mi>s</mi></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>1</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub></mrow><mo>=</mo><mn>0</mn></math><small>loop 1: −12 + 6 + 6 = 0</small></div>
-<div class="row" data-r="2"><math><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>3</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>4</mn></mrow></msub></mrow><mo>=</mo><mn>0</mn></math><small>loop 2: <i>v</i><sub>R2</sub> = 4 + 2 = 6 V</small></div>
-<div class="row" data-r="3"><math><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mi>s</mi></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>1</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>3</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>4</mn></mrow></msub></mrow><mo>=</mo><mn>0</mn></math><small>outer: −12 + 6 + 4 + 2 = 0</small></div>
-<div class="row rowsep" data-r="4">loop 1 + loop 2 = outer<small><i>v</i><sub>R2</sub> enters once +, once −, and cancels. Independent loops: <i>b</i> − <i>n</i> + 1 = 5 − 4 + 1 = 2</small></div>
+<div class="row" data-r="0">enter at + → write +<i>v</i>; enter at − → write −<i>v</i><small>sign convention: a term whose value is positive is a drop, a negative one a rise</small></div>
+<div class="row" data-r="1"><math><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mi>s</mi></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>1</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub></mrow><mo>=</mo><mn>0</mn></math><small>KVL1: <math><mo>−</mo><mn>12</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>0</mn></math></small></div>
+<div class="row" data-r="2"><math><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>3</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>4</mn></mrow></msub></mrow><mo>=</mo><mn>0</mn></math><small>KVL2: <math><mo>−</mo><mn>6</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>0</mn></math>, so <i>v</i><sub>R2</sub> = 4 + 2 = 6 V</small></div>
+<div class="row" data-r="3"><math><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mi>s</mi></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>1</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>3</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>4</mn></mrow></msub></mrow><mo>=</mo><mn>0</mn></math><small>KVL3 (outer loop): <math><mo>−</mo><mn>12</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>0</mn></math></small></div>
+<div class="row rowsep" data-r="4">KVL1 + KVL2 = KVL3<small><i>v</i><sub>R2</sub> enters once +, once −, and cancels. Independent loops: <i>b</i> − <i>n</i> + 1 = 5 − 4 + 1 = 2</small></div>
 </div></div>
 </section>
 
@@ -135,11 +133,18 @@
 <div class="nar"><span class="cue">1</span><span class="txt"></span></div>
 <div class="ctl"></div></div>
 <div class="side"><h3>KVL, clockwise</h3>
-<div class="row" data-r="0"><math><mo>−</mo><msub><mi>v</mi><mi>s</mi></msub><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub><mo>=</mo><mn>0</mn></math><small>loop 1, with R<sub>2</sub> marked + at the bottom</small></div>
-<div class="row" data-r="1"><math><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub><mo>=</mo><mn>6</mn><mo>−</mo><mn>12</mn><mo>=</mo><mo>−</mo><mn>6</mn><mtext> V</mtext></math><small>the top of R<sub>2</sub> is 6 V above the bottom</small></div>
-<div class="row" data-r="2"><math><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>3</mn></mrow></msub><mo>=</mo><msub><mi>v</mi><mi mathvariant="normal">A</mi></msub><mo>−</mo><msub><mi>v</mi><mi mathvariant="normal">B</mi></msub><mo>=</mo><mn>6</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>4</mn><mtext> V</mtext></math><small>node voltages: <i>v</i><sub>1</sub> = 12 V, <i>v</i><sub>A</sub> = 6 V, <i>v</i><sub>B</sub> = 2 V, reference 0 V</small></div>
-<div class="row" data-r="3"><math><mo>(</mo><mn>0</mn><mo>−</mo><msub><mi>v</mi><mn>1</mn></msub><mo>)</mo><mo>+</mo><mo>(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mi mathvariant="normal">A</mi></msub><mo>)</mo></math><span class="eq2"><math><mo>+</mo><mo>(</mo><msub><mi>v</mi><mi mathvariant="normal">A</mi></msub><mo>−</mo><msub><mi>v</mi><mi mathvariant="normal">B</mi></msub><mo>)</mo><mo>+</mo><mo>(</mo><msub><mi>v</mi><mi mathvariant="normal">B</mi></msub><mo>−</mo><mn>0</mn><mo>)</mo><mo>=</mo><mn>0</mn></math></span><small>outer loop: every node voltage appears once +, once −</small></div>
+<div class="row" data-r="0"><math><mo>−</mo><msub><mi>v</mi><mi>s</mi></msub><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub><mo>=</mo><mn>0</mn></math><small>KVL1, with R<sub>2</sub> marked + at the bottom</small></div>
+<div class="row" data-r="1"><math><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub><mo>=</mo><mn>6</mn><mo>−</mo><mn>12</mn><mo>=</mo><mo>−</mo><mn>6</mn><mspace width="0.2em"/><mi mathvariant="normal">V</mi></math><small>the top of R<sub>2</sub> is 6 V above the bottom. In KVL1 the term −<i>v</i><sub>R2</sub> = +6 V: still a drop</small></div>
+<div class="row" data-r="2"><math><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>3</mn></mrow></msub><mo>=</mo><msub><mi>v</mi><mi mathvariant="normal">A</mi></msub><mo>−</mo><msub><mi>v</mi><mi mathvariant="normal">B</mi></msub><mo>=</mo><mn>6</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>4</mn><mspace width="0.2em"/><mi mathvariant="normal">V</mi></math><small>node voltages: <i>v</i><sub>1</sub> = 12 V, <i>v</i><sub>A</sub> = 6 V, <i>v</i><sub>B</sub> = 2 V, reference 0 V</small></div>
+<div class="row" data-r="3"><math><mo>(</mo><mn>0</mn><mo>−</mo><msub><mi>v</mi><mn>1</mn></msub><mo>)</mo><mo>+</mo><mo>(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mi mathvariant="normal">A</mi></msub><mo>)</mo></math><span class="eq2"><math><mo>+</mo><mo>(</mo><msub><mi>v</mi><mi mathvariant="normal">A</mi></msub><mo>−</mo><msub><mi>v</mi><mi mathvariant="normal">B</mi></msub><mo>)</mo><mo>+</mo><mo>(</mo><msub><mi>v</mi><mi mathvariant="normal">B</mi></msub><mo>−</mo><mn>0</mn><mo>)</mo><mo>=</mo><mn>0</mn></math></span><small>KVL3: every node voltage appears once +, once −</small></div>
 </div></div>
+</section>
+
+<!-- YOUR TURN -->
+<section id="your-turn">
+<p class="kicker">Your turn</p><h2>Find two voltages with KVL</h2>
+<div class="box yt" id="yt"><p>The circuit of slides 2–4 with new values: <i>v</i><sub>s</sub> = 18 V, R<sub>1</sub> = 2 Ω, R<sub>2</sub> = 5 Ω, R<sub>3</sub> = 3.5 Ω, R<sub>4</sub> = 1.5 Ω. The polarity marks are drawn as on slide 3. A meter reads <i>v</i><sub>R1</sub> = 8 V and <i>v</i><sub>R4</sub> = 3 V. Use KVL alone to find <i>v</i><sub>R2</sub> and <i>v</i><sub>R3</sub>. Answers to ±0.05 V.</p>
+<p><button id="yt-lab">Set it up in the lab afterwards</button></p></div>
 </section>
 
 <!-- SLIDE 5 -->
@@ -147,19 +152,23 @@
 <p class="kicker">Slide 5</p><h2>Summary and exit ticket</h2>
 <div class="player" data-p="s5">
 <div><div class="fig figpad"><ol class="sum">
-<li data-r="0"><b>The law.</b> <math><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>v</mi><mi>m</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0</mn></math> around any closed path: the rises equal the drops.</li>
-<li data-r="1"><b>Why it holds: conservation of energy.</b> Voltage is energy per unit charge, and each node has one potential at each instant under the lumped assumption. A charge carried around a loop comes back with no net energy.</li>
-<li data-r="2"><b>How many equations.</b> <i>b</i> branches and <i>n</i> nodes give <i>b</i> − <i>n</i> + 1 independent KVL equations. With the <i>n</i> − 1 KCL equations, that is <i>b</i> equations for <i>b</i> branches.</li>
-<li data-r="3"><b>Negative voltage.</b> A negative answer means the polarity is opposite to the marks you drew. Keep the marks and the equation.</li>
-<li data-r="4"><b>Node voltages.</b> An element's voltage is the difference of the node voltages at its ends, so every closed path sums to zero.</li>
+<li data-r="0"><b>The law (slide 1).</b> <math><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>v</mi><mi>m</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0</mn></math> around any closed path: the rises equal the drops.</li>
+<li data-r="1"><b>Why it holds: conservation of energy (slide 1).</b> Voltage is energy per unit charge, and each node has one potential at each instant under the lumped assumption. A charge carried around a loop comes back with no net energy.</li>
+<li data-r="2"><b>How many equations (slide 3).</b> <i>b</i> branches and <i>n</i> nodes give <i>b</i> − <i>n</i> + 1 independent KVL equations. With the <i>n</i> − 1 KCL equations, that is <i>b</i> equations; with Ohm's law for each element, they find the <i>b</i> branch currents and <i>b</i> element voltages.</li>
+<li data-r="3"><b>Negative voltage (slide 4).</b> A negative answer means the polarity is opposite to the marks you drew. Keep the marks and the equation.</li>
+<li data-r="4"><b>Node voltages (slide 4).</b> An element's voltage is the difference of the node voltages at its ends, so every closed path sums to zero.</li>
 </ol></div>
 <div class="nar"><span class="cue">1</span><span class="txt"></span></div>
 <div class="ctl"></div></div>
 <div class="side" id="s5-ticket"><h3>Exit ticket</h3>
-<div class="q">1. Going around a loop you meet rises of 10 V and 4 V and drops of 3 V and 5 V. One element is left. What is its voltage, and is it a rise or a drop? <button data-a="6 V, a drop">Answer</button></div>
-<div class="q">2. A circuit has 6 nodes and 9 branches. How many independent KVL equations? <button data-a="9 − 6 + 1 = 4">Answer</button></div>
-<div class="q">3. You mark R<sub>3</sub> with + at the bottom and get <i>v</i><sub>R3</sub> = −4 V. Which end is at the higher potential, and by how much? <button data-a="The top, by 4 V">Answer</button></div>
-<div class="q">4. What physical law does KVL rest on, and what assumption does it need? <button data-a="Conservation of energy; each node has one potential at each instant (lumped circuit)">Answer</button></div>
+<div class="q" data-why="Slide 1: around a loop the rises equal the drops. Rises 10 + 4 = 14 V; drops so far 3 + 5 = 8 V. The last element must be a drop of 6 V.">1. Going around a loop you meet rises of 10 V and 4 V and drops of 3 V and 5 V. One element is left. It is
+<span class="opts"><button data-ok>a drop of 6 V</button><button>a rise of 6 V</button><button>a drop of 22 V</button></span></div>
+<div class="q" data-why="Slide 3: b branches and n nodes give b − n + 1 independent loop equations: 9 − 6 + 1 = 4.">2. A circuit has 6 nodes and 9 branches. How many independent KVL equations does it give?
+<span class="opts"><button>3</button><button data-ok>4</button><button>9</button></span></div>
+<div class="q" data-why="Slide 4: a negative voltage means the polarity is opposite to the marks. Marked + at the bottom and −4 V: the top is 4 V higher.">3. You mark R<sub>3</sub> with + at the bottom and find <i>v</i><sub>R3</sub> = −4 V. Then
+<span class="opts"><button>the bottom is 4 V higher</button><button data-ok>the top is 4 V higher</button><button>the marks are wrong: redraw them</button></span></div>
+<div class="q" data-why="Slide 1: KVL rests on conservation of energy, with each node at one potential at each instant (the lumped model).">4. KVL rests on
+<span class="opts"><button>conservation of charge</button><button>Ohm's law at each resistor</button><button data-ok>conservation of energy, with one potential per node</button></span></div>
 </div></div>
 </section>
 
@@ -169,7 +178,7 @@
 <p>Move the sliders and watch every voltage change while each loop's KVL sum stays at zero. Flip a polarity mark. Pick a loop, or trace your own by choosing nodes in order, and watch a test charge walk it.</p>
 <div class="lab">
 <div><div class="fig"><div id="lab-svg"></div><svg class="graph" id="lab-graph" viewBox="0 0 680 190" role="img" aria-label="Potential along the chosen loop"></svg></div>
-<div class="trace" id="lab-trace"></div></div>
+<div class="trace" id="lab-trace" aria-live="polite"></div></div>
 <div class="side">
 <h3>Values</h3>
 <div class="sl"><label for="lab-V">Source</label><input type="range" id="lab-V" min="0" max="24" step="0.5" value="12"><output id="lab-Vo"></output></div>
@@ -180,12 +189,12 @@
 <button id="lab-reset">Reset to 12 V, 2, 3, 4, 2 Ω</button>
 <h3 class="mt14">Flip a polarity mark</h3>
 <div class="chips" id="lab-flip"></div>
-<h3>Walk a loop</h3>
+<h3>Walk a loop (KVL1, KVL2, KVL3)</h3>
 <div class="chips" id="lab-loops"></div>
 <h3>Or trace your own</h3>
 <div class="chips" id="lab-nodes"></div>
 <h3>KVL around each loop, clockwise</h3>
-<div id="lab-kvl"></div>
+<div id="lab-kvl" aria-live="polite"></div>
 </div></div>
 </section>
 
