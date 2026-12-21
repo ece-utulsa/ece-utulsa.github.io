@@ -7,10 +7,12 @@
    button, the Read aloud box becomes a Voice on switch that starts on, and Pause motion is renamed Freeze dots.
    0.4.2 (C3b v3.4.0, Doug's approved change page C3b_KVL_v3.4.0_approved_change_mockup.html, 17 Dec 2026): a narration
    text writes x_{ab} as an italic x with ab as a subscript (v_{R2} shows as v with subscript R2), built as DOM nodes.
+   0.4.3 (C3b v3.4.1, Doug's OK of 21 Dec 2026): the test charge's "q" is drawn in the page colour (class bgf), so it
+   reads on the accent disc in both views (white on the dark view's light blue was 2.23:1).
    Uses from the circuit core: SVG_NS. The lecture supplies NOTES and CLIPS (one list per player) and startLecture(). */
 
 /* ═══ CONSTANTS ═══ */
-const SHELL_VERSION = '0.4.2';
+const SHELL_VERSION = '0.4.3';
 const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
 const THEME_KEY = 'ece2003-theme';        /* localStorage key shared by the ECE 2003 lectures: "light" or "dark" */
 const STAGE_MS = 7500;                    /* ms a stage stays up while playing (longer if its clip is still speaking) */
@@ -130,7 +132,7 @@ function Flow(layer, pts, I) {
 /** The test charge q: walks a closed path and drives a potential graph. */
 function Walker(layer) {
   const g = layer.appendChild(S('g', {}, [S('circle', { r: 10, 'class': 'f-acc', stroke: 'var(--bg)', 'stroke-width': 2 }),
-    S('text', { y: 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#fff' }, ['q'])]));
+    S('text', { y: 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, 'class': 'bgf' }, ['q'])]));
   g.style.display = 'none';
   const w = { g: g, pts: null, len: 0, t0: 0, on: false, graph: null };
   /** Walk this path (null = hide), optionally moving a graph's marker with it. */

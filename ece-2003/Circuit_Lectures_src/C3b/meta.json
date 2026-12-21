@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C3b_Kirchhoffs_Voltage_Law",
  "week": 1,
- "version": "v3.4.0",
+ "version": "v3.4.1",
  "shell": "v04",
  "body": "body.html",
  "styles": [
@@ -13,8 +13,9 @@
  "modules": [
   "core/kcl_kit.js"
  ],
- "released": "v3.4.0 built 2026-12-17 to Doug's approved change page C3b_KVL_v3.4.0_approved_change_mockup.html; waits for Doug's OK before merging",
+ "released": "v3.4.1 built 2026-12-21 on Doug's OK of 21 Dec (\"Yes to both\": the two pre-existing fixes); waits for Doug's OK before merging",
  "changelog": [
+  "v3.4.1 — the two pre-existing faults flagged at v3.4.0, fixed on Doug's OK of 21 Dec 2026: the test charge's \"q\" is drawn in the page colour, so it reads on its accent disc in the dark view too (white on #73b2f5 was 2.23:1; shell 0.4.3); slide 1's v_d label moves up 6 px (y 180 → 174) so its subscript no longer crowds the + and − marks of branch d below it.",
   "v3.4.0 — the changes of Doug's approved change page C3b_KVL_v3.4.0_approved_change_mockup.html (17 Dec 2026, briefing 2026-12-17_ClaudeCode_briefing_ECE2003-C3b_v3.4.0.md): title \"Kirchhoff's Voltage Law (KVL)\"; the KCL lecture's player (shell 0.4.1: Restart, Voice on switch on by default, Freeze dots); the opening's source circles and boxes and slide 1's loop boxes are filled so the wires no longer show through them; \"C3a\" and \"C3b\" become \"the KCL lecture\" and \"this lecture\" in everything a student sees or hears; KVL is named as conservation of energy in the opening, on slide 1 and in the summary; slide 3's loop arrows move clear of the voltage labels and carry their loop numbers; element voltages in the narration are written v with a subscript (v_R2) and spoken \"v sub R two\" (shell 0.4.2); the title band, coloured slide tabs and the opening's coloured side-panel rows of the change page, with its darker light-view blue #1a64bd.",
   "v3.3.0 — rebuilt to match Doug's approved mockup C3b_KVL_v3.3.0_mockups.html (14 Dec 2026): one scrolling page with the opening (Ohm 1827, Kirchhoff 1845), five staged slides (why KVL holds with a test charge and potential graph; the C3a circuit's element voltages and loops; KVL around every loop and b − n + 1; negative voltages and node voltages; summary and exit ticket), the live lab (sliders, polarity flips, loop walks, trace your own loop) and four experiments. Green = potential rise, orange = drop, grey dots = current. Light view by default; the light/dark choice is kept for all ECE 2003 lectures (key ece2003-theme). The car circuit, dividers, bridge and R–L parts of v3.0.1 are gone, as in the mockup. Shell 0.4.0 (new, the mockup's page and player).",
   "v3.0.1 — Start screen layout and larger cue text and board on the user's request.",
