@@ -1,9 +1,16 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.8.10
-  Status: working build for review, before the gates (2026-12-20); published only on Doug's approval (v0.7.5 was the demo release of 18 Dec 2026)
+  Version: v0.8.11
+  Status: gate-fix build for the v0.8.10 gate findings (2026-12-21), before the gates rerun from Test; published only on Doug's
+    approval. v0.8.10 is the live demo release of 20 Dec 2026, not gated (Test NO-GO, 21 Dec 2026).
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Changelog: v0.8.11 — Doug, 21 Dec 2026 ("Go on v0.8.11, J10 keep"): fixes the v0.8.10 gate findings. A slot wider than
+    its pitch or one that reaches the shaft bore is refused before the solve; new red checks: tooth width at the slot bottom
+    (at least 2 mm, course choice) and commutator under the coil ends (D_comm <= D - 2 d_s); flux densities must be positive;
+    the slot drawing tapers with depth; drawings redraw on resize; What-moved bars show each decision's own quantities;
+    wording, labels, contrast and text-size fixes from Code Quality, PPR and Visual. Briefing: 2026-12-21_ClaudeCode_briefing_
+    ECE3033-DCShuntMotor_v0.8.11.md.
   Changelog: v0.8.10 — Doug, 20 Dec 2026 ("Draw the rest"): the to-scale step in the remaining decisions. 4 and 5: the
     winding circle with every coil (lap a ring, wave a star); 10: commutator end view with bars and brushes; 11: the top pole
     and its field coil cut from the section (red when it hits the frame or its neighbour); 13: side view along the shaft
@@ -137,15 +144,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.8.10">
-<title>DC Shunt Motor Design Simulation v0.8.10</title>
+<meta name="version" content="v0.8.11">
+<title>DC Shunt Motor Design Simulation v0.8.11</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.8.10</span>
+    <span class="badge">ECE 3033 · Guided · v0.8.11</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">

@@ -4,7 +4,7 @@ import pathlib, shutil
 from PIL import Image
 HERE = pathlib.Path(__file__).parent
 RAW, OUT = HERE / 'fig_raw', HERE / 'fig'
-CROPS = {'v_section': (0, 0, 1320, 1150), 'v_bh': (0, 0, 1335, 820), 'v_winding': (0, 160, 1320, 1066), 'v_flow': (0, 130, 1320, 715)}
+CROPS = {'v_section': (0, 0, 1320, 1045), 'v_bh': (0, 0, 1335, 685), 'v_winding': (0, 160, 1320, 930), 'v_flow': (0, 130, 1320, 625)}
 MACHINE = ['m_Parts', 'm_Fit', 'm_Field', 'm_Commutation', 'm_Shaft', 'm_Running']
 OUT.mkdir(exist_ok=True)
 for name in MACHINE:

@@ -1,8 +1,9 @@
 /* TOC (this file): PAGE — guided design, test bench, lessons and homework for a 3 to 25 hp, 240 V, 1750 rpm shunt motor.
  *  CONSTANTS · DOM HELPERS · BACKGROUND JOBS · FIGURES · DESIGN STATE AND SOLVE · DECISIONS · DECISION CARD ·
- *  RESULTS STRIP · CHECKS TABLE · VIEW: CROSS SECTION · VIEW: SLOT DETAIL · VIEW: WINDING · CHARTS ·
- *  VIEW: B–H CHART · TESTS: STATE AND RUN · VIEW: TEST BENCH · VIEW: POWER FLOW · VIEW: TESTS AND SCORE ·
- *  TEST CERTIFICATE · TUTORIAL · LESSON LAYER (what this changes, lessons, homework) · DATA PAGE · START
+ *  DECISION DRAWINGS · DECISION FEEDBACK · RESULTS STRIP · CHECKS TABLE · VIEW: CROSS SECTION · VIEW: SLOT DETAIL ·
+ *  VIEW: WINDING · CHARTS · VIEW: B–H CHART · TESTS: STATE AND RUN · VIEW: TEST BENCH · VIEW: POWER FLOW ·
+ *  VIEW: TESTS AND SCORE · TEST CERTIFICATE · DESIGN GUIDE · LESSON LAYER: WHAT THIS CHANGES · LESSON LAYER: LESSONS VIEW ·
+ *  LESSON LAYER: HOMEWORK · DATA PAGE · START
  * Uses the engine functions and constants (engine/*.js), which the build puts in the same scope.
  * Units: SI inside; mm with inches beside on screen; speed in rpm. Motor convention for currents.
  * Drawings are laid out in CSS pixels at the width they are shown, so text keeps its size at any zoom.
@@ -10,6 +11,7 @@
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const MATH_SPLIT_GROUP = 3;              // mathParts: each split group is text, the _ or ^ marker, the script
 const CATALOG_I_L = [{ who: 'GE', amps: 17.2 }, { who: 'Baldor', amps: 17.7 }]; // A, catalog 5 hp 240 V motors [Brief §Step 1]
 const RATING_HP_LIST = [1, 2, 3, 5, 7.5, 10, 15, 20, 25];                // hp sizes named in decision 1; RATINGS_HP (engine) are offered
 const RATING_V_LIST = [120, 240, 500];                                   // V, terminal voltages named in decision 1 (only 240 V offered)
@@ -36,6 +38,7 @@ const RHO_DISPLAY_SCALE = 1e8;         // ρ shown as ×10⁻⁸ Ω·m
 const PHI_TO_MWB = 1e3;                // Wb to mWb
 const D2L_SCALE = 1e3;                 // D²L shown as ×10⁻³ m³
 const DP_SHOWN = Object.freeze({        // display decimals, by quantity
+  m: 3,                                  // a length written in metres inside an equation
   rho: 3,            // ρ, ×10⁻⁸ Ω·m
   length_m: 3,       // lengths shown in metres (mean turn, coil, bearing bore)
   flux_mWb: 3,       // flux per pole, mWb
@@ -71,7 +74,7 @@ const COLOR = Object.freeze({          // named colours (light theme: dark text 
   teeth: PART_COLOR.armature, core: PART_COLOR.armature, pole: PART_COLOR.pole, frame: PART_COLOR.frame, shaft: PART_COLOR.shaft, gap: PART_COLOR.gap, toothRegion: PART_COLOR.armature,
   flowMain: '#7ea6d6', flowLoss: '#e6a24a', flowLossEdge: '#9a5b12', flowOut: '#3f7fc4', air: '#5d6d7e',
   red: '#c0392b', green: '#2e8b57', purple: '#8e44ad', amber: '#b06f00', teal: '#13808f', brown: '#7f5539',
-  castSteel: '#3d7a1f', castIron: '#6b3fa0'
+  castSteel: '#3d7a1f', castIron: '#6b3fa0', muted: '#4a5866', rule: '#d5dbe1', bar: '#2c5f8a'
 });
 const CURVE_STYLE = {
   M19_29ga: { color: COLOR.accent, dash: '', name: 'M-19, 29 ga (armature, poles)' },
@@ -88,7 +91,7 @@ const FIG = Object.freeze({                            // layout of drawings, px
   sectionMaxPx: 460, compactPx: 260, selStroke: 2.4, stroke: 0.8, thinStroke: 0.5, hotStroke: 2.4, hotDash: '6 4', hotRing: 4,
   slotMaxH: 330, slotMarginMm: 6, slotSpanPitches: 1.6, slotRowsGap: 1e-9, conductorFill: 0.98, dimGap: 8, dimTick: 4,
   windMaxPx: 380, windMargin: 30, windTick: 7, windNumEvery: 10, windNumGap: 16, windCurW: 2.4, windW: 0.8, windOpacity: 0.8, windDot: 3.5,
-  coilOpacity: 0.85, charW: 0.58
+  charW: 0.58
 });
 const CHART = Object.freeze({                          // line charts, px
   H: 280, Hsmall: 250, L: 66, T: 14, R: 18, B: 50, xTicks: 6, yTicks: 5, tickDrop: 18, tickGap: 6, yTitleX: 16, xTitleUp: 10,
@@ -97,9 +100,9 @@ const CHART = Object.freeze({                          // line charts, px
 });
 const BH = Object.freeze({                             // B–H chart
   logH: [10, 1e6], linHMin: 20000, bMax: 2.3, bStep: 0.4, linSteps: 4, linHead: 1.25, H: 340, ptR: 5.5, ptRSel: 7, ptStroke: 2.2,
-  labelMinGap: 16, curveW: 1.8, airW: 1.6
+  curveW: 1.8, airW: 1.6
 });
-const FLOW = Object.freeze({ H: 330, top: 44, thick: 150, inputW: 60, minCol: 24, arrow: 24, drop: 40, outLabelGap: 18, tinyW: 0.0001 });
+const FLOW = Object.freeze({ top: 44, thick: 150, inputW: 60, minCol: 24, arrow: 24, drop: 40, tinyW: 0.0001 });
 const BENCH_RANGES = {                                 // %, V, Ω
   load: [0, 150, 5],
   vt: [VOLTAGE_TEST_FACTORS[0] * REFERENCE_DESIGN.V_T, VOLTAGE_TEST_FACTORS[1] * REFERENCE_DESIGN.V_T, 2], // V_T ±10 %
@@ -119,7 +122,7 @@ const TORQUE_MOVED_MIN_FRAC = 0.01;     // the "What moved" line names the torqu
 const GUIDE_L_STEP = 1.25;             // design guide: core length × 1.25 for the "longer rotor" row
 const GUIDE_D_STEP = 1.10;             // design guide: diameter × 1.10 for the "larger diameter" row
 
-const DECISIONS = [  // in the order the student takes them (v0.8.3: lap or wave and plex before slots and layers; numbers match DEC)
+const DECISIONS = [  // in the order the student takes them (lap or wave and plex before slots and layers; numbers match DEC)
   { no: 1, title: 'Motor size and terminal voltage', trade: 'Sets every later target', live: 'Rated torque and estimated current' },
   { no: 2, title: 'Poles and air gap', trade: 'Small gap saves field copper but is harder to build', live: 'Field ampere-turns' },
   { no: 3, title: 'Rotor diameter and length', trade: 'Wide and short, or narrow and long', live: 'D²L, surface speed, electric loading ac' },
@@ -174,7 +177,7 @@ function setAttrs(e, attrs) {
 function mathParts(str) {
   const bits = String(str).replace(/_([A-Za-z]\w*)/g, '_{$1}').split(/([_^])\{([^}]*)\}/);
   const out = [];
-  for (let i = 0; i < bits.length; i += 3) {
+  for (let i = 0; i < bits.length; i += MATH_SPLIT_GROUP) {           // split() returns [text, marker, script] groups
     if (bits[i]) out.push({ text: bits[i], kind: '' });
     if (i + 2 < bits.length && bits[i + 2]) out.push({ text: bits[i + 2], kind: bits[i + 1] === '_' ? 'sub' : 'sup' });
   }
@@ -238,7 +241,7 @@ function flagText(f) {
 /** Run a generator in short slices so the page stays responsive; onDone(value, error). Returns a handle with cancel(). */
 function startJob(gen, onDone) {
   const job = { cancelled: false, cancel() { this.cancelled = true; } };
-  const slice = () => {
+  const slice = () => {                 // one slice: step the generator until the time budget is spent
     if (job.cancelled) return;
     const t0 = performance.now();
     let r;
@@ -299,6 +302,7 @@ function leaderLabels(g, items, x, yTop, yBottom) {
 // ── END FIGURES ──────────────────────────────────────────────────────────────────────────────────
 
 // ── DESIGN STATE AND SOLVE ───────────────────────────────────────────────────────────────────────
+let shownPic = null;                 // the decision drawing on screen ({draw, width, drawnW}), redrawn on resize
 const state = {
   committed: Object.assign({}, REFERENCE_CHOICE),  // the design as locked so far
   trial: Object.assign({}, REFERENCE_CHOICE),      // the current decision's trial
@@ -326,7 +330,7 @@ function evaluate(ch) {
   return r;
 }
 
-/** Checks a decision is judged on: its own and those of earlier decisions (v0.8.3, Doug 20 Dec 2026: an early decision is not judged on later ones). */
+/** Checks a decision is judged on: its own and those of earlier decisions (Doug 20 Dec 2026: an early decision is not judged on later ones). */
 function judgedChecks(r, no) { return r.chk.checks.filter(c => c.decision <= no); }
 
 /** Status of the design as decision no sees it: the worst of its own checks and those of earlier decisions. */
@@ -342,7 +346,7 @@ function worstStatus(checks) {
   return 'ok';
 }
 
-/** The design on screen: the trial (equal to the locked design until a choice changes); a change shows at once (v0.8.0). */
+/** The design on screen: the trial (equal to the locked design until a choice changes); a change shows at once. */
 function shown() { return evaluate(state.trial); }
 
 /** The rating on screen, hp (the trial's; it differs from the locked design's only while decision 1 is being changed). */
@@ -452,7 +456,7 @@ function awgWords(g, dp) {
 /** Slot pitch λ_s = πD/S of the trial design, mm. */
 function slotPitchMm(t) { return Math.PI * t.D_mm / t.S; }
 
-/** Live slot proportions under the decision-6 choices (v0.8.5, Doug 20 Dec 2026: the checks give a ratio but the decision did not);
+/** Live slot proportions under the decision-6 choices (Doug 20 Dec 2026: the checks give a ratio but the decision did not);
  *  amber, in words, when a ratio is outside the usual range. Same limits and ratios as the checks (engine/08_checks.js). */
 function slotRatioLine(t) {
   const lam = slotPitchMm(t), swr = t.w_s_mm / lam, sdr = t.d_s_mm / t.w_s_mm;
@@ -462,7 +466,7 @@ function slotRatioLine(t) {
     'Slot depth / slot width = ' + fx(sdr, DP.ratio) + ' (about ' + LIMITS.slotDepthToWidthUsual + ', ' + fx(LIMITS.slotDepthToWidthMax, 1) + ' at most' + (sdOk ? '' : ': deeper than usual') + '). Source: Still 1921, Arts. 25–27.'));
 }
 
-/** Live electric loading under the decision-3 choices (v0.8.6, Doug 20 Dec 2026: "Move ac to decision 3"); amber, in words, outside the usual range.
+/** Live electric loading under the decision-3 choices (Doug 20 Dec 2026: "Move ac to decision 3"); amber, in words, outside the usual range.
  *  ac = (I_A/a) Z / (πD), A/m, at the full-load point of the design on screen (later decisions at their current values). */
 function acLine() {
   const r = shown();
@@ -522,7 +526,7 @@ function controlsFor(no) {
       rangeSelect('ty', 'Frame thickness t_y', R.t_y_mm, t.t_y_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ t_y_mm: v })),
       radios('steel', 'Frame material', FRAME_STEELS.map(k => ({ value: k, label: BH_CURVES[k].label + (k === REFERENCE_DESIGN.frameSteel ? ' (reference)' : '') })), t.frameSteel, v => setTrial({ frameSteel: v })),
       el('p', { class: 'note' }, 'Overview level: the frame flux density is judged against the usual range (amber outside it). There is no minimum wall-thickness check yet (data gap). ' +
-        'The frame mass uses ' + fx(DENSITY_FRAME_SHAFT, 0) + ' kg/m³ and one price for all three materials; cast iron is lighter and cheaper (data pending). The frame is L + ' + mmIn(FRAME_END_ALLOW_M * k, 0) + ' long. Range is a placeholder.')];
+        'The frame mass uses ' + fx(DENSITY_FRAME_SHAFT, 0) + ' kg/m³ and one price for all three materials; the density and price of cast iron and cast steel are not in the data yet. The frame is L + ' + mmIn(FRAME_END_ALLOW_M * k, 0) + ' long. Range is a placeholder.')];
     case DEC.SHAFT: return [
       rangeSelect('dsh', 'Shaft Ø between the bearings', R.d_shaft_mm, t.d_shaft_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ d_shaft_mm: v })),
       rangeSelect('db', 'Bearing bore (journal)', R.d_b_mm, t.d_b_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ d_b_mm: v })),
@@ -564,11 +568,11 @@ function explainFor(no, r) {
         m ? eq('F_{gap} = B_{g} k_{c} g / μ_{0} = ' + fx(m.B_g, DP.T) + ' T × ' + fx(r.gm.k_c, DP.ratio) + ' × ' + mmIn(d.g, DP_SHOWN.mmHundredth, DP.in) + ' / μ_{0} = ' + fx(m.F_gap, 0) + ' A-t of ' + fx(op.NI, 0) + ' A-t per pole') : eq('F_{gap}: this design does not run at ' + hpNow() + ' hp'),
         op ? eq('f = P n / ' + RPM_TO_HZ_PER_POLE_PAIR + ' = ' + d.P + ' × ' + fx(op.n, 0) + ' / ' + RPM_TO_HZ_PER_POLE_PAIR + ' = ' + fx(armatureFrequency(d, op.n), DP.Hz) + ' Hz') : null, eq(nLine)];
     }
-    case DEC.ROTOR: return [el('p', null, 'D²L sets how much torque the rotor can make at a given loading: a longer core or a larger diameter gives more flux per pole, so more torque per ampere. At a fixed rating the extra flux shows as a lower speed. A wide, short rotor runs faster at its surface; a narrow, long one is lighter on the commutator but longer in the frame.'),
-      eq('D²L = ' + fx(d.D, 3) + '² × ' + fx(d.L, 3) + ' = ' + fx(d.D * d.D * d.L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³'),
+    case DEC.ROTOR: return [el('p', null, 'D²L sets how much torque the rotor can make at a given loading: a longer core or a larger diameter gives more flux per pole, so more torque per ampere. At a fixed rating the extra flux shows as a lower speed. A wide, short rotor runs faster at its surface; a narrow, long one needs a longer frame.'),
+      eq('D²L = ' + fx(d.D, DP_SHOWN.m) + '² × ' + fx(d.L, DP_SHOWN.m) + ' = ' + fx(d.D * d.D * d.L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³'),
       eq('T = P_{a} / ω = (π/2) B_{av} (ac) D² L   (torque goes with D² L at the same loadings)'),
       op ? eq('k_{T} = P Z Φ / (2π a) = ' + d.P + ' × ' + w.Z + ' × ' + fx(op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb) + ' mWb / (2π × ' + w.a + ') = ' + fx(torquePerAmp(op), DP_SHOWN.kT) + ' N·m/A') : null,
-      op ? eq('Surface speed v = π D n / ' + SECONDS_PER_MINUTE + ' = π × ' + fx(d.D, 3) + ' m × ' + fx(op.n, 0) + ' rpm / ' + SECONDS_PER_MINUTE + ' = ' + fx(op.v_rotor, DP.speed_mps) + ' m/s (' + fx(OVERSPEED_FACTOR * op.v_rotor, DP.speed_mps) + ' m/s at the overspeed test)') : null,
+      op ? eq('Surface speed v = π D n / ' + SECONDS_PER_MINUTE + ' = π × ' + fx(d.D, DP_SHOWN.m) + ' m × ' + fx(op.n, 0) + ' rpm / ' + SECONDS_PER_MINUTE + ' = ' + fx(op.v_rotor, DP.speed_mps) + ' m/s (' + fx(OVERSPEED_FACTOR * op.v_rotor, DP.speed_mps) + ' m/s at the overspeed test)') : null,
       eq('Frame length = L + ' + mmIn(d.L_fr - d.L, 0) + ' = ' + mmIn(d.L_fr, 0)), eq(nLine)];
     case DEC.SLOTS: return [el('p', null, 'More slots give more, thinner teeth; a wider or deeper slot holds more copper but leaves less iron for the flux.'),
       eq('Slot pitch λ_{s} = π D / S = ' + mmIn(r.gm.lambda_s, DP_SHOWN.mmHundredth, DP.in)),
@@ -602,7 +606,7 @@ function explainFor(no, r) {
       const v = commutatorSpeed(d, op.n), Jb = BRUSH_POLARITIES * op.I_A / (d.brushArms * d.t_brush * d.w_brush);
       return base.concat(
         eq('T_{comm} = t_{brush} / v_{comm} = ' + fx(d.t_brush * M_TO_MM, DP.mm) + ' mm / ' + fx(v, DP_SHOWN.commSpeed) + ' m/s = ' + fx(d.t_brush / v * MS_PER_S, DP_SHOWN.ms) + ' ms; e_{r} = ' + fx(op.e_r, DP.V) + ' V (about ' + fx(LIMITS.e_r_max, 1) + ' V at most)'),
-        eq('v_{comm} = π D_{comm} n / 60 = π × ' + fx(d.D_comm, 3) + ' m × ' + fx(op.n, 0) + ' rpm / 60 = ' + fx(v, DP_SHOWN.commSpeed) + ' m/s (shown, not graded)'),
+        eq('v_{comm} = π D_{comm} n / 60 = π × ' + fx(d.D_comm, DP_SHOWN.m) + ' m × ' + fx(op.n, 0) + ' rpm / 60 = ' + fx(v, DP_SHOWN.commSpeed) + ' m/s (shown, not graded)'),
         eq('J_{brush} = 2 I_{A} / (arms × t_{brush} w_{brush}) = 2 × ' + fx(op.I_A, 1) + ' A / (' + d.brushArms + ' × ' + fx(d.t_brush * d.w_brush * M2_TO_CM2, 2) + ' cm²) = ' + fx(Jb / M2_TO_CM2, 1) + ' A/cm² (shown, not graded)'),
         eq('P_{brush friction} = ' + fx(op.losses.P_brushFric, 1) + ' W; P_{contact} = V_{BD} I_{A} = ' + fx(d.V_BD, 1) + ' V × ' + fx(op.I_A, 1) + ' A = ' + fx(d.V_BD * op.I_A, 0) + ' W'));
     }
@@ -621,9 +625,9 @@ function explainFor(no, r) {
       if (!op) return [el('p', null, 'This design does not run at ' + hpNow() + ' hp, so the shaft loads are not worked out.')];
       const s = shaftValues(d, op), lay = shaftLayout(d);
       return [el('p', null, 'A thicker shaft bends less and raises the critical speed; a longer span lets the shaft sag more under the rotor; a longer belt overhang raises the bending moment at the drive-end bearing. The bearing bore sets the bearing friction loss.'),
-        eq('δ = W ℓ³ / (48 E I) = ' + fx(s.W, 0) + ' N × (' + fx(d.bearingSpan, 3) + ' m)³ / (48 × 200 GPa × π d⁴/64) = ' + fx(s.delta * UM_PER_M, 1) + ' µm (limit ' + fx(s.deltaLimit * UM_PER_M, 0) + ' µm, shown)'),
+        eq('δ = W ℓ³ / (48 E I) = ' + fx(s.W, 0) + ' N × (' + fx(d.bearingSpan, DP_SHOWN.m) + ' m)³ / (48 × 200 GPa × π d⁴/64) = ' + fx(s.delta * UM_PER_M, 1) + ' µm (limit ' + fx(s.deltaLimit * UM_PER_M, 0) + ' µm, shown)'),
         eq('n_{crit} = (60/2π) √(g/δ) = ' + fx(s.nCrit, 0) + ' rpm (at least ' + fx(s.nCritRequired, 0) + ' rpm, shown)'),
-        eq('M = 1.5 F_{belt} a = 1.5 × ' + fx(d.F_belt, 0) + ' N × ' + fx(d.beltOverhang, 3) + ' m = ' + fx(s.M, 1) + ' N·m; shaft needed ' + mmIn(s.d_req, 1) + ' (journal ' + mmIn(d.d_b, 0) + ', shown)'),
+        eq('M = 1.5 F_{belt} a = 1.5 × ' + fx(d.F_belt, 0) + ' N × ' + fx(d.beltOverhang, DP_SHOWN.m) + ' m = ' + fx(s.M, 1) + ' N·m; shaft needed ' + mmIn(s.d_req, 1) + ' (journal ' + mmIn(d.d_b, 0) + ', shown)'),
         eq('P_{bearing} = ½ μ_{b} F_{b} d_{b} ω = ' + fx(op.losses.P_bearing, 2) + ' W'),
         eq('Span needed to clear the commutator = 2 × (L/2 + end winding + gap + L_{comm} + half a bearing) = ' + mmIn(lay.spanNeeded, 0) + ' (positions assumed)')];
     }
@@ -663,19 +667,21 @@ function renderPath() {
 /** Word for a status. */
 function statusWord(s) { return { ok: 'OK', warn: 'warning', fail: 'blocks', none: 'no checks' }[s]; }
 
-/** The current decision: choose, see what moved, explain, lock or revise (v0.8.0: no prediction step; a change shows at once). */
+/** The current decision: choose, see what moved, explain, lock or revise (no prediction step; a change shows at once). */
 function renderDecision() {
   const box = document.getElementById('decision');
   box.setAttribute('tabindex', '-1');
   const x = decision(state.current);
   const head = [el('h2', null, mt('Decision ' + x.no + ': ' + x.title)), el('p', { class: 'trade' }, mt('Trade-off: ' + x.trade + '.'))];
+  shownPic = null;
   if (x.no === DEC.RATING) { fill(box, head, decisionOne(), whatChanges(x.no)); return; }
   const before = evaluate(state.committed);
   const after = evaluate(state.trial);
   const ctrls = [controlsFor(x.no)].flat(Infinity).filter(Boolean);
-  const isNote = n => n.classList && n.classList.contains('note');   // v0.8.7: the notes under the choices are folded (less text by default)
+  const isNote = n => n.classList && n.classList.contains('note');   // the notes under the choices are folded (less text by default)
   const notes = ctrls.filter(isNote);
   const pic = decisionDrawing(x.no, before, after);
+  shownPic = pic;
   fill(box, head,
     el('div', { class: 'step' }, el('h3', null, '1 · Choose'), ctrls.filter(n => !isNote(n)),
       notes.length ? el('details', { class: 'fold notes' }, el('summary', null, 'Why: notes on these choices'), notes) : null),
@@ -687,16 +693,17 @@ function renderDecision() {
   if (pic) pic.draw();
 }
 
-/* ═══ DECISION DRAWINGS ═══ */
-// v0.8.9 (Doug, 20 Dec 2026: "Start the drawings in each decision"): a to-scale drawing under the choices of decisions 2, 3, 6 to 9 and 12,
-// the locked design (grey) beside or under the trial ("your change"), both at one scale so a change in size is seen as one.
+// ── END DECISION CARD ────────────────────────────────────────────────────────────────────────────
+
+// ── DECISION DRAWINGS ────────────────────────────────────────────────────────────────────────────
+// A drawing under the choices of decisions 2 to 14: the locked design (grey) beside or under the trial ("your change"),
+// both at one scale so a change in size is seen as one. Every drawing is to scale except the winding diagram (schematic).
 // Contents: decisionDrawing → rotorSide (3), slotPair (6–9), sectionPair (2, 12), windPair (4, 5), commPair (10), polePair (11),
 // shaftRows (13), boltPair (14); pairCols lays out the locked design and the trial.
 const DEC_DRAW = Object.freeze({
   rotorMaxH: 150,          // px, tallest rotor drawn in the side view
   slotMaxH: 190,           // px, deepest slot drawn
   colGap: 12,              // px between the two drawings of a pair
-  titleH: 18,              // px for the "Locked" / "Your change" title above each drawing
   lineH: 16,               // px per line of text under a drawing
   shaftExt: 0.18,          // shaft drawn this share of L past each end of the core, side view
   shaftDia: 0.22,          // shaft drawn at this share of D, side view (schematic; the shaft is sized in decision 13)
@@ -709,6 +716,10 @@ const DEC_DRAW = Object.freeze({
   shaftRowH: 120,          // px, tallest row of the shaft side view
   bearingOD: 2.2,          // bearing outside Ø drawn as this many journal Ø (schematic: not in the data)
   arrowPx: 26,             // px, belt-pull arrow
+  arrowHalf: 4,            // px, half-width of an arrowhead
+  arrowLen: 7,             // px, length of an arrowhead
+  dimRoom: 1.5,            // dimension gaps kept free beside the D label, side view
+  brushAngle: 0.5,         // brush p drawn at (p + this)/P of a turn: the brushes evenly spaced, one per pole (end view, poles not drawn)
   boltMaxH: 150            // px, longest pole drawn in the bolt plan view
 });
 const BOLT_NOMINAL_MM = size => Number(size.slice(1));   // ISO metric coarse: M10 → 10 mm nominal diameter
@@ -724,7 +735,7 @@ function decisionDrawing(no, before, after) {
     caption = 'Side view of the armature core, to scale: diameter D up, core length L across. Grey dashed: locked; blue: your change. The shaft is schematic (sized in decision ' + DEC.SHAFT + ').';
   } else if (DRAW_SLOT.includes(no)) {
     build = w => slotPair(before, after, w);
-    caption = 'One slot pitch at the rotor surface, drawn flat, to scale, with the bare round conductors packed from the slot bottom (dark: bottom layer, light: top layer). Insulation, liner and wedge not drawn (data gap). Conductors drawn above the slot opening do not fit.';
+    caption = 'One slot pitch, to scale, unrolled at each depth: the pitch narrows toward the shaft, so the teeth taper and are narrowest at the slot bottom (marked; red when under ' + mmIn(LIMITS.toothRootMin_m, 0) + '). Bare round conductors packed from the slot bottom (dark: bottom layer, light: top layer). Insulation, liner and wedge not drawn (data gap). Conductors drawn above the slot opening do not fit.';
   } else if (DRAW_SECTION.includes(no)) {
     build = w => sectionPair(before, after, w);
     caption = 'Transverse section, to scale, both at one scale. The air gap is marked wider than it is so it can be seen.';
@@ -747,14 +758,31 @@ function decisionDrawing(no, before, after) {
   }
   if (!build) return null;
   const hold = el('div', { class: 'fighold decdraw' });
-  const node = el('div', { class: 'step' }, el('h3', null, trialChanged() ? 'To scale: locked and your change' : 'To scale: your design'), hold, el('p', { class: 'caption' }, caption));
-  const draw = () => {
+  const kind = DRAW_WIND.includes(no) ? 'Schematic, not to angle' : 'To scale';               // the winding diagram is topological
+  const node = el('div', { class: 'step' }, el('h3', null, kind + (trialChanged() ? ': locked and your change' : ': your design')), hold, el('p', { class: 'caption' }, caption));
+  const pic = { node, drawnW: 0, width: () => Math.max(hold.clientWidth || FIG.minW, FIG.minW) };
+  /** Draw (or redraw) the pair at the holder's present width; a design that cannot be drawn is said in words. */
+  pic.draw = () => {
     let fig;
-    try { fig = build(Math.max(hold.clientWidth || FIG.minW, FIG.minW)); }
+    pic.drawnW = pic.width();
+    try { fig = build(pic.drawnW); }
     catch (e) { fig = statusBox('fail', 'This design cannot be drawn: ' + e.message); }   // never a blank space: say why
     fill(hold, fig);
   };
-  return { node, draw };
+  return pic;
+}
+
+/** A dimension line from (x1, y1) to (x2, y2) with a short tick across each end, so its extent reads without arrowheads. */
+function dimLineSvg(x1, y1, x2, y2, color) {
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / len * FIG.dimTick, ny = (x2 - x1) / len * FIG.dimTick;
+  const tickAt = (x, y) => sv('line', { x1: x - nx, y1: y - ny, x2: x + nx, y2: y + ny, stroke: color, 'stroke-width': FIG.selStroke });
+  return sv('g', null, sv('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': FIG.selStroke }), tickAt(x1, y1), tickAt(x2, y2));
+}
+
+/** A downward arrowhead with its tip at (x, yTip). */
+function arrowHeadSvg(x, yTip, color) {
+  const h = DEC_DRAW.arrowHalf, l = DEC_DRAW.arrowLen;
+  return sv('path', { d: 'M' + (x - h) + ' ' + (yTip - l) + ' L' + x + ' ' + yTip + ' L' + (x + h) + ' ' + (yTip - l) + ' Z', fill: color });
 }
 
 /** Side view of the armature core of the locked design (dashed) and the trial (filled), one scale, with D and L marked; the numbers below in HTML. */
@@ -762,7 +790,7 @@ function rotorSide(before, after, wpx) {
   const k = M_TO_MM, a = after.d, b = before.d, both = trialChanged();
   const maxL = Math.max(a.L, b.L) * k * (1 + 2 * DEC_DRAW.shaftExt), maxD = Math.max(a.D, b.D) * k;
   const labelW = labelColFor(['D ' + fx(a.D * k, 0) + ' mm']);
-  const s = Math.min((wpx - 2 * FIG.pad - FIG.dimGap * 1.5 - labelW) / maxL, DEC_DRAW.rotorMaxH / maxD);    // px per mm
+  const s = Math.min((wpx - 2 * FIG.pad - FIG.dimGap * DEC_DRAW.dimRoom - labelW) / maxL, DEC_DRAW.rotorMaxH / maxD);    // px per mm
   const x0 = FIG.pad + Math.max(a.L, b.L) * k * DEC_DRAW.shaftExt * s;                        // left end of the cores, px
   const cy = FIG.pad + maxD / 2 * s;                                                          // shaft axis, px
   const yb = cy + maxD / 2 * s + FIG.dimGap;                                                  // L dimension line, px
@@ -774,9 +802,9 @@ function rotorSide(before, after, wpx) {
   if (both) svg.append(core(b, { fill: 'none', stroke: COLOR.prev, 'stroke-width': FIG.selStroke, 'stroke-dasharray': DEC_DRAW.dash }));
   svg.append(sv('line', { x1: FIG.pad, y1: cy, x2: FIG.pad + shL, y2: cy, stroke: COLOR.outline, 'stroke-width': FIG.thinStroke, 'stroke-dasharray': DEC_DRAW.centreDash }));   // centre line
   const xr = FIG.pad + shL + FIG.dimGap;                                                      // D dimension, right of the shaft end
-  svg.append(sv('line', { x1: xr, y1: cy - a.D / 2 * k * s, x2: xr, y2: cy + a.D / 2 * k * s, stroke: COLOR.accent, 'stroke-width': FIG.selStroke }));
+  svg.append(dimLineSvg(xr, cy - a.D / 2 * k * s, xr, cy + a.D / 2 * k * s, COLOR.accent));
   svg.append(sv('text', { x: xr + FIG.dimGap / 2, y: cy + FONT.label * TEXT_MID, 'font-size': FONT.label, fill: COLOR.accent }, 'D ' + fx(a.D * k, 0) + ' mm'));
-  svg.append(sv('line', { x1: x0, y1: yb, x2: x0 + a.L * k * s, y2: yb, stroke: COLOR.accent, 'stroke-width': FIG.selStroke }));
+  svg.append(dimLineSvg(x0, yb, x0 + a.L * k * s, yb, COLOR.accent));
   svg.append(sv('text', { x: x0 + a.L * k * s + FIG.dimGap / 2, y: yb + FONT.label * TEXT_MID, 'font-size': FONT.label, fill: COLOR.accent }, 'L ' + fx(a.L * k, 0) + ' mm'));
   const d2l = d => fx(d.D * d.D * d.L * D2L_SCALE, DP_SHOWN.D2L) + '×10⁻³ m³';
   return [svg, el('ul', { class: 'drawnums' },
@@ -797,17 +825,25 @@ function slotPacking(r) {
 /** Height in mm a flat slot drawing of r needs: the slot (or the conductor stack, if taller) and the core margin. */
 function flatSlotHeightMm(r) { const p = slotPacking(r); return Math.max(p.rows * p.dw, r.d.d_s * M_TO_MM) + FIG.slotMarginMm; }
 
-/** One slot pitch of design r drawn flat at s px/mm in an svg hPx tall (bottoms aligned): teeth either side, the slot, its bare conductors. */
+/** Width in mm of one slot pitch of design d at depth y mm below the rotor surface: π(D − 2y)/S (the pitch narrows toward the shaft). */
+function pitchAtMm(d, y) { return Math.PI * (d.D * M_TO_MM - 2 * y) / d.S; }
+
+/** One slot pitch of design r at s px/mm in an svg hPx tall (bottoms aligned), unrolled at each depth so the teeth taper
+ *  as they do in the rotor: half a tooth either side, the parallel-sided slot, its bare conductors. */
 function flatSlotSvg(r, s, wPx, hPx, title) {
   const d = r.d, k = M_TO_MM, p = slotPacking(r);
-  const ws = d.w_s * k, ds = d.d_s * k, lam = r.gm.lambda_s * k, perLayer = d.u * d.T_c;
-  const top = hPx - FIG.pad - (ds + FIG.slotMarginMm) * s, ox = (wPx - lam * s) / 2;      // px of the slot pitch's top-left (the rotor surface)
-  const svg = pxSvg(wPx, hPx, title + ': one slot to scale, ' + fx(p.perSlot, 0) + ' bare conductors in a slot ' + fx(ws, 1) + ' by ' + fx(ds, 1) + ' mm');
+  const ws = d.w_s * k, ds = d.d_s * k, lam = r.gm.lambda_s * k, perLayer = d.u * d.T_c, yEnd = ds + FIG.slotMarginMm;
+  const top = hPx - FIG.pad - yEnd * s, ox = (wPx - lam * s) / 2;                          // px of the slot pitch's top-left (the rotor surface)
+  const svg = pxSvg(wPx, hPx, title + ': one slot to scale, ' + fx(p.perSlot, 0) + ' bare conductors in a slot ' + fx(ws, 1) + ' by ' + fx(ds, 1) + ' mm; tooth ' + fx(r.gm.w_root * k, 1) + ' mm wide at the slot bottom');
   const g = sv('g', { transform: 'translate(' + ox + ' ' + top + ') scale(' + s + ')' });
   const nss = { 'vector-effect': 'non-scaling-stroke' };
-  const xs = (lam - ws) / 2;
-  g.append(sv('rect', Object.assign({ x: 0, y: 0, width: lam, height: ds + FIG.slotMarginMm, fill: COLOR.toothRegion, stroke: COLOR.outline, 'stroke-width': FIG.stroke }, nss)));
+  const xs = (lam - ws) / 2, cut = y => (lam - pitchAtMm(d, y)) / 2;                       // mm in from each side of the pitch at depth y
+  const pts = [[0, 0], [lam, 0], [lam - cut(yEnd), yEnd], [cut(yEnd), yEnd]].map(q => q.join(',')).join(' ');
+  g.append(sv('polygon', Object.assign({ points: pts, fill: COLOR.toothRegion, stroke: COLOR.outline, 'stroke-width': FIG.stroke }, nss)));
   g.append(sv('rect', Object.assign({ x: xs, y: 0, width: ws, height: ds, fill: COLOR.white, stroke: COLOR.outline, 'stroke-width': FIG.stroke }, nss)));
+  const rootBad = r.gm.w_root < LIMITS.toothRootMin_m;
+  for (const [x1, x2] of [[cut(ds), xs], [xs + ws, lam - cut(ds)]])                          // tooth width at the slot bottom, both half-teeth
+    g.append(sv('line', Object.assign({ x1, y1: ds, x2, y2: ds, stroke: rootBad ? COLOR.fail : COLOR.outline, 'stroke-width': rootBad ? FIG.selStroke : FIG.thinStroke }, nss)));
   for (let i = 0; i < p.perSlot; i++) {
     const row = Math.floor(i / p.cols), c = i % p.cols, outside = (row + 1) * p.dw > ds + FIG.slotRowsGap;
     g.append(sv('circle', Object.assign({ cx: xs + p.dw / 2 + c * p.dw, cy: ds - p.dw / 2 - row * p.dw, r: p.dw / 2 * FIG.conductorFill,
@@ -819,42 +855,40 @@ function flatSlotSvg(r, s, wPx, hPx, title) {
 
 /** The locked slot and the trial slot side by side at one scale, with the numbers under each (HTML, so they wrap). */
 function slotPair(before, after, wpx) {
-  const both = trialChanged(), list = both ? [[before, 'Locked', 'prev'], [after, 'Your change', 'now']] : [[after, 'Your design', 'now']];
-  const colW = Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  const list = pairList(before, after), colW = pairColW(list, wpx);
   const maxW = Math.max(...list.map(([r]) => r.gm.lambda_s * M_TO_MM)), maxH = Math.max(...list.map(([r]) => flatSlotHeightMm(r)));
   const s = Math.min((colW - 2 * FIG.pad) / maxW, DEC_DRAW.slotMaxH / maxH);              // px per mm, shared
   const hPx = Math.ceil(maxH * s + 2 * FIG.pad);
-  return el('div', { class: 'drawpair' }, list.map(([r, title, cls]) => {
-    const p = slotPacking(r), fillV = slotFill(r.d, r.w), over = p.rows * p.dw > r.d.d_s * M_TO_MM + FIG.slotRowsGap, bad = fillV > LIMITS.slotFillMax || over;
-    return el('figure', { class: 'drawcol' }, el('figcaption', null, el('b', { class: cls }, title)), flatSlotSvg(r, s, colW, hPx, title),
-      el('ul', { class: 'drawnums' },
-        el('li', null, mt('S ' + r.d.S + ', slot ' + fx(r.d.w_s * M_TO_MM, 1) + ' × ' + fx(r.d.d_s * M_TO_MM, 1) + ' mm')),
-        el('li', null, fx(p.perSlot, 0) + ' conductors per slot'),
-        el('li', null, mt('= ' + r.d.N_layer + ' layer' + (r.d.N_layer > 1 ? 's' : '') + ' × u ' + r.d.u + ' × T_{c} ' + r.d.T_c)),
-        el('li', null, mt('AWG ' + r.ch.armAWG + ', bare Ø ' + fx(p.dw, DP_SHOWN.wire_mm) + ' mm')),
-        el('li', { class: bad ? 'bad' : null }, 'Fill ' + fx(fillV, DP.ratio) + ' (limit ' + fx(LIMITS.slotFillMax, DP.ratio) + ')' + (over ? ': does not fit even as bare copper' : fillV > LIMITS.slotFillMax ? ': too full' : ''))));
-  }));
+  return pairCols(list, wpx, (r, w, title) => flatSlotSvg(r, s, w, hPx, title), r => {
+    const p = slotPacking(r), fillV = slotFill(r.d, r.w), over = p.rows * p.dw > r.d.d_s * M_TO_MM + FIG.slotRowsGap;
+    const tooth = x => fx(x * M_TO_MM, DP.mm) + ' mm';
+    return [['S ' + r.d.S + ', slot ' + fx(r.d.w_s * M_TO_MM, 1) + ' × ' + fx(r.d.d_s * M_TO_MM, 1) + ' mm', false],
+      ['Tooth ' + tooth(r.gm.lambda_s - r.d.w_s) + ' at the surface, w_{t} ' + tooth(r.gm.w_t) + ' two thirds down', !(r.gm.w_t > 0)],
+      ['Tooth at the slot bottom ' + tooth(r.gm.w_root) + ' (at least ' + tooth(LIMITS.toothRootMin_m) + ')', r.gm.w_root < LIMITS.toothRootMin_m],
+      [fx(p.perSlot, 0) + ' conductors per slot = ' + r.d.N_layer + ' layer' + (r.d.N_layer > 1 ? 's' : '') + ' × u ' + r.d.u + ' × T_{c} ' + r.d.T_c, false],
+      ['AWG ' + r.ch.armAWG + ', bare Ø ' + fx(p.dw, DP_SHOWN.wire_mm) + ' mm', false],
+      ['Fill ' + fx(fillV, DP.ratio) + ' (limit ' + fx(LIMITS.slotFillMax, DP.ratio) + ')' + (over ? ': does not fit even as bare copper' : fillV > LIMITS.slotFillMax ? ': too full' : ''), fillV > LIMITS.slotFillMax || over]];
+  });
 }
 
 /** Compact transverse sections of the locked design and the trial at one scale (the larger frame fills its column). */
 function sectionPair(before, after, wpx) {
-  const both = trialChanged(), list = both ? [[before, 'Locked', 'prev'], [after, 'Your change', 'now']] : [[after, 'Your design', 'now']];
-  const colW = Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
-  const maxDo = Math.max(...list.map(([r]) => r.gm.D_o));
-  return el('div', { class: 'drawpair' }, list.map(([r, title, cls]) => el('figure', { class: 'drawcol' }, el('figcaption', null, el('b', { class: cls }, title)),
-    sectionSvg(r, colW, { compact: true, px: Math.max(1, (colW - 2 * FIG.pad) * r.gm.D_o / maxDo) }),
-    el('ul', { class: 'drawnums' }, el('li', null, r.d.P + ' poles, gap ' + fx(r.d.g * M_TO_MM, 1) + ' mm'),
-      el('li', null, 'Frame ' + fx(r.d.t_y * M_TO_MM, 0) + ' mm thick, outside Ø ' + fx(r.gm.D_o * M_TO_MM, 0) + ' mm')))));
+  const list = pairList(before, after), maxDo = Math.max(...list.map(([r]) => r.gm.D_o));
+  return pairCols(list, wpx, (r, colW) => sectionSvg(r, colW, { compact: true, px: Math.max(1, (colW - 2 * FIG.pad) * r.gm.D_o / maxDo) }),
+    r => [[r.d.P + ' poles, gap ' + fx(r.d.g * M_TO_MM, 1) + ' mm', false], ['Frame ' + fx(r.d.t_y * M_TO_MM, 0) + ' mm thick, outside Ø ' + fx(r.gm.D_o * M_TO_MM, 0) + ' mm', false]]);
 }
 
 /** The locked design and the trial (or the design alone before a change), each [result, title, css class]. */
 function pairList(before, after) { return trialChanged() ? [[before, 'Locked', 'prev'], [after, 'Your change', 'now']] : [[after, 'Your design', 'now']]; }
 
-/** Columns (or rows, if stacked) of drawings: draw(r, colW) gives the drawing, nums(r) the lines under it as [text, bad]. */
+/** Width in px of one column when the drawings of list share wpx side by side. */
+function pairColW(list, wpx) { return Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length); }
+
+/** Columns (or rows, if stacked) of drawings: draw(r, colW, title) gives the drawing, nums(r) the lines under it as [text, bad]. */
 function pairCols(list, wpx, draw, nums, stacked) {
-  const colW = stacked ? wpx : Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  const colW = stacked ? wpx : pairColW(list, wpx);
   return el('div', { class: stacked ? 'drawstack' : 'drawpair' }, list.map(([r, title, cls]) => el('figure', { class: 'drawcol' },
-    el('figcaption', null, el('b', { class: cls }, title)), draw(r, colW),
+    el('figcaption', null, el('b', { class: cls }, title)), draw(r, colW, title),
     el('ul', { class: 'drawnums' }, nums(r).filter(Boolean).map(([t, bad]) => el('li', { class: bad ? 'bad' : null }, mt(t)))))));
 }
 
@@ -865,7 +899,7 @@ function windPair(before, after, wpx) {
     const sq = windingSequence(r);
     if (!sq) return el('p', { class: 'status fail' }, mt('Does not close: y_{c} = ' + r.w.pitches.map(y => fx(y, DP.bars)).join(' or ') + ' bars is not a whole number, so it cannot be drawn or built.'));
     return windSvg(r, sq, Math.min(colW, DEC_DRAW.windMax), true);
-  }, r => [[(r.d.windingType === 'lap' ? 'Lap' : 'Wave') + ', ' + ['', 'simplex', 'duplex', 'triplex'][r.d.plex] + ' (m = ' + r.d.plex + ')', false],
+  }, r => [[(r.d.windingType === 'lap' ? 'Lap' : 'Wave') + ', ' + PLEX_NAMES[r.d.plex] + ' (m = ' + r.d.plex + ')', false],
     ['C = ' + r.w.C + ' bars; a = ' + r.w.a + ' parallel paths', false],
     [r.w.closes ? 'Each coil steps y_{c} = ' + Math.abs(r.w.wholePitches[0]) + ' bar' + (Math.abs(r.w.wholePitches[0]) === 1 ? '' : 's') + (r.w.circuits > 1 ? '; ' + r.w.circuits + ' separate circuits' : '') : 'y_{c} not whole: the winding does not close', !r.w.closes]]);
 }
@@ -873,7 +907,7 @@ function windPair(before, after, wpx) {
 /** Decision 10: commutator end views at one scale, bars and brushes. */
 function commPair(before, after, wpx) {
   const list = pairList(before, after), k = M_TO_MM;
-  const colW = Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  const colW = pairColW(list, wpx);
   const maxR = Math.max(...list.map(([r]) => r.d.D_comm / 2 + DEC_DRAW.brushH * r.d.t_brush)) * k;
   const s = Math.min((colW - 2 * FIG.pad) / (2 * maxR), DEC_DRAW.commMax / (2 * maxR));     // px per mm, shared
   return pairCols(list, wpx, r => {
@@ -887,11 +921,13 @@ function commPair(before, after, wpx) {
     }
     const tb = d.t_brush * k * s, hb = DEC_DRAW.brushH * d.t_brush * k * s;
     for (let p = 0; p < d.P; p++) svg.append(sv('rect', { x: c0 - tb / 2, y: c0 - Rc * s - hb, width: tb, height: hb, fill: PART_COLOR.brush, stroke: COLOR.outline, 'stroke-width': FIG.stroke,
-      transform: 'rotate(' + (DEG_PER_TURN * (p + 0.5) / d.P) + ' ' + c0 + ' ' + c0 + ')' }));
+      transform: 'rotate(' + (DEG_PER_TURN * (p + DEC_DRAW.brushAngle) / d.P) + ' ' + c0 + ' ' + c0 + ')' }));
     return svg;
   }, r => {
     const d = r.d, bp = barPitch(d, r.w), covers = d.t_brush / bp;
+    const bottom = d.D - 2 * d.d_s;                                                                              // slot-bottom diameter, m
     return [['Ø ' + fx(d.D_comm * k, 0) + ' × ' + fx(d.L_comm * k, 0) + ' mm long; ' + r.w.C + ' bars', false],
+      ['Fits under the coil ends if Ø ≤ D − 2d_{s} = ' + fx(bottom * k, 0) + ' mm' + (d.D_comm > bottom + COMM_FIT_TOL_M ? ': it does not' : ''), d.D_comm > bottom + COMM_FIT_TOL_M],
       ['Bar pitch ' + fx(bp * k, DP.mm) + ' mm', bp < LIMITS.barPitchReject_m],
       ['Brush ' + fx(d.t_brush * k, 1) + ' mm thick covers ' + fx(covers, 1) + ' bars (needs ≥ m = ' + d.plex + ')', covers < d.plex],
       ['Brush ' + fx(d.w_brush * k, 1) + ' mm along the axis on the ' + fx(d.L_comm * k, 0) + ' mm commutator', d.w_brush > d.L_comm]];
@@ -901,7 +937,7 @@ function commPair(before, after, wpx) {
 /** Decision 11: the top pole and its field coil, cut from the transverse section, both at one scale. */
 function polePair(before, after, wpx) {
   const list = pairList(before, after), k = M_TO_MM;
-  const colW = Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  const colW = pairColW(list, wpx);
   const hw = Math.max(...list.map(([r]) => r.d.w_p / 2 + Math.max(r.fc.d_f, 0))) * k + DEC_DRAW.poleMarginMm;      // half-width of the window, mm
   const RoMax = Math.max(...list.map(([r]) => r.gm.D_o / 2)) * k, RaMin = Math.min(...list.map(([r]) => r.d.D / 2)) * k;
   const top = RoMax, bot = RaMin - DEC_DRAW.poleMarginMm;                                                       // window, mm above the centre
@@ -917,8 +953,8 @@ function polePair(before, after, wpx) {
   }, r => {
     const fit = fieldCoilFit(r.d, r.gm, r.fc);
     return [['N_{F} ' + fx(r.d.N_F, 0) + ' turns, AWG ' + r.ch.fieldAWG, false],
-      ['Coil ' + fx(r.fc.d_f * k, 1) + ' deep × ' + fx(r.d.h_f * k, 0) + ' mm high', false],
-      [Number.isFinite(fit.spare) ? fx(fit.spare * k, 1) + ' mm to the frame bore' + (fit.spare < 0 ? ': hits it' : '') : 'Coil wider than the frame', !(fit.spare >= 0)],
+      ['Coil ' + fx(r.fc.d_f * k, 1) + ' mm deep × ' + fx(r.d.h_f * k, 0) + ' mm high', false],
+      [!Number.isFinite(fit.spare) ? 'Coil wider than the frame' : fit.spare >= 0 ? fx(fit.spare * k, 1) + ' mm to spare at the frame bore' : 'Overlaps the frame bore by ' + fx(-fit.spare * k, 1) + ' mm', !(fit.spare >= 0)],
       [fit.neighboursClear ? 'Clears the next coil' : 'Hits the next coil', !fit.neighboursClear]];
   });
 }
@@ -943,10 +979,10 @@ function shaftRows(before, after, wpx) {
     const c0 = d.L / 2 + A.endWindingOverhang_m + A.commGap_m;
     svg.append(bar(c0, c0 + d.L_comm, d.D_comm, { fill: PART_COLOR.comm, stroke: COLOR.copperEdge }));       // commutator
     const clash = d.bearingSpan < shaftLayout(d).spanNeeded;
-    for (const u of [-bx, bx]) svg.append(bar(u - bw / 2, u + bw / 2, DEC_DRAW.bearingOD * d.d_b, { fill: PART_COLOR.bearing, 'fill-opacity': 0.85, stroke: clash ? COLOR.fail : COLOR.outline, 'stroke-width': clash ? FIG.hotStroke : FIG.stroke }));
+    for (const u of [-bx, bx]) svg.append(bar(u - bw / 2, u + bw / 2, DEC_DRAW.bearingOD * d.d_b, { fill: PART_COLOR.bearing, stroke: clash ? COLOR.fail : COLOR.outline, 'stroke-width': clash ? FIG.hotStroke : FIG.stroke }));
     const xa = X(-bx - d.beltOverhang);                                                                          // belt pull, downward at the belt end
     svg.append(sv('line', { x1: xa, y1: cy - d.d_b / 2 * k * s - DEC_DRAW.arrowPx, x2: xa, y2: cy - d.d_b / 2 * k * s, stroke: COLOR.fail, 'stroke-width': FIG.selStroke }));
-    svg.append(sv('path', { d: 'M' + (xa - 4) + ' ' + (cy - d.d_b / 2 * k * s - 7) + ' L' + xa + ' ' + (cy - d.d_b / 2 * k * s) + ' L' + (xa + 4) + ' ' + (cy - d.d_b / 2 * k * s - 7) + ' Z', fill: COLOR.fail }));
+    svg.append(arrowHeadSvg(xa, cy - d.d_b / 2 * k * s, COLOR.fail));
     return svg;
   }, r => {
     const d = r.d, need = shaftLayout(d).spanNeeded, sv0 = r.op ? shaftValues(d, r.op) : null;
@@ -960,7 +996,7 @@ function shaftRows(before, after, wpx) {
 /** Decision 14: one pole seen from outside the frame with its bolts, to scale, both at one scale. */
 function boltPair(before, after, wpx) {
   const list = pairList(before, after), k = M_TO_MM;
-  const colW = Math.floor((wpx - (list.length - 1) * DEC_DRAW.colGap) / list.length);
+  const colW = pairColW(list, wpx);
   const maxW = Math.max(...list.map(([r]) => r.d.w_p)) * k, maxL = Math.max(...list.map(([r]) => r.d.L)) * k;
   const s = Math.min((colW - 2 * FIG.pad) / maxW, DEC_DRAW.boltMaxH / maxL);                                      // px per mm, shared
   return pairCols(list, wpx, r => {
@@ -980,6 +1016,11 @@ function boltPair(before, after, wpx) {
       b ? ['Load per bolt ' + fx(b.boltLoad, 0) + ' N, stress ' + fx(b.boltStress / PA_PER_MPA, 1) + ' MPa', false] : ['The motor does not run, so the pole pull is not worked out', false]];
   });
 }
+
+// ── END DECISION DRAWINGS ────────────────────────────────────────────────────────────────────────
+
+// ── DECISION FEEDBACK ────────────────────────────────────────────────────────────────────────────
+// What moved (words and bars), the before-and-after table, the gauges and the check rows under a decision.
 
 /** Signed per cent change from a to b, one decimal. */
 function pctChange(a, b) { const p = PER_CENT * (b - a) / a; return (p >= 0 ? '+' : '') + fx(p, 1) + ' %'; }
@@ -1009,33 +1050,56 @@ function whatMoved(before, after) {
   return parts.join(' · ') + (moved.length ? ' · ' + moved.join(' · ') : '') + '.';
 }
 
-/** Rows of the "what moved" bars (v0.8.7): label, value from an operating point, decimals, unit. */
+/** Rows of the "what moved" bars: label, value from an evaluated design r (r.op present), decimals, unit. The first four show
+ *  for every decision; MOVED_OWN adds the quantities a decision governs, so its own effect shows too. */
 const MOVED_ROWS = Object.freeze([
-  ['Speed', op => op.n, 0, 'rpm'], ['Torque per ampere k_{T}', op => torquePerAmp(op), DP_SHOWN.kT, 'N·m/A'],
-  ['Efficiency η', op => op.eta * PER_CENT, 1, '%'], ['Line current I_{L}', op => op.I_L, DP_SHOWN.current, 'A']
+  ['Speed', r => r.op.n, 0, 'rpm'], ['Torque per ampere k_{T}', r => torquePerAmp(r.op), DP_SHOWN.kT, 'N·m/A'],
+  ['Efficiency η', r => r.op.eta * PER_CENT, 1, '%'], ['Line current I_{L}', r => r.op.I_L, DP_SHOWN.current, 'A']
 ]);
+const MOVED_ER = ['Commutation voltage e_{r}', r => r.op.e_r, DP.V, 'V'];
+const MOVED_MASS = ['Mass of the motor', r => r.op.masses.total, 1, 'kg'];
+const MOVED_OWN = Object.freeze({     // decision → its own rows (same form as MOVED_ROWS)
+  [DEC.POLES_GAP]: [['Gap flux density B_{g}', r => r.op.mag.B_g, DP.T, 'T']],
+  [DEC.ROTOR]: [['Electric loading ac', r => r.chk.extra.ac, 0, 'A/m'], MOVED_MASS],
+  [DEC.LAP_WAVE]: [MOVED_ER], [DEC.PLEX]: [MOVED_ER],
+  [DEC.SLOTS]: [['Tooth flux density B_{t}', r => r.op.mag.B_t, DP.T, 'T']],
+  [DEC.LAYERS]: [['Volts per bar', r => r.chk.extra.voltsPerBar, DP.vpb, 'V']],
+  [DEC.TURNS]: [['Armature rise', r => r.op.dT_A, 0, '°C'], MOVED_ER],
+  [DEC.ARM_WIRE]: [['Slot fill', r => r.chk.extra.fill, DP.ratio, ''], ['Armature rise', r => r.op.dT_A, 0, '°C']],
+  [DEC.BRUSHES]: [MOVED_ER, ['Bar pitch', r => r.chk.extra.barPitch * M_TO_MM, DP.mm, 'mm']],
+  [DEC.FIELD]: [['Field current I_{F}', r => r.op.I_F, DP_SHOWN.current, 'A'], ['Field-coil rise', r => r.op.dT_F, 0, '°C']],
+  [DEC.FRAME]: [['Frame flux density B_{y}', r => r.op.mag.B_y, DP.T, 'T'], MOVED_MASS],
+  [DEC.SHAFT]: [['Shaft deflection', r => shaftValues(r.d, r.op).delta * UM_PER_M, 1, 'µm']],
+  [DEC.HOUSING]: [['Bolt stress', r => poleBolts(r.d, r.op, r.gm, r.ch.boltsPerPole, r.ch.boltSize).boltStress / PA_PER_MPA, 1, 'MPa']]
+});
 const MOVED_AXIS_STEPS = Object.freeze([5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200]);   // % ends offered for the bar axis
 const MOVED_AXIS_HEADROOM = 1.25;                                    // the longest bar fills at most 1/1.25 of its half
-const MOVED_W = 340, MOVED_LABEL_W = 150, MOVED_ROW_H = 38, MOVED_TOP = 6;  // px, drawing layout
+const MOVED = Object.freeze({        // px, layout of the "what moved" drawing (viewBox units, drawn at the sidebar width)
+  W: 340, labelW: 150, rowH: 44, top: 6, rightPad: 8, axisFoot: 30, axisGap: 28, tickY: 16, captionY: 3,
+  nameY: 14, valueY: 35, barY: 8, barH: 20, barMin: 1.5, overflowY: 23, edge: 2,
+  axisStroke: 1.2, font: 13, valueFont: 12, tickFont: 12
+});
 
 /** "What moved" as bars: the change of each quantity in % of its value before, with before → after under its name. */
-function movedBars(before, after) {
-  const rows = MOVED_ROWS.map(([name, f, dp, unit]) => { const a = f(before.op), b = f(after.op); return { name, a, b, dp, unit, pct: PER_CENT * (b - a) / a }; });
+function movedBars(before, after, no) {
+  const M0 = MOVED, list = MOVED_ROWS.concat(MOVED_OWN[no] || []);
+  const rows = list.map(([name, f, dp, unit]) => { const a = f(before), b = f(after); return { name, a, b, dp, unit, pct: a ? PER_CENT * (b - a) / Math.abs(a) : 0 }; });
   const big = Math.max(...rows.map(r => Math.abs(r.pct))) * MOVED_AXIS_HEADROOM;
   const M = MOVED_AXIS_STEPS.find(v => v >= big) || MOVED_AXIS_STEPS[MOVED_AXIS_STEPS.length - 1];
-  const x0 = MOVED_LABEL_W, half = (MOVED_W - x0 - 8) / 2, c = x0 + half, px = p => c + Math.max(-1, Math.min(1, p / M)) * half;
-  const H = MOVED_TOP + rows.length * MOVED_ROW_H + 30;
-  const g = [sv('line', { x1: c, y1: MOVED_TOP, x2: c, y2: H - 28, stroke: '#15202b', 'stroke-width': 1.2 })];
-  for (const t of [-M, M]) g.push(sv('line', { x1: px(t), y1: MOVED_TOP, x2: px(t), y2: H - 28, stroke: '#d5dbe1' }), svText({ x: px(t), y: H - 16, 'font-size': 11, 'text-anchor': t > 0 ? 'end' : 'middle', fill: '#4a5866' }, (t > 0 ? '+' : '−') + M + ' %'));
-  g.push(svText({ x: c, y: H - 16, 'font-size': 11, 'text-anchor': 'middle', fill: '#4a5866' }, '0'), svText({ x: c, y: H - 3, 'font-size': 11, 'text-anchor': 'middle', fill: '#4a5866' }, 'change, % of the value before'));
+  const x0 = M0.labelW, half = (M0.W - x0 - M0.rightPad) / 2, c = x0 + half, px = p => c + Math.max(-1, Math.min(1, p / M)) * half;
+  const H = M0.top + rows.length * M0.rowH + M0.axisFoot, yAxis = H - M0.axisGap;
+  const tick = (x, anchor, str) => svText({ x, y: H - M0.tickY, 'font-size': M0.tickFont, 'text-anchor': anchor, fill: COLOR.muted }, str);
+  const g = [sv('line', { x1: c, y1: M0.top, x2: c, y2: yAxis, stroke: COLOR.ink, 'stroke-width': M0.axisStroke })];
+  for (const t of [-M, M]) g.push(sv('line', { x1: px(t), y1: M0.top, x2: px(t), y2: yAxis, stroke: COLOR.rule }), tick(px(t), t > 0 ? 'end' : 'middle', (t > 0 ? '+' : '−') + M + ' %'));
+  g.push(tick(c, 'middle', '0'), svText({ x: c, y: H - M0.captionY, 'font-size': M0.tickFont, 'text-anchor': 'middle', fill: COLOR.muted }, 'change, % of the value before'));
   rows.forEach((r, i) => {
-    const y = MOVED_TOP + i * MOVED_ROW_H, shown1 = Number(fx(Math.abs(r.pct), 1).replace(/,/g, '')), sign = shown1 === 0 ? '' : r.pct > 0 ? '+' : '−';  // no sign on a change that rounds to 0.0
-    g.push(svText({ x: 2, y: y + 14, 'font-size': 13, 'font-weight': 'bold' }, r.name + '  ' + sign + fx(Math.abs(r.pct), 1) + ' %'),
-      svText({ x: 2, y: y + 30, 'font-size': 12, fill: '#4a5866' }, fx(r.a, r.dp) + ' → ' + fx(r.b, r.dp) + ' ' + r.unit),
-      sv('rect', { x: Math.min(c, px(r.pct)), y: y + 8, width: Math.max(1.5, Math.abs(px(r.pct) - c)), height: 20, fill: '#2c5f8a' }));
-    if (Math.abs(r.pct) > M) g.push(svText({ x: r.pct > 0 ? MOVED_W - 2 : x0 + 2, y: y + 23, 'font-size': 12, 'text-anchor': r.pct > 0 ? 'end' : 'start', fill: '#fff' }, r.pct > 0 ? '›' : '‹'));
+    const y = M0.top + i * M0.rowH, shown1 = Number(fx(Math.abs(r.pct), 1).replace(/,/g, '')), sign = shown1 === 0 ? '' : r.pct > 0 ? '+' : '−';  // no sign on a change that rounds to 0.0
+    g.push(svText({ x: M0.edge, y: y + M0.nameY, 'font-size': M0.font, 'font-weight': 'bold' }, r.name + '  ' + sign + fx(Math.abs(r.pct), 1) + ' %'),
+      svText({ x: M0.edge, y: y + M0.valueY, 'font-size': M0.valueFont, fill: COLOR.muted }, fx(r.a, r.dp) + ' → ' + fx(r.b, r.dp) + (r.unit ? ' ' + r.unit : '')),
+      sv('rect', { x: Math.min(c, px(r.pct)), y: y + M0.barY, width: Math.max(M0.barMin, Math.abs(px(r.pct) - c)), height: M0.barH, fill: COLOR.bar }));
+    if (Math.abs(r.pct) > M) g.push(svText({ x: r.pct > 0 ? M0.W - M0.edge : x0 + M0.edge, y: y + M0.overflowY, 'font-size': M0.valueFont, 'text-anchor': r.pct > 0 ? 'end' : 'start', fill: COLOR.white }, r.pct > 0 ? '›' : '‹'));
   });
-  return sv('svg', { class: 'movedbars', viewBox: '0 0 ' + MOVED_W + ' ' + H, width: '100%', 'aria-hidden': 'true' }, g);
+  return sv('svg', { class: 'movedbars', viewBox: '0 0 ' + M0.W + ' ' + H, width: '100%', 'aria-hidden': 'true' }, g);
 }
 
 /** Checks that changed colour with this change, each with its new light. */
@@ -1053,8 +1117,8 @@ function movedStep(before, after) {
   const drawn = trialChanged() && before.op && after.op;
   return el('div', { class: 'step' }, el('h3', null, '2 · What moved'),
     el('div', { class: 'moved ' + st + (drawn ? ' drawn' : ''), role: 'status' },
-      el('p', { class: drawn ? 'sr-only' : null }, mt(whatMoved(before, after))),   // the words stay for screen readers; the bars show them (v0.8.7)
-      drawn ? [movedBars(before, after), statusChanges(before, after)] : null),
+      el('p', { class: drawn ? 'sr-only' : null }, mt(whatMoved(before, after))),   // the words stay for screen readers; the bars show them
+      drawn ? [movedBars(before, after, state.current), statusChanges(before, after)] : null),
     trialChanged() ? el('details', { class: 'fold' }, el('summary', null, 'Every quantity, before and after'), impactTable(before, after)) : null,
     seeIt(state.current));
 }
@@ -1062,18 +1126,20 @@ function movedStep(before, after) {
 /** Rows of the before-and-after table: label, value from a result's operating point, decimals, unit. */
 const IMPACT_ROWS = Object.freeze([
   ['Speed n', op => op.n, 0, 'rpm'], ['Armature current I_{A}', op => op.I_A, 2, 'A'], ['Flux per pole Φ', op => op.phi * PHI_TO_MWB, DP_SHOWN.flux_mWb, 'mWb'],
-  ['Torque at rated output, P/ω', op => op.torque, 2, 'N·m'], ['Torque per ampere k_{T} = E_{A}/ω', op => torquePerAmp(op), DP_SHOWN.kT, 'N·m/A'], ['Reactance voltage e_{r}', op => op.e_r, DP.V, 'V'], ['Efficiency η', op => op.eta * PER_CENT, 1, '%'],
+  ['Torque at rated output, P/ω', op => op.torque, 2, 'N·m'], ['Torque per ampere k_{T} = E_{A}/ω', op => torquePerAmp(op), DP_SHOWN.kT, 'N·m/A'], ['Commutation voltage e_{r}', op => op.e_r, DP.V, 'V'], ['Efficiency η', op => op.eta * PER_CENT, 1, '%'],
   ['Losses: armature copper', op => op.losses.P_cu, 1, 'W'], ['brush contact', op => op.losses.P_contact, 1, 'W'], ['field copper', op => op.losses.P_field, 1, 'W'],
   ['core (hysteresis and eddy)', op => op.losses.P_core, 1, 'W'], ['friction: bearings and brushes', op => op.losses.P_bearing + op.losses.P_brushFric, 1, 'W'],
   ['windage: rotor and fan', op => op.losses.P_rotor + op.losses.P_fan, 1, 'W'], ['stray load', op => op.losses.P_stray, 1, 'W'], ['total losses, P_{in} − P_{out}', op => op.P_in - op.P_out, 1, 'W']
 ]);
+
+const IMPACT_UNIT = 3;                 // column of IMPACT_ROWS that holds the unit
 
 /** Before-and-after table: what the change did, at rated output; losses split as the course lists them; '–' where a design does not run. */
 function impactTable(before, after) {
   if (!after.op && !before.op) return null;
   const v = (op, row) => op ? fx(row[1](op), row[2]) : '–';
   return el('table', { class: 'impact' }, el('caption', null, 'What the change did at ' + hpNow() + ' hp' + (after.op ? '' : ' (after: does not run, so no values)')), headRow(['Quantity', 'Before', 'After', 'Unit']),
-    el('tbody', null, IMPACT_ROWS.map(row => el('tr', null, el('th', { scope: 'row' }, mt(row[0])), el('td', { class: 'v' }, v(before.op, row)), el('td', { class: 'v' }, v(after.op, row)), el('td', null, row[3])))));
+    el('tbody', null, IMPACT_ROWS.map(row => el('tr', null, el('th', { scope: 'row' }, mt(row[0])), el('td', { class: 'v' }, v(before.op, row)), el('td', { class: 'v' }, v(after.op, row)), el('td', null, row[IMPACT_UNIT])))));
 }
 
 /** Where each decision is seen: tab and machine sub-view (Doug, 17 Dec 2026: accepted mapping). */
@@ -1103,13 +1169,17 @@ function redMessage(fails) {
 /** Status line with its light. */
 function statusBox(st, msg) { return el('div', { class: 'status ' + st, role: 'status' }, light(st), el('span', null, msg)); }
 
-const GAUGE_W = 330, GAUGE_H = 44, GAUGE_TRACK_Y = 20, GAUGE_TRACK_H = 10;  // px, gauge layout (v0.8.7)
+const GAUGE = Object.freeze({       // px, gauge layout (viewBox units, drawn at the sidebar width, about 1:1)
+  W: 330, H: 52, trackY: 24, trackH: 10, tickLabelGap: 13, tickFont: 12, valueFont: 12, valueGap: 13,
+  edgeLabel: 20, edgeValue: 50, boundaryOver: 3, markerOver: 3, markerUnder: 2, markerStroke: 2.5, arrowHalf: 5, arrowTop: 9, boundaryStroke: 1.5
+});
 const GAUGE_PAD = 0.18;                                                  // axis margin beyond the limits and the value, share of the span
 const GAUGE_FILL = Object.freeze({ ok: '#a9d8b4', warn: '#f6d98a', fail: '#eea9a3', grey: '#dde2e7', greyOk: '#c4ccd4' });
 
-/** One check drawn as a gauge: the usual (green) band, amber or red beyond it, a marker at the value; grey when it belongs to a later decision. */
+/** One check drawn as a gauge: the usual (green) band, amber or red beyond it, a marker at the value; grey when it belongs to a later decision.
+ *  Each band boundary also carries a dark tick, so the bands do not rest on hue alone. */
 function gaugeSvg(c, grey) {
-  const g = c.gauge, ok = g.ok, red = g.red;
+  const G0 = GAUGE, g = c.gauge, ok = g.ok, red = g.red;
   const ends = [ok[0], ok[1], red && red[0], red && red[1], g.x].filter(v => v !== null && v !== undefined && Number.isFinite(v));
   let lo = Math.min(...ends), hi = Math.max(...ends);
   const fromZero = ok[0] === null && lo >= 0;                            // only an upper limit: the axis starts at zero
@@ -1117,25 +1187,28 @@ function gaugeSvg(c, grey) {
   const span = (hi - lo) || Math.abs(hi) || 1;
   if (!fromZero) lo -= GAUGE_PAD * span;
   hi += GAUGE_PAD * span;
-  const px = v => (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * GAUGE_W;
+  const px = v => (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * G0.W;
   const hard = red && red[0] === ok[0] && red[1] === ok[1];               // physical: outside the allowed band blocks
-  const out = [sv('rect', { x: 0, y: GAUGE_TRACK_Y, width: GAUGE_W, height: GAUGE_TRACK_H, fill: grey ? GAUGE_FILL.grey : hard ? GAUGE_FILL.fail : GAUGE_FILL.warn })];
+  const out = [sv('rect', { x: 0, y: G0.trackY, width: G0.W, height: G0.trackH, fill: grey ? GAUGE_FILL.grey : hard ? GAUGE_FILL.fail : GAUGE_FILL.warn })];
   if (red && !hard && !grey) {
-    if (red[0] !== null) out.push(sv('rect', { x: 0, y: GAUGE_TRACK_Y, width: px(red[0]), height: GAUGE_TRACK_H, fill: GAUGE_FILL.fail }));
-    if (red[1] !== null) out.push(sv('rect', { x: px(red[1]), y: GAUGE_TRACK_Y, width: GAUGE_W - px(red[1]), height: GAUGE_TRACK_H, fill: GAUGE_FILL.fail }));
+    if (red[0] !== null) out.push(sv('rect', { x: 0, y: G0.trackY, width: px(red[0]), height: G0.trackH, fill: GAUGE_FILL.fail }));
+    if (red[1] !== null) out.push(sv('rect', { x: px(red[1]), y: G0.trackY, width: G0.W - px(red[1]), height: G0.trackH, fill: GAUGE_FILL.fail }));
   }
   const a = ok[0] === null ? lo : ok[0], b = ok[1] === null ? hi : ok[1];
-  out.push(sv('rect', { x: px(a), y: GAUGE_TRACK_Y, width: Math.max(0, px(b) - px(a)), height: GAUGE_TRACK_H, fill: grey ? GAUGE_FILL.greyOk : GAUGE_FILL.ok }));
+  out.push(sv('rect', { x: px(a), y: G0.trackY, width: Math.max(0, px(b) - px(a)), height: G0.trackH, fill: grey ? GAUGE_FILL.greyOk : GAUGE_FILL.ok }));
   for (const t of [ok[0], ok[1], red && !hard ? red[0] : null, red && !hard ? red[1] : null]) {
     if (t === null || t === undefined) continue;
-    const x = px(t), anchor = x < 20 ? 'start' : x > GAUGE_W - 20 ? 'end' : 'middle';
-    out.push(svText({ x, y: GAUGE_TRACK_Y + GAUGE_TRACK_H + 12, 'font-size': 10.5, 'text-anchor': anchor, fill: '#4a5866' }, fx(t, g.dp)));
+    const x = px(t), anchor = x < G0.edgeLabel ? 'start' : x > G0.W - G0.edgeLabel ? 'end' : 'middle';
+    out.push(sv('line', { x1: x, y1: G0.trackY - G0.boundaryOver, x2: x, y2: G0.trackY + G0.trackH + G0.boundaryOver, stroke: COLOR.muted, 'stroke-width': G0.boundaryStroke }),
+      svText({ x, y: G0.trackY + G0.trackH + G0.tickLabelGap, 'font-size': G0.tickFont, 'text-anchor': anchor, fill: COLOR.muted }, fx(t, g.dp)));
   }
-  const xm = px(g.x), anchor = xm < 50 ? 'start' : xm > GAUGE_W - 50 ? 'end' : 'middle';
-  out.push(sv('line', { x1: xm, y1: GAUGE_TRACK_Y - 3, x2: xm, y2: GAUGE_TRACK_Y + GAUGE_TRACK_H + 2, stroke: '#15202b', 'stroke-width': 2.5 }),
-    sv('path', { d: 'M' + (xm - 5) + ' ' + (GAUGE_TRACK_Y - 9) + ' L' + (xm + 5) + ' ' + (GAUGE_TRACK_Y - 9) + ' L' + xm + ' ' + (GAUGE_TRACK_Y - 3) + ' Z', fill: '#15202b' }),
-    svText({ x: xm, y: GAUGE_TRACK_Y - 11, 'font-size': 12, 'font-weight': 'bold', 'text-anchor': anchor }, fx(g.x, g.dp) + (g.unit ? ' ' + g.unit : '')));
-  return sv('svg', { class: 'gauge' + (grey ? ' grey' : ''), viewBox: '0 0 ' + GAUGE_W + ' ' + GAUGE_H, width: '100%', role: 'img',
+  const xm = px(g.x), anchor = xm < G0.edgeValue ? 'start' : xm > G0.W - G0.edgeValue ? 'end' : 'middle';
+  const yTip = G0.trackY - G0.markerOver, yTop = G0.trackY - G0.arrowTop;
+  out.push(sv('line', { x1: xm, y1: yTip, x2: xm, y2: G0.trackY + G0.trackH + G0.markerUnder, stroke: COLOR.ink, 'stroke-width': G0.markerStroke }),
+    sv('path', { d: 'M' + (xm - G0.arrowHalf) + ' ' + yTop + ' L' + (xm + G0.arrowHalf) + ' ' + yTop + ' L' + xm + ' ' + yTip + ' Z', fill: COLOR.ink }),
+    svText({ x: anchor === 'start' ? Math.max(0, xm - G0.arrowHalf) : anchor === 'end' ? Math.min(G0.W, xm + G0.arrowHalf) : xm, y: G0.trackY - G0.valueGap,
+      'font-size': G0.valueFont, 'font-weight': 'bold', 'text-anchor': anchor }, fx(g.x, g.dp) + (g.unit ? ' ' + g.unit : '')));
+  return sv('svg', { class: 'gauge' + (grey ? ' grey' : ''), viewBox: '0 0 ' + G0.W + ' ' + G0.H, width: '100%', role: 'img',
     'aria-label': c.label + ': ' + fx(g.x, g.dp) + (g.unit ? ' ' + g.unit : '') + ', ' + (c.limit || '') + ' (' + statusWord(c.status) + ')' }, out);
 }
 
@@ -1153,15 +1226,15 @@ function decisionChecks(r, no) {
   return judgedChecks(r, no).filter(c => (c.decision === no || c.status !== 'ok') && c.id !== 'barPitchReject');
 }
 
-/** Still-to-settle note: checks owned by later decisions that are not green, drawn grey (v0.8.7); they do not hold up this decision. */
+/** Still-to-settle note: checks owned by later decisions that are not green, drawn grey; they do not hold up this decision. */
 function laterNote(r, no) {
   const later = laterChecks(r, no).filter(c => c.id !== 'barPitchReject').sort((a, b) => a.decision - b.decision);
   if (!later.length) return null;
   return el('div', { class: 'status none later', role: 'status' }, el('p', { class: 'laterhead' }, light('none'), ' Still to settle in later decisions (they do not hold up this one):'),
-    later.map(c => checkRow(c, { grey: true, showDecision: true })));   // title first, so 'decision 8 (turns per coil)' is not read as '8 turns' (v0.8.5)
+    later.map(c => checkRow(c, { grey: true, showDecision: true })));   // title first, so 'decision 8 (turns per coil)' is not read as '8 turns'
 }
 
-/** Step 3: lock or revise. The decision is judged on its own checks and those of earlier decisions (v0.8.3). */
+/** Step 3: lock or revise. The decision is judged on its own checks and those of earlier decisions. */
 function lockStep(r) {
   const own = judgedChecks(r, state.current);
   const fails = own.filter(c => c.status === 'fail');
@@ -1188,16 +1261,17 @@ function lockStep(r) {
     state.historyDropped ? el('p', { class: 'note' }, 'Undo keeps the last ' + LOG_MAX + ' locks; older ones were dropped.') : null);
 }
 
-/** Decision 1: the rating; the answer (the rotor size) first, the targets and the output equation with values folded (Doug, 20 Dec 2026). Later checks are not judged here (v0.8.3). */
+/** Decision 1: the rating; the answer (the rotor size) first, the targets and the output equation with values folded (Doug, 20 Dec 2026). Later checks are not judged here. */
 function decisionOne() {
   const r = evaluate(state.trial);
   const d = r.d, hp = state.trial.hp, cat = catalogRating(d);
   const T_rated = d.P_rated_W / (RATED_SPEED_TARGET_RPM * RPM_TO_RAD_S);
   const D2L = d.D * d.D * d.L;
-  const red = decisionStatus(r, DEC.RATING) === 'fail';                  // decision 1 owns no check: later ones are settled later (v0.8.3)
+  const red = decisionStatus(r, DEC.RATING) === 'fail';                  // decision 1 owns no check: later ones are settled later
   const changing = hp !== state.committed.hp;
-  const hps = RATING_HP_LIST.map(h => ({ value: h, label: h + ' hp' + (h === REFERENCE_HP ? ' (reference motor)' : ''), disabled: !RATINGS_HP.includes(h) }));
-  const vt = RATING_V_LIST.map(v => ({ value: v, label: v + ' V', disabled: v !== d.V_T }));
+  const hpNote = h => h === REFERENCE_HP ? ' (reference motor)' : RATINGS_HP.includes(h) ? '' : ' (not offered: no ' + fx(d.V_T, 0) + ' V catalog current found)';
+  const hps = RATING_HP_LIST.map(h => ({ value: h, label: h + ' hp' + hpNote(h), disabled: !RATINGS_HP.includes(h) }));
+  const vt = RATING_V_LIST.map(v => ({ value: v, label: v + ' V' + (v === d.V_T ? '' : ' (not offered: the catalog motors and the reference are ' + fx(d.V_T, 0) + ' V)'), disabled: v !== d.V_T }));
   const answer = el('div', { class: 'answer1', role: 'status' },
     el('p', { class: 'big' }, 'Rotor about ' + fx(d.D * M_TO_MM, 0) + ' mm × ' + fx(d.L * M_TO_MM, 0) + ' mm (diameter × length) for ' + hp + ' hp' + (r.op ? ', running at ' + fx(r.op.n, 0) + ' rpm.' : '.')),
     el('div', { class: 'eq' }, mt('D² L = P_{a} / (π² B_{av} (ac) n/60)')),
@@ -1217,7 +1291,7 @@ function decisionOne() {
     el('details', { class: 'step fold' }, el('summary', null, 'Targets, the catalog motor and the output equation with values'),
       el('p', { class: 'note' }, mt('Offered: ' + RATINGS_HP[0] + ' to ' + RATINGS_HP[RATINGS_HP.length - 1] + ' hp at ' + fx(d.V_T, 0) + ' V; base speed ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm. ' +
         RATING_HP_LIST.filter(h => !RATINGS_HP.includes(h)).join(' and ') + ' hp are named but not offered: no ' + fx(d.V_T, 0) + ' V catalog current was found (data gap). ' +
-        'A rating loads its starting design: the ' + REFERENCE_HP + ' hp reference motor scaled to the rating (every size × k, where k³ is the D²L the textbook output equation gives for the rating against ' + REFERENCE_HP + ' hp, with the gap flux density rising with output) and tuned with this model. Every later decision starts from it and its ranges scale with it (data page).')),
+        'A rating loads its starting design: the ' + REFERENCE_HP + ' hp reference motor scaled to the rating (every size × k, where k³ is the D²L the output equation of Still and Siskind (1954) gives for the rating against ' + REFERENCE_HP + ' hp, with the gap flux density rising with output) and tuned with this model. Every later decision starts from it and its ranges scale with it (data page).')),
       el('h4', null, 'Targets'),
       kvList([['Rated output', hp + ' hp = ' + fx(d.P_rated_W, 0) + ' W'],
         ['Rated torque at ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm', fx(T_rated, DP_SHOWN.torque) + ' N·m'],
@@ -1233,12 +1307,7 @@ function decisionOne() {
   ];
 }
 
-/** Short list of checks with lights. */
-function checkList(checks) {
-  return el('ul', { class: 'note checklist' }, checks.map(c => el('li', null, light(c.status), ' ',
-    mt(c.label), c.value ? ': ' + c.value : '', c.limit ? ' (' + c.limit + ')' : '')));
-}
-// ── END DECISION CARD ────────────────────────────────────────────────────────────────────────────
+// ── END DECISION FEEDBACK ────────────────────────────────────────────────────────────────────────
 
 // ── RESULTS STRIP ────────────────────────────────────────────────────────────────────────────────
 
@@ -1424,7 +1493,7 @@ function sectionSvg(r, wpx, opts) {
   for (let p = 0; p < d.P; p++) {
     const pg = sv('g', { transform: 'rotate(' + DEG_PER_TURN * p / d.P + ')' });
     for (const sgn of [-1, 1]) {
-      pg.append(sv('rect', Object.assign({ x: sgn > 0 ? wp : -wp - df, y: -(base + hf), width: df, height: hf, fill: hot.has('field') ? COLOR.hot : COLOR.copper, 'fill-opacity': FIG.coilOpacity },
+      pg.append(sv('rect', Object.assign({ x: sgn > 0 ? wp : -wp - df, y: -(base + hf), width: df, height: hf, fill: hot.has('field') ? COLOR.hot : COLOR.copper },
         bad || hot.has('field') ? Object.assign({ stroke: COLOR.fail, 'stroke-width': FIG.hotStroke }, nss) : outline('coil'), pick('coil'))));
     }
     g.append(pg);
@@ -1445,7 +1514,7 @@ function sectionSvg(r, wpx, opts) {
 }
 
 const FIT_IDS = ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm']; // the fit checks
-const FIT_NEAR_M = 0.002;               // m: a fit check with less clearance than this (2 mm) is listed as close to its limit (placeholder, v0.8.0)
+const FIT_NEAR_M = 0.002;               // m: a fit check with less clearance than this (2 mm) is listed as close to its limit
 const FIT_NAMES = Object.freeze({        // short words for the fit verdict, by check
   coilFit: 'the field coil hits the frame bore', coilNeighbour: 'neighbouring field coils touch', coilAxial: 'the field coil is longer than the frame',
   coreDepth: 'no core is left under the slots', shaftBore: 'the shaft is wider than the core bore', bearingShoulder: 'the bearing bore leaves no shoulder on the shaft',
@@ -1470,7 +1539,7 @@ function fitSplit(r) {
   return { all, fail, near };
 }
 
-/** One-line fit verdict at the top of the drawings (v0.8.0: replaces the fit band; the section and every check are in Machine views › Fit and size). */
+/** One-line fit verdict at the top of the drawings (replaces the fit band; the section and every check are in Machine views › Fit and size). */
 function renderFitLine() {
   const r = shown(), f = fitSplit(r);
   const who = trialChanged() ? 'your change' : 'your locked design';
@@ -1563,17 +1632,15 @@ function slotSvg(r, wpx) {
   const svg = pxSvg(wpx, H, 'Slot detail with ' + perSlot + ' bare conductors', g);
   // dimension lines in px
   const [xl, yt0] = P(-ws / 2, -Ra), [xr] = P(ws / 2, -Ra), [, yb0] = P(0, -Rs);
-  const dim = (x1, y1, x2, y2, color) => svg.append(sv('line', { x1, y1, x2, y2, stroke: color || COLOR.ink, 'stroke-width': FIG.stroke }));
-  dim(xl, yt0 - FIG.dimGap, xr, yt0 - FIG.dimGap);
-  dim(xr + FIG.dimGap, yt0, xr + FIG.dimGap, yb0);
+  svg.append(dimLineSvg(xl, yt0 - FIG.dimGap, xr, yt0 - FIG.dimGap, COLOR.ink));        // every dimension has an end mark at each end
+  svg.append(dimLineSvg(xr + FIG.dimGap, yt0, xr + FIG.dimGap, yb0, COLOR.ink));
   const yt = -(Ra - ds * TOOTH_DIM_DEPTH);
   const [tx0, ty] = P(ws / 2, yt), [tx1] = P(Math.sin(pitch) * (Ra - ds * TOOTH_DIM_DEPTH) - ws / 2, yt);
-  dim(tx0, ty, tx1, ty, COLOR.accent);
-  for (const tx of [tx0, tx1]) dim(tx, ty - FIG.dimTick, tx, ty + FIG.dimTick, COLOR.accent);   // end marks: where the width is measured (VIS-DSM-015)
-  // The tooth leader starts at the right end mark, so it does not run over the dimension (VIS-DSM-015).
+  svg.append(dimLineSvg(tx0, ty, tx1, ty, COLOR.accent));
+  // The tooth leader leaves from the foot of the right end mark, below the dimension, so it never continues the dimension line.
   leaderLabels(svg, [{ text: texts[0], x: (xl + xr) / 2, y: yt0 - FIG.dimGap },
     { text: texts[1], x: xr + FIG.dimGap, y: (yt0 + yb0) / 2 },
-    { text: texts[2], x: tx1, y: ty, color: COLOR.accent }], ox + half * s + FIG.labelGap, FIG.pad + FONT.label, H - FIG.pad);
+    { text: texts[2], x: tx1, y: ty + FIG.dimTick, color: COLOR.accent }], ox + half * s + FIG.labelGap, FIG.pad + FONT.label, H - FIG.pad);
   return svg;
 }
 
@@ -2340,7 +2407,7 @@ function failView(title, fails) {
     hot.size ? el('div', null, sectionSvg(shown(), FIG.compactPx, { hot, compact: true })) : null));
 }
 
-/** Overload to failure: what failed first, and the load steps (v0.8.1: no prediction asked first; Doug, 20 Dec 2026). */
+/** Overload to failure: what failed first, and the load steps (no prediction asked first; Doug, 20 Dec 2026). */
 function overloadBlock(t) {
   const o = t.stage4.overload;
   const box = el('section', { class: 'step' });
@@ -2375,7 +2442,7 @@ function renderCertificate() {
   const measured = fl ? [['R_{A}, R_{F} at ' + T_COLD_WINDING_C + ' °C', (t.stage1.R_A25 === null ? 'R_A not defined' : fx(t.stage1.R_A25, DP_SHOWN.ohm) + ' Ω') + ', ' + fx(t.stage1.R_F25, 0) + ' Ω'],
     ['No load', t.stage2.nl ? fx(t.stage2.nl.n, 0) + ' rpm, I_{L} ' + fx(t.stage2.nl.I_L, DP_SHOWN.current) + ' A' : '—'],
     ['Rated load', fx(fl.n, 0) + ' rpm, ' + fx(fl.torque, DP_SHOWN.torque) + ' N·m, I_{A} ' + fx(fl.I_A, DP_SHOWN.current) + ' A, E_{A} ' + fx(fl.E_A, 1) + ' V'],
-    ['Speed regulation', (t.stage3.SR === null ? '—' : fx(t.stage3.SR * PER_CENT, 1) + ' %') + (t.stage3.steady ? '' : ' (speed rises with load)')],
+    ['Speed regulation', (t.stage3.SR === null ? '—' : fx(t.stage3.SR * PER_CENT, 1) + ' %') + (t.stage3.steady ? '' : ' (but the speed rises somewhere below ' + STABILITY_TOP_PERCENT + ' % load: armature reaction)')],
     ['Commutation e_{r}', t.stage3.commutation.map(c => c.percent + ' %: ' + (c.e_r === null ? '—' : fx(c.e_r, DP.V) + ' V')).join(', ')],
     ['Temperature rise', 'armature ' + fx(fl.dT_A, 0) + ' °C, field coil ' + fx(fl.dT_F, 0) + ' °C (Class ' + d.insulationClass + ' limit ' + ins.riseC + ' °C)'],
     ['Overspeed ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' %', fx(t.stage2.overspeed.n, 0) + ' rpm, ' + fx(t.stage2.overspeed.v, DP.speed_mps) + ' m/s'],
@@ -2433,8 +2500,8 @@ function openCertificate() {
 // ── END TEST CERTIFICATE ─────────────────────────────────────────────────────────────────────────
 
 // ── DESIGN GUIDE ─────────────────────────────────────────────────────────────────────────────────
-// The method in the order the course teaches it (v0.8.0, Doug 20 Dec 2026: "We might need a tutorial page"; renamed the
-// Design guide in v0.8.2, Doug 20 Dec 2026): the decisions the student makes, rating, output equation and rotor size against
+// The method in the order the course teaches it (Doug 20 Dec 2026: "We might need a tutorial page"; renamed the
+// Design guide, Doug 20 Dec 2026): the decisions the student makes, rating, output equation and rotor size against
 // torque, Rule S, then how each decision feeds the next, and test. Live values are those of the design on screen.
 
 /** One step of the decision chain: decision numbers, what they set, and what that feeds. */
@@ -2448,7 +2515,7 @@ const TUT_CHAIN = Object.freeze([
   [[DEC.SHAFT, DEC.HOUSING], 'the shaft, bearings and pole bolts', 'the mechanical fit, deflection and stresses']
 ]);
 
-/** Sources of the design guide (v0.8.4, Doug 20 Dec 2026: use the brief's references). [short name, full citation, used for].
+/** Sources of the design guide (Doug 20 Dec 2026: use the brief's references). [short name, full citation, used for].
  *  Only sources the course team read are listed as sources; those found but not read in full are further reading. */
 const GUIDE_SOURCES = Object.freeze([
   ['Still 1921', 'A. Still, Principles of Electrical Design: D.C. and A.C. Generators, 2nd ed., McGraw-Hill, New York, 1921 (Internet Archive principleselect00stilrich).', 'the output equation (p. 74, eq. 43), loadings, slots, insulation, losses, cooling and commutation (Arts. 19 to 33)'],
@@ -2486,7 +2553,7 @@ function guideRotorRow(label, base, D_mm, L_mm) {
   return { cells, status: guideStatusCell(r) };
 }
 
-/** Status cell of a rotor-table row (v0.8.4, Doug 20 Dec 2026: "Add a status column to the rotor table"): the whole design's checks; red or amber ones named. */
+/** Status cell of a rotor-table row (Doug 20 Dec 2026: "Add a status column to the rotor table"): the whole design's checks; red or amber ones named. */
 function guideStatusCell(r) {
   const fails = r.chk.checks.filter(c => c.status === 'fail'), warns = r.chk.checks.filter(c => c.status === 'warn');
   const words = r.status === 'fail' ? 'Red: ' + fails.map(c => c.label + ' (decision ' + c.decision + ')').join('; ')
@@ -2498,6 +2565,21 @@ function guideStatusCell(r) {
 function guideRotorTable(head, rows) {
   return el('table', { class: 'rotortab' }, headRow(head.concat(['Status (every check)'])),
     el('tbody', null, rows.map(x => el('tr', null, x.cells.map(c => el('td', null, mt(c))), x.status))));
+}
+
+let referenceGapB_T = null;             // T, full-load gap flux density of the reference motor (solved once, when first asked)
+
+/** Why the reference motor's own gap flux density differs from the Rule S table (PPR-023): the table sets ratios between ratings. */
+function referenceGapNote() {
+  if (referenceGapB_T === null) {
+    const pt = tryPoint(() => atShaftPower(REFERENCE_DESIGN, REFERENCE_DESIGN.P_rated_W, {}));
+    referenceGapB_T = pt.op ? pt.op.mag.B_g : NaN;
+  }
+  const P_ref = REFERENCE_DESIGN.V_T * catalogRating({ P_rated_W: REFERENCE_HP * W_PER_HP }).I_A;
+  const own = Number.isFinite(referenceGapB_T) ? fx(referenceGapB_T, DP_SHOWN.factor) + ' T' : 'a value the solver could not find';
+  return 'The ' + REFERENCE_HP + ' hp reference motor itself runs at B_{g} = ' + own + ' at full load, not the ' + fx(ruleSGapDensity(P_ref), DP_SHOWN.factor) +
+    ' T the table gives for its output: it is the build brief\u2019s design, not one drawn from the table. Rule S uses only the ratio B_{g,' + REFERENCE_HP +
+    '} / B_{g} between two ratings (both read from the table), so the reference motor\u2019s own value does not enter the scaling.';
 }
 
 /** The design guide page: the decisions, and how the motor is designed, with this design's numbers. */
@@ -2538,6 +2620,7 @@ function renderGuide() {
     el('div', { class: 'eq' }, mt('k³ = D²L / D²L_{' + REFERENCE_HP + '} = [P / P_{' + REFERENCE_HP + '}] × [B_{g,' + REFERENCE_HP + '} / B_{g}]')),
     el('p', null, mt('Every length of the starting design is the reference length × k. For ' + hp + ' hp: P = ' + fx(P_cat, 0) + ' W (' + fx(REFERENCE_DESIGN.V_T, 0) + ' V × the catalog armature current), B_{g} = ' + fx(Bg, DP_SHOWN.factor) + ' T, k = ' + fx(k, DP_SHOWN.factor) + '. The B_{g} table: ' +
       RULE_S_BG_LINES.map(x => fx(x[0] / W_PER_KW, 0) + ' kW ' + fx(ruleSGapDensity(x[0]), DP_SHOWN.factor) + ' T').join(', ') + ' (Still and Siskind 1954, p. 11; below 5 kW the first entry is held, which is the course team\u2019s choice, not the source\u2019s).')),
+    el('p', { class: 'note' }, mt(referenceGapNote())),
     el('h3', null, '4. The winding gives the speed'),
     el('div', { class: 'eq' }, mt('E_{A} = V_{T} − I_{A} R_{A} − V_{BD},   n = 60 a E_{A} / (P Z Φ)')),
     el('p', null, mt('With E_{A} nearly fixed by the supply, the speed falls as the conductors Z or the flux Φ rise, and rises with the parallel paths a. Lap or wave, plex, slots, layers and turns per coil (decisions 4 to 8) set Z and a; the wire gauge (decision 9) sets R_{A}.')),
@@ -2560,7 +2643,7 @@ function renderGuide() {
     el('ul', { class: 'srclist' }, GUIDE_FURTHER.map(t => el('li', null, t))),
     el('p', { class: 'note' }, 'Model: first-order magnetic-circuit design equations, steady state; not a field solution. The data page lists every placeholder and source.'));
 }
-// ── END DESIGN GUIDE ─────────────────────────────────────────────────────────────────────────────────
+// ── END DESIGN GUIDE ─────────────────────────────────────────────────────────────────────────────
 
 // ── LESSON LAYER: WHAT THIS CHANGES ──────────────────────────────────────────────────────────────
 // Notes drawn from the brief's decision table, winding, shunt-field and one-change sections (approved with Phase 4, Doug 16 Dec 2026).
@@ -2568,14 +2651,14 @@ const WHAT_CHANGES = {
   [DEC.RATING]: ['Sets every later target: the rated torque T = P/ω and the current the design must carry.', 'A new rating loads its starting design and scales the choice ranges; the results and drawings show it at once, and locking it keeps it.'],
   [DEC.POLES_GAP]: ['A bigger air gap takes more of the field ampere-turns, so there is less flux and the speed rises.', 'A smaller gap saves field copper but is harder to build, and the gain is limited: the teeth saturate.'],
   [DEC.ROTOR]: ['D²L sets how much torque the rotor can make (output equation).', 'A longer core gives more flux, less speed and more torque. A larger diameter raises the rotor surface speed.'],
-  [DEC.SLOTS]: ['More slots run smoother but leave thinner teeth.', 'Wider slots hold more copper but choke the flux in the teeth (B_t rises), so the speed rises.'],
-  [DEC.LAYERS]: ['Layers and slots set the number of coils C, which is also the number of commutator bars.', 'Fewer bars means more volts between neighbouring bars (' + LIMITS.voltsPerBarMax + ' V at most without interpoles).', 'The winding must close: with 38 slots a simplex wave winding does not close.'],
-  [DEC.LAP_WAVE]: ['Lap gives a = mP parallel paths; wave gives a = 2m.', 'Keep the turns and change only lap or wave, and the speed of this 4-pole motor doubles.', 'With the same copper in the slots, lap and wave give the same motor: the choice decides wire size, brush arms, equalizers and commutation.'],
+  [DEC.SLOTS]: ['More slots run smoother but leave thinner teeth. The tooth must keep at least ' + mmIn(LIMITS.toothRootMin_m, 0) + ' at the slot bottom (course choice; a red check and a gate).', 'Wider slots hold more copper but choke the flux in the teeth (B_t rises), so the speed rises.'],
+  [DEC.LAYERS]: ['Layers and slots set the number of coils C, which is also the number of commutator bars.', 'Fewer bars means more volts between neighbouring bars (' + LIMITS.voltsPerBarMax + ' V at most without interpoles).', 'The winding must close: in a 4-pole motor such as the reference, an even number of slots (38, say) never closes as simplex wave.'],
+  [DEC.LAP_WAVE]: ['Lap gives a = mP parallel paths; wave gives a = 2m.', 'Keep the turns and change only lap or wave, and the speed changes by P/2: it doubles in a 4-pole motor and stays the same in a 2-pole one.', 'With the same copper in the slots, lap and wave give the same motor: the choice decides wire size, brush arms, equalizers and commutation.'],
   [DEC.PLEX]: ['Plex m multiplies the parallel paths. Windings beyond duplex are uncommon.', 'The winding may split into separate closed circuits: gcd(C, y_c) of them.', 'The brush must cover at least m bars (a red check and a gate).'],
   [DEC.TURNS]: ['Turns per coil set the number of conductors Z.', 'The flux hardly moves, so the speed falls almost in proportion as the turns rise. More turns also mean a hotter armature at the same wire size.'],
   [DEC.ARM_WIRE]: ['Thinner wire raises R_A: more copper loss, lower efficiency and a hotter armature.', 'Thicker wire needs more of the slot: bare copper may fill at most ' + fx(LIMITS.slotFillMax, DP.ratio) + ' of it (starting value; a red check and a gate).'],
   [DEC.BRUSHES]: ['A thicker brush lengthens the commutation time, so e_r falls; it also covers more bars. Without interpoles, keep e_r at or below about ' + fx(LIMITS.e_r_max, 1) + ' V, light sparking (starting value).',
-    'A larger commutator widens the bars but runs faster under the brushes: more brush friction. A longer commutator pushes the bearings apart (decision 13).',
+    'A larger commutator widens the bars but runs faster under the brushes: more brush friction. It must fit under the coil ends, D_{comm} ≤ D − 2d_{s} (a red check and a gate). A longer commutator pushes the bearings apart (decision 13).',
     'Overview level: the brush grade stays at the reference; brush current density and commutator speed are shown, not graded, until brush-grade data are given.'],
   [DEC.FIELD]: ['Wire gauge sets the field ampere-turns; the number of turns hardly changes them.', 'More turns lower the field current and the field loss, but make the coil deeper.', 'A weaker field lets armature reaction take a larger share of the flux, and the speed can rise with load (see Lessons).'],
   [DEC.FRAME]: ['The frame is part of the magnetic circuit.', 'A thinner frame saves weight but saturates: the flux falls and the speed rises.',
@@ -2585,7 +2668,7 @@ const WHAT_CHANGES = {
   [DEC.HOUSING]: ['The pole bolts carry the magnetic pull on each pole and its weight: more or larger bolts lower the stress in each.', 'Overview level: bolt stress shown, not graded. The enclosure stays drip-proof (locked). The frame size is shown against the AC T-frame table (provisional, not judged).']
 };
 
-/** "What this changes" notes for a decision, folded (v0.8.0: everything beyond the choice and its result is one click away). */
+/** "What this changes" notes for a decision, folded (everything beyond the choice and its result is one click away). */
 function whatChanges(no) {
   const notes = WHAT_CHANGES[no] || [];
   return notes.length ? el('details', { class: 'whatchanges fold' }, el('summary', null, 'What this decision changes'), el('ul', null, notes.map(s => el('li', null, mt(s))))) : null;
@@ -2628,7 +2711,7 @@ function stepMm(name, a, b, dpMm, dpIn) {
 function* lessonSteps() {
   const rows = [];
   for (const [, changes] of LESSON_ROWS) { rows.push(tryPoint(() => atShaftPower(withChanges(changes), REFERENCE_DESIGN.P_rated_W, {}))); yield; }
-  const run = function* (ch) {
+  const run = function* (ch) {           // one armature-reaction load run for the changes ch, one solve per step
     const out = [];
     for (const p of LOAD_RUN_PERCENTS) { out.push({ p, ...tryPoint(() => atShaftPower(designOf(ch), REFERENCE_DESIGN.P_rated_W * p / PER_CENT, {})) }); yield; }
     return out;
@@ -2682,7 +2765,7 @@ function viewLessons(r) {
     el('div', { class: 'eq' }, mt(fieldATEq(r))),
     el('p', null, 'More turns lower the field current and the field loss, so efficiency rises a little; the speed barely moves.'),
     el('h3', null, 'Lap or wave'),
-    el('p', null, 'With the same copper in the slots, lap and wave give the same motor. The choice decides the wire size, the brush arms, the equalizers and the commutation. If only lap or wave is changed and the turns are kept, the speed doubles, because a lap winding of this 4-pole motor has twice the parallel paths.'),
+    el('p', null, 'With the same copper in the slots, lap and wave give the same motor. The choice decides the wire size, the brush arms, the equalizers and the commutation. If only lap or wave is changed and the turns are kept, the speed changes by P/2, the ratio of their parallel paths (mP against 2m): it doubles in a 4-pole motor and does not change in a 2-pole one.'),
     el('div', { class: 'eq' }, mt('n = 60 a E_{A} / (P Z Φ): lap a = m P = ' + REFERENCE_DESIGN.P + ', wave a = 2 m = 2 (simplex)')),
     el('h3', null, 'The hidden lesson: armature reaction'),
     lineChart({ series: [{ pts: pts(ar.ref), color: COLOR.accent, label: 'Reference field, AWG ' + REFERENCE_CHOICE.fieldAWG }, { pts: pts(ar.weak), color: COLOR.fail, dash: '6 3', label: 'Thinner field wire, AWG ' + WEAK_FIELD_AWG }],
@@ -2698,8 +2781,8 @@ function viewLessons(r) {
 // ── END LESSON LAYER: LESSONS VIEW ───────────────────────────────────────────────────────────────
 
 // ── LESSON LAYER: HOMEWORK ───────────────────────────────────────────────────────────────────────
-// First homework, Guided level, drawn from the brief (Guided level, Stage 4, lessons). Wording approved by Doug, 16 Dec 2026; v0.8.0: opens after the design is
-// locked and tested; the two prediction tasks are gone with the predictions (Doug, 20 Dec 2026; v0.8.0 and v0.8.1).
+// First homework, Guided level, drawn from the brief (Guided level, Stage 4, lessons). Wording approved by Doug, 16 Dec 2026; opens after the design is
+// locked and tested; the two prediction tasks are gone with the predictions (Doug, 20 Dec 2026).
 const HW_MIN_CHANGED = 2;            // open decisions locked at a value different from the rating's starting point
 const HW_TEXT_MAX = 1500;            // characters per written answer
 const HW_NAME_MAX = 80;              // characters for the name or team
@@ -2710,9 +2793,9 @@ const HW_QUESTIONS = [
 ];
 const hw = { name: '', answers: { q1: '', q2: '', q3: '' } };
 const DECISION_KEYS = { [DEC.POLES_GAP]: ['P', 'g_mm'], [DEC.ROTOR]: ['D_mm', 'L_mm'], [DEC.SLOTS]: ['S', 'w_s_mm', 'd_s_mm'], [DEC.LAYERS]: ['N_layer', 'u'], [DEC.LAP_WAVE]: ['windingType'], [DEC.PLEX]: ['plex'], [DEC.TURNS]: ['T_c'], [DEC.ARM_WIRE]: ['armAWG'], [DEC.BRUSHES]: ['D_comm_mm', 'L_comm_mm', 't_brush_mm', 'w_brush_mm'], [DEC.FIELD]: ['N_F', 'fieldAWG'], [DEC.FRAME]: ['t_y_mm', 'frameSteel'], [DEC.SHAFT]: ['d_shaft_mm', 'd_b_mm', 'span_mm', 'overhang_mm'], [DEC.HOUSING]: ['boltsPerPole', 'boltSize'] }; // choice keys each open decision sets
-const HW_DECISIONS = OPEN_DECISIONS.filter(n => n !== DEC.RATING);   // the open decisions the homework counts
+const HW_DECISIONS = OPEN_DECISIONS.filter(n => n !== DEC.RATING);   // the open decisions a student can set differently from the starting design
 
-/** Whether the homework is open: every open decision locked and the tests run on the locked design (v0.8.0, Doug 20 Dec 2026: homework at the end). */
+/** Whether the homework is open: every open decision locked and the tests run on the locked design (Doug 20 Dec 2026: homework at the end). */
 function homeworkGate() {
   const lockedN = OPEN_DECISIONS.filter(n => state.locked.has(n)).length;
   const tested = !!(tests.res && !tests.res.error && JSON.stringify(tests.res.ch) === JSON.stringify(state.committed));
@@ -2725,12 +2808,10 @@ function homeworkStatus() {
   const r = evaluate(ch);
   const gate = homeworkGate();
   const s = gate.tested ? tests.res.score : null;
-  const N = HW_DECISIONS.length;
-  const lockedN = HW_DECISIONS.filter(n => state.locked.has(n)).length;
   const changed = HW_DECISIONS.filter(n => state.locked.has(n) && DECISION_KEYS[n].some(k => ch[k] !== startingPoint(ch.hp)[k]));
   const answered = HW_QUESTIONS.filter(q => hw.answers[q.id].trim()).length;
   return [
-    { id: 'h1', title: 'Lock every open decision', text: 'Decisions ' + HW_DECISIONS.join(', ') + ', each locked (green or amber).', done: lockedN === N, now: 'Locked ' + lockedN + ' of ' + N + '.' },
+    { id: 'h1', title: 'Lock every open decision', text: 'Decisions ' + OPEN_DECISIONS[0] + ' to ' + OPEN_DECISIONS[OPEN_DECISIONS.length - 1] + ', each locked (green or amber).', done: gate.allLocked, now: 'Locked ' + gate.lockedN + ' of ' + OPEN_DECISIONS.length + '.' },
     { id: 'h2', title: 'Make the design your own', text: 'Lock at least ' + HW_MIN_CHANGED + ' open decisions at a value different from the starting design of your rating (the reference motor at ' + REFERENCE_HP + ' hp).', done: changed.length >= HW_MIN_CHANGED,
       now: changed.length ? 'Changed: decisions ' + changed.join(', ') + '.' : 'No locked decision differs from the starting design yet.' },
     { id: 'h3', title: 'Meet the rating and pass every gate', text: 'Run the tests on the locked design: it must reach ' + ch.hp + ' hp with every score gate passed and no red check.', done: !!(s && s.gatesPass && r.op && r.status !== 'fail'),
@@ -2835,8 +2916,8 @@ function renderDataPage() {
       ['Frame density and price', fx(DENSITY_FRAME_SHAFT, 0) + ' kg/m³ and price ' + MATERIAL_PRICE.frame + ' for every frame material', 'placeholder (data gap: cast-iron and cast-steel density and price)'],
       ['Frame wall thickness', 'no minimum checked', 'data gap: a minimum-thickness or stiffness rule, or a ruling that none applies'],
       ['Ratings offered', RATINGS_HP.join(', ') + ' hp at 240 V, 1750 rpm; each with its Baldor catalog motor for comparison', 'catalog data read by Research, 17 Dec 2026 (research rev1, Tables 1 and 3)'],
-      ['Scaling for another rating (Rule S)', 'k³ = D²L / D²L at ' + REFERENCE_HP + ' hp = [P / P_{' + REFERENCE_HP + '}] × [B_{g,' + REFERENCE_HP + '} / B_{g}], from the output equation D²L = P / (π² ψ B_{g} ac n/60) with n, ψ and ac held; P = ' + REFERENCE_DESIGN.V_T + ' V × catalog I_{A}; B_{g} by output from the textbook table (' + RULE_S_BG_LINES.map(r => fx(r[0] / W_PER_KW, 0) + ' kW ' + fx(ruleSGapDensity(r[0]), DP_SHOWN.factor) + ' T').join(', ') + '; held at the 5 kW value below it, so 3 and 5 hp use the same B_{g}). This rating: P = ' + fx(REFERENCE_DESIGN.V_T * catalogRating({ P_rated_W: hpNow() * W_PER_HP }).I_A, 0) + ' W, B_{g} = ' + fx(ruleSGapDensity(REFERENCE_DESIGN.V_T * catalogRating({ P_rated_W: hpNow() * W_PER_HP }).I_A), DP_SHOWN.factor) + ' T, k = ' + fx(k, DP_SHOWN.factor) +
-        '. Held sizes × k: core bore, pole height, shoe, coil height, commutator bore, frame and shaft end allowances, the axial layout and the brush height. × hp/' + REFERENCE_HP + ': belt pull, bearing load, stray-load reference current. × k³: housing allowance', 'Rule S adopted by Doug, 18 Dec 2026: Still 1921 p. 74; Still and Siskind 1954 pp. 9–11, 154; Gray 1913 p. 114 (research “scaling rule” rev0_r1). B_{g} below 5 kW held at the first entry (Research’s choice, not the source’s); the loads × hp/' + REFERENCE_HP + ' and housing × k³ remain assumed'],
+      ['Scaling for another rating (Rule S)', 'k³ = D²L / D²L at ' + REFERENCE_HP + ' hp = [P / P_{' + REFERENCE_HP + '}] × [B_{g,' + REFERENCE_HP + '} / B_{g}], from the output equation D²L = P / (π² ψ B_{g} ac n/60) with n, ψ and ac held; P = ' + REFERENCE_DESIGN.V_T + ' V × catalog I_{A}; B_{g} by output from the table of Still and Siskind (1954, p. 11) (' + RULE_S_BG_LINES.map(r => fx(r[0] / W_PER_KW, 0) + ' kW ' + fx(ruleSGapDensity(r[0]), DP_SHOWN.factor) + ' T').join(', ') + '; held at the 5 kW value below it, so 3 and 5 hp use the same B_{g}). This rating: P = ' + fx(REFERENCE_DESIGN.V_T * catalogRating({ P_rated_W: hpNow() * W_PER_HP }).I_A, 0) + ' W, B_{g} = ' + fx(ruleSGapDensity(REFERENCE_DESIGN.V_T * catalogRating({ P_rated_W: hpNow() * W_PER_HP }).I_A), DP_SHOWN.factor) + ' T, k = ' + fx(k, DP_SHOWN.factor) +
+        '. Held sizes × k: core bore, pole height, shoe, coil height, commutator bore, frame and shaft end allowances, the axial layout and the brush height. × hp/' + REFERENCE_HP + ': belt pull, bearing load, stray-load reference current. × k³: housing allowance', 'Rule S adopted by Doug, 18 Dec 2026: Still 1921 p. 74; Still and Siskind 1954 pp. 9–11, 154; Gray 1913 p. 114 (research “scaling rule” rev0_r1). B_{g} below 5 kW held at the first entry (the course team’s choice, not the source’s); the loads × hp/' + REFERENCE_HP + ' and housing × k³ remain assumed'],
       ['Choice ranges for another rating', 'the 5 hp ranges with every length × k (snapped to its step); armature wire shifted by 3 gauges per doubling of current, field wire by 3 gauges per doubling of k (the mean turn); poles, slots, u, turns, N_{F} and the gap unchanged', 'placeholder ranges (v0.7.3)'],
       ['Starting design for another rating', 'the reference motor scaled by k (Rule S); where that rotor would pass the ' + LIMITS.rotorSpeedMax + ' m/s surface-speed gate at ' + fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % overspeed, D is cut to the largest that passes and L raised to keep D²L; the bearing bore snapped down if it would leave no shaft shoulder; then the gap, turns per coil, armature wire, field wire and N_{F} chosen with this model, and the gap, slot width, slot depth and N_{F} polished one step at a time: no red check, fewest amber checks, speed nearest ' + fx(RATED_SPEED_TARGET_RPM, 0) + ' rpm (tests/starting_points.js)', 'scaled by Rule S (v0.7.5); the search rule and rotor cap are assumed (v0.7.3, v0.7.4); a starting point, not an optimum'],
       ['Fan for another rating', 'held at the ' + REFERENCE_HP + ' hp reference (Q ' + REFERENCE_DESIGN.Q_fan + ' m³/s); the fan does not change the cooling in this model', 'fan locked (ruling 17 Dec 2026); a larger motor would have a larger fan'],
@@ -2923,6 +3004,15 @@ function renderDataPage() {
 
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 
+/** Redraw the decision drawing when its holder changes width (a window resize), at most once a frame. */
+function watchDecisionWidth() {
+  let raf = 0;
+  new ResizeObserver(() => {
+    if (raf || !shownPic) return;
+    raf = requestAnimationFrame(() => { raf = 0; if (shownPic && shownPic.width() !== shownPic.drawnW) shownPic.draw(); });
+  }).observe(document.getElementById('decision'));
+}
+
 /** Redraw the view when its width changes (drawings are laid out at their shown width). */
 function watchWidth() {
   const body = document.getElementById('viewBody');
@@ -2944,6 +3034,7 @@ function start() {
   }
   render();
   watchWidth();
+  watchDecisionWidth();
   startReferenceRun();
 }
 

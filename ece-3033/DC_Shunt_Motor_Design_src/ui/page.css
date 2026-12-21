@@ -34,7 +34,7 @@ footer{max-width:1500px;margin:0 auto;padding:4px 16px 18px;font-size:.85rem;col
 /* decision path */
 #path ol{list-style:none;margin:0;padding:0}
 #path li{margin:0}
-#path button{display:flex;width:100%;align-items:center;gap:8px;text-align:left;border:none;border-radius:4px;padding:3px 6px;background:transparent}
+#path button{display:flex;width:100%;min-height:24px;align-items:center;gap:8px;text-align:left;border:none;border-radius:4px;padding:3px 6px;background:transparent}
 #path button[aria-current="step"]{background:#e2ecf7;font-weight:bold}
 #path .num{width:1.6em;text-align:right;flex:none;color:var(--muted)}
 #path .ttl{flex:1;min-width:0}
@@ -156,7 +156,7 @@ tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
 .subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.subtabs button[aria-pressed=true],.mvbar button[aria-pressed=true]{background:#1f5fa8;color:#fff;border-color:#1f5fa8}
 .mvbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:6px 0}.mvbar input[type=range]{width:9em}
 .mvq{margin:6px 0 2px}.lookfor{margin:2px 0 6px}.keynum{font-weight:600}
-.mvrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}.mvrow canvas{flex:1 1 300px;min-width:0}
+.mvrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
 .warnline{color:#7a2e00;background:var(--warnbg);border-radius:4px;padding:4px 8px}
 .okw{color:#1e7a34;font-weight:600}.warnw{color:#9a2b1e;font-weight:600}.checklines{padding-left:1.2em}
 .trybox{border:1px solid #c5cfd9;border-radius:6px;padding:6px 10px;margin:10px 0;background:#f7f9fb}
@@ -189,3 +189,6 @@ ul.chips{list-style:none;margin:6px 0 0;padding:0;font-size:.88rem}ul.chips li{m
 b.prev,.drawnums li.prev{color:#5d6d7e}b.now,.drawnums li.now{color:#1f5fa8}
 p.status{margin:0}.drawstack{display:grid;gap:8px}
 ul.drawnums{list-style:none;margin:4px 0 0;padding:0;font-size:.85rem;line-height:1.3}.drawnums li.bad{color:#b3261e;font-weight:bold}
+/* Machine-view canvases: never shrunk below the width that keeps their text at 11 CSS px; the wrapper scrolls sideways instead */
+.mvcanvas{max-width:100%;overflow-x:auto}
+.mvrow .mvcanvas{min-width:0}

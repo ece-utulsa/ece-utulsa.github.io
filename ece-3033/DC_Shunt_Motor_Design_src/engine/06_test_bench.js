@@ -12,6 +12,8 @@ const I_A_SEARCH_MAX = 400;                 // A, highest armature current the s
 const I_A_SCAN_STEP_A = 5;                  // A, scan step before bisection (finds the rising branch)
 const I_A_TOL_A = 1e-9;                     // I_A bisection stops when the bracket is below this, A
 const STALL_MESSAGE = 'This motor cannot deliver the load: the shaft power peaks below the target'; // also recognised by the overload test
+const NO_TOOTH_MESSAGE = 'The slots leave no tooth (the slot is wider than the slot pitch), so the magnetic circuit cannot be solved';
+const NO_CORE_MESSAGE = 'The slots reach the shaft bore (no core depth), so the magnetic circuit cannot be solved';
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
@@ -26,6 +28,8 @@ function operatingPoint(d, I_A, opts) {
   const w = windingLayout(d);
   if (!w.closes) throw new Error('Winding does not close: commutator pitch is not a whole number');
   const gm = magneticGeometry(d);
+  if (!(gm.w_t > 0)) throw new Error(NO_TOOTH_MESSAGE);                    // a negative tooth gives a negative iron mass, loss and B_t
+  if (!(gm.h_c > 0)) throw new Error(NO_CORE_MESSAGE);
   const fc = fieldCoil(d, o.T_C);
   const R_A = armatureResistance(d, w, o.T_C);
   const I_F = o.V_T / (fc.R_F + o.R_add);

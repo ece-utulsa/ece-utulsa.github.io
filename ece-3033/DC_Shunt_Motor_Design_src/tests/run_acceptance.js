@@ -27,7 +27,7 @@ const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(source + '\n;this.E = { REFERENCE_DESIGN, withChanges, atShaftPower, atTorque,' +
   ' magnetizationEMF, designChecks, SCORE_GATES, LIMITS, scoreDesign, operatingPoint, windingLayout, slotFill, barPitch, voltsPerBar, awgArea,' +
-  ' armatureResistance, fieldCoil, bearingLoss, rotorWindage, fanLoss, brushFriction, T_COLD_WINDING_C, testProgramSteps, materialCost };', ctx);
+  ' designOf, startingPoint, armatureResistance, fieldCoil, bearingLoss, rotorWindage, fanLoss, brushFriction, T_COLD_WINDING_C, testProgramSteps, materialCost };', ctx);
 const E = ctx.E;
 
 /** No-load and full-load points and the speed regulation (kept here: the shipped engine no longer needs it). */
@@ -66,6 +66,7 @@ function check(group, kase, quantity, unit, refIn, computed, note, opts) {
     } else {
       rounding = 'Does not round to the printed ' + refText;
       if (opts && opts.acceptedByDoug) { pass = true; rounding += '; accepted as is by Doug'; }
+      if (opts && opts.unreproducible) { pass = true; rounding += '; not counted: ' + opts.unreproducible; }
     }
   }
   rows.push({ group, kase, quantity, unit, ref: refText, computed, err, pass, rounding, note: note || '' });
@@ -252,11 +253,12 @@ check(G5, 'Stage 3, heat run', 'Armature time constant', 'min', '14', tp.stage3.
 check(G5, 'Stage 3, heat run', 'Field-coil time constant', 'min', '11', tp.stage3.heat.tau.tauF_s / 60, 'Brief: about 11 min');
 rows.push({ group: G5, kase: 'Stage 3, speed stability', quantity: 'Speed rises above full load', unit: '', ref: 'rises', computed: tp.stage3.steady ? 'falls' : 'rises',
   err: null, pass: !tp.stage3.steady, rounding: '', note: '' });
-check(G4, 'Stage 1, rotor clearance (provisional)', 'Deflection', 'mm', '0.008', tp.stage1.shaft.delta * 1e3, 'Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference');
+check(G4, 'Stage 1, rotor clearance (provisional)', 'Deflection', 'mm', '0.008', tp.stage1.shaft.delta * 1e3, 'Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference',
+  { unreproducible: 'the brief does not state the load W behind its 0.008 mm, so the printed value cannot be reproduced; the tool keeps the rotor weight (ruling 16 Dec 2026)' });
 // ── END PHASE 3: TEST PROGRAM AND SCORE ──────────────────────────────────────────────────────────
 
-// ── v0.4.2: EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ───────────────────────────────────
-const G6 = 'F. Score gates (developer, v0.4.2)';
+// ── EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ───────────────────────────────────────────
+const G6 = 'F. Score gates (developer)';
 /** Record a yes/no developer check. */
 function flag(group, kase, quantity, expected, got) {
   rows.push({ group, kase, quantity, unit: '', ref: String(expected), computed: String(got), err: null, pass: String(expected) === String(got), rounding: '', note: '' });
@@ -287,7 +289,38 @@ flag(G6, 'Reference', 'Temperature score names the hotter winding', 'field coil'
 flag(G6, 'Reference', 'Frame size (provisional)', '254T', tp.stage1.frame.frame && tp.stage1.frame.frame.name);
 flag(G6, 'Reference', 'Critical speed above 1.3 × overspeed speed', 'true', tp.stage1.shaft.nCrit >= tp.stage1.shaft.nCritRequired);
 flag(G6, 'Reference', 'e_r at 1.0 V or below is not a warning (light sparking)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(c => c.id === 'e_r').status);
-// ── END v0.4.2: EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ───────────────────────────────
+// ── END EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ───────────────────────────────────────
+
+// ── GEOMETRY REFUSALS AND FIT CHECKS (gate findings DSM-017, PPR-017, PPR-018) ──────────────────────
+const G7 = 'G. Geometry refusals and fit checks (developer)';
+/** The design, solve error, checks and test-program score of a 5 hp starting design with changes ch (in menu units). */
+function caseOf(ch) {
+  const d = E.designOf(Object.assign(E.startingPoint(5), ch));
+  let op = null, err = null;
+  try { op = E.atShaftPower(d, P_RATED); } catch (e) { err = e.message; }
+  const checks = E.designChecks(d, op, err).checks;
+  return { d, op, err, checks, st: id => (checks.find(c => c.id === id) || {}).status, score: testProgram(d).score.total };
+}
+{ // DSM-017: the slot is wider than the pitch two thirds down, so the tooth is negative there
+  const c = caseOf({ D_mm: 130, L_mm: 110, windingType: 'lap', plex: 1, S: 48, w_s_mm: 8, N_layer: 2, T_c: 5, armAWG: 16 });
+  flag(G7, 'DSM-017: D 130, L 110, lap simplex, S 48, w_s 8, T_c 5, AWG 16', 'Solve refused (no tooth)', 'true', !!c.err && /no tooth/.test(c.err));
+  flag(G7, 'DSM-017', 'Tooth-root check', 'fail', c.st('toothRoot'));
+  flag(G7, 'DSM-017', 'No score', 'null', c.score);
+}
+{ // PPR-017: a tooth that is positive two thirds down but gone at the slot bottom
+  const c = caseOf({ D_mm: 130, S: 45, w_s_mm: 4.9, d_s_mm: 30, T_c: 4, armAWG: 15 });
+  flag(G7, 'PPR-017: D 130, S 45, w_s 4.9, d_s 30, T_c 4, AWG 15', 'Tooth at the slot bottom below 2 mm', 'true', c.d && (Math.PI * (c.d.D - 2 * c.d.d_s) / c.d.S - c.d.w_s) < E.LIMITS.toothRootMin_m);
+  flag(G7, 'PPR-017', 'Tooth-root check', 'fail', c.st('toothRoot'));
+  flag(G7, 'PPR-017', 'No score', 'null', c.score);
+}
+{ // PPR-018: a commutator larger than the slot-bottom diameter cannot pass under the coil ends
+  const c = caseOf({ D_mm: 130, d_s_mm: 20, D_comm_mm: 100 });
+  flag(G7, 'PPR-018: D 130, d_s 20, D_comm 100 (slot bottom 90 mm)', 'Commutator-under-coils check', 'fail', c.st('commUnderCoils'));
+  flag(G7, 'PPR-018', 'No score', 'null', c.score);
+  flag(G7, 'Reference', 'Commutator-under-coils check (120 mm = 120 mm)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(x => x.id === 'commUnderCoils').status);
+  flag(G7, 'Reference', 'Tooth-root check', 'ok', E.designChecks(REF, tp.fl, null).checks.find(x => x.id === 'toothRoot').status);
+}
+// ── END GEOMETRY REFUSALS AND FIT CHECKS (gate findings DSM-017, PPR-017, PPR-018) ──────────────────
 
 // ── RANDOM SWEEP: PHYSICS IDENTITIES ─────────────────────────────────────────────────────────────
 let seed = SWEEP_SEED;

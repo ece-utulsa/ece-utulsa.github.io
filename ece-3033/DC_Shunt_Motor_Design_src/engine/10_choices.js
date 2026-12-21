@@ -8,32 +8,33 @@
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const MM_PER_M = 1000;                 // m → mm for the choices kept in mm
-const RATINGS_HP = CATALOG_RATINGS.map(c => c.hp);  // ratings offered in decision 1 (v0.7.3)
+const RATINGS_HP = CATALOG_RATINGS.map(c => c.hp);  // ratings offered in decision 1
 const REFERENCE_HP = REFERENCE_DESIGN.P_rated_W / W_PER_HP; // 5 hp, the brief's reference motor
 const CONTROL_RANGES = Object.freeze({  // [lo, hi, step] at 5 hp; proposed ranges, marked as placeholders on the data page
   T_c: [1, 6], armAWG: [12, 20], N_F: [1000, 4000, 100], fieldAWG: [22, 28],       // Doug's ruling 16 Dec 2026
   g_mm: [0.8, 4.0, 0.1],               // mm; above 2.0 mm is amber (Doug, 17 Dec 2026: "maybe even allow larger than nominal air gaps")
   D_mm: [130, 190, 1], L_mm: [70, 125, 1], // mm; from the engine sweep (ruling 17 Dec 2026, open decisions 2 and 3); not from a source
-  S: [18, 72],                         // slots; wide enough for 9 slots per pole at 2 to 6 poles (v0.5.0 proposal)
-  w_s_mm: [4.0, 8.0, 0.1], d_s_mm: [12, 30, 0.5], // mm, slot width and depth (v0.5.0 proposal; the checks judge them)
-  u: [1, 4],                           // coil sides per layer in each slot (v0.5.0 proposal)
-  d_shaft_mm: [30, 40, 2], d_b_mm: [25, 35, 5],     // mm, shaft Ø between the bearings and bearing bore (v0.7.0 proposal)
-  span_mm: [260, 380, 20], overhang_mm: [40, 80, 10], // mm, bearing span and belt overhang (v0.7.0 proposal)
-  D_comm_mm: [100, 130, 5], L_comm_mm: [20, 60, 5],  // mm, commutator diameter and length (v0.7.2 proposal; D_comm stays below the smallest D offered)
-  t_brush_mm: [6, 16, 1], w_brush_mm: [10, 25, 2.5], // mm, brush thickness along the commutator and length along the axis (v0.7.2 proposal)
-  t_y_mm: [10, 30, 1]                  // mm, frame thickness (v0.7.2 proposal)
+  S: [18, 72],                         // slots; wide enough for 9 slots per pole at 2 to 6 poles (proposal)
+  w_s_mm: [4.0, 8.0, 0.1], d_s_mm: [12, 30, 0.5], // mm, slot width and depth (proposal; the checks judge them)
+  u: [1, 4],                           // coil sides per layer in each slot (proposal)
+  d_shaft_mm: [30, 40, 2], d_b_mm: [25, 35, 5],     // mm, shaft Ø between the bearings and bearing bore (proposal)
+  span_mm: [260, 380, 20], overhang_mm: [40, 80, 10], // mm, bearing span and belt overhang (proposal)
+  D_comm_mm: [70, 130, 5], L_comm_mm: [20, 60, 5],   // mm, commutator diameter and length (proposal). The low end reaches the smallest
+                                       // slot-bottom diameter offered (130 − 2 × 30 mm), so decision 10 always has a commutator that fits under the coil ends
+  t_brush_mm: [6, 16, 1], w_brush_mm: [10, 25, 2.5], // mm, brush thickness along the commutator and length along the axis (proposal)
+  t_y_mm: [10, 30, 1]                  // mm, frame thickness (proposal)
 });
 /* Ranges that scale with the rating: lengths by k; wire gauges by the change in current (AWG area halves every
  * AWG_STEPS_PER_HALVING gauges): armature current goes with the rating ratio, field wire area with k (mean turn).
  * The rest (poles, slots, u, turns, N_F, the gap) keep their 5 hp ranges. */
 const RANGE_LENGTH_KEYS = ['D_mm', 'L_mm', 'w_s_mm', 'd_s_mm', 'd_shaft_mm', 'd_b_mm', 'span_mm', 'overhang_mm', 'D_comm_mm', 'L_comm_mm', 't_brush_mm', 'w_brush_mm', 't_y_mm'];
 const AWG_STEPS_PER_HALVING = 3;       // AWG: the area halves every 3 gauges (diameter ratio 92^(1/39) per gauge, so area 92^(6/39) ≈ 2.0 over 3)
-const FRAME_STEELS = ['Steel1020', 'SteelCastingAsCast', 'GrayCastIronAsCast']; // frame materials offered: the three frame curves in the B–H library (v0.7.2)
-const BOLT_COUNTS = [1, 2];            // pole bolts per pole offered (v0.7.0 proposal)
-const BOLT_SIZES = ['M8', 'M10', 'M12']; // ISO metric coarse sizes offered (v0.7.0 proposal)
+const FRAME_STEELS = ['Steel1020', 'SteelCastingAsCast', 'GrayCastIronAsCast']; // frame materials offered: the three frame curves in the B–H library
+const BOLT_COUNTS = [1, 2];            // pole bolts per pole offered (proposal)
+const BOLT_SIZES = ['M8', 'M10', 'M12']; // ISO metric coarse sizes offered (proposal)
 const POLE_CHOICES = [2, 4, 6];        // P offered (Doug, 17 Dec 2026: "picks the number of poles too")
 const SHAFT_END_ALLOW_M = REFERENCE_DESIGN.L_shaft - REFERENCE_DESIGN.bearingSpan; // m at 5 hp, shaft length = bearing span + this (480 − 320 mm); × k
-const FRAME_END_ALLOW_M = REFERENCE_DESIGN.L_fr - REFERENCE_DESIGN.L;  // m at 5 hp, frame length = L + this (157 − 97 = 60 mm), v0.5.0 rule; × k
+const FRAME_END_ALLOW_M = REFERENCE_DESIGN.L_fr - REFERENCE_DESIGN.L;  // m at 5 hp, frame length = L + this (157 − 97 = 60 mm), rule; × k
 const POLE_BODY_TO_PITCH = REFERENCE_DESIGN.w_p / (Math.PI * REFERENCE_DESIGN.D / REFERENCE_DESIGN.P); // pole body width / pole pitch, held at the reference's value
 const REFERENCE_CHOICE = Object.freeze({ hp: REFERENCE_HP, P: 4, g_mm: 1.2, D_mm: 160, L_mm: 97, S: 39, w_s_mm: 5.4, d_s_mm: 20, N_layer: 2, u: 3,
   windingType: 'wave', plex: 1, T_c: 3, armAWG: 14, N_F: 2200, fieldAWG: 25,

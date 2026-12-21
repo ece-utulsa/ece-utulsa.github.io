@@ -12,6 +12,8 @@ const { chromium } = require('playwright');
 
 const VERSION = fs.readFileSync(path.resolve(__dirname, '..', 'build.py'), 'utf8').match(/^VERSION = '(v[0-9.]+)'$/m)[1];   // e.g. 'v0.4.4'
 const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_' + VERSION + '.html');
+const RESIZE_NARROW_PX = 800;      // px, a window narrow enough for the one-column layout
+const RESIZE_SETTLE_MS = 400;      // ms, time for the resize observer and one animation frame
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
 const results = [];
 
@@ -90,10 +92,10 @@ async function overlaps(page) {
       (await page.locator('#viewBody .subtabs button[aria-pressed=true]').textContent()).includes('Field under load'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
-    // v0.8.6: electric loading ac belongs to decision 3 and is shown there live, amber on the reference
+    // electric loading ac belongs to decision 3 and is shown there live; green on the reference since the 11,000 A/m floor (ruling 21 Dec 2026, J13)
     const ac3 = await page.locator('#decision .note.ratios').textContent(), st3 = await page.locator('#decision .status').first().textContent();
-    check('decision 3 (v0.8.6): ac shown live, 11,723 A/m below the usual range, amber, and this decision\'s status is amber', ac3.includes('= 11,723 A/m') && ac3.includes('below the usual range') &&
-      (await page.locator('#decision .note.ratios.warn').count()) === 1 && (await page.locator('#decision .status.warn').count()) >= 1, ac3 + ' | ' + st3);
+    check('decision 3: ac shown live, 11,723 A/m inside 11,000 to 50,000 A/m, green, the floor named as the course\'s choice (J13)', ac3.includes('= 11,723 A/m') && ac3.includes('usual 11,000 to 50,000 A/m') &&
+      ac3.includes('course\u2019s choice, not from a source') && (await page.locator('#decision .note.ratios.ok').count()) === 1, ac3 + ' | ' + st3);
     // v0.8.2: a longer core gives more torque per ampere, named in the What moved line and in the decision 3 equations
     await page.locator('#len').selectOption('121');
     check('decision 3 (v0.8.9): side view of the core to scale, L 121 mm, locked 160 × 97 mm', (await page.locator('#decision .decdraw svg').count()) === 1 &&
@@ -102,7 +104,7 @@ async function overlaps(page) {
     const mv3 = await page.locator('#decision .moved').textContent();
     check('decision 3 (v0.8.7): what moved drawn as bars, the ac check drawn as a gauge, the ac note does not credit a shorter core', (await page.locator('#decision .moved svg.movedbars').count()) === 1 &&
       (await page.locator('#decision .checks svg.gauge').evaluateAll(g => g.map(x => x.getAttribute('aria-label')).join('|'))).includes('Electric loading ac: 11,698 A/m') &&
-      (await page.locator('#decision .note.ratios').textContent()).includes('the core length L hardly changes it') && (await page.locator('#decision details.notes').count()) === 1,
+      !(await page.locator('#decision .note.ratios').textContent()).includes('shorter core') && (await page.locator('#decision details.notes').count()) === 1,
       await page.locator('#decision .checks').textContent());
     check('decision 3: L 97 → 121 mm names torque per ampere 1.242 → 1.471 N·m/A and the speed fall', mv3.includes('torque per ampere 1.242 → 1.471') && mv3.includes('Speed 1,757 → 1,479'), mv3);
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
@@ -403,7 +405,7 @@ async function overlaps(page) {
     await undoTrial();
     await openDecision(page, 11); await page.locator('#nf').selectOption('3000');
     dt = await drawText();
-    check('decision 11 (v0.8.10): pole close-up, N_F 3000 coil hits the frame bore, named in red', (await page.locator('#decision .decdraw svg').count()) === 2 && (await page.locator('#decision .decdraw li.bad').textContent()).includes('hits it'), dt);
+    check('decision 11 (v0.8.10): pole close-up, N_F 3000 coil hits the frame bore, named in red', (await page.locator('#decision .decdraw svg').count()) === 2 && (await page.locator('#decision .decdraw li.bad').textContent()).includes('Overlaps the frame bore by'), dt);
     await undoTrial();
     await openDecision(page, 13); await page.locator('#span').selectOption({ index: 0 });
     dt = await drawText();
@@ -413,10 +415,28 @@ async function overlaps(page) {
     dt = await drawText();
     check('decision 14 (v0.8.10): pole plan views with the bolts, M10 beside M12', (await page.locator('#decision .decdraw svg circle').count()) === 4 && dt.includes('2 × M10') && dt.includes('2 × M12'), dt);
     await undoTrial();
+    // gate fixes: tooth root (PPR-017), commutator under the coil ends (PPR-018), drawings redraw on resize (DSM-018)
+    await openDecision(page, 6); await page.locator('#ws').selectOption({ index: -1 + await page.locator('#ws option').count() });
+    dt = await drawText();
+    check('decision 6: the widest slot leaves a tooth root under 2 mm, named in red; the slot drawing tapers', dt.includes('Tooth at the slot bottom') &&
+      (await page.locator('#decision .decdraw li.bad').allTextContents()).some(t => t.includes('Tooth at the slot bottom')) && (await page.locator('#decision .decdraw polygon').count()) >= 2, dt);
+    await undoTrial();
+    await openDecision(page, 10); await page.locator('#dcomm').selectOption('125');
+    dt = await drawText();
+    check('decision 10: a 125 mm commutator does not fit under the coil ends (120 mm), named in red', (await page.locator('#decision .decdraw li.bad').allTextContents()).some(t => t.includes('Fits under the coil ends') && t.includes('it does not')), dt);
+    await undoTrial();
+    await openDecision(page, 3); await page.locator('#dia').selectOption({ index: 0 });
+    const w0 = await page.locator('#decision .decdraw svg').first().getAttribute('width');
+    await page.setViewportSize({ width: RESIZE_NARROW_PX, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);   // one-column layout: the panel widens
+    const w1 = await page.locator('#decision .decdraw svg').first().getAttribute('width');
+    check('decision drawings redraw when the panel width changes (DSM-018)', Number(w1) > Number(w0), w0 + ' px → ' + w1 + ' px');
+    await page.setViewportSize({ width: vp.width, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);
+    await undoTrial();
     await page.getByRole('button', { name: 'Start again from the reference motor' }).click();
     await page.getByRole('radio', { name: '25 hp' }).check();
     const d1 = await page.locator('#decision').textContent();
-    check('1 and 2 hp are named but not offered', await page.getByRole('radio', { name: '1 hp' }).isDisabled() && await page.getByRole('radio', { name: '2 hp' }).isDisabled());
+    check('1 and 2 hp are named but not offered, with the reason beside them', await page.getByRole('radio', { name: /^1 hp/ }).isDisabled() && await page.getByRole('radio', { name: /^2 hp/ }).isDisabled() &&
+      d1.includes('1 hp (not offered: no 240 V catalog current found)') && d1.includes('120 V (not offered'), d1.slice(0, 300));
     await page.getByRole('button', { name: 'Lock and go on' }).click();
     const n25 = await speed(page);
     check('header chip names the locked rating', (await page.locator('#ratingChip').textContent()) === '25 hp · 240 V · 1750 rpm');
