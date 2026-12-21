@@ -1,15 +1,30 @@
 {
  "id": "C1",
  "title": "Charge, Current, Voltage and Power",
+ "id_in_title": false,
  "stem": "C1_Charge_Current_Voltage_Power",
  "week": 1,
- "version": "v1.0.0",
- "released": "not released (draft PR for Director's early read, 2026-12-09)",
+ "version": "v2.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [
+  "core/v2/ladder.js"
+ ],
+ "released": "2026-12-21",
  "changelog": [
+  "v2.0.0 — rebuilt to match Doug's approved page \"Charge, Current, Voltage and Power: slide mockups\" (21 Dec 2026, briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C1_v2.0.0.md): an opening (Franklin 1747 to SI 2019), four staged slides (charge and current with drifting electrons, the Δq/Δt readout and drift speed; voltage, polarity, sources, the reference node and the energy walk; power, p = v i and the power balance; energy, kWh, current not used up and power ratings), a worked example at 18 V, the summary with a checked four-question exit ticket, the live lab (source and R1–R4 sliders, v i p table, power balance, energy counter) and four experiments with a worksheet saved in the browser and exported as a file. All on the KCL and KVL lectures' circuit. Recorded narration, one clip per stage. Shell v05 and core v2. Replaces v1.0.0 (the lamp circuit).",
   "v1.0.0 — new lecture (spec C1_Charge_Current_Voltage_Power_v1.0.0_slide_spec.md): 6 slides — objectives; current as charge in motion; voltage as energy per charge and the reference node; power and energy in the source-and-lamp loop with a Your-turn; exit check; summary."
  ],
  "model": [
-  "steady (DC) quantities; ideal source and ideal ammeters (zero resistance); i = dq/dt, v = dw/dq, p = v·i absorbed under the passive sign convention, w = p·t for steady power.",
-  "e = 1.602176634 × 10^-19 C (exact SI). Animations are schematic: dot size, number and speed are not to scale."
- ]
+  "Ideal source and wires; resistors obey Ohm's law; DC steady state; lumped-circuit model. Circuit: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω, solved by the circuit core through core/v2/ladder.js solveLadder: currents 3, 2, 1, 1 A; element voltages 6, 6, 4, 2 V; node voltages 12, 6, 2 V; power 36 W delivered = 18 + 12 + 4 + 2 W absorbed.",
+  "Signs: the source current up through the source, out of its + terminal (delivers p = v i); each resistor's current enters its + end (absorbs p = v i); node voltages from the reference node.",
+  "Slide 1: e = 1.602176634 × 10^-19 C (exact, SI 2019), 1/e ≈ 6.2415 × 10^18 per coulomb; drift speed i/(n A e) with n = 8.5 × 10^28 m^-3 for copper, A = 1 mm², i = 3 A: 0.22 mm/s. Electron drift drawn schematically, not to scale.",
+  "Slide 4: R1 at 18 W for 10 min, 10.8 kJ; 1 kWh = 3.6 MJ; 36 W for 8 h, 0.288 kWh. Worked example at 18 V: 4.5, 3, 1.5, 1.5 A; 81 W = 40.5 + 27 + 9 + 4.5 W; 1 h, 291.6 kJ.",
+  "Charge dots: + charge moving with the arrow, spacing max(11 px, 90 px·A / i), speed 60 px/s (at their closest above about 8.2 A, said on screen); schematic, not to scale. Lab: source 0–24 V, R1–R4 0.5–10 Ω; the balance line rounds powers to 0.01 W so they add up as shown."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C1/c1.css"
+ ],
+ "toc": true
 }

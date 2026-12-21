@@ -67,28 +67,81 @@ def check0(lec, what, got, want):
         check(lec, what, got, want)
 
 
+def body(lec):
+    """Text of lecture lec's page markup (body.html)."""
+    return open(os.path.join(HERE, lec, 'body.html'), encoding='utf-8').read()
+
+
+def exit_ans(markup, anchor):
+    """The data-ans of the exit-ticket answer box that follows anchor in the page markup."""
+    i = markup.index(anchor)
+    return re.search(r'data-ans="([^"]+)"', markup[i:]).group(1)
+
+
 def c1():
-    """C1: charge, electrons, lamp loop, energy, Your-turn and exit numbers."""
-    t = src('C1')
-    I, dt = const(t, 'I0'), const(t, 'DT0')
-    q = I * dt
-    check('C1', 'slide 2 start: q = I·Δt (C)', q, 6.0)
-    check('C1', 'slide 2 start: electrons = q/e', q / ELEMENTARY_CHARGE, 3.7449e19)
-    Q, V = const(t, 'Q0'), const(t, 'V0')
-    check('C1', 'slide 3 start: w = q·v (J)', Q * V, 6.0)
-    Vs, R = const(t, 'VS0'), const(t, 'RL0')
-    i = Vs / R
-    check('C1', 'slide 4 start: i = v/R (A)', i, 0.25)
-    check('C1', 'slide 4 start: p = v·i (W)', Vs * i, 1.5)
-    check('C1', 'slide 5 start: w = p·t (J)', Vs * i * const(t, 'T0'), 15.0)
-    yt = 9 * 0.25 * 120
-    check('C1', 'Your turn: w = 9 V × 0.25 A × 120 s (J)', yt, written_answer(t, 'yourTurn'))
-    errs = written_errors(t, 'yourTurn')
-    check('C1', 'Your-turn listed error: forgot minutes → seconds (J)', 9 * 0.25 * 2, errs[1])
-    check('C1', 'Your-turn listed error: p only (W)', 9 * 0.25, errs[0])
-    check('C1', 'Your-turn listed error: v/i (Ω)', 9 / 0.25, errs[2])
-    check('C1', 'Exit 1: I = 0.6 C / 0.2 s (A)', 0.6 / 0.2, written_answer(t, "0.6 C past"))
-    check('C1', 'Exit 3: p = 15 V × 0.4 A (W)', 15 * 0.4, written_answer(t, "15 V source"))
+    """C1 v2.0.0: e and 1/e, drift speed, the circuit at 12 V and 18 V, energy and kWh, exit ticket and Experiments."""
+    t, b = src('C1'), body('C1')
+    check('C1', 'e as drawn (C)', jsconst(t, 'E_CHARGE'), ELEMENTARY_CHARGE)
+    check('C1', 'slide 1: 1/e electrons per coulomb, page 6.2415e18', 1 / ELEMENTARY_CHARGE, 6.2415e18)
+    check('C1', 'slide 1: 1/e as drawn', 1 / ELEMENTARY_CHARGE, jsconst(t, 'PER_COULOMB_SHOWN'))
+    vd = 3 / (8.5e28 * 1e-6 * ELEMENTARY_CHARGE) * 1000      # mm/s: i / (n A e), 3 A, 1 mm², copper
+    ROWS.append(('C1', 'slide 1: drift speed 3 A, 1 mm², n = 8.5e28 (mm/s) shown as 0.22', vd, 0.22, round(vd, 2) == 0.22))
+    check('C1', 'slide 1: drift speed as drawn (mm/s, to 2 places)', round(vd, 2), jsconst(t, 'DRIFT_SHOWN'))
+    check('C1', 'slide 1: readout 3 A for 8 s (C)', 3 * 8, 24)
+    lab = jsobj(t, 'LAB_DEF')
+    h = ladder_hand(lab['V'], lab['R1'], lab['R2'], lab['R3'], lab['R4'])
+    v = {'s': lab['V'], '1': h['1'] * lab['R1'], '2': h['vA'], '3': h['vA'] - h['vB'], '4': h['vB']}
+    p = {k: v[k] * h[k] for k in v}
+    for k, want in (('s', 3), ('1', 3), ('2', 2), ('3', 1), ('4', 1)):
+        check('C1', 'hand at 12 V: i_%s (A), page %g A' % (k, want), h[k], want)
+    i0, p0 = jsobj(t, 'I0'), jsobj(t, 'P0')
+    for k in i0:
+        check('C1', 'hand vs the drawn I0: i_%s (A)' % k, h[k], i0[k])
+    for k, want in (('1', 6), ('2', 6), ('3', 4), ('4', 2)):
+        check('C1', 'hand at 12 V: v_R%s (V), page %g V' % (k, want), v[k], want)
+    check('C1', 'hand at 12 V: node 1 (V)', lab['V'], 12)
+    check('C1', 'hand at 12 V: node A (V)', h['vA'], 6)
+    check('C1', 'hand at 12 V: node B (V)', h['vB'], 2)
+    for k, want in (('s', 36), ('1', 18), ('2', 12), ('3', 4), ('4', 2)):
+        check('C1', 'hand at 12 V: p_%s (W), page %g W' % (k, want), p[k], want)
+        check('C1', 'hand vs the drawn P0: p_%s (W)' % k, p[k], p0[k])
+    check('C1', 'slide 3: balance 18 + 12 + 4 + 2 = 36 (W)', p['1'] + p['2'] + p['3'] + p['4'], p['s'])
+    check('C1', 'slide 2: energy walk, 12 J/C gained = 6 + 6 given up in R1 and R2', v['1'] + v['2'], v['s'])
+    check('C1', 'slide 4: R1 18 W for 10 min (kJ), page 10.8', p['1'] * 600 / 1000, 10.8)
+    check('C1', 'slide 4: R1 energy as drawn (kJ)', p['1'] * 600 / 1000, jsconst(t, 'R1_KJ'))
+    check('C1', 'slide 4: 1 kWh (MJ), page 3.6', 1000 * 3600 / 1e6, 3.6)
+    check('C1', 'slide 4: 36 W for 8 h (kWh), page 0.288', p['s'] * 8 / 1000, 0.288)
+    check('C1', 'slide 4: plot end 18 W × 10 min (kJ)', 18 * 60 * 10 / 1000, 10.8)
+    w = ladder_hand(18, lab['R1'], lab['R2'], lab['R3'], lab['R4'])
+    wv = {'s': 18, '1': w['1'] * lab['R1'], '2': w['vA'], '3': w['vA'] - w['vB'], '4': w['vB']}
+    for k, want in (('s', 4.5), ('1', 4.5), ('2', 3), ('3', 1.5), ('4', 1.5)):
+        check('C1', 'worked 18 V: i_%s (A), page %g A' % (k, want), w[k], want)
+    for k, want in (('1', 9), ('2', 9), ('3', 6), ('4', 3)):
+        check('C1', 'worked 18 V: v_R%s (V), page %g V' % (k, want), wv[k], want)
+    for k, want in (('s', 81), ('1', 40.5), ('2', 27), ('3', 9), ('4', 4.5)):
+        check('C1', 'worked 18 V: p_%s (W), page %g W' % (k, want), wv[k] * w[k], want)
+    check('C1', 'worked: balance 40.5 + 27 + 9 + 4.5 = 81 (W)', sum(wv[k] * w[k] for k in '1234'), 81)
+    check('C1', 'worked: power ratio 81 / 36 = 1.5²', 81 / 36, 1.5 ** 2)
+    check('C1', 'worked: 1 h (kWh), page 0.081', 81 * 1 / 1000, 0.081)
+    check('C1', 'worked: 1 h (kJ), page 291.6', 81 * 3600 / 1000, 291.6)
+    check('C1', 'exit 1: 0.6 C / 0.2 s (A)', 0.6 / 0.2, float(exit_ans(b, '0.6 C passes')))
+    ROWS.append(('C1', 'exit 2: electrons drift right, arrow left', 0, 0, exit_ans(b, 'drift to the right') == 'left'))
+    check('C1', 'exit 3: 18 W × 600 s (kJ)', 18 * 600 / 1000, float(exit_ans(b, 'R1 absorbs 18 W')))
+    check('C1', 'exit 4: 36 − 18 − 12 − 4 (W)', 36 - 18 - 12 - 4, float(exit_ans(b, 'delivers 36 W')))
+    e1 = ladder_hand(24, lab['R1'], lab['R2'], lab['R3'], lab['R4'])
+    check('C1', 'experiment 1: 24 V delivers (W), page 144', 24 * e1['s'], 144)
+    e2 = ladder_hand(12, 10, lab['R2'], lab['R3'], lab['R4'])
+    check('C1', 'experiment 2: R1 = 10 Ω, R1 absorbs (W), page 10', e2['1'] ** 2 * 10, 10)
+    check('C1', 'experiment 2: R1 = 10 Ω, source delivers (W), page 12', 12 * e2['s'], 12)
+    e4 = ladder_hand(9, 1, 4, 2, 2)
+    check('C1', 'experiment 4: v_R2 (V), page 6', e4['vA'], 6)
+    check('C1', 'experiment 4: i_2 (A), page 1.5', e4['2'], 1.5)
+    check('C1', 'experiment 4: p_R2 (W), page 9', e4['vA'] * e4['2'], 9)
+    check('C1', 'experiment 4: 2 min (J), page 1080', e4['vA'] * e4['2'] * 120, 1080)
+    ROWS.append(('C1', 'experiment 3: current into R1 = current out (one series path)', e2['1'], e2['s'], e2['1'] == e2['s']))
+    js = js_kit('solveLadder({V:18,R1:2,R2:3,R3:4,R4:2})')
+    for k in ('s', '1', '2', '3', '4'):
+        check('C1', 'circuit core vs hand at 18 V: i_%s (A)' % k, js['i'][k], w[k])
 
 
 def c2():
