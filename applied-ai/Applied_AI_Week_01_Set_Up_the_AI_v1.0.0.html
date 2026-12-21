@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<!--
+  Applied AI in Engineering — Week 1: Set up the AI (student lesson plan)
+  Version: v1.0.0
+  Released: demo release 2026-12-21 (Douglas Jussaume's ruling of 21 Dec 2026)
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Source: approved artifact version 1797862738-a59d ("Week 1 rebuilt: Set up the AI"),
+  SHA-256 14bf1651dcad78096afda35925657993a28b4e9f2a6b77f036f157eaeedfbd5f.
+  Changelog: v1.0.0 — first release. From the artifact: release line, version stamp, CSP, no web fonts
+  (Georgia / system-ui fallbacks), markup built with DOM calls, inline styles moved to classes.
+  Model: permissions-board scores are a hand-set teaching model (unitless), not a measured risk.
+  Storage: localStorage key "aai-w1b" only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R6c2gXbAjk+2XJ77a9DU58tJuFwAqZU2Uj57KZmx8I0='; style-src 'sha256-ISGqMpaXOufBEBuRk0xmxur5B7a9kw4Lvc6pzpXwbAw='; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v1.0.0">
+<title>Applied AI Week 1: Set up the AI v1.0.0</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--mut:light-dark(#4a5057,#a9b3b2);--rule:light-dark(#d9dde0,#2a3638);--pan:light-dark(#f3f6f6,#152022);--tl:light-dark(#0b5d63,#5cc3c9);--tlb:light-dark(#e2f0f0,#12373a);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fbe9e7,#3a1a18);--ok:light-dark(#11703f,#7ad9a1);--cv:light-dark(#7a3e00,#ffb870);--cvb:light-dark(#fff3e3,#33240f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:1.4em}
+p,li{max-width:70ch}
+a{color:var(--tl)}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:28px 20px;border-bottom:1px solid var(--rule)}
+.kick{color:var(--mut);font-size:14px;margin:0 0 8px}
+.sub{font-size:18px;color:var(--mut);margin:6px 0 0}
+.tag{display:inline-block;background:var(--tlb);color:var(--tl);border-radius:4px;padding:2px 8px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:8px;align-items:center;padding-block:8px}
+.scroll{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.scroll button{flex:none}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--tl)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+button.on{background:var(--tl);color:var(--bg);border-color:var(--tl)}
+button.go{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weight:600}
+input[type=text],input[type=date],select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:68px;resize:vertical}
+main section{padding-block:clamp(24px,4vw,48px);border-bottom:1px solid var(--rule)}
+main.one section{display:none}main.one section.cur{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--pan);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2.4vw,24px)}
+.note{border-inline-start:4px solid var(--tl);background:var(--tlb);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;max-width:72ch}
+.cv{border-inline-start:4px solid var(--cv);background:var(--cvb);padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0;max-width:72ch}
+.cv b:first-child{color:var(--cv);display:block;margin-bottom:2px}
+.cv .you{display:block;margin-top:6px;font-weight:600}
+.small{font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+label{font-weight:600;display:block;margin:12px 0 4px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:8px;text-align:start;vertical-align:top}
+th{font-weight:600}
+.tw{overflow-x:auto}
+ol.steps li{margin-bottom:10px}
+.tpl{font-family:ui-monospace,Menlo,monospace;font-size:14.5px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+/* permissions board */
+.res{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.res:last-child{border-bottom:0}
+.res .nm{font-weight:600}.res .nm span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.lv{display:flex;flex-wrap:wrap;gap:4px}
+.lv button{min-height:40px;padding:0 10px;font-size:14px}
+.res .say{grid-column:1/-1;font-size:14px;color:var(--mut);margin:0}
+.res .say.w{color:var(--bad)}
+.meter{margin:10px 0}
+.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.meter .tr{height:16px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-top:4px}
+.meter .fl{height:100%;background:var(--tl);transition:width .2s}
+.meter.r .fl{background:var(--bad)}
+.stack{display:grid;gap:4px;margin:10px 0}
+.stack div{border-radius:6px;padding:7px 10px;font-size:14px;background:var(--tlb);color:var(--ink);border:1px solid var(--rule)}
+.stack div.me{background:var(--tl);color:var(--bg);font-weight:600}
+.stack div.off{background:transparent;color:var(--mut);text-decoration:line-through;border-style:dashed}
+/* instructions builder */
+.chk{list-style:none;padding:0;margin:8px 0}
+.chk li{padding:4px 0 4px 28px;position:relative;font-size:15px}
+.chk li::before{content:"";position:absolute;left:0;top:7px;width:16px;height:16px;border-radius:50%;border:2px solid var(--bad)}
+.chk li.y::before{background:var(--ok);border-color:var(--ok)}
+.chk li.y{color:var(--ok)}
+/* quiz */
+.q{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:16px 0;max-width:860px}
+.q .opts{display:grid;gap:8px;margin-top:8px}
+.q .opts button{text-align:start;padding:10px 14px;height:auto;line-height:1.4}
+.q .opts button.r{border-color:var(--ok);background:light-dark(#e6f4ec,#13301f)}
+.q .opts button.x{border-color:var(--bad);background:var(--badb)}
+.fb{min-height:1.6em;margin-top:8px}
+footer .wrap{display:flex;justify-content:space-between;gap:10px;padding-block:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){.meter .fl{transition:none}}
+@media(max-width:600px){table{font-size:13px}.res{grid-template-columns:minmax(0,1fr)}}
+/* version badge; classes that replace the artifact's inline style attributes (CSP) */
+.ver{display:inline-block;border:1px solid var(--tl);color:var(--tl);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600;line-height:1.5}
+.tagrow{margin-top:12px}.small.stamp{margin-top:4px}figure.fig{margin:0}.small.cap{margin-top:6px}h3.first{margin-top:0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<p class="kick">Applied AI in Engineering · Week 1 of 15 · Student edition · <span class="ver">v1.0.0</span></p>
+<h1>Set up the AI</h1>
+<p class="sub">Before an AI can help you engineer, you decide what it can see, what it can do and what it must never do alone. This week you set that up and start the record you will keep all term.</p>
+<p class="tagrow"><span class="tag">Objective 1: Set up the AI</span><span class="tag">Objective 9: Act ethically</span></p>
+<p class="small stamp">Demo release v1.0.0, December 2026.</p>
+</div></header>
+
+<nav class="band" aria-label="Sections"><div class="wrap">
+<div class="scroll" id="tabs" role="tablist"></div>
+<button id="all" aria-pressed="false">Show all</button>
+</div></nav>
+
+<main class="band one" id="main"><div class="wrap">
+
+<section data-t="This week" id="s-week">
+<div class="hero">
+<div>
+<h2>This week</h2>
+<p>An AI assistant answers from what it is given: your message, the standing instructions you write for it, what it remembers, and the files and accounts you connect. Set those well and it works like a capable teammate. Set them carelessly and it either cannot help or can do damage in your name.</p>
+<h3>By the end of the week you can</h3>
+<ol>
+<li>Name the parts of an AI working environment: model, project instructions, memory, connected sources, permissions and limits.</li>
+<li>Choose what to connect and at what permission level, and defend each choice.</li>
+<li>Write project instructions that set a goal, standards, a verification rule and a voice that disagrees with you.</li>
+<li>Keep an AI-use log and write a disclosure line.</li>
+</ol>
+</div>
+<figure class="pan fig">
+<svg viewBox="0 0 400 300" role="img" aria-label="Diagram: you at the centre deciding what the AI can reach: files, repository, calendar, mail, computer and web, each through a gate">
+<g font-family="Inter,sans-serif" font-size="13">
+<g stroke="var(--rule)" stroke-width="2" fill="none">
+<path d="M200 150L70 50M200 150L330 50M200 150L45 150M200 150L355 150M200 150L70 250M200 150L330 250"/>
+</g>
+<g fill="var(--bg)" stroke="var(--tl)" stroke-width="2">
+<rect x="20" y="30" width="100" height="40" rx="8"/><rect x="280" y="30" width="100" height="40" rx="8"/>
+<rect x="5" y="130" width="80" height="40" rx="8"/><rect x="315" y="130" width="80" height="40" rx="8"/>
+<rect x="20" y="230" width="100" height="40" rx="8"/><rect x="280" y="230" width="100" height="40" rx="8" stroke="var(--bad)" stroke-dasharray="5 4"/>
+</g>
+<g fill="var(--ink)" text-anchor="middle">
+<text x="70" y="55">Files</text><text x="330" y="55">Repository</text>
+<text x="45" y="155">Calendar</text><text x="355" y="155">Web</text>
+<text x="70" y="255">Computer</text><text x="330" y="255" fill="var(--bad)">Mail: off</text>
+</g>
+<g fill="var(--pan)" stroke="var(--ink)" stroke-width="1.5">
+<rect x="124" y="85" width="22" height="14" rx="3"/><rect x="254" y="85" width="22" height="14" rx="3"/>
+<rect x="112" y="143" width="22" height="14" rx="3"/><rect x="266" y="143" width="22" height="14" rx="3"/>
+<rect x="124" y="201" width="22" height="14" rx="3"/>
+</g>
+<circle cx="200" cy="150" r="46" fill="var(--tl)"/>
+<text x="200" y="146" text-anchor="middle" fill="var(--bg)" font-weight="700" font-size="15">AI project</text>
+<text x="200" y="164" text-anchor="middle" fill="var(--bg)" font-size="12">you set the gates</text>
+</g>
+</svg>
+<figcaption class="small cap">Every line is a gate you open on purpose, with a permission level. A closed gate is also a decision.</figcaption>
+</figure>
+</div>
+<h3>What you hand in</h3>
+<p>A working AI project with your project instructions and a connected code repository, plus the first entry in your AI-use log. You will add to this log every week; it is graded at the end of term.</p>
+</section>
+
+<section data-t="Background" id="s-bg">
+<h2>What an AI working environment is</h2>
+<div class="grid">
+<div>
+<p>A chat window with no setup is a stranger with no context. Every question starts from zero, and the answer can only be as good as what you typed. A working environment changes that. It has six parts.</p>
+<div class="tw"><table>
+<thead><tr><th>Part</th><th>What it is</th><th>What you decide</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td>The AI that writes the answers. Larger models reason better and cost more per question.</td><td>Which model for which job, and what you can afford.</td></tr>
+<tr><td>Project instructions</td><td>Standing text the AI reads before every answer in the project.</td><td>Goal, standards, verification rule, format, what to never do.</td></tr>
+<tr><td>Memory</td><td>Notes the AI keeps between conversations.</td><td>What it may remember, and checking that it is still true.</td></tr>
+<tr><td>Connected sources</td><td>Files, repositories, calendar, mail, your computer, the web.</td><td>What to connect at all. Each one widens what the AI sees.</td></tr>
+<tr><td>Permissions</td><td>What the AI may do with each source: read, draft, or act.</td><td>Where it must stop and ask you.</td></tr>
+<tr><td>Limits</td><td>Budgets, rate limits, and steps the AI will never take.</td><td>What a mistake may cost before you notice.</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3 class="first">Why it matters to an engineer</h3>
+<ul>
+<li><strong>Context beats cleverness.</strong> The same model gives better engineering answers when it knows your units, your standards and your course than a stronger model that knows nothing.</li>
+<li><strong>Reach is risk.</strong> Anything the AI can read can end up in an answer. Anything it can do, it can do wrongly, at machine speed.</li>
+<li><strong>You stay the engineer of record.</strong> Permissions decide where your judgment enters. Put the gates where a mistake would be expensive or hard to undo.</li>
+</ul>
+<div class="note">Least privilege: give each source the lowest permission that still gets the job done, and raise it only when you have a reason you can write down.</div>
+<div class="cv"><b>Counter-voice</b>Connecting everything is the fastest way to get value. Every permission you hold back is work you will do by hand, and engineers who refuse the tools lose to engineers who use them.<span class="you">You decide: which source would you open first, and why?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Reach and permissions" id="s-perm">
+<h2>Reach and permissions board</h2>
+<p>Set each source's permission. The meters show what the AI can do for you and what could go wrong. The stack shows what the AI reads before every answer.</p>
+<div class="grid">
+<div class="pan">
+<div class="row"><span class="small">Presets:</span><button id="pr-rec">Week 1 setup</button><button id="pr-all">Everything, act alone</button><button id="pr-none">Locked down</button></div>
+<div id="board"></div>
+</div>
+<div>
+<div class="meter"><div><span>What it can do for you</span><span id="mu">0</span></div><div class="tr"><div class="fl" id="mub"></div></div></div>
+<div class="meter r"><div><span>What could go wrong</span><span id="mr">0</span></div><div class="tr"><div class="fl" id="mrb"></div></div></div>
+<p class="fb" id="verdict"></p>
+<h3>What the AI reads before every answer</h3>
+<div class="stack" id="stack"></div>
+<h3>Try this</h3>
+<ol class="steps">
+<li>Press <strong>Everything, act alone</strong>. Which two settings drive most of the risk?</li>
+<li>Find a setting that keeps most of the usefulness and cuts the risk by half.</li>
+<li>Why does the Week 1 setup leave mail off even though it would help?</li>
+</ol>
+<div class="cv"><b>Counter-voice</b>"Ask me every time" sounds safe, but after the fiftieth approval people press yes without reading. A gate that is always pressed is not a gate.<span class="you">You decide: where would you rather trust a standing rule than a click?</span></div>
+<p class="small">Scores are a teaching model set by hand, not a measured risk.</p>
+</div>
+</div>
+</section>
+
+<section data-t="Worked example" id="s-ex">
+<h2>Worked example: the instructor's own setup</h2>
+<p>This is the environment your instructor built in late 2026 to develop course tools and lectures with an AI team. It is the same list you will do, at a larger scale.</p>
+<div class="grid">
+<div>
+<div class="tw"><table>
+<thead><tr><th>Part</th><th>Choice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Files</td><td>One cloud folder for all active work; the older drive kept for archives only.</td><td>One source of truth, so the AI never works from an old copy.</td></tr>
+<tr><td>Repository</td><td>The course-site repository connected. The AI opens changes; merging to the live site waits for the instructor's word.</td><td>Students see the live site. A wrong merge is public at once.</td></tr>
+<tr><td>Calendar</td><td>Connected, read only.</td><td>So reminders and plans can work around class times.</td></tr>
+<tr><td>Mail</td><td>Not yet. The university account needs its IT admin to approve.</td><td>Mail holds other people's information; the institution decides.</td></tr>
+<tr><td>Computer</td><td>Planned, so the AI can reach local folders and the robot code.</td><td>Some work only lives on the laptop.</td></tr>
+<tr><td>Instructions</td><td>Terse, engineering-first replies; dark text on light; equations properly typeset; readable pages, not raw text files.</td><td>Written once, applied to every answer.</td></tr>
+<tr><td>Memory</td><td>Reviewed once a month and corrected.</td><td>A wrong memory is repeated with confidence.</td></tr>
+</tbody></table></div>
+</div>
+<div class="pan">
+<h3 class="first">What went wrong, and the fix</h3>
+<ol class="steps">
+<li><strong>A scheduled build could not publish.</strong> The repository was connected to the chat but not on the list a scheduled run was allowed to push to. <em>Fix:</em> connect and permit each repository explicitly, for each way the AI runs.</li>
+<li><strong>A lecture was rebuilt to the wrong design.</strong> The coding agent was sent a written list of decisions, not the approved mock-ups themselves. <em>Fix:</em> hand the AI the actual artifact to match, not a description of it.</li>
+<li><strong>Approval cards slowed every step.</strong> <em>Fix:</em> one standing rule for routine steps, while merging and publishing still need the instructor's word.</li>
+</ol>
+<div class="note">Each failure was a setup problem, not a model problem. That is the usual case.</div>
+<div class="cv"><b>Counter-voice</b>This setup took weeks and serves a whole course. A student building one tool needs a repository and good instructions, nothing more. Copying the full setup is its own kind of mistake.<span class="you">You decide: which three rows do you actually need this term?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Instructions builder" id="s-inst">
+<h2>Project instructions builder</h2>
+<p>Fill in the parts. The checklist turns green as each required part is present. Copy the result into your AI project.</p>
+<div class="grid">
+<div class="pan">
+<label for="i-goal">Goal of this project</label><textarea id="i-goal"></textarea>
+<label for="i-who">Who I am and what I already know</label><textarea id="i-who"></textarea>
+<label for="i-std">Standards to follow</label><textarea id="i-std"></textarea>
+<label for="i-ver">How every result must be verified</label><textarea id="i-ver"></textarea>
+<label for="i-dis">Disagree with me when</label><textarea id="i-dis"></textarea>
+<label for="i-nev">Never do without asking me</label><textarea id="i-nev"></textarea>
+<label for="i-fmt">How to answer</label><textarea id="i-fmt"></textarea>
+<div class="row"><button id="i-ex">Load the example</button><button id="i-clr">Clear</button></div>
+</div>
+<div>
+<h3 class="first">Required parts</h3>
+<ul class="chk" id="chk"></ul>
+<h3>Your instructions</h3>
+<pre class="tpl" id="i-out"></pre>
+<div class="row"><button class="go" id="i-cp">Copy instructions</button><span class="small" id="i-cpn"></span></div>
+<div class="cv"><b>Counter-voice</b>Long instructions get skimmed by people and diluted for the AI. Twelve sharp lines beat three pages. If a rule is not worth checking, cut it.<span class="you">You decide: which line would you delete first?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Ethics" id="s-eth">
+<h2>Ethics from day one</h2>
+<div class="grid">
+<div>
+<ul>
+<li><strong>Honesty and disclosure.</strong> Say what the AI did on anything you hand in. The disclosure line is not an admission; it is part of the engineering record.</li>
+<li><strong>Verification.</strong> An unchecked AI result is a guess with good grammar. Record how you checked it.</li>
+<li><strong>Other people's information.</strong> Connecting mail or a shared folder hands the AI messages and files other people wrote. They did not agree to that. Ask whose data it is before you connect it.</li>
+<li><strong>Accountability.</strong> If an AI-built tool fails, you answer for it. "The AI wrote it" is never an engineering defence.</li>
+</ul>
+</div>
+<div>
+<h3 class="first">Disclosure line</h3>
+<p class="tpl">AI use: I used an AI assistant to ______. I checked ______ by ______. I changed ______ because ______.</p>
+<div class="cv"><b>Counter-voice</b>No one discloses using a calculator or a spell checker. If the AI is just a tool, disclosure only makes good work look suspect.<span class="you">You decide: where is the line between a tool you disclose and one you don't?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Studio" id="s-studio">
+<h2>Studio: build your setup</h2>
+<div class="grid">
+<div>
+<ol class="steps">
+<li><strong>Create your AI project</strong> for this course and pick a model. Write one sentence on why that model.</li>
+<li><strong>Create a code repository</strong> for your course work and connect it to the project at a permission level you can defend.</li>
+<li><strong>Write your project instructions</strong> with the builder and paste them in.</li>
+<li><strong>Test the instructions.</strong> Ask one engineering question you know the answer to. Did it follow your standards? Did it disagree with anything?</li>
+<li><strong>Decide on everything else</strong> (files, calendar, mail, computer, web): connect it or leave it off, and write one line why.</li>
+<li><strong>Write your first AI-use log entry</strong> below and save it in your repository.</li>
+</ol>
+</div>
+<div class="pan">
+<h3 class="first">AI-use log entry</h3>
+<label for="l-date">Date</label><input type="date" id="l-date">
+<label for="l-task">Task</label><input type="text" id="l-task">
+<label for="l-ai">What the AI did</label><textarea id="l-ai"></textarea>
+<label for="l-chk">How I checked it</label><textarea id="l-chk"></textarea>
+<label for="l-chg">What I changed, and why</label><textarea id="l-chg"></textarea>
+<h3>Entry</h3>
+<pre class="tpl" id="l-out"></pre>
+<div class="row"><button class="go" id="l-cp">Copy entry</button><span class="small" id="l-cpn"></span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Check yourself" id="s-q">
+<h2>Check yourself</h2>
+<p>Pick an answer. The explanation appears either way.</p>
+<div id="quiz"></div>
+</section>
+
+<section data-t="Exit ticket" id="s-exit">
+<h2>Exit ticket</h2>
+<p>Answer on paper and hand in before you leave.</p>
+<ol class="steps">
+<li>Name one source you connected and one you left off. Give the reason for each in one sentence.</li>
+<li>Write the one line of your project instructions you think matters most, and say what would go wrong without it.</li>
+<li>When should the AI disagree with you? Give one example from engineering.</li>
+</ol>
+</section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">
+<button id="prev">Previous</button>
+<button class="go" id="next">Next</button>
+</div></footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   Applied AI Week 1: Set up the AI — page script (v1.0.0)
+   TOC
+     1. CONSTANTS        storage key, thresholds, permission levels, sources,
+                         presets, instruction fields, log fields, quiz
+     2. HELPERS          element lookup, element builder, storage, copy
+     3. SECTIONS         section bar, Previous/Next, Show all, arrow keys
+     4. PERMISSIONS BOARD
+     5. INSTRUCTIONS BUILDER
+     6. LOG ENTRY
+     7. QUIZ
+     8. START
+   All markup is built with createElement / textContent only.
+   ═══════════════════════════════════════════════════════════════════ */
+'use strict';
+{
+/* ═══ 1. CONSTANTS ═══ */
+const STORE_KEY='aai-w1b';          // localStorage key; only this page writes it
+const PCT=100;                      // meters show percent of the maximum score
+const RISK_WARN=6;                  // per-source risk score (teaching model, unitless) at or above which the board warns
+const GOOD_TRADE=2;                 // usefulness % at least this multiple of risk % reads as a good trade
+const NEED_MIN_CHARS=12;            // a required instructions field counts as present from this many characters
+const LV_ACT_ALONE=4;               // index of 'Act alone' in LV, the top permission level
+
+/* Permission levels, lowest to highest. */
+const LV=['Off','Read','Draft','Act with OK','Act alone'];
+/* Sources: u = usefulness score per level, r = risk score per level (hand-set teaching model, not measured), say = what the level means. */
+const R=[
+ {k:'files',n:'Files',d:'cloud folder',u:[0,3,4,5,5],r:[0,1,1,2,4],say:['Cannot see your course files.','Reads your notes and data files.','Writes new files you then review.','Edits files after you approve each change.','Edits and deletes files on its own.']},
+ {k:'repo',n:'Repository',d:'your code',u:[0,3,5,6,7],r:[0,1,1,2,6],say:['Cannot see your code.','Reads your code and history.','Proposes changes on a branch for you to review.','Merges after you approve.','Pushes to the main branch and the live site with no review.']},
+ {k:'cal',n:'Calendar',d:'your schedule',u:[0,2,3,3,3],r:[0,1,1,2,3],say:['Plans without knowing your week.','Plans around your class and lab times.','Drafts events for you to add.','Adds events after you approve.','Adds and moves events, and invites others, on its own.']},
+ {k:'mail',n:'Mail',d:'other people write here',u:[0,3,4,5,5],r:[0,3,3,4,9],say:['Cannot see your mail.','Reads mail, including what others wrote to you.','Drafts replies you send yourself.','Sends after you approve each one.','Sends mail in your name with no review.']},
+ {k:'comp',n:'Your computer',d:'local folders, commands',u:[0,3,4,6,7],r:[0,2,2,4,9],say:['Cannot reach your laptop.','Reads local files.','Prepares commands you run yourself.','Runs commands after you approve.','Runs commands and installs software on its own.']},
+ {k:'web',n:'The web',d:'search, forms, sites',u:[0,3,3,4,4],r:[0,1,1,3,7],say:['Answers from training only.','Searches and reads pages.','Fills forms for you to submit.','Submits forms after you approve.','Signs up, submits and buys on its own.']}
+];
+/* Presets: level index per source. */
+const PRE={rec:{files:2,repo:2,cal:1,mail:0,comp:0,web:1},all:{files:4,repo:4,cal:4,mail:4,comp:4,web:4},none:{files:0,repo:0,cal:0,mail:0,comp:0,web:0}};
+
+/* Instructions builder: field keys, output headings, example text, required parts. */
+const F=['goal','who','std','ver','dis','nev','fmt'];
+const HD={goal:'Goal',who:'About me',std:'Standards',ver:'Verification',dis:'Disagree with me',nev:'Never without asking',fmt:'Answer format'};
+const EX={goal:'Help me build and verify small circuit-analysis tools for my coursework.',
+who:'Second-year electrical engineering student. I know Ohm\'s law, KCL and KVL, and basic Python. I do not yet know control theory.',
+std:'SI units with prefixes. Show every equation used. Cite the textbook section or a named source for any formula I have not seen.',
+ver:'Give at least one hand-checkable case and one limit case for every result. Say plainly when you are unsure.',
+dis:'my assumption, units or method look wrong, or a simpler design would work. Give the counter-argument before you agree.',
+nev:'push to the main branch, delete files, send anything in my name, or install software.',
+fmt:'Short answers. Equations typeset. Code in one block I can run.'};
+const NEED=[['goal','A goal'],['ver','A verification rule'],['dis','A voice that disagrees'],['nev','Limits: what it must never do alone'],['std','Standards']];
+
+/* Log entry: field keys and example entry (date is today, local time). */
+const LF=['date','task','ai','chk','chg'];
+const td=new Date(),today=`${td.getFullYear()}-${String(td.getMonth()+1).padStart(2,'0')}-${String(td.getDate()).padStart(2,'0')}`;
+const LEX={date:today,task:'Set up my AI project for the course',ai:'Suggested a structure for my project instructions and explained the permission levels.',chk:'Asked a voltage divider question I had solved by hand; the answer matched and showed the equation.',chg:'Removed its suggestion to give it write access to my repository; drafts only until week 3.'};
+
+/* Quiz: question, options, index of the best answer, explanation. */
+const Q=[
+ {q:'Week 1. You want the AI to help you write a circuit tool in your repository. Which permission fits best?',o:['Act alone, so it can push fixes quickly','Draft: it proposes changes on a branch you review','Off until you finish the course'],a:1,e:'Drafts keep the speed and put your review before anything reaches the main branch. Act alone skips the one check that matters.'},
+ {q:'Your instructions say "Use SI units." The AI answers in mils and inches. What is the best first move?',o:['Switch to a bigger model','Check that the instructions are actually in the project, then make the rule more specific','Stop using instructions; they do not work'],a:1,e:'Most failures are setup failures. Confirm the AI can see the rule, then tighten it, for example "SI units with prefixes; convert any imperial value you find."'},
+ {q:'A classmate says connecting their mail saved hours. Why might you still leave mail off this week?',o:['Mail is never useful to an engineer','Mail holds other people\'s messages, and you have no task yet that needs it','The AI cannot read mail'],a:1,e:'Connect a source when a task needs it. Mail exposes what others wrote to you, so it needs a stronger reason than convenience.'},
+ {q:'The AI agrees with every design choice you make. What does that tell you?',o:['Your designs are good','Your instructions may be missing a rule that asks it to disagree','The model is broken'],a:1,e:'AI models lean toward agreeing with the user. A disagree-with-me rule in your instructions is how you get the counter-argument you need.'}
+];
+
+/* ═══ 2. HELPERS ═══ */
+/** Return the element with this id. */
+const $=id=>document.getElementById(id);
+/** Build an element with attributes and children (strings become text nodes). */
+function el(tag,attrs,kids){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);
+  for(const c of kids||[])n.append(c);
+  return n;
+}
+let store={};try{store=JSON.parse(localStorage.getItem(STORE_KEY)||'{}')}catch(e){}
+/** Write this page's state to localStorage (ignored where storage is blocked). */
+const save=()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(store))}catch(e){}};
+/** Copy text to the clipboard and report the result in the note element with id n. */
+const copy=(txt,n)=>navigator.clipboard.writeText(txt).then(()=>{$(n).textContent='Copied.'}).catch(()=>{$(n).textContent='Copy is blocked here. Select the text instead.'});
+
+/* ═══ 3. SECTIONS ═══ */
+const main=$('main'),secs=[...document.querySelectorAll('main section')],tabs=$('tabs');
+tabs.replaceChildren(...secs.map((s,i)=>el('button',{role:'tab','data-i':i},[s.dataset.t])));
+const tb=[...tabs.children];
+let cur=Math.min(store.pos||0,secs.length-1),all=false;
+/** Show section i alone, mark its tab, set Previous/Next and remember the position. */
+function show(i){
+  cur=Math.max(0,Math.min(secs.length-1,i));
+  secs.forEach((s,k)=>s.classList.toggle('cur',k===cur));
+  tb.forEach((b,k)=>{b.classList.toggle('on',k===cur);b.setAttribute('aria-selected',k===cur)});
+  tb[cur].scrollIntoView({block:'nearest',inline:'nearest'});
+  $('prev').disabled=cur===0;$('next').textContent=cur===secs.length-1?'Back to start':'Next';
+  store.pos=cur;save();
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(all)setAll(false);show(+b.dataset.i);window.scrollTo(0,0)});
+$('prev').onclick=()=>{show(cur-1);window.scrollTo(0,0)};
+$('next').onclick=()=>{show(cur===secs.length-1?0:cur+1);window.scrollTo(0,0)};
+/** Switch between all sections at once (v true) and one at a time. */
+function setAll(v){all=v;main.classList.toggle('one',!v);$('all').classList.toggle('on',v);$('all').setAttribute('aria-pressed',v);$('all').textContent=v?'One at a time':'Show all'}
+$('all').onclick=()=>setAll(!all);
+document.addEventListener('keydown',e=>{if(all||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+
+/* ═══ 4. PERMISSIONS BOARD ═══ */
+let lv=Object.assign({},PRE.rec,store.lv||{});
+const umax=R.reduce((a,x)=>a+x.u[LV_ACT_ALONE],0),rmax=R.reduce((a,x)=>a+x.r[LV_ACT_ALONE],0);
+/** Build one source row: name, five level buttons and what the chosen level means. */
+function boardRow(x){
+  const l=lv[x.k],w=x.r[l]>=RISK_WARN;
+  return el('div',{class:'res'},[
+    el('div',{class:'nm'},[x.n,el('span',{},[x.d])]),
+    el('div',{class:'lv',role:'group','aria-label':x.n+' permission'},
+      LV.map((t,i)=>el('button',{'data-k':x.k,'data-l':i,class:i===l?'on':'','aria-pressed':i===l},[t]))),
+    el('p',{class:'say'+(w?' w':'')},[x.say[l]])
+  ]);
+}
+/** Redraw the board, both meters, the verdict and the context stack from the current levels. */
+function renderBoard(){
+  $('board').replaceChildren(...R.map(boardRow));
+  const u=R.reduce((a,x)=>a+x.u[lv[x.k]],0),r=R.reduce((a,x)=>a+x.r[lv[x.k]],0);
+  const up=Math.round(PCT*u/umax),rp=Math.round(PCT*r/rmax);
+  $('mu').textContent=up+'%';$('mr').textContent=rp+'%';$('mub').style.width=up+'%';$('mrb').style.width=rp+'%';
+  const v=$('verdict');
+  if(!u){v.textContent='Nothing connected: safe, and no help beyond the chat.';v.className='fb'}
+  else if(R.some(x=>x.r[lv[x.k]]>=RISK_WARN)){v.textContent='At least one source can do serious damage with no one checking. Bring it down a level.';v.className='fb bad'}
+  else if(up>=GOOD_TRADE*rp){v.textContent='Good trade: most of the usefulness for a fraction of the risk.';v.className='fb ok'}
+  else{v.textContent='Workable. Look for a source where one level lower costs little usefulness.';v.className='fb'}
+  const st=[['Project instructions',1],['Memory',1],...R.filter(x=>x.k!=='web').map(x=>[x.n+(lv[x.k]?'':' (not connected)'),lv[x.k]>0]),['Web results'+(lv.web?'':' (not connected)'),lv.web>0]];
+  $('stack').replaceChildren(...st.map(([t,on])=>el('div',{class:on?'':'off'},[t])),el('div',{class:'me'},['Your message']));
+  store.lv=lv;save();
+}
+$('board').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;lv[b.dataset.k]=+b.dataset.l;renderBoard()});
+['rec','all','none'].forEach(p=>$('pr-'+p).onclick=()=>{lv=Object.assign({},PRE[p]);renderBoard()});
+
+/* ═══ 5. INSTRUCTIONS BUILDER ═══ */
+F.forEach(k=>{const e=$('i-'+k);e.value=(store.inst&&store.inst[k]!=null)?store.inst[k]:EX[k];e.addEventListener('input',renderInst)});
+/** Update the required-parts checklist and the assembled instructions from the fields. */
+function renderInst(){
+  const v={};F.forEach(k=>v[k]=$('i-'+k).value.trim());
+  $('chk').replaceChildren(...NEED.map(([k,t])=>el('li',{class:v[k].length>=NEED_MIN_CHARS?'y':''},[t])));
+  $('i-out').textContent=F.filter(k=>v[k]).map(k=>HD[k]+': '+(k==='dis'?'Disagree with me when ':k==='nev'?'Never do this without asking me: ':'')+v[k]).join('\n\n')||'Fill in the parts on the left.';
+  store.inst=v;save();
+}
+$('i-ex').onclick=()=>{F.forEach(k=>$('i-'+k).value=EX[k]);renderInst()};
+$('i-clr').onclick=()=>{F.forEach(k=>$('i-'+k).value='');renderInst()};
+$('i-cp').onclick=()=>copy($('i-out').textContent,'i-cpn');
+
+/* ═══ 6. LOG ENTRY ═══ */
+LF.forEach(k=>{const e=$('l-'+k);e.value=(store.log&&store.log[k])||LEX[k];e.addEventListener('input',renderLog)});
+/** Assemble the log entry and its disclosure line from the fields. */
+function renderLog(){
+  const v={};LF.forEach(k=>v[k]=$('l-'+k).value.trim());
+  $('l-out').textContent=`Date: ${v.date}\nTask: ${v.task}\nWhat the AI did: ${v.ai}\nHow I checked it: ${v.chk}\nWhat I changed: ${v.chg}\n\nAI use: I used an AI assistant to ${v.ai.replace(/\.$/,'').toLowerCase()}. I checked it by ${v.chk.replace(/\.$/,'').replace(/^./,c=>c.toLowerCase())}. ${v.chg}`;
+  store.log=v;save();
+}
+$('l-cp').onclick=()=>copy($('l-out').textContent,'l-cpn');
+
+/* ═══ 7. QUIZ ═══ */
+/** Build one question card: number, question, option buttons and an empty explanation line. */
+function quizCard(x,i){
+  return el('div',{class:'q'},[
+    el('p',{},[el('strong',{},['Question '+(i+1)+'.']),' '+x.q]),
+    el('div',{class:'opts'},x.o.map((t,j)=>el('button',{'data-q':i,'data-j':j},[t]))),
+    el('p',{class:'fb',id:'qf'+i})
+  ]);
+}
+$('quiz').replaceChildren(...Q.map(quizCard));
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const i=+b.dataset.q,j=+b.dataset.j,x=Q[i];
+  b.parentElement.querySelectorAll('button').forEach(c=>c.classList.remove('r','x'));
+  b.classList.add(j===x.a?'r':'x');
+  $('qf'+i).replaceChildren(j===x.a?el('strong',{class:'ok'},['Right.']):el('strong',{class:'bad'},['Not the best choice.']),' '+x.e)});
+
+/* ═══ 8. START ═══ */
+renderBoard();
+renderInst();
+renderLog();
+show(cur);
+}
+</script>
+</body>
+</html>

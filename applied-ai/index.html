@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<!--
+  Applied AI in Engineering — course index
+  Version: v1.0.0 (demo release 2026-12-21)
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Layout, fonts and card style follow the other course indexes (e.g. ece-3033/index.html);
+  dark text on a light ground per CLAUDE.md §5. Fonts: the course-index web fonts accepted by ruling 2026-11-15.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v1.0.0">
+<title>Applied AI in Engineering — Weekly Lesson Plans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS (light ground, dark text)
+   ============================================================ */
+:root{
+  --field:#f4f6f9;        /* page ground                           */
+  --panel:#ffffff;        /* card face                             */
+  --panel-hi:#d5dbe0;     /* border                                */
+  --hover:#eef4f4;        /* card hover                            */
+  --accent:#0b5d63;       /* teal: kind label, card edge, focus    */
+  --warm:#8a4b00;         /* amber-brown: eyebrow, hover arrow     */
+  --ink:#14161a;
+  --muted:#4a5057;
+  --radius:3px;
+  --gutter:clamp(20px,4vw,56px);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--field);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  padding:clamp(36px,7vw,80px) var(--gutter) clamp(32px,5vw,56px);
+  border-bottom:1px solid var(--panel-hi);
+  background:var(--panel);
+}
+.hero-inner{max-width:1180px;margin:0 auto}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:12px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--warm);
+  margin:0 0 14px;
+}
+.hero h1{
+  font-family:"Archivo",sans-serif;
+  font-weight:800;
+  font-size:clamp(34px,6.2vw,70px);
+  line-height:.98;
+  letter-spacing:-.025em;
+  margin:0 0 18px;
+  max-width:16ch;
+}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{margin:0;max-width:60ch;color:var(--muted);font-size:clamp(15px,1.6vw,18px)}
+
+/* ============================================================
+   GROUPS + CARDS
+   ============================================================ */
+main{max-width:1180px;margin:0 auto;padding:0 var(--gutter) 90px}
+.group{padding-top:52px}
+.group-head{
+  display:flex;align-items:baseline;gap:14px;
+  border-top:1px solid var(--panel-hi);
+  padding-top:14px;margin-bottom:22px;
+}
+.group-head h2{
+  font-family:"Archivo",sans-serif;
+  font-weight:700;font-size:clamp(19px,2.4vw,26px);
+  letter-spacing:-.01em;margin:0;
+}
+.group-count{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:14px;
+}
+.card{
+  display:flex;flex-direction:column;
+  background:var(--panel);
+  border:1px solid var(--panel-hi);
+  border-left:3px solid var(--accent);
+  border-radius:var(--radius);
+  padding:18px 18px 15px;
+  min-height:150px;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+a.card:hover{transform:translateY(-2px);background:var(--hover);border-color:var(--muted)}
+a.card:hover .card-go{color:var(--warm)}
+.card-kind{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:10px;
+}
+.card h3{
+  font-family:"Archivo",sans-serif;
+  font-weight:700;font-size:19px;line-height:1.2;
+  letter-spacing:-.01em;margin:0 0 8px;
+}
+.card p{margin:0 0 14px;font-size:14px;color:var(--muted);line-height:1.45}
+.card-foot{margin-top:auto;display:flex;align-items:center;gap:10px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:11px;color:var(--muted);
+  border:1px solid var(--panel-hi);border-radius:var(--radius);
+  padding:2px 6px;
+}
+.card-go{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);white-space:nowrap}
+
+footer{
+  border-top:1px solid var(--panel-hi);
+  padding:22px var(--gutter);
+  max-width:1180px;margin:0 auto;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">University of Tulsa · Electrical &amp; Computer Engineering</p>
+    <h1>Applied AI in <em>Engineering</em></h1>
+    <p class="lede">New course, first offered Fall 2027. Weekly lesson plans replace the textbook. Demo release.</p>
+  </div>
+</header>
+
+<main id="list"></main>
+
+<footer>
+  <span>Applied AI in Engineering · weekly lesson plans · open in this browser, nothing to install</span>
+  <span>v1.0.0</span>
+</footer>
+
+<script>
+/* ==================================================================
+   TOC: MANIFEST · RENDER
+   MANIFEST — edit this list only. Everything below renders from it.
+   file  : filename in this folder
+   title : card title
+   kind  : label above the title
+   group : section heading
+   blurb : one line, what the week does for the student
+   tags  : short labels
+   ================================================================== */
+const WEEKS = [
+  { file:"Applied_AI_Week_01_Set_Up_the_AI_v1.0.0.html",
+    title:"Week 1: Set up the AI", kind:"Lesson plan", group:"Weekly Lesson Plans",
+    blurb:"Before an AI can help you engineer, you decide what it can see, what it can do and what it must never do alone. A permissions board with usefulness and risk meters, a project instructions builder with a live checklist, a worked example, ethics from day one, a studio that builds your setup and first AI-use log entry, four scenario questions and a paper exit ticket. v1.0.0.",
+    tags:["permissions","project instructions","AI-use log","ethics"] },
+];
+
+/* ================================ render ================================ */
+/** Build an element with attributes and children (strings become text nodes). */
+function el(tag, attrs, kids){
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  for (const c of kids || []) n.append(c);
+  return n;
+}
+
+/** Build one linked card for a week. */
+function card(t){
+  return el("a", { class:"card", href:encodeURI(t.file) }, [
+    el("span", { class:"card-kind" }, [t.kind]),
+    el("h3", {}, [t.title]),
+    el("p", {}, [t.blurb]),
+    el("div", { class:"card-foot" }, [
+      el("div", { class:"tags" }, t.tags.map(x => el("span", { class:"tag" }, [x]))),
+      el("span", { class:"card-go" }, ["Open →"]),
+    ]),
+  ]);
+}
+
+/** Render every group of cards in manifest order. */
+function render(){
+  const groups = [...new Set(WEEKS.map(t => t.group))];
+  document.getElementById("list").replaceChildren(...groups.map(g => {
+    const inGroup = WEEKS.filter(t => t.group === g);
+    return el("section", { class:"group" }, [
+      el("div", { class:"group-head" }, [
+        el("h2", {}, [g]),
+        el("span", { class:"group-count" }, [String(inGroup.length).padStart(2, "0")]),
+      ]),
+      el("div", { class:"grid" }, inGroup.map(card)),
+    ]);
+  }));
+}
+render();
+</script>
+</body>
+</html>
