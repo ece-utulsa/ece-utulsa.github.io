@@ -1,6 +1,6 @@
 /* TOC (this file): CHECKS
  *   CONSTANTS — decision numbers, design limits (each with its source), display decimals
- *   FORMAT — fx, mmIn, rangeText, mmInRange (shared with the page so every limit is written from one value)
+ *   FORMAT — fx, dpApart, mmIn, rangeText, mmInRange (shared with the page so every limit is written from one value)
  *   FUNCTIONS — layoutOf, shaftLayout, fieldCoilFit, coilSpan, windingRules, armatureFrequency, designChecks
  * Fit check, winding rules and design limits for one design and its rated operating point.
  * [Brief §Fit check; §Armature winding decisions; §Design limits the tool should check;
@@ -63,6 +63,7 @@ const OVERSPEED_FACTOR = 1.25;  // overspeed test, 125 % of the rated-load speed
 const DP = Object.freeze({      // display decimals
   mm: 1, in: 3, T: 2, V: 2, ratio: 2, J: 2, speed_mps: 1, hp: 2, temp: 0, Hz: 1, bars: 2, vpb: 1
 });
+const DP_APART_MAX = 3;         // most decimals dpApart adds so a value near a limit reads apart from it
 const MM2_PER_M2_J = 1e6;       // A/m² to A/mm² (display)
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
@@ -73,6 +74,13 @@ function fx(v, dp) {
   const n = Number(v);
   const shown = Number(n.toFixed(dp)) === 0 ? 0 : n;
   return shown.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+}
+
+/** Decimals (from dp up to DP_APART_MAX) at which x reads apart from limit and a non-zero x does not read as zero. */
+function dpApart(x, limit, dp) {
+  let n = dp;
+  while (n < DP_APART_MAX && (fx(x, n) === fx(limit, n) || (x !== 0 && Number(fx(x, n).replace(/[^0-9.\-]/g, '')) === 0))) n++;
+  return n;
 }
 
 /** Length in metres shown as mm with inches beside (dp, dpIn: optional decimals for mm and in). */
@@ -185,13 +193,17 @@ function designChecks(d, op, solveError) {
     G(d.d_b * M_TO_MM, 'mm', DP.mm, [null, (d.d_shaft - layoutOf(d).journalShoulder_m) * M_TO_MM], [null, (d.d_shaft - layoutOf(d).journalShoulder_m) * M_TO_MM]));
   add('bearingSpanFit', 'Bearings clear the core, end windings and commutator', DEC.SHAFT, 'physical', d.bearingSpan >= lay.spanNeeded, mmIn(d.bearingSpan, 0),
     '≥ ' + mmIn(lay.spanNeeded, 0) + ' (end-winding and commutator positions assumed)', 'fit (gate, v0.7.0)', G(d.bearingSpan * M_TO_MM, 'mm', 0, [lay.spanNeeded * M_TO_MM, null], [lay.spanNeeded * M_TO_MM, null]));
-  add('toothRoot', 'Tooth width at the slot bottom', DEC.SLOTS, 'physical', gm.w_root >= LIMITS.toothRootMin_m, mmIn(gm.w_root),
+  const rootDp = dpApart(gm.w_root * M_TO_MM, LIMITS.toothRootMin_m * M_TO_MM, DP.mm);   // a red value never reads as the limit (DSM-023)
+  add('toothRoot', 'Tooth width at the slot bottom', DEC.SLOTS, 'physical', gm.w_root >= LIMITS.toothRootMin_m, mmIn(gm.w_root, rootDp),
     '≥ ' + mmIn(LIMITS.toothRootMin_m) + ' (narrowest tooth a punched lamination keeps; course choice)', 'course choice, ruling 21 Dec 2026 (gate)',
-    G(gm.w_root * M_TO_MM, 'mm', DP.mm, [LIMITS.toothRootMin_m * M_TO_MM, null], [LIMITS.toothRootMin_m * M_TO_MM, null]));
+    G(gm.w_root * M_TO_MM, 'mm', rootDp, [LIMITS.toothRootMin_m * M_TO_MM, null], [LIMITS.toothRootMin_m * M_TO_MM, null]));
   const D_slotBottom = d.D - 2 * d.d_s;                                   // m, diameter at the slot bottom
   add('commUnderCoils', 'Commutator fits under the coil ends (D_{comm} ≤ D − 2d_{s})', DEC.BRUSHES, 'physical', d.D_comm <= D_slotBottom + COMM_FIT_TOL_M,
     mmIn(d.D_comm), '≤ slot-bottom diameter ' + mmIn(D_slotBottom) + ' (no lead allowance)', 'Brief, fit check; ruling 21 Dec 2026, J10 (gate)',
     G(d.D_comm * M_TO_MM, 'mm', DP.mm, [null, D_slotBottom * M_TO_MM], [null, D_slotBottom * M_TO_MM]));
+  add('commBore', 'Commutator is larger than its hub bore (D_{comm} > D_{comm,bore})', DEC.BRUSHES, 'physical', d.D_comm - d.D_comm_bore > COMM_FIT_TOL_M,
+    mmIn(d.D_comm), '> hub bore ' + mmIn(d.D_comm_bore) + ' (the bars need copper above the bore)', 'Brief, commutator bore (held size × k); ruling 21 Dec 2026, DSM-021 (gate)',
+    G(d.D_comm * M_TO_MM, 'mm', DP.mm, [d.D_comm_bore * M_TO_MM, null], [d.D_comm_bore * M_TO_MM, null]));
   add('coreDepth', 'Core depth h_c is positive', DEC.SLOTS, 'physical', gm.h_c > 0, mmIn(gm.h_c), 'greater than zero', 'Brief, fit check (gate)', G(gm.h_c * M_TO_MM, 'mm', DP.mm, [0, null], [0, null]));
   add('ratedOutput', 'Motor reaches rated output (5 hp)', w.closes ? DEC.TURNS : DEC.LAYERS, 'physical', !!op,
     op ? fx(op.P_out / W_PER_HP, DP.hp) + ' hp' : String(solveError || 'not solved'), fx(d.P_rated_W / W_PER_HP, 0) + ' hp', 'Brief, gates');

@@ -320,6 +320,26 @@ function caseOf(ch) {
   flag(G7, 'Reference', 'Commutator-under-coils check (120 mm = 120 mm)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(x => x.id === 'commUnderCoils').status);
   flag(G7, 'Reference', 'Tooth-root check', 'ok', E.designChecks(REF, tp.fl, null).checks.find(x => x.id === 'toothRoot').status);
 }
+{ // DSM-021: a commutator not larger than its hub bore (negative copper mass) is refused, red, and earns no score
+  const d = E.designOf(Object.assign(E.startingPoint(15), { D_comm_mm: 95 }));
+  let err = null; try { E.atShaftPower(d, d.P_rated_W); } catch (e) { err = e.message; }
+  const chk = E.designChecks(d, null, err).checks, st = id => (chk.find(x => x.id === id) || {}).status;
+  flag(G7, 'DSM-021: 15 hp, D_comm 95 mm (hub bore ' + (d.D_comm_bore * 1e3).toFixed(1) + ' mm)', 'Solve refused (no material in the commutator)', 'true', !!err && /commutator/.test(err));
+  flag(G7, 'DSM-021', 'Commutator-bore check', 'fail', st('commBore'));
+  flag(G7, 'DSM-021', 'No score', 'null', testProgram(d).score.total);
+  flag(G7, 'Reference', 'Commutator-bore check (120 mm > 75 mm)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(x => x.id === 'commBore').status);
+}
+{ // DSM-022: the Parts-fit gate holds the two commutator checks
+  const g = E.SCORE_GATES.find(x => /^Parts fit/.test(x.label));
+  flag(G7, 'DSM-022', 'Parts-fit gate holds commUnderCoils and commBore', 'true', g.ids.includes('commUnderCoils') && g.ids.includes('commBore'));
+}
+{ // DSM-023: a red tooth root never reads as the 2.0 mm limit, and a small negative never reads as zero
+  for (const [S, ws, want] of [[45, 4.9, /^-0\.0[0-9]/], [22, 8.0, /^1\.99[0-9]/]]) {   // roots -0.013 mm and 1.996 mm
+    const d = E.designOf(Object.assign(E.startingPoint(5), { D_mm: 130, S, w_s_mm: ws, d_s_mm: 30 }));
+    const c = E.designChecks(d, null, 'x').checks.find(x => x.id === 'toothRoot');
+    flag(G7, 'DSM-023: D 130, S ' + S + ', d_s 30, w_s ' + ws, 'Red root value reads apart from the 2.0 mm limit', 'true', c.status === 'fail' && want.test(c.value.replace('\u2212', '-')) ? 'true' : c.value);
+  }
+}
 // ── END GEOMETRY REFUSALS AND FIT CHECKS (gate findings DSM-017, PPR-017, PPR-018) ──────────────────
 
 // ── RANDOM SWEEP: PHYSICS IDENTITIES ─────────────────────────────────────────────────────────────

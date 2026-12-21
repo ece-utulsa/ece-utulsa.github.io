@@ -1,5 +1,5 @@
 /* TOC (this file): TEST BENCH (calculation only)
- *   CONSTANTS — hp to W, I_A search range and tolerance
+ *   CONSTANTS — hp to W, I_A search range and tolerance, solve-refusal messages, part names
  *   FUNCTIONS — operatingPoint, solveIA, atShaftPower, atTorque, magnetizationEMF
  * One operating point for a trial I_A; I_A solved for a shaft power or a torque.
  * [Brief §Solution order for one operating point; §Operating point]
@@ -12,7 +12,10 @@ const I_A_SEARCH_MAX = 400;                 // A, highest armature current the s
 const I_A_SCAN_STEP_A = 5;                  // A, scan step before bisection (finds the rising branch)
 const I_A_TOL_A = 1e-9;                     // I_A bisection stops when the bracket is below this, A
 const STALL_MESSAGE = 'This motor cannot deliver the load: the shaft power peaks below the target'; // also recognised by the overload test
-const NO_TOOTH_MESSAGE = 'The slots leave no tooth (the slot is wider than the slot pitch), so the magnetic circuit cannot be solved';
+const NO_TOOTH_MESSAGE = 'The slots leave no tooth two thirds of the way down the slot (the slot is wider than the slot pitch there, where the pitch has narrowed), so the magnetic circuit cannot be solved';
+const NO_MASS_MESSAGE = 'These parts come out with no material (mass zero or less), so the motor cannot be built or solved: ';
+const PART_MASS_NAMES = [['teeth', 'the teeth'], ['coreBack', 'the armature core'], ['poles', 'the poles'], ['frame', 'the frame'], ['shaft', 'the shaft'],
+  ['commutator', 'the commutator (its diameter is not larger than its hub bore)'], ['armatureCopper', 'the armature copper'], ['fieldCopper', 'the field copper']];
 const NO_CORE_MESSAGE = 'The slots reach the shaft bore (no core depth), so the magnetic circuit cannot be solved';
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
@@ -39,6 +42,8 @@ function operatingPoint(d, I_A, opts) {
   const E_A = o.V_T - I_A * R_A - d.V_BD;                                 // E_A = V_T − I_A R_A − V_BD
   const n = SECONDS_PER_MINUTE * w.a * E_A / (d.P * w.Z * mag.phi);                       // n = 60 a E_A /(P Z Φ)
   const masses = partMasses(d, w, gm, fc);
+  const empty = PART_MASS_NAMES.filter(([key]) => !(masses[key] > 0));   // a part with no material: the model has left its validity
+  if (empty.length) throw new Error(NO_MASS_MESSAGE + empty.map(([, words]) => words).join(', ') + '; fix the sizes that set it');
   const core = coreLoss(d, masses, mag.B_t, mag.B_c, n);
   const P_bearing = bearingLoss(d, n);
   const P_rotor = rotorWindage(d, n);

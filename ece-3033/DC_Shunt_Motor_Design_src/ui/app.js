@@ -476,6 +476,16 @@ function acLine() {
     (lo ? ': below the usual range. The same ampere-conductors are spread round a large circumference: a smaller diameter D raises ac (the core length L hardly changes it), and so do more conductors (decision ' + DEC.TURNS + ').' : hi ? ': above the usual range. The armature copper runs hot; a larger diameter D lowers ac.' : '.')));
 }
 
+/** Red note when no commutator on the menu is both larger than its hub bore and no wider than the slot bottom (DSM-021):
+ *  decision 10 cannot be settled until the rotor (decision 3) or the slots (decision 6) change. Null when one fits. */
+function commutatorRoomNote(t, range) {
+  const d = designOf(t), bore = d.D_comm_bore * MM_PER_M, bottom = (d.D - 2 * d.d_s) * MM_PER_M;
+  const [lo, hi, step] = range, n = Math.round((hi - lo) / step);
+  for (let i = 0; i <= n; i++) { const v = lo + i * step; if (v > bore + COMM_FIT_TOL_M * MM_PER_M && v <= bottom + COMM_FIT_TOL_M * MM_PER_M) return null; }
+  return statusBox('fail', mt('No commutator on the menu fits: it must be larger than its hub bore (' + fx(bore, DP.mm) + ' mm) and no wider than the slot bottom, D − 2d_{s} = ' +
+    fx(bottom, DP.mm) + ' mm. Make the rotor diameter larger (decision ' + DEC.ROTOR + ') or the slots shallower (decision ' + DEC.SLOTS + ').'));
+}
+
 /** Controls for an open decision. */
 function controlsFor(no) {
   const t = state.trial;
@@ -512,6 +522,7 @@ function controlsFor(no) {
       el('p', { class: 'note' }, 'Range AWG ' + rangeText(R.armAWG) + ' is a placeholder (see the data page). Copper only in this release.')];
     case DEC.BRUSHES: return [
       rangeSelect('dcomm', 'Commutator diameter D_comm', R.D_comm_mm, t.D_comm_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ D_comm_mm: v })),
+      commutatorRoomNote(t, R.D_comm_mm),
       rangeSelect('lcomm', 'Commutator length L_comm', R.L_comm_mm, t.L_comm_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ L_comm_mm: v })),
       rangeSelect('tb', 'Brush thickness along the commutator t_brush', R.t_brush_mm, t.t_brush_mm, v => mmIn(v / MM_PER_M, 0, DP_SHOWN.inFine), v => setTrial({ t_brush_mm: v })),
       rangeSelect('wb', 'Brush length along the axis w_brush', R.w_brush_mm, t.w_brush_mm, v => mmIn(v / MM_PER_M, 1, DP_SHOWN.inFine), v => setTrial({ w_brush_mm: v })),
@@ -1513,12 +1524,13 @@ function sectionSvg(r, wpx, opts) {
   return svg;
 }
 
-const FIT_IDS = ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm']; // the fit checks
+const FIT_IDS = ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm', 'commUnderCoils', 'commBore']; // the fit checks
 const FIT_NEAR_M = 0.002;               // m: a fit check with less clearance than this (2 mm) is listed as close to its limit
 const FIT_NAMES = Object.freeze({        // short words for the fit verdict, by check
   coilFit: 'the field coil hits the frame bore', coilNeighbour: 'neighbouring field coils touch', coilAxial: 'the field coil is longer than the frame',
   coreDepth: 'no core is left under the slots', shaftBore: 'the shaft is wider than the core bore', bearingShoulder: 'the bearing bore leaves no shoulder on the shaft',
-  bearingSpanFit: 'the bearings hit the end windings or commutator', brushOnComm: 'the brush is longer than the commutator'
+  bearingSpanFit: 'the bearings hit the end windings or commutator', brushOnComm: 'the brush is longer than the commutator',
+  commUnderCoils: 'the commutator is wider than the slot bottom, so it cannot pass under the coil ends', commBore: 'the commutator is not larger than its hub bore'
 });
 const FIT_CLOSE_NAMES = Object.freeze({  // words for the clearance of a fit check that passes but is close
   coilFit: 'field coil to frame bore', coilNeighbour: 'between neighbouring field coils', coilAxial: 'field coil to frame ends (both together)', bearingSpanFit: 'bearings to end windings and commutator'

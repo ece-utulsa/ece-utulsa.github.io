@@ -59,7 +59,7 @@ const STABILITY_HALF = 0.5;                 // half credit if speed rises with l
 /* Score gates [Brief §Overall score]. Every physical (red) check is a gate (ruling 17 Dec 2026, J8): a check
  * that matches none of the named groups lands in the last one, so no red check can be scored past. */
 const SCORE_GATES = [
-  { label: 'Parts fit (field coils, core depth, conductors in the slot, shaft and bearings, brushes)', ids: ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'slotFill', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm'] },
+  { label: 'Parts fit (field coils, core depth, conductors in the slot, shaft and bearings, commutator and brushes)', ids: ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'slotFill', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm', 'commUnderCoils', 'commBore'] },
   { label: 'Winding closes and the brushes cover m bars', prefix: 'wind-', ids: ['brushBars'] },
   { label: 'Insulation within its class', ids: ['armRise', 'fieldRise'] },
   { label: 'Commutator: volts per bar and bar pitch', ids: ['voltsPerBar', 'barPitchReject'] },
@@ -215,7 +215,7 @@ function* testProgramSteps(d) {
   const out = { d, w, gm, fc, fl, err, chk };
   // Stage 1: build check (R_A only for a winding that can be built)
   out.stage1 = {
-    closes: w.closes, pitches: w.wholePitches, spare: chk.fit.spare, fitOk: chk.checks.filter(c => /^(coilFit|coilNeighbour|coilAxial|coreDepth|slotFill|shaftBore|bearingShoulder|bearingSpanFit|brushOnComm)$/.test(c.id)).every(c => c.status !== 'fail'),
+    closes: w.closes, pitches: w.wholePitches, spare: chk.fit.spare, fitOk: chk.checks.filter(c => /^(coilFit|coilNeighbour|coilAxial|coreDepth|slotFill|shaftBore|bearingShoulder|bearingSpanFit|brushOnComm|commUnderCoils|commBore)$/.test(c.id)).every(c => c.status !== 'fail'),
     testVoltage: INSULATION_TEST_BASE_V + 2 * d.V_T,
     R_A25: w.closes ? armatureResistance(d, w, T_COLD_WINDING_C) : null, R_F25: fieldCoil(d, T_COLD_WINDING_C).R_F,
     shaft: fl ? shaftValues(d, fl) : null, frame: frameSize(d, gm)

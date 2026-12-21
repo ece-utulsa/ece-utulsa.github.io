@@ -425,6 +425,13 @@ async function overlaps(page) {
     dt = await drawText();
     check('decision 10: a 125 mm commutator does not fit under the coil ends (120 mm), named in red', (await page.locator('#decision .decdraw li.bad').allTextContents()).some(t => t.includes('Fits under the coil ends') && t.includes('it does not')), dt);
     await undoTrial();
+    await page.locator('#dcomm').selectOption('70');
+    dt = await drawText();
+    check('decision 10: a 70 mm commutator is not larger than its 75 mm hub bore: red, said in words, lock off, fit line names it (DSM-021, DSM-022)',
+      (await page.locator('#decision .checks').textContent()).includes('Commutator is larger than its hub bore') && (await page.locator('#decision .status.fail').count()) >= 1 &&
+      await page.getByRole('button', { name: 'Lock and go on' }).isDisabled() && (await page.locator('#fitline').textContent()).includes('hub bore'),
+      (await page.locator('#fitline').textContent()) + ' | ' + (await page.locator('#decision .status').first().textContent()));
+    await undoTrial();
     await openDecision(page, 3); await page.locator('#dia').selectOption({ index: 0 });
     const w0 = await page.locator('#decision .decdraw svg').first().getAttribute('width');
     await page.setViewportSize({ width: RESIZE_NARROW_PX, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);   // one-column layout: the panel widens
