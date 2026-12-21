@@ -1,4 +1,4 @@
-/* C1 CHARGE, CURRENT, VOLTAGE AND POWER v2.0.0 (C1/lecture.js)
+/* C1 CHARGE, CURRENT, VOLTAGE AND POWER v2.0.1 (C1/lecture.js)
    The page of Doug's approved "Charge, Current, Voltage and Power: slide mockups" (artifact 1A85uQ9Ytg6aZnDVTPT7P6,
    approved 21 Dec 2026, briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C1_v2.0.0.md): the opening, four teaching
    slides, a worked example, the summary with a checked exit ticket, the lab and four experiments with a worksheet. The
