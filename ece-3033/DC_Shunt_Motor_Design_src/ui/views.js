@@ -12,7 +12,7 @@
  *   SHAFT, BEARINGS, FAN AND HOUSING
  *   TRY THIS             the "Try this" prompts
  *   MOUNT                the tab: sub-views, shared controls, animation loop
- * Everything after PART COLOURS is inside one function so its names do not clash with the page script; it returns mount, stop and show.
+ * Everything after PART COLOURS is inside one function so its names do not clash with the page script; it returns mount, stop, show and MIN_DRAWN_PX.
  */
 // ── PART COLOURS ─────────────────────────────────────────────────────────────────────────────────
 // One colour per part, the same in every view. Light fills under dark text and outlines;
@@ -23,7 +23,7 @@ const PART_COLOR = Object.freeze({
   armature: '#93aecb',    // armature iron, teeth and core (blue-grey laminations)
   pole: '#a3c4a0',        // pole iron, body and shoe (green-grey laminations)
   frame: '#6f7b88',       // frame / yoke (darker slate)
-  comm: '#b5894a',        // commutator bars (bronze)
+  comm: '#b5894a',        // commutator bars (copper, drawn in a bronze tone to tell them from the winding)
   brush: '#3a3a3a',       // brushes (charcoal)
   shaft: '#c9d1d8',       // shaft (light steel)
   bearing: '#8a8fb8',     // bearings, schematic (grey-violet)
@@ -32,7 +32,7 @@ const PART_COLOR = Object.freeze({
 const GAP_MARK_PX = 3;                  // the air gap is marked by a line at least this wide (px), wider than the gap where it is thinner
 const PART_WORDS = Object.freeze({      // legend text by part
   copper: 'Copper windings (armature and field)', armature: 'Armature iron (laminations)', pole: 'Pole iron (body and shoe)', frame: 'Frame (yoke)',
-  comm: 'Commutator (bronze bars)', brush: 'Brushes (carbon)', shaft: 'Shaft (steel)', bearing: 'Bearings (schematic)', gap: 'Air gap (marked; the mark may be wider than the gap)'
+  comm: 'Commutator (copper bars)', brush: 'Brushes (carbon)', shaft: 'Shaft (steel)', bearing: 'Bearings (schematic)', gap: 'Air gap (marked; the mark may be wider than the gap)'
 });
 const LEGEND_SW_PX = 14;                // legend swatch size, px
 const LEGEND_SW_INSET_PX = 0.5;         // swatch rectangle inset, px, so its 1 px outline falls on whole pixels
@@ -615,8 +615,9 @@ function drawComm(ctx, D, tr) {
   text(ctx, 'brush', mid, yb + hb + K.brushH_px / 2, FONT_PX, 'center', C.white, true);
   // motion and sizes
   const yt = yb + hb + K.textRow_px;
-  text(ctx, 'bars move ←  at v = ' + v.toFixed(1) + ' m/s (real)', K.textInset_px, yt, FONT_PX, 'left', C.ink);
-  text(ctx, 'bar pitch ' + (pb * MM).toFixed(2) + ' mm, brush ' + (tb * MM).toFixed(1) + ' mm = ' + (tb / pb).toFixed(2) + ' bars', COMM_W - K.textInset_px, yt, FONT_PX, 'right', C.ink);
+  const lab = commLabels(ctx, D, v, pb, tb, cv.T_comm);                // strings and caption widths: built once per design and load (CQ-DSM-018)
+  text(ctx, lab.motion, K.textInset_px, yt, FONT_PX, 'left', C.ink);
+  text(ctx, lab.sizes, COMM_W - K.textInset_px, yt, FONT_PX, 'right', C.ink);
   // coil being commutated: current against time over ±T_comm
   const gx = K.graphX_px, gy = K.graphY_px, gw = COMM_W - gx - K.graphRight_px, gh = K.graphH_px;
   const tC = cv.T_comm, halfP = pb / 2, mNow = ((pb + halfP - x0) % pb + pb) % pb - halfP;   // mica junction nearest the brush centre
@@ -627,15 +628,32 @@ function drawComm(ctx, D, tr) {
   for (let k = 0; k <= K.graphSteps; k++) { const t = -tC + 2 * tC * k / K.graphSteps, i = junctionCurrent(-v * t, tb, Ic); k ? ctx.lineTo(tx(t), iy(i)) : ctx.moveTo(tx(t), iy(i)); }
   ctx.stroke();
   const tNow = -mNow / v; if (Math.abs(tNow) <= tC) { ctx.beginPath(); ctx.arc(tx(tNow), iy(junctionCurrent(mNow, tb, Ic)), K.nowDot_px, 0, TWO_PI); ctx.fillStyle = C.comm; ctx.fill(); ctx.strokeStyle = C.ink; ctx.stroke(); }
-  for (const [val, lab] of [[Ic, '+' + Ic.toFixed(2) + ' A'], [0, '0'], [-Ic, '−' + Ic.toFixed(2) + ' A']]) text(ctx, lab, gx - K.tickGap_px, iy(val), SMALL_FONT_PX, 'right', C.ink);
-  canvasSub(ctx, [['T', ''], ['comm', 'sub'], [' = ' + (tC * MM).toFixed(DP_MS) + ' ms (real): the coil current reverses while the brush shorts it', '']], gx + gw / 2, gy + gh + K.captionGap_px, FONT_PX);
+  for (const [val, t] of [[Ic, lab.iPlus], [0, '0'], [-Ic, lab.iMinus]]) text(ctx, t, gx - K.tickGap_px, iy(val), SMALL_FONT_PX, 'right', C.ink);
+  canvasSub(ctx, lab.caption, gx + gw / 2, gy + gh + K.captionGap_px, FONT_PX, lab.captionW);
   return cv;
 }
 
-/** Centred canvas text with subscript runs: parts = [[text, '' | 'sub'], ...]; subscripts are at least SMALL_FONT_PX. */
-function canvasSub(ctx, parts, cx, y, size) {
-  const font = k => (k === 'sub' ? Math.max(SMALL_FONT_PX, Math.round(size * SUB_FRAC)) : size) + FONT_FACE;
-  const widths = parts.map(([t, k]) => { ctx.font = font(k); return ctx.measureText(t).width; });
+/** Labels of the commutation close-up for one design and load, with the caption's run widths measured once; kept in D.cache. */
+function commLabels(ctx, D, v, pb, tb, tC) {
+  if (D.cache.commLab) return D.cache.commLab;
+  const Ic = commOf(D).I_c;
+  const caption = [['T', ''], ['comm', 'sub'], [' = ' + (tC * MM).toFixed(DP_MS) + ' ms (real): the coil current reverses while the brush shorts it', '']];
+  D.cache.commLab = { motion: 'bars move ←  at v = ' + v.toFixed(1) + ' m/s (real)',
+    sizes: 'bar pitch ' + (pb * MM).toFixed(2) + ' mm, brush ' + (tb * MM).toFixed(1) + ' mm = ' + (tb / pb).toFixed(2) + ' bars',
+    iPlus: '+' + Ic.toFixed(2) + ' A', iMinus: '−' + Ic.toFixed(2) + ' A', caption, captionW: canvasSubWidths(ctx, caption, FONT_PX) };
+  return D.cache.commLab;
+}
+
+/** Canvas font for a text run of canvasSub: subscripts are at least SMALL_FONT_PX. */
+function subFont(k, size) { return (k === 'sub' ? Math.max(SMALL_FONT_PX, Math.round(size * SUB_FRAC)) : size) + FONT_FACE; }
+
+/** Measured width (px) of each run of a canvasSub text. */
+function canvasSubWidths(ctx, parts, size) { return parts.map(([t, k]) => { ctx.font = subFont(k, size); return ctx.measureText(t).width; }); }
+
+/** Centred canvas text with subscript runs: parts = [[text, '' | 'sub'], ...]; widths may be given when measured before. */
+function canvasSub(ctx, parts, cx, y, size, widthsKnown) {
+  const font = k => subFont(k, size);
+  const widths = widthsKnown || canvasSubWidths(ctx, parts, size);
   let x = cx - widths.reduce((a, b) => a + b, 0) / 2;
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.ink;
   parts.forEach(([t, k], i) => { ctx.font = font(k); ctx.fillText(t, x, k === 'sub' ? y + size * SUB_DROP_FRAC : y); x += widths[i]; });
@@ -658,15 +676,16 @@ function inCut(a, cutAt) { const t = Math.atan2(Math.sin(a - cutAt), Math.cos(a 
 /** A function that adds a face (points in m, colour, part) to F, moved by the part's exploded-view move. */
 function faceSink(F, move) { return (pts, color, part) => { const m = move[part]; F.push({ pts: m ? pts.map(m) : pts, color, part }); }; }
 
-/** Faces of a cylinder shell between radii rIn and rOut from x0 to x1 (rIn = 0: solid), without the viewer's sector when cutAt is a number. */
-function shellFaces(quad, x0, x1, rIn, rOut, color, part, nSeg, cutAt) {
+/** Faces of a cylinder shell between radii rIn and rOut from x0 to x1 (rIn = 0: solid), without the viewer's sector when cutAt is a number,
+ *  and without its outer surface when hideOuter (a surface always covered by another part, never drawn under it to fight for depth). */
+function shellFaces(quad, x0, x1, rIn, rOut, color, part, nSeg, cutAt, hideOuter) {
   const cuttable = cutAt !== null && cutAt !== undefined;
   for (let i = 0; i < nSeg; i++) {
     const a0 = i * TWO_PI / nSeg, a1 = (i + 1) * TWO_PI / nSeg;
     if (cuttable && inCut((a0 + a1) / 2, cutAt)) continue;
     for (let j = 0; j < AXIAL_SPLIT; j++) {
       const xa = x0 + (x1 - x0) * j / AXIAL_SPLIT, xb = x0 + (x1 - x0) * (j + 1) / AXIAL_SPLIT;
-      quad([cyl(xa, rOut, a0), cyl(xb, rOut, a0), cyl(xb, rOut, a1), cyl(xa, rOut, a1)], color, part);
+      if (!hideOuter) quad([cyl(xa, rOut, a0), cyl(xb, rOut, a0), cyl(xb, rOut, a1), cyl(xa, rOut, a1)], color, part);
       if (rIn > 0) quad([cyl(xa, rIn, a1), cyl(xb, rIn, a1), cyl(xb, rIn, a0), cyl(xa, rIn, a0)], color, part);
     }
     for (const x of [x0, x1]) quad(rIn > 0 ? [cyl(x, rIn, a0), cyl(x, rOut, a0), cyl(x, rOut, a1), cyl(x, rIn, a1)] : [cyl(x, 0, 0), cyl(x, rOut, a0), cyl(x, rOut, a1)], color, part);
@@ -724,9 +743,11 @@ function isoStaticFaces(D, g, cutAt, move) {
   // end windings (schematic copper bands; overhang assumed)
   shellFaces(quad, -g.L2 - g.ow, -g.L2, g.ewIn, g.ewOut, C.copper, 'End winding (schematic)', ISO_DRAW.endWindingFacets, null);
   shellFaces(quad, g.L2, g.L2 + g.ow, g.ewIn, g.ewOut, C.copper, 'End winding (schematic)', ISO_DRAW.endWindingFacets, null);
-  // commutator body under the bars, and the hub filling its bore (hub not in the data)
-  shellFaces(quad, g.cx0, g.cx1, g.Rcb, g.Rc - ISO_DRAW.commInset_m, C.commBar, 'Commutator', ISO_DRAW.commFacets, null);
-  shellFaces(quad, g.cx0, g.cx1, g.Rsh, g.Rcb, C.hub, 'Commutator', ISO_DRAW.commFacets, null);
+  // commutator body under the bars (none when the bars are shallower than its inset), and the hub filling its bore (hub not in
+  // the data); the hub's outer surface lies under the bars, so it is not drawn: a thin ring never shows the hub through it (VIS-DSM-043)
+  const rBody = g.Rc - ISO_DRAW.commInset_m;
+  if (rBody > g.Rcb) shellFaces(quad, g.cx0, g.cx1, g.Rcb, rBody, C.commBar, 'Commutator', ISO_DRAW.commFacets, null);
+  shellFaces(quad, g.cx0, g.cx1, g.Rsh, g.Rcb, C.hub, 'Commutator', ISO_DRAW.commFacets, null, true);
   // brushes, drawn on the interpolar axes: t_brush along the circumference × w_brush along the axis
   const xm = (g.cx0 + g.cx1) / 2;
   for (let p = 0; p < d.brushArms; p++) {
@@ -753,7 +774,7 @@ function isoRotorFaces(D, g, theta, move) {
       quad([cyl(x, g.Rs, a0 - h), cyl(x, g.Ra, a0 - h), cyl(x, g.Ra, a0 + h), cyl(x, g.Rs, a0 + h)], C.copper, 'Armature winding');
     }
   }
-  const rMica = g.Rc - ISO_DRAW.micaInset_m;
+  const rMica = Math.max(g.Rcb, g.Rc - ISO_DRAW.micaInset_m);           // never below the hub bore
   for (let b = 0; b < g.nBars; b++) {
     const a0 = theta + b * g.barAng, a1 = a0 + g.barAng * ISO_DRAW.barFrac, a2 = a0 + g.barAng;
     quad([cyl(g.cx0, g.Rc, a0), cyl(g.cx1, g.Rc, a0), cyl(g.cx1, g.Rc, a1), cyl(g.cx0, g.Rc, a1)], C.commBar, 'Commutator');
@@ -932,7 +953,7 @@ function isoLeaders(D, scene, theta) {
 function isoScene(D, view, cut, theta) {
   const g = isoGeom(D), cam = isoCamera(D, view), move = explodeMoves(D.d, view.explode || 0);
   const fixed = isoStaticFaces(D, g, cut ? cam.cutAt : null, move).map(f => projectFace(f, cam)).sort(byDepth);
-  const scene = { g, cam, move, fixed };
+  const scene = { g, cam, move, fixed, commShallow: commWallShallow(D.d) };   // commutator label in amber when its bar-depth check is amber
   scene.labels = isoLeaders(D, scene, theta);
   return scene;
 }
@@ -954,7 +975,9 @@ function isoLabels(ctx, scene, theta) {
     const [ax, ay] = it.rotor ? rotorAnchor(scene, it.rotor, theta) : it.at, y = ISO_LABEL.top_px + i * ISO_LABEL.step_px;
     ctx.strokeStyle = C.leader; ctx.lineWidth = ISO_LABEL.lw_px; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(x - ISO_LABEL.gap_px, y); ctx.stroke();
     ctx.beginPath(); ctx.arc(ax, ay, ISO_LABEL.dot_px, 0, TWO_PI); ctx.fillStyle = C.ink; ctx.fill();
-    ctx.fillText(it.name, x, y);
+    const amber = it.name === 'Commutator' && scene.commShallow;
+    ctx.fillStyle = amber ? C.warnInk : C.ink;
+    ctx.fillText(amber ? 'Commutator (bars shallow)' : it.name, x, y);
   });
 }
 // ── END ISOMETRIC ────────────────────────────────────────────────────────────────────────────────
@@ -1077,8 +1100,12 @@ function drawAxial(ctx, D) {
     const [ax, ay] = anchors[n], ly = A.labelTop_px + i * step;
     ctx.strokeStyle = C.leader; ctx.lineWidth = ISO_LABEL.lw_px; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(AX_LABEL_X - A.extGap_px, ly); ctx.stroke();
     ctx.beginPath(); ctx.arc(ax, ay, ISO_LABEL.dot_px, 0, TWO_PI); ctx.fillStyle = C.ink; ctx.fill();
-    const thinBars = n === 'Commutator bars' && (Rc - Rcbore) * s < MIN_DRAWN_PX;   // VIS-DSM-039: the bar ring is below drawing resolution
-    text(ctx, n === 'Air gap' ? 'Air gap g = ' + mmLabel(d.g, 1) : thinBars ? 'Bars ' + mmLabel(Rc - Rcbore, 2) + ' deep, under 1 px' : n, AX_LABEL_X, ly, FONT_PX, 'left', thinBars ? C.warnInk : C.ink);
+    const bars = n === 'Commutator bars', wall = commWall(d);                          // m, radial bar depth above the hub bore
+    const thinBars = bars && wall * s < MIN_DRAWN_PX;                                   // VIS-DSM-039: the bar ring is below drawing resolution
+    const shallow = bars && commWallShallow(d);                                         // VIS-DSM-041: amber whenever its own check is amber
+    const label = n === 'Air gap' ? 'Air gap g = ' + mmLabel(d.g, 1) : thinBars ? 'Bars ' + mmLabel(wall, 2) + ' deep, under ' + MIN_DRAWN_PX + ' px'
+      : shallow ? 'Bars ' + mmLabel(wall, 1) + ' deep (amber)' : n;
+    text(ctx, label, AX_LABEL_X, ly, FONT_PX, 'left', thinBars || shallow ? C.warnInk : C.ink);
   });
   // dimensions: lines first, all labels last (on a white backing) so no line runs through a label
   const notes = [];
@@ -1643,6 +1670,6 @@ function mount(after, before, fitFn) {
 /** Open the machine views at one sub-view (the "See it" links of the decisions). */
 function show(sub) { mv.sub = sub; mv.which = 'after'; }
 
-return { mount, stop, show };
+return { mount, stop, show, MIN_DRAWN_PX };   // MIN_DRAWN_PX shared with the decision drawings (one threshold, CQ-DSM-015)
 // ── END MOUNT ────────────────────────────────────────────────────────────────────────────────────
 })();

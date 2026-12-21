@@ -91,6 +91,7 @@ function armatureReactionX(d, w, I_A) { return d.psi * I_A * w.Z / (2 * w.a * d.
  */
 function solveFlux(d, gm, NI, X, flags) {
   if (!(NI > 0)) throw new Error('Field ampere-turns must be positive');
+  /** Residual ampere-turns for a trial gap-and-teeth drop F, A: F plus the iron drops at that flux, less N_F I_F (zero at the answer). */
   const resid = F => {
     const r = fIronReturn(d, gm, simpsonFlux(d, gm, F, X, null), null);   // trial values: never flagged
     return F + r.F_c + r.F_p + r.F_y - NI;

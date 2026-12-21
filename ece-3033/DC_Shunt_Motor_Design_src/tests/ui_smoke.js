@@ -291,7 +291,9 @@ async function overlaps(page) {
     await page.getByRole('heading', { name: /^Trial score/ }).waitFor({ timeout: 20000 });
     await page.waitForFunction(() => !document.querySelector('#viewBody').textContent.includes('Running'));
     const refScore = await page.getByRole('heading', { name: /^Trial score/ }).textContent();
-    check('reference trial score 80.6', refScore.includes('80.6'), refScore + ' (lap design: ' + lapScore + ')');
+    check('reference trial score 74.6: 80.6 earned less 3 amber checks × 2 points (Doug, 21 Dec 2026)', refScore.includes('74.6'), refScore + ' (lap design: ' + lapScore + ')');
+    const amberRowText = await page.locator('.scorecard tr.warn').first().textContent();
+    check('score card has an amber row naming the three amber checks and taking 6.0 points off', amberRowText.includes('3 amber') && amberRowText.includes('−6.0'), amberRowText);
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_tests_top.png') });
     const ovText = await page.locator('#viewBody').textContent();
     check('overload: armature fails first at 225 %, shown without a prediction (v0.8.1)', ovText.includes('Failed first at 225 %') && !ovText.includes('Which part fails first') && !ovText.includes('You predicted'));
@@ -362,7 +364,7 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Test certificate' }).first().click();
     const cert = await page.locator('#certPage').textContent();
     check('certificate open: the design app is hidden on screen', await page.evaluate(() => getComputedStyle(document.getElementById('app')).display === 'none'));
-    check('certificate shows nameplate and score', cert.includes('Nameplate') && cert.includes('80.6') && cert.includes('Insulation class'));
+    check('certificate shows nameplate and score', cert.includes('Nameplate') && cert.includes('74.6') && cert.includes('Amber checks') && cert.includes('Insulation class'));
     check('certificate carries the homework and the answer, no prediction table', cert.includes('Homework — Team Test') && !cert.includes('DRAFT') && cert.includes('turns cancel out of N_F I_F') &&
       !cert.includes('prediction') && cert.includes('first failure at 225 %'), cert.slice(cert.indexOf('Homework'), cert.indexOf('Homework') + 400));
     await page.screenshot({ path: path.join(OUT, '1366x768_certificate.png'), fullPage: true });
@@ -440,6 +442,9 @@ async function overlaps(page) {
     check('decision 10: a 90 mm commutator leaves 7.5 mm of bar above the 75 mm hub bore: amber (J14), named in amber in the end view',
       (await page.locator('#decision .checks .chkhead').filter({ hasText: 'Commutator bar depth' }).locator('.light.warn').count()) === 1 &&
       (await page.locator('#decision .decdraw li.warn').allTextContents()).some(t => t.includes('7.5 mm deep')), dt);
+    const flAmber = await page.locator('#fitline').textContent();
+    check('fit line turns amber with the shallow bars and never counts the bar depth as a clearance (VIS-DSM-041, PPR-DSM-033)',
+      (await page.locator('#fitline .status.warn').count()) === 1 && flAmber.includes('commutator bars only 7.5 mm (0.295 in) deep') && !flAmber.includes('hub bore (on the radius)') && !flAmber.includes('every fit check has'), flAmber);
     await undoTrial();
     check('fit line at the reference lists the commutator, which sits on its limit, as close (VIS-DSM-036)', (await page.locator('#fitline').textContent()).includes('commutator to coil ends'),
       await page.locator('#fitline').textContent());
@@ -479,6 +484,8 @@ async function overlaps(page) {
     }
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_machine_25hp_shaft.png') });
     check('25 hp: fit line says it fits', (await page.locator('#fitline').textContent()).includes('Fits'), await page.locator('#fitline').textContent());
+    const flShoulder = await page.locator('#fitline').textContent();
+    check('25 hp: the fit line measures the bearing shoulder (1.8 mm to its limit) and lists it as close, never "at least 2 mm" (DSM-027)', flShoulder.includes('bearing bore to its shoulder limit (on the diameter) 1.8 mm') && !flShoulder.includes('every fit check has'), flShoulder);
     check('machine view has a colour key naming the copper windings and the air gap', (await page.locator('#viewBody .partlegend').count()) === 1);
     await openDecision(page, 1);
     await page.getByRole('radio', { name: '3 hp' }).check();

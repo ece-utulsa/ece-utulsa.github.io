@@ -1,6 +1,6 @@
 # Student reader: Designing a DC Shunt Motor
 
-Source of `ece-3033/Designing_a_DC_Shunt_Motor_reader_v0.1.2.pdf`.
+Source of `ece-3033/Designing_a_DC_Shunt_Motor_reader_v0.1.3.pdf`.
 
 - `reader.html`: the text, Letter size, Arial, dark on light.
 - `figures.js`: captures the figures from the tool at the 5 hp reference motor (into `fig_raw/`, not committed); `crop.py` writes `fig/`.

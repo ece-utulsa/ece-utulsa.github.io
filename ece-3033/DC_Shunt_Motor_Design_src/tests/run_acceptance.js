@@ -239,7 +239,9 @@ rows.push({ group: G4, kase: 'Winding choice: double-layer simplex wave, S 38', 
 const G5 = 'E. Test program and score, reference motor (acceptance, Phase 3)';
 const tp = testProgram(REF);
 const sc = tp.score;
-check(G5, 'Trial score', 'Total', 'points', '80.6', sc.total);
+check(G5, 'Trial score', 'Points earned (before the amber deduction)', 'points', '80.6', sc.earned);
+check(G5, 'Trial score', 'Amber deduction: 3 amber checks × 2 points', 'points', '6.0', sc.amber.pts, 'Each amber check costs 2 points (Doug, 21 Dec 2026: "amber should not score as well as green"; value a course choice)');
+check(G5, 'Trial score', 'Total', 'points', '74.6', sc.total, 'Brief 80.6 less the amber deduction');
 for (const [id, pts] of [['eff', '21.5'], ['speed', '15.0'], ['temp', '15.0'], ['tpk', '7.8'], ['er', '10.0'], ['stab', '5.0'], ['cost', '6.3']]) {
   const c = sc.cats.find(x => x.id === id);
   check(G5, 'Trial score', c.name, 'points', pts, c.earned);
@@ -355,6 +357,11 @@ function caseOf(ch) {
     const s = E.designOf(E.startingPoint(hp)), o = E.atShaftPower(s, s.P_rated_W);
     flag(G7, 'J14: ' + hp + ' hp starting design', 'Commutator bar-depth check', 'ok', E.designChecks(s, o, null).checks.find(x => x.id === 'commWall').status);
   }
+}
+{ // Doug, 21 Dec 2026: "amber should not score as well as green": the thin wall (amber) scores below the 15 hp start; one amber costs 2 points
+  const start = testProgram(E.designOf(E.startingPoint(15))).score, thin = testProgram(E.designOf(Object.assign(E.startingPoint(15), { D_comm_mm: 105 }))).score;
+  flag(G7, 'Amber rule: 15 hp, D_comm 105 (amber wall) against the 15 hp start', 'Thin-wall total below the start\u2019s', 'true', thin.total < start.total ? 'true' : thin.total.toFixed(2) + ' vs ' + start.total.toFixed(2));
+  flag(G7, 'Amber rule: 15 hp, D_comm 105', 'Deduction is 2 points per amber check', 'true', thin.amber.pts === 2 * thin.amber.count && thin.total === Math.max(0, thin.earned - thin.amber.pts) ? 'true' : JSON.stringify(thin.amber));
 }
 { // PPR-DSM-031: the rated-output check names the design's own rating, and a commutator refusal points to decision 10
   const s = E.designOf(E.startingPoint(7.5)), o = E.atShaftPower(s, s.P_rated_W);

@@ -38,7 +38,6 @@ const RHO_DISPLAY_SCALE = 1e8;         // ρ shown as ×10⁻⁸ Ω·m
 const PHI_TO_MWB = 1e3;                // Wb to mWb
 const D2L_SCALE = 1e3;                 // D²L shown as ×10⁻³ m³
 const THIN_WALL_MM = 1;                 // mm, commutator bars shallower than this are shown to 0.01 mm
-const DRAWN_MIN_PX = 1;                 // px, commutator bars thinner than this at the end view's scale are said in words (VIS-DSM-039)
 const DP_SHOWN = Object.freeze({        // display decimals, by quantity
   m: 3,                                  // a length written in metres inside an equation
   rho: 3,            // ρ, ×10⁻⁸ Ω·m
@@ -96,7 +95,7 @@ const FIG = Object.freeze({                            // layout of drawings, px
   charW: 0.58
 });
 const CHART = Object.freeze({                          // line charts, px
-  H: 280, Hsmall: 250, L: 66, T: 14, R: 18, B: 50, xTicks: 6, yTicks: 5, tickDrop: 18, tickGap: 6, yTitleX: 16, xTitleUp: 10,
+  H: 280, Hsmall: 250, L: 66, T: 14, R: 18, B: 50, xTicks: 6, yTicks: 5, tickDrop: 18, tickGap: 6, yTitleX: 16, yTitleDeg: -90, xTitleUp: 10,   // yTitleDeg: y-axis title turned a quarter turn, reading upward
   pad: 0.08, padRel: 0.05, markR: 5, lineW: 2, hlineDash: '6 3', hlineW: 1.4, frameW: 0.8, keyW: 28, keyH: 10, rightLabels: 140,
   nice: [1, 2, 2.5, 5, 10], heatPts: 61
 });
@@ -612,7 +611,7 @@ function explainFor(no, r) {
         fx(slotFill(d, w), DP.ratio) + ' (at most ' + fx(LIMITS.slotFillMax, DP.ratio) + ')')];
     case DEC.BRUSHES: {
       const bp = barPitch(d, w);
-      const base = [el('p', null, mt('A thicker brush shorts each coil for longer, so the current reverses more slowly and e_r falls; but it covers more bars. A larger commutator gives wider bars, but its surface runs faster under the brush: the commutation time t_{brush}/v_{comm} shortens, so e_r rises, and brush friction rises. Its diameter is bounded both ways: above the hub bore, with bars at least ' + mmIn(LIMITS.commWallMin_m * ratingScale(hpNow()), DP.mm) + ' deep, and no wider than the slot bottom. A longer commutator pushes the bearings apart.')),
+      const base = [el('p', null, mt('A thicker brush shorts each coil for longer, so the current reverses more slowly and e_r falls; but it covers more bars. A larger commutator gives wider bars, but its surface runs faster under the brush: the commutation time t_{brush}/v_{comm} shortens, so e_r rises, and brush friction rises. Its diameter is bounded both ways: above the hub bore, with bars at least ' + mmIn(commWallMin(d), DP.mm) + ' deep (the course\u2019s choice, its value awaiting a ruling), and no wider than the slot bottom. A longer commutator pushes the bearings apart.')),
         eq('Bar pitch = π D_{comm} / C = π × ' + mmIn(d.D_comm, 0) + ' / ' + fx(w.C, 0) + ' = ' + mmIn(bp, DP_SHOWN.mmHundredth, DP.in) + '; bars under a brush = ' + fx(d.t_brush * M_TO_MM, DP.mm) + ' / ' + fx(bp * M_TO_MM, DP.bars) + ' = ' + fx(d.t_brush / bp, DP.bars) + ' (at least m = ' + d.plex + ')'),
         eq('Brush on the commutator: w_{brush} = ' + mmIn(d.w_brush, 1) + ' ≤ L_{comm} = ' + mmIn(d.L_comm, 0))];
       if (!op) return base.concat(el('p', null, 'This design does not run at ' + hpNow() + ' hp, so the brush current and e_r are not worked out.'));
@@ -941,8 +940,11 @@ function commPair(before, after, wpx) {
     const bottom = d.D - 2 * d.d_s;                                                                              // slot-bottom diameter, m
     const wall = commWall(d), wallMin = commWallMin(d), wallPx = wall * k * s;                                    // m, m, px at this drawing's scale
     return [['Ø ' + fx(d.D_comm * k, 0) + ' × ' + fx(d.L_comm * k, 0) + ' mm long; ' + r.w.C + ' bars', false],
-      ['Hub bore Ø ' + fx(d.D_comm_bore * k, DP.mm) + ' mm; bars ' + fx(wall * k, wall * k < THIN_WALL_MM ? DP_SHOWN.mmHundredth : DP.mm) + ' mm deep above it (at least ' + fx(wallMin * k, DP.mm) + ' mm, course choice)' +
-        (wall <= 0 ? ': no bars at all' : wallPx < DRAWN_MIN_PX ? ': thinner than 1 px here, so the bars do not show' : ''), wall <= 0 ? true : wall < wallMin ? 'warn' : false],
+      [wall <= COMM_FIT_TOL_M
+        ? 'Hub bore Ø ' + fx(d.D_comm_bore * k, DP.mm) + ' mm: the commutator is not larger than its hub bore, so it has no bars (at least ' + fx(wallMin * k, DP.mm) + ' mm deep wanted, course choice, value awaiting a ruling)'
+        : 'Hub bore Ø ' + fx(d.D_comm_bore * k, DP.mm) + ' mm; bars ' + fx(wall * k, wall * k < THIN_WALL_MM ? DP_SHOWN.mmHundredth : DP.mm) + ' mm deep above it (at least ' + fx(wallMin * k, DP.mm) + ' mm, course choice, value awaiting a ruling)' +
+          (wallPx < MachineViews.MIN_DRAWN_PX ? ': thinner than ' + MachineViews.MIN_DRAWN_PX + ' px here, so the bars do not show' : ''),
+      wall <= COMM_FIT_TOL_M ? true : commWallShallow(d) ? 'warn' : false],     // never a negative depth (PPR-DSM-034)
       ['Fits under the coil ends if Ø ≤ D − 2d_{s} = ' + fx(bottom * k, 0) + ' mm' + (d.D_comm > bottom + COMM_FIT_TOL_M ? ': it does not' : ''), d.D_comm > bottom + COMM_FIT_TOL_M],
       ['Bar pitch ' + fx(bp * k, DP.mm) + ' mm', bp < LIMITS.barPitchReject_m],
       ['Brush ' + fx(d.t_brush * k, 1) + ' mm thick covers ' + fx(covers, 1) + ' bars (needs ≥ m = ' + d.plex + ')', covers < d.plex],
@@ -1091,8 +1093,9 @@ const MOVED_OWN = Object.freeze({     // decision → its own rows (same form as
 const MOVED_AXIS_STEPS = Object.freeze([5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200]);   // % ends offered for the bar axis
 const MOVED_AXIS_HEADROOM = 1.25;                                    // the longest bar fills at most 1/1.25 of its half
 const MOVED = Object.freeze({        // px, layout of the "what moved" drawing (viewBox units, drawn at the sidebar width)
-  W: 340, labelW: 150, rowH: 56, top: 6, rightPad: 8, axisFoot: 30, axisGap: 28, tickY: 16, captionY: 3,
-  nameY: 14, valueY: 49, barY: 20, barH: 15, barMin: 1.5, overflowY: 32, edge: 2,   // the bar sits between the name and the values, so no bar covers a label (VIS-DSM-037)
+  W: 340, labelW: 150, rowH: 44, top: 6, rightPad: 8, axisFoot: 30, axisGap: 28, tickY: 16, captionY: 3,
+  nameY: 14, valueY: 32, barY: 21, barH: 14, barMin: 1.5, overflowY: 32, edge: 2,   // name across the top; values just under it in the label column, bar beside them
+                                                                                    // right of labelW: no bar covers a label (VIS-DSM-037) and each values line sits with its own name (VIS-DSM-042)
   axisStroke: 1.2, font: 13, valueFont: 12, tickFont: 12
 });
 
@@ -1332,6 +1335,7 @@ function renderResults() {
   const r = shown(), ref = evaluate(startingPoint(r.ch.hp)), refWord = r.ch.hp === REFERENCE_HP ? 'reference' : 'start';
   const op = r.op, ro = ref.op;
   const ins = INSULATION_CLASSES[r.d.insulationClass];
+  /** One result tile: label, this design's value and the reference (or starting) value, or a dash when there is none. */
   const item = (lbl, f, unit) => el('div', { class: 'item' },
     el('div', { class: 'lbl' }, mt(lbl)),
     el('div', { class: 'val' }, op ? f(op, r) + ' ' + unit : '—'),
@@ -1375,6 +1379,8 @@ const REFERENCE_AMBER_OTHER = 'outside the usual range; the design reference giv
 function sourceWord(c) {
   const gate = c.kind === 'physical' ? '; a gate in the score' : '';
   if (/starting value/.test(c.source)) return 'starting value (placeholder)' + gate;
+  if (/^course choice/.test(c.source)) return 'course choice, not from a source' + gate;              // PPR-DSM-034
+  if (/course choice/.test(c.source)) return (c.kind === 'physical' ? 'must pass' : 'usual design range') + ', partly a course choice' + gate;
   return (c.kind === 'physical' ? 'must pass' : 'usual design range') + gate;
 }
 
@@ -1530,59 +1536,69 @@ function sectionSvg(r, wpx, opts) {
 }
 
 const FIT_IDS = ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm', 'commUnderCoils', 'commBore']; // the fit checks
-const FIT_NEAR_M = 0.002;               // m: a fit check with less clearance than this (2 mm) is listed as close to its limit
+const FIT_PART_IDS = ['commWall'];      // a part's own size judged by its own check (amber): shown with the fit, never counted as a margin (PPR-DSM-033)
+const FIT_NEAR_M = 0.002;               // m: a fit check with less than this (2 mm) to its limit is listed as close to its limit
 const FIT_NAMES = Object.freeze({        // short words for the fit verdict, by check
   coilFit: 'the field coil hits the frame bore', coilNeighbour: 'neighbouring field coils touch', coilAxial: 'the field coil is longer than the frame',
   coreDepth: 'no core is left under the slots', shaftBore: 'the shaft is wider than the core bore', bearingShoulder: 'the bearing bore leaves no shoulder on the shaft',
   bearingSpanFit: 'the bearings hit the end windings or commutator', brushOnComm: 'the brush is longer than the commutator',
   commUnderCoils: 'the commutator is wider than the slot bottom, so it cannot pass under the coil ends', commBore: 'the commutator is not larger than its hub bore'
 });
-const FIT_CLOSE_NAMES = Object.freeze({  // words for the clearance of a fit check that passes but is close
+const FIT_CLOSE_NAMES = Object.freeze({  // words for the margin of a fit check that passes but is close to its limit
   coilFit: 'field coil to frame bore', coilNeighbour: 'between neighbouring field coils', coilAxial: 'field coil to frame ends (both together)', bearingSpanFit: 'bearings to end windings and commutator',
-  brushOnComm: 'brush to commutator ends (both together)', commUnderCoils: 'commutator to coil ends (on the radius)', commBore: 'commutator bars above the hub bore (on the radius)'
+  brushOnComm: 'brush to commutator ends (both together)', commUnderCoils: 'commutator to coil ends (on the radius)',
+  shaftBore: 'shaft to core bore (on the diameter)', bearingShoulder: 'bearing bore to its shoulder limit (on the diameter)', coreDepth: 'core depth under the slots'
 });
 
-/** Clearance (m) left by the fit checks that have a physical gap: used to list those close to their limit. */
+/** Margin (m) of each measured fit check to its limit, used to list those close to it. The commutator hub bore is not a
+ *  margin: the bar depth above it is the size of one part, judged by its own check (PPR-DSM-033). */
 function fitClearance(r) {
   const d = r.d, f = r.chk.fit;
   return { coilFit: f.spare, coilNeighbour: f.neighbourLimit - f.x, coilAxial: d.L_fr - f.axialLength, bearingSpanFit: d.bearingSpan - shaftLayout(d).spanNeeded,
-    brushOnComm: d.L_comm - d.w_brush, commUnderCoils: (d.D - 2 * d.d_s - d.D_comm) / 2, commBore: commWall(d) };   // radial for the commutator (VIS-DSM-036)
+    brushOnComm: d.L_comm - d.w_brush, commUnderCoils: (d.D - 2 * d.d_s - d.D_comm) / 2,       // radial for the commutator (VIS-DSM-036)
+    shaftBore: d.D_bore - d.d_shaft, bearingShoulder: d.d_shaft - layoutOf(d).journalShoulder_m - d.d_b, coreDepth: r.gm.h_c };   // measured, not pass or fail only (DSM-027)
 }
 
-/** Fit checks of a result: all of them, the failing ones, and the passing ones with less than FIT_NEAR_M clearance (with that clearance). */
+/** Fit checks of a result: all of them, the failing ones, the passing ones closer than FIT_NEAR_M to their limit, and the amber part checks. */
 function fitSplit(r) {
   const all = r.chk.checks.filter(c => FIT_IDS.includes(c.id));
   const gap = fitClearance(r);
   const fail = all.filter(c => c.status === 'fail');
   const near = all.filter(c => c.status !== 'fail' && Number.isFinite(gap[c.id]) && gap[c.id] < FIT_NEAR_M).map(c => ({ c, gap: gap[c.id] }));
-  return { all, fail, near };
+  const parts = r.chk.checks.filter(c => FIT_PART_IDS.includes(c.id));
+  return { all, fail, near, parts, amber: parts.filter(c => c.status === 'warn') };
 }
+
+/** Words for an amber part check beside the fit (the commutator bars too shallow): depth, the least depth and its decision. */
+function fitAmberText(c, d) { return 'commutator bars only ' + c.value + ' deep, under the ' + mmIn(commWallMin(d), 1) + ' the course asks for (a course choice awaiting a value; decision ' + c.decision + ')'; }
 
 /** One-line fit verdict at the top of the drawings (replaces the fit band; the section and every check are in Machine views › Fit and size). */
 function renderFitLine() {
   const r = shown(), f = fitSplit(r);
   const who = trialChanged() ? 'your change' : 'your locked design';
-  const st = f.fail.length ? 'fail' : 'ok';                                  // close is information, not a check result: it stays green
+  const st = f.fail.length ? 'fail' : f.amber.length ? 'warn' : 'ok';        // close is information: green; an amber part check makes it amber (VIS-DSM-041)
+  const close = f.near.length ? ' Close to a limit: ' + f.near.map(x => FIT_CLOSE_NAMES[x.c.id] + ' ' + mmIn(x.gap, 1)).join('; ') + '.' : '';
+  const amber = f.amber.length ? ' Amber: ' + f.amber.map(c => fitAmberText(c, r.d)).join('; ') + '.' : '';
   const msg = f.fail.length ? 'Does not fit: ' + f.fail.map(c => FIT_NAMES[c.id] + ' (decision ' + c.decision + ')').join('; ') + '.'
-    : f.near.length ? 'Fits. Close to a limit: ' + f.near.map(x => FIT_CLOSE_NAMES[x.c.id] + ' ' + mmIn(x.gap, 1)).join('; ') + '.'
-      : 'Fits: every part clears.';
-  fill(document.getElementById('fitline'), el('div', { class: 'status ' + st }, light(st), el('span', null, el('strong', null, 'Fit (' + who + '): '), msg, ' '),
+    : close || amber ? 'Fits.' + close + amber
+      : 'Fits: every fit check has at least ' + mmIn(FIT_NEAR_M, 0) + ' to its limit.';
+  fill(document.getElementById('fitline'), el('div', { class: 'status ' + st }, light(st), el('span', null, el('strong', null, 'Fit (' + who + '): '), mt(msg), ' '),
     el('button', { type: 'button', class: 'linkish', id: 'fitSee', onclick: () => { MachineViews.show('fit'); state.view = 'machine'; renderView(); document.getElementById('views').scrollIntoView({ block: 'start' }); } }, 'See the fit drawing')));
 }
 
-/** Fit checks for the Fit and size view: the failing and close ones listed, every one in a fold. */
+/** Fit checks for the Fit and size view: the failing, close and amber ones listed, every one in a fold. */
 function fitChecksBlock(r) {
   const f = fitSplit(r), fr = frameSize(r.d, r.gm);
-  const line = c => el('li', null, light(c.status === 'fail' ? 'fail' : 'ok'), ' ', mt(c.label + ': ' + c.value + (c.limit ? ' (' + c.limit + ')' : '')));
-  const short = f.fail.length || f.near.length
-    ? el('ul', { class: 'checklist' }, f.fail.map(line), f.near.map(x => el('li', null, light('ok'), ' ', mt(x.c.label + ': passes, but only ' + mmIn(x.gap, 1) + ' clearance'))))
-    : el('p', { class: 'okline' }, light('ok'), ' Every fit check passes with at least ' + mmIn(FIT_NEAR_M, 0) + ' to spare.');
+  const line = c => el('li', null, light(c.status), ' ', mt(c.label + ': ' + c.value + (c.limit ? ' (' + c.limit + ')' : '')));
+  const short = f.fail.length || f.near.length || f.amber.length
+    ? el('ul', { class: 'checklist' }, f.fail.map(line), f.near.map(x => el('li', null, light('ok'), ' ', mt(x.c.label + ': passes, but only ' + mmIn(x.gap, 1) + ' to its limit'))), f.amber.map(line))
+    : el('p', { class: 'okline' }, light('ok'), ' Every fit check passes with at least ' + mmIn(FIT_NEAR_M, 0) + ' to its limit.');
   return el('div', { class: 'fitchecks' }, short,
     el('details', { class: 'fold' }, el('summary', null, 'More: every fit check, the lengths and the frame size'),
-      el('ul', { class: 'checklist' }, f.all.map(line),
+      el('ul', { class: 'checklist' }, f.all.map(line), f.parts.map(line),
         el('li', null, mt('Core L = ' + mmIn(r.d.L, 0) + ', frame ' + mmIn(r.d.L_fr, 0) + ', bearing span ' + mmIn(r.d.bearingSpan, 0) + ', shaft ' + mmIn(r.d.L_shaft, 0) + '.')),
         el('li', null, 'Frame size (provisional, not judged): ' + (fr.frame ? fr.frame.name : 'none of the listed frames') + '.')),
-      el('p', { class: 'note' }, 'Close means less than ' + mmIn(FIT_NEAR_M, 0) + ' clearance (a placeholder); the shaft, bearing-bore and core-depth checks are pass or fail only.')));
+      el('p', { class: 'note' }, 'Close means less than ' + mmIn(FIT_NEAR_M, 0) + ' to the limit (a placeholder). Margins are on the diameter unless marked on the radius. The commutator\u2019s bar depth is the size of one part, not a gap between parts: its own check (decision 10) wants at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k, a course choice whose value awaits a ruling.')));
 }
 
 /** Machine views tab: the design on screen and, while the trial differs from it, the locked design for before-and-after. */
@@ -1846,7 +1862,7 @@ function axes(g, box, xt, yt, X, Y, xFmt, yFmt, xTitle, yTitle) {
     g.append(sv('text', { x: L - CHART.tickGap, y: Y(t) + FONT.tick * TEXT_MID, 'font-size': FONT.tick, 'text-anchor': 'end' }, yFmt(t))); });
   g.append(sv('rect', { x: L, y: T, width: pw, height: ph, fill: 'none', stroke: COLOR.ink, 'stroke-width': CHART.frameW }));
   g.append(svText({ x: L + pw / 2, y: H - CHART.xTitleUp, 'font-size': FONT.label, 'text-anchor': 'middle' }, xTitle));
-  g.append(svText({ x: CHART.yTitleX, y: T + ph / 2, 'font-size': FONT.label, 'text-anchor': 'middle', transform: 'rotate(-90 ' + CHART.yTitleX + ' ' + (T + ph / 2) + ')' }, yTitle));
+  g.append(svText({ x: CHART.yTitleX, y: T + ph / 2, 'font-size': FONT.label, 'text-anchor': 'middle', transform: 'rotate(' + CHART.yTitleDeg + ' ' + CHART.yTitleX + ' ' + (T + ph / 2) + ')' }, yTitle));
 }
 
 /** Line chart SVG at width W px: series [{pts:[[x,y]], color, dash, label, width}], marks [{x,y,label,color}], hlines [{y,label}]. */
@@ -2087,6 +2103,7 @@ function benchWarnings(d, op) {
 function knob(id, label, range, key, unit) {
   const words = v => fx(v, 0) + ' ' + unit;
   const out = el('output', { for: id, id: id + 'Out' }, words(bench[key]));
+  /** Slider moved: store the new value, show it in words, and redraw the bench once (a repeat value draws nothing). */
   const act = e => {
     const v = Number(e.target.value);
     if (v === bench[key]) return;                                         // change after input: nothing new to draw
@@ -2380,6 +2397,21 @@ function scoreRows(s) {
   });
 }
 
+/** Text for the amber deduction: how many amber checks, which, and the points they cost (Doug, 21 Dec 2026). */
+function amberText(s) {
+  const a = s.amber;
+  return a.count ? a.count + ' amber: ' + a.checks.map(c => c.label).join('; ') : 'none: every practice check is green';
+}
+
+/** Table row for the amber deduction (same columns as the categories, points negative). */
+function amberRow(s, withBar) {
+  const a = s.amber;
+  const cells = [el('td', null, 'Amber checks'), el('td', null, mt(amberText(s))), el('td', null, '−' + a.each + ' points each (course choice, value awaiting a ruling)'),
+    el('td', { class: 'n' }, (a.pts ? '−' : '') + fx(a.pts, 1))];
+  if (withBar) cells.push(el('td'));
+  return el('tr', a.count ? { class: 'warn' } : null, cells);
+}
+
 /** Gate list: each gate passes, fails (naming the checks and the decisions) or was not tested. */
 function gateList(s) {
   return el('ul', { class: 'gates' }, s.gates.map(g => {
@@ -2398,7 +2430,8 @@ function scoreBlock(t) {
     el('td', { class: 'n' }, fx(c.earned, 1) + ' / ' + c.pts), el('td', null, el('span', { class: 'bar' }, el('span', { class: 'barfill', 'data-w': c.frac })))));
   const card = el('section', { class: 'scorecard' }, el('h3', null, 'Trial score: ' + fx(s.total, 1) + ' of 100'),
     el('p', { class: 'note' }, 'Weights and end points are proposals for the ' + hpNow() + ' hp, ' + fx(t.d.V_T, 0) + ' V rating; the reference motor scores ' + refScoreText() + '. Material prices are placeholders. Scored linearly between the ends.'),
-    gateList(s), el('table', null, headRow(['Category', 'Your motor', 'Ends', 'Points', '']), el('tbody', null, rows)));
+    el('p', { class: 'note' }, 'Each amber check takes ' + s.amber.each + ' points off the total, so a design with an amber check never scores as well as the same design with it green.'),
+    gateList(s), el('table', null, headRow(['Category', 'Your motor', 'Ends', 'Points', '']), el('tbody', null, rows, amberRow(s, true))));
   card.querySelectorAll('.barfill').forEach(b => { b.style.width = (PER_CENT * Number(b.dataset.w)).toFixed(0) + '%'; });
   return card;
 }
@@ -2472,7 +2505,7 @@ function renderCertificate() {
   const scorePart = s.gatesPass
     ? [el('h3', null, 'Trial score ' + fx(s.total, 1) + ' of 100'),
       el('table', { class: 'compact' }, headRow(['Category', 'Your motor', 'Ends', 'Points']), el('tbody', null, scoreRows(s).map(({ c, val, ends }) =>
-        el('tr', null, el('td', null, mt(c.name)), el('td', null, mt(val)), el('td', null, ends), el('td', { class: 'n' }, fx(c.earned, 1) + ' / ' + c.pts)))))]
+        el('tr', null, el('td', null, mt(c.name)), el('td', null, mt(val)), el('td', null, ends), el('td', { class: 'n' }, fx(c.earned, 1) + ' / ' + c.pts))), amberRow(s, false)))]
     : [el('h3', null, 'Trial score: no score'), el('p', null, 'Gates failed:'),
       el('ul', null, failedGates.map(g => el('li', null, mt(g.label + (g.notRun ? ': not tested (the motor does not run)' : ': ' + g.failed.map(c => c.label + (c.value ? ' ' + c.value : '')).join('; ') +
         ' — fix in ' + g.decisions.map(decisionName).join('; '))))))];
@@ -2948,6 +2981,9 @@ function renderDataPage() {
       ['Shaft length', 'bearing span + ' + mmIn(SHAFT_END_ALLOW_M, 0) + ' × k' + ' (the reference motor\u2019s ' + mmIn(REFERENCE_DESIGN.L_shaft, 0) + ' − ' + mmIn(REFERENCE_DESIGN.bearingSpan, 0) + ')', 'rule assumed in v0.7.0, not in the design reference'],
       ['Axial layout for the bearing fit', 'end-winding overhang ' + mmIn(LAYOUT_ASSUMED.endWindingOverhang_m, 0) + ', gap to the commutator ' + mmIn(LAYOUT_ASSUMED.commGap_m, 0) + ', bearing width ' + mmIn(LAYOUT_ASSUMED.bearingWidth_m, 0) + ', bearing shoulder ' + mmIn(LAYOUT_ASSUMED.journalShoulder_m, 0), 'assumed (not in the data); used by the decision 13 fit gates'],
       ['Score weights and end points', 'as in the brief; reference motor ' + refScoreText(), 'proposals; shown as a trial score'],
+      ['Amber checks in the score', AMBER_CHECK_POINTS + ' points off the trial score for each amber check', 'course choice, value awaiting a ruling (Doug, 21 Dec 2026: “amber should not score as well as green”)'],
+      ['Commutator bar depth above the hub bore', 'at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k = ' + mmIn(LIMITS.commWallMin_m * k, 1) + ' at this rating; amber below, red at or below the bore', 'course choice, not from a source; value awaiting a ruling (J14; amber ruled 21 Dec 2026)'],
+      ['Fit: close to a limit', 'a fit check with less than ' + mmIn(FIT_NEAR_M, 0) + ' to its limit is listed as close', 'placeholder'],
       ['Relative material prices per kg', 'laminations and poles ' + MATERIAL_PRICE.laminations + ', frame and shaft ' + MATERIAL_PRICE.frame + ', copper ' + MATERIAL_PRICE.copper, 'placeholders (not market data)'],
       ['Overspeed test', fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % of the rated-load speed for 1 minute', 'starting value'],
       ['Specific heat for the heat run', 'copper ' + C_COPPER + ', lamination steel ' + C_STEEL + ' J/(kg·°C)', 'handbook values (ruling 16 Dec 2026)'],
@@ -2971,6 +3007,10 @@ function renderDataPage() {
       ['Temperature score', 'the hotter winding sets it; the screen names it and shows both rises' + J]]),
     el('h3', null, 'Rulings that fixed values'),
     table(['Item', 'Ruling'], [
+      ['Tooth width at the slot bottom', 'at least ' + mmIn(LIMITS.toothRootMin_m, 0) + ', a red check and a gate: the course\u2019s choice of a manufacturing minimum, not from a source (J11, 21 Dec 2026)'],
+      ['Armature ampere-conductors per metre ac', fx(LIMITS.ac[0], 0) + ' to ' + fx(LIMITS.ac[1], 0) + ' A/m: the upper end from the sources, the lower end the course\u2019s choice (J13, 21 Dec 2026)'],
+      ['Commutator under the coil ends', 'D_{comm} ≤ D − 2d_{s}, no lead allowance; a red check and a gate (J10, 21 Dec 2026)'],
+      ['Commutator hub bore', 'D_{comm} > D_{comm,bore} (bore held size × k); a red check and a gate (DSM-021 ruling, 21 Dec 2026)'],
       ['Pole steel', 'M-19 laminations'],
       ['Tooth and core mass', 'S·w_{t}·d_{s}·L_{i} plus the core-back annulus, × ' + fx(DENSITY_LAMINATION, 0) + ' kg/m³'],
       ['Pole mass', 'body w_{p}(h_{p} − t_{shoe}) plus shoe ψτ t_{shoe}, × L_{i} × ' + fx(DENSITY_LAMINATION, 0) + ' kg/m³'],

@@ -1,7 +1,7 @@
 /* TOC (this file): CHECKS
  *   CONSTANTS — decision numbers, design limits (each with its source), display decimals
  *   FORMAT — fx, dpApart, roundApart, hpText, mmIn, rangeText, mmInRange (shared with the page so every limit is written from one value)
- *   FUNCTIONS — commWall, commWallMin, layoutOf, shaftLayout, fieldCoilFit, coilSpan, windingRules, armatureFrequency, designChecks
+ *   FUNCTIONS — commWall, commWallMin, commWallShallow, layoutOf, shaftLayout, fieldCoilFit, coilSpan, windingRules, armatureFrequency, designChecks
  * Fit check, winding rules and design limits for one design and its rated operating point.
  * [Brief §Fit check; §Armature winding decisions; §Design limits the tool should check;
  *  §Room for creative designs: three kinds of limit; §Overall score, gates]
@@ -61,6 +61,7 @@ const LAYOUT_ASSUMED = Object.freeze({   // axial layout sizes not in the design
 });
 const SLOT_WIDTH_TO_PITCH_MAX = 1; // a slot as wide as the slot pitch leaves no tooth (the tooth-root check blocks it)
 const SOLVE_REFUSAL_IDS = ['toothRoot', 'coreDepth', 'commBore']; // red checks of the geometry whose part the solve refuses (no tooth, no core, no commutator copper)
+const DECIMAL_BASE = 10;        // rounding to dp decimals uses 10^dp
 const COMM_FIT_TOL_M = 1e-9;    // m, rounding allowance so a commutator equal to the slot-bottom diameter passes (menu values in mm)
 const AC_NOTE = 'the lower end is the course\u2019s choice, not from a source: the sources give 15,000 A/m, taken from larger machines, and small motors run lower (about 12,600 A/m at 10 kW)'; // [Still Art. 19; Brief cautions; ruling 21 Dec 2026, J13]
 const OVERSPEED_FACTOR = 1.25;  // overspeed test, 125 % of the rated-load speed [Brief §Test program, Stage 2] (starting value)
@@ -92,7 +93,7 @@ function dpApart(x, limit, dp) {
 /** x rounded to dp decimals, but never onto or across limit: a value just under a limit is cut down, one just over is
  *  raised, so the number shown stays on the side of the limit the check judged (DSM-025). */
 function roundApart(x, limit, dp) {
-  const p = Math.pow(10, dp), r = Math.round(x * p) / p;
+  const p = Math.pow(DECIMAL_BASE, dp), r = Math.round(x * p) / p;
   if (x < limit && r >= limit) return Math.floor(x * p) / p;
   if (x > limit && r <= limit) return Math.ceil(x * p) / p;
   return r;
@@ -126,6 +127,9 @@ function commWall(d) { return (d.D_comm - d.D_comm_bore) / 2; }
 
 /** Least bar depth for a design, m: the course's 5 hp value scaled by k (J14). */
 function commWallMin(d) { return LIMITS.commWallMin_m * d.scale; }
+
+/** Whether the commutator bars stand less than their least depth above the hub bore (the commWall check is amber). */
+function commWallShallow(d) { return commWall(d) < commWallMin(d) - COMM_FIT_TOL_M; }
 
 /** The assumed axial sizes for a design, scaled with its rating (k = d.scale; 1 for the reference). */
 function layoutOf(d) {
@@ -234,7 +238,7 @@ function designChecks(d, op, solveError) {
     G(d.D_comm * M_TO_MM, 'mm', DP.mm, [d.D_comm_bore * M_TO_MM, null], [d.D_comm_bore * M_TO_MM, null]));
   const wall = commWall(d), wallMin = commWallMin(d);                    // m, radial bar depth and its course minimum (J14)
   const wallDp = dpApart(wall * M_TO_MM, wallMin * M_TO_MM, DP.mm), wallShown = roundApart(wall * M_TO_MM, wallMin * M_TO_MM, wallDp);
-  if (wall > COMM_FIT_TOL_M) add('commWall', 'Commutator bar depth above the hub bore ((D_{comm} − D_{comm,bore})/2)', DEC.BRUSHES, 'practice', wall >= wallMin - COMM_FIT_TOL_M,
+  if (wall > COMM_FIT_TOL_M) add('commWall', 'Commutator bar depth above the hub bore ((D_{comm} − D_{comm,bore})/2)', DEC.BRUSHES, 'practice', !commWallShallow(d),
     mmIn(wallShown / M_TO_MM, wallDp), '≥ ' + mmIn(wallMin) + ' (room to clamp the bars and to wear; course choice awaiting a value, J14)', 'course choice, ruling 21 Dec 2026 (J14: amber for now)',
     G(wallShown, 'mm', wallDp, [wallMin * M_TO_MM, null], [0, null]));            // red below zero is the commBore check
   add('coreDepth', 'Core depth h_c is positive', DEC.SLOTS, 'physical', gm.h_c > 0, mmIn(gm.h_c), 'greater than zero', 'Brief, fit check (gate)', G(gm.h_c * M_TO_MM, 'mm', DP.mm, [0, null], [0, null]));

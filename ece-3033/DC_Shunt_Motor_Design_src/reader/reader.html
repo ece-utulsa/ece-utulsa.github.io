@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="version" content="v0.1.2">
-<title>Designing a DC Shunt Motor — a reader for ECE 3033 (v0.1.2)</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="version" content="v0.1.3">
+<title>Designing a DC Shunt Motor — a reader for ECE 3033 (v0.1.3)</title>
 <style>
   @page { size: Letter; margin: 0.65in 0.7in 0.7in; }
   body { font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; font-size: 10.5pt; line-height: 1.38; }
@@ -31,7 +31,7 @@
 </style></head><body>
 
 <h1>Designing a DC Shunt Motor</h1>
-<p class="sub">A reader for ECE 3033 Electric Power · University of Tulsa · v0.1.2, draft of 21 December 2026, written by Claude Code for the course team<br>
+<p class="sub">A reader for ECE 3033 Electric Power · University of Tulsa · v0.1.3, draft of 21 December 2026, written by Claude Code for the course team<br>
 Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were drawn by that tool from the 5 hp, 240 V, 1,750 rpm reference motor. They are first-order, schematic pictures and are not to scale unless the caption says they are.</p>
 
 <div class="box"><b>How to read the numbers.</b> A value marked <span class="sv">starting value</span> comes from general design practice, not from a source the course team has checked. Use it as a sensible place to begin, not as a law. Every other limit names its source, and the full references are at the end. The equations are in SI units: metres, teslas, webers and ampere-turns. Speed <i>n</i> is in rpm.</div>
@@ -227,7 +227,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <li><b>Build check:</b> the winding closes, the parts fit, the insulation is strong enough and the rotor clears the poles.</li>
 <li><b>No load:</b> magnetization curve at 1,750 rpm, a no-load run, and overspeed at 125 % for one minute.</li>
 <li><b>Load:</b> a load run from 0 to 150 %, speed regulation and stability, commutation at 100 and 150 %, a heat run, cold and hot comparison, and voltage 10 % low and high.</li>
-<li><b>Limits:</b> field weakening, overload to failure (the tool reports which part failed first), and loss of field.</li>
+<li><b>Limits:</b> field weakening and overload to failure (the tool reports which part failed first). A loss-of-field test is left out until the tool has residual-flux data.</li>
 </ol>
 <h3>The score</h3>
 <p>A design must first pass every gate: parts fit, winding closes, insulation within its class, volts per bar and bar pitch, rotor speed at overspeed, and reaching rated output. Without gates, a student could trade a burned winding for a cheaper frame. Then the design earns up to 100 points, scored linearly between the two ends:</p>
@@ -240,9 +240,11 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>Commutation voltage e<sub>r</sub></td><td class="n">10</td><td>0.5 V or less</td><td>1.5 V</td><td class="n">10.0</td></tr>
 <tr><td>Speed stability</td><td class="n">10</td><td>speed falls steadily to 125 % load</td><td>half credit if it rises</td><td class="n">5.0</td></tr>
 <tr><td>Material cost / reference cost</td><td class="n">10</td><td>0.70</td><td>1.50</td><td class="n">6.3</td></tr>
-<tr><th>Total</th><th class="n">100</th><th></th><th></th><th class="n">80.6</th></tr>
+<tr><td>Points earned</td><td class="n">100</td><td></td><td></td><td class="n">80.6</td></tr>
+<tr><td>Amber checks</td><td class="n"></td><td colspan="2">2 points off for each amber check</td><td class="n">−6.0</td></tr>
+<tr><th>Total</th><th class="n"></th><th></th><th></th><th class="n">74.6</th></tr>
 </table>
-<p>The weights and ends are proposals by the course team, set so that the reference motor earns a B− and leaves room to improve. The material prices behind the cost score are placeholders, not market data.</p>
+<p>The weights and ends are proposals by the course team, set so that the reference motor earned a B− (80.6) and left room to improve. Then each amber check was made to cost 2 points, so that a design with an amber check never scores as well as the same design with it green. The 2 points are the course’s choice, and the value awaits a ruling. The reference motor has three amber checks (bar pitch 3.2 mm, field current density 3.61 A/mm² and slot depth to width 3.70), so its total is 74.6. The material prices behind the cost score are placeholders, not market data.</p>
 
 <h2>13. The reference motor, worked</h2>
 <table>
@@ -266,7 +268,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>B<sub>p</sub> / B<sub>y</sub></td><td class="n">1.54 / 1.13 T</td><td>Armature current density</td><td class="n">4.0 A/mm²</td></tr>
 <tr><td>Z</td><td class="n">702</td><td>Slot fill, bare copper</td><td class="n">0.35</td></tr>
 <tr><td>Frame outside diameter</td><td class="n">310 mm</td><td>Volts per bar / e<sub>r</sub></td><td class="n">8.2 V / 0.26 V</td></tr>
-<tr><td>Estimated weight</td><td class="n">66 kg</td><td>Score</td><td class="n">80.6</td></tr>
+<tr><td>Estimated weight</td><td class="n">66 kg</td><td>Score</td><td class="n">74.6</td></tr>
 </table>
 <p><b>Check it yourself.</b> With P = 4, Z = 702, a = 2 and Φ = 5.56 mWb, E<sub>A</sub> = PΦZn/(60a) = 228.5 V gives n = 60 × 2 × 228.5 / (4 × 0.00556 × 702) ≈ 1,757 rpm. The torque per ampere k<sub>T</sub> = PZΦ/(2πa) = 4 × 702 × 0.00556 / (2π × 2) ≈ 1.242 N·m/A.</p>
 <table>
@@ -298,7 +300,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>Turns per coil 3 → 2</td><td class="n">2,639</td><td class="n">88.5</td><td class="n">1.80</td><td>Fewer conductors, much higher speed</td></tr>
 <tr><td>Turns per coil 3 → 4, AWG 15</td><td class="n">1,306</td><td class="n">87.7</td><td class="n">1.75</td><td>More conductors, lower speed, hotter armature (48 °C)</td></tr>
 </table>
-<div class="box"><b>Different designs can win.</b> In a search of about 14,000 trial designs at 5 hp, the course team found quite different motors that beat the reference: a six-pole machine with a thin frame, a slim four-pole machine, and a short "pancake" four-pole machine. Each scored near 88 to 90. These results come from the model, not from proven motors. An unusual shape can score well because the model's assumptions are stretched, so check any standout design with a field solver such as FEMM before you call it an advance.</div>
+<div class="box"><b>Different designs can win.</b> In a search of about 14,000 trial designs at 5 hp, the course team found quite different motors that beat the reference: a six-pole machine with a thin frame, a slim four-pole machine, and a short "pancake" four-pole machine. Each scored near 88 to 90 before amber checks cost points. These results come from the model, not from proven motors. An unusual shape can score well because the model's assumptions are stretched, so check any standout design with a field solver such as FEMM before you call it an advance.</div>
 
 <h2>15. Design limits in one table</h2>
 <table>
