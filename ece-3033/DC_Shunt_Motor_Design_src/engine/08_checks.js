@@ -1,7 +1,7 @@
 /* TOC (this file): CHECKS
  *   CONSTANTS — decision numbers, design limits (each with its source), display decimals
- *   FORMAT — fx, dpApart, mmIn, rangeText, mmInRange (shared with the page so every limit is written from one value)
- *   FUNCTIONS — layoutOf, shaftLayout, fieldCoilFit, coilSpan, windingRules, armatureFrequency, designChecks
+ *   FORMAT — fx, dpApart, roundApart, hpText, mmIn, rangeText, mmInRange (shared with the page so every limit is written from one value)
+ *   FUNCTIONS — commWall, commWallMin, layoutOf, shaftLayout, fieldCoilFit, coilSpan, windingRules, armatureFrequency, designChecks
  * Fit check, winding rules and design limits for one design and its rated operating point.
  * [Brief §Fit check; §Armature winding decisions; §Design limits the tool should check;
  *  §Room for creative designs: three kinds of limit; §Overall score, gates]
@@ -46,6 +46,9 @@ const LIMITS = {
   slotWidthToPitch: [0.4, 0.6],// [Still Art. 25–27]
   toothRootMin_m: 2e-3,        // m, narrowest tooth (at the slot bottom) a punched lamination keeps: the course's choice
                                // of a manufacturing minimum (ruling 21 Dec 2026, J11), not from a source
+  commWallMin_m: 10e-3,        // m, least radial depth of the commutator bars above the hub bore at 5 hp, scaled by k with
+                               // the bore: the course's choice, not from a source, awaiting the principal's value (J14,
+                               // ruling 21 Dec 2026: amber for now)
   slotDepthToWidthUsual: 3,    // usual slot depth / width [Still Art. 25–27]
   slotDepthToWidthMax: 3.5,    // at most [Still Art. 25–27]
   airGap: [0.8e-3, 2e-3]       // m, 1 to 25 hp (starting value) [Brief]
@@ -57,6 +60,7 @@ const LAYOUT_ASSUMED = Object.freeze({   // axial layout sizes not in the design
   journalShoulder_m: 0.002                // bearing bore at least this much under the shaft seat, so the bearing has a shoulder, m (drawing rule, assumed)
 });
 const SLOT_WIDTH_TO_PITCH_MAX = 1; // a slot as wide as the slot pitch leaves no tooth (the tooth-root check blocks it)
+const SOLVE_REFUSAL_IDS = ['toothRoot', 'coreDepth', 'commBore']; // red checks of the geometry whose part the solve refuses (no tooth, no core, no commutator copper)
 const COMM_FIT_TOL_M = 1e-9;    // m, rounding allowance so a commutator equal to the slot-bottom diameter passes (menu values in mm)
 const AC_NOTE = 'the lower end is the course\u2019s choice, not from a source: the sources give 15,000 A/m, taken from larger machines, and small motors run lower (about 12,600 A/m at 10 kW)'; // [Still Art. 19; Brief cautions; ruling 21 Dec 2026, J13]
 const OVERSPEED_FACTOR = 1.25;  // overspeed test, 125 % of the rated-load speed [Brief §Test program, Stage 2] (starting value)
@@ -64,6 +68,8 @@ const DP = Object.freeze({      // display decimals
   mm: 1, in: 3, T: 2, V: 2, ratio: 2, J: 2, speed_mps: 1, hp: 2, temp: 0, Hz: 1, bars: 2, vpb: 1
 });
 const DP_APART_MAX = 3;         // most decimals dpApart adds so a value near a limit reads apart from it
+const HP_WHOLE_TOL = 1e-9;      // hp, a rating this close to a whole number is written without decimals
+const HP_DP_PART = 1;           // decimals of a rating that is not a whole number (7.5 hp)
 const MM2_PER_M2_J = 1e6;       // A/m² to A/mm² (display)
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
@@ -83,6 +89,21 @@ function dpApart(x, limit, dp) {
   return n;
 }
 
+/** x rounded to dp decimals, but never onto or across limit: a value just under a limit is cut down, one just over is
+ *  raised, so the number shown stays on the side of the limit the check judged (DSM-025). */
+function roundApart(x, limit, dp) {
+  const p = Math.pow(10, dp), r = Math.round(x * p) / p;
+  if (x < limit && r >= limit) return Math.floor(x * p) / p;
+  if (x > limit && r <= limit) return Math.ceil(x * p) / p;
+  return r;
+}
+
+/** A rating in watts as "N hp": whole ratings without decimals, 7.5 hp with one. */
+function hpText(W) {
+  const hp = W / W_PER_HP;
+  return fx(hp, Math.abs(hp - Math.round(hp)) < HP_WHOLE_TOL ? 0 : HP_DP_PART) + ' hp';
+}
+
 /** Length in metres shown as mm with inches beside (dp, dpIn: optional decimals for mm and in). */
 function mmIn(m, dp, dpIn) { const mm = m * M_TO_MM; return fx(mm, dp === undefined ? DP.mm : dp) + ' mm (' + fx(mm / MM_PER_IN, dpIn === undefined ? DP.in : dpIn) + ' in)'; }
 
@@ -99,6 +120,12 @@ function mmInRange(r, dp) {
 // ── END FORMAT ───────────────────────────────────────────────────────────────────────────────────
 
 // ── FUNCTIONS ────────────────────────────────────────────────────────────────────────────────────
+
+/** Radial depth of the commutator bars above the hub bore, m: (D_comm − D_comm,bore)/2. */
+function commWall(d) { return (d.D_comm - d.D_comm_bore) / 2; }
+
+/** Least bar depth for a design, m: the course's 5 hp value scaled by k (J14). */
+function commWallMin(d) { return LIMITS.commWallMin_m * d.scale; }
 
 /** The assumed axial sizes for a design, scaled with its rating (k = d.scale; 1 for the reference). */
 function layoutOf(d) {
@@ -194,9 +221,10 @@ function designChecks(d, op, solveError) {
   add('bearingSpanFit', 'Bearings clear the core, end windings and commutator', DEC.SHAFT, 'physical', d.bearingSpan >= lay.spanNeeded, mmIn(d.bearingSpan, 0),
     '≥ ' + mmIn(lay.spanNeeded, 0) + ' (end-winding and commutator positions assumed)', 'fit (gate, v0.7.0)', G(d.bearingSpan * M_TO_MM, 'mm', 0, [lay.spanNeeded * M_TO_MM, null], [lay.spanNeeded * M_TO_MM, null]));
   const rootDp = dpApart(gm.w_root * M_TO_MM, LIMITS.toothRootMin_m * M_TO_MM, DP.mm);   // a red value never reads as the limit (DSM-023)
-  add('toothRoot', 'Tooth width at the slot bottom', DEC.SLOTS, 'physical', gm.w_root >= LIMITS.toothRootMin_m, mmIn(gm.w_root, rootDp),
+  const rootShown = roundApart(gm.w_root * M_TO_MM, LIMITS.toothRootMin_m * M_TO_MM, rootDp);   // mm; stays on its side of the limit (DSM-025)
+  add('toothRoot', 'Tooth width at the slot bottom', DEC.SLOTS, 'physical', gm.w_root >= LIMITS.toothRootMin_m, mmIn(rootShown / M_TO_MM, rootDp),
     '≥ ' + mmIn(LIMITS.toothRootMin_m) + ' (narrowest tooth a punched lamination keeps; course choice)', 'course choice, ruling 21 Dec 2026 (gate)',
-    G(gm.w_root * M_TO_MM, 'mm', rootDp, [LIMITS.toothRootMin_m * M_TO_MM, null], [LIMITS.toothRootMin_m * M_TO_MM, null]));
+    G(rootShown, 'mm', rootDp, [LIMITS.toothRootMin_m * M_TO_MM, null], [LIMITS.toothRootMin_m * M_TO_MM, null]));
   const D_slotBottom = d.D - 2 * d.d_s;                                   // m, diameter at the slot bottom
   add('commUnderCoils', 'Commutator fits under the coil ends (D_{comm} ≤ D − 2d_{s})', DEC.BRUSHES, 'physical', d.D_comm <= D_slotBottom + COMM_FIT_TOL_M,
     mmIn(d.D_comm), '≤ slot-bottom diameter ' + mmIn(D_slotBottom) + ' (no lead allowance)', 'Brief, fit check; ruling 21 Dec 2026, J10 (gate)',
@@ -204,9 +232,16 @@ function designChecks(d, op, solveError) {
   add('commBore', 'Commutator is larger than its hub bore (D_{comm} > D_{comm,bore})', DEC.BRUSHES, 'physical', d.D_comm - d.D_comm_bore > COMM_FIT_TOL_M,
     mmIn(d.D_comm), '> hub bore ' + mmIn(d.D_comm_bore) + ' (the bars need copper above the bore)', 'Brief, commutator bore (held size × k); ruling 21 Dec 2026, DSM-021 (gate)',
     G(d.D_comm * M_TO_MM, 'mm', DP.mm, [d.D_comm_bore * M_TO_MM, null], [d.D_comm_bore * M_TO_MM, null]));
+  const wall = commWall(d), wallMin = commWallMin(d);                    // m, radial bar depth and its course minimum (J14)
+  const wallDp = dpApart(wall * M_TO_MM, wallMin * M_TO_MM, DP.mm), wallShown = roundApart(wall * M_TO_MM, wallMin * M_TO_MM, wallDp);
+  if (wall > COMM_FIT_TOL_M) add('commWall', 'Commutator bar depth above the hub bore ((D_{comm} − D_{comm,bore})/2)', DEC.BRUSHES, 'practice', wall >= wallMin - COMM_FIT_TOL_M,
+    mmIn(wallShown / M_TO_MM, wallDp), '≥ ' + mmIn(wallMin) + ' (room to clamp the bars and to wear; course choice awaiting a value, J14)', 'course choice, ruling 21 Dec 2026 (J14: amber for now)',
+    G(wallShown, 'mm', wallDp, [wallMin * M_TO_MM, null], [0, null]));            // red below zero is the commBore check
   add('coreDepth', 'Core depth h_c is positive', DEC.SLOTS, 'physical', gm.h_c > 0, mmIn(gm.h_c), 'greater than zero', 'Brief, fit check (gate)', G(gm.h_c * M_TO_MM, 'mm', DP.mm, [0, null], [0, null]));
-  add('ratedOutput', 'Motor reaches rated output (5 hp)', w.closes ? DEC.TURNS : DEC.LAYERS, 'physical', !!op,
-    op ? fx(op.P_out / W_PER_HP, DP.hp) + ' hp' : String(solveError || 'not solved'), fx(d.P_rated_W / W_PER_HP, 0) + ' hp', 'Brief, gates');
+  const refused = !op && [NO_TOOTH_MESSAGE, NO_CORE_MESSAGE, NO_MASS_MESSAGE].some(m => String(solveError || '').includes(m));  // the solve refused the geometry
+  const refusedBy = refused ? out.find(c => c.status === 'fail' && SOLVE_REFUSAL_IDS.includes(c.id)) : null;  // the decision that owns that part (PPR-DSM-031)
+  add('ratedOutput', 'Motor reaches rated output (' + hpText(d.P_rated_W) + ')', refusedBy ? refusedBy.decision : w.closes ? DEC.TURNS : DEC.LAYERS, 'physical', !!op,
+    op ? fx(op.P_out / W_PER_HP, DP.hp) + ' hp' : String(solveError || 'not solved'), hpText(d.P_rated_W), 'Brief, gates');
   if (!op) return { checks: out, fit, w, gm, fc };
 
   const v = OVERSPEED_FACTOR * op.v_rotor;                                // gate at the 125 % overspeed test (Doug, 16 Dec 2026)

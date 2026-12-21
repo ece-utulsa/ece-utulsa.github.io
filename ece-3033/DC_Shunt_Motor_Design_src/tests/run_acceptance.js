@@ -340,6 +340,29 @@ function caseOf(ch) {
     flag(G7, 'DSM-023: D 130, S ' + S + ', d_s 30, w_s ' + ws, 'Red root value reads apart from the 2.0 mm limit', 'true', c.status === 'fail' && want.test(c.value.replace('\u2212', '-')) ? 'true' : c.value);
   }
 }
+{ // DSM-025: a red root between 1.9995 and 1.9999 mm never reads as the 2.000 mm limit
+  const d = E.designOf(Object.assign(E.startingPoint(5), { D_mm: 130, S: 29, w_s_mm: 7.1, d_s_mm: 23 }));   // root 1.99979 mm
+  const c = E.designChecks(d, null, 'x').checks.find(x => x.id === 'toothRoot');
+  flag(G7, 'DSM-025: D 130, S 29, d_s 23, w_s 7.1 (root 1.99979 mm)', 'Red root reads 1.999 mm, not 2.000', 'true', c.status === 'fail' && /^1\.999 mm/.test(c.value) && c.gauge.x < 2 ? 'true' : c.value);
+}
+{ // PPR-DSM-028 / J14: a thin commutator wall is amber (course minimum 10 mm × k); the reference and starting designs are not
+  const d = E.designOf(Object.assign(E.startingPoint(15), { D_comm_mm: 105 }));
+  let op = null, err = null; try { op = E.atShaftPower(d, d.P_rated_W); } catch (e) { err = e.message; }
+  const c = E.designChecks(d, op, err).checks.find(x => x.id === 'commWall');
+  flag(G7, 'J14: 15 hp, D_comm 105 mm (wall ' + ((d.D_comm - d.D_comm_bore) / 2 * 1e3).toFixed(2) + ' mm)', 'Commutator bar-depth check', 'warn', c && c.status);
+  flag(G7, 'Reference', 'Commutator bar-depth check (22.5 mm ≥ 10 mm)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(x => x.id === 'commWall').status);
+  for (const hp of [3, 5, 7.5, 10, 15, 20, 25]) {
+    const s = E.designOf(E.startingPoint(hp)), o = E.atShaftPower(s, s.P_rated_W);
+    flag(G7, 'J14: ' + hp + ' hp starting design', 'Commutator bar-depth check', 'ok', E.designChecks(s, o, null).checks.find(x => x.id === 'commWall').status);
+  }
+}
+{ // PPR-DSM-031: the rated-output check names the design's own rating, and a commutator refusal points to decision 10
+  const s = E.designOf(E.startingPoint(7.5)), o = E.atShaftPower(s, s.P_rated_W);
+  flag(G7, 'PPR-DSM-031: 7.5 hp starting design', 'Rated-output label', 'Motor reaches rated output (7.5 hp)', E.designChecks(s, o, null).checks.find(x => x.id === 'ratedOutput').label);
+  const d = E.designOf(Object.assign(E.startingPoint(15), { D_comm_mm: 95 }));
+  let err = null; try { E.atShaftPower(d, d.P_rated_W); } catch (e) { err = e.message; }
+  flag(G7, 'PPR-DSM-031: 15 hp, D_comm 95 mm (refused)', 'Rated-output check owned by decision', '10', String(E.designChecks(d, null, err).checks.find(x => x.id === 'ratedOutput').decision));
+}
 // ── END GEOMETRY REFUSALS AND FIT CHECKS (gate findings DSM-017, PPR-017, PPR-018) ──────────────────
 
 // ── RANDOM SWEEP: PHYSICS IDENTITIES ─────────────────────────────────────────────────────────────

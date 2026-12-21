@@ -22,7 +22,7 @@
  {
   "name": "machine views open first, above the results; one-line fit verdict; no Full section button",
   "ok": true,
-  "detail": "✓Fit (your locked design): Fits. Close to a limit: field coil to frame bore 1.9 mm (0.076 in). See the fit drawing"
+  "detail": "✓Fit (your locked design): Fits. Close to a limit: field coil to frame bore 1.9 mm (0.076 in); commutator to coil ends (on the radius) 0.0 mm (0.000 in). See the fit drawing"
  },
  {
   "name": "decision 1 shows the answer first: rotor 160 mm × 97 mm for 5 hp",
@@ -70,9 +70,9 @@
   "detail": ""
  },
  {
-  "name": "decision 3 (v0.8.6): ac shown live, 11,723 A/m below the usual range, amber, and this decision's status is amber",
+  "name": "decision 3: ac shown live, 11,723 A/m inside 11,000 to 50,000 A/m, green, the floor named as the course's choice (J13)",
   "ok": true,
-  "detail": "Electric loading ac = (IA/a) Z / (πD) = (16.79 A / 2) × 702 / (π × 160 mm) = 11,723 A/m (usual 15,000 to 50,000 A/m; about 12,600 A/m at 10 kW; the range comes from larger machines; AAIEC notes, Still Art. 19): below the usual range. The same ampere-conductors are spread round a large circumference: a smaller diameter D raises ac (the core length L hardly changes it), and so do more conductors (decision 8). | !Amber: you may lock; 1 value is outside the usual range (amber on the gauges)."
+  "detail": "Electric loading ac = (IA/a) Z / (πD) = (16.79 A / 2) × 702 / (π × 160 mm) = 11,723 A/m (usual 11,000 to 50,000 A/m; the lower end is the course’s choice, not from a source: the sources give 15,000 A/m, taken from larger machines, and small motors run lower (about 12,600 A/m at 10 kW); AAIEC notes, Still Art. 19). | ✓Green: every check of this and the earlier decisions passes."
  },
  {
   "name": "decision 3 (v0.8.9): side view of the core to scale, L 121 mm, locked 160 × 97 mm",
@@ -82,12 +82,12 @@
  {
   "name": "decision 3 (v0.8.7): what moved drawn as bars, the ac check drawn as a gauge, the ac note does not credit a shorter core",
   "ok": true,
-  "detail": "! Electric loading ac15,00050,00011,698 A/m"
+  "detail": "✓ Electric loading ac11,00050,00011,698 A/m"
  },
  {
   "name": "decision 3: L 97 → 121 mm names torque per ampere 1.242 → 1.471 N·m/A and the speed fall",
   "ok": true,
-  "detail": "Speed 1,757 → 1,479 rpm (-15.9 %) · efficiency 89.5 → 90.0 % · IL 17.37 → 17.27 A · torque per ampere 1.242 → 1.471 N·m/A (+18.5 %) · Field current density now green.−25 %+25 %0change, % of the value beforeSpeed  −15.9 %1,757 → 1,479 rpmTorque per ampere kT  +18.5 %1.242 → 1.471 N·m/AEfficiency η  +0.6 %89.5 → 90.0 %Line current IL  −0.6 %17.37 → 17.27 A✓ Field current density: amber → green"
+  "detail": "Speed 1,757 → 1,479 rpm (-15.9 %) · efficiency 89.5 → 90.0 % · IL 17.37 → 17.27 A · torque per ampere 1.242 → 1.471 N·m/A (+18.5 %) · Field current density now green.−25 %+25 %0change, % of the value beforeSpeed  −15.9 %1,757 → 1,479 rpmTorque per ampere kT  +18.5 %1.242 → 1.471 N·m/AEfficiency η  +0.6 %89.5 → 90.0 %Line current IL  −0.6 %17.37 → 17.27 AElectric loading ac  −0.2 %11,723 → 11,698 A/mMass of the motor  +12.8 %66.1 → 74.6 kg✓ Field current density: amber → green"
  },
  {
   "name": "decisions 2 and 3 locked; now at decision 4, lap or wave (v0.8.3 order)",
@@ -137,7 +137,7 @@
  {
   "name": "u = 2 wave is red at decision 7 and cannot be locked",
   "ok": true,
-  "detail": "✕Red: this design cannot be built or does not run. Revisit decision 7: Winding: Commutator pitch y_c = 39.50 or 38.50 bars is not a whole number, so the winding does not close (decisions 4, 5, 6 or 7); Motor reaches rated output (5 hp) Winding does not close: commutator pitch is not a whole number."
+  "detail": "✕Red: this design cannot be built or does not run. Revisit decision 7: Winding: Commutator pitch yc = 39.50 or 38.50 bars is not a whole number, so the winding does not close (decisions 4, 5, 6 or 7); Motor reaches rated output (5 hp) Winding does not close: commutator pitch is not a whole number."
  },
  {
   "name": "now at decision 8",
@@ -152,7 +152,7 @@
  {
   "name": "what moved names the speed change",
   "ok": true,
-  "detail": "Speed 1,757 → 2,639 rpm (+50.2 %) · efficiency 89.5 → 88.5 % · IL 17.37 → 17.57 A · torque per ampere 1.242 → 0.838 N·m/A (-32.5 %) · Field / armature ampere-turns now amber.−75 %+75 %0change, % of the value beforeSpeed  +50.2 %1,757 → 2,639 rpmTorque per ampere kT  −32.5 %1.242 → 0.838 N·m/AEfficiency η  −1.1 %89.5 → 88.5 %Line current IL  +1.1 %17.37 → 17.57 A! Field / armature ampere-turns: green → amber"
+  "detail": "Speed 1,757 → 2,639 rpm (+50.2 %) · efficiency 89.5 → 88.5 % · IL 17.37 → 17.57 A · torque per ampere 1.242 → 0.838 N·m/A (-32.5 %) · Electric loading ac now amber · Field / armature ampere-turns now amber.−75 %+75 %0change, % of the value beforeSpeed  +50.2 %1,757 → 2,639 rpmTorque per ampere kT  −32.5 %1.242 → 0.838 N·m/AEfficiency η  −1.1 %89.5 → 88.5 %Line current IL  +1.1 %17.37 → 17.57 AArmature rise  −32.4 %26 → 18 °CCommutation voltage er  −32.5 %0.26 → 0.18 V! Electric loading ac: green → amber! Field / armature ampere-turns: green → amber"
  },
  {
   "name": "stepper shows coil 1",
@@ -332,7 +332,7 @@
  {
   "name": "lap design: all fourteen locked",
   "ok": true,
-  "detail": "Decision 1: Motor size and terminal voltage, locked in / Decision 2: Poles and air gap, locked in, checks OK / Decision 3: Rotor diameter and length, locked in, checks warning / Decision 4: Lap or wave, locked in / Decision 5: Simplex, duplex or triplex, locked in / Decision 6: Slots, locked in, checks warning / Decision 7: Single or double layer, locked in, checks OK / Decision 8: Turns per coil, locked in, checks OK / Decision 9: Armature wire gauge, locked in, checks OK / Decision 10: Commutator and brushes, locked in, checks warning / Decision 11: Poles, field coil and field wire, locked in, checks warning / Decision 12: Frame steel and thickness, locked in, checks OK / Decision 13: Shaft, bearings and fan, locked in, checks OK / Decision 14: Housing and fasteners, locked in"
+  "detail": "Decision 1: Motor size and terminal voltage, locked in / Decision 2: Poles and air gap, locked in, checks OK / Decision 3: Rotor diameter and length, locked in, checks OK / Decision 4: Lap or wave, locked in / Decision 5: Simplex, duplex or triplex, locked in / Decision 6: Slots, locked in, checks warning / Decision 7: Single or double layer, locked in, checks OK / Decision 8: Turns per coil, locked in, checks OK / Decision 9: Armature wire gauge, locked in, checks OK / Decision 10: Commutator and brushes, locked in, checks warning / Decision 11: Poles, field coil and field wire, locked in, checks warning / Decision 12: Frame steel and thickness, locked in, checks OK / Decision 13: Shaft, bearings and fan, locked in, checks OK / Decision 14: Housing and fasteners, locked in"
  },
  {
   "name": "stale results flagged after a design change",
@@ -402,7 +402,7 @@
  {
   "name": "Try takes the student to decision 11 with N_F 3,000 and shows the result at once (speed rises)",
   "ok": true,
-  "detail": "Speed 1,757 → 1,790 rpm (+1.9 %) · efficiency 89.5 → 90.3 % · IL 17.37 → 17.20 A · torque per ampere 1.242 → 1.219 N·m/A (-1.9 %) · Field coil clears the frame bore now red · Field current density now green.−5 %+5 %0change, % of the value beforeSpeed  +1.9 %1,757 → 1,790 rpmTorque per ampere kT  −1.9 %1.242 → 1.219 N·m/AEfficiency η  +1.0 %89.5 → 90.3 %Line current IL  −1.0 %17.37 → 17.20 A✕ Field coil clears the frame bore: green → red✓ Field current density: amber → green"
+  "detail": "Speed 1,757 → 1,790 rpm (+1.9 %) · efficiency 89.5 → 90.3 % · IL 17.37 → 17.20 A · torque per ampere 1.242 → 1.219 N·m/A (-1.9 %) · Field coil clears the frame bore now red · Field current density now green.−75 %+75 %0change, % of the value beforeSpeed  +1.9 %1,757 → 1,790 rpmTorque per ampere kT  −1.9 %1.242 → 1.219 N·m/AEfficiency η  +1.0 %89.5 → 90.3 %Line current IL  −1.0 %17.37 → 17.20 AField current IF  −30.6 %0.59 → 0.41 AField-coil rise  −41.8 %54 → 32 °C✕ Field coil clears the frame bore: green → red✓ Field current density: amber → green"
  },
  {
   "name": "homework closed until the design is locked and tested",
@@ -412,7 +412,7 @@
  {
   "name": "homework opens once every decision is locked and the tests ran: four tasks, no prediction task, tests done",
   "ok": true,
-  "detail": "First homework: a 5 hp, 240 V shunt motor of your own (Guided)Your design is locked and tested. Check the tasks, answer the questions and hand in the test certificate.✓Lock every open decision — doneDecisions 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, each locked (green or amber).Locked 13 of 13.○M"
+  "detail": "First homework: a 5 hp, 240 V shunt motor of your own (Guided)Your design is locked and tested. Check the tasks, answer the questions and hand in the test certificate.✓Lock every open decision — doneDecisions 1 to 14, each locked (green or amber).Locked 14 of 14.○Make the design your ownLock at leas"
  },
  {
   "name": "certificate open: the design app is hidden on screen",
@@ -427,7 +427,7 @@
  {
   "name": "certificate carries the homework and the answer, no prediction table",
   "ok": true,
-  "detail": "Homework — Team Test✓ doneLock every open decisionLocked 13 of 13.○ not doneMake the design your ownNo locked decision differs from the starting design yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.○ not doneExplain1 of 3 answered.1. Your trial score against the reference motor (80.6): which score categories moved, and which of your decisions moved them?(no answer)2. Fi"
+  "detail": "Homework — Team Test✓ doneLock every open decisionLocked 14 of 14.○ not doneMake the design your ownNo locked decision differs from the starting design yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.○ not doneExplain1 of 3 answered.1. Your trial score against the reference motor (80.6): which score categories moved, and which of your decisions moved them?(no answer)2. Fi"
  },
  {
   "name": "print shows only the certificate",
@@ -437,7 +437,7 @@
  {
   "name": "decision 8 (v0.8.9): the slot drawing shows 18 → 36 conductors and the too-full fill in red",
   "ok": true,
-  "detail": "LockedS 39, slot 5.4 × 20.0 mm18 conductors per slot= 2 layers × u 3 × Tc 3AWG 14, bare Ø 1.627 mmFill 0.35 (limit 0.40)Your changeS 39, slot 5.4 × 20.0 mm36 conductors per slot= 2 layers × u 3 × Tc 6AWG 14, bare Ø 1.627 mmFill 0.69 (limit 0.40): too full"
+  "detail": "LockedS 39, slot 5.4 × 20.0 mmTooth 7.5 mm at the surface, wt 5.3 mm two thirds downTooth at the slot bottom 4.3 mm (at least 2.0 mm)18 conductors per slot = 2 layers × u 3 × Tc 3AWG 14, bare Ø 1.627 mmFill 0.35 (limit 0.40)Your changeS 39, slot 5.4 × 20.0 mmTooth 7.5 mm at the surface, wt 5.3 mm two thirds downTooth at the slot bottom 4.3 mm (at least 2.0 mm)36 conductors per slot = 2 layers × u 3 × Tc 6AWG 14, bare Ø 1.627 mmFill 0.69 (limit 0.40): too full"
  },
  {
   "name": "T_c 6 locked at decision 8; decision 9 is red (slot fill)",
@@ -452,7 +452,7 @@
  {
   "name": "certificate for a red design names the failed gate and the decision",
   "ok": true,
-  "detail": "Trial score: no scoreGates failed:Parts fit (field coils, core depth, conductors in the slot, shaft and bearings, brushes): Conductors fit the slot (bare copper / slot area) 0.69 — fix in decision 9: "
+  "detail": "Trial score: no scoreGates failed:Parts fit (field coils, core depth, conductors in the slot, shaft and bearings, commutator and brushes): Conductors fit the slot (bare copper / slot area) 0.69 — fix "
  },
  {
   "name": "decision 4 (v0.8.10): winding circles, wave y_c 59 bars beside lap y_c 1 bar, a = 4",
@@ -462,12 +462,12 @@
  {
   "name": "decision 10 (v0.8.10): commutator end views, 117 bars, brush covers 2.5 bars when locked",
   "ok": true,
-  "detail": "LockedØ 120 × 45 mm long; 117 barsBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 120 × 45 mm long; 117 barsBar pitch 3.2 mmBrush 6.0 mm thick covers 1.9 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
+  "detail": "LockedØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 6.0 mm thick covers 1.9 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
  },
  {
   "name": "decision 11 (v0.8.10): pole close-up, N_F 3000 coil hits the frame bore, named in red",
   "ok": true,
-  "detail": "LockedNF 2,200 turns, AWG 25Coil 17.9 deep × 40 mm high1.9 mm to the frame boreClears the next coilYour changeNF 3,000 turns, AWG 22Coil 24.4 deep × 40 mm high-0.3 mm to the frame bore: hits itClears the next coil"
+  "detail": "LockedNF 2,200 turns, AWG 25Coil 17.9 mm deep × 40 mm high1.9 mm to spare at the frame boreClears the next coilYour changeNF 3,000 turns, AWG 22Coil 24.4 mm deep × 40 mm highOverlaps the frame bore by 0.3 mmClears the next coil"
  },
  {
   "name": "decision 13 (v0.8.10): shaft side views stacked; a short span is named in red",
@@ -480,7 +480,57 @@
   "detail": "Locked2 × M10 per pole (stress area 58.0 mm²)Pole 45 × 97 mmLoad per bolt 785 N, stress 13.5 MPaYour change2 × M12 per pole (stress area 84.3 mm²)Pole 45 × 97 mmLoad per bolt 785 N, stress 9.3 MPa"
  },
  {
-  "name": "1 and 2 hp are named but not offered",
+  "name": "decision 6: the widest slot leaves a tooth root under 2 mm, named in red; the slot drawing tapers",
+  "ok": true,
+  "detail": "LockedS 39, slot 5.4 × 20.0 mmTooth 7.5 mm at the surface, wt 5.3 mm two thirds downTooth at the slot bottom 4.3 mm (at least 2.0 mm)18 conductors per slot = 2 layers × u 3 × Tc 3AWG 14, bare Ø 1.627 mmFill 0.35 (limit 0.40)Your changeS 39, slot 8.0 × 20.0 mmTooth 4.9 mm at the surface, wt 2.7 mm two thirds downTooth at the slot bottom 1.7 mm (at least 2.0 mm)18 conductors per slot = 2 layers × u 3 × Tc 3AWG 14, bare Ø 1.627 mmFill 0.23 (limit 0.40)"
+ },
+ {
+  "name": "decision 10: a 125 mm commutator does not fit under the coil ends (120 mm), named in red",
+  "ok": true,
+  "detail": "LockedØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 125 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 25.0 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mm: it does notBar pitch 3.4 mmBrush 8.0 mm thick covers 2.4 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
+ },
+ {
+  "name": "decision 10: a 70 mm commutator is not larger than its 75 mm hub bore: red, said in words, lock off, fit line names it (DSM-021, DSM-022)",
+  "ok": true,
+  "detail": "✕Fit (your change): Does not fit: the commutator is not larger than its hub bore (decision 10). See the fit drawing | ✕Red: this design cannot be built or does not run. Revisit decision 10: Commutator bar pitch 1.9 mm (0.074 in); Commutator is larger than its hub bore (Dcomm > Dcomm,bore) 70.0 mm (2.756 in); Motor reaches rated output (5 hp) These parts come out with no material (mass zero or less), so the motor cannot be built or solved: the commutator (its diameter is not larger than its hub bore); fix the sizes that set it."
+ },
+ {
+  "name": "red messages set their subscripts: no raw _{…} or y_c (DSM-026)",
+  "ok": true,
+  "detail": "✕Red: this design cannot be built or does not run. Revisit decision 10: Commutator bar pitch 1.9 mm (0.074 in); Commutator is larger than its hub bore (Dcomm > Dcomm,bore) 70.0 mm (2.756 in); Motor re"
+ },
+ {
+  "name": "decision 10: a 90 mm commutator leaves 7.5 mm of bar above the 75 mm hub bore: amber (J14), named in amber in the end view",
+  "ok": true,
+  "detail": "LockedØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 90 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 7.5 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 2.4 mmBrush 8.0 mm thick covers 3.3 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
+ },
+ {
+  "name": "fit line at the reference lists the commutator, which sits on its limit, as close (VIS-DSM-036)",
+  "ok": true,
+  "detail": "✓Fit (your locked design): Fits. Close to a limit: field coil to frame bore 1.9 mm (0.076 in); commutator to coil ends (on the radius) 0.0 mm (0.000 in). See the fit drawing"
+ },
+ {
+  "name": "at 1024 px a drawing wider than its panel says it scrolls, and its scroll region is named and focusable (VIS-DSM-038)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "at 1366 px the Fit drawing fits its panel and shows no scroll cue",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "decision drawings redraw when the panel width changes (DSM-018)",
+  "ok": true,
+  "detail": "354 px → 750 px"
+ },
+ {
+  "name": "1 and 2 hp are named but not offered, with the reason beside them",
+  "ok": true,
+  "detail": "Decision 1: Motor size and terminal voltageTrade-off: Sets every later target.1 · ChooseMotor size (shaft output) 1 hp (not offered: no 240 V catalog current found) 2 hp (not offered: no 240 V catalog current found) 3 hp 5 hp (reference motor) 7.5 hp 10 hp 15 hp 20 hp 25 hpTerminal voltage VT 120 V "
+ },
+ {
+  "name": "rated-output check names the design's own rating (PPR-DSM-031)",
   "ok": true,
   "detail": ""
  },
@@ -507,7 +557,7 @@
  {
   "name": "25 hp: fit line says it fits",
   "ok": true,
-  "detail": "✓Fit (your locked design): Fits: every part clears. See the fit drawing"
+  "detail": "✓Fit (your locked design): Fits. Close to a limit: commutator to coil ends (on the radius) 1.5 mm (0.059 in). See the fit drawing"
  },
  {
   "name": "machine view has a colour key naming the copper windings and the air gap",

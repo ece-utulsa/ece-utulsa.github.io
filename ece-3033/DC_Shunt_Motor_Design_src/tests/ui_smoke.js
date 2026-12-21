@@ -12,6 +12,7 @@ const { chromium } = require('playwright');
 
 const VERSION = fs.readFileSync(path.resolve(__dirname, '..', 'build.py'), 'utf8').match(/^VERSION = '(v[0-9.]+)'$/m)[1];   // e.g. 'v0.4.4'
 const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_' + VERSION + '.html');
+const CUE_VIEW_PX = 1024;          // px, the small laptop width at which the Fit drawing is wider than its panel
 const RESIZE_NARROW_PX = 800;      // px, a window narrow enough for the one-column layout
 const RESIZE_SETTLE_MS = 400;      // ms, time for the resize observer and one animation frame
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
@@ -431,7 +432,24 @@ async function overlaps(page) {
       (await page.locator('#decision .checks').textContent()).includes('Commutator is larger than its hub bore') && (await page.locator('#decision .status.fail').count()) >= 1 &&
       await page.getByRole('button', { name: 'Lock and go on' }).isDisabled() && (await page.locator('#fitline').textContent()).includes('hub bore'),
       (await page.locator('#fitline').textContent()) + ' | ' + (await page.locator('#decision .status').first().textContent()));
+    const redText = (await page.locator('#decision .status.fail').allTextContents()).join(' | ');
+    check('red messages set their subscripts: no raw _{…} or y_c (DSM-026)', redText.length > 0 && !/_\{|y_c|D_comm/.test(redText), redText.slice(0, 200));
     await undoTrial();
+    await page.locator('#dcomm').selectOption('90');
+    dt = await drawText();
+    check('decision 10: a 90 mm commutator leaves 7.5 mm of bar above the 75 mm hub bore: amber (J14), named in amber in the end view',
+      (await page.locator('#decision .checks .chkhead').filter({ hasText: 'Commutator bar depth' }).locator('.light.warn').count()) === 1 &&
+      (await page.locator('#decision .decdraw li.warn').allTextContents()).some(t => t.includes('7.5 mm deep')), dt);
+    await undoTrial();
+    check('fit line at the reference lists the commutator, which sits on its limit, as close (VIS-DSM-036)', (await page.locator('#fitline').textContent()).includes('commutator to coil ends'),
+      await page.locator('#fitline').textContent());
+    await page.setViewportSize({ width: CUE_VIEW_PX, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);
+    await page.getByRole('tab', { name: 'Machine views' }).click();
+    await page.locator('#viewBody .subtabs button', { hasText: 'Fit and size' }).click(); await page.waitForTimeout(RESIZE_SETTLE_MS);
+    check('at 1024 px a drawing wider than its panel says it scrolls, and its scroll region is named and focusable (VIS-DSM-038)',
+      await page.locator('#viewBody .mvcanvas .scrollcue').first().isVisible() && (await page.locator('#viewBody .mvcanvas[role="region"][tabindex="0"]').count()) >= 1);
+    await page.setViewportSize({ width: vp.width, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);
+    check('at 1366 px the Fit drawing fits its panel and shows no scroll cue', !(await page.locator('#viewBody .mvcanvas .scrollcue').first().isVisible()));
     await openDecision(page, 3); await page.locator('#dia').selectOption({ index: 0 });
     const w0 = await page.locator('#decision .decdraw svg').first().getAttribute('width');
     await page.setViewportSize({ width: RESIZE_NARROW_PX, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);   // one-column layout: the panel widens
@@ -446,6 +464,7 @@ async function overlaps(page) {
       d1.includes('1 hp (not offered: no 240 V catalog current found)') && d1.includes('120 V (not offered'), d1.slice(0, 300));
     await page.getByRole('button', { name: 'Lock and go on' }).click();
     const n25 = await speed(page);
+    check('rated-output check names the design\'s own rating (PPR-DSM-031)', (await page.locator('#checks').textContent()).includes('Motor reaches rated output (25 hp)'));
     check('header chip names the locked rating', (await page.locator('#ratingChip').textContent()) === '25 hp · 240 V · 1750 rpm');
     check('25 hp: starting design runs within 3 % of 1750 rpm and passes the overspeed surface-speed gate, Baldor D2025P shown, no red, results titled 25 hp', d1.includes('D2025P') && d1.includes('89.2') && !(await page.locator('#checks tr.fail').allTextContents()).some(x => x.includes('surface speed')) && Math.abs(n25 - 1750) / 1750 < 0.03 &&
       !(await page.locator('#checks tr.fail').count()) && (await page.locator('#results h2').textContent()).includes('25 hp'), n25 + ' rpm');

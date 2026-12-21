@@ -37,6 +37,8 @@ const AWG_AREA_DP = { arm: 3, field: 4 }; // mm² decimals shown for armature an
 const RHO_DISPLAY_SCALE = 1e8;         // ρ shown as ×10⁻⁸ Ω·m
 const PHI_TO_MWB = 1e3;                // Wb to mWb
 const D2L_SCALE = 1e3;                 // D²L shown as ×10⁻³ m³
+const THIN_WALL_MM = 1;                 // mm, commutator bars shallower than this are shown to 0.01 mm
+const DRAWN_MIN_PX = 1;                 // px, commutator bars thinner than this at the end view's scale are said in words (VIS-DSM-039)
 const DP_SHOWN = Object.freeze({        // display decimals, by quantity
   m: 3,                                  // a length written in metres inside an equation
   rho: 3,            // ρ, ×10⁻⁸ Ω·m
@@ -132,7 +134,7 @@ const DECISIONS = [  // in the order the student takes them (lap or wave and ple
   { no: 7, title: 'Single or double layer', trade: 'Coil count against simplicity', live: 'Does the winding close? Volts per commutator bar' },
   { no: 8, title: 'Turns per coil', trade: 'Turns set speed', live: 'E_{A} and no-load speed' },
   { no: 9, title: 'Armature wire gauge', trade: 'Copper loss against slot space', live: 'R_{A}, slot fill, current density' },
-  { no: 10, title: 'Commutator and brushes', trade: 'Low drop against good commutation', live: 'Commutation voltage, bar pitch, brush covers m bars, friction loss' },
+  { no: 10, title: 'Commutator and brushes', trade: 'Wide bars against fast commutation and friction', live: 'Commutation voltage, bar pitch, brush covers m bars, friction loss' },
   { no: 11, title: 'Poles, field coil and field wire', trade: 'Gauge sets ampere-turns; turns set loss', live: 'Flux, coil fit' },
   { no: 12, title: 'Frame steel and thickness', trade: 'Weight against saturation', live: 'Frame flux density on the B–H curve' },
   { no: 13, title: 'Shaft, bearings and fan', trade: 'Stiffness and cooling against friction and windage', live: 'Deflection, critical speed, loss' },
@@ -314,7 +316,7 @@ const state = {
 };
 const cache = new Map();
 
-/** Solve a design at rated output (5 hp) and run its checks; cached by choice. */
+/** Solve a design at its rated output and run its checks; cached by choice. */
 function evaluate(ch) {
   const key = JSON.stringify(ch);
   if (cache.has(key)) return cache.get(key);
@@ -610,7 +612,7 @@ function explainFor(no, r) {
         fx(slotFill(d, w), DP.ratio) + ' (at most ' + fx(LIMITS.slotFillMax, DP.ratio) + ')')];
     case DEC.BRUSHES: {
       const bp = barPitch(d, w);
-      const base = [el('p', null, 'A thicker brush shorts each coil for longer, so the current reverses more slowly and e_r falls; but it covers more bars. A larger commutator gives wider bars but a faster, more rubbing surface. A longer commutator pushes the bearings apart.'),
+      const base = [el('p', null, mt('A thicker brush shorts each coil for longer, so the current reverses more slowly and e_r falls; but it covers more bars. A larger commutator gives wider bars, but its surface runs faster under the brush: the commutation time t_{brush}/v_{comm} shortens, so e_r rises, and brush friction rises. Its diameter is bounded both ways: above the hub bore, with bars at least ' + mmIn(LIMITS.commWallMin_m * ratingScale(hpNow()), DP.mm) + ' deep, and no wider than the slot bottom. A longer commutator pushes the bearings apart.')),
         eq('Bar pitch = π D_{comm} / C = π × ' + mmIn(d.D_comm, 0) + ' / ' + fx(w.C, 0) + ' = ' + mmIn(bp, DP_SHOWN.mmHundredth, DP.in) + '; bars under a brush = ' + fx(d.t_brush * M_TO_MM, DP.mm) + ' / ' + fx(bp * M_TO_MM, DP.bars) + ' = ' + fx(d.t_brush / bp, DP.bars) + ' (at least m = ' + d.plex + ')'),
         eq('Brush on the commutator: w_{brush} = ' + mmIn(d.w_brush, 1) + ' ≤ L_{comm} = ' + mmIn(d.L_comm, 0))];
       if (!op) return base.concat(el('p', null, 'This design does not run at ' + hpNow() + ' hp, so the brush current and e_r are not worked out.'));
@@ -900,7 +902,7 @@ function pairCols(list, wpx, draw, nums, stacked) {
   const colW = stacked ? wpx : pairColW(list, wpx);
   return el('div', { class: stacked ? 'drawstack' : 'drawpair' }, list.map(([r, title, cls]) => el('figure', { class: 'drawcol' },
     el('figcaption', null, el('b', { class: cls }, title)), draw(r, colW, title),
-    el('ul', { class: 'drawnums' }, nums(r).filter(Boolean).map(([t, bad]) => el('li', { class: bad ? 'bad' : null }, mt(t)))))));
+    el('ul', { class: 'drawnums' }, nums(r).filter(Boolean).map(([t, bad]) => el('li', { class: bad === 'warn' ? 'warn' : bad ? 'bad' : null }, mt(t)))))));
 }
 
 /** Decisions 4 and 5: the winding circle with every coil, locked and trial; a winding that does not close is said in words. */
@@ -937,7 +939,10 @@ function commPair(before, after, wpx) {
   }, r => {
     const d = r.d, bp = barPitch(d, r.w), covers = d.t_brush / bp;
     const bottom = d.D - 2 * d.d_s;                                                                              // slot-bottom diameter, m
+    const wall = commWall(d), wallMin = commWallMin(d), wallPx = wall * k * s;                                    // m, m, px at this drawing's scale
     return [['Ø ' + fx(d.D_comm * k, 0) + ' × ' + fx(d.L_comm * k, 0) + ' mm long; ' + r.w.C + ' bars', false],
+      ['Hub bore Ø ' + fx(d.D_comm_bore * k, DP.mm) + ' mm; bars ' + fx(wall * k, wall * k < THIN_WALL_MM ? DP_SHOWN.mmHundredth : DP.mm) + ' mm deep above it (at least ' + fx(wallMin * k, DP.mm) + ' mm, course choice)' +
+        (wall <= 0 ? ': no bars at all' : wallPx < DRAWN_MIN_PX ? ': thinner than 1 px here, so the bars do not show' : ''), wall <= 0 ? true : wall < wallMin ? 'warn' : false],
       ['Fits under the coil ends if Ø ≤ D − 2d_{s} = ' + fx(bottom * k, 0) + ' mm' + (d.D_comm > bottom + COMM_FIT_TOL_M ? ': it does not' : ''), d.D_comm > bottom + COMM_FIT_TOL_M],
       ['Bar pitch ' + fx(bp * k, DP.mm) + ' mm', bp < LIMITS.barPitchReject_m],
       ['Brush ' + fx(d.t_brush * k, 1) + ' mm thick covers ' + fx(covers, 1) + ' bars (needs ≥ m = ' + d.plex + ')', covers < d.plex],
@@ -1086,8 +1091,8 @@ const MOVED_OWN = Object.freeze({     // decision → its own rows (same form as
 const MOVED_AXIS_STEPS = Object.freeze([5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200]);   // % ends offered for the bar axis
 const MOVED_AXIS_HEADROOM = 1.25;                                    // the longest bar fills at most 1/1.25 of its half
 const MOVED = Object.freeze({        // px, layout of the "what moved" drawing (viewBox units, drawn at the sidebar width)
-  W: 340, labelW: 150, rowH: 44, top: 6, rightPad: 8, axisFoot: 30, axisGap: 28, tickY: 16, captionY: 3,
-  nameY: 14, valueY: 35, barY: 8, barH: 20, barMin: 1.5, overflowY: 23, edge: 2,
+  W: 340, labelW: 150, rowH: 56, top: 6, rightPad: 8, axisFoot: 30, axisGap: 28, tickY: 16, captionY: 3,
+  nameY: 14, valueY: 49, barY: 20, barH: 15, barMin: 1.5, overflowY: 32, edge: 2,   // the bar sits between the name and the values, so no bar covers a label (VIS-DSM-037)
   axisStroke: 1.2, font: 13, valueFont: 12, tickFont: 12
 });
 
@@ -1177,8 +1182,8 @@ function redMessage(fails) {
     fails.map(c => c.label + (c.value ? ' ' + c.value : '')).join('; ') + '.';
 }
 
-/** Status line with its light. */
-function statusBox(st, msg) { return el('div', { class: 'status ' + st, role: 'status' }, light(st), el('span', null, msg)); }
+/** Status line with its light; a text message has its subscripts set (DSM-026). */
+function statusBox(st, msg) { return el('div', { class: 'status ' + st, role: 'status' }, light(st), el('span', null, typeof msg === 'string' ? mt(msg) : msg)); }
 
 const GAUGE = Object.freeze({       // px, gauge layout (viewBox units, drawn at the sidebar width, about 1:1)
   W: 330, H: 52, trackY: 24, trackH: 10, tickLabelGap: 13, tickFont: 12, valueFont: 12, valueGap: 13,
@@ -1533,13 +1538,15 @@ const FIT_NAMES = Object.freeze({        // short words for the fit verdict, by 
   commUnderCoils: 'the commutator is wider than the slot bottom, so it cannot pass under the coil ends', commBore: 'the commutator is not larger than its hub bore'
 });
 const FIT_CLOSE_NAMES = Object.freeze({  // words for the clearance of a fit check that passes but is close
-  coilFit: 'field coil to frame bore', coilNeighbour: 'between neighbouring field coils', coilAxial: 'field coil to frame ends (both together)', bearingSpanFit: 'bearings to end windings and commutator'
+  coilFit: 'field coil to frame bore', coilNeighbour: 'between neighbouring field coils', coilAxial: 'field coil to frame ends (both together)', bearingSpanFit: 'bearings to end windings and commutator',
+  brushOnComm: 'brush to commutator ends (both together)', commUnderCoils: 'commutator to coil ends (on the radius)', commBore: 'commutator bars above the hub bore (on the radius)'
 });
 
 /** Clearance (m) left by the fit checks that have a physical gap: used to list those close to their limit. */
 function fitClearance(r) {
   const d = r.d, f = r.chk.fit;
-  return { coilFit: f.spare, coilNeighbour: f.neighbourLimit - f.x, coilAxial: d.L_fr - f.axialLength, bearingSpanFit: d.bearingSpan - shaftLayout(d).spanNeeded };
+  return { coilFit: f.spare, coilNeighbour: f.neighbourLimit - f.x, coilAxial: d.L_fr - f.axialLength, bearingSpanFit: d.bearingSpan - shaftLayout(d).spanNeeded,
+    brushOnComm: d.L_comm - d.w_brush, commUnderCoils: (d.D - 2 * d.d_s - d.D_comm) / 2, commBore: commWall(d) };   // radial for the commutator (VIS-DSM-036)
 }
 
 /** Fit checks of a result: all of them, the failing ones, and the passing ones with less than FIT_NEAR_M clearance (with that clearance). */
@@ -2664,13 +2671,14 @@ const WHAT_CHANGES = {
   [DEC.POLES_GAP]: ['A bigger air gap takes more of the field ampere-turns, so there is less flux and the speed rises.', 'A smaller gap saves field copper but is harder to build, and the gain is limited: the teeth saturate.'],
   [DEC.ROTOR]: ['D²L sets how much torque the rotor can make (output equation).', 'A longer core gives more flux, less speed and more torque. A larger diameter raises the rotor surface speed.'],
   [DEC.SLOTS]: ['More slots run smoother but leave thinner teeth. The tooth must keep at least ' + mmIn(LIMITS.toothRootMin_m, 0) + ' at the slot bottom (course choice; a red check and a gate).', 'Wider slots hold more copper but choke the flux in the teeth (B_t rises), so the speed rises.'],
-  [DEC.LAYERS]: ['Layers and slots set the number of coils C, which is also the number of commutator bars.', 'Fewer bars means more volts between neighbouring bars (' + LIMITS.voltsPerBarMax + ' V at most without interpoles).', 'The winding must close: in a 4-pole motor such as the reference, an even number of slots (38, say) never closes as simplex wave.'],
+  [DEC.LAYERS]: ['Layers and slots set the number of coils C, which is also the number of commutator bars.', 'Fewer bars means more volts between neighbouring bars (' + LIMITS.voltsPerBarMax + ' V at most without interpoles).', 'The winding must close: simplex wave in a 4-pole motor such as the reference needs an odd number of coils C. With two layers C = S u, so an even number of slots (38, say) never closes; with one layer C = S u/2, and it can.'],
   [DEC.LAP_WAVE]: ['Lap gives a = mP parallel paths; wave gives a = 2m.', 'Keep the turns and change only lap or wave, and the speed changes by P/2: it doubles in a 4-pole motor and stays the same in a 2-pole one.', 'With the same copper in the slots, lap and wave give the same motor: the choice decides wire size, brush arms, equalizers and commutation.'],
   [DEC.PLEX]: ['Plex m multiplies the parallel paths. Windings beyond duplex are uncommon.', 'The winding may split into separate closed circuits: gcd(C, y_c) of them.', 'The brush must cover at least m bars (a red check and a gate).'],
   [DEC.TURNS]: ['Turns per coil set the number of conductors Z.', 'The flux hardly moves, so the speed falls almost in proportion as the turns rise. More turns also mean a hotter armature at the same wire size.'],
   [DEC.ARM_WIRE]: ['Thinner wire raises R_A: more copper loss, lower efficiency and a hotter armature.', 'Thicker wire needs more of the slot: bare copper may fill at most ' + fx(LIMITS.slotFillMax, DP.ratio) + ' of it (starting value; a red check and a gate).'],
   [DEC.BRUSHES]: ['A thicker brush lengthens the commutation time, so e_r falls; it also covers more bars. Without interpoles, keep e_r at or below about ' + fx(LIMITS.e_r_max, 1) + ' V, light sparking (starting value).',
-    'A larger commutator widens the bars but runs faster under the brushes: more brush friction. It must fit under the coil ends, D_{comm} ≤ D − 2d_{s} (a red check and a gate). A longer commutator pushes the bearings apart (decision 13).',
+    'A larger commutator widens the bars but runs faster under the brushes: the commutation time t_{brush}/v_{comm} shortens, so e_r rises, and brush friction rises.',
+    'Its diameter is bounded both ways. Above: it must fit under the coil ends, D_{comm} ≤ D − 2d_{s} (a red check and a gate). Below: it must be larger than its hub bore (red), and its bars should stand at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k above the bore (amber below; the course\u2019s choice, its value awaiting a ruling). A longer commutator pushes the bearings apart (decision 13).',
     'Overview level: the brush grade stays at the reference; brush current density and commutator speed are shown, not graded, until brush-grade data are given.'],
   [DEC.FIELD]: ['Wire gauge sets the field ampere-turns; the number of turns hardly changes them.', 'More turns lower the field current and the field loss, but make the coil deeper.', 'A weaker field lets armature reaction take a larger share of the flux, and the speed can rise with load (see Lessons).'],
   [DEC.FRAME]: ['The frame is part of the magnetic circuit.', 'A thinner frame saves weight but saturates: the flux falls and the speed rises.',

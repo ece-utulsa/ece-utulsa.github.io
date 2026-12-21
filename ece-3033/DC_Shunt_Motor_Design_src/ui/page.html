@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.8.12
-  Status: gate-fix build for the v0.8.11 Test findings (2026-12-21), before the gates rerun from Test; published only on
-    Doug's approval. v0.8.10 is the live demo release of 20 Dec 2026, not gated (Test NO-GO on v0.8.10 and v0.8.11).
+  Version: v0.8.13
+  Status: gate-fix build for the v0.8.12 Test, PPR and Visual findings (2026-12-21), before the gates rerun from Code
+    Quality; published only on Doug's approval. v0.8.10 is the live demo release of 20 Dec 2026, not gated.
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Changelog: v0.8.13 — Doug, 21 Dec 2026 ("Build v0.8.13 on the full fix list, right now use amber on the commutator wall,
+    go to 8.25 pt"): a new amber check on the depth of the commutator bars above the hub bore (at least 10 mm x k, the
+    course's choice awaiting a value); the fit verdict now measures the commutator and brush clearances, so it never claims
+    2 mm the gauges contradict; red messages set their subscripts; a red tooth root just under 2 mm reads 1.999 mm; the
+    rated-output check names the design's own rating and a refused solve points to the decision that owns the part;
+    decision 7 and 10 texts corrected; What-moved bars sit under their labels; a wide drawing says it scrolls; a commutator
+    too thin to draw is said in words. Briefing: 2026-12-21_ClaudeCode_briefing_ECE3033-DCShuntMotor_v0.8.13.md.
   Changelog: v0.8.12 — Doug, 21 Dec 2026 ("Go on v0.8.12"; DSM-021 fix: "New red check"): a commutator not larger than
     its hub bore is a red check of decision 10 and the solve refuses any part with no material; decision 10 says when no
     commutator on the menu fits both the bore and the slot bottom; the commutator checks are in the fit verdict, Stage 1 and
@@ -149,15 +156,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.8.12">
-<title>DC Shunt Motor Design Simulation v0.8.12</title>
+<meta name="version" content="v0.8.13">
+<title>DC Shunt Motor Design Simulation v0.8.13</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.8.12</span>
+    <span class="badge">ECE 3033 · Guided · v0.8.13</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">

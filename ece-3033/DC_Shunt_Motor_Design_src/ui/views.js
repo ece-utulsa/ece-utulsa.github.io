@@ -56,7 +56,8 @@ function partLegend(keys) {
 const MachineViews = (function () {
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const C = Object.freeze({                 // drawing colours; parts take PART_COLOR. Marks needed to read a drawing are at least 3:1 against white
-  ink: '#15202b', muted: '#4a5866', accent: '#1f5fa8', copper: PART_COLOR.copper, copperEdge: PART_COLOR.copperEdge,
+  ink: '#15202b', warnInk: '#7a4a00', muted: '#4a5866',   // warnInk: dark amber text for a value said in words (8:1 on white)
+  accent: '#1f5fa8', copper: PART_COLOR.copper, copperEdge: PART_COLOR.copperEdge,
   teeth: PART_COLOR.armature, core: PART_COLOR.armature, pole: PART_COLOR.pole, frame: PART_COLOR.frame, shaft: PART_COLOR.shaft, white: '#ffffff',
   outC: '#b3261e', inC: '#1f5fa8', flux: '#2e8b57', torque: '#7a2e8c', brush: PART_COLOR.brush,
   comm: '#a86a00',                        // a coil being commutated (dark amber, 4.4:1 against white); not the commutator
@@ -1076,7 +1077,8 @@ function drawAxial(ctx, D) {
     const [ax, ay] = anchors[n], ly = A.labelTop_px + i * step;
     ctx.strokeStyle = C.leader; ctx.lineWidth = ISO_LABEL.lw_px; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(AX_LABEL_X - A.extGap_px, ly); ctx.stroke();
     ctx.beginPath(); ctx.arc(ax, ay, ISO_LABEL.dot_px, 0, TWO_PI); ctx.fillStyle = C.ink; ctx.fill();
-    text(ctx, n === 'Air gap' ? 'Air gap g = ' + mmLabel(d.g, 1) : n, AX_LABEL_X, ly, FONT_PX, 'left', C.ink);
+    const thinBars = n === 'Commutator bars' && (Rc - Rcbore) * s < MIN_DRAWN_PX;   // VIS-DSM-039: the bar ring is below drawing resolution
+    text(ctx, n === 'Air gap' ? 'Air gap g = ' + mmLabel(d.g, 1) : thinBars ? 'Bars ' + mmLabel(Rc - Rcbore, 2) + ' deep, under 1 px' : n, AX_LABEL_X, ly, FONT_PX, 'left', thinBars ? C.warnInk : C.ink);
   });
   // dimensions: lines first, all labels last (on a white backing) so no line runs through a label
   const notes = [];
@@ -1378,6 +1380,9 @@ const LOAD_RANGE = [10, 150, 5];          // %, load slider for the views
 const VIEW_ANGLE_RANGE = { az: [-80, 80], el: [0, 60] }; // degrees, isometric view sliders
 const MAX_FRAME_DT_S = 0.1;               // longest animation step taken from one frame, s
 const CANVAS_CLASS = 'mvcanvas';          // wrapper round each canvas; scrolls sideways when the view is narrower than the canvas's least width
+const SCROLL_CUE_TEXT = 'This drawing is wider than the panel: scroll it sideways (drag, swipe, or Tab to it and use the arrow keys) to see the rest and its labels \u2192';
+const MIN_DRAWN_PX = 1;                    // px, a part thinner than this at the drawing's scale is said in words beside its label
+const SCROLL_SLACK_PX = 1;                 // px, a drawing wider than its panel by more than this counts as cut off
 
 const mv = {                               // view state kept across redraws of the page
   sub: 'fit', playing: false, slow: SLOW_DEFAULT, theta: 0, clock: 0, last: 0, raf: 0, load: PER_CENT,
@@ -1397,8 +1402,16 @@ function hiDpi(cv, w, h) {
 function canvas(key, w, h, label) {
   const cv = el('canvas', { role: 'img', 'aria-label': label });
   mv.cv[key] = { ctx: hiDpi(cv, w, h), el: cv };
-  const wrap = el('div', { class: CANVAS_CLASS }, cv);
+  const cue = el('p', { class: 'scrollcue' }, SCROLL_CUE_TEXT);          // VIS-DSM-038: say when the drawing continues past the panel
+  const wrap = el('div', { class: CANVAS_CLASS, role: 'region', 'aria-label': 'Drawing: ' + label }, cue, cv);
   wrap.style.flex = '1 1 ' + Math.ceil(w * CANVAS_MIN_SCALE) + 'px';   // in a row of canvases, wrap to the next line before shrinking below the least width
+  /** Show the cue, and take keyboard focus for scrolling, only while the drawing is wider than its panel. */
+  const sync = () => {
+    const over = wrap.scrollWidth > wrap.clientWidth + SCROLL_SLACK_PX;
+    cue.hidden = !over;
+    if (over) wrap.setAttribute('tabindex', '0'); else wrap.removeAttribute('tabindex');
+  };
+  new ResizeObserver(sync).observe(wrap);
   return wrap;
 }
 
