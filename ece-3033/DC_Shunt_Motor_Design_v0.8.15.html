@@ -11,7 +11,8 @@
     shows points earned, the amber deduction and the total; the armature-reaction flag is named a model-validity flag and
     the score says its speed and flux are rough; every close fit margin names the way it is measured; the amber fit line
     gives its reason first; no internal ruling IDs or nested brackets on screen; Fit-drawing leaders no longer cross (the
-    commutator diameter moves to its length row). Fixes PPR-DSM-037..041, VIS-DSM-044..047.
+    commutator diameter moves to its length row). Fixes PPR-DSM-037..041, VIS-DSM-044..047. Doug, 22 Dec 2026 ("confirm
+    for the Motor"): 2 points per amber check confirmed (no longer awaiting a ruling); 74.6 confirmed as the reference score.
   Changelog: v0.8.14 — Doug, 21 Dec 2026 ("amber should not score as well as green. I do not have an answer for minimum bar
     depth. Start v0.8.14 to finally fix the above issues"): each amber check takes 2 points off the trial score (course
     choice, value awaiting a ruling); the fit verdict measures every fit check's margin to its limit, never counts the
@@ -169,7 +170,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3WxlJ3ljT1ShtGmW3gZ0eH1ZaXawCuUoSOEuBdQKxGM='; style-src 'sha256-+yWTz8OcCNRdBSTgxHSVzJeR1QYi0RsIap6aZBHP5I0='; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N7AGifSYHEHFqZdIEWpU1bU31jtCzUOgZZzvWcPXl28='; style-src 'sha256-+yWTz8OcCNRdBSTgxHSVzJeR1QYi0RsIap6aZBHP5I0='; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="version" content="v0.8.15">
 <title>DC Shunt Motor Design Simulation v0.8.15</title>
@@ -1541,7 +1542,7 @@ const SCORE_TABLE = [                       // weights and ends: proposals [Brie
   { id: 'cost', name: 'Material cost / reference cost', pts: 10, full: 0.70, zero: 1.50, unit: '', dp: 3 }
 ];
 const STABILITY_HALF = 0.5;                 // half credit if speed rises with load [Brief]
-const AMBER_CHECK_POINTS = 2;               // points taken off the total for each amber (practice) check: course choice, value awaiting a ruling (Doug, 21 Dec 2026: "amber should not score as well as green")
+const AMBER_CHECK_POINTS = 2;               // points taken off the total for each amber (practice) check: course choice (Doug, 21 Dec 2026: "amber should not score as well as green"); the value of 2 confirmed by Doug, 22 Dec 2026 ("confirm for the Motor")
 /* Score gates [Brief §Overall score]. Every physical (red) check is a gate (ruling 17 Dec 2026, J8): a check
  * that matches none of the named groups lands in the last one, so no red check can be scored past. */
 const SCORE_GATES = [
@@ -4944,7 +4945,7 @@ const REFERENCE_AMBER_OTHER = 'outside the usual range; the design reference giv
 function isModelFlag(c) { return /^model validity/.test(c.source); }
 
 /** Words for what an amber check costs in the trial score (Doug, 21 Dec 2026; value a course choice). */
-function amberCostWords() { return 'each amber check takes ' + AMBER_CHECK_POINTS + ' points off the trial score (a course choice, value awaiting a ruling)'; }
+function amberCostWords() { return 'each amber check takes ' + AMBER_CHECK_POINTS + ' points off the trial score (a course choice, confirmed 22 Dec 2026)'; }
 
 /** Plain-words source of a check (no textbook names on screen). */
 function sourceWord(c) {
@@ -5990,7 +5991,7 @@ function scoreSumRows(s, withBar) {
   const pad = cells => (withBar ? cells.concat([el('td')]) : cells);
   const earned = el('tr', { class: 'sum' }, pad([el('td', null, 'Points earned'), el('td'), el('td'), el('td', { class: 'n' }, fx(s.earned, 1) + ' / ' + s.cats.reduce((t, c) => t + c.pts, 0))]));
   const amber = el('tr', a.count ? { class: 'warn' } : null, pad([el('td', null, 'Amber checks'), el('td', null, mt(amberText(s))),
-    el('td', null, '−' + a.each + ' points each (course choice, value awaiting a ruling)'), el('td', { class: 'n' }, (a.pts ? '−' : '') + fx(a.pts, 1))]));
+    el('td', null, '−' + a.each + ' points each (course choice, confirmed 22 Dec 2026)'), el('td', { class: 'n' }, (a.pts ? '−' : '') + fx(a.pts, 1))]));
   const total = el('tr', { class: 'sum' }, pad([el('th', null, 'Total (trial score)'), el('td'), el('td'), el('th', { class: 'n' }, fx(s.total, 1))]));
   return [earned, amber, total];
 }
@@ -6019,7 +6020,7 @@ function scoreBlock(t) {
     el('td', { class: 'n' }, fx(c.earned, 1) + ' / ' + c.pts), el('td', null, el('span', { class: 'bar' }, el('span', { class: 'barfill', 'data-w': c.frac })))));
   const card = el('section', { class: 'scorecard' }, el('h3', null, 'Trial score: ' + fx(s.total, 1) + ' of 100'),
     el('p', { class: 'note' }, 'Weights and end points are proposals for the ' + hpNow() + ' hp, ' + fx(t.d.V_T, 0) + ' V rating; the reference motor scores ' + refScoreText() + '. Material prices are placeholders. Scored linearly between the ends.'),
-    el('p', { class: 'note' }, 'Each amber check takes ' + s.amber.each + ' points off the total (a course choice, value awaiting a ruling). A change that adds an amber check can still raise the total if it earns more than ' + s.amber.each + ' points elsewhere: an amber check is a cost to weigh, not a bar.'),
+    el('p', { class: 'note' }, 'Each amber check takes ' + s.amber.each + ' points off the total (a course choice, confirmed 22 Dec 2026). A change that adds an amber check can still raise the total if it earns more than ' + s.amber.each + ' points elsewhere: an amber check is a cost to weigh, not a bar.'),
     modelFlagNote(s),
     gateList(s), el('table', null, headRow(['Category', 'Your motor', 'Ends', 'Points', '']), el('tbody', null, rows, scoreSumRows(s, true))));
   card.querySelectorAll('.barfill').forEach(b => { b.style.width = (PER_CENT * Number(b.dataset.w)).toFixed(0) + '%'; });
@@ -6571,7 +6572,7 @@ function renderDataPage() {
       ['Shaft length', 'bearing span + ' + mmIn(SHAFT_END_ALLOW_M, 0) + ' × k' + ' (the reference motor\u2019s ' + mmIn(REFERENCE_DESIGN.L_shaft, 0) + ' − ' + mmIn(REFERENCE_DESIGN.bearingSpan, 0) + ')', 'rule assumed in v0.7.0, not in the design reference'],
       ['Axial layout for the bearing fit', 'end-winding overhang ' + mmIn(LAYOUT_ASSUMED.endWindingOverhang_m, 0) + ', gap to the commutator ' + mmIn(LAYOUT_ASSUMED.commGap_m, 0) + ', bearing width ' + mmIn(LAYOUT_ASSUMED.bearingWidth_m, 0) + ', bearing shoulder ' + mmIn(LAYOUT_ASSUMED.journalShoulder_m, 0), 'assumed (not in the data); used by the decision 13 fit gates'],
       ['Score weights and end points', 'as in the brief; reference motor ' + refScoreText(), 'proposals; shown as a trial score'],
-      ['Amber checks in the score', AMBER_CHECK_POINTS + ' points off the trial score for each amber check', 'course choice, value awaiting a ruling (Doug, 21 Dec 2026: “amber should not score as well as green”)'],
+      ['Amber checks in the score', AMBER_CHECK_POINTS + ' points off the trial score for each amber check', 'course choice: Doug, 21 Dec 2026 (“amber should not score as well as green”); 2 points confirmed 22 Dec 2026'],
       ['Commutator bar depth above the hub bore', 'at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k = ' + mmIn(LIMITS.commWallMin_m * k, 1) + ' at this rating; amber below, red at or below the bore', 'course choice, not from a source; value awaiting a ruling (amber ruled 21 Dec 2026)'],
       ['Fit: close to a limit', 'a fit check with less than ' + mmIn(FIT_NEAR_M, 0) + ' to its limit is listed as close', 'placeholder'],
       ['Relative material prices per kg', 'laminations and poles ' + MATERIAL_PRICE.laminations + ', frame and shaft ' + MATERIAL_PRICE.frame + ', copper ' + MATERIAL_PRICE.copper, 'placeholders (not market data)'],

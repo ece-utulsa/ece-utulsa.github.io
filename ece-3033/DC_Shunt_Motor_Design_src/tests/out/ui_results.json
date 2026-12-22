@@ -347,7 +347,7 @@
  {
   "name": "score card has an amber row naming the three amber checks and taking 6.0 points off",
   "ok": true,
-  "detail": "Amber checks3 amber: Commutator bar pitch; Field current density; Slot depth / slot width−2 points each (course choice, value awaiting a ruling)−6.0"
+  "detail": "Amber checks3 amber: Commutator bar pitch; Field current density; Slot depth / slot width−2 points each (course choice, confirmed 22 Dec 2026)−6.0"
  },
  {
   "name": "score card shows points earned 80.6 before the amber row and the total 74.6 after it (VIS-DSM-046)",
@@ -355,9 +355,9 @@
   "detail": "Points earned80.6 / 100 | Total (trial score)74.6"
  },
  {
-  "name": "score card words the amber cost honestly: a cost to weigh, never \"never scores as well\" (PPR-DSM-037)",
+  "name": "score card words the amber cost honestly: a cost to weigh, 2 points confirmed 22 Dec 2026, never \"never scores as well\" (PPR-DSM-037)",
   "ok": true,
-  "detail": "Trial score: 74.6 of 100Weights and end points are proposals for the 5 hp, 240 V rating; the reference motor scores 74.6. Material prices are placeholders. Scored linearly between the ends.Each amber check takes 2 points off the total (a course choice, value awaiting a ruling). A change that adds an"
+  "detail": "Trial score: 74.6 of 100Weights and end points are proposals for the 5 hp, 240 V rating; the reference motor scores 74.6. Material prices are placeholders. Scored linearly between the ends.Each amber check takes 2 points off the total (a course choice, confirmed 22 Dec 2026). A change that adds an a"
  },
  {
   "name": "the total right-aligns with the points column (VIS-DSM-047)",
@@ -537,7 +537,7 @@
  {
   "name": "decision 10 at the reference (bar pitch amber): the lock status names the cost in the trial score (PPR-DSM-040)",
   "ok": true,
-  "detail": "!Amber: you may lock; 2 values are outside the usual range (amber on the gauges); each amber check takes 2 points off the trial score (a course choice, value awaiting a ruling). | – Still to settle in later decisions (they do not hold up this one):– Poles, field coil and field wire (decision 11): Field current density3.503.61 A/mm²"
+  "detail": "!Amber: you may lock; 2 values are outside the usual range (amber on the gauges); each amber check takes 2 points off the trial score (a course choice, confirmed 22 Dec 2026). | – Still to settle in later decisions (they do not hold up this one):– Poles, field coil and field wire (decision 11): Field current density3.503.61 A/mm²"
  },
  {
   "name": "fit line at the reference lists the commutator, which sits on its limit, as close (VIS-DSM-036)",

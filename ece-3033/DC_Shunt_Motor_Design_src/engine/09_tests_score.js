@@ -57,7 +57,7 @@ const SCORE_TABLE = [                       // weights and ends: proposals [Brie
   { id: 'cost', name: 'Material cost / reference cost', pts: 10, full: 0.70, zero: 1.50, unit: '', dp: 3 }
 ];
 const STABILITY_HALF = 0.5;                 // half credit if speed rises with load [Brief]
-const AMBER_CHECK_POINTS = 2;               // points taken off the total for each amber (practice) check: course choice, value awaiting a ruling (Doug, 21 Dec 2026: "amber should not score as well as green")
+const AMBER_CHECK_POINTS = 2;               // points taken off the total for each amber (practice) check: course choice (Doug, 21 Dec 2026: "amber should not score as well as green"); the value of 2 confirmed by Doug, 22 Dec 2026 ("confirm for the Motor")
 /* Score gates [Brief §Overall score]. Every physical (red) check is a gate (ruling 17 Dec 2026, J8): a check
  * that matches none of the named groups lands in the last one, so no red check can be scored past. */
 const SCORE_GATES = [

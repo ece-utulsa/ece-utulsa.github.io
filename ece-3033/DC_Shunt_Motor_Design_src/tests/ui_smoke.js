@@ -298,7 +298,7 @@ async function overlaps(page) {
     check('score card shows points earned 80.6 before the amber row and the total 74.6 after it (VIS-DSM-046)', sumRows.length === 2 && sumRows[0].includes('Points earned') && sumRows[0].includes('80.6') &&
       sumRows[1].includes('Total') && sumRows[1].includes('74.6'), sumRows.join(' | '));
     const cardText = await page.locator('.scorecard').first().textContent();
-    check('score card words the amber cost honestly: a cost to weigh, never "never scores as well" (PPR-DSM-037)', cardText.includes('a cost to weigh, not a bar') && !cardText.includes('never scores as well'), cardText.slice(0, 300));
+    check('score card words the amber cost honestly: a cost to weigh, 2 points confirmed 22 Dec 2026, never "never scores as well" (PPR-DSM-037)', cardText.includes('a cost to weigh, not a bar') && cardText.includes('confirmed 22 Dec 2026') && !cardText.includes('awaiting a ruling') && !cardText.includes('never scores as well'), cardText.slice(0, 300));
     check('the total right-aligns with the points column (VIS-DSM-047)', await page.evaluate(() => getComputedStyle(document.querySelector('.scorecard tr.sum th.n')).textAlign === 'right'));
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_tests_top.png') });
     const ovText = await page.locator('#viewBody').textContent();
