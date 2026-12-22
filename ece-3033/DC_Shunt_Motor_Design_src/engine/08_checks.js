@@ -46,9 +46,10 @@ const LIMITS = {
   slotWidthToPitch: [0.4, 0.6],// [Still Art. 25–27]
   toothRootMin_m: 2e-3,        // m, narrowest tooth (at the slot bottom) a punched lamination keeps: the course's choice
                                // of a manufacturing minimum (ruling 21 Dec 2026, J11), not from a source
-  commWallMin_m: 10e-3,        // m, least radial depth of the commutator bars above the hub bore at 5 hp, scaled by k with
-                               // the bore: the course's choice, not from a source, awaiting the principal's value (J14,
-                               // ruling 21 Dec 2026: amber for now)
+  commWallMin_m: 10e-3,        // m, least radial depth of the commutator bars above the hub bore, the same at every rating:
+                               // the course's choice, not from a source (amber below, ruling 21 Dec 2026; one fixed value,
+                               // Doug 22 Dec 2026, chosen by the author: the 5 hp value already in use, which every starting
+                               // design clears; it is not scaled with k)
   slotDepthToWidthUsual: 3,    // usual slot depth / width [Still Art. 25–27]
   slotDepthToWidthMax: 3.5,    // at most [Still Art. 25–27]
   airGap: [0.8e-3, 2e-3]       // m, 1 to 25 hp (starting value) [Brief]
@@ -125,11 +126,11 @@ function mmInRange(r, dp) {
 /** Radial depth of the commutator bars above the hub bore, m: (D_comm − D_comm,bore)/2. */
 function commWall(d) { return (d.D_comm - d.D_comm_bore) / 2; }
 
-/** Least bar depth for a design, m: the course's 5 hp value scaled by k (J14). */
-function commWallMin(d) { return LIMITS.commWallMin_m * d.scale; }
+/** Least bar depth, m: one fixed course value at every rating (Doug, 22 Dec 2026). */
+function commWallMin() { return LIMITS.commWallMin_m; }
 
 /** Whether the commutator bars stand less than their least depth above the hub bore (the commWall check is amber). */
-function commWallShallow(d) { return commWall(d) < commWallMin(d) - COMM_FIT_TOL_M; }
+function commWallShallow(d) { return commWall(d) < commWallMin() - COMM_FIT_TOL_M; }
 
 /** The assumed axial sizes for a design, scaled with its rating (k = d.scale; 1 for the reference). */
 function layoutOf(d) {
@@ -236,10 +237,10 @@ function designChecks(d, op, solveError) {
   add('commBore', 'Commutator is larger than its hub bore (D_{comm} > D_{comm,bore})', DEC.BRUSHES, 'physical', d.D_comm - d.D_comm_bore > COMM_FIT_TOL_M,
     mmIn(d.D_comm), '> hub bore ' + mmIn(d.D_comm_bore) + ' (the bars need copper above the bore)', 'Brief, commutator bore (held size × k); ruling 21 Dec 2026, DSM-021 (gate)',
     G(d.D_comm * M_TO_MM, 'mm', DP.mm, [d.D_comm_bore * M_TO_MM, null], [d.D_comm_bore * M_TO_MM, null]));
-  const wall = commWall(d), wallMin = commWallMin(d);                    // m, radial bar depth and its course minimum (J14)
+  const wall = commWall(d), wallMin = commWallMin();                    // m, radial bar depth and its course minimum
   const wallDp = dpApart(wall * M_TO_MM, wallMin * M_TO_MM, DP.mm), wallShown = roundApart(wall * M_TO_MM, wallMin * M_TO_MM, wallDp);
   if (wall > COMM_FIT_TOL_M) add('commWall', 'Commutator bar depth above the hub bore, (D_{comm} − D_{comm,bore})/2', DEC.BRUSHES, 'practice', !commWallShallow(d),
-    mmIn(wallShown / M_TO_MM, wallDp), '≥ ' + mmIn(wallMin) + ': room to clamp the bars and to wear; a course choice awaiting a value', 'course choice, ruling 21 Dec 2026: amber for now',
+    mmIn(wallShown / M_TO_MM, wallDp), '≥ ' + mmIn(wallMin) + ': room to clamp the bars and to wear; a course choice, the same at every rating', 'course choice, rulings 21 and 22 Dec 2026',
     G(wallShown, 'mm', wallDp, [wallMin * M_TO_MM, null], [0, null]));            // red below zero is the commBore check
   add('coreDepth', 'Core depth h_c is positive', DEC.SLOTS, 'physical', gm.h_c > 0, mmIn(gm.h_c), 'greater than zero', 'Brief, fit check (gate)', G(gm.h_c * M_TO_MM, 'mm', DP.mm, [0, null], [0, null]));
   const refused = !op && [NO_TOOTH_MESSAGE, NO_CORE_MESSAGE, NO_MASS_MESSAGE].some(m => String(solveError || '').includes(m));  // the solve refused the geometry

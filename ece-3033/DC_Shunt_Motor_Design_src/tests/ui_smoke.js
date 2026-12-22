@@ -479,6 +479,8 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Lock and go on' }).click();
     const n25 = await speed(page);
     check('rated-output check names the design\'s own rating (PPR-DSM-031)', (await page.locator('#checks').textContent()).includes('Motor reaches rated output (25 hp)'));
+    const sum25 = await page.locator('#checks > p.note').first().textContent();
+    check('25 hp checks summary tells a usual-range amber from the model-validity flag (PPR-DSM-042)', sum25.includes('is a model-validity flag (outside the tool\u2019s model') && /\d+ values? (is|are) outside the usual range/.test(sum25), sum25);
     check('header chip names the locked rating', (await page.locator('#ratingChip').textContent()) === '25 hp · 240 V · 1750 rpm');
     check('25 hp: starting design runs within 3 % of 1750 rpm and passes the overspeed surface-speed gate, Baldor D2025P shown, no red, results titled 25 hp', d1.includes('D2025P') && d1.includes('89.2') && !(await page.locator('#checks tr.fail').allTextContents()).some(x => x.includes('surface speed')) && Math.abs(n25 - 1750) / 1750 < 0.03 &&
       !(await page.locator('#checks tr.fail').count()) && (await page.locator('#results h2').textContent()).includes('25 hp'), n25 + ' rpm');
@@ -499,6 +501,8 @@ async function overlaps(page) {
     await page.locator('#viewBody .subtabs button', { hasText: 'Fit and size' }).click();
     const foldText = await page.locator('#viewBody .fitchecks details').textContent();
     check('fit fold names the way each margin is measured: radius, diameter, axis (PPR-DSM-039)', foldText.includes('on the radius, on the diameter or along the axis') && foldText.includes('measured along the axis') && !foldText.includes('on the diameter unless marked'), foldText.slice(-400));
+    check('bearing-span margin says both ends together (DSM-028)', /Bearings clear the core, end windings and commutator: [\d.]+ mm \([\d.]+ in\) to its limit, measured along the axis, both ends together/.test(foldText), foldText.slice(0, 600));
+    check('bar-depth minimum is one fixed 10 mm at every rating, no "× k" and no value awaiting a ruling', !foldText.includes('× k, a course choice') && foldText.includes('at least 10 mm (0.394 in), a course choice, the same at every rating'), foldText.slice(-300));
     const bodyText = await page.locator('body').innerText(), jAt = bodyText.search(/\bJ1[0-5]\b/);
     check('no internal ruling ID (J10..J15) anywhere on the page (VIS-DSM-045)', jAt < 0, bodyText.slice(Math.max(0, jAt - 150), jAt + 40));
     check('machine view has a colour key naming the copper windings and the air gap', (await page.locator('#viewBody .partlegend').count()) === 1);

@@ -611,7 +611,7 @@ function explainFor(no, r) {
         fx(slotFill(d, w), DP.ratio) + ' (at most ' + fx(LIMITS.slotFillMax, DP.ratio) + ')')];
     case DEC.BRUSHES: {
       const bp = barPitch(d, w);
-      const base = [el('p', null, mt('A thicker brush shorts each coil for longer, so the current reverses more slowly and e_r falls; but it covers more bars. A larger commutator gives wider bars, but its surface runs faster under the brush: the commutation time t_{brush}/v_{comm} shortens, so e_r rises, and brush friction rises. Its diameter is bounded both ways: above the hub bore, with bars at least ' + mmIn(commWallMin(d), DP.mm) + ' deep (the course\u2019s choice, its value awaiting a ruling), and no wider than the slot bottom. A longer commutator pushes the bearings apart.')),
+      const base = [el('p', null, mt('A thicker brush shorts each coil for longer, so the current reverses more slowly and e_r falls; but it covers more bars. A larger commutator gives wider bars, but its surface runs faster under the brush: the commutation time t_{brush}/v_{comm} shortens, so e_r rises, and brush friction rises. Its diameter is bounded both ways: above the hub bore, with bars at least ' + mmIn(commWallMin(), DP.mm) + ' deep (the course\u2019s choice, the same at every rating), and no wider than the slot bottom. A longer commutator pushes the bearings apart.')),
         eq('Bar pitch = π D_{comm} / C = π × ' + mmIn(d.D_comm, 0) + ' / ' + fx(w.C, 0) + ' = ' + mmIn(bp, DP_SHOWN.mmHundredth, DP.in) + '; bars under a brush = ' + fx(d.t_brush * M_TO_MM, DP.mm) + ' / ' + fx(bp * M_TO_MM, DP.bars) + ' = ' + fx(d.t_brush / bp, DP.bars) + ' (at least m = ' + d.plex + ')'),
         eq('Brush on the commutator: w_{brush} = ' + mmIn(d.w_brush, 1) + ' ≤ L_{comm} = ' + mmIn(d.L_comm, 0))];
       if (!op) return base.concat(el('p', null, 'This design does not run at ' + hpNow() + ' hp, so the brush current and e_r are not worked out.'));
@@ -673,7 +673,7 @@ function renderPath() {
     el('span', { class: 'num' }, x.no), light(st), el('span', { class: 'ttl' }, x.title), el('span', { class: 'tag' }, tag)));
   }));
   fill(nav, el('h2', null, 'Decision path (Guided)'), list,
-    el('p', { class: 'note' }, 'Lights: ', light('ok'), ' OK, ', light('warn'), ' outside the usual range, ', light('fail'), ' blocks, ', light('none'), ' no checks.'));
+    el('p', { class: 'note' }, 'Lights: ', light('ok'), ' OK, ', light('warn'), ' amber: outside a usual range, under a course minimum or outside the tool\u2019s model, ', light('fail'), ' blocks, ', light('none'), ' no checks.'));
 }
 
 /** Word for a status. */
@@ -938,11 +938,11 @@ function commPair(before, after, wpx) {
   }, r => {
     const d = r.d, bp = barPitch(d, r.w), covers = d.t_brush / bp;
     const bottom = d.D - 2 * d.d_s;                                                                              // slot-bottom diameter, m
-    const wall = commWall(d), wallMin = commWallMin(d), wallPx = wall * k * s;                                    // m, m, px at this drawing's scale
+    const wall = commWall(d), wallMin = commWallMin(), wallPx = wall * k * s;                                    // m, m, px at this drawing's scale
     return [['Ø ' + fx(d.D_comm * k, 0) + ' × ' + fx(d.L_comm * k, 0) + ' mm long; ' + r.w.C + ' bars', false],
       [wall <= COMM_FIT_TOL_M
-        ? 'Hub bore Ø ' + fx(d.D_comm_bore * k, DP.mm) + ' mm: the commutator is not larger than its hub bore, so it has no bars (at least ' + fx(wallMin * k, DP.mm) + ' mm deep wanted, course choice, value awaiting a ruling)'
-        : 'Hub bore Ø ' + fx(d.D_comm_bore * k, DP.mm) + ' mm; bars ' + fx(wall * k, wall * k < THIN_WALL_MM ? DP_SHOWN.mmHundredth : DP.mm) + ' mm deep above it (at least ' + fx(wallMin * k, DP.mm) + ' mm, course choice, value awaiting a ruling)' +
+        ? 'Hub bore Ø ' + fx(d.D_comm_bore * k, DP.mm) + ' mm: the commutator is not larger than its hub bore, so it has no bars (at least ' + fx(wallMin * k, DP.mm) + ' mm deep wanted, a course choice)'
+        : 'Hub bore Ø ' + fx(d.D_comm_bore * k, DP.mm) + ' mm; bars ' + fx(wall * k, wall * k < THIN_WALL_MM ? DP_SHOWN.mmHundredth : DP.mm) + ' mm deep above it (at least ' + fx(wallMin * k, DP.mm) + ' mm, a course choice)' +
           (wallPx < MachineViews.MIN_DRAWN_PX ? ': thinner than ' + MachineViews.MIN_DRAWN_PX + ' px here, so the bars do not show' : ''),
       wall <= COMM_FIT_TOL_M ? true : commWallShallow(d) ? 'warn' : false],     // never a negative depth (PPR-DSM-034)
       ['Fits under the coil ends if Ø ≤ D − 2d_{s} = ' + fx(bottom * k, 0) + ' mm' + (d.D_comm > bottom + COMM_FIT_TOL_M ? ': it does not' : ''), d.D_comm > bottom + COMM_FIT_TOL_M],
@@ -1260,7 +1260,7 @@ function lockStep(r) {
   const warns = own.filter(c => c.status === 'warn');
   const st = worstStatus(own);
   const msg = st === 'fail' ? redMessage(fails)
-    : st === 'warn' ? 'Amber: you may lock; ' + warns.length + ' value' + (warns.length > 1 ? 's are' : ' is') + ' outside the usual range (amber on the gauges); ' + amberCostWords() + '.'
+    : st === 'warn' ? 'Amber: you may lock; ' + amberKindWords(warns) + ' (amber on the gauges); ' + amberCostWords() + '.'
       : 'Green: every check of this and the earlier decisions passes.';
   const shown = decisionChecks(r, state.current);
   return el('div', { class: 'step' }, el('h3', null, '3 · Check, then lock or revise'),
@@ -1378,6 +1378,20 @@ const REFERENCE_AMBER_OTHER = 'outside the usual range; the design reference giv
 /** True for a model-validity flag: amber because the state is outside the tool's model, not outside usual practice (PPR-DSM-038). */
 function isModelFlag(c) { return /^model validity/.test(c.source); }
 
+/** Which kind of amber a check is (PPR-DSM-042): 'model' (outside the tool's model), 'course' (under a course minimum) or 'usual' (outside a usual range). */
+function amberKind(c) { return isModelFlag(c) ? 'model' : /^course choice/.test(c.source) ? 'course' : 'usual'; }
+
+/** Amber checks counted by kind, in words: "2 values are outside the usual range; 1 is a model-validity flag (…)" (PPR-DSM-042). */
+function amberKindWords(warns) {
+  const n = k => warns.filter(c => amberKind(c) === k).length;
+  const verb = k => n(k) > 1 ? ' are' : ' is';
+  const parts = [];
+  if (n('usual')) parts.push(n('usual') + ' value' + (n('usual') > 1 ? 's' : '') + verb('usual') + ' outside the usual range');
+  if (n('course')) parts.push(n('course') + verb('course') + ' under a course minimum (a course choice, not from a source)');
+  if (n('model')) parts.push(n('model') + verb('model') + ' a model-validity flag (outside the tool\u2019s model, so speed and flux are rough)');
+  return parts.join('; ');
+}
+
 /** Words for what an amber check costs in the trial score (Doug, 21 Dec 2026; value a course choice). */
 function amberCostWords() { return 'each amber check takes ' + AMBER_CHECK_POINTS + ' points off the trial score (a course choice, confirmed 22 Dec 2026)'; }
 
@@ -1409,7 +1423,7 @@ function renderChecks() {
   const rows = r.chk.checks.slice().sort((a, b) => order[a.status] - order[b.status] || a.decision - b.decision);
   const counts = ['fail', 'warn', 'ok'].map(s => rows.filter(c => c.status === s).length);
   fill(document.getElementById('checks'), el('h2', null, 'Limit checks'),
-    el('p', { class: 'note' }, counts[0] + ' block (red), ' + counts[1] + ' outside the usual range (amber), ' + counts[2] + ' OK (green). Red means it cannot be built or does not run, and every red check is a gate in the score; amber is allowed with the reason shown, and ' + amberCostWords() + '.'),
+    el('p', { class: 'note' }, counts[0] + ' block (red), ' + counts[1] + ' amber' + (counts[1] ? ' (' + amberKindWords(rows.filter(c => c.status === 'warn')) + ')' : '') + ', ' + counts[2] + ' OK (green). Red means it cannot be built or does not run, and every red check is a gate in the score; amber is allowed with the reason shown, and ' + amberCostWords() + '.'),
     referenceNote(),
     el('table', null, headRow(['Status', 'Check', 'Value', 'Limit', 'Decision', 'Kind']),
       el('tbody', null, rows.map(c => el('tr', { class: c.status },
@@ -1553,7 +1567,7 @@ const FIT_NAMES = Object.freeze({        // short words for the fit verdict, by 
 });
 const FIT_MEASURED = Object.freeze({     // the way each fit margin is measured (PPR-DSM-039)
   coilFit: 'on the radius', coilNeighbour: 'to the line midway between poles, so half the gap', coilAxial: 'along the axis, both ends together',
-  bearingSpanFit: 'along the axis', brushOnComm: 'along the axis, both ends together', commUnderCoils: 'on the radius',
+  bearingSpanFit: 'along the axis, both ends together', brushOnComm: 'along the axis, both ends together', commUnderCoils: 'on the radius',
   shaftBore: 'on the diameter', bearingShoulder: 'on the diameter', coreDepth: 'on the radius'
 });
 const FIT_CLOSE_PARTS = Object.freeze({   // the parts between which each fit margin lies
@@ -1584,7 +1598,7 @@ function fitSplit(r) {
 }
 
 /** Words for an amber part check beside the fit (the commutator bars too shallow): depth, the least depth and its decision. */
-function fitAmberText(c, d) { return 'commutator bars only ' + c.value + ' deep, under the ' + mmIn(commWallMin(d), 1) + ' the course asks for (a course choice awaiting a value; decision ' + c.decision + ')'; }
+function fitAmberText(c) { return 'commutator bars only ' + c.value + ' deep, under the ' + mmIn(commWallMin(), 1) + ' the course asks for (a course choice; decision ' + c.decision + ')'; }
 
 /** One-line fit verdict at the top of the drawings (replaces the fit band; the section and every check are in Machine views › Fit and size). */
 function renderFitLine() {
@@ -1592,7 +1606,7 @@ function renderFitLine() {
   const who = trialChanged() ? 'your change' : 'your locked design';
   const st = f.fail.length ? 'fail' : f.amber.length ? 'warn' : 'ok';        // close is information: green; an amber part check makes it amber (VIS-DSM-041)
   const close = f.near.length ? ' Close to a limit: ' + f.near.map(x => fitCloseName(x.c.id) + ' ' + mmIn(x.gap, 1)).join('; ') + '.' : '';
-  const amber = f.amber.length ? ' Amber: ' + f.amber.map(c => fitAmberText(c, r.d)).join('; ') + '.' : '';
+  const amber = f.amber.length ? ' Amber: ' + f.amber.map(fitAmberText).join('; ') + '.' : '';
   const msg = f.fail.length ? 'Does not fit: ' + f.fail.map(c => FIT_NAMES[c.id] + ' (decision ' + c.decision + ')').join('; ') + '.'
     : amber ? 'Fits.' + amber + (close ? ' Passing, but' + close.replace(' Close', ' close') : '')   // the reason for the colour first, then the close list (VIS-DSM-045)
     : close ? 'Fits.' + close
@@ -1614,7 +1628,7 @@ function fitChecksBlock(r) {
         ? el('li', null, light(c.status), ' ', mt(c.label + ': ' + mmIn(gap[c.id], 1) + ' to its limit, measured ' + FIT_MEASURED[c.id])) : line(c)), f.parts.map(line),   // PPR-DSM-039
         el('li', null, mt('Core L = ' + mmIn(r.d.L, 0) + ', frame ' + mmIn(r.d.L_fr, 0) + ', bearing span ' + mmIn(r.d.bearingSpan, 0) + ', shaft ' + mmIn(r.d.L_shaft, 0) + '.')),
         el('li', null, 'Frame size (provisional, not judged): ' + (fr.frame ? fr.frame.name : 'none of the listed frames') + '.')),
-      el('p', { class: 'note' }, 'Close means less than ' + mmIn(FIT_NEAR_M, 0) + ' to the limit (a placeholder). Each margin says which way it is measured: on the radius, on the diameter or along the axis. The commutator\u2019s bar depth is the size of one part, not a gap between parts: its own check (decision 10) wants at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k, a course choice whose value awaits a ruling.')));
+      el('p', { class: 'note' }, 'Close means less than ' + mmIn(FIT_NEAR_M, 0) + ' to the limit (a placeholder). Each margin says which way it is measured: on the radius, on the diameter or along the axis. The commutator\u2019s bar depth is the size of one part, not a gap between parts: its own check (decision 10) wants at least ' + mmIn(LIMITS.commWallMin_m, 0) + ', a course choice, the same at every rating.')));
 }
 
 /** Machine views tab: the design on screen and, while the trial differs from it, the locked design for before-and-after. */
@@ -2736,7 +2750,7 @@ const WHAT_CHANGES = {
   [DEC.ARM_WIRE]: ['Thinner wire raises R_A: more copper loss, lower efficiency and a hotter armature.', 'Thicker wire needs more of the slot: bare copper may fill at most ' + fx(LIMITS.slotFillMax, DP.ratio) + ' of it (starting value; a red check and a gate).'],
   [DEC.BRUSHES]: ['A thicker brush lengthens the commutation time, so e_r falls; it also covers more bars. Without interpoles, keep e_r at or below about ' + fx(LIMITS.e_r_max, 1) + ' V, light sparking (starting value).',
     'A larger commutator widens the bars but runs faster under the brushes: the commutation time t_{brush}/v_{comm} shortens, so e_r rises, and brush friction rises.',
-    'Its diameter is bounded both ways. Above: it must fit under the coil ends, D_{comm} ≤ D − 2d_{s} (a red check and a gate). Below: it must be larger than its hub bore (red), and its bars should stand at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k above the bore (amber below; the course\u2019s choice, its value awaiting a ruling). A longer commutator pushes the bearings apart (decision 13).',
+    'Its diameter is bounded both ways. Above: it must fit under the coil ends, D_{comm} ≤ D − 2d_{s} (a red check and a gate). Below: it must be larger than its hub bore (red), and its bars should stand at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' above the bore at every rating (amber below; the course\u2019s choice, not from a source). A longer commutator pushes the bearings apart (decision 13).',
     'Overview level: the brush grade stays at the reference; brush current density and commutator speed are shown, not graded, until brush-grade data are given.'],
   [DEC.FIELD]: ['Wire gauge sets the field ampere-turns; the number of turns hardly changes them.', 'More turns lower the field current and the field loss, but make the coil deeper.', 'A weaker field lets armature reaction take a larger share of the flux, and the speed can rise with load (see Lessons).'],
   [DEC.FRAME]: ['The frame is part of the magnetic circuit.', 'A thinner frame saves weight but saturates: the flux falls and the speed rises.',
@@ -2904,6 +2918,7 @@ function viewHomework() {
   const gate = homeworkGate();
   const title = el('h3', null, 'First homework: a ' + state.committed.hp + ' hp, ' + fx(REFERENCE_DESIGN.V_T, 0) + ' V shunt motor of your own (Guided)');
   if (!gate.open) {
+    // One step of the homework path: a tick when done, the step's name, and what to do now.
     const stepLi = (done, text, now) => el('li', { class: done ? 'done' : '' }, el('span', { class: 'tick', 'aria-hidden': 'true' }, done ? '✓' : '○'),
       el('div', null, el('strong', null, text + (done ? ' — done' : '')), el('p', { class: 'note' }, now)));
     return el('div', { class: 'homework' }, title,
@@ -3007,7 +3022,7 @@ function renderDataPage() {
       ['Axial layout for the bearing fit', 'end-winding overhang ' + mmIn(LAYOUT_ASSUMED.endWindingOverhang_m, 0) + ', gap to the commutator ' + mmIn(LAYOUT_ASSUMED.commGap_m, 0) + ', bearing width ' + mmIn(LAYOUT_ASSUMED.bearingWidth_m, 0) + ', bearing shoulder ' + mmIn(LAYOUT_ASSUMED.journalShoulder_m, 0), 'assumed (not in the data); used by the decision 13 fit gates'],
       ['Score weights and end points', 'as in the brief; reference motor ' + refScoreText(), 'proposals; shown as a trial score'],
       ['Amber checks in the score', AMBER_CHECK_POINTS + ' points off the trial score for each amber check', 'course choice: Doug, 21 Dec 2026 (“amber should not score as well as green”); 2 points confirmed 22 Dec 2026'],
-      ['Commutator bar depth above the hub bore', 'at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k = ' + mmIn(LIMITS.commWallMin_m * k, 1) + ' at this rating; amber below, red at or below the bore', 'course choice, not from a source; value awaiting a ruling (amber ruled 21 Dec 2026)'],
+      ['Commutator bar depth above the hub bore', 'at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' at every rating (not scaled by k); amber below, red at or below the bore', 'course choice, not from a source: amber ruled 21 Dec 2026; one fixed value, 22 Dec 2026'],
       ['Fit: close to a limit', 'a fit check with less than ' + mmIn(FIT_NEAR_M, 0) + ' to its limit is listed as close', 'placeholder'],
       ['Relative material prices per kg', 'laminations and poles ' + MATERIAL_PRICE.laminations + ', frame and shaft ' + MATERIAL_PRICE.frame + ', copper ' + MATERIAL_PRICE.copper, 'placeholders (not market data)'],
       ['Overspeed test', fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % of the rated-load speed for 1 minute', 'starting value'],

@@ -221,7 +221,8 @@ const AX_W = 900, AX_H = 700;             // longitudinal section canvas, CSS px
 const AX_LEFT = 40, AX_LABEL_X = 690;      // drawing's left margin and the label column, px
 const AX_CY = 300;                         // shaft axis height on the canvas, px
 const AX_LABEL_STEP_MAX = 30;              // largest spacing of the leader labels, px
-const LEADER_SWAP_PASSES = 50;           // most passes of the leader-uncrossing loop (each swap shortens the leaders; it ends long before this)
+const LABEL_CROSS_WEIGHT = 10;             // a crossing counts as this many near-dot passes when label rows are ordered: a crossing is worse
+const AX_DOT_CLEAR_PX = 6;                 // a leader passes no nearer than this to another part's anchor dot, px (VIS-DSM-048)
 const AX_DIM_ROW = 28;                     // spacing of stacked dimension rows, px
 const LENGTH_ROWS = 5;                     // length dimension rows under the fit drawing (core, frame, commutator, bearing span, shaft)
 const HATCH_PX = 7;                        // section-hatching pitch, px
@@ -237,9 +238,14 @@ const AXIAL_DRAW = Object.freeze({
   riserFrom_frac: 0.3,                     // riser leaves the end winding 0.3 slot depth above the slot bottom
   riserIn_m: 0.004, riserDown_m: 0.002,    // riser meets the commutator 4 mm in and 2 mm below its surface, m
   riserLw_px: 2,                           // riser line width, px
-  labelTop_px: 30, labelBelowAxis_px: 40,  // leader labels from 30 px down to 40 px below the axis, px
+  labelTop_px: 24, labelAboveAxis_px: 8,   // leader labels from 24 px down to 8 px above the axis, px: no row below the shaft, where
+                                           // every leader would cross the length extension lines (DSM-029)
   frameAt_frac: 0.4, poleAt_frac: 0.2, coilUp_frac: 0.6, coreAt_frac: 0.3, slotAt_frac: 0.6, // leader-end positions, fractions of the part
-  ewUp_frac: 0.3, commAt_frac: 0.3, hubIn_m: 0.004, hubUp_frac: 0.8, brushUp_frac: 0.7, gapAt_frac: 0.7,
+  coreAlt_frac: [0.6, -0.3, -0.6],         // other core leader ends, × L/2 from the core centre
+  ewAlt_frac: [[0.5, 0.4], [0.25, 0.75], [0.75, 0.75]], // other end-winding leader ends: [× overhang from the core end, × slot depth below the surface]
+  brushAlt_frac: [0.4, 0.9],               // other brush leader ends, × brush height above the commutator
+  commAlt_frac: [0.2, 0.5],                // other commutator-bar leader ends, × commutator length from its inner end
+  ewUp_frac: 0.75, commAt_frac: 0.3, hubIn_m: 0.004, hubUp_frac: 0.8, brushUp_frac: 0.7, gapAt_frac: 0.7,
   doX_px: 18,                              // frame-diameter dimension line from the left margin, px
   extGap_px: 6,                            // extension lines stop this far short of the dimension line, px
   dIn_m: 0.02,                             // armature dimension 20 mm before the end winding, m
@@ -894,22 +900,58 @@ function segmentsCross(p1, p2, q1, q2) {
   return o(p1, p2, q1) * o(p1, p2, q2) < 0 && o(q1, q2, p1) * o(q1, q2, p2) < 0;
 }
 
-/** Label rows top to bottom: start in anchor height order, then swap pairs or move one row while that removes leader crossings. */
-function orderLabels(items) {
-  const colX = ISO_W - ISO_LABEL.colW_px - ISO_LABEL.gap_px, end = i => [colX, ISO_LABEL.top_px + i * ISO_LABEL.step_px];
+/** Distance in px from point q to segment a–b. */
+function pointSegDist(q, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], len2 = dx * dx + dy * dy;
+  const t = len2 ? Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / len2)) : 0;
+  return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy);
+}
+
+/** Label rows top to bottom for both leader drawings (the isometric and the fit drawing): start in anchor height order, then
+ *  swap pairs or move one row while that lowers the faults. Each leader runs from item.at to end(i), its row i. Faults: two
+ *  leaders crossing or a leader crossing one of avoid.segs (dimension and extension lines), each LABEL_CROSS_WEIGHT; a leader
+ *  passing within avoid.dotR_px of another part's anchor dot, 1. An item may offer item.alts, other points on its own part:
+ *  the search also tries moving its anchor to one. Every kept change lowers the total, so the loop ends. */
+function orderLabels(items, end, avoid) {
+  const segs = (avoid && avoid.segs) || [], dotR = (avoid && avoid.dotR_px) || 0;
   items.sort((p, q) => p.at[1] - q.at[1]);
-  /** Number of leader pairs that cross in the current order. */
-  const crossings = () => { let c = 0; for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) if (segmentsCross(items[i].at, end(i), items[j].at, end(j))) c++; return c; };
-  let best = crossings(), improved = best > 0;
-  /** Keep a rearrangement when it has fewer crossings, else undo it; true when kept. */
-  const tryMove = (apply, undo) => { apply(); const c = crossings(); if (c < best) { best = c; return true; } undo(); return false; };
-  while (improved) {
-    improved = false;
-    for (let i = 0; i < items.length && best > 0; i++) for (let j = 0; j < items.length && best > 0; j++) {
-      if (i === j) continue;
-      const swap = () => { [items[i], items[j]] = [items[j], items[i]]; };
-      const move = () => items.splice(j, 0, items.splice(i, 1)[0]), back = () => items.splice(i, 0, items.splice(j, 1)[0]);
-      if (tryMove(swap, swap) || tryMove(move, back)) improved = true;
+  /** Faults of the current order. */
+  const faults = () => {
+    let c = 0;
+    for (let i = 0; i < items.length; i++) {
+      const a = items[i].at, b = end(i);
+      for (let j = i + 1; j < items.length; j++) if (segmentsCross(a, b, items[j].at, end(j))) c += LABEL_CROSS_WEIGHT;
+      for (const sg of segs) if (segmentsCross(a, b, sg[0], sg[1])) c += LABEL_CROSS_WEIGHT;
+      if (dotR) for (let j = 0; j < items.length; j++) if (j !== i && pointSegDist(items[j].at, a, b) < dotR) c++;
+    }
+    return c;
+  };
+  let best = faults();
+  /** Keep a rearrangement when it has fewer faults, else undo it; true when kept. */
+  const tryMove = (apply, undo) => { apply(); const c = faults(); if (c < best) { best = c; return true; } undo(); return false; };
+  /** Swap pairs or move one row while that lowers the faults. */
+  const arrange = () => {
+    let improved = best > 0;
+    while (improved) {
+      improved = false;
+      for (let i = 0; i < items.length && best > 0; i++) for (let j = 0; j < items.length && best > 0; j++) {
+        if (i === j) continue;
+        const swap = () => { [items[i], items[j]] = [items[j], items[i]]; };
+        const move = () => items.splice(j, 0, items.splice(i, 1)[0]), back = () => items.splice(i, 0, items.splice(j, 1)[0]);
+        if (tryMove(swap, swap) || tryMove(move, back)) improved = true;
+      }
+    }
+  };
+  arrange();
+  // then each other anchor point: move it there, rearrange the rows, and keep it only when the faults fall
+  let moved = best > 0;
+  while (moved) {
+    moved = false;
+    for (const it of items.slice()) for (const alt of it.alts || []) {
+      if (best === 0) break;
+      const was = it.at, rows = items.slice(), before = best;
+      it.at = alt; best = faults(); arrange();
+      if (best < before) moved = true; else { it.at = was; items.splice(0, items.length, ...rows); best = before; }
     }
   }
   return items;
@@ -947,7 +989,8 @@ function isoLeaders(D, scene, theta) {
     const c = best(cands);
     if (c) items.push({ name: part, at: [c.x, c.y] });
   }
-  return orderLabels(items);
+  const colX = ISO_W - ISO_LABEL.colW_px - ISO_LABEL.gap_px;            // px, where each leader meets its label row
+  return orderLabels(items, i => [colX, ISO_LABEL.top_px + i * ISO_LABEL.step_px]);
 }
 
 /** The isometric scene for a design, view and cutaway: camera, part moves, stationary faces projected and sorted, and the leaders. Built once per change, not per frame. */
@@ -1034,20 +1077,6 @@ function scaleBar(ctx, x, y, s, words) {
   text(ctx, len, x1 + K.gap_px, y, FONT_PX, 'left', C.ink);
 }
 
-/** Label order with no two leaders crossing: each leader runs from its anchor to (lx, rowY(i)); a crossing pair swaps rows.
- *  Each swap shortens the total leader length, so the loop ends; LEADER_SWAP_PASSES bounds it in any case. */
-function uncrossLeaders(order, anchors, lx, rowY) {
-  const o = order.slice();
-  for (let pass = 0; pass < LEADER_SWAP_PASSES; pass++) {
-    let swapped = false;
-    for (let i = 0; i < o.length; i++) for (let j = i + 1; j < o.length; j++) {
-      if (segmentsCross(anchors[o[i]], [lx, rowY(i)], anchors[o[j]], [lx, rowY(j)])) { [o[i], o[j]] = [o[j], o[i]]; swapped = true; }
-    }
-    if (!swapped) break;
-  }
-  return o;
-}
-
 /** Longitudinal section through the shaft axis and the axes of two opposite poles, to scale, from the design's own sizes. */
 function drawAxial(ctx, D) {
   const { d, gm, fc } = D, A = AXIAL_DRAW, lay = layoutOf(d);
@@ -1100,7 +1129,7 @@ function drawAxial(ctx, D) {
   // centre line
   ctx.save(); ctx.setLineDash(A.centreDash_px); ctx.strokeStyle = C.muted; ctx.lineWidth = A.thinLw_px; ctx.beginPath();
   ctx.moveTo(X(-d.L_shaft / 2) - A.centreOver_px, CY); ctx.lineTo(X(d.L_shaft / 2) + A.centreOver_px, CY); ctx.stroke(); ctx.restore();
-  const anchors = {
+  const anchors = {                                                 // leader end on each part: the usual point first, then others on the same part
     'Shaft': [X(bx + A.shaftLabel_m), Y(Rb / 2)],
     'Frame': [X(-Lf2 * A.frameAt_frac), Y(Ro - d.t_y / 2)], 'Pole and shoe': [X(-L2 * A.poleAt_frac), Y(r2 + (Rfi - r2) / 2)], 'Field coil': [X(L2 + df / 2), Y(r2 + hf * A.coilUp_frac)],
     'Armature core (laminated)': [X(L2 * A.coreAt_frac), Y(Rcb + (Rs - Rcb) / 2)], 'Armature winding in a slot': [X(L2 * A.slotAt_frac), Y(Rs + d.d_s / 2)],
@@ -1108,12 +1137,27 @@ function drawAxial(ctx, D) {
     'Commutator hub (schematic)': [X(cx1 - A.hubIn_m), Y(Rsh + (Rcbore - Rsh) * A.hubUp_frac)], 'Brush (drawn dashed)': [X((cx0 + cx1) / 2), Y(Rc + (brushTop - Rc) * A.brushUp_frac)],
     'Bearing (schematic)': [X(bx), Y(Rb + (RbO - Rb) / 2)], 'Air gap': [X(L2 * A.gapAt_frac), Y(Ra + d.g / 2)]
   };
-  // leader labels: sorted top to bottom, then any two leaders that still cross swap their label rows (VIS-DSM-044)
-  const step = Math.min(AX_LABEL_STEP_MAX, (CY + A.labelBelowAxis_px - A.labelTop_px) / (Object.keys(anchors).length - 1));
-  const names = uncrossLeaders(Object.keys(anchors).sort((p, q) => anchors[p][1] - anchors[q][1]), anchors, AX_LABEL_X - A.extGap_px, i => A.labelTop_px + i * step);
-  names.forEach((n, i) => {
-    const [ax, ay] = anchors[n], ly = A.labelTop_px + i * step;
-    ctx.strokeStyle = C.leader; ctx.lineWidth = ISO_LABEL.lw_px; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(AX_LABEL_X - A.extGap_px, ly); ctx.stroke();
+  // length dimension rows (stacked under the drawing; each label above its own dimension line), laid out before the leaders
+  const rows = [['core L = ' + mmLabel(d.L), -L2, L2], ['frame ' + mmLabel(d.L_fr), -Lf2, Lf2], ['commutator ' + mmLabel(d.L_comm) + ', Ø ' + mmLabel(d.D_comm), cx0, cx1],
+    ['bearing span ' + mmLabel(d.bearingSpan), -bx, bx], ['shaft ' + mmLabel(d.L_shaft), -d.L_shaft / 2, d.L_shaft / 2]].map(([lab, a, b], i) => {
+    const yy = Y(-rTop) + A.rowTop_px + i * AX_DIM_ROW, y0 = Y(-Rsh) + A.extFromAxis_px, y1 = yy + A.extPast_px;   // px
+    return { lab, xa: X(a), xb: X(b), yy, ext: [[[X(a), y0], [X(a), y1]], [[X(b), y0], [X(b), y1]]] };
+  });
+  const dimSegs = rows.flatMap(r => r.ext.concat([[[r.xa, r.yy], [r.xb, r.yy]]]));   // the lines a leader must not cross (DSM-029)
+  // leader labels: top to bottom, rearranged so no leader crosses another leader, a dimension or extension line, or passes
+  // over another part's anchor dot (VIS-DSM-044, DSM-029, VIS-DSM-048)
+  const step = Math.min(AX_LABEL_STEP_MAX, (CY - A.labelAboveAxis_px - A.labelTop_px) / (Object.keys(anchors).length - 1));
+  const lx = AX_LABEL_X - A.extGap_px, rowY = i => A.labelTop_px + i * step;
+  const alts = {                                                    // other points on the same part, tried when the usual one is crowded (VIS-DSM-048)
+    'Armature core (laminated)': A.coreAlt_frac.map(f => [X(L2 * f), Y(Rcb + (Rs - Rcb) / 2)]),
+    'End winding (schematic)': A.ewAlt_frac.map(([fx_, fy]) => [X(L2 + ow * fx_), Y(Ra - d.d_s * fy)]),
+    'Brush (drawn dashed)': A.brushAlt_frac.map(f => [X((cx0 + cx1) / 2), Y(Rc + (brushTop - Rc) * f)]),
+    'Commutator bars': A.commAlt_frac.map(f => [X(cx0 + d.L_comm * f), Y(Rcbore + (Rc - Rcbore) / 2)])
+  };
+  const order = orderLabels(Object.keys(anchors).map(n => ({ name: n, at: anchors[n], alts: alts[n] })), i => [lx, rowY(i)], { segs: dimSegs, dotR_px: AX_DOT_CLEAR_PX });
+  order.forEach(({ name: n, at }, i) => {
+    const [ax, ay] = at, ly = rowY(i);
+    ctx.strokeStyle = C.leader; ctx.lineWidth = ISO_LABEL.lw_px; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(lx, ly); ctx.stroke();
     ctx.beginPath(); ctx.arc(ax, ay, ISO_LABEL.dot_px, 0, TWO_PI); ctx.fillStyle = C.ink; ctx.fill();
     const bars = n === 'Commutator bars', wall = commWall(d);                          // m, radial bar depth above the hub bore
     const thinBars = bars && wall * s < MIN_DRAWN_PX;                                   // VIS-DSM-039: the bar ring is below drawing resolution
@@ -1133,14 +1177,11 @@ function drawAxial(ctx, D) {
   extLine(ctx, X(-L2 - ow), Y(Ra), xD - A.extGap_px, Y(Ra)); extLine(ctx, X(-L2 - ow), Y(-Ra), xD - A.extGap_px, Y(-Ra));
   dimLine(ctx, xD, Y(Ra), xD, Y(-Ra));
   notes.push([['armature Ø D', mmLabel(d.D)], Math.min(xD, X(-L2 - df)) - A.extGap_px, Y(Ra) - A.dText_px, 'right']);
-  // lengths (stacked rows under the drawing; each label above its own dimension line)
-  const rows = [['core L = ' + mmLabel(d.L), -L2, L2], ['frame ' + mmLabel(d.L_fr), -Lf2, Lf2], ['commutator ' + mmLabel(d.L_comm) + ', Ø ' + mmLabel(d.D_comm), cx0, cx1],
-    ['bearing span ' + mmLabel(d.bearingSpan), -bx, bx], ['shaft ' + mmLabel(d.L_shaft), -d.L_shaft / 2, d.L_shaft / 2]];
-  rows.forEach(([lab, a, b], i) => {
-    const yy = Y(-rTop) + A.rowTop_px + i * AX_DIM_ROW;
-    extLine(ctx, X(a), Y(-Rsh) + A.extFromAxis_px, X(a), yy + A.extPast_px); extLine(ctx, X(b), Y(-Rsh) + A.extFromAxis_px, X(b), yy + A.extPast_px);
-    dimLine(ctx, X(a), yy, X(b), yy);
-    notes.push([[lab], (X(a) + X(b)) / 2, yy - A.rowLabelUp_px, 'center']);
+  // lengths: the rows laid out above
+  rows.forEach(r => {
+    r.ext.forEach(([[x0, y0], [x1, y1]]) => extLine(ctx, x0, y0, x1, y1));
+    dimLine(ctx, r.xa, r.yy, r.xb, r.yy);
+    notes.push([[r.lab], (r.xa + r.xb) / 2, r.yy - A.rowLabelUp_px, 'center']);
   });
   notes.forEach(([lines, x, y, align]) => dimText(ctx, lines, x, y, align));
   scaleBar(ctx, AX_LABEL_X, H - A.scaleBarUp_px, s, 'To scale, both axes:');
