@@ -1,0 +1,60 @@
+{
+ "slides": [
+  [
+   "In 1845 Gustav Kirchhoff stated his current law. The current into a node equals the sum of the currents leaving it. Branches side by side split the current, and the branch currents add.",
+   "In 1883 William Thomson, Lord Kelvin, named the unit of conductance the mho: ohm spelled backwards. Its symbol is an upside-down omega. One mho is one over one ohm.",
+   "In 1887 Oliver Heaviside named admittance, the inverse of impedance. It measures how readily a branch lets current through, and it is measured in mhos.",
+   "This lecture finds what parallel elements share, how to replace parallel branches with one element, and why admittances add in parallel."
+  ],
+  [
+   "Elements are in parallel when they connect to the same two nodes. Here the whole top wire is node a, and the whole bottom wire is node b. Every resistor connects to both.",
+   "Apply KVL around the loop through R1 and R2. v1 minus v2 equals zero, so v1 equals v2.",
+   "Apply KVL around the next loops the same way. v2 equals v3, and v3 equals v4. So v1, v2, v3 and v4 are all one voltage, v. Parallel elements have the same voltage.",
+   "Mark each branch current by the passive sign convention, entering each element at its plus sign.",
+   "Now apply KCL at node a. The current in, i, minus the four branch currents, equals zero.",
+   "So i equals i1 plus i2 plus i3 plus i4. The total current into parallel elements is the sum of their currents. Currents in parallel sum."
+  ],
+  [
+   "Four resistors, 2, 3, 4 and 6 ohms, are in parallel across a 12 volt source. From slide 1, the same 12 volts is across every one.",
+   "By Ohm's law, each current is v over R, or v times the conductance, G equals one over R. 12 over 2, 12 over 3, 12 over 4 and 12 over 6 give 6, 4, 3 and 2 amperes.",
+   "KCL at node a adds them. The source supplies 6 plus 4 plus 3 plus 2: 15 amperes.",
+   "Write it in general. i equals v times the sum G1 plus G2 plus G3 plus G4, which is v times G equivalent. Conductances in parallel add. Here G equivalent is one half, plus one third, plus one quarter, plus one sixth: 1.25 mhos.",
+   "R equivalent is one over G equivalent: 0.8 ohms. That is smaller than the smallest resistor, and one 0.8 ohm resistor draws the same 15 amperes.",
+   "For just two resistors in parallel, R equivalent is the product over the sum. 3 ohms and 6 ohms give 18 over 9: 2 ohms."
+  ],
+  [
+   "Inductors in parallel have the same voltage, so each current changes at its own rate, v over L. 6 volts across 6 millihenries gives 1000 amperes per second. Across 3 millihenries it gives 2000.",
+   "The total current rises at 3000 amperes per second, which equals 6 volts over L equivalent. So one over L equivalent is one over L1 plus one over L2. Here L equivalent is 2 millihenries.",
+   "Capacitors in parallel also have the same voltage. Every plate on top connects to one node and every plate below to the other: 12 volts across each.",
+   "Each charge is C times v. The 2 microfarad capacitor holds 24 microcoulombs and the 4 microfarad one holds 48. The larger capacitor holds the larger charge.",
+   "Charges in parallel sum. q equals q1 plus q2: 24 plus 48 is 72 microcoulombs, at 12 volts. q equals C1 plus C2, times v, so C equivalent is C1 plus C2: 6 microfarads. Capacitances in parallel add.",
+   "That is larger than either capacitor. In parallel, conductances and capacitances add, and for inductance the reciprocals add. The next slide puts all three into one rule, with admittance."
+  ],
+  [
+   "In AC steady state, each element has an admittance, the inverse of its impedance: Y equals G plus j B. Here three admittances are in parallel between a and b: 0.4 plus j 0.3, minus j 0.5, and 0.2 plus j 1.0 mhos.",
+   "KVL holds for phasors. Every element connects to nodes a and b, so one phasor voltage, V, is across all three.",
+   "Ohm's law in phasor form gives each current. I sub k equals Y sub k, times V.",
+   "KCL holds for phasors too. I equals I1 plus I2 plus I3, which is V times the sum Y1 plus Y2 plus Y3. So the branches act as one admittance: Y equivalent is the sum of the admittances.",
+   "On the complex plane the admittances add tip to tail, like vectors. Y1, then Y2, then Y3 end at Y equivalent: 0.6 plus j 0.8 mhos.",
+   "Add the parts. The conductances add to 0.6 mhos. The susceptances add with their signs, capacitive plus and inductive minus: 0.3 minus 0.5 plus 1.0 is 0.8 mhos. So Y equivalent is 1 mho at 53.13 degrees. The magnitudes, 0.5, 0.5 and 1.02, do not add.",
+   "In impedances, Z equivalent is one over Y equivalent, so one over Z equivalent is one over Z1, plus one over Z2, plus one over Z3. Impedances in parallel do not add; their reciprocals do. Here Z equivalent is 1 ohm at minus 53.13 degrees.",
+   "For just two impedances in parallel, Z equivalent is the product over the sum: Z1 times Z2, over Z1 plus Z2. A 4 ohm resistor and j 4 ohms give j 16 over 4 plus j 4, which is 2 plus j 2 ohms. It is the same form as for two resistors."
+  ],
+  [
+   "Current sources in parallel add, by KCL at node a. 2 amperes and 3 amperes, both pointing up, send 5 amperes out at a.",
+   "Turn the 2 ampere source around and its sign flips. 3 minus 2 is 1 ampere. Read each source from its arrow: the sum is algebraic.",
+   "So parallel current sources reduce to one source equal to their algebraic sum. Here, a single 1 ampere source.",
+   "Voltage sources in parallel must all have the same voltage, by KVL around the loop through them. Two 12 volt sources are fine.",
+   "Now set one to 11 volts. KVL around the pair demands that 12 equals 11. Ideal voltage sources with different values cannot be in parallel: the circuit has no solution.",
+   "Real sources each have a small internal resistance. With 0.1 ohms in each, the 1 volt difference drives 5 amperes around the pair, and the terminals settle at 11.5 volts. Current sources in parallel add with their signs, and ideal voltage sources in parallel must match."
+  ],
+  [
+   "A parallel circuit at omega equal to 1000 radians per second: a 5 ohm resistor, a 4 millihenry inductor and a 400 microfarad capacitor, across 10 volts at zero degrees. Their admittances are 0.2, minus j 0.25, and j 0.4 mhos.",
+   "In parallel the admittances add. Y is 0.2, minus j 0.25, plus j 0.4, which is 0.2 plus j 0.15: 0.25 mhos at 36.87 degrees.",
+   "The source current is Y times V: 0.25 at 36.87 degrees, times 10 at zero degrees. 2.5 amperes at 36.87 degrees.",
+   "Each branch current is its own admittance times V. I R is 2 amperes, in phase with the voltage. I L is 2.5 amperes, lagging the voltage by 90 degrees. I C is 4 amperes, leading the voltage by 90 degrees. Drawn tip to tail, they end at the source current.",
+   "KCL: the three phasors sum to 2 plus j 1.5, which is 2.5 amperes at 36.87 degrees. Yet the peak values, 2, 2.5 and 4, add to 8.5 amperes. The capacitor alone carries 4 amperes, more than the source. Phasors add; peaks do not.",
+   "The angle of Y sets the phase. The capacitor's susceptance, 0.4 mhos, outweighs the inductor's, 0.25 mhos, so the circuit is capacitive. The current leads the voltage by 36.87 degrees."
+  ]
+ ]
+}

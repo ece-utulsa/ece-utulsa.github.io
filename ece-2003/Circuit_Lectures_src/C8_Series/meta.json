@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C8_Circuit_Elements_in_Series",
  "week": 3,
- "version": "v2.0.0",
+ "version": "v2.0.1",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -12,6 +12,7 @@
  "voice": "en-GB-RyanNeural",
  "respell": [["phasors","fayzers"],["phasor","fayzer"],["(?-i:from a to b)","from ay to bee"],["(?-i:between a and b)","between ay and bee"],["(?-i:from a)","from ay"],["(?-i:toward a)","toward ay"],["(?-i:to b)","to bee"],["(?-i:V ([RLC]))","V sub \\1"],["(?-i:X ([LC]))","X sub \\1"],["(?-i:([RLCZivV])([1-5]))","\\1 \\2"]],
  "changelog": [
+  "v2.0.1 — link only (Week 3 Parallel briefing of 22 Dec 2026: \"When C8 ships, the chain becomes C7 → C8 → C9\"): the summary's \"Next in Week 3: circuit elements in parallel\" is now a link to C9_Circuit_Elements_in_Parallel_v1.0.0.html. No other change; no clip re-recorded.",
   "v2.0.0 — first build, to match the page \"Circuit Elements in Series: slide mockups\" (92,898 bytes, SHA-256 1aefefad…f6b70b, version 1797948839-560b; approved by Doug for demo release, 22 Dec 2026): an opening (Volta 1800, Ohm 1827, Kirchhoff 1845), four staged slides (series by KCL, the same current, voltages sum by KVL with the loop drawn, R_eq = ΣR_k; inductors and capacitors in series: L_eq = ΣL_k, 1/C_eq = Σ1/C_k with 2 and 4 mH, 6 and 3 µF; impedances in series: Z_eq = ΣZ_k tip to tail on the complex plane, 6 + j8 = 10∠53.13° Ω; sources in series: voltage sources add with signs, current sources must match), a worked series RLC loop at 1000 rad/s (Z = 10∠53.13° Ω, I = 1∠−53.13° A, V_R, V_L, V_C tip to tail, KVL, the current lags by 53.13°), the summary (What we determined) with a checked four-question exit ticket, the series-chain lab (source 0–24 V, four resistors 0–10 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (36), voice en-GB-RyanNeural. Shell v05 and core v2, built as C7 Resistors, Capacitors and Inductors v2.0.1."
  ],
  "model": [

@@ -1,0 +1,79 @@
+{
+ "id": "C9",
+ "title": "Circuit Elements in Parallel",
+ "id_in_title": false,
+ "stem": "C9_Circuit_Elements_in_Parallel",
+ "week": 3,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-22",
+ "voice": "en-GB-LibbyNeural",
+ "respell": [
+  [
+   "millimhos",
+   "milli mohs"
+  ],
+  [
+   "mhos",
+   "mohs"
+  ],
+  [
+   "mho",
+   "moh"
+  ],
+  [
+   "phasors",
+   "fayzers"
+  ],
+  [
+   "phasor",
+   "fayzer"
+  ],
+  [
+   "dv by dt",
+   "d v by d t"
+  ],
+  [
+   "di by dt",
+   "d i by d t"
+  ],
+  [
+   "(?-i:Y R)",
+   "Y sub R"
+  ],
+  [
+   "(?-i:Y L)",
+   "Y sub L"
+  ],
+  [
+   "(?-i:Y C)",
+   "Y sub C"
+  ],
+  [
+   "(?-i:I R)",
+   "I sub R"
+  ],
+  [
+   "(?-i:I L)",
+   "I sub L"
+  ],
+  [
+   "(?-i:I C)",
+   "I sub C"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first build, to match the page \"Circuit Elements in Parallel: slide mockups\" (106,444 bytes, SHA-256 699e2800…4044710; Doug 22 Dec 2026 14:25Z \"Parallel approved\"; Week 3 briefing of 22 Dec 2026): an opening (Kirchhoff 1845, Kelvin names the mho 1883, Heaviside names admittance 1887), six staged slides (parallel means the same two nodes: the same voltage by KVL and the currents summing by KCL; resistors in parallel, conductances add, 2, 3, 4 and 6 Ω at 12 V give 15 A, G_eq = 1.25 ℧, R_eq = 0.8 Ω, product over sum; inductors in parallel, 1/L adds, and capacitors in parallel, charges and capacitances add; admittances add tip to tail, 0.6 + j0.8 = 1∠53.13° ℧, impedances by their reciprocals and product over sum; current sources add with signs and ideal voltage sources must match, real ones with 0.1 Ω inside; a worked parallel RLC circuit whose current leads V by 36.87°), the summary with a checked four-question exit ticket, the parallel-branches lab (four resistors, source 0–24 V, R 1–12 Ω, a stacked current bar and the live G_eq line) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (42), voice en-GB-LibbyNeural. Shell v05 and core v2, built as C7 Resistors, Capacitors and Inductors v2.0.1. Admittance, conductance and susceptance in mhos (℧), spoken \"mhos\"; no current divider (a lecture of its own). Departures from the page, by the briefing's rules (voltage blue, current red; labels never on arrows or dashed lines): charge dots and the lab's current bar in the current's red (the page: blue dots; a blue, red, green and orange bar); branch-current labels on slides 1, 2 and 4 moved 8 px clear of their arrowheads, slide 2's \"i = 15 A\" 8 px up, slide 1's v₂ 5 px right (clear of the KVL arc), slide 5's dashed separator shortened to end above the bottom labels; the model text says slide 5 (the page: slide 4) for the real sources. Previous link to C8 Circuit Elements in Series v2.0.1."
+ ],
+ "model": [
+  "Ideal, linear, lumped elements and ideal sources, except slide 5's real voltage sources with 0.1 Ω inside. Passive sign convention (C4): each branch current enters its element at +. Slide 1: four resistors between node a (the top wire) and node b (the bottom wire). Slide 2: 2, 3, 4 and 6 Ω across 12 V: 6, 4, 3 and 2 A, i = 15 A, G_eq = 1.25 ℧, R_eq = 0.8 Ω; 3 Ω ∥ 6 Ω = 2 Ω. Slide 3: a steady 6 V across 6 mH and 3 mH for the moment shown: di/dt = 1000 and 2000 A/s, 3000 A/s in all, L_eq = 2 mH; 2 µF and 4 µF fully charged at 12 V: 24 and 48 µC, 72 µC, C_eq = 6 µF. Slide 4: Y1 = 0.4 + j0.3, Y2 = −j0.5, Y3 = 0.2 + j1.0 ℧: Y_eq = 0.6 + j0.8 = 1∠53.13° ℧, Z_eq = 1∠−53.13° Ω; 4 Ω ∥ j4 Ω = 2 + j2 Ω. Slide 5: 2 A and 3 A current sources give 5 A, or 1 A with one turned round; 12 V and 11 V with 0.1 Ω each: 5 A circulates, terminals at 11.5 V. Worked example: 5 Ω, 4 mH and 400 µF in parallel at ω = 1000 rad/s across 10∠0° V: Y = 0.2 − j0.25 + j0.4 = 0.25∠36.87° ℧, I = 2.5∠36.87° A, I_R = 2∠0°, I_L = 2.5∠−90°, I_C = 4∠90° A.",
+  "Signs: B > 0 capacitive (B_C = ωC), B < 0 inductive (B_L = −1/(ωL)); on the complex planes real is to the right and j is up. Phasors are peak values; angles in degrees, ω in rad/s. Charge dots are schematic, slowed for display and drawn in the current's red: their spacing follows each figure's current setting on the page (slides 1 to 4 draw every branch alike; the lab spaces them by the branch currents). The lab's stacked bar is in the current's red, its four parts parted by gaps. Lab: source 0–24 V in 1 V steps, R 1–12 Ω in 0.5 Ω steps; the stacked bar is 460 px for the source current, each branch's share to scale; a share narrower than 40 px is not labelled on the bar (the live line gives every current)."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C9_Parallel/c9.css"
+ ],
+ "toc": true
+}
