@@ -9,7 +9,7 @@
 Header ("Resistors, Capacitors and Inductors", no "C7"; Model and assumptions, Freeze dots, Dark view) · section links · "Before you start: predict" (a capacitor across a steady 10 V for an hour: what current? answer: none, an open circuit at DC) · every player: ↺ Restart, ◀ Back, ▶ Play / ❚❚ Pause, Next ▶, Stage n of N, Voice on, "Watch:" chips (one per stage, each plays its stage), narration box. Figure parts and side-panel rows appear at their stage; the current row is ringed.
 
 1. **Opening, Where R, L and C came from** (4 stages): the Leyden jar (1745–1746), Ohm (1827), Faraday (1831), Henry (1832), on a time line.
-2. **Slide 1, The resistor: v = Ri, and power only goes in** (6 stages): R₂ = 3 Ω carrying 2 A, 6 V; G = 1/R = 0.333 S; p = i²R = 12 W ≥ 0; with AC, V and I turn together (in phase); p = 12 cos² ωt = 6 + 6 cos 2ωt, average 6 W (power in green throughout); Z_R = R∠0°.
+2. **Slide 1, The resistor: v = Ri, and power only goes in** (6 stages): R₂ = 3 Ω carrying 2 A, 6 V; G = 1/R = 0.333 ℧; p = i²R = 12 W ≥ 0; with AC, V and I turn together (in phase); p = 12 cos² ωt = 6 + 6 cos 2ωt, average 6 W (power in green throughout); Z_R = R∠0°.
 3. **Slide 2, The capacitor: i = C dv/dt** (6 stages): C = εA/l; q = Cv (1 µF at 10 V holds 10 µC); a 10 V ramp in 1 ms drives i = 10 mA; held, i = 0 (open at DC); w = ½Cv² = 50 µJ, returned on the ramp down (i = −10 mA); v cannot jump. The i graph's jumps are fixed vertical edges at 1, 2 and 3 ms.
 4. **Slide 3, The inductor: v = L di/dt** (6 stages): L = μN²A/l; ψ = Li (10 mH at 2 A links 20 mWb-turns); a 2 A ramp in 1 ms gives v = 20 V; held, v = 0 (short at DC); w = ½Li² = 20 mJ, returned on the ramp down (v = −20 V); i cannot jump. The v graph's jumps likewise.
 5. **Slide 4, R, L and C at one frequency** (6 stages): R in phase; L: I lags V by 90°, Z_L = jωL; C: I leads V by 90°, Z_C = 1/(jωC); X_L = ωL grows and X_C = 1/(ωC) falls with ω; no average power in L or C; Z = V/I for all three.
@@ -32,7 +32,7 @@ Narration: the page's per-stage notes word for word, en-GB-LibbyNeural at −4 %
 ## Key numbers
 | Value in file | Meaning | Recomputed (tests/independent_check.py) |
 |---|---|---|
-| `0.333 S` | slide 1: G = 1/R | 1/3 |
+| `0.333 ℧` | slide 1: G = 1/R | 1/3 |
 | `12 W` | slide 1: p = i²R | 2² × 3 |
 | `10 µC` | slide 2: q = Cv | 1 µF × 10 V |
 | `= 10 mA` | slide 2: i = C dv/dt | 1 µF × 10 V / 1 ms |
@@ -54,4 +54,4 @@ Narration: the page's per-stage notes word for word, en-GB-LibbyNeural at −4 %
 | `data-ans="10"` | exit 4 (Ω) | 1/(1000 × 100 µF) |
 
 ## v2.0.1 (22 Dec 2026)
-wording to the Week 2 order (22 Dec 2026, Doug: "Fix wording and waves"): slide 4 says "The impedance lecture put them together in circuits" (it said "The next lecture puts them together") and its narration says "You have already seen the impedance lecture put R, L and C together into circuits" (clip s5_6 re-recorded). Previous link updated to C6 v2.0.2.
+wording to the Week 2 order (22 Dec 2026, Doug: "Fix wording and waves"): slide 4 says "The impedance lecture put them together in circuits" (it said "The next lecture puts them together") and its narration says "You have already seen the impedance lecture put R, L and C together into circuits" (clip s5_6 re-recorded). Previous link updated to C6 v2.0.2. Units: conductance in mhos, ℧ (22 Dec 2026, Doug: "Switch them to mhos"): G = 1/R = 0.333 ℧ on slide 1 and in the summary, and "siemens" → "mhos" in the narration (clip s2_2 re-recorded; spoken respelling mhos → "mohs").

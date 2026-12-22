@@ -15,16 +15,16 @@
    "Move R and X. Watch theta turn negative as the branch goes from inductive to capacitive, and become zero when X is zero."
   ],
   [
-   "Admittance is the inverse of impedance: Y equals 1 over Z, which is the current phasor over the voltage phasor. Its unit is the siemens. Where impedance says how hard a branch resists current, admittance says how readily it lets current through.",
+   "Admittance is the inverse of impedance: Y equals 1 over Z, which is the current phasor over the voltage phasor. Its unit is the mho. Where impedance says how hard a branch resists current, admittance says how readily it lets current through.",
    "Admittance has two parts too: G, the conductance, and B, the susceptance.",
    "To invert R plus j X, multiply top and bottom by the conjugate. You get R minus j X, over R squared plus X squared.",
-   "For R3 with the coil, 1 over 4 plus j 3 is 4 minus j 3 over 25: 0.16 minus j 0.12 siemens. In polar form, the magnitude is one fifth and the angle flips sign, minus 36.87 degrees.",
-   "Here is the trap. The conductance is R over R squared plus X squared: 160 millisiemens. It is not 1 over R, which would be 250. G equals 1 over R only when X is zero.",
-   "For R2 alone, 3 ohms, the admittance is 333 millisiemens, all conductance. Just as with impedance, the real part, G, absorbs power, and the imaginary part, B, stores energy and gives it back."
+   "For R3 with the coil, 1 over 4 plus j 3 is 4 minus j 3 over 25: 0.16 minus j 0.12 mhos. In polar form, the magnitude is one fifth and the angle flips sign, minus 36.87 degrees.",
+   "Here is the trap. The conductance is R over R squared plus X squared: 160 millimhos. It is not 1 over R, which would be 250. G equals 1 over R only when X is zero.",
+   "For R2 alone, 3 ohms, the admittance is 333 millimhos, all conductance. Just as with impedance, the real part, G, absorbs power, and the imaginary part, B, stores energy and gives it back."
   ],
   [
    "Elements in series carry the same current, so by KVL their voltages add, and so do their impedances. R3 and the coil make 4 plus j 3 ohms.",
-   "Branches in parallel share the same voltage, so by KCL their currents add, and so do their admittances. At node A, R2 gives 0.333 siemens and the R3 branch gives 0.16 minus j 0.12. Together, 0.493 minus j 0.12 siemens.",
+   "Branches in parallel share the same voltage, so by KCL their currents add, and so do their admittances. At node A, R2 gives 0.333 mhos and the R3 branch gives 0.16 minus j 0.12. Together, 0.493 minus j 0.12 mhos.",
    "Invert to get back to impedance: 1.914 plus j 0.466 ohms. For two branches that is the product over the sum, Z1 Z2 over Z1 plus Z2.",
    "R1 is in series with that, so add 2 ohms: 3.914 plus j 0.466, or 3.94 ohms at 6.78 degrees. That is the impedance the source sees.",
    "Check it against the phasors lecture. With node A at 15 volts at zero degrees, I1 is V A times Y A: 7.40 minus j 1.80, which is 7.62 amperes at minus 13.67 degrees. The same current we added at node A.",
@@ -40,8 +40,8 @@
   ],
   [
    "A source of 100 volts at zero degrees feeds two branches in parallel. The first is 12 ohms in series with a coil of j 16 ohms: Z1 is 12 plus j 16, which is 20 ohms at 53.13 degrees. Inductive.",
-   "Its admittance is 12 minus j 16, over 400: 0.03 minus j 0.04 siemens. The conductance is 30 millisiemens. Not 1 over 12, which is 83.3.",
-   "The second branch is a capacitor of minus j 25 ohms. Its admittance is 1 over minus j 25: plus j 0.04 siemens.",
+   "Its admittance is 12 minus j 16, over 400: 0.03 minus j 0.04 mhos. The conductance is 30 millimhos. Not 1 over 12, which is 83.3.",
+   "The second branch is a capacitor of minus j 25 ohms. Its admittance is 1 over minus j 25: plus j 0.04 mhos.",
    "In parallel, the admittances add: 0.03 minus j 0.04, plus j 0.04, is 0.03 plus j 0. The susceptances cancel. The pair looks like a plain 33.3 ohm resistor.",
    "So the source current is 100 times 0.03: 3 amperes at zero degrees, in phase. The coil branch carries 5 amperes at minus 53.13 degrees, and the capacitor carries 4 amperes at plus 90 degrees.",
    "KCL holds for the phasors: 3 minus j 4, plus j 4, is 3. But the peaks do not add: 5 plus 4 is 9, while the source supplies only 3. The capacitor's current supplies the coil's reactive current, back and forth, every cycle."
@@ -49,10 +49,10 @@
  ],
  "spoken": {
   "s2_3": "Its imaginary part is the reactance, X. Positive X is inductive, omega L. Negative X is capacitive, minus 1 over omega C. Reactance stores energy and changes with frequency. Take R three in series with a 3 millihenry coil, at 1000 radians per second: 4 plus j 3 ohms.",
-  "s3_4": "For R three with the coil, 1 over 4 plus j 3 is 4 minus j 3 over 25: 0.16 minus j 0.12 siemens. In polar form, the magnitude is one fifth and the angle flips sign, minus 36.87 degrees.",
-  "s3_6": "For R two alone, 3 ohms, the admittance is 333 millisiemens, all conductance. Just as with impedance, the real part, G, absorbs power, and the imaginary part, B, stores energy and gives it back.",
+  "s3_4": "For R three with the coil, 1 over 4 plus j 3 is 4 minus j 3 over 25: 0.16 minus j 0.12 mhos. In polar form, the magnitude is one fifth and the angle flips sign, minus 36.87 degrees.",
+  "s3_6": "For R two alone, 3 ohms, the admittance is 333 millimhos, all conductance. Just as with impedance, the real part, G, absorbs power, and the imaginary part, B, stores energy and gives it back.",
   "s4_1": "Elements in series carry the same current, so by KVL their voltages add, and so do their impedances. R three and the coil make 4 plus j 3 ohms.",
-  "s4_2": "Branches in parallel share the same voltage, so by KCL their currents add, and so do their admittances. At node A, R two gives 0.333 siemens and the R three branch gives 0.16 minus j 0.12. Together, 0.493 minus j 0.12 siemens.",
+  "s4_2": "Branches in parallel share the same voltage, so by KCL their currents add, and so do their admittances. At node A, R two gives 0.333 mhos and the R three branch gives 0.16 minus j 0.12. Together, 0.493 minus j 0.12 mhos.",
   "s4_3": "Invert to get back to impedance: 1.914 plus j 0.466 ohms. For two branches that is the product over the sum, Z one Z two over Z one plus Z two.",
   "s4_4": "R one is in series with that, so add 2 ohms: 3.914 plus j 0.466, or 3.94 ohms at 6.78 degrees. That is the impedance the source sees.",
   "s4_5": "Check it against the phasors lecture. With node A at 15 volts at zero degrees, I one is V A times Y A: 7.40 minus j 1.80, which is 7.62 amperes at minus 13.67 degrees. The same current we added at node A.",

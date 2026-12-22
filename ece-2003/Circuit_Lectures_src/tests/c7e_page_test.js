@@ -70,6 +70,8 @@ function s3Hand(s, u) {
   const ir = Math.round(i * 100) / 100;   /* i as shown (0.01 A); ψ and w follow the shown i */
   return { it: i > 0.01 ? 'i = ' + nd(ir, 2) + ' A' : '', P: s >= 2 ? 'ψ = Li = ' + nd(10 * ir, 1) + ' mWb-turns   (i = ' + nd(ir, 2) + ' A)' : 'L = 10 mH, no current',
     W: s >= 5 ? 'w = ½Li² = ' + nd(5 * ir * ir, 1) + ' mJ' : '',
+    /* w lands exactly on a half (e.g. ½·10 mH·(0.90 A)² = 4.05 mJ) at some shown currents: floating point may round it either way */
+    W2: s >= 5 ? 'w = ½Li² = ' + nd(5 * ir * ir + 1e-6, 1) + ' mJ' : '', W3: s >= 5 ? 'w = ½Li² = ' + nd(5 * ir * ir - 1e-6, 1) + ' mJ' : '',
     s: s >= 3 && s !== 6 ? 'v = L di/dt = ' + nd(v, 0) + ' V' + (s === 4 && u >= 1 && u <= 2 ? ': a short circuit at DC' : '') : s === 6 ? 'i cannot jump' : '',
     i: i, v: v, nfl: [0, 1, 2].filter(function (k) { return i > 0.67 * k + 0.01; }).length };
 }
@@ -263,7 +265,7 @@ function rampCheck(r, k, s, where, uGiven) {
     }
   } else {
     const h = s3Hand(s, u);
-    ok(R.it === h.it && R.P === h.P && R.W === h.W && R.s === h.s, where + ' slide 3 readouts ' + JSON.stringify([R.it, R.P, R.W, R.s]) + ' vs ' + JSON.stringify([h.it, h.P, h.W, h.s]) + ' at u ' + u);
+    ok(R.it === h.it && R.P === h.P && (R.W === h.W || R.W === h.W2 || R.W === h.W3) && R.s === h.s, where + ' slide 3 readouts ' + JSON.stringify([R.it, R.P, R.W, R.s]) + ' vs ' + JSON.stringify([h.it, h.P, h.W, h.s]) + ' at u ' + u);
     const near = uGiven !== undefined ? [h] : [h, s3Hand(s, u - CURSOR_MS), s3Hand(s, u + CURSOR_MS)];
     ok(near.some(function (x) { return R.nfl === x.nfl && R.ia === (x.i > 0.01); }), where + ' slide 3: ' + R.nfl + ' field lines, arrow ' + R.ia + '; want ' + h.nfl);
     if (s >= 3) {

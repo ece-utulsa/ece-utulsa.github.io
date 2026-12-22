@@ -712,7 +712,7 @@ def c7_elements():
     at('slide 1 v = Ri (V)', r * i, S['s1']['V'], 9); at('slide 1 G = 1/R (S)', 1 / r, S['s1']['G'], 3)
     at('slide 1 p = i²R (W)', i * i * r, S['s1']['P'], 9)
     at('slide 1 AC: average of 12 cos² (W)', sum(12 * math.cos(2 * math.pi * k / 1000) ** 2 for k in range(1000)) / 1000, S['s1']['pMean'], 9)
-    onpage('6 V', 'so 6 V'); onpage('0.333 S', '0.333 S'); onpage('12 W', '12 W')
+    onpage('6 V', 'so 6 V'); onpage('0.333 ℧', '0.333 ℧'); onpage('12 W', '12 W')
     # slide 2: 1 µF, 0 → 10 V in 1 ms
     c, v, tr = 1e-6, 10.0, 1e-3
     at('slide 2 q = Cv (µC)', c * v * 1e6, S['s2']['q_uC'], 9); at('slide 2 i = C dv/dt (mA)', c * v / tr * 1e3, S['s2']['i_mA'], 9)

@@ -66,7 +66,7 @@ function labHand(o) {
 function labLineHand(o) {
   const h = labHand(o), Z = h.Z, Y = h.Y;
   const zs = Z && mag(Z) <= 1e6 ? 'Z = ' + f2(Z.re) + ' ' + js(Z.im) + 'j' + f2(Math.abs(Z.im)) + ' = ' + f2(mag(Z)) + ' ∠ ' + f2(Math.atan2(Z.im, Z.re) * DEG) + '° Ω' : 'an open circuit';
-  const ys = Y ? 'Y = ' + f2(Y.re * 1000) + ' ' + js(Y.im) + 'j' + f2(Math.abs(Y.im) * 1000) + ' mS' : 'Y: infinite, a short circuit';
+  const ys = Y ? 'Y = ' + f2(Y.re * 1000) + ' ' + js(Y.im) + 'j' + f2(Math.abs(Y.im) * 1000) + ' m℧' : 'Y: infinite, a short circuit';
   return (o.con === 's' ? 'Series: ' : 'Parallel: ') + zs + ';  ' + ys;
 }
 /** Slide 4 readouts at ω (rad/s), with or without the capacitor (C = 333.3 µF, L = 3 mH, R3 = 4 Ω, node A 15 V). */
@@ -320,7 +320,7 @@ async function labCheck(page, o, tag) {
   [[vz, 170, 0, 1], [vy, 510, 3, 1000]].forEach(function (pl) {
     const big = Math.max.apply(null, pl[0].map(function (z) { return drawn(z) ? mag(z) : 0; })), sc = big > 0 ? 130 / big : 0;
     const cap = pl[1] === 170 ? L.bzs : L.bys;
-    ok(cap === (big > 0 ? 'longest arrow: ' + f2(big * pl[3]) + (pl[1] === 170 ? ' Ω' : ' mS') : 'no arrow to draw'), where + ': caption ' + cap);
+    ok(cap === (big > 0 ? 'longest arrow: ' + f2(big * pl[3]) + (pl[1] === 170 ? ' Ω' : ' m℧') : 'no arrow to draw'), where + ': caption ' + cap);
     pl[0].forEach(function (z, k) {
       if (!drawn(z)) return;
       const e = L.ends[pl[2] + k], tx = pl[1] + z.re * sc, ty = 180 - z.im * sc, Lp = Math.hypot(e[2] - e[0], e[3] - e[1]), head = L.head[pl[2] + k];
@@ -510,7 +510,7 @@ async function deepChecks(page, ctx, tag) {
   ok(model === 'Sinusoidal steady state at one frequency ω, ideal linear elements, passive sign convention. The lecture circuit is the Week 1 circuit with R₄ replaced by a 3 mH coil (the coil itself is the subject of the R, L and C lecture, next), ω = 1000 rad/s, node A at 15∠0° V. Slide 4 holds node A at 15 V while ω changes. Sweeps are slowed for display.', 'model text (the page\'s): ' + model);
   ok(/333\.3 µF, shown as 333 µF/.test(model2) && /computed at the ω shown/.test(model2) && /stop at the plot edge/.test(model2) && /drawn as a plain line/.test(model2) && /θ label is left out/.test(model2), 'model text (the build\'s disclosures): ' + model2);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
-  ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && /160 mS/.test(a.textContent); }), 'predict button');
+  ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && /160 m℧/.test(a.textContent); }), 'predict button');
   ok(await page.evaluate(function () { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[0].getAttribute('href') === 'C5_Complex_Algebra_and_Phasors_v2.0.2.html' && a[1].getAttribute('href') === 'C7_Resistors_Capacitors_and_Inductors_v2.0.1.html' && !/End of Week 2/.test(document.getElementById('summary').textContent); }), 'summary Previous link (Phasors C5 v2.0.2) and Next link (R, L and C C7 v2.0.0)');
   ok(await page.evaluate(function () { const li = document.querySelectorAll('#summary ol.sum li'); return li.length === 5 && Array.prototype.every.call(li, function (e) { return getComputedStyle(e).opacity === '1' && e.getBoundingClientRect().height > 10; }); }), 'summary: five points visible');
   ok(await page.evaluate(function () { const t = document.getElementById('theme'); t.click(); const d = document.documentElement.dataset.theme === 'dark' && t.getAttribute('aria-pressed') === 'true' && localStorage.getItem('ece2003-theme') === 'dark'; t.click(); return d && document.documentElement.dataset.theme === 'light' && t.getAttribute('aria-pressed') === 'false'; }), 'theme button');
@@ -563,18 +563,18 @@ async function deepChecks(page, ctx, tag) {
   ok(m0 !== m1 && await page.evaluate(function () { return document.getElementById('motion').getAttribute('aria-pressed') === 'false'; }), 'resumed: the sweep moves (' + m0 + ', ' + m1 + ')');
   /* Worked example's last stage and slide 3's key numbers, as shown. */
   const wk = await page.evaluate(function () { return document.querySelector('#worked ol.check').textContent; });
-  ok(/20∠53\.13° Ω/.test(wk) && /0\.03 − j0\.04 S/.test(wk) && /\+j0\.04 S/.test(wk) && /Z = 33\.3 Ω/.test(wk) && /5∠−53\.13° A/.test(wk) && /4∠90° A/.test(wk) && /3∠0° A/.test(wk), 'worked example list ' + wk);
+  ok(/20∠53\.13° Ω/.test(wk) && /0\.03 − j0\.04 ℧/.test(wk) && /\+j0\.04 ℧/.test(wk) && /Z = 33\.3 Ω/.test(wk) && /5∠−53\.13° A/.test(wk) && /4∠90° A/.test(wk) && /3∠0° A/.test(wk), 'worked example list ' + wk);
   /* Lab at its defaults (Parallel, R1 12, X1 16, R2 0, X2 −25). */
   let L = await labRead(page);
-  ok(L.eq === 'Parallel: Z = 33.33 + j0.00 = 33.33 ∠ 0.00° Ω;  Y = 30.00 + j0.00 mS' && L.vals.join('|') === '12 Ω|16 Ω|0 Ω|−25 Ω' && L.pressed === 's-,p+', 'lab defaults ' + JSON.stringify(L));
+  ok(L.eq === 'Parallel: Z = 33.33 + j0.00 = 33.33 ∠ 0.00° Ω;  Y = 30.00 + j0.00 m℧' && L.vals.join('|') === '12 Ω|16 Ω|0 Ω|−25 Ω' && L.pressed === 's-,p+', 'lab defaults ' + JSON.stringify(L));
   /* Fixed cases: the experiments, shorts and opens. */
   const cases = [
-    { con: 's', R1: 40, X1: 30, R2: 0, X2: 0, want: /Y = 16\.00 − j12\.00 mS$/ },
-    { con: 's', R1: 40, X1: 0, R2: 0, X2: 0, want: /Y = 25\.00 \+ j0\.00 mS$/ },
+    { con: 's', R1: 40, X1: 30, R2: 0, X2: 0, want: /Y = 16\.00 − j12\.00 m℧$/ },
+    { con: 's', R1: 40, X1: 0, R2: 0, X2: 0, want: /Y = 25\.00 \+ j0\.00 m℧$/ },
     { con: 'p', R1: 0, X1: 50, R2: 0, X2: -40, want: /Z = 0\.00 − j200\.00 = 200\.00 ∠ −90\.00° Ω/ },
     { con: 'p', R1: 12, X1: 16, R2: 0, X2: -25, want: /Z = 33\.33 \+ j0\.00 = 33\.33 ∠ 0\.00° Ω/ },
     { con: 's', R1: 10, X1: 20, R2: 10, X2: -20, want: /Z = 20\.00 \+ j0\.00 = 20\.00 ∠ 0\.00° Ω/ },
-    { con: 'p', R1: 0, X1: 20, R2: 0, X2: -20, want: /^Parallel: an open circuit;  Y = 0\.00 \+ j0\.00 mS$/ },
+    { con: 'p', R1: 0, X1: 20, R2: 0, X2: -20, want: /^Parallel: an open circuit;  Y = 0\.00 \+ j0\.00 m℧$/ },
     { con: 'p', R1: 0, X1: 0, R2: 10, X2: 5, want: /Y: infinite, a short circuit$/ },
     { con: 's', R1: 0, X1: 0, R2: 0, X2: 0, want: /Y: infinite, a short circuit$/ },
     { con: 'p', R1: 0, X1: 0, R2: 0, X2: 0, want: /Y: infinite, a short circuit$/ },
@@ -605,22 +605,22 @@ async function deepChecks(page, ctx, tag) {
   ok(ex[2][0] === '0 of 4 right.' && ex[2][1].every(function (m) { return m === ' ✗ enter a number'; }), 'exit refusals ' + JSON.stringify(ex[2]));
   /* Worksheet: store, restore, export, bad stores. */
   await page.fill('#wsn', 'Test Student'); await page.fill('#wss', '02'); await page.fill('#wsd', '2026-12-22');
-  await page.fill('[data-k="e1"]', 'G = 16 mS, not 25 mS');
+  await page.fill('[data-k="e1"]', 'G = 16 m℧, not 25 m℧');
   const stored = await page.evaluate(function () { return localStorage.getItem('ece2003-C6-worksheet'); });
-  ok(/"name":"Test Student"/.test(stored) && /"e1":"G = 16 mS, not 25 mS"/.test(stored), 'worksheet stored ' + stored);
+  ok(/"name":"Test Student"/.test(stored) && /"e1":"G = 16 m℧, not 25 m℧"/.test(stored), 'worksheet stored ' + stored);
   const keys = await page.evaluate(function () { return Object.keys(localStorage).sort().join(','); });
   ok(keys === 'ece2003-C6-worksheet,ece2003-theme', 'only own storage keys ' + keys);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C6_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Impedance and Admittance v2\.0\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: G is not 1\/R\nG = 16 mS, not 25 mS/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Impedance and Admittance v2\.0\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: G is not 1\/R\nG = 16 m℧, not 25 m℧/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C6_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C6-worksheet', v); }, stored);
   const tab = await rc.newPage();
   await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
-  ok(back.join('|') === 'Test Student|G = 16 mS, not 25 mS|2026-12-22|02', 'worksheet restored in a fresh context ' + back.join('|'));
+  ok(back.join('|') === 'Test Student|G = 16 m℧, not 25 m℧|2026-12-22|02', 'worksheet restored in a fresh context ' + back.join('|'));
   await rc.close();
   for (const bad of ['{not json', '[1,2]', '{"name":5}', '{"hack":"x"}', '{"date":"yesterday"}']) {
     const c2 = await ctx.browser().newContext();
