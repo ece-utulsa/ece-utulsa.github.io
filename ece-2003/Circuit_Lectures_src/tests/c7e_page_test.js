@@ -1,4 +1,4 @@
-/* Developer test of C7 Resistors, Capacitors and Inductors v2.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C7 Resistors, Capacitors and Inductors v2.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c7e_page_test.js <absolute path to the built C7 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -24,8 +24,8 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v2.0.0';
-const PREV_HREF = 'C6_Impedance_and_Admittance_v2.0.1.html';
+const VERSION = 'v2.0.1';
+const PREV_HREF = 'C6_Impedance_and_Admittance_v2.0.2.html';
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
 const LABEL_INSET = 1;                       /* px: a label box is shrunk by this before it is tested against lines */
@@ -70,6 +70,8 @@ function s3Hand(s, u) {
   const ir = Math.round(i * 100) / 100;   /* i as shown (0.01 A); ψ and w follow the shown i */
   return { it: i > 0.01 ? 'i = ' + nd(ir, 2) + ' A' : '', P: s >= 2 ? 'ψ = Li = ' + nd(10 * ir, 1) + ' mWb-turns   (i = ' + nd(ir, 2) + ' A)' : 'L = 10 mH, no current',
     W: s >= 5 ? 'w = ½Li² = ' + nd(5 * ir * ir, 1) + ' mJ' : '',
+    /* w lands exactly on a half (e.g. ½·10 mH·(0.90 A)² = 4.05 mJ) at some shown currents: floating point may round it either way */
+    W2: s >= 5 ? 'w = ½Li² = ' + nd(5 * ir * ir + 1e-6, 1) + ' mJ' : '', W3: s >= 5 ? 'w = ½Li² = ' + nd(5 * ir * ir - 1e-6, 1) + ' mJ' : '',
     s: s >= 3 && s !== 6 ? 'v = L di/dt = ' + nd(v, 0) + ' V' + (s === 4 && u >= 1 && u <= 2 ? ': a short circuit at DC' : '') : s === 6 ? 'i cannot jump' : '',
     i: i, v: v, nfl: [0, 1, 2].filter(function (k) { return i > 0.67 * k + 0.01; }).length };
 }
@@ -263,7 +265,7 @@ function rampCheck(r, k, s, where, uGiven) {
     }
   } else {
     const h = s3Hand(s, u);
-    ok(R.it === h.it && R.P === h.P && R.W === h.W && R.s === h.s, where + ' slide 3 readouts ' + JSON.stringify([R.it, R.P, R.W, R.s]) + ' vs ' + JSON.stringify([h.it, h.P, h.W, h.s]) + ' at u ' + u);
+    ok(R.it === h.it && R.P === h.P && (R.W === h.W || R.W === h.W2 || R.W === h.W3) && R.s === h.s, where + ' slide 3 readouts ' + JSON.stringify([R.it, R.P, R.W, R.s]) + ' vs ' + JSON.stringify([h.it, h.P, h.W, h.s]) + ' at u ' + u);
     const near = uGiven !== undefined ? [h] : [h, s3Hand(s, u - CURSOR_MS), s3Hand(s, u + CURSOR_MS)];
     ok(near.some(function (x) { return R.nfl === x.nfl && R.ia === (x.i > 0.01); }), where + ' slide 3: ' + R.nfl + ' field lines, arrow ' + R.ia + '; want ' + h.nfl);
     if (s >= 3) {
@@ -492,9 +494,9 @@ async function narrationReal(browser) {
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
-  ok(/<title>Resistors, Capacitors and Inductors v2\.0\.0<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
-  ok(/C7_Resistors_Capacitors_and_Inductors_v2\.0\.0\.html$/.test(FILE), 'file name version');
+  ok(/<title>Resistors, Capacitors and Inductors v2\.0\.1<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/C7_Resistors_Capacitors_and_Inductors_v2\.0\.1\.html$/.test(FILE), 'file name version');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -688,7 +690,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C7_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Resistors, Capacitors and Inductors v2\.0\.0 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Double the frequency\n\|I\| halves: X_L = ωL doubles/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Resistors, Capacitors and Inductors v2\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Double the frequency\n\|I\| halves: X_L = ωL doubles/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C7_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C7-worksheet', v); }, stored);

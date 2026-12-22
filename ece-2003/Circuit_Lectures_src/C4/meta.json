@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C4_Passive_Sign_Convention_and_Power_Balance",
  "week": 1,
- "version": "v2.0.2",
+ "version": "v2.0.3",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [
@@ -12,6 +12,7 @@
  ],
  "released": "2026-12-21",
  "changelog": [
+  "v2.0.3 — links only (22 Dec 2026, with C5 Phasors v2.0.2, C6 Impedance v2.0.2 and C7 R, L and C v2.0.1): the summary's Previous/Next links point at the current files (C1 v2.0.5, C2 v2.0.4, C3a v3.5.4, C3b v3.5.4, C4 v2.0.3, and on from C4 to Complex Algebra and Phasors C5 v2.0.2). No teaching content changed.",
   "v2.0.2 — links only (22 Dec 2026, with the Week 2 order of 22 Dec 2026: C5 Phasors, C6 Impedance and Admittance, C7 Resistors, Capacitors and Inductors): the summary's Previous/Next links point at the current files (C1 v2.0.4, C2 v2.0.3, C3a v3.5.3, C3b v3.5.3, C4 v2.0.2, and on from C4 to Complex Algebra and Phasors C5 v2.0.1). No teaching content changed.",
   "v2.0.1 — links only (22 Dec 2026, with the Week 2 lectures: Week 1 now leads on from C4 to Complex Algebra and Phasors C5 v2.0.0): the summary links back to C3b v3.5.2 and on to Week 2's first lecture, Complex Algebra and Phasors C5 v2.0.0 (briefing 2026-12-22_ClaudeCode_briefing_ECE2003-Week2-Phasors). Also: the summary's five points now show; the shell hid them until a summary player showed them, and this lecture has none. Nothing else changed.",
   "v2.0.0 — rebuilt to match the C4 page \"The Passive Sign Convention and Power Balance: slide mockups\" (21 Dec 2026, briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C4_v2.0.0.md; a demo release for Doug's live review): an opening (why circuits need a sign rule for power: the load and generator views; the page's author names are left out, as lecture_check bans author names), four staged slides (the passive sign convention on one element with v and i sliders, an arrow flip and a signed power bar; every element of the lecture circuit on the same rule, powers summing to zero; a wrong guess of direction still giving the right power; a battery in R4's place that absorbs at 2 V, delivers at 8 V and changes over at 7.2 V, with dots running backwards for a negative current), a worked example with a 15 V battery, the summary with a checked four-question exit ticket, the live lab (source and battery sliders, R4 position toggle, signed v i p table with absorbs or delivers, live Σp line, energy counter) and four experiments with a worksheet saved in the browser and exported as a file. All on the KCL and KVL lectures' circuit. Recorded narration, one clip per stage. Shell v05 and core v2, built as C1 and C2 v2.0.0. Replaces v1.0.0 (the two-source 9 V and 6 V circuit).",

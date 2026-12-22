@@ -8,7 +8,7 @@
   ],
   [
    "The resistor obeys Ohm's law: v equals R i, with the passive sign convention, current entering at the plus terminal. In the lecture circuit, R2 is 3 ohms and carries 2 amperes, so it has 6 volts across it.",
-   "Turn the ratio over and you get the conductance, G equals 1 over R, in siemens. For R2, one third of a siemens.",
+   "Turn the ratio over and you get the conductance, G equals 1 over R, in mhos. For R2, one third of a mho.",
    "The power absorbed is v times i, which is i squared R, or v squared over R. All three are never negative. A resistor only absorbs energy and turns it into heat: R2 takes 12 watts.",
    "Now drive it with a sinusoid. If i is 2 cos omega t, then v is 6 cos omega t. Same shape, same timing: voltage and current are in phase. Their phasors turn together.",
    "The power is 12 cos squared omega t, which is 6 plus 6 cos 2 omega t. It swings at twice the frequency, but it never goes below zero. The average is 6 watts.",
@@ -36,7 +36,7 @@
    "For the capacitor, i is C dv by dt, so I equals j omega C times V. Now the current leads the voltage by 90 degrees. The capacitor's impedance is 1 over j omega C, which is minus j over omega C.",
    "The size of each, the reactance, depends on frequency. X L, equal to omega L, grows with omega. X C, equal to 1 over omega C, falls. As omega goes to zero, the inductor becomes a short and the capacitor an open: exactly the DC results from slides 2 and 3.",
    "Look at the power. For the resistor it is never negative. For the inductor and capacitor it swings between plus and minus at twice the frequency: energy flows in for a quarter cycle and back out for the next. The average is zero.",
-   "For all three, the ratio of the voltage phasor to the current phasor is the impedance, Z. V equals Z I is Ohm's law for phasors. The impedance lecture puts R, L and C together into circuits."
+   "For all three, the ratio of the voltage phasor to the current phasor is the impedance, Z. V equals Z I is Ohm's law for phasors. You have already seen the impedance lecture put R, L and C together into circuits."
   ],
   [
    "Take the lecture circuit, drive it with AC at omega equal to 1000 radians per second, and replace R4 with a 3 millihenry inductor. Its reactance is omega L, 1000 times 0.003: 3 ohms. Its impedance is j 3 ohms.",
@@ -49,7 +49,7 @@
  ],
  "spoken": {
   "s2_1": "The resistor obeys Ohm's law: v equals R i, with the passive sign convention, current entering at the plus terminal. In the lecture circuit, R two is 3 ohms and carries 2 amperes, so it has 6 volts across it.",
-  "s2_2": "Turn the ratio over and you get the conductance, G equals 1 over R, in siemens. For R two, one third of a siemens.",
+  "s2_2": "Turn the ratio over and you get the conductance, G equals 1 over R, in mhos. For R two, one third of a mho.",
   "s2_3": "The power absorbed is v times i, which is i squared R, or v squared over R. All three are never negative. A resistor only absorbs energy and turns it into heat: R two takes 12 watts.",
   "s6_1": "Take the lecture circuit, drive it with AC at omega equal to 1000 radians per second, and replace R four with a 3 millihenry inductor. Its reactance is omega L, 1000 times 0.003: 3 ohms. Its impedance is j 3 ohms.",
   "s6_2": "R three and the inductor are in series, so the branch impedance is 4 plus j 3 ohms: 5 ohms at 36.87 degrees.",

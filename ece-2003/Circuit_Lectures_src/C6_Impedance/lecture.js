@@ -1,4 +1,4 @@
-/* C6 IMPEDANCE AND ADMITTANCE v2.0.1 (C6_Impedance/lecture.js)
+/* C6 IMPEDANCE AND ADMITTANCE v2.0.2 (C6_Impedance/lecture.js)
    The page "Impedance and Admittance: slide mockups" (89,574 bytes, SHA-256 56b003be…594c18; Week 2 briefing of 22 Dec
    2026): the opening, four teaching slides, a worked example, the summary with a checked exit ticket, the impedance
    builder lab and four experiments with a worksheet. The page markup is C6_Impedance/body.html; this script runs each
@@ -6,7 +6,7 @@
    solves the lab and keeps the worksheet. Built on shell v05 and core v2 (its complex-number helpers cx, cAdd, cMul,
    cDiv, cAbs), as C4 v2.0.0.
    Model: sinusoidal steady state at one frequency ω (rad/s), ideal R, L and C. Lecture circuit: R1 = 2 Ω, R2 = 3 Ω,
-   R3 = 4 Ω in series with a 3 mH coil, ω = 1000 rad/s, node A at 15∠0° V. Impedances in Ω, admittances in S (mS where
+   R3 = 4 Ω in series with a 3 mH coil, ω = 1000 rad/s, node A at 15∠0° V. Impedances in Ω, admittances in ℧ (m℧ where
    the page says so), currents in A, voltages in V, angles in degrees.
    Sign conventions: Z = V/I with V across a branch and I through it, entering its + end (passive sign convention);
    θ = ∠Z, how far V leads I: θ > 0 inductive (X = ωL > 0, current lags), θ < 0 capacitive (X = −1/(ωC) < 0, current
@@ -25,13 +25,13 @@ const SHOW_ZERO = 0.005;                  /* a two-decimal readout smaller than 
 const ARROW_W = 6;                        /* px: stroke width of a solid arrow (CSS svg line[marker-end]) */
 const HEAD_LEN = 5 * ARROW_W;             /* px: head length, tip to base (10 units × ARROW_W/2) */
 const HEAD_HALF = 2.5 * ARROW_W;          /* px: half the head's width at its base */
-/* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py. Ω, S, mS, A, V and
+/* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py. Ω, ℧, m℧, A, V and
    degrees as named; each is compared at the decimals the page prints. */
 const SHOWN = {
   z3: { re: 4, im: 3, mag: 5, deg: 36.87 },
   i3: { mag: 3, deg: -36.87 },
   y3: { re: 0.16, im: -0.12, mag: 0.2, deg: -36.87 },
-  mS: { g3: 160, invR3: 250, y2: 333 },
+  mS: { g3: 160, invR3: 250, y2: 333 },     /* m℧ (key name kept ASCII) */
   yA: { re: 0.493, im: -0.12 },
   zA: { re: 1.914, im: 0.466 },
   zin: { re: 3.914, im: 0.466, mag: 3.94, deg: 6.78 },
@@ -74,7 +74,7 @@ const LABEL_OUT = [0, 14, 28];            /* px: extra distances tried beyond th
 const LABEL_STEP = 2;                     /* px: sampling step along a shaft or a head edge in the overlap test */
 const LAB_DEF = { con: 'p', R1: 12, X1: 16, R2: 0, X2: -25 };     /* the lab as it opens: Parallel, Ω */
 const OPEN_Z = 1e6;                       /* Ω: a larger |Z| reads "an open circuit" (the page's limit) */
-const MS = 1000;                          /* mS per S */
+const MS = 1000;                          /* m℧ per ℧ */
 /* Exit ticket and worksheet. */
 const EXIT_TOL = 0.02;                    /* relative tolerance of a numeric exit answer (2 %, as on the page) */
 const WS_KEY = 'ece2003-C6-worksheet';    /* localStorage key this lecture writes (the worksheet answers) */
@@ -321,7 +321,7 @@ function exitCheck() {
    and a Y plane that each rescale so the longest arrow is LABP.len px. A branch of 0 Ω is a short: its Y is infinite and
    not drawn. Admittances that cancel (Y = 0) make an open circuit: Z is infinite and not drawn. The page says each. */
 const LAB = { con: LAB_DEF.con, R1: LAB_DEF.R1, X1: LAB_DEF.X1, R2: LAB_DEF.R2, X2: LAB_DEF.X2 };
-/** Solve the lab: Z1, Z2, Y1, Y2, Z, Y (Ω, S; a short's Y and an open's Z have non-finite parts). */
+/** Solve the lab: Z1, Z2, Y1, Y2, Z, Y (Ω, ℧; a short's Y and an open's Z have non-finite parts). */
 function labSolve(o) {
   const one = cx(1, 0), Z1 = cx(o.R1, o.X1), Z2 = cx(o.R2, o.X2);
   const inv = function (z) { return z.re === 0 && z.im === 0 ? cx(NaN, NaN) : cDiv(one, z); };
@@ -332,11 +332,11 @@ function labSolve(o) {
   else { Y = cAdd(Y1, Y2); Z = inv(Y); }
   return { Z1: Z1, Z2: Z2, Y1: Y1, Y2: Y2, Z: Z, Y: Y };
 }
-/** The live line: "Series: Z = a ± jb = m ∠ θ° Ω;  Y = g ± jb mS" (the page's), with its open and short wording. */
+/** The live line: "Series: Z = a ± jb = m ∠ θ° Ω;  Y = g ± jb m℧" (the page's), with its open and short wording. */
 function labLine(o, s) {
   const Z = s.Z, Y = s.Y, mZ = cAbs(Z);
   const zs = finite(Z) && mZ <= OPEN_Z ? 'Z = ' + f2(Z.re) + ' ' + jSign(Z.im) + 'j' + f2(Math.abs(Z.im)) + ' = ' + f2(mZ) + ' ∠ ' + f2(angDeg(Z)) + '° Ω' : 'an open circuit';
-  const ys = finite(Y) ? 'Y = ' + f2(Y.re * MS) + ' ' + jSign(Y.im) + 'j' + f2(Math.abs(Y.im) * MS) + ' mS' : 'Y: infinite, a short circuit';
+  const ys = finite(Y) ? 'Y = ' + f2(Y.re * MS) + ' ' + jSign(Y.im) + 'j' + f2(Math.abs(Y.im) * MS) + ' m℧' : 'Y: infinite, a short circuit';
   return (o.con === 's' ? 'Series: ' : 'Parallel: ') + zs + ';  ' + ys;
 }
 /** Place the labels of one plane: items [{t (text element), on, ox, x, y (tip, px)}], shapes of every drawn arrow, boxes
@@ -394,7 +394,7 @@ function labDraw() {
   const mz = labPlane(['bZ1', 'bZ2', 'bZ'], [s.Z1, s.Z2, s.Z], LABP.zx, keepZ, LABP.edge, LABP.split - LABP.edge, short);
   const my = labPlane(['bY1', 'bY2', 'bY'], [s.Y1, s.Y2, s.Y], LABP.yx, keepY, LABP.split + LABP.edge, LABP.w - LABP.edge, short);
   putText($('bzs'), mz > 0 ? 'longest arrow: ' + f2(mz) + ' Ω' : 'no arrow to draw');
-  putText($('bys'), my > 0 ? 'longest arrow: ' + f2(my * MS) + ' mS' : 'no arrow to draw');
+  putText($('bys'), my > 0 ? 'longest arrow: ' + f2(my * MS) + ' m℧' : 'no arrow to draw');
   const line = labLine(LAB, s);
   $('liveeq').textContent = line;
   $('labsvg').setAttribute('aria-label', 'Impedance builder. ' + line);
