@@ -1,0 +1,676 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<main>
+<header>
+<div><h1>Circuit Elements in Series</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 3 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+<div class="side model" id="model">
+<h3>Model and assumptions</h3><p>Ideal, linear, lumped elements and ideal sources. Passive sign convention throughout (C4). Slide 2 uses a steady ramp of current and fully charged capacitors that started uncharged; slides 3 and 5 are sinusoidal steady state at one ω. Charge dots show the current and are slowed for display.</p><p>The dots are drawn in the current's colour, red, at a display speed (not to scale); each chain's dots are spaced 90 px per ampere of its current, never closer than 11 px. On slide 2 the dots stop at each capacitor plate: no charge crosses the dielectric. Slide 3's complex plane is drawn at 24 px per Ω and slide 5's phasors at 18 px per V; V<sub>C</sub> runs back along V<sub>L</sub>, exactly opposite, so it is drawn 10 px aside. Angles are shown to two decimals (53.13° for 53.130…°) and |2 + j10| = 10.198 Ω is shown as 10.2 Ω. Lab: the bar under the chain is drawn to scale, 460 px for the source voltage; a part narrower than 34 px carries no label (the live line gives every voltage); readouts show two decimals below 10 and one decimal from 10 up. With every resistor at 0 Ω the source is shorted and the lab says so in place of numbers.</p></div>
+<nav aria-label="Slides">
+<a href="#opening" class="t0">Opening</a>
+<a href="#slide-1" class="t1">1 Series</a>
+<a href="#slide-2" class="t3">2 L and C</a>
+<a href="#slide-3" class="t4">3 Impedances</a>
+<a href="#slide-4" class="t4">4 Sources</a>
+<a href="#worked" class="t5">5 Worked example</a>
+<a href="#summary" class="t2">6 Summary</a>
+<a href="#lab" class="t6">Lab</a>
+<a href="#experiments" class="t0">Experiments</a></nav>
+<div class="side pre"><b>Before you start: predict.</b> Two capacitors, 6 µF and 3 µF, are in series across 12 V. Which one has the larger voltage? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>The 3 µF one, 8 V.</b> Both hold the same charge, so the smaller capacitor needs the larger voltage. Slide 2 shows why.</span></div>
+<section id="opening">
+<p class="kicker">Opening</p>
+<h2>Where series connection comes from</h2>
+<div class="grid" data-p="op">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 300" role="img" aria-label="Timeline from Volta to Kirchhoff" id="opsvg">
+<line x1="40" y1="240" x2="640" y2="240" class="wire"/>
+<g class="st" data-s="1">
+<circle cx="80" cy="240" r="10" class="f-blue"/>
+<text x="80" y="272" text-anchor="middle" class="tl">1800</text>
+<text x="80" y="294" text-anchor="middle" class="ts">Volta</text></g>
+<g class="st" data-s="2">
+<circle cx="260" cy="240" r="10" class="f-in"/>
+<text x="260" y="272" text-anchor="middle" class="tl">1827</text>
+<text x="260" y="294" text-anchor="middle" class="ts">Ohm</text></g>
+<g class="st" data-s="3">
+<circle cx="440" cy="240" r="10" class="f-pur"/>
+<text x="440" y="272" text-anchor="middle" class="tl">1845</text>
+<text x="440" y="294" text-anchor="middle" class="ts">Kirchhoff</text></g>
+<g class="st" data-s="4">
+<circle cx="600" cy="240" r="10" class="f-out"/>
+<text x="600" y="272" text-anchor="middle" class="tl">this lecture</text>
+<text x="600" y="294" text-anchor="middle" class="ts">series</text></g>
+<g class="st" data-s="1">
+<g transform="translate(30,20)">
+<rect width="190" height="178" rx="10" class="sc c-blue"/>
+<text x="95" y="26" text-anchor="middle" class="tl">the voltaic pile</text>
+<rect x="60" y="40" width="70" height="9" rx="2" class="f-out"/>
+<rect x="60" y="52" width="70" height="9" rx="2" class="f-blue"/>
+<rect x="60" y="64" width="70" height="9" rx="2" class="f-out"/>
+<rect x="60" y="76" width="70" height="9" rx="2" class="f-blue"/>
+<rect x="60" y="88" width="70" height="9" rx="2" class="f-out"/>
+<rect x="60" y="100" width="70" height="9" rx="2" class="f-blue"/>
+<rect x="60" y="112" width="70" height="9" rx="2" class="f-out"/>
+<rect x="60" y="124" width="70" height="9" rx="2" class="f-blue"/>
+<rect x="60" y="136" width="70" height="9" rx="2" class="f-out"/>
+<text x="146" y="52" class="tl f-pur">+</text>
+<text x="146" y="146" class="tl f-pur">−</text>
+<text x="95" y="170" text-anchor="middle" class="ts">cell voltages add</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(245,20)">
+<rect width="190" height="178" rx="10" class="sc c-in"/>
+<text x="95" y="26" text-anchor="middle" class="tl">parts in a row</text>
+<polyline points="14.0,90 19.0,90 24.0,81 34.0,99 44.0,81 54.0,99 59.0,90 64.0,90" class="wire"/>
+<polyline points="70.0,90 75.0,90 80.0,81 90.0,99 100.0,81 110.0,99 115.0,90 120.0,90" class="wire"/>
+<polyline points="126.0,90 131.0,90 136.0,81 146.0,99 156.0,81 166.0,99 171.0,90 176.0,90" class="wire"/>
+<text x="95" y="140" text-anchor="middle" class="tl f-in" font-size="18">R₁ + R₂ + R₃</text>
+<text x="95" y="170" text-anchor="middle" class="ts">resistances add</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(460,20)">
+<rect width="190" height="178" rx="10" class="sc c-pur"/>
+<text x="95" y="26" text-anchor="middle" class="tl">two laws</text>
+<rect x="40" y="46" width="110" height="80" rx="4" class="wire"/>
+<path d="M75,86 a20,20 0 1,1 20,20" class="s-pur" stroke-width="3" marker-end="url(#mk-pur)"/>
+<text x="95" y="152" text-anchor="middle" class="tl f-pur">KCL and KVL</text>
+<text x="95" y="172" text-anchor="middle" class="ts">explain why</text></g></g></svg></div>
+<div class="key"></div>
+<div class="ctl"></div>
+<div class="chips" id="op-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Series, from the first battery on</h3>
+<div class="row k-blue st" data-s="1"><b>1800, Volta</b><small>stacks zinc and copper discs with brine-soaked cloth between them. Cells in series: their voltages add. The first battery</small></div>
+<div class="row k-in st" data-s="2"><b>1827, Ohm</b><small><i>Die galvanische Kette</i> treats a circuit of parts in a row as one length of wire: the parts' resistances add</small></div>
+<div class="row k-pur st" data-s="3"><b>1845, Kirchhoff</b><small>states KCL and KVL, which show why series elements share one current and why their voltages add</small></div>
+<div class="row k-out st" data-s="4"><b>This lecture</b><small>what series elements share, and how a chain reduces to one element</small></div></div></div></section>
+<section id="slide-1">
+<p class="kicker">Slide 1</p>
+<h2>Series: the same current by KCL, voltages sum by KVL</h2>
+<div class="grid" data-p="s1">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Four resistors in series" id="ser1">
+<g class="st" data-s="6" data-to="6">
+<polyline points="40,130 80.0,130 87.1,130 94.3,118 108.6,142 122.9,118 137.1,142 151.4,118 165.7,142 172.9,130 180.0,130 220.0,130 227.1,130 234.3,118 248.6,142 262.9,118 277.1,142 291.4,118 305.7,142 312.9,130 320.0,130 360.0,130 367.1,130 374.3,118 388.6,142 402.9,118 417.1,142 431.4,118 445.7,142 452.9,130 460.0,130 500.0,130 507.1,130 514.3,118 528.6,142 542.9,118 557.1,142 571.4,118 585.7,142 592.9,130 600.0,130 640,130 640,250 40,250 40,130" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/></g>
+<g class="st" data-s="6">
+<path d="M40,136 V250 H640 V136" class="s-blue" stroke-width="3" stroke-dasharray="8 6" fill="none"/></g>
+<g class="st" data-s="6" data-to="6">
+<path d="M326,214 A20,20 0 1,1 354,214" class="s-blue" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
+<line class="wire" x1="40" y1="130" x2="80" y2="130"/>
+<polyline class="wire" points="80.0,130 87.1,130 94.3,118 108.6,142 122.9,118 137.1,142 151.4,118 165.7,142 172.9,130 180.0,130"/>
+<polyline class="wire" points="220.0,130 227.1,130 234.3,118 248.6,142 262.9,118 277.1,142 291.4,118 305.7,142 312.9,130 320.0,130"/>
+<polyline class="wire" points="360.0,130 367.1,130 374.3,118 388.6,142 402.9,118 417.1,142 431.4,118 445.7,142 452.9,130 460.0,130"/>
+<polyline class="wire" points="500.0,130 507.1,130 514.3,118 528.6,142 542.9,118 557.1,142 571.4,118 585.7,142 592.9,130 600.0,130"/>
+<line class="wire" x1="180" y1="130" x2="220" y2="130"/>
+<line class="wire" x1="320" y1="130" x2="360" y2="130"/>
+<line class="wire" x1="460" y1="130" x2="500" y2="130"/>
+<line class="wire" x1="600" y1="130" x2="640" y2="130"/>
+<g class="flowlayer"></g>
+<circle cx="40" cy="130" r="6" class="fink"/>
+<circle cx="640" cy="130" r="6" class="fink"/>
+<circle cx="200" cy="130" r="5" class="fink"/>
+<circle cx="340" cy="130" r="5" class="fink"/>
+<circle cx="480" cy="130" r="5" class="fink"/>
+<text x="28" y="160" text-anchor="end" class="tl">a</text>
+<text x="652" y="160" class="tl">b</text>
+<text x="130" y="166" text-anchor="middle" class="tl">R<tspan dy="5" font-size="12">1</tspan></text>
+<text x="270" y="166" text-anchor="middle" class="tl">R<tspan dy="5" font-size="12">2</tspan></text>
+<text x="410" y="166" text-anchor="middle" class="tl">R<tspan dy="5" font-size="12">3</tspan></text>
+<text x="550" y="166" text-anchor="middle" class="tl">R<tspan dy="5" font-size="12">4</tspan></text>
+<g class="st" data-s="1" data-to="3">
+<text x="200" y="160" text-anchor="middle" class="ts f-out">node 1</text>
+<text x="340" y="160" text-anchor="middle" class="ts f-out">node 2</text>
+<text x="480" y="160" text-anchor="middle" class="ts f-out">node 3</text></g>
+<g class="st" data-s="1" data-to="1">
+<circle cx="200" cy="130" r="16" class="ring-o"/>
+<text x="340" y="290" text-anchor="middle" class="tl f-out">only two elements, R₁ and R₂, connect at node 1</text></g>
+<g class="st" data-s="2" data-to="2">
+<circle cx="200" cy="130" r="16" class="ring-o"/>
+<line x1="106.0" y1="196.0" x2="154.0" y2="196.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="130" y="226" text-anchor="middle" class="tl f-pur">i<tspan dy="5" font-size="12">1</tspan></text>
+<line x1="246.0" y1="196.0" x2="294.0" y2="196.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="270" y="226" text-anchor="middle" class="tl f-pur">i<tspan dy="5" font-size="12">2</tspan></text>
+<text x="340" y="290" text-anchor="middle" class="tl f-pur" font-size="20">KCL at node 1: i₁ − i₂ = 0, so i₁ = i₂</text></g>
+<g class="st" data-s="3">
+<line x1="106.0" y1="196.0" x2="154.0" y2="196.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="130" y="226" text-anchor="middle" class="tl f-pur">i<tspan dy="5" font-size="12">1</tspan></text>
+<line x1="246.0" y1="196.0" x2="294.0" y2="196.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="270" y="226" text-anchor="middle" class="tl f-pur">i<tspan dy="5" font-size="12">2</tspan></text>
+<line x1="386.0" y1="196.0" x2="434.0" y2="196.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="410" y="226" text-anchor="middle" class="tl f-pur">i<tspan dy="5" font-size="12">3</tspan></text>
+<line x1="526.0" y1="196.0" x2="574.0" y2="196.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="550" y="226" text-anchor="middle" class="tl f-pur">i<tspan dy="5" font-size="12">4</tspan></text></g>
+<g class="st" data-s="3" data-to="3">
+<circle cx="340" cy="130" r="16" class="ring-o"/>
+<circle cx="480" cy="130" r="16" class="ring-o"/>
+<text x="340" y="276" text-anchor="middle" class="tl f-pur">KCL at node 2: i₂ = i₃.  KCL at node 3: i₃ = i₄</text>
+<text x="340" y="306" text-anchor="middle" class="tl f-pur" font-size="20">i₁ = i₂ = i₃ = i₄ = i: the same current</text></g>
+<g class="st" data-s="4" data-to="4">
+<circle cx="340" cy="130" r="16" class="ring-o"/>
+<g class="s-out" stroke-width="3">
+<line x1="340" y1="130" x2="340" y2="170"/>
+<polyline points="350,176 330,184 350,192 330,200 350,208 330,216"/>
+<line x1="340" y1="222" x2="340" y2="250"/></g>
+<text x="352" y="246" class="tl f-pur">i₅</text>
+<text x="340" y="276" text-anchor="middle" class="tl f-out">a third element at node 2</text>
+<text x="340" y="306" text-anchor="middle" class="tl f-pur">KCL: i₂ = i₃ + i₅, so R₂ and R₃ are not in series</text></g>
+<g class="st" data-s="5">
+<text x="82" y="108" class="tl f-blue">+</text>
+<text x="178" y="108" text-anchor="end" class="tl f-blue">−</text>
+<text x="130" y="92" text-anchor="middle" class="tl f-blue">v<tspan dy="5" font-size="12">1</tspan></text>
+<text x="222" y="108" class="tl f-blue">+</text>
+<text x="318" y="108" text-anchor="end" class="tl f-blue">−</text>
+<text x="270" y="92" text-anchor="middle" class="tl f-blue">v<tspan dy="5" font-size="12">2</tspan></text>
+<text x="362" y="108" class="tl f-blue">+</text>
+<text x="458" y="108" text-anchor="end" class="tl f-blue">−</text>
+<text x="410" y="92" text-anchor="middle" class="tl f-blue">v<tspan dy="5" font-size="12">3</tspan></text>
+<text x="502" y="108" class="tl f-blue">+</text>
+<text x="598" y="108" text-anchor="end" class="tl f-blue">−</text>
+<text x="550" y="92" text-anchor="middle" class="tl f-blue">v<tspan dy="5" font-size="12">4</tspan></text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="340" y="290" text-anchor="middle" class="tl">+ where i enters each element: the passive sign convention</text></g>
+<g class="st" data-s="6">
+<path d="M40,64 V50 H640 V64" class="s-blue" stroke-width="3" fill="none"/>
+<text x="340" y="40" text-anchor="middle" class="tl f-blue">v</text></g>
+<g class="st" data-s="6" data-to="6">
+<text x="340" y="290" text-anchor="middle" class="tl f-blue" font-size="20">KVL around the loop: −v + v₁ + v₂ + v₃ + v₄ = 0</text></g>
+<g class="st" data-s="7" data-to="7">
+<text x="340" y="290" text-anchor="middle" class="tl f-blue" font-size="20">v = v₁ + v₂ + v₃ + v₄: voltages in series sum</text></g>
+<g class="st" data-s="8">
+<text x="340" y="276" text-anchor="middle" class="tl f-out">Ohm's law: v = iR₁ + iR₂ + iR₃ + iR₄ = i R<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan></text>
+<text x="340" y="306" text-anchor="middle" class="tl f-out" font-size="20">R<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = R₁ + R₂ + R₃ + R₄: resistances in series add</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">the node to check, equivalent</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>What makes elements series</h3>
+<div class="row k-out st" data-s="1"><b>The definition</b><small>elements are in series when only two of them connect at the node between them</small></div>
+<div class="row k-pur st" data-s="2"><b>KCL at node 1</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>−</mo><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow></math><math><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><msub><mi>i</mi><mn>2</mn></msub></mrow></math></small></div>
+<div class="row k-pur st" data-s="3"><b>KCL at nodes 2 and 3</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><msub><mi>i</mi><mn>3</mn></msub><mo>=</mo><msub><mi>i</mi><mn>4</mn></msub><mo>=</mo><mi>i</mi></mrow></math>series elements carry the <b>same current</b></small></div>
+<div class="row k-out st" data-s="4"><b>Not series</b><small>a third element at the node lets the current split: KCL no longer gives equal currents</small></div>
+<div class="row k-gray st" data-s="5"><b>Signs</b><small>+ on the side where <i>i</i> enters each element: the passive sign convention (C4)</small></div>
+<div class="row k-blue st" data-s="6"><b>KVL around the loop</b><small><math display="block"><mrow><mo>−</mo><mi>v</mi><mo>+</mo><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><msub><mi>v</mi><mn>3</mn></msub><mo>+</mo><msub><mi>v</mi><mn>4</mn></msub><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-blue st" data-s="7"><b>Voltages in series sum</b><small><math display="block"><mrow><mi>v</mi><mo>=</mo><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><msub><mi>v</mi><mn>3</mn></msub><mo>+</mo><msub><mi>v</mi><mn>4</mn></msub></mrow></math></small></div>
+<div class="row k-out st" data-s="8"><b>One equivalent resistor</b><small><math display="block"><mrow><mi>v</mi><mo>=</mo><mi>i</mi><mrow><mo>(</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><mo>+</mo><msub><mi>R</mi><mn>3</mn></msub><mo>+</mo><msub><mi>R</mi><mn>4</mn></msub><mo>)</mo></mrow><mo>=</mo><mi>i</mi><msub><mi>R</mi><mtext>eq</mtext></msub></mrow></math><math display="block"><mrow><msub><mi>R</mi><mtext>eq</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>R</mi><mi>k</mi></msub></mrow></math>resistances in series add</small></div></div></div></section>
+<section id="slide-2">
+<p class="kicker">Slide 2</p>
+<h2>Inductors and capacitors in series</h2>
+<div class="grid" data-p="s2">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Inductors in series and capacitors in series" id="ser3">
+<text x="170" y="30" text-anchor="middle" class="tl">inductors in series</text>
+<text x="510" y="30" text-anchor="middle" class="tl">capacitors in series</text>
+<line x1="340" y1="40" x2="340" y2="320" class="sep"/>
+<line class="wire" x1="30" y1="100" x2="70" y2="100"/>
+<line class="wire" x1="150" y1="100" x2="190" y2="100"/>
+<line class="wire" x1="270" y1="100" x2="310" y2="100"/>
+<line class="wire" x1="370" y1="100" x2="442" y2="100"/>
+<line class="wire" x1="458" y1="100" x2="552" y2="100"/>
+<line class="wire" x1="568" y1="100" x2="650" y2="100"/>
+<polyline points="72.0,114.0 74.8,113.5 77.5,112.1 79.9,109.9 81.9,107.0 83.5,103.6 84.5,100.0 85.0,96.4 84.9,93.0 84.4,90.1 83.5,87.9 82.3,86.5 81.0,86.0 79.7,86.5 78.5,87.9 77.6,90.1 77.1,93.0 77.0,96.4 77.5,100.0 78.5,103.6 80.1,107.0 82.1,109.9 84.5,112.1 87.2,113.5 90.0,114.0 92.8,113.5 95.5,112.1 97.9,109.9 99.9,107.0 101.5,103.6 102.5,100.0 103.0,96.4 102.9,93.0 102.4,90.1 101.5,87.9 100.3,86.5 99.0,86.0 97.7,86.5 96.5,87.9 95.6,90.1 95.1,93.0 95.0,96.4 95.5,100.0 96.5,103.6 98.1,107.0 100.1,109.9 102.5,112.1 105.2,113.5 108.0,114.0 110.8,113.5 113.5,112.1 115.9,109.9 117.9,107.0 119.5,103.6 120.5,100.0 121.0,96.4 120.9,93.0 120.4,90.1 119.5,87.9 118.3,86.5 117.0,86.0 115.7,86.5 114.5,87.9 113.6,90.1 113.1,93.0 113.0,96.4 113.5,100.0 114.5,103.6 116.1,107.0 118.1,109.9 120.5,112.1 123.2,113.5 126.0,114.0 128.8,113.5 131.5,112.1 133.9,109.9 135.9,107.0 137.5,103.6 138.5,100.0 139.0,96.4 138.9,93.0 138.4,90.1 137.5,87.9 136.3,86.5 135.0,86.0 133.7,86.5 132.5,87.9 131.6,90.1 131.1,93.0 131.0,96.4 131.5,100.0 132.5,103.6 134.1,107.0 136.1,109.9 138.5,112.1 141.2,113.5 144.0,114.0" class="s-out" stroke-width="3"/>
+<polyline points="192.0,114.0 194.8,113.5 197.5,112.1 199.9,109.9 201.9,107.0 203.5,103.6 204.5,100.0 205.0,96.4 204.9,93.0 204.4,90.1 203.5,87.9 202.3,86.5 201.0,86.0 199.7,86.5 198.5,87.9 197.6,90.1 197.1,93.0 197.0,96.4 197.5,100.0 198.5,103.6 200.1,107.0 202.1,109.9 204.5,112.1 207.2,113.5 210.0,114.0 212.8,113.5 215.5,112.1 217.9,109.9 219.9,107.0 221.5,103.6 222.5,100.0 223.0,96.4 222.9,93.0 222.4,90.1 221.5,87.9 220.3,86.5 219.0,86.0 217.7,86.5 216.5,87.9 215.6,90.1 215.1,93.0 215.0,96.4 215.5,100.0 216.5,103.6 218.1,107.0 220.1,109.9 222.5,112.1 225.2,113.5 228.0,114.0 230.8,113.5 233.5,112.1 235.9,109.9 237.9,107.0 239.5,103.6 240.5,100.0 241.0,96.4 240.9,93.0 240.4,90.1 239.5,87.9 238.3,86.5 237.0,86.0 235.7,86.5 234.5,87.9 233.6,90.1 233.1,93.0 233.0,96.4 233.5,100.0 234.5,103.6 236.1,107.0 238.1,109.9 240.5,112.1 243.2,113.5 246.0,114.0 248.8,113.5 251.5,112.1 253.9,109.9 255.9,107.0 257.5,103.6 258.5,100.0 259.0,96.4 258.9,93.0 258.4,90.1 257.5,87.9 256.3,86.5 255.0,86.0 253.7,86.5 252.5,87.9 251.6,90.1 251.1,93.0 251.0,96.4 251.5,100.0 252.5,103.6 254.1,107.0 256.1,109.9 258.5,112.1 261.2,113.5 264.0,114.0" class="s-out" stroke-width="3"/>
+<line x1="442" y1="72" x2="442" y2="128" class="plate-l"/>
+<line x1="458" y1="72" x2="458" y2="128" class="plate-l"/>
+<line x1="552" y1="72" x2="552" y2="128" class="plate-l"/>
+<line x1="568" y1="72" x2="568" y2="128" class="plate-l"/>
+<g class="flowlayer"></g>
+<circle cx="30" cy="100" r="5" class="fink"/>
+<circle cx="310" cy="100" r="5" class="fink"/>
+<circle cx="370" cy="100" r="5" class="fink"/>
+<circle cx="650" cy="100" r="5" class="fink"/>
+<text x="110" y="146" text-anchor="middle" class="tl">L₁ = 2 mH</text>
+<text x="230" y="146" text-anchor="middle" class="tl">L₂ = 4 mH</text>
+<text x="450" y="152" text-anchor="middle" class="tl">C₁ = 6 µF</text>
+<text x="560" y="152" text-anchor="middle" class="tl">C₂ = 3 µF</text>
+<g class="st" data-s="1">
+<text x="30" y="186" class="ts">di/dt = 1000 A/s in both</text>
+<rect x="30" y="200" width="32" height="24" class="bar-b"/>
+<rect x="62" y="200" width="64" height="24" class="bar-b"/>
+<text x="46" y="244" text-anchor="middle" class="tl f-blue">2 V</text>
+<text x="94" y="244" text-anchor="middle" class="tl f-blue">4 V</text>
+<text x="134" y="217" class="ts">= 6 V</text></g>
+<g class="st" data-s="2">
+<text x="30" y="290" class="tl f-blue" font-size="18">6 V = 6 mH × di/dt</text>
+<text x="30" y="318" class="tl f-out" font-size="18">L<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = L₁ + L₂ = 6 mH</text></g>
+<g class="st" data-s="3">
+<text x="432" y="86" text-anchor="middle" class="tl f-pur">+</text>
+<text x="468" y="86" text-anchor="middle" class="tl f-blue">−</text>
+<text x="432" y="126" text-anchor="middle" class="tl f-pur">+</text>
+<text x="468" y="126" text-anchor="middle" class="tl f-blue">−</text>
+<text x="542" y="86" text-anchor="middle" class="tl f-pur">+</text>
+<text x="578" y="86" text-anchor="middle" class="tl f-blue">−</text>
+<text x="542" y="126" text-anchor="middle" class="tl f-pur">+</text>
+<text x="578" y="126" text-anchor="middle" class="tl f-blue">−</text>
+<text x="370" y="186" class="ts">same i, so the same q: 24 µC</text></g>
+<g class="st" data-s="4">
+<rect x="370" y="200" width="64" height="24" class="bar-b"/>
+<rect x="434" y="200" width="128" height="24" class="bar-b"/>
+<text x="402" y="244" text-anchor="middle" class="tl f-blue">4 V</text>
+<text x="498" y="244" text-anchor="middle" class="tl f-blue">8 V</text>
+<text x="580" y="217" class="ts">= 12 V</text></g>
+<g class="st" data-s="5">
+<text x="370" y="290" class="tl f-out" font-size="18">1/C<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 1/6 + 1/3: C<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 2 µF</text></g>
+<g class="st" data-s="6">
+<text x="370" y="318" class="tl">smaller than either capacitor</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">charge +q</span>
+<span class="k k-out">equivalent</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Inductors and capacitors in series</h3>
+<div class="row k-blue st" data-s="1"><b>Same i, same di/dt</b><small><math display="block"><mrow><msub><mi>v</mi><mi>k</mi></msub><mo>=</mo><msub><mi>L</mi><mi>k</mi></msub><mfrac><mrow><mrow><mi>d</mi><mi>i</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac></mrow></math>2 mH and 4 mH at 1000 A/s: 2 V and 4 V</small></div>
+<div class="row k-out st" data-s="2"><b>Inductances add</b><small><math display="block"><mrow><msub><mi>L</mi><mtext>eq</mtext></msub><mo>=</mo><msub><mi>L</mi><mn>1</mn></msub><mo>+</mo><msub><mi>L</mi><mn>2</mn></msub></mrow></math>= 6 mH, like resistors</small></div>
+<div class="row k-pur st" data-s="3"><b>Same i, same charge</b><small>each capacitor in the chain takes the same <i>q</i>: +<i>q</i> on one plate, −<i>q</i> on the other</small></div>
+<div class="row k-blue st" data-s="4"><b>Voltages q/C</b><small><math display="block"><mrow><msub><mi>v</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><mi>q</mi></mrow><mrow><msub><mi>C</mi><mi>k</mi></msub></mrow></mfrac></mrow></math>24 µC: 4 V on 6 µF, 8 V on 3 µF. The smaller C takes the larger v</small></div>
+<div class="row k-out st" data-s="5"><b>Reciprocals add</b><small><math display="block"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>C</mi><mtext>eq</mtext></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>C</mi><mn>2</mn></msub></mrow></mfrac></mrow></math>C<sub>eq</sub> = 2 µF</small></div>
+<div class="row k-gray st" data-s="6"><b>In series</b><small>R and L add; for C the reciprocals add. Slide 3 puts all three into one rule with impedance</small></div></div></div></section>
+<section id="slide-3">
+<p class="kicker">Slide 3</p>
+<h2>Impedances in series</h2>
+<div class="grid" data-p="s3">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Three impedances in series and their sum on the complex plane" id="serz">
+<g class="st" data-s="4" data-to="5">
+<path d="M30,110 H60 M120,110 H150 M210,110 H240 M300,110 H330" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<path d="M330,116 V170 H30 V116" class="s-blue" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
+<line x1="196" y1="170" x2="164" y2="170" class="s-blue" stroke-width="4" marker-end="url(#mk-blue)"/></g>
+<g class="flowlayer"></g>
+<path class="wire" d="M30,110 H60 M120,110 H150 M210,110 H240 M300,110 H330"/>
+<rect x="60" y="93" width="60" height="34" rx="4" class="bgf wire"/>
+<text x="86" y="116" text-anchor="middle" class="tl">Z<tspan dy="5" font-size="12">1</tspan></text>
+<rect x="150" y="93" width="60" height="34" rx="4" class="bgf wire"/>
+<text x="176" y="116" text-anchor="middle" class="tl">Z<tspan dy="5" font-size="12">2</tspan></text>
+<rect x="240" y="93" width="60" height="34" rx="4" class="bgf wire"/>
+<text x="266" y="116" text-anchor="middle" class="tl">Z<tspan dy="5" font-size="12">3</tspan></text>
+<circle cx="30" cy="110" r="6" class="fink"/>
+<circle cx="330" cy="110" r="6" class="fink"/>
+<circle cx="135" cy="110" r="5" class="fink"/>
+<circle cx="225" cy="110" r="5" class="fink"/>
+<text x="22" y="140" text-anchor="end" class="tl">a</text>
+<text x="338" y="140" class="tl">b</text>
+<line x1="376" y1="40" x2="376" y2="328" class="gl"/>
+<line x1="424" y1="40" x2="424" y2="328" class="gl"/>
+<line x1="448" y1="40" x2="448" y2="328" class="gl"/>
+<line x1="472" y1="40" x2="472" y2="328" class="gl"/>
+<line x1="496" y1="40" x2="496" y2="328" class="gl"/>
+<line x1="520" y1="40" x2="520" y2="328" class="gl"/>
+<line x1="544" y1="40" x2="544" y2="328" class="gl"/>
+<line x1="568" y1="40" x2="568" y2="328" class="gl"/>
+<line x1="592" y1="40" x2="592" y2="328" class="gl"/>
+<line x1="376" y1="328" x2="592" y2="328" class="gl"/>
+<line x1="376" y1="304" x2="592" y2="304" class="gl"/>
+<line x1="376" y1="280" x2="592" y2="280" class="gl"/>
+<line x1="376" y1="232" x2="592" y2="232" class="gl"/>
+<line x1="376" y1="208" x2="592" y2="208" class="gl"/>
+<line x1="376" y1="184" x2="592" y2="184" class="gl"/>
+<line x1="376" y1="160" x2="592" y2="160" class="gl"/>
+<line x1="376" y1="136" x2="592" y2="136" class="gl"/>
+<line x1="376" y1="112" x2="592" y2="112" class="gl"/>
+<line x1="376" y1="88" x2="592" y2="88" class="gl"/>
+<line x1="376" y1="64" x2="592" y2="64" class="gl"/>
+<line x1="376" y1="40" x2="592" y2="40" class="gl"/>
+<line x1="376" y1="256" x2="592" y2="256" class="axis"/>
+<line x1="400" y1="328" x2="400" y2="40" class="axis"/>
+<text x="588" y="276" text-anchor="end" class="ts">R (Ω)</text>
+<text x="408" y="56" class="ts">jX (Ω)</text>
+<g class="st" data-s="1">
+<text x="90" y="150" text-anchor="middle" class="ts">4 + j3 Ω</text>
+<text x="180" y="150" text-anchor="middle" class="ts">−j5 Ω</text>
+<text x="270" y="150" text-anchor="middle" class="ts">2 + j10 Ω</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="250" class="tl">each element: Z = R + jX</text></g>
+<g class="st" data-s="2">
+<line x1="70.0" y1="186.0" x2="110.0" y2="186.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="90" y="216" text-anchor="middle" class="tl f-pur" font-style="italic">I</text>
+<line x1="160.0" y1="186.0" x2="200.0" y2="186.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="180" y="216" text-anchor="middle" class="tl f-pur" font-style="italic">I</text>
+<line x1="250.0" y1="186.0" x2="290.0" y2="186.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="270" y="216" text-anchor="middle" class="tl f-pur" font-style="italic">I</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="250" class="tl f-pur">KCL in phasors at each node:</text>
+<text x="14" y="276" class="tl f-pur">one current I through all three</text></g>
+<g class="st" data-s="3">
+<text x="62" y="84" class="tl f-blue">+</text>
+<text x="118" y="84" text-anchor="end" class="tl f-blue">−</text>
+<text x="90" y="72" text-anchor="middle" class="tl f-blue">V<tspan dy="5" font-size="12">1</tspan></text>
+<text x="152" y="84" class="tl f-blue">+</text>
+<text x="208" y="84" text-anchor="end" class="tl f-blue">−</text>
+<text x="180" y="72" text-anchor="middle" class="tl f-blue">V<tspan dy="5" font-size="12">2</tspan></text>
+<text x="242" y="84" class="tl f-blue">+</text>
+<text x="298" y="84" text-anchor="end" class="tl f-blue">−</text>
+<text x="270" y="72" text-anchor="middle" class="tl f-blue">V<tspan dy="5" font-size="12">3</tspan></text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="250" class="tl f-blue" font-size="18">Ohm's law in phasors: Vₖ = Zₖ I</text></g>
+<g class="st" data-s="4">
+<path d="M30,44 V32 H330 V44" class="s-blue" stroke-width="3" fill="none"/>
+<text x="180" y="24" text-anchor="middle" class="tl f-blue">V</text></g>
+<g class="st" data-s="4" data-to="5">
+<text x="14" y="250" class="tl f-blue">KVL: V = V₁ + V₂ + V₃ = I (Z₁ + Z₂ + Z₃)</text>
+<text x="14" y="290" class="tl f-out" font-size="20">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = Z₁ + Z₂ + Z₃</text></g>
+<g class="st" data-s="5">
+<line x1="400.0" y1="256.0" x2="492.0" y2="187.0" class="s-in" stroke-width="5" marker-end="url(#mk-in)"/>
+<line x1="496.0" y1="184.0" x2="496.0" y2="299.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<line x1="496.0" y1="304.0" x2="543.0" y2="68.9" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
+<line x1="400.0" y1="256.0" x2="541.0" y2="68.0" class="s-blue" stroke-width="6" marker-end="url(#mk-blue)"/>
+<text x="452" y="240" class="tl f-in">Z₁</text>
+<text x="488" y="270" text-anchor="end" class="tl f-pur">Z₂</text>
+<text x="530" y="190" class="tl f-out">Z₃</text>
+<text x="446" y="130" class="tl f-blue">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="6">
+<text x="14" y="236" class="tl f-out">R<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 4 + 0 + 2 = 6 Ω</text>
+<text x="14" y="262" class="tl f-out">X<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 3 − 5 + 10 = 8 Ω</text>
+<text x="14" y="292" class="tl f-blue" font-size="18">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 6 + j8 = 10∠53.13° Ω</text>
+<text x="14" y="322" class="tl">magnitudes: 5 + 5 + 10.2 ≠ 10</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage, Z_eq</span>
+<span class="k k-pur">current, Z₂</span>
+<span class="k k-in">Z₁</span>
+<span class="k k-out">Z₃</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Impedances in series</h3>
+<div class="row k-gray st" data-s="1"><b>Each element, an impedance</b><small><math display="block"><mrow><mi>Z</mi><mo>=</mo><mi>R</mi><mo>+</mo><mi>j</mi><mi>X</mi></mrow></math>R: Z = R. L: Z = jω<i>L</i>. C: Z = 1/(jω<i>C</i>) = −j/(ω<i>C</i>)</small></div>
+<div class="row k-pur st" data-s="2"><b>KCL in phasors</b><small>only two elements at each node, so one phasor current <b>I</b> flows through all three</small></div>
+<div class="row k-blue st" data-s="3"><b>Ohm's law in phasors</b><small><math display="block"><mrow><msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><msub><mi>Z</mi><mi>k</mi></msub><mi>I</mi></mrow></math></small></div>
+<div class="row k-blue st" data-s="4"><b>KVL in phasors</b><small><math display="block"><mrow><mi>V</mi><mo>=</mo><mo>∑</mo><msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><mi>I</mi><mo>∑</mo><msub><mi>Z</mi><mi>k</mi></msub></mrow></math><math display="block"><mrow><msub><mi>Z</mi><mtext>eq</mtext></msub><mo>=</mo><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>3</mn></msub></mrow></math></small></div>
+<div class="row k-out st" data-s="5"><b>On the complex plane</b><small>the impedances add tip to tail, like vectors, and end at Z<sub>eq</sub> = 6 + j8 Ω</small></div>
+<div class="row k-out st" data-s="6"><b>Parts add, magnitudes do not</b><small><math display="block"><mrow><msub><mi>R</mi><mtext>eq</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>R</mi><mi>k</mi></msub></mrow></math><math display="block"><mrow><msub><mi>X</mi><mtext>eq</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>X</mi><mi>k</mi></msub></mrow></math>X<sub>L</sub> counts plus, X<sub>C</sub> minus. |Z<sub>eq</sub>| = 10 Ω, not 5 + 5 + 10.2</small></div></div></div></section>
+<section id="slide-4">
+<p class="kicker">Slide 4</p>
+<h2>Sources in series</h2>
+<div class="grid" data-p="s4">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Voltage sources and current sources in series" id="ser4">
+<text x="170" y="30" text-anchor="middle" class="tl">voltage sources in series</text>
+<text x="510" y="30" text-anchor="middle" class="tl">current sources in series</text>
+<line x1="340" y1="40" x2="340" y2="296" class="sep"/>
+<line class="wire" x1="30" y1="100" x2="76" y2="100"/>
+<line class="wire" x1="124" y1="100" x2="196" y2="100"/>
+<line class="wire" x1="244" y1="100" x2="310" y2="100"/>
+<circle cx="30" cy="100" r="5" class="fink"/>
+<circle cx="310" cy="100" r="5" class="fink"/>
+<text x="24" y="132" class="tl">a</text>
+<text x="304" y="132" class="tl">b</text>
+<circle cx="100" cy="100" r="24" class="bgf wire"/>
+<text x="90" y="106" text-anchor="middle" class="tl">+</text>
+<text x="110" y="106" text-anchor="middle" class="tl">−</text>
+<text x="100" y="146" text-anchor="middle" class="tl">9 V</text>
+<g class="st" data-s="1" data-to="1">
+<circle cx="220" cy="100" r="24" class="bgf wire"/>
+<text x="210" y="106" text-anchor="middle" class="tl">+</text>
+<text x="230" y="106" text-anchor="middle" class="tl">−</text>
+<text x="220" y="146" text-anchor="middle" class="tl">3 V</text>
+<text x="170" y="200" text-anchor="middle" class="tl f-blue" font-size="20">v<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> = 9 + 3 = 12 V</text></g>
+<g class="st" data-s="2">
+<circle cx="220" cy="100" r="24" class="bgf wire"/>
+<text x="210" y="106" text-anchor="middle" class="tl">−</text>
+<text x="230" y="106" text-anchor="middle" class="tl">+</text>
+<text x="220" y="146" text-anchor="middle" class="tl">3 V, turned around</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="170" y="200" text-anchor="middle" class="tl f-blue" font-size="20">v<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> = 9 − 3 = 6 V</text></g>
+<g class="st" data-s="3">
+<line class="wire" x1="80" y1="250" x2="146" y2="250"/>
+<line class="wire" x1="194" y1="250" x2="260" y2="250"/>
+<circle cx="170" cy="250" r="24" class="bgf wire"/>
+<text x="160" y="256" text-anchor="middle" class="tl">+</text>
+<text x="180" y="256" text-anchor="middle" class="tl">−</text>
+<text x="170" y="296" text-anchor="middle" class="tl f-out">one 6 V source</text>
+<text x="170" y="200" text-anchor="middle" class="tl f-blue" font-size="20">v<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> = 6 V</text></g>
+<g class="st" data-s="4">
+<line class="wire" x1="370" y1="100" x2="416" y2="100"/>
+<line class="wire" x1="464" y1="100" x2="556" y2="100"/>
+<line class="wire" x1="604" y1="100" x2="650" y2="100"/>
+<circle cx="440" cy="100" r="24" class="bgf wire"/>
+<line x1="427.0" y1="100.0" x2="453.0" y2="100.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="580" cy="100" r="24" class="bgf wire"/>
+<line x1="567.0" y1="100.0" x2="593.0" y2="100.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="510" cy="100" r="6" class="fink"/>
+<text x="510" y="80" text-anchor="middle" class="ts">node m</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="440" y="146" text-anchor="middle" class="tl">2 A</text>
+<text x="580" y="146" text-anchor="middle" class="tl">2 A</text>
+<text x="510" y="200" text-anchor="middle" class="tl f-in" font-size="20">2 A in, 2 A out: fine</text></g>
+<g class="st" data-s="5">
+<text x="440" y="146" text-anchor="middle" class="tl">2 A</text>
+<text x="580" y="146" text-anchor="middle" class="tl f-pur">3 A</text>
+<circle cx="510" cy="100" r="16" class="ring-r"/>
+<text x="510" y="200" text-anchor="middle" class="tl f-pur" font-size="20">KCL at m: 2 = 3?</text>
+<text x="510" y="230" text-anchor="middle" class="tl f-pur">no solution: not a legal circuit</text></g>
+<g class="st" data-s="6">
+<text x="340" y="320" text-anchor="middle" class="tl">voltage sources add with signs; current sources must match</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">equivalent</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Sources in series</h3>
+<div class="row k-blue st" data-s="1"><b>Voltage sources add</b><small>by KVL, like any series voltages: 9 V + 3 V = 12 V from a to b</small></div>
+<div class="row k-blue st" data-s="2"><b>Signs from the marks</b><small>turn one around and it subtracts: 9 − 3 = 6 V. The sum is algebraic</small></div>
+<div class="row k-out st" data-s="3"><b>One equivalent source</b><small><math display="block"><mrow><msub><mi>v</mi><mtext>eq</mtext></msub><mo>=</mo><mo>∑</mo><mo>±</mo><msub><mi>v</mi><mi>k</mi></msub></mrow></math>here a single 6 V source</small></div>
+<div class="row k-pur st" data-s="4"><b>Current sources must match</b><small>by KCL at the node between them: 2 A and 2 A is fine</small></div>
+<div class="row k-pur st" data-s="5"><b>Show me: unequal</b><small>2 A and 3 A in series: KCL demands 2 = 3. No solution, so not a legal circuit</small></div>
+<div class="row k-gray st" data-s="6"><b>The rule</b><small>voltage sources in series add with signs; current sources in series must be equal</small></div></div></div></section>
+<section id="worked">
+<p class="kicker">Slide 5</p>
+<h2>Worked example: a series RLC loop</h2>
+<div class="grid" data-p="s5">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 360" role="img" aria-label="A series RLC loop and its voltage phasors" id="wksvg">
+<path class="wire" d="M60,156 V60 H110 M210,60 H262 V86 M262,182 V250 H196 M180,250 H60 V204"/>
+<polyline class="wire" points="110.0,60 117.1,60 124.3,48 138.6,72 152.9,48 167.1,72 181.4,48 195.7,72 202.9,60 210.0,60"/>
+<polyline points="250.0,86.0 250.4,85.1 251.6,84.3 253.5,83.7 256.0,83.3 258.9,83.3 262.0,83.5 265.1,84.1 268.0,85.0 270.5,86.2 272.4,87.7 273.6,89.3 274.0,91.0 273.6,92.7 272.4,94.3 270.5,95.8 268.0,97.0 265.1,97.9 262.0,98.5 258.9,98.7 256.0,98.7 253.5,98.3 251.6,97.7 250.4,96.9 250.0,96.0 250.4,95.1 251.6,94.3 253.5,93.7 256.0,93.3 258.9,93.3 262.0,93.5 265.1,94.1 268.0,95.0 270.5,96.2 272.4,97.7 273.6,99.3 274.0,101.0 273.6,102.7 272.4,104.3 270.5,105.8 268.0,107.0 265.1,107.9 262.0,108.5 258.9,108.7 256.0,108.7 253.5,108.3 251.6,107.7 250.4,106.9 250.0,106.0 250.4,105.1 251.6,104.3 253.5,103.7 256.0,103.3 258.9,103.3 262.0,103.5 265.1,104.1 268.0,105.0 270.5,106.2 272.4,107.7 273.6,109.3 274.0,111.0 273.6,112.7 272.4,114.3 270.5,115.8 268.0,117.0 265.1,117.9 262.0,118.5 258.9,118.7 256.0,118.7 253.5,118.3 251.6,117.7 250.4,116.9 250.0,116.0 250.4,115.1 251.6,114.3 253.5,113.7 256.0,113.3 258.9,113.3 262.0,113.5 265.1,114.1 268.0,115.0 270.5,116.2 272.4,117.7 273.6,119.3 274.0,121.0 273.6,122.7 272.4,124.3 270.5,125.8 268.0,127.0 265.1,127.9 262.0,128.5 258.9,128.7 256.0,128.7 253.5,128.3 251.6,127.7 250.4,126.9 250.0,126.0 250.4,125.1 251.6,124.3 253.5,123.7 256.0,123.3 258.9,123.3 262.0,123.5 265.1,124.1 268.0,125.0 270.5,126.2 272.4,127.7 273.6,129.3 274.0,131.0 273.6,132.7 272.4,134.3 270.5,135.8 268.0,137.0 265.1,137.9 262.0,138.5 258.9,138.7 256.0,138.7 253.5,138.3 251.6,137.7 250.4,136.9 250.0,136.0 250.4,135.1 251.6,134.3 253.5,133.7 256.0,133.3 258.9,133.3 262.0,133.5 265.1,134.1 268.0,135.0 270.5,136.2 272.4,137.7 273.6,139.3 274.0,141.0 273.6,142.7 272.4,144.3 270.5,145.8 268.0,147.0 265.1,147.9 262.0,148.5 258.9,148.7 256.0,148.7 253.5,148.3 251.6,147.7 250.4,146.9 250.0,146.0 250.4,145.1 251.6,144.3 253.5,143.7 256.0,143.3 258.9,143.3 262.0,143.5 265.1,144.1 268.0,145.0 270.5,146.2 272.4,147.7 273.6,149.3 274.0,151.0 273.6,152.7 272.4,154.3 270.5,155.8 268.0,157.0 265.1,157.9 262.0,158.5 258.9,158.7 256.0,158.7 253.5,158.3 251.6,157.7 250.4,156.9 250.0,156.0 250.4,155.1 251.6,154.3 253.5,153.7 256.0,153.3 258.9,153.3 262.0,153.5 265.1,154.1 268.0,155.0 270.5,156.2 272.4,157.7 273.6,159.3 274.0,161.0 273.6,162.7 272.4,164.3 270.5,165.8 268.0,167.0 265.1,167.9 262.0,168.5 258.9,168.7 256.0,168.7 253.5,168.3 251.6,167.7 250.4,166.9 250.0,166.0" class="s-out" stroke-width="2.8"/>
+<line x1="196" y1="232" x2="196" y2="268" class="plate-l"/>
+<line x1="180" y1="232" x2="180" y2="268" class="plate-l"/>
+<circle cx="60" cy="180" r="24" class="bgf wire"/>
+<path d="M46,180 q7,-14 14,0 t14,0" class="wire"/>
+<text x="160" y="38" text-anchor="middle" class="tl">6 Ω</text>
+<text x="282" y="140" class="tl f-out">16 mH</text>
+<text x="188" y="292" text-anchor="middle" class="tl">125 µF</text>
+<text x="94" y="186" class="tl">10∠0° V</text>
+<text x="14" y="30" class="tl">ω = 1000 rad/s</text>
+<line x1="332" y1="92" x2="332" y2="308" class="gl"/>
+<line x1="368" y1="92" x2="368" y2="308" class="gl"/>
+<line x1="386" y1="92" x2="386" y2="308" class="gl"/>
+<line x1="404" y1="92" x2="404" y2="308" class="gl"/>
+<line x1="422" y1="92" x2="422" y2="308" class="gl"/>
+<line x1="440" y1="92" x2="440" y2="308" class="gl"/>
+<line x1="458" y1="92" x2="458" y2="308" class="gl"/>
+<line x1="476" y1="92" x2="476" y2="308" class="gl"/>
+<line x1="494" y1="92" x2="494" y2="308" class="gl"/>
+<line x1="512" y1="92" x2="512" y2="308" class="gl"/>
+<line x1="530" y1="92" x2="530" y2="308" class="gl"/>
+<line x1="548" y1="92" x2="548" y2="308" class="gl"/>
+<line x1="566" y1="92" x2="566" y2="308" class="gl"/>
+<line x1="584" y1="92" x2="584" y2="308" class="gl"/>
+<line x1="602" y1="92" x2="602" y2="308" class="gl"/>
+<line x1="620" y1="92" x2="620" y2="308" class="gl"/>
+<line x1="638" y1="92" x2="638" y2="308" class="gl"/>
+<line x1="656" y1="92" x2="656" y2="308" class="gl"/>
+<line x1="332" y1="308" x2="656" y2="308" class="gl"/>
+<line x1="332" y1="290" x2="656" y2="290" class="gl"/>
+<line x1="332" y1="272" x2="656" y2="272" class="gl"/>
+<line x1="332" y1="254" x2="656" y2="254" class="gl"/>
+<line x1="332" y1="236" x2="656" y2="236" class="gl"/>
+<line x1="332" y1="218" x2="656" y2="218" class="gl"/>
+<line x1="332" y1="182" x2="656" y2="182" class="gl"/>
+<line x1="332" y1="164" x2="656" y2="164" class="gl"/>
+<line x1="332" y1="146" x2="656" y2="146" class="gl"/>
+<line x1="332" y1="128" x2="656" y2="128" class="gl"/>
+<line x1="332" y1="110" x2="656" y2="110" class="gl"/>
+<line x1="332" y1="92" x2="656" y2="92" class="gl"/>
+<line x1="332" y1="200" x2="656" y2="200" class="axis"/>
+<line x1="350" y1="308" x2="350" y2="92" class="axis"/>
+<text x="652" y="220" text-anchor="end" class="ts">real</text>
+<text x="358" y="108" class="ts">j</text>
+<g class="st" data-s="1">
+<g>
+<rect x="126" y="78" width="70" height="26" rx="13" class="pill p-in"/>
+<text x="161" y="96" text-anchor="middle" class="tl f-in" font-size="15">6 Ω</text></g>
+<g>
+<rect x="164" y="120" width="76" height="26" rx="13" class="pill p-out"/>
+<text x="202" y="138" text-anchor="middle" class="tl f-out" font-size="15">j16 Ω</text></g>
+<g>
+<rect x="150" y="196" width="80" height="26" rx="13" class="pill p-pur"/>
+<text x="190" y="214" text-anchor="middle" class="tl f-pur" font-size="15">−j8 Ω</text></g></g>
+<g class="st" data-s="2">
+<g>
+<rect x="14" y="304" width="230" height="26" rx="13" class="pill p-blue"/>
+<text x="129" y="322" text-anchor="middle" class="tl f-blue" font-size="15">Z = 6 + j8 = 10∠53.13° Ω</text></g></g>
+<g class="st" data-s="3">
+<g>
+<rect x="14" y="332" width="170" height="26" rx="13" class="pill p-pur"/>
+<text x="99" y="350" text-anchor="middle" class="tl f-pur" font-size="15">I = 1∠−53.13° A</text></g></g>
+<g class="st" data-s="4">
+<line x1="350.0" y1="200.0" x2="411.8" y2="282.4" class="s-in" stroke-width="5" marker-end="url(#mk-in)"/>
+<line x1="414.8" y1="286.4" x2="641.2" y2="116.6" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
+<line x1="651.2" y1="121.6" x2="540.0" y2="205.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="358" y="262" class="tl f-in">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text>
+<text x="450" y="228" class="tl f-out">V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text>
+<text x="610" y="186" class="tl f-pur">V<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="5">
+<line x1="350.0" y1="200.0" x2="525.0" y2="200.0" class="s-blue" stroke-width="6" marker-end="url(#mk-blue)"/>
+<text x="420" y="180" class="tl f-blue">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = 10∠0°</text>
+<text x="350" y="336" class="tl">6 + 16 + 8 = 30 V, yet |V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan>| = 10 V</text></g>
+<g class="st" data-s="6">
+<text x="350" y="80" class="tl f-pur">X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> &gt; X<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan>: inductive, I lags V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> by 53.13°</text></g></svg></div>
+<div class="key">
+<span class="k k-in">V_R</span>
+<span class="k k-out">V_L</span>
+<span class="k k-pur">V_C</span>
+<span class="k k-blue">V_s</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Worked example: a series RLC loop</h3>
+<p class="ts2">Each step fills in as it is narrated.</p>
+<ol class="check">
+<li class="st" data-s="1"><span class="tick">✓</span>At ω = 1000 rad/s: Z<sub>R</sub> = <b>6 Ω</b>, Z<sub>L</sub> = jω<i>L</i> = <b>j16 Ω</b>, Z<sub>C</sub> = 1/(jω<i>C</i>) = <b>−j8 Ω</b></li>
+<li class="st" data-s="2"><span class="tick">✓</span>Series: Z = 6 + j16 − j8 = 6 + j8 = <b>10∠53.13° Ω</b></li>
+<li class="st" data-s="3"><span class="tick">✓</span>I = 10∠0° ÷ 10∠53.13° = <b>1∠−53.13° A</b></li>
+<li class="st" data-s="4"><span class="tick">✓</span>V<sub>R</sub> = <b>6∠−53.13°</b>, V<sub>L</sub> = <b>16∠36.87°</b>, V<sub>C</sub> = <b>8∠−143.13° V</b></li>
+<li class="st" data-s="5"><span class="tick">✓</span>KVL: (3.6 − j4.8) + (12.8 + j9.6) + (−6.4 − j4.8) = <b>10 + j0 V</b>. The peaks, 6 + 16 + 8 = 30, do not add</li>
+<li class="st" data-s="6"><span class="tick">✓</span>X<sub>L</sub> = 16 Ω outweighs X<sub>C</sub> = 8 Ω: the loop is inductive, and the current <b>lags V<sub>s</sub> by 53.13°</b></li></ol>
+<p class="ts2">V<sub>C</sub> is drawn a few pixels aside: it runs back along V<sub>L</sub>, exactly opposite.</p></div></div></section>
+<section id="summary">
+<p class="kicker">Slide 6</p>
+<h2>Summary and exit ticket</h2>
+<div class="sumgrid">
+<div class="side">
+<h3>What we determined</h3><ul class="sum">
+<li><b>Series:</b> only two elements connect at the node between them.</li>
+<li><b>Same current:</b> KCL at each such node gives i₁ = i₂ = … = i.</li>
+<li><b>Voltages sum:</b> KVL gives v = v₁ + v₂ + …, with each + and − set by the passive sign convention.</li>
+<li><b>Resistors:</b> <math><mrow><msub><mi>R</mi><mtext>eq</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>R</mi><mi>k</mi></msub></mrow></math>.</li>
+<li><b>Inductors:</b> <math><mrow><msub><mi>L</mi><mtext>eq</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>L</mi><mi>k</mi></msub></mrow></math>.</li>
+<li><b>Capacitors:</b> <math><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>C</mi><mtext>eq</mtext></msub></mrow></mfrac><mo>=</mo><mo>∑</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>C</mi><mi>k</mi></msub></mrow></mfrac></mrow></math>.</li>
+<li><b>Impedances:</b> <math><mrow><msub><mi>Z</mi><mtext>eq</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>Z</mi><mi>k</mi></msub></mrow></math>, by KCL and KVL in phasor form; resistances add and reactances add with signs (X<sub>L</sub> plus, X<sub>C</sub> minus), but magnitudes do not add.</li>
+<li><b>AC loop:</b> the element voltages add as phasors, not as peaks.</li>
+<li><b>Voltage sources:</b> by KVL, they reduce to one equivalent source equal to their algebraic sum.</li>
+<li><b>Current sources:</b> all must have the same value.</li></ul></div>
+<div class="side">
+<h3>Key equations</h3>
+<table class="pt keq">
+<tr><td><math><mrow><mi>v</mi><mo>=</mo><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><mo>…</mo></mrow></math></td><td>slide 1</td></tr>
+<tr><td><math><mrow><msub><mi>R</mi><mtext>eq</mtext></msub><mo>=</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><mo>+</mo><mo>…</mo></mrow></math></td><td>slide 1</td></tr>
+<tr><td><math><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>C</mi><mtext>eq</mtext></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>C</mi><mn>2</mn></msub></mrow></mfrac></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><msub><mi>Z</mi><mtext>eq</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>Z</mi><mi>k</mi></msub></mrow></math></td><td>slides 3, 5</td></tr></table>
+<p class="ts2">Previous: <a href="../Week_02/C7_Resistors_Capacitors_and_Inductors_v2.0.2.html">the R, L and C lecture</a>.</p>
+<p class="ts2">Next in Week 3: circuit elements in parallel.</p></div></div>
+<div class="side exit">
+<h3>Exit ticket</h3>
+<ol>
+<li>2 Ω, 3 Ω and 5 Ω in series: what is R<sub>eq</sub>, in Ω? <input data-ans="10" data-slide="1" aria-label="answer 1"></li>
+<li>6 µF and 3 µF in series: what is C<sub>eq</sub>, in µF? <input data-ans="2" data-slide="2" aria-label="answer 2"></li>
+<li>A 9 V and a 3 V source in series, opposing: what is the total, in V? <input data-ans="6" data-slide="4" aria-label="answer 3"></li>
+<li>R = 3 Ω, X<sub>L</sub> = 10 Ω and X<sub>C</sub> = 6 Ω in series: what is |Z|, in Ω? <input data-ans="5" data-slide="3" aria-label="answer 4"></li></ol>
+<button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
+<section id="lab">
+<p class="kicker">Lab</p>
+<h2>Series chain</h2>
+<div class="labgrid">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="A series chain of four resistors" id="labser">
+<path class="wire" d="M70,154 V70 H130 M575,70 H620 V270 H70 V206"/>
+<polyline class="wire" points="130.0,70 137.1,70 144.3,58 158.6,82 172.9,58 187.1,82 201.4,58 215.7,82 222.9,70 230.0,70"/>
+<polyline class="wire" points="245.0,70 252.1,70 259.3,58 273.6,82 287.9,58 302.1,82 316.4,58 330.7,82 337.9,70 345.0,70"/>
+<polyline class="wire" points="360.0,70 367.1,70 374.3,58 388.6,82 402.9,58 417.1,82 431.4,58 445.7,82 452.9,70 460.0,70"/>
+<polyline class="wire" points="475.0,70 482.1,70 489.3,58 503.6,82 517.9,58 532.1,82 546.4,58 560.7,82 567.9,70 575.0,70"/>
+<line class="wire" x1="230" y1="70" x2="245" y2="70"/>
+<line class="wire" x1="345" y1="70" x2="360" y2="70"/>
+<line class="wire" x1="460" y1="70" x2="475" y2="70"/>
+<g class="flowlayer"></g>
+<circle cx="70" cy="180" r="26" class="bgf wire"/>
+<text x="70" y="174" text-anchor="middle" class="tl">+</text>
+<text x="70" y="196" text-anchor="middle" class="tl">−</text>
+<text id="lvs" x="30" y="236" class="tl">12 V</text>
+<text x="180" y="44" text-anchor="middle" class="tl">R<tspan dy="5" font-size="12">1</tspan></text>
+<text x="295" y="44" text-anchor="middle" class="tl">R<tspan dy="5" font-size="12">2</tspan></text>
+<text x="410" y="44" text-anchor="middle" class="tl">R<tspan dy="5" font-size="12">3</tspan></text>
+<text x="525" y="44" text-anchor="middle" class="tl">R<tspan dy="5" font-size="12">4</tspan></text>
+<text x="130" y="140" class="ts">each voltage, to scale; together they make the source voltage</text>
+<rect id="lb0" y="150" height="34" class="lbar lb0"/>
+<text id="lt0" y="208" text-anchor="middle" class="tl"></text>
+<rect id="lb1" y="150" height="34" class="lbar lb1"/>
+<text id="lt1" y="208" text-anchor="middle" class="tl"></text>
+<rect id="lb2" y="150" height="34" class="lbar lb2"/>
+<text id="lt2" y="208" text-anchor="middle" class="tl"></text>
+<rect id="lb3" y="150" height="34" class="lbar lb3"/>
+<text id="lt3" y="208" text-anchor="middle" class="tl"></text>
+<line x1="130" y1="144" x2="130" y2="190" class="axis"/>
+<line x1="590" y1="144" x2="590" y2="190" class="axis"/>
+<text id="li" x="360" y="300" text-anchor="middle" class="tl f-pur"></text></svg></div>
+<p class="live" id="liveeq" aria-live="polite"></p></div>
+<div class="side">
+<h3>Controls</h3>
+<label class="sl"><span>Source</span> <output id="vVs">12 V</output><input type="range" id="Vs" min="0" max="24" step="1" value="12" aria-label="source voltage" aria-valuetext="12 volts"></label>
+<label class="sl"><span>R₁</span> <output id="vR1">2 Ω</output><input type="range" id="R1" min="0" max="10" step="0.5" value="2" aria-label="R1" aria-valuetext="2 ohms"></label>
+<label class="sl"><span>R₂</span> <output id="vR2">3 Ω</output><input type="range" id="R2" min="0" max="10" step="0.5" value="3" aria-label="R2" aria-valuetext="3 ohms"></label>
+<label class="sl"><span>R₃</span> <output id="vR3">4 Ω</output><input type="range" id="R3" min="0" max="10" step="0.5" value="4" aria-label="R3" aria-valuetext="4 ohms"></label>
+<label class="sl"><span>R₄</span> <output id="vR4">3 Ω</output><input type="range" id="R4" min="0" max="10" step="0.5" value="3" aria-label="R4" aria-valuetext="3 ohms"></label>
+<p class="ts2">The bar under the chain is the source voltage, split by the four resistors. Set a resistor to 0 Ω to short it.</p></div></div></section>
+<section id="experiments">
+<p class="kicker">Experiments</p>
+<h2>Four experiments to hand in</h2>
+<div class="side">
+<h3>Worksheet</h3>
+<div class="ws">
+<label>Name <input id="wsn" data-k="name"></label>
+<label>Section <input id="wss" data-k="section"></label>
+<label>Date <input id="wsd" data-k="date" type="date"></label></div>
+<div class="xp"><b>Experiment 1: Double one resistor</b><p>Set 12 V and all four resistors to 3 Ω. Now double R₂ to 6 Ω. What happens to i and to each voltage?</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
+<details><summary>What you should see</summary><p>R<sub>eq</sub> goes from 12 to 15 Ω, so i falls from 1 A to 0.8 A. v₂ rises to 4.8 V; the other three fall to 2.4 V each. They still add to 12 V.</p></details></div>
+<div class="xp"><b>Experiment 2: Short one out</b><p>Back to 3 Ω each. Set R₄ = 0 Ω. What are i and the four voltages?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>i = 12/9 = 1.33 A. v₄ = 0 and the other three take 4 V each: a short has no voltage.</p></details></div>
+<div class="xp"><b>Experiment 3: Check KVL</b><p>Set 18 V, R₁ = 1 Ω, R₂ = 2 Ω, R₃ = 3 Ω, R₄ = 3 Ω. Find R<sub>eq</sub> and i, then each voltage i R<sub>k</sub>. Do they add to 18 V?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>R<sub>eq</sub> = 9 Ω and i = 2 A. The voltages are 2, 4, 6 and 6 V, which add to 18 V.</p></details></div>
+<div class="xp"><b>Experiment 4: Your turn</b><p>Set 24 V, R₁ = 2 Ω, R₂ = 4 Ω, R₃ = 6 Ω. What R₄ makes i = 1.5 A? What is v₄ then?</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<details><summary>What you should see</summary><p>R<sub>eq</sub> = 24/1.5 = 16 Ω, so R₄ = 4 Ω, and v₄ = 1.5 × 4 = 6 V.</p></details></div>
+<button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>
