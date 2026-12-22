@@ -1,0 +1,53 @@
+{
+ "slides": [
+  [
+   "In 1827 Georg Ohm showed that the current in a part is its voltage over its resistance. With one voltage across them, the part with less resistance draws more current.",
+   "In 1845 Gustav Kirchhoff stated his two laws. Parallel branches share one voltage, and the current into a node equals the sum of the currents out.",
+   "In 1883 Lord Kelvin named the unit of conductance, one over resistance, the mho. Its symbol is an upside-down omega. Current divides in proportion to conductance.",
+   "This lecture derives the current divider from those laws, as a ratio of admittances. Then phasors, a meter shunt, and finally the special case of two elements."
+  ],
+  [
+   "Here are three resistors, 2, 3 and 6 ohms, in parallel between node a and node b, fed by a 12 ampere source. A resistor's admittance is its conductance, one over R, in mhos: 0.5, 0.333 and 0.167 mhos.",
+   "Apply KVL around each loop. v1 minus v2 equals zero, and v2 minus v3 equals zero. So one voltage, v, is across every branch.",
+   "Apply KCL at node a. The source current splits: it equals i1 plus i2 plus i3.",
+   "Ohm's law in admittances gives each branch current as its admittance times v. So the source current is v times the sum of the admittances, v times Y equivalent. Y equivalent is 1 mho, and v is 12 volts.",
+   "Put v back in. Each branch current is its admittance over Y equivalent, times the source current. Current division is a ratio of admittances times the source current.",
+   "The shares are one half, one third and one sixth of 12 amperes: 6, 4 and 2 amperes.",
+   "The fractions add to one, so the currents add to the source current, as KCL requires. The ratio of two currents is the ratio of their admittances: i1 over i2 is 1.5. The largest admittance takes the largest current."
+  ],
+  [
+   "In AC steady state the derivation is the same with phasors. One voltage is across both branches, and KCL gives the source as the sum of the branch currents. So I sub k is Y sub k over Y equivalent, times the source current.",
+   "A 4 ohm resistor has an admittance of 0.25 mhos. An inductor of j 4 ohms has minus j 0.25 mhos. In parallel, admittances add: Y equivalent is 0.354 mhos at minus 45 degrees.",
+   "The voltage is the source current over Y equivalent: 28.3 volts at 45 degrees. The resistor current is 0.25 times that: 7.07 amperes at 45 degrees, in phase with the voltage.",
+   "The inductor current is minus j 0.25 times the voltage: 7.07 amperes at minus 45 degrees. The inductor current lags the voltage by 90 degrees.",
+   "Added tip to tail, 5 plus j 5 and 5 minus j 5 make exactly 10 amperes, the source. The magnitudes, 7.07 and 7.07, add to 14.1, not 10.",
+   "With a resistor, an inductor and a capacitor in parallel, one branch can carry more than the source. With 0.1, minus j 0.5 and j 0.4 mhos fed by 1 ampere, the inductor carries 3.54 amperes."
+  ],
+  [
+   "A meter alone reads up to its full-scale current. This one has a resistance of 50 ohms and reads full scale at 1 milliampere. To read up to 1 ampere, most of the current has to go around it.",
+   "Put a small resistor, the shunt, in parallel with the meter. By KVL, the meter and the shunt have the same voltage across them.",
+   "The current divides as a ratio of admittances. The meter's admittance is one over 50 ohms, 0.02 mhos. The meter current is G sub m over G sub m plus G sub s h, times the total. And by KCL, the total is the meter current plus the shunt current.",
+   "Solve for the shunt. G sub s h is G sub m times the total minus the meter current, over the meter current: 0.02 times 999, which is 19.98 mhos. So the shunt is 0.0501 ohms for 1 ampere full scale.",
+   "Check. The meter's voltage is 50 ohms times 1 milliampere: 50 millivolts. The shunt carries 50 millivolts over 0.0501 ohms: 999 milliamperes. 1 plus 999 is 1000 milliamperes, 1 ampere.",
+   "The small shunt takes 99.9 percent of the current. The meter always carries one thousandth of it, so its scale reads 0 to 1 ampere."
+  ],
+  [
+   "A 4 ohm resistor and a capacitor of minus j 3 ohms are in parallel, fed by 10 amperes at zero degrees. Their admittances are 0.25 mhos and j 0.333 mhos. Y equivalent is 0.25 plus j 0.333: 0.417 mhos at 53.13 degrees.",
+   "The resistor current is its admittance over Y equivalent, times the source: 0.25 times 10, over 0.417 at 53.13 degrees. That is 6 amperes at minus 53.13 degrees.",
+   "The capacitor current is j 0.333 times 10, over 0.417 at 53.13 degrees. That is 8 amperes at 36.87 degrees.",
+   "Check with KCL. 3.6 minus j 4.8, plus 6.4 plus j 4.8, is exactly 10 amperes, the source.",
+   "The magnitudes, 6 and 8, add to 14 amperes, not 10. Only the phasors add.",
+   "The voltage is the source over Y equivalent: 24 volts at minus 53.13 degrees. The capacitor current leads the voltage by 90 degrees, and the source current leads it by 53.13 degrees."
+  ],
+  [
+   "With only two elements in parallel there is a shorter form. Here a current source feeds two resistors, R1 and R2, both connected between node a and node b.",
+   "Apply KVL around the loop through R1 and R2. v1 minus v2 equals zero, so one voltage, v, is across both.",
+   "Apply KCL at node a. The source current splits: it equals i1 plus i2.",
+   "Ohm's law gives i1 equals v over R1, and i2 equals v over R2. So the source current is v times one over R1 plus one over R2, and v is R1 R2 over R1 plus R2, times the source current.",
+   "Put v back in. i1 is R2 over R1 plus R2, times the source current. And i2 is R1 over R1 plus R2, times the source current. Each branch takes the other branch's resistance on top.",
+   "This is slide 1's divider. With admittances G equal to one over R, i1 is G1 over G1 plus G2, times the source current. Multiply the top and bottom by R1 R2 and it becomes R2 over R1 plus R2.",
+   "With 9 amperes, 6 ohms and 3 ohms, v is 18 volts. i1 is 3 amperes and i2 is 6 amperes. They add to 9 amperes, and the smaller resistance takes the larger current.",
+   "Two impedances follow the same form. I1 is Z2 over Z1 plus Z2, times the source. For slide 4, the resistor current is minus j 3 times 10, over 4 minus j 3: 6 amperes at minus 53.13 degrees, as the admittances gave."
+  ]
+ ]
+}

@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C11_Voltage_Division",
  "week": 3,
- "version": "v2.0.0",
+ "version": "v2.0.1",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -49,6 +49,7 @@
   ]
  ],
  "changelog": [
+  "v2.0.1 — links only (22 Dec 2026, with the new lecture C12 Current Division v2.0.0): the summary's \"Next in Week 3: current division.\" now links to C12 v2.0.0, and its Previous link points at C10 v2.0.2. No teaching content changed.",
   "v2.0.0 — first build, to match the page \"Voltage Division: slide mockups\" (87,473 bytes, SHA-256 00a48d07…746b70, version 1797956479-4f22; approved by Doug for demo release, \"exactly as it is\", 22 Dec 2026): an opening (Ohm 1827, Poggendorff's potentiometer 1841, Kirchhoff 1845), four staged slides (the two-resistor divider from KCL at node b and KVL round the loop, v1 = R1 v_s/(R1 + R2), 12 V across 4 Ω and 2 Ω giving 8 V and 4 V; many resistors, v_k = R_k v_s/R_eq, 2, 4 and 6 Ω across 24 V giving 4, 8 and 12 V, ratios v_j/v_k = R_j/R_k; designing a divider, 2.5 V and 3.3 V from 5 V, and the potentiometer, v_out = α v_s; the impedance divider V_k = Z_k V_s/Z_eq, 4 Ω and j3 Ω across 10∠0° V giving 8∠−36.87° V and 6∠53.13° V, magnitudes not adding, the current lagging by 36.87°, and 16 V across an inductor from a 10 V source), a worked resistor and capacitor divider (6 Ω and −j8 Ω across 20∠0° V: 12∠53.13° V and 16∠−36.87° V, the current leading by 53.13°), the summary (What we determined) with a checked four-question exit ticket, the divider explorer lab (source 0–24 V, three resistors 1–20 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (36), voice en-GB-LibbyNeural. Shell v05 and core v2, built as C10 Wye–Delta Transformations v2.0.0."
  ],
  "model": [

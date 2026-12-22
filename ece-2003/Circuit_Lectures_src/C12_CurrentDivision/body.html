@@ -1,0 +1,643 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<main>
+<header>
+<div><h1>Current Division</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 3 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+<div class="side model" id="model">
+<h3>Model and assumptions</h3><p>Ideal, linear, lumped elements, an ideal current source and an ideal meter movement with fixed resistance. Passive sign convention throughout (C4). Conductance and admittance are in mhos, ℧. Slides 2 and 4 are sinusoidal steady state at one ω. Charge dots show the current and are slowed for display.</p><p>The dots are drawn in the current's colour, red, at a display speed (not to scale), spaced 270 px divided by the branch current in A and never closer than 11 px: slide 1 at its 6, 4 and 2 A (45, 67.5 and 135 px), slide 5 at its 3 and 6 A (90 and 45 px) and the lab at its branch currents; slide 2 at 90 px in each branch, where they show the reference directions of the phasor currents. Slides 3 and 4 have no dots, as on the page. The figures are schematic: resistors, admittance boxes and the meter are drawn one size whatever their value. The phasors of slides 2 and 4 are drawn at 20 px per A (1 A per grid square), each arrow's tip on its value; slide 5's last stage is in sinusoidal steady state too. Admittances are shown to three decimals (0.333 ℧ for 1/3 ℧, 0.167 ℧ for 1/6 ℧), so slide 1's products 0.333 × 12 and 0.167 × 12 are the rounded forms of 4 A and 2 A; magnitudes to three figures (0.354 ℧, 28.3 V, 7.07 A, 14.1 A, 3.54 A) and angles to two decimals (53.13° for 53.130…°). Slide 3's shunt is 1/19.98 = 0.05005… Ω, shown as 0.0501 Ω; its check, 50 mV / 0.0501 Ω = 999 mA, uses the unrounded value. Lab: the source is set from 0 to 24 A in 1 A steps and each resistor from 1 to 20 Ω in 1 Ω steps; the bar under the circuit is drawn to scale, 440 px for the source current, each part Y<sub>k</sub>/Y<sub>eq</sub> of it (at 0 A every current is 0 A and the parts keep their fractions); a part 60 px wide or narrower carries no value or percentage (the live line gives every current). Readouts show two decimals below 10 and one decimal from 10 up, admittances three decimals and the shares whole percent; Y<sub>eq</sub>, v and each current are computed before rounding, so the rounded currents may not add to the rounded sum in the last digit.</p></div>
+<nav aria-label="Slides">
+<a href="#opening" class="t0">Opening</a>
+<a href="#slide-1" class="t1">1 Admittance ratio</a>
+<a href="#slide-2" class="t4">2 Phasors</a>
+<a href="#slide-3" class="t3">3 Meter shunt</a>
+<a href="#worked" class="t5">4 Worked example</a>
+<a href="#slide-5" class="t3">5 Two elements</a>
+<a href="#summary" class="t2">6 Summary</a>
+<a href="#lab" class="t6">Lab</a>
+<a href="#experiments" class="t0">Experiments</a></nav>
+<div class="side pre"><b>Before you start: predict.</b> 12 A feeds 2 Ω, 3 Ω and 6 Ω in parallel. Which carries the most current, and how much? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>The 2 Ω one, 6 A.</b> Its admittance, 0.5 ℧, is half of the 1 ℧ total, so it takes half of 12 A. Slide 1 shows why.</span></div>
+<section id="opening">
+<p class="kicker">Opening</p>
+<h2>Where current division comes from</h2>
+<div class="grid" data-p="op">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 300" role="img" aria-label="Timeline from Ohm to Kelvin" id="opsvg">
+<line x1="40" y1="240" x2="640" y2="240" class="wire"/>
+<g class="st" data-s="1">
+<circle cx="80" cy="240" r="10" class="f-in"/>
+<text x="80" y="272" text-anchor="middle" class="tl">1827</text>
+<text x="80" y="294" text-anchor="middle" class="ts">Ohm</text></g>
+<g class="st" data-s="2">
+<circle cx="260" cy="240" r="10" class="f-pur"/>
+<text x="260" y="272" text-anchor="middle" class="tl">1845</text>
+<text x="260" y="294" text-anchor="middle" class="ts">Kirchhoff</text></g>
+<g class="st" data-s="3">
+<circle cx="440" cy="240" r="10" class="f-blue"/>
+<text x="440" y="272" text-anchor="middle" class="tl">1883</text>
+<text x="440" y="294" text-anchor="middle" class="ts">Kelvin</text></g>
+<g class="st" data-s="4">
+<circle cx="600" cy="240" r="10" class="f-out"/>
+<text x="600" y="272" text-anchor="middle" class="tl">this lecture</text>
+<text x="600" y="294" text-anchor="middle" class="ts">current division</text></g>
+<g class="st" data-s="1">
+<g transform="translate(30,20)">
+<rect width="190" height="178" rx="10" class="sc c-in"/>
+<text x="95" y="26" text-anchor="middle" class="tl">current and resistance</text>
+<text x="95" y="100" text-anchor="middle" class="tl f-in" font-size="26">i = v / R</text>
+<text x="95" y="170" text-anchor="middle" class="ts">less resistance, more current</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(245,20)">
+<rect width="190" height="178" rx="10" class="sc c-pur"/>
+<text x="95" y="26" text-anchor="middle" class="tl">currents at a node</text>
+<circle cx="95" cy="92" r="7" class="fink"/>
+<line x1="30.0" y1="92.0" x2="84.0" y2="92.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<line x1="103.0" y1="86.0" x2="150.0" y2="52.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<line x1="103.0" y1="98.0" x2="150.0" y2="132.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="95" y="170" text-anchor="middle" class="ts">the in splits among the outs</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(460,20)">
+<rect width="190" height="178" rx="10" class="sc c-blue"/>
+<text x="95" y="26" text-anchor="middle" class="tl">conductance</text>
+<text x="95" y="100" text-anchor="middle" class="tl f-blue" font-size="26">G = 1/R</text>
+<text x="95" y="170" text-anchor="middle" class="ts">measured in mhos, ℧</text></g></g></svg></div>
+<div class="key"></div>
+<div class="ctl"></div>
+<div class="chips" id="op-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Splitting a current</h3>
+<div class="row k-in st" data-s="1"><b>1827, Ohm</b><small>the current in a part is its voltage over its resistance: with one voltage, less resistance draws more current</small></div>
+<div class="row k-pur st" data-s="2"><b>1845, Kirchhoff</b><small>KCL: the current into a node equals the sum of the currents out. KVL: parallel branches share one voltage</small></div>
+<div class="row k-blue st" data-s="3"><b>1883, Kelvin</b><small>names the unit of conductance, G = 1/R, the <b>mho</b>, symbol ℧. Current divides in proportion to conductance</small></div>
+<div class="row k-out st" data-s="4"><b>This lecture</b><small>current division as a ratio of admittances, from KVL and KCL; phasors, a meter shunt, and the two-element special case</small></div></div></div></section>
+<section id="slide-1">
+<p class="kicker">Slide 1</p>
+<h2>Current division: a ratio of admittances</h2>
+<div class="grid" data-p="s1">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Three parallel branches share the source current in proportion to their admittances" id="cd1">
+<g class="st" data-s="2" data-to="2">
+<polyline points="260,50 400,50 400,80 400,80.0 400,86.4 389,92.9 411,105.7 389,118.6 411,131.4 389,144.3 411,157.1 400,163.6 400,170.0 400,170 400,200 260,200 260,170 260,170.0 260,163.6 271,157.1 249,144.3 271,131.4 249,118.6 271,105.7 249,92.9 260,86.4 260,80.0 260,80 260,50" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="400,50 540,50 540,80 540,80.0 540,86.4 529,92.9 551,105.7 529,118.6 551,131.4 529,144.3 551,157.1 540,163.6 540,170.0 540,170 540,200 400,200 400,170 400,170.0 400,163.6 411,157.1 389,144.3 411,131.4 389,118.6 411,105.7 389,92.9 400,86.4 400,80.0 400,80 400,50" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<path d="M316,98 A20,20 0 1,1 344,98" class="s-blue" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/>
+<path d="M456,98 A20,20 0 1,1 484,98" class="s-blue" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
+<path class="wire" d="M110,101 V50 H540 V80 M540,170 V200 H110 V149 M260,50 V80 M260,170 V200 M400,50 V80 M400,170 V200"/>
+<polyline class="wire" points="260,80.0 260,86.4 249,92.9 271,105.7 249,118.6 271,131.4 249,144.3 271,157.1 260,163.6 260,170.0"/>
+<polyline class="wire" points="400,80.0 400,86.4 389,92.9 411,105.7 389,118.6 411,131.4 389,144.3 411,157.1 400,163.6 400,170.0"/>
+<polyline class="wire" points="540,80.0 540,86.4 529,92.9 551,105.7 529,118.6 551,131.4 529,144.3 551,157.1 540,163.6 540,170.0"/>
+<g class="flowlayer"></g>
+<circle cx="110" cy="125" r="24" class="bgf wire"/>
+<line x1="110.0" y1="138.0" x2="110.0" y2="112.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="260" cy="50" r="5" class="fink"/>
+<circle cx="260" cy="200" r="5" class="fink"/>
+<circle cx="400" cy="50" r="5" class="fink"/>
+<circle cx="400" cy="200" r="5" class="fink"/>
+<circle cx="540" cy="50" r="5" class="fink"/>
+<circle cx="540" cy="200" r="5" class="fink"/>
+<text x="80" y="120" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
+<text x="80" y="144" class="tl f-pur" text-anchor="end">12 A</text>
+<text x="400" y="36" class="tl f-out" text-anchor="middle">node a</text>
+<text x="556" y="206" class="tl f-out">node b</text>
+<text x="276" y="120" class="tl">R<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan> 2 Ω</text>
+<text x="416" y="120" class="tl">R<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan> 3 Ω</text>
+<text x="556" y="120" class="tl">R<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan> 6 Ω</text>
+<text x="276" y="146" class="ts f-out">Y<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan> 0.5 ℧</text>
+<text x="416" y="146" class="ts f-out">Y<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan> 0.333 ℧</text>
+<text x="556" y="146" class="ts f-out">Y<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan> 0.167 ℧</text>
+<g class="st" data-s="1" data-to="1">
+<text x="340" y="296" class="tl" text-anchor="middle">three resistors between node a and node b, fed by i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = 12 A</text>
+<text x="340" y="324" class="tl f-out" text-anchor="middle">a resistor's admittance is its conductance: Y = G = 1/R, in mhos</text></g>
+<g class="st" data-s="2">
+<text x="242" y="98" class="tl f-blue" text-anchor="end">+</text>
+<text x="242" y="166" class="tl f-blue" text-anchor="end">−</text>
+<text x="242" y="134" class="tl f-blue" text-anchor="end">v<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan></text>
+<text x="382" y="98" class="tl f-blue" text-anchor="end">+</text>
+<text x="382" y="166" class="tl f-blue" text-anchor="end">−</text>
+<text x="382" y="134" class="tl f-blue" text-anchor="end">v<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan></text>
+<text x="522" y="98" class="tl f-blue" text-anchor="end">+</text>
+<text x="522" y="166" class="tl f-blue" text-anchor="end">−</text>
+<text x="522" y="134" class="tl f-blue" text-anchor="end">v<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="340" y="296" class="tl f-blue" text-anchor="middle">KVL round each loop: v₁ − v₂ = 0 and v₂ − v₃ = 0</text>
+<text x="340" y="324" class="tl f-blue" text-anchor="middle" font-size="18">v₁ = v₂ = v₃ = v: one voltage across every branch</text></g>
+<g class="st" data-s="3">
+<line x1="274.0" y1="54.0" x2="274.0" y2="78.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="290" y="72" class="tl f-pur">i<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan></text>
+<line x1="414.0" y1="54.0" x2="414.0" y2="78.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="430" y="72" class="tl f-pur">i<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan></text>
+<line x1="554.0" y1="54.0" x2="554.0" y2="78.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="570" y="72" class="tl f-pur">i<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="3" data-to="3">
+<circle cx="260" cy="50" r="16" class="ring-o"/>
+<text x="340" y="296" class="tl f-pur" text-anchor="middle">KCL at node a: the source current splits</text>
+<text x="340" y="324" class="tl f-pur" text-anchor="middle" font-size="18">i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = i₁ + i₂ + i₃</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="340" y="296" class="tl" text-anchor="middle">Ohm's law: i<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">​</tspan> = Y<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">​</tspan> v, so i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = v (Y₁ + Y₂ + Y₃) = v Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan></text>
+<text x="340" y="324" class="tl f-blue" text-anchor="middle">Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 0.5 + 0.333 + 0.167 = 1 ℧,  v = i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 12 V</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="340" y="296" class="tl f-out" text-anchor="middle" font-size="22">i<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">​</tspan> = (Y<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">​</tspan> / Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan>) i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
+<text x="340" y="324" class="tl" text-anchor="middle">a ratio of admittances times the source current</text></g>
+<g class="st" data-s="6">
+<rect x="160.0" y="216" width="220.0" height="32" class="lbar lb0"/>
+<text x="270" y="238" class="tl tin" text-anchor="middle">6 A</text>
+<rect x="380.0" y="216" width="146.7" height="32" class="lbar lb1"/>
+<text x="453" y="238" class="tl tin" text-anchor="middle">4 A</text>
+<rect x="526.7" y="216" width="73.3" height="32" class="lbar lb2"/>
+<text x="563" y="238" class="tl tin" text-anchor="middle">2 A</text>
+<line x1="160" y1="210" x2="160" y2="254" class="axis"/>
+<line x1="600" y1="210" x2="600" y2="254" class="axis"/>
+<text x="270" y="270" class="ts" text-anchor="middle">0.5/1</text>
+<text x="453" y="270" class="ts" text-anchor="middle">0.333/1</text>
+<text x="563" y="270" class="ts" text-anchor="middle">0.167/1</text></g>
+<g class="st" data-s="6" data-to="6">
+<text x="340" y="300" class="tl f-pur" text-anchor="middle">0.5 × 12 = 6 A,  0.333 × 12 = 4 A,  0.167 × 12 = 2 A</text></g>
+<g class="st" data-s="7">
+<text x="340" y="296" class="tl f-pur" text-anchor="middle">6 + 4 + 2 = 12 A (KCL), and i₁ / i₂ = Y₁ / Y₂ = 1.5</text>
+<text x="340" y="324" class="tl" text-anchor="middle">the largest admittance takes the largest current</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">admittances, nodes, results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>The current divider from KVL and KCL</h3>
+<div class="row k-gray st" data-s="1"><b>The divider</b><small>branches in parallel between node a and node b, fed by i<sub>s</sub>. For a resistor, Y = G = 1/R, in ℧</small></div>
+<div class="row k-blue st" data-s="2"><b>KVL round each loop</b><small>one voltage <i>v</i> across every branch</small></div>
+<div class="row k-pur st" data-s="3"><b>KCL at node a</b><small><math display="block"><mrow><msub><mi>i</mi><mi>s</mi></msub><mo>=</mo><msub><mi>i</mi><mn>1</mn></msub><mo>+</mo><msub><mi>i</mi><mn>2</mn></msub><mo>+</mo><msub><mi>i</mi><mn>3</mn></msub></mrow></math></small></div>
+<div class="row k-blue st" data-s="4"><b>Ohm's law in admittances</b><small><math display="block"><mrow><msub><mi>i</mi><mi>s</mi></msub><mo>=</mo><mi>v</mi><mrow><mo>(</mo><mrow><msub><mi>Y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Y</mi><mn>2</mn></msub><mo>+</mo><msub><mi>Y</mi><mn>3</mn></msub></mrow><mo>)</mo></mrow><mo>=</mo><mi>v</mi><msub><mi>Y</mi><mtext>eq</mtext></msub></mrow></math>Y<sub>eq</sub> = 1 ℧, v = 12 V</small></div>
+<div class="row k-out st" data-s="5"><b>Current division</b><small><math display="block"><mrow><msub><mi>i</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>Y</mi><mi>k</mi></msub></mrow><mrow><msub><mi>Y</mi><mtext>eq</mtext></msub></mrow></mfrac><msub><mi>i</mi><mi>s</mi></msub></mrow></math>a ratio of admittances times the source current</small></div>
+<div class="row k-pur st" data-s="6"><b>The shares</b><small>6, 4 and 2 A: one half, one third and one sixth of 12 A</small></div>
+<div class="row k-out st" data-s="7"><b>Sums and ratios</b><small>the fractions sum to 1, so the currents sum to i<sub>s</sub> (KCL). <math><mrow><mfrac><mrow><msub><mi>i</mi><mi>j</mi></msub></mrow><mrow><msub><mi>i</mi><mi>k</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>Y</mi><mi>j</mi></msub></mrow><mrow><msub><mi>Y</mi><mi>k</mi></msub></mrow></mfrac></mrow></math>, whatever the voltage</small></div></div></div></section>
+<section id="slide-2">
+<p class="kicker">Slide 2</p>
+<h2>The admittance divider</h2>
+<div class="grid" data-p="s2">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="An admittance divider and its phasor currents" id="cd2">
+<g class="st" data-s="1" data-to="1">
+<path d="M170,80 V40 H270 V80 M270,140 V180 H170 V140" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<path d="M208,170 A16,16 0 1,1 232,170" class="s-blue" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
+<path class="wire" d="M50,86 V40 H270 V80 M270,140 V180 H50 V134 M170,40 V80 M170,140 V180"/>
+<g class="flowlayer"></g>
+<rect x="153" y="80" width="34" height="60" rx="4" class="bgf wire"/>
+<rect x="253" y="80" width="34" height="60" rx="4" class="bgf wire"/>
+<circle cx="50" cy="110" r="24" class="bgf wire"/>
+<line x1="50.0" y1="123.0" x2="50.0" y2="97.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="170" cy="40" r="5" class="fink"/>
+<circle cx="170" cy="180" r="5" class="fink"/>
+<text x="170" y="24" class="tl f-out" text-anchor="middle">a</text>
+<text x="182" y="166" class="tl f-out">b</text>
+<text x="196" y="104" class="tl">Y<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text>
+<text x="196" y="126" class="ts">0.25 ℧</text>
+<text x="296" y="104" class="tl">Y<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text>
+<text x="296" y="126" class="ts">−j0.25 ℧</text>
+<text x="80" y="204" class="tl f-pur">I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> 10∠0° A</text>
+<line x1="380" y1="70" x2="380" y2="310" class="gl"/>
+<line x1="420" y1="70" x2="420" y2="310" class="gl"/>
+<line x1="440" y1="70" x2="440" y2="310" class="gl"/>
+<line x1="460" y1="70" x2="460" y2="310" class="gl"/>
+<line x1="480" y1="70" x2="480" y2="310" class="gl"/>
+<line x1="500" y1="70" x2="500" y2="310" class="gl"/>
+<line x1="520" y1="70" x2="520" y2="310" class="gl"/>
+<line x1="540" y1="70" x2="540" y2="310" class="gl"/>
+<line x1="560" y1="70" x2="560" y2="310" class="gl"/>
+<line x1="580" y1="70" x2="580" y2="310" class="gl"/>
+<line x1="600" y1="70" x2="600" y2="310" class="gl"/>
+<line x1="620" y1="70" x2="620" y2="310" class="gl"/>
+<line x1="640" y1="70" x2="640" y2="310" class="gl"/>
+<line x1="380" y1="310" x2="640" y2="310" class="gl"/>
+<line x1="380" y1="290" x2="640" y2="290" class="gl"/>
+<line x1="380" y1="270" x2="640" y2="270" class="gl"/>
+<line x1="380" y1="250" x2="640" y2="250" class="gl"/>
+<line x1="380" y1="230" x2="640" y2="230" class="gl"/>
+<line x1="380" y1="210" x2="640" y2="210" class="gl"/>
+<line x1="380" y1="170" x2="640" y2="170" class="gl"/>
+<line x1="380" y1="150" x2="640" y2="150" class="gl"/>
+<line x1="380" y1="130" x2="640" y2="130" class="gl"/>
+<line x1="380" y1="110" x2="640" y2="110" class="gl"/>
+<line x1="380" y1="90" x2="640" y2="90" class="gl"/>
+<line x1="380" y1="70" x2="640" y2="70" class="gl"/>
+<line x1="380" y1="190" x2="640" y2="190" class="axis"/>
+<line x1="400" y1="310" x2="400" y2="70" class="axis"/>
+<text x="636" y="226" text-anchor="end" class="ts">Re (A)</text>
+<text x="408" y="86" class="ts">Im (A)</text>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="236" class="tl">phasor KVL: one voltage V</text>
+<text x="14" y="262" class="tl">phasor KCL: I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = I<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> + I<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="296" class="tl f-out" font-size="20">I<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">​</tspan> = Y<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">​</tspan> I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="236" class="tl">R 4 Ω: Y<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> = 0.25 ℧</text>
+<text x="14" y="262" class="tl">L, Z = j4 Ω: Y<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = −j0.25 ℧</text>
+<text x="14" y="294" class="tl f-out">Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 0.25 − j0.25 = 0.354∠−45° ℧</text></g>
+<g class="st" data-s="3">
+<line x1="400.0" y1="190.0" x2="496.5" y2="93.5" class="s-in" stroke-width="5" marker-end="url(#mk-in)"/>
+<text x="470" y="152" class="tl f-in">I<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="236" class="tl f-blue">V = I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 28.3∠45° V</text>
+<text x="14" y="266" class="tl f-in">I<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> = 0.25 × 28.3∠45°</text>
+<text x="14" y="294" class="tl f-in">= 7.07∠45° A, in phase with V</text></g>
+<g class="st" data-s="4">
+<line x1="500.0" y1="90.0" x2="596.5" y2="186.5" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
+<text x="566" y="120" class="tl f-out">I<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="236" class="tl f-out">I<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = −j0.25 × 28.3∠45°</text>
+<text x="14" y="264" class="tl f-out" font-size="18">= 7.07∠−45° A</text>
+<text x="14" y="294" class="tl f-out">the inductor current lags V by 90°</text></g>
+<g class="st" data-s="5">
+<line x1="400.0" y1="190.0" x2="595.0" y2="190.0" class="s-pur" stroke-width="6" marker-end="url(#mk-pur)"/>
+<text x="496" y="214" class="tl f-pur">I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="236" class="tl f-pur">tip to tail: I<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> + I<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="264" class="tl f-pur">(5 + j5) + (5 − j5) = 10 A</text>
+<text x="14" y="294" class="tl">magnitudes: 7.07 + 7.07 = 14.1 ≠ 10</text></g>
+<g class="st" data-s="6"></g>
+<g class="st" data-s="6" data-to="6">
+<text x="14" y="226" class="tl">Y 0.1 ℧, −j0.5 ℧ (L), j0.4 ℧ (C), I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> 1 A:</text>
+<text x="14" y="252" class="tl">Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 0.1 − j0.1 = 0.141∠−45° ℧, |V| = 7.07 V</text>
+<text x="14" y="280" class="tl f-out" font-size="18">|I<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>| = 0.5 × 7.07 = 3.54 A > 1 A</text>
+<text x="14" y="306" class="tl">one branch can carry more than the source</text></g></svg></div>
+<div class="key">
+<span class="k k-pur">source current</span>
+<span class="k k-in">resistor current</span>
+<span class="k k-out">inductor current, results</span>
+<span class="k k-blue">voltage</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>The admittance divider</h3>
+<div class="row k-out st" data-s="1"><b>Same derivation</b><small>phasor KVL gives one voltage <b>V</b>; phasor KCL and <b>I</b> = <i>Y</i><b>V</b> give <math display="block"><mrow><msub><mi>I</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>Y</mi><mi>k</mi></msub></mrow><mrow><msub><mi>Y</mi><mtext>eq</mtext></msub></mrow></mfrac><msub><mi>I</mi><mi>s</mi></msub></mrow></math></small></div>
+<div class="row k-out st" data-s="2"><b>Admittances add</b><small><math display="block"><mrow><msub><mi>Y</mi><mtext>eq</mtext></msub><mo>=</mo><mn>0.25</mn><mo>−</mo><mi>j</mi><mn>0.25</mn><mo>=</mo><mn>0.354</mn><mo>∠</mo><mn>−45°</mn><mtext> ℧</mtext></mrow></math></small></div>
+<div class="row k-in st" data-s="3"><b>Resistor current</b><small><math display="block"><mrow><msub><mi>I</mi><mi>R</mi></msub><mo>=</mo><mn>7.07</mn><mo>∠</mo><mn>45°</mn><mtext> A</mtext></mrow></math>in phase with <b>V</b> = 28.3∠45° V</small></div>
+<div class="row k-out st" data-s="4"><b>Inductor current</b><small><math display="block"><mrow><msub><mi>I</mi><mi>L</mi></msub><mo>=</mo><mn>7.07</mn><mo>∠</mo><mn>−45°</mn><mtext> A</mtext></mrow></math>the inductor current lags <b>V</b> by 90°</small></div>
+<div class="row k-pur st" data-s="5"><b>KCL, tip to tail</b><small>5 + j5 and 5 − j5 add to 10 A. The magnitudes, 7.07 + 7.07, do not</small></div>
+<div class="row k-out st" data-s="6"><b>More than the source</b><small>with 0.1 ℧, −j0.5 ℧ and j0.4 ℧ fed by 1 A, the inductor carries 3.54 A</small></div></div></div></section>
+<section id="slide-3">
+<p class="kicker">Slide 3</p>
+<h2>Designing with the divider: a meter shunt</h2>
+<div class="grid" data-p="s3">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="A meter with a shunt resistor in parallel" id="cd3">
+<g class="st" data-s="2" data-to="2">
+<polyline points="260,114 260,60 460,100.0 460,105.7 449,111.4 471,122.9 449,134.3 471,145.7 449,157.1 471,168.6 460,174.3 460,180.0 460,220 260,220 260,166" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<path d="M401,114 A20,20 0 1,1 429,114" class="s-blue" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
+<path class="wire" d="M60,60 H260 V114 M260,166 V220 H60"/>
+<circle cx="60" cy="60" r="6" class="bgf wire"/>
+<circle cx="60" cy="220" r="6" class="bgf wire"/>
+<circle cx="260" cy="140" r="26" class="bgf wire"/>
+<text x="260" y="147" text-anchor="middle" class="tl">M</text>
+<text x="296" y="136" class="tl">meter</text>
+<text x="296" y="160" class="tl">R<tspan dy="5" font-size="12">m</tspan><tspan dy="-5">​</tspan> 50 Ω</text>
+<text x="296" y="184" class="ts">full scale 1 mA</text>
+<line x1="90.0" y1="46.0" x2="170.0" y2="46.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="130" y="36" class="tl f-pur" text-anchor="middle">i</text>
+<g class="st" data-s="2">
+<path class="wire" d="M260,60 H460 V100 M460,180 V220 H260"/>
+<polyline points="460,100.0 460,105.7 449,111.4 471,122.9 449,134.3 471,145.7 449,157.1 471,168.6 460,174.3 460,180.0" class="sh" fill="none"/>
+<circle cx="260" cy="60" r="5" class="fink"/>
+<circle cx="260" cy="220" r="5" class="fink"/>
+<text x="260" y="46" class="tl f-out" text-anchor="middle">a</text>
+<text x="260" y="246" class="tl f-out" text-anchor="middle">b</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="340" y="290" class="tl" text-anchor="middle">a meter alone reads up to its full-scale current, 1 mA</text>
+<text x="340" y="318" class="tl" text-anchor="middle">to read up to 1 A, most of the current must go around it</text></g>
+<g class="st" data-s="2">
+<text x="478" y="136" class="tl f-out">shunt</text>
+<text x="478" y="160" class="tl f-out">R<tspan dy="5" font-size="12">sh</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="340" y="290" class="tl f-out" text-anchor="middle">a shunt R<tspan dy="5" font-size="12">sh</tspan><tspan dy="-5">​</tspan> in parallel with the meter</text>
+<text x="340" y="318" class="tl f-blue" text-anchor="middle">KVL: the same voltage v across the meter and the shunt</text></g>
+<g class="st" data-s="3">
+<line x1="230.0" y1="80.0" x2="230.0" y2="112.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="214" y="104" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">m</tspan><tspan dy="-5">​</tspan></text>
+<line x1="430.0" y1="74.0" x2="430.0" y2="106.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="414" y="98" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">sh</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="340" y="290" class="tl f-out" text-anchor="middle" font-size="18">current division: i<tspan dy="5" font-size="12">m</tspan><tspan dy="-5">​</tspan> = G<tspan dy="5" font-size="12">m</tspan><tspan dy="-5">​</tspan> i / (G<tspan dy="5" font-size="12">m</tspan><tspan dy="-5">​</tspan> + G<tspan dy="5" font-size="12">sh</tspan><tspan dy="-5">​</tspan>)</text>
+<text x="340" y="318" class="tl f-pur" text-anchor="middle">KCL at the top node: i = i<tspan dy="5" font-size="12">m</tspan><tspan dy="-5">​</tspan> + i<tspan dy="5" font-size="12">sh</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="340" y="290" class="tl f-out" text-anchor="middle" font-size="18">G<tspan dy="5" font-size="12">sh</tspan><tspan dy="-5">​</tspan> = G<tspan dy="5" font-size="12">m</tspan><tspan dy="-5">​</tspan> (i − i<tspan dy="5" font-size="12">m</tspan><tspan dy="-5">​</tspan>) / i<tspan dy="5" font-size="12">m</tspan><tspan dy="-5">​</tspan> = 0.02 × 999 = 19.98 ℧</text>
+<text x="340" y="318" class="tl f-out" text-anchor="middle" font-size="18">R<tspan dy="5" font-size="12">sh</tspan><tspan dy="-5">​</tspan> = 1 / 19.98 = 0.0501 Ω for 1 A full scale</text></g>
+<g class="st" data-s="5">
+<text x="478" y="184" class="ts f-out">0.0501 Ω</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="340" y="290" class="tl f-blue" text-anchor="middle">check: v = 50 Ω × 1 mA = 50 mV, and 50 mV / 0.0501 Ω = 999 mA</text>
+<text x="340" y="318" class="tl f-pur" text-anchor="middle">KCL: 1 mA + 999 mA = 1 A</text></g>
+<g class="st" data-s="6" data-to="6">
+<text x="340" y="290" class="tl" text-anchor="middle">the small shunt takes 99.9% of the current</text>
+<text x="340" y="318" class="tl" text-anchor="middle">the meter carries 1/1000 of it, so its scale reads 0 to 1 A</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">shunt, results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Design: a meter shunt</h3>
+<div class="row k-gray st" data-s="1"><b>The meter</b><small>R<sub>m</sub> = 50 Ω, full scale at 1 mA. Alone, it reads only up to 1 mA</small></div>
+<div class="row k-out st" data-s="2"><b>Add a shunt</b><small>R<sub>sh</sub> in parallel: by KVL, one voltage across meter and shunt</small></div>
+<div class="row k-out st" data-s="3"><b>Divide the current</b><small><math display="block"><mrow><msub><mi>i</mi><mi>m</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>G</mi><mi>m</mi></msub></mrow><mrow><mrow><msub><mi>G</mi><mi>m</mi></msub><mo>+</mo><msub><mi>G</mi><mtext>sh</mtext></msub></mrow></mrow></mfrac><mi>i</mi></mrow></math>G<sub>m</sub> = 1/50 = 0.02 ℧</small></div>
+<div class="row k-out st" data-s="4"><b>Solve for the shunt</b><small><math display="block"><mrow><msub><mi>G</mi><mtext>sh</mtext></msub><mo>=</mo><msub><mi>G</mi><mi>m</mi></msub><mfrac><mrow><mrow><mi>i</mi><mo>−</mo><msub><mi>i</mi><mi>m</mi></msub></mrow></mrow><mrow><msub><mi>i</mi><mi>m</mi></msub></mrow></mfrac></mrow></math>0.02 × 999 = 19.98 ℧, so R<sub>sh</sub> = 0.0501 Ω</small></div>
+<div class="row k-blue st" data-s="5"><b>Check</b><small>50 mV across both; the shunt carries 999 mA. KCL: 1 + 999 = 1000 mA</small></div>
+<div class="row k-pur st" data-s="6"><b>Why it works</b><small>the small resistance takes almost all the current; the meter takes a fixed 1/1000 of it</small></div></div></div></section>
+<section id="worked">
+<p class="kicker">Slide 4</p>
+<h2>Worked example: a resistor and capacitor in parallel</h2>
+<div class="grid" data-p="s4">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Worked example: a resistor and capacitor current divider" id="cd4">
+<path class="wire" d="M50,86 V40 H270 V80 M270,140 V180 H50 V134 M170,40 V80 M170,140 V180"/>
+<rect x="153" y="80" width="34" height="60" rx="4" class="bgf wire"/>
+<rect x="253" y="80" width="34" height="60" rx="4" class="bgf wire"/>
+<circle cx="50" cy="110" r="24" class="bgf wire"/>
+<line x1="50.0" y1="123.0" x2="50.0" y2="97.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="170" cy="40" r="5" class="fink"/>
+<circle cx="170" cy="180" r="5" class="fink"/>
+<text x="170" y="24" class="tl f-out" text-anchor="middle">a</text>
+<text x="182" y="166" class="tl f-out">b</text>
+<text x="196" y="104" class="tl">Y<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text>
+<text x="196" y="126" class="ts">0.25 ℧</text>
+<text x="296" y="104" class="tl">Y<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan></text>
+<text x="296" y="126" class="ts">j0.333 ℧</text>
+<text x="80" y="204" class="tl f-pur">I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> 10∠0° A</text>
+<line x1="380" y1="70" x2="380" y2="310" class="gl"/>
+<line x1="420" y1="70" x2="420" y2="310" class="gl"/>
+<line x1="440" y1="70" x2="440" y2="310" class="gl"/>
+<line x1="460" y1="70" x2="460" y2="310" class="gl"/>
+<line x1="480" y1="70" x2="480" y2="310" class="gl"/>
+<line x1="500" y1="70" x2="500" y2="310" class="gl"/>
+<line x1="520" y1="70" x2="520" y2="310" class="gl"/>
+<line x1="540" y1="70" x2="540" y2="310" class="gl"/>
+<line x1="560" y1="70" x2="560" y2="310" class="gl"/>
+<line x1="580" y1="70" x2="580" y2="310" class="gl"/>
+<line x1="600" y1="70" x2="600" y2="310" class="gl"/>
+<line x1="620" y1="70" x2="620" y2="310" class="gl"/>
+<line x1="640" y1="70" x2="640" y2="310" class="gl"/>
+<line x1="380" y1="310" x2="640" y2="310" class="gl"/>
+<line x1="380" y1="290" x2="640" y2="290" class="gl"/>
+<line x1="380" y1="270" x2="640" y2="270" class="gl"/>
+<line x1="380" y1="250" x2="640" y2="250" class="gl"/>
+<line x1="380" y1="230" x2="640" y2="230" class="gl"/>
+<line x1="380" y1="210" x2="640" y2="210" class="gl"/>
+<line x1="380" y1="170" x2="640" y2="170" class="gl"/>
+<line x1="380" y1="150" x2="640" y2="150" class="gl"/>
+<line x1="380" y1="130" x2="640" y2="130" class="gl"/>
+<line x1="380" y1="110" x2="640" y2="110" class="gl"/>
+<line x1="380" y1="90" x2="640" y2="90" class="gl"/>
+<line x1="380" y1="70" x2="640" y2="70" class="gl"/>
+<line x1="380" y1="190" x2="640" y2="190" class="axis"/>
+<line x1="400" y1="310" x2="400" y2="70" class="axis"/>
+<text x="636" y="226" text-anchor="end" class="ts">Re (A)</text>
+<text x="408" y="86" class="ts">Im (A)</text>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="232" class="tl">R 4 Ω: Y<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> = 0.25 ℧</text>
+<text x="14" y="258" class="tl">C, Z = −j3 Ω: Y<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = j0.333 ℧</text>
+<text x="14" y="290" class="tl f-out">Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 0.25 + j0.333 = 0.417∠53.13° ℧</text></g>
+<g class="st" data-s="2">
+<line x1="400.0" y1="190.0" x2="469.0" y2="282.0" class="s-in" stroke-width="5" marker-end="url(#mk-in)"/>
+<text x="420" y="270" class="tl f-in">I<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="236" class="tl f-in">I<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> = (Y<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> / Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan>) I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="264" class="tl f-in">= 0.25 × 10 / (0.417∠53.13°)</text>
+<text x="14" y="294" class="tl f-in" font-size="18">= 6∠−53.13° A</text></g>
+<g class="st" data-s="3">
+<line x1="472.0" y1="286.0" x2="596.0" y2="193.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
+<text x="556" y="260" class="tl f-out">I<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="236" class="tl f-out">I<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = (Y<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> / Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan>) I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="264" class="tl f-out">= (0.333∠90°) × 10 / (0.417∠53.13°)</text>
+<text x="14" y="294" class="tl f-out" font-size="18">= 8∠36.87° A</text></g>
+<g class="st" data-s="4">
+<line x1="400.0" y1="190.0" x2="595.0" y2="190.0" class="s-pur" stroke-width="6" marker-end="url(#mk-pur)"/>
+<text x="496" y="178" class="tl f-pur">I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="236" class="tl f-pur">KCL: (3.6 − j4.8) + (6.4 + j4.8)</text>
+<text x="14" y="266" class="tl f-pur" font-size="18">= 10 A = I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="236" class="tl">magnitudes: 6 + 8 = 14 A</text>
+<text x="14" y="266" class="tl">not 10 A: they do not add</text></g>
+<g class="st" data-s="6"></g>
+<g class="st" data-s="6" data-to="6">
+<text x="14" y="236" class="tl f-blue">V = I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 24∠−53.13° V</text>
+<text x="14" y="266" class="tl f-out">the capacitor current leads V by 90°</text>
+<text x="14" y="294" class="tl f-pur">the source current leads V by 53.13°</text></g></svg></div>
+<div class="key">
+<span class="k k-pur">source current</span>
+<span class="k k-in">resistor current</span>
+<span class="k k-out">capacitor current, results</span>
+<span class="k k-blue">voltage</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Worked example: a resistor and capacitor in parallel</h3>
+<p class="ts2">Each step fills in as it is narrated.</p>
+<ol class="check">
+<li class="st" data-s="1"><span class="tick">✓</span>Y<sub>R</sub> = 0.25 ℧, Y<sub>C</sub> = j0.333 ℧, Y<sub>eq</sub> = <b>0.417∠53.13° ℧</b></li>
+<li class="st" data-s="2"><span class="tick">✓</span>I<sub>R</sub> = (0.25/0.417∠53.13°) × 10 = <b>6∠−53.13° A</b></li>
+<li class="st" data-s="3"><span class="tick">✓</span>I<sub>C</sub> = (j0.333/0.417∠53.13°) × 10 = <b>8∠36.87° A</b></li>
+<li class="st" data-s="4"><span class="tick">✓</span>KCL check: 3.6 − j4.8 + 6.4 + j4.8 = <b>10 A</b></li>
+<li class="st" data-s="5"><span class="tick">✓</span>Magnitudes: 6 + 8 = 14 A, <b>not 10 A</b></li>
+<li class="st" data-s="6"><span class="tick">✓</span><b>V</b> = 24∠−53.13° V: the capacitor current <b>leads V by 90°</b>, the source current by 53.13°</li></ol></div></div></section>
+<section id="slide-5">
+<p class="kicker">Slide 5</p>
+<h2>Two elements in parallel: the special case</h2>
+<div class="grid" data-p="s5">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="A two-branch current divider" id="cd5">
+<g class="st" data-s="2" data-to="2">
+<polyline points="320,50 480,50 480,100 480,100.0 480,107.1 469,114.3 491,128.6 469,142.9 491,157.1 469,171.4 491,185.7 480,192.9 480,200.0 480,200 480,250 320,250 320,200 320,200.0 320,192.9 331,185.7 309,171.4 331,157.1 309,142.9 331,128.6 309,114.3 320,107.1 320,100.0 320,100 320,50" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<path d="M386,104 A20,20 0 1,1 414,104" class="s-blue" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
+<path class="wire" d="M100,126 V50 H480 V100 M480,200 V250 H100 V174 M320,50 V100 M320,200 V250"/>
+<polyline class="wire" points="320,100.0 320,107.1 309,114.3 331,128.6 309,142.9 331,157.1 309,171.4 331,185.7 320,192.9 320,200.0"/>
+<polyline class="wire" points="480,100.0 480,107.1 469,114.3 491,128.6 469,142.9 491,157.1 469,171.4 491,185.7 480,192.9 480,200.0"/>
+<g class="flowlayer"></g>
+<circle cx="100" cy="150" r="24" class="bgf wire"/>
+<line x1="100.0" y1="163.0" x2="100.0" y2="137.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="320" cy="50" r="5" class="fink"/>
+<circle cx="480" cy="50" r="5" class="fink"/>
+<circle cx="320" cy="250" r="5" class="fink"/>
+<circle cx="480" cy="250" r="5" class="fink"/>
+<text x="400" y="36" class="tl f-out" text-anchor="middle">node a</text>
+<text x="496" y="256" class="tl f-out">node b</text>
+<text x="70" y="146" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
+<text x="70" y="170" class="tl f-pur" text-anchor="end">9 A</text>
+<text x="338" y="160" class="tl">R₁ 6 Ω</text>
+<text x="498" y="160" class="tl">R₂ 3 Ω</text>
+<g class="st" data-s="1" data-to="1">
+<text x="340" y="300" class="tl" text-anchor="middle">a current source feeds R₁ and R₂, both between node a and node b</text></g>
+<g class="st" data-s="2">
+<text x="304" y="112" class="tl f-blue" text-anchor="end">+</text>
+<text x="304" y="196" class="tl f-blue" text-anchor="end">−</text>
+<text x="300" y="156" class="tl f-blue" text-anchor="end">v₁</text>
+<text x="464" y="112" class="tl f-blue" text-anchor="end">+</text>
+<text x="464" y="196" class="tl f-blue" text-anchor="end">−</text>
+<text x="460" y="156" class="tl f-blue" text-anchor="end">v₂</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="340" y="290" class="tl f-blue" text-anchor="middle">KVL around the loop through R₁ and R₂</text>
+<text x="340" y="318" class="tl f-blue" text-anchor="middle" font-size="18">v₁ − v₂ = 0, so v₁ = v₂ = v: the same voltage</text></g>
+<g class="st" data-s="3">
+<line x1="334.0" y1="58.0" x2="334.0" y2="92.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="350" y="84" class="tl f-pur">i₁</text>
+<line x1="494.0" y1="58.0" x2="494.0" y2="92.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
+<text x="510" y="84" class="tl f-pur">i₂</text></g>
+<g class="st" data-s="3" data-to="3">
+<circle cx="320" cy="50" r="16" class="ring-o"/>
+<text x="340" y="290" class="tl f-pur" text-anchor="middle">KCL at node a: the source current splits</text>
+<text x="340" y="318" class="tl f-pur" text-anchor="middle" font-size="18">i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = i₁ + i₂</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="340" y="290" class="tl" text-anchor="middle">Ohm's law: i₁ = v / R₁ and i₂ = v / R₂, so i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = v (1/R₁ + 1/R₂)</text>
+<text x="340" y="318" class="tl f-blue" text-anchor="middle" font-size="18">v = i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> R₁R₂ / (R₁ + R₂)</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="340" y="290" class="tl f-out" text-anchor="middle" font-size="18">i₁ = R₂ i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / (R₁ + R₂)</text>
+<text x="340" y="318" class="tl f-out" text-anchor="middle">i₂ = R₁ i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / (R₁ + R₂): each takes the other's resistance on top</text></g>
+<g class="st" data-s="6" data-to="6">
+<text x="340" y="290" class="tl" text-anchor="middle">slide 1's divider with Y = G = 1/R gives the same:</text>
+<text x="340" y="318" class="tl f-out" text-anchor="middle" font-size="18">i₁ = G₁ i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / (G₁ + G₂),  i₂ = G₂ i<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / (G₁ + G₂)</text></g>
+<g class="st" data-s="7">
+<text x="344" y="108" class="ts f-pur">3 A</text>
+<text x="504" y="108" class="ts f-pur">6 A</text>
+<text x="300" y="176" class="ts f-blue" text-anchor="end">18 V</text>
+<text x="460" y="176" class="ts f-blue" text-anchor="end">18 V</text></g>
+<g class="st" data-s="7" data-to="7">
+<text x="340" y="290" class="tl f-out" text-anchor="middle">v = 9 × 6 × 3 / 9 = 18 V.  i₁ = 3 × 9 / 9 = 3 A.  i₂ = 6 × 9 / 9 = 6 A</text>
+<text x="340" y="318" class="tl" text-anchor="middle">3 + 6 = 9 A: the smaller resistance takes the larger current</text></g>
+<g class="st" data-s="8" data-to="8">
+<text x="340" y="290" class="tl f-out" text-anchor="middle" font-size="18">two impedances: I₁ = Z₂ I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / (Z₁ + Z₂)</text>
+<text x="340" y="318" class="tl" text-anchor="middle">slide 4: I<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> = −j3 × 10 / (4 − j3) = 6∠−53.13° A, the same</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">nodes, results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Two elements in parallel</h3>
+<div class="row k-gray st" data-s="1"><b>The divider</b><small>a source current i<sub>s</sub> into R₁ and R₂, both connected between node a and node b</small></div>
+<div class="row k-blue st" data-s="2"><b>KVL round the loop</b><small><math display="block"><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow></math>one voltage <i>v</i> across both</small></div>
+<div class="row k-pur st" data-s="3"><b>KCL at node a</b><small><math display="block"><mrow><msub><mi>i</mi><mi>s</mi></msub><mo>=</mo><msub><mi>i</mi><mn>1</mn></msub><mo>+</mo><msub><mi>i</mi><mn>2</mn></msub></mrow></math></small></div>
+<div class="row k-blue st" data-s="4"><b>Ohm's law</b><small><math display="block"><mrow><mi>v</mi><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><msub><mi>R</mi><mn>2</mn></msub></mrow></mrow><mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mrow></mfrac><msub><mi>i</mi><mi>s</mi></msub></mrow></math></small></div>
+<div class="row k-out st" data-s="5"><b>Current division</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mn>2</mn></msub></mrow><mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mrow></mfrac><msub><mi>i</mi><mi>s</mi></msub></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mn>1</mn></msub></mrow><mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mrow></mfrac><msub><mi>i</mi><mi>s</mi></msub></mrow></math></small></div>
+<div class="row k-out st" data-s="6"><b>Slide 1, the same result</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>G</mi><mn>1</mn></msub></mrow><mrow><mrow><msub><mi>G</mi><mn>1</mn></msub><mo>+</mo><msub><mi>G</mi><mn>2</mn></msub></mrow></mrow></mfrac><msub><mi>i</mi><mi>s</mi></msub></mrow></math>G in mhos, ℧</small></div>
+<div class="row k-out st" data-s="7"><b>With numbers</b><small>9 A into 6 Ω and 3 Ω: v = 18 V, i₁ = 3 A, i₂ = 6 A. 3 + 6 = 9 A</small></div>
+<div class="row k-out st" data-s="8"><b>Two impedances</b><small><math display="block"><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mn>2</mn></msub></mrow><mrow><mrow><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub></mrow></mrow></mfrac><msub><mi>I</mi><mi>s</mi></msub></mrow></math></small></div></div></div></section>
+<section id="summary">
+<p class="kicker">Slide 6</p>
+<h2>Summary and exit ticket</h2>
+<div class="sumgrid">
+<div class="side">
+<h3>What we determined</h3><ul class="sum">
+<li><b>Same voltage:</b> KVL around each loop of parallel branches gives one voltage across all of them.</li>
+<li><b>Currents sum:</b> KCL at the top node gives i<sub>s</sub> = i₁ + i₂ + ….</li>
+<li><b>Current division:</b> each branch current is a ratio of admittances times the source current, i<sub>k</sub> = (Y<sub>k</sub>/Y<sub>eq</sub>) i<sub>s</sub>,<br>with Y<sub>eq</sub> = ΣY<sub>k</sub> in mhos (℧).<br>For a resistor, Y = G = 1/R.</li>
+<li><b>Shares:</b> the largest admittance (smallest resistance) takes the largest current; i<sub>j</sub>/i<sub>k</sub> = Y<sub>j</sub>/Y<sub>k</sub>, whatever the voltage.</li>
+<li><b>Phasors:</b> I<sub>k</sub> = (Y<sub>k</sub>/Y<sub>eq</sub>) I<sub>s</sub>. The branch currents add tip to tail; their magnitudes do not add, and one can exceed the source.</li>
+<li><b>Phase:</b> the inductor current lags the voltage by 90°; the capacitor current leads it by 90°.</li>
+<li><b>Design:</b> a meter shunt G<sub>sh</sub> = G<sub>m</sub>(i − i<sub>m</sub>)/i<sub>m</sub> extends a meter's range.</li>
+<li><b>Two elements, the special case:</b> i₁ = R₂ i<sub>s</sub>/(R₁ + R₂),<br>and for impedances I₁ = Z₂ I<sub>s</sub>/(Z₁ + Z₂).</li></ul></div>
+<div class="side">
+<h3>Key equations</h3>
+<table class="pt keq">
+<tr><td><math><mrow><msub><mi>Y</mi><mtext>eq</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>Y</mi><mi>k</mi></msub></mrow></math></td><td>slide 1</td></tr>
+<tr><td><math><mrow><msub><mi>i</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>Y</mi><mi>k</mi></msub></mrow><mrow><msub><mi>Y</mi><mtext>eq</mtext></msub></mrow></mfrac><msub><mi>i</mi><mi>s</mi></msub></mrow></math></td><td>slide 1</td></tr>
+<tr><td><math><mrow><mfrac><mrow><msub><mi>i</mi><mi>j</mi></msub></mrow><mrow><msub><mi>i</mi><mi>k</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>Y</mi><mi>j</mi></msub></mrow><mrow><msub><mi>Y</mi><mi>k</mi></msub></mrow></mfrac></mrow></math></td><td>slide 1</td></tr>
+<tr><td><math><mrow><msub><mi>I</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>Y</mi><mi>k</mi></msub></mrow><mrow><msub><mi>Y</mi><mtext>eq</mtext></msub></mrow></mfrac><msub><mi>I</mi><mi>s</mi></msub></mrow></math></td><td>slides 2, 4</td></tr>
+<tr><td><math><mrow><msub><mi>G</mi><mtext>sh</mtext></msub><mo>=</mo><msub><mi>G</mi><mi>m</mi></msub><mfrac><mrow><mrow><mi>i</mi><mo>−</mo><msub><mi>i</mi><mi>m</mi></msub></mrow></mrow><mrow><msub><mi>i</mi><mi>m</mi></msub></mrow></mfrac></mrow></math></td><td>slide 3</td></tr>
+<tr><td><math><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mn>2</mn></msub></mrow><mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mrow></mfrac><msub><mi>i</mi><mi>s</mi></msub></mrow></math></td><td>slide 5</td></tr>
+<tr><td><math><mrow><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mn>1</mn></msub></mrow><mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mrow></mfrac><msub><mi>i</mi><mi>s</mi></msub></mrow></math></td><td>slide 5</td></tr>
+<tr><td><math><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mn>2</mn></msub></mrow><mrow><mrow><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub></mrow></mrow></mfrac><msub><mi>I</mi><mi>s</mi></msub></mrow></math></td><td>slide 5</td></tr></table>
+<p class="ts2">Previous: <a href="C11_Voltage_Division_v2.0.1.html">the voltage division lecture</a>.</p>
+<p class="ts2">Next: Week 4.</p></div></div>
+<div class="side exit">
+<h3>Exit ticket</h3>
+<ol>
+<li>12 A feeds 4 Ω in parallel with 12 Ω. What is the current in the 4 Ω, in A? <input data-ans="9" data-slide="5" aria-label="answer 1"></li>
+<li>Branches of 2 ℧, 3 ℧ and 5 ℧ are fed by 20 A. What is the current in the 3 ℧ branch, in A? <input data-ans="6" data-slide="1" aria-label="answer 2"></li>
+<li>A 100 Ω meter reads full scale at 1 mA. What shunt, in Ω, makes it read 101 mA full scale? <input data-ans="1" data-slide="3" aria-label="answer 3"></li>
+<li>10∠0° A feeds 3 Ω in parallel with j4 Ω. What is |I<sub>R</sub>|, in A? <input data-ans="8" data-slide="2" aria-label="answer 4"></li></ol>
+<button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
+<section id="lab">
+<p class="kicker">Lab</p>
+<h2>Current divider explorer</h2>
+<div class="labgrid">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="A three-branch current divider" id="cdlab">
+<path class="wire" d="M90,106 V60 H530 V90 M530,180 V210 H90 V154 M250,60 V90 M250,180 V210 M390,60 V90 M390,180 V210"/>
+<polyline class="wire" points="250,90.0 250,96.4 239,102.9 261,115.7 239,128.6 261,141.4 239,154.3 261,167.1 250,173.6 250,180.0"/>
+<polyline class="wire" points="390,90.0 390,96.4 379,102.9 401,115.7 379,128.6 401,141.4 379,154.3 401,167.1 390,173.6 390,180.0"/>
+<polyline class="wire" points="530,90.0 530,96.4 519,102.9 541,115.7 519,128.6 541,141.4 519,154.3 541,167.1 530,173.6 530,180.0"/>
+<g class="flowlayer"></g>
+<circle cx="90" cy="130" r="24" class="bgf wire"/>
+<line x1="90.0" y1="143.0" x2="90.0" y2="117.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text id="lis" x="60" y="136" text-anchor="end" class="tl f-pur">12 A</text>
+<circle cx="250" cy="60" r="5" class="fink"/>
+<circle cx="250" cy="210" r="5" class="fink"/>
+<text x="236" y="48" class="tl f-out" text-anchor="end">a</text>
+<text x="236" y="198" class="tl f-out" text-anchor="end">b</text>
+<circle cx="390" cy="60" r="5" class="fink"/>
+<circle cx="390" cy="210" r="5" class="fink"/>
+<circle cx="530" cy="60" r="5" class="fink"/>
+<circle cx="530" cy="210" r="5" class="fink"/>
+<text x="266" y="140" class="tl">R<tspan dy="5" font-size="12">1</tspan></text>
+<text x="406" y="140" class="tl">R<tspan dy="5" font-size="12">2</tspan></text>
+<text x="546" y="140" class="tl">R<tspan dy="5" font-size="12">3</tspan></text>
+<text id="lv" x="600" y="140" class="tl f-blue"></text>
+<rect id="lb0" y="232" height="32" class="lbar lb0"/>
+<text id="lt0" y="254" text-anchor="middle" class="tl tin"></text>
+<text id="lf0" y="286" text-anchor="middle" class="ts"></text>
+<rect id="lb1" y="232" height="32" class="lbar lb1"/>
+<text id="lt1" y="254" text-anchor="middle" class="tl tin"></text>
+<text id="lf1" y="286" text-anchor="middle" class="ts"></text>
+<rect id="lb2" y="232" height="32" class="lbar lb2"/>
+<text id="lt2" y="254" text-anchor="middle" class="tl tin"></text>
+<text id="lf2" y="286" text-anchor="middle" class="ts"></text>
+<text x="166" y="228" class="ts">each branch current, to scale: the bar is the source current</text>
+<line x1="160" y1="226" x2="160" y2="270" class="axis"/>
+<line x1="600" y1="226" x2="600" y2="270" class="axis"/></svg></div>
+<p class="live" id="liveeq" aria-live="polite"></p></div>
+<div class="side">
+<h3>Controls</h3>
+<label class="sl"><span>Source</span> <output id="vIs">12 A</output><input type="range" id="Is" min="0" max="24" step="1" value="12" aria-label="source current" aria-valuetext="12 amperes"></label>
+<label class="sl"><span>R₁</span> <output id="vR1">2 Ω</output><input type="range" id="R1" min="1" max="20" step="1" value="2" aria-label="R1" aria-valuetext="2 ohms"></label>
+<label class="sl"><span>R₂</span> <output id="vR2">3 Ω</output><input type="range" id="R2" min="1" max="20" step="1" value="3" aria-label="R2" aria-valuetext="3 ohms"></label>
+<label class="sl"><span>R₃</span> <output id="vR3">6 Ω</output><input type="range" id="R3" min="1" max="20" step="1" value="6" aria-label="R3" aria-valuetext="6 ohms"></label>
+<p class="ts2">Each bar is one branch's current, Y<sub>k</sub>/Y<sub>eq</sub> of the source, with Y = 1/R in mhos (℧). The line under the figure works each share out.</p></div></div></section>
+<section id="experiments">
+<p class="kicker">Experiments</p>
+<h2>Four experiments to hand in</h2>
+<div class="side">
+<h3>Worksheet</h3>
+<div class="ws">
+<label>Name <input id="wsn" data-k="name"></label>
+<label>Section <input id="wss" data-k="section"></label>
+<label>Date <input id="wsd" data-k="date" type="date"></label></div>
+<div class="xp"><b>Experiment 1: Equal branches</b><p>Set 12 A and all three resistors to 10 Ω. What does each branch carry?</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
+<details><summary>What you should see</summary><p>4 A each: equal branches take equal shares, a third each.</p></details></div>
+<div class="xp"><b>Experiment 2: Halve one</b><p>Keep 12 A. Set R₂ = 5 Ω and the other two to 10 Ω. What are the three currents?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>Y = 0.1, 0.2 and 0.1 ℧, so Y<sub>eq</sub> = 0.4 ℧. i₂ = 0.2/0.4 × 12 = 6 A, and i₁ = i₃ = 3 A. Halving the resistance doubles the admittance and the share.</p></details></div>
+<div class="xp"><b>Experiment 3: Ratios</b><p>Set 12 A, R₁ = 2 Ω, R₂ = 4 Ω, R₃ = 4 Ω. Read i₁/i₂. Now set the source to 6 A. Does the ratio change?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>12 A gives 6, 3 and 3 A, so i₁/i₂ = 2 = R₂/R₁. At 6 A the currents halve but i₁/i₂ is still 2.</p></details></div>
+<div class="xp"><b>Experiment 4: Your turn</b><p>Set 12 A, R₁ = 6 Ω and R₃ = 6 Ω. What R₂ makes i₂ = 6 A? Check it with the slider.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<details><summary>What you should see</summary><p>i₂ is half the source, so Y₂ = Y₁ + Y₃ = 1/3 ℧ and R₂ = 3 Ω. The bar for R₂ reads 6 A.</p></details></div>
+<button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>

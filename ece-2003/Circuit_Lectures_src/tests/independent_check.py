@@ -1176,9 +1176,142 @@ def c11_voltagedivision():
         onpage(txt)
 
 
+def c12_currentdivision():
+    """C12 Current Division v2.0.0 (Week 3, C12_CurrentDivision/): the predict question, slide 1's three-branch divider
+    (admittances, Y_eq, v, the shares, KCL and the ratio), slide 2's admittance divider with phasors (Y_eq, V, I_R, I_L,
+    their tip-to-tail sum, the magnitudes, the lag and the RLC case where a branch carries more than the source), slide 3's
+    meter shunt, the worked RC example, slide 5's two-element form and its impedance check, the exit ticket, the lab's
+    opening values and the experiments, by hand (Python complex numbers), never by the lecture's JavaScript. Each value
+    written in the lecture's SHOWN constant is compared at the decimals the page prints (magnitudes at three significant
+    figures); the exit answers with the page's data-ans; and each hand value, printed the page's way, must appear in the
+    page's markup."""
+    lec = 'C12_CurrentDivision'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def sig3(what, got, want):
+        """Record got against want, written to three significant figures."""
+        dp = 2 - math.floor(math.log10(abs(want)))
+        at(what + ' (3 s.f.)', got, want, dp)
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def shares(ys, i):
+        """Current division: each branch's share Y_k / ΣY of source current i (admittances in parallel)."""
+        tot = sum(ys)
+        return [y / tot * i for y in ys]
+
+    def deg(z):
+        """Angle of complex z in degrees."""
+        return math.degrees(cmath.phase(z))
+    # predict: 12 A into 2, 3 and 6 Ω
+    p = S['pre']
+    at('predict: the 2 Ω current (A)', shares([1 / 2, 1 / 3, 1 / 6], 12)[0], p['i'], 9); at('predict: Y_eq (℧)', 1 / 2 + 1 / 3 + 1 / 6, p['Yeq'], 9)
+    # slide 1: 12 A into 2, 3 and 6 Ω
+    s1 = S['s1']
+    y = [1 / 2, 1 / 3, 1 / 6]
+    i1 = shares(y, 12)
+    for k in range(3):
+        at('slide 1 Y%d (℧, 3 dp)' % (k + 1), y[k], s1['Y'][k], 3); at('slide 1 i%d (A)' % (k + 1), i1[k], s1['i'][k], 9)
+        at('slide 1 i%d = Y%d v (A)' % (k + 1, k + 1), y[k] * 12 / sum(y), i1[k], 9)
+    at('slide 1 Y_eq (℧)', sum(y), s1['Yeq'], 9); at('slide 1 v = i_s/Y_eq (V)', 12 / sum(y), s1['v'], 9)
+    at('slide 1 KCL Σi_k (A)', sum(i1), s1['I'], 9); at('slide 1 i1/i2 = Y1/Y2', i1[0] / i1[1], s1['ratio'], 9); at('slide 1 Σ Y_k/Y_eq', sum(x / sum(y) for x in y), 1.0, 9)
+    for txt in ('= 0.5 + 0.333 + 0.167 = 1 ℧', '0.5 × 12 = 6 A', '0.333 × 12 = 4 A', '0.167 × 12 = 2 A', '6 + 4 + 2 = 12 A (KCL)', 'i₁ / i₂ = Y₁ / Y₂ = 1.5'):
+        onpage(txt)
+    # slide 2: 4 Ω and j4 Ω fed by 10∠0° A; then 0.1, −j0.5 and j0.4 ℧ fed by 1 A
+    s2 = S['s2']
+    yr, yl = 1 / 4 + 0j, 1 / 4j
+    yq = yr + yl
+    v = 10 / yq
+    ir, il = yr * v, yl * v
+    at('slide 2 Y_R (℧)', yr.real, s2['yr']['re'], 9); at('slide 2 Y_L imaginary (℧)', yl.imag, s2['yl']['im'], 9)
+    sig3('slide 2 |Y_eq| (℧)', abs(yq), s2['yeq']['mag']); at('slide 2 ∠Y_eq (°, 2 dp)', deg(yq), s2['yeq']['deg'], 2)
+    sig3('slide 2 |V| (V)', abs(v), s2['v']['mag']); at('slide 2 ∠V (°, 2 dp)', deg(v), s2['v']['deg'], 2)
+    sig3('slide 2 |I_R| (A)', abs(ir), s2['ir']['mag']); at('slide 2 ∠I_R (°, 2 dp)', deg(ir), s2['ir']['deg'], 2)
+    at('slide 2 I_R real (A)', ir.real, s2['ir']['re'], 9); at('slide 2 I_R imaginary (A)', ir.imag, s2['ir']['im'], 9)
+    sig3('slide 2 |I_L| (A)', abs(il), s2['il']['mag']); at('slide 2 ∠I_L (°, 2 dp)', deg(il), s2['il']['deg'], 2)
+    at('slide 2 I_L real (A)', il.real, s2['il']['re'], 9); at('slide 2 I_L imaginary (A)', il.imag, s2['il']['im'], 9)
+    at('slide 2 I_R by division Y_R I_s/Y_eq (A)', abs(yr * 10 / yq - ir), 0.0, 9)
+    at('slide 2 KCL |I_R + I_L − I_s| (A)', abs(ir + il - 10), 0.0, 9); sig3('slide 2 |I_R| + |I_L| (A)', abs(ir) + abs(il), s2['mags'])
+    at('slide 2 I_L lags V (°)', deg(v) - deg(il), s2['lag'], 9)
+    r = s2['rlc']
+    yq3 = 0.1 - 0.5j + 0.4j
+    v3 = 1 / yq3
+    at('slide 2 RLC Y_eq real (℧)', yq3.real, r['yeq']['re'], 9); at('slide 2 RLC Y_eq imaginary (℧)', yq3.imag, r['yeq']['im'], 9)
+    sig3('slide 2 RLC |Y_eq| (℧)', abs(yq3), r['yeq']['mag']); at('slide 2 RLC ∠Y_eq (°, 2 dp)', deg(yq3), r['yeq']['deg'], 2)
+    sig3('slide 2 RLC |V| (V)', abs(v3), r['v']); sig3('slide 2 RLC |I_L| (A)', abs(-0.5j * v3), r['il'])
+    for txt in ('= 0.25 − j0.25 = 0.354∠−45° ℧', '28.3∠45° V', '= 7.07∠45° A', '= 7.07∠−45° A', '(5 + j5) + (5 − j5) = 10 A', '7.07 + 7.07 = 14.1 ≠ 10', '= 0.1 − j0.1 = 0.141∠−45° ℧, |V| = 7.07 V', '= 0.5 × 7.07 = 3.54 A'):
+        onpage(txt)
+    # slide 3: a 50 Ω, 1 mA meter extended to 1 A
+    s3 = S['s3']
+    gm = 1 / 50
+    gsh = gm * (1 - 0.001) / 0.001
+    rsh = 1 / gsh
+    at('slide 3 G_m (℧)', gm, s3['Gm'], 9); at('slide 3 G_sh (℧)', gsh, s3['Gsh'], 9); at('slide 3 R_sh (Ω, 4 dp)', rsh, s3['Rsh'], 4)
+    at('slide 3 meter voltage (mV)', 50 * 1, s3['vmV'], 9); at('slide 3 shunt current (mA)', 0.05 / rsh * 1000, s3['ishmA'], 9)
+    at('slide 3 KCL 1 mA + i_sh (mA)', 1 + 0.05 / rsh * 1000, 1000, 9); at('slide 3 meter share G_m/(G_m + G_sh) × 1 A (A)', gm / (gm + gsh), s3['im'], 9)
+    at('slide 3 shunt share (%)', 100 * gsh / (gm + gsh), s3['pct'], 9)
+    for txt in ('0.02 × 999 = 19.98 ℧', '= 1 / 19.98 = 0.0501 Ω', '50 Ω × 1 mA = 50 mV', '50 mV / 0.0501 Ω = 999 mA', '1 mA + 999 mA = 1 A', '99.9%'):
+        onpage(txt)
+    # worked: 4 Ω and −j3 Ω fed by 10∠0° A
+    w = S['worked']
+    yr, yc = 1 / 4 + 0j, 1 / -3j
+    yq = yr + yc
+    ir, ic, vw = yr * 10 / yq, yc * 10 / yq, 10 / yq
+    at('worked Y_C imaginary (℧, 3 dp)', yc.imag, w['yc']['im'], 3)
+    sig3('worked |Y_eq| (℧)', abs(yq), w['yeq']['mag']); at('worked ∠Y_eq (°, 2 dp)', deg(yq), w['yeq']['deg'], 2)
+    at('worked |I_R| (A)', abs(ir), w['ir']['mag'], 9); at('worked ∠I_R (°, 2 dp)', deg(ir), w['ir']['deg'], 2)
+    at('worked I_R real (A)', ir.real, w['ir']['re'], 9); at('worked I_R imaginary (A)', ir.imag, w['ir']['im'], 9)
+    at('worked |I_C| (A)', abs(ic), w['ic']['mag'], 9); at('worked ∠I_C (°, 2 dp)', deg(ic), w['ic']['deg'], 2)
+    at('worked I_C real (A)', ic.real, w['ic']['re'], 9); at('worked I_C imaginary (A)', ic.imag, w['ic']['im'], 9)
+    at('worked KCL |I_R + I_C − I_s| (A)', abs(ir + ic - 10), 0.0, 9); at('worked |I_R| + |I_C| (A)', abs(ir) + abs(ic), w['mags'], 9)
+    at('worked |V| (V)', abs(vw), w['v']['mag'], 9); at('worked ∠V (°, 2 dp)', deg(vw), w['v']['deg'], 2)
+    at('worked I_C leads V (°)', deg(ic) - deg(vw), w['leadC'], 9); at('worked I_s leads V (°, 2 dp)', -deg(vw), w['leadS'], 2)
+    for txt in ('= 0.25 + j0.333 = 0.417∠53.13° ℧', '= 6∠−53.13° A', '= 8∠36.87° A', '(3.6 − j4.8) + (6.4 + j4.8)', '6 + 8 = 14 A', '24∠−53.13° V'):
+        onpage(txt)
+    # slide 5: 9 A into 6 Ω and 3 Ω; two impedances
+    s5 = S['s5']
+    at('slide 5 v = i_s R1R2/(R1 + R2) (V)', 9 * 6 * 3 / (6 + 3), s5['v'], 9)
+    at('slide 5 i1 = R2 i_s/(R1 + R2) (A)', 3 * 9 / 9, s5['i1'], 9); at('slide 5 i2 = R1 i_s/(R1 + R2) (A)', 6 * 9 / 9, s5['i2'], 9)
+    at('slide 5 i1 by conductances (A)', shares([1 / 6, 1 / 3], 9)[0], s5['i1'], 9); at('slide 5 KCL i1 + i2 (A)', s5['i1'] + s5['i2'], 9, 9)
+    z1 = -3j * 10 / (4 - 3j)
+    at('slide 5 |Z2 I_s/(Z1 + Z2)| (A)', abs(z1), s5['z']['i1']['mag'], 9); at('slide 5 ∠Z2 I_s/(Z1 + Z2) (°, 2 dp)', deg(z1), s5['z']['i1']['deg'], 2)
+    at('slide 5 two-impedance form = worked I_R (A)', abs(z1 - ir), 0.0, 9)
+    for txt in ('v = 9 × 6 × 3 / 9 = 18 V', 'i₁ = 3 × 9 / 9 = 3 A', 'i₂ = 6 × 9 / 9 = 6 A', '3 + 6 = 9 A', '(4 − j3) = 6∠−53.13° A'):
+        onpage(txt)
+    # exit ticket
+    hand = (shares([1 / 4, 1 / 12], 12)[0], shares([2, 3, 5], 20)[1], 1 / ((1 / 100) * (101 - 1) / 1), abs(4j / (3 + 4j) * 10))
+    for k, (anchor, h) in enumerate(zip(('What is the current in the 4 Ω, in A?', 'in the 3 ℧ branch, in A?', 'makes it read 101 mA full scale?', '|, in A?'), hand)):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+    # lab and experiments
+    lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
+    li = shares([1 / r for r in lab['R']], lab['I'])
+    at('lab opens: i1 (A)', li[0], 6, 9); at('lab opens: i2 (A)', li[1], 4, 9); at('lab opens: i3 (A)', li[2], 2, 9)
+    at('lab opens: v (V)', lab['I'] / sum(1 / r for r in lab['R']), 12, 9)
+    e = S['exp']
+    at('exp 1 equal shares of 12 A (A)', shares([0.1, 0.1, 0.1], 12)[0], e['e1']['i'], 9)
+    e2 = shares([1 / 10, 1 / 5, 1 / 10], 12)
+    at('exp 2 Y_eq (℧)', 1 / 10 + 1 / 5 + 1 / 10, e['e2']['Yeq'], 9)
+    for k in range(3):
+        at('exp 2 i%d (A)' % (k + 1), e2[k], e['e2']['i'][k], 9)
+    e3, e3b = shares([1 / 2, 1 / 4, 1 / 4], 12), shares([1 / 2, 1 / 4, 1 / 4], 6)
+    for k in range(3):
+        at('exp 3 i%d at 12 A (A)' % (k + 1), e3[k], e['e3']['i'][k], 9); at('exp 3 i%d at 6 A (A)' % (k + 1), e3b[k], e['e3']['half'][k], 9)
+    at('exp 3 i1/i2 at 12 A', e3[0] / e3[1], e['e3']['ratio'], 9); at('exp 3 i1/i2 at 6 A', e3b[0] / e3b[1], e['e3']['ratio'], 9)
+    at('exp 4 R2 = 1/(Y1 + Y3) for half of 12 A (Ω)', 1 / (1 / 6 + 1 / 6), e['e4']['R2'], 9); at('exp 4 check: i2 (A)', shares([1 / 6, 1 / 3, 1 / 6], 12)[1], 6, 9)
+    for txt in ('4 A each', 'i₂ = 0.2/0.4 × 12 = 6 A', '12 A gives 6, 3 and 3 A', 'R₂ = 3 Ω'):
+        onpage(txt)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
