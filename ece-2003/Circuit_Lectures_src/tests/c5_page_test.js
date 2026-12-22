@@ -1,4 +1,4 @@
-/* Developer test of C5 Complex Algebra and Phasors v2.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C5 Complex Algebra and Phasors v2.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c5_page_test.js <absolute path to the built C5 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, side-panel rows up to the
@@ -308,9 +308,9 @@ function labArrowOk(e, z) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
-  ok(ver === 'v2.0.0', 'meta version ' + ver);
-  ok(/<title>Complex Algebra and Phasors v2\.0\.0<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.0\.0\n/.test(html), 'header comment version');
+  ok(ver === 'v2.0.1', 'meta version ' + ver);
+  ok(/<title>Complex Algebra and Phasors v2\.0\.1<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.0\.1\n/.test(html), 'header comment version');
   ok(/Owner Claude: Claude Code \(author\)/.test(html), 'header owner line');
   const js = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|speechSynthesis|new Function/.test(js), 'forbidden script calls');
@@ -330,7 +330,7 @@ function labArrowOk(e, z) {
       await page.goto('file://' + FILE);
       await page.waitForTimeout(400);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
-      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.0' && document.getElementById('ver').textContent.indexOf('v2.0.0') === 0; }), tag + ': badge/footer version');
+      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.1' && document.getElementById('ver').textContent.indexOf('v2.0.1') === 0; }), tag + ': badge/footer version');
       const shots = SHOTS && vw.w === 1366 ? SHOTS : null;
       if (shots) await page.screenshot({ path: SHOTS + '/' + theme + '_header.png', clip: { x: 0, y: 0, width: vw.w, height: 420 } });
       for (const pl of PLAYERS) {
@@ -374,8 +374,8 @@ async function deepChecks(page, ctx, tag) {
   const pts = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#summary ol.sum li'), function (l) { const r = l.getBoundingClientRect(); return getComputedStyle(l).opacity + ' ' + (r.height > 10) + ' ' + l.textContent.slice(0, 12); }); });
   ok(pts.length === 5 && pts.every(function (t) { return /^1 true /.test(t); }), 'summary: the five points shown ' + pts.join(' | '));
   const links = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#summary a'), function (a) { return a.textContent + '=' + a.getAttribute('href'); }); });
-  ok(links.join(' ; ') === 'the power lecture=../Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.0.1.html ; the circuit elements=C7_Resistors_Capacitors_and_Inductors_v1.0.0.html', 'summary links ' + links.join(' ; '));
-  ok(/^Previous: the power lecture\. Next in Week 2: the circuit elements, then impedance and admittance\.$/.test(await page.evaluate(function () { return document.querySelector('#summary a').parentNode.textContent; })), 'summary Previous and Next sentence');
+  ok(links.join(' ; ') === 'the power lecture=../Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.0.2.html ; impedance and admittance=C6_Impedance_and_Admittance_v2.0.1.html', 'summary links ' + links.join(' ; '));
+  ok(/^Previous: the power lecture\. Next in Week 2: impedance and admittance, then the circuit elements\.$/.test(await page.evaluate(function () { return document.querySelector('#summary a').parentNode.textContent; })), 'summary Previous and Next sentence');
   /* Theme button: dark and back, remembered. */
   const th = await page.evaluate(function () { const b = document.getElementById('theme'); b.click(); const d = [document.documentElement.dataset.theme, b.getAttribute('aria-pressed'), localStorage.getItem('ece2003-theme')]; b.click(); return d.concat([document.documentElement.dataset.theme, b.getAttribute('aria-pressed')]).join(','); });
   ok(th === 'dark,true,dark,light,false', 'theme button ' + th);
@@ -551,7 +551,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C5_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Complex Algebra and Phasors v2\.0\.0 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Opposite phasors\nZero, they cancel/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Complex Algebra and Phasors v2\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Opposite phasors\nZero, they cancel/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C5_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C5-worksheet', v); }, stored);

@@ -4,14 +4,15 @@
  "id_in_title": false,
  "stem": "C5_Complex_Algebra_and_Phasors",
  "week": 2,
- "version": "v2.0.0",
+ "version": "v2.0.1",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
  "released": "2026-12-22",
  "voice": "en-GB-RyanNeural",
- "respell": [["cosines", "cosigns"], ["cosine", "cosign"], ["cos", "cosign"], ["sines", "signs"], ["sine", "sign"], ["sin", "sign"], ["thetas?", "thayta"], ["phasors", "fayzers"], ["phasor", "fayzer"], ["dv by dt", "d v by d t"], ["di by dt", "d i by d t"]],
+ "respell": [["cosines", "cosigns"], ["cosine", "cosign"], ["cos", "cosign"], ["sines", "signs"], ["sine", "sign"], ["sin", "sign"], ["thetas?", "thayta"], ["phasors", "fayzers"], ["phasor", "fayzer"], ["dv by dt", "d v by d t"], ["di by dt", "d i by d t"], ["V m", "V sub m"]],
  "changelog": [
+  "v2.0.1 — links only (22 Dec 2026, Doug's Week 2 order C5 Phasors, C6 Impedance and Admittance, C7 Resistors, Capacitors and Inductors): the summary's Next link now opens Impedance and Admittance C6 v2.0.1, then the circuit elements (C7 v2.0.0), in place of the superseded C7_Resistors_Capacitors_and_Inductors v1.0.0, and the Previous link opens C4 v2.0.2. Narration: spoken-only respelling V m → \"V sub m\" (clips s4_4 and s4_5 re-recorded). No screen text changed.",
   "v2.0.0 — rebuilt to match the C5 page \"Complex Algebra and Phasors: slide mockups\" (22 Dec 2026, Week 2 briefing of 22 Dec 2026; the first Week 2 lecture, numbered C5 from this version): an opening (how AC circuits became algebra, 1748 to 1893), five staged slides (a complex number in rectangular, polar and exponential form with x and y sliders; complex algebra on A = 4 + j3 and B = 1 − j2: add, subtract, multiply, divide, × j and the conjugate; Euler's identity, the turning arrow, its cosine shadow and the phasor, with d/dt → jω; KCL at node A with phasors, I₁ = 7.62∠−13.67° A, checked in time with a moving cursor; a worked example adding two voltages and dividing by 5∠45°), the summary with a checked four-question exit ticket, the phasor calculator lab (A and B by magnitude and angle, + − × ÷, the phasors on a plane and as waves) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration (en-GB-RyanNeural), one clip per stage. Shell v05 and core v2, built as C4 v2.0.0. Supersedes C6 Complex Algebra and Phasors v1.0.0."
  ],
  "model": [
