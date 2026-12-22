@@ -1,4 +1,4 @@
-/* Developer test of C3a v3.5.6 (shell 0.5.0, circuit core 0.2.0, one scrolling page). Not acceptance.
+/* Developer test of C3a v3.5.7 (shell 0.5.0, circuit core 0.2.0, one scrolling page). Not acceptance.
    Usage: node tests/c3a_page_test.js <absolute path to the built C3a html>
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage with no clipped box, no overlapping SVG labels, and text contrast
@@ -212,8 +212,8 @@ async function behaviour(browser) {
   ok((await s2.locator('.pos').textContent()) === 'Stage 1 of 5' && (await s2.locator('.pl').textContent()) === '❚❚ Pause', 'Restart goes to stage 1 and plays');
   await s2.locator('.pl').click();
   /* v3.4.0 changes */
-  ok((await page.textContent('h1')) === "Kirchhoff's Current Law (KCL)" && (await page.title()) === "Kirchhoff's Current Law (KCL) v3.5.6", 'title without "C3a": ' + (await page.title()));
-  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C2_Lumped_Circuit_Model_v2.0.6.html","C3b_Kirchhoffs_Voltage_Law_v3.5.6.html"]', 'v3.5.6: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
+  ok((await page.textContent('h1')) === "Kirchhoff's Current Law (KCL)" && (await page.title()) === "Kirchhoff's Current Law (KCL) v3.5.7", 'title without "C3a": ' + (await page.title()));
+  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C2_Lumped_Circuit_Model_v2.0.7.html","C3b_Kirchhoffs_Voltage_Law_v3.5.7.html"]', 'v3.5.7: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
   ok((await page.locator('[data-p="op"] .pos').textContent()).endsWith('of 4'), 'opening has 4 stages');
   ok((await page.textContent('#opening .side h3')) === 'How KCL arrived' && (await page.$$('#opening .side .row')).length === 4, 'opening panel: How KCL arrived, four rows');
   const fills = await page.$$eval('#op-ohm .wire.bgf, #op-net .wire.bgf, #slide-1 g.wire.bgf rect', function (es) { return es.map(function (e) { return getComputedStyle(e).fill; }); });

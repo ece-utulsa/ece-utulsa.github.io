@@ -1,0 +1,124 @@
+{
+ "id": "C10",
+ "title": "Wye–Delta Transformations",
+ "id_in_title": false,
+ "stem": "C10_Wye_Delta_Transformations",
+ "week": 3,
+ "version": "v2.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-22",
+ "voice": "en-GB-RyanNeural",
+ "respell": [
+  [
+   "phasor",
+   "fayzer"
+  ],
+  [
+   "wye–delta",
+   "wye delta"
+  ],
+  [
+   "Δ",
+   "delta"
+  ],
+  [
+   "(?-i:a, b and c)",
+   "ay, bee and see"
+  ],
+  [
+   "(?-i:with a and b on a top line and c along)",
+   "with ay and bee on a top line and see along"
+  ],
+  [
+   "(?-i:one node, c)",
+   "one node, see"
+  ],
+  [
+   "(?-i:the c corner)",
+   "the see corner"
+  ],
+  [
+   "(?-i:terminals a and b, with c open)",
+   "terminals ay and bee, with see open"
+  ],
+  [
+   "(?-i:from b to c, with a open)",
+   "from bee to see, with ay open"
+  ],
+  [
+   "(?-i:from c to a, with b open)",
+   "from see to ay, with bee open"
+  ],
+  [
+   "(?-i:the a b and c a equations)",
+   "the ay bee and see ay equations"
+  ],
+  [
+   "(?-i:the b c equation)",
+   "the bee see equation"
+  ],
+  [
+   "(?-i:sides a b and c a)",
+   "sides ay bee and see ay"
+  ],
+  [
+   "(?-i:sides a b and b c)",
+   "sides ay bee and bee see"
+  ],
+  [
+   "(?-i:sides b c and c a)",
+   "sides bee see and see ay"
+  ],
+  [
+   "(?-i:([RZ]) a b)",
+   "\\1 sub ay bee"
+  ],
+  [
+   "(?-i:([RZ]) b c)",
+   "\\1 sub bee see"
+  ],
+  [
+   "(?-i:([RZ]) c a)",
+   "\\1 sub see ay"
+  ],
+  [
+   "(?-i:([RZ]) a)",
+   "\\1 sub ay"
+  ],
+  [
+   "(?-i:([RZ]) b)",
+   "\\1 sub bee"
+  ],
+  [
+   "(?-i:([RZ]) c)",
+   "\\1 sub see"
+  ],
+  [
+   "(?-i:sub (ay|bee|see)( (?:ay|bee|see))? ([RZ]) sub)",
+   "sub \\1\\2 times \\3 sub"
+  ],
+  [
+   "(?-i:Z (wye|delta))",
+   "Z sub \\1"
+  ],
+  [
+   "(?-i:j (\\d+))",
+   "jay \\1"
+  ]
+ ],
+ "changelog": [
+  "v2.0.0 — first build, to match the page \"Wye–Delta Transformations: slide mockups\" (99,514 bytes, SHA-256 bfd1f431…e58def, version 1797952556-13a0; approved by Doug for demo release, \"exactly as it is\", 22 Dec 2026): an opening (Kirchhoff 1845, Kennelly 1899, Rosen 1924), four staged slides (wye and tee, delta and pi: three-terminal networks drawn two ways; delta to wye by matching the resistance between each pair of terminals with the third open, R_a = R_ab R_ca/(R_ab + R_bc + R_ca), balanced R_Y = R_Δ/3; wye to delta from the sum of the pairwise products, R_ab = (R_a R_b + R_b R_c + R_c R_a)/R_c, balanced R_Δ = 3R_Y; the same formulas for impedances, a delta of j10, 10 and −j10 Ω whose sum is 10 Ω and whose wye is 10, j10 and −j10 Ω, and 6 + j9 Ω sides giving 2 + j3 Ω arms), a worked conversion (12, 24 and 36 Ω to 6, 4 and 12 Ω, the a–b check 10 Ω both ways, and back through the products' sum 144), the summary (What we determined) with a checked four-question exit ticket, the delta-to-wye converter lab (three sides 1–100 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (35), voice en-GB-RyanNeural. Shell v05 and core v2, built as C9 Circuit Elements in Parallel v2.0.0."
+ ],
+ "model": [
+  "Ideal, linear, lumped elements. Three-terminal networks that meet the rest of the circuit only at a, b and c; equivalent means the same resistance (impedance) between every pair of terminals with the third open. Slide 2: R_a = R_ab R_ca/Σ, R_b = R_ab R_bc/Σ, R_c = R_bc R_ca/Σ with Σ = R_ab + R_bc + R_ca; balanced, three 30 Ω sides give 10 Ω arms. Slide 3: R_ab = (R_a R_b + R_b R_c + R_c R_a)/R_c and likewise; balanced, 10 Ω arms give 30 Ω sides. Slide 4 (sinusoidal steady state at one ω): Z_ab = j10, Z_bc = 10, Z_ca = −j10 Ω, sum 10 Ω, Z_a = 10, Z_b = j10, Z_c = −j10 Ω; 6 + j9 Ω sides give 2 + j3 Ω arms. Worked example: 12, 24 and 36 Ω (sum 72 Ω) give 6, 4 and 12 Ω; a to b, c open: 12 ∥ 60 = 10 Ω = 6 + 4; products 24 + 48 + 72 = 144 give back 12, 24 and 36 Ω. Lab: R_ab, R_bc, R_ca 1–100 Ω in 1 Ω steps (start 30, 60, 90 Ω).",
+  "Resistances and impedances in Ω, impedances as complex numbers (j the imaginary unit). Subscripts: a Δ side is named by the two terminals it joins (R_ab), a Y arm by the one terminal it reaches (R_a); the arm opposite a side is the one that does not touch it. No sources, voltages or currents are drawn.",
+  "Display: figures schematic, not to scale (every resistor and impedance drawn the same size); the wye's centre node labelled n. Lab readouts at two decimals below 10 Ω and one decimal from 10 Ω, computed before rounding; the pair check rounds both sides the same way."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C10_WyeDelta/c10wd.css"
+ ],
+ "toc": true
+}
