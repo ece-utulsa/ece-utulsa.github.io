@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C7, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C8, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7), never by the JavaScript
@@ -754,9 +754,105 @@ def c7_elements():
     at('exp 4 X (Ω)', 1000 * 4e-3, S['exp']['e4']['X'], 9); at('exp 4 |I| (A)', 10 / (1000 * 4e-3), S['exp']['e4']['I'], 9)
 
 
+def c8_series():
+    """C8 Circuit Elements in Series v2.0.0 (Week 3, C8_Series/): slide 2's inductors and capacitors, slide 3's impedances,
+    slide 4's sources, the worked series RLC loop, the predict question, the exit ticket and the experiments, by hand
+    (Python complex numbers), never by the lecture's JavaScript. Each value written in the lecture's SHOWN constant is
+    compared at the decimals the page prints; the exit answers with the page's data-ans; and each hand value, printed the
+    page's way, must appear in the page's text."""
+    lec = 'C8_Series'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(what, text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + what, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def ang(z):
+        """Angle of z in degrees, printed the page's way (two decimals, true minus)."""
+        return ('%.2f' % deg(z)).replace('-', '−')
+    # slide 2: 2 mH and 4 mH at di/dt = 1000 A/s; 6 µF and 3 µF across 12 V
+    l1, l2, didt = 2e-3, 4e-3, 1000.0
+    at('slide 2 v_L1 = L1 di/dt (V)', l1 * didt, S['s2']['vL1'], 9); at('slide 2 v_L2 = L2 di/dt (V)', l2 * didt, S['s2']['vL2'], 9)
+    at('slide 2 L_eq = L1 + L2 (mH)', (l1 + l2) * 1e3, S['s2']['Leq'], 9)
+    at('slide 2 L_eq di/dt = v_L1 + v_L2 (V)', (l1 + l2) * didt, l1 * didt + l2 * didt, 9)
+    c1, c2, v = 6e-6, 3e-6, 12.0
+    ceq = 1 / (1 / c1 + 1 / c2); q = ceq * v
+    at('slide 2 C_eq = 1/(1/C1 + 1/C2) (µF)', ceq * 1e6, S['s2']['Ceq'], 9); at('slide 2 q = C_eq v (µC)', q * 1e6, S['s2']['q'], 9)
+    at('slide 2 v_C1 = q/C1 (V)', q / c1, S['s2']['vC1'], 9); at('slide 2 v_C2 = q/C2 (V)', q / c2, S['s2']['vC2'], 9)
+    at('slide 2 KVL v_C1 + v_C2 (V)', q / c1 + q / c2, v, 9)
+    for txt in ('L₁ = 2 mH', 'L₂ = 4 mH', '>2 V<', '>4 V<', '= 6 V', '6 mH', 'C₁ = 6 µF', 'C₂ = 3 µF', '24 µC', '>8 V<', '= 12 V', '1/6 + 1/3', '= 2 µF'):
+        onpage(txt, txt)
+    # slide 3: Z1 = 4 + j3, Z2 = −j5, Z3 = 2 + j10 Ω
+    zs = (4 + 3j, -5j, 2 + 10j)
+    zeq = sum(zs)
+    for k, z in enumerate(zs):
+        at('slide 3 |Z%d| (Ω, shown to 1 dp)' % (k + 1), abs(z), S['s3']['mags'][k], 1)
+    at('slide 3 R_eq = ΣR_k (Ω)', zeq.real, S['s3']['zeq']['re'], 9); at('slide 3 X_eq = ΣX_k (Ω)', zeq.imag, S['s3']['zeq']['im'], 9)
+    at('slide 3 |Z_eq| (Ω)', abs(zeq), S['s3']['zeq']['mag'], 9); at('slide 3 ∠Z_eq (°)', deg(zeq), S['s3']['zeq']['deg'], 2)
+    ROWS.append((lec, 'slide 3 magnitudes do not add: Σ|Z_k| vs |Z_eq| (Ω)', sum(abs(z) for z in zs), abs(zeq), abs(sum(abs(z) for z in zs) - abs(zeq)) > 1))
+    for txt in ('4 + j3 Ω', '−j5 Ω', '2 + j10 Ω', '4 + 0 + 2 = 6 Ω', '3 − 5 + 10 = 8 Ω', '6 + j8 = 10∠%s° Ω' % ang(zeq), '5 + 5 + 10.2 ≠ 10'):
+        onpage(txt, txt)
+    # complex plane: 24 px per Ω from (400, 256), tip to tail (the arrow tips land on the values)
+    o, px = 400 + 256j, 24.0
+    at('slide 3 Z_eq tip x (px)', (o + px * zeq.conjugate()).real, 544, 9); at('slide 3 Z_eq tip y (px)', (o + px * zeq.conjugate()).imag, 64, 9)
+    # slide 4: sources
+    at('slide 4 aiding 9 + 3 (V)', 9 + 3, S['s4']['aid'], 9); at('slide 4 opposing 9 − 3 (V)', 9 - 3, S['s4']['opp'], 9)
+    for txt in ('9 + 3 = 12 V', '9 − 3 = 6 V', 'one 6 V source', 'KCL at m: 2 = 3?'):
+        onpage(txt, txt)
+    # worked example: 6 Ω, 16 mH, 125 µF at 1000 rad/s, V_s = 10∠0° V
+    w, r, l, c, vs = 1000.0, 6.0, 16e-3, 125e-6, 10.0
+    zr, zl, zc = r, 1j * w * l, 1 / (1j * w * c)
+    at('worked X_L = ωL (Ω)', w * l, S['worked']['XL'], 9); at('worked X_C = 1/(ωC) (Ω)', 1 / (w * c), S['worked']['XC'], 9)
+    z = zr + zl + zc; i = vs / z
+    vr, vl, vc = zr * i, zl * i, zc * i
+    for nm, x, k in (('Z', z, 'z'), ('I', i, 'i'), ('V_R', vr, 'vr'), ('V_L', vl, 'vl'), ('V_C', vc, 'vc')):
+        at('worked |%s|' % nm, abs(x), S['worked'][k]['mag'], 9); at('worked ∠%s (°)' % nm, deg(x), S['worked'][k]['deg'], 2)
+    for nm, x, k in (('V_R', vr, 'vr'), ('V_L', vl, 'vl'), ('V_C', vc, 'vc')):
+        at('worked %s real (V)' % nm, x.real, S['worked'][k]['re'], 9); at('worked %s imaginary (V)' % nm, x.imag, S['worked'][k]['im'], 9)
+    at('worked KVL |V_R + V_L + V_C − V_s| (V)', abs(vr + vl + vc - vs), 0.0, 9)
+    at('worked peaks 6 + 16 + 8 (V)', abs(vr) + abs(vl) + abs(vc), S['worked']['peaks'], 9)
+    at('worked the current lags V_s by (°)', -deg(i), S['worked']['lag'], 2)
+    for txt in ('<b>6 Ω</b>', '<b>j16 Ω</b>', '<b>−j8 Ω</b>', '<b>10∠%s° Ω</b>' % ang(z), '<b>1∠%s° A</b>' % ang(i), '<b>6∠%s°</b>' % ang(vr),
+                '<b>16∠%s°</b>' % ang(vl), '<b>8∠%s° V</b>' % ang(vc), '(3.6 − j4.8) + (12.8 + j9.6) + (−6.4 − j4.8)', '10 + j0 V', 'by 53.13°'):
+        onpage(txt, txt)
+    # predict: 6 µF and 3 µF across 12 V: the 3 µF one takes q/C2
+    at('predict v on 3 µF (V)', q / c2, S['pre']['vBig'], 9); onpage('The 3 µF one, 8 V.', 'The 3 µF one, 8 V.')
+    # exit ticket
+    hand = (2 + 3 + 5, 1 / (1 / 6 + 1 / 3), 9 - 3, abs(3 + 1j * (10 - 6)))
+    for k, (anchor, h) in enumerate(zip(('2 Ω, 3 Ω and 5 Ω', '6 µF and 3 µF in series:', 'A 9 V and a 3 V', 'R = 3 Ω, X<sub>L</sub>'), hand)):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+    # experiments: a source across four resistors in series
+
+    def chain(vv, rr):
+        """R_eq, i and the voltages of the lab's series chain."""
+        req = sum(rr); ii = vv / req
+        return req, ii, [ii * x for x in rr]
+    e = S['exp']
+    a1, a2 = chain(12, [3, 3, 3, 3]), chain(12, [3, 6, 3, 3])
+    at('exp 1 R_eq before (Ω)', a1[0], e['e1']['Req'][0], 9); at('exp 1 R_eq after (Ω)', a2[0], e['e1']['Req'][1], 9)
+    at('exp 1 i before (A)', a1[1], e['e1']['i'][0], 9); at('exp 1 i after (A)', a2[1], e['e1']['i'][1], 9)
+    at('exp 1 v2 after (V)', a2[2][1], e['e1']['v2'], 9); at('exp 1 v1 after (V)', a2[2][0], e['e1']['v'], 9)
+    b2 = chain(12, [3, 3, 3, 0])
+    at('exp 2 i (A, shown to 2 dp)', b2[1], e['e2']['i'], 2); at('exp 2 v1 (V)', b2[2][0], e['e2']['v'], 9)
+    b3 = chain(18, [1, 2, 3, 3])
+    at('exp 3 R_eq (Ω)', b3[0], e['e3']['Req'], 9); at('exp 3 i (A)', b3[1], e['e3']['i'], 9)
+    for k in range(4):
+        at('exp 3 v%d (V)' % (k + 1), b3[2][k], e['e3']['v'][k], 9)
+    at('exp 3 KVL Σv (V)', sum(b3[2]), 18, 9)
+    r4 = 24 / 1.5 - (2 + 4 + 6)
+    at('exp 4 R_eq (Ω)', 24 / 1.5, e['e4']['Req'], 9); at('exp 4 R4 (Ω)', r4, e['e4']['R4'], 9); at('exp 4 v4 (V)', 1.5 * r4, e['e4']['v4'], 9)
+    for txt in ('12 to 15 Ω', '1 A to 0.8 A', '4.8 V', '2.4 V', '12/9 = 1.33 A', '4 V each', 'R<sub>eq</sub> = 9 Ω and i = 2 A', '2, 4, 6 and 6 V', '24/1.5 = 16 Ω', 'R₄ = 4 Ω', '1.5 × 4 = 6 V'):
+        onpage(txt, txt)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

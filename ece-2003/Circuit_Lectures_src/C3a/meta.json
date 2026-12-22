@@ -4,13 +4,14 @@
  "id_in_title": false,
  "stem": "C3a_Kirchhoffs_Current_Law",
  "week": 1,
- "version": "v3.5.4",
+ "version": "v3.5.5",
  "shell": "v05",
  "modules": [
   "core/v2/ladder.js"
  ],
  "released": "2026-12-21",
  "changelog": [
+  "v3.5.5 — links only (22 Dec 2026, with C7 R, L and C v2.0.2 linking on to the new Week 3 lecture C8 Circuit Elements in Series v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.6, C2 v2.0.5, C3a v3.5.5, C3b v3.5.5, C4 v2.0.4, C5 v2.0.3, C6 v2.0.3, C7 v2.0.2). No teaching content changed.",
   "v3.5.4 — links only (22 Dec 2026, with C5 Phasors v2.0.2, C6 Impedance v2.0.2 and C7 R, L and C v2.0.1): the summary's Previous/Next links point at the current files (C1 v2.0.5, C2 v2.0.4, C3a v3.5.4, C3b v3.5.4, C4 v2.0.3). No teaching content changed.",
   "v3.5.3 — links only (22 Dec 2026, with the Week 2 order of 22 Dec 2026: C5 Phasors, C6 Impedance and Admittance, C7 Resistors, Capacitors and Inductors): the summary's Previous/Next links point at the current files (C1 v2.0.4, C2 v2.0.3, C3a v3.5.3, C3b v3.5.3, C4 v2.0.2). No teaching content changed.",
   "v3.5.2 — links only (22 Dec 2026, with the Week 2 lectures: Week 1 now leads on from C4 to Complex Algebra and Phasors C5 v2.0.0): the summary now links back to C2 v2.0.2 and on to C3b v3.5.2. Nothing else changed.",
