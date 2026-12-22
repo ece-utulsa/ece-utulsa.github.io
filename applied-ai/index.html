@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Applied AI in Engineering — course index
-  Version: v1.2.0 (2026-12-22: Week 3 card added; v1.1.0 Week 2 card; v1.0.0 demo release 2026-12-21)
+  Version: v1.3.0 (2026-12-22: Weeks 1–3 cards to scrolling v1.1.0, Week 4 card added; v1.2.0 Week 3 card; v1.1.0 Week 2 card; v1.0.0 demo release 2026-12-21)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
   Layout, fonts and card style follow the other course indexes (e.g. ece-3033/index.html);
   dark text on a light ground per CLAUDE.md §5. Fonts: the course-index web fonts accepted by ruling 2026-11-15.
@@ -10,7 +10,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v1.2.0">
+<meta name="version" content="v1.3.0">
 <title>Applied AI in Engineering — Weekly Lesson Plans</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -155,7 +155,7 @@ footer{
 
 <footer>
   <span>Applied AI in Engineering · weekly lesson plans · open in this browser, nothing to install</span>
-  <span>v1.2.0</span>
+  <span>v1.3.0</span>
 </footer>
 
 <script>
@@ -170,18 +170,22 @@ footer{
    tags  : short labels
    ================================================================== */
 const WEEKS = [
-  { file:"Applied_AI_Week_01_Set_Up_the_AI_v1.0.0.html",
+  { file:"Applied_AI_Week_01_Set_Up_the_AI_v1.1.0.html",
     title:"Week 1: Set up the AI", kind:"Lesson plan", group:"Weekly Lesson Plans",
-    blurb:"Before an AI can help you engineer, you decide what it can see, what it can do and what it must never do alone. A permissions board with usefulness and risk meters, a project instructions builder with a live checklist, a worked example, ethics from day one, a studio that builds your setup and first AI-use log entry, four scenario questions and a paper exit ticket. v1.0.0.",
+    blurb:"Before an AI can help you engineer, you decide what it can see, what it can do and what it must never do alone. A permissions board with usefulness and risk meters, a project instructions builder with a live checklist, a worked example, ethics from day one, a studio that builds your setup and first AI-use log entry, four scenario questions and a paper exit ticket. v1.1.0.",
     tags:["permissions","project instructions","AI-use log","ethics"] },
-  { file:"Applied_AI_Week_02_Set_Up_the_Workstation_v1.0.0.html",
+  { file:"Applied_AI_Week_02_Set_Up_the_Workstation_v1.1.0.html",
     title:"Week 2: Set up the workstation", kind:"Lesson plan", group:"Weekly Lesson Plans",
-    blurb:"Your laptop is an engineering instrument. Install the toolchain and prove each piece works, find the broken link in a USB serial chain by testing rather than guessing, bring up a USB board step by step, plan the cable, adapter or wireless link for a board, an instrument and a networked robot, then build your setup report and tested cable list. Four scenario questions and a paper exit ticket. v1.0.0.",
+    blurb:"Your laptop is an engineering instrument. Install the toolchain and prove each piece works, find the broken link in a USB serial chain by testing rather than guessing, bring up a USB board step by step, plan the cable, adapter or wireless link for a board, an instrument and a networked robot, then build your setup report and tested cable list. Four scenario questions and a paper exit ticket. v1.1.0.",
     tags:["toolchain","USB serial","cables and adapters","setup report"] },
-  { file:"Applied_AI_Week_03_First_Tool_Verified_v1.0.0.html",
+  { file:"Applied_AI_Week_03_First_Tool_Verified_v1.1.0.html",
     title:"Week 3: First tool, verified", kind:"Lesson plan", group:"Weekly Lesson Plans",
-    blurb:"An AI drafts; you verify. A next-word sampler shows how a language model picks each word and why its most likely answer can be wrong, a worked loaded voltage divider by Th\u00e9venin, a divider checker that plots the AI draft against the hand calculation, then build the calculator, keep a verification table and an AI failure log. Three practice problems with hints and a paper exit ticket. v1.0.0.",
+    blurb:"An AI drafts; you verify. A next-word sampler shows how a language model picks each word and why its most likely answer can be wrong, a worked loaded voltage divider by Th\u00e9venin, a divider checker that plots the AI draft against the hand calculation, then build the calculator, keep a verification table and an AI failure log. Three practice problems with hints and a paper exit ticket. v1.1.0.",
     tags:["language models","loaded divider","verification table","AI failure log"] },
+  { file:"Applied_AI_Week_04_Your_First_Agent_v1.0.0.html",
+    title:"Week 4: Your first agent", kind:"Lesson plan", group:"Weekly Lesson Plans",
+    blurb:"Write the operating rules for your first AI agent, including a voice that disagrees. Step through an agent loop and see where each rule fires, compare how an agent answers risky requests at four disagreement settings, build a rules document with a live checklist, and write a decision record. Four scenario questions and a paper exit ticket. v1.0.0.",
+    tags:["agent loop","operating rules","disagreeing voice","decision record"] },
 ];
 
 /* ================================ render ================================ */

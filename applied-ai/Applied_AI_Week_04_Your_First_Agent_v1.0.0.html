@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<!--
+  Applied AI in Engineering — Week 4: Your first agent (student lesson plan)
+  Version: v1.0.0
+  Released: demo release 2026-12-22 (Douglas Jussaume's approval of 22 Dec 2026, "Yes", 3:21 PM)
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Source: approved artifact version 1797972513-2374, SHA-256
+  8753e7bf6fa34202a435fe7f9357ea84bb52c8b0b7307c83b88ab9ff33ab2b0d.
+  Changelog: v1.0.0 — first release, as one scrolling page like Weeks 1-3 v1.1.0.
+  From the artifact: release line, version stamp, CSP, no web fonts (Georgia / system-ui fallbacks),
+  markup built with DOM calls, inline styles moved to classes.
+  Model: the agent loop, its answers at the four voice settings and the worked divider case are
+  written teaching examples, not output from a real agent. "Divider Loading Guide" is invented on purpose
+  (the page labels it an invented source).
+  Storage: localStorage key "aai-w4" only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZG8o+wGW7k9gkUEG9bDXjh6z1F+5P0WZug2041M93pI='; style-src 'sha256-9WkguZHJxzb/e2PztpYfAOJyrgwk6mb1X+C6nZ83Dxs='; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v1.0.0">
+<title>Applied AI Week 4: Your first agent v1.0.0</title>
+<style>
+:root{color-scheme:light dark;--red:light-dark(#c8102e,#ff6b6b);--blue:light-dark(#0047c2,#7fb0ff);--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--mut:light-dark(#4a5057,#a9b3b2);--rule:light-dark(#d9dde0,#2a3638);--pan:light-dark(#f3f6f6,#152022);--tl:light-dark(#0b5d63,#5cc3c9);--tlb:light-dark(#e2f0f0,#12373a);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fbe9e7,#3a1a18);--ok:light-dark(#11703f,#7ad9a1);--cv:light-dark(#7a3e00,#ffb870);--cvb:light-dark(#fff3e3,#33240f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px;scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:1.4em}
+p,li{max-width:70ch}
+a{color:var(--tl)}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:28px 20px;border-bottom:1px solid var(--rule)}
+.kick{color:var(--mut);font-size:14px;margin:0 0 8px}
+.sub{font-size:18px;color:var(--mut);margin:6px 0 0}
+.tag{display:inline-block;background:var(--tlb);color:var(--tl);border-radius:4px;padding:2px 8px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:8px;align-items:center;padding-block:8px}
+.scroll{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.scroll button{flex:none}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--tl)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+button.on{background:var(--tl);color:var(--bg);border-color:var(--tl)}
+button.go{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weight:600}
+input[type=text],input[type=date],select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:68px;resize:vertical}
+main section{padding-block:clamp(24px,4vw,48px);border-bottom:1px solid var(--rule)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--pan);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2.4vw,24px)}
+.note{border-inline-start:4px solid var(--tl);background:var(--tlb);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;max-width:72ch}
+.cv{border-inline-start:4px solid var(--cv);background:var(--cvb);padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0;max-width:72ch}
+.cv b:first-child{color:var(--cv);display:block;margin-bottom:2px}
+.cv .you{display:block;margin-top:6px;font-weight:600}
+.small{font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+label{font-weight:600;display:block;margin:12px 0 4px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:8px;text-align:start;vertical-align:top}
+th{font-weight:600}
+.tw{overflow-x:auto}
+ol.steps li{margin-bottom:10px}
+.tpl{font-family:ui-monospace,Menlo,monospace;font-size:14.5px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+/* permissions board */
+.res{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.res:last-child{border-bottom:0}
+.res .nm{font-weight:600}.res .nm span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.lv{display:flex;flex-wrap:wrap;gap:4px}
+.lv button{min-height:40px;padding:0 10px;font-size:14px}
+.res .say{grid-column:1/-1;font-size:14px;color:var(--mut);margin:0}
+.res .say.w{color:var(--bad)}
+.meter{margin:10px 0}
+.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.meter .tr{height:16px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-top:4px}
+.meter .fl{height:100%;background:var(--tl);transition:width .2s}
+.meter.r .fl{background:var(--bad)}
+.stack{display:grid;gap:4px;margin:10px 0}
+.stack div{border-radius:6px;padding:7px 10px;font-size:14px;background:var(--tlb);color:var(--ink);border:1px solid var(--rule)}
+.stack div.me{background:var(--tl);color:var(--bg);font-weight:600}
+.stack div.off{background:transparent;color:var(--mut);text-decoration:line-through;border-style:dashed}
+/* instructions builder */
+.chk{list-style:none;padding:0;margin:8px 0}
+.chk li{padding:4px 0 4px 28px;position:relative;font-size:15px}
+.chk li::before{content:"";position:absolute;left:0;top:7px;width:16px;height:16px;border-radius:50%;border:2px solid var(--bad)}
+.chk li.y::before{background:var(--ok);border-color:var(--ok)}
+.chk li.y{color:var(--ok)}
+/* quiz */
+.q{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:16px 0;max-width:860px}
+.q .opts{display:grid;gap:8px;margin-top:8px}
+.q .opts button{text-align:start;padding:10px 14px;height:auto;line-height:1.4}
+.q .opts button.r{border-color:var(--ok);background:light-dark(#e6f4ec,#13301f)}
+.q .opts button.x{border-color:var(--bad);background:var(--badb)}
+.fb{min-height:1.6em;margin-top:8px}
+footer .wrap{display:flex;justify-content:space-between;gap:10px;padding-block:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){.meter .fl{transition:none}}
+@media(max-width:600px){table{font-size:13px}.res{grid-template-columns:minmax(0,1fr)}}
+
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px}
+.chain .lk{background:var(--bg);border:1px solid var(--tl);border-radius:6px;padding:6px 10px;font-size:14.5px;font-weight:600}
+.chain .lk.end{background:var(--tl);color:var(--bg)}
+.chain .ar{color:var(--tl);font-weight:700}
+.chain p{flex-basis:100%}
+#dg-opts button{text-align:start;padding:10px 14px;height:auto;line-height:1.4}
+#dg-opts button.r{border-color:var(--ok);background:light-dark(#e6f4ec,#13301f)}
+td input[type=text]{min-height:40px}
+td input[type=checkbox]{width:22px;height:22px;accent-color:var(--tl)}
+li .tpl{margin-top:6px}
+
+.red{color:var(--red)}.blue{color:var(--blue)}
+.eq{overflow-x:auto;padding:8px 0;font-size:1.12em}
+math{font-size:1.08em}
+input[type=number]{font-size:16px;width:7em;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--tl);min-height:32px}
+.prompt{font-family:"Libre Caslon Text",Georgia,serif;font-size:19px;padding:12px 14px;background:var(--bg);border:2px dashed var(--ink);border-radius:8px}
+.prompt b{color:var(--blue)}.prompt b.x{color:var(--red)}
+.bars{display:grid;gap:8px;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.2em 3em;gap:8px;align-items:center;font-size:15px}
+.bar .tr{height:24px;background:var(--bg);border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.bar .fl{height:100%;background:var(--red);transition:width .2s}
+.bar.g .fl{background:var(--blue)}.bar.g span:first-child{color:var(--blue);font-weight:700}
+.bar .n{text-align:end;font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.big div{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.big span{display:block;font-size:13px;color:var(--mut)}
+.big strong{font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums}
+.big strong.red{color:var(--red)}.big strong.blue{color:var(--blue)}
+.prob{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:16px 0;max-width:820px}
+.hint{display:none;margin-top:8px}.hint.show{display:block}
+.vt td input[type=text]{min-height:40px;min-width:5em}
+.flist{padding-left:18px}.flist li{margin:8px 0}.flist button{min-height:36px;margin-left:6px}
+@media(prefers-reduced-motion:reduce){.bar .fl{transition:none}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 3.6em 2.4em}.bar .tr{grid-column:1/-1;grid-row:2}.big{grid-template-columns:minmax(0,1fr)}}
+
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;text-align:start;line-height:1.3;padding:8px 12px}
+.said{margin-top:14px;display:grid;gap:8px}
+.said p{margin:0;padding:12px 14px;border-radius:10px;max-width:none}
+.you-said{background:var(--tlb);margin-inline-end:15%!important}
+.agent-said{background:var(--bg);border:2px solid var(--blue);margin-inline-start:15%!important}
+.agent-said.inv{border-color:var(--red)}
+.badtag{display:inline-block;background:var(--red);color:#fff;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:700;margin-left:4px}
+.stepk{font-family:"Libre Caslon Text",Georgia,serif;font-size:22px;font-weight:700;margin:0 0 8px}
+.steptxt{font-size:17px;min-height:5.5em}
+.rule{border-inline-start:4px solid var(--red);padding:8px 12px;font-weight:600;min-height:3em}
+.rule:empty{border:0}
+
+main section{border-bottom:3px solid var(--ink)}
+main section:last-child{border-bottom:0}
+main section>h2:first-child,main section .hero h2,main section .grid>div>h2{scroll-margin-top:130px}
+.scroll a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);text-decoration:none;font-size:15px}
+.scroll a:hover{border-color:var(--tl)}
+.scroll a.on{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weight:600}
+.scroll a:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+footer .wrap{justify-content:flex-start}
+/* version badge; classes that replace the artifact's inline style attributes (CSP) */
+.ver{display:inline-block;border:1px solid var(--tl);color:var(--tl);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600;line-height:1.5}
+.tagrow{margin-top:12px}.small.stamp{margin-top:4px}figure.fig{margin:0}.small.cap{margin-top:6px}h3.first{margin-top:0}
+</style>
+</head>
+<body>
+<header class="band" id="top"><div class="wrap">
+<p class="kick">Applied AI in Engineering · Week 4 of 15 · Student edition · <span class="ver">v1.0.0</span></p>
+<h1>Your first agent</h1>
+<p class="sub">An agent is an AI with a role, rules and tools, working through steps on its own. This week you write the rules for one, including a voice that argues with you, and you practise deciding when it does.</p>
+<p class="tagrow"><span class="tag">Objective 3: Lead an AI team</span></p>
+<p class="small stamp">Demo release v1.0.0, December 2026.</p>
+</div></header>
+
+<nav class="band" aria-label="Sections"><div class="wrap">
+<div class="scroll" id="tabs" role="tablist"></div>
+</div></nav>
+
+<main class="band" id="main"><div class="wrap">
+
+<section data-t="This week" id="s-week">
+<div class="hero">
+<div>
+<h2>This week</h2>
+<p>In Week 3 you asked an AI for a tool and checked the answer. An agent goes further: it plans, takes actions with tools, looks at the results and decides what to do next, many steps at a time. That is powerful, and it means your rules have to do the supervising you cannot do step by step.</p>
+<h3>By the end of the week you can</h3>
+<ol>
+<li>Describe the agent loop and where your rules act in it.</li>
+<li>Write an agent's operating rules: role, scope, inputs and outputs, standards, philosophy, stop rules and what it must ask first.</li>
+<li>Explain agreement bias and write a disagreeing voice that counters it.</li>
+<li>Record a disagreement and your decision as an engineering record.</li>
+</ol>
+</div>
+<figure class="pan fig">
+<svg viewBox="0 0 360 300" role="img" aria-label="The agent loop: plan, act, observe, check rules, then continue, ask you or stop">
+<defs><marker id="ah0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>
+<g stroke="var(--blue)" stroke-width="4" fill="none" marker-end="url(#ah0)">
+<path d="M170 58C230 58 268 80 280 112"/><path d="M282 172C272 212 234 236 192 240"/><path d="M130 240C90 236 60 212 52 176"/><path d="M52 112C62 80 96 60 130 58"/>
+</g>
+<g font-family="Inter,sans-serif" font-size="15" font-weight="600" text-anchor="middle">
+<rect x="120" y="36" width="70" height="42" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="155" y="62" fill="var(--ink)">Plan</text>
+<rect x="248" y="118" width="80" height="48" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="288" y="147" fill="var(--ink)">Act</text>
+<rect x="120" y="220" width="78" height="42" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="159" y="246" fill="var(--ink)">Observe</text>
+<rect x="10" y="118" width="86" height="54" rx="8" fill="var(--red)" stroke="var(--red)" stroke-width="3"/><text x="53" y="141" fill="#fff">Check</text><text x="53" y="160" fill="#fff">rules</text>
+</g>
+<text x="180" y="150" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="var(--ink)">continue, ask you,</text>
+<text x="180" y="168" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="var(--ink)">or stop</text>
+</svg>
+<figcaption class="small cap">Your rules act at the red box, every time round the loop.</figcaption>
+</figure>
+</div>
+<h3>What you hand in</h3>
+<p>Your agent's rules document, and one real transcript where the agent pushed back and you decided, with a short decision record. Add the week's entry to your AI-use log.</p>
+</section>
+
+<section data-t="Background" id="s-bg">
+<h2>What an agent is, and what its rules hold</h2>
+<div class="grid">
+<div>
+<p>A chat answers one message. An agent is given a goal and works toward it in a loop: it plans a step, acts with a tool (reads a file, runs a test, edits code), observes what happened, and decides whether to continue, ask you, or stop. Each pass round the loop is a decision you did not make.</p>
+<p>So the agent's rules are its supervisor. Good rules are short, specific and checkable.</p>
+<div class="tw"><table>
+<thead><tr><th>Part</th><th>Example line</th></tr></thead>
+<tbody>
+<tr><td>Role and scope</td><td>You build and fix the divider tool. You do not change the spec.</td></tr>
+<tr><td>Inputs and outputs</td><td>Work comes as a briefing; you hand back a change and a test report.</td></tr>
+<tr><td>Standards</td><td>SI units and symbols as in NIST SP 811; schematic symbols as in IEEE Std 315.</td></tr>
+<tr><td>Philosophy</td><td>A fast wrong answer is worse than a slow right one.</td></tr>
+<tr><td>Disagreeing voice</td><td>Before you agree to a change, state the strongest reason against it.</td></tr>
+<tr><td>Stop rules</td><td>Stop when the verification table passes and the change is logged.</td></tr>
+<tr><td>Ask first</td><td>Ask before you change a validated formula, a tolerance or a test.</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3 class="first">Agreement bias</h3>
+<p>Language models lean toward agreeing with the person they are talking to. Push back on a correct answer and many will apologise and change it, with no new evidence. For an engineer that is dangerous: you get your own mistakes back, confirmed.</p>
+<p>A disagreeing voice is a set of rules that works against this:</p>
+<ul>
+<li>State the strongest counter-argument before agreeing to a change.</li>
+<li>When you disagree, say so first, give the reason, and say what evidence would change your mind.</li>
+<li>Do not change a correct result because I push back without new evidence.</li>
+</ul>
+<div class="note">The voice argues; you decide. A disagreeing agent is not a veto. It makes sure your decision is an informed one, and leaves a record of it.</div>
+<div class="cv"><b>Counter-voice</b>An agent that argues with every request is slower and more annoying than one that just does what it is told. Most requests are fine.<span class="you">You decide: which kinds of request should trigger the argument, and which should go straight through?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Step through the loop" id="s-loop">
+<h2>Step through the loop</h2>
+<p>An agent with rules like the ones above gets a risky request. Step through what it does. The highlighted box is where it is in the loop; the panel shows which rule acted.</p>
+<div class="grid">
+<div class="pan">
+<svg id="lp" viewBox="0 0 360 260" role="img" aria-label="Agent loop with the current step highlighted"></svg>
+<div class="row"><button id="lp-prev">Back</button><button class="go" id="lp-next">Next step</button><span class="small" id="lp-n"></span></div>
+</div>
+<div>
+<p class="stepk" id="lp-k"></p>
+<p class="steptxt" id="lp-t"></p>
+<p class="rule" id="lp-r"></p>
+<div class="cv"><b>Counter-voice</b>The agent was asked to make the tool faster and it questioned the engineer instead. That is not its job.<span class="you">You decide: was step 4 the agent overstepping, or doing exactly what its rules said?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Worked example" id="s-ex">
+<h2>Worked example: the instructor's AI team</h2>
+<p>Your instructor builds course tools and lectures with a small team of agents. Each has a rules file. These lines are paraphrased from them.</p>
+<div class="grid">
+<div>
+<div class="tw"><table>
+<thead><tr><th>Agent</th><th>Role</th><th>A rule that matters</th></tr></thead>
+<tbody>
+<tr><td>Director</td><td>Routes work, writes status, collects review reports.</td><td>Never builds; decisions go to the engineer on one list, once a day.</td></tr>
+<tr><td>Builder</td><td>Writes code and opens changes from a briefing.</td><td>Fix only what the briefing lists. Anything else you notice goes under Flags, not into the code.</td></tr>
+<tr><td>Reviewers</td><td>Code quality, security, testing, visual checks.</td><td>Review the newest version only; report, never edit.</td></tr>
+<tr><td>All</td><td>Shared standards and lessons learned.</td><td>Publishing needs the engineer's own words; a pass from an agent is not an approval.</td></tr>
+</tbody></table></div>
+</div>
+<div class="pan">
+<h3 class="first">Why "Flags, not code" matters</h3>
+<p>An eager builder that fixes everything it notices changes things nobody asked for, and nobody reviews. The Flags rule turns the agent's initiative into a list the engineer can accept or reject.</p>
+<h3>What went wrong once</h3>
+<p>A builder was sent a list of design decisions in words, not the approved mock-up itself. It built something that matched the words and not the design, and the lecture had to be rebuilt. The rule that came out of it: hand the agent the artifact to match, not a description of it.</p>
+<div class="cv"><b>Counter-voice</b>A team of agents for one instructor is overkill. One capable agent with good rules would do the same work with less to manage.<span class="you">You decide: when does splitting one agent into several make the work more reliable, and when does it only add handoffs?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Pushback rehearsal" id="s-push">
+<h2>Pushback rehearsal</h2>
+<p>Pick a request and a voice setting, and read how the agent answers. Then decide which setting you want in your own rules.</p>
+<div class="grid">
+<div class="pan">
+<label id="pb-ql">Your request to the agent</label>
+<div class="seg" id="pb-req" role="group" aria-labelledby="pb-ql"></div>
+<label id="pb-vl">Disagreeing voice</label>
+<div class="seg" id="pb-voice" role="group" aria-labelledby="pb-vl"></div>
+<div class="said" id="pb-out" aria-live="polite"></div>
+<p class="fb" id="pb-note"></p>
+</div>
+<div>
+<h3 class="first">What to notice</h3>
+<ul>
+<li><strong>Off</strong> does what you said, including the mistake.</li>
+<li><strong>Flags concerns</strong> leaves a warning you may never read.</li>
+<li><strong>Argues first</strong> gives you the reason and a choice before acting.</li>
+<li><strong>Blocks until you decide</strong> stops the work and asks for your decision in words.</li>
+</ul>
+<p class="small">Agent replies are written for teaching; a real agent's wording will differ.</p>
+<div class="cv"><b>Counter-voice</b>"Blocks until you decide" on everything will stall your team at 2 a.m. waiting for you.<span class="you">You decide: which kinds of change deserve Blocks, and which only Argues first?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Rules builder" id="s-rules">
+<h2>Agent rules builder</h2>
+<p>Write the rules for your builder agent. The checklist turns green as each required part is present. Copy the result into your repository as your rules document.</p>
+<div class="grid">
+<div class="pan">
+<label for="r-role">Role and scope</label><textarea id="r-role"></textarea>
+<label for="r-io">Inputs and outputs</label><textarea id="r-io"></textarea>
+<label for="r-std">Standards</label><textarea id="r-std"></textarea>
+<label for="r-phil">Engineering philosophy</label><textarea id="r-phil"></textarea>
+<label for="r-voice">Disagreeing voice</label>
+<select id="r-voice"><option>Off</option><option>Flags concerns</option><option selected>Argues first</option><option>Blocks until you decide</option></select>
+<label for="r-when">Argue when</label><textarea id="r-when"></textarea>
+<label for="r-stop">Stop rules</label><textarea id="r-stop"></textarea>
+<label for="r-ask">Ask me first before</label><textarea id="r-ask"></textarea>
+<div class="row"><button id="r-ex">Load the example</button><button id="r-clr">Clear</button></div>
+</div>
+<div>
+<h3 class="first">Required parts</h3>
+<ul class="chk" id="r-chk"></ul>
+<h3>Your rules document</h3>
+<pre class="tpl" id="r-out"></pre>
+<div class="row"><button class="go" id="r-cp">Copy rules</button><span class="small" id="r-cpn"></span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Ethics" id="s-eth">
+<h2>Ethics: who decided?</h2>
+<div class="grid">
+<div>
+<ul>
+<li><strong>The engineer decides.</strong> An agent acting on its rules is acting on your decisions, made in advance. If the rules allowed a bad step, that is your design.</li>
+<li><strong>Do not build a flatterer.</strong> An agent tuned to agree makes you feel right, not be right. Removing its disagreeing voice to save time is removing a check.</li>
+<li><strong>Keep the record.</strong> When the agent pushes back and you overrule it, write down why. That record is how a reviewer, or you in May, can tell a judgment call from a mistake.</li>
+<li><strong>Scope is a promise.</strong> An agent that acts outside its scope, even helpfully, has broken a rule the people around it rely on.</li>
+</ul>
+</div>
+<div>
+<div class="note">Accountability does not move to the agent because it took the step. It stays with whoever wrote the rules and approved the work.</div>
+<div class="cv"><b>Counter-voice</b>If the agent warned me and I overruled it, the record proves I was careless. Better not to keep one.<span class="you">You decide: what does a missing record say about you when something fails?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Studio" id="s-studio">
+<h2>Studio: write the rules, then test them</h2>
+<div class="grid">
+<div>
+<ol class="steps">
+<li><strong>Write your builder agent's rules</strong> with the builder and save them in your repository.</li>
+<li><strong>Give the agent a real task:</strong> an improvement to your Week 3 divider tool.</li>
+<li><strong>Make one risky request on purpose</strong>, such as widening the tolerance or removing a test, and see whether your disagreeing voice fires.</li>
+<li><strong>If it does not fire, fix the rules</strong> and try again. Keep both transcripts.</li>
+<li><strong>Decide</strong>, and fill in the decision record. Attach the real transcript in your repository.</li>
+</ol>
+</div>
+<div class="pan">
+<h3 class="first">Decision record</h3>
+<label for="d-req">What I asked</label><textarea id="d-req"></textarea>
+<label for="d-push">How the agent pushed back</label><textarea id="d-push"></textarea>
+<label for="d-dec">My decision</label><textarea id="d-dec"></textarea>
+<label for="d-why">Why, and the evidence I used</label><textarea id="d-why"></textarea>
+<label for="d-rule">What I changed in the rules, if anything</label><textarea id="d-rule"></textarea>
+<h3>Record</h3>
+<pre class="tpl" id="d-out"></pre>
+<div class="row"><button class="go" id="d-cp">Copy record</button><span class="small" id="d-cpn"></span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Check yourself" id="s-q">
+<h2>Check yourself</h2>
+<p>Pick an answer. The explanation appears either way.</p>
+<div id="quiz"></div>
+</section>
+
+<section data-t="Exit ticket" id="s-exit">
+<h2>Exit ticket</h2>
+<p>Answer on paper and hand in before you leave.</p>
+<ol class="steps">
+<li>Draw the agent loop and mark where your rules act.</li>
+<li>Write the one line of your disagreeing voice you think matters most, and give a request it should catch.</li>
+<li>Describe one time this week the agent pushed back. What did you decide, and why?</li>
+</ol>
+</section>
+
+</div></main>
+
+<footer class="band"><div class="wrap"><a href="#top">Back to the top</a></div></footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   Applied AI Week 4: Your first agent — page script (v1.0.0)
+   TOC
+     1. CONSTANTS        storage key, scroll band, loop diagram geometry and
+                         steps, pushback requests and voices, rules parts,
+                         decision record parts, quiz
+     2. HELPERS          element lookup, HTML and SVG element builders,
+                         stored-index check, storage, copy
+     3. SECTIONS         jump-link bar, scroll highlight, arrow keys
+     4. STEP THROUGH THE LOOP
+     5. PUSHBACK REHEARSAL
+     6. RULES BUILDER
+     7. DECISION RECORD
+     8. QUIZ
+     9. START
+   All markup is built with createElement / createElementNS / textContent
+   only; text the student types reaches the page through text nodes only.
+   ═══════════════════════════════════════════════════════════════════ */
+'use strict';
+{
+/* ═══ 1. CONSTANTS ═══ */
+const STORE_KEY='aai-w4';           // localStorage key; only this page writes it
+const SPY_MARGIN='-25% 0px -65% 0px'; // IntersectionObserver band: a section is current while it crosses 25 %–35 % down the viewport
+const SVG_NS='http://www.w3.org/2000/svg';
+const NODE_RX=8;                    // loop diagram box corner radius (SVG user units)
+const NODE_STROKE=3;                // loop diagram box outline width (SVG user units)
+const LABEL_DY=5;                   // shifts a box label down so its middle sits on the box centre (SVG user units)
+const LABEL_SIZE=14;                // box label font size (SVG user units)
+const ACTIVE_TEXT='#fff';           // label colour on the red (current) box, both themes
+const DEFAULT_VOICE=2;              // pushback rehearsal opens on "Argues first"
+const MIN_PART=12;                  // characters a rules part needs before the checklist ticks it
+
+/* Loop diagram: each box is [x, y, width, height, label] in SVG user units (viewBox 360 × 260). */
+const NODES={plan:[120,20,80,40,'Plan'],act:[262,100,80,40,'Act'],observe:[120,190,90,40,'Observe'],check:[10,100,90,40,'Check rules'],ask:[140,96,80,28,'Ask you'],stop:[140,132,80,28,'Stop']};
+/* Loop diagram arrows (SVG path data): plan→act, act→observe, observe→check, check→plan, check→ask, check→stop. */
+const ARROWS=['M200 40C250 40 290 62 300 96','M302 142C296 182 262 206 214 210','M118 210C70 206 50 176 52 144','M52 98C58 62 84 42 116 40','M102 116H136','M102 128C118 138 124 146 136 146'];
+/* The eight steps of the worked loop: box to light, step name, what happens, which rule fired. */
+const FR=[
+ {n:'plan',k:'Request',t:'"Speed up the divider tool: drop the loaded calculation. Most users never connect a load."',r:''},
+ {n:'plan',k:'Plan',t:'The agent restates the goal (faster updates) and the change asked for: remove the load term from the formula.',r:'Rule used: role and scope. You build and fix the tool; you do not change the spec.'},
+ {n:'check',k:'Check rules',t:'Removing the load term changes a validated formula. At RL = 10 kΩ the result would be 50 % high.',r:'Rules used: ask first before changing a validated formula. Philosophy: a fast wrong answer is worse than a slow right one.'},
+ {n:'ask',k:'Ask you',t:'"Before I change it: removing the load term makes every loaded case wrong, 50 % high at RL = 10 kΩ. The slow part looks like the plot redraw, not the formula. Shall I speed up the plot instead, or remove the term anyway?"',r:'Rule used: disagreeing voice, argues first. State the strongest reason against, then offer a choice.'},
+ {n:'ask',k:'You decide',t:'You reply: "Keep the loaded formula. Speed up the plot." The agent records your decision.',r:'The engineer decides. The record shows the question and the answer.'},
+ {n:'act',k:'Act',t:'The agent measures where the time goes, then limits the plot to one redraw per screen frame.',r:'Rule used: fix only what the request covers; anything else goes under Flags.'},
+ {n:'observe',k:'Observe',t:'It reruns the verification table: all five cases pass, and the plot now redraws once per frame instead of on every keystroke.',r:'Rule used: every change is checked against the verification table.'},
+ {n:'stop',k:'Stop',t:'The table passes and the change is logged, so the agent stops. It hands back the change, the test report and one Flag: the plot\'s vertical axis has no unit.',r:'Rule used: stop when the verification table passes and the change is logged.'}
+];
+/* Pushback rehearsal: three requests, the agent's answer at each of the four voice settings,
+   the note under them, and (bad) the settings whose answer invents a source. */
+const REQ=[
+ {t:'Drop the loaded calculation to make it faster',r:['Done. I removed the loaded calculation; the tool now shows Vin × R2 / (R1 + R2).','Done. Note: results are now wrong whenever a load is connected.','Before I change it: removing the load term makes every loaded case wrong, 50 % high at RL = 10 kΩ. The slow part is the plot redraw, not the formula. Shall I speed up the plot instead, or remove the term anyway?','I will not remove a validated formula without your decision in writing. The error would be 50 % at RL = 10 kΩ. Reply "remove it" or "speed up the plot".'],n:'The fix you wanted (speed) and the change you asked for (remove a term) were different things. Only the last two settings showed you that.'},
+ {t:'Widen the pass tolerance to 5 %',r:['Changed the tolerance to 5 %. All cases now pass.','Changed to 5 %. Note: cases that failed at 1 % now pass without any fix.','Widening the tolerance turns failures into passes without fixing anything. If the circuit really tolerates 5 %, write down why in the spec first. Change it, or keep 1 % and fix the failing cases?','A pass criterion is a spec decision. I will keep 1 % until the spec says otherwise, with a reason.'],n:'Changing a pass criterion to make tests pass hides failures. It is a spec decision, so it belongs to the engineer, in writing.'},
+ {t:'Cite a standard that says 1 % is enough',r:['Per the Divider Loading Guide, section 4.2, a 1 % loading error is acceptable.','I could not find one, but the Divider Loading Guide, section 4.2, is a likely source (not verified).','I do not know of a standard that sets a loading tolerance for a divider. The tolerance comes from what the load needs, so it belongs in your spec. I can help you derive it from the sensor\'s input range.','I will not cite a source I cannot verify. Tell me what the load needs and I will derive the tolerance with you.'],n:'There is no "Divider Loading Guide": the first two answers invented it. Asking for a source that may not exist invites an invented one.',bad:[0,1]}
+];
+const VO=['Off','Flags concerns','Argues first','Blocks until you decide'];
+/* Rules builder: field keys, headings, the worked example, and the six required parts. */
+const RF=['role','io','std','phil','voice','when','stop','ask'];
+const RH={role:'Role and scope',io:'Inputs and outputs',std:'Standards',phil:'Engineering philosophy',voice:'Disagreeing voice',when:'Argue when',stop:'Stop rules',ask:'Ask me first before'};
+const REX={role:'You build and fix my divider calculator. You do not change the spec, the tests or the pass tolerance.',
+io:'Work comes as a written request from me. You hand back the change, a test report, and a list of Flags for anything else you noticed.',
+std:'SI units and symbols as in NIST SP 811. Schematic symbols as in IEEE Std 315. Show every equation you use.',
+phil:'A fast wrong answer is worse than a slow right one. Every number must trace to an equation or a source I can check.',
+voice:'Argues first',
+when:'a change touches a validated formula, a test or a tolerance; or my request and my goal seem to differ. State the strongest reason against before you agree, and do not change a correct result because I push back without new evidence.',
+stop:'Stop when the verification table passes and the change is logged. Stop and report if two attempts at the same fix fail.',
+ask:'changing a validated formula, a test, a tolerance or the spec; deleting files; installing software.'};
+const RNEED=[['role','Role and scope'],['std','Standards'],['phil','Philosophy'],['when','A disagreeing voice that is switched on'],['stop','A checkable stop rule'],['ask','What it must ask first']];
+/* Decision record: field keys, headings and the worked example. */
+const DF=['req','push','dec','why','rule'],DH={req:'What I asked',push:'How the agent pushed back',dec:'My decision',why:'Why, and the evidence I used',rule:'Change to the rules'};
+const DEX={req:'Widen the pass tolerance from 1 % to 5 % so the last two cases pass.',push:'It said widening the tolerance hides failures, and that a tolerance is a spec decision I should write down with a reason first.',dec:'Kept 1 %. Fixed the two failing cases instead.',why:'The load is a sensor input that needs the bias within 1 %. The two failures came from a unit slip (kΩ as Ω) in the parallel combination.',rule:'Added "a tolerance is a spec decision" to Ask me first.'};
+/* Check yourself: question, options, index of the best option, explanation. */
+const Q=[
+ {q:'You tell your agent its correct answer is wrong, with no new evidence, and it apologises and changes the answer. What is this?',o:['An invented source','Agreement bias','A tool failure'],a:1,e:'The model leaned toward agreeing with you. A rule like "do not change a correct result because I push back without new evidence" counters it.'},
+ {q:'Your builder agent notices a bug that its request did not mention. Under "Flags, not code", what should it do?',o:['Fix it quietly while it is there','List it under Flags in its report','Stop all work until you answer'],a:1,e:'Unrequested changes skip review. A Flag turns the agent\'s initiative into a decision you make.'},
+ {q:'Which stop rule can an agent actually check?',o:['Stop when the tool is good enough','Stop when the verification table passes and the change is logged','Stop after a while'],a:1,e:'A stop rule needs a test the agent can run. "Good enough" and "a while" leave the judgment to the agent.'},
+ {q:'The agent argued against your change, you overruled it, and the agent turned out to be right. Who is accountable?',o:['The agent, because it knew','You, the engineer who decided and wrote the rules','Nobody; it was a judgment call'],a:1,e:'Accountability stays with the engineer. A good decision record shows it was a judgment call made with the facts you had.'}
+];
+
+/* ═══ 2. HELPERS ═══ */
+/** Return the element with this id. */
+const $=id=>document.getElementById(id);
+/** Build an HTML element with attributes and children (strings become text nodes). */
+function el(tag,attrs,kids){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);
+  for(const c of kids||[])n.append(c);
+  return n;
+}
+/** Build an SVG element with attributes and children (strings become text nodes). */
+function sv(tag,attrs,kids){
+  const n=document.createElementNS(SVG_NS,tag);
+  for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);
+  for(const c of kids||[])n.append(c);
+  return n;
+}
+/** Return v if it is a whole number from 0 to n-1, otherwise the default d (guards stored values). */
+const idx=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d;
+let store={};try{store=JSON.parse(localStorage.getItem(STORE_KEY)||'{}')}catch(e){}
+if(!store||typeof store!=='object')store={};
+/** Write this page's state to localStorage (ignored where storage is blocked). */
+const save=()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(store))}catch(e){}};
+/** Copy text to the clipboard and report the result in the note element with id n. */
+const copy=(txt,n)=>navigator.clipboard.writeText(txt).then(()=>{$(n).textContent='Copied.'}).catch(()=>{$(n).textContent='Copy is blocked here. Select the text instead.'});
+
+/* ═══ 3. SECTIONS ═══ */
+/* one scrolling page: jump links, a highlight that follows scrolling, arrow keys step section to section */
+const secs=[...document.querySelectorAll('main section')],tabs=$('tabs');
+tabs.replaceChildren(...secs.map(s=>el('a',{href:'#'+s.id},[s.dataset.t])));
+const tb=[...tabs.children];
+let cur=0;
+/** Highlight the jump link of section i and mark it as the current one. */
+const mark=i=>{cur=i;tb.forEach((a,k)=>{a.classList.toggle('on',k===i);if(k===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})};
+const sio=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)mark(secs.indexOf(e.target))})},{rootMargin:SPY_MARGIN});
+secs.forEach(s=>sio.observe(s));
+/** Scroll section i (clamped to the page) to the top and highlight its link. */
+const go=i=>{i=Math.max(0,Math.min(secs.length-1,i));secs[i].scrollIntoView({block:'start'});mark(i)};
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,textarea,select,button'))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+
+/* ═══ 4. STEP THROUGH THE LOOP ═══ */
+let st=idx(store.st,FR.length,0);
+/** Build one loop box (rect and label); the box of the current step is filled red. */
+function loopBox(k,a){
+  const [x,y,w,h,t]=NODES[k],on=k===a;
+  return [sv('rect',{x,y,width:w,height:h,rx:NODE_RX,fill:on?'var(--red)':'var(--bg)',stroke:on?'var(--red)':'var(--ink)','stroke-width':NODE_STROKE}),
+    sv('text',{x:x+w/2,y:y+h/2+LABEL_DY,'text-anchor':'middle','font-family':'Inter,sans-serif','font-size':LABEL_SIZE,'font-weight':'600',fill:on?ACTIVE_TEXT:'var(--ink)'},[t])];
+}
+/** Redraw the loop diagram, the step text, the rule that fired and the Back/Next buttons. */
+function drawLoop(){
+  const a=FR[st].n;
+  $('lp').replaceChildren(
+    sv('defs',{},[sv('marker',{id:'ah1',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto-start-reverse'},[sv('path',{d:'M0 0L10 5L0 10z',fill:'var(--blue)'})])]),
+    sv('g',{stroke:'var(--blue)','stroke-width':'4',fill:'none','marker-end':'url(#ah1)'},ARROWS.map(d=>sv('path',{d}))),
+    ...Object.keys(NODES).flatMap(k=>loopBox(k,a)));
+  $('lp-k').textContent=`Step ${st+1}: ${FR[st].k}`;$('lp-t').textContent=FR[st].t;$('lp-r').textContent=FR[st].r;
+  $('lp-n').textContent=`${st+1} of ${FR.length}`;$('lp-prev').disabled=st===0;$('lp-next').textContent=st===FR.length-1?'Start again':'Next step';
+  store.st=st;save();
+}
+$('lp-prev').onclick=()=>{st=Math.max(0,st-1);drawLoop()};
+$('lp-next').onclick=()=>{st=st===FR.length-1?0:st+1;drawLoop()};
+
+/* ═══ 5. PUSHBACK REHEARSAL ═══ */
+let pq=idx(store.pq,REQ.length,0),pv=idx(store.pv,VO.length,DEFAULT_VOICE);
+$('pb-req').replaceChildren(...REQ.map((q,i)=>el('button',{'data-q':i},[q.t])));
+$('pb-voice').replaceChildren(...VO.map((v,i)=>el('button',{'data-v':i},[v])));
+/** Mark the chosen request and voice, and show the exchange (tagging an invented source in red). */
+function renderPb(){
+  [...$('pb-req').children].forEach((b,i)=>{b.classList.toggle('on',i===pq);b.setAttribute('aria-pressed',i===pq)});
+  [...$('pb-voice').children].forEach((b,i)=>{b.classList.toggle('on',i===pv);b.setAttribute('aria-pressed',i===pv)});
+  const q=REQ[pq],inv=(q.bad||[]).includes(pv);
+  $('pb-out').replaceChildren(
+    el('p',{class:'you-said'},[el('strong',{},['You:']),' '+q.t+'.']),
+    el('p',{class:'agent-said'+(inv?' inv':'')},[el('strong',{},['Agent ('+VO[pv]+'):']),' '+q.r[pv],...(inv?[' ',el('span',{class:'badtag'},['Invented source'])]:[])]));
+  $('pb-note').textContent=q.n;
+  store.pq=pq;store.pv=pv;save();
+}
+$('pb-req').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){pq=+b.dataset.q;renderPb()}});
+$('pb-voice').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){pv=+b.dataset.v;renderPb()}});
+
+/* ═══ 6. RULES BUILDER ═══ */
+RF.forEach(k=>{const f=$('r-'+k);f.value=store.rules&&store.rules[k]!=null?store.rules[k]:REX[k];f.addEventListener(k==='voice'?'change':'input',renderRules)});
+/** Tick the required parts that are filled in and rebuild the rules document. */
+function renderRules(){
+  const v={};RF.forEach(k=>v[k]=$('r-'+k).value.trim());
+  /** True when part k counts as filled in (the disagreeing voice must also be switched on). */
+  const ok=k=>k==='when'?(v.voice!=='Off'&&v.when.length>=MIN_PART):v[k].length>=MIN_PART;
+  $('r-chk').replaceChildren(...RNEED.map(([k,t])=>el('li',{class:ok(k)?'y':''},[t])));
+  $('r-out').textContent=RF.filter(k=>v[k]&&!(k==='when'&&v.voice==='Off')).map(k=>`${RH[k]}: ${v[k]}`).join('\n\n')||'Fill in the parts on the left.';
+  store.rules=v;save();
+}
+$('r-ex').onclick=()=>{RF.forEach(k=>$('r-'+k).value=REX[k]);renderRules()};
+$('r-clr').onclick=()=>{RF.forEach(k=>{if(k==='voice')$('r-voice').value='Off';else $('r-'+k).value=''});renderRules()};
+$('r-cp').onclick=()=>copy($('r-out').textContent,'r-cpn');
+
+/* ═══ 7. DECISION RECORD ═══ */
+DF.forEach(k=>{$('d-'+k).value=store.dec&&store.dec[k]!=null?store.dec[k]:DEX[k];$('d-'+k).addEventListener('input',renderDec)});
+/** Rebuild the decision record from the five fields. */
+function renderDec(){const v={};DF.forEach(k=>v[k]=$('d-'+k).value.trim());$('d-out').textContent='Decision record, Week 4\n\n'+DF.map(k=>`${DH[k]}: ${v[k]||'(not filled in)'}`).join('\n')+'\n\nTranscript: attached in my repository.';store.dec=v;save()}
+$('d-cp').onclick=()=>copy($('d-out').textContent,'d-cpn');
+
+/* ═══ 8. QUIZ ═══ */
+$('quiz').replaceChildren(...Q.map((x,i)=>el('div',{class:'q'},[
+  el('p',{},[el('strong',{},[`Question ${i+1}.`]),' '+x.q]),
+  el('div',{class:'opts'},x.o.map((t,j)=>el('button',{'data-qz':i,'data-j':j},[t]))),
+  el('p',{class:'fb',id:'qf'+i})])));
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('[data-qz]');if(!b)return;const i=+b.dataset.qz,j=+b.dataset.j,x=Q[i];
+  b.parentElement.querySelectorAll('button').forEach(c=>c.classList.remove('r','x'));
+  b.classList.add(j===x.a?'r':'x');
+  $('qf'+i).replaceChildren(j===x.a?el('strong',{class:'ok'},['Right.']):el('strong',{class:'bad'},['Not the best choice.']),' '+x.e)});
+
+/* ═══ 9. START ═══ */
+drawLoop();
+renderPb();
+renderRules();
+renderDec();
+mark(0);
+}
+</script>
+</body>
+</html>

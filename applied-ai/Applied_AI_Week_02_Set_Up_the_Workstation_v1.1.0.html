@@ -1,29 +1,31 @@
 <!DOCTYPE html>
 <!--
   Applied AI in Engineering — Week 2: Set up the workstation (student lesson plan)
-  Version: v1.0.0
-  Released: demo release 2026-12-22 (Douglas Jussaume's ruling of 22 Dec 2026)
+  Version: v1.1.0
+  Released: demo release 2026-12-22 (Douglas Jussaume's approval of 22 Dec 2026, "Yes", 3:21 PM)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Source: approved artifact version 1797878973-2a6a ("Week 2 draft: Set up the workstation"),
-  SHA-256 0ad4d0c6b19c5804ab217cd5b3d6522eca69cae2fbc1d75185fde705652ca078.
-  Changelog: v1.0.0 — first release. From the artifact: release line, version stamp, CSP, no web fonts
-  (Georgia / system-ui fallbacks), markup built with DOM calls, inline styles moved to classes,
-  keyboard focus kept on the pressed control after a redraw, section bar wraps instead of scrolling.
-  Devices, connectors and faults are typical examples, as the page says.
+  Source: approved artifact version 1797972516-987d, SHA-256
+  40ce83f5c57c994983c4c1b8ab354e0ecd78bb87d3169d1752731edd7747b5a4.
+  Changelog: v1.1.0 — one scrolling page in place of the v1.0.0 slide navigation (no Show all, Previous or Next): a wrapping
+  jump-link bar with a highlight that follows scrolling, arrow keys step section headings, Back to the top;
+  diagram in heavy blue and red; focus kept after a check, a diagnosis or a cable-list change.
+  From the artifact: release line, version stamp, CSP, no web fonts (Georgia / system-ui fallbacks),
+  markup built with DOM calls, inline styles moved to classes.
+  Model: the fault table is a teaching model of a USB serial link; chains are typical lab setups.
   Storage: localStorage key "aai-w2" only.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0nj/x5Obqugha96ApVxKGN9fY7Qb+0KRPm3LRR9SdwU='; style-src 'sha256-wWvj9lcYsG4twMWxy2GzCaclfm+9/udjPoUJZbBWWaY='; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vgkpj00fKDkdZf9sxqhXcDJMcpZJjYfS6nUcYczuSTQ='; style-src 'sha256-FjsREP3H/3L2nnxNixpX4PVOO97t/7zQXsbrGY82EL8='; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v1.0.0">
-<title>Applied AI Week 2: Set up the workstation v1.0.0</title>
+<meta name="version" content="v1.1.0">
+<title>Applied AI Week 2: Set up the workstation v1.1.0</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--mut:light-dark(#4a5057,#a9b3b2);--rule:light-dark(#d9dde0,#2a3638);--pan:light-dark(#f3f6f6,#152022);--tl:light-dark(#0b5d63,#5cc3c9);--tlb:light-dark(#e2f0f0,#12373a);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fbe9e7,#3a1a18);--ok:light-dark(#11703f,#7ad9a1);--cv:light-dark(#7a3e00,#ffb870);--cvb:light-dark(#fff3e3,#33240f)}
+:root{color-scheme:light dark;--red:light-dark(#c8102e,#ff6b6b);--blue:light-dark(#0047c2,#7fb0ff);--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--mut:light-dark(#4a5057,#a9b3b2);--rule:light-dark(#d9dde0,#2a3638);--pan:light-dark(#f3f6f6,#152022);--tl:light-dark(#0b5d63,#5cc3c9);--tlb:light-dark(#e2f0f0,#12373a);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fbe9e7,#3a1a18);--ok:light-dark(#11703f,#7ad9a1);--cv:light-dark(#7a3e00,#ffb870);--cvb:light-dark(#fff3e3,#33240f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:130px;scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .5em}
 h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:1.4em}
@@ -37,7 +39,7 @@ header{padding-block:28px 20px;border-bottom:1px solid var(--rule)}
 .tag{display:inline-block;background:var(--tlb);color:var(--tl);border-radius:4px;padding:2px 8px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
 nav .wrap{display:flex;gap:8px;align-items:center;padding-block:8px}
-.scroll{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.scroll{display:flex;flex-wrap:wrap;gap:6px;flex:1}
 .scroll button{flex:none}
 button,input,select,textarea{font:inherit}
 button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);cursor:pointer}
@@ -48,7 +50,7 @@ button.go{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weigh
 input[type=text],input[type=date],select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
 textarea{min-height:68px;resize:vertical}
 main section{padding-block:clamp(24px,4vw,48px);border-bottom:1px solid var(--rule)}
-main.one section{display:none}main.one section.cur{display:block}
+
 .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--pan);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2.4vw,24px)}
@@ -113,30 +115,35 @@ svg{display:block;width:100%;height:auto}
 td input[type=text]{min-height:40px}
 td input[type=checkbox]{width:22px;height:22px;accent-color:var(--tl)}
 li .tpl{margin-top:6px}
-/* section bar wraps to a second row so all nine sections show (briefing item 9) */
-.scroll{flex-wrap:wrap;overflow-x:visible}
-html{scroll-padding-top:124px} /* clears the two-row sticky section bar when focus or a link scrolls */
-#dg-opts{display:grid;gap:8px}.chain p.pinfo{margin:10px 0 0}
+
+main section{border-bottom:3px solid var(--ink)}
+main section:last-child{border-bottom:0}
+main section>h2:first-child,main section .hero h2,main section .grid>div>h2{scroll-margin-top:130px}
+.scroll a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);text-decoration:none;font-size:15px}
+.scroll a:hover{border-color:var(--tl)}
+.scroll a.on{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weight:600}
+.scroll a:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+footer .wrap{justify-content:flex-start}
 /* version badge; classes that replace the artifact's inline style attributes (CSP) */
+#dg-opts{display:grid;gap:8px}.chain p.pinfo{margin:10px 0 0}
 .ver{display:inline-block;border:1px solid var(--tl);color:var(--tl);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600;line-height:1.5}
 .tagrow{margin-top:12px}.small.stamp{margin-top:4px}figure.fig{margin:0}.small.cap{margin-top:6px}h3.first{margin-top:0}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-<p class="kick">Applied AI in Engineering · Week 2 of 15 · Student edition · <span class="ver">v1.0.0</span></p>
+<header class="band" id="top"><div class="wrap">
+<p class="kick">Applied AI in Engineering · Week 2 of 15 · Student edition · <span class="ver">v1.1.0</span></p>
 <h1>Set up the workstation</h1>
 <p class="sub">Your laptop is an engineering instrument. This week you install the toolchain, prove each piece works, and work out every cable, adapter and wireless link you need to reach boards, instruments and the network.</p>
 <p class="tagrow"><span class="tag">Objective 7: Set up the workstation</span><span class="tag">Objective 1: Set up the AI</span></p>
-<p class="small stamp">Demo release v1.0.0, December 2026.</p>
+<p class="small stamp">Demo release v1.1.0, December 2026.</p>
 </div></header>
 
 <nav class="band" aria-label="Sections"><div class="wrap">
 <div class="scroll" id="tabs" role="tablist"></div>
-<button id="all" aria-pressed="false">Show all</button>
 </div></nav>
 
-<main class="band one" id="main"><div class="wrap">
+<main class="band" id="main"><div class="wrap">
 
 <section data-t="This week" id="s-week">
 <div class="hero">
@@ -158,25 +165,25 @@ html{scroll-padding-top:124px} /* clears the two-row sticky section bar when foc
 <rect x="160" y="113" width="100" height="48" rx="3" fill="var(--tlb)"/>
 <path d="M135 180h150l-10 10h-130z" fill="var(--ink)"/>
 <text x="210" y="142" text-anchor="middle" fill="var(--ink)" font-weight="600">Laptop</text>
-<g stroke="var(--tl)" stroke-width="3" fill="none">
+<g stroke="var(--blue)" stroke-width="4" fill="none">
 <path d="M150 140C110 140 100 70 70 70"/>
 <path d="M270 140C320 140 320 70 350 70" stroke-dasharray="2 0"/>
 </g>
-<path d="M270 160C310 170 320 215 345 220" stroke="var(--cv)" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+<path d="M270 160C310 170 320 215 345 220" stroke="var(--red)" stroke-width="4" fill="none" stroke-dasharray="8 6"/>
 <rect x="20" y="45" width="70" height="45" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
 <rect x="34" y="57" width="22" height="18" fill="var(--ink)"/><circle cx="76" cy="58" r="4" fill="var(--ok)"/>
 <text x="55" y="108" text-anchor="middle" fill="var(--ink)">Board</text>
-<text x="100" y="92" fill="var(--tl)" font-size="12">USB serial</text>
+<text x="100" y="92" fill="var(--blue)" font-size="12" font-weight="600">USB serial</text>
 <rect x="335" y="40" width="75" height="55" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
 <rect x="343" y="48" width="40" height="30" fill="var(--tlb)"/><path d="M345 68l8-10 8 14 8-16 10 8" stroke="var(--tl)" stroke-width="2" fill="none"/>
 <circle cx="396" cy="55" r="4" fill="var(--ink)"/><circle cx="396" cy="70" r="4" fill="var(--ink)"/>
 <text x="372" y="113" text-anchor="middle" fill="var(--ink)">Oscilloscope</text>
-<text x="292" y="92" fill="var(--tl)" font-size="12">LAN</text>
+<text x="292" y="92" fill="var(--blue)" font-size="12" font-weight="600">LAN</text>
 <circle cx="372" cy="225" r="30" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
 <rect x="350" y="250" width="12" height="8" fill="var(--ink)"/><rect x="382" y="250" width="12" height="8" fill="var(--ink)"/>
 <circle cx="372" cy="218" r="8" fill="var(--tl)"/>
 <text x="372" y="275" text-anchor="middle" fill="var(--ink)">Mobile robot</text>
-<text x="290" y="215" fill="var(--cv)" font-size="12">Wi-Fi</text>
+<text x="290" y="215" fill="var(--red)" font-size="12" font-weight="600">Wi-Fi</text>
 </g>
 </svg>
 <figcaption class="small cap">Three kinds of link you will use this term. Each one has its own way to fail.</figcaption>
@@ -366,18 +373,15 @@ with serial.Serial(PORT, BAUD, timeout=2) as s:
 
 </div></main>
 
-<footer class="band"><div class="wrap">
-<button id="prev">Previous</button>
-<button class="go" id="next">Next</button>
-</div></footer>
+<footer class="band"><div class="wrap"><a href="#top">Back to the top</a></div></footer>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════════
-   Applied AI Week 2: Set up the workstation — page script (v1.0.0)
+   Applied AI Week 2: Set up the workstation — page script (v1.1.0)
    TOC
      1. CONSTANTS        storage key, checks and faults, devices, tools, quiz
      2. HELPERS          element lookup, element builder, storage, copy, focus
-     3. SECTIONS         section bar, Previous/Next, Show all, arrow keys
+     3. SECTIONS         jump-link bar, scroll highlight, arrow keys
      4. FIND THE BROKEN LINK
      5. CONNECTION PLANNER
      6. CABLE LIST AND SETUP REPORT
@@ -390,6 +394,7 @@ with serial.Serial(PORT, BAUD, timeout=2) as s:
 {
 /* ═══ 1. CONSTANTS ═══ */
 const STORE_KEY='aai-w2';           // localStorage key; only this page writes it
+const SPY_MARGIN='-25% 0px -65% 0px'; // IntersectionObserver band: a section is current while it crosses 25 %–35 % down the viewport
 const ARROW='→';                    // chain separator, on screen and in the cable list
 
 /* Find the broken link: the six checks, and each fault's result for every check (same order). */
@@ -440,26 +445,18 @@ const copy=(txt,n)=>navigator.clipboard.writeText(txt).then(()=>{$(n).textConten
 function focusFirst(...els){const t=els.find(x=>x&&!x.disabled);if(t)t.focus()}
 
 /* ═══ 3. SECTIONS ═══ */
-const main=$('main'),secs=[...document.querySelectorAll('main section')],tabs=$('tabs');
-tabs.replaceChildren(...secs.map((s,i)=>el('button',{role:'tab','data-i':i},[s.dataset.t])));
+/* one scrolling page: jump links, a highlight that follows scrolling, arrow keys step section to section */
+const secs=[...document.querySelectorAll('main section')],tabs=$('tabs');
+tabs.replaceChildren(...secs.map(s=>el('a',{href:'#'+s.id},[s.dataset.t])));
 const tb=[...tabs.children];
-let cur=Math.min(store.pos||0,secs.length-1),all=false;
-/** Show section i alone, mark its tab, set Previous/Next and remember the position. */
-function show(i){
-  cur=Math.max(0,Math.min(secs.length-1,i));
-  secs.forEach((s,k)=>s.classList.toggle('cur',k===cur));
-  tb.forEach((b,k)=>{b.classList.toggle('on',k===cur);b.setAttribute('aria-selected',k===cur)});
-  tb[cur].scrollIntoView({block:'nearest',inline:'nearest'});
-  $('prev').disabled=cur===0;$('next').textContent=cur===secs.length-1?'Back to start':'Next';
-  store.pos=cur;save();
-}
-tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(all)setAll(false);show(+b.dataset.i);window.scrollTo(0,0)});
-$('prev').onclick=()=>{show(cur-1);window.scrollTo(0,0)};
-$('next').onclick=()=>{show(cur===secs.length-1?0:cur+1);window.scrollTo(0,0)};
-/** Switch between all sections at once (v true) and one at a time. */
-function setAll(v){all=v;main.classList.toggle('one',!v);$('all').classList.toggle('on',v);$('all').setAttribute('aria-pressed',v);$('all').textContent=v?'One at a time':'Show all'}
-$('all').onclick=()=>setAll(!all);
-document.addEventListener('keydown',e=>{if(all||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+let cur=0;
+/** Highlight the jump link of section i and mark it as the current one. */
+const mark=i=>{cur=i;tb.forEach((a,k)=>{a.classList.toggle('on',k===i);if(k===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})};
+const sio=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)mark(secs.indexOf(e.target))})},{rootMargin:SPY_MARGIN});
+secs.forEach(s=>sio.observe(s));
+/** Scroll section i (clamped to the page) to the top and highlight its link. */
+const go=i=>{i=Math.max(0,Math.min(secs.length-1,i));secs[i].scrollIntoView({block:'start'});mark(i)};
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,textarea,select,button'))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
 
 /* ═══ 4. FIND THE BROKEN LINK ═══ */
 let fault=0,used=[],done=false;
@@ -472,11 +469,9 @@ function renderDiag(){
   $('dg-n').textContent='Checks used: '+used.length;
   $('dg-opts').replaceChildren(...FT.map((f,i)=>{const a={'data-ft':i};if(done)a.disabled='';return el('button',a,[f.n])}));
 }
-/** Return the Run check button for check i, if that check has not been run. */
-const ckBtn=i=>$('dg-checks').querySelector(`[data-ck="${i}"]`);
-$('dg-checks').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const i=+b.dataset.ck;used.push(i);renderDiag();
-  // the pressed button became its result: focus the next check still to run, else the first diagnosis button
-  focusFirst(...CK.map((_,k)=>ckBtn((i+1+k)%CK.length)),$('dg-opts').firstElementChild)});
+$('dg-checks').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;used.push(+b.dataset.ck);renderDiag();
+  // the pressed button became its result: focus the first check still to run, else the first diagnosis button
+  focusFirst($('dg-checks').querySelector('[data-ck]'),$('dg-opts').firstElementChild)});
 $('dg-opts').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;const i=+b.dataset.ft,f=$('dg-fb');
   const fits=FT.filter(x=>used.every(k=>x.r[k]===FT[fault].r[k])).length;
   if(i===fault){done=true;f.replaceChildren(el('strong',{class:'ok'},['Right.']),` ${used.length} check${used.length===1?'':'s'}. `+(fits>1?'You were lucky: more than one fault still fit your results.':'Your results ruled out every other fault.'));}
@@ -575,7 +570,7 @@ $('quiz').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!
 newFault();
 renderPlan();
 renderCl();
-show(cur);
+mark(0);
 }
 </script>
 </body>
