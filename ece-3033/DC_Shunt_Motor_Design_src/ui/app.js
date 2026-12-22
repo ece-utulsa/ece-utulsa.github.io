@@ -1260,7 +1260,7 @@ function lockStep(r) {
   const warns = own.filter(c => c.status === 'warn');
   const st = worstStatus(own);
   const msg = st === 'fail' ? redMessage(fails)
-    : st === 'warn' ? 'Amber: you may lock; ' + warns.length + ' value' + (warns.length > 1 ? 's are' : ' is') + ' outside the usual range (amber on the gauges).'
+    : st === 'warn' ? 'Amber: you may lock; ' + warns.length + ' value' + (warns.length > 1 ? 's are' : ' is') + ' outside the usual range (amber on the gauges); ' + amberCostWords() + '.'
       : 'Green: every check of this and the earlier decisions passes.';
   const shown = decisionChecks(r, state.current);
   return el('div', { class: 'step' }, el('h3', null, '3 · Check, then lock or revise'),
@@ -1375,9 +1375,16 @@ const REFERENCE_AMBER_REASON = {
 };
 const REFERENCE_AMBER_OTHER = 'outside the usual range; the design reference gives no reason'; // every other amber (field current density, slot depth / width)
 
+/** True for a model-validity flag: amber because the state is outside the tool's model, not outside usual practice (PPR-DSM-038). */
+function isModelFlag(c) { return /^model validity/.test(c.source); }
+
+/** Words for what an amber check costs in the trial score (Doug, 21 Dec 2026; value a course choice). */
+function amberCostWords() { return 'each amber check takes ' + AMBER_CHECK_POINTS + ' points off the trial score (a course choice, value awaiting a ruling)'; }
+
 /** Plain-words source of a check (no textbook names on screen). */
 function sourceWord(c) {
   const gate = c.kind === 'physical' ? '; a gate in the score' : '';
+  if (isModelFlag(c)) return 'model validity: outside the tool\u2019s model, so speed and flux are rough';   // PPR-DSM-038
   if (/starting value/.test(c.source)) return 'starting value (placeholder)' + gate;
   if (/^course choice/.test(c.source)) return 'course choice, not from a source' + gate;              // PPR-DSM-034
   if (/course choice/.test(c.source)) return (c.kind === 'physical' ? 'must pass' : 'usual design range') + ', partly a course choice' + gate;
@@ -1391,7 +1398,7 @@ function referenceNote() {
   if (!warns.length) return null;
   // One sentence, then one list item per amber, so each reason reads on its own line (VIS-DSM-016).
   return el('div', { class: 'note' },
-    el('p', null, 'The reference motor is itself outside ' + warns.length + ' usual range' + (warns.length > 1 ? 's' : '') + '. Amber is allowed.'),
+    el('p', null, 'The reference motor is itself outside ' + warns.length + ' usual range' + (warns.length > 1 ? 's' : '') + '. Amber is allowed; ' + amberCostWords() + '.'),
     el('ul', null, warns.map(c => el('li', null, mt(c.label + ' ' + c.value), ' — ' + (REFERENCE_AMBER_REASON[c.id] || REFERENCE_AMBER_OTHER)))));
 }
 
@@ -1402,7 +1409,7 @@ function renderChecks() {
   const rows = r.chk.checks.slice().sort((a, b) => order[a.status] - order[b.status] || a.decision - b.decision);
   const counts = ['fail', 'warn', 'ok'].map(s => rows.filter(c => c.status === s).length);
   fill(document.getElementById('checks'), el('h2', null, 'Limit checks'),
-    el('p', { class: 'note' }, counts[0] + ' block (red), ' + counts[1] + ' outside the usual range (amber), ' + counts[2] + ' OK (green). Red means it cannot be built or does not run, and every red check is a gate in the score; amber is allowed with the reason shown.'),
+    el('p', { class: 'note' }, counts[0] + ' block (red), ' + counts[1] + ' outside the usual range (amber), ' + counts[2] + ' OK (green). Red means it cannot be built or does not run, and every red check is a gate in the score; amber is allowed with the reason shown, and ' + amberCostWords() + '.'),
     referenceNote(),
     el('table', null, headRow(['Status', 'Check', 'Value', 'Limit', 'Decision', 'Kind']),
       el('tbody', null, rows.map(c => el('tr', { class: c.status },
@@ -1544,11 +1551,18 @@ const FIT_NAMES = Object.freeze({        // short words for the fit verdict, by 
   bearingSpanFit: 'the bearings hit the end windings or commutator', brushOnComm: 'the brush is longer than the commutator',
   commUnderCoils: 'the commutator is wider than the slot bottom, so it cannot pass under the coil ends', commBore: 'the commutator is not larger than its hub bore'
 });
-const FIT_CLOSE_NAMES = Object.freeze({  // words for the margin of a fit check that passes but is close to its limit
-  coilFit: 'field coil to frame bore', coilNeighbour: 'between neighbouring field coils', coilAxial: 'field coil to frame ends (both together)', bearingSpanFit: 'bearings to end windings and commutator',
-  brushOnComm: 'brush to commutator ends (both together)', commUnderCoils: 'commutator to coil ends (on the radius)',
-  shaftBore: 'shaft to core bore (on the diameter)', bearingShoulder: 'bearing bore to its shoulder limit (on the diameter)', coreDepth: 'core depth under the slots'
+const FIT_MEASURED = Object.freeze({     // the way each fit margin is measured (PPR-DSM-039)
+  coilFit: 'on the radius', coilNeighbour: 'to the line midway between poles, so half the gap', coilAxial: 'along the axis, both ends together',
+  bearingSpanFit: 'along the axis', brushOnComm: 'along the axis, both ends together', commUnderCoils: 'on the radius',
+  shaftBore: 'on the diameter', bearingShoulder: 'on the diameter', coreDepth: 'on the radius'
 });
+const FIT_CLOSE_PARTS = Object.freeze({   // the parts between which each fit margin lies
+  coilFit: 'field coil to frame bore', coilNeighbour: 'between neighbouring field coils', coilAxial: 'field coil to frame ends', bearingSpanFit: 'bearings to end windings and commutator',
+  brushOnComm: 'brush to commutator ends', commUnderCoils: 'commutator to coil ends', shaftBore: 'shaft to core bore', bearingShoulder: 'bearing bore to its shoulder limit',
+  coreDepth: 'core depth under the slots'
+});
+/** Words for the margin of a fit check that passes but is close to its limit: the parts and the way it is measured. */
+function fitCloseName(id) { return FIT_CLOSE_PARTS[id] + ' (' + FIT_MEASURED[id] + ')'; }
 
 /** Margin (m) of each measured fit check to its limit, used to list those close to it. The commutator hub bore is not a
  *  margin: the bar depth above it is the size of one part, judged by its own check (PPR-DSM-033). */
@@ -1577,10 +1591,11 @@ function renderFitLine() {
   const r = shown(), f = fitSplit(r);
   const who = trialChanged() ? 'your change' : 'your locked design';
   const st = f.fail.length ? 'fail' : f.amber.length ? 'warn' : 'ok';        // close is information: green; an amber part check makes it amber (VIS-DSM-041)
-  const close = f.near.length ? ' Close to a limit: ' + f.near.map(x => FIT_CLOSE_NAMES[x.c.id] + ' ' + mmIn(x.gap, 1)).join('; ') + '.' : '';
+  const close = f.near.length ? ' Close to a limit: ' + f.near.map(x => fitCloseName(x.c.id) + ' ' + mmIn(x.gap, 1)).join('; ') + '.' : '';
   const amber = f.amber.length ? ' Amber: ' + f.amber.map(c => fitAmberText(c, r.d)).join('; ') + '.' : '';
   const msg = f.fail.length ? 'Does not fit: ' + f.fail.map(c => FIT_NAMES[c.id] + ' (decision ' + c.decision + ')').join('; ') + '.'
-    : close || amber ? 'Fits.' + close + amber
+    : amber ? 'Fits.' + amber + (close ? ' Passing, but' + close.replace(' Close', ' close') : '')   // the reason for the colour first, then the close list (VIS-DSM-045)
+    : close ? 'Fits.' + close
       : 'Fits: every fit check has at least ' + mmIn(FIT_NEAR_M, 0) + ' to its limit.';
   fill(document.getElementById('fitline'), el('div', { class: 'status ' + st }, light(st), el('span', null, el('strong', null, 'Fit (' + who + '): '), mt(msg), ' '),
     el('button', { type: 'button', class: 'linkish', id: 'fitSee', onclick: () => { MachineViews.show('fit'); state.view = 'machine'; renderView(); document.getElementById('views').scrollIntoView({ block: 'start' }); } }, 'See the fit drawing')));
@@ -1588,17 +1603,18 @@ function renderFitLine() {
 
 /** Fit checks for the Fit and size view: the failing, close and amber ones listed, every one in a fold. */
 function fitChecksBlock(r) {
-  const f = fitSplit(r), fr = frameSize(r.d, r.gm);
-  const line = c => el('li', null, light(c.status), ' ', mt(c.label + ': ' + c.value + (c.limit ? ' (' + c.limit + ')' : '')));
+  const f = fitSplit(r), fr = frameSize(r.d, r.gm), gap = fitClearance(r);
+  const line = c => el('li', null, light(c.status), ' ', mt(c.label + ': ' + c.value + (c.limit ? '; limit ' + c.limit : '')));   // no nested brackets (VIS-DSM-045)
   const short = f.fail.length || f.near.length || f.amber.length
-    ? el('ul', { class: 'checklist' }, f.fail.map(line), f.near.map(x => el('li', null, light('ok'), ' ', mt(x.c.label + ': passes, but only ' + mmIn(x.gap, 1) + ' to its limit'))), f.amber.map(line))
+    ? el('ul', { class: 'checklist' }, f.fail.map(line), f.amber.map(line), f.near.map(x => el('li', null, light('ok'), ' ', mt(x.c.label + ': passes, but only ' + mmIn(x.gap, 1) + ' to its limit, measured ' + FIT_MEASURED[x.c.id]))))
     : el('p', { class: 'okline' }, light('ok'), ' Every fit check passes with at least ' + mmIn(FIT_NEAR_M, 0) + ' to its limit.');
   return el('div', { class: 'fitchecks' }, short,
     el('details', { class: 'fold' }, el('summary', null, 'More: every fit check, the lengths and the frame size'),
-      el('ul', { class: 'checklist' }, f.all.map(line), f.parts.map(line),
+      el('ul', { class: 'checklist' }, f.all.map(c => Number.isFinite(gap[c.id]) && FIT_MEASURED[c.id] && c.status !== 'fail'
+        ? el('li', null, light(c.status), ' ', mt(c.label + ': ' + mmIn(gap[c.id], 1) + ' to its limit, measured ' + FIT_MEASURED[c.id])) : line(c)), f.parts.map(line),   // PPR-DSM-039
         el('li', null, mt('Core L = ' + mmIn(r.d.L, 0) + ', frame ' + mmIn(r.d.L_fr, 0) + ', bearing span ' + mmIn(r.d.bearingSpan, 0) + ', shaft ' + mmIn(r.d.L_shaft, 0) + '.')),
         el('li', null, 'Frame size (provisional, not judged): ' + (fr.frame ? fr.frame.name : 'none of the listed frames') + '.')),
-      el('p', { class: 'note' }, 'Close means less than ' + mmIn(FIT_NEAR_M, 0) + ' to the limit (a placeholder). Margins are on the diameter unless marked on the radius. The commutator\u2019s bar depth is the size of one part, not a gap between parts: its own check (decision 10) wants at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k, a course choice whose value awaits a ruling.')));
+      el('p', { class: 'note' }, 'Close means less than ' + mmIn(FIT_NEAR_M, 0) + ' to the limit (a placeholder). Each margin says which way it is measured: on the radius, on the diameter or along the axis. The commutator\u2019s bar depth is the size of one part, not a gap between parts: its own check (decision 10) wants at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k, a course choice whose value awaits a ruling.')));
 }
 
 /** Machine views tab: the design on screen and, while the trial differs from it, the locked design for before-and-after. */
@@ -2400,16 +2416,24 @@ function scoreRows(s) {
 /** Text for the amber deduction: how many amber checks, which, and the points they cost (Doug, 21 Dec 2026). */
 function amberText(s) {
   const a = s.amber;
-  return a.count ? a.count + ' amber: ' + a.checks.map(c => c.label).join('; ') : 'none: every practice check is green';
+  return a.count ? a.count + ' amber: ' + a.checks.map(c => c.label + (isModelFlag(c) ? ' (model-validity flag)' : '')).join('; ') : 'none: every practice check is green';
 }
 
-/** Table row for the amber deduction (same columns as the categories, points negative). */
-function amberRow(s, withBar) {
+/** Score table rows after the categories: points earned, the amber deduction and the total, so the arithmetic shows (VIS-DSM-046). */
+function scoreSumRows(s, withBar) {
   const a = s.amber;
-  const cells = [el('td', null, 'Amber checks'), el('td', null, mt(amberText(s))), el('td', null, '−' + a.each + ' points each (course choice, value awaiting a ruling)'),
-    el('td', { class: 'n' }, (a.pts ? '−' : '') + fx(a.pts, 1))];
-  if (withBar) cells.push(el('td'));
-  return el('tr', a.count ? { class: 'warn' } : null, cells);
+  const pad = cells => (withBar ? cells.concat([el('td')]) : cells);
+  const earned = el('tr', { class: 'sum' }, pad([el('td', null, 'Points earned'), el('td'), el('td'), el('td', { class: 'n' }, fx(s.earned, 1) + ' / ' + s.cats.reduce((t, c) => t + c.pts, 0))]));
+  const amber = el('tr', a.count ? { class: 'warn' } : null, pad([el('td', null, 'Amber checks'), el('td', null, mt(amberText(s))),
+    el('td', null, '−' + a.each + ' points each (course choice, value awaiting a ruling)'), el('td', { class: 'n' }, (a.pts ? '−' : '') + fx(a.pts, 1))]));
+  const total = el('tr', { class: 'sum' }, pad([el('th', null, 'Total (trial score)'), el('td'), el('td'), el('th', { class: 'n' }, fx(s.total, 1))]));
+  return [earned, amber, total];
+}
+
+/** Note under the score when an amber check is a model-validity flag: the score rests on numbers the tool calls rough (PPR-DSM-038). */
+function modelFlagNote(s) {
+  const flags = s.amber.checks.filter(isModelFlag);
+  return flags.length ? el('p', { class: 'note warnnote' }, mt(flags.map(c => c.label).join('; ') + ' is a model-validity flag, not a usual range: the design is outside the tool\u2019s armature-reaction model, so the speed and flux behind this score are rough.')) : null;
 }
 
 /** Gate list: each gate passes, fails (naming the checks and the decisions) or was not tested. */
@@ -2430,8 +2454,9 @@ function scoreBlock(t) {
     el('td', { class: 'n' }, fx(c.earned, 1) + ' / ' + c.pts), el('td', null, el('span', { class: 'bar' }, el('span', { class: 'barfill', 'data-w': c.frac })))));
   const card = el('section', { class: 'scorecard' }, el('h3', null, 'Trial score: ' + fx(s.total, 1) + ' of 100'),
     el('p', { class: 'note' }, 'Weights and end points are proposals for the ' + hpNow() + ' hp, ' + fx(t.d.V_T, 0) + ' V rating; the reference motor scores ' + refScoreText() + '. Material prices are placeholders. Scored linearly between the ends.'),
-    el('p', { class: 'note' }, 'Each amber check takes ' + s.amber.each + ' points off the total, so a design with an amber check never scores as well as the same design with it green.'),
-    gateList(s), el('table', null, headRow(['Category', 'Your motor', 'Ends', 'Points', '']), el('tbody', null, rows, amberRow(s, true))));
+    el('p', { class: 'note' }, 'Each amber check takes ' + s.amber.each + ' points off the total (a course choice, value awaiting a ruling). A change that adds an amber check can still raise the total if it earns more than ' + s.amber.each + ' points elsewhere: an amber check is a cost to weigh, not a bar.'),
+    modelFlagNote(s),
+    gateList(s), el('table', null, headRow(['Category', 'Your motor', 'Ends', 'Points', '']), el('tbody', null, rows, scoreSumRows(s, true))));
   card.querySelectorAll('.barfill').forEach(b => { b.style.width = (PER_CENT * Number(b.dataset.w)).toFixed(0) + '%'; });
   return card;
 }
@@ -2505,7 +2530,7 @@ function renderCertificate() {
   const scorePart = s.gatesPass
     ? [el('h3', null, 'Trial score ' + fx(s.total, 1) + ' of 100'),
       el('table', { class: 'compact' }, headRow(['Category', 'Your motor', 'Ends', 'Points']), el('tbody', null, scoreRows(s).map(({ c, val, ends }) =>
-        el('tr', null, el('td', null, mt(c.name)), el('td', null, mt(val)), el('td', null, ends), el('td', { class: 'n' }, fx(c.earned, 1) + ' / ' + c.pts))), amberRow(s, false)))]
+        el('tr', null, el('td', null, mt(c.name)), el('td', null, mt(val)), el('td', null, ends), el('td', { class: 'n' }, fx(c.earned, 1) + ' / ' + c.pts))), scoreSumRows(s, false))), modelFlagNote(s)]
     : [el('h3', null, 'Trial score: no score'), el('p', null, 'Gates failed:'),
       el('ul', null, failedGates.map(g => el('li', null, mt(g.label + (g.notRun ? ': not tested (the motor does not run)' : ': ' + g.failed.map(c => c.label + (c.value ? ' ' + c.value : '')).join('; ') +
         ' — fix in ' + g.decisions.map(decisionName).join('; '))))))];
@@ -2982,7 +3007,7 @@ function renderDataPage() {
       ['Axial layout for the bearing fit', 'end-winding overhang ' + mmIn(LAYOUT_ASSUMED.endWindingOverhang_m, 0) + ', gap to the commutator ' + mmIn(LAYOUT_ASSUMED.commGap_m, 0) + ', bearing width ' + mmIn(LAYOUT_ASSUMED.bearingWidth_m, 0) + ', bearing shoulder ' + mmIn(LAYOUT_ASSUMED.journalShoulder_m, 0), 'assumed (not in the data); used by the decision 13 fit gates'],
       ['Score weights and end points', 'as in the brief; reference motor ' + refScoreText(), 'proposals; shown as a trial score'],
       ['Amber checks in the score', AMBER_CHECK_POINTS + ' points off the trial score for each amber check', 'course choice, value awaiting a ruling (Doug, 21 Dec 2026: “amber should not score as well as green”)'],
-      ['Commutator bar depth above the hub bore', 'at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k = ' + mmIn(LIMITS.commWallMin_m * k, 1) + ' at this rating; amber below, red at or below the bore', 'course choice, not from a source; value awaiting a ruling (J14; amber ruled 21 Dec 2026)'],
+      ['Commutator bar depth above the hub bore', 'at least ' + mmIn(LIMITS.commWallMin_m, 0) + ' × k = ' + mmIn(LIMITS.commWallMin_m * k, 1) + ' at this rating; amber below, red at or below the bore', 'course choice, not from a source; value awaiting a ruling (amber ruled 21 Dec 2026)'],
       ['Fit: close to a limit', 'a fit check with less than ' + mmIn(FIT_NEAR_M, 0) + ' to its limit is listed as close', 'placeholder'],
       ['Relative material prices per kg', 'laminations and poles ' + MATERIAL_PRICE.laminations + ', frame and shaft ' + MATERIAL_PRICE.frame + ', copper ' + MATERIAL_PRICE.copper, 'placeholders (not market data)'],
       ['Overspeed test', fx(OVERSPEED_FACTOR * PER_CENT, 0) + ' % of the rated-load speed for 1 minute', 'starting value'],
@@ -3007,10 +3032,10 @@ function renderDataPage() {
       ['Temperature score', 'the hotter winding sets it; the screen names it and shows both rises' + J]]),
     el('h3', null, 'Rulings that fixed values'),
     table(['Item', 'Ruling'], [
-      ['Tooth width at the slot bottom', 'at least ' + mmIn(LIMITS.toothRootMin_m, 0) + ', a red check and a gate: the course\u2019s choice of a manufacturing minimum, not from a source (J11, 21 Dec 2026)'],
-      ['Armature ampere-conductors per metre ac', fx(LIMITS.ac[0], 0) + ' to ' + fx(LIMITS.ac[1], 0) + ' A/m: the upper end from the sources, the lower end the course\u2019s choice (J13, 21 Dec 2026)'],
-      ['Commutator under the coil ends', 'D_{comm} ≤ D − 2d_{s}, no lead allowance; a red check and a gate (J10, 21 Dec 2026)'],
-      ['Commutator hub bore', 'D_{comm} > D_{comm,bore} (bore held size × k); a red check and a gate (DSM-021 ruling, 21 Dec 2026)'],
+      ['Tooth width at the slot bottom', 'at least ' + mmIn(LIMITS.toothRootMin_m, 0) + ', a red check and a gate: the course\u2019s choice of a manufacturing minimum, not from a source (ruling, 21 Dec 2026)'],
+      ['Armature ampere-conductors per metre ac', fx(LIMITS.ac[0], 0) + ' to ' + fx(LIMITS.ac[1], 0) + ' A/m: the upper end from the sources, the lower end the course\u2019s choice (ruling, 21 Dec 2026)'],
+      ['Commutator under the coil ends', 'D_{comm} ≤ D − 2d_{s}, no lead allowance; a red check and a gate (ruling, 21 Dec 2026)'],
+      ['Commutator hub bore', 'D_{comm} > D_{comm,bore} (bore held size × k); a red check and a gate (ruling, 21 Dec 2026)'],
       ['Pole steel', 'M-19 laminations'],
       ['Tooth and core mass', 'S·w_{t}·d_{s}·L_{i} plus the core-back annulus, × ' + fx(DENSITY_LAMINATION, 0) + ' kg/m³'],
       ['Pole mass', 'body w_{p}(h_{p} − t_{shoe}) plus shoe ψτ t_{shoe}, × L_{i} × ' + fx(DENSITY_LAMINATION, 0) + ' kg/m³'],

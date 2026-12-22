@@ -221,6 +221,7 @@ const AX_W = 900, AX_H = 700;             // longitudinal section canvas, CSS px
 const AX_LEFT = 40, AX_LABEL_X = 690;      // drawing's left margin and the label column, px
 const AX_CY = 300;                         // shaft axis height on the canvas, px
 const AX_LABEL_STEP_MAX = 30;              // largest spacing of the leader labels, px
+const LEADER_SWAP_PASSES = 50;           // most passes of the leader-uncrossing loop (each swap shortens the leaders; it ends long before this)
 const AX_DIM_ROW = 28;                     // spacing of stacked dimension rows, px
 const LENGTH_ROWS = 5;                     // length dimension rows under the fit drawing (core, frame, commutator, bearing span, shaft)
 const HATCH_PX = 7;                        // section-hatching pitch, px
@@ -241,8 +242,8 @@ const AXIAL_DRAW = Object.freeze({
   ewUp_frac: 0.3, commAt_frac: 0.3, hubIn_m: 0.004, hubUp_frac: 0.8, brushUp_frac: 0.7, gapAt_frac: 0.7,
   doX_px: 18,                              // frame-diameter dimension line from the left margin, px
   extGap_px: 6,                            // extension lines stop this far short of the dimension line, px
-  dIn_m: 0.02, cOut_m: 0.012,              // armature dimension 20 mm before the end winding; commutator dimension 12 mm past it, m
-  textGap_px: 8, dText_px: 22, cTextIn_px: 4, sideText_px: 14, // dimension text offsets, px
+  dIn_m: 0.02,                             // armature dimension 20 mm before the end winding, m
+  textGap_px: 8, dText_px: 22, sideText_px: 14, // dimension text offsets, px
   rowTop_px: 22,                           // first length row below the drawing, px
   extFromAxis_px: 2, extPast_px: 5,        // length extension lines from just below the shaft to 5 px past their row, px
   rowLabelUp_px: 12,                       // length labels sit this far above their dimension line, px
@@ -1033,6 +1034,20 @@ function scaleBar(ctx, x, y, s, words) {
   text(ctx, len, x1 + K.gap_px, y, FONT_PX, 'left', C.ink);
 }
 
+/** Label order with no two leaders crossing: each leader runs from its anchor to (lx, rowY(i)); a crossing pair swaps rows.
+ *  Each swap shortens the total leader length, so the loop ends; LEADER_SWAP_PASSES bounds it in any case. */
+function uncrossLeaders(order, anchors, lx, rowY) {
+  const o = order.slice();
+  for (let pass = 0; pass < LEADER_SWAP_PASSES; pass++) {
+    let swapped = false;
+    for (let i = 0; i < o.length; i++) for (let j = i + 1; j < o.length; j++) {
+      if (segmentsCross(anchors[o[i]], [lx, rowY(i)], anchors[o[j]], [lx, rowY(j)])) { [o[i], o[j]] = [o[j], o[i]]; swapped = true; }
+    }
+    if (!swapped) break;
+  }
+  return o;
+}
+
 /** Longitudinal section through the shaft axis and the axes of two opposite poles, to scale, from the design's own sizes. */
 function drawAxial(ctx, D) {
   const { d, gm, fc } = D, A = AXIAL_DRAW, lay = layoutOf(d);
@@ -1093,9 +1108,9 @@ function drawAxial(ctx, D) {
     'Commutator hub (schematic)': [X(cx1 - A.hubIn_m), Y(Rsh + (Rcbore - Rsh) * A.hubUp_frac)], 'Brush (drawn dashed)': [X((cx0 + cx1) / 2), Y(Rc + (brushTop - Rc) * A.brushUp_frac)],
     'Bearing (schematic)': [X(bx), Y(Rb + (RbO - Rb) / 2)], 'Air gap': [X(L2 * A.gapAt_frac), Y(Ra + d.g / 2)]
   };
-  // leader labels, sorted top to bottom so leaders do not cross
-  const names = Object.keys(anchors).sort((p, q) => anchors[p][1] - anchors[q][1]);
-  const step = Math.min(AX_LABEL_STEP_MAX, (CY + A.labelBelowAxis_px - A.labelTop_px) / (names.length - 1));
+  // leader labels: sorted top to bottom, then any two leaders that still cross swap their label rows (VIS-DSM-044)
+  const step = Math.min(AX_LABEL_STEP_MAX, (CY + A.labelBelowAxis_px - A.labelTop_px) / (Object.keys(anchors).length - 1));
+  const names = uncrossLeaders(Object.keys(anchors).sort((p, q) => anchors[p][1] - anchors[q][1]), anchors, AX_LABEL_X - A.extGap_px, i => A.labelTop_px + i * step);
   names.forEach((n, i) => {
     const [ax, ay] = anchors[n], ly = A.labelTop_px + i * step;
     ctx.strokeStyle = C.leader; ctx.lineWidth = ISO_LABEL.lw_px; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(AX_LABEL_X - A.extGap_px, ly); ctx.stroke();
@@ -1109,19 +1124,17 @@ function drawAxial(ctx, D) {
   });
   // dimensions: lines first, all labels last (on a white backing) so no line runs through a label
   const notes = [];
-  // diameters: frame outside diameter near the shaft end, armature D left of the end winding, commutator right of it
-  const xDo = AX_LEFT + A.doX_px, xD = X(-L2 - ow) - A.dIn_m * s, xC = X(cx1) + A.cOut_m * s;
+  // diameters: frame outside diameter near the shaft end and armature D left of the end winding. The commutator diameter is
+  // given in its length row below: a vertical dimension beside it would stand across the leaders to the labels (VIS-DSM-044).
+  const xDo = AX_LEFT + A.doX_px, xD = X(-L2 - ow) - A.dIn_m * s;
   extLine(ctx, X(-Lf2), Y(Ro), xDo - A.extGap_px, Y(Ro)); extLine(ctx, X(-Lf2), Y(-Ro), xDo - A.extGap_px, Y(-Ro));
   dimLine(ctx, xDo, Y(Ro), xDo, Y(-Ro));
   notes.push([['frame Ø ' + mmLabel(gm.D_o)], xDo - A.textGap_px, Y(Ro) - A.sideText_px, 'left']);
   extLine(ctx, X(-L2 - ow), Y(Ra), xD - A.extGap_px, Y(Ra)); extLine(ctx, X(-L2 - ow), Y(-Ra), xD - A.extGap_px, Y(-Ra));
   dimLine(ctx, xD, Y(Ra), xD, Y(-Ra));
   notes.push([['armature Ø D', mmLabel(d.D)], Math.min(xD, X(-L2 - df)) - A.extGap_px, Y(Ra) - A.dText_px, 'right']);
-  extLine(ctx, X(cx1), Y(Rc), xC + A.extGap_px, Y(Rc)); extLine(ctx, X(cx1), Y(-Rc), xC + A.extGap_px, Y(-Rc));
-  dimLine(ctx, xC, Y(Rc), xC, Y(-Rc));
-  notes.push([['commutator Ø ' + mmLabel(d.D_comm)], X(cx0) + A.cTextIn_px, Y(-Rc) + A.sideText_px, 'left']);
   // lengths (stacked rows under the drawing; each label above its own dimension line)
-  const rows = [['core L = ' + mmLabel(d.L), -L2, L2], ['frame ' + mmLabel(d.L_fr), -Lf2, Lf2], ['commutator ' + mmLabel(d.L_comm), cx0, cx1],
+  const rows = [['core L = ' + mmLabel(d.L), -L2, L2], ['frame ' + mmLabel(d.L_fr), -Lf2, Lf2], ['commutator ' + mmLabel(d.L_comm) + ', Ø ' + mmLabel(d.D_comm), cx0, cx1],
     ['bearing span ' + mmLabel(d.bearingSpan), -bx, bx], ['shaft ' + mmLabel(d.L_shaft), -d.L_shaft / 2, d.L_shaft / 2]];
   rows.forEach(([lab, a, b], i) => {
     const yy = Y(-rTop) + A.rowTop_px + i * AX_DIM_ROW;

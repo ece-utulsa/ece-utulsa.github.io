@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.8.14
-  Status: gate-fix build for the v0.8.13 gate findings (2026-12-21), before the gates rerun; published only on Doug's
+  Version: v0.8.15
+  Status: gate-fix build for the v0.8.14 gate findings (2026-12-22), before the gates rerun; published only on Doug's
     approval. v0.8.10 is the live demo release of 20 Dec 2026, not gated.
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Changelog: v0.8.15 — Doug, 22 Dec 2026 ("J15 option A"; "Start v0.8.15"): each amber check stays a flat cost (2 points,
+    a course choice awaiting a value), now worded as what it is: a cost to weigh, not a promise that an amber design scores
+    lower; the cost is named where amber is met (lock status, checks summary, reference note, reader); the score table
+    shows points earned, the amber deduction and the total; the armature-reaction flag is named a model-validity flag and
+    the score says its speed and flux are rough; every close fit margin names the way it is measured; the amber fit line
+    gives its reason first; no internal ruling IDs or nested brackets on screen; Fit-drawing leaders no longer cross (the
+    commutator diameter moves to its length row). Fixes PPR-DSM-037..041, VIS-DSM-044..047.
   Changelog: v0.8.14 — Doug, 21 Dec 2026 ("amber should not score as well as green. I do not have an answer for minimum bar
     depth. Start v0.8.14 to finally fix the above issues"): each amber check takes 2 points off the trial score (course
     choice, value awaiting a ruling); the fit verdict measures every fit check's margin to its limit, never counts the
@@ -164,15 +171,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.8.14">
-<title>DC Shunt Motor Design Simulation v0.8.14</title>
+<meta name="version" content="v0.8.15">
+<title>DC Shunt Motor Design Simulation v0.8.15</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.8.14</span>
+    <span class="badge">ECE 3033 · Guided · v0.8.15</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">

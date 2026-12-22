@@ -294,6 +294,12 @@ async function overlaps(page) {
     check('reference trial score 74.6: 80.6 earned less 3 amber checks × 2 points (Doug, 21 Dec 2026)', refScore.includes('74.6'), refScore + ' (lap design: ' + lapScore + ')');
     const amberRowText = await page.locator('.scorecard tr.warn').first().textContent();
     check('score card has an amber row naming the three amber checks and taking 6.0 points off', amberRowText.includes('3 amber') && amberRowText.includes('−6.0'), amberRowText);
+    const sumRows = await page.locator('.scorecard tr.sum').allTextContents();
+    check('score card shows points earned 80.6 before the amber row and the total 74.6 after it (VIS-DSM-046)', sumRows.length === 2 && sumRows[0].includes('Points earned') && sumRows[0].includes('80.6') &&
+      sumRows[1].includes('Total') && sumRows[1].includes('74.6'), sumRows.join(' | '));
+    const cardText = await page.locator('.scorecard').first().textContent();
+    check('score card words the amber cost honestly: a cost to weigh, never "never scores as well" (PPR-DSM-037)', cardText.includes('a cost to weigh, not a bar') && !cardText.includes('never scores as well'), cardText.slice(0, 300));
+    check('the total right-aligns with the points column (VIS-DSM-047)', await page.evaluate(() => getComputedStyle(document.querySelector('.scorecard tr.sum th.n')).textAlign === 'right'));
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_tests_top.png') });
     const ovText = await page.locator('#viewBody').textContent();
     check('overload: armature fails first at 225 %, shown without a prediction (v0.8.1)', ovText.includes('Failed first at 225 %') && !ovText.includes('Which part fails first') && !ovText.includes('You predicted'));
@@ -364,7 +370,7 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Test certificate' }).first().click();
     const cert = await page.locator('#certPage').textContent();
     check('certificate open: the design app is hidden on screen', await page.evaluate(() => getComputedStyle(document.getElementById('app')).display === 'none'));
-    check('certificate shows nameplate and score', cert.includes('Nameplate') && cert.includes('74.6') && cert.includes('Amber checks') && cert.includes('Insulation class'));
+    check('certificate shows nameplate and score', cert.includes('Nameplate') && cert.includes('74.6') && cert.includes('Amber checks') && cert.includes('Points earned') && cert.includes('Total (trial score)') && cert.includes('Insulation class'));
     check('certificate carries the homework and the answer, no prediction table', cert.includes('Homework — Team Test') && !cert.includes('DRAFT') && cert.includes('turns cancel out of N_F I_F') &&
       !cert.includes('prediction') && cert.includes('first failure at 225 %'), cert.slice(cert.indexOf('Homework'), cert.indexOf('Homework') + 400));
     await page.screenshot({ path: path.join(OUT, '1366x768_certificate.png'), fullPage: true });
@@ -445,7 +451,10 @@ async function overlaps(page) {
     const flAmber = await page.locator('#fitline').textContent();
     check('fit line turns amber with the shallow bars and never counts the bar depth as a clearance (VIS-DSM-041, PPR-DSM-033)',
       (await page.locator('#fitline .status.warn').count()) === 1 && flAmber.includes('commutator bars only 7.5 mm (0.295 in) deep') && !flAmber.includes('hub bore (on the radius)') && !flAmber.includes('every fit check has'), flAmber);
+    check('amber fit line gives its reason first, then the close list (VIS-DSM-045)', flAmber.indexOf('commutator bars only') > -1 && flAmber.indexOf('commutator bars only') < (flAmber.indexOf('close to a limit') > -1 ? flAmber.indexOf('close to a limit') : Infinity) && !/\([^()]*\(/.test(flAmber.replace(/\(\d[^()]*in\)/g, '')), flAmber);
     await undoTrial();
+    const lockAmber = (await page.locator('#decision .step .status').allTextContents()).join(' | ');
+    check('decision 10 at the reference (bar pitch amber): the lock status names the cost in the trial score (PPR-DSM-040)', lockAmber.includes('Amber: you may lock') && lockAmber.includes('takes 2 points off the trial score'), lockAmber);
     check('fit line at the reference lists the commutator, which sits on its limit, as close (VIS-DSM-036)', (await page.locator('#fitline').textContent()).includes('commutator to coil ends'),
       await page.locator('#fitline').textContent());
     await page.setViewportSize({ width: CUE_VIEW_PX, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);
@@ -486,6 +495,12 @@ async function overlaps(page) {
     check('25 hp: fit line says it fits', (await page.locator('#fitline').textContent()).includes('Fits'), await page.locator('#fitline').textContent());
     const flShoulder = await page.locator('#fitline').textContent();
     check('25 hp: the fit line measures the bearing shoulder (1.8 mm to its limit) and lists it as close, never "at least 2 mm" (DSM-027)', flShoulder.includes('bearing bore to its shoulder limit (on the diameter) 1.8 mm') && !flShoulder.includes('every fit check has'), flShoulder);
+    await page.getByRole('tab', { name: 'Machine views' }).click();
+    await page.locator('#viewBody .subtabs button', { hasText: 'Fit and size' }).click();
+    const foldText = await page.locator('#viewBody .fitchecks details').textContent();
+    check('fit fold names the way each margin is measured: radius, diameter, axis (PPR-DSM-039)', foldText.includes('on the radius, on the diameter or along the axis') && foldText.includes('measured along the axis') && !foldText.includes('on the diameter unless marked'), foldText.slice(-400));
+    const bodyText = await page.locator('body').innerText(), jAt = bodyText.search(/\bJ1[0-5]\b/);
+    check('no internal ruling ID (J10..J15) anywhere on the page (VIS-DSM-045)', jAt < 0, bodyText.slice(Math.max(0, jAt - 150), jAt + 40));
     check('machine view has a colour key naming the copper windings and the air gap', (await page.locator('#viewBody .partlegend').count()) === 1);
     await openDecision(page, 1);
     await page.getByRole('radio', { name: '3 hp' }).check();

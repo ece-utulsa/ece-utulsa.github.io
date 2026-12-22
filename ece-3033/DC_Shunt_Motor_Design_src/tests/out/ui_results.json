@@ -22,7 +22,7 @@
  {
   "name": "machine views open first, above the results; one-line fit verdict; no Full section button",
   "ok": true,
-  "detail": "✓Fit (your locked design): Fits. Close to a limit: field coil to frame bore 1.9 mm (0.076 in); commutator to coil ends (on the radius) 0.0 mm (0.000 in). See the fit drawing"
+  "detail": "✓Fit (your locked design): Fits. Close to a limit: field coil to frame bore (on the radius) 1.9 mm (0.076 in); bearing bore to its shoulder limit (on the diameter) 1.0 mm (0.039 in); commutator to coil ends (on the radius) 0.0 mm (0.000 in). See the fit drawing"
  },
  {
   "name": "decision 1 shows the answer first: rotor 160 mm × 97 mm for 5 hp",
@@ -340,9 +340,29 @@
   "detail": ""
  },
  {
-  "name": "reference trial score 80.6",
+  "name": "reference trial score 74.6: 80.6 earned less 3 amber checks × 2 points (Doug, 21 Dec 2026)",
   "ok": true,
-  "detail": "Trial score: 80.6 of 100 (lap design: Trial score: 79.0 of 100)"
+  "detail": "Trial score: 74.6 of 100 (lap design: Trial score: 73.0 of 100)"
+ },
+ {
+  "name": "score card has an amber row naming the three amber checks and taking 6.0 points off",
+  "ok": true,
+  "detail": "Amber checks3 amber: Commutator bar pitch; Field current density; Slot depth / slot width−2 points each (course choice, value awaiting a ruling)−6.0"
+ },
+ {
+  "name": "score card shows points earned 80.6 before the amber row and the total 74.6 after it (VIS-DSM-046)",
+  "ok": true,
+  "detail": "Points earned80.6 / 100 | Total (trial score)74.6"
+ },
+ {
+  "name": "score card words the amber cost honestly: a cost to weigh, never \"never scores as well\" (PPR-DSM-037)",
+  "ok": true,
+  "detail": "Trial score: 74.6 of 100Weights and end points are proposals for the 5 hp, 240 V rating; the reference motor scores 74.6. Material prices are placeholders. Scored linearly between the ends.Each amber check takes 2 points off the total (a course choice, value awaiting a ruling). A change that adds an"
+ },
+ {
+  "name": "the total right-aligns with the points column (VIS-DSM-047)",
+  "ok": true,
+  "detail": ""
  },
  {
   "name": "overload: armature fails first at 225 %, shown without a prediction (v0.8.1)",
@@ -427,7 +447,7 @@
  {
   "name": "certificate carries the homework and the answer, no prediction table",
   "ok": true,
-  "detail": "Homework — Team Test✓ doneLock every open decisionLocked 14 of 14.○ not doneMake the design your ownNo locked decision differs from the starting design yet.✓ doneMeet the rating and pass every gateGates pass; trial score 80.6.○ not doneExplain1 of 3 answered.1. Your trial score against the reference motor (80.6): which score categories moved, and which of your decisions moved them?(no answer)2. Fi"
+  "detail": "Homework — Team Test✓ doneLock every open decisionLocked 14 of 14.○ not doneMake the design your ownNo locked decision differs from the starting design yet.✓ doneMeet the rating and pass every gateGates pass; trial score 74.6.○ not doneExplain1 of 3 answered.1. Your trial score against the reference motor (74.6): which score categories moved, and which of your decisions moved them?(no answer)2. Fi"
  },
  {
   "name": "print shows only the certificate",
@@ -462,7 +482,7 @@
  {
   "name": "decision 10 (v0.8.10): commutator end views, 117 bars, brush covers 2.5 bars when locked",
   "ok": true,
-  "detail": "LockedØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 6.0 mm thick covers 1.9 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
+  "detail": "LockedØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice, value awaiting a ruling)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice, value awaiting a ruling)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 6.0 mm thick covers 1.9 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
  },
  {
   "name": "decision 11 (v0.8.10): pole close-up, N_F 3000 coil hits the frame bore, named in red",
@@ -487,7 +507,7 @@
  {
   "name": "decision 10: a 125 mm commutator does not fit under the coil ends (120 mm), named in red",
   "ok": true,
-  "detail": "LockedØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 125 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 25.0 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mm: it does notBar pitch 3.4 mmBrush 8.0 mm thick covers 2.4 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
+  "detail": "LockedØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice, value awaiting a ruling)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 125 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 25.0 mm deep above it (at least 10.0 mm, course choice, value awaiting a ruling)Fits under the coil ends if Ø ≤ D − 2ds = 120 mm: it does notBar pitch 3.4 mmBrush 8.0 mm thick covers 2.4 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
  },
  {
   "name": "decision 10: a 70 mm commutator is not larger than its 75 mm hub bore: red, said in words, lock off, fit line names it (DSM-021, DSM-022)",
@@ -502,12 +522,27 @@
  {
   "name": "decision 10: a 90 mm commutator leaves 7.5 mm of bar above the 75 mm hub bore: amber (J14), named in amber in the end view",
   "ok": true,
-  "detail": "LockedØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 90 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 7.5 mm deep above it (at least 10.0 mm, course choice)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 2.4 mmBrush 8.0 mm thick covers 3.3 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
+  "detail": "LockedØ 120 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 22.5 mm deep above it (at least 10.0 mm, course choice, value awaiting a ruling)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 3.2 mmBrush 8.0 mm thick covers 2.5 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutatorYour changeØ 90 × 45 mm long; 117 barsHub bore Ø 75.0 mm; bars 7.5 mm deep above it (at least 10.0 mm, course choice, value awaiting a ruling)Fits under the coil ends if Ø ≤ D − 2ds = 120 mmBar pitch 2.4 mmBrush 8.0 mm thick covers 3.3 bars (needs ≥ m = 1)Brush 12.5 mm along the axis on the 45 mm commutator"
+ },
+ {
+  "name": "fit line turns amber with the shallow bars and never counts the bar depth as a clearance (VIS-DSM-041, PPR-DSM-033)",
+  "ok": true,
+  "detail": "!Fit (your change): Fits. Amber: commutator bars only 7.5 mm (0.295 in) deep, under the 10.0 mm (0.394 in) the course asks for (a course choice awaiting a value; decision 10). Passing, but close to a limit: field coil to frame bore (on the radius) 1.9 mm (0.076 in); bearing bore to its shoulder limit (on the diameter) 1.0 mm (0.039 in). See the fit drawing"
+ },
+ {
+  "name": "amber fit line gives its reason first, then the close list (VIS-DSM-045)",
+  "ok": true,
+  "detail": "!Fit (your change): Fits. Amber: commutator bars only 7.5 mm (0.295 in) deep, under the 10.0 mm (0.394 in) the course asks for (a course choice awaiting a value; decision 10). Passing, but close to a limit: field coil to frame bore (on the radius) 1.9 mm (0.076 in); bearing bore to its shoulder limit (on the diameter) 1.0 mm (0.039 in). See the fit drawing"
+ },
+ {
+  "name": "decision 10 at the reference (bar pitch amber): the lock status names the cost in the trial score (PPR-DSM-040)",
+  "ok": true,
+  "detail": "!Amber: you may lock; 2 values are outside the usual range (amber on the gauges); each amber check takes 2 points off the trial score (a course choice, value awaiting a ruling). | – Still to settle in later decisions (they do not hold up this one):– Poles, field coil and field wire (decision 11): Field current density3.503.61 A/mm²"
  },
  {
   "name": "fit line at the reference lists the commutator, which sits on its limit, as close (VIS-DSM-036)",
   "ok": true,
-  "detail": "✓Fit (your locked design): Fits. Close to a limit: field coil to frame bore 1.9 mm (0.076 in); commutator to coil ends (on the radius) 0.0 mm (0.000 in). See the fit drawing"
+  "detail": "✓Fit (your locked design): Fits. Close to a limit: field coil to frame bore (on the radius) 1.9 mm (0.076 in); bearing bore to its shoulder limit (on the diameter) 1.0 mm (0.039 in); commutator to coil ends (on the radius) 0.0 mm (0.000 in). See the fit drawing"
  },
  {
   "name": "at 1024 px a drawing wider than its panel says it scrolls, and its scroll region is named and focusable (VIS-DSM-038)",
@@ -557,7 +592,22 @@
  {
   "name": "25 hp: fit line says it fits",
   "ok": true,
-  "detail": "✓Fit (your locked design): Fits. Close to a limit: commutator to coil ends (on the radius) 1.5 mm (0.059 in). See the fit drawing"
+  "detail": "✓Fit (your locked design): Fits. Close to a limit: bearing bore to its shoulder limit (on the diameter) 1.8 mm (0.071 in); commutator to coil ends (on the radius) 1.5 mm (0.059 in). See the fit drawing"
+ },
+ {
+  "name": "25 hp: the fit line measures the bearing shoulder (1.8 mm to its limit) and lists it as close, never \"at least 2 mm\" (DSM-027)",
+  "ok": true,
+  "detail": "✓Fit (your locked design): Fits. Close to a limit: bearing bore to its shoulder limit (on the diameter) 1.8 mm (0.071 in); commutator to coil ends (on the radius) 1.5 mm (0.059 in). See the fit drawing"
+ },
+ {
+  "name": "fit fold names the way each margin is measured: radius, diameter, axis (PPR-DSM-039)",
+  "ok": true,
+  "detail": "(provisional, not judged): none of the listed frames.Close means less than 2 mm (0.079 in) to the limit (a placeholder). Each margin says which way it is measured: on the radius, on the diameter or along the axis. The commutator’s bar depth is the size of one part, not a gap between parts: its own check (decision 10) wants at least 10 mm (0.394 in) × k, a course choice whose value awaits a ruling."
+ },
+ {
+  "name": "no internal ruling ID (J10..J15) anywhere on the page (VIS-DSM-045)",
+  "ok": true,
+  "detail": "DC Shunt Motor Design Simulation\nECE 30"
  },
  {
   "name": "machine view has a colour key naming the copper windings and the air gap",

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="version" content="v0.1.3">
-<title>Designing a DC Shunt Motor — a reader for ECE 3033 (v0.1.3)</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="version" content="v0.1.4">
+<title>Designing a DC Shunt Motor — a reader for ECE 3033 (v0.1.4)</title>
 <style>
   @page { size: Letter; margin: 0.65in 0.7in 0.7in; }
   body { font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; font-size: 10.5pt; line-height: 1.38; }
@@ -14,7 +14,7 @@
   table { border-collapse: collapse; margin: 5pt 0 9pt; font-size: 9.6pt; width: 100%; break-inside: avoid; }
   th, td { border: 1px solid #999; padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
   th { background: #e8ecf0; }
-  td.n { text-align: right; white-space: nowrap; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
   .sv { color: #7a4a00; font-style: italic; }
   .src { font-size: 9pt; color: #333; margin-top: -2pt; }
   .box { background: #f2f2f2; border-left: 3px solid #666; padding: 5pt 9pt; margin: 8pt 0; break-inside: avoid; }
@@ -31,7 +31,7 @@
 </style></head><body>
 
 <h1>Designing a DC Shunt Motor</h1>
-<p class="sub">A reader for ECE 3033 Electric Power · University of Tulsa · v0.1.3, draft of 21 December 2026, written by Claude Code for the course team<br>
+<p class="sub">A reader for ECE 3033 Electric Power · University of Tulsa · v0.1.4, draft of 22 December 2026, written by Claude Code for the course team<br>
 Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were drawn by that tool from the 5 hp, 240 V, 1,750 rpm reference motor. They are first-order, schematic pictures and are not to scale unless the caption says they are.</p>
 
 <div class="box"><b>How to read the numbers.</b> A value marked <span class="sv">starting value</span> comes from general design practice, not from a source the course team has checked. Use it as a sensible place to begin, not as a law. Every other limit names its source, and the full references are at the end. The equations are in SI units: metres, teslas, webers and ampere-turns. Speed <i>n</i> is in rpm.</div>
@@ -65,7 +65,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>13</td><td>Shaft, bearings and fan</td><td>Stiffness and cooling against friction and windage</td><td>Deflection, critical speed, loss</td></tr>
 <tr><td>14</td><td>Housing and fasteners</td><td>Mounting, guarding, access</td><td>Fit and frame size</td></tr>
 </table>
-<p>The tool has three kinds of limit. A <b>physical</b> limit, such as a winding that does not close or parts that overlap, stops the design. A <b>performance</b> limit, such as saturated teeth, a hot winding or sparking, lets the motor run and shows the result in the tests. A <b>usual-practice</b> limit, such as a pole-arc ratio or slot proportion from the books, is called unusual and explained, and you may go on.</p>
+<p>The tool has three kinds of limit. A <b>physical</b> limit, such as a winding that does not close or parts that overlap, stops the design. A <b>performance</b> limit, such as saturated teeth, a hot winding or sparking, lets the motor run and shows the result in the tests. A <b>usual-practice</b> limit, such as a pole-arc ratio or slot proportion from the books, is called unusual and explained, and you may go on; each such amber check takes 2 points off the trial score (the course’s choice, value awaiting a ruling).</p>
 
 <h2>3. Sizing the rotor</h2>
 <h3>The output equation</h3>
@@ -244,7 +244,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>Amber checks</td><td class="n"></td><td colspan="2">2 points off for each amber check</td><td class="n">−6.0</td></tr>
 <tr><th>Total</th><th class="n"></th><th></th><th></th><th class="n">74.6</th></tr>
 </table>
-<p>The weights and ends are proposals by the course team, set so that the reference motor earned a B− (80.6) and left room to improve. Then each amber check was made to cost 2 points, so that a design with an amber check never scores as well as the same design with it green. The 2 points are the course’s choice, and the value awaits a ruling. The reference motor has three amber checks (bar pitch 3.2 mm, field current density 3.61 A/mm² and slot depth to width 3.70), so its total is 74.6. The material prices behind the cost score are placeholders, not market data.</p>
+<p>The weights and ends are proposals by the course team, set so that the reference motor earned a B− (80.6) and left room to improve. Then each amber check was made to cost 2 points off the total. The 2 points are the course’s choice, and the value awaits a ruling. A change that adds an amber check can still raise the total if it earns more than 2 points elsewhere, so an amber check is a cost to weigh, not a bar. The reference motor has three amber checks (bar pitch 3.2 mm, field current density 3.61 A/mm² and slot depth to width 3.70), so its total is 74.6. The material prices behind the cost score are placeholders, not market data.</p>
 
 <h2>13. The reference motor, worked</h2>
 <table>
@@ -281,7 +281,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td class="n">125</td><td class="n">21.2</td><td class="n">1,764</td><td class="n">25.2</td><td class="n">89.2</td></tr>
 <tr><td class="n">150</td><td class="n">25.7</td><td class="n">1,774</td><td class="n">30.1</td><td class="n">88.6</td></tr>
 </table>
-<p>The reference motor is deliberately not the best design. It is larger and heavier than it needs to be, and its bar pitch triggers a warning. That leaves room for you to improve it.</p>
+<p>The reference motor is deliberately not the best design. It is larger and heavier than it needs to be, and three of its values are amber: bar pitch, field current density and slot depth to width. That leaves room for you to improve it.</p>
 <figure><img alt="The running reference motor" src="fig/m_Running.png" style="width:325pt"><figcaption><b>Figure 10.</b> The running reference motor: field polarity, flux paths (green), the current in each armature conductor (dot out of the page, cross into it) and the brush axes (dashed). The picture is schematic.</figcaption></figure>
 
 <h2>14. Change one thing</h2>
@@ -300,7 +300,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>Turns per coil 3 → 2</td><td class="n">2,639</td><td class="n">88.5</td><td class="n">1.80</td><td>Fewer conductors, much higher speed</td></tr>
 <tr><td>Turns per coil 3 → 4, AWG 15</td><td class="n">1,306</td><td class="n">87.7</td><td class="n">1.75</td><td>More conductors, lower speed, hotter armature (48 °C)</td></tr>
 </table>
-<div class="box"><b>Different designs can win.</b> In a search of about 14,000 trial designs at 5 hp, the course team found quite different motors that beat the reference: a six-pole machine with a thin frame, a slim four-pole machine, and a short "pancake" four-pole machine. Each scored near 88 to 90 before amber checks cost points. These results come from the model, not from proven motors. An unusual shape can score well because the model's assumptions are stretched, so check any standout design with a field solver such as FEMM before you call it an advance.</div>
+<div class="box"><b>Different designs can win.</b> In a search of about 14,000 trial designs at 5 hp, the course team found quite different motors that beat the reference: a six-pole machine with a thin frame, a slim four-pole machine, and a short "pancake" four-pole machine. Each scored near 88 to 90 under the earlier score, before amber checks cost points; the search has not been repeated under the current score, so whether they still beat the reference’s 74.6 is not known. These results come from the model, not from proven motors. An unusual shape can score well because the model's assumptions are stretched, so check any standout design with a field solver such as FEMM before you call it an advance.</div>
 
 <h2>15. Design limits in one table</h2>
 <table>

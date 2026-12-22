@@ -238,8 +238,8 @@ function designChecks(d, op, solveError) {
     G(d.D_comm * M_TO_MM, 'mm', DP.mm, [d.D_comm_bore * M_TO_MM, null], [d.D_comm_bore * M_TO_MM, null]));
   const wall = commWall(d), wallMin = commWallMin(d);                    // m, radial bar depth and its course minimum (J14)
   const wallDp = dpApart(wall * M_TO_MM, wallMin * M_TO_MM, DP.mm), wallShown = roundApart(wall * M_TO_MM, wallMin * M_TO_MM, wallDp);
-  if (wall > COMM_FIT_TOL_M) add('commWall', 'Commutator bar depth above the hub bore ((D_{comm} − D_{comm,bore})/2)', DEC.BRUSHES, 'practice', !commWallShallow(d),
-    mmIn(wallShown / M_TO_MM, wallDp), '≥ ' + mmIn(wallMin) + ' (room to clamp the bars and to wear; course choice awaiting a value, J14)', 'course choice, ruling 21 Dec 2026 (J14: amber for now)',
+  if (wall > COMM_FIT_TOL_M) add('commWall', 'Commutator bar depth above the hub bore, (D_{comm} − D_{comm,bore})/2', DEC.BRUSHES, 'practice', !commWallShallow(d),
+    mmIn(wallShown / M_TO_MM, wallDp), '≥ ' + mmIn(wallMin) + ': room to clamp the bars and to wear; a course choice awaiting a value', 'course choice, ruling 21 Dec 2026: amber for now',
     G(wallShown, 'mm', wallDp, [wallMin * M_TO_MM, null], [0, null]));            // red below zero is the commBore check
   add('coreDepth', 'Core depth h_c is positive', DEC.SLOTS, 'physical', gm.h_c > 0, mmIn(gm.h_c), 'greater than zero', 'Brief, fit check (gate)', G(gm.h_c * M_TO_MM, 'mm', DP.mm, [0, null], [0, null]));
   const refused = !op && [NO_TOOTH_MESSAGE, NO_CORE_MESSAGE, NO_MASS_MESSAGE].some(m => String(solveError || '').includes(m));  // the solve refused the geometry
@@ -292,7 +292,7 @@ function designChecks(d, op, solveError) {
   }
   add('tipReversed', 'Armature reaction within the model: X below F_{gt}', DEC.POLES_GAP, 'practice', !m.tipReversed,
     'X ' + fx(m.X, 0) + ' A-t, F_{gt} ' + fx(m.F_gt, 0) + ' A-t' + (m.tipReversed ? ': the flux at one pole tip reverses, outside the linear armature-reaction model; treat speed and flux as rough' : ''),
-    'X < F_{gt}', 'Brief, armature reaction (model validity)');
+    'X < F_{gt}', 'model validity: Brief, armature reaction');   // a model-validity flag, not a usual range (PPR-DSM-038)
   add('airGap', 'Air gap g', DEC.POLES_GAP, 'practice', d.g >= LIMITS.airGap[0] && d.g <= LIMITS.airGap[1], mmIn(d.g), mmInRange(LIMITS.airGap, 1), 'starting value', G(d.g * M_TO_MM, 'mm', DP.mm, LIMITS.airGap.map(x => x * M_TO_MM)));
   return { checks: out, fit, w, gm, fc, extra: { Bav, ac, armAT, ratio, Jf, barPitch: bp, voltsPerBar: vpb, fill, f } };
 }

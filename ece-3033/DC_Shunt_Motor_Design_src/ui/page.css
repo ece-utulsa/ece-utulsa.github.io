@@ -93,8 +93,9 @@ button[aria-pressed="true"]::before{content:"✓ "}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
 th{background:#eef2f6}
-td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.fail td{background:var(--failbg)}tr.warn td{background:var(--warnbg)}
+tr.sum td,tr.sum th{border-top:2px solid var(--ink);font-weight:600}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 /* data page */
 .datapage{max-width:1100px;margin:12px auto}

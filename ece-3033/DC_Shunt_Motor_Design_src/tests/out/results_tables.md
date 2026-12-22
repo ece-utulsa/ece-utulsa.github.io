@@ -160,13 +160,15 @@
 | Winding choice: double-layer duplex lap, S 38, T_c 12, AWG 20 | Speed | 1783 rpm | 1782.5 rpm | -0.03 | PASS |  | Wire area from the AWG formula (Doug, 16 Dec 2026) |
 | Winding choice: double-layer duplex lap, S 38, T_c 12, AWG 20 | e_r | 0.5 V | 0.5279 V | +5.58 | PASS | Over 1 %, but rounds to the printed 0.5 |  |
 | Winding choice: double-layer simplex wave, S 38 | Rejected: does not close | rejected | rejected | — | PASS |  |  |
-| Stage 1, rotor clearance (provisional) | Deflection | 0.008 mm | 0.0069 mm | -13.22 | FAIL | Does not round to the printed 0.008 | Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference |
+| Stage 1, rotor clearance (provisional) | Deflection | 0.008 mm | 0.0069 mm | -13.22 | PASS | Does not round to the printed 0.008; not counted: the brief does not state the load W behind its 0.008 mm, so the printed value cannot be reproduced; the tool keeps the rotor weight (ruling 16 Dec 2026) | Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference |
 
 ### E. Test program and score, reference motor (acceptance, Phase 3)
 
 | Case | Quantity | Reference | Computed | Error % | Result | Rounding rule | Note |
 |---|---|---|---|---|---|---|---|
-| Trial score | Total | 80.6 points | 80.557 points | -0.05 | PASS |  |  |
+| Trial score | Points earned (before the amber deduction) | 80.6 points | 80.557 points | -0.05 | PASS |  |  |
+| Trial score | Amber deduction: 3 amber checks × 2 points | 6.0 points | 6.000 points | +0.00 | PASS |  | Each amber check costs 2 points (Doug, 21 Dec 2026: "amber should not score as well as green"; value a course choice) |
+| Trial score | Total | 74.6 points | 74.557 points | -0.06 | PASS |  | Brief 80.6 less the amber deduction |
 | Trial score | Efficiency at rated load | 21.5 points | 21.482 points | -0.08 | PASS |  |  |
 | Trial score | Speed at rated load | 15.0 points | 15.000 points | +0.00 | PASS |  |  |
 | Trial score | Temperature rise / class limit | 15.0 points | 15.000 points | +0.00 | PASS |  |  |
@@ -183,7 +185,7 @@
 | Stage 3, heat run | Field-coil time constant | 11 min | 11.368 min | +3.35 | PASS | Over 1 %, but rounds to the printed 11 | Brief: about 11 min |
 | Stage 3, speed stability | Speed rises above full load | rises | rises | — | PASS |  |  |
 
-### F. Score gates (developer, v0.4.2)
+### F. Score gates (developer)
 
 | Case | Quantity | Reference | Computed | Error % | Result | Rounding rule | Note |
 |---|---|---|---|---|---|---|---|
@@ -198,3 +200,39 @@
 | Reference | Frame size (provisional) | 254T | 254T | — | PASS |  |  |
 | Reference | Critical speed above 1.3 × overspeed speed | true | true | — | PASS |  |  |
 | Reference | e_r at 1.0 V or below is not a warning (light sparking) | ok | ok | — | PASS |  |  |
+
+### G. Geometry refusals and fit checks (developer)
+
+| Case | Quantity | Reference | Computed | Error % | Result | Rounding rule | Note |
+|---|---|---|---|---|---|---|---|
+| DSM-017: D 130, L 110, lap simplex, S 48, w_s 8, T_c 5, AWG 16 | Solve refused (no tooth) | true | true | — | PASS |  |  |
+| DSM-017 | Tooth-root check | fail | fail | — | PASS |  |  |
+| DSM-017 | No score | null | null | — | PASS |  |  |
+| PPR-017: D 130, S 45, w_s 4.9, d_s 30, T_c 4, AWG 15 | Tooth at the slot bottom below 2 mm | true | true | — | PASS |  |  |
+| PPR-017 | Tooth-root check | fail | fail | — | PASS |  |  |
+| PPR-017 | No score | null | null | — | PASS |  |  |
+| PPR-018: D 130, d_s 20, D_comm 100 (slot bottom 90 mm) | Commutator-under-coils check | fail | fail | — | PASS |  |  |
+| PPR-018 | No score | null | null | — | PASS |  |  |
+| Reference | Commutator-under-coils check (120 mm = 120 mm) | ok | ok | — | PASS |  |  |
+| Reference | Tooth-root check | ok | ok | — | PASS |  |  |
+| DSM-021: 15 hp, D_comm 95 mm (hub bore 104.1 mm) | Solve refused (no material in the commutator) | true | true | — | PASS |  |  |
+| DSM-021 | Commutator-bore check | fail | fail | — | PASS |  |  |
+| DSM-021 | No score | null | null | — | PASS |  |  |
+| Reference | Commutator-bore check (120 mm > 75 mm) | ok | ok | — | PASS |  |  |
+| DSM-022 | Parts-fit gate holds commUnderCoils and commBore | true | true | — | PASS |  |  |
+| DSM-023: D 130, S 45, d_s 30, w_s 4.9 | Red root value reads apart from the 2.0 mm limit | true | true | — | PASS |  |  |
+| DSM-023: D 130, S 22, d_s 30, w_s 8 | Red root value reads apart from the 2.0 mm limit | true | true | — | PASS |  |  |
+| DSM-025: D 130, S 29, d_s 23, w_s 7.1 (root 1.99979 mm) | Red root reads 1.999 mm, not 2.000 | true | true | — | PASS |  |  |
+| J14: 15 hp, D_comm 105 mm (wall 0.44 mm) | Commutator bar-depth check | warn | warn | — | PASS |  |  |
+| Reference | Commutator bar-depth check (22.5 mm ≥ 10 mm) | ok | ok | — | PASS |  |  |
+| J14: 3 hp starting design | Commutator bar-depth check | ok | ok | — | PASS |  |  |
+| J14: 5 hp starting design | Commutator bar-depth check | ok | ok | — | PASS |  |  |
+| J14: 7.5 hp starting design | Commutator bar-depth check | ok | ok | — | PASS |  |  |
+| J14: 10 hp starting design | Commutator bar-depth check | ok | ok | — | PASS |  |  |
+| J14: 15 hp starting design | Commutator bar-depth check | ok | ok | — | PASS |  |  |
+| J14: 20 hp starting design | Commutator bar-depth check | ok | ok | — | PASS |  |  |
+| J14: 25 hp starting design | Commutator bar-depth check | ok | ok | — | PASS |  |  |
+| Amber rule: 15 hp, D_comm 105 (amber wall) against the 15 hp start | Thin-wall total below the start’s | true | true | — | PASS |  |  |
+| Amber rule: 15 hp, D_comm 105 | Deduction is 2 points per amber check | true | true | — | PASS |  |  |
+| PPR-DSM-031: 7.5 hp starting design | Rated-output label | Motor reaches rated output (7.5 hp) | Motor reaches rated output (7.5 hp) | — | PASS |  |  |
+| PPR-DSM-031: 15 hp, D_comm 95 mm (refused) | Rated-output check owned by decision | 10 | 10 | — | PASS |  |  |
