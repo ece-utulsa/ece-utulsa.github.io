@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IhvWZ3ENSaiHRHKWH7tMoWxKEbl8vqAVXy5vicGrED4='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sJC36wCSQyz+ji58MmZUOK/qU30D09/+iC8lxho1jK8='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -375,27 +375,6 @@ const TOOLS = [
     blurb:"From Ohm’s 1827 law and Kirchhoff’s laws to Kelvin’s mho (℧): why parallel branches share one voltage (KVL round each loop, drawn on the figure) and why their currents add to the source (KCL at node a); current division as a ratio of admittances, i_k = (Y_k/Y_eq)i_s, so 2, 3 and 6 Ω fed by 12 A take 6, 4 and 2 A, in the ratio of their conductances; the admittance divider with phasors, where 4 Ω and j4 Ω fed by 10 A carry 7.07∠45° A and 7.07∠−45° A (the inductor current lagging V by 90°), currents that add tip to tail to 10 A while their magnitudes give 14.1, and one branch of an RLC can carry more than the source; designing a meter shunt that extends a 50 Ω, 1 mA meter to 1 A with 0.0501 Ω; a worked RC example in which the capacitor current leads V by 90°; and the two-element form i₁ = R₂i_s/(R₁ + R₂). Narrated stages with the voice on, a live three-branch current divider lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.0.",
     tags:["current division","current divider","parallel","admittance","meter shunt"] },
 
-  /* --- fundamental laws ------------------------------------------- */
-  { file:"KCL - Current Law Fall2026.html",
-    title:"KCL — Current Law", kind:"animation", group:"Fundamental Laws",
-    blurb:"Current in equals current out, and why the node sum has to vanish.",
-    tags:["KCL","nodes"] },
-
-  { file:"KVL - Voltage Law Fall2026.html",
-    title:"KVL — Voltage Law", kind:"animation", group:"Fundamental Laws",
-    blurb:"Voltage rises and drops around a closed loop.",
-    tags:["KVL","loops"] },
-
-  { file:"Series-Parallel Equivalents Fall2026.html",
-    title:"Series-Parallel Equivalents", kind:"animation", group:"Fundamental Laws",
-    blurb:"Collapsing a network down to one equivalent element, step by step.",
-    tags:["Req","reduction"] },
-
-  { file:"Voltage Divider Simulation.html",
-    title:"Voltage Divider Simulation", kind:"tool", group:"Fundamental Laws",
-    blurb:"Fixed or potentiometer divider with an optional load — live KVL drops and branch currents on the schematic, loading against the Thévenin resistance, and I²R heating. v1.1.0.",
-    tags:["divider","loading","Thévenin","KVL","KCL"], download:true },
-
   /* --- analysis methods -------------------------------------------- */
   { file:"Nodal Analysis - Part 1.html",
     title:"Nodal Analysis — Part 1", kind:"animation", group:"Analysis Methods",
@@ -442,17 +421,6 @@ const TOOLS = [
     title:"Op-Amp Circuit Lab", kind:"tool", group:"Operational Amplifiers",
     blurb:"Nine op-amp circuits with live schematics: wires coloured by node voltage, moving current arrows, the virtual ground, a scope and an ideal or real (741, TL071…) op-amp. v3.1.1.",
     tags:["op-amp","virtual ground","inverting","integrator","Schmitt"], download:true },
-
-  /* --- AC steady state --------------------------------------------- */
-  { file:"Impedance vs Resistance Fall2026.html",
-    title:"Impedance vs Resistance", kind:"animation", group:"AC Steady State",
-    blurb:"What changes once the source is sinusoidal and phase enters the picture.",
-    tags:["Z","R"] },
-
-  { file:"Phasors and Impedance Fall2026.html",
-    title:"Phasors and Impedance", kind:"animation", group:"AC Steady State",
-    blurb:"Rotating phasors and the complex impedance of R, L, and C.",
-    tags:["phasors","jω"] },
 
   /* --- transients --------------------------------------------------- */
   { file:"RC-RL Time Constant and Corner Frequency Fall2026.html",
@@ -685,10 +653,8 @@ const GROUP_ORDER = [
   "Circuit Analysis Lectures — Week 1",
   "Circuit Analysis Lectures — Week 2",
   "Circuit Analysis Lectures — Week 3",
-  "Fundamental Laws",
   "Analysis Methods",
   "Operational Amplifiers",
-  "AC Steady State",
   "Transients",
   "Complex Power",
   "Laplace & the s-Domain",
