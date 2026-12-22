@@ -1,4 +1,4 @@
-/* C7 RESISTORS, CAPACITORS AND INDUCTORS v2.0.2 (C7_Elements/lecture.js)
+/* C7 RESISTORS, CAPACITORS AND INDUCTORS v2.0.3 (C7_Elements/lecture.js)
    The page "Resistors, Capacitors and Inductors: slide mockups" (88,337 bytes, SHA-256 9e9a73b3…7fa83aa, version 1797945085-9a56, approved final; Week 2 briefing
    of 22 Dec 2026): the opening, four teaching slides, a worked example, the summary with a checked exit ticket, the
    element explorer lab and four experiments with a worksheet. The page markup is C7_Elements/body.html; this script
