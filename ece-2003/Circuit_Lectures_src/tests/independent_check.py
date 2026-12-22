@@ -385,12 +385,12 @@ def c7():
     check('C7', 'Exit 1: |Z_L| (Ω)', 2 * math.pi * 2000 * 0.005, written_answer(t, '5 mH inductor'))
 
 
-def c7_impedance():
-    """C7 Impedance and Admittance v2.0.0 (Week 2, C7_Impedance/): the lecture circuit's Z3, Y3, the G ≠ 1/R trap, the
+def c6_impedance():
+    """C6 Impedance and Admittance v2.0.1 (Week 2, C6_Impedance/): the lecture circuit's Z3, Y3, the G ≠ 1/R trap, the
     series and parallel reduction to Z_in, I1 and V_s, the DC check, slide 4's coil and capacitor currents, the worked
     example, the exit ticket and the experiments, by hand with Python complex numbers. Each value written in the lecture's
     SHOWN constant is compared at the decimals the page prints (half a unit of its last digit)."""
-    lec = 'C7_Impedance'
+    lec = 'C6_Impedance'
     t, b = src(lec), body(lec)
     node = lambda name, pat: json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(pat, t, re.S).group(1) + '))']))
     S = node('SHOWN', r'const SHOWN = (\{.*?\n\});')
@@ -690,9 +690,73 @@ def c5_phasors():
         check(LEC, 'page text holds ' + s, 1 if s in b else 0, 1)
 
 
+def c7_elements():
+    """C7 Resistors, Capacitors and Inductors v2.0.0 (Week 2, C7_Elements/): slide 1's resistor, slide 2's capacitor ramp,
+    slide 3's inductor ramp, the worked example (R4 as a 3 mH coil, then a 333.3 µF capacitor), the exit ticket and the
+    experiments, by hand (Python complex numbers), never by the lecture's JavaScript. Each value written in the lecture's
+    SHOWN constant is compared at the decimals the page prints; the exit answers with the page's data-ans; and each
+    hand value, printed the page's way, must appear in the page's text."""
+    lec = 'C7_Elements'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(what, text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + what, 1.0, 1.0 if text in b else 0.0, text in b))
+    # slide 1: R = 3 Ω (R2 of the lecture circuit) carrying 2 A
+    r, i = 3.0, 2.0
+    at('slide 1 v = Ri (V)', r * i, S['s1']['V'], 9); at('slide 1 G = 1/R (S)', 1 / r, S['s1']['G'], 3)
+    at('slide 1 p = i²R (W)', i * i * r, S['s1']['P'], 9)
+    at('slide 1 AC: average of 12 cos² (W)', sum(12 * math.cos(2 * math.pi * k / 1000) ** 2 for k in range(1000)) / 1000, S['s1']['pMean'], 9)
+    onpage('6 V', 'so 6 V'); onpage('0.333 S', '0.333 S'); onpage('12 W', '12 W')
+    # slide 2: 1 µF, 0 → 10 V in 1 ms
+    c, v, tr = 1e-6, 10.0, 1e-3
+    at('slide 2 q = Cv (µC)', c * v * 1e6, S['s2']['q_uC'], 9); at('slide 2 i = C dv/dt (mA)', c * v / tr * 1e3, S['s2']['i_mA'], 9)
+    at('slide 2 w = ½Cv² (µJ)', 0.5 * c * v * v * 1e6, S['s2']['w_uJ'], 9)
+    onpage('10 µC', '10 µC'); onpage('i = 10 mA', '<i>i</i> = 10 mA'); onpage('50 µJ', '50 µJ')
+    # slide 3: 10 mH, 0 → 2 A in 1 ms
+    l, i = 10e-3, 2.0
+    at('slide 3 ψ = Li (mWb-turns)', l * i * 1e3, S['s3']['psi_mWb'], 9); at('slide 3 v = L di/dt (V)', l * i / tr, S['s3']['v'], 9)
+    at('slide 3 w = ½Li² (mJ)', 0.5 * l * i * i * 1e3, S['s3']['w_mJ'], 9)
+    onpage('20 mWb-turns', '20 mWb-'); onpage('v = 20 V', '<i>v</i> = 20 V'); onpage('20 mJ', '20 mJ')
+    # worked example: R3 = 4 Ω in series with 3 mH at 1000 rad/s, node A at 15∠0° V; R2 = 3 Ω
+    W, va, r2, r3, lw = S['worked']['W'], 15.0, 3.0, 4.0, 3e-3
+    x = 1000.0 * lw
+    at('worked X_L = ωL (Ω)', x, S['worked']['X'], 9)
+    z3 = r3 + 1j * x; i3 = va / z3; vr = r3 * i3; vl = 1j * x * i3
+    for nm, z, k in (('Z3', z3, 'z3'), ('I3', i3, 'i3'), ('V_R3', vr, 'vr3'), ('V_L', vl, 'vl')):
+        at('worked |%s|' % nm, abs(z), S['worked'][k]['mag'], 9); at('worked ∠%s (°)' % nm, deg(z), S['worked'][k]['deg'], 2)
+    at('worked I2 = 15/3 (A)', va / r2, S['worked']['i2']['mag'], 9)
+    at('worked V_R3 real', vr.real, S['worked']['vr3']['re'], 9); at('worked V_R3 imaginary', vr.imag, S['worked']['vr3']['im'], 9)
+    at('worked V_L real', vl.real, S['worked']['vl']['re'], 9); at('worked V_L imaginary', vl.imag, S['worked']['vl']['im'], 9)
+    at('worked KVL |V_R3 + V_L − V_A|', abs(vr + vl - va), 0.0, 9); at('worked peaks 12 + 9', abs(vr) + abs(vl), S['worked']['peaks'], 9)
+    cw = 1 / (1000.0 * 3.0)                                           # F: the capacitor with X_C = 3 Ω at 1000 rad/s
+    at('worked C for X_C = 3 Ω (µF, shown to 0 dp)', cw * 1e6, S['worked']['C_uF'], 0)
+    i3c = va / (r3 - 1j / (1000.0 * cw))
+    at('worked |I3| with C', abs(i3c), S['worked']['i3c']['mag'], 9); at('worked ∠I3 with C (°)', deg(i3c), S['worked']['i3c']['deg'], 2)
+    for txt in ('5∠36.87° Ω', '3∠−36.87° A', '5∠0° A', '12∠−36.87° V', '9∠53.13° V', '(9.6 − j7.2) + (5.4 + j7.2)', '3∠+36.87° A', '333 µF'):
+        onpage(txt, txt)
+    # exit ticket
+    hand = (2e-6 * 1000 * 1e3, 0.5 * 5e-3 * 4 ** 2 * 1e3, 500 * 10e-3, 1 / (1000 * 100e-6))
+    for k, (anchor, h) in enumerate(zip(('A 2 µF capacitor', 'a 5 mH inductor', 'of 10 mH at', 'of 100 µF at'), hand)):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+    # experiments: 10∠0° V across one element
+    at('exp 1 |I| for 3 mH at 1000 rad/s (A)', 10 / (1000 * 3e-3), S['exp']['e1'][0], 2)
+    at('exp 1 |I| at 2000 rad/s (A)', 10 / (2000 * 3e-3), S['exp']['e1'][1], 2)
+    at('exp 2 |I| for 500 µF at 5000 rad/s (A)', 10 * 5000 * 500e-6, S['exp']['e2'][0], 9)
+    at('exp 2 |I| at 100 rad/s (A)', 10 * 100 * 500e-6, S['exp']['e2'][1], 9)
+    at('exp 3 average p for 10 Ω, 10 V peak (W)', 10 ** 2 / (2 * 10), S['exp']['e3'], 9)
+    at('exp 4 C with X_C = X_L = 4 Ω (µF)', 1 / (1000 * 4.0) * 1e6, S['exp']['e4']['C_uF'], 9)
+    at('exp 4 X (Ω)', 1000 * 4e-3, S['exp']['e4']['X'], 9); at('exp 4 |I| (A)', 10 / (1000 * 4e-3), S['exp']['e4']['I'], 9)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c7_impedance):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

@@ -1,0 +1,519 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<main>
+<header>
+<div><h1>Resistors, Capacitors and Inductors</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 2 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+<div class="side model" id="model">
+<h3>Model and assumptions</h3><p>Ideal, linear, lumped elements: R, L and C are constants. Passive sign convention throughout (C4). Real capacitors leak through their dielectric and real inductors have winding resistance; this lecture uses the ideal models, as the notes do. Slides 4 and 5 are sinusoidal steady state at one ω. Waves and turning arrows are slowed for display.</p><p>Waves run with time to the right, so a wave that peaks further right lags. Each wave is drawn to its own display scale (not to scale against the others); turning arrows likewise. Slides 2 and 3 run their ramps slowed down: the time axis is in ms of circuit time; with Freeze dots on, or reduced motion, each graph shows its whole ramp. Slide 5's capacitor is 333.3 µF (1/(ωC) = 3 Ω at 1000 rad/s), shown as 333 µF. Lab: the current arrow is drawn at 22 px per A; longer than the circle allows, it stops at the circle, and shorter than its arrowhead it is a plain line; the note under the lab says so.</p></div>
+<nav aria-label="Slides">
+<a href="#opening" class="t0">Opening</a>
+<a href="#slide-1" class="t1">1 Resistor</a>
+<a href="#slide-2" class="t2">2 Capacitor</a>
+<a href="#slide-3" class="t3">3 Inductor</a>
+<a href="#slide-4" class="t4">4 With AC</a>
+<a href="#worked" class="t5">5 Worked example</a>
+<a href="#summary" class="t2">6 Summary</a>
+<a href="#lab" class="t6">Lab</a>
+<a href="#experiments" class="t0">Experiments</a></nav>
+<div class="side pre"><b>Before you start: predict.</b> A capacitor has sat across a steady 10 V source for an hour. How much current flows into it now? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>None.</b> At DC a capacitor is an open circuit, though it still holds its charge. Slide 2 shows why.</span></div>
+<section id="opening">
+<p class="kicker">Opening</p>
+<h2>Where R, L and C came from</h2>
+<div class="grid" data-p="op">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 300" role="img" aria-label="Timeline from the Leyden jar to Henry" id="opsvg">
+<line x1="40" y1="240" x2="640" y2="240" class="wire"/>
+<g class="st" data-s="1">
+<circle cx="80" cy="240" r="10" class="f-blue"/>
+<text x="80" y="272" text-anchor="middle" class="tl">1745</text>
+<text x="80" y="294" text-anchor="middle" class="ts">Leyden jar</text></g>
+<g class="st" data-s="2">
+<circle cx="260" cy="240" r="10" class="f-in"/>
+<text x="260" y="272" text-anchor="middle" class="tl">1827</text>
+<text x="260" y="294" text-anchor="middle" class="ts">Ohm</text></g>
+<g class="st" data-s="3">
+<circle cx="440" cy="240" r="10" class="f-pur"/>
+<text x="440" y="272" text-anchor="middle" class="tl">1831</text>
+<text x="440" y="294" text-anchor="middle" class="ts">Faraday</text></g>
+<g class="st" data-s="4">
+<circle cx="590" cy="240" r="10" class="f-out"/>
+<text x="590" y="272" text-anchor="middle" class="tl">1832</text>
+<text x="590" y="294" text-anchor="middle" class="ts">Henry</text></g>
+<g class="st" data-s="1">
+<g transform="translate(30,24)">
+<rect width="190" height="170" rx="10" class="sc c-blue"/>
+<text x="95" y="28" text-anchor="middle" class="tl">the Leyden jar</text>
+<rect x="65" y="62" width="60" height="86" rx="8" class="jar"/>
+<rect x="65" y="98" width="60" height="50" class="foil"/>
+<line x1="95" y1="40" x2="95" y2="100" class="wire"/>
+<circle cx="95" cy="40" r="7" class="f-blue"/>
+<text x="95" y="164" text-anchor="middle" class="ts">two foils, one jar</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(245,24)">
+<rect width="190" height="170" rx="10" class="sc c-in"/>
+<text x="95" y="28" text-anchor="middle" class="tl">Ohm's law</text>
+<polyline points="40,90 50,78 64,102 78,78 92,102 106,78 120,102 134,78 144,90 150,90" class="wire"/>
+<line x1="20" y1="90" x2="40" y2="90" class="wire"/>
+<line x1="150" y1="90" x2="170" y2="90" class="wire"/>
+<text x="95" y="142" text-anchor="middle" class="tl f-in" font-size="20">v = R i</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(460,24)">
+<rect width="190" height="170" rx="10" class="sc c-pur"/>
+<text x="95" y="28" text-anchor="middle" class="tl">induction</text>
+<polyline points="40.0,74.0 42.8,74.9 45.5,77.5 47.9,81.6 49.9,87.0 51.5,93.3 52.5,100.0 53.0,106.7 52.9,113.0 52.4,118.4 51.5,122.5 50.3,125.1 49.0,126.0 47.7,125.1 46.5,122.5 45.6,118.4 45.1,113.0 45.0,106.7 45.5,100.0 46.5,93.3 48.1,87.0 50.1,81.6 52.5,77.5 55.2,74.9 58.0,74.0 60.8,74.9 63.5,77.5 65.9,81.6 67.9,87.0 69.5,93.3 70.5,100.0 71.0,106.7 70.9,113.0 70.4,118.4 69.5,122.5 68.3,125.1 67.0,126.0 65.7,125.1 64.5,122.5 63.6,118.4 63.1,113.0 63.0,106.7 63.5,100.0 64.5,93.3 66.1,87.0 68.1,81.6 70.5,77.5 73.2,74.9 76.0,74.0 78.8,74.9 81.5,77.5 83.9,81.6 85.9,87.0 87.5,93.3 88.5,100.0 89.0,106.7 88.9,113.0 88.4,118.4 87.5,122.5 86.3,125.1 85.0,126.0 83.7,125.1 82.5,122.5 81.6,118.4 81.1,113.0 81.0,106.7 81.5,100.0 82.5,93.3 84.1,87.0 86.1,81.6 88.5,77.5 91.2,74.9 94.0,74.0 96.8,74.9 99.5,77.5 101.9,81.6 103.9,87.0 105.5,93.3 106.5,100.0 107.0,106.7 106.9,113.0 106.4,118.4 105.5,122.5 104.3,125.1 103.0,126.0 101.7,125.1 100.5,122.5 99.6,118.4 99.1,113.0 99.0,106.7 99.5,100.0 100.5,93.3 102.1,87.0 104.1,81.6 106.5,77.5 109.2,74.9 112.0,74.0 114.8,74.9 117.5,77.5 119.9,81.6 121.9,87.0 123.5,93.3 124.5,100.0 125.0,106.7 124.9,113.0 124.4,118.4 123.5,122.5 122.3,125.1 121.0,126.0 119.7,125.1 118.5,122.5 117.6,118.4 117.1,113.0 117.0,106.7 117.5,100.0 118.5,93.3 120.1,87.0 122.1,81.6 124.5,77.5 127.2,74.9 130.0,74.0 132.8,74.9 135.5,77.5 137.9,81.6 139.9,87.0 141.5,93.3 142.5,100.0 143.0,106.7 142.9,113.0 142.4,118.4 141.5,122.5 140.3,125.1 139.0,126.0 137.7,125.1 136.5,122.5 135.6,118.4 135.1,113.0 135.0,106.7 135.5,100.0 136.5,93.3 138.1,87.0 140.1,81.6 142.5,77.5 145.2,74.9 148.0,74.0" class="s-pur" stroke-width="2.4"/>
+<text x="95" y="160" text-anchor="middle" class="ts">induced voltage</text></g></g></svg></div>
+<div class="key"></div>
+<div class="ctl"></div>
+<div class="chips" id="op-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Three elements, three discoveries</h3>
+<div class="row k-blue st" data-s="1"><b>1745 to 1746, the Leyden jar</b><small>Kleist, then Musschenbroek at Leiden, store charge in a jar lined with foil inside and out: the first capacitor</small></div>
+<div class="row k-in st" data-s="2"><b>1827, Ohm</b><small>publishes <i>Die galvanische Kette</i>: current is proportional to voltage. The resistor's law</small></div>
+<div class="row k-pur st" data-s="3"><b>1831, Faraday</b><small>finds that a changing current in one coil makes a voltage in another: induction</small></div>
+<div class="row k-out st" data-s="4"><b>1832, Henry</b><small>finds that a coil does it to itself: self-inductance. The units honour all three: the ohm, the farad and the henry</small></div></div></div></section>
+<section id="slide-1">
+<p class="kicker">Slide 1</p>
+<h2>The resistor: v = Ri, and power only goes in</h2>
+<div class="grid" data-p="s1">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="The resistor: voltage, current and power" id="r1svg">
+<line class="wire" x1="40" y1="70" x2="90" y2="70"/>
+<polyline class="wire" points="90,70 100,58 116,82 132,58 148,82 164,58 180,82 196,58 212,82 228,58 240,70 250,70"/>
+<line class="wire" x1="250" y1="70" x2="300" y2="70"/>
+<circle cx="40" cy="70" r="5" class="fink"/>
+<circle cx="300" cy="70" r="5" class="fink"/>
+<text x="52" y="50" class="tl f-blue">+</text>
+<text x="282" y="50" class="tl f-blue">−</text>
+<text x="170" y="40" text-anchor="middle" class="tl f-blue">v</text>
+<line x1="44" y1="100" x2="104" y2="100" class="s-pur" stroke-width="3" marker-end="url(#mk-pur)"/>
+<text x="112" y="106" class="tl f-pur">i</text>
+<text x="170" y="112" text-anchor="middle" class="tl">R = 3 Ω</text>
+<g class="st" data-s="1" data-to="3">
+<g transform="translate(360,40)">
+<rect width="300" height="250" rx="12" class="sc c-gray"/>
+<text x="20" y="40" class="tl">DC, as R₂ in the lecture circuit</text>
+<text x="20" y="84" class="tl f-pur" font-size="20">i = 2 A</text>
+<text x="20" y="120" class="tl f-blue" font-size="20">v = R i = 6 V</text>
+<g class="st" data-s="2">
+<text x="20" y="166" class="tl f-out">G = 1/R = 0.333 S</text></g>
+<g class="st" data-s="3">
+<text x="20" y="212" class="tl f-in" font-size="20">p = i²R = 12 W</text></g></g></g>
+<g class="st" data-s="4">
+<circle cx="160" cy="235" r="78" class="ring2"/>
+<line x1="76" y1="235" x2="244" y2="235" class="axis"/>
+<line id="r1V" x1="160" y1="235" class="s-blue" stroke-width="4" marker-end="url(#mk-blue)"/>
+<line id="r1I" x1="160" y1="235" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="20" y="326" class="ts">V and I turn together: in phase</text>
+<line x1="340" y1="190" x2="666" y2="190" class="axis"/>
+<line x1="340" y1="40" x2="340" y2="320" class="axis"/>
+<text x="671" y="196" class="ts">t</text>
+<path id="r1wv" class="wv s-blue"/>
+<path id="r1wi" class="wv s-pur"/>
+<circle id="r1dv" r="5" class="f-blue"/>
+<circle id="r1di" r="5" class="f-pur"/>
+<text x="350" y="36" class="tl"><tspan class="f-blue">v = 6 cos ωt V</tspan>,  <tspan class="f-pur">i = 2 cos ωt A</tspan></text></g>
+<g class="st" data-s="5">
+<path id="r1wp" class="wv s-in" stroke-width="3.2"/>
+<line x1="340" y1="136" x2="666" y2="136" class="dashout"/>
+<text x="350" y="60" class="tl f-in">p = 6 + 6 cos 2ωt W, average 6 W</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">v</span>
+<span class="k k-pur">i</span>
+<span class="k k-in">p</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>The resistor</h3>
+<div class="row k-in st" data-s="1"><b>Ohm's law</b><small><math display="block"><mrow><mi>v</mi><mo>=</mo><mi>R</mi><mi>i</mi></mrow></math>with the passive sign convention: <i>i</i> enters at +. R₂ = 3 Ω carries 2 A, so 6 V</small></div>
+<div class="row k-out st" data-s="2"><b>Conductance</b><small><math display="block"><mrow><mi>G</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>R</mi></mrow></mfrac></mrow></math>in siemens; 1/3 Ω = 0.333 S</small></div>
+<div class="row k-in st" data-s="3"><b>Power</b><small><math display="block"><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mi>i</mi><mo>=</mo><msup><mi>i</mi><mn>2</mn></msup><mi>R</mi><mo>=</mo><mfrac><mrow><msup><mi>v</mi><mn>2</mn></msup></mrow><mrow><mi>R</mi></mrow></mfrac><mo>≥</mo><mn>0</mn></mrow></math>a resistor only absorbs. R₂ turns 12 W into heat</small></div>
+<div class="row k-blue st" data-s="4"><b>With AC</b><small><i>i</i> = 2 cos ω<i>t</i> A gives <i>v</i> = 6 cos ω<i>t</i> V: same shape, same timing. In phase</small></div>
+<div class="row k-in st" data-s="5"><b>Power with AC</b><small><math display="block"><mrow><mi>p</mi><mo>=</mo><mn>12</mn><msup><mi>cos</mi><mn>2</mn></msup><mi>ω</mi><mi>t</mi><mo>=</mo><mn>6</mn><mo>+</mo><mn>6</mn><mi>cos</mi><mn>2</mn><mi>ω</mi><mi>t</mi></mrow></math>never negative; average 6 W</small></div>
+<div class="row k-gray st" data-s="6"><b>As a phasor</b><small><math display="block"><mrow><mi>V</mi><mo>=</mo><mi>R</mi><mi>I</mi></mrow></math><math><mrow><msub><mi>Z</mi><mi>R</mi></msub><mo>=</mo><mi>R</mi><mo>∠</mo><mn>0°</mn></mrow></math>: the ratio of V to I is a real number</small></div></div></div></section>
+<section id="slide-2">
+<p class="kicker">Slide 2</p>
+<h2>The capacitor: i = C dv/dt</h2>
+<div class="grid" data-p="s2">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="The capacitor charging and discharging" id="c2svg">
+<rect x="150" y="40" width="60" height="130" class="diel"/>
+<rect x="140" y="40" width="10" height="130" class="plate"/>
+<rect x="210" y="40" width="10" height="130" class="plate"/>
+<line class="wire" x1="60" y1="105" x2="140" y2="105"/>
+<line class="wire" x1="220" y1="105" x2="300" y2="105"/>
+<circle cx="60" cy="105" r="5" class="fink"/>
+<circle cx="300" cy="105" r="5" class="fink"/>
+<text x="62" y="140" class="tl f-blue">+</text>
+<text x="290" y="140" class="tl f-blue">−</text>
+<text x="180" y="32" text-anchor="middle" class="ts">dielectric ε</text>
+<line x1="150" y1="188" x2="210" y2="188" class="dash"/>
+<text x="180" y="206" text-anchor="middle" class="ts">l</text>
+<text x="236" y="60" class="ts">area A</text>
+<g class="st" data-s="2">
+<text x="160" y="54" text-anchor="middle" class="tl f-out cq" data-k="0">+</text>
+<text x="160" y="66" text-anchor="middle" class="tl f-out cq" data-k="1">+</text>
+<text x="160" y="78" text-anchor="middle" class="tl f-out cq" data-k="2">+</text>
+<text x="160" y="90" text-anchor="middle" class="tl f-out cq" data-k="3">+</text>
+<text x="160" y="102" text-anchor="middle" class="tl f-out cq" data-k="4">+</text>
+<text x="160" y="114" text-anchor="middle" class="tl f-out cq" data-k="5">+</text>
+<text x="160" y="126" text-anchor="middle" class="tl f-out cq" data-k="6">+</text>
+<text x="160" y="138" text-anchor="middle" class="tl f-out cq" data-k="7">+</text>
+<text x="160" y="150" text-anchor="middle" class="tl f-out cq" data-k="8">+</text>
+<text x="160" y="162" text-anchor="middle" class="tl f-out cq" data-k="9">+</text>
+<text x="200" y="54" text-anchor="middle" class="tl f-blue cq" data-k="0">−</text>
+<text x="200" y="66" text-anchor="middle" class="tl f-blue cq" data-k="1">−</text>
+<text x="200" y="78" text-anchor="middle" class="tl f-blue cq" data-k="2">−</text>
+<text x="200" y="90" text-anchor="middle" class="tl f-blue cq" data-k="3">−</text>
+<text x="200" y="102" text-anchor="middle" class="tl f-blue cq" data-k="4">−</text>
+<text x="200" y="114" text-anchor="middle" class="tl f-blue cq" data-k="5">−</text>
+<text x="200" y="126" text-anchor="middle" class="tl f-blue cq" data-k="6">−</text>
+<text x="200" y="138" text-anchor="middle" class="tl f-blue cq" data-k="7">−</text>
+<text x="200" y="150" text-anchor="middle" class="tl f-blue cq" data-k="8">−</text>
+<text x="200" y="162" text-anchor="middle" class="tl f-blue cq" data-k="9">−</text>
+<line x1="168" y1="60" x2="190" y2="60" class="s-pur fl" stroke-width="2" marker-end="url(#mk-pur)"/>
+<line x1="168" y1="84" x2="190" y2="84" class="s-pur fl" stroke-width="2" marker-end="url(#mk-pur)"/>
+<line x1="168" y1="108" x2="190" y2="108" class="s-pur fl" stroke-width="2" marker-end="url(#mk-pur)"/>
+<line x1="168" y1="132" x2="190" y2="132" class="s-pur fl" stroke-width="2" marker-end="url(#mk-pur)"/>
+<line x1="168" y1="156" x2="190" y2="156" class="s-pur fl" stroke-width="2" marker-end="url(#mk-pur)"/></g>
+<line id="c2ia" y1="84" y2="84" class="s-pur" stroke-width="3" marker-end="url(#mk-pur)"/>
+<text id="c2it" x="20" y="56" class="tl f-pur"></text>
+<text id="c2Q" x="20" y="250" class="tl f-out"></text>
+<text id="c2W" x="20" y="280" class="tl f-in"></text>
+<text id="c2s" x="20" y="310" class="tl"></text>
+<g class="st" data-s="3">
+<line x1="350" y1="140" x2="660" y2="140" class="axis"/>
+<line x1="350" y1="42" x2="350" y2="144" class="axis"/>
+<text x="344" y="34" text-anchor="end" class="ts">v (V)</text>
+<line x1="445" y1="136" x2="445" y2="144" class="axis"/>
+<line x1="540" y1="136" x2="540" y2="144" class="axis"/>
+<line x1="635" y1="136" x2="635" y2="144" class="axis"/>
+<line x1="350" y1="250" x2="660" y2="250" class="axis"/>
+<line x1="350" y1="204" x2="350" y2="296" class="axis"/>
+<text x="344" y="194" text-anchor="end" class="ts">i (mA)</text>
+<line x1="445" y1="246" x2="445" y2="254" class="axis"/>
+<line x1="540" y1="246" x2="540" y2="254" class="axis"/>
+<line x1="635" y1="246" x2="635" y2="254" class="axis"/>
+<text x="344" y="54" text-anchor="end" class="ts">10</text>
+<text x="344" y="214" text-anchor="end" class="ts">10</text>
+<text x="344" y="294" text-anchor="end" class="ts">−10</text>
+<text x="445" y="324" text-anchor="middle" class="ts">1 ms</text>
+<text x="540" y="324" text-anchor="middle" class="ts">2 ms</text>
+<text x="635" y="324" text-anchor="middle" class="ts">3 ms</text>
+<path id="c2pv" class="wv s-blue" stroke-width="3.2"/>
+<path id="c2pi" class="wv s-pur" stroke-width="3.2"/>
+<path id="c2cur" class="dash" d=""/></g>
+<g class="st" data-s="6">
+<path d="M350,140 V50 H372" class="badjump"/>
+<text x="380" y="180" class="tl f-out">jump: i = ∞</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">v</span>
+<span class="k k-pur">i</span>
+<span class="k k-out">+q</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>The capacitor</h3>
+<div class="row k-gray st" data-s="1"><b>Two plates and an insulator</b><small><math display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mrow><mi>ε</mi><mi>A</mi></mrow></mrow><mrow><mi>l</mi></mrow></mfrac></mrow></math>in farads, 1 F = 1 C/V. Bigger plates, closer together, a better dielectric: more C</small></div>
+<div class="row k-out st" data-s="2"><b>Charge follows voltage</b><small><math display="block"><mrow><mi>q</mi><mo>=</mo><mi>C</mi><mi>v</mi></mrow></math>+<i>q</i> on one plate, −<i>q</i> on the other. 1 µF at 10 V holds 10 µC</small></div>
+<div class="row k-pur st" data-s="3"><b>Current is the change</b><small><math display="block"><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><mrow><mi>d</mi><mi>q</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>=</mo><mi>C</mi><mfrac><mrow><mrow><mi>d</mi><mi>v</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac></mrow></math>10 V in 1 ms on 1 µF: <i>i</i> = 10 mA</small></div>
+<div class="row k-pur st" data-s="4"><b>Steady voltage, no current</b><small>d<i>v</i>/d<i>t</i> = 0, so <i>i</i> = 0. At DC a capacitor is an <b>open circuit</b>, yet it still holds its charge</small></div>
+<div class="row k-in st" data-s="5"><b>Stored energy</b><small><math display="block"><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mi>C</mi><msup><mi>v</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><msup><mi>q</mi><mn>2</mn></msup></mrow><mrow><mrow><mn>2</mn><mi>C</mi></mrow></mrow></mfrac></mrow></math>50 µJ at 10 V, in the electric field. Discharging returns it: <i>i</i> = −10 mA</small></div>
+<div class="row k-out st" data-s="6"><b>Voltage is continuous</b><small>a jump in <i>v</i> would need infinite current. <math><mrow><mi>v</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mi>v</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>C</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>i</mi><mi>d</mi><mi>t</mi></mrow></math></small></div></div></div></section>
+<section id="slide-3">
+<p class="kicker">Slide 3</p>
+<h2>The inductor: v = L di/dt</h2>
+<div class="grid" data-p="s3">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="The inductor: current, flux and voltage" id="l3svg">
+<rect x="96" y="104" width="168" height="32" rx="6" class="core"/>
+<g class="st" data-s="2"><ellipse cx="180" cy="120" rx="100" ry="48" class="fline" data-k="0"/><ellipse cx="180" cy="120" rx="118" ry="62" class="fline" data-k="1"/><ellipse cx="180" cy="120" rx="136" ry="76" class="fline" data-k="2"/></g>
+<polyline points="100.0,88.0 103.2,89.1 106.2,92.3 108.9,97.4 111.1,104.0 112.9,111.7 114.0,120.0 114.5,128.3 114.5,136.0 113.9,142.6 112.8,147.7 111.5,150.9 110.0,152.0 108.5,150.9 107.2,147.7 106.1,142.6 105.5,136.0 105.5,128.3 106.0,120.0 107.1,111.7 108.9,104.0 111.1,97.4 113.8,92.3 116.8,89.1 120.0,88.0 123.2,89.1 126.2,92.3 128.9,97.4 131.1,104.0 132.9,111.7 134.0,120.0 134.5,128.3 134.5,136.0 133.9,142.6 132.8,147.7 131.5,150.9 130.0,152.0 128.5,150.9 127.2,147.7 126.1,142.6 125.5,136.0 125.5,128.3 126.0,120.0 127.1,111.7 128.9,104.0 131.1,97.4 133.8,92.3 136.8,89.1 140.0,88.0 143.2,89.1 146.2,92.3 148.9,97.4 151.1,104.0 152.9,111.7 154.0,120.0 154.5,128.3 154.5,136.0 153.9,142.6 152.8,147.7 151.5,150.9 150.0,152.0 148.5,150.9 147.2,147.7 146.1,142.6 145.5,136.0 145.5,128.3 146.0,120.0 147.1,111.7 148.9,104.0 151.1,97.4 153.8,92.3 156.8,89.1 160.0,88.0 163.2,89.1 166.2,92.3 168.9,97.4 171.1,104.0 172.9,111.7 174.0,120.0 174.5,128.3 174.5,136.0 173.9,142.6 172.8,147.7 171.5,150.9 170.0,152.0 168.5,150.9 167.2,147.7 166.1,142.6 165.5,136.0 165.5,128.3 166.0,120.0 167.1,111.7 168.9,104.0 171.1,97.4 173.8,92.3 176.8,89.1 180.0,88.0 183.2,89.1 186.2,92.3 188.9,97.4 191.1,104.0 192.9,111.7 194.0,120.0 194.5,128.3 194.5,136.0 193.9,142.6 192.8,147.7 191.5,150.9 190.0,152.0 188.5,150.9 187.2,147.7 186.1,142.6 185.5,136.0 185.5,128.3 186.0,120.0 187.1,111.7 188.9,104.0 191.1,97.4 193.8,92.3 196.8,89.1 200.0,88.0 203.2,89.1 206.2,92.3 208.9,97.4 211.1,104.0 212.9,111.7 214.0,120.0 214.5,128.3 214.5,136.0 213.9,142.6 212.8,147.7 211.5,150.9 210.0,152.0 208.5,150.9 207.2,147.7 206.1,142.6 205.5,136.0 205.5,128.3 206.0,120.0 207.1,111.7 208.9,104.0 211.1,97.4 213.8,92.3 216.8,89.1 220.0,88.0 223.2,89.1 226.2,92.3 228.9,97.4 231.1,104.0 232.9,111.7 234.0,120.0 234.5,128.3 234.5,136.0 233.9,142.6 232.8,147.7 231.5,150.9 230.0,152.0 228.5,150.9 227.2,147.7 226.1,142.6 225.5,136.0 225.5,128.3 226.0,120.0 227.1,111.7 228.9,104.0 231.1,97.4 233.8,92.3 236.8,89.1 240.0,88.0 243.2,89.1 246.2,92.3 248.9,97.4 251.1,104.0 252.9,111.7 254.0,120.0 254.5,128.3 254.5,136.0 253.9,142.6 252.8,147.7 251.5,150.9 250.0,152.0 248.5,150.9 247.2,147.7 246.1,142.6 245.5,136.0 245.5,128.3 246.0,120.0 247.1,111.7 248.9,104.0 251.1,97.4 253.8,92.3 256.8,89.1 260.0,88.0" class="s-out" stroke-width="3"/>
+<path class="wire" d="M100,88 V56 H40 M260,88 V56 H320"/>
+<circle cx="40" cy="56" r="5" class="fink"/>
+<circle cx="320" cy="56" r="5" class="fink"/>
+<text x="20" y="62" class="tl f-blue">+</text>
+<text x="322" y="88" text-anchor="middle" class="tl f-blue">−</text>
+<text x="180" y="222" text-anchor="middle" class="ts">N turns, core μ</text>
+<line id="l3ia" y1="32" y2="32" class="s-pur" stroke-width="3" marker-end="url(#mk-pur)"/>
+<text id="l3it" x="48" y="26" class="tl f-pur"></text>
+<text id="l3P" x="20" y="250" class="tl f-out"></text>
+<text id="l3W" x="20" y="280" class="tl f-in"></text>
+<text id="l3s" x="20" y="310" class="tl"></text>
+<g class="st" data-s="3">
+<line x1="350" y1="140" x2="660" y2="140" class="axis"/>
+<line x1="350" y1="42" x2="350" y2="144" class="axis"/>
+<text x="344" y="34" text-anchor="end" class="ts">i (A)</text>
+<line x1="445" y1="136" x2="445" y2="144" class="axis"/>
+<line x1="540" y1="136" x2="540" y2="144" class="axis"/>
+<line x1="635" y1="136" x2="635" y2="144" class="axis"/>
+<line x1="350" y1="250" x2="660" y2="250" class="axis"/>
+<line x1="350" y1="204" x2="350" y2="296" class="axis"/>
+<text x="344" y="194" text-anchor="end" class="ts">v (V)</text>
+<line x1="445" y1="246" x2="445" y2="254" class="axis"/>
+<line x1="540" y1="246" x2="540" y2="254" class="axis"/>
+<line x1="635" y1="246" x2="635" y2="254" class="axis"/>
+<text x="344" y="54" text-anchor="end" class="ts">2</text>
+<text x="344" y="214" text-anchor="end" class="ts">20</text>
+<text x="344" y="294" text-anchor="end" class="ts">−20</text>
+<text x="445" y="324" text-anchor="middle" class="ts">1 ms</text>
+<text x="540" y="324" text-anchor="middle" class="ts">2 ms</text>
+<text x="635" y="324" text-anchor="middle" class="ts">3 ms</text>
+<path id="l3pi" class="wv s-pur" stroke-width="3.2"/>
+<path id="l3pv" class="wv s-blue" stroke-width="3.2"/>
+<path id="l3cur" class="dash" d=""/></g>
+<g class="st" data-s="6">
+<path d="M350,140 V50 H372" class="badjump"/>
+<text x="380" y="180" class="tl f-out">jump: v = ∞</text></g></svg></div>
+<div class="key">
+<span class="k k-pur">i</span>
+<span class="k k-blue">v</span>
+<span class="k k-out">coil</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>The inductor</h3>
+<div class="row k-gray st" data-s="1"><b>A coil of wire</b><small><math display="block"><mrow><mi>L</mi><mo>=</mo><mfrac><mrow><mrow><mi>μ</mi><msup><mi>N</mi><mn>2</mn></msup><mi>A</mi></mrow></mrow><mrow><mi>l</mi></mrow></mfrac></mrow></math>in henrys. More turns, a bigger core, a magnetic core: more L</small></div>
+<div class="row k-out st" data-s="2"><b>Flux follows current</b><small><math display="block"><mrow><mi>ψ</mi><mo>=</mo><mi>L</mi><mi>i</mi></mrow></math>flux linkage, from Ampère's law. 10 mH at 2 A links 20 mWb-turns</small></div>
+<div class="row k-blue st" data-s="3"><b>Voltage is the change</b><small><math display="block"><mrow><mi>v</mi><mo>=</mo><mfrac><mrow><mrow><mi>d</mi><mi>ψ</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>=</mo><mi>L</mi><mfrac><mrow><mrow><mi>d</mi><mi>i</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac></mrow></math>Faraday's law. 2 A in 1 ms on 10 mH: <i>v</i> = 20 V</small></div>
+<div class="row k-blue st" data-s="4"><b>Steady current, no voltage</b><small>d<i>i</i>/d<i>t</i> = 0, so <i>v</i> = 0. At DC an inductor is a <b>short circuit</b>, yet it still holds its flux</small></div>
+<div class="row k-in st" data-s="5"><b>Stored energy</b><small><math display="block"><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mi>L</mi><msup><mi>i</mi><mn>2</mn></msup></mrow></math>20 mJ at 2 A, in the magnetic field. Ramping down returns it: <i>v</i> = −20 V</small></div>
+<div class="row k-out st" data-s="6"><b>Current is continuous</b><small>a jump in <i>i</i> would need infinite voltage: the spark when a switch opens a coil. <math><mrow><mi>i</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mi>i</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>L</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>v</mi><mi>d</mi><mi>t</mi></mrow></math></small></div></div></div></section>
+<section id="slide-4">
+<p class="kicker">Slide 4</p>
+<h2>R, L and C at one frequency</h2>
+<div class="grid" data-p="s4">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Voltage and current phasors and waves for R, L and C" id="ac4svg">
+<g class="st" data-s="1">
+<text x="115" y="22" text-anchor="middle" class="tl">Resistor</text>
+<g class="st" data-s="6">
+<text x="115" y="44" text-anchor="middle" class="tl f-in">Z = R</text></g>
+<circle cx="115" cy="112" r="50" class="ring2"/>
+<line x1="59" y1="112" x2="171" y2="112" class="axis"/>
+<line id="p0V" x1="115" y1="112" class="s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
+<line id="p0I" x1="115" y1="112" class="s-pur" stroke-width="3.5" marker-end="url(#mk-pur)"/>
+<line x1="15" y1="250" x2="215" y2="250" class="axis"/>
+<path id="p0wv" class="wv s-blue"/>
+<path id="p0wi" class="wv s-pur"/>
+<g class="st" data-s="5">
+<path id="p0wp" class="wv s-in" stroke-width="3"/></g>
+<text x="115" y="326" text-anchor="middle" class="ts">in phase</text></g>
+<g class="st" data-s="2">
+<text x="340" y="22" text-anchor="middle" class="tl">Inductor</text>
+<g class="st" data-s="6">
+<text x="340" y="44" text-anchor="middle" class="tl f-in">Z = jωL</text></g>
+<circle cx="340" cy="112" r="50" class="ring2"/>
+<line x1="284" y1="112" x2="396" y2="112" class="axis"/>
+<line id="p1V" x1="340" y1="112" class="s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
+<line id="p1I" x1="340" y1="112" class="s-pur" stroke-width="3.5" marker-end="url(#mk-pur)"/>
+<line x1="240" y1="250" x2="440" y2="250" class="axis"/>
+<path id="p1wv" class="wv s-blue"/>
+<path id="p1wi" class="wv s-pur"/>
+<g class="st" data-s="5">
+<path id="p1wp" class="wv s-in" stroke-width="3"/></g>
+<text x="340" y="326" text-anchor="middle" class="ts">I lags V by 90°</text></g>
+<g class="st" data-s="3">
+<text x="565" y="22" text-anchor="middle" class="tl">Capacitor</text>
+<g class="st" data-s="6">
+<text x="565" y="44" text-anchor="middle" class="tl f-in">Z = 1/(jωC)</text></g>
+<circle cx="565" cy="112" r="50" class="ring2"/>
+<line x1="509" y1="112" x2="621" y2="112" class="axis"/>
+<line id="p2V" x1="565" y1="112" class="s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
+<line id="p2I" x1="565" y1="112" class="s-pur" stroke-width="3.5" marker-end="url(#mk-pur)"/>
+<line x1="465" y1="250" x2="665" y2="250" class="axis"/>
+<path id="p2wv" class="wv s-blue"/>
+<path id="p2wi" class="wv s-pur"/>
+<g class="st" data-s="5">
+<path id="p2wp" class="wv s-in" stroke-width="3"/></g>
+<text x="565" y="326" text-anchor="middle" class="ts">I leads V by 90°</text></g>
+<g class="st" data-s="4">
+<text x="340" y="186" text-anchor="middle" class="tl f-out">X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5"> = ωL: grows with ω</tspan></text>
+<text x="565" y="186" text-anchor="middle" class="tl f-out">X<tspan dy="5" font-size="12">C</tspan><tspan dy="-5"> = 1/(ωC): falls with ω</tspan></text></g></svg></div>
+<div class="key">
+<span class="k k-blue">V, v</span>
+<span class="k k-pur">I, i</span>
+<span class="k k-in">p</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>At one frequency</h3>
+<div class="row k-in st" data-s="1"><b>Resistor</b><small><math><mrow><mi>V</mi><mo>=</mo><mi>R</mi><mi>I</mi></mrow></math>: in phase</small></div>
+<div class="row k-blue st" data-s="2"><b>Inductor</b><small><math><mrow><mi>L</mi><mfrac><mrow><mrow><mi>d</mi><mi>i</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>→</mo><mi>j</mi><mi>ω</mi><mi>L</mi><mi>I</mi></mrow></math>: <math><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><mi>j</mi><mi>ω</mi><mi>L</mi></mrow></math>. I lags V by 90°</small></div>
+<div class="row k-pur st" data-s="3"><b>Capacitor</b><small><math><mrow><mi>I</mi><mo>=</mo><mi>j</mi><mi>ω</mi><mi>C</mi><mi>V</mi></mrow></math>: <math><mrow><msub><mi>Z</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mi>j</mi><mi>ω</mi><mi>C</mi></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mo>−</mo><mi>j</mi></mrow><mrow><mrow><mi>ω</mi><mi>C</mi></mrow></mrow></mfrac></mrow></math>. I leads V by 90°</small></div>
+<div class="row k-out st" data-s="4"><b>Reactance depends on ω</b><small><math><mrow><msub><mi>X</mi><mi>L</mi></msub><mo>=</mo><mi>ω</mi><mi>L</mi><mo>,</mo><msub><mi>X</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mi>ω</mi><mi>C</mi></mrow></mrow></mfrac></mrow></math>. As ω → 0: L a short, C an open, as at DC</small></div>
+<div class="row k-out st" data-s="5"><b>No average power in L or C</b><small><i>p</i> swings at 2ω between + and −: energy in for a quarter cycle, back out the next. Average zero</small></div>
+<div class="row k-in st" data-s="6"><b>Impedance</b><small><math><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mi>V</mi></mrow><mrow><mi>I</mi></mrow></mfrac></mrow></math> for all three: Ohm's law for phasors. The next lecture puts them together</small></div></div></div></section>
+<section id="worked">
+<p class="kicker">Slide 5</p>
+<h2>Worked example: an inductor in the lecture circuit</h2>
+<div class="grid" data-p="s5">
+<div>
+<div class="fig">
+<svg viewBox="0 0 760 450" role="img" aria-label="The lecture circuit with an inductor in place of R4" id="wksvg">
+<path class="wire" d="M100,60 V134 M100,186 V260 M100,60 H170 M290,60 H560 M420,60 V100 M420,220 V260 M560,60 V80 M560,140 V185 M560,245 V260 M100,260 H560"/>
+<polyline class="wire" points="170,60 180,49 195,71 210,49 225,71 240,49 255,71 270,49 280,60 290,60"/>
+<polyline class="wire" points="420,100 409,110 431,125 409,140 431,155 409,170 431,185 409,200 420,210 420,220"/>
+<polyline class="wire" points="560,80 551,86 569,96 551,106 569,116 551,126 560,134 560,140"/>
+<polyline points="560.0,185.0 560.4,184.0 561.5,183.1 563.2,182.4 565.5,181.9 568.2,181.7 571.0,181.9 573.8,182.4 576.5,183.2 578.8,184.3 580.5,185.6 581.6,187.1 582.0,188.8 581.6,190.4 580.5,191.9 578.8,193.2 576.5,194.3 573.8,195.1 571.0,195.6 568.2,195.8 565.5,195.6 563.2,195.1 561.5,194.4 560.4,193.5 560.0,192.5 560.4,191.5 561.5,190.6 563.2,189.9 565.5,189.4 568.2,189.2 571.0,189.4 573.8,189.9 576.5,190.7 578.8,191.8 580.5,193.1 581.6,194.6 582.0,196.2 581.6,197.9 580.5,199.4 578.8,200.7 576.5,201.8 573.8,202.6 571.0,203.1 568.2,203.3 565.5,203.1 563.2,202.6 561.5,201.9 560.4,201.0 560.0,200.0 560.4,199.0 561.5,198.1 563.2,197.4 565.5,196.9 568.2,196.7 571.0,196.9 573.8,197.4 576.5,198.2 578.8,199.3 580.5,200.6 581.6,202.1 582.0,203.8 581.6,205.4 580.5,206.9 578.8,208.2 576.5,209.3 573.8,210.1 571.0,210.6 568.2,210.8 565.5,210.6 563.2,210.1 561.5,209.4 560.4,208.5 560.0,207.5 560.4,206.5 561.5,205.6 563.2,204.9 565.5,204.4 568.2,204.2 571.0,204.4 573.8,204.9 576.5,205.7 578.8,206.8 580.5,208.1 581.6,209.6 582.0,211.2 581.6,212.9 580.5,214.4 578.8,215.7 576.5,216.8 573.8,217.6 571.0,218.1 568.2,218.3 565.5,218.1 563.2,217.6 561.5,216.9 560.4,216.0 560.0,215.0 560.4,214.0 561.5,213.1 563.2,212.4 565.5,211.9 568.2,211.7 571.0,211.9 573.8,212.4 576.5,213.2 578.8,214.3 580.5,215.6 581.6,217.1 582.0,218.8 581.6,220.4 580.5,221.9 578.8,223.2 576.5,224.3 573.8,225.1 571.0,225.6 568.2,225.8 565.5,225.6 563.2,225.1 561.5,224.4 560.4,223.5 560.0,222.5 560.4,221.5 561.5,220.6 563.2,219.9 565.5,219.4 568.2,219.2 571.0,219.4 573.8,219.9 576.5,220.7 578.8,221.8 580.5,223.1 581.6,224.6 582.0,226.2 581.6,227.9 580.5,229.4 578.8,230.7 576.5,231.8 573.8,232.6 571.0,233.1 568.2,233.3 565.5,233.1 563.2,232.6 561.5,231.9 560.4,231.0 560.0,230.0 560.4,229.0 561.5,228.1 563.2,227.4 565.5,226.9 568.2,226.7 571.0,226.9 573.8,227.4 576.5,228.2 578.8,229.3 580.5,230.6 581.6,232.1 582.0,233.8 581.6,235.4 580.5,236.9 578.8,238.2 576.5,239.3 573.8,240.1 571.0,240.6 568.2,240.8 565.5,240.6 563.2,240.1 561.5,239.4 560.4,238.5 560.0,237.5 560.4,236.5 561.5,235.6 563.2,234.9 565.5,234.4 568.2,234.2 571.0,234.4 573.8,234.9 576.5,235.7 578.8,236.8 580.5,238.1 581.6,239.6 582.0,241.2 581.6,242.9 580.5,244.4 578.8,245.7 576.5,246.8 573.8,247.6 571.0,248.1 568.2,248.3 565.5,248.1 563.2,247.6 561.5,246.9 560.4,246.0 560.0,245.0" class="s-out" stroke-width="2.6"/>
+<circle cx="100" cy="160" r="26" class="bgf wire"/>
+<path d="M84,160 q8,-16 16,0 t16,0" class="wire"/>
+<circle cx="420" cy="60" r="5" class="fink"/>
+<text x="430" y="40" class="tl">A: V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5"> = 15∠0° V</tspan></text>
+<text x="58" y="166" text-anchor="end" class="tl">AC</text>
+<text x="230" y="34" text-anchor="middle" class="tl">R<tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> = 2 Ω</tspan></text>
+<text x="442" y="130" text-anchor="start" class="tl">R<tspan dy="5" font-size="12">2</tspan><tspan dy="-5"> = 3 Ω</tspan></text>
+<text x="585" y="100" text-anchor="start" class="tl">R<tspan dy="5" font-size="12">3</tspan><tspan dy="-5"> = 4 Ω</tspan></text>
+<text x="596" y="200" class="tl f-out">L = 3 mH</text>
+<text x="20" y="300" class="ts">ω = 1000 rad/s</text>
+<g class="st" data-s="1">
+<g>
+<rect x="590" y="210" width="104" height="26" rx="13" class="pill p-out"/>
+<text x="642" y="228" text-anchor="middle" class="tl f-out" font-size="15">X = 3 Ω</text></g></g>
+<g class="st" data-s="2">
+<g>
+<rect x="590" y="150" width="164" height="26" rx="13" class="pill p-blue"/>
+<text x="672" y="168" text-anchor="middle" class="tl f-blue" font-size="15">Z₃ = 5∠36.87° Ω</text></g></g>
+<g class="st" data-s="3">
+<g>
+<rect x="322" y="140" width="84" height="26" rx="13" class="pill p-blue"/>
+<text x="364" y="158" text-anchor="middle" class="tl f-blue" font-size="15">5∠0° A</text></g>
+<g>
+<rect x="434" y="70" width="112" height="26" rx="13" class="pill p-blue"/>
+<text x="490" y="88" text-anchor="middle" class="tl f-blue" font-size="15">3∠−36.87° A</text></g></g>
+<g class="st" data-s="4">
+<g>
+<rect x="590" y="108" width="132" height="26" rx="13" class="pill p-in"/>
+<text x="656" y="126" text-anchor="middle" class="tl f-in" font-size="15">12∠−36.87° V</text></g>
+<g>
+<rect x="590" y="262" width="116" height="26" rx="13" class="pill p-in"/>
+<text x="648" y="280" text-anchor="middle" class="tl f-in" font-size="15">9∠53.13° V</text></g></g>
+<g class="st" data-s="5">
+<line x1="40.0" y1="340.0" x2="155.2" y2="426.4" class="s-in" stroke-width="3.5" marker-end="url(#mk-in)"/>
+<line x1="155.2" y1="426.4" x2="220.0" y2="340.0" class="s-out" stroke-width="3.5" marker-end="url(#mk-out)"/>
+<line x1="40.0" y1="340.0" x2="220.0" y2="340.0" class="s-blue" stroke-width="4" marker-end="url(#mk-blue)"/>
+<text x="70" y="324" class="ts f-blue">V<tspan dy="4" font-size="10">A</tspan><tspan dy="-4"> = 15∠0°</tspan></text>
+<text x="74" y="416" class="ts f-in">V<tspan dy="4" font-size="10">R3</tspan></text>
+<text x="222" y="410" class="ts f-out">V<tspan dy="4" font-size="10">L</tspan></text>
+<text x="250" y="370" class="tl">12 + 9 = 21 V, yet |V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">| = 15 V: KVL holds for phasors</tspan></text></g>
+<g class="st" data-s="6">
+<text x="250" y="404" class="tl f-pur">C = 333 µF in place of L: I₃ = 3∠+36.87° A, leading</text></g></svg></div>
+<div class="key"></div>
+<div class="ctl"></div>
+<div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Worked example: why I₃ lags</h3>
+<p class="ts2">Each step fills in as it is narrated.</p>
+<ol class="check">
+<li class="st" data-s="1"><span class="tick">✓</span>R₄ becomes L = 3 mH at ω = 1000 rad/s: X<sub>L</sub> = ω<i>L</i> = <b>3 Ω</b>, Z<sub>L</sub> = j3 Ω</li>
+<li class="st" data-s="2"><span class="tick">✓</span>Branch: Z₃ = 4 + j3 = <b>5∠36.87° Ω</b></li>
+<li class="st" data-s="3"><span class="tick">✓</span>I₃ = 15∠0° ÷ 5∠36.87° = <b>3∠−36.87° A</b>; I₂ = 15 ÷ 3 = <b>5∠0° A</b>, the currents of the phasors lecture</li>
+<li class="st" data-s="4"><span class="tick">✓</span>V<sub>R3</sub> = 4 × I₃ = <b>12∠−36.87° V</b>; V<sub>L</sub> = j3 × I₃ = <b>9∠53.13° V</b></li>
+<li class="st" data-s="5"><span class="tick">✓</span>KVL: (9.6 − j7.2) + (5.4 + j7.2) = <b>15 + j0 V</b>. The peaks, 12 + 9 = 21, do not add</li>
+<li class="st" data-s="6"><span class="tick">✓</span>Swap L for C = 333 µF: X<sub>C</sub> = 3 Ω, Z₃ = 4 − j3, I₃ = <b>3∠+36.87° A</b>, leading</li></ol></div></div></section>
+<section id="summary">
+<p class="kicker">Slide 6</p>
+<h2>Summary and exit ticket</h2>
+<div class="sumgrid">
+<div class="side">
+<h3>Five things to keep</h3>
+<ol class="sum">
+<li><b>Resistor:</b> <math><mrow><mi>v</mi><mo>=</mo><mi>R</mi><mi>i</mi></mrow></math>, <i>p</i> = <i>i</i>²<i>R</i> ≥ 0; in phase; <math><mrow><msub><mi>Z</mi><mi>R</mi></msub><mo>=</mo><mi>R</mi></mrow></math>.</li>
+<li><b>Capacitor:</b> <math><mrow><mi>i</mi><mo>=</mo><mi>C</mi><mfrac><mrow><mrow><mi>d</mi><mi>v</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac></mrow></math>; <i>v</i> continuous; open at DC; <math><mrow><msub><mi>Z</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mi>j</mi><mi>ω</mi><mi>C</mi></mrow></mrow></mfrac></mrow></math>; I leads V by 90°.</li>
+<li><b>Inductor:</b> <math><mrow><mi>v</mi><mo>=</mo><mi>L</mi><mfrac><mrow><mrow><mi>d</mi><mi>i</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac></mrow></math>; <i>i</i> continuous; short at DC; <math><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><mi>j</mi><mi>ω</mi><mi>L</mi></mrow></math>; I lags V by 90°.</li>
+<li><b>L and C store energy</b>, ½<i>Li</i>² and ½<i>Cv</i>², and never dissipate it: no average power.</li>
+<li><b>Reactance depends on ω:</b> X<sub>L</sub> = ω<i>L</i> grows, X<sub>C</sub> = 1/(ω<i>C</i>) falls.</li></ol></div>
+<div class="side">
+<h3>Key equations</h3>
+<table class="pt keq">
+<tr><td><math><mrow><mi>q</mi><mo>=</mo><mi>C</mi><mi>v</mi></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><mi>ψ</mi><mo>=</mo><mi>L</mi><mi>i</mi></mrow></math></td><td>slide 3</td></tr>
+<tr><td><math><mrow><msub><mi>w</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mi>C</mi><msup><mi>v</mi><mn>2</mn></msup></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><msub><mi>w</mi><mi>L</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mi>L</mi><msup><mi>i</mi><mn>2</mn></msup></mrow></math></td><td>slide 3</td></tr>
+<tr><td><math><mrow><mi>V</mi><mo>=</mo><mi>Z</mi><mi>I</mi></mrow></math></td><td>slide 4</td></tr>
+<tr><td><math><mrow><msub><mi>X</mi><mi>L</mi></msub><mo>=</mo><mi>ω</mi><mi>L</mi></mrow></math></td><td>slide 4</td></tr>
+<tr><td><math><mrow><msub><mi>X</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mi>ω</mi><mi>C</mi></mrow></mrow></mfrac></mrow></math></td><td>slide 4</td></tr></table>
+<p class="ts2">Previous: <a href="C6_Impedance_and_Admittance_v2.0.1.html">the impedance lecture</a>.</p></div></div>
+<div class="side exit">
+<h3>Exit ticket</h3>
+<ol>
+<li>A 2 µF capacitor's voltage rises at 1000 V/s. What is its current, in mA? <input data-ans="2" data-slide="2" aria-label="answer 1"></li>
+<li>How much energy, in mJ, does a 5 mH inductor store at 4 A? <input data-ans="40" data-slide="3" aria-label="answer 2"></li>
+<li>What is the reactance, in Ω, of 10 mH at ω = 500 rad/s? <input data-ans="5" data-slide="4" aria-label="answer 3"></li>
+<li>What is the reactance, in Ω, of 100 µF at ω = 1000 rad/s? <input data-ans="10" data-slide="4" aria-label="answer 4"></li></ol>
+<button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
+<section id="lab">
+<p class="kicker">Lab</p>
+<h2>Element explorer</h2>
+<div class="labgrid">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Element explorer" id="labsvg">
+<circle cx="150" cy="170" r="120" class="ring2"/>
+<line x1="24" y1="170" x2="276" y2="170" class="axis"/>
+<line x1="150" y1="44" x2="150" y2="296" class="axis"/>
+<line id="xV" x1="150" y1="170" class="s-blue" stroke-width="4" marker-end="url(#mk-blue)"/>
+<line id="xI" x1="150" y1="170" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="20" y="326" class="ts">10 V source across one element</text>
+<line x1="310" y1="170" x2="666" y2="170" class="axis"/>
+<line x1="310" y1="44" x2="310" y2="296" class="axis"/>
+<path id="xwv" class="wv s-blue"/>
+<path id="xwi" class="wv s-pur"/>
+<path id="xwp" class="wv s-in" stroke-width="3"/>
+<line x1="320" y1="22" x2="348" y2="22" class="s-blue" stroke-width="4.5"/>
+<text x="354" y="28" class="tl f-blue">voltage v</text>
+<line x1="445" y1="22" x2="473" y2="22" class="s-pur" stroke-width="4.5"/>
+<text x="479" y="28" class="tl f-pur">current i</text>
+<line x1="570" y1="22" x2="598" y2="22" class="s-in" stroke-width="4.5"/>
+<text x="604" y="28" class="tl f-in">power p</text>
+<text x="20" y="28" class="tl"><tspan class="f-blue">V</tspan> and <tspan class="f-pur">I</tspan> phasors</text>
+<text x="318" y="326" class="ts">each wave drawn to its own peak</text></svg></div>
+<p class="live" id="liveeq" aria-live="polite"></p>
+<p class="ts2" id="labnote" aria-live="polite"></p></div>
+<div class="side">
+<h3>Controls</h3>
+<div class="tog"><span>Element</span>
+<button type="button" data-el="R" aria-pressed="false">R</button>
+<button type="button" data-el="L" class="on" aria-pressed="true">L</button>
+<button type="button" data-el="C" aria-pressed="false">C</button></div>
+<label class="sl"><span id="vlab">L</span> <output id="vval">3 mH</output><input type="range" id="xval" min="1" max="20" step="1" value="3" aria-label="element value" aria-valuetext="3 millihenries"></label>
+<label class="sl"><span>ω</span> <output id="vw">1000 rad/s</output><input type="range" id="xw" min="100" max="5000" step="100" value="1000" aria-label="angular frequency omega" aria-valuetext="1000 radians per second"></label>
+<p class="ts2">The value slider sets R in Ω, L in mH, or C in steps of 50 µF.</p></div></div></section>
+<section id="experiments">
+<p class="kicker">Experiments</p>
+<h2>Four experiments to hand in</h2>
+<div class="side">
+<h3>Worksheet</h3>
+<div class="ws">
+<label>Name <input id="wsn" data-k="name"></label>
+<label>Section <input id="wss" data-k="section"></label>
+<label>Date <input id="wsd" data-k="date" type="date"></label></div>
+<div class="xp"><b>Experiment 1: Double the frequency</b><p>Choose L = 3 mH at ω = 1000 rad/s and note |I|. Now set ω = 2000. What happens to |I|, and why?</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
+<details><summary>What you should see</summary><p>|I| halves, from 3.33 A to 1.67 A: X<sub>L</sub> = ωL doubles.</p></details></div>
+<div class="xp"><b>Experiment 2: Toward DC</b><p>Choose C = 500 µF. Move ω from 5000 down to 100 rad/s. What happens to the current?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>It falls from 25 A to 0.5 A as X<sub>C</sub> = 1/(ωC) grows: the capacitor heads toward an open circuit.</p></details></div>
+<div class="xp"><b>Experiment 3: Where the power goes</b><p>Compare the average power for R = 10 Ω with any L or C.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>R takes 5 W on average; L and C take 0 W. Their power waves sit evenly above and below zero.</p></details></div>
+<div class="xp"><b>Experiment 4: Your turn</b><p>Set L = 4 mH at ω = 1000 rad/s. Which C gives the same |I|? How do the two currents differ?</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<details><summary>What you should see</summary><p>C = 250 µF: both reactances are 4 Ω, 2.5 A. The inductor's current lags by 90°, the capacitor's leads by 90°.</p></details></div>
+<button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>

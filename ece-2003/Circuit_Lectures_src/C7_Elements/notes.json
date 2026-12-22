@@ -1,0 +1,60 @@
+{
+ "slides": [
+  [
+   "In 1745 Ewald von Kleist, and a year later Pieter van Musschenbroek at Leiden, stored electric charge in a glass jar lined with metal foil inside and out. The Leyden jar was the first capacitor: two conductors separated by an insulator.",
+   "In 1827 Georg Ohm published his study of the galvanic circuit. The current in a wire is proportional to the voltage across it. That is the resistor's law, v equals R i.",
+   "In 1831 Michael Faraday found that a changing current in one coil makes a voltage in a second coil. Induction.",
+   "In 1832 Joseph Henry found that a coil does the same thing to itself: a changing current makes a voltage in its own turns. That is self-inductance. The units honour all three: the ohm, the farad, and the henry. This lecture builds the three elements every circuit is made of."
+  ],
+  [
+   "The resistor obeys Ohm's law: v equals R i, with the passive sign convention, current entering at the plus terminal. In the lecture circuit, R2 is 3 ohms and carries 2 amperes, so it has 6 volts across it.",
+   "Turn the ratio over and you get the conductance, G equals 1 over R, in siemens. For R2, one third of a siemens.",
+   "The power absorbed is v times i, which is i squared R, or v squared over R. All three are never negative. A resistor only absorbs energy and turns it into heat: R2 takes 12 watts.",
+   "Now drive it with a sinusoid. If i is 2 cos omega t, then v is 6 cos omega t. Same shape, same timing: voltage and current are in phase. Their phasors turn together.",
+   "The power is 12 cos squared omega t, which is 6 plus 6 cos 2 omega t. It swings at twice the frequency, but it never goes below zero. The average is 6 watts.",
+   "As phasors, V equals R times I. The ratio of V to I, the resistor's impedance, is R at zero degrees: a real number. Keep that in mind for the next two elements."
+  ],
+  [
+   "A capacitor is two conductors separated by an insulator, the dielectric. Its capacitance is epsilon A over l: bigger plates, closer together, or a better dielectric give more capacitance. The unit is the farad, one coulomb per volt.",
+   "Apply a voltage and charge collects: plus q on one plate, minus q on the other, with q equal to C v. A 1 microfarad capacitor at 10 volts holds 10 microcoulombs. The electric field lives between the plates.",
+   "Current is the rate of change of charge, so i equals C dv by dt. Ramp the voltage from 0 to 10 volts in 1 millisecond and a steady 10 milliamperes flows. No charge crosses the dielectric: it piles up on one plate and leaves the other.",
+   "Now hold the voltage at 10 volts. dv by dt is zero, so the current is zero. At DC, a capacitor is an open circuit. But it still holds its 10 microcoulombs.",
+   "The stored energy is one half C v squared: 50 microjoules at 10 volts, kept in the electric field. Ramp the voltage back down and the current reverses, minus 10 milliamperes. The energy comes back out. An ideal capacitor stores energy; it never dissipates it.",
+   "And the voltage on a capacitor cannot jump. A step in v would need an infinite current. So the capacitor voltage is continuous: it is the starting voltage plus 1 over C times the integral of the current."
+  ],
+  [
+   "An inductor is a coil of wire, often on a magnetic core. Its inductance is mu N squared A over l: more turns, a bigger core area, or a core of higher permeability give more inductance. The unit is the henry.",
+   "Current in the coil makes a magnetic field. The flux linking all the turns, psi, is L times i. A 10 millihenry coil carrying 2 amperes links 20 milliweber-turns.",
+   "Faraday's law: the voltage is the rate of change of the flux linkage, so v equals L di by dt. Ramp the current from 0 to 2 amperes in 1 millisecond and the coil shows a steady 20 volts, pushing back against the change.",
+   "Now hold the current at 2 amperes. di by dt is zero, so the voltage is zero. At DC an inductor is a short circuit. But its field, and its flux, are still there.",
+   "The stored energy is one half L i squared: 20 millijoules at 2 amperes, kept in the magnetic field. Ramp the current down and the voltage reverses, minus 20 volts, as the energy comes back out. An ideal inductor stores energy; it never dissipates it.",
+   "And the current in an inductor cannot jump. A step in i would need an infinite voltage, which is the spark you see when a switch opens a circuit with a coil in it. So the inductor current is continuous: the starting current plus 1 over L times the integral of the voltage."
+  ],
+  [
+   "Drive each element with a sinusoid and look at the phasors. For the resistor, V equals R I: voltage and current turn together, in phase.",
+   "For the inductor, v is L di by dt. Differentiating multiplies the phasor by j omega, so V equals j omega L times I. The current lags the voltage by 90 degrees. The inductor's impedance is j omega L.",
+   "For the capacitor, i is C dv by dt, so I equals j omega C times V. Now the current leads the voltage by 90 degrees. The capacitor's impedance is 1 over j omega C, which is minus j over omega C.",
+   "The size of each, the reactance, depends on frequency. X L, equal to omega L, grows with omega. X C, equal to 1 over omega C, falls. As omega goes to zero, the inductor becomes a short and the capacitor an open: exactly the DC results from slides 2 and 3.",
+   "Look at the power. For the resistor it is never negative. For the inductor and capacitor it swings between plus and minus at twice the frequency: energy flows in for a quarter cycle and back out for the next. The average is zero.",
+   "For all three, the ratio of the voltage phasor to the current phasor is the impedance, Z. V equals Z I is Ohm's law for phasors. The impedance lecture puts R, L and C together into circuits."
+  ],
+  [
+   "Take the lecture circuit, drive it with AC at omega equal to 1000 radians per second, and replace R4 with a 3 millihenry inductor. Its reactance is omega L, 1000 times 0.003: 3 ohms. Its impedance is j 3 ohms.",
+   "R3 and the inductor are in series, so the branch impedance is 4 plus j 3 ohms: 5 ohms at 36.87 degrees.",
+   "Node A sits at 15 volts at zero degrees. Divide in polar form: I3 is 15 over 5, at 0 minus 36.87 degrees. 3 amperes at minus 36.87 degrees. I2 through R2 is 15 over 3, 5 amperes at zero. These are the two currents the phasors lecture added at node A, and now you see why I3 lags.",
+   "Across R3, V equals 4 times I3: 12 volts at minus 36.87 degrees, in phase with I3. Across the inductor, j 3 times I3: 9 volts at plus 53.13 degrees. I3 lags this voltage by 90 degrees.",
+   "Check KVL around the branch. 9.6 minus j 7.2, plus 5.4 plus j 7.2, is 15 plus j 0: node A's voltage. The peak values, 12 and 9, add to 21, not 15. KVL holds for the phasors.",
+   "Swap the inductor for a 333 microfarad capacitor. Its reactance is also 3 ohms, but now the branch is 4 minus j 3, and I3 is 3 amperes at plus 36.87 degrees. The current leads. Same size, opposite phase."
+  ]
+ ],
+ "spoken": {
+  "s2_1": "The resistor obeys Ohm's law: v equals R i, with the passive sign convention, current entering at the plus terminal. In the lecture circuit, R two is 3 ohms and carries 2 amperes, so it has 6 volts across it.",
+  "s2_2": "Turn the ratio over and you get the conductance, G equals 1 over R, in siemens. For R two, one third of a siemens.",
+  "s2_3": "The power absorbed is v times i, which is i squared R, or v squared over R. All three are never negative. A resistor only absorbs energy and turns it into heat: R two takes 12 watts.",
+  "s6_1": "Take the lecture circuit, drive it with AC at omega equal to 1000 radians per second, and replace R four with a 3 millihenry inductor. Its reactance is omega L, 1000 times 0.003: 3 ohms. Its impedance is j 3 ohms.",
+  "s6_2": "R three and the inductor are in series, so the branch impedance is 4 plus j 3 ohms: 5 ohms at 36.87 degrees.",
+  "s6_3": "Node A sits at 15 volts at zero degrees. Divide in polar form: I three is 15 over 5, at 0 minus 36.87 degrees. 3 amperes at minus 36.87 degrees. I two through R two is 15 over 3, 5 amperes at zero. These are the two currents the phasors lecture added at node A, and now you see why I three lags.",
+  "s6_4": "Across R three, V equals 4 times I three: 12 volts at minus 36.87 degrees, in phase with I three. Across the inductor, j 3 times I three: 9 volts at plus 53.13 degrees. I three lags this voltage by 90 degrees.",
+  "s6_6": "Swap the inductor for a 333 microfarad capacitor. Its reactance is also 3 ohms, but now the branch is 4 minus j 3, and I three is 3 amperes at plus 36.87 degrees. The current leads. Same size, opposite phase."
+ }
+}

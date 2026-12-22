@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C2_Lumped_Circuit_Model",
  "week": 1,
- "version": "v2.0.2",
+ "version": "v2.0.3",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [
@@ -12,6 +12,7 @@
  ],
  "released": "2026-12-21",
  "changelog": [
+  "v2.0.3 — links only (22 Dec 2026, with the Week 2 order of 22 Dec 2026: C5 Phasors, C6 Impedance and Admittance, C7 Resistors, Capacitors and Inductors): the summary's Previous/Next links point at the current files (C1 v2.0.4, C2 v2.0.3, C3a v3.5.3, C3b v3.5.3, C4 v2.0.2). No teaching content changed.",
   "v2.0.2 — links only (22 Dec 2026, with the Week 2 lectures: Week 1 now leads on from C4 to Complex Algebra and Phasors C5 v2.0.0): the summary now links back to C1 v2.0.3 and on to the KCL lecture C3a v3.5.2. Also: the summary's five points now show; the shell hid them until a summary player showed them, and this lecture has none. Nothing else changed.",
   "v2.0.1 — the summary's links now open C1 v2.0.2 (Previous) and the KCL lecture C3a v3.5.1 (Next) (21 Dec 2026, with C4 v2.0.0: the Week 1 lectures now link in order C1 → C2 → C3a → C3b → C4). Nothing else changed.",
   "v2.0.0 — rebuilt to match Doug's approved page \"The Lumped Circuit Model: slide mockups\" (21 Dec 2026, briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C2_v2.0.0.md): an opening (Ohm 1827 and Kirchhoff 1845 to Maxwell 1865 and the lumped circuit model of 1969; the approved page's author names and book title are left out, as lecture_check bans author names), four staged slides (lumped elements, ideal wires and nodes with the lecture circuit's four nodes circled; when a circuit is lumped, with a moving wave, λ = c/f, a log size scale, the λ/10 zone, a frequency slider and four circuit sizes; open and short circuits on the lecture circuit; the switch as an open or a short), a worked example with the switch open, the summary with a checked four-question exit ticket, the live lab (source slider, switch, R2 short and R4 open toggles, v i p table with the switch and the short, power balance, energy counter) and four experiments with a worksheet saved in the browser and exported as a file. All on the KCL and KVL lectures' circuit. Recorded narration, one clip per stage. Shell v05 and core v2, built as C1 v2.0.0. Replaces v1.0.0 (the 300 Ω and 600 Ω circuit).",

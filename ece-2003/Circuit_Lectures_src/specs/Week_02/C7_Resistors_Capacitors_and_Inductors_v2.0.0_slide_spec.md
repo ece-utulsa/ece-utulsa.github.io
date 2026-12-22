@@ -1,0 +1,54 @@
+# C7 · Resistors, Capacitors and Inductors: slide spec v2.0.0 (repo copy for lecture_check)
+
+**Design standard:** the page "Resistors, Capacitors and Inductors: slide mockups", version 1797945085-9a56, approved final by the principal (scratch copy rlc_art.html, 88,337 bytes, SHA-256 9e9a73b37fb818177122d978212c4d0a205964c84ba9f8c328a36542e7fa83aa, 22 Dec 2026). Its layout, staged narration, figures, side panels, colours, numbers and text are the specification. Where this file and the page differ, the page governs. What the page does not show follows C6 v2.0.1 (shell v05, header, player, theme, colours). Mockup-only parts are left out: the review note, the nine "Your call" bars, the voice picker, the "Hear the fixed words" button and the browser speech code, and the font link.
+**Briefing:** the parent session's build briefing for Week 2 C7 v2.0.0 (22 Dec 2026; Week 2 order C5 Phasors, C6 Impedance and Admittance, C7 Resistors, Capacitors and Inductors), with the principal's review rules of the same day: phase is stated for the current (it lags in an inductor, leads in a capacitor); summary equations one per line; spoken "R times i" and "X sub L" forms; ramp-graph jumps drawn as fixed vertical edges. Source folder `C7_Elements/`, built file `Circuit_Lectures/Week_02/C7_Resistors_Capacitors_and_Inductors_v2.0.0.html`. Supersedes C7_Resistors_Capacitors_and_Inductors v1.0.0 (its spec is kept).
+**Master spec:** Dropbox `/Electrical Engineering/Claude/10 Tools/ECE2003 Circuit Lectures/Week 02/`. The master governs; this copy holds what the build checks read.
+
+## Structure (one scrolling page, as on the page)
+
+Header ("Resistors, Capacitors and Inductors", no "C7"; Model and assumptions, Freeze dots, Dark view) · section links · "Before you start: predict" (a capacitor across a steady 10 V for an hour: what current? answer: none, an open circuit at DC) · every player: ↺ Restart, ◀ Back, ▶ Play / ❚❚ Pause, Next ▶, Stage n of N, Voice on, "Watch:" chips (one per stage, each plays its stage), narration box. Figure parts and side-panel rows appear at their stage; the current row is ringed.
+
+1. **Opening, Where R, L and C came from** (4 stages): the Leyden jar (1745–1746), Ohm (1827), Faraday (1831), Henry (1832), on a time line.
+2. **Slide 1, The resistor: v = Ri, and power only goes in** (6 stages): R₂ = 3 Ω carrying 2 A, 6 V; G = 1/R = 0.333 S; p = i²R = 12 W ≥ 0; with AC, V and I turn together (in phase); p = 12 cos² ωt = 6 + 6 cos 2ωt, average 6 W (power in green throughout); Z_R = R∠0°.
+3. **Slide 2, The capacitor: i = C dv/dt** (6 stages): C = εA/l; q = Cv (1 µF at 10 V holds 10 µC); a 10 V ramp in 1 ms drives i = 10 mA; held, i = 0 (open at DC); w = ½Cv² = 50 µJ, returned on the ramp down (i = −10 mA); v cannot jump. The i graph's jumps are fixed vertical edges at 1, 2 and 3 ms.
+4. **Slide 3, The inductor: v = L di/dt** (6 stages): L = μN²A/l; ψ = Li (10 mH at 2 A links 20 mWb-turns); a 2 A ramp in 1 ms gives v = 20 V; held, v = 0 (short at DC); w = ½Li² = 20 mJ, returned on the ramp down (v = −20 V); i cannot jump. The v graph's jumps likewise.
+5. **Slide 4, R, L and C at one frequency** (6 stages): R in phase; L: I lags V by 90°, Z_L = jωL; C: I leads V by 90°, Z_C = 1/(jωC); X_L = ωL grows and X_C = 1/(ωC) falls with ω; no average power in L or C; Z = V/I for all three.
+6. **Slide 5, Worked example: an inductor in the lecture circuit** (6 stages): R₄ becomes 3 mH at 1000 rad/s, X_L = 3 Ω; Z₃ = 4 + j3 = 5∠36.87° Ω; I₃ = 3∠−36.87° A, I₂ = 5∠0° A; V_R3 = 12∠−36.87° V, V_L = 9∠53.13° V (I₃ lags it by 90°); KVL (9.6 − j7.2) + (5.4 + j7.2) = 15 + j0 V, the peaks 12 + 9 = 21 do not add; with C = 333 µF (333.3 µF) in place of L, I₃ = 3∠+36.87° A, leading.
+7. **Summary and exit ticket** (no player): five points (visible); key equations one per line (q = Cv, ψ = Li, w_C = ½Cv², w_L = ½Li², V = ZI, X_L = ωL, X_C = 1/(ωC)); "Previous: the impedance lecture" (C6_Impedance_and_Admittance_v2.0.1.html), no next link; four questions with Check, 2 % tolerance, true minus accepted (2 mA; 40 mJ; 5 Ω; 10 Ω).
+8. **Lab, Element explorer:** a 10∠0° V source across R, L or C; value 1–20 (R in Ω, L in mH, C in steps of 50 µF; start L = 3 mH); ω 100–5000 rad/s in steps of 100 (start 1000); turning V and I arrows and the v, i and p waves; live line "Z = …, I = 10∠0° ÷ Z = … A, average p = … W"; a note when the current arrow stops at the circle or is drawn as a plain line.
+9. **Four experiments to hand in:** name, section, date; four experiments with answer boxes; saved in the browser (key `ece2003-C7-worksheet`); Export writes C7_worksheet.txt.
+
+Narration: the page's per-stage notes word for word, en-GB-LibbyNeural at −4 %, one clip per stage (34). Spoken forms: R₂, R₃, R₄, I₂, I₃ read "R two" and so on; "R i", "C v", "L i", "R I", "Z I" read "R times i" and so on; "X L", "X C" read "X sub L", "X sub C"; "−" read "minus".
+
+## Running circuit
+
+| Quantity | Value |
+|---|---|
+| slide 1 | R₂ = 3 Ω, 2 A, 6 V |
+| slide 2 | C = 1 µF, 0 → 10 V in 1 ms |
+| slide 3 | L = 10 mH, 0 → 2 A in 1 ms |
+| worked example | R₂ = 3 Ω, R₃ = 4 Ω, L = 3 mH, ω = 1000 rad/s, node A at 15∠0° V |
+
+## Key numbers
+| Value in file | Meaning | Recomputed (tests/independent_check.py) |
+|---|---|---|
+| `0.333 S` | slide 1: G = 1/R | 1/3 |
+| `12 W` | slide 1: p = i²R | 2² × 3 |
+| `10 µC` | slide 2: q = Cv | 1 µF × 10 V |
+| `= 10 mA` | slide 2: i = C dv/dt | 1 µF × 10 V / 1 ms |
+| `50 µJ` | slide 2: ½Cv² | ½ × 1 µF × 10² |
+| `20 mWb-` | slide 3: ψ = Li | 10 mH × 2 A |
+| `= 20 V` | slide 3: v = L di/dt | 10 mH × 2 A / 1 ms |
+| `20 mJ` | slide 3: ½Li² | ½ × 10 mH × 2² |
+| `5∠36.87° Ω` | worked: Z₃ | abs(4 + j3), atan(3/4) |
+| `3∠−36.87° A` | worked: I₃ | 15/Z₃ |
+| `5∠0° A` | worked: I₂ | 15/3 |
+| `12∠−36.87° V` | worked: V_R3 | 4 I₃ |
+| `9∠53.13° V` | worked: V_L | j3 I₃ |
+| `(9.6 − j7.2) + (5.4 + j7.2)` | worked: KVL | rectangular V_R3, V_L |
+| `333 µF` | worked: C with X_C = 3 Ω (333.3 µF) | 1/(1000 × 3) |
+| `3∠+36.87° A` | worked: I₃ with C | 15/(4 − j3) |
+| `data-ans="2"` | exit 1 (mA) | 2 µF × 1000 V/s |
+| `data-ans="40"` | exit 2 (mJ) | ½ × 5 mH × 4² |
+| `data-ans="5"` | exit 3 (Ω) | 500 × 10 mH |
+| `data-ans="10"` | exit 4 (Ω) | 1/(1000 × 100 µF) |

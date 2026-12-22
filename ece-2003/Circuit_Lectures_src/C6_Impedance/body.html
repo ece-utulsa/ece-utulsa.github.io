@@ -1,0 +1,518 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<main>
+<header>
+<div><h1>Impedance and Admittance</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 2 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+<div class="side model" id="model">
+<h3>Model and assumptions</h3><p>Sinusoidal steady state at one frequency ω, ideal linear elements, passive sign convention. The lecture circuit is the Week 1 circuit with R₄ replaced by a 3 mH coil (the R, L and C lecture), ω = 1000 rad/s, node A at 15∠0° V. Slide 4 holds node A at 15 V while ω changes. Sweeps are slowed for display.</p><p>Slide 4's capacitor is 333.3 µF, shown as 333 µF (1/(ωC) = 3.0003 Ω at 1000 rad/s); its readouts are computed at the ω shown, in whole rad/s. Arrows longer than 7 Ω stop at the plot edge, and the page says so. A vector too short for an arrowhead (under 30 px: on slide 1, |Z| under 1.15 Ω; in the lab, beside a much longer arrow) is drawn as a plain line; the lab's note says so. On slide 1 the θ label is left out when there is no room for it inside the arc; the readout gives θ.</p></div>
+<nav aria-label="Slides">
+<a href="#opening" class="t0">Opening</a>
+<a href="#slide-1" class="t1">1 Impedance</a>
+<a href="#slide-2" class="t2">2 Admittance</a>
+<a href="#slide-3" class="t3">3 Series and parallel</a>
+<a href="#slide-4" class="t4">4 Frequency</a>
+<a href="#worked" class="t5">5 Worked example</a>
+<a href="#summary" class="t2">6 Summary</a>
+<a href="#lab" class="t6">Lab</a>
+<a href="#experiments" class="t0">Experiments</a></nav>
+<div class="side pre"><b>Before you start: predict.</b> A branch is 4 Ω in series with 3 Ω of inductive reactance. Is its conductance 1/4 S = 250 mS? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>No.</b> It is 4/(4² + 3²) = 160 mS. Slide 2 shows why.</span></div>
+<section id="opening">
+<p class="kicker">Opening</p>
+<h2>From resistance to impedance</h2>
+<div class="grid" data-p="op">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 300" role="img" aria-label="Timeline from Ohm to Kennelly and Steinmetz">
+<line x1="40" y1="240" x2="640" y2="240" class="wire"/>
+<g class="st" data-s="1">
+<circle cx="80" cy="240" r="10" class="f-in"/>
+<text x="80" y="272" text-anchor="middle" class="tl">1827</text>
+<text x="80" y="294" text-anchor="middle" class="ts">Ohm</text></g>
+<g class="st" data-s="2">
+<circle cx="260" cy="240" r="10" class="f-blue"/>
+<text x="260" y="272" text-anchor="middle" class="tl">1886</text>
+<text x="260" y="294" text-anchor="middle" class="ts">Heaviside</text></g>
+<g class="st" data-s="3">
+<circle cx="420" cy="240" r="10" class="f-pur"/>
+<text x="420" y="272" text-anchor="middle" class="tl">1887</text>
+<text x="420" y="294" text-anchor="middle" class="ts">Heaviside</text></g>
+<g class="st" data-s="4">
+<circle cx="590" cy="240" r="10" class="f-out"/>
+<text x="590" y="272" text-anchor="middle" class="tl">1893</text>
+<text x="590" y="294" text-anchor="middle" class="ts">Kennelly, Steinmetz</text></g>
+<g class="st" data-s="1">
+<g transform="translate(30,24)">
+<rect width="190" height="170" rx="10" class="sc c-in"/>
+<text x="95" y="30" text-anchor="middle" class="tl">DC: resistance</text>
+<text x="95" y="100" text-anchor="middle" class="tl f-in" font-size="22">R = V / I</text>
+<text x="95" y="150" text-anchor="middle" class="ts">a real number, in ohms</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(245,24)">
+<rect width="190" height="170" rx="10" class="sc c-blue"/>
+<text x="95" y="30" text-anchor="middle" class="tl">AC: impedance</text>
+<text x="95" y="100" text-anchor="middle" class="tl f-blue" font-size="22">Z = V / I</text>
+<text x="95" y="150" text-anchor="middle" class="ts">size and phase</text></g></g>
+<g class="st" data-s="4">
+<g transform="translate(460,24)">
+<rect width="190" height="170" rx="10" class="sc c-out"/>
+<text x="95" y="30" text-anchor="middle" class="tl">as a complex number</text>
+<text x="95" y="100" text-anchor="middle" class="tl f-out" font-size="22">Z = R + jX</text>
+<text x="95" y="150" text-anchor="middle" class="ts">the circuit laws carry over</text></g></g></svg></div>
+<div class="key"></div>
+<div class="ctl"></div>
+<div class="chips" id="op-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>From resistance to impedance</h3>
+<div class="row k-in st" data-s="1"><b>1827, Ohm</b><small>for DC, the ratio of voltage to current is one real number, the resistance</small></div>
+<div class="row k-blue st" data-s="2"><b>1886, Heaviside</b><small>names <b>impedance</b>: the AC ratio of voltage to current, with a size and a phase</small></div>
+<div class="row k-pur st" data-s="3"><b>1887, Heaviside</b><small>names its inverse, <b>admittance</b>: how readily a branch lets current through</small></div>
+<div class="row k-out st" data-s="4"><b>1893, Kennelly and Steinmetz</b><small>write impedance as a complex number, R + jX. Ohm's law, KCL and KVL work unchanged with phasors</small></div></div></div></section>
+<section id="slide-1">
+<p class="kicker">Slide 1</p>
+<h2>Impedance: Z = V/I = R + jX</h2>
+<div class="grid" data-p="s1">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="An impedance in the impedance plane" id="z1svg">
+<line x1="26" y1="14" x2="26" y2="326" class="gl"/>
+<line x1="78" y1="14" x2="78" y2="326" class="gl"/>
+<line x1="104" y1="14" x2="104" y2="326" class="gl"/>
+<line x1="130" y1="14" x2="130" y2="326" class="gl"/>
+<line x1="156" y1="14" x2="156" y2="326" class="gl"/>
+<line x1="182" y1="14" x2="182" y2="326" class="gl"/>
+<line x1="208" y1="14" x2="208" y2="326" class="gl"/>
+<line x1="234" y1="14" x2="234" y2="326" class="gl"/>
+<line x1="260" y1="14" x2="260" y2="326" class="gl"/>
+<line x1="26" y1="326" x2="260" y2="326" class="gl"/>
+<line x1="26" y1="300" x2="260" y2="300" class="gl"/>
+<line x1="26" y1="274" x2="260" y2="274" class="gl"/>
+<line x1="26" y1="248" x2="260" y2="248" class="gl"/>
+<line x1="26" y1="222" x2="260" y2="222" class="gl"/>
+<line x1="26" y1="196" x2="260" y2="196" class="gl"/>
+<line x1="26" y1="144" x2="260" y2="144" class="gl"/>
+<line x1="26" y1="118" x2="260" y2="118" class="gl"/>
+<line x1="26" y1="92" x2="260" y2="92" class="gl"/>
+<line x1="26" y1="66" x2="260" y2="66" class="gl"/>
+<line x1="26" y1="40" x2="260" y2="40" class="gl"/>
+<line x1="26" y1="14" x2="260" y2="14" class="gl"/>
+<line x1="26" y1="170" x2="260" y2="170" class="axis"/>
+<line x1="52" y1="326" x2="52" y2="14" class="axis"/>
+<text x="256" y="162" text-anchor="end" class="ts">R, real</text>
+<text x="60" y="30" class="ts">X, j</text>
+<g class="st" data-s="5">
+<circle cx="182" cy="170" r="6" class="f-in"/>
+<text x="178" y="192" class="ts f-in">R</text>
+<circle cx="52" cy="40" r="6" class="f-out"/>
+<text x="62" y="44" class="ts f-out">L: +jωL</text>
+<circle cx="52" cy="300" r="6" class="f-pur"/>
+<text x="62" y="304" class="ts f-pur">C: −j/(ωC)</text>
+<text x="82" y="66" class="ts f-out">inductive, X &gt; 0</text>
+<text x="82" y="284" class="ts f-pur">capacitive, X &lt; 0</text></g>
+<g class="st" data-s="2">
+<line id="z1px" class="s-in" stroke-width="3"/>
+<text id="z1xt" class="tl f-in" text-anchor="middle"></text></g>
+<g class="st" data-s="3">
+<line id="z1py" class="s-out" stroke-width="3"/>
+<text id="z1yt" class="tl f-out"></text></g>
+<line id="z1v" class="s-blue" stroke-width="4" marker-end="url(#mk-blue)"/>
+<g class="st" data-s="4">
+<path id="z1arc" class="s-pur" stroke-width="2.6" d=""/>
+<text id="z1th" class="tl f-pur"></text></g>
+<g transform="translate(300,40)">
+<rect width="365" height="250" rx="12" class="sc c-gray"/>
+<text x="16" y="36" class="tl">R₃ and the coil, ω = 1000 rad/s</text>
+<text id="fr" x="16" y="84" class="tl f-blue" font-size="20"></text>
+<g class="st" data-s="4">
+<text id="fp" x="16" y="130" class="tl f-pur" font-size="20"></text></g>
+<text id="fk" x="16" y="180" class="tl f-out"></text>
+<text id="fv" x="16" y="222" class="ts"></text></g></svg>
+<div class="wctl st" data-s="6">
+<label class="sl2"><i>R</i> <input type="range" id="zR" min="0" max="6" step="0.5" value="4" aria-label="resistance R, ohms" aria-valuetext="4 ohms"></label>
+<label class="sl2"><i>X</i> <input type="range" id="zX" min="-6" max="6" step="0.5" value="3" aria-label="reactance X, ohms" aria-valuetext="3 ohms"></label></div></div>
+<div class="key">
+<span class="k k-in">R</span>
+<span class="k k-out">X</span>
+<span class="k k-blue">Z</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Impedance</h3>
+<div class="row k-blue st" data-s="1"><b>Ohm's law for phasors</b><small><math display="block"><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mi>V</mi></mrow><mrow><mi>I</mi></mrow></mfrac></mrow></math>in ohms. Z is a complex number, not a phasor: it does not turn</small></div>
+<div class="row k-in st" data-s="2"><b>Resistance R</b><small><math display="block"><mrow><mi>Z</mi><mo>=</mo><mi>R</mi><mo>+</mo><mi>j</mi><mi>X</mi></mrow></math>the real part. R ≥ 0, and only R absorbs energy</small></div>
+<div class="row k-out st" data-s="3"><b>Reactance X</b><small>the imaginary part. <math><mrow><mi>X</mi><mo>&gt;</mo><mn>0</mn></mrow></math>: inductive, ω<i>L</i>. <math><mrow><mi>X</mi><mo>&lt;</mo><mn>0</mn></mrow></math>: capacitive, −1/(ω<i>C</i>). It stores energy and changes with ω</small></div>
+<div class="row k-pur st" data-s="4"><b>Polar form</b><small><math display="block"><mrow><mi>Z</mi><mo>=</mo><mo>|</mo><mi>Z</mi><mo>|</mo><mo>∠</mo><mi>θ</mi></mrow></math>|Z| = |V|/|I|, and θ is how far I lags V. 4 + j3 = 5∠36.87° Ω</small></div>
+<div class="row k-gray st" data-s="5"><b>The impedance plane</b><small>a resistor sits on the positive real axis, an inductor straight up, a capacitor straight down. Any branch lands in the right half</small></div>
+<div class="row k-gray st" data-s="6"><b>Try it</b><small>move <i>R</i> and <i>X</i>; watch θ change sign as the branch goes from inductive to capacitive</small></div></div></div></section>
+<section id="slide-2">
+<p class="kicker">Slide 2</p>
+<h2>Admittance: Y = 1/Z = G + jB</h2>
+<div class="grid" data-p="s2">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="An impedance and its admittance">
+<line x1="20" y1="40" x2="20" y2="280" class="gl"/>
+<line x1="80" y1="40" x2="80" y2="280" class="gl"/>
+<line x1="110" y1="40" x2="110" y2="280" class="gl"/>
+<line x1="140" y1="40" x2="140" y2="280" class="gl"/>
+<line x1="170" y1="40" x2="170" y2="280" class="gl"/>
+<line x1="200" y1="40" x2="200" y2="280" class="gl"/>
+<line x1="20" y1="280" x2="200" y2="280" class="gl"/>
+<line x1="20" y1="250" x2="200" y2="250" class="gl"/>
+<line x1="20" y1="220" x2="200" y2="220" class="gl"/>
+<line x1="20" y1="190" x2="200" y2="190" class="gl"/>
+<line x1="20" y1="130" x2="200" y2="130" class="gl"/>
+<line x1="20" y1="100" x2="200" y2="100" class="gl"/>
+<line x1="20" y1="70" x2="200" y2="70" class="gl"/>
+<line x1="20" y1="40" x2="200" y2="40" class="gl"/>
+<line x1="20" y1="160" x2="200" y2="160" class="axis"/>
+<line x1="50" y1="280" x2="50" y2="40" class="axis"/>
+<text x="196" y="182" text-anchor="end" class="ts">R</text>
+<text x="58" y="56" class="ts">X</text>
+<line x1="330" y1="40" x2="330" y2="280" class="gl"/>
+<line x1="450" y1="40" x2="450" y2="280" class="gl"/>
+<line x1="510" y1="40" x2="510" y2="280" class="gl"/>
+<line x1="570" y1="40" x2="570" y2="280" class="gl"/>
+<line x1="630" y1="40" x2="630" y2="280" class="gl"/>
+<line x1="330" y1="280" x2="630" y2="280" class="gl"/>
+<line x1="330" y1="220" x2="630" y2="220" class="gl"/>
+<line x1="330" y1="100" x2="630" y2="100" class="gl"/>
+<line x1="330" y1="40" x2="630" y2="40" class="gl"/>
+<line x1="330" y1="160" x2="630" y2="160" class="axis"/>
+<line x1="390" y1="280" x2="390" y2="40" class="axis"/>
+<text x="626" y="182" text-anchor="end" class="ts">G (S)</text>
+<text x="398" y="56" class="ts">B, j (S)</text>
+<text x="20" y="28" class="tl f-blue">Z plane, ohms</text>
+<text x="330" y="28" class="tl f-pur">Y plane, S</text>
+<line x1="50.0" y1="160.0" x2="170.0" y2="70.0" class="s-blue" stroke-width="4" marker-end="url(#mk-blue)"/>
+<text x="178" y="74" class="tl f-blue">Z₃</text>
+<g class="st" data-s="3">
+<line x1="390.0" y1="160.0" x2="486.0" y2="232.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="494" y="248" class="tl f-pur">Y₃</text></g>
+<g class="st" data-s="4">
+<text x="330" y="306" class="tl f-pur">Y₃ = 0.16 − j0.12 S = 0.2∠−36.87° S</text></g>
+<g class="st" data-s="5">
+<line x1="540.0" y1="100" x2="540.0" y2="220" class="s-out" stroke-width="3" stroke-dasharray="6 5"/>
+<text x="540.0" y="92" text-anchor="middle" class="ts f-out">1/R₃ = 250 mS</text>
+<text x="330" y="332" class="tl f-out">G = 160 mS, not 1/R</text></g>
+<g class="st" data-s="6">
+<line x1="50.0" y1="160.0" x2="140.0" y2="160.0" class="s-in" stroke-width="4" marker-end="url(#mk-in)"/>
+<line x1="390.0" y1="160.0" x2="590.0" y2="160.0" class="s-in" stroke-width="4" marker-end="url(#mk-in)"/>
+<text x="64" y="194" class="ts f-in">R₂ = 3 Ω</text>
+<text x="420" y="146" class="ts f-in">Y₂ = 333 mS</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">Z</span>
+<span class="k k-pur">Y</span>
+<span class="k k-out">the trap</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Admittance</h3>
+<div class="row k-pur st" data-s="1"><b>The inverse of impedance</b><small><math display="block"><mrow><mi>Y</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>Z</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>I</mi></mrow><mrow><mi>V</mi></mrow></mfrac></mrow></math>in siemens: how readily a branch lets current through</small></div>
+<div class="row k-pur st" data-s="2"><b>Its two parts</b><small><math display="block"><mrow><mi>Y</mi><mo>=</mo><mi>G</mi><mo>+</mo><mi>j</mi><mi>B</mi></mrow></math>G, conductance; B, susceptance</small></div>
+<div class="row k-gray st" data-s="3"><b>Multiply by the conjugate</b><small><math display="block"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mi>R</mi><mo>+</mo><mi>j</mi><mi>X</mi></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mrow><mi>R</mi><mo>−</mo><mi>j</mi><mi>X</mi></mrow></mrow><mrow><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><msup><mi>X</mi><mn>2</mn></msup></mrow></mrow></mfrac></mrow></math></small></div>
+<div class="row k-pur st" data-s="4"><b>For R₃ and the coil</b><small><math><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mn>4</mn><mo>+</mo><mi>j</mi><mn>3</mn></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mrow><mn>4</mn><mo>−</mo><mi>j</mi><mn>3</mn></mrow></mrow><mrow><mn>25</mn></mrow></mfrac></mrow></math> = 0.16 − j0.12 S. Magnitude 1/5, angle negated</small></div>
+<div class="row k-out st" data-s="5"><b>G is not 1/R</b><small><math><mrow><mi>G</mi><mo>=</mo><mfrac><mrow><mi>R</mi></mrow><mrow><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><msup><mi>X</mi><mn>2</mn></msup></mrow></mrow></mfrac></mrow></math> = 160 mS, not 1/4 Ω = 250 mS. G = 1/R only when X = 0</small></div>
+<div class="row k-in st" data-s="6"><b>A resistor alone</b><small>R₂ = 3 Ω: Y₂ = 333 mS, all conductance. G absorbs power; B, like X, stores and returns it</small></div></div></div></section>
+<section id="slide-3">
+<p class="kicker">Slide 3</p>
+<h2>Series and parallel: reduce the lecture circuit</h2>
+<div class="grid" data-p="s3">
+<div>
+<div class="fig">
+<svg viewBox="0 0 760 470" role="img" aria-label="Reducing the lecture circuit with impedances">
+<path class="wire" d="M100,60 V134 M100,186 V260 M100,60 H170 M290,60 H560 M420,60 V100 M420,220 V260 M560,60 V80 M560,140 V185 M560,245 V260 M100,260 H560"/>
+<polyline class="wire" points="170,60 180,49 195,71 210,49 225,71 240,49 255,71 270,49 280,60 290,60"/>
+<polyline class="wire" points="420,100 409,110 431,125 409,140 431,155 409,170 431,185 409,200 420,210 420,220"/>
+<polyline class="wire" points="560,80 551,86 569,96 551,106 569,116 551,126 560,134 560,140"/>
+<polyline points="560.0,185.0 560.4,184.0 561.5,183.1 563.2,182.4 565.5,181.9 568.2,181.7 571.0,181.9 573.8,182.4 576.5,183.2 578.8,184.3 580.5,185.6 581.6,187.1 582.0,188.8 581.6,190.4 580.5,191.9 578.8,193.2 576.5,194.3 573.8,195.1 571.0,195.6 568.2,195.8 565.5,195.6 563.2,195.1 561.5,194.4 560.4,193.5 560.0,192.5 560.4,191.5 561.5,190.6 563.2,189.9 565.5,189.4 568.2,189.2 571.0,189.4 573.8,189.9 576.5,190.7 578.8,191.8 580.5,193.1 581.6,194.6 582.0,196.2 581.6,197.9 580.5,199.4 578.8,200.7 576.5,201.8 573.8,202.6 571.0,203.1 568.2,203.3 565.5,203.1 563.2,202.6 561.5,201.9 560.4,201.0 560.0,200.0 560.4,199.0 561.5,198.1 563.2,197.4 565.5,196.9 568.2,196.7 571.0,196.9 573.8,197.4 576.5,198.2 578.8,199.3 580.5,200.6 581.6,202.1 582.0,203.8 581.6,205.4 580.5,206.9 578.8,208.2 576.5,209.3 573.8,210.1 571.0,210.6 568.2,210.8 565.5,210.6 563.2,210.1 561.5,209.4 560.4,208.5 560.0,207.5 560.4,206.5 561.5,205.6 563.2,204.9 565.5,204.4 568.2,204.2 571.0,204.4 573.8,204.9 576.5,205.7 578.8,206.8 580.5,208.1 581.6,209.6 582.0,211.2 581.6,212.9 580.5,214.4 578.8,215.7 576.5,216.8 573.8,217.6 571.0,218.1 568.2,218.3 565.5,218.1 563.2,217.6 561.5,216.9 560.4,216.0 560.0,215.0 560.4,214.0 561.5,213.1 563.2,212.4 565.5,211.9 568.2,211.7 571.0,211.9 573.8,212.4 576.5,213.2 578.8,214.3 580.5,215.6 581.6,217.1 582.0,218.8 581.6,220.4 580.5,221.9 578.8,223.2 576.5,224.3 573.8,225.1 571.0,225.6 568.2,225.8 565.5,225.6 563.2,225.1 561.5,224.4 560.4,223.5 560.0,222.5 560.4,221.5 561.5,220.6 563.2,219.9 565.5,219.4 568.2,219.2 571.0,219.4 573.8,219.9 576.5,220.7 578.8,221.8 580.5,223.1 581.6,224.6 582.0,226.2 581.6,227.9 580.5,229.4 578.8,230.7 576.5,231.8 573.8,232.6 571.0,233.1 568.2,233.3 565.5,233.1 563.2,232.6 561.5,231.9 560.4,231.0 560.0,230.0 560.4,229.0 561.5,228.1 563.2,227.4 565.5,226.9 568.2,226.7 571.0,226.9 573.8,227.4 576.5,228.2 578.8,229.3 580.5,230.6 581.6,232.1 582.0,233.7 581.6,235.4 580.5,236.9 578.8,238.2 576.5,239.3 573.8,240.1 571.0,240.6 568.2,240.8 565.5,240.6 563.2,240.1 561.5,239.4 560.4,238.5 560.0,237.5 560.4,236.5 561.5,235.6 563.2,234.9 565.5,234.4 568.2,234.2 571.0,234.4 573.8,234.9 576.5,235.7 578.8,236.8 580.5,238.1 581.6,239.6 582.0,241.2 581.6,242.9 580.5,244.4 578.8,245.7 576.5,246.8 573.8,247.6 571.0,248.1 568.2,248.3 565.5,248.1 563.2,247.6 561.5,246.9 560.4,246.0 560.0,245.0" class="s-out" stroke-width="2.6"/>
+<circle cx="100" cy="160" r="26" class="bgf wire"/>
+<path d="M84,160 q8,-16 16,0 t16,0" class="wire"/>
+<circle cx="420" cy="60" r="5" class="fink"/>
+<text x="430" y="40" class="tl">A</text>
+<text x="230" y="34" text-anchor="middle" class="tl">R<tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> = 2 Ω</tspan></text>
+<text x="442" y="130" text-anchor="start" class="tl">R<tspan dy="5" font-size="12">2</tspan><tspan dy="-5"> = 3 Ω</tspan></text>
+<text x="585" y="100" text-anchor="start" class="tl">R<tspan dy="5" font-size="12">3</tspan><tspan dy="-5"> = 4 Ω</tspan></text>
+<text x="596" y="200" class="tl f-out">j3 Ω</text>
+<g class="st" data-s="1">
+<g>
+<rect x="590" y="150" width="150" height="26" rx="13" class="pill p-blue"/>
+<text x="665" y="168" text-anchor="middle" class="tl f-blue" font-size="15">Z₃ = 4 + j3 Ω</text></g></g>
+<g class="st" data-s="2">
+<g>
+<rect x="292" y="140" width="112" height="26" rx="13" class="pill p-pur"/>
+<text x="348" y="158" text-anchor="middle" class="tl f-pur" font-size="15">Y₂ = 0.333 S</text></g>
+<g>
+<rect x="590" y="110" width="160" height="26" rx="13" class="pill p-pur"/>
+<text x="670" y="128" text-anchor="middle" class="tl f-pur" font-size="15">Y₃ = 0.16 − j0.12 S</text></g></g>
+<g class="st" data-s="3">
+<g>
+<rect x="455" y="6" width="200" height="26" rx="13" class="pill p-in"/>
+<text x="555" y="24" text-anchor="middle" class="tl f-in" font-size="15">Z<tspan dy="4" font-size="11">A</tspan><tspan dy="-4"> = 1.914 + j0.466 Ω</tspan></text></g></g>
+<g class="st" data-s="4">
+<g>
+<rect x="110" y="290" width="210" height="26" rx="13" class="pill p-out"/>
+<text x="215" y="308" text-anchor="middle" class="tl f-out" font-size="15">Z<tspan dy="4" font-size="11">in</tspan><tspan dy="-4"> = 3.94∠6.78° Ω</tspan></text></g></g>
+<line x1="380" y1="440" x2="750" y2="440" class="axis"/>
+<line x1="400" y1="460" x2="400" y2="360" class="axis"/>
+<text x="750" y="462" text-anchor="end" class="ts">R (Ω)</text>
+<text x="406" y="374" class="ts">jX</text>
+<line x1="480" y1="436" x2="480" y2="444" class="axis"/>
+<text x="480" y="462" text-anchor="middle" class="ts">1</text>
+<line x1="560" y1="436" x2="560" y2="444" class="axis"/>
+<text x="560" y="462" text-anchor="middle" class="ts">2</text>
+<line x1="640" y1="436" x2="640" y2="444" class="axis"/>
+<text x="640" y="462" text-anchor="middle" class="ts">3</text>
+<g class="st" data-s="3">
+<line x1="400.0" y1="440.0" x2="553.1" y2="402.7" class="s-in" stroke-width="4" marker-end="url(#mk-in)"/>
+<text x="529" y="388" class="tl f-in">Z<tspan dy="4" font-size="11">A</tspan><tspan dy="-4"></tspan></text></g>
+<g class="st" data-s="4">
+<line x1="553.1" y1="402.7" x2="713.1" y2="402.7" class="s-blue" stroke-width="3.4" stroke-dasharray="6 5" marker-end="url(#mk-blue)"/>
+<line x1="400.0" y1="440.0" x2="713.1" y2="402.7" class="s-out" stroke-width="4" marker-end="url(#mk-out)"/>
+<text x="616" y="390" class="tl f-blue">+ R₁</text>
+<text x="717" y="388" class="tl f-out">Z<tspan dy="4" font-size="11">in</tspan><tspan dy="-4"></tspan></text></g>
+<g class="st" data-s="5">
+<text x="20" y="340" class="tl f-blue">I₁ = V<tspan dy="4" font-size="11">A</tspan><tspan dy="-4"></tspan>Y<tspan dy="4" font-size="11">A</tspan><tspan dy="-4"> = 7.40 − j1.80 = 7.62∠−13.67° A</tspan></text></g>
+<g class="st" data-s="6">
+<text x="20" y="372" class="tl f-out">source: V<tspan dy="4" font-size="11">s</tspan><tspan dy="-4"> = </tspan>Z<tspan dy="4" font-size="11">in</tspan><tspan dy="-4"> I₁ = 30.0∠−6.89° V</tspan></text>
+<text x="20" y="400" class="ts">at DC the coil is a short: 2 + 3 ∥ 4 = 3.71 Ω</text></g></svg></div>
+<div class="key"></div>
+<div class="ctl"></div>
+<div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Series adds Z, parallel adds Y</h3>
+<div class="row k-blue st" data-s="1"><b>Series: impedances add</b><small><math display="block"><mrow><mi>Z</mi><mo>=</mo><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub></mrow></math>R₃ and the coil: 4 + j3 Ω. Same current, KVL adds the voltages</small></div>
+<div class="row k-gray st" data-s="2"><b>Parallel: admittances add</b><small><math display="block"><mrow><mi>Y</mi><mo>=</mo><msub><mi>Y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Y</mi><mn>2</mn></msub></mrow></math>same voltage, KCL adds the currents. At node A: 0.333 + 0.16 − j0.12 = 0.493 − j0.12 S</small></div>
+<div class="row k-in st" data-s="3"><b>Back to impedance</b><small><math display="block"><mrow><msub><mi>Z</mi><mi>A</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>Y</mi><mi>A</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mrow><msub><mi>Z</mi><mn>1</mn></msub><msub><mi>Z</mi><mn>2</mn></msub></mrow></mrow><mrow><mrow><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub></mrow></mrow></mfrac></mrow></math>= 1.914 + j0.466 Ω</small></div>
+<div class="row k-out st" data-s="4"><b>Add R₁ in series</b><small>Z<sub>in</sub> = 3.914 + j0.466 = 3.94∠6.78° Ω: what the source sees</small></div>
+<div class="row k-blue st" data-s="5"><b>Check with the phasors lecture</b><small>I₁ = V<sub>A</sub> Y<sub>A</sub> = 15 × (0.493 − j0.12) = 7.62∠−13.67° A, the current added at node A</small></div>
+<div class="row k-out st" data-s="6"><b>The source</b><small>V<sub>s</sub> = Z<sub>in</sub> I₁ = 30.0∠−6.89° V. The same reduction as the DC circuit, with complex numbers</small></div></div></div></section>
+<section id="slide-4">
+<p class="kicker">Slide 4</p>
+<h2>Impedance changes with frequency</h2>
+<div class="grid" data-p="s4">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="How a branch impedance and its current change with frequency" id="w4svg">
+<line x1="40" y1="170" x2="200" y2="170" class="axis"/>
+<line x1="70" y1="30" x2="70" y2="310" class="axis"/>
+<text x="200" y="190" text-anchor="end" class="ts">R</text>
+<text x="76" y="40" class="ts">X</text>
+<line x1="150" y1="170" x2="150" y2="30" class="s-out" stroke-width="3" stroke-dasharray="7 5"/>
+<g class="st" data-s="5">
+<line x1="150" y1="170" x2="150" y2="310" class="s-pur" stroke-width="3" stroke-dasharray="7 5"/></g>
+<line id="w4zl" class="s-out" stroke-width="3.5" marker-end="url(#mk-out)"/>
+<g class="st" data-s="5">
+<line id="w4zc" class="s-pur" stroke-width="3.5" marker-end="url(#mk-pur)"/></g>
+<text x="160" y="50" class="ts f-out">4 + jωL</text>
+<g class="st" data-s="5">
+<text x="160" y="300" class="ts f-pur">4 − j/(ωC)</text></g>
+<line x1="330" y1="300" x2="666" y2="300" class="axis"/>
+<line x1="330" y1="300" x2="330" y2="90" class="axis"/>
+<text x="666" y="320" text-anchor="end" class="ts">ω, rad/s</text>
+<text x="336" y="100" class="ts">|I₃|, A</text>
+<text x="440" y="320" text-anchor="middle" class="ts">1000</text>
+<text x="550" y="320" text-anchor="middle" class="ts">2000</text>
+<line x1="440" y1="296" x2="440" y2="304" class="axis"/>
+<line x1="550" y1="296" x2="550" y2="304" class="axis"/>
+<text x="324" y="116" text-anchor="end" class="ts">3.75</text>
+<line x1="326" y1="112.5" x2="334" y2="112.5" class="axis"/>
+<path d="M330.0,112.5 L331.1,112.5 L332.2,112.5 L333.3,112.5 L334.4,112.6 L335.5,112.6 L336.6,112.7 L337.7,112.8 L338.8,112.8 L339.9,112.9 L341.0,113.0 L342.1,113.1 L343.2,113.3 L344.3,113.4 L345.4,113.5 L346.5,113.7 L347.6,113.8 L348.7,114.0 L349.8,114.2 L350.9,114.4 L352.0,114.6 L353.1,114.8 L354.2,115.0 L355.3,115.2 L356.4,115.5 L357.5,115.7 L358.6,116.0 L359.7,116.2 L360.8,116.5 L361.9,116.8 L363.0,117.1 L364.1,117.4 L365.2,117.7 L366.3,118.0 L367.4,118.3 L368.5,118.6 L369.6,119.0 L370.7,119.3 L371.8,119.7 L372.9,120.0 L374.0,120.4 L375.1,120.8 L376.2,121.2 L377.3,121.6 L378.4,121.9 L379.5,122.3 L380.6,122.8 L381.7,123.2 L382.8,123.6 L383.9,124.0 L385.0,124.4 L386.1,124.9 L387.2,125.3 L388.3,125.8 L389.4,126.2 L390.5,126.7 L391.6,127.1 L392.7,127.6 L393.8,128.1 L394.9,128.5 L396.0,129.0 L397.1,129.5 L398.2,130.0 L399.3,130.5 L400.4,131.0 L401.5,131.5 L402.6,132.0 L403.7,132.5 L404.8,133.0 L405.9,133.5 L407.0,134.0 L408.1,134.5 L409.2,135.0 L410.3,135.5 L411.4,136.1 L412.5,136.6 L413.6,137.1 L414.7,137.6 L415.8,138.2 L416.9,138.7 L418.0,139.2 L419.1,139.8 L420.2,140.3 L421.3,140.8 L422.4,141.4 L423.5,141.9 L424.6,142.4 L425.7,143.0 L426.8,143.5 L427.9,144.1 L429.0,144.6 L430.1,145.1 L431.2,145.7 L432.3,146.2 L433.4,146.8 L434.5,147.3 L435.6,147.8 L436.7,148.4 L437.8,148.9 L438.9,149.5 L440.0,150.0 L441.1,150.5 L442.2,151.1 L443.3,151.6 L444.4,152.2 L445.5,152.7 L446.6,153.2 L447.7,153.8 L448.8,154.3 L449.9,154.8 L451.0,155.4 L452.1,155.9 L453.2,156.4 L454.3,157.0 L455.4,157.5 L456.5,158.0 L457.6,158.5 L458.7,159.1 L459.8,159.6 L460.9,160.1 L462.0,160.6 L463.1,161.2 L464.2,161.7 L465.3,162.2 L466.4,162.7 L467.5,163.2 L468.6,163.7 L469.7,164.2 L470.8,164.7 L471.9,165.2 L473.0,165.7 L474.1,166.3 L475.2,166.8 L476.3,167.3 L477.4,167.7 L478.5,168.2 L479.6,168.7 L480.7,169.2 L481.8,169.7 L482.9,170.2 L484.0,170.7 L485.1,171.2 L486.2,171.7 L487.3,172.1 L488.4,172.6 L489.5,173.1 L490.6,173.6 L491.7,174.0 L492.8,174.5 L493.9,175.0 L495.0,175.4 L496.1,175.9 L497.2,176.4 L498.3,176.8 L499.4,177.3 L500.5,177.7 L501.6,178.2 L502.7,178.6 L503.8,179.1 L504.9,179.5 L506.0,180.0 L507.1,180.4 L508.2,180.8 L509.3,181.3 L510.4,181.7 L511.5,182.2 L512.6,182.6 L513.7,183.0 L514.8,183.4 L515.9,183.9 L517.0,184.3 L518.1,184.7 L519.2,185.1 L520.3,185.5 L521.4,186.0 L522.5,186.4 L523.6,186.8 L524.7,187.2 L525.8,187.6 L526.9,188.0 L528.0,188.4 L529.1,188.8 L530.2,189.2 L531.3,189.6 L532.4,190.0 L533.5,190.4 L534.6,190.8 L535.7,191.1 L536.8,191.5 L537.9,191.9 L539.0,192.3 L540.1,192.7 L541.2,193.1 L542.3,193.4 L543.4,193.8 L544.5,194.2 L545.6,194.5 L546.7,194.9 L547.8,195.3 L548.9,195.6 L550.0,196.0 L551.1,196.4 L552.2,196.7 L553.3,197.1 L554.4,197.4 L555.5,197.8 L556.6,198.1 L557.7,198.5 L558.8,198.8 L559.9,199.2 L561.0,199.5 L562.1,199.8 L563.2,200.2 L564.3,200.5 L565.4,200.8 L566.5,201.2 L567.6,201.5 L568.7,201.8 L569.8,202.2 L570.9,202.5 L572.0,202.8 L573.1,203.1 L574.2,203.5 L575.3,203.8 L576.4,204.1 L577.5,204.4 L578.6,204.7 L579.7,205.0 L580.8,205.3 L581.9,205.7 L583.0,206.0 L584.1,206.3 L585.2,206.6 L586.3,206.9 L587.4,207.2 L588.5,207.5 L589.6,207.8 L590.7,208.1 L591.8,208.4 L592.9,208.7 L594.0,208.9 L595.1,209.2 L596.2,209.5 L597.3,209.8 L598.4,210.1 L599.5,210.4 L600.6,210.7 L601.7,210.9 L602.8,211.2 L603.9,211.5 L605.0,211.8 L606.1,212.0 L607.2,212.3 L608.3,212.6 L609.4,212.9 L610.5,213.1 L611.6,213.4 L612.7,213.7 L613.8,213.9 L614.9,214.2 L616.0,214.4 L617.1,214.7 L618.2,215.0 L619.3,215.2 L620.4,215.5 L621.5,215.7 L622.6,216.0 L623.7,216.2 L624.8,216.5 L625.9,216.7 L627.0,217.0 L628.1,217.2 L629.2,217.5 L630.3,217.7 L631.4,218.0 L632.5,218.2 L633.6,218.4 L634.7,218.7 L635.8,218.9 L636.9,219.2 L638.0,219.4 L639.1,219.6 L640.2,219.9 L641.3,220.1 L642.4,220.3 L643.5,220.5 L644.6,220.8 L645.7,221.0 L646.8,221.2 L647.9,221.5 L649.0,221.7 L650.1,221.9 L651.2,222.1 L652.3,222.3 L653.4,222.6 L654.5,222.8 L655.6,223.0 L656.7,223.2 L657.8,223.4 L658.9,223.6 L660.0,223.8" class="wv s-out" stroke-width="3"/>
+<g class="st" data-s="5">
+<path d="M330.0,300.0 L331.1,297.5 L332.2,295.0 L333.3,292.5 L334.4,290.0 L335.5,287.5 L336.6,285.0 L337.7,282.6 L338.8,280.1 L339.9,277.7 L341.0,275.2 L342.1,272.8 L343.2,270.4 L344.3,268.0 L345.4,265.6 L346.5,263.2 L347.6,260.9 L348.7,258.6 L349.8,256.2 L350.9,254.0 L352.0,251.7 L353.1,249.4 L354.2,247.2 L355.3,245.0 L356.4,242.9 L357.5,240.7 L358.6,238.6 L359.7,236.5 L360.8,234.4 L361.9,232.4 L363.0,230.4 L364.1,228.4 L365.2,226.4 L366.3,224.5 L367.4,222.6 L368.5,220.7 L369.6,218.9 L370.7,217.1 L371.8,215.3 L372.9,213.5 L374.0,211.8 L375.1,210.1 L376.2,208.4 L377.3,206.7 L378.4,205.1 L379.5,203.5 L380.6,202.0 L381.7,200.4 L382.8,198.9 L383.9,197.5 L385.0,196.0 L386.1,194.6 L387.2,193.2 L388.3,191.8 L389.4,190.5 L390.5,189.1 L391.6,187.8 L392.7,186.6 L393.8,185.3 L394.9,184.1 L396.0,182.9 L397.1,181.7 L398.2,180.5 L399.3,179.4 L400.4,178.3 L401.5,177.2 L402.6,176.1 L403.7,175.1 L404.8,174.1 L405.9,173.1 L407.0,172.1 L408.1,171.1 L409.2,170.2 L410.3,169.2 L411.4,168.3 L412.5,167.4 L413.6,166.5 L414.7,165.7 L415.8,164.9 L416.9,164.0 L418.0,163.2 L419.1,162.4 L420.2,161.6 L421.3,160.9 L422.4,160.1 L423.5,159.4 L424.6,158.7 L425.7,158.0 L426.8,157.3 L427.9,156.6 L429.0,156.0 L430.1,155.3 L431.2,154.7 L432.3,154.1 L433.4,153.4 L434.5,152.8 L435.6,152.3 L436.7,151.7 L437.8,151.1 L438.9,150.6 L440.0,150.0 L441.1,149.5 L442.2,148.9 L443.3,148.4 L444.4,147.9 L445.5,147.4 L446.6,146.9 L447.7,146.5 L448.8,146.0 L449.9,145.5 L451.0,145.1 L452.1,144.6 L453.2,144.2 L454.3,143.8 L455.4,143.4 L456.5,143.0 L457.6,142.5 L458.7,142.2 L459.8,141.8 L460.9,141.4 L462.0,141.0 L463.1,140.6 L464.2,140.3 L465.3,139.9 L466.4,139.6 L467.5,139.2 L468.6,138.9 L469.7,138.6 L470.8,138.2 L471.9,137.9 L473.0,137.6 L474.1,137.3 L475.2,137.0 L476.3,136.7 L477.4,136.4 L478.5,136.1 L479.6,135.8 L480.7,135.5 L481.8,135.3 L482.9,135.0 L484.0,134.7 L485.1,134.5 L486.2,134.2 L487.3,134.0 L488.4,133.7 L489.5,133.5 L490.6,133.2 L491.7,133.0 L492.8,132.8 L493.9,132.5 L495.0,132.3 L496.1,132.1 L497.2,131.9 L498.3,131.6 L499.4,131.4 L500.5,131.2 L501.6,131.0 L502.7,130.8 L503.8,130.6 L504.9,130.4 L506.0,130.2 L507.1,130.0 L508.2,129.9 L509.3,129.7 L510.4,129.5 L511.5,129.3 L512.6,129.1 L513.7,129.0 L514.8,128.8 L515.9,128.6 L517.0,128.5 L518.1,128.3 L519.2,128.1 L520.3,128.0 L521.4,127.8 L522.5,127.7 L523.6,127.5 L524.7,127.4 L525.8,127.2 L526.9,127.1 L528.0,126.9 L529.1,126.8 L530.2,126.6 L531.3,126.5 L532.4,126.4 L533.5,126.2 L534.6,126.1 L535.7,126.0 L536.8,125.8 L537.9,125.7 L539.0,125.6 L540.1,125.5 L541.2,125.4 L542.3,125.2 L543.4,125.1 L544.5,125.0 L545.6,124.9 L546.7,124.8 L547.8,124.7 L548.9,124.5 L550.0,124.4 L551.1,124.3 L552.2,124.2 L553.3,124.1 L554.4,124.0 L555.5,123.9 L556.6,123.8 L557.7,123.7 L558.8,123.6 L559.9,123.5 L561.0,123.4 L562.1,123.3 L563.2,123.2 L564.3,123.1 L565.4,123.1 L566.5,123.0 L567.6,122.9 L568.7,122.8 L569.8,122.7 L570.9,122.6 L572.0,122.5 L573.1,122.4 L574.2,122.4 L575.3,122.3 L576.4,122.2 L577.5,122.1 L578.6,122.0 L579.7,122.0 L580.8,121.9 L581.9,121.8 L583.0,121.7 L584.1,121.7 L585.2,121.6 L586.3,121.5 L587.4,121.4 L588.5,121.4 L589.6,121.3 L590.7,121.2 L591.8,121.2 L592.9,121.1 L594.0,121.0 L595.1,121.0 L596.2,120.9 L597.3,120.8 L598.4,120.8 L599.5,120.7 L600.6,120.7 L601.7,120.6 L602.8,120.5 L603.9,120.5 L605.0,120.4 L606.1,120.4 L607.2,120.3 L608.3,120.2 L609.4,120.2 L610.5,120.1 L611.6,120.1 L612.7,120.0 L613.8,120.0 L614.9,119.9 L616.0,119.8 L617.1,119.8 L618.2,119.7 L619.3,119.7 L620.4,119.6 L621.5,119.6 L622.6,119.5 L623.7,119.5 L624.8,119.4 L625.9,119.4 L627.0,119.3 L628.1,119.3 L629.2,119.2 L630.3,119.2 L631.4,119.2 L632.5,119.1 L633.6,119.1 L634.7,119.0 L635.8,119.0 L636.9,118.9 L638.0,118.9 L639.1,118.8 L640.2,118.8 L641.3,118.8 L642.4,118.7 L643.5,118.7 L644.6,118.6 L645.7,118.6 L646.8,118.6 L647.9,118.5 L649.0,118.5 L650.1,118.4 L651.2,118.4 L652.3,118.4 L653.4,118.3 L654.5,118.3 L655.6,118.2 L656.7,118.2 L657.8,118.2 L658.9,118.1 L660.0,118.1" class="wv s-pur" stroke-width="3"/></g>
+<circle id="w4dl" r="6" class="f-out"/>
+<g class="st" data-s="5">
+<circle id="w4dc" r="6" class="f-pur"/></g>
+<line id="w4cur" class="dash"/>
+<text id="w4t0" x="236" y="22" class="tl"></text>
+<text id="w4t" x="236" y="46" class="tl f-out"></text>
+<text id="w4t2" x="236" y="70" class="tl f-pur"></text>
+<text id="w4clip" x="20" y="334" class="ts"></text></svg></div>
+<div class="key">
+<span class="k k-out">with the coil</span>
+<span class="k k-pur">with a capacitor</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Impedance depends on ω</h3>
+<div class="row k-out st" data-s="1"><b>The R₃ branch</b><small><math display="block"><mrow><msub><mi>Z</mi><mn>3</mn></msub><mrow><mo>(</mo><mi>ω</mi><mo>)</mo></mrow><mo>=</mo><mn>4</mn><mo>+</mo><mi>j</mi><mi>ω</mi><mi>L</mi></mrow></math>with L = 3 mH and node A held at 15 V</small></div>
+<div class="row k-out st" data-s="2"><b>At DC, ω = 0</b><small>Z₃ = 4 Ω: the coil is a short. |I₃| = 3.75 A, in phase</small></div>
+<div class="row k-out st" data-s="3"><b>At ω = 1000 rad/s</b><small>Z₃ = 4 + j3 Ω, |I₃| = 3 A, lagging 36.87°</small></div>
+<div class="row k-out st" data-s="4"><b>As ω grows</b><small>X<sub>L</sub> = ω<i>L</i> grows: |I₃| falls and its lag heads toward 90°</small></div>
+<div class="row k-pur st" data-s="5"><b>With a capacitor instead</b><small><math><mrow><mn>4</mn><mo>−</mo><mfrac><mrow><mi>j</mi></mrow><mrow><mrow><mi>ω</mi><mi>C</mi></mrow></mrow></mfrac></mrow></math>, C = 333 µF: at DC an open, |I₃| = 0; as ω grows the current rises toward 3.75 A</small></div>
+<div class="row k-gray st" data-s="6"><b>The sign of θ</b><small>θ &gt; 0, inductive: current lags. θ &lt; 0, capacitive: current leads. At ω = 1000 both branches carry 3 A, 73.7° apart</small></div></div></div></section>
+<section id="worked">
+<p class="kicker">Slide 5</p>
+<h2>Worked example: a coil and a capacitor cancel</h2>
+<div class="grid" data-p="s5">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Two branches in parallel and their current phasors">
+<path class="wire" d="M60,60 H300 M60,240 H300 M180,60 V90 M180,210 V240 M300,60 V105 M300,195 V240 M60,60 V125 M60,175 V240"/>
+<polyline class="wire" points="180,90 171,96 189,106 171,116 189,126 171,136 180,142 180,150"/>
+<line class="wire" x1="290" y1="140" x2="310" y2="140"/>
+<line class="wire" x1="290" y1="160" x2="310" y2="160"/>
+<line class="wire" x1="300" y1="105" x2="300" y2="140"/>
+<line class="wire" x1="300" y1="160" x2="300" y2="195"/>
+<polyline points="180.0,150.0 180.4,149.0 181.5,148.1 183.2,147.4 185.5,146.9 188.2,146.7 191.0,146.9 193.8,147.4 196.5,148.2 198.8,149.3 200.5,150.6 201.6,152.1 202.0,153.8 201.6,155.4 200.5,156.9 198.8,158.2 196.5,159.3 193.8,160.1 191.0,160.6 188.2,160.8 185.5,160.6 183.2,160.1 181.5,159.4 180.4,158.5 180.0,157.5 180.4,156.5 181.5,155.6 183.2,154.9 185.5,154.4 188.2,154.2 191.0,154.4 193.8,154.9 196.5,155.7 198.8,156.8 200.5,158.1 201.6,159.6 202.0,161.2 201.6,162.9 200.5,164.4 198.8,165.7 196.5,166.8 193.8,167.6 191.0,168.1 188.2,168.3 185.5,168.1 183.2,167.6 181.5,166.9 180.4,166.0 180.0,165.0 180.4,164.0 181.5,163.1 183.2,162.4 185.5,161.9 188.2,161.7 191.0,161.9 193.8,162.4 196.5,163.2 198.8,164.3 200.5,165.6 201.6,167.1 202.0,168.8 201.6,170.4 200.5,171.9 198.8,173.2 196.5,174.3 193.8,175.1 191.0,175.6 188.2,175.8 185.5,175.6 183.2,175.1 181.5,174.4 180.4,173.5 180.0,172.5 180.4,171.5 181.5,170.6 183.2,169.9 185.5,169.4 188.2,169.2 191.0,169.4 193.8,169.9 196.5,170.7 198.8,171.8 200.5,173.1 201.6,174.6 202.0,176.2 201.6,177.9 200.5,179.4 198.8,180.7 196.5,181.8 193.8,182.6 191.0,183.1 188.2,183.3 185.5,183.1 183.2,182.6 181.5,181.9 180.4,181.0 180.0,180.0 180.4,179.0 181.5,178.1 183.2,177.4 185.5,176.9 188.2,176.7 191.0,176.9 193.8,177.4 196.5,178.2 198.8,179.3 200.5,180.6 201.6,182.1 202.0,183.8 201.6,185.4 200.5,186.9 198.8,188.2 196.5,189.3 193.8,190.1 191.0,190.6 188.2,190.8 185.5,190.6 183.2,190.1 181.5,189.4 180.4,188.5 180.0,187.5 180.4,186.5 181.5,185.6 183.2,184.9 185.5,184.4 188.2,184.2 191.0,184.4 193.8,184.9 196.5,185.7 198.8,186.8 200.5,188.1 201.6,189.6 202.0,191.2 201.6,192.9 200.5,194.4 198.8,195.7 196.5,196.8 193.8,197.6 191.0,198.1 188.2,198.3 185.5,198.1 183.2,197.6 181.5,196.9 180.4,196.0 180.0,195.0 180.4,194.0 181.5,193.1 183.2,192.4 185.5,191.9 188.2,191.7 191.0,191.9 193.8,192.4 196.5,193.2 198.8,194.3 200.5,195.6 201.6,197.1 202.0,198.7 201.6,200.4 200.5,201.9 198.8,203.2 196.5,204.3 193.8,205.1 191.0,205.6 188.2,205.8 185.5,205.6 183.2,205.1 181.5,204.4 180.4,203.5 180.0,202.5 180.4,201.5 181.5,200.6 183.2,199.9 185.5,199.4 188.2,199.2 191.0,199.4 193.8,199.9 196.5,200.7 198.8,201.8 200.5,203.1 201.6,204.6 202.0,206.2 201.6,207.9 200.5,209.4 198.8,210.7 196.5,211.8 193.8,212.6 191.0,213.1 188.2,213.3 185.5,213.1 183.2,212.6 181.5,211.9 180.4,211.0 180.0,210.0" class="s-out" stroke-width="2.6"/>
+<circle cx="60" cy="150" r="24" class="bgf wire"/>
+<path d="M45,150 q8,-15 15,0 t15,0" class="wire"/>
+<text x="92" y="154" class="ts">100∠0° V</text>
+<text x="198" y="122" class="ts">12 Ω</text>
+<text x="206" y="190" class="ts f-out">j16 Ω</text>
+<text x="316" y="155" class="ts f-pur">−j25 Ω</text>
+<text x="160" y="282" class="tl">Z₁</text>
+<text x="292" y="282" class="tl">Z₂</text>
+<g class="st" data-s="1" data-to="1">
+<text x="40" y="320" class="tl f-blue">Z₁ = 12 + j16 = 20∠53.13° Ω</text></g>
+<g class="st" data-s="2">
+<line x1="380" y1="170" x2="666" y2="170" class="axis"/>
+<line x1="420" y1="52" x2="420" y2="310" class="axis"/>
+<text x="666" y="190" text-anchor="end" class="ts">real</text>
+<text x="426" y="66" class="ts">j</text>
+<line x1="420.0" y1="170.0" x2="510.0" y2="290.0" class="s-blue" stroke-width="4" marker-end="url(#mk-blue)"/></g>
+<g class="st" data-s="3">
+<line x1="510.0" y1="290.0" x2="510.0" y2="170.0" class="s-pur" stroke-width="4" stroke-dasharray="6 5" marker-end="url(#mk-pur)"/></g>
+<g class="st" data-s="4">
+<line x1="420.0" y1="170.0" x2="510.0" y2="170.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/></g>
+<g class="st" data-s="2" data-to="2">
+<text x="440" y="64" class="tl">admittance, mS</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="440" y="64" class="tl">admittance, mS</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="440" y="64" class="tl">admittance, mS</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="440" y="324" class="tl f-blue">Y₁ = 30 − j40 mS</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="440" y="324" class="tl f-blue">Y₁ = 30 − j40 mS</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="440" y="324" class="tl f-blue">Y₁ = 30 − j40 mS</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="520" y="230" class="tl f-pur">Y₂ = +j40 mS</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="520" y="230" class="tl f-pur">Y₂ = +j40 mS</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="430" y="146" class="tl f-out">Y = 30 mS, so Z = 33.3 Ω</text></g>
+<g class="st" data-s="5">
+<text x="440" y="64" class="tl">current, A = 100 V × Y</text>
+<text x="440" y="324" class="tl f-blue">I₁ = 5∠−53.13° A</text>
+<text x="520" y="230" class="tl f-pur">I₂ = 4∠90° A</text>
+<text x="430" y="146" class="tl f-out">I = 3∠0° A</text></g>
+<g class="st" data-s="6">
+<text x="380" y="34" class="tl">5 + 4 = 9, yet |I| = 3 A</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">I₁</span>
+<span class="k k-pur">I₂</span>
+<span class="k k-out">I = I₁ + I₂</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Worked example: a coil and a capacitor in parallel</h3>
+<p class="ts2">Each step fills in as it is narrated.</p>
+<ol class="check">
+<li class="st" data-s="1"><span class="tick">✓</span>Z₁ = 12 + j16 = <b>20∠53.13° Ω</b>, inductive</li>
+<li class="st" data-s="2"><span class="tick">✓</span>Y₁ = (12 − j16)/400 = <b>0.03 − j0.04 S</b>: G = 30 mS, not 1/12 = 83.3 mS</li>
+<li class="st" data-s="3"><span class="tick">✓</span>Z₂ = −j25 Ω, capacitive: Y₂ = <b>+j0.04 S</b></li>
+<li class="st" data-s="4"><span class="tick">✓</span>Parallel: Y = 0.03 + j0 S, so <b>Z = 33.3 Ω</b>, purely resistive</li>
+<li class="st" data-s="5"><span class="tick">✓</span>At 100∠0° V: I₁ = <b>5∠−53.13° A</b>, I₂ = <b>4∠90° A</b>, I = <b>3∠0° A</b></li>
+<li class="st" data-s="6"><span class="tick">✓</span>KCL for phasors: (3 − j4) + j4 = 3. The peaks, 5 + 4 = 9, do not add</li></ol></div></div></section>
+<section id="summary">
+<p class="kicker">Slide 6</p>
+<h2>Summary and exit ticket</h2>
+<div class="sumgrid">
+<div class="side">
+<h3>Five things to keep</h3>
+<ol class="sum">
+<li><b>Impedance</b> <math><mrow><mi>Z</mi><mo>=</mo><mi>V</mi><mo>/</mo><mi>I</mi><mo>=</mo><mi>R</mi><mo>+</mo><mi>j</mi><mi>X</mi><mo>=</mo><mo>|</mo><mi>Z</mi><mo>|</mo><mo>∠</mo><mi>θ</mi></mrow></math>; θ is how far I lags V.</li>
+<li><b>X &gt; 0 is inductive</b> (ω<i>L</i>), <b>X &lt; 0 capacitive</b> (−1/ω<i>C</i>); only R absorbs power.</li>
+<li><b>Admittance</b> <math><mrow><mi>Y</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>Z</mi></mrow></mfrac><mo>=</mo><mi>G</mi><mo>+</mo><mi>j</mi><mi>B</mi></mrow></math>; G = R/(R² + X²), not 1/R.</li>
+<li><b>Series adds Z, parallel adds Y</b>: the DC reduction, with complex numbers.</li>
+<li><b>Z changes with ω</b>: at DC the coil is a short and the capacitor an open.</li></ol></div>
+<div class="side">
+<h3>Key equations</h3>
+<table class="pt keq">
+<tr><td><math><mrow><mi>V</mi><mo>=</mo><mi>Z</mi><mi>I</mi></mrow></math></td><td>slide 1</td></tr>
+<tr><td><math><mrow><mi>G</mi><mo>=</mo><mfrac><mrow><mi>R</mi></mrow><mrow><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><msup><mi>X</mi><mn>2</mn></msup></mrow></mrow></mfrac><mo>,</mo><mi>B</mi><mo>=</mo><mfrac><mrow><mrow><mo>−</mo><mi>X</mi></mrow></mrow><mrow><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><msup><mi>X</mi><mn>2</mn></msup></mrow></mrow></mfrac></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><msub><mi>Z</mi><mi>s</mi></msub><mo>=</mo><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub><mo>,</mo><msub><mi>Y</mi><mi>p</mi></msub><mo>=</mo><msub><mi>Y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Y</mi><mn>2</mn></msub></mrow></math></td><td>slide 3</td></tr>
+<tr><td><math><mrow><msub><mi>Z</mi><mi>p</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>Z</mi><mn>1</mn></msub><msub><mi>Z</mi><mn>2</mn></msub></mrow></mrow><mrow><mrow><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub></mrow></mrow></mfrac></mrow></math></td><td>slide 3</td></tr></table>
+<p class="ts2">Previous: <a href="C5_Complex_Algebra_and_Phasors_v2.0.1.html">the phasors lecture</a>. Next in Week 2: <a href="C7_Resistors_Capacitors_and_Inductors_v2.0.0.html">the R, L and C lecture</a>.</p></div></div>
+<div class="side exit">
+<h3>Exit ticket</h3>
+<ol>
+<li>Z = 6 − j8 Ω. What is θ, in degrees? <input data-ans="-53.13" data-slide="1" aria-label="answer 1"></li>
+<li>For the same Z, what is |Y|, in mS? <input data-ans="100" data-slide="2" aria-label="answer 2"></li>
+<li>Z = 12 + j16 Ω. What is G, in mS? <input data-ans="30" data-slide="5" aria-label="answer 3"></li>
+<li>10 + j20 Ω and 10 − j20 Ω in series: what is |Z|, in Ω? <input data-ans="20" data-slide="3" aria-label="answer 4"></li></ol>
+<button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
+<section id="lab">
+<p class="kicker">Lab</p>
+<h2>Impedance builder</h2>
+<div class="labgrid">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Impedance builder" id="labsvg">
+<text x="20" y="28" class="tl f-blue" id="labzt">Z plane</text>
+<text x="360" y="28" class="tl f-pur" id="labyt">Y plane</text>
+<line x1="30" y1="180" x2="330" y2="180" class="axis"/>
+<line x1="170" y1="40" x2="170" y2="320" class="axis"/>
+<line x1="370" y1="180" x2="670" y2="180" class="axis"/>
+<line x1="510" y1="40" x2="510" y2="320" class="axis"/>
+<line id="bZ1" class="s-blue" stroke-width="3" marker-end="url(#mk-blue)"/>
+<line id="bZ2" class="s-in" stroke-width="3" marker-end="url(#mk-in)"/>
+<line id="bZ" class="s-out" stroke-width="4.5" marker-end="url(#mk-out)"/>
+<line id="bY1" class="s-blue" stroke-width="3" marker-end="url(#mk-blue)"/>
+<line id="bY2" class="s-in" stroke-width="3" marker-end="url(#mk-in)"/>
+<line id="bY" class="s-out" stroke-width="4.5" marker-end="url(#mk-out)"/>
+<text id="tZ1" class="tl f-blue">Z₁</text>
+<text id="tZ2" class="tl f-in">Z₂</text>
+<text id="tZ" class="tl f-out">Z</text>
+<text id="tY1" class="tl f-blue">Y₁</text>
+<text id="tY2" class="tl f-in">Y₂</text>
+<text id="tY" class="tl f-out">Y</text>
+<text id="bzs" x="20" y="330" class="ts"></text>
+<text id="bys" x="360" y="330" class="ts"></text></svg></div>
+<p class="live" id="liveeq" aria-live="polite"></p>
+<p class="ts2" id="labnote" aria-live="polite"></p></div>
+<div class="side">
+<h3>Controls</h3>
+<div class="tog"><span>Connect</span>
+<button type="button" data-c="s" aria-pressed="false">Series</button>
+<button type="button" data-c="p" class="on" aria-pressed="true">Parallel</button></div>
+<label class="sl"><span>R₁</span> <output id="vR1">12 Ω</output><input type="range" id="R1" aria-label="R one, ohms" aria-valuetext="12 ohms" min="0" max="50" step="1" value="12"></label>
+<label class="sl"><span>X₁</span> <output id="vX1">16 Ω</output><input type="range" id="X1" aria-label="X one, ohms" aria-valuetext="16 ohms" min="-50" max="50" step="1" value="16"></label>
+<label class="sl"><span>R₂</span> <output id="vR2">0 Ω</output><input type="range" id="R2" aria-label="R two, ohms" aria-valuetext="0 ohms" min="0" max="50" step="1" value="0"></label>
+<label class="sl"><span>X₂</span> <output id="vX2">−25 Ω</output><input type="range" id="X2" aria-label="X two, ohms" aria-valuetext="−25 ohms" min="-50" max="50" step="1" value="-25"></label>
+<p class="ts2">Z₁ blue, Z₂ green, the combination orange. Each plane rescales to fit.</p></div></div></section>
+<section id="experiments">
+<p class="kicker">Experiments</p>
+<h2>Four experiments to hand in</h2>
+<div class="side">
+<h3>Worksheet</h3>
+<div class="ws">
+<label>Name <input id="wsn" data-k="name"></label>
+<label>Section <input id="wss" data-k="section"></label>
+<label>Date <input id="wsd" data-k="date" type="date"></label></div>
+<div class="xp"><b>Experiment 1: G is not 1/R</b><p>Choose Series and set Z₂ = 0. Set Z₁ = 40 + j30 Ω. Is G equal to 1/R? Now set X₁ = 0.</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
+<details><summary>What you should see</summary><p>G = 16 mS, not 25 mS. With X₁ = 0, G = 25 mS = 1/R.</p></details></div>
+<div class="xp"><b>Experiment 2: Bigger than either</b><p>Choose Parallel. Set Z₁ = j50 Ω and Z₂ = −j40 Ω (both R = 0). What is |Z|?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>200 Ω, larger than either branch: the two susceptances nearly cancel.</p></details></div>
+<div class="xp"><b>Experiment 3: Cancel the reactance</b><p>Choose Parallel with Z₁ = 12 + j16 Ω and Z₂ = −j25 Ω, the worked example. What is Z?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>33.3 Ω at 0°: the capacitor's susceptance cancels the coil branch's.</p></details></div>
+<div class="xp"><b>Experiment 4: Your turn</b><p>Choose Series with 10 + j20 Ω and 10 − j20 Ω. What is |Z|? Why is it not 2 × 22.4?</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<details><summary>What you should see</summary><p>20 Ω: the reactances cancel. Magnitudes do not add; the complex numbers do.</p></details></div>
+<button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>

@@ -1,0 +1,28 @@
+{
+ "id": "C6",
+ "title": "Impedance and Admittance",
+ "id_in_title": false,
+ "stem": "C6_Impedance_and_Admittance",
+ "week": 2,
+ "version": "v2.0.1",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-22",
+ "voice": "en-GB-RyanNeural",
+ "respell": [["cosines", "cosigns"], ["cosine", "cosign"], ["cos", "cosign"], ["sines", "signs"], ["sine", "sign"], ["sin", "sign"], ["thetas?", "thayta"], ["phasors", "fayzers"], ["phasor", "fayzer"], ["dv by dt", "d v by d t"], ["di by dt", "d i by d t"], ["V A", "V sub A"], ["Y A", "Y sub A"]],
+ "changelog": [
+  "v2.0.1 — renumbered and relinked only (22 Dec 2026, Doug's Week 2 order C5 Phasors, C6 Impedance and Admittance, C7 Resistors, Capacitors and Inductors): the lecture is now C6_Impedance_and_Admittance (was C7_Impedance_and_Admittance v2.0.0); the summary links back to Complex Algebra and Phasors C5 v2.0.1 and on to Resistors, Capacitors and Inductors C7 v2.0.0; the worksheet is stored as ece2003-C6-worksheet and exported as C6_worksheet.txt. Narration: spoken-only respellings V A → \"V sub A\" and Y A → \"Y sub A\" (clip s4_5 re-recorded). Phase stated for the current (Doug's review rule of 22 Dec 2026): slide 1 panel and summary \"θ is how far I lags V\", slide 1 readout \"inductive: I lags V\", slide 1 narration \"theta is how far the current lags the voltage\" (clip s2_4 re-recorded).",
+  "v2.0.0 — rebuilt to match the page \"Impedance and Admittance: slide mockups\" (89,574 bytes, SHA-256 56b003be…594c18; Week 2 briefing of 22 Dec 2026): an opening (Ohm's resistance, Heaviside's impedance and admittance, Kennelly and Steinmetz's R + jX), four staged slides (impedance Z = V/I = R + jX on the impedance plane with R and X sliders; admittance Y = 1/Z = G + jB and the trap G ≠ 1/R; series adds Z and parallel adds Y, reducing the lecture circuit to Z_in = 3.94∠6.78° Ω and checking I₁ and the source; impedance against frequency with a coil and with a 333 µF capacitor, swept), a worked example where a coil branch and a capacitor cancel, the summary with a checked four-question exit ticket, the impedance builder lab (series or parallel, two branches, both planes rescaled to fit) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (34), voice en-GB-RyanNeural. Shell v05 and core v2, built as C4 v2.0.0. Supersedes C5 Impedance and Admittance v1.0.0 (the Week 2 numbering of 22 Dec 2026)."
+ ],
+ "model": [
+  "Sinusoidal steady state at one frequency ω, ideal linear elements (R, L, C), lumped-circuit model. The lecture circuit is the Week 1 circuit with R4 replaced by a 3 mH coil (the R, L and C lecture): R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω, L = 3 mH, ω = 1000 rad/s, node A at 15∠0° V. Z3 = 4 + j3 = 5∠36.87° Ω, I3 = 3∠−36.87° A; Y3 = 0.16 − j0.12 S (G = 160 mS, not 1/R3 = 250 mS); Y2 = 333 mS; Y_A = 0.493 − j0.12 S, Z_A = 1.914 + j0.466 Ω, Z_in = 3.94∠6.78° Ω; I1 = 7.62∠−13.67° A, V_s = 30.0∠−6.89° V; at DC 2 + 3 ∥ 4 = 3.71 Ω. Worked example: 12 + j16 Ω in parallel with −j25 Ω at 100∠0° V: Y = 30 mS, Z = 33.3 Ω, I = 3∠0° A.",
+  "Signs: passive sign convention; Z = V/I with V the voltage across a branch and I the current through it entering its + end; θ = ∠Z is how far V leads I (θ > 0 inductive, current lags; θ < 0 capacitive, current leads). X = ωL for a coil, X = −1/(ωC) for a capacitor; Y = G + jB with B = −X/(R² + X²). Angles in degrees, ω in rad/s.",
+  "Slide 4 holds node A at 15 V while ω changes: |I3| = 15/|Z3|, with the coil Z3 = 4 + jωL, with the capacitor Z3 = 4 − j/(ωC), C = 333.3 µF, shown as 333 µF (1/(ωC) = 3.0003 Ω at 1000 rad/s, so the two-decimal readouts show 3.00). The sweep raises ω from 100 to 3000 rad/s and starts again; the last stage swings ω between 400 and 1600 rad/s; sweeps are slowed for display, and every readout is computed at the ω shown, in whole rad/s. Freeze dots stops the sweep. Impedance-plane arrows longer than 7 Ω stop at the plot edge, and the page says so. Lab: R 0–50 Ω and X −50–50 Ω per branch, 1 Ω steps; each plane rescales so its longest arrow is 130 px; a branch of 0 Ω is a short (its admittance infinite, not drawn), admittances that cancel make an open circuit (Z infinite, not drawn); the live line rounds to 0.01. A vector too short beside the longest for an arrowhead (under 30 px) is drawn as a plain line, and the note under the planes says so; on slide 1 the same holds for |Z| under 1.15 Ω, and the θ label is left out when θ is too small for it to fit inside the arc (the readout gives θ)."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C6_Impedance/c6.css"
+ ],
+ "toc": true
+}
