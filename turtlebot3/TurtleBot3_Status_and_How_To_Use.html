@@ -61,9 +61,9 @@ body:hover #bar{opacity:1}
 <h1>Where we are,<br>and how to use it</h1>
 <p class="lede">A simulated TurtleBot3, a browser control page, a safety layer and swappable controllers are built and tested. A real TurtleBot 4 has been inspected, but not driven yet.</p>
 <div class="row" style="gap:16px;flex-wrap:wrap">
-<span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">359 TESTS PASS, 1 KNOWN FAILURE</span><span class="chip c-ok">TURTLEBOT 4 PHASE 1: MERGED</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT DRIVEN YET</span>
+<span class="chip c-ok">SIMULATOR: WORKING</span><span class="chip c-ok">378 TESTS PASS, 1 KNOWN FAILURE</span><span class="chip c-ok">TURTLEBOT 4 SIMULATOR: WORKING</span><span class="chip c-off">DOWNLOAD: DRY RUN ONLY</span><span class="chip c-no">REAL ROBOT: NOT DRIVEN YET</span>
 </div>
-<p class="small">Updated 21 December 2026 (first issued 18 November) · control page v0.11.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
+<p class="small">Updated 22 December 2026 (first issued 18 November) · control page v0.11.0 · repository ece-utulsa/turtlebot3-lab, main branch</p>
 </section></div>
 
 <!-- 2 Answers -->
@@ -73,11 +73,11 @@ body:hover #bar{opacity:1}
 <table class="t">
 <tr><th style="width:30%">Question</th><th>Answer</th><th style="width:14%">Status</th></tr>
 <tr data-build-in="rise order 1"><td><b>Is there working code?</b></td><td>Yes. Mock robot, control page, safety layer, 7 controllers and a deploy script, merged to <code>main</code>.</td><td><span class="chip c-ok">DONE</span></td></tr>
-<tr data-build-in="rise order 2"><td><b>Is there an environment to test the robot code?</b></td><td>Yes. A simulated TurtleBot3 or TurtleBot 4 runs on an ordinary Windows computer, plus faster-than-real-time race runs. 359 automatic tests pass, with 1 known failure (21 Dec).</td><td><span class="chip c-ok">WORKING</span></td></tr>
+<tr data-build-in="rise order 2"><td><b>Is there an environment to test the robot code?</b></td><td>Yes. A simulated TurtleBot3 or TurtleBot 4 runs on an ordinary Windows computer, plus faster-than-real-time race runs. 378 automatic tests pass, with 1 known failure (22 Dec).</td><td><span class="chip c-ok">WORKING</span></td></tr>
 <tr data-build-in="rise order 3"><td><b>Can we download the system to the TurtleBot?</b></td><td>The script is written and does a dry run: it checks, packages and prints the copy commands. Real copying is switched off until the robot session.</td><td><span class="chip c-off">READY, OFF</span></td></tr>
 <tr data-build-in="rise order 4"><td><b>Has it run on the real robot?</b></td><td>No. The robot, a TurtleBot 4, was inspected read-only on 18 Dec. The programs for its Raspberry Pi (ROS 2) are written but have not run on it.</td><td><span class="chip c-no">WAITING</span></td></tr>
 </table>
-<p class="foot">Source: turtlebot3-lab README and session handoffs; tests re-run 21 Dec 2026</p>
+<p class="foot">Source: turtlebot3-lab README and session handoffs; tests re-run 22 Dec 2026</p>
 </section></div>
 
 <!-- 2b New since 18 Nov -->
@@ -304,7 +304,7 @@ def step(s):               <span class="c"># 10 times a second</span>
 <h2>Waiting on reviews, decisions and the robot</h2>
 <div class="row" style="align-items:stretch">
 <div class="card" style="flex:1"><h3>Reviews</h3><ul class="big"><li><b>Embedded Systems:</b> the safety layer and the robot-side ROS 2 programs, now with TurtleBot 4 support; earlier finding: it does not watch the robot&rsquo;s sides (the hybrid driver now guards them itself)</li><li><b>Cybersecurity:</b> rosbridge on the network and the deploy path</li><li><b>The instructor's hands-on check</b> in the simulator</li></ul><span class="chip c-wait" style="align-self:flex-start">PENDING</span></div>
-<div class="card" style="flex:1"><h3>Open decisions</h3><ul class="big"><li>Is 0.5 s the right time limit for a controller step?</li><li>Should <code>demo_runaway</code> be installed on the robot, or stay in the simulator only?</li><li>TurtleBot 4 phase 2: self-driving controllers, and training the AI again for this robot?</li><li>The simulated Waffle Pi can touch a wall before it stops. Raise its stop distance?</li></ul></div>
+<div class="card" style="flex:1"><h3>Open decisions</h3><ul class="big"><li>Is 0.5 s the right time limit for a controller step?</li><li>Should <code>demo_runaway</code> be installed on the robot, or stay in the simulator only?</li><li>Train the AI again for the TurtleBot 4? Its hand-written controllers now work in the simulator.</li><li>The simulated Waffle Pi can touch a wall before it stops. Raise its stop distance?</li></ul></div>
 </div>
 <p class="mid" style="color:var(--grey)">Not yet tested without the robot: the ROS 2 programs, real speeds and drift, start-up time on the Pi 4, and what happens if the safety program itself dies (the robot may keep its last command).</p>
 </section></div>
@@ -327,7 +327,7 @@ def step(s):               <span class="c"># 10 times a second</span>
 <script>
 const NOTES=[
 "This briefing answers three questions: what has been built, whether there is a place to test it, and whether it can be sent to the robot. Short version: the code is built and tested against a simulated robot, it can be packaged for the robot, and the real robot, a TurtleBot 4, has been inspected but not driven yet.",
-"Four questions, four answers. The code exists and is merged. The test environment is a simulated TurtleBot3 or TurtleBot 4 that runs on an ordinary Windows computer, plus a race mode that runs controllers faster than real time. The deploy script works but only does a dry run. The robot-side programs are written and wait for the robot. On 21 December 359 automatic tests passed; one more is a known failure, kept on purpose: the simulated Waffle Pi can touch a wall before it stops.",
+"Four questions, four answers. The code exists and is merged. The test environment is a simulated TurtleBot3 or TurtleBot 4 that runs on an ordinary Windows computer, plus a race mode that runs controllers faster than real time. The deploy script works but only does a dry run. The robot-side programs are written and wait for the robot. On 22 December 378 automatic tests passed; one more is a known failure, kept on purpose: the simulated Waffle Pi can touch a wall before it stops.",
 "New since the first briefing (18 November): courses can be built in the browser, with obstacles that change from run to run. Every run is saved as data files that open in MATLAB, Python or Excel, and a Compare runs page puts runs side by side. Missions send the robot to several pads in turn. The picture shows why phase 3b mattered: a short mission completes, but on a long one the robot's own position estimate drifts about half a metre and it misses pads. Phase 3b fixes this by lining each LiDAR scan up with the known room. Phases 4a and 4b add sensor, motor and battery faults to the simulator, and 5a and 5b add a fault detector, first as hand-written rules and then trained on example runs. Phase 5c lets the supervisor act on a fault: it can slow the robot to half speed, stop it, ask for help or send it home, but never make it faster; the safety layer still has the last word. Phase 5d, in progress, trains an AI to drive by trial and error in the simulator; the tools work, and after tuning the reward the trained AI nearly matches goal_seek: the same four missions on thirty unseen runs, no collisions, and only slightly fewer pads. It can now be picked as a controller in the page; it still stalls on long routes, so longer training is next.",
 "Two places hold two different things. GitHub holds the code and the public course pages. Your computer holds a working copy of the code, which runs the simulator. Git keeps the two in step. A pull request is a proposed change that waits for review before it joins the main copy.",
 "Data flows left to right. The page sends your drive commands and choices. The controller host runs one controller, which only asks for a speed. The safety layer is the only program allowed to command the wheels, and it applies the limits. Sensor data flows back to everything. rosbridge carries ROS messages as text over a web socket, which is why a plain web page can talk to the robot.",

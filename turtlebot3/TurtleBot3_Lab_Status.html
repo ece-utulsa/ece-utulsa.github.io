@@ -72,14 +72,14 @@
     <div class="badges">
       <span class="badge b-ok">Simulated robot: working</span>
       <span class="badge b-wait">Real TurtleBot 4: inspected, not yet driven</span>
-      <span class="badge b-ok">Code: Phases 1–5c, 5d-1 to 5d-5 and TurtleBot 4 phase 1 merged to main</span>
+      <span class="badge b-ok">Code: Phases 1–5c, 5d-1 to 5d-5, TurtleBot 4 phase 1 and phase 2 (hand-written controllers) merged to main</span>
       <span class="badge b-info"><a href="TB3_AI_Lesson1_Trained_Fault_Detector.html">AI Lesson 1: how the fault detector learned</a></span>
       <span class="badge b-info"><a href="TB3_AI_Lesson2_From_Detecting_to_Deciding.html">AI Lesson 2: from detecting to deciding</a></span>
       <span class="badge b-info"><a href="TB3_AI_Lesson3_Learning_by_Trial.html">AI Lesson 3: learning a controller by trial</a></span>
       <span class="badge b-info"><a href="TB3_AI_Lesson4_Inside_the_Trained_Driver.html">AI Lesson 4: inside the trained driver</a></span>
       <span class="badge b-info">Control page v0.11.0</span>
       <span class="badge b-wait">Reviews: pending</span>
-      <span class="badge b-info">Status as of 21 Dec 2026</span>
+      <span class="badge b-info">Status as of 22 Dec 2026</span>
     </div>
   </header>
 
@@ -108,6 +108,19 @@
         trained AI drivers learned on a simulated Burger, so they are blocked on the TurtleBot 4, in the simulator too.</li>
       <li>The simulator and the control page (v0.11.0) can run as a TurtleBot 4.</li>
     </ul>
+    <p><strong>Self-driving in the simulator (phase 2, first part; <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/48">pull request #48</a>, merged 22 Dec 2026):</strong>
+      the hand-written controllers were tried on a simulated TurtleBot 4. <code>obstacle_avoid</code> was fine as it was.
+      <code>goal_seek</code> and <code>wall_follow</code> passed too close, because their settings were chosen for the smaller
+      Burger, so the TurtleBot 4 now starts them with its own settings. The TurtleBot3 robots are unchanged.</p>
+    <table>
+      <tr><th>Controller</th><th>Before</th><th>With its own settings</th></tr>
+      <tr><td><code>goal_seek</code></td><td>Gap typically 1&ndash;3 cm; one contact</td><td>No contact in 66 runs; smallest gap 4.4 cm; reached the pad in 59 of 61 runs outside the maze</td></tr>
+      <tr><td><code>wall_follow</code></td><td>Two contacts</td><td>No contact in 44 runs; smallest gap 5.3 cm</td></tr>
+    </table>
+    <p>These are simulator results. <code>goal_seek</code> still cannot finish the maze, because it has no map.</p>
+    <p><strong>Open before any self-driving on the real robot:</strong> the safety layer watches 30&deg; to each side of straight
+      ahead, not the robot's sides. Both earlier <code>wall_follow</code> contacts were about 40&deg; off the nose, so it did not
+      prevent them. The embedded-systems review will look at this.</p>
     <p><strong>To watch on the robot:</strong> its own game controller can drive it without going through the safety layer, so it
       stays switched off. The camera bracket may hide a narrow zone straight behind the robot; this gets checked before any
       reversing is relied on.</p>
@@ -472,7 +485,7 @@
 cd turtlebot3-lab
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
-    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 184 pass on the main branch with Phases 1–3, 3b and the demo material (1 Dec 2026); 186 pass on the main branch with the two side panels, the hands-on walkthrough and the robot inventory plan (2 Dec 2026); 206 pass on the Phase 4a branch with sensor faults, 216 on the Phase 4b branch with motor and battery faults, 227 on the Phase 5a branch with the fault detector, 233 on the Phase 5b branch with the trained detector (3 Dec 2026); 234 pass on the main branch with Phases 4a–5b and the wheel-slip fix, 246 with the supervisor responses (Phase 5c), 249 with the softened motor rule (4 Dec 2026); 252 on the main branch with the harm score, 255 with the graded battery response (6 Dec 2026); 285 on the main branch with the reinforcement-learning training tools, 286 with the tuned reward, 289 on the main branch with the trained controller (7 Dec 2026); 301 on the main branch with the hybrid driver (8 Dec 2026); 359 pass, with 1 known failure, on the main branch with TurtleBot 4 support (21 Dec 2026).</p>
+    <p>Developer tests: 105 pass on the main branch (18 Nov 2026); 184 pass on the main branch with Phases 1–3, 3b and the demo material (1 Dec 2026); 186 pass on the main branch with the two side panels, the hands-on walkthrough and the robot inventory plan (2 Dec 2026); 206 pass on the Phase 4a branch with sensor faults, 216 on the Phase 4b branch with motor and battery faults, 227 on the Phase 5a branch with the fault detector, 233 on the Phase 5b branch with the trained detector (3 Dec 2026); 234 pass on the main branch with Phases 4a–5b and the wheel-slip fix, 246 with the supervisor responses (Phase 5c), 249 with the softened motor rule (4 Dec 2026); 252 on the main branch with the harm score, 255 with the graded battery response (6 Dec 2026); 285 on the main branch with the reinforcement-learning training tools, 286 with the tuned reward, 289 on the main branch with the trained controller (7 Dec 2026); 301 on the main branch with the hybrid driver (8 Dec 2026); 359 pass, with 1 known failure, on the main branch with TurtleBot 4 support (21 Dec 2026); 378 pass, with the same known failure, with the TurtleBot 4 controller settings (22 Dec 2026).</p>
     <p>The control page opens at <code>http://localhost:8080/</code>. Press <strong>Ctrl+C</strong> in the PowerShell
       window to stop everything. Options: <code>--model waffle_pi</code>, <code>--model turtlebot4</code>, <code>--arena maze</code> or
       <code>--arena open_field</code>.</p>
@@ -485,7 +498,7 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
 
   <section class="card">
     <h2>Links</h2>
-    <p><a href="TurtleBot3_Status_and_How_To_Use.html"><b>Status briefing (slides, updated 21 Dec 2026)</b></a>: where the project stands and how to use it. Arrow keys to move, N for notes.</p>
+    <p><a href="TurtleBot3_Status_and_How_To_Use.html"><b>Status briefing (slides, updated 22 Dec 2026)</b></a>: where the project stands and how to use it. Arrow keys to move, N for notes.</p>
     <p>The links below open on GitHub and need membership of the <code>ece-utulsa</code> organization.</p>
     <ul class="links">
       <li><a href="https://github.com/ece-utulsa/turtlebot3-lab">Repository<span>ece-utulsa/turtlebot3-lab</span></a></li>
@@ -510,7 +523,8 @@ powershell -ExecutionPolicy Bypass -File .\run_mock.ps1</code></pre>
       <tr><td>TurtleBot 4 support, phase 1: robot settings, turned LiDAR, safe manual driving</td><td>Done: merged 21 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/47">#47</a>); not yet tried on the robot</td></tr>
       <tr><td>Robot: run the Ubuntu updates, then install rosbridge</td><td>To do, when the instructor is with the robot</td></tr>
       <tr><td>Install the lab on the robot; first motion on a stand, wheels off the floor, E-STOP first</td><td>After the updates and rosbridge</td></tr>
-      <tr><td>TurtleBot 4 support, phase 2: self-driving controllers, and training the AI again for this robot</td><td>Not started; needs the instructor's decision</td></tr>
+      <tr><td>TurtleBot 4 support, phase 2: hand-written self-driving controllers</td><td>Done in the simulator: merged 22 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/48">#48</a>); still blocked on the real robot</td></tr>
+      <tr><td>TurtleBot 4 support, phase 2: training the AI again for this robot</td><td>Not started; needs the instructor's decision</td></tr>
       <tr><td>Simulated Waffle Pi can touch a wall before it stops: its radius (0.21 m) is larger than its stop distance (0.20 m)</td><td>Open: needs the instructor's decision</td></tr>
       <tr><td>Supervisor: a better low-battery response (going home kept draining the battery)</td><td>Done: graded response, merged 6 Dec 2026 (<a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/37">#37</a>)</td></tr>
       <tr><td>AI controller: tune the training reward and train again, until the trained AI matches <code>goal_seek</code></td><td>Done: run 3 nearly matches it (7 Dec 2026, <a href="https://github.com/ece-utulsa/turtlebot3-lab/pull/42">#42</a>)</td></tr>
