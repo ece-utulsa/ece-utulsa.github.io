@@ -1,0 +1,27 @@
+{
+ "id": "C5",
+ "title": "Complex Algebra and Phasors",
+ "id_in_title": false,
+ "stem": "C5_Complex_Algebra_and_Phasors",
+ "week": 2,
+ "version": "v2.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-22",
+ "voice": "en-GB-RyanNeural",
+ "respell": [["cosines", "cosigns"], ["cosine", "cosign"], ["cos", "cosign"], ["sines", "signs"], ["sine", "sign"], ["sin", "sign"], ["thetas?", "thayta"], ["phasors", "fayzers"], ["phasor", "fayzer"], ["dv by dt", "d v by d t"], ["di by dt", "d i by d t"]],
+ "changelog": [
+  "v2.0.0 — rebuilt to match the C5 page \"Complex Algebra and Phasors: slide mockups\" (22 Dec 2026, Week 2 briefing of 22 Dec 2026; the first Week 2 lecture, numbered C5 from this version): an opening (how AC circuits became algebra, 1748 to 1893), five staged slides (a complex number in rectangular, polar and exponential form with x and y sliders; complex algebra on A = 4 + j3 and B = 1 − j2: add, subtract, multiply, divide, × j and the conjugate; Euler's identity, the turning arrow, its cosine shadow and the phasor, with d/dt → jω; KCL at node A with phasors, I₁ = 7.62∠−13.67° A, checked in time with a moving cursor; a worked example adding two voltages and dividing by 5∠45°), the summary with a checked four-question exit ticket, the phasor calculator lab (A and B by magnitude and angle, + − × ÷, the phasors on a plane and as waves) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration (en-GB-RyanNeural), one clip per stage. Shell v05 and core v2, built as C4 v2.0.0. Supersedes C6 Complex Algebra and Phasors v1.0.0."
+ ],
+ "model": [
+  "Sinusoidal steady state at one frequency ω: every voltage and current is a sinusoid at that ω. Cosine reference: v(t) = Vm cos(ωt + φ) has the phasor V = Vm∠φ, the real part of Vm e^(jφ) e^(jωt). Angles in degrees, measured anticlockwise from the positive real axis; the angle of a complex number is atan2(y, x), from −180° to 180°; the angle of 0 is undefined and is said to be so on screen. Peak values (not rms).",
+  "Slide 4 (KCL at node A): i2 = 5 cos ωt A and i3 = 3 cos(ωt − 36.87°) A leave node A, so i1 = i2 + i3; I1 = 7.4 − j1.8 = 7.62∠−13.67° A. The currents are given; the lag of i3 comes from the inductor in its branch (the circuit elements lecture). Worked example: V1 = 10∠30° V, V2 = 5∠−60° V, V = 11.160 + j0.670 = 11.18∠3.43° V (3.435°, from the exact sum; the rounded parts would give 3.44°), I = V ÷ 5∠45° = 2.24∠−41.57° A.",
+  "Figures: turning arrows are slowed down for display (1.2 rad/s on screen; time axes are not to scale). Lab: magnitudes 0–10 in steps of 0.5, angles −180° to 180° in steps of 5°; a result too long for the plane is drawn shortened along its true angle, and a wave too tall for the panel is drawn at the panel's limit, both said on screen; no result wave is drawn for A × B or A ÷ B."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C5_Phasors/c5.css"
+ ],
+ "toc": true
+}

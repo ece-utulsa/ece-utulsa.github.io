@@ -8,7 +8,10 @@ ffmpeg to mono 24 kHz 32 kbit/s mp3 with no metadata. This step needs the networ
 the rendered clips are committed, and build.py only reads them.
 The spoken text is the note text with markup turned into words: a leading watch-cue mark is dropped, _{ab} is read
 as its letters, and the symbols listed in SPOKEN are read as words. notes.json may also hold "spoken": {clip name: text},
-the words to speak for that clip in place of its screen text (C3a v3.4.0 slide 2: "R one", "i sub s", "equals"). Prints each clip's length and words per minute
+the words to speak for that clip in place of its screen text (C3a v3.4.0 slide 2: "R one", "i sub s", "equals").
+meta.json may name a "voice" (an edge-tts voice; default en-GB-SoniaNeural; voices alternate by lecture, Week 2 briefings
+22 Dec 2026) and "respell": [[regex, words], ...], whole-word respellings applied, case-insensitive, to every clip's spoken
+text only (Week 2: cosine → "cosign", theta → "thayta", phasor → "fayzer"). Prints each clip's length and words per minute
 (standard N-6: 100-280 wpm).
 """
 import asyncio
@@ -21,7 +24,7 @@ import sys
 import edge_tts
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VOICE, RATE = 'en-GB-SoniaNeural', '-4%'
+VOICE, RATE = 'en-GB-SoniaNeural', '-4%'          # default voice; meta.json "voice" overrides it per lecture
 CUE_MARKS = '①②③④⑤⑥'
 WPM_MIN, WPM_MAX = 100, 280
 SPOKEN = [('dw/dq', 'd w by d q'), ('dq/dt', 'd q by d t'), ('q/C', 'q over C'), ('Ω', ' ohms'), ('Σ', 'the sum of '), ('→', ' to '), ('×', ' times '), ('λ', 'lambda'), ('−', 'minus '), ('≈', 'about ')]
@@ -38,15 +41,28 @@ def spoken(text):
     return re.sub(r'\s+', ' ', text).strip()
 
 
+def meta_of(lec):
+    """The lecture's meta.json."""
+    return json.load(open(os.path.join(HERE, lec, 'meta.json'), encoding='utf-8'))
+
+
+def respelled(text, rules):
+    """Spoken text with the lecture's whole-word respellings applied (case-insensitive)."""
+    for pat, words in rules:
+        text = re.sub(r'\b' + pat + r'\b', words, text, flags=re.I)
+    return text
+
+
 def clip_list(lec):
     """Every clip name of the lecture with its spoken text."""
     data = json.load(open(os.path.join(HERE, lec, 'notes.json'), encoding='utf-8'))
+    rules = meta_of(lec).get('respell', [])
     out = {'s%d_%d' % (s + 1, k + 1): spoken(t) for s, seg in enumerate(data['slides']) for k, t in enumerate(seg)}
     out.update({'b_' + k: spoken(t) for k, t in sorted(data.get('branches', {}).items())})   # shell v0.2 branch clips
     for name, t in data.get('spoken', {}).items():   # per-clip spoken text where the screen text reads badly aloud
         assert name in out, 'spoken text for an unknown clip: ' + name
         out[name] = spoken(t)
-    return out
+    return {n: respelled(t, rules) for n, t in out.items()}
 
 
 def duration(path):
@@ -55,12 +71,12 @@ def duration(path):
     return float(out.stdout.strip())
 
 
-async def render(lec, name, text):
-    """Speak one segment and store it as Cn/clips/<name>.mp3."""
+async def render(lec, name, text, voice):
+    """Speak one segment in voice and store it as Cn/clips/<name>.mp3."""
     folder = os.path.join(HERE, lec, 'clips')
     os.makedirs(folder, exist_ok=True)
     raw = os.path.join(folder, name + '.raw.mp3')
-    await edge_tts.Communicate(text, VOICE, rate=RATE, proxy=os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')).save(raw)
+    await edge_tts.Communicate(text, voice, rate=RATE, proxy=os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')).save(raw)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-ac', '1', '-ar', '24000', '-b:a', '32k', '-map_metadata', '-1',
                     '-fflags', '+bitexact', '-flags:a', '+bitexact', '-id3v2_version', '0', '-write_xing', '0', os.path.join(folder, name + '.mp3')], check=True)
     os.remove(raw)
@@ -75,8 +91,10 @@ async def main():
     folder = os.path.join(HERE, lec, 'clips')
     if not names:
         names = [n for n in todo if force or not os.path.exists(os.path.join(folder, n + '.mp3'))]
+    voice = meta_of(lec).get('voice', VOICE)
+    print('voice', voice, 'rate', RATE)
     for n in names:
-        await render(lec, n, todo[n])
+        await render(lec, n, todo[n], voice)
         print('rendered', n)
     bad = 0
     for n, text in todo.items():

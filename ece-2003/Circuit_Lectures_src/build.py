@@ -28,7 +28,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LECTURES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C3a', 'C3b']
+LECTURES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C3a', 'C3b', 'C5_Phasors']   # C5–C7: Week 2 v1.0.0 (superseded, kept); C5_Phasors: Week 2 v2.0.0 (22 Dec 2026 numbering)
 SERIES_DIR = 'Circuit_Lectures'                 # shipped lectures live in ece-2003/Circuit_Lectures/
 WEEK_DIR = 'Week_%02d'                           # one sub-folder per course week, e.g. Week_01
 SHELL_RE = re.compile(r"const SHELL_VERSION = '([0-9.]+)'")
@@ -110,7 +110,7 @@ def build(lec, write=True):
          else 'Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.'),   # §9 owner line (shell v0.5 builds)
         'Built from ece-2003/Circuit_Lectures_src/ with build.py: lecture shell v%s, circuit core v%s%s.' % (shell_v, core_v, mod_note),
     ] + ['Changelog: ' + c for c in (meta['changelog'][:1] if meta.get('toc') else meta['changelog'])] + ['Model: ' + m for m in meta['model']] + [
-        'Narration: en-GB-SoniaNeural, rate -4 %, one mp3 clip per note segment (mono, 24 kHz, 32 kbit/s), embedded as data.',
+        'Narration: %s, rate -4 %%, one mp3 clip per note segment (mono, 24 kHz, 32 kbit/s), embedded as data.' % meta.get('voice', 'en-GB-SoniaNeural'),   # the voice render_clips.py used
     ]])
     html = read(*shell_dir, 'shell.html')
     if meta.get('body'):                                   # shell v0.4: the lecture's own page markup
