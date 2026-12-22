@@ -29,12 +29,13 @@ function magneticGeometry(d) {
   const k_c = lambda_s / (lambda_s - d.w_s * d.w_s / (d.w_s + CARTER_GAP_MULT * d.g));
   const L_i = STACKING_FACTOR * d.L;
   const w_t = Math.PI * (d.D - TOOTH_WIDTH_DEPTH_FRACTION * d.d_s) / d.S - d.w_s;
+  const w_root = Math.PI * (d.D - 2 * d.d_s) / d.S - d.w_s;               // tooth width at the slot bottom (the narrowest)
   const h_c = (d.D - 2 * d.d_s - d.D_bore) / 2;
   const l_c = Math.PI * (d.D - 2 * d.d_s - h_c) / (2 * d.P);
   const D_o = d.D + 2 * d.g + 2 * d.h_p + 2 * d.t_y;                      // frame outside diameter
   const l_y = Math.PI * (D_o - d.t_y) / (2 * d.P);
   return {
-    tau, lambda_s, k_c, L_i, w_t, h_c, l_c, D_o, l_y,
+    tau, lambda_s, k_c, L_i, w_t, w_root, h_c, l_c, D_o, l_y,
     A_gap: d.psi * tau * d.L,                                             // B_g = Φ/(ψ τ L)
     A_teeth: (d.S / d.P) * d.psi * w_t * L_i,                             // B_t = Φ/[(S/P) ψ w_t L_i]
     A_core: 2 * h_c * L_i,                                                // B_c = Φ/(2 h_c L_i)
@@ -90,6 +91,7 @@ function armatureReactionX(d, w, I_A) { return d.psi * I_A * w.Z / (2 * w.a * d.
  */
 function solveFlux(d, gm, NI, X, flags) {
   if (!(NI > 0)) throw new Error('Field ampere-turns must be positive');
+  /** Residual ampere-turns for a trial gap-and-teeth drop F, A: F plus the iron drops at that flux, less N_F I_F (zero at the answer). */
   const resid = F => {
     const r = fIronReturn(d, gm, simpsonFlux(d, gm, F, X, null), null);   // trial values: never flagged
     return F + r.F_c + r.F_p + r.F_y - NI;

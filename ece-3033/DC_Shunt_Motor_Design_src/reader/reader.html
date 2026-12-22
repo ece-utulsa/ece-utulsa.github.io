@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="version" content="v0.1.0">
-<title>Designing a DC Shunt Motor — a reader for ECE 3033 (v0.1.0)</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="version" content="v0.1.5">
+<title>Designing a DC Shunt Motor — a reader for ECE 3033 (v0.1.5)</title>
 <style>
   @page { size: Letter; margin: 0.65in 0.7in 0.7in; }
   body { font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; font-size: 10.5pt; line-height: 1.38; }
@@ -14,13 +14,14 @@
   table { border-collapse: collapse; margin: 5pt 0 9pt; font-size: 9.6pt; width: 100%; break-inside: avoid; }
   th, td { border: 1px solid #999; padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
   th { background: #e8ecf0; }
-  td.n { text-align: right; white-space: nowrap; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
   .sv { color: #7a4a00; font-style: italic; }
   .src { font-size: 9pt; color: #333; margin-top: -2pt; }
   .box { background: #f2f2f2; border-left: 3px solid #666; padding: 5pt 9pt; margin: 8pt 0; break-inside: avoid; }
   .lesson { background: #eef5ee; border-left: 3px solid #2e7d32; padding: 5pt 9pt; margin: 8pt 0; break-inside: avoid; }
   figure { margin: 8pt 0 10pt; text-align: center; break-inside: avoid; }
   figure img { max-width: 100%; border: 1px solid #ccc; }
+  figure.turned { break-before: page; break-after: page; }  /* a wide view turned a quarter turn, on a page of its own, so its text prints at 8.25 pt or more */
   figcaption { font-size: 9pt; color: #333; text-align: left; margin-top: 3pt; }
   .two { display: flex; gap: 10pt; } .two figure { flex: 1; }
   ol, ul { margin: 3pt 0 6pt; padding-left: 18pt; } li { margin: 2pt 0; }
@@ -30,7 +31,7 @@
 </style></head><body>
 
 <h1>Designing a DC Shunt Motor</h1>
-<p class="sub">A reader for ECE 3033 Electric Power · University of Tulsa · v0.1.0, draft of 20 December 2026, written by Claude Code for the course team<br>
+<p class="sub">A reader for ECE 3033 Electric Power · University of Tulsa · v0.1.5, draft of 22 December 2026, written by Claude Code for the course team<br>
 Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were drawn by that tool from the 5 hp, 240 V, 1,750 rpm reference motor. They are first-order, schematic pictures and are not to scale unless the caption says they are.</p>
 
 <div class="box"><b>How to read the numbers.</b> A value marked <span class="sv">starting value</span> comes from general design practice, not from a source the course team has checked. Use it as a sensible place to begin, not as a law. Every other limit names its source, and the full references are at the end. The equations are in SI units: metres, teslas, webers and ampere-turns. Speed <i>n</i> is in rpm.</div>
@@ -42,8 +43,8 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <h2>1. What you are designing</h2>
 <p>A DC shunt motor has two magnetic parts that face each other across a small air gap. The <b>field</b> is the stationary part: an iron frame with bolted-on poles, each carrying a coil of many fine turns. This coil is connected straight across the supply, in parallel ("shunt") with the armature. The <b>armature</b> is the rotating part: a stack of steel laminations with slots, a winding of a few heavy turns in the slots, and a commutator that reverses the current in each coil as it passes a brush.</p>
 <p>You start from a rating, here 5 hp at 240 V and 1,750 rpm. You choose the iron and copper, and the motor's resistance, flux, losses and speed follow from them. In the simulation none of R<sub>A</sub>, R<sub>F</sub>, Φ or the losses is typed in. Each is calculated from the parts you choose, which is the point of the exercise.</p>
-<figure><img src="fig/m_Parts.png" style="width:88%"><figcaption><b>Figure 1.</b> The parts of the reference motor: a quarter cut away. The end windings and bearings are drawn schematically.</figcaption></figure>
-<figure><img src="fig/v_section_c.png" style="width:72%"><figcaption><b>Figure 2.</b> Transverse section through the poles, to scale from the reference dimensions: frame, four poles with field coils, the air gap, 39 armature slots, the core and the shaft. The frame's outside diameter is 310 mm.</figcaption></figure>
+<figure class="turned"><img alt="The parts of the reference motor (turned on its side)" src="fig/m_Parts.png" style="width:339pt"><figcaption><b>Figure 1</b> (turned on its side: turn the page a quarter turn clockwise)<b>.</b> The parts of the reference motor: a quarter cut away. The end windings and bearings are drawn schematically.</figcaption></figure>
+<figure><img alt="Transverse section through the poles, to scale from the reference dimensions" src="fig/v_section_c.png" style="width:454pt"><figcaption><b>Figure 2.</b> Transverse section through the poles, to scale from the reference dimensions: frame, four poles with field coils, the air gap, 39 armature slots, the core and the shaft. The frame's outside diameter is 310 mm.</figcaption></figure>
 
 <h2>2. The order of the decisions</h2>
 <p>The design runs from the outside requirement inward. The rating fixes the power, and the power fixes the rotor size. The winding in the rotor sets the speed, the field supplies the flux, and then every part must fit and hold together. The tool asks for fourteen decisions in this order. Each decision is judged only on the checks that belong to it and to the decisions before it, so an early choice never waits on a later one.</p>
@@ -51,27 +52,27 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><th>#</th><th>Decision</th><th>The trade</th><th>What to watch</th></tr>
 <tr><td>1</td><td>Motor size and terminal voltage</td><td>Sets every later target</td><td>Rated torque, estimated current</td></tr>
 <tr><td>2</td><td>Poles and air gap</td><td>A small gap saves field copper but is harder to build</td><td>Field ampere-turns</td></tr>
-<tr><td>3</td><td>Rotor diameter and length</td><td>Wide and short, or narrow and long</td><td>D²L, surface speed</td></tr>
+<tr><td>3</td><td>Rotor diameter and length</td><td>Wide and short, or narrow and long</td><td>D²L, surface speed, electric loading ac</td></tr>
 <tr><td>4</td><td>Lap or wave</td><td>Parallel paths against wire size</td><td>Paths <i>a</i>, brush arms</td></tr>
 <tr><td>5</td><td>Simplex, duplex or triplex</td><td>More paths, more complicated connections</td><td>Paths <i>a</i>; bars each brush must cover</td></tr>
 <tr><td>6</td><td>Slots</td><td>More slots run smoother but leave thin teeth</td><td>Tooth flux density</td></tr>
 <tr><td>7</td><td>Single or double layer</td><td>Coil count against simplicity</td><td>Does the winding close? Volts per bar</td></tr>
 <tr><td>8</td><td>Turns per coil</td><td>Turns set speed</td><td>E<sub>A</sub>, no-load speed</td></tr>
 <tr><td>9</td><td>Armature wire gauge</td><td>Copper loss against slot space</td><td>R<sub>A</sub>, slot fill, current density</td></tr>
-<tr><td>10</td><td>Commutator and brushes</td><td>Low drop against good commutation</td><td>Commutation voltage, bar pitch</td></tr>
+<tr><td>10</td><td>Commutator and brushes</td><td>Wide bars against fast commutation and friction</td><td>Commutation voltage, bar pitch</td></tr>
 <tr><td>11</td><td>Poles, field coil and field wire</td><td>Gauge sets ampere-turns; turns set loss</td><td>Flux, coil fit</td></tr>
 <tr><td>12</td><td>Frame steel and thickness</td><td>Weight against saturation</td><td>Frame flux density</td></tr>
 <tr><td>13</td><td>Shaft, bearings and fan</td><td>Stiffness and cooling against friction and windage</td><td>Deflection, critical speed, loss</td></tr>
 <tr><td>14</td><td>Housing and fasteners</td><td>Mounting, guarding, access</td><td>Fit and frame size</td></tr>
 </table>
-<p>The tool has three kinds of limit. A <b>physical</b> limit, such as a winding that does not close or parts that overlap, stops the design. A <b>performance</b> limit, such as saturated teeth, a hot winding or sparking, lets the motor run and shows the result in the tests. A <b>usual-practice</b> limit, such as a pole-arc ratio or slot proportion from the books, is called unusual and explained, and you may go on.</p>
+<p>The tool has three kinds of limit. A <b>physical</b> limit, such as a winding that does not close or parts that overlap, stops the design. A <b>performance</b> limit, such as saturated teeth, a hot winding or sparking, lets the motor run and shows the result in the tests. A <b>usual-practice</b> limit, such as a pole-arc ratio or slot proportion from the books, is called unusual and explained, and you may go on; each such amber check takes 2 points off the trial score (the course’s choice, confirmed 22 December 2026). Two other kinds of amber check cost the same 2 points. A <b>course minimum</b>, the depth of the commutator bars, is the course’s own choice rather than a value from the books. A <b>model-validity flag</b> marks a state outside the tool’s own model (a reversed pole tip, §9): the design may go on, but the speed and flux the tool shows there are rough.</p>
 
 <h2>3. Sizing the rotor</h2>
 <h3>The output equation</h3>
 <p>The power converted in the armature is the product of two loadings and the rotor volume. The <b>magnetic loading</b> B<sub>av</sub> is the average flux density over the air gap. The <b>electric loading</b> <i>ac</i> is the number of ampere-conductors per metre around the armature surface. Saturation of the teeth limits B<sub>av</sub>, and heating limits <i>ac</i>.</p>
 <div class="eq"><i>P<sub>a</sub></i> = <i>E<sub>A</sub> I<sub>A</sub></i> = π² <i>B</i><sub>av</sub> (<i>ac</i>) <i>D</i>² <i>L</i> · <i>n</i>/60, &nbsp;&nbsp; <i>B</i><sub>av</sub> = ψ <i>B<sub>g</sub></i>, &nbsp;&nbsp; <i>ac</i> = (<i>I<sub>A</sub></i>/<i>a</i>) <i>Z</i> / (π<i>D</i>)</div>
 <p class="src">Source: Still 1921, p. 74, eq. 43; Still and Siskind 1954, pp. 9–10, eq. 7; Gray 1913, p. 114, eq. 19. All three are in inch units; the equation is written here in SI.</p>
-<p>Choose the two loadings and the speed, and D²L follows. Here D is the rotor diameter and L the core length. For the reference motor, ψ = 0.65 and B<sub>g</sub> = 0.70 T give B<sub>av</sub> ≈ 0.46 T. Usual values are B<sub>av</sub> 0.4 to 0.8 T and <i>ac</i> 15,000 to 50,000 A/m (AAIEC notes). Still gives about 12,600 A/m for a 10 kW machine (Art. 19), so small motors sit at the bottom of that range.</p>
+<p>Choose the two loadings and the speed, and D²L follows. Here D is the rotor diameter and L the core length. For the reference motor, ψ = 0.65 and B<sub>g</sub> = 0.70 T give B<sub>av</sub> ≈ 0.46 T. Usual values are B<sub>av</sub> 0.4 to 0.8 T (AAIEC notes) and <i>ac</i> 11,000 to 50,000 A/m. The upper end is from the sources (AAIEC notes; Still, Art. 19). The lower end is the course’s choice, not from a source: the sources give 15,000 A/m, taken from larger machines, and small motors run lower; Still gives about 12,600 A/m for a 10 kW machine (Art. 19), already below 15,000.</p>
 
 <h3>Rotor size and torque</h3>
 <p>Divide the output equation by ω = 2π<i>n</i>/60 and the speed drops out. The torque a rotor can make goes with its volume:</p>
@@ -125,7 +126,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <li><b>Single layer</b> has half as many coils and bars. S must be even, and the coil must span an odd number of slots.</li>
 <li>The coil span is the whole number of slots nearest S/P. Each brush must cover at least <i>m</i> bars. The winding splits into as many separate closed circuits as the greatest common divisor of C and <i>y<sub>c</sub></i>.</li>
 </ul>
-<figure><img src="fig/v_winding_c.png" style="width:74%"><figcaption><b>Figure 3.</b> Winding diagram of the reference motor, drawn schematically and not to angle. It is a simplex wave winding with 117 coils and a commutator pitch of 59 bars. The two colours are the two parallel paths. After 117 coils the winding is back at its starting bar, so it closes.</figcaption></figure>
+<figure><img alt="Winding diagram of the reference motor, drawn schematically and not to angle" src="fig/v_winding_c.png" style="width:454pt"><figcaption><b>Figure 3.</b> Winding diagram of the reference motor, drawn schematically and not to angle. It is a simplex wave winding with 117 coils and a commutator pitch of 59 bars. The two colours are the two parallel paths. After 117 coils the winding is back at its starting bar, so it closes.</figcaption></figure>
 <h3>What the winding choice does</h3>
 <p>All rows use the reference motor with the same copper area per slot. Only the winding and the slot count change.</p>
 <table>
@@ -144,13 +145,14 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <ul>
 <li><b>Slots per pole:</b> at least 9 (Sathyabama notes) or 10 (Still). The reference has 39 slots on 4 poles, about 9.75 per pole.</li>
 <li><b>Slot width:</b> 0.4 to 0.6 of the slot pitch. <b>Slot depth:</b> about 3 times the width, 3.5 at most (Still, Arts. 25–27).</li>
-<li><b>Teeth.</b> A wider slot holds more copper but leaves a thinner tooth, and the tooth carries all the flux. The tooth width one third of the way down the slot is</li>
+<li><b>Teeth.</b> A wider slot holds more copper but leaves a thinner tooth, and the tooth carries all the flux. The tooth width two thirds of the way down the slot is</li>
 </ul>
 <div class="eq"><i>w<sub>t</sub></i> = π(<i>D</i> − 4<i>d<sub>s</sub></i>/3)/<i>S</i> − <i>w<sub>s</sub></i>, &nbsp;&nbsp; <i>B<sub>t</sub></i> = Φ / [(<i>S</i>/<i>P</i>) ψ <i>w<sub>t</sub> L<sub>i</sub></i>], &nbsp;&nbsp; <i>L<sub>i</sub></i> = 0.95 <i>L</i></div>
+<p>The pitch narrows toward the shaft, so the tooth is narrowest at the slot bottom, <i>w</i><sub>root</sub> = π(<i>D</i> − 2<i>d<sub>s</sub></i>)/<i>S</i> − <i>w<sub>s</sub></i>. The tool asks for at least 2 mm there, the narrowest tooth a punched lamination keeps (the course’s choice, not from a source). A slot wider than its pitch leaves no tooth, and the tool refuses to solve it.</p>
 <p><b>Armature resistance.</b> The resistance follows from the conductors, their mean length per turn and the wire area:</p>
 <div class="eq"><i>R<sub>A</sub></i> = ρ (<i>Z</i>/2) <i>L<sub>mt</sub></i> / (<i>A<sub>w</sub> a</i>²), &nbsp;&nbsp; <i>L<sub>mt</sub></i> = 2<i>L</i> + 2.8τ + 2<i>d<sub>s</sub></i> + 0.051, &nbsp;&nbsp; τ = π<i>D</i>/<i>P</i></div>
 <p>Copper resistivity is 1.724×10⁻⁸ Ω·m at 20 °C, scaled by (234.5 + T)/254.5. The rated calculation uses 75 °C. Keep the armature current density between 2.3 and 4.7 A/mm² (Still, Art. 29), and the slot fill (bare copper over slot area) at 0.40 or less for round wire (<span class="sv">starting value</span>).</p>
-<figure><img src="fig/m_Fit.png" style="width:70%"><figcaption><b>Figure 4.</b> The tool's fit-and-size view of the reference motor, drawn to scale from its dimensions.</figcaption></figure>
+<figure class="turned"><img alt="The tool's fit-and-size view of the reference motor, drawn to scale from its dimensions (turned on its side)" src="fig/m_Fit.png" style="width:456pt"><figcaption><b>Figure 4</b> (turned on its side: turn the page a quarter turn clockwise)<b>.</b> The tool's fit-and-size view of the reference motor, drawn to scale from its dimensions.</figcaption></figure>
 
 <h2>7. The magnetic circuit</h2>
 <p>Follow one flux line from a pole, across the gap, down a tooth, around the armature core, up the next tooth and pole, and back through the frame. The field coil on each pole supplies the ampere-turns that the loop spends:</p>
@@ -164,7 +166,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>Frame</td><td><i>B<sub>y</sub></i> = σΦ / (2 <i>t<sub>y</sub> L</i><sub>fr</sub>)</td><td>1.1 to 1.4 T (<span class="sv">starting value</span>)</td></tr>
 </table>
 <p>Each steel's B–H curve gives H for its flux density. Because H depends on B, the tool solves for Φ by bisection. The laminations use M-19 steel (MIT course data). The frame steels and cast iron use the FEMM material library. Cast iron carries roughly half the flux density of steel.</p>
-<figure><img src="fig/v_bh_c.png" style="width:78%"><figcaption><b>Figure 5.</b> Operating points of the reference motor's iron parts. The teeth (1.78 T) run well past the knee, where each extra 0.1 T costs thousands of A/m. The core (0.75 T) has room to spare. At the reference design, the air gap takes 836 of the 1,291 ampere-turns per pole.</figcaption></figure>
+<figure><img alt="Operating points of the reference motor's iron parts" src="fig/v_bh_c.png" style="width:459pt"><figcaption><b>Figure 5.</b> Operating points of the reference motor's iron parts. The teeth (1.78 T) run well past the knee, where each extra 0.1 T costs thousands of A/m. The core (0.75 T) has room to spare. At the reference design, the air gap takes 836 of the 1,291 ampere-turns per pole.</figcaption></figure>
 <div class="lesson"><b>Try it.</b> Widen the slots from 5.4 to 6.4 mm. The teeth go to 1.89 T and choke the flux, and the speed rises to 2,036 rpm. Thin the frame from 18 to 12 mm: B<sub>y</sub> reaches 1.56 T and the speed rises to 1,909 rpm. The frame is part of the magnetic circuit.</div>
 
 <h2>8. The shunt field</h2>
@@ -177,27 +179,28 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <p>Under load, the armature current makes its own ampere-turns. They weaken one pole tip and strengthen the other. Saturated teeth lose more at the strong tip than they gain at the weak one, so the total flux falls. The tool applies Simpson's rule across the pole face. Here Φ(F) is the gap-and-teeth curve and F<sub>gt</sub> the ampere-turns spent on the gap and teeth:</p>
 <div class="eq">Φ = ⅙ [Φ(<i>F</i><sub>gt</sub> − <i>X</i>) + 4Φ(<i>F</i><sub>gt</sub>) + Φ(<i>F</i><sub>gt</sub> + <i>X</i>)], &nbsp;&nbsp; <i>X</i> = ψ <i>I<sub>A</sub> Z</i> / (2<i>aP</i>)</div>
 <p>Less flux means more speed, so armature reaction pushes the speed <i>up</i> as the load rises. At the same time, the I<sub>A</sub>R<sub>A</sub> drop pushes it down. In the reference motor the drop wins up to about full load, and armature reaction wins above it: the speed falls from 1,791 rpm at no load to 1,757 rpm at full load, then rises to 1,774 rpm at 150 %. With a weaker field, for example AWG 26 field wire, armature reaction takes a larger share and the speed climbs with load. That can be unstable. Manufacturers offer "stabilized shunt" motors with a small series winding to prevent it (Baldor catalog).</p>
-<p>In heavy overload, X exceeds F<sub>gt</sub> and the flux at one pole tip reverses. The tool treats Φ(F) as odd, Φ(−F) = −Φ(F), so that its overload results stay correct.</p>
-<figure><img src="fig/m_Field.png" style="width:80%"><figcaption><b>Figure 6.</b> The tool's "field under load" view: the flux density round the air gap of the reference motor at full load (solid) against the flat, uniform distribution without armature reaction (dashed). One tip of each pole is weakened and the other strengthened. The model is first-order.</figcaption></figure>
+<p>When X exceeds F<sub>gt</sub>, the flux at one pole tip reverses. Heavy overload does this, and so do the 20 and 25 hp starting designs at rated load. The tool still gives a result, by treating Φ(F) as odd, Φ(−F) = −Φ(F), but that state is outside its armature-reaction model. It shows the state as an amber model-validity flag (2 points, like any amber check), and the speed and flux it gives there are rough, not exact.</p>
+<figure><img alt="The tool's &quot;field under load&quot; view" src="fig/m_Field.png" style="width:385pt"><figcaption><b>Figure 6.</b> The tool's "field under load" view: the flux density round the air gap of the reference motor at full load (solid) against the flat, uniform distribution without armature reaction (dashed). One tip of each pole is weakened and the other strengthened. The model is first-order.</figcaption></figure>
 
 <h2>10. Commutation</h2>
-<p>As each coil passes under a brush, its current must reverse, from +I<sub>A</sub>/<i>a</i> to −I<sub>A</sub>/<i>a</i>, in the short time the brush shorts it. The coil's inductance resists that reversal and makes a reactance voltage e<sub>r</sub>. Too large an e<sub>r</sub> makes the brushes spark.</p>
+<p>As each coil passes under a brush, its current must reverse, from +I<sub>A</sub>/<i>a</i> to −I<sub>A</sub>/<i>a</i>, in the short time the brush shorts it. The coil's inductance resists that reversal and makes a commutation voltage e<sub>r</sub> (also called the reactance voltage). Too large an e<sub>r</sub> makes the brushes spark.</p>
 <div class="eq"><i>e<sub>r</sub></i> ≈ (<i>P</i>/2) · 2 <i>I<sub>c</sub> L<sub>c</sub></i> / <i>T</i><sub>comm</sub>, &nbsp;&nbsp; <i>I<sub>c</sub></i> = <i>I<sub>A</sub></i>/<i>a</i>, &nbsp;&nbsp; <i>T</i><sub>comm</sub> = <i>t</i><sub>brush</sub> / <i>v</i><sub>comm</sub></div>
 <p>The P/2 factor applies to a wave winding; use 1 for lap. Without interpoles, keep e<sub>r</sub> below about 1 V (<span class="sv">starting value</span>). Keep the average voltage between bars at 15 V or less (Still, Art. 27; AAIEC notes). The commutator bar pitch should not fall below 4 mm, and below 2.5 mm the design is rejected (<span class="sv">starting values</span>). The reference motor has 8.2 V per bar, e<sub>r</sub> = 0.26 V and a bar pitch of 3.2 mm, so the tool warns about the pitch.</p>
-<p>The brush grade sets the contact drop and the friction (Schunk grade table). A low drop saves power but gives less help with commutation.</p>
-<figure><img src="fig/m_Commutation.png" style="width:80%"><figcaption><b>Figure 7.</b> Commutation in the reference motor: the coil current reverses linearly while the brush (8.0 mm wide, about 2.5 bars) shorts the coil. T<sub>comm</sub> = 0.725 ms. The picture is schematic.</figcaption></figure>
+<p>The commutator diameter is a trade-off of its own. A larger commutator gives wider bars, but its surface runs faster under the brush (<i>v</i><sub>comm</sub> = π <i>D</i><sub>comm</sub> <i>n</i>/60), so <i>T</i><sub>comm</sub> = <i>t</i><sub>brush</sub>/<i>v</i><sub>comm</sub> shortens, e<sub>r</sub> rises, and so does the brush friction. Its diameter is bounded both ways (Section 11).</p>
+<p>The brush grade sets the contact drop and the friction (Schunk grade table). A low drop saves power but gives less help with commutation. In the tool the brush grade stays at the reference.</p>
+<figure><img alt="Commutation in the reference motor" src="fig/m_Commutation.png" style="width:385pt"><figcaption><b>Figure 7.</b> Commutation in the reference motor: the coil current reverses linearly while the brush (8.0 mm wide, about 2.5 bars) shorts the coil. T<sub>comm</sub> = 0.725 ms. The picture is schematic.</figcaption></figure>
 
 <h2>11. Mechanical fit and the shaft</h2>
 <p>A motor that cannot be assembled does not go to test. The tool runs the fit check first, then strength.</p>
 <ul>
 <li>Each field coil clears the round frame bore, and neighbouring coils do not touch. The first version of the reference motor passed every electrical limit, but its field coils would not fit inside the frame.</li>
-<li>The armature passes the poles. The core depth below the slots is positive and within its flux limit. The insulated wire, liner and wedge fit the slot.</li>
-<li>The commutator fits under the coil ends, and the brush is no longer than the commutator. The bearings clear the end windings and commutator.</li>
+<li>The armature passes the poles. The core depth below the slots is positive and within its flux limit. The bare copper fills at most 0.40 of the slot area (round wire, <span class="sv">starting value</span>); the wire insulation, slot liner and wedge are not modelled (a data gap).</li>
+<li>The commutator fits under the coil ends: its diameter is no larger than the diameter at the slot bottom, <i>D</i><sub>comm</sub> ≤ <i>D</i> − 2<i>d<sub>s</sub></i> (the tool allows nothing for the coil leads). It is larger than its hub bore (75 mm at 5 hp, scaled with the rating): a commutator that is not has no copper and is refused. Its bars should stand at least 10 mm above the bore, at every rating, so they can be clamped and can wear; thinner bars are shown amber. That depth is the course’s choice, not from a source. The brush is no longer than the commutator. The bearings clear the end windings and commutator.</li>
 <li>The frame radius fits the NEMA shaft height. The shaft height in inches is the first two frame digits divided by 4. The reference motor needs a 254 frame, while commercial 5 hp motors fit a 186 frame, which is a good challenge.</li>
 </ul>
 <div class="eq"><i>d</i> = [ (16 / (π τ<sub>allow</sub>)) √((<i>K<sub>b</sub> M</i>)² + (<i>K<sub>t</sub> T</i>)²) ]<sup>1/3</sup>, &nbsp;&nbsp; δ = <i>W</i> ℓ³ / (48 <i>EI</i>), &nbsp;&nbsp; <i>n</i><sub>crit</sub> = (60/2π) √(<i>g</i><sub>0</sub>/δ)</div>
 <p>Use K<sub>b</sub> = 1.5, K<sub>t</sub> = 1.0 and τ<sub>allow</sub> = 41 MPa (6,000 psi) with a keyway. These are traditional shaft-code <span class="sv">starting values</span>; the key-length rule comes from the Penn State shaft notes. A belt load adds a bending moment. Keep the shaft deflection below 10 % of the air gap, because an off-centre rotor is pulled harder toward the near pole. Keep the critical speed at least 1.3 times the overspeed test speed (both <span class="sv">starting values</span>).</p>
-<figure><img src="fig/m_Shaft.png" style="width:64%"><figcaption><b>Figure 8.</b> The reference shaft to scale, with its loads, bending moment and deflected shape (the deflection is exaggerated for visibility).</figcaption></figure>
+<figure class="turned"><img alt="The reference shaft to scale, with its loads, bending moment and deflected shape (the deflection is exaggerated for visibility; turned on its side)" src="fig/m_Shaft.png" style="width:501pt"><figcaption><b>Figure 8</b> (turned on its side: turn the page a quarter turn clockwise)<b>.</b> The reference shaft to scale, with its loads, bending moment and deflected shape (the deflection is exaggerated for visibility).</figcaption></figure>
 
 <h2>12. Losses, temperature, tests and score</h2>
 <h3>The operating point</h3>
@@ -215,7 +218,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>Stray load</td><td>1 % of rated output, scaled with (I<sub>A</sub>/17 A)² and speed</td><td class="n">36.5</td></tr>
 </table>
 <p>The input is 4,170 W and the output 3,730 W, and the balance closes.</p>
-<figure><img src="fig/v_flow_c.png" style="width:82%"><figcaption><b>Figure 9.</b> Power flow of the reference motor at full load. The band widths are to scale with power; the numbered losses are listed in the table above.</figcaption></figure>
+<figure><img alt="Power flow of the reference motor at full load" src="fig/v_flow_c.png" style="width:454pt"><figcaption><b>Figure 9.</b> Power flow of the reference motor at full load. The band widths are to scale with power; the numbered losses are listed in the table above.</figcaption></figure>
 <h3>Temperature</h3>
 <div class="eq">Δ<i>T<sub>A</sub></i> = (<i>I<sub>A</sub></i>²<i>R<sub>A</sub></i> + <i>P</i><sub>core</sub>) / (<i>w<sub>c</sub> A<sub>s</sub></i>), &nbsp;&nbsp; <i>w<sub>c</sub></i> = (1500 + <i>v</i>) / 100,000 W/(in²·°C), &nbsp; <i>v</i> in ft/min</div>
 <p>The armature's surface coefficient rises with rotor speed (Still 1921). The field coils use a cooling coefficient from the AAIEC notes that also improves with rotor speed. A hot-spot allowance of 10 °C is added (<span class="sv">starting value</span>). The insulation classes allow total temperatures of A 105, B 130, F 155 and H 180 °C (NEMA comparison of NEMA and IEC standards).</p>
@@ -224,7 +227,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <li><b>Build check:</b> the winding closes, the parts fit, the insulation is strong enough and the rotor clears the poles.</li>
 <li><b>No load:</b> magnetization curve at 1,750 rpm, a no-load run, and overspeed at 125 % for one minute.</li>
 <li><b>Load:</b> a load run from 0 to 150 %, speed regulation and stability, commutation at 100 and 150 %, a heat run, cold and hot comparison, and voltage 10 % low and high.</li>
-<li><b>Limits:</b> field weakening, overload to failure (the tool reports which part failed first), and loss of field.</li>
+<li><b>Limits:</b> field weakening and overload to failure (the tool reports which part failed first). A loss-of-field test is left out until the tool has residual-flux data.</li>
 </ol>
 <h3>The score</h3>
 <p>A design must first pass every gate: parts fit, winding closes, insulation within its class, volts per bar and bar pitch, rotor speed at overspeed, and reaching rated output. Without gates, a student could trade a burned winding for a cheaper frame. Then the design earns up to 100 points, scored linearly between the two ends:</p>
@@ -237,9 +240,11 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>Commutation voltage e<sub>r</sub></td><td class="n">10</td><td>0.5 V or less</td><td>1.5 V</td><td class="n">10.0</td></tr>
 <tr><td>Speed stability</td><td class="n">10</td><td>speed falls steadily to 125 % load</td><td>half credit if it rises</td><td class="n">5.0</td></tr>
 <tr><td>Material cost / reference cost</td><td class="n">10</td><td>0.70</td><td>1.50</td><td class="n">6.3</td></tr>
-<tr><th>Total</th><th class="n">100</th><th></th><th></th><th class="n">80.6</th></tr>
+<tr><td>Points earned</td><td class="n">100</td><td></td><td></td><td class="n">80.6</td></tr>
+<tr><td>Amber checks</td><td class="n"></td><td colspan="2">2 points off for each amber check</td><td class="n">−6.0</td></tr>
+<tr><th>Total</th><th class="n"></th><th></th><th></th><th class="n">74.6</th></tr>
 </table>
-<p>The weights and ends are proposals by the course team, set so that the reference motor earns a B− and leaves room to improve. The material prices behind the cost score are placeholders, not market data.</p>
+<p>The weights and ends are proposals by the course team, set so that the reference motor earned a B− (80.6) and left room to improve. Then each amber check was made to cost 2 points off the total. The 2 points are the course’s choice, confirmed on 22 December 2026. A change that adds an amber check can still raise the total if it earns more than 2 points elsewhere, so an amber check is a cost to weigh, not a bar. The reference motor has three amber checks (bar pitch 3.2 mm, field current density 3.61 A/mm² and slot depth to width 3.70), so its total is 74.6. The material prices behind the cost score are placeholders, not market data.</p>
 
 <h2>13. The reference motor, worked</h2>
 <table>
@@ -263,7 +268,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>B<sub>p</sub> / B<sub>y</sub></td><td class="n">1.54 / 1.13 T</td><td>Armature current density</td><td class="n">4.0 A/mm²</td></tr>
 <tr><td>Z</td><td class="n">702</td><td>Slot fill, bare copper</td><td class="n">0.35</td></tr>
 <tr><td>Frame outside diameter</td><td class="n">310 mm</td><td>Volts per bar / e<sub>r</sub></td><td class="n">8.2 V / 0.26 V</td></tr>
-<tr><td>Estimated weight</td><td class="n">66 kg</td><td>Score</td><td class="n">80.6</td></tr>
+<tr><td>Estimated weight</td><td class="n">66 kg</td><td>Score</td><td class="n">74.6</td></tr>
 </table>
 <p><b>Check it yourself.</b> With P = 4, Z = 702, a = 2 and Φ = 5.56 mWb, E<sub>A</sub> = PΦZn/(60a) = 228.5 V gives n = 60 × 2 × 228.5 / (4 × 0.00556 × 702) ≈ 1,757 rpm. The torque per ampere k<sub>T</sub> = PZΦ/(2πa) = 4 × 702 × 0.00556 / (2π × 2) ≈ 1.242 N·m/A.</p>
 <table>
@@ -276,8 +281,8 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td class="n">125</td><td class="n">21.2</td><td class="n">1,764</td><td class="n">25.2</td><td class="n">89.2</td></tr>
 <tr><td class="n">150</td><td class="n">25.7</td><td class="n">1,774</td><td class="n">30.1</td><td class="n">88.6</td></tr>
 </table>
-<p>The reference motor is deliberately not the best design. It is larger and heavier than it needs to be, and its bar pitch triggers a warning. That leaves room for you to improve it.</p>
-<figure><img src="fig/m_Running.png" style="width:56%"><figcaption><b>Figure 10.</b> The running reference motor: field polarity, flux paths (green), the current in each armature conductor (dot out of the page, cross into it) and the brush axes (dashed). The picture is schematic.</figcaption></figure>
+<p>The reference motor is deliberately not the best design. It is larger and heavier than it needs to be, and three of its values are amber: bar pitch, field current density and slot depth to width. That leaves room for you to improve it.</p>
+<figure><img alt="The running reference motor" src="fig/m_Running.png" style="width:325pt"><figcaption><b>Figure 10.</b> The running reference motor: field polarity, flux paths (green), the current in each armature conductor (dot out of the page, cross into it) and the brush axes (dashed). The picture is schematic.</figcaption></figure>
 
 <h2>14. Change one thing</h2>
 <p>Each row changes one input of the reference motor and reloads it to 5 hp. These are good first experiments in the tool.</p>
@@ -295,14 +300,14 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>Turns per coil 3 → 2</td><td class="n">2,639</td><td class="n">88.5</td><td class="n">1.80</td><td>Fewer conductors, much higher speed</td></tr>
 <tr><td>Turns per coil 3 → 4, AWG 15</td><td class="n">1,306</td><td class="n">87.7</td><td class="n">1.75</td><td>More conductors, lower speed, hotter armature (48 °C)</td></tr>
 </table>
-<div class="box"><b>Different designs can win.</b> In a search of about 14,000 trial designs at 5 hp, the course team found quite different motors that beat the reference: a six-pole machine with a thin frame, a slim four-pole machine, and a short "pancake" four-pole machine. Each scored near 88 to 90. These results come from the model, not from proven motors. An unusual shape can score well because the model's assumptions are stretched, so check any standout design with a field solver such as FEMM before you call it an advance.</div>
+<div class="box"><b>Different designs can win.</b> In a search of about 14,000 trial designs at 5 hp, the course team found quite different motors that beat the reference: a six-pole machine with a thin frame, a slim four-pole machine, and a short "pancake" four-pole machine. Each scored near 88 to 90 under the earlier score, before amber checks cost points; the search has not been repeated under the current score, so whether they still beat the reference’s 74.6 is not known. These results come from the model, not from proven motors. An unusual shape can score well because the model's assumptions are stretched, so check any standout design with a field solver such as FEMM before you call it an advance.</div>
 
 <h2>15. Design limits in one table</h2>
 <table>
 <tr><th>Quantity</th><th>Limit or normal range</th><th>Source</th></tr>
 <tr><td>Average gap density B<sub>av</sub></td><td>0.4 to 0.8 T</td><td>AAIEC notes</td></tr>
 <tr><td>Gap density by output</td><td>Rule S: 0.574 T at 5 kW to 0.729 T at 30 kW</td><td>Still and Siskind 1954, p. 11</td></tr>
-<tr><td>Electric loading ac</td><td>15,000 to 50,000 A/m; about 12,600 A/m at 10 kW</td><td>AAIEC notes; Still, Art. 19</td></tr>
+<tr><td>Electric loading ac</td><td>11,000 to 50,000 A/m. The lower end is the course’s choice: the sources give 15,000 A/m, from larger machines, and small motors run lower (about 12,600 A/m at 10 kW)</td><td>AAIEC notes; Still, Art. 19 (upper end); course choice (lower end)</td></tr>
 <tr><td>Armature ampere-turns per pole</td><td>5,000 or less up to 100 kW</td><td>Sathyabama notes</td></tr>
 <tr><td>Pole-arc ratio ψ</td><td>0.60 to 0.80, commonly 0.70</td><td>Still, Arts. 19 and 32</td></tr>
 <tr><td>Poles</td><td>2 up to 10 kW; 4 from 10 to 50 kW</td><td>Still, Art. 20</td></tr>
@@ -319,6 +324,7 @@ Use it with the <b>DC Shunt Motor Design Simulation</b>. All the figures were dr
 <tr><td>Rotor surface speed</td><td>about 30 m/s (6,000 ft/min)</td><td>Gray 1913, p. 142; Sathyabama notes</td></tr>
 <tr><td>Air gap</td><td>0.8 to 2 mm for 1 to 25 hp</td><td class="sv">starting value</td></tr>
 <tr><td>Commutator bar pitch</td><td>warn below 4 mm, reject below 2.5 mm</td><td class="sv">starting value</td></tr>
+<tr><td>Commutator bar depth above the hub bore</td><td>at least 10 mm at every rating (amber below)</td><td>course choice, not from a source</td></tr>
 <tr><td>Commutation voltage e<sub>r</sub></td><td>below about 1 V without interpoles</td><td class="sv">starting value</td></tr>
 <tr><td>Field / armature ampere-turns</td><td>1.1 to 2.5</td><td>AAIEC notes</td></tr>
 <tr><td>Shaft deflection; critical speed</td><td>below 10 % of the gap; at least 1.3 × overspeed</td><td class="sv">starting values</td></tr>

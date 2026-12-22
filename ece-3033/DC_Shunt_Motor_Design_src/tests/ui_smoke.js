@@ -12,6 +12,9 @@ const { chromium } = require('playwright');
 
 const VERSION = fs.readFileSync(path.resolve(__dirname, '..', 'build.py'), 'utf8').match(/^VERSION = '(v[0-9.]+)'$/m)[1];   // e.g. 'v0.4.4'
 const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_' + VERSION + '.html');
+const CUE_VIEW_PX = 1024;          // px, the small laptop width at which the Fit drawing is wider than its panel
+const RESIZE_NARROW_PX = 800;      // px, a window narrow enough for the one-column layout
+const RESIZE_SETTLE_MS = 400;      // ms, time for the resize observer and one animation frame
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
 const results = [];
 
@@ -90,10 +93,10 @@ async function overlaps(page) {
       (await page.locator('#viewBody .subtabs button[aria-pressed=true]').textContent()).includes('Field under load'));
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
     await page.getByRole('button', { name: /^Lock/ }).click();
-    // v0.8.6: electric loading ac belongs to decision 3 and is shown there live, amber on the reference
+    // electric loading ac belongs to decision 3 and is shown there live; green on the reference since the 11,000 A/m floor (ruling 21 Dec 2026, J13)
     const ac3 = await page.locator('#decision .note.ratios').textContent(), st3 = await page.locator('#decision .status').first().textContent();
-    check('decision 3 (v0.8.6): ac shown live, 11,723 A/m below the usual range, amber, and this decision\'s status is amber', ac3.includes('= 11,723 A/m') && ac3.includes('below the usual range') &&
-      (await page.locator('#decision .note.ratios.warn').count()) === 1 && (await page.locator('#decision .status.warn').count()) >= 1, ac3 + ' | ' + st3);
+    check('decision 3: ac shown live, 11,723 A/m inside 11,000 to 50,000 A/m, green, the floor named as the course\'s choice (J13)', ac3.includes('= 11,723 A/m') && ac3.includes('usual 11,000 to 50,000 A/m') &&
+      ac3.includes('course\u2019s choice, not from a source') && (await page.locator('#decision .note.ratios.ok').count()) === 1, ac3 + ' | ' + st3);
     // v0.8.2: a longer core gives more torque per ampere, named in the What moved line and in the decision 3 equations
     await page.locator('#len').selectOption('121');
     check('decision 3 (v0.8.9): side view of the core to scale, L 121 mm, locked 160 × 97 mm', (await page.locator('#decision .decdraw svg').count()) === 1 &&
@@ -102,7 +105,7 @@ async function overlaps(page) {
     const mv3 = await page.locator('#decision .moved').textContent();
     check('decision 3 (v0.8.7): what moved drawn as bars, the ac check drawn as a gauge, the ac note does not credit a shorter core', (await page.locator('#decision .moved svg.movedbars').count()) === 1 &&
       (await page.locator('#decision .checks svg.gauge').evaluateAll(g => g.map(x => x.getAttribute('aria-label')).join('|'))).includes('Electric loading ac: 11,698 A/m') &&
-      (await page.locator('#decision .note.ratios').textContent()).includes('the core length L hardly changes it') && (await page.locator('#decision details.notes').count()) === 1,
+      !(await page.locator('#decision .note.ratios').textContent()).includes('shorter core') && (await page.locator('#decision details.notes').count()) === 1,
       await page.locator('#decision .checks').textContent());
     check('decision 3: L 97 → 121 mm names torque per ampere 1.242 → 1.471 N·m/A and the speed fall', mv3.includes('torque per ampere 1.242 → 1.471') && mv3.includes('Speed 1,757 → 1,479'), mv3);
     await page.getByRole('button', { name: 'Revise: undo this change' }).click();
@@ -288,7 +291,15 @@ async function overlaps(page) {
     await page.getByRole('heading', { name: /^Trial score/ }).waitFor({ timeout: 20000 });
     await page.waitForFunction(() => !document.querySelector('#viewBody').textContent.includes('Running'));
     const refScore = await page.getByRole('heading', { name: /^Trial score/ }).textContent();
-    check('reference trial score 80.6', refScore.includes('80.6'), refScore + ' (lap design: ' + lapScore + ')');
+    check('reference trial score 74.6: 80.6 earned less 3 amber checks × 2 points (Doug, 21 Dec 2026)', refScore.includes('74.6'), refScore + ' (lap design: ' + lapScore + ')');
+    const amberRowText = await page.locator('.scorecard tr.warn').first().textContent();
+    check('score card has an amber row naming the three amber checks and taking 6.0 points off', amberRowText.includes('3 amber') && amberRowText.includes('−6.0'), amberRowText);
+    const sumRows = await page.locator('.scorecard tr.sum').allTextContents();
+    check('score card shows points earned 80.6 before the amber row and the total 74.6 after it (VIS-DSM-046)', sumRows.length === 2 && sumRows[0].includes('Points earned') && sumRows[0].includes('80.6') &&
+      sumRows[1].includes('Total') && sumRows[1].includes('74.6'), sumRows.join(' | '));
+    const cardText = await page.locator('.scorecard').first().textContent();
+    check('score card words the amber cost honestly: a cost to weigh, 2 points confirmed 22 Dec 2026, never "never scores as well" (PPR-DSM-037)', cardText.includes('a cost to weigh, not a bar') && cardText.includes('confirmed 22 Dec 2026') && !cardText.includes('awaiting a ruling') && !cardText.includes('never scores as well'), cardText.slice(0, 300));
+    check('the total right-aligns with the points column (VIS-DSM-047)', await page.evaluate(() => getComputedStyle(document.querySelector('.scorecard tr.sum th.n')).textAlign === 'right'));
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_tests_top.png') });
     const ovText = await page.locator('#viewBody').textContent();
     check('overload: armature fails first at 225 %, shown without a prediction (v0.8.1)', ovText.includes('Failed first at 225 %') && !ovText.includes('Which part fails first') && !ovText.includes('You predicted'));
@@ -359,7 +370,7 @@ async function overlaps(page) {
     await page.getByRole('button', { name: 'Test certificate' }).first().click();
     const cert = await page.locator('#certPage').textContent();
     check('certificate open: the design app is hidden on screen', await page.evaluate(() => getComputedStyle(document.getElementById('app')).display === 'none'));
-    check('certificate shows nameplate and score', cert.includes('Nameplate') && cert.includes('80.6') && cert.includes('Insulation class'));
+    check('certificate shows nameplate and score', cert.includes('Nameplate') && cert.includes('74.6') && cert.includes('Amber checks') && cert.includes('Points earned') && cert.includes('Total (trial score)') && cert.includes('Insulation class'));
     check('certificate carries the homework and the answer, no prediction table', cert.includes('Homework — Team Test') && !cert.includes('DRAFT') && cert.includes('turns cancel out of N_F I_F') &&
       !cert.includes('prediction') && cert.includes('first failure at 225 %'), cert.slice(cert.indexOf('Homework'), cert.indexOf('Homework') + 400));
     await page.screenshot({ path: path.join(OUT, '1366x768_certificate.png'), fullPage: true });
@@ -403,7 +414,7 @@ async function overlaps(page) {
     await undoTrial();
     await openDecision(page, 11); await page.locator('#nf').selectOption('3000');
     dt = await drawText();
-    check('decision 11 (v0.8.10): pole close-up, N_F 3000 coil hits the frame bore, named in red', (await page.locator('#decision .decdraw svg').count()) === 2 && (await page.locator('#decision .decdraw li.bad').textContent()).includes('hits it'), dt);
+    check('decision 11 (v0.8.10): pole close-up, N_F 3000 coil hits the frame bore, named in red', (await page.locator('#decision .decdraw svg').count()) === 2 && (await page.locator('#decision .decdraw li.bad').textContent()).includes('Overlaps the frame bore by'), dt);
     await undoTrial();
     await openDecision(page, 13); await page.locator('#span').selectOption({ index: 0 });
     dt = await drawText();
@@ -413,12 +424,63 @@ async function overlaps(page) {
     dt = await drawText();
     check('decision 14 (v0.8.10): pole plan views with the bolts, M10 beside M12', (await page.locator('#decision .decdraw svg circle').count()) === 4 && dt.includes('2 × M10') && dt.includes('2 × M12'), dt);
     await undoTrial();
+    // gate fixes: tooth root (PPR-017), commutator under the coil ends (PPR-018), drawings redraw on resize (DSM-018)
+    await openDecision(page, 6); await page.locator('#ws').selectOption({ index: -1 + await page.locator('#ws option').count() });
+    dt = await drawText();
+    check('decision 6: the widest slot leaves a tooth root under 2 mm, named in red; the slot drawing tapers', dt.includes('Tooth at the slot bottom') &&
+      (await page.locator('#decision .decdraw li.bad').allTextContents()).some(t => t.includes('Tooth at the slot bottom')) && (await page.locator('#decision .decdraw polygon').count()) >= 2, dt);
+    await undoTrial();
+    await openDecision(page, 10); await page.locator('#dcomm').selectOption('125');
+    dt = await drawText();
+    check('decision 10: a 125 mm commutator does not fit under the coil ends (120 mm), named in red', (await page.locator('#decision .decdraw li.bad').allTextContents()).some(t => t.includes('Fits under the coil ends') && t.includes('it does not')), dt);
+    await undoTrial();
+    await page.locator('#dcomm').selectOption('70');
+    dt = await drawText();
+    check('decision 10: a 70 mm commutator is not larger than its 75 mm hub bore: red, said in words, lock off, fit line names it (DSM-021, DSM-022)',
+      (await page.locator('#decision .checks').textContent()).includes('Commutator is larger than its hub bore') && (await page.locator('#decision .status.fail').count()) >= 1 &&
+      await page.getByRole('button', { name: 'Lock and go on' }).isDisabled() && (await page.locator('#fitline').textContent()).includes('hub bore'),
+      (await page.locator('#fitline').textContent()) + ' | ' + (await page.locator('#decision .status').first().textContent()));
+    const redText = (await page.locator('#decision .status.fail').allTextContents()).join(' | ');
+    check('red messages set their subscripts: no raw _{…} or y_c (DSM-026)', redText.length > 0 && !/_\{|y_c|D_comm/.test(redText), redText.slice(0, 200));
+    await undoTrial();
+    await page.locator('#dcomm').selectOption('90');
+    dt = await drawText();
+    check('decision 10: a 90 mm commutator leaves 7.5 mm of bar above the 75 mm hub bore: amber (J14), named in amber in the end view',
+      (await page.locator('#decision .checks .chkhead').filter({ hasText: 'Commutator bar depth' }).locator('.light.warn').count()) === 1 &&
+      (await page.locator('#decision .decdraw li.warn').allTextContents()).some(t => t.includes('7.5 mm deep')), dt);
+    const flAmber = await page.locator('#fitline').textContent();
+    check('fit line turns amber with the shallow bars and never counts the bar depth as a clearance (VIS-DSM-041, PPR-DSM-033)',
+      (await page.locator('#fitline .status.warn').count()) === 1 && flAmber.includes('commutator bars only 7.5 mm (0.295 in) deep') && !flAmber.includes('hub bore (on the radius)') && !flAmber.includes('every fit check has'), flAmber);
+    check('amber fit line gives its reason first, then the close list (VIS-DSM-045)', flAmber.indexOf('commutator bars only') > -1 && flAmber.indexOf('commutator bars only') < (flAmber.indexOf('close to a limit') > -1 ? flAmber.indexOf('close to a limit') : Infinity) && !/\([^()]*\(/.test(flAmber.replace(/\(\d[^()]*in\)/g, '')), flAmber);
+    await undoTrial();
+    const lockAmber = (await page.locator('#decision .step .status').allTextContents()).join(' | ');
+    check('decision 10 at the reference (bar pitch amber): the lock status names the cost in the trial score (PPR-DSM-040)', lockAmber.includes('Amber: you may lock') && lockAmber.includes('takes 2 points off the trial score'), lockAmber);
+    check('fit line at the reference lists the commutator, which sits on its limit, as close (VIS-DSM-036)', (await page.locator('#fitline').textContent()).includes('commutator to coil ends'),
+      await page.locator('#fitline').textContent());
+    await page.setViewportSize({ width: CUE_VIEW_PX, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);
+    await page.getByRole('tab', { name: 'Machine views' }).click();
+    await page.locator('#viewBody .subtabs button', { hasText: 'Fit and size' }).click(); await page.waitForTimeout(RESIZE_SETTLE_MS);
+    check('at 1024 px a drawing wider than its panel says it scrolls, and its scroll region is named and focusable (VIS-DSM-038)',
+      await page.locator('#viewBody .mvcanvas .scrollcue').first().isVisible() && (await page.locator('#viewBody .mvcanvas[role="region"][tabindex="0"]').count()) >= 1);
+    await page.setViewportSize({ width: vp.width, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);
+    check('at 1366 px the Fit drawing fits its panel and shows no scroll cue', !(await page.locator('#viewBody .mvcanvas .scrollcue').first().isVisible()));
+    await openDecision(page, 3); await page.locator('#dia').selectOption({ index: 0 });
+    const w0 = await page.locator('#decision .decdraw svg').first().getAttribute('width');
+    await page.setViewportSize({ width: RESIZE_NARROW_PX, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);   // one-column layout: the panel widens
+    const w1 = await page.locator('#decision .decdraw svg').first().getAttribute('width');
+    check('decision drawings redraw when the panel width changes (DSM-018)', Number(w1) > Number(w0), w0 + ' px → ' + w1 + ' px');
+    await page.setViewportSize({ width: vp.width, height: vp.height }); await page.waitForTimeout(RESIZE_SETTLE_MS);
+    await undoTrial();
     await page.getByRole('button', { name: 'Start again from the reference motor' }).click();
     await page.getByRole('radio', { name: '25 hp' }).check();
     const d1 = await page.locator('#decision').textContent();
-    check('1 and 2 hp are named but not offered', await page.getByRole('radio', { name: '1 hp' }).isDisabled() && await page.getByRole('radio', { name: '2 hp' }).isDisabled());
+    check('1 and 2 hp are named but not offered, with the reason beside them', await page.getByRole('radio', { name: /^1 hp/ }).isDisabled() && await page.getByRole('radio', { name: /^2 hp/ }).isDisabled() &&
+      d1.includes('1 hp (not offered: no 240 V catalog current found)') && d1.includes('120 V (not offered'), d1.slice(0, 300));
     await page.getByRole('button', { name: 'Lock and go on' }).click();
     const n25 = await speed(page);
+    check('rated-output check names the design\'s own rating (PPR-DSM-031)', (await page.locator('#checks').textContent()).includes('Motor reaches rated output (25 hp)'));
+    const sum25 = await page.locator('#checks > p.note').first().textContent();
+    check('25 hp checks summary tells a usual-range amber from the model-validity flag (PPR-DSM-042)', sum25.includes('is a model-validity flag (outside the tool\u2019s model') && /\d+ values? (is|are) outside the usual range/.test(sum25), sum25);
     check('header chip names the locked rating', (await page.locator('#ratingChip').textContent()) === '25 hp · 240 V · 1750 rpm');
     check('25 hp: starting design runs within 3 % of 1750 rpm and passes the overspeed surface-speed gate, Baldor D2025P shown, no red, results titled 25 hp', d1.includes('D2025P') && d1.includes('89.2') && !(await page.locator('#checks tr.fail').allTextContents()).some(x => x.includes('surface speed')) && Math.abs(n25 - 1750) / 1750 < 0.03 &&
       !(await page.locator('#checks tr.fail').count()) && (await page.locator('#results h2').textContent()).includes('25 hp'), n25 + ' rpm');
@@ -433,6 +495,16 @@ async function overlaps(page) {
     }
     await page.locator('#views').screenshot({ path: path.join(OUT, 'view_machine_25hp_shaft.png') });
     check('25 hp: fit line says it fits', (await page.locator('#fitline').textContent()).includes('Fits'), await page.locator('#fitline').textContent());
+    const flShoulder = await page.locator('#fitline').textContent();
+    check('25 hp: the fit line measures the bearing shoulder (1.8 mm to its limit) and lists it as close, never "at least 2 mm" (DSM-027)', flShoulder.includes('bearing bore to its shoulder limit (on the diameter) 1.8 mm') && !flShoulder.includes('every fit check has'), flShoulder);
+    await page.getByRole('tab', { name: 'Machine views' }).click();
+    await page.locator('#viewBody .subtabs button', { hasText: 'Fit and size' }).click();
+    const foldText = await page.locator('#viewBody .fitchecks details').textContent();
+    check('fit fold names the way each margin is measured: radius, diameter, axis (PPR-DSM-039)', foldText.includes('on the radius, on the diameter or along the axis') && foldText.includes('measured along the axis') && !foldText.includes('on the diameter unless marked'), foldText.slice(-400));
+    check('bearing-span margin says both ends together (DSM-028)', /Bearings clear the core, end windings and commutator: [\d.]+ mm \([\d.]+ in\) to its limit, measured along the axis, both ends together/.test(foldText), foldText.slice(0, 600));
+    check('bar-depth minimum is one fixed 10 mm at every rating, no "× k" and no value awaiting a ruling', !foldText.includes('× k, a course choice') && foldText.includes('at least 10 mm (0.394 in), a course choice, the same at every rating'), foldText.slice(-300));
+    const bodyText = await page.locator('body').innerText(), jAt = bodyText.search(/\bJ1[0-5]\b/);
+    check('no internal ruling ID (J10..J15) anywhere on the page (VIS-DSM-045)', jAt < 0, bodyText.slice(Math.max(0, jAt - 150), jAt + 40));
     check('machine view has a colour key naming the copper windings and the air gap', (await page.locator('#viewBody .partlegend').count()) === 1);
     await openDecision(page, 1);
     await page.getByRole('radio', { name: '3 hp' }).check();

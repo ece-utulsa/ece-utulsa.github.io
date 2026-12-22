@@ -7,11 +7,11 @@
  */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-/** Values the brief does not state, confirmed by Doug on 16 Dec 2026 (to be written into the brief). */
+/** Values the brief does not state, confirmed by Doug on 16 Dec 2026 (to be written into the brief). The other two answers
+ *  of that day are rules, not values, and live where they are used: Q2 the tooth and core-back mass (04_mechanical.js)
+ *  and Q3 volts per bar = V_T·P/C (02_winding.js); the Data page lists all three under "Rulings that fixed values". */
 const CONFIRMED_BY_DOUG = {
-  Q1_poleSteel: 'M19_29ga',                 // pole steel: M-19 laminations
-  Q2_massRules: 'teeth S·w_t·d_s·L_i; core back annulus (D−2d_s, D_bore)·L_i; both × 7650 kg/m³',
-  Q3_voltsPerBar: 'V_T·P/C'
+  Q1_poleSteel: 'M19_29ga'                  // pole steel: M-19 laminations
 };
 
 const REFERENCE_DESIGN = Object.freeze({

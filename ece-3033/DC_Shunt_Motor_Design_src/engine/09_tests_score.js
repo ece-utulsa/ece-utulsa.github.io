@@ -12,6 +12,7 @@
  * failure with the limits already in the tool (loss of field left out); shaft values shown, not
  * gated; rotor-speed gate at 125 % overspeed. 17 Dec 2026 (J5, J7, J8): the hotter winding sets the
  * temperature score; critical speed and frame size shown, not judged; every red check is a gate.
+ * 21 Dec 2026: "amber should not score as well as green": each amber (practice) check costs points.
  */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
@@ -56,10 +57,11 @@ const SCORE_TABLE = [                       // weights and ends: proposals [Brie
   { id: 'cost', name: 'Material cost / reference cost', pts: 10, full: 0.70, zero: 1.50, unit: '', dp: 3 }
 ];
 const STABILITY_HALF = 0.5;                 // half credit if speed rises with load [Brief]
+const AMBER_CHECK_POINTS = 2;               // points taken off the total for each amber (practice) check: course choice (Doug, 21 Dec 2026: "amber should not score as well as green"); the value of 2 confirmed by Doug, 22 Dec 2026 ("confirm for the Motor")
 /* Score gates [Brief §Overall score]. Every physical (red) check is a gate (ruling 17 Dec 2026, J8): a check
  * that matches none of the named groups lands in the last one, so no red check can be scored past. */
 const SCORE_GATES = [
-  { label: 'Parts fit (field coils, core depth, conductors in the slot, shaft and bearings, brushes)', ids: ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'slotFill', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm'] },
+  { label: 'Parts fit (field coils, core depth, conductors in the slot, shaft and bearings, commutator and brushes)', ids: ['coilFit', 'coilNeighbour', 'coilAxial', 'coreDepth', 'slotFill', 'shaftBore', 'bearingShoulder', 'bearingSpanFit', 'brushOnComm', 'commUnderCoils', 'commBore'] },
   { label: 'Winding closes and the brushes cover m bars', prefix: 'wind-', ids: ['brushBars'] },
   { label: 'Insulation within its class', ids: ['armRise', 'fieldRise'] },
   { label: 'Commutator: volts per bar and bar pitch', ids: ['voltsPerBar', 'barPitchReject'] },
@@ -175,7 +177,10 @@ function scoreDesign(d, op, checks, run) {
     return { ...s, value, frac, earned: s.pts * frac };
   });
   const temp = { winding: fieldHotter ? 'field coil' : 'armature', riseA: op.dT_A, riseF: op.dT_F, limit: ins.riseC };
-  return { gates, gatesPass, cats, total: cats.reduce((a, c) => a + c.earned, 0), tpk, costRatio, tempRatio, temp, steady };
+  const ambers = checks.filter(c => c.status === 'warn');
+  const amber = { count: ambers.length, checks: ambers, pts: ambers.length * AMBER_CHECK_POINTS, each: AMBER_CHECK_POINTS };
+  const earned = cats.reduce((a, c) => a + c.earned, 0);
+  return { gates, gatesPass, cats, amber, earned, total: Math.max(0, earned - amber.pts), tpk, costRatio, tempRatio, temp, steady };
 }
 
 /** Overload to failure, one load step per yield: raise the load until a part crosses a limit; steady-state temperatures. */
@@ -215,7 +220,7 @@ function* testProgramSteps(d) {
   const out = { d, w, gm, fc, fl, err, chk };
   // Stage 1: build check (R_A only for a winding that can be built)
   out.stage1 = {
-    closes: w.closes, pitches: w.wholePitches, spare: chk.fit.spare, fitOk: chk.checks.filter(c => /^(coilFit|coilNeighbour|coilAxial|coreDepth|slotFill|shaftBore|bearingShoulder|bearingSpanFit|brushOnComm)$/.test(c.id)).every(c => c.status !== 'fail'),
+    closes: w.closes, pitches: w.wholePitches, spare: chk.fit.spare, fitOk: chk.checks.filter(c => /^(coilFit|coilNeighbour|coilAxial|coreDepth|slotFill|shaftBore|bearingShoulder|bearingSpanFit|brushOnComm|commUnderCoils|commBore)$/.test(c.id)).every(c => c.status !== 'fail'),
     testVoltage: INSULATION_TEST_BASE_V + 2 * d.V_T,
     R_A25: w.closes ? armatureResistance(d, w, T_COLD_WINDING_C) : null, R_F25: fieldCoil(d, T_COLD_WINDING_C).R_F,
     shaft: fl ? shaftValues(d, fl) : null, frame: frameSize(d, gm)

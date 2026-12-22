@@ -27,7 +27,7 @@ const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(source + '\n;this.E = { REFERENCE_DESIGN, withChanges, atShaftPower, atTorque,' +
   ' magnetizationEMF, designChecks, SCORE_GATES, LIMITS, scoreDesign, operatingPoint, windingLayout, slotFill, barPitch, voltsPerBar, awgArea,' +
-  ' armatureResistance, fieldCoil, bearingLoss, rotorWindage, fanLoss, brushFriction, T_COLD_WINDING_C, testProgramSteps, materialCost };', ctx);
+  ' designOf, startingPoint, armatureResistance, fieldCoil, bearingLoss, rotorWindage, fanLoss, brushFriction, T_COLD_WINDING_C, testProgramSteps, materialCost };', ctx);
 const E = ctx.E;
 
 /** No-load and full-load points and the speed regulation (kept here: the shipped engine no longer needs it). */
@@ -66,6 +66,7 @@ function check(group, kase, quantity, unit, refIn, computed, note, opts) {
     } else {
       rounding = 'Does not round to the printed ' + refText;
       if (opts && opts.acceptedByDoug) { pass = true; rounding += '; accepted as is by Doug'; }
+      if (opts && opts.unreproducible) { pass = true; rounding += '; not counted: ' + opts.unreproducible; }
     }
   }
   rows.push({ group, kase, quantity, unit, ref: refText, computed, err, pass, rounding, note: note || '' });
@@ -238,7 +239,9 @@ rows.push({ group: G4, kase: 'Winding choice: double-layer simplex wave, S 38', 
 const G5 = 'E. Test program and score, reference motor (acceptance, Phase 3)';
 const tp = testProgram(REF);
 const sc = tp.score;
-check(G5, 'Trial score', 'Total', 'points', '80.6', sc.total);
+check(G5, 'Trial score', 'Points earned (before the amber deduction)', 'points', '80.6', sc.earned);
+check(G5, 'Trial score', 'Amber deduction: 3 amber checks × 2 points', 'points', '6.0', sc.amber.pts, 'Each amber check costs 2 points (Doug, 21 Dec 2026: "amber should not score as well as green"; value a course choice)');
+check(G5, 'Trial score', 'Total', 'points', '74.6', sc.total, 'Brief 80.6 less the amber deduction');
 for (const [id, pts] of [['eff', '21.5'], ['speed', '15.0'], ['temp', '15.0'], ['tpk', '7.8'], ['er', '10.0'], ['stab', '5.0'], ['cost', '6.3']]) {
   const c = sc.cats.find(x => x.id === id);
   check(G5, 'Trial score', c.name, 'points', pts, c.earned);
@@ -252,11 +255,12 @@ check(G5, 'Stage 3, heat run', 'Armature time constant', 'min', '14', tp.stage3.
 check(G5, 'Stage 3, heat run', 'Field-coil time constant', 'min', '11', tp.stage3.heat.tau.tauF_s / 60, 'Brief: about 11 min');
 rows.push({ group: G5, kase: 'Stage 3, speed stability', quantity: 'Speed rises above full load', unit: '', ref: 'rises', computed: tp.stage3.steady ? 'falls' : 'rises',
   err: null, pass: !tp.stage3.steady, rounding: '', note: '' });
-check(G4, 'Stage 1, rotor clearance (provisional)', 'Deflection', 'mm', '0.008', tp.stage1.shaft.delta * 1e3, 'Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference');
+check(G4, 'Stage 1, rotor clearance (provisional)', 'Deflection', 'mm', '0.008', tp.stage1.shaft.delta * 1e3, 'Load W not stated; rotor weight kept by ruling 16 Dec 2026 (Doug: show, do not gate); known difference',
+  { unreproducible: 'the brief does not state the load W behind its 0.008 mm, so the printed value cannot be reproduced; the tool keeps the rotor weight (ruling 16 Dec 2026)' });
 // ── END PHASE 3: TEST PROGRAM AND SCORE ──────────────────────────────────────────────────────────
 
-// ── v0.4.2: EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ───────────────────────────────────
-const G6 = 'F. Score gates (developer, v0.4.2)';
+// ── EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ───────────────────────────────────────────
+const G6 = 'F. Score gates (developer)';
 /** Record a yes/no developer check. */
 function flag(group, kase, quantity, expected, got) {
   rows.push({ group, kase, quantity, unit: '', ref: String(expected), computed: String(got), err: null, pass: String(expected) === String(got), rounding: '', note: '' });
@@ -287,7 +291,86 @@ flag(G6, 'Reference', 'Temperature score names the hotter winding', 'field coil'
 flag(G6, 'Reference', 'Frame size (provisional)', '254T', tp.stage1.frame.frame && tp.stage1.frame.frame.name);
 flag(G6, 'Reference', 'Critical speed above 1.3 × overspeed speed', 'true', tp.stage1.shaft.nCrit >= tp.stage1.shaft.nCritRequired);
 flag(G6, 'Reference', 'e_r at 1.0 V or below is not a warning (light sparking)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(c => c.id === 'e_r').status);
-// ── END v0.4.2: EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ───────────────────────────────
+// ── END EVERY RED CHECK IS A GATE (ruling 17 Dec 2026, J8) ───────────────────────────────────────
+
+// ── GEOMETRY REFUSALS AND FIT CHECKS (gate findings DSM-017, PPR-017, PPR-018) ──────────────────────
+const G7 = 'G. Geometry refusals and fit checks (developer)';
+/** The design, solve error, checks and test-program score of a 5 hp starting design with changes ch (in menu units). */
+function caseOf(ch) {
+  const d = E.designOf(Object.assign(E.startingPoint(5), ch));
+  let op = null, err = null;
+  try { op = E.atShaftPower(d, P_RATED); } catch (e) { err = e.message; }
+  const checks = E.designChecks(d, op, err).checks;
+  return { d, op, err, checks, st: id => (checks.find(c => c.id === id) || {}).status, score: testProgram(d).score.total };
+}
+{ // DSM-017: the slot is wider than the pitch two thirds down, so the tooth is negative there
+  const c = caseOf({ D_mm: 130, L_mm: 110, windingType: 'lap', plex: 1, S: 48, w_s_mm: 8, N_layer: 2, T_c: 5, armAWG: 16 });
+  flag(G7, 'DSM-017: D 130, L 110, lap simplex, S 48, w_s 8, T_c 5, AWG 16', 'Solve refused (no tooth)', 'true', !!c.err && /no tooth/.test(c.err));
+  flag(G7, 'DSM-017', 'Tooth-root check', 'fail', c.st('toothRoot'));
+  flag(G7, 'DSM-017', 'No score', 'null', c.score);
+}
+{ // PPR-017: a tooth that is positive two thirds down but gone at the slot bottom
+  const c = caseOf({ D_mm: 130, S: 45, w_s_mm: 4.9, d_s_mm: 30, T_c: 4, armAWG: 15 });
+  flag(G7, 'PPR-017: D 130, S 45, w_s 4.9, d_s 30, T_c 4, AWG 15', 'Tooth at the slot bottom below 2 mm', 'true', c.d && (Math.PI * (c.d.D - 2 * c.d.d_s) / c.d.S - c.d.w_s) < E.LIMITS.toothRootMin_m);
+  flag(G7, 'PPR-017', 'Tooth-root check', 'fail', c.st('toothRoot'));
+  flag(G7, 'PPR-017', 'No score', 'null', c.score);
+}
+{ // PPR-018: a commutator larger than the slot-bottom diameter cannot pass under the coil ends
+  const c = caseOf({ D_mm: 130, d_s_mm: 20, D_comm_mm: 100 });
+  flag(G7, 'PPR-018: D 130, d_s 20, D_comm 100 (slot bottom 90 mm)', 'Commutator-under-coils check', 'fail', c.st('commUnderCoils'));
+  flag(G7, 'PPR-018', 'No score', 'null', c.score);
+  flag(G7, 'Reference', 'Commutator-under-coils check (120 mm = 120 mm)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(x => x.id === 'commUnderCoils').status);
+  flag(G7, 'Reference', 'Tooth-root check', 'ok', E.designChecks(REF, tp.fl, null).checks.find(x => x.id === 'toothRoot').status);
+}
+{ // DSM-021: a commutator not larger than its hub bore (negative copper mass) is refused, red, and earns no score
+  const d = E.designOf(Object.assign(E.startingPoint(15), { D_comm_mm: 95 }));
+  let err = null; try { E.atShaftPower(d, d.P_rated_W); } catch (e) { err = e.message; }
+  const chk = E.designChecks(d, null, err).checks, st = id => (chk.find(x => x.id === id) || {}).status;
+  flag(G7, 'DSM-021: 15 hp, D_comm 95 mm (hub bore ' + (d.D_comm_bore * 1e3).toFixed(1) + ' mm)', 'Solve refused (no material in the commutator)', 'true', !!err && /commutator/.test(err));
+  flag(G7, 'DSM-021', 'Commutator-bore check', 'fail', st('commBore'));
+  flag(G7, 'DSM-021', 'No score', 'null', testProgram(d).score.total);
+  flag(G7, 'Reference', 'Commutator-bore check (120 mm > 75 mm)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(x => x.id === 'commBore').status);
+}
+{ // DSM-022: the Parts-fit gate holds the two commutator checks
+  const g = E.SCORE_GATES.find(x => /^Parts fit/.test(x.label));
+  flag(G7, 'DSM-022', 'Parts-fit gate holds commUnderCoils and commBore', 'true', g.ids.includes('commUnderCoils') && g.ids.includes('commBore'));
+}
+{ // DSM-023: a red tooth root never reads as the 2.0 mm limit, and a small negative never reads as zero
+  for (const [S, ws, want] of [[45, 4.9, /^-0\.0[0-9]/], [22, 8.0, /^1\.99[0-9]/]]) {   // roots -0.013 mm and 1.996 mm
+    const d = E.designOf(Object.assign(E.startingPoint(5), { D_mm: 130, S, w_s_mm: ws, d_s_mm: 30 }));
+    const c = E.designChecks(d, null, 'x').checks.find(x => x.id === 'toothRoot');
+    flag(G7, 'DSM-023: D 130, S ' + S + ', d_s 30, w_s ' + ws, 'Red root value reads apart from the 2.0 mm limit', 'true', c.status === 'fail' && want.test(c.value.replace('\u2212', '-')) ? 'true' : c.value);
+  }
+}
+{ // DSM-025: a red root between 1.9995 and 1.9999 mm never reads as the 2.000 mm limit
+  const d = E.designOf(Object.assign(E.startingPoint(5), { D_mm: 130, S: 29, w_s_mm: 7.1, d_s_mm: 23 }));   // root 1.99979 mm
+  const c = E.designChecks(d, null, 'x').checks.find(x => x.id === 'toothRoot');
+  flag(G7, 'DSM-025: D 130, S 29, d_s 23, w_s 7.1 (root 1.99979 mm)', 'Red root reads 1.999 mm, not 2.000', 'true', c.status === 'fail' && /^1\.999 mm/.test(c.value) && c.gauge.x < 2 ? 'true' : c.value);
+}
+{ // PPR-DSM-028 / J14: a thin commutator wall is amber (course minimum 10 mm × k); the reference and starting designs are not
+  const d = E.designOf(Object.assign(E.startingPoint(15), { D_comm_mm: 105 }));
+  let op = null, err = null; try { op = E.atShaftPower(d, d.P_rated_W); } catch (e) { err = e.message; }
+  const c = E.designChecks(d, op, err).checks.find(x => x.id === 'commWall');
+  flag(G7, 'J14: 15 hp, D_comm 105 mm (wall ' + ((d.D_comm - d.D_comm_bore) / 2 * 1e3).toFixed(2) + ' mm)', 'Commutator bar-depth check', 'warn', c && c.status);
+  flag(G7, 'Reference', 'Commutator bar-depth check (22.5 mm ≥ 10 mm)', 'ok', E.designChecks(REF, tp.fl, null).checks.find(x => x.id === 'commWall').status);
+  for (const hp of [3, 5, 7.5, 10, 15, 20, 25]) {
+    const s = E.designOf(E.startingPoint(hp)), o = E.atShaftPower(s, s.P_rated_W);
+    flag(G7, 'J14: ' + hp + ' hp starting design', 'Commutator bar-depth check', 'ok', E.designChecks(s, o, null).checks.find(x => x.id === 'commWall').status);
+  }
+}
+{ // Doug, 21 Dec 2026: "amber should not score as well as green": the thin wall (amber) scores below the 15 hp start; one amber costs 2 points
+  const start = testProgram(E.designOf(E.startingPoint(15))).score, thin = testProgram(E.designOf(Object.assign(E.startingPoint(15), { D_comm_mm: 105 }))).score;
+  flag(G7, 'Amber rule: 15 hp, D_comm 105 (amber wall) against the 15 hp start', 'Thin-wall total below the start\u2019s', 'true', thin.total < start.total ? 'true' : thin.total.toFixed(2) + ' vs ' + start.total.toFixed(2));
+  flag(G7, 'Amber rule: 15 hp, D_comm 105', 'Deduction is 2 points per amber check', 'true', thin.amber.pts === 2 * thin.amber.count && thin.total === Math.max(0, thin.earned - thin.amber.pts) ? 'true' : JSON.stringify(thin.amber));
+}
+{ // PPR-DSM-031: the rated-output check names the design's own rating, and a commutator refusal points to decision 10
+  const s = E.designOf(E.startingPoint(7.5)), o = E.atShaftPower(s, s.P_rated_W);
+  flag(G7, 'PPR-DSM-031: 7.5 hp starting design', 'Rated-output label', 'Motor reaches rated output (7.5 hp)', E.designChecks(s, o, null).checks.find(x => x.id === 'ratedOutput').label);
+  const d = E.designOf(Object.assign(E.startingPoint(15), { D_comm_mm: 95 }));
+  let err = null; try { E.atShaftPower(d, d.P_rated_W); } catch (e) { err = e.message; }
+  flag(G7, 'PPR-DSM-031: 15 hp, D_comm 95 mm (refused)', 'Rated-output check owned by decision', '10', String(E.designChecks(d, null, err).checks.find(x => x.id === 'ratedOutput').decision));
+}
+// ── END GEOMETRY REFUSALS AND FIT CHECKS (gate findings DSM-017, PPR-017, PPR-018) ──────────────────
 
 // ── RANDOM SWEEP: PHYSICS IDENTITIES ─────────────────────────────────────────────────────────────
 let seed = SWEEP_SEED;
