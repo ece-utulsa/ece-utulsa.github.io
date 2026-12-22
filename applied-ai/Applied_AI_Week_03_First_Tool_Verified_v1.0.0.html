@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<!--
+  Applied AI in Engineering — Week 3: First tool, verified (student lesson plan)
+  Version: v1.0.0
+  Released: demo release 2026-12-22 (Douglas Jussaume's ruling of 22 Dec 2026)
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Source: approved artifact version 1797938212-1eb6 ("Week 3 draft: First tool, verified"),
+  SHA-256 ad14df9c0f88b90a79ff71d3056dd6e58c69cf911d2a726184c35cd07a2dcd1a.
+  Changelog: v1.0.0 — first release. From the artifact: release line, version stamp, CSP, no web fonts
+  (Georgia / system-ui fallbacks), markup and the SVG plot built with DOM calls, inline styles moved to classes.
+  Model: ideal source, linear resistors, steady state. V_out = V_in R_p/(R1 + R_p), R_p = R2 || R_L;
+  the AI draft is the unloaded V_in R2/(R1 + R2). Error = (draft - loaded)/loaded x 100 %, pass within 1 %.
+  Units V and kilohms. Sampler scores are illustrative, set by hand. Equations are native MathML.
+  Storage: localStorage key "aai-w3" only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pTN9xmIH9GESr9y+x5FieVYOnGVPEDGpGISdxL7G5TY='; style-src 'sha256-aMRtB3cJHkZ2BpbIIFeKjpUwq+qEiVbcfDVC64p0TAs='; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v1.0.0">
+<title>Applied AI Week 3: First tool, verified v1.0.0</title>
+<style>
+:root{color-scheme:light dark;--red:light-dark(#c8102e,#ff6b6b);--blue:light-dark(#0047c2,#7fb0ff);--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--mut:light-dark(#4a5057,#a9b3b2);--rule:light-dark(#d9dde0,#2a3638);--pan:light-dark(#f3f6f6,#152022);--tl:light-dark(#0b5d63,#5cc3c9);--tlb:light-dark(#e2f0f0,#12373a);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fbe9e7,#3a1a18);--ok:light-dark(#11703f,#7ad9a1);--cv:light-dark(#7a3e00,#ffb870);--cvb:light-dark(#fff3e3,#33240f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:1.4em}
+p,li{max-width:70ch}
+a{color:var(--tl)}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:28px 20px;border-bottom:1px solid var(--rule)}
+.kick{color:var(--mut);font-size:14px;margin:0 0 8px}
+.sub{font-size:18px;color:var(--mut);margin:6px 0 0}
+.tag{display:inline-block;background:var(--tlb);color:var(--tl);border-radius:4px;padding:2px 8px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:8px;align-items:center;padding-block:8px}
+.scroll{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.scroll button{flex:none}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--tl)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+button.on{background:var(--tl);color:var(--bg);border-color:var(--tl)}
+button.go{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weight:600}
+input[type=text],input[type=date],select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:68px;resize:vertical}
+main section{padding-block:clamp(24px,4vw,48px);border-bottom:1px solid var(--rule)}
+main.one section{display:none}main.one section.cur{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--pan);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2.4vw,24px)}
+.note{border-inline-start:4px solid var(--tl);background:var(--tlb);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;max-width:72ch}
+.cv{border-inline-start:4px solid var(--cv);background:var(--cvb);padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0;max-width:72ch}
+.cv b:first-child{color:var(--cv);display:block;margin-bottom:2px}
+.cv .you{display:block;margin-top:6px;font-weight:600}
+.small{font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+label{font-weight:600;display:block;margin:12px 0 4px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:8px;text-align:start;vertical-align:top}
+th{font-weight:600}
+.tw{overflow-x:auto}
+ol.steps li{margin-bottom:10px}
+.tpl{font-family:ui-monospace,Menlo,monospace;font-size:14.5px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+/* permissions board */
+.res{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.res:last-child{border-bottom:0}
+.res .nm{font-weight:600}.res .nm span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.lv{display:flex;flex-wrap:wrap;gap:4px}
+.lv button{min-height:40px;padding:0 10px;font-size:14px}
+.res .say{grid-column:1/-1;font-size:14px;color:var(--mut);margin:0}
+.res .say.w{color:var(--bad)}
+.meter{margin:10px 0}
+.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.meter .tr{height:16px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-top:4px}
+.meter .fl{height:100%;background:var(--tl);transition:width .2s}
+.meter.r .fl{background:var(--bad)}
+.stack{display:grid;gap:4px;margin:10px 0}
+.stack div{border-radius:6px;padding:7px 10px;font-size:14px;background:var(--tlb);color:var(--ink);border:1px solid var(--rule)}
+.stack div.me{background:var(--tl);color:var(--bg);font-weight:600}
+.stack div.off{background:transparent;color:var(--mut);text-decoration:line-through;border-style:dashed}
+/* instructions builder */
+.chk{list-style:none;padding:0;margin:8px 0}
+.chk li{padding:4px 0 4px 28px;position:relative;font-size:15px}
+.chk li::before{content:"";position:absolute;left:0;top:7px;width:16px;height:16px;border-radius:50%;border:2px solid var(--bad)}
+.chk li.y::before{background:var(--ok);border-color:var(--ok)}
+.chk li.y{color:var(--ok)}
+/* quiz */
+.q{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:16px 0;max-width:860px}
+.q .opts{display:grid;gap:8px;margin-top:8px}
+.q .opts button{text-align:start;padding:10px 14px;height:auto;line-height:1.4}
+.q .opts button.r{border-color:var(--ok);background:light-dark(#e6f4ec,#13301f)}
+.q .opts button.x{border-color:var(--bad);background:var(--badb)}
+.fb{min-height:1.6em;margin-top:8px}
+footer .wrap{display:flex;justify-content:space-between;gap:10px;padding-block:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){.meter .fl{transition:none}}
+@media(max-width:600px){table{font-size:13px}.res{grid-template-columns:minmax(0,1fr)}}
+
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px}
+.chain .lk{background:var(--bg);border:1px solid var(--tl);border-radius:6px;padding:6px 10px;font-size:14.5px;font-weight:600}
+.chain .lk.end{background:var(--tl);color:var(--bg)}
+.chain .ar{color:var(--tl);font-weight:700}
+.chain p{flex-basis:100%}
+#dg-opts button{text-align:start;padding:10px 14px;height:auto;line-height:1.4}
+#dg-opts button.r{border-color:var(--ok);background:light-dark(#e6f4ec,#13301f)}
+td input[type=text]{min-height:40px}
+td input[type=checkbox]{width:22px;height:22px;accent-color:var(--tl)}
+li .tpl{margin-top:6px}
+
+.red{color:var(--red)}.blue{color:var(--blue)}
+.eq{overflow-x:auto;padding:8px 0;font-size:1.12em}
+math{font-size:1.08em}
+input[type=number]{font-size:16px;width:7em;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--tl);min-height:32px}
+.prompt{font-family:"Libre Caslon Text",Georgia,serif;font-size:19px;padding:12px 14px;background:var(--bg);border:2px dashed var(--ink);border-radius:8px}
+.prompt b{color:var(--blue)}.prompt b.x{color:var(--red)}
+.bars{display:grid;gap:8px;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.2em 3em;gap:8px;align-items:center;font-size:15px}
+.bar .tr{height:24px;background:var(--bg);border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.bar .fl{height:100%;background:var(--red);transition:width .2s}
+.bar.g .fl{background:var(--blue)}.bar.g span:first-child{color:var(--blue);font-weight:700}
+.bar .n{text-align:end;font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.big div{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.big span{display:block;font-size:13px;color:var(--mut)}
+.big strong{font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums}
+.big strong.red{color:var(--red)}.big strong.blue{color:var(--blue)}
+.prob{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:16px 0;max-width:820px}
+.hint{display:none;margin-top:8px}.hint.show{display:block}
+.vt td input[type=text]{min-height:40px;min-width:5em}
+.flist{padding-left:18px}.flist li{margin:8px 0}.flist button{min-height:36px;margin-left:6px}
+@media(prefers-reduced-motion:reduce){.bar .fl{transition:none}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 3.6em 2.4em}.bar .tr{grid-column:1/-1;grid-row:2}.big{grid-template-columns:minmax(0,1fr)}}
+.row.sb{justify-content:space-between}label.m0{margin:0}
+/* version badge; classes that replace the artifact's inline style attributes (CSP) */
+.ver{display:inline-block;border:1px solid var(--tl);color:var(--tl);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600;line-height:1.5}
+.tagrow{margin-top:12px}.small.stamp{margin-top:4px}figure.fig{margin:0}.small.cap{margin-top:6px}h3.first{margin-top:0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<p class="kick">Applied AI in Engineering · Week 3 of 15 · Student edition · <span class="ver">v1.0.0</span></p>
+<h1>First tool, verified</h1>
+<p class="sub">An AI drafts; you verify. This week you build a loaded voltage divider calculator with the AI, prove it against hand calculations, and write down exactly how the AI got it wrong.</p>
+<p class="tagrow"><span class="tag">Objective 2: Build</span><span class="tag">Objective 8: Know AI as an engineer</span></p>
+<p class="small stamp">Demo release v1.0.0, December 2026.</p>
+</div></header>
+
+<nav class="band" aria-label="Sections"><div class="wrap">
+<div class="scroll" id="tabs" role="tablist"></div>
+<button id="all" aria-pressed="false">Show all</button>
+</div></nav>
+
+<main class="band one" id="main"><div class="wrap">
+
+<section data-t="This week" id="s-week">
+<div class="hero">
+<div>
+<h2>This week</h2>
+<p>Every answer an AI gives you is a prediction of what a good answer looks like. Usually it is right. Sometimes it is fluent, confident and wrong, and a wrong number that looks right is the most expensive kind in engineering.</p>
+<p>You will build your first tool with your AI project from Week 1, on the workstation from Week 2. The tool is small on purpose: the skill this week is proving it.</p>
+<h3>By the end of the week you can</h3>
+<ol>
+<li>Explain how a language model picks each word of its answer, and why the same question can get different answers.</li>
+<li>Derive the output of a loaded voltage divider and say exactly when the unloaded formula is good enough.</li>
+<li>Catch an AI error with limit cases and hand calculations.</li>
+<li>Keep a verification table and an AI failure log for a tool you ship.</li>
+</ol>
+</div>
+<figure class="pan fig">
+<svg viewBox="0 0 360 300" role="img" aria-label="Voltage divider: source Vin, R1 in series, R2 to ground, load RL across R2, output Vout across RL">
+<g fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 60H120M180 60H300V110M300 190V250H60V185M60 135V60"/>
+<path d="M120 60l5-9 10 18 10-18 10 18 10-18 10 18 5-9"/>
+<path d="M210 60V110M210 190V250"/>
+<path d="M210 110l-9 5 18 10-18 10 18 10-18 10 18 10-18 10 18 10-9 5"/>
+<path d="M300 110l-9 5 18 10-18 10 18 10-18 10 18 10-18 10 18 10-9 5" stroke="var(--red)"/>
+<circle cx="60" cy="160" r="25"/>
+<path d="M60 146v12M54 152h12M54 170h12"/>
+</g>
+<g fill="var(--ink)"><circle cx="210" cy="60" r="5"/><circle cx="210" cy="250" r="5"/><circle cx="300" cy="60" r="5"/></g>
+<g font-family="Inter,sans-serif" font-size="17" fill="var(--ink)" font-style="italic">
+<text x="12" y="166">V<tspan font-size="12" dy="4" font-style="normal">in</tspan></text>
+<text x="138" y="42">R<tspan font-size="12" dy="4" font-style="normal">1</tspan></text>
+<text x="228" y="156">R<tspan font-size="12" dy="4" font-style="normal">2</tspan></text>
+<text x="318" y="156" fill="var(--red)">R<tspan font-size="12" dy="4" font-style="normal">L</tspan></text>
+<text x="226" y="42" font-weight="600">V<tspan font-size="12" dy="4" font-style="normal">out</tspan></text>
+</g>
+<text x="180" y="286" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="var(--mut)">The load R<tspan font-size="10" dy="3">L</tspan><tspan dy="-3"> draws current and pulls V</tspan><tspan font-size="10" dy="3">out</tspan><tspan dy="-3"> down.</tspan></text>
+</svg>
+<figcaption class="small cap">The circuit for the week. The red resistor is the load: the part the quick formula forgets.</figcaption>
+</figure>
+</div>
+<h3>What you hand in</h3>
+<p>Your divider calculator in your repository (inputs <i>V</i><sub>in</sub>, <i>R</i><sub>1</sub>, <i>R</i><sub>2</sub>, <i>R</i><sub>L</sub>; output <i>V</i><sub>out</sub> and the loading error), a verification table of at least five hand-checked cases, and an AI failure log. Add the week's entry to your AI-use log.</p>
+</section>
+
+<section data-t="Background" id="s-bg">
+<h2>How a language model answers, and how it fails</h2>
+<div class="grid">
+<div>
+<p>A language model reads your question as a sequence of <em>tokens</em>: words or pieces of words. It was trained to do one thing: given the tokens so far, predict the next one.</p>
+<p>At each step it gives every token in its vocabulary a score <math><msub><mi>z</mi><mi>i</mi></msub></math>, and turns the scores into probabilities with the softmax function at temperature <math><mi>T</mi></math>:</p>
+<div class="eq"><math display="block"><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>/</mo><mi>T</mi></mrow></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>j</mi></msub><mo>/</mo><mi>T</mi></mrow></msup></mrow></mfrac></math></div>
+<p>The model draws one token from those probabilities, adds it to the text and repeats. An answer is a chain of draws. Low temperature sharpens the distribution toward the top token; high temperature flattens it.</p>
+<div class="note">Fluent is not the same as correct. The model predicts text that looks like an answer; it does not build your circuit or run your numbers unless a tool does that for it.</div>
+</div>
+<div>
+<h3 class="first">Six ways an AI fails an engineer</h3>
+<div class="tw"><table>
+<thead><tr><th>Failure</th><th>What it looks like</th></tr></thead>
+<tbody>
+<tr><td>The common answer</td><td>The textbook-first formula, even though your circuit has a load.</td></tr>
+<tr><td>Silent assumption</td><td>An ideal source, no load or room temperature, never stated.</td></tr>
+<tr><td>Unit slip</td><td>kΩ treated as Ω, or mV reported as V.</td></tr>
+<tr><td>Invented source</td><td>A citation, datasheet value or standard that does not exist.</td></tr>
+<tr><td>Agreeing with you</td><td>Your wrong assumption accepted and built on.</td></tr>
+<tr><td>Plausible code</td><td>Code that runs and gives a number, with the wrong formula inside.</td></tr>
+</tbody></table></div>
+<div class="cv"><b>Counter-voice</b>If the AI is right nineteen times in twenty, checking every number wastes most of your effort. Check the risky ones and trust the rest.<span class="you">You decide: which results would you always check by hand, and which would you spot-check?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Next-word sampler" id="s-samp">
+<h2>Next-word sampler</h2>
+<p>A model is finishing the sentence below. The bars show its probability for each candidate ending. Move the temperature and draw. Only the blue ending is right for a loaded divider.</p>
+<div class="grid">
+<div class="pan">
+<p class="prompt">With a load across R2, the output is Vin times (R2 ∥ RL) divided by <b id="pick">…</b></p>
+<div class="row sb"><label for="temp" class="m0">Temperature <i>T</i></label><strong id="tv">1.00</strong></div>
+<input type="range" id="temp" min="0.1" max="2" step="0.05" value="1">
+<div class="bars" id="bars"></div>
+<div class="row">
+<button class="go" id="d1">Draw one</button>
+<button id="d50">Draw 50</button>
+<button id="dr">Clear counts</button>
+</div>
+<p class="fb" id="sfb"></p>
+</div>
+<div>
+<h3 class="first">Try this</h3>
+<ol class="steps">
+<li>At <i>T</i> = 1, press <strong>Draw 50</strong> a few times. Roughly what share of drafts are wrong?</li>
+<li>Drop <i>T</i> to 0.1 and draw again. Every draw is the same. Is it the right one?</li>
+<li>Raise <i>T</i> to 2. What happens to the rare endings?</li>
+<li>Why does the most likely ending turn out to be wrong for this circuit?</li>
+</ol>
+<div class="cv"><b>Counter-voice</b>Set the temperature to zero and the randomness goes away, so the problem goes away.<span class="you">At zero the model gives its most likely answer every time, and here that answer is the wrong one. You decide: what does a low temperature fix, and what does it not?</span></div>
+<p class="small">Scores are illustrative, set by hand to show the idea. A real model chooses among tens of thousands of tokens.</p>
+</div>
+</div>
+</section>
+
+<section data-t="Worked example" id="s-ex">
+<h2>Worked example: the loaded divider</h2>
+<div class="grid">
+<div>
+<p>With no load, the same current flows through <i>R</i><sub>1</sub> and <i>R</i><sub>2</sub>, and the output is the familiar ratio:</p>
+<div class="eq"><math display="block"><msub><mi>V</mi><mrow><mi>out</mi><mo>,</mo><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>V</mi><mi>in</mi></msub><mfrac><msub><mi>R</mi><mn>2</mn></msub><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mfrac></math></div>
+<p>A load <i>R</i><sub>L</sub> sits in parallel with <i>R</i><sub>2</sub>. Replace the pair with one resistance:</p>
+<div class="eq"><math display="block"><msub><mi>R</mi><mi>p</mi></msub><mo>=</mo><msub><mi>R</mi><mn>2</mn></msub><mo>∥</mo><msub><mi>R</mi><mi>L</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mn>2</mn></msub><msub><mi>R</mi><mi>L</mi></msub></mrow><mrow><msub><mi>R</mi><mn>2</mn></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub></mrow></mfrac><mo>,</mo><mspace width="1.5em"/><msub><mi>V</mi><mi>out</mi></msub><mo>=</mo><msub><mi>V</mi><mi>in</mi></msub><mfrac><msub><mi>R</mi><mi>p</mi></msub><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mi>p</mi></msub></mrow></mfrac></math></div>
+<p>The Thévenin view says the same thing and shows the error directly. Seen from the load, the divider is a source <i>V</i><sub>th</sub> behind a resistance <i>R</i><sub>th</sub>:</p>
+<div class="eq"><math display="block"><msub><mi>V</mi><mi>th</mi></msub><mo>=</mo><msub><mi>V</mi><mrow><mi>out</mi><mo>,</mo><mn>0</mn></mrow></msub><mo>,</mo><mspace width="1em"/><msub><mi>R</mi><mi>th</mi></msub><mo>=</mo><msub><mi>R</mi><mn>1</mn></msub><mo>∥</mo><msub><mi>R</mi><mn>2</mn></msub><mo>,</mo><mspace width="1em"/><msub><mi>V</mi><mi>out</mi></msub><mo>=</mo><msub><mi>V</mi><mi>th</mi></msub><mfrac><msub><mi>R</mi><mi>L</mi></msub><mrow><msub><mi>R</mi><mi>L</mi></msub><mo>+</mo><msub><mi>R</mi><mi>th</mi></msub></mrow></mfrac></math></div>
+<p>So the unloaded draft is high by exactly</p>
+<div class="eq"><math display="block"><mfrac><msub><mi>V</mi><mrow><mi>out</mi><mo>,</mo><mn>0</mn></mrow></msub><msub><mi>V</mi><mi>out</mi></msub></mfrac><mo>−</mo><mn>1</mn><mo>=</mo><mfrac><msub><mi>R</mi><mi>th</mi></msub><msub><mi>R</mi><mi>L</mi></msub></mfrac></math></div>
+<h3>Check the limits</h3>
+<p>As <i>R</i><sub>L</sub> → ∞, <i>V</i><sub>out</sub> → <i>V</i><sub>out,0</sub>. As <i>R</i><sub>L</sub> → 0, <i>V</i><sub>out</sub> → 0. Any formula that fails either limit is wrong, whoever wrote it.</p>
+</div>
+<div class="pan">
+<h3 class="first">Numbers</h3>
+<p><i>V</i><sub>in</sub> = 5 V, <i>R</i><sub>1</sub> = <i>R</i><sub>2</sub> = 10 kΩ, <i>R</i><sub>L</sub> = 10 kΩ.</p>
+<ol class="steps">
+<li>Unloaded: <i>V</i><sub>out,0</sub> = 5 × 10/20 = 2.50 V.</li>
+<li>Thévenin resistance: <i>R</i><sub>th</sub> = 10 ∥ 10 = 5 kΩ.</li>
+<li>Loaded: <i>V</i><sub>out</sub> = 2.50 × 10/(10 + 5) = 1.67 V.</li>
+<li>An AI draft that used the unloaded formula reports 2.50 V: <strong class="bad">50 % high</strong>, which is <i>R</i><sub>th</sub>/<i>R</i><sub>L</sub> = 5/10.</li>
+</ol>
+<div class="note">For a draft error under 1 %, <i>R</i><sub>L</sub> must be at least 100 × <i>R</i><sub>th</sub>.</div>
+<div class="cv"><b>Counter-voice</b>The unloaded formula is the one every textbook teaches first. The AI gave the textbook answer to the question it was asked.<span class="you">You decide: whose job was it to say there is a load, yours or the AI's? What line in your project instructions would have caught it?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Divider checker" id="s-chk">
+<h2>Divider checker</h2>
+<p>The AI draft below always uses the unloaded formula. Change the load and watch where the draft stops being good enough. Add each case you check to your log.</p>
+<div class="grid">
+<div class="pan">
+<div class="row">
+<label for="vin" class="m0">V<sub>in</sub> (V)</label><input type="number" id="vin" value="5" step="0.1" min="0">
+<label for="r1" class="m0">R<sub>1</sub> (kΩ)</label><input type="number" id="r1" value="10" step="0.1" min="0.01">
+<label for="r2" class="m0">R<sub>2</sub> (kΩ)</label><input type="number" id="r2" value="10" step="0.1" min="0.01">
+</div>
+<div class="row sb"><label for="rl" class="m0">Load R<sub>L</sub></label><strong id="rlv">10 kΩ</strong></div>
+<input type="range" id="rl" min="-1" max="3" step="0.01" value="1">
+<div class="big">
+<div><span>AI draft (unloaded)</span><strong id="vd" class="red">–</strong></div>
+<div><span>Hand calculation (loaded)</span><strong id="vt" class="blue">–</strong></div>
+<div><span>Draft error</span><strong id="er">–</strong></div>
+</div>
+<svg id="plot" height="250" aria-label="Output voltage against load resistance: AI draft line and the loaded hand calculation"></svg>
+<div class="row"><button class="go" id="log">Add this case to my log</button></div>
+</div>
+<div>
+<h3 class="first">Checker log</h3>
+<p class="small">A case passes when the draft is within 1 % of the hand calculation.</p>
+<div class="tw"><table><thead><tr><th>R<sub>L</sub></th><th>Draft</th><th>Hand calc</th><th>Error</th><th>Verdict</th></tr></thead><tbody id="lg"></tbody></table></div>
+<div class="row"><button id="lgc">Clear log</button></div>
+<h3>Questions</h3>
+<ol class="steps">
+<li>With <i>R</i><sub>1</sub> = <i>R</i><sub>2</sub> = 10 kΩ, find the smallest <i>R</i><sub>L</sub> where the draft passes. Does it match 100 × <i>R</i><sub>th</sub>?</li>
+<li>Halve both <i>R</i><sub>1</sub> and <i>R</i><sub>2</sub>. Does that smallest <i>R</i><sub>L</sub> go up or down? Explain with <i>R</i><sub>th</sub>.</li>
+<li>Write one line for your project instructions that would stop the AI giving you the unloaded answer by mistake.</li>
+</ol>
+<div class="cv"><b>Counter-voice</b>One percent is an arbitrary line. Real resistors are 1 % or 5 % parts anyway.<span class="you">You decide: what tolerance would you set for a divider that biases a sensor, and what would you tell the AI so it uses it?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Ethics" id="s-eth">
+<h2>Ethics: the numbers you sign</h2>
+<div class="grid">
+<div>
+<ul>
+<li><strong>A verification table you did not do is fabrication.</strong> Copying the tool's output into the hand-calculation column makes the table look checked when it is not. That is falsifying a record.</li>
+<li><strong>Accountability.</strong> If your tool gives a wrong voltage and someone's circuit fails, "the AI wrote it" is no defence. You shipped it.</li>
+<li><strong>Record failures honestly.</strong> An AI failure log with no failures is a sign you did not look, not that the AI was perfect.</li>
+<li><strong>Disclosure.</strong> Say what the AI wrote, what you checked and how, and what you changed.</li>
+</ul>
+</div>
+<div>
+<h3 class="first">Disclosure line</h3>
+<p class="tpl">AI use: I used an AI assistant to ______. I checked ______ by ______. I changed ______ because ______.</p>
+<div class="cv"><b>Counter-voice</b>Engineers trust their calculators and simulators without redoing every number by hand. Hand-checking an AI is a habit from before computers.<span class="you">You decide: what makes a tool trustworthy enough to stop checking it, and has the AI earned that yet?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Studio" id="s-studio">
+<h2>Studio: build the calculator and prove it</h2>
+<div class="grid">
+<div>
+<ol class="steps">
+<li><strong>Write the spec first:</strong> inputs, units, ranges, the formula you derived, and what the output must show. One paragraph.</li>
+<li><strong>Ask your AI project to build it.</strong> Keep the conversation; you need it for the failure log.</li>
+<li><strong>Check the limits:</strong> <i>R</i><sub>L</sub> very large and very small. Does the tool follow them?</li>
+<li><strong>Check five cases by hand</strong> and enter them below, including at least two where loading matters.</li>
+<li><strong>Fix or send back.</strong> If a case fails, tell the AI which case and the right value. Re-check every fix.</li>
+<li><strong>Log each AI failure</strong>, commit the tool, the table and the log to your repository, and add your disclosure line.</li>
+</ol>
+<h3>Verification table</h3>
+<div class="tw"><table class="vt"><thead><tr><th>Case</th><th>Hand calc (V)</th><th>Tool gave (V)</th><th>Error</th><th>Pass</th><th></th></tr></thead><tbody id="vt-body"></tbody></table></div>
+<div class="row"><button id="vt-add">Add a case</button><span class="small" id="vt-sum"></span></div>
+</div>
+<div class="pan">
+<h3 class="first">AI failure log</h3>
+<label for="f-ask">What I asked</label><textarea id="f-ask"></textarea>
+<label for="f-got">What the AI gave</label><textarea id="f-got"></textarea>
+<label for="f-type">Kind of failure</label>
+<select id="f-type"><option>The common answer</option><option>Silent assumption</option><option>Unit slip</option><option>Invented source</option><option>Agreeing with me</option><option>Plausible code</option><option>Other</option></select>
+<label for="f-how">How I caught it</label><textarea id="f-how"></textarea>
+<label for="f-fix">What I changed</label><textarea id="f-fix"></textarea>
+<div class="row"><button class="go" id="f-add">Add to failure log</button></div>
+<ul id="f-list" class="flist"></ul>
+<h3>Hand-in text</h3>
+<pre class="tpl" id="rp-out"></pre>
+<div class="row"><button class="go" id="rp-cp">Copy</button><span class="small" id="rp-cpn"></span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Check yourself" id="s-prob">
+<h2>Check yourself</h2>
+<p><i>V</i><sub>in</sub> = 12 V, <i>R</i><sub>1</sub> = 4.7 kΩ, <i>R</i><sub>2</sub> = 10 kΩ. Enter your answer and press Check. Answers within 1 % count.</p>
+<div id="probs"></div>
+</section>
+
+<section data-t="Exit ticket" id="s-exit">
+<h2>Exit ticket</h2>
+<p>Answer on paper and hand in before you leave.</p>
+<ol class="steps">
+<li>In two sentences, explain why an AI can give two different answers to the same question.</li>
+<li>An AI says a divider with <i>R</i><sub>1</sub> = <i>R</i><sub>2</sub> = 1 kΩ and <i>V</i><sub>in</sub> = 10 V gives 5 V into a 1 kΩ load. Is it right? Show the check.</li>
+<li>Describe one failure from your AI failure log and how you caught it.</li>
+</ol>
+</section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">
+<button id="prev">Previous</button>
+<button class="go" id="next">Next</button>
+</div></footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   Applied AI Week 3: First tool, verified — page script (v1.0.0)
+   TOC
+     1. CONSTANTS        storage key, tolerance, sampler tokens, plot geometry,
+                         practice problems
+     2. HELPERS          lookup, HTML and SVG element builders, rich text,
+                         number formats, storage, copy
+     3. SECTIONS         section bar, Previous/Next, Show all, arrow keys
+     4. NEXT-WORD SAMPLER
+     5. DIVIDER CHECKER  readouts, plot, checker log
+     6. STUDIO           verification table, failure log, hand-in text
+     7. CHECK YOURSELF
+     8. START
+   All markup is built with createElement / createElementNS / textContent
+   only; text the student types reaches the page through text nodes only.
+   Units: volts (V) and kilohms (kΩ) throughout; the load slider is log10(R_L / kΩ).
+   ═══════════════════════════════════════════════════════════════════ */
+'use strict';
+{
+/* ═══ 1. CONSTANTS ═══ */
+const STORE_KEY='aai-w3';           // localStorage key; only this page writes it
+const TOL=1;                        // pass tolerance, percent (checker, verification table, practice answers)
+const PCT=100;                      // percent per unit fraction
+const DRAW_MANY=50;                 // draws per press of "Draw 50"
+const SVG_NS='http://www.w3.org/2000/svg';
+
+/* Sampler: candidate endings, hand-set scores z (illustrative), and which ending is right for a loaded divider. */
+const toks=[{t:'(R1 + R2)',z:3.0,ok:false},{t:'(R1 + R2 ∥ RL)',z:2.2,ok:true},{t:'R1',z:1.0,ok:false},{t:'(R1 + R2 + RL)',z:0.8,ok:false},{t:'(R1 ∥ R2 + RL)',z:0.2,ok:false},{t:'R2',z:-0.5,ok:false}];
+
+/* Checker plot geometry, px; x axis spans log10(R_L / kΩ) from LG_MIN to LG_MAX (100 Ω to 1 MΩ). */
+const PH=250,PL=48,PR=14,PT=14,PB=40;        // height, left, right, top, bottom margins
+const LG_MIN=-1,LG_MAX=3,CURVE_PTS=160;       // decades and points on the loaded curve
+const AXIS_W=2.5,TRACE_W=3.5,TICK=6,DOT_R=6;  // stroke widths, tick length, marker radius
+const FONT=13,SUB_FONT=10,SUB_DY=3;           // label sizes and subscript shift
+const LABEL_LG=0.1;                           // decade at which "hand calculation" is labelled
+const X_TICKS=[[-1,'100 Ω'],[0,'1 k'],[1,'10 k'],[2,'100 k'],[3,'1 M']];
+const Y_FRACS=[0,.5,1];                       // y ticks as fractions of V_in
+const VMIN=0.001;                             // V; keeps the y scale finite when V_in = 0
+
+/* Practice: V_in = 12 V, R1 = 4.7 kΩ, R2 = 10 kΩ. Answers: 8.163 V, 6.186 V, 60.75 kΩ. q and h may hold <i> and <sub> only. */
+const P=[
+ {q:'With no load, what is <i>V</i><sub>out</sub>?',u:'V',a:12*10/14.7,h:['Use the unloaded ratio R2/(R1 + R2).','12 × 10 / 14.7']},
+ {q:'Now connect <i>R</i><sub>L</sub> = 10 kΩ. What is <i>V</i><sub>out</sub>?',u:'V',a:12*5/(4.7+5),h:['First combine R2 and RL in parallel.','R2 ∥ RL = 5 kΩ, so V<sub>out</sub> = 12 × 5 / (4.7 + 5).']},
+ {q:'What is the smallest <i>R</i><sub>L</sub> that keeps the loaded output within 5 % of the unloaded value? Answer in kΩ.',u:'kΩ',a:19*(4.7*10/14.7),h:['Use the Thévenin view: V<sub>out</sub>/V<sub>th</sub> = R<sub>L</sub>/(R<sub>L</sub> + R<sub>th</sub>).','Set R<sub>L</sub>/(R<sub>L</sub> + R<sub>th</sub>) = 0.95, so R<sub>L</sub> = 19 R<sub>th</sub>. Find R<sub>th</sub> = R1 ∥ R2 first.']}
+];
+
+/* ═══ 2. HELPERS ═══ */
+/** Return the element with this id. */
+const $=id=>document.getElementById(id);
+/** Build an HTML element with attributes and children (strings become text nodes). */
+function el(tag,attrs,kids){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);
+  for(const c of kids||[])n.append(c);
+  return n;
+}
+/** Build an SVG element with attributes and children (strings become text nodes). */
+function sv(tag,attrs,kids){
+  const n=document.createElementNS(SVG_NS,tag);
+  for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);
+  for(const c of kids||[])n.append(c);
+  return n;
+}
+/** Turn a fixed page string holding only <i> and <sub> tags into nodes (no other markup is recognised). */
+function rich(s){
+  const out=[],stack=[];
+  for(const part of s.split(/(<\/?(?:i|sub)>)/)){
+    if(!part)continue;
+    const m=part.match(/^<(\/?)(i|sub)>$/);
+    const into=stack.length?stack[stack.length-1]:null;
+    if(m&&!m[1]){const n=document.createElement(m[2]);(into?into.append(n):out.push(n));stack.push(n)}
+    else if(m)stack.pop();
+    else into?into.append(part):out.push(part);
+  }
+  return out;
+}
+/** Format a number to d decimals, or a dash if it is not finite. */
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'–';
+/** Format a resistance given in kΩ with a sensible unit and precision. */
+const kfmt=k=>k>=1000?fmt(k/1000,2)+' MΩ':k>=1?(k<10?fmt(k,2):k<100?fmt(k,1):fmt(k,0))+' kΩ':fmt(k*1000,0)+' Ω';
+let store={};try{store=JSON.parse(localStorage.getItem(STORE_KEY)||'{}')}catch(e){}
+/** Write this page's state to localStorage (ignored where storage is blocked). */
+const save=()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(store))}catch(e){}};
+/** Copy text to the clipboard and report the result in the note element with id n. */
+const copy=(txt,n)=>navigator.clipboard.writeText(txt).then(()=>{$(n).textContent='Copied.'}).catch(()=>{$(n).textContent='Copy is blocked here. Select the text instead.'});
+
+/* ═══ 3. SECTIONS ═══ */
+const main=$('main'),secs=[...document.querySelectorAll('main section')],tabs=$('tabs');
+tabs.replaceChildren(...secs.map((s,i)=>el('button',{role:'tab','data-i':i},[s.dataset.t])));
+const tb=[...tabs.children];
+let cur=Math.min(store.pos||0,secs.length-1),all=false;
+/** Show section i alone, mark its tab, set Previous/Next, remember the position and draw the plot if shown. */
+function show(i){
+  cur=Math.max(0,Math.min(secs.length-1,i));
+  secs.forEach((s,k)=>s.classList.toggle('cur',k===cur));
+  tb.forEach((b,k)=>{b.classList.toggle('on',k===cur);b.setAttribute('aria-selected',k===cur)});
+  $('prev').disabled=cur===0;$('next').textContent=cur===secs.length-1?'Back to start':'Next';
+  store.pos=cur;save();
+  if(secs[cur].id==='s-chk')draw();
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(all)setAll(false);show(+b.dataset.i);window.scrollTo(0,0)});
+$('prev').onclick=()=>{show(cur-1);window.scrollTo(0,0)};
+$('next').onclick=()=>{show(cur===secs.length-1?0:cur+1);window.scrollTo(0,0)};
+/** Switch between all sections at once (v true) and one at a time. */
+function setAll(v){all=v;main.classList.toggle('one',!v);$('all').classList.toggle('on',v);$('all').setAttribute('aria-pressed',v);$('all').textContent=v?'One at a time':'Show all';if(v)draw()}
+$('all').onclick=()=>setAll(!all);
+document.addEventListener('keydown',e=>{if(all||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+
+/* ═══ 4. NEXT-WORD SAMPLER ═══ */
+let cnt=toks.map(()=>0);
+/** Softmax of the token scores at the slider temperature T. */
+const probs=()=>{const T=+$('temp').value,e=toks.map(k=>Math.exp(k.z/T)),s=e.reduce((a,b)=>a+b,0);return e.map(x=>x/s)};
+$('bars').replaceChildren(...toks.map((k,i)=>el('div',{class:'bar'+(k.ok?' g':'')},[
+  el('span',{},[k.t]),el('div',{class:'tr'},[el('div',{class:'fl',id:'bf'+i})]),
+  el('span',{class:'n',id:'bp'+i}),el('span',{class:'n',id:'bc'+i,title:'times drawn'})])));
+/** Update the temperature readout, bar lengths, percentages, counts and the wrong-share line. */
+function renderBars(){
+  const p=probs(),n=cnt.reduce((a,b)=>a+b,0);$('tv').textContent=fmt(+$('temp').value);
+  toks.forEach((k,i)=>{$('bf'+i).style.width=(p[i]*PCT).toFixed(1)+'%';$('bp'+i).textContent=(p[i]*PCT).toFixed(1)+'%';$('bc'+i).textContent=n?cnt[i]:''});
+  if(n){const w=toks.reduce((a,k,i)=>a+(k.ok?0:cnt[i]),0);$('sfb').replaceChildren(`${n} draws: `,el('span',{class:'bad'},[`${w} wrong for a loaded divider`]),` (${Math.round(PCT*w/n)} %).`)}
+}
+/** Draw one ending from the current probabilities, count it and return its index. */
+const drawOne=()=>{const p=probs();let r=Math.random(),i=0;for(;i<p.length-1;i++){r-=p[i];if(r<0)break}cnt[i]++;return i};
+$('temp').oninput=renderBars;
+$('d1').onclick=()=>{const i=drawOne();const b=$('pick');b.textContent=toks[i].t;b.className=toks[i].ok?'':'x';renderBars()};
+$('d50').onclick=()=>{for(let k=0;k<DRAW_MANY;k++)drawOne();renderBars()};
+$('dr').onclick=()=>{cnt=toks.map(()=>0);$('sfb').textContent='';$('pick').textContent='…';$('pick').className='';renderBars()};
+
+/* ═══ 5. DIVIDER CHECKER ═══ */
+const ids=['vin','r1','r2','rl'];
+ids.forEach(k=>{if(store[k]!=null)$(k).value=store[k]});
+/** Read the inputs: V_in (V), R1 and R2 (kΩ), and R_L (kΩ) from the log slider. */
+const val=()=>({vin:+$('vin').value,r1:+$('r1').value,r2:+$('r2').value,rl:10**(+$('rl').value)});
+/** Loaded output voltage (V) for load rl (kΩ): V_in R_p/(R1 + R_p), R_p = R2 ∥ R_L. */
+const loaded=(v,rl)=>{const rp=v.r2*rl/(v.r2+rl);return v.vin*rp/(v.r1+rp)};
+/** The AI draft's unloaded output voltage (V): V_in R2/(R1 + R2). */
+const draft=v=>v.vin*v.r2/(v.r1+v.r2);
+/** Recompute the readouts and the draft error (positive = draft high), save the inputs and redraw. */
+function update(){
+  const v=val(),vd=draft(v),vt=loaded(v,v.rl),er=(vd-vt)/vt*PCT;
+  $('rlv').textContent=kfmt(v.rl);$('vd').textContent=fmt(vd)+' V';$('vt').textContent=fmt(vt)+' V';
+  const e=$('er');e.textContent=(er>=0?'+':'')+fmt(er,1)+' %';e.className=Math.abs(er)<=TOL?'ok':'bad';
+  ids.forEach(k=>store[k]=$(k).value);save();draw();
+}
+const svg=$('plot');
+/** Label text with a subscript tspan, then optional trailing text shifted back to the baseline. */
+const subLabel=(attrs,base,sub,tail)=>sv('text',attrs,[base,sv('tspan',{'font-size':SUB_FONT,dy:SUB_DY},[sub]),...(tail?[sv('tspan',{dy:-SUB_DY},[tail])]:[])]);
+/** Draw the plot: axes and ticks, the AI draft (red), the loaded hand calculation (blue) and the gap at the chosen load. */
+function draw(){
+  const W=svg.clientWidth;if(!W)return;const H=PH,L=PL,R=PR,Tp=PT,B=PB,v=val();
+  const vd=draft(v),ymax=Math.max(v.vin,VMIN);
+  const x=lg=>L+(lg-LG_MIN)/(LG_MAX-LG_MIN)*(W-L-R),y=vv=>Tp+(1-vv/ymax)*(H-Tp-B);
+  let d='';for(let k=0;k<=CURVE_PTS;k++){const lg=LG_MIN+(LG_MAX-LG_MIN)*k/CURVE_PTS;d+=(k?'L':'M')+x(lg).toFixed(1)+' '+y(loaded(v,10**lg)).toFixed(1)}
+  const yt=Y_FRACS.map(f=>f*ymax);
+  const cl=+$('rl').value,cy=loaded(v,v.rl);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const ink={stroke:'var(--ink)','stroke-width':AXIS_W};
+  svg.replaceChildren(
+    sv('path',{d:`M${L} ${Tp}V${H-B}H${W-R}`,fill:'none',...ink}),
+    ...X_TICKS.flatMap(([lg,t])=>[sv('line',{x1:x(lg),x2:x(lg),y1:H-B,y2:H-B+TICK,...ink}),sv('text',{x:x(lg),y:H-B+20,'text-anchor':'middle','font-size':FONT,fill:'var(--ink)'},[t])]),
+    ...yt.flatMap(t=>[sv('line',{x1:L-TICK,x2:L,y1:y(t),y2:y(t),...ink}),sv('text',{x:L-9,y:y(t)+4,'text-anchor':'end','font-size':FONT,fill:'var(--ink)'},[fmt(t,1)])]),
+    subLabel({x:W-R,y:H-4,'text-anchor':'end','font-size':FONT,fill:'var(--ink)'},'load R','L'),
+    subLabel({x:L+4,y:Tp+2,'font-size':FONT,fill:'var(--ink)','dominant-baseline':'hanging'},'V','out',' (V)'),
+    sv('line',{x1:L,x2:W-R,y1:y(vd),y2:y(vd),stroke:'var(--red)','stroke-width':TRACE_W}),
+    sv('text',{x:W-R-4,y:y(vd)-8,'text-anchor':'end','font-size':FONT,'font-weight':'600',fill:'var(--red)'},['AI draft']),
+    sv('path',{d,fill:'none',stroke:'var(--blue)','stroke-width':TRACE_W}),
+    sv('text',{x:x(LABEL_LG),y:Math.min(y(loaded(v,10**LABEL_LG))+20,H-B-6),'font-size':FONT,'font-weight':'600',fill:'var(--blue)'},['hand calculation']),
+    sv('line',{x1:x(cl),x2:x(cl),y1:y(cy),y2:y(vd),...ink}),
+    sv('circle',{cx:x(cl),cy:y(cy),r:DOT_R,fill:'var(--blue)'}),sv('circle',{cx:x(cl),cy:y(vd),r:DOT_R,fill:'var(--red)'})
+  );
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+ids.forEach(k=>$(k).addEventListener('input',update));
+let lg=Array.isArray(store.lg)?store.lg:[];
+/** Redraw the checker log from the saved cases and save it. */
+function renderLg(){
+  $('lg').replaceChildren(...(lg.length?lg.map(r=>{const pass=Math.abs(r.er)<=TOL;return el('tr',{},[el('td',{},[kfmt(r.rl)]),el('td',{},[fmt(r.vd)+' V']),el('td',{},[fmt(r.vt)+' V']),el('td',{},[(r.er>=0?'+':'')+fmt(r.er,1)+' %']),el('td',{class:pass?'ok':'bad'},[pass?'Pass':'Fail'])])})
+    :[el('tr',{},[el('td',{colspan:'5',class:'small'},['No cases yet.'])])]));
+  store.lg=lg;save();
+}
+$('log').onclick=()=>{const v=val(),vd=draft(v),vt=loaded(v,v.rl);lg.push({rl:v.rl,vd,vt,er:(vd-vt)/vt*PCT});renderLg()};
+$('lgc').onclick=()=>{lg=[];renderLg()};
+
+/* ═══ 6. STUDIO ═══ */
+let vt=Array.isArray(store.vt)?store.vt:[{c:'Vin 5 V, R1 = R2 = 10 kΩ, RL = 10 kΩ',h:'1.667',t:''},{c:'Same, RL → very large (1 GΩ)',h:'2.500',t:''}];
+/** Error (tool against hand, percent, signed) and verdict for one verification row; blank until both numbers are given. */
+function rowCalc(r){const h=parseFloat(r.h),t=parseFloat(r.t);if(!Number.isFinite(h)||!Number.isFinite(t)||h===0)return{e:'',p:''};const e=(t-h)/Math.abs(h)*PCT;return{e:(e>=0?'+':'')+fmt(e,2)+' %',p:Math.abs(e)<=TOL?'Pass':'Fail'}}
+/** Build one verification row; its cells hold text the student typed, set as input values only. */
+function vtRow(r,i){
+  const inp=(f,label,dec)=>{const a={type:'text'};if(dec)a.inputmode='decimal';Object.assign(a,{'data-r':i,'data-f':f,'aria-label':label});return el('td',{},[el('input',a)])};
+  return el('tr',{},[inp('c','Case '+(i+1)),inp('h','Case '+(i+1)+' hand calculation',true),inp('t','Case '+(i+1)+' tool output',true),
+    el('td',{id:'ve'+i}),el('td',{id:'vp'+i}),el('td',{},[el('button',{'data-del':i,'aria-label':'Remove case '+(i+1)},['Remove'])])]);
+}
+/** Rebuild the verification table; focus the case field of row focusIdx when given (else Add a case). */
+function renderVt(focusIdx){
+  $('vt-body').replaceChildren(...vt.map(vtRow));
+  $('vt-body').querySelectorAll('input').forEach(e=>{e.value=vt[+e.dataset.r][e.dataset.f]});
+  vt.forEach((r,i)=>cellsVt(i));
+  if(focusIdx!=null){const e=$('vt-body').querySelector(`[data-r="${focusIdx}"][data-f="c"]`);(e||$('vt-add')).focus()}
+  store.vt=vt;save();summary();
+}
+/** Fill the Error and Pass cells of row i without rebuilding the row (keeps focus while typing). */
+function cellsVt(i){const c=rowCalc(vt[i]);$('ve'+i).textContent=c.e;const p=$('vp'+i);p.textContent=c.p;p.className=c.p==='Pass'?'ok':c.p?'bad':''}
+$('vt-body').addEventListener('input',e=>{const t=e.target.closest('[data-r]');if(!t)return;const i=+t.dataset.r;vt[i][t.dataset.f]=t.value;cellsVt(i);store.vt=vt;save();summary()});
+$('vt-body').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=+b.dataset.del;vt.splice(i,1);renderVt(Math.min(i,vt.length-1)<0?null:Math.min(i,vt.length-1));if(!vt.length)$('vt-add').focus()});
+$('vt-add').onclick=()=>{vt.push({c:'',h:'',t:''});renderVt(vt.length-1)};
+
+let fl=Array.isArray(store.fl)?store.fl:[];
+const FF=['ask','got','type','how','fix'];
+/** Redraw the failure log list; every entry is student text, so text nodes only. */
+function renderFl(){
+  $('f-list').replaceChildren(...fl.map((f,i)=>el('li',{},[el('strong',{},[f.type+'.']),' '+f.got+' ',el('span',{class:'small'},['Caught by: '+f.how]),' ',el('button',{'data-fd':i,'aria-label':'Remove failure '+(i+1)},['Remove'])])));
+  store.fl=fl;save();summary();
+}
+$('f-add').onclick=()=>{const f={};FF.forEach(k=>f[k]=$('f-'+k).value.trim());if(!f.got){$('f-got').focus();return}fl.push(f);['ask','got','how','fix'].forEach(k=>$('f-'+k).value='');renderFl();$('f-ask').focus()};
+$('f-list').addEventListener('click',e=>{const b=e.target.closest('[data-fd]');if(!b)return;fl.splice(+b.dataset.fd,1);renderFl();$('f-add').focus()});
+
+/** Update the checked/passing count and the hand-in text (verification table and failure log). */
+function summary(){
+  const done=vt.filter(r=>rowCalc(r).p),pass=done.filter(r=>rowCalc(r).p==='Pass').length;
+  $('vt-sum').textContent=`${done.length} case${done.length===1?'':'s'} checked, ${pass} pass. You need at least 5.`;
+  const tbl=vt.map((r,i)=>{const c=rowCalc(r);return `${i+1}. ${r.c||'(case not described)'} | hand ${r.h||'?'} V | tool ${r.t||'?'} V | ${c.e||'?'} | ${c.p||'not checked'}`}).join('\n')||'none yet';
+  const fls=fl.map((f,i)=>`${i+1}. ${f.type}\n   Asked: ${f.ask}\n   AI gave: ${f.got}\n   Caught by: ${f.how}\n   Changed: ${f.fix}`).join('\n')||'none recorded yet';
+  $('rp-out').textContent=`Week 3: loaded divider calculator\n\nVerification table (pass within ${TOL} %)\n${tbl}\n\nAI failure log\n${fls}`;
+}
+$('rp-cp').onclick=()=>copy($('rp-out').textContent,'rp-cpn');
+
+/* ═══ 7. CHECK YOURSELF ═══ */
+/** Build one practice problem: question, answer field, unit, Check and Hint buttons, feedback and hidden hints. */
+function probCard(p,i){
+  return el('div',{class:'prob'},[
+    el('p',{},[el('strong',{},['Problem '+(i+1)+'.']),' ',...rich(p.q)]),
+    el('div',{class:'row'},[el('input',{type:'number',id:'pa'+i,step:'any','aria-label':'Answer to problem '+(i+1)}),el('span',{},[p.u]),
+      el('button',{class:'go','data-c':i},['Check']),el('button',{'data-h':i},['Hint'])]),
+    el('p',{class:'fb',id:'pf'+i}),
+    ...p.h.map((h,k)=>el('p',{class:'hint',id:`ph${i}-${k}`},['Hint '+(k+1)+': ',...rich(h)]))
+  ]);
+}
+$('probs').replaceChildren(...P.map(probCard));
+const hs=P.map(()=>0);
+$('probs').addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]'),h=e.target.closest('[data-h]');
+  if(c){const i=+c.dataset.c,x=parseFloat($('pa'+i).value),f=$('pf'+i);
+    if(!Number.isFinite(x)){f.textContent='Enter a number first.';f.className='fb';return}
+    const ok=Math.abs(x-P[i].a)/P[i].a<=TOL/PCT;f.textContent=ok?'Correct. Add it to your verification habits.':'Not yet. Check your setup, or take a hint.';f.className='fb '+(ok?'ok':'bad')}
+  if(h){const i=+h.dataset.h;if(hs[i]<P[i].h.length){$(`ph${i}-${hs[i]}`).classList.add('show');hs[i]++}}
+});
+
+/* ═══ 8. START ═══ */
+renderBars();
+renderLg();update();
+renderVt();renderFl();
+show(cur);
+}
+</script>
+</body>
+</html>
