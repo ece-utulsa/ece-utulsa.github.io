@@ -1,4 +1,4 @@
-/* Developer test of C6 Impedance and Admittance v2.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C6 Impedance and Admittance v2.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c6_page_test.js <absolute path to the built C6 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v2.0.1';
+const VERSION = 'v2.0.2';
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
 const LABEL_INSET = 1;                       /* px: a label box is shrunk by this before it is tested against lines */
@@ -449,9 +449,9 @@ async function narrationReal(browser) {
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
-  ok(/<title>Impedance and Admittance v2\.0\.1<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
-  ok(/_v2\.0\.1\.html$/.test(FILE), 'file name version');
+  ok(/<title>Impedance and Admittance v2\.0\.2<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.0\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/_v2\.0\.2\.html$/.test(FILE), 'file name version');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -507,11 +507,11 @@ async function deepChecks(page, ctx, tag) {
   /* Model text, as the page gives it; buttons; summary. */
   const model = await page.evaluate(function () { return document.querySelector('#model p').textContent; });
   const model2 = await page.evaluate(function () { const p = document.querySelectorAll('#model p'); return p.length === 2 ? p[1].textContent : ''; });
-  ok(model === 'Sinusoidal steady state at one frequency ω, ideal linear elements, passive sign convention. The lecture circuit is the Week 1 circuit with R₄ replaced by a 3 mH coil (the R, L and C lecture), ω = 1000 rad/s, node A at 15∠0° V. Slide 4 holds node A at 15 V while ω changes. Sweeps are slowed for display.', 'model text (the page\'s): ' + model);
+  ok(model === 'Sinusoidal steady state at one frequency ω, ideal linear elements, passive sign convention. The lecture circuit is the Week 1 circuit with R₄ replaced by a 3 mH coil (the coil itself is the subject of the R, L and C lecture, next), ω = 1000 rad/s, node A at 15∠0° V. Slide 4 holds node A at 15 V while ω changes. Sweeps are slowed for display.', 'model text (the page\'s): ' + model);
   ok(/333\.3 µF, shown as 333 µF/.test(model2) && /computed at the ω shown/.test(model2) && /stop at the plot edge/.test(model2) && /drawn as a plain line/.test(model2) && /θ label is left out/.test(model2), 'model text (the build\'s disclosures): ' + model2);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && /160 mS/.test(a.textContent); }), 'predict button');
-  ok(await page.evaluate(function () { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[0].getAttribute('href') === 'C5_Complex_Algebra_and_Phasors_v2.0.1.html' && a[1].getAttribute('href') === 'C7_Resistors_Capacitors_and_Inductors_v2.0.0.html' && !/End of Week 2/.test(document.getElementById('summary').textContent); }), 'summary Previous link (Phasors C5 v2.0.1) and Next link (R, L and C C7 v2.0.0)');
+  ok(await page.evaluate(function () { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[0].getAttribute('href') === 'C5_Complex_Algebra_and_Phasors_v2.0.2.html' && a[1].getAttribute('href') === 'C7_Resistors_Capacitors_and_Inductors_v2.0.1.html' && !/End of Week 2/.test(document.getElementById('summary').textContent); }), 'summary Previous link (Phasors C5 v2.0.2) and Next link (R, L and C C7 v2.0.0)');
   ok(await page.evaluate(function () { const li = document.querySelectorAll('#summary ol.sum li'); return li.length === 5 && Array.prototype.every.call(li, function (e) { return getComputedStyle(e).opacity === '1' && e.getBoundingClientRect().height > 10; }); }), 'summary: five points visible');
   ok(await page.evaluate(function () { const t = document.getElementById('theme'); t.click(); const d = document.documentElement.dataset.theme === 'dark' && t.getAttribute('aria-pressed') === 'true' && localStorage.getItem('ece2003-theme') === 'dark'; t.click(); return d && document.documentElement.dataset.theme === 'light' && t.getAttribute('aria-pressed') === 'false'; }), 'theme button');
   /* Slide 1: the R and X sliders at stage 6 against a hand solution, at every slider position. */
@@ -613,7 +613,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C6_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Impedance and Admittance v2\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: G is not 1\/R\nG = 16 mS, not 25 mS/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Impedance and Admittance v2\.0\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: G is not 1\/R\nG = 16 mS, not 25 mS/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C6_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C6-worksheet', v); }, stored);

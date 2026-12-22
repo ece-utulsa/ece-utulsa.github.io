@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C7_Resistors_Capacitors_and_Inductors",
  "week": 2,
- "version": "v2.0.0",
+ "version": "v2.0.1",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -12,6 +12,7 @@
  "voice": "en-GB-LibbyNeural",
  "respell": [["cosines","cosigns"],["cosine","cosign"],["cos","cosign"],["sines","signs"],["sine","sign"],["sin","sign"],["thetas?","thayta"],["phasors","fayzers"],["phasor","fayzer"],["dv by dt","d v by d t"],["di by dt","d i by d t"],["A over l","ay over el"],["mu N","mew en"],["psi","sigh"],["Musschenbroek","Mussenbrook"],["Le[iy]den","Lyden"],["-turns"," turns"],["(?-i:R i)","R times i"],["(?-i:R I)","R times I"],["(?-i:C v)","C times v"],["(?-i:L i)","L times i"],["(?-i:Z I)","Z times I"],["(?-i:X L)","X sub L"],["(?-i:X C)","X sub C"]],
  "changelog": [
+  "v2.0.1 — wording to the Week 2 order (22 Dec 2026, Doug: \"Fix wording and waves\"): slide 4 says \"The impedance lecture put them together in circuits\" (it said \"The next lecture puts them together\") and its narration says \"You have already seen the impedance lecture put R, L and C together into circuits\" (clip s5_6 re-recorded). Previous link updated to C6 v2.0.2.",
   "v2.0.0 — rebuilt to match the page \"Resistors, Capacitors and Inductors: slide mockups\" (88,337 bytes, SHA-256 9e9a73b3…7fa83aa, version 1797945085-9a56, approved final; Week 2 briefing of 22 Dec 2026): an opening (the Leyden jar 1745, Ohm 1827, Faraday 1831, Henry 1832), four staged slides (the resistor: v = Ri, G = 1/R, p = i²R ≥ 0, in phase with AC, Z = R; the capacitor: C = εA/l, q = Cv, i = C dv/dt with a ramp, open at DC, ½Cv², v continuous; the inductor: L = μN²A/l, ψ = Li, v = L di/dt with a ramp, short at DC, ½Li², i continuous; R, L and C at one frequency: phasors, waves, reactance and power), a worked example (a 3 mH coil in place of R4 of the lecture circuit: Z₃ = 5∠36.87° Ω, I₃ = 3∠−36.87° A, KVL for phasors, then a 333 µF capacitor), the summary with a checked four-question exit ticket, the element explorer lab (R, L or C across 10 V, value and ω sliders) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (34), voice en-GB-LibbyNeural. Shell v05 and core v2, built as C6 Impedance and Admittance. Supersedes C7_Resistors_Capacitors_and_Inductors v1.0.0 (the Week 2 order of 22 Dec 2026: C5 Phasors, C6 Impedance and Admittance, C7 Resistors, Capacitors and Inductors). Phase is stated for the current (it lags in an inductor, leads in a capacitor); the summary's key equations one per line; the ramp graphs draw their jumps as fixed vertical edges at 1, 2 and 3 ms; narration reads \"R i\", \"C v\", \"L i\", \"R I\", \"Z I\" as \"R times i\" and so on and \"X L\", \"X C\" as \"X sub L\", \"X sub C\" (the page's review of 22 Dec 2026)."
  ],
  "model": [

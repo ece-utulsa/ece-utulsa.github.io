@@ -1,4 +1,4 @@
-/* C5 COMPLEX ALGEBRA AND PHASORS v2.0.1 (C5_Phasors/lecture.js)
+/* C5 COMPLEX ALGEBRA AND PHASORS v2.0.2 (C5_Phasors/lecture.js)
    The page "Complex Algebra and Phasors: slide mockups" (SHA-256 90f1ace4…22870; Week 2 briefing of 22 Dec 2026): the
    opening, five staged slides (three forms of a complex number; complex algebra; Euler, the turning arrow and the phasor;
    KCL with phasors; a worked example), the summary with a checked exit ticket, the phasor calculator lab and four
@@ -346,7 +346,7 @@ function drawS3() {
     setLine('rproj', x.toFixed(1), y.toFixed(1), x.toFixed(1), P3.cy);
     $('rdot').setAttribute('cx', x.toFixed(1)); $('rdot').setAttribute('cy', P3.cy);
     let d = '';
-    for (let k = 0; k <= P3.waveN; k++) { const a2 = a0 - k / P3.waveN * P3.waveSpan * W_DISP; d += (k ? 'L' : 'M') + (P3.wave0 + k * P3.waveDx).toFixed(1) + ',' + (P3.cy - R * Math.cos(a2)).toFixed(1); }
+    for (let k = 0; k <= P3.waveN; k++) { const a2 = a0 + k / P3.waveN * P3.waveSpan * W_DISP;   /* time to the right: x = 0 is now, later times further right */ d += (k ? 'L' : 'M') + (P3.wave0 + k * P3.waveDx).toFixed(1) + ',' + (P3.cy - R * Math.cos(a2)).toFixed(1); }
     $('rwave').setAttribute('d', d);
   }
   if (s >= 6) {
@@ -411,12 +411,12 @@ function labEnd(z) {
   const lim = (PL.half - HEAD.tip * SW.arrow) / PL.s, big = Math.max(Math.abs(z[0]), Math.abs(z[1])), k = big > lim ? lim / big : 1;
   return [PL.cx + z[0] * k * PL.s, PL.cy - z[1] * k * PL.s, k < 1];
 }
-/** Path of the lab wave of magnitude m at angle a (°) at the animation time; taller than the panel's limit it is drawn at
+/** Path of the lab wave of magnitude m at angle a (°) at the animation time, time to the right (a window that moves on in time, so the wave slides left); taller than the panel's limit it is drawn at
     the limit. */
 function labWave(m, a) {
   const amp = Math.min(PL.wMax, m) * PL.wAmp;
   let d = '';
-  for (let k = 0; k <= PL.wn; k++) { const t = k / PL.wn * 4 * Math.PI; d += (k ? 'L' : 'M') + (PL.w0 + k * PL.wdx).toFixed(1) + ',' + (PL.cy - amp * Math.cos(t - W_DISP * animT + a * DEG)).toFixed(1); }
+  for (let k = 0; k <= PL.wn; k++) { const t = k / PL.wn * 4 * Math.PI; d += (k ? 'L' : 'M') + (PL.w0 + k * PL.wdx).toFixed(1) + ',' + (PL.cy - amp * Math.cos(t + W_DISP * animT + a * DEG)).toFixed(1); }
   return d;
 }
 /** The lab's waves at the animation time: A, B, and the result for + and − only. */

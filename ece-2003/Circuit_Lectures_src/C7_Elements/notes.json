@@ -36,7 +36,7 @@
    "For the capacitor, i is C dv by dt, so I equals j omega C times V. Now the current leads the voltage by 90 degrees. The capacitor's impedance is 1 over j omega C, which is minus j over omega C.",
    "The size of each, the reactance, depends on frequency. X L, equal to omega L, grows with omega. X C, equal to 1 over omega C, falls. As omega goes to zero, the inductor becomes a short and the capacitor an open: exactly the DC results from slides 2 and 3.",
    "Look at the power. For the resistor it is never negative. For the inductor and capacitor it swings between plus and minus at twice the frequency: energy flows in for a quarter cycle and back out for the next. The average is zero.",
-   "For all three, the ratio of the voltage phasor to the current phasor is the impedance, Z. V equals Z I is Ohm's law for phasors. The impedance lecture puts R, L and C together into circuits."
+   "For all three, the ratio of the voltage phasor to the current phasor is the impedance, Z. V equals Z I is Ohm's law for phasors. You have already seen the impedance lecture put R, L and C together into circuits."
   ],
   [
    "Take the lecture circuit, drive it with AC at omega equal to 1000 radians per second, and replace R4 with a 3 millihenry inductor. Its reactance is omega L, 1000 times 0.003: 3 ohms. Its impedance is j 3 ohms.",

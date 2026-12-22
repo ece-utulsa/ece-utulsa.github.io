@@ -9,7 +9,7 @@
   [
    "Impedance is Ohm's law for phasors: Z equals the voltage phasor divided by the current phasor, in ohms. It is a complex number, but not a phasor: it does not turn with time.",
    "Its real part is the resistance, R. In a passive branch R is never negative, and only R absorbs energy.",
-   "Its imaginary part is the reactance, X. Positive X is inductive, omega L. Negative X is capacitive, minus 1 over omega C. Reactance stores energy and changes with frequency. Take R3 with the 3 millihenry coil from the last lecture, at 1000 radians per second: 4 plus j 3 ohms.",
+   "Its imaginary part is the reactance, X. Positive X is inductive, omega L. Negative X is capacitive, minus 1 over omega C. Reactance stores energy and changes with frequency. Take R3 in series with a 3 millihenry coil, at 1000 radians per second: 4 plus j 3 ohms.",
    "In polar form, Z is its magnitude at an angle theta. The magnitude is the ratio of the voltage and current amplitudes, and theta is how far the current lags the voltage. 4 plus j 3 is 5 ohms at 36.87 degrees.",
    "On the impedance plane a resistor sits on the positive real axis, an inductor straight up, a capacitor straight down. Every passive branch lands in the right half of the plane.",
    "Move R and X. Watch theta turn negative as the branch goes from inductive to capacitive, and become zero when X is zero."
@@ -48,7 +48,7 @@
   ]
  ],
  "spoken": {
-  "s2_3": "Its imaginary part is the reactance, X. Positive X is inductive, omega L. Negative X is capacitive, minus 1 over omega C. Reactance stores energy and changes with frequency. Take R three with the 3 millihenry coil from the last lecture, at 1000 radians per second: 4 plus j 3 ohms.",
+  "s2_3": "Its imaginary part is the reactance, X. Positive X is inductive, omega L. Negative X is capacitive, minus 1 over omega C. Reactance stores energy and changes with frequency. Take R three in series with a 3 millihenry coil, at 1000 radians per second: 4 plus j 3 ohms.",
   "s3_4": "For R three with the coil, 1 over 4 plus j 3 is 4 minus j 3 over 25: 0.16 minus j 0.12 siemens. In polar form, the magnitude is one fifth and the angle flips sign, minus 36.87 degrees.",
   "s3_6": "For R two alone, 3 ohms, the admittance is 333 millisiemens, all conductance. Just as with impedance, the real part, G, absorbs power, and the imaginary part, B, stores energy and gives it back.",
   "s4_1": "Elements in series carry the same current, so by KVL their voltages add, and so do their impedances. R three and the coil make 4 plus j 3 ohms.",
