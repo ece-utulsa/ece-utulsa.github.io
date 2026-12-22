@@ -28,7 +28,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LECTURES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C3a', 'C3b', 'C5_Phasors']   # C5–C7: Week 2 v1.0.0 (superseded, kept); C5_Phasors: Week 2 v2.0.0 (22 Dec 2026 numbering)
+LECTURES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C3a', 'C3b', 'C5_Phasors', 'C7_Impedance']   # C5–C7: Week 2 v1.0.0 (superseded, kept); C5_Phasors, C7_Impedance: Week 2 v2.0.0 (22 Dec 2026 numbering)
 SERIES_DIR = 'Circuit_Lectures'                 # shipped lectures live in ece-2003/Circuit_Lectures/
 WEEK_DIR = 'Week_%02d'                           # one sub-folder per course week, e.g. Week_01
 SHELL_RE = re.compile(r"const SHELL_VERSION = '([0-9.]+)'")

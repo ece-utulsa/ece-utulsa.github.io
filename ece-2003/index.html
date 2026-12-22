@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I5rR5KQX2XkPaAp21WZJ3Ca9hYeg1SBQXkZvme8EfK0='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4wFT568DTl4CjXe6nX9073t4mpU+GKoA3L2NotyG3nQ='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -348,10 +348,10 @@ const TOOLS = [
     blurb:"Element laws and impedances of R, C and L, phase and frequency behaviour, and independent and dependent sources. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
     tags:["resistor","capacitor","inductor","dependent source"] },
 
-  { file:"Circuit_Lectures/Week_02/C5_Impedance_and_Admittance_v1.0.0.html",
-    title:"C5 · Impedance and Admittance", kind:"lecture", group:"Circuit Analysis Lectures — Week 2",
-    blurb:"Z = R + jX and |Z|∠θ, the admittance Y = G + jB (and why G ≠ 1/R), series and parallel impedances. Narrated, with a Your-turn problem and an exit check. v1.0.0.",
-    tags:["impedance","admittance","reactance","conductance"] },
+  { file:"Circuit_Lectures/Week_02/C7_Impedance_and_Admittance_v2.0.0.html",
+    title:"Impedance and Admittance", kind:"lecture", group:"Circuit Analysis Lectures — Week 2",
+    blurb:"From Ohm’s resistance to Heaviside’s impedance and admittance and Kennelly and Steinmetz’s R + jX: Z = V/I = R + jX = |Z|∠θ on the impedance plane, with R and X sliders; Y = 1/Z = G + jB and the trap that G is not 1/R; series impedances and parallel admittances reducing the lecture circuit to 3.94∠6.78° Ω; how a branch’s impedance and current change with ω for a coil and a capacitor; a worked example where a capacitor cancels a coil. Narrated stages with the voice on, a live impedance builder with Z and Y planes, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.0.",
+    tags:["impedance","admittance","reactance","susceptance","conductance"] },
 
   /* --- fundamental laws ------------------------------------------- */
   { file:"KCL - Current Law Fall2026.html",
@@ -574,7 +574,7 @@ const SERIES = [
   { wk: 2, topic: "Complex Algebra/Phasors · Circuit Elements · Impedance/Admittance", items: [
     { id: "C5", title: "Complex Algebra and Phasors", file: "Circuit_Lectures/Week_02/C5_Complex_Algebra_and_Phasors_v2.0.0.html", note: "Complex Algebra/Phasors" },
     { id: "C6", title: "Resistors, Capacitors and Inductors", file: "Circuit_Lectures/Week_02/C7_Resistors_Capacitors_and_Inductors_v1.0.0.html", note: "Circuit Elements" },
-    { id: "C7", title: "Impedance and Admittance", file: "Circuit_Lectures/Week_02/C5_Impedance_and_Admittance_v1.0.0.html", note: "Impedance/Admittance" } ] },
+    { id: "C7", title: "Impedance and Admittance", file: "Circuit_Lectures/Week_02/C7_Impedance_and_Admittance_v2.0.0.html", note: "Impedance/Admittance" } ] },
   { wk: 3, topic: "Series/Parallel · Wye/Delta", items: [
     { id: "C8", title: "Series, Parallel and Division", file: null, note: "Series/Parallel" },
     { id: "C9", title: "Wye–Delta Transformation", file: null, note: "Wye/Delta" } ] },
