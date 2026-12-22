@@ -1,4 +1,4 @@
-/* C9 CIRCUIT ELEMENTS IN PARALLEL v2.0.1 (C9_Parallel/lecture.js)
+/* C9 CIRCUIT ELEMENTS IN PARALLEL v2.0.2 (C9_Parallel/lecture.js)
    The page "Circuit Elements in Parallel: slide mockups" (106,444 bytes, SHA-256 699e2800…044710, version
    1797949260-ba05, approved by Doug for demo release, 22 Dec 2026): the opening, five teaching slides, a worked example,
    the summary with a checked exit ticket, the parallel-branches lab and four experiments with a worksheet. The page markup

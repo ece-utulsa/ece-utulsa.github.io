@@ -1,0 +1,52 @@
+{
+ "slides": [
+  [
+   "In 1827 Georg Ohm treated a circuit of parts in a row as one length of wire. Each part takes a share of the voltage in proportion to its resistance.",
+   "In 1841 Johann Poggendorff used a potentiometer, a resistance with a sliding contact, to tap off part of a voltage. He measured potentials that way without drawing current.",
+   "In 1845 Gustav Kirchhoff stated his two laws. One current flows through parts in a row, and their voltages add up to the source.",
+   "This lecture derives the voltage divider from those laws. Two resistors first, then many, then how to design one, the potentiometer, and impedances."
+  ],
+  [
+   "Here is a voltage divider: two resistors in series across a source, with the output taken across R2. Nothing is connected across the output, so it draws no current.",
+   "Apply KCL at node b. Only R1 and R2 meet there, because the open output takes no current. So i1 minus i2 equals zero: one current, i, flows through both.",
+   "Mark each voltage by the passive sign convention: plus where the current enters each resistor.",
+   "Apply KVL around the loop. Minus the source voltage, plus v1, plus v2, equals zero. So the source voltage equals v1 plus v2.",
+   "Ohm's law gives v1 equals R1 times i, and v2 equals R2 times i. So the source voltage equals i times R1 plus R2, and i is the source voltage over R1 plus R2.",
+   "Put i back in. v1 is R1 over R1 plus R2, times the source voltage. And v2, the output, is R2 over R1 plus R2, times the source voltage. That is voltage division.",
+   "With 12 volts, 4 ohms and 2 ohms, i is 2 amperes. v1 is 8 volts and v2 is 4 volts. They add to 12 volts, and the larger resistor takes the larger share."
+  ],
+  [
+   "Three resistors, 2, 4 and 6 ohms, are in series across 24 volts. In series, R equivalent is their sum: 12 ohms.",
+   "KCL gives one current through all three. i is 24 volts over 12 ohms: 2 amperes.",
+   "Each voltage is R k times i, and i is the source voltage over R equivalent. So v k is R k over R equivalent, times the source voltage. Each resistor takes its share.",
+   "The shares are 2 twelfths, 4 twelfths and 6 twelfths of 24 volts: 4, 8 and 12 volts.",
+   "The ratio of any two shares is the ratio of their resistances. v2 over v1 is R2 over R1, which is 2. The ratio needs neither the current nor the source.",
+   "The fractions add to one, so the shares add to the source voltage, as KVL requires: 4 plus 8 plus 12 is 24 volts. The largest resistance takes the largest share."
+  ],
+  [
+   "To design a divider, pick the ratio. The output over the source voltage is R2 over R1 plus R2.",
+   "For 2.5 volts from 5 volts, the ratio is one half, so the two resistors are equal: 10 kilohms each gives 2.5 volts.",
+   "For 3.3 volts from 5 volts, the ratio is 0.66. So R2 is 3.3 kilohms and R1 is 1.7 kilohms. Their sum, 5 kilohms, sets the current at 1 milliampere.",
+   "A potentiometer is one resistance with a sliding contact, the wiper. The wiper splits the resistance into a part above it and a part below it, alpha times R.",
+   "The output, between the wiper and the bottom, is alpha R over R, times the source voltage: alpha times the source voltage. With the wiper at 0.3, the output is 1.5 volts. It is a divider you can adjust.",
+   "All of this holds only with nothing connected across the output. The output draws no current, so the two parts stay in series and carry the same current."
+  ],
+  [
+   "In AC steady state the derivation is the same with phasors. One current flows through both, and KVL gives the source as the sum of the two voltages. So V sub k is Z sub k over Z equivalent, times the source.",
+   "Here a 4 ohm resistor and a j 3 ohm inductor are in series across 10 volts at zero degrees. Z equivalent is 4 plus j 3: 5 ohms at 36.87 degrees.",
+   "The resistor's share is 4 over 5 at 36.87 degrees, times 10: 8 volts at minus 36.87 degrees.",
+   "The inductor's share is j 3 over 5 at 36.87 degrees, times 10: 6 volts at 53.13 degrees.",
+   "The shares are phasors. Added tip to tail, 6.4 minus j 4.8 and 3.6 plus j 4.8 make exactly 10 volts, the source.",
+   "Their magnitudes, 8 and 6, add to 14, not 10. Magnitudes do not add. The current is 2 amperes at minus 36.87 degrees: it lags the source by 36.87 degrees.",
+   "With a resistor, an inductor and a capacitor, one share can be larger than the source. With 3 ohms, j 8 ohms and minus j 4 ohms, Z equivalent is 5 ohms, and the inductor takes 16 volts from a 10 volt source."
+  ],
+  [
+   "A 6 ohm resistor and a capacitor of minus j 8 ohms are in series across 20 volts at zero degrees. Z equivalent is 6 minus j 8: 10 ohms at minus 53.13 degrees.",
+   "The resistor's share is 6 over 10 at minus 53.13 degrees, times 20: 12 volts at 53.13 degrees.",
+   "The capacitor's share is minus j 8 over 10 at minus 53.13 degrees, times 20: 16 volts at minus 36.87 degrees.",
+   "Check with KVL. 7.2 plus j 9.6, plus 12.8 minus j 9.6, is exactly 20 volts, the source.",
+   "The magnitudes, 12 and 16, add to 28 volts, not 20. Only the phasors add.",
+   "The current is 20 over 10 at minus 53.13 degrees: 2 amperes at 53.13 degrees. The current leads the source by 53.13 degrees."
+  ]
+ ]
+}

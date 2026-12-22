@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C9, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C11, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7), never by the JavaScript
@@ -1064,9 +1064,121 @@ def c10_wyedelta():
         onpage(txt)
 
 
+def c11_voltagedivision():
+    """C11 Voltage Division v2.0.0 (Week 3, C11_VoltageDivision/): the predict question, slide 1's two-resistor divider,
+    slide 2's three-resistor shares and ratio, slide 3's design values and potentiometer, slide 4's impedance divider
+    (its shares, their tip-to-tail sum, the magnitudes, the current and the RLC case), the worked RC example, the exit
+    ticket, the lab's opening values and the experiments, by hand (Python complex numbers), never by the lecture's
+    JavaScript. Each value written in the lecture's SHOWN constant is compared at the decimals the page prints; the exit
+    answers with the page's data-ans; and each hand value, printed the page's way, must appear in the page's markup."""
+    lec = 'C11_VoltageDivision'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def shares(rs, v):
+        """Voltage division: each element's share Z_k / ΣZ of source v (resistances or impedances in series)."""
+        tot = sum(rs)
+        return [r / tot * v for r in rs]
+
+    def deg(z):
+        """Angle of complex z in degrees."""
+        return math.degrees(cmath.phase(z))
+    # predict: 1 kΩ and 3 kΩ across 8 V
+    p = S['pre']
+    at('predict: the 3 kΩ share (V)', shares([1, 3], 8)[1], p['vBig'], 9)
+    # slide 1: 12 V across 4 Ω and 2 Ω
+    s1 = S['s1']
+    v1, v2 = shares([4, 2], 12)
+    at('slide 1 i = v_s/(R1 + R2) (A)', 12 / (4 + 2), s1['i'], 9); at('slide 1 v1 (V)', v1, s1['v1'], 9); at('slide 1 v2 (V)', v2, s1['v2'], 9)
+    at('slide 1 KVL v1 + v2 (V)', v1 + v2, s1['V'], 9); at('slide 1 v1 = R1 i (V)', 4 * 12 / 6, v1, 9)
+    for txt in ('12 / 6 = 2 A', '= 4 × 12 / 6 = 8 V'):
+        onpage(txt)
+    # slide 2: 24 V across 2, 4, 6 Ω
+    s2 = S['s2']
+    v = shares([2, 4, 6], 24)
+    at('slide 2 R_eq (Ω)', 2 + 4 + 6, s2['Req'], 9); at('slide 2 i (A)', 24 / 12, s2['i'], 9)
+    for k in range(3):
+        at('slide 2 v%d (V)' % (k + 1), v[k], s2['v'][k], 9); at('slide 2 v%d = R%d i (V)' % (k + 1, k + 1), s2['R'][k] * 2, v[k], 9)
+    at('slide 2 v2/v1 = R2/R1', v[1] / v[0], s2['ratio'], 9); at('slide 2 KVL Σv_k (V)', sum(v), s2['V'], 9)
+    at('slide 2 Σ R_k/R_eq', sum(r / 12 for r in (2, 4, 6)), 1.0, 9)
+    for txt in ('2/12 × 24 = 4 V', '4 + 8 + 12 = 24 V'):
+        onpage(txt)
+    # slide 3: design from 5 V and the potentiometer
+    s3 = S['s3']
+    at('slide 3 equal halves of 5 V (V)', shares([10, 10], 5)[1], s3['half']['out'], 9)
+    at('slide 3 ratio 3.3/5', 3.3 / 5, s3['ratio'], 9); at('slide 3 R1 = 5 − 3.3 (kΩ, 1 dp)', 5 * (1 - 3.3 / 5), s3['R1'], 1)
+    at('slide 3 output of 1.7 kΩ / 3.3 kΩ (V)', shares([1.7, 3.3], 5)[1], s3['out'], 9); at('slide 3 current 5 V / 5 kΩ (mA)', 5 / (1.7 + 3.3), s3['mA'], 9)
+    at('slide 3 potentiometer αv_s (V)', s3['alpha'] * 5, s3['pot'], 9)
+    for txt in ('5 × 10 / 20 = 2.5 V', 'a ratio of 0.66', '= 0.3 × 5 = 1.5 V'):
+        onpage(txt)
+    # slide 4: 4 Ω and j3 Ω across 10∠0° V
+    s4 = S['s4']
+    zr, zl = 4 + 0j, 3j
+    vr, vl = shares([zr, zl], 10)
+    i4 = 10 / (zr + zl)
+    at('slide 4 |Z_eq| (Ω)', abs(zr + zl), s4['zeq']['mag'], 9); at('slide 4 ∠Z_eq (°, 2 dp)', deg(zr + zl), s4['zeq']['deg'], 2)
+    at('slide 4 |V_R| (V)', abs(vr), s4['vr']['mag'], 9); at('slide 4 ∠V_R (°, 2 dp)', deg(vr), s4['vr']['deg'], 2)
+    at('slide 4 V_R real (V)', vr.real, s4['vr']['re'], 9); at('slide 4 V_R imaginary (V)', vr.imag, s4['vr']['im'], 9)
+    at('slide 4 |V_L| (V)', abs(vl), s4['vl']['mag'], 9); at('slide 4 ∠V_L (°, 2 dp)', deg(vl), s4['vl']['deg'], 2)
+    at('slide 4 V_L real (V)', vl.real, s4['vl']['re'], 9); at('slide 4 V_L imaginary (V)', vl.imag, s4['vl']['im'], 9)
+    at('slide 4 KVL |V_R + V_L − V_s| (V)', abs(vr + vl - 10), 0.0, 9); at('slide 4 |V_R| + |V_L| (V)', abs(vr) + abs(vl), s4['mags'], 9)
+    at('slide 4 |I| (A)', abs(i4), s4['i']['mag'], 9); at('slide 4 ∠I (°, 2 dp)', deg(i4), s4['i']['deg'], 2); at('slide 4 lag (°, 2 dp)', -deg(i4), s4['lag'], 2)
+    r = s4['rlc']
+    zq = r['R'] + 1j * r['XL'] + 1j * r['XC']
+    at('slide 4 RLC Z_eq real (Ω)', zq.real, r['zeq']['re'], 9); at('slide 4 RLC Z_eq imaginary (Ω)', zq.imag, r['zeq']['im'], 9)
+    at('slide 4 RLC |Z_eq| (Ω)', abs(zq), r['zeq']['mag'], 9); at('slide 4 RLC ∠Z_eq (°, 2 dp)', deg(zq), r['zeq']['deg'], 2)
+    at('slide 4 RLC |V_L| (V)', abs(1j * r['XL'] / zq * 10), r['vl'], 9)
+    for txt in ('= 5∠36.87°', '= 8∠−36.87° V', '= 6∠53.13° V', '(6.4 − j4.8) + (3.6 + j4.8) = 10 V', '8 + 6 = 14', '= 2∠−36.87° A', '= 5∠53.13°', '8 × 10 / 5 = 16 V'):
+        onpage(txt)
+    # worked: 6 Ω and −j8 Ω across 20∠0° V
+    w = S['worked']
+    zr, zc = 6 + 0j, -8j
+    vr, vc = shares([zr, zc], 20)
+    iw = 20 / (zr + zc)
+    at('worked |Z_eq| (Ω)', abs(zr + zc), w['zeq']['mag'], 9); at('worked ∠Z_eq (°, 2 dp)', deg(zr + zc), w['zeq']['deg'], 2)
+    at('worked |V_R| (V)', abs(vr), w['vr']['mag'], 9); at('worked ∠V_R (°, 2 dp)', deg(vr), w['vr']['deg'], 2)
+    at('worked V_R real (V)', vr.real, w['vr']['re'], 9); at('worked V_R imaginary (V)', vr.imag, w['vr']['im'], 9)
+    at('worked |V_C| (V)', abs(vc), w['vc']['mag'], 9); at('worked ∠V_C (°, 2 dp)', deg(vc), w['vc']['deg'], 2)
+    at('worked V_C real (V)', vc.real, w['vc']['re'], 9); at('worked V_C imaginary (V)', vc.imag, w['vc']['im'], 9)
+    at('worked KVL |V_R + V_C − V_s| (V)', abs(vr + vc - 20), 0.0, 9); at('worked |V_R| + |V_C| (V)', abs(vr) + abs(vc), w['mags'], 9)
+    at('worked |I| (A)', abs(iw), w['i']['mag'], 9); at('worked ∠I (°, 2 dp)', deg(iw), w['i']['deg'], 2); at('worked lead (°, 2 dp)', deg(iw), w['lead'], 2)
+    for txt in ('= 10∠−53.13°', '= 12∠53.13° V', '= 16∠−36.87° V', '12 + 16 = 28 V', '= 2∠53.13° A'):
+        onpage(txt)
+    # exit ticket
+    hand = (shares([1, 3], 12)[1], shares([5, 10, 15], 30)[1], 2 * (5 - 2) / 2, abs(8j / (6 + 8j) * 10))
+    for k, (anchor, h) in enumerate(zip(('across the 3 Ω, in V?', 'across the 10 Ω, in V?', 'What is R₁, in kΩ?', '|, in V?'), hand)):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+    # lab and experiments
+    lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
+    lv = shares(lab['R'], lab['V'])
+    at('lab opens: v1 (V)', lv[0], 4, 9); at('lab opens: v2 (V)', lv[1], 8, 9); at('lab opens: v3 (V)', lv[2], 12, 9)
+    at('lab opens: i (A)', lab['V'] / sum(lab['R']), 2, 9)
+    e = S['exp']
+    at('exp 1 equal shares of 12 V (V)', shares([10, 10, 10], 12)[0], e['e1']['v'], 9)
+    e2 = shares([10, 20, 10], 12)
+    at('exp 2 R_eq (Ω)', 40, e['e2']['Req'], 9)
+    for k in range(3):
+        at('exp 2 v%d (V)' % (k + 1), e2[k], e['e2']['v'][k], 9)
+    e3, e3b = shares([3, 6, 9], 18), shares([3, 6, 9], 9)
+    for k in range(3):
+        at('exp 3 v%d at 18 V (V)' % (k + 1), e3[k], e['e3']['v'][k], 9); at('exp 3 v%d at 9 V (V)' % (k + 1), e3b[k], e['e3']['half'][k], 9)
+    at('exp 3 ratio at 18 V', e3[1] / e3[0], e['e3']['ratio'], 9); at('exp 3 ratio at 9 V', e3b[1] / e3b[0], e['e3']['ratio'], 9)
+    at('exp 4 R2 for half of 12 V with R1 = R3 = 5 Ω (Ω)', 5 + 5, e['e4']['R2'], 9); at('exp 4 check: v2 (V)', shares([5, 10, 5], 12)[1], 6, 9)
+    for txt in ('4 V each', '18 V gives 3, 6 and 9 V'):
+        onpage(txt)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
