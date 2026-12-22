@@ -1,28 +1,31 @@
 <!DOCTYPE html>
 <!--
   Applied AI in Engineering — Week 1: Set up the AI (student lesson plan)
-  Version: v1.0.0
-  Released: demo release 2026-12-21 (Douglas Jussaume's ruling of 21 Dec 2026)
+  Version: v1.1.0
+  Released: demo release 2026-12-22 (Douglas Jussaume's approval of 22 Dec 2026, "Yes", 3:21 PM)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  Source: approved artifact version 1797862738-a59d ("Week 1 rebuilt: Set up the AI"),
-  SHA-256 14bf1651dcad78096afda35925657993a28b4e9f2a6b77f036f157eaeedfbd5f.
-  Changelog: v1.0.0 — first release. From the artifact: release line, version stamp, CSP, no web fonts
-  (Georgia / system-ui fallbacks), markup built with DOM calls, inline styles moved to classes.
+  Source: approved artifact version 1797972514-1479, SHA-256
+  e376b2eedc05de0f0a6ef1c179612861320a83e50d4e3d968d90a950fb613487.
+  Changelog: v1.1.0 — one scrolling page in place of the v1.0.0 slide navigation (no Show all, Previous or Next): a wrapping
+  jump-link bar with a highlight that follows scrolling, arrow keys step section headings, Back to the top;
+  diagram in heavy blue and red, the centre label on two lines; focus stays on the pressed board button.
+  From the artifact: release line, version stamp, CSP, no web fonts (Georgia / system-ui fallbacks),
+  markup built with DOM calls, inline styles moved to classes.
   Model: permissions-board scores are a hand-set teaching model (unitless), not a measured risk.
   Storage: localStorage key "aai-w1b" only.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R6c2gXbAjk+2XJ77a9DU58tJuFwAqZU2Uj57KZmx8I0='; style-src 'sha256-ISGqMpaXOufBEBuRk0xmxur5B7a9kw4Lvc6pzpXwbAw='; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mCAdN5B4BwOtN3xQ409yTpYm4UiRMumBs7V+PkGb7uQ='; style-src 'sha256-kD+2fbu7kKDvd/oXSzoODGkWxgvbz7YkbRQaoXTUma0='; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v1.0.0">
-<title>Applied AI Week 1: Set up the AI v1.0.0</title>
+<meta name="version" content="v1.1.0">
+<title>Applied AI Week 1: Set up the AI v1.1.0</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--mut:light-dark(#4a5057,#a9b3b2);--rule:light-dark(#d9dde0,#2a3638);--pan:light-dark(#f3f6f6,#152022);--tl:light-dark(#0b5d63,#5cc3c9);--tlb:light-dark(#e2f0f0,#12373a);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fbe9e7,#3a1a18);--ok:light-dark(#11703f,#7ad9a1);--cv:light-dark(#7a3e00,#ffb870);--cvb:light-dark(#fff3e3,#33240f)}
+:root{color-scheme:light dark;--red:light-dark(#c8102e,#ff6b6b);--blue:light-dark(#0047c2,#7fb0ff);--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--mut:light-dark(#4a5057,#a9b3b2);--rule:light-dark(#d9dde0,#2a3638);--pan:light-dark(#f3f6f6,#152022);--tl:light-dark(#0b5d63,#5cc3c9);--tlb:light-dark(#e2f0f0,#12373a);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fbe9e7,#3a1a18);--ok:light-dark(#11703f,#7ad9a1);--cv:light-dark(#7a3e00,#ffb870);--cvb:light-dark(#fff3e3,#33240f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:130px;scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .5em}
 h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:1.4em}
@@ -36,7 +39,7 @@ header{padding-block:28px 20px;border-bottom:1px solid var(--rule)}
 .tag{display:inline-block;background:var(--tlb);color:var(--tl);border-radius:4px;padding:2px 8px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
 nav .wrap{display:flex;gap:8px;align-items:center;padding-block:8px}
-.scroll{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.scroll{display:flex;flex-wrap:wrap;gap:6px;flex:1}
 .scroll button{flex:none}
 button,input,select,textarea{font:inherit}
 button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);cursor:pointer}
@@ -47,7 +50,7 @@ button.go{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weigh
 input[type=text],input[type=date],select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
 textarea{min-height:68px;resize:vertical}
 main section{padding-block:clamp(24px,4vw,48px);border-bottom:1px solid var(--rule)}
-main.one section{display:none}main.one section.cur{display:block}
+
 .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--pan);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2.4vw,24px)}
@@ -101,26 +104,34 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;padding-block:2
 svg{display:block;width:100%;height:auto}
 @media(prefers-reduced-motion:reduce){.meter .fl{transition:none}}
 @media(max-width:600px){table{font-size:13px}.res{grid-template-columns:minmax(0,1fr)}}
+
+main section{border-bottom:3px solid var(--ink)}
+main section:last-child{border-bottom:0}
+main section>h2:first-child,main section .hero h2,main section .grid>div>h2{scroll-margin-top:130px}
+.scroll a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);text-decoration:none;font-size:15px}
+.scroll a:hover{border-color:var(--tl)}
+.scroll a.on{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weight:600}
+.scroll a:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+footer .wrap{justify-content:flex-start}
 /* version badge; classes that replace the artifact's inline style attributes (CSP) */
 .ver{display:inline-block;border:1px solid var(--tl);color:var(--tl);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600;line-height:1.5}
 .tagrow{margin-top:12px}.small.stamp{margin-top:4px}figure.fig{margin:0}.small.cap{margin-top:6px}h3.first{margin-top:0}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-<p class="kick">Applied AI in Engineering · Week 1 of 15 · Student edition · <span class="ver">v1.0.0</span></p>
+<header class="band" id="top"><div class="wrap">
+<p class="kick">Applied AI in Engineering · Week 1 of 15 · Student edition · <span class="ver">v1.1.0</span></p>
 <h1>Set up the AI</h1>
 <p class="sub">Before an AI can help you engineer, you decide what it can see, what it can do and what it must never do alone. This week you set that up and start the record you will keep all term.</p>
 <p class="tagrow"><span class="tag">Objective 1: Set up the AI</span><span class="tag">Objective 9: Act ethically</span></p>
-<p class="small stamp">Demo release v1.0.0, December 2026.</p>
+<p class="small stamp">Demo release v1.1.0, December 2026.</p>
 </div></header>
 
 <nav class="band" aria-label="Sections"><div class="wrap">
 <div class="scroll" id="tabs" role="tablist"></div>
-<button id="all" aria-pressed="false">Show all</button>
 </div></nav>
 
-<main class="band one" id="main"><div class="wrap">
+<main class="band" id="main"><div class="wrap">
 
 <section data-t="This week" id="s-week">
 <div class="hero">
@@ -138,13 +149,13 @@ svg{display:block;width:100%;height:auto}
 <figure class="pan fig">
 <svg viewBox="0 0 400 300" role="img" aria-label="Diagram: you at the centre deciding what the AI can reach: files, repository, calendar, mail, computer and web, each through a gate">
 <g font-family="Inter,sans-serif" font-size="13">
-<g stroke="var(--rule)" stroke-width="2" fill="none">
+<g stroke="var(--blue)" stroke-width="4" fill="none">
 <path d="M200 150L70 50M200 150L330 50M200 150L45 150M200 150L355 150M200 150L70 250M200 150L330 250"/>
 </g>
 <g fill="var(--bg)" stroke="var(--tl)" stroke-width="2">
 <rect x="20" y="30" width="100" height="40" rx="8"/><rect x="280" y="30" width="100" height="40" rx="8"/>
 <rect x="5" y="130" width="80" height="40" rx="8"/><rect x="315" y="130" width="80" height="40" rx="8"/>
-<rect x="20" y="230" width="100" height="40" rx="8"/><rect x="280" y="230" width="100" height="40" rx="8" stroke="var(--bad)" stroke-dasharray="5 4"/>
+<rect x="20" y="230" width="100" height="40" rx="8"/><rect x="280" y="230" width="100" height="40" rx="8" stroke="var(--red)" stroke-width="3" stroke-dasharray="7 5"/>
 </g>
 <g fill="var(--ink)" text-anchor="middle">
 <text x="70" y="55">Files</text><text x="330" y="55">Repository</text>
@@ -156,9 +167,10 @@ svg{display:block;width:100%;height:auto}
 <rect x="112" y="143" width="22" height="14" rx="3"/><rect x="266" y="143" width="22" height="14" rx="3"/>
 <rect x="124" y="201" width="22" height="14" rx="3"/>
 </g>
-<circle cx="200" cy="150" r="46" fill="var(--tl)"/>
-<text x="200" y="146" text-anchor="middle" fill="var(--bg)" font-weight="700" font-size="15">AI project</text>
-<text x="200" y="164" text-anchor="middle" fill="var(--bg)" font-size="12">you set the gates</text>
+<circle cx="200" cy="150" r="54" fill="var(--tl)"/>
+<text x="200" y="143" text-anchor="middle" fill="var(--bg)" font-weight="700" font-size="15">AI project</text>
+<text x="200" y="160" text-anchor="middle" fill="var(--bg)" font-size="12">you set</text>
+<text x="200" y="174" text-anchor="middle" fill="var(--bg)" font-size="12">the gates</text>
 </g>
 </svg>
 <figcaption class="small cap">Every line is a gate you open on purpose, with a permission level. A closed gate is also a decision.</figcaption>
@@ -342,19 +354,16 @@ svg{display:block;width:100%;height:auto}
 
 </div></main>
 
-<footer class="band"><div class="wrap">
-<button id="prev">Previous</button>
-<button class="go" id="next">Next</button>
-</div></footer>
+<footer class="band"><div class="wrap"><a href="#top">Back to the top</a></div></footer>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════════
-   Applied AI Week 1: Set up the AI — page script (v1.0.0)
+   Applied AI Week 1: Set up the AI — page script (v1.1.0)
    TOC
      1. CONSTANTS        storage key, thresholds, permission levels, sources,
                          presets, instruction fields, log fields, quiz
      2. HELPERS          element lookup, element builder, storage, copy
-     3. SECTIONS         section bar, Previous/Next, Show all, arrow keys
+     3. SECTIONS         jump-link bar, scroll highlight, arrow keys
      4. PERMISSIONS BOARD
      5. INSTRUCTIONS BUILDER
      6. LOG ENTRY
@@ -366,6 +375,7 @@ svg{display:block;width:100%;height:auto}
 {
 /* ═══ 1. CONSTANTS ═══ */
 const STORE_KEY='aai-w1b';          // localStorage key; only this page writes it
+const SPY_MARGIN='-25% 0px -65% 0px'; // IntersectionObserver band: a section is current while it crosses 25 %–35 % down the viewport
 const PCT=100;                      // meters show percent of the maximum score
 const RISK_WARN=6;                  // per-source risk score (teaching model, unitless) at or above which the board warns
 const GOOD_TRADE=2;                 // usefulness % at least this multiple of risk % reads as a good trade
@@ -428,26 +438,18 @@ const save=()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(store))}catch(
 const copy=(txt,n)=>navigator.clipboard.writeText(txt).then(()=>{$(n).textContent='Copied.'}).catch(()=>{$(n).textContent='Copy is blocked here. Select the text instead.'});
 
 /* ═══ 3. SECTIONS ═══ */
-const main=$('main'),secs=[...document.querySelectorAll('main section')],tabs=$('tabs');
-tabs.replaceChildren(...secs.map((s,i)=>el('button',{role:'tab','data-i':i},[s.dataset.t])));
+/* one scrolling page: jump links, a highlight that follows scrolling, arrow keys step section to section */
+const secs=[...document.querySelectorAll('main section')],tabs=$('tabs');
+tabs.replaceChildren(...secs.map(s=>el('a',{href:'#'+s.id},[s.dataset.t])));
 const tb=[...tabs.children];
-let cur=Math.min(store.pos||0,secs.length-1),all=false;
-/** Show section i alone, mark its tab, set Previous/Next and remember the position. */
-function show(i){
-  cur=Math.max(0,Math.min(secs.length-1,i));
-  secs.forEach((s,k)=>s.classList.toggle('cur',k===cur));
-  tb.forEach((b,k)=>{b.classList.toggle('on',k===cur);b.setAttribute('aria-selected',k===cur)});
-  tb[cur].scrollIntoView({block:'nearest',inline:'nearest'});
-  $('prev').disabled=cur===0;$('next').textContent=cur===secs.length-1?'Back to start':'Next';
-  store.pos=cur;save();
-}
-tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(all)setAll(false);show(+b.dataset.i);window.scrollTo(0,0)});
-$('prev').onclick=()=>{show(cur-1);window.scrollTo(0,0)};
-$('next').onclick=()=>{show(cur===secs.length-1?0:cur+1);window.scrollTo(0,0)};
-/** Switch between all sections at once (v true) and one at a time. */
-function setAll(v){all=v;main.classList.toggle('one',!v);$('all').classList.toggle('on',v);$('all').setAttribute('aria-pressed',v);$('all').textContent=v?'One at a time':'Show all'}
-$('all').onclick=()=>setAll(!all);
-document.addEventListener('keydown',e=>{if(all||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+let cur=0;
+/** Highlight the jump link of section i and mark it as the current one. */
+const mark=i=>{cur=i;tb.forEach((a,k)=>{a.classList.toggle('on',k===i);if(k===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})};
+const sio=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)mark(secs.indexOf(e.target))})},{rootMargin:SPY_MARGIN});
+secs.forEach(s=>sio.observe(s));
+/** Scroll section i (clamped to the page) to the top and highlight its link. */
+const go=i=>{i=Math.max(0,Math.min(secs.length-1,i));secs[i].scrollIntoView({block:'start'});mark(i)};
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,textarea,select,button'))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
 
 /* ═══ 4. PERMISSIONS BOARD ═══ */
 let lv=Object.assign({},PRE.rec,store.lv||{});
@@ -477,7 +479,7 @@ function renderBoard(){
   $('stack').replaceChildren(...st.map(([t,on])=>el('div',{class:on?'':'off'},[t])),el('div',{class:'me'},['Your message']));
   store.lv=lv;save();
 }
-$('board').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;lv[b.dataset.k]=+b.dataset.l;renderBoard()});
+$('board').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,l=b.dataset.l;lv[k]=+l;renderBoard();$('board').querySelector(`[data-k="${k}"][data-l="${l}"]`).focus()});
 ['rec','all','none'].forEach(p=>$('pr-'+p).onclick=()=>{lv=Object.assign({},PRE[p]);renderBoard()});
 
 /* ═══ 5. INSTRUCTIONS BUILDER ═══ */
@@ -522,7 +524,7 @@ $('quiz').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!
 renderBoard();
 renderInst();
 renderLog();
-show(cur);
+mark(0);
 }
 </script>
 </body>
