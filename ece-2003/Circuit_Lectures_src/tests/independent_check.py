@@ -542,9 +542,76 @@ def c3b():
     check('C3b', 'Your turn: tolerance (V)', jsconst(t, 'YT_TOL'), 0.05)
 
 
+def c5_phasors():
+    """C5 Complex Algebra and Phasors v2.0.0 (Week 2): every key number by hand with Python complex numbers (cmath)."""
+    LEC = 'C5_Phasors'
+    ANCHORS = ('magnitude of 3 + j4', '(2∠30°)(3∠15°)', 'phasor of 10 cos(ωt − 20°)', 'magnitude of 5∠0° + 3∠−36.87°')   # exit questions
+    pol = lambda m, d: cmath.rect(m, math.radians(d))   # m∠d° as a complex number
+    deg = lambda z: math.degrees(cmath.phase(z))         # angle of z in degrees
+    chk = lambda what, got, want, d=2: check0(LEC, what, round(got, d), want)   # compare got, rounded as written, with want
+    t, b = src(LEC), body(LEC)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    # slide 1: z = 4 + j3
+    z = complex(4, 3)
+    chk('slide 1: r = |4 + j3|', abs(z), S['z']['r'])
+    chk('slide 1: θ = atan2(3, 4) (°)', deg(z), S['z']['deg'])
+    chk('slide 1: θ (rad)', cmath.phase(z), S['z']['rad'])
+
+    # slide 2: A = 4 + j3, B = 1 − j2
+    A, B, G = complex(*S['alg']['A']), complex(*S['alg']['B']), S['alg']
+    chk('slide 2: |A|', abs(A), G['polA'][0]); chk('slide 2: ∠A (°)', deg(A), G['polA'][1])
+    chk('slide 2: |B|', abs(B), G['polB'][0]); chk('slide 2: ∠B (°)', deg(B), G['polB'][1])
+    for key, val in (('add', A + B), ('sub', A - B), ('mul', A * B), ('div', A / B), ('jA', 1j * A), ('conj', A.conjugate())):
+        chk('slide 2: %s real part' % key, val.real, G[key][0]); chk('slide 2: %s imaginary part' % key, val.imag, G[key][1])
+    chk('slide 2: |A B|', abs(A * B), G['polMul'][0]); chk('slide 2: ∠A B (°)', deg(A * B), G['polMul'][1])
+    chk('slide 2: |A ÷ B|', abs(A / B), G['polDiv'][0]); chk('slide 2: ∠A ÷ B (°)', deg(A / B), G['polDiv'][1], 1)
+    chk('slide 2: A A* = |A|²', (A * A.conjugate()).real, G['AconjA'])
+
+    # slide 4: I₁ = I₂ + I₃
+    K = S['kcl']
+    I2, I3 = pol(*K['I2']), pol(*K['I3'])
+    I1 = I2 + I3
+    chk('slide 4: I₃ real part (A)', I3.real, K['I3r'][0]); chk('slide 4: I₃ imaginary part (A)', I3.imag, K['I3r'][1])
+    chk('slide 4: I₁ real part (A)', I1.real, K['I1r'][0]); chk('slide 4: I₁ imaginary part (A)', I1.imag, K['I1r'][1])
+    chk('slide 4: |I₁| (A)', abs(I1), K['I1'][0]); chk('slide 4: ∠I₁ (°)', deg(I1), K['I1'][1])
+    chk('slide 4: peaks 5 + 3 (A)', abs(I2) + abs(I3), K['peaks'])
+    check(LEC, 'slide 4: i₁(t) = i₂(t) + i₃(t) at 1000 instants (max error, A)', 1 + max(abs(abs(I1) * math.cos(w + cmath.phase(I1)) - 5 * math.cos(w) - 3 * math.cos(w + math.radians(K['I3'][1]))) for w in [k * 2 * math.pi / 1000 for k in range(1000)]), 1)
+
+    # worked example: V = 10∠30° + 5∠−60°, I = V ÷ 5∠45°
+    W = S['worked']
+    V1, V2 = pol(*W['V1']), pol(*W['V2'])
+    V = V1 + V2
+    I = V / pol(*W['Z'])
+    chk('worked: V₁ real part (V)', V1.real, W['V1r'][0], 3); chk('worked: V₁ imaginary part (V)', V1.imag, W['V1r'][1], 3)
+    chk('worked: V₂ real part (V)', V2.real, W['V2r'][0], 3); chk('worked: V₂ imaginary part (V)', V2.imag, W['V2r'][1], 3)
+    chk('worked: V real part (V)', V.real, W['Vr'][0], 3); chk('worked: V imaginary part (V)', V.imag, W['Vr'][1], 3)
+    chk('worked: |V| (V)', abs(V), W['V'][0]); chk('worked: ∠V (°), exact %.4f' % deg(V), deg(V), W['V'][1])
+    chk('worked: |I| (A)', abs(I), W['I'][0]); chk('worked: ∠I (°), exact %.4f' % deg(I), deg(I), W['I'][1])
+
+    # exit ticket: |3 + j4|, ∠(2∠30° × 3∠15°), cos(ωt − 20°) phase, |5∠0° + 3∠−36.87°|
+    q = (abs(3 + 4j), deg(pol(2, 30) * pol(3, 15)), -20.0, abs(pol(5, 0) + pol(3, -36.87)))
+    for k, val in enumerate(q):
+        name = 'q%d' % (k + 1)
+        chk('exit %s (SHOWN)' % name, val, S['exit'][name])
+        chk('exit %s (body data-ans)' % name, val, float(exit_ans(b, ANCHORS[k])))
+
+    # experiments: 5∠0° + 5∠180°, 5∠0° + 5∠90°, ∠(5∠0° × 1∠90°), 10∠30° + 5∠−60°
+    E = S['exp']
+    check0(LEC, 'experiment 1: |5∠0° + 5∠180°|', round(abs(pol(5, 0) + pol(5, 180)), 2), E['e1'])
+    e2 = pol(5, 0) + pol(5, 90)
+    chk('experiment 2: |sum|', abs(e2), E['e2'][0]); chk('experiment 2: ∠sum (°)', deg(e2), E['e2'][1])
+    chk('experiment 3: ∠(A × j) (°)', deg(pol(5, 0) * 1j), E['e3'])
+    chk('experiment 4: |V|', abs(V), E['e4'][0]); chk('experiment 4: ∠V (°)', deg(V), E['e4'][1])
+
+    # the page shows these strings
+    for s in ('5∠36.87°', '11.18∠3.43°', '2.24∠−41.57°', '7.62', '11.160 + j0.670', '8.660 + j5.000', '2.500 − j4.330'):
+        check(LEC, 'page text holds ' + s, 1 if s in b else 0, 1)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

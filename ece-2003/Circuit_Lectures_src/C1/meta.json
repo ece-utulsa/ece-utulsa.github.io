@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C1_Charge_Current_Voltage_Power",
  "week": 1,
- "version": "v2.0.2",
+ "version": "v2.0.3",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [
@@ -12,6 +12,7 @@
  ],
  "released": "2026-12-21",
  "changelog": [
+  "v2.0.3 — links only (22 Dec 2026, with the Week 2 lectures: Week 1 now leads on from C4 to Complex Algebra and Phasors C5 v2.0.0): the summary's Next link now opens C2 v2.0.2. Also: the summary's five points now show; the shell hid them until a summary player showed them, and this lecture has none. Nothing else changed.",
   "v2.0.2 — the summary's Next link now opens the lumped circuit model lecture C2 v2.0.1 (21 Dec 2026, with C4 v2.0.0). Nothing else changed.",
   "v2.0.1 — the summary's Next link now opens the lumped circuit model lecture C2 v2.0.0 (v1.0.0 is withdrawn when C2 v2.0.0 is released, 21 Dec 2026). Nothing else changed.",
   "v2.0.0 — rebuilt to match Doug's approved page \"Charge, Current, Voltage and Power: slide mockups\" (21 Dec 2026, briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C1_v2.0.0.md): an opening (Franklin 1747 to SI 2019), four staged slides (charge and current with drifting electrons, the Δq/Δt readout and drift speed; voltage, polarity, sources, the reference node and the energy walk; power, p = v i and the power balance; energy, kWh, current not used up and power ratings), a worked example at 18 V, the summary with a checked four-question exit ticket, the live lab (source and R1–R4 sliders, v i p table, power balance, energy counter) and four experiments with a worksheet saved in the browser and exported as a file. All on the KCL and KVL lectures' circuit. Recorded narration, one clip per stage. Shell v05 and core v2. Replaces v1.0.0 (the lamp circuit).",

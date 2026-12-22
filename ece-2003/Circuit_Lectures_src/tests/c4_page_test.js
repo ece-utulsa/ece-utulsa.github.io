@@ -1,4 +1,4 @@
-/* Developer test of C4 The Passive Sign Convention and Power Balance v2.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C4 The Passive Sign Convention and Power Balance v2.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c4_page_test.js <absolute path to the built C4 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -176,9 +176,9 @@ async function labRead(page) {
   const browser = await chromium.launch();
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
-  ok(ver === 'v2.0.0', 'meta version ' + ver);
-  ok(/<title>The Passive Sign Convention and Power Balance v2\.0\.0<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.0\.0\n/.test(html), 'header comment version');
+  ok(ver === 'v2.0.1', 'meta version ' + ver);
+  ok(/<title>The Passive Sign Convention and Power Balance v2\.0\.1<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.0\.1\n/.test(html), 'header comment version');
   ok(!/innerHTML|window\.__|eval\(|document\.write/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   for (const theme of ['light', 'dark']) {
@@ -194,7 +194,7 @@ async function labRead(page) {
       await page.goto('file://' + FILE);
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
-      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.0' && document.getElementById('ver').textContent.indexOf('v2.0.0') === 0; }), tag + ': badge/footer version');
+      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.1' && document.getElementById('ver').textContent.indexOf('v2.0.1') === 0; }), tag + ': badge/footer version');
       if (SHOTS && vw.w === 1366) await page.screenshot({ path: SHOTS + '/' + theme + '_header.png', clip: { x: 0, y: 0, width: vw.w, height: 420 } });
       for (const pl of PLAYERS) {
         await stepPlayer(page, pl[0], pl[1], pl[2], tag);
@@ -223,7 +223,8 @@ async function deepChecks(page, ctx, tag) {
   ok(model === "Ideal source, ideal battery (a constant voltage, no internal resistance or state of charge), resistors obeying Ohm's law, DC steady state, lumped-circuit model. Dot spacing shows current; all dots move at one speed; dots run backwards where a current is negative against its arrow.", 'model text: ' + model);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden; }), 'predict button');
-  ok(await page.evaluate(function () { return document.querySelector('#summary a').getAttribute('href'); }) === 'C3b_Kirchhoffs_Voltage_Law_v3.5.1.html', 'summary Previous link to C3b v3.5.1');
+  ok(await page.evaluate(function () { return document.querySelector('#summary a').getAttribute('href'); }) === 'C3b_Kirchhoffs_Voltage_Law_v3.5.2.html', 'summary Previous link to C3b v3.5.2');
+  ok(await page.evaluate(function () { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[1].getAttribute('href') === '../Week_02/C5_Complex_Algebra_and_Phasors_v2.0.0.html'; }), 'summary Next link to Week 2 Complex Algebra and Phasors v2.0.0 (v2.0.1)');
   /* Slide 1: the sliders and the arrow flip. */
   const s1 = await page.evaluate(function () {
     const pv = document.getElementById('pvs'), pi = document.getElementById('pis'), fl = document.getElementById('pflip');
@@ -272,10 +273,15 @@ async function deepChecks(page, ctx, tag) {
   /* Dots run backwards for a negative current: on R3's wire (x = 560) they move up with a 20 V battery, down with R4. */
   const drift = async function () {
     const at = function () { return page.evaluate(function () { return Array.prototype.filter.call(document.querySelectorAll('#labc-dots circle'), function (c) { return Math.abs(+c.getAttribute('cx') - 560) < 0.5 && +c.getAttribute('cy') > 70 && +c.getAttribute('cy') < 250; }).map(function (c) { return +c.getAttribute('cy'); }).sort(function (a, b) { return a - b; }); }); };
-    await page.waitForTimeout(300); const a = await at(); await page.waitForTimeout(200); const b = await at();
-    const n = Math.min(a.length, b.length); let up = 0, down = 0;
-    for (let k = 0; k < n; k++) { if (b[k] < a[k]) up++; else if (b[k] > a[k]) down++; }
-    return up > down ? 'up' : down > up ? 'down' : 'still';
+    /* Each dot moves 60 px/s; at the closest spacing (11 px) a 200 ms gap aliases, so compare each dot of the second
+       sample with the nearest dot of the first, over five short gaps (about 3 px each). */
+    await page.waitForTimeout(300);
+    let up = 0, down = 0;
+    for (let r = 0; r < 5; r++) {
+      const a = await at(); await page.waitForTimeout(50); const b = await at();
+      b.forEach(function (y) { let d = null; a.forEach(function (x) { if (d === null || Math.abs(y - x) < Math.abs(d)) d = y - x; }); if (d !== null && Math.abs(d) < 5) { if (d < 0) up++; else if (d > 0) down++; } });
+    }
+    return up > 2 * down ? 'up' : down > 2 * up ? 'down' : 'still';
   };
   await labSet(page, { V: 12, bat: true, VB: 20 });
   const dUp = await drift(); ok(dUp === 'up', 'lab: dots run up R3\'s wire (against i3) with a 20 V battery: ' + dUp);
@@ -326,7 +332,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C4_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · The Passive Sign Convention and Power Balance v2\.0\.0 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: A battery being charged\n\+2 W, it absorbs/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
+  ok(/^ECE 2003 · The Passive Sign Convention and Power Balance v2\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: A battery being charged\n\+2 W, it absorbs/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C4_worksheet.txt.', 'export status');
   /* Restored: a fresh context that holds exactly what the page stored (as in the C1 and C2 tests). */
   const rc = await ctx.browser().newContext();
