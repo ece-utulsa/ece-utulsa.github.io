@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<!--
+  Applied AI in Engineering — Week 2: Set up the workstation (student lesson plan)
+  Version: v1.0.0
+  Released: demo release 2026-12-22 (Douglas Jussaume's ruling of 22 Dec 2026)
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Source: approved artifact version 1797878973-2a6a ("Week 2 draft: Set up the workstation"),
+  SHA-256 0ad4d0c6b19c5804ab217cd5b3d6522eca69cae2fbc1d75185fde705652ca078.
+  Changelog: v1.0.0 — first release. From the artifact: release line, version stamp, CSP, no web fonts
+  (Georgia / system-ui fallbacks), markup built with DOM calls, inline styles moved to classes,
+  keyboard focus kept on the pressed control after a redraw, section bar wraps instead of scrolling.
+  Devices, connectors and faults are typical examples, as the page says.
+  Storage: localStorage key "aai-w2" only.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0nj/x5Obqugha96ApVxKGN9fY7Qb+0KRPm3LRR9SdwU='; style-src 'sha256-wWvj9lcYsG4twMWxy2GzCaclfm+9/udjPoUJZbBWWaY='; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v1.0.0">
+<title>Applied AI Week 2: Set up the workstation v1.0.0</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--mut:light-dark(#4a5057,#a9b3b2);--rule:light-dark(#d9dde0,#2a3638);--pan:light-dark(#f3f6f6,#152022);--tl:light-dark(#0b5d63,#5cc3c9);--tlb:light-dark(#e2f0f0,#12373a);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fbe9e7,#3a1a18);--ok:light-dark(#11703f,#7ad9a1);--cv:light-dark(#7a3e00,#ffb870);--cvb:light-dark(#fff3e3,#33240f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:1.4em}
+p,li{max-width:70ch}
+a{color:var(--tl)}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:28px 20px;border-bottom:1px solid var(--rule)}
+.kick{color:var(--mut);font-size:14px;margin:0 0 8px}
+.sub{font-size:18px;color:var(--mut);margin:6px 0 0}
+.tag{display:inline-block;background:var(--tlb);color:var(--tl);border-radius:4px;padding:2px 8px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:8px;align-items:center;padding-block:8px}
+.scroll{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.scroll button{flex:none}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--tl)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+button.on{background:var(--tl);color:var(--bg);border-color:var(--tl)}
+button.go{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weight:600}
+input[type=text],input[type=date],select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:68px;resize:vertical}
+main section{padding-block:clamp(24px,4vw,48px);border-bottom:1px solid var(--rule)}
+main.one section{display:none}main.one section.cur{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--pan);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2.4vw,24px)}
+.note{border-inline-start:4px solid var(--tl);background:var(--tlb);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;max-width:72ch}
+.cv{border-inline-start:4px solid var(--cv);background:var(--cvb);padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0;max-width:72ch}
+.cv b:first-child{color:var(--cv);display:block;margin-bottom:2px}
+.cv .you{display:block;margin-top:6px;font-weight:600}
+.small{font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+label{font-weight:600;display:block;margin:12px 0 4px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:8px;text-align:start;vertical-align:top}
+th{font-weight:600}
+.tw{overflow-x:auto}
+ol.steps li{margin-bottom:10px}
+.tpl{font-family:ui-monospace,Menlo,monospace;font-size:14.5px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+/* permissions board */
+.res{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.res:last-child{border-bottom:0}
+.res .nm{font-weight:600}.res .nm span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.lv{display:flex;flex-wrap:wrap;gap:4px}
+.lv button{min-height:40px;padding:0 10px;font-size:14px}
+.res .say{grid-column:1/-1;font-size:14px;color:var(--mut);margin:0}
+.res .say.w{color:var(--bad)}
+.meter{margin:10px 0}
+.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.meter .tr{height:16px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-top:4px}
+.meter .fl{height:100%;background:var(--tl);transition:width .2s}
+.meter.r .fl{background:var(--bad)}
+.stack{display:grid;gap:4px;margin:10px 0}
+.stack div{border-radius:6px;padding:7px 10px;font-size:14px;background:var(--tlb);color:var(--ink);border:1px solid var(--rule)}
+.stack div.me{background:var(--tl);color:var(--bg);font-weight:600}
+.stack div.off{background:transparent;color:var(--mut);text-decoration:line-through;border-style:dashed}
+/* instructions builder */
+.chk{list-style:none;padding:0;margin:8px 0}
+.chk li{padding:4px 0 4px 28px;position:relative;font-size:15px}
+.chk li::before{content:"";position:absolute;left:0;top:7px;width:16px;height:16px;border-radius:50%;border:2px solid var(--bad)}
+.chk li.y::before{background:var(--ok);border-color:var(--ok)}
+.chk li.y{color:var(--ok)}
+/* quiz */
+.q{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:16px 0;max-width:860px}
+.q .opts{display:grid;gap:8px;margin-top:8px}
+.q .opts button{text-align:start;padding:10px 14px;height:auto;line-height:1.4}
+.q .opts button.r{border-color:var(--ok);background:light-dark(#e6f4ec,#13301f)}
+.q .opts button.x{border-color:var(--bad);background:var(--badb)}
+.fb{min-height:1.6em;margin-top:8px}
+footer .wrap{display:flex;justify-content:space-between;gap:10px;padding-block:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){.meter .fl{transition:none}}
+@media(max-width:600px){table{font-size:13px}.res{grid-template-columns:minmax(0,1fr)}}
+
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px}
+.chain .lk{background:var(--bg);border:1px solid var(--tl);border-radius:6px;padding:6px 10px;font-size:14.5px;font-weight:600}
+.chain .lk.end{background:var(--tl);color:var(--bg)}
+.chain .ar{color:var(--tl);font-weight:700}
+.chain p{flex-basis:100%}
+#dg-opts button{text-align:start;padding:10px 14px;height:auto;line-height:1.4}
+#dg-opts button.r{border-color:var(--ok);background:light-dark(#e6f4ec,#13301f)}
+td input[type=text]{min-height:40px}
+td input[type=checkbox]{width:22px;height:22px;accent-color:var(--tl)}
+li .tpl{margin-top:6px}
+/* section bar wraps to a second row so all nine sections show (briefing item 9) */
+.scroll{flex-wrap:wrap;overflow-x:visible}
+html{scroll-padding-top:124px} /* clears the two-row sticky section bar when focus or a link scrolls */
+#dg-opts{display:grid;gap:8px}.chain p.pinfo{margin:10px 0 0}
+/* version badge; classes that replace the artifact's inline style attributes (CSP) */
+.ver{display:inline-block;border:1px solid var(--tl);color:var(--tl);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600;line-height:1.5}
+.tagrow{margin-top:12px}.small.stamp{margin-top:4px}figure.fig{margin:0}.small.cap{margin-top:6px}h3.first{margin-top:0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<p class="kick">Applied AI in Engineering · Week 2 of 15 · Student edition · <span class="ver">v1.0.0</span></p>
+<h1>Set up the workstation</h1>
+<p class="sub">Your laptop is an engineering instrument. This week you install the toolchain, prove each piece works, and work out every cable, adapter and wireless link you need to reach boards, instruments and the network.</p>
+<p class="tagrow"><span class="tag">Objective 7: Set up the workstation</span><span class="tag">Objective 1: Set up the AI</span></p>
+<p class="small stamp">Demo release v1.0.0, December 2026.</p>
+</div></header>
+
+<nav class="band" aria-label="Sections"><div class="wrap">
+<div class="scroll" id="tabs" role="tablist"></div>
+<button id="all" aria-pressed="false">Show all</button>
+</div></nav>
+
+<main class="band one" id="main"><div class="wrap">
+
+<section data-t="This week" id="s-week">
+<div class="hero">
+<div>
+<h2>This week</h2>
+<p>Last week you set up the AI. This week you set up the machine it works on. An AI agent can write firmware and test scripts, but it cannot plug in a cable, install a driver it is not allowed to, or see that the power light is off. Every link between your laptop and the hardware is yours to get right.</p>
+<h3>By the end of the week you can</h3>
+<ol>
+<li>Install and verify a working toolchain: language runtime, version control, editor, serial tools and drivers.</li>
+<li>Trace the chain from a laptop port to a device and find the broken link by testing, not guessing.</li>
+<li>Choose the cable, adapter and link type for a board, an instrument and a networked robot.</li>
+<li>Decide what software the AI may install, and check that a package it names is the real one.</li>
+</ol>
+</div>
+<figure class="pan fig">
+<svg viewBox="0 0 420 280" role="img" aria-label="Diagram: a laptop linked by USB to a microcontroller board, by LAN to an oscilloscope, and by Wi-Fi to a mobile robot">
+<g font-family="Inter,sans-serif" font-size="13">
+<rect x="150" y="105" width="120" height="70" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="160" y="113" width="100" height="48" rx="3" fill="var(--tlb)"/>
+<path d="M135 180h150l-10 10h-130z" fill="var(--ink)"/>
+<text x="210" y="142" text-anchor="middle" fill="var(--ink)" font-weight="600">Laptop</text>
+<g stroke="var(--tl)" stroke-width="3" fill="none">
+<path d="M150 140C110 140 100 70 70 70"/>
+<path d="M270 140C320 140 320 70 350 70" stroke-dasharray="2 0"/>
+</g>
+<path d="M270 160C310 170 320 215 345 220" stroke="var(--cv)" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+<rect x="20" y="45" width="70" height="45" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="34" y="57" width="22" height="18" fill="var(--ink)"/><circle cx="76" cy="58" r="4" fill="var(--ok)"/>
+<text x="55" y="108" text-anchor="middle" fill="var(--ink)">Board</text>
+<text x="100" y="92" fill="var(--tl)" font-size="12">USB serial</text>
+<rect x="335" y="40" width="75" height="55" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="343" y="48" width="40" height="30" fill="var(--tlb)"/><path d="M345 68l8-10 8 14 8-16 10 8" stroke="var(--tl)" stroke-width="2" fill="none"/>
+<circle cx="396" cy="55" r="4" fill="var(--ink)"/><circle cx="396" cy="70" r="4" fill="var(--ink)"/>
+<text x="372" y="113" text-anchor="middle" fill="var(--ink)">Oscilloscope</text>
+<text x="292" y="92" fill="var(--tl)" font-size="12">LAN</text>
+<circle cx="372" cy="225" r="30" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="350" y="250" width="12" height="8" fill="var(--ink)"/><rect x="382" y="250" width="12" height="8" fill="var(--ink)"/>
+<circle cx="372" cy="218" r="8" fill="var(--tl)"/>
+<text x="372" y="275" text-anchor="middle" fill="var(--ink)">Mobile robot</text>
+<text x="290" y="215" fill="var(--cv)" font-size="12">Wi-Fi</text>
+</g>
+</svg>
+<figcaption class="small cap">Three kinds of link you will use this term. Each one has its own way to fail.</figcaption>
+</figure>
+</div>
+<h3>What you hand in</h3>
+<p>A setup report: the version of each tool with a screenshot of it running, and a cable and adapter list for the devices you will use this term, each marked as tested. Add this week's entry to your AI-use log.</p>
+</section>
+
+<section data-t="Background" id="s-bg">
+<h2>The workstation, layer by layer</h2>
+<div class="grid">
+<div>
+<p>A working engineering laptop is a stack. Each layer depends on the one below it, so a failure low in the stack shows up as a confusing error high in it.</p>
+<div class="tw"><table>
+<thead><tr><th>Layer</th><th>What it is</th><th>How you prove it works</th></tr></thead>
+<tbody>
+<tr><td>Physical link</td><td>Port, adapter, cable, connector on the device.</td><td>The device appears to the operating system when plugged in.</td></tr>
+<tr><td>Driver</td><td>Software that lets the operating system talk to a chip, such as a USB-to-serial bridge.</td><td>A serial port appears (COM3 on Windows, /dev/ttyUSB0 or /dev/ttyACM0 on Linux, /dev/cu.usbserial… on macOS).</td></tr>
+<tr><td>Runtime</td><td>The language your tools run in, such as Python.</td><td><code>python --version</code> prints a version.</td></tr>
+<tr><td>Packages</td><td>Libraries for serial ports, instruments, plotting. Kept in a virtual environment per project.</td><td>An import runs without error; versions are written down.</td></tr>
+<tr><td>Version control</td><td>Git, connected to the repository from Week 1.</td><td><code>git --version</code>, then a clone and a commit.</td></tr>
+<tr><td>Editor and terminal</td><td>Where you and the AI agent read and run code.</td><td>Open the repository, run a script, see its output.</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3 class="first">Words you will need</h3>
+<ul>
+<li><strong>Serial port and baud rate.</strong> Both ends must agree on the speed in bits per second, often 9600 or 115200. A mismatch gives garbled characters, not an error.</li>
+<li><strong>USB device classes.</strong> A board with a native USB port often appears as a CDC device (no driver needed). A board with a separate USB-to-serial chip may need that chip maker's driver.</li>
+<li><strong>Instrument links.</strong> Bench instruments talk over USB (USB-TMC), LAN or GPIB, usually through a VISA library that gives one programming interface for all three.</li>
+<li><strong>Virtual environment.</strong> A per-project folder of packages, so one project's versions cannot break another's.</li>
+</ul>
+<div class="note">Test from the bottom of the stack up. If the operating system does not see the device, no amount of code will fix it.</div>
+<div class="cv"><b>Counter-voice</b>Let the AI agent install everything. It types commands faster than you, makes fewer typos, and knows the flags you would have to look up.<span class="you">You decide: which installs would you let it run, and which do you run yourself after reading them?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Find the broken link" id="s-diag">
+<h2>Find the broken link</h2>
+<p>A board is plugged in and your script reads nothing. One link in the chain is broken. Run checks one at a time, then name the fault. Fewer checks is better engineering.</p>
+<div class="grid">
+<div class="pan">
+<div class="row"><button class="go" id="dg-new">New fault</button><span class="small" id="dg-n">Checks used: 0</span></div>
+<div class="tw"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="dg-checks"></tbody></table></div>
+<h3>Your diagnosis</h3>
+<div class="opts" id="dg-opts"></div>
+<p class="fb" id="dg-fb"></p>
+</div>
+<div>
+<h3 class="first">How to think about it</h3>
+<ol class="steps">
+<li>Start at the bottom: power, then whether the operating system sees anything at all.</li>
+<li>Each check should split the remaining faults roughly in half.</li>
+<li>Stop checking when only one fault fits every result.</li>
+</ol>
+<p>A power light only proves the cable carries power. Many USB cables sold for charging have no data wires at all, and they look identical.</p>
+<div class="cv"><b>Counter-voice</b>Just paste the error into the AI. It has read thousands of forum threads about exactly this.<span class="you">The AI cannot see your power light, your cable or your port list. You are its eyes. You decide: which three facts would you give it first?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Worked example" id="s-ex">
+<h2>Worked example: bring up a USB board</h2>
+<div class="grid">
+<div>
+<p>Goal: a Python script on the laptop prints the lines a microcontroller board sends over USB. Each step proves one layer before the next.</p>
+<ol class="steps">
+<li><strong>Runtime and Git.</strong><pre class="tpl">python --version
+git --version</pre>Both print a version. If not, install from the official site and open a new terminal.</li>
+<li><strong>A virtual environment for the project.</strong><pre class="tpl">python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install pyserial</pre></li>
+<li><strong>Find the port.</strong> Run this with the board unplugged, then plugged in. The new line is your board.<pre class="tpl">python -m serial.tools.list_ports</pre></li>
+<li><strong>Read from it.</strong><pre class="tpl">import serial
+PORT = "COM3"        # use the port from step 3
+BAUD = 115200        # must match the board's firmware
+with serial.Serial(PORT, BAUD, timeout=2) as s:
+    for _ in range(5):
+        print(s.readline().decode(errors="replace").strip())</pre></li>
+<li><strong>Record it.</strong> Write the tool versions, the port name and the cable you used into your setup report.</li>
+</ol>
+<p class="small">Port names and baud rate are examples. Use the ones your board and operating system give you.</p>
+</div>
+<div class="pan">
+<h3 class="first">If a step fails</h3>
+<div class="tw"><table>
+<thead><tr><th>Symptom</th><th>Most likely link</th></tr></thead>
+<tbody>
+<tr><td>No new port in step 3, power light on</td><td>Charge-only cable, or missing driver</td></tr>
+<tr><td>"Access denied" or "resource busy"</td><td>Another program (a serial monitor, an IDE) holds the port</td></tr>
+<tr><td>Garbled characters</td><td>Baud rate mismatch</td></tr>
+<tr><td>Port opens, nothing arrives</td><td>Wrong port, or the board is not sending</td></tr>
+<tr><td><code>ModuleNotFoundError: serial</code></td><td>Package installed outside the active virtual environment</td></tr>
+</tbody></table></div>
+<h3>The instructor's workstation</h3>
+<p>One laptop is the only computer. The AI agent can open sessions in three working folders on it: the course website, the mobile robot code and a stepper-driver project. Everything else stays outside its reach.</p>
+<div class="cv"><b>Counter-voice</b>A virtual environment for a five-line script is ceremony. Install pyserial globally and move on.<span class="you">You decide: at what point does a project earn its own environment?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Connection planner" id="s-plan">
+<h2>Connection planner</h2>
+<p>Pick your laptop's ports and a device. The planner shows the chain from laptop to device, the software that talks over it, and what tends to go wrong. Add each chain to your cable list for the Studio.</p>
+<div class="grid">
+<div class="pan">
+<label for="pl-lap">Laptop ports</label>
+<select id="pl-lap"><option value="c">USB-C only</option><option value="ac">USB-A and USB-C</option><option value="ace">USB-A, USB-C and Ethernet</option></select>
+<label for="pl-dev">Device</label>
+<select id="pl-dev"></select>
+<label for="pl-if">Device connection</label>
+<select id="pl-if"></select>
+<div id="pl-chain" class="chain" aria-live="polite"></div>
+<div class="row"><button class="go" id="pl-add">Add to my cable list</button><span class="small" id="pl-addn"></span></div>
+</div>
+<div>
+<h3 class="first">Notes for this link</h3>
+<ul id="pl-notes"></ul>
+<p class="small">Devices and connectors are typical examples; check the ones on your own hardware.</p>
+<div class="cv"><b>Counter-voice</b>Go wireless wherever you can. Cables tangle, break and get lost, and the robot cannot drag one around the lab.<span class="you">A cable either works or it does not; a network has policies, other users and outages. You decide: which link would you keep wired for a graded lab?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Ethics and safety" id="s-eth">
+<h2>Ethics and safety at the bench</h2>
+<div class="grid">
+<div>
+<ul>
+<li><strong>Installing software is a trust decision.</strong> Install from the official source. Read any script before you run it, including one the AI wrote or suggested.</li>
+<li><strong>Check that a package is real.</strong> AI models sometimes name packages that do not exist, and attackers register look-alike names to catch people who install without checking. Confirm the exact name in the library's own documentation before you install it.</li>
+<li><strong>Licences.</strong> Drivers and libraries come with licences. Note them in your setup report when you will ship code that depends on them.</li>
+<li><strong>Grounds.</strong> A bench oscilloscope's probe ground is tied to earth through its power cord. Clipping it to a point that is not at ground potential creates a short circuit through the probe.</li>
+<li><strong>Other people's networks.</strong> Do not scan, bridge or share the campus network to make a device reachable. Ask for the lab network instead.</li>
+</ul>
+</div>
+<div>
+<div class="note">Rule for this course: the AI may propose any install command. You run it, after reading it, and you log it.</div>
+<div class="cv"><b>Counter-voice</b>Pinning exact versions is busywork. The latest release has the newest fixes, so always install the latest.<span class="you">You decide: what does a classmate need from your setup report to reproduce your results in May?</span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Studio" id="s-studio">
+<h2>Studio: build and prove your workstation</h2>
+<div class="grid">
+<div>
+<ol class="steps">
+<li><strong>Install the toolchain:</strong> language runtime, Git, an editor, a serial terminal and any driver your board needs. Use the official sources.</li>
+<li><strong>Prove each tool.</strong> Run its version command, enter the version below and take a screenshot.</li>
+<li><strong>Clone your Week 1 repository</strong> and make one commit from this laptop.</li>
+<li><strong>Plan each link</strong> with the connection planner, then test each cable with a real device and tick it.</li>
+<li><strong>Log the AI's part.</strong> Add a Week 2 entry to your AI-use log: what it suggested installing and how you checked each name.</li>
+</ol>
+<h3>Cable and adapter list</h3>
+<div class="tw"><table><thead><tr><th>Device</th><th>Chain</th><th>Tested</th><th></th></tr></thead><tbody id="cl-body"></tbody></table></div>
+<div class="row"><input type="text" id="cl-new" placeholder="Add your own, for example: bench supply, USB-B cable" aria-label="Add a cable list row"><button id="cl-addb">Add</button></div>
+</div>
+<div class="pan">
+<h3 class="first">Setup report</h3>
+<div class="tw"><table><thead><tr><th>Tool</th><th>Version</th><th>Screenshot</th></tr></thead><tbody id="tl-body"></tbody></table></div>
+<h3>Report text</h3>
+<pre class="tpl" id="rp-out"></pre>
+<div class="row"><button class="go" id="rp-cp">Copy report</button><span class="small" id="rp-cpn"></span></div>
+</div>
+</div>
+</section>
+
+<section data-t="Check yourself" id="s-q">
+<h2>Check yourself</h2>
+<p>Pick an answer. The explanation appears either way.</p>
+<div id="quiz"></div>
+</section>
+
+<section data-t="Exit ticket" id="s-exit">
+<h2>Exit ticket</h2>
+<p>Answer on paper and hand in before you leave.</p>
+<ol class="steps">
+<li>Write the full chain, port to device, for one device you connected today, and say how you proved it carries data.</li>
+<li>Write the command that proves Git is installed, and the output you got.</li>
+<li>Name one thing you would never let an AI install without reading first, and say why.</li>
+</ol>
+</section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">
+<button id="prev">Previous</button>
+<button class="go" id="next">Next</button>
+</div></footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   Applied AI Week 2: Set up the workstation — page script (v1.0.0)
+   TOC
+     1. CONSTANTS        storage key, checks and faults, devices, tools, quiz
+     2. HELPERS          element lookup, element builder, storage, copy, focus
+     3. SECTIONS         section bar, Previous/Next, Show all, arrow keys
+     4. FIND THE BROKEN LINK
+     5. CONNECTION PLANNER
+     6. CABLE LIST AND SETUP REPORT
+     7. QUIZ
+     8. START
+   All markup is built with createElement / textContent only; text the
+   student types reaches the page through text nodes only.
+   ═══════════════════════════════════════════════════════════════════ */
+'use strict';
+{
+/* ═══ 1. CONSTANTS ═══ */
+const STORE_KEY='aai-w2';           // localStorage key; only this page writes it
+const ARROW='→';                    // chain separator, on screen and in the cable list
+
+/* Find the broken link: the six checks, and each fault's result for every check (same order). */
+const CK=['Is the board\'s power light on?','Does the operating system see a new USB device when you plug it in?','Does a new serial port appear in the port list?','Is the port in your script the one that appeared?','Does the port open in your script?','What arrives once the port is open?'];
+const FT=[
+ {n:'Charge-only cable (no data wires)',r:['Yes','No new device','No new port','No new port to compare','Error: port not found','Nothing: the port did not open']},
+ {n:'Missing driver for the USB-to-serial chip',r:['Yes','Yes: an unknown device with no driver','No new port','No new port to compare','Error: port not found','Nothing: the port did not open']},
+ {n:'Wrong port named in the script',r:['Yes','Yes','Yes: COM5 appeared','No: the script uses COM3','Yes, it opens','Nothing arrives']},
+ {n:'Port held by another program',r:['Yes','Yes','Yes: COM3 appeared','Yes','Error: access denied (resource busy)','Nothing: the port did not open']},
+ {n:'Baud rate mismatch',r:['Yes','Yes','Yes: COM3 appeared','Yes','Yes, it opens','Garbled characters']}
+];
+
+/* Connection planner: devices and their two device-side connections. */
+const DEV={
+ board:{n:'Microcontroller board',ifs:{micro:'Micro-USB (USB-to-serial chip)',usbc:'USB-C (native USB)'}},
+ scope:{n:'Bench oscilloscope',ifs:{usbb:'USB-B (USB-TMC)',lan:'LAN (Ethernet)'}},
+ psu:{n:'Bench power supply',ifs:{usbb:'USB-B (USB-TMC)',rs232:'RS-232 (DB9)'}},
+ robot:{n:'Mobile robot',ifs:{wifi:'Wi-Fi',usbc:'USB-C (first-time setup)'}}
+};
+
+/* Setup report: the tools whose version and screenshot the student records. */
+const TL=['Python','Git','Editor','Serial terminal or pyserial','USB-to-serial driver','VISA library (if used)'];
+
+/* Quiz: question, options, index of the best answer, explanation. */
+const Q=[
+ {q:'The board\'s power light is on, but the operating system shows no new device at all. What is the most likely fault?',o:['Wrong baud rate','A charge-only cable','The script names the wrong port'],a:1,e:'Power arrives but no data does. A cable with no data wires fits; baud rate and port name only matter once a port exists.'},
+ {q:'An AI suggests installing a package whose name differs by one letter from the one in the library\'s documentation. What do you do?',o:['Install it; the AI has seen more code than you','Install the name from the official documentation, and note the difference in your log','Install both and see which works'],a:1,e:'Invented and look-alike package names are a known attack route. The library\'s own documentation is the authority, not the AI.'},
+ {q:'The port opens and characters arrive, but they look like random symbols. What is the first thing to check?',o:['The baud rate on both ends','The USB driver','The cable'],a:0,e:'Garbled text means bits are arriving at the wrong speed. A driver or cable fault would stop the port from opening at all.'},
+ {q:'Your laptop and an oscilloscope are both on the campus network, yet your script cannot find the scope. Why might that be?',o:['Oscilloscopes cannot use a network','The campus network may keep the two apart, for example on different subnets or with device isolation','The VISA library only works over USB'],a:1,e:'Being on the same network is not the same as being able to reach each other. Use the lab network or a direct cable with fixed addresses.'}
+];
+
+/* ═══ 2. HELPERS ═══ */
+/** Return the element with this id. */
+const $=id=>document.getElementById(id);
+/** Build an element with attributes and children (strings become text nodes). */
+function el(tag,attrs,kids){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);
+  for(const c of kids||[])n.append(c);
+  return n;
+}
+let store={};try{store=JSON.parse(localStorage.getItem(STORE_KEY)||'{}')}catch(e){}
+/** Write this page's state to localStorage (ignored where storage is blocked). */
+const save=()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(store))}catch(e){}};
+/** Copy text to the clipboard and report the result in the note element with id n. */
+const copy=(txt,n)=>navigator.clipboard.writeText(txt).then(()=>{$(n).textContent='Copied.'}).catch(()=>{$(n).textContent='Copy is blocked here. Select the text instead.'});
+/** Move keyboard focus to the first of these elements that exists and is enabled. */
+function focusFirst(...els){const t=els.find(x=>x&&!x.disabled);if(t)t.focus()}
+
+/* ═══ 3. SECTIONS ═══ */
+const main=$('main'),secs=[...document.querySelectorAll('main section')],tabs=$('tabs');
+tabs.replaceChildren(...secs.map((s,i)=>el('button',{role:'tab','data-i':i},[s.dataset.t])));
+const tb=[...tabs.children];
+let cur=Math.min(store.pos||0,secs.length-1),all=false;
+/** Show section i alone, mark its tab, set Previous/Next and remember the position. */
+function show(i){
+  cur=Math.max(0,Math.min(secs.length-1,i));
+  secs.forEach((s,k)=>s.classList.toggle('cur',k===cur));
+  tb.forEach((b,k)=>{b.classList.toggle('on',k===cur);b.setAttribute('aria-selected',k===cur)});
+  tb[cur].scrollIntoView({block:'nearest',inline:'nearest'});
+  $('prev').disabled=cur===0;$('next').textContent=cur===secs.length-1?'Back to start':'Next';
+  store.pos=cur;save();
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(all)setAll(false);show(+b.dataset.i);window.scrollTo(0,0)});
+$('prev').onclick=()=>{show(cur-1);window.scrollTo(0,0)};
+$('next').onclick=()=>{show(cur===secs.length-1?0:cur+1);window.scrollTo(0,0)};
+/** Switch between all sections at once (v true) and one at a time. */
+function setAll(v){all=v;main.classList.toggle('one',!v);$('all').classList.toggle('on',v);$('all').setAttribute('aria-pressed',v);$('all').textContent=v?'One at a time':'Show all'}
+$('all').onclick=()=>setAll(!all);
+document.addEventListener('keydown',e=>{if(all||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+
+/* ═══ 4. FIND THE BROKEN LINK ═══ */
+let fault=0,used=[],done=false;
+/** Pick a random fault and clear the checks and the diagnosis. */
+function newFault(){fault=Math.floor(Math.random()*FT.length);used=[];done=false;$('dg-fb').textContent='';renderDiag()}
+/** Redraw the checks table (result or Run check button) and the five diagnosis buttons. */
+function renderDiag(){
+  $('dg-checks').replaceChildren(...CK.map((c,i)=>el('tr',{},[el('td',{},[c]),
+    el('td',{},[used.includes(i)?el('strong',{},[FT[fault].r[i]]):el('button',{'data-ck':i},['Run check'])])])));
+  $('dg-n').textContent='Checks used: '+used.length;
+  $('dg-opts').replaceChildren(...FT.map((f,i)=>{const a={'data-ft':i};if(done)a.disabled='';return el('button',a,[f.n])}));
+}
+/** Return the Run check button for check i, if that check has not been run. */
+const ckBtn=i=>$('dg-checks').querySelector(`[data-ck="${i}"]`);
+$('dg-checks').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const i=+b.dataset.ck;used.push(i);renderDiag();
+  // the pressed button became its result: focus the next check still to run, else the first diagnosis button
+  focusFirst(...CK.map((_,k)=>ckBtn((i+1+k)%CK.length)),$('dg-opts').firstElementChild)});
+$('dg-opts').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;const i=+b.dataset.ft,f=$('dg-fb');
+  const fits=FT.filter(x=>used.every(k=>x.r[k]===FT[fault].r[k])).length;
+  if(i===fault){done=true;f.replaceChildren(el('strong',{class:'ok'},['Right.']),` ${used.length} check${used.length===1?'':'s'}. `+(fits>1?'You were lucky: more than one fault still fit your results.':'Your results ruled out every other fault.'));}
+  else f.replaceChildren(el('strong',{class:'bad'},['Not this one.']),' '+(used.some(k=>FT[i].r[k]!==FT[fault].r[k])?'One of your results already rules it out. Compare them.':'Your results so far do not rule it out, so run another check.'));
+  renderDiag();
+  if(done)$('dg-opts').children[fault].classList.add('r');
+  // keep focus on the same diagnosis button; once solved they are disabled, so go to New fault
+  focusFirst($('dg-opts').children[i],$('dg-new'));
+});
+$('dg-new').onclick=newFault;
+
+/* ═══ 5. CONNECTION PLANNER ═══ */
+/** Return the chain (p), link (l), software (s) and notes (x) for a laptop port set, device and connection. */
+function plan(lap,dev,itf){
+  const c=lap==='c';
+  const P={
+   'board|micro':{p:[c?'USB-C port':'USB-A port',c?'USB-C to micro-B data cable':'USB-A to micro-B data cable','Board'],l:'USB serial through the board\'s USB-to-serial chip',s:'Chip maker\'s driver if the port does not appear; serial terminal or pyserial',x:['Use a cable you have proved carries data; label it.','The driver comes from the chip maker, not the board seller. Check the chip name printed on the board.']},
+   'board|usbc':{p:[c?'USB-C port':'USB-A port',c?'USB-C to USB-C data cable':'USB-A to USB-C data cable','Board'],l:'USB serial (CDC class), usually no driver needed',s:'Serial terminal or pyserial',x:['Many USB-C cables are charge-only. Test before you trust.','The port name can change after the board resets. Check the port list again.']},
+   'scope|usbb':{p:[c?'USB-C port':'USB-A port',c?'USB-C to USB-B cable':'USB-A to USB-B cable','Rear USB-B port'],l:'USB-TMC',s:'VISA library and a Python VISA wrapper',x:['Prove the link by sending *IDN? and reading back the make and model.','The instrument may need USB-TMC turned on in its setup menu.']},
+   'scope|lan':{p:lap==='ace'?['Ethernet port','Ethernet cable','Lab switch or the instrument']:['USB-C port','USB-C to Ethernet adapter','Ethernet cable','Lab switch or the instrument'],l:'LAN (LXI or socket)',s:'VISA library with a TCPIP address',x:['Campus Wi-Fi often isolates devices from each other. Put the laptop on the lab network or a direct cable.','A direct cable needs fixed IP addresses on the same subnet. Record the instrument\'s address in your report.']},
+   'psu|usbb':{p:[c?'USB-C port':'USB-A port',c?'USB-C to USB-B cable':'USB-A to USB-B cable','Rear USB-B port'],l:'USB-TMC',s:'VISA library and a Python VISA wrapper',x:['Send *IDN? first. Only then send a command that changes the output.','Start with the output off when you test remote control.']},
+   'psu|rs232':{p:[c?'USB-C port':'USB-A port',c?'USB-C to RS-232 adapter':'USB-A to RS-232 adapter','DB9 cable (straight or null-modem, per the manual)','Rear DB9 port'],l:'Serial through the adapter\'s USB-to-serial chip',s:'Adapter driver, then VISA or pyserial',x:['Baud rate, parity and stop bits must match the supply\'s settings.','Check in the manual whether the cable must be straight-through or null-modem.']},
+   'robot|wifi':{p:['Laptop Wi-Fi','Lab Wi-Fi network','Robot'],l:'Wi-Fi, with SSH and the robot\'s message system',s:'SSH client; the robot software version that matches the robot',x:['Many campus networks block the multicast that robot software uses to find other machines. Use the lab network.','Laptop and robot must be on the same subnet and the same robot-software domain setting.']},
+   'robot|usbc':{p:[c?'USB-C port':'USB-A port',c?'USB-C to USB-C data cable':'USB-A to USB-C data cable','Robot computer'],l:'USB, for first-time setup before the robot is on the network',s:'As the robot\'s manual describes',x:['Use this only to get the robot onto the lab network, then switch to Wi-Fi.','Follow the robot maker\'s setup steps; they differ between models.']}
+  };
+  return P[dev+'|'+itf];
+}
+$('pl-dev').replaceChildren(...Object.entries(DEV).map(([k,d])=>el('option',{value:k},[d.n])));
+/** Fill the device-connection list for the chosen device. */
+function fillIf(){const d=DEV[$('pl-dev').value];$('pl-if').replaceChildren(...Object.entries(d.ifs).map(([k,t])=>el('option',{value:k},[t])))}
+/** Draw the chain, link, software and notes for the current choices and remember them. */
+function renderPlan(){
+  const r=plan($('pl-lap').value,$('pl-dev').value,$('pl-if').value);if(!r)return;
+  const links=[];
+  r.p.forEach((t,i)=>{if(i)links.push(el('span',{class:'ar','aria-hidden':'true'},[ARROW]));links.push(el('span',{class:'lk'+(i===r.p.length-1?' end':'')},[t]))});
+  $('pl-chain').replaceChildren(...links,el('p',{class:'small pinfo'},[el('strong',{},['Link:']),' '+r.l,el('br'),el('strong',{},['Software:']),' '+r.s]));
+  $('pl-notes').replaceChildren(...r.x.map(t=>el('li',{},[t])));
+  $('pl-addn').textContent='';
+  store.pl={lap:$('pl-lap').value,dev:$('pl-dev').value,itf:$('pl-if').value};save();
+}
+if(store.pl){$('pl-lap').value=store.pl.lap||'c';$('pl-dev').value=store.pl.dev||'board'}
+fillIf();if(store.pl&&store.pl.itf&&DEV[$('pl-dev').value].ifs[store.pl.itf])$('pl-if').value=store.pl.itf;
+$('pl-lap').onchange=renderPlan;$('pl-dev').onchange=()=>{fillIf();renderPlan()};$('pl-if').onchange=renderPlan;
+
+/* ═══ 6. CABLE LIST AND SETUP REPORT ═══ */
+let cl=Array.isArray(store.cl)?store.cl:[];
+let tl=Array.isArray(store.tl)&&store.tl.length===TL.length?store.tl:TL.map(()=>({v:'',s:false}));
+/** Build one cable-list row; device and chain may be text the student typed, so text nodes only. */
+function clRow(r,i){
+  const box={type:'checkbox','data-t':i};if(r.t)box.checked='';box['aria-label']='Tested: '+r.d;
+  return el('tr',{},[el('td',{},[r.d]),el('td',{},[r.c]),el('td',{},[el('input',box)]),
+    el('td',{},[el('button',{'data-x':i,'aria-label':'Remove '+r.d},['Remove'])])]);
+}
+/** Redraw the cable list, save it and update the report text. */
+function renderCl(){
+  $('cl-body').replaceChildren(...(cl.length?cl.map(clRow):[el('tr',{},[el('td',{colspan:'4',class:'small'},['No cables yet. Add them from the connection planner or below.'])])]));
+  store.cl=cl;save();renderReport();
+}
+/** Return the cable-list control of this kind (t = Tested box, x = Remove) in row i. */
+const clCtl=(kind,i)=>$('cl-body').querySelector(`[data-${kind}="${i}"]`);
+$('cl-body').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){const i=+x.dataset.x;cl.splice(i,1);renderCl();
+  // the row is gone: focus the Remove button that moved into its place, else the one above, else the Add field
+  focusFirst(clCtl('x',i),clCtl('x',i-1),$('cl-new'))}});
+$('cl-body').addEventListener('change',e=>{const t=e.target.closest('[data-t]');if(t){const i=+t.dataset.t;cl[i].t=t.checked;renderCl();focusFirst(clCtl('t',i))}});
+$('pl-add').onclick=()=>{const r=plan($('pl-lap').value,$('pl-dev').value,$('pl-if').value),d=DEV[$('pl-dev').value];cl.push({d:d.n+', '+d.ifs[$('pl-if').value],c:r.p.join(' '+ARROW+' '),t:false});renderCl();$('pl-addn').textContent='Added to your cable list in the Studio.'};
+$('cl-addb').onclick=()=>{const v=$('cl-new').value.trim();if(!v)return;cl.push({d:v,c:'',t:false});$('cl-new').value='';renderCl()};
+$('cl-new').addEventListener('keydown',e=>{if(e.key==='Enter')$('cl-addb').click()});
+$('tl-body').replaceChildren(...TL.map((t,i)=>el('tr',{},[el('td',{},[t]),
+  el('td',{},[el('input',{type:'text',id:'tv'+i,'aria-label':t+' version'})]),
+  el('td',{},[el('input',{type:'checkbox',id:'ts'+i,'aria-label':t+' screenshot taken'})])])));
+TL.forEach((t,i)=>{$('tv'+i).value=tl[i].v;$('ts'+i).checked=tl[i].s;$('tv'+i).addEventListener('input',()=>{tl[i].v=$('tv'+i).value;store.tl=tl;save();renderReport()});$('ts'+i).addEventListener('change',()=>{tl[i].s=$('ts'+i).checked;store.tl=tl;save();renderReport()})});
+/** Assemble the setup report text from the tool table and the cable list. */
+function renderReport(){
+  const tools=TL.map((t,i)=>`- ${t}: ${tl[i].v.trim()||'not installed'}${tl[i].s?' (screenshot)':''}`).join('\n');
+  const cables=cl.length?cl.map(r=>`- ${r.d}: ${r.c||'chain not yet written'} [${r.t?'tested':'not tested'}]`).join('\n'):'- none yet';
+  $('rp-out').textContent=`Workstation setup report, Week 2\n\nTools\n${tools}\n\nCables, adapters and links\n${cables}`;
+}
+$('rp-cp').onclick=()=>copy($('rp-out').textContent,'rp-cpn');
+
+/* ═══ 7. QUIZ ═══ */
+/** Build one question card: number, question, option buttons and an empty explanation line. */
+function quizCard(x,i){
+  return el('div',{class:'q'},[
+    el('p',{},[el('strong',{},['Question '+(i+1)+'.']),' '+x.q]),
+    el('div',{class:'opts'},x.o.map((t,j)=>el('button',{'data-q':i,'data-j':j},[t]))),
+    el('p',{class:'fb',id:'qf'+i})
+  ]);
+}
+$('quiz').replaceChildren(...Q.map(quizCard));
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const i=+b.dataset.q,j=+b.dataset.j,x=Q[i];
+  b.parentElement.querySelectorAll('button').forEach(c=>c.classList.remove('r','x'));
+  b.classList.add(j===x.a?'r':'x');
+  $('qf'+i).replaceChildren(j===x.a?el('strong',{class:'ok'},['Right.']):el('strong',{class:'bad'},['Not the best choice.']),' '+x.e)});
+
+/* ═══ 8. START ═══ */
+newFault();
+renderPlan();
+renderCl();
+show(cur);
+}
+</script>
+</body>
+</html>
