@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C9_Circuit_Elements_in_Parallel",
  "week": 3,
- "version": "v2.0.0",
+ "version": "v2.0.1",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -65,6 +65,7 @@
   ]
  ],
  "changelog": [
+  "v2.0.1 — links only (22 Dec 2026, with the new lecture C10 Wye–Delta Transformations v2.0.0; Doug: \"wye delta is good for demo release\"): the summary's \"Next in Week 3: wye–delta transformation.\" now links to C10 v2.0.0, and its Previous link points at C8 v2.0.2. No teaching content changed.",
   "v2.0.0 — first build, to match the page \"Circuit Elements in Parallel: slide mockups\" (106,444 bytes, SHA-256 699e2800…044710, version 1797949260-ba05; approved by Doug for demo release, 22 Dec 2026): an opening (Kirchhoff 1845, Kelvin's mho 1883, Heaviside's admittance 1887), five staged slides (parallel by KVL, the same voltage with the loops drawn, currents sum by KCL at node a; resistors in parallel: conductances add, G_eq = 1.25 ℧ and R_eq = 0.8 Ω for 2, 3, 4 and 6 Ω across 12 V, two in parallel R1R2/(R1 + R2); inductors and capacitors in parallel: 1/L_eq = Σ1/L_k with 6 and 3 mH, C_eq = ΣC_k with 2 and 4 µF; admittances and impedances in parallel: Y_eq = ΣY_k tip to tail on the complex plane, 0.6 + j0.8 = 1∠53.13° ℧, 1/Z_eq = Σ1/Z_k and Z1Z2/(Z1 + Z2); sources in parallel: current sources add with signs, ideal voltage sources must match, real ones circulate a current), a worked parallel RLC circuit at 1000 rad/s (Y = 0.25∠36.87° ℧, I = 2.5∠36.87° A, I_R, I_L, I_C tip to tail, KCL, the current leads by 36.87°), the summary (What we determined) with a checked four-question exit ticket, the parallel-branches lab (source 0–24 V, four resistors 1–12 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (42), voice en-GB-LibbyNeural. Shell v05 and core v2, built as C8 Circuit Elements in Series v2.0.0."
  ],
  "model": [

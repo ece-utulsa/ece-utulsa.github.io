@@ -1,0 +1,615 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<main>
+<header>
+<div><h1>Wye–Delta Transformations</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 3 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+<div class="side model" id="model">
+<h3>Model and assumptions</h3><p>Ideal, linear, lumped elements and an ideal source. Passive sign convention throughout (C4). The networks are three-terminal: they meet the rest of the circuit only at a, b and c. Slide 4 is sinusoidal steady state at one ω.</p><p>The figures are schematic, not to scale: every resistor and impedance is drawn the same size whatever its value, and the wye's centre node is labelled n. No charge dots run on this page (it carries no currents); Freeze dots stops the fade-in of each stage's parts and the slide-in of the side rows. Lab: each Δ side is set from 1 to 100 Ω in 1 Ω steps; the Y arms and the resistance between each pair of terminals (the third open) are computed before rounding and shown with two decimals below 10 Ω and one decimal from 10 Ω up, so a value such as 8.333… Ω shows as 8.33 Ω and 0.8333… Ω as 0.83 Ω. The pair check rounds both sides the same way, so the two always agree to the digit shown.</p></div>
+<nav aria-label="Slides">
+<a href="#opening" class="t0">Opening</a>
+<a href="#slide-1" class="t2">1 Y, T, Δ, Π</a>
+<a href="#slide-2" class="t3">2 Δ to Y</a>
+<a href="#slide-3" class="t4">3 Y to Δ</a>
+<a href="#slide-4" class="t4">4 Impedances</a>
+<a href="#worked" class="t5">5 Worked example</a>
+<a href="#summary" class="t2">6 Summary</a>
+<a href="#lab" class="t6">Lab</a>
+<a href="#experiments" class="t0">Experiments</a></nav>
+<div class="side pre"><b>Before you start: predict.</b> A Δ of three 30 Ω resistors is replaced by a Y. Is each Y arm larger or smaller than 30 Ω? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>Smaller: 10 Ω.</b> From a to b the Δ is 30 Ω in parallel with 60 Ω, which is 20 Ω, and the Y must match it with two arms in series. Slide 2 shows why.</span></div>
+<section id="opening">
+<p class="kicker">Opening</p>
+<h2>Where the wye–delta transformation comes from</h2>
+<div class="grid" data-p="op">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 300" role="img" aria-label="Timeline from Kirchhoff to Kennelly and Rosen" id="opsvg">
+<line x1="40" y1="240" x2="640" y2="240" class="wire"/>
+<g class="st" data-s="1">
+<circle cx="80" cy="240" r="10" class="f-blue"/>
+<text x="80" y="272" text-anchor="middle" class="tl">1845</text>
+<text x="80" y="294" text-anchor="middle" class="ts">Kirchhoff</text></g>
+<g class="st" data-s="2">
+<circle cx="260" cy="240" r="10" class="f-out"/>
+<text x="260" y="272" text-anchor="middle" class="tl">1899</text>
+<text x="260" y="294" text-anchor="middle" class="ts">Kennelly</text></g>
+<g class="st" data-s="3">
+<circle cx="440" cy="240" r="10" class="f-in"/>
+<text x="440" y="272" text-anchor="middle" class="tl">1924</text>
+<text x="440" y="294" text-anchor="middle" class="ts">Rosen</text></g>
+<g class="st" data-s="4">
+<circle cx="600" cy="240" r="10" class="f-pur"/>
+<text x="600" y="272" text-anchor="middle" class="tl">this lecture</text>
+<text x="600" y="294" text-anchor="middle" class="ts">wye–delta</text></g>
+<g class="st" data-s="1">
+<g transform="translate(30,20)">
+<rect width="190" height="178" rx="10" class="sc c-blue"/>
+<text x="95" y="26" text-anchor="middle" class="tl">the two laws</text>
+<text x="95" y="84" text-anchor="middle" class="tl f-pur" font-size="22">Σ i = 0</text>
+<text x="95" y="124" text-anchor="middle" class="tl f-blue" font-size="22">Σ v = 0</text>
+<text x="95" y="170" text-anchor="middle" class="ts">KCL at a node, KVL round a loop</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(245,20)">
+<rect width="190" height="178" rx="10" class="sc c-out"/>
+<text x="95" y="26" text-anchor="middle" class="tl">triangle and star</text><polygon points="40,120 150,120 95,50" class="s-out" stroke-width="3" fill="none"/>
+<line x1="95" y1="97" x2="40" y2="120" class="s-blue" stroke-width="3"/>
+<line x1="95" y1="97" x2="150" y2="120" class="s-blue" stroke-width="3"/>
+<line x1="95" y1="97" x2="95" y2="50" class="s-blue" stroke-width="3"/>
+<text x="95" y="170" text-anchor="middle" class="ts">Δ and Y are equivalent</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(460,20)">
+<rect width="190" height="178" rx="10" class="sc c-in"/>
+<text x="95" y="26" text-anchor="middle" class="tl">star and mesh</text><polygon points="45,50 145,50 145,140 45,140" class="s-in" stroke-width="3" fill="none"/>
+<line x1="45" y1="50" x2="145" y2="140" class="s-in" stroke-width="3"/>
+<line x1="145" y1="50" x2="45" y2="140" class="s-in" stroke-width="3"/>
+<text x="95" y="170" text-anchor="middle" class="ts">any star becomes a mesh</text></g></g></svg></div>
+<div class="key"></div>
+<div class="ctl"></div>
+<div class="chips" id="op-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Triangles and stars</h3>
+<div class="row k-blue st" data-s="1"><b>1845, Kirchhoff</b><small>states the current and voltage laws. Every result in this lecture comes from them, through series and parallel resistance</small></div>
+<div class="row k-out st" data-s="2"><b>1899, Kennelly</b><small>shows that a triangle (Δ) of resistors and a three-pointed star (Y) can be equivalent: the wye–delta transformation</small></div>
+<div class="row k-in st" data-s="3"><b>1924, Rosen</b><small>extends it: a star of any number of arms can be replaced by a mesh joining every pair of its ends</small></div>
+<div class="row k-pur st" data-s="4"><b>This lecture</b><small>the Y and Δ networks, the two transformations, the impedance form, and a worked conversion</small></div></div></div></section>
+<section id="slide-1">
+<p class="kicker">Slide 1</p>
+<h2>Wye and tee, delta and pi</h2>
+<div class="grid" data-p="s1">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Wye and tee networks, delta and pi networks" id="wd1">
+<line x1="340" y1="20" x2="340" y2="300" class="sep"/>
+<g class="st" data-s="1" data-to="1">
+<text x="170" y="30" class="tl" text-anchor="middle">wye (Y)</text>
+<polyline points="170.0,170.0 141.9,147.5 138.7,145.0 140.6,136.2 124.4,143.7 128.1,126.3 111.9,133.7 115.6,116.3 99.4,123.8 101.3,115.0 98.1,112.5 70.0,90.0" class="wire" fill="none"/>
+<polyline points="170.0,170.0 198.1,147.5 201.3,145.0 209.4,148.7 205.6,131.2 221.9,138.7 218.1,121.3 234.4,128.8 230.6,111.3 238.7,115.0 241.9,112.5 270.0,90.0" class="wire" fill="none"/>
+<polyline points="170.0,170.0 170.0,192.0 170.0,196.0 162.0,200.0 178.0,208.0 162.0,216.0 178.0,224.0 162.0,232.0 178.0,240.0 170.0,244.0 170.0,248.0 170.0,270.0" class="wire" fill="none"/>
+<circle cx="170" cy="170" r="5" class="fink"/>
+<text x="184" y="176" class="tl">n</text>
+<circle cx="70" cy="90" r="5" class="fink"/>
+<circle cx="270" cy="90" r="5" class="fink"/>
+<circle cx="170" cy="270" r="5" class="fink"/>
+<text x="56" y="84" class="tl f-out" text-anchor="end">a</text>
+<text x="284" y="84" class="tl f-out">b</text>
+<text x="184" y="290" class="tl f-out">c</text>
+<text x="100" y="148" class="tl" text-anchor="end">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<text x="240" y="148" class="tl">R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<text x="184" y="226" class="tl">R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="2">
+<text x="170" y="30" class="tl" text-anchor="middle">tee (T): the same Y</text>
+<polyline points="60.0,110.0 87.0,110.0 91.0,110.0 95.0,118.0 103.0,102.0 111.0,118.0 119.0,102.0 127.0,118.0 135.0,102.0 139.0,110.0 143.0,110.0 170.0,110.0" class="wire" fill="none"/>
+<polyline points="170.0,110.0 197.0,110.0 201.0,110.0 205.0,118.0 213.0,102.0 221.0,118.0 229.0,102.0 237.0,118.0 245.0,102.0 249.0,110.0 253.0,110.0 280.0,110.0" class="wire" fill="none"/>
+<polyline points="170.0,110.0 170.0,162.0 170.0,166.0 162.0,170.0 178.0,178.0 162.0,186.0 178.0,194.0 162.0,202.0 178.0,210.0 170.0,214.0 170.0,218.0 170.0,270.0" class="wire" fill="none"/>
+<line x1="60" y1="270" x2="280" y2="270" class="wire"/>
+<circle cx="60" cy="110" r="5" class="fink"/>
+<circle cx="280" cy="110" r="5" class="fink"/>
+<circle cx="60" cy="270" r="5" class="fink"/>
+<circle cx="280" cy="270" r="5" class="fink"/>
+<circle cx="170" cy="110" r="5" class="fink"/>
+<circle cx="170" cy="270" r="5" class="fink"/>
+<text x="60" y="94" class="tl f-out" text-anchor="middle">a (1)</text>
+<text x="280" y="94" class="tl f-out" text-anchor="middle">b (3)</text>
+<text x="48" y="290" class="tl f-out" text-anchor="end">2</text>
+<text x="292" y="290" class="tl f-out">4</text>
+<text x="170" y="310" class="ts f-out" text-anchor="middle">c: terminals 2 and 4</text>
+<text x="115" y="136" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<text x="225" y="136" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<text x="184" y="196" class="tl">R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="510" y="30" class="tl" text-anchor="middle">delta (Δ)</text>
+<polyline points="410.0,90.0 482.0,90.0 486.0,90.0 490.0,98.0 498.0,82.0 506.0,98.0 514.0,82.0 522.0,98.0 530.0,82.0 534.0,90.0 538.0,90.0 610.0,90.0" class="wire" fill="none"/>
+<polyline points="410.0,90.0 446.4,155.5 448.3,159.0 443.3,166.4 461.2,165.6 451.1,180.4 468.9,179.6 458.8,194.4 476.7,193.6 471.7,201.0 473.6,204.5 510.0,270.0" class="wire" fill="none"/>
+<polyline points="610.0,90.0 573.6,155.5 571.7,159.0 562.7,158.6 572.8,173.4 554.9,172.6 565.1,187.4 547.2,186.6 557.3,201.4 548.3,201.0 546.4,204.5 510.0,270.0" class="wire" fill="none"/>
+<circle cx="410" cy="90" r="5" class="fink"/>
+<circle cx="610" cy="90" r="5" class="fink"/>
+<circle cx="510" cy="270" r="5" class="fink"/>
+<text x="396" y="84" class="tl f-out" text-anchor="end">a</text>
+<text x="624" y="84" class="tl f-out">b</text>
+<text x="524" y="290" class="tl f-out">c</text>
+<text x="510" y="74" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan></text>
+<text x="452" y="196" class="tl" text-anchor="end">R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan></text>
+<text x="568" y="196" class="tl">R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="4">
+<text x="510" y="30" class="tl" text-anchor="middle">pi (Π): the same Δ</text>
+<line x1="370" y1="110" x2="430" y2="110" class="wire"/>
+<line x1="590" y1="110" x2="650" y2="110" class="wire"/>
+<polyline points="430.0,110.0 482.0,110.0 486.0,110.0 490.0,118.0 498.0,102.0 506.0,118.0 514.0,102.0 522.0,118.0 530.0,102.0 534.0,110.0 538.0,110.0 590.0,110.0" class="wire" fill="none"/>
+<polyline points="430.0,110.0 430.0,162.0 430.0,166.0 422.0,170.0 438.0,178.0 422.0,186.0 438.0,194.0 422.0,202.0 438.0,210.0 430.0,214.0 430.0,218.0 430.0,270.0" class="wire" fill="none"/>
+<polyline points="590.0,110.0 590.0,162.0 590.0,166.0 582.0,170.0 598.0,178.0 582.0,186.0 598.0,194.0 582.0,202.0 598.0,210.0 590.0,214.0 590.0,218.0 590.0,270.0" class="wire" fill="none"/>
+<line x1="370" y1="270" x2="650" y2="270" class="wire"/>
+<circle cx="370" cy="110" r="5" class="fink"/>
+<circle cx="650" cy="110" r="5" class="fink"/>
+<circle cx="370" cy="270" r="5" class="fink"/>
+<circle cx="650" cy="270" r="5" class="fink"/>
+<circle cx="430" cy="110" r="5" class="fink"/>
+<circle cx="590" cy="110" r="5" class="fink"/>
+<circle cx="430" cy="270" r="5" class="fink"/>
+<circle cx="590" cy="270" r="5" class="fink"/>
+<text x="380" y="94" class="tl f-out" text-anchor="middle">a (1)</text>
+<text x="640" y="94" class="tl f-out" text-anchor="middle">b (3)</text>
+<text x="360" y="290" class="tl f-out" text-anchor="end">2</text>
+<text x="662" y="290" class="tl f-out">4</text>
+<text x="510" y="310" class="ts f-out" text-anchor="middle">c: terminals 2 and 4</text>
+<text x="510" y="136" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan></text>
+<text x="444" y="196" class="tl">R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan></text>
+<text x="576" y="196" class="tl" text-anchor="end">R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="340" y="334" class="ts" text-anchor="middle">three terminals: a, b and c (c is terminals 2 and 4, one node)</text></g>
+<g class="st" data-s="6">
+<text x="340" y="334" class="tl" text-anchor="middle">same network, drawn two ways: Y = T, Δ = Π</text></g></svg></div>
+<div class="key">
+<span class="k k-out">terminals</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Wye and tee, delta and pi</h3>
+<div class="row k-gray st" data-s="1"><b>Wye (Y)</b><small>three resistors from one centre node to terminals a, b and c</small></div>
+<div class="row k-gray st" data-s="2"><b>Tee (T)</b><small>the same three resistors drawn as a T. Terminals 2 and 4 are one node, c</small></div>
+<div class="row k-gray st" data-s="3"><b>Delta (Δ)</b><small>three resistors around a triangle, one between each pair of terminals</small></div>
+<div class="row k-gray st" data-s="4"><b>Pi (Π)</b><small>the same triangle drawn as a Π. Again 2 and 4 are one node</small></div>
+<div class="row k-out st" data-s="5"><b>Three terminals</b><small>each network meets the rest of the circuit at a, b and c only</small></div>
+<div class="row k-out st" data-s="6"><b>Same networks</b><small>Y = T and Δ = Π: only the drawing differs</small></div></div></div></section>
+<section id="slide-2">
+<p class="kicker">Slide 2</p>
+<h2>Transforming a delta into a wye</h2>
+<div class="grid" data-p="s2">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Transforming a delta into a wye" id="wd2">
+<g class="st" data-s="2" data-to="2">
+<polyline points="70,70 290,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="70,70 180,230 290,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="400,70 510,140 620,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/></g>
+<g class="st" data-s="3" data-to="3">
+<polyline points="290,70 180,230" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="290,70 70,70 180,230" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="620,70 510,140 510,230" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/></g>
+<g class="st" data-s="4" data-to="4">
+<polyline points="180,230 70,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="180,230 290,70 70,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="510,230 510,140 400,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/></g>
+<polyline points="70.0,70.0 152.0,70.0 156.0,70.0 160.0,78.0 168.0,62.0 176.0,78.0 184.0,62.0 192.0,78.0 200.0,62.0 204.0,70.0 208.0,70.0 290.0,70.0" class="wire" fill="none"/>
+<polyline points="70.0,70.0 109.1,126.9 111.4,130.2 107.1,138.1 124.8,135.6 116.1,151.2 133.9,148.8 125.2,164.4 142.9,161.9 138.6,169.8 140.9,173.1 180.0,230.0" class="wire" fill="none"/>
+<polyline points="290.0,70.0 250.9,126.9 248.6,130.2 239.7,129.0 248.4,144.6 230.7,142.2 239.3,157.8 221.6,155.4 230.3,171.0 221.4,169.8 219.1,173.1 180.0,230.0" class="wire" fill="none"/>
+<circle cx="70" cy="70" r="5" class="fink"/>
+<circle cx="290" cy="70" r="5" class="fink"/>
+<circle cx="180" cy="230" r="5" class="fink"/>
+<text x="56" y="64" class="tl f-out" text-anchor="end">a</text>
+<text x="304" y="64" class="tl f-out">b</text>
+<text x="194" y="250" class="tl f-out">c</text>
+<text x="180" y="54" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan></text>
+<text x="110" y="166" class="tl" text-anchor="end">R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan></text>
+<text x="250" y="166" class="tl">R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan></text>
+<polyline points="510.0,140.0 476.1,118.4 473.1,116.5 474.4,107.8 459.7,117.5 462.3,100.2 447.7,109.8 450.3,92.5 435.6,102.2 436.9,93.5 433.9,91.6 400.0,70.0" class="wire" fill="none"/>
+<polyline points="510.0,140.0 543.9,118.4 546.9,116.5 554.2,121.3 551.7,104.0 566.3,113.7 563.7,96.3 578.3,106.0 575.8,88.7 583.1,93.5 586.1,91.6 620.0,70.0" class="wire" fill="none"/>
+<polyline points="510.0,140.0 510.0,165.0 510.0,167.9 502.0,170.7 518.0,176.4 502.0,182.1 518.0,187.9 502.0,193.6 518.0,199.3 510.0,202.1 510.0,205.0 510.0,230.0" class="wire" fill="none"/>
+<circle cx="510" cy="140" r="5" class="fink"/>
+<text x="524" y="156" class="tl">n</text>
+<circle cx="400" cy="70" r="5" class="fink"/>
+<circle cx="620" cy="70" r="5" class="fink"/>
+<circle cx="510" cy="230" r="5" class="fink"/>
+<text x="386" y="64" class="tl f-out" text-anchor="end">a</text>
+<text x="634" y="64" class="tl f-out">b</text>
+<text x="524" y="250" class="tl f-out">c</text>
+<text x="444" y="124" class="tl" text-anchor="end">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<text x="578" y="124" class="tl">R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<text x="524" y="194" class="tl">R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text>
+<text x="180" y="30" class="tl" text-anchor="middle">Δ, given</text>
+<text x="510" y="30" class="tl" text-anchor="middle">Y, wanted</text>
+<line x1="318.0" y1="150.0" x2="372.0" y2="150.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
+<g class="st" data-s="1" data-to="1">
+<text x="340" y="280" class="tl" text-anchor="middle">equivalent: the same resistance between every pair of terminals,</text>
+<text x="340" y="306" class="tl" text-anchor="middle">with the third terminal open</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="340" y="280" class="tl f-blue" text-anchor="middle">a to b, c open: Δ gives R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> in parallel with R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan></text>
+<text x="340" y="310" class="tl f-blue" text-anchor="middle">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> (R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan>) / (R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan>)</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="340" y="280" class="tl f-blue" text-anchor="middle">b to c, a open</text>
+<text x="340" y="310" class="tl f-blue" text-anchor="middle">R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> (R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan>) / (R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan>)</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="340" y="280" class="tl f-blue" text-anchor="middle">c to a, b open</text>
+<text x="340" y="310" class="tl f-blue" text-anchor="middle">R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> (R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan>) / (R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan>)</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="340" y="280" class="tl" text-anchor="middle">add the a–b and c–a equations and subtract b–c:</text>
+<text x="340" y="310" class="tl f-out" text-anchor="middle">2R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 2 R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> / (R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan>)</text></g>
+<g class="st" data-s="6" data-to="6">
+<text x="340" y="266" class="tl f-out" text-anchor="middle">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> / (R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan>)</text>
+<text x="340" y="292" class="tl f-out" text-anchor="middle">R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> / (R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan>)</text>
+<text x="340" y="318" class="tl f-out" text-anchor="middle">R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> / (R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan>)</text></g>
+<g class="st" data-s="7">
+<text x="340" y="280" class="tl f-out" text-anchor="middle">each Y arm: the two Δ sides that touch its terminal, multiplied,</text>
+<text x="340" y="306" class="tl f-out" text-anchor="middle">over the sum of all three. Balanced: R<tspan dy="5" font-size="12">Y</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">Δ</tspan><tspan dy="-5">​</tspan> / 3</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">the pair being matched</span>
+<span class="k k-out">result, terminals</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Δ to Y</h3>
+<div class="row k-gray st" data-s="1"><b>What equivalent means</b><small>the same resistance between every pair of terminals, the third left open</small></div>
+<div class="row k-blue st" data-s="2"><b>a to b, c open</b><small><math display="block"><mrow><msub><mi>R</mi><mi>a</mi></msub><mo>+</mo><msub><mi>R</mi><mi>b</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mrow><mo>(</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ca</mtext></msub><mo>)</mo></mrow></mrow></mrow><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow></mfrac></mrow></math></small></div>
+<div class="row k-blue st" data-s="3"><b>b to c, a open</b><small><math display="block"><mrow><msub><mi>R</mi><mi>b</mi></msub><mo>+</mo><msub><mi>R</mi><mi>c</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mtext>bc</mtext></msub><mrow><mo>(</mo><msub><mi>R</mi><mtext>ca</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ab</mtext></msub><mo>)</mo></mrow></mrow></mrow><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow></mfrac></mrow></math></small></div>
+<div class="row k-blue st" data-s="4"><b>c to a, b open</b><small><math display="block"><mrow><msub><mi>R</mi><mi>c</mi></msub><mo>+</mo><msub><mi>R</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mtext>ca</mtext></msub><mrow><mo>(</mo><msub><mi>R</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>)</mo></mrow></mrow></mrow><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow></mfrac></mrow></math></small></div>
+<div class="row k-gray st" data-s="5"><b>Solve</b><small>add the first and third, subtract the second: the R<sub>b</sub> and R<sub>c</sub> terms cancel</small></div>
+<div class="row k-out st" data-s="6"><b>The Y arms</b><small><math display="block"><mrow><msub><mi>R</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow></mfrac></mrow></math><math display="block"><mrow><msub><mi>R</mi><mi>b</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><msub><mi>R</mi><mtext>bc</mtext></msub></mrow></mrow><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow></mfrac></mrow></math><math display="block"><mrow><msub><mi>R</mi><mi>c</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mtext>bc</mtext></msub><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow></mfrac></mrow></math></small></div>
+<div class="row k-out st" data-s="7"><b>The rule</b><small>product of the two adjacent Δ sides over the sum of all three. Balanced: R<sub>Y</sub> = R<sub>Δ</sub>/3</small></div></div></div></section>
+<section id="slide-3">
+<p class="kicker">Slide 3</p>
+<h2>Transforming a wye into a delta</h2>
+<div class="grid" data-p="s3">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Transforming a wye into a delta" id="wd3">
+<polyline points="70.0,70.0 152.0,70.0 156.0,70.0 160.0,78.0 168.0,62.0 176.0,78.0 184.0,62.0 192.0,78.0 200.0,62.0 204.0,70.0 208.0,70.0 290.0,70.0" class="wire" fill="none"/>
+<polyline points="70.0,70.0 109.1,126.9 111.4,130.2 107.1,138.1 124.8,135.6 116.1,151.2 133.9,148.8 125.2,164.4 142.9,161.9 138.6,169.8 140.9,173.1 180.0,230.0" class="wire" fill="none"/>
+<polyline points="290.0,70.0 250.9,126.9 248.6,130.2 239.7,129.0 248.4,144.6 230.7,142.2 239.3,157.8 221.6,155.4 230.3,171.0 221.4,169.8 219.1,173.1 180.0,230.0" class="wire" fill="none"/>
+<circle cx="70" cy="70" r="5" class="fink"/>
+<circle cx="290" cy="70" r="5" class="fink"/>
+<circle cx="180" cy="230" r="5" class="fink"/>
+<text x="56" y="64" class="tl f-out" text-anchor="end">a</text>
+<text x="304" y="64" class="tl f-out">b</text>
+<text x="194" y="250" class="tl f-out">c</text>
+<text x="180" y="54" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan></text>
+<text x="110" y="166" class="tl" text-anchor="end">R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan></text>
+<text x="250" y="166" class="tl">R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan></text>
+<polyline points="510.0,140.0 476.1,118.4 473.1,116.5 474.4,107.8 459.7,117.5 462.3,100.2 447.7,109.8 450.3,92.5 435.6,102.2 436.9,93.5 433.9,91.6 400.0,70.0" class="wire" fill="none"/>
+<polyline points="510.0,140.0 543.9,118.4 546.9,116.5 554.2,121.3 551.7,104.0 566.3,113.7 563.7,96.3 578.3,106.0 575.8,88.7 583.1,93.5 586.1,91.6 620.0,70.0" class="wire" fill="none"/>
+<polyline points="510.0,140.0 510.0,165.0 510.0,167.9 502.0,170.7 518.0,176.4 502.0,182.1 518.0,187.9 502.0,193.6 518.0,199.3 510.0,202.1 510.0,205.0 510.0,230.0" class="wire" fill="none"/>
+<circle cx="510" cy="140" r="5" class="fink"/>
+<text x="524" y="156" class="tl">n</text>
+<circle cx="400" cy="70" r="5" class="fink"/>
+<circle cx="620" cy="70" r="5" class="fink"/>
+<circle cx="510" cy="230" r="5" class="fink"/>
+<text x="386" y="64" class="tl f-out" text-anchor="end">a</text>
+<text x="634" y="64" class="tl f-out">b</text>
+<text x="524" y="250" class="tl f-out">c</text>
+<text x="444" y="124" class="tl" text-anchor="end">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<text x="578" y="124" class="tl">R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<text x="524" y="194" class="tl">R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text>
+<text x="180" y="30" class="tl" text-anchor="middle">Δ, wanted</text>
+<text x="510" y="30" class="tl" text-anchor="middle">Y, given</text>
+<line x1="372.0" y1="150.0" x2="318.0" y2="150.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
+<g class="st" data-s="1" data-to="1">
+<text x="340" y="280" class="tl" text-anchor="middle">start from the Δ-to-Y results of slide 2:</text>
+<text x="340" y="306" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> / Σ, R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> / Σ, R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> / Σ</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="340" y="280" class="tl" text-anchor="middle">multiply in pairs and add:</text>
+<text x="340" y="310" class="tl f-blue" text-anchor="middle">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> / Σ</text></g>
+<g class="st" data-s="3" data-to="3">
+<circle cx="510" cy="190" r="30" class="ring-o"/>
+<text x="340" y="280" class="tl" text-anchor="middle">divide by R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> / Σ:</text>
+<text x="340" y="310" class="tl f-out" text-anchor="middle" font-size="18">R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> = (R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>) / R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="340" y="266" class="tl f-out" text-anchor="middle">R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> = (R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>) / R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text>
+<text x="340" y="292" class="tl f-out" text-anchor="middle">R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> = (R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>) / R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<text x="340" y="318" class="tl f-out" text-anchor="middle">R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> = (R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>) / R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="340" y="280" class="tl f-out" text-anchor="middle">each Δ side: the sum of the Y products, over the Y arm</text>
+<text x="340" y="306" class="tl f-out" text-anchor="middle">opposite it (the arm that does not touch that side)</text></g>
+<g class="st" data-s="6">
+<text x="340" y="280" class="tl f-out" text-anchor="middle" font-size="20">balanced: R<tspan dy="5" font-size="12">Δ</tspan><tspan dy="-5">​</tspan> = 3 R<tspan dy="5" font-size="12">Y</tspan><tspan dy="-5">​</tspan></text>
+<text x="340" y="310" class="tl" text-anchor="middle">three 10 Ω arms become three 30 Ω sides</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">step</span>
+<span class="k k-out">result</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Y to Δ</h3>
+<div class="row k-gray st" data-s="1"><b>Start from slide 2</b><small>Σ = R<sub>ab</sub> + R<sub>bc</sub> + R<sub>ca</sub>; each Y arm is a product of two Δ sides over Σ</small></div>
+<div class="row k-blue st" data-s="2"><b>Products in pairs</b><small><math display="block"><mrow><mrow><msub><mi>R</mi><mi>a</mi></msub><msub><mi>R</mi><mi>b</mi></msub><mo>+</mo><msub><mi>R</mi><mi>b</mi></msub><msub><mi>R</mi><mi>c</mi></msub><mo>+</mo><msub><mi>R</mi><mi>c</mi></msub><msub><mi>R</mi><mi>a</mi></msub></mrow><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><msub><mi>R</mi><mtext>bc</mtext></msub><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow><mrow><mi>Σ</mi></mrow></mfrac></mrow></math></small></div>
+<div class="row k-out st" data-s="3"><b>Divide by R<sub>c</sub></b><small><math display="block"><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mi>a</mi></msub><msub><mi>R</mi><mi>b</mi></msub><mo>+</mo><msub><mi>R</mi><mi>b</mi></msub><msub><mi>R</mi><mi>c</mi></msub><mo>+</mo><msub><mi>R</mi><mi>c</mi></msub><msub><mi>R</mi><mi>a</mi></msub></mrow></mrow><mrow><msub><mi>R</mi><mi>c</mi></msub></mrow></mfrac></mrow></math></small></div>
+<div class="row k-out st" data-s="4"><b>The Δ sides</b><small><math display="block"><mrow><msub><mi>R</mi><mtext>bc</mtext></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mi>a</mi></msub><msub><mi>R</mi><mi>b</mi></msub><mo>+</mo><msub><mi>R</mi><mi>b</mi></msub><msub><mi>R</mi><mi>c</mi></msub><mo>+</mo><msub><mi>R</mi><mi>c</mi></msub><msub><mi>R</mi><mi>a</mi></msub></mrow></mrow><mrow><msub><mi>R</mi><mi>a</mi></msub></mrow></mfrac></mrow></math><math display="block"><mrow><msub><mi>R</mi><mtext>ca</mtext></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mi>a</mi></msub><msub><mi>R</mi><mi>b</mi></msub><mo>+</mo><msub><mi>R</mi><mi>b</mi></msub><msub><mi>R</mi><mi>c</mi></msub><mo>+</mo><msub><mi>R</mi><mi>c</mi></msub><msub><mi>R</mi><mi>a</mi></msub></mrow></mrow><mrow><msub><mi>R</mi><mi>b</mi></msub></mrow></mfrac></mrow></math></small></div>
+<div class="row k-out st" data-s="5"><b>The rule</b><small>sum of the Y products, over the Y arm opposite the side</small></div>
+<div class="row k-out st" data-s="6"><b>Balanced</b><small><math display="block"><mrow><msub><mi>R</mi><mtext>Δ</mtext></msub><mo>=</mo><mn>3</mn><msub><mi>R</mi><mtext>Y</mtext></msub></mrow></math>10 Ω arms give 30 Ω sides</small></div></div></div></section>
+<section id="slide-4">
+<p class="kicker">Slide 4</p>
+<h2>Wye–delta for impedances</h2>
+<div class="grid" data-p="s4">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Wye-delta for impedances" id="wd4">
+<line x1="70.0" y1="70.0" x2="158.0" y2="70.0" class="wire"/>
+<line x1="202.0" y1="70.0" x2="290.0" y2="70.0" class="wire"/>
+<rect x="158.0" y="60.0" width="44" height="20" rx="3" class="bgf wire" transform="rotate(0.0 180.0 70.0)"/>
+<line x1="70.0" y1="70.0" x2="112.5" y2="131.9" class="wire"/>
+<line x1="137.5" y1="168.1" x2="180.0" y2="230.0" class="wire"/>
+<rect x="103.0" y="140.0" width="44" height="20" rx="3" class="bgf wire" transform="rotate(55.5 125.0 150.0)"/>
+<line x1="290.0" y1="70.0" x2="247.5" y2="131.9" class="wire"/>
+<line x1="222.5" y1="168.1" x2="180.0" y2="230.0" class="wire"/>
+<rect x="213.0" y="140.0" width="44" height="20" rx="3" class="bgf wire" transform="rotate(124.5 235.0 150.0)"/>
+<circle cx="70" cy="70" r="5" class="fink"/>
+<circle cx="290" cy="70" r="5" class="fink"/>
+<circle cx="180" cy="230" r="5" class="fink"/>
+<text x="56" y="64" class="tl f-out" text-anchor="end">a</text>
+<text x="304" y="64" class="tl f-out">b</text>
+<text x="194" y="250" class="tl f-out">c</text>
+<line x1="510.0" y1="140.0" x2="473.6" y2="116.8" class="wire"/>
+<line x1="436.4" y1="93.2" x2="400.0" y2="70.0" class="wire"/>
+<rect x="433.0" y="95.0" width="44" height="20" rx="3" class="bgf wire" transform="rotate(-147.5 455.0 105.0)"/>
+<line x1="510.0" y1="140.0" x2="546.4" y2="116.8" class="wire"/>
+<line x1="583.6" y1="93.2" x2="620.0" y2="70.0" class="wire"/>
+<rect x="543.0" y="95.0" width="44" height="20" rx="3" class="bgf wire" transform="rotate(-32.5 565.0 105.0)"/>
+<line x1="510.0" y1="140.0" x2="510.0" y2="163.0" class="wire"/>
+<line x1="510.0" y1="207.0" x2="510.0" y2="230.0" class="wire"/>
+<rect x="488.0" y="175.0" width="44" height="20" rx="3" class="bgf wire" transform="rotate(90.0 510.0 185.0)"/>
+<circle cx="510" cy="140" r="5" class="fink"/>
+<text x="524" y="156" class="tl">n</text>
+<circle cx="400" cy="70" r="5" class="fink"/>
+<circle cx="620" cy="70" r="5" class="fink"/>
+<circle cx="510" cy="230" r="5" class="fink"/>
+<text x="386" y="64" class="tl f-out" text-anchor="end">a</text>
+<text x="634" y="64" class="tl f-out">b</text>
+<text x="524" y="250" class="tl f-out">c</text>
+<text x="180" y="30" class="tl" text-anchor="middle">Δ</text>
+<text x="510" y="30" class="tl" text-anchor="middle">Y</text>
+<line x1="318.0" y1="150.0" x2="372.0" y2="150.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
+<g class="st" data-s="1" data-to="3">
+<text x="180" y="50" class="tl" text-anchor="middle">Z<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan></text>
+<text x="92" y="166" class="tl" text-anchor="end">Z<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan></text>
+<text x="264" y="166" class="tl">Z<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan></text>
+<text x="432" y="130" class="tl" text-anchor="end">Z<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<text x="590" y="130" class="tl">Z<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<text x="524" y="194" class="tl">Z<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="340" y="280" class="tl" text-anchor="middle">phasor KCL and KVL hold, so the pair-by-pair argument</text>
+<text x="340" y="306" class="tl" text-anchor="middle">holds for impedances: replace every R by Z</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="340" y="266" class="tl" text-anchor="middle">Δ to Y:</text>
+<text x="340" y="294" class="tl f-out" text-anchor="middle">Z<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = Z<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> Z<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> / (Z<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> + Z<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> + Z<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan>), and likewise</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="340" y="266" class="tl" text-anchor="middle">Y to Δ:</text>
+<text x="340" y="294" class="tl f-out" text-anchor="middle">Z<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> = (Z<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> Z<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> + Z<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> Z<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> + Z<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> Z<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>) / Z<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan>, and likewise</text></g>
+<g class="st" data-s="4">
+<text x="180" y="50" class="tl f-out" text-anchor="middle">j10 Ω</text>
+<text x="92" y="166" class="tl f-pur" text-anchor="end">−j10 Ω</text>
+<text x="264" y="166" class="tl f-in">10 Ω</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="340" y="280" class="tl" text-anchor="middle">example Δ: Z<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> = j10, Z<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> = 10, Z<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> = −j10 Ω</text>
+<text x="340" y="306" class="tl f-blue" text-anchor="middle">sum: j10 + 10 − j10 = 10 Ω</text></g>
+<g class="st" data-s="5">
+<text x="432" y="130" class="tl f-in" text-anchor="end">10 Ω</text>
+<text x="590" y="130" class="tl f-out">j10 Ω</text>
+<text x="524" y="194" class="tl f-pur">−j10 Ω</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="340" y="266" class="tl f-in" text-anchor="middle">Z<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = (j10)(−j10) / 10 = 10 Ω</text>
+<text x="340" y="292" class="tl f-out" text-anchor="middle">Z<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = (j10)(10) / 10 = j10 Ω</text>
+<text x="340" y="318" class="tl f-pur" text-anchor="middle">Z<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> = (10)(−j10) / 10 = −j10 Ω</text></g>
+<g class="st" data-s="6">
+<text x="340" y="280" class="tl f-out" text-anchor="middle" font-size="20">balanced: Z<tspan dy="5" font-size="12">Y</tspan><tspan dy="-5">​</tspan> = Z<tspan dy="5" font-size="12">Δ</tspan><tspan dy="-5">​</tspan> / 3 and Z<tspan dy="5" font-size="12">Δ</tspan><tspan dy="-5">​</tspan> = 3 Z<tspan dy="5" font-size="12">Y</tspan><tspan dy="-5">​</tspan></text>
+<text x="340" y="310" class="tl" text-anchor="middle">a Δ of 6 + j9 Ω sides is a Y of 2 + j3 Ω arms</text></g></svg></div>
+<div class="key">
+<span class="k k-in">resistive</span>
+<span class="k k-out">inductive, result</span>
+<span class="k k-pur">capacitive</span>
+<span class="k k-blue">sum</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Impedances</h3>
+<div class="row k-gray st" data-s="1"><b>Same argument</b><small>phasor KCL and KVL hold, so matching each pair of terminals works for impedances</small></div>
+<div class="row k-out st" data-s="2"><b>Δ to Y</b><small><math display="block"><mrow><msub><mi>Z</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>Z</mi><mtext>ab</mtext></msub><msub><mi>Z</mi><mtext>ca</mtext></msub></mrow></mrow><mrow><mrow><msub><mi>Z</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>Z</mi><mtext>ca</mtext></msub></mrow></mrow></mfrac></mrow></math>Z<sub>b</sub> and Z<sub>c</sub> likewise</small></div>
+<div class="row k-out st" data-s="3"><b>Y to Δ</b><small><math display="block"><mrow><msub><mi>Z</mi><mtext>ab</mtext></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>Z</mi><mi>a</mi></msub><msub><mi>Z</mi><mi>b</mi></msub><mo>+</mo><msub><mi>Z</mi><mi>b</mi></msub><msub><mi>Z</mi><mi>c</mi></msub><mo>+</mo><msub><mi>Z</mi><mi>c</mi></msub><msub><mi>Z</mi><mi>a</mi></msub></mrow></mrow><mrow><msub><mi>Z</mi><mi>c</mi></msub></mrow></mfrac></mrow></math>Z<sub>bc</sub> and Z<sub>ca</sub> likewise</small></div>
+<div class="row k-blue st" data-s="4"><b>Example Δ</b><small>j10, 10 and −j10 Ω. The sum is 10 Ω: the inductive and capacitive parts cancel</small></div>
+<div class="row k-out st" data-s="5"><b>Its Y</b><small>Z<sub>a</sub> = 10 Ω, Z<sub>b</sub> = j10 Ω, Z<sub>c</sub> = −j10 Ω</small></div>
+<div class="row k-out st" data-s="6"><b>Balanced</b><small><math display="block"><mrow><msub><mi>Z</mi><mtext>Y</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mtext>Δ</mtext></msub></mrow><mrow><mn>3</mn></mrow></mfrac></mrow></math>6 + j9 Ω sides give 2 + j3 Ω arms</small></div></div></div></section>
+<section id="worked">
+<p class="kicker">Slide 5</p>
+<h2>Worked example: Δ to Y and back</h2>
+<div class="grid" data-p="s5">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Converting a delta to a wye and back" id="wd5">
+<g class="st" data-s="2" data-to="2">
+<polyline points="290,70 70,70 180,230" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="400,70 510,140" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/></g>
+<g class="st" data-s="3" data-to="3">
+<polyline points="180,230 290,70 70,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="620,70 510,140" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/></g>
+<g class="st" data-s="4" data-to="4">
+<polyline points="290,70 180,230 70,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="510,230 510,140" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/></g>
+<g class="st" data-s="5" data-to="5">
+<polyline points="70,70 290,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="70,70 180,230 290,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
+<polyline points="400,70 510,140 620,70" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/></g>
+<polyline points="70.0,70.0 152.0,70.0 156.0,70.0 160.0,78.0 168.0,62.0 176.0,78.0 184.0,62.0 192.0,78.0 200.0,62.0 204.0,70.0 208.0,70.0 290.0,70.0" class="wire" fill="none"/>
+<polyline points="70.0,70.0 109.1,126.9 111.4,130.2 107.1,138.1 124.8,135.6 116.1,151.2 133.9,148.8 125.2,164.4 142.9,161.9 138.6,169.8 140.9,173.1 180.0,230.0" class="wire" fill="none"/>
+<polyline points="290.0,70.0 250.9,126.9 248.6,130.2 239.7,129.0 248.4,144.6 230.7,142.2 239.3,157.8 221.6,155.4 230.3,171.0 221.4,169.8 219.1,173.1 180.0,230.0" class="wire" fill="none"/>
+<circle cx="70" cy="70" r="5" class="fink"/>
+<circle cx="290" cy="70" r="5" class="fink"/>
+<circle cx="180" cy="230" r="5" class="fink"/>
+<text x="56" y="64" class="tl f-out" text-anchor="end">a</text>
+<text x="304" y="64" class="tl f-out">b</text>
+<text x="194" y="250" class="tl f-out">c</text>
+<polyline points="510.0,140.0 476.1,118.4 473.1,116.5 474.4,107.8 459.7,117.5 462.3,100.2 447.7,109.8 450.3,92.5 435.6,102.2 436.9,93.5 433.9,91.6 400.0,70.0" class="wire" fill="none"/>
+<polyline points="510.0,140.0 543.9,118.4 546.9,116.5 554.2,121.3 551.7,104.0 566.3,113.7 563.7,96.3 578.3,106.0 575.8,88.7 583.1,93.5 586.1,91.6 620.0,70.0" class="wire" fill="none"/>
+<polyline points="510.0,140.0 510.0,165.0 510.0,167.9 502.0,170.7 518.0,176.4 502.0,182.1 518.0,187.9 502.0,193.6 518.0,199.3 510.0,202.1 510.0,205.0 510.0,230.0" class="wire" fill="none"/>
+<circle cx="510" cy="140" r="5" class="fink"/>
+<text x="524" y="156" class="tl">n</text>
+<circle cx="400" cy="70" r="5" class="fink"/>
+<circle cx="620" cy="70" r="5" class="fink"/>
+<circle cx="510" cy="230" r="5" class="fink"/>
+<text x="386" y="64" class="tl f-out" text-anchor="end">a</text>
+<text x="634" y="64" class="tl f-out">b</text>
+<text x="524" y="250" class="tl f-out">c</text>
+<text x="180" y="30" class="tl" text-anchor="middle">Δ, given</text>
+<text x="510" y="30" class="tl" text-anchor="middle">Y, found</text>
+<line x1="318.0" y1="150.0" x2="372.0" y2="150.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
+<text x="180" y="54" class="tl" text-anchor="middle">12 Ω</text>
+<text x="110" y="166" class="tl" text-anchor="end">36 Ω</text>
+<text x="250" y="166" class="tl">24 Ω</text>
+<g class="st" data-s="2">
+<text x="444" y="124" class="tl f-out" text-anchor="end">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> 6 Ω</text></g>
+<g class="st" data-s="3">
+<text x="578" y="124" class="tl f-out">R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> 4 Ω</text></g>
+<g class="st" data-s="4">
+<text x="524" y="194" class="tl f-out">R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> 12 Ω</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="340" y="280" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> = 12 Ω, R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> = 24 Ω, R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> = 36 Ω</text>
+<text x="340" y="306" class="tl f-blue" text-anchor="middle">sum 72 Ω</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="340" y="280" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> touches sides ab and ca</text>
+<text x="340" y="306" class="tl f-out" text-anchor="middle">R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 12 × 36 / 72 = 6 Ω</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="340" y="280" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> touches sides ab and bc</text>
+<text x="340" y="306" class="tl f-out" text-anchor="middle">R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = 12 × 24 / 72 = 4 Ω</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="340" y="280" class="tl" text-anchor="middle">R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> touches sides bc and ca</text>
+<text x="340" y="306" class="tl f-out" text-anchor="middle">R<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> = 24 × 36 / 72 = 12 Ω</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="340" y="280" class="tl f-blue" text-anchor="middle">a to b, c open. Δ: 12 Ω in parallel with 24 + 36 = 60 Ω, which is 10 Ω</text>
+<text x="340" y="306" class="tl f-blue" text-anchor="middle">Y: R<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> + R<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = 6 + 4 = 10 Ω. The same</text></g>
+<g class="st" data-s="6">
+<text x="340" y="266" class="tl" text-anchor="middle">back to Δ: 6 × 4 + 4 × 12 + 12 × 6 = 144</text>
+<text x="340" y="292" class="tl f-out" text-anchor="middle">R<tspan dy="5" font-size="12">ab</tspan><tspan dy="-5">​</tspan> = 144/12 = 12 Ω,  R<tspan dy="5" font-size="12">bc</tspan><tspan dy="-5">​</tspan> = 144/6 = 24 Ω,  R<tspan dy="5" font-size="12">ca</tspan><tspan dy="-5">​</tspan> = 144/4 = 36 Ω</text>
+<text x="340" y="318" class="tl f-out" text-anchor="middle">the Δ we started with</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">the sides and arms in use, the check</span>
+<span class="k k-out">results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Worked example: Δ to Y and back</h3>
+<p class="ts2">Each step fills in as it is narrated.</p>
+<ol class="check">
+<li class="st" data-s="1"><span class="tick">✓</span>The Δ: R<sub>ab</sub> = 12 Ω, R<sub>bc</sub> = 24 Ω, R<sub>ca</sub> = 36 Ω. Sum <b>72 Ω</b></li>
+<li class="st" data-s="2"><span class="tick">✓</span>R<sub>a</sub> = 12 × 36 / 72 = <b>6 Ω</b></li>
+<li class="st" data-s="3"><span class="tick">✓</span>R<sub>b</sub> = 12 × 24 / 72 = <b>4 Ω</b></li>
+<li class="st" data-s="4"><span class="tick">✓</span>R<sub>c</sub> = 24 × 36 / 72 = <b>12 Ω</b></li>
+<li class="st" data-s="5"><span class="tick">✓</span>Check a to b, c open: Δ gives 12 ∥ 60 = <b>10 Ω</b>, Y gives 6 + 4 = <b>10 Ω</b></li>
+<li class="st" data-s="6"><span class="tick">✓</span>Back to Δ: products sum to 144, so 144/12, 144/6, 144/4 = <b>12, 24, 36 Ω</b></li></ol></div></div></section>
+<section id="summary">
+<p class="kicker">Slide 6</p>
+<h2>Summary and exit ticket</h2>
+<div class="sumgrid">
+<div class="side">
+<h3>What we determined</h3><ul class="sum">
+<li><b>Three-terminal networks:</b> a Y or a Δ meets the rest of the circuit at a, b and c only.</li>
+<li><b>Y and T</b> are one network, and <b>Δ and Π</b> are one network, drawn two ways.</li>
+<li><b>Equivalent</b> means the same resistance between every pair of terminals, with the third open.</li>
+<li><b>Δ to Y:</b> each arm is the product of the two adjacent Δ sides over the sum of all three.</li>
+<li><b>Y to Δ:</b> each side is the sum of the Y products over the opposite Y arm.</li>
+<li><b>Balanced, Δ to Y:</b> R<sub>Y</sub> = R<sub>Δ</sub>/3.</li>
+<li><b>Balanced, Y to Δ:</b> R<sub>Δ</sub> = 3R<sub>Y</sub>.</li>
+<li><b>Impedances:</b> the same formulas hold with Z in place of R, by phasor KCL and KVL; Z<sub>Y</sub> = Z<sub>Δ</sub>/3 when balanced.</li>
+<li><b>Check:</b> converting Δ to Y and back returns the original sides, and each pair of terminals matches (12, 24, 36 Ω ↔ 6, 4, 12 Ω).</li></ul></div>
+<div class="side">
+<h3>Key equations</h3>
+<table class="pt keq">
+<tr><td><math><mrow><msub><mi>R</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow></mfrac></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><msub><mi>R</mi><mi>b</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><msub><mi>R</mi><mtext>bc</mtext></msub></mrow></mrow><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow></mfrac></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><msub><mi>R</mi><mi>c</mi></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mtext>bc</mtext></msub><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow><mrow><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>bc</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>ca</mtext></msub></mrow></mrow></mfrac></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><msub><mi>R</mi><mtext>ab</mtext></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mi>a</mi></msub><msub><mi>R</mi><mi>b</mi></msub><mo>+</mo><msub><mi>R</mi><mi>b</mi></msub><msub><mi>R</mi><mi>c</mi></msub><mo>+</mo><msub><mi>R</mi><mi>c</mi></msub><msub><mi>R</mi><mi>a</mi></msub></mrow></mrow><mrow><msub><mi>R</mi><mi>c</mi></msub></mrow></mfrac></mrow></math></td><td>slide 3</td></tr>
+<tr><td><math><mrow><msub><mi>R</mi><mtext>bc</mtext></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mi>a</mi></msub><msub><mi>R</mi><mi>b</mi></msub><mo>+</mo><msub><mi>R</mi><mi>b</mi></msub><msub><mi>R</mi><mi>c</mi></msub><mo>+</mo><msub><mi>R</mi><mi>c</mi></msub><msub><mi>R</mi><mi>a</mi></msub></mrow></mrow><mrow><msub><mi>R</mi><mi>a</mi></msub></mrow></mfrac></mrow></math></td><td>slide 3</td></tr>
+<tr><td><math><mrow><msub><mi>R</mi><mtext>ca</mtext></msub><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mi>a</mi></msub><msub><mi>R</mi><mi>b</mi></msub><mo>+</mo><msub><mi>R</mi><mi>b</mi></msub><msub><mi>R</mi><mi>c</mi></msub><mo>+</mo><msub><mi>R</mi><mi>c</mi></msub><msub><mi>R</mi><mi>a</mi></msub></mrow></mrow><mrow><msub><mi>R</mi><mi>b</mi></msub></mrow></mfrac></mrow></math></td><td>slide 3</td></tr>
+<tr><td><math><mrow><msub><mi>Z</mi><mtext>Y</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mtext>Δ</mtext></msub></mrow><mrow><mn>3</mn></mrow></mfrac></mrow></math></td><td>slide 4</td></tr></table>
+<p class="ts2">Previous: <a href="C9_Circuit_Elements_in_Parallel_v2.0.1.html">the parallel lecture</a>.</p>
+<p class="ts2">Next in Week 3: voltage division.</p></div></div>
+<div class="side exit">
+<h3>Exit ticket</h3>
+<ol>
+<li>A balanced Δ has 30 Ω sides. What is each Y arm, in Ω? <input data-ans="10" data-slide="2" aria-label="answer 1"></li>
+<li>A balanced Y has 4 Ω arms. What is each Δ side, in Ω? <input data-ans="12" data-slide="3" aria-label="answer 2"></li>
+<li>R<sub>ab</sub> = 20 Ω, R<sub>bc</sub> = 30 Ω, R<sub>ca</sub> = 50 Ω. What is R<sub>a</sub>, in Ω? <input data-ans="10" data-slide="2" aria-label="answer 3"></li>
+<li>R<sub>a</sub> = R<sub>b</sub> = 2 Ω and R<sub>c</sub> = 4 Ω. What is R<sub>ab</sub>, in Ω? <input data-ans="5" data-slide="3" aria-label="answer 4"></li></ol>
+<button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
+<section id="lab">
+<p class="kicker">Lab</p>
+<h2>Δ to Y converter</h2>
+<div class="labgrid">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Delta to wye converter" id="labwd">
+<polyline points="70.0,70.0 152.0,70.0 156.0,70.0 160.0,78.0 168.0,62.0 176.0,78.0 184.0,62.0 192.0,78.0 200.0,62.0 204.0,70.0 208.0,70.0 290.0,70.0" class="wire" fill="none"/>
+<polyline points="70.0,70.0 109.8,131.5 112.0,134.9 107.4,142.6 125.2,140.6 116.1,156.0 133.9,154.0 124.8,169.4 142.6,167.4 138.0,175.1 140.2,178.5 180.0,240.0" class="wire" fill="none"/>
+<polyline points="290.0,70.0 250.2,131.5 248.0,134.9 239.1,133.9 248.2,149.3 230.5,147.3 239.5,162.7 221.8,160.7 230.9,176.1 222.0,175.1 219.8,178.5 180.0,240.0" class="wire" fill="none"/>
+<circle cx="70" cy="70" r="5" class="fink"/>
+<circle cx="290" cy="70" r="5" class="fink"/>
+<circle cx="180" cy="240" r="5" class="fink"/>
+<polyline points="510.0,150.0 475.2,124.7 472.3,122.6 474.1,114.0 459.0,122.8 462.6,105.6 447.4,114.4 451.0,97.2 435.9,106.0 437.7,97.4 434.8,95.3 400.0,70.0" class="s-out" fill="none" stroke-width="3"/>
+<polyline points="510.0,150.0 544.8,124.7 547.7,122.6 555.3,127.0 551.6,109.8 566.8,118.6 563.2,101.4 578.4,110.2 574.7,93.0 582.3,97.4 585.2,95.3 620.0,70.0" class="s-out" fill="none" stroke-width="3"/>
+<polyline points="510.0,150.0 510.0,175.0 510.0,177.9 502.0,180.7 518.0,186.4 502.0,192.1 518.0,197.9 502.0,203.6 518.0,209.3 510.0,212.1 510.0,215.0 510.0,240.0" class="s-out" fill="none" stroke-width="3"/>
+<circle cx="510" cy="150" r="5" class="fink"/>
+<text x="524" y="166" class="tl">n</text>
+<circle cx="400" cy="70" r="5" class="fink"/>
+<circle cx="620" cy="70" r="5" class="fink"/>
+<circle cx="510" cy="240" r="5" class="fink"/>
+<text x="56" y="64" class="tl f-out" text-anchor="end">a</text>
+<text x="304" y="64" class="tl f-out">b</text>
+<text x="194" y="260" class="tl f-out">c</text>
+<text x="386" y="64" class="tl f-out" text-anchor="end">a</text>
+<text x="634" y="64" class="tl f-out">b</text>
+<text x="524" y="260" class="tl f-out">c</text>
+<line x1="318.0" y1="150.0" x2="372.0" y2="150.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
+<text x="180" y="30" class="tl" text-anchor="middle">Δ (set with the sliders)</text>
+<text x="510" y="30" class="tl" text-anchor="middle">equivalent Y</text>
+<text id="labAB" x="180" y="56" text-anchor="middle" class="tl"></text>
+<text id="labCA" x="110" y="170" text-anchor="end" class="tl"></text>
+<text id="labBC" x="250" y="170" class="tl"></text>
+<text id="labA" x="444" y="126" text-anchor="end" class="tl f-out"></text>
+<text id="labB" x="586" y="130" class="tl f-out"></text>
+<text id="labC" x="524" y="204" class="tl f-out"></text>
+<text id="lchk" x="340" y="296" text-anchor="middle" class="tl f-blue"></text>
+<text id="lchk2" x="340" y="324" text-anchor="middle" class="ts"></text></svg></div>
+<p class="live" id="liveeq" aria-live="polite"></p></div>
+<div class="side">
+<h3>Controls</h3>
+<label class="sl"><span>R<sub>ab</sub></span> <output id="vRab">30 Ω</output><input type="range" id="Rab" min="1" max="100" step="1" value="30" aria-label="R a b" aria-valuetext="30 ohms"></label>
+<label class="sl"><span>R<sub>bc</sub></span> <output id="vRbc">60 Ω</output><input type="range" id="Rbc" min="1" max="100" step="1" value="60" aria-label="R b c" aria-valuetext="60 ohms"></label>
+<label class="sl"><span>R<sub>ca</sub></span> <output id="vRca">90 Ω</output><input type="range" id="Rca" min="1" max="100" step="1" value="90" aria-label="R c a" aria-valuetext="90 ohms"></label>
+<p class="ts2">Set the three Δ sides. The Y arms follow, and the line under the figure checks each pair of terminals, the third open.</p></div></div></section>
+<section id="experiments">
+<p class="kicker">Experiments</p>
+<h2>Four experiments to hand in</h2>
+<div class="side">
+<h3>Worksheet</h3>
+<div class="ws">
+<label>Name <input id="wsn" data-k="name"></label>
+<label>Section <input id="wss" data-k="section"></label>
+<label>Date <input id="wsd" data-k="date" type="date"></label></div>
+<div class="xp"><b>Experiment 1: Balanced</b><p>Set all three Δ sides to 30 Ω. What are the Y arms?</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
+<details><summary>What you should see</summary><p>10 Ω each: a balanced Δ becomes a balanced Y of one third the size.</p></details></div>
+<div class="xp"><b>Experiment 2: One large side</b><p>Set R<sub>ab</sub> = 100 Ω and the other two to 10 Ω. Which Y arm is smallest, and why?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>R<sub>a</sub> = R<sub>b</sub> = 8.33 Ω and R<sub>c</sub> = 0.83 Ω. R<sub>c</sub> touches only the two small sides, so its product is the smallest.</p></details></div>
+<div class="xp"><b>Experiment 3: Check a pair</b><p>Set 30, 60 and 90 Ω (R<sub>ab</sub>, R<sub>bc</sub>, R<sub>ca</sub>). Work out the resistance from a to b, c open, in both networks.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>Δ: 30 in parallel with 150 = 25 Ω. Y: R<sub>a</sub> + R<sub>b</sub> = 15 + 10 = 25 Ω. The same, as the line under the figure shows.</p></details></div>
+<div class="xp"><b>Experiment 4: Your turn</b><p>Find the Δ whose Y arms are all 5 Ω, then set it with the sliders to check.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<details><summary>What you should see</summary><p>R<sub>Δ</sub> = 3 × 5 = 15 Ω for each side. With 15, 15, 15 the Y arms read 5 Ω.</p></details></div>
+<button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>

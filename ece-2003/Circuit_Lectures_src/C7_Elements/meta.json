@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C7_Resistors_Capacitors_and_Inductors",
  "week": 2,
- "version": "v2.0.3",
+ "version": "v2.0.4",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -12,6 +12,7 @@
  "voice": "en-GB-LibbyNeural",
  "respell": [["millimhos", "milli mohs"], ["mhos", "mohs"], ["mho", "moh"], ["cosines","cosigns"],["cosine","cosign"],["cos","cosign"],["sines","signs"],["sine","sign"],["sin","sign"],["thetas?","thayta"],["phasors","fayzers"],["phasor","fayzer"],["dv by dt","d v by d t"],["di by dt","d i by d t"],["A over l","ay over el"],["mu N","mew en"],["psi","sigh"],["Musschenbroek","Mussenbrook"],["Le[iy]den","Lyden"],["-turns"," turns"],["(?-i:R i)","R times i"],["(?-i:R I)","R times I"],["(?-i:C v)","C times v"],["(?-i:L i)","L times i"],["(?-i:Z I)","Z times I"],["(?-i:X L)","X sub L"],["(?-i:X C)","X sub C"]],
  "changelog": [
+  "v2.0.4 — links only (22 Dec 2026, with C9 Circuit Elements in Parallel v2.0.1 linking on to the new lecture C10 Wye–Delta Transformations v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.8, C2 v2.0.7, C3a v3.5.7, C3b v3.5.7, C4 v2.0.6, C5 v2.0.5, C6 v2.0.5, C7 v2.0.4, C8 v2.0.2, C9 v2.0.1). No teaching content changed.",
   "v2.0.3 — links only (22 Dec 2026, with C8 Circuit Elements in Series v2.0.1 linking on to the new lecture C9 Circuit Elements in Parallel v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.7, C2 v2.0.6, C3a v3.5.6, C3b v3.5.6, C4 v2.0.5, C5 v2.0.4, C6 v2.0.4, C7 v2.0.3, C8 v2.0.1). No teaching content changed.",
   "v2.0.2 — links only (22 Dec 2026, with the new Week 3 lecture C8 Circuit Elements in Series v2.0.0; Doug: \"Series is good and is ready for demo release\"): the summary adds Next in Week 3: circuit elements in series (C8 v2.0.0), and its Previous link points at C6 v2.0.3. No teaching content changed.",
   "v2.0.1 — wording to the Week 2 order (22 Dec 2026, Doug: \"Fix wording and waves\"): slide 4 says \"The impedance lecture put them together in circuits\" (it said \"The next lecture puts them together\") and its narration says \"You have already seen the impedance lecture put R, L and C together into circuits\" (clip s5_6 re-recorded). Previous link updated to C6 v2.0.2. Units: conductance in mhos, ℧ (22 Dec 2026, Doug: \"Switch them to mhos\"): G = 1/R = 0.333 ℧ on slide 1 and in the summary, and \"siemens\" → \"mhos\" in the narration (clip s2_2 re-recorded; spoken respelling mhos → \"mohs\").",

@@ -1,0 +1,51 @@
+{
+ "slides": [
+  [
+   "In 1845 Gustav Kirchhoff stated his current and voltage laws. Every result in this lecture comes from them, through series and parallel resistance.",
+   "In 1899 Arthur Kennelly showed that a triangle of resistors, the delta, and a three-pointed star, the wye, can be equivalent. That is the wye–delta transformation.",
+   "In 1924 Rosen extended the idea. A star of any number of arms can be replaced by a mesh that joins every pair of its ends.",
+   "This lecture covers the wye and delta networks, the two transformations, the impedance form, and a worked conversion."
+  ],
+  [
+   "A wye network has three resistors meeting at one centre node. Their outer ends are the terminals a, b and c.",
+   "Redraw the wye with a and b on a top line and c along the bottom, and it becomes a tee. Terminals 2 and 4 are one node, c. It is the same network.",
+   "A delta network has three resistors around a triangle, one between each pair of terminals.",
+   "Redraw the delta with the c corner spread along the bottom, and it becomes a pi. Again terminals 2 and 4 are one node. It is the same network.",
+   "Each network meets the rest of the circuit at three terminals only: a, b and c.",
+   "So the wye and the tee are one network, and the delta and the pi are one network, drawn two ways."
+  ],
+  [
+   "The two networks are equivalent if every pair of terminals sees the same resistance, with the third terminal left open.",
+   "Take terminals a and b, with c open. In the delta, R a b is in parallel with R b c plus R c a. In the wye, R a and R b are in series. Set the two equal.",
+   "Do the same from b to c, with a open. R b plus R c equals R b c, times R c a plus R a b, over the sum of all three.",
+   "And from c to a, with b open. R c plus R a equals R c a, times R a b plus R b c, over the sum.",
+   "Add the a b and c a equations, and subtract the b c equation. The R b and R c terms cancel, leaving 2 R a equals 2 R a b R c a over the sum.",
+   "So R a is R a b times R c a, over the sum of all three delta resistors. R b and R c follow the same way.",
+   "The rule: each wye arm is the product of the two delta sides that touch its terminal, over the sum of all three. If all three delta sides are equal, each wye arm is one third of a side."
+  ],
+  [
+   "Start from the delta to wye results. Call the sum of the three delta resistors sigma. Each wye arm is a product of two delta sides, over sigma.",
+   "Multiply the wye arms in pairs and add the three products. The result is the product of all three delta sides, over sigma.",
+   "Now divide by R c, which is R b c R c a over sigma. Everything cancels except R a b. So R a b is the sum of the products, over R c.",
+   "The other two sides follow the same way. R b c is the sum of the products over R a, and R c a is the sum over R b.",
+   "The rule: each delta side is the sum of the wye products, over the wye arm opposite that side, the one that does not touch it.",
+   "If all three wye arms are equal, each delta side is three times an arm. Three 10 ohm arms become three 30 ohm sides."
+  ],
+  [
+   "Phasor KCL and KVL hold just as they do for resistors, so matching each pair of terminals works the same way for impedances. Replace every R by Z.",
+   "Delta to wye: Z a equals Z a b times Z c a, over the sum of the three delta impedances. Z b and Z c follow the same way.",
+   "Wye to delta: Z a b is the sum of the pairwise products of the wye arms, over Z c. The other two sides follow the same way.",
+   "Take a delta of j 10 ohms, 10 ohms and minus j 10 ohms. Their sum is j 10 plus 10 minus j 10: just 10 ohms.",
+   "So Z a is j 10 times minus j 10, over 10: 10 ohms. Z b is j 10 times 10, over 10: j 10 ohms. Z c is 10 times minus j 10, over 10: minus j 10 ohms.",
+   "When all three are equal, Z wye is Z delta over 3, and Z delta is 3 times Z wye. A delta of 6 plus j 9 ohm sides is a wye of 2 plus j 3 ohm arms."
+  ],
+  [
+   "A worked conversion. The delta has R a b of 12 ohms, R b c of 24 ohms and R c a of 36 ohms. Their sum is 72 ohms.",
+   "R a touches sides a b and c a. So R a is 12 times 36, over 72: 6 ohms.",
+   "R b touches sides a b and b c. So R b is 12 times 24, over 72: 4 ohms.",
+   "R c touches sides b c and c a. So R c is 24 times 36, over 72: 12 ohms.",
+   "Check terminals a and b, with c open. The delta gives 12 ohms in parallel with 60 ohms, which is 10 ohms. The wye gives 6 plus 4, also 10 ohms.",
+   "Now go back. The wye products sum to 24 plus 48 plus 72, which is 144. Dividing by the opposite arms, 12, 6 and 4, gives 12, 24 and 36 ohms: the delta we started with."
+  ]
+ ]
+}

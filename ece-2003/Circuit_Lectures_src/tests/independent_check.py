@@ -977,9 +977,96 @@ def c9_parallel():
         onpage(txt)
 
 
+def c10_wyedelta():
+    """C10 Wye–Delta Transformations v2.0.0 (Week 3, C10_WyeDelta/): the predict question, slide 2's and slide 3's
+    balanced cases, slide 4's impedance example and balanced impedances, the worked conversion, its pair check and its
+    return to Δ, the exit ticket, the lab's opening values and the experiments, by hand (Python complex numbers), never
+    by the lecture's JavaScript. Each value written in the lecture's SHOWN constant is compared at the decimals the page
+    prints; the exit answers with the page's data-ans; and each hand value, printed the page's way, must appear in the
+    page's markup."""
+    lec = 'C10_WyeDelta'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def d2y(ab, bc, ca):
+        """Δ to Y: each arm is the product of the two sides touching its terminal over the sum of the three."""
+        s = ab + bc + ca
+        return ab * ca / s, ab * bc / s, bc * ca / s
+
+    def y2d(a, bb, c):
+        """Y to Δ: each side is the sum of the arms' pairwise products over the arm opposite it."""
+        p = a * bb + bb * c + c * a
+        return p / c, p / a, p / bb
+
+    def pair(x, y, z):
+        """Resistance across Δ side x with the other two sides y + z in series across it (the third terminal open)."""
+        return x * (y + z) / (x + y + z)
+    # predict and slides 2 and 3: balanced 30 Ω sides and 10 Ω arms
+    at('predict balanced Δ 30 Ω: each arm (Ω)', d2y(30, 30, 30)[0], S['pre']['arm'], 9)
+    at('predict 30 ∥ 60 (Ω)', 30 * 60 / 90, S['pre']['par'], 9); at('predict pair a–b = R_a + R_b (Ω)', 2 * d2y(30, 30, 30)[0], S['pre']['par'], 9)
+    at('slide 2 R_Y = R_Δ/3 (Ω)', d2y(30, 30, 30)[1], S['s2']['arm'], 9); at('slide 3 R_Δ = 3R_Y (Ω)', y2d(10, 10, 10)[0], S['s3']['side'], 9)
+    for txt in ('Smaller: 10 Ω', 'three 10 Ω arms become three 30 Ω sides'):
+        onpage(txt)
+    # slide 4: Z_ab = j10, Z_bc = 10, Z_ca = −j10 Ω
+    zab, zbc, zca = 10j, 10 + 0j, -10j
+    zs = zab + zbc + zca
+    za, zb, zc = zab * zca / zs, zab * zbc / zs, zbc * zca / zs
+    s4 = S['s4']
+    at('slide 4 Σ Z, real (Ω)', zs.real, s4['sum']['re'], 9); at('slide 4 Σ Z, imaginary (Ω)', zs.imag, s4['sum']['im'], 9)
+    for nm, z in (('za', za), ('zb', zb), ('zc', zc)):
+        at('slide 4 Z_%s real (Ω)' % nm[1], z.real, s4[nm]['re'], 9); at('slide 4 Z_%s imaginary (Ω)' % nm[1], z.imag, s4[nm]['im'], 9)
+    p = za * zb + zb * zc + zc * za
+    at('slide 4 back to Δ: |Z_ab − P/Z_c| (Ω)', abs(p / zc - zab), 0.0, 9); at('slide 4 back to Δ: |Z_bc − P/Z_a| (Ω)', abs(p / za - zbc), 0.0, 9)
+    at('slide 4 back to Δ: |Z_ca − P/Z_b| (Ω)', abs(p / zb - zca), 0.0, 9)
+    bal = complex(s4['balD']['re'], s4['balD']['im']) / 3
+    at('slide 4 balanced (6 + j9)/3 real (Ω)', bal.real, s4['balY']['re'], 9); at('slide 4 balanced (6 + j9)/3 imaginary (Ω)', bal.imag, s4['balY']['im'], 9)
+    for txt in ('j10 + 10 − j10 = 10 Ω', '(j10)(−j10) / 10 = 10 Ω', '(j10)(10) / 10 = j10 Ω', '(10)(−j10) / 10 = −j10 Ω', '6 + j9 Ω sides is a Y of 2 + j3 Ω arms'):
+        onpage(txt)
+    # worked example: R_ab = 12, R_bc = 24, R_ca = 36 Ω
+    w = S['worked']
+    ra, rb, rc = d2y(12, 24, 36)
+    at('worked Σ (Ω)', 12 + 24 + 36, w['sum'], 9)
+    at('worked R_a (Ω)', ra, w['a'], 9); at('worked R_b (Ω)', rb, w['b'], 9); at('worked R_c (Ω)', rc, w['c'], 9)
+    at('worked R_bc + R_ca (Ω)', 24 + 36, w['rest'], 9); at('worked a–b in Δ: 12 ∥ 60 (Ω)', pair(12, 24, 36), w['pairD'], 9)
+    at('worked a–b in Y: R_a + R_b (Ω)', ra + rb, w['pairY'], 9)
+    at('worked b–c: Δ against Y (Ω)', pair(24, 36, 12), rb + rc, 9); at('worked c–a: Δ against Y (Ω)', pair(36, 12, 24), rc + ra, 9)
+    for k, x in enumerate((ra * rb, rb * rc, rc * ra)):
+        at('worked product %d (Ω²)' % (k + 1), x, w['prods'][k], 9)
+    at('worked P (Ω²)', ra * rb + rb * rc + rc * ra, w['P'], 9)
+    back = y2d(ra, rb, rc)
+    at('worked back R_ab (Ω)', back[0], w['ab'], 9); at('worked back R_bc (Ω)', back[1], w['bc'], 9); at('worked back R_ca (Ω)', back[2], w['ca'], 9)
+    for txt in ('= 12 × 36 / 72 = 6 Ω', '= 12 × 24 / 72 = 4 Ω', '= 24 × 36 / 72 = 12 Ω', '6 × 4 + 4 × 12 + 12 × 6 = 144', '= 144/12 = 12 Ω', '= 144/6 = 24 Ω', '= 144/4 = 36 Ω'):
+        onpage(txt)
+    # exit ticket
+    hand = (30 / 3, 3 * 4, d2y(20, 30, 50)[0], y2d(2, 2, 4)[0])
+    for k, (anchor, h) in enumerate(zip(('has 30 Ω sides', 'has 4 Ω arms', 'R<sub>ca</sub> = 50 Ω', 'R<sub>c</sub> = 4 Ω'), hand)):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+    # lab and experiments
+    e = S['exp']
+    lab = [const(t, n) for n in ('ab', 'bc', 'ca')]
+    la = d2y(*lab)
+    at('lab opens: R_a (Ω, 1 dp)', la[0], 15, 1); at('lab opens: R_b (Ω, 1 dp)', la[1], 10, 1); at('lab opens: R_c (Ω, 1 dp)', la[2], 30, 1)
+    at('exp 1 arm (Ω)', d2y(30, 30, 30)[0], e['e1']['arm'], 9)
+    e2 = d2y(100, 10, 10)
+    at('exp 2 R_a (Ω, 2 dp)', e2[0], e['e2']['a'], 2); at('exp 2 R_b (Ω, 2 dp)', e2[1], e['e2']['b'], 2); at('exp 2 R_c (Ω, 2 dp)', e2[2], e['e2']['c'], 2)
+    at('exp 3 R_bc + R_ca (Ω)', 60 + 90, e['e3']['rest'], 9); at('exp 3 a–b in Δ (Ω)', pair(30, 60, 90), e['e3']['pair'], 9)
+    at('exp 3 R_a (Ω)', la[0], e['e3']['a'], 9); at('exp 3 R_b (Ω)', la[1], e['e3']['b'], 9); at('exp 3 a–b in Y (Ω)', la[0] + la[1], e['e3']['pair'], 9)
+    at('exp 4 side for 5 Ω arms (Ω)', y2d(5, 5, 5)[0], e['e4']['side'], 9); at('exp 4 back to arms (Ω)', d2y(15, 15, 15)[0], e['e4']['arm'], 9)
+    for txt in ('10 Ω each', '= 8.33 Ω and R<sub>c</sub> = 0.83 Ω', '30 in parallel with 150 = 25 Ω', '15 + 10 = 25 Ω', '3 × 5 = 15 Ω'):
+        onpage(txt)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
