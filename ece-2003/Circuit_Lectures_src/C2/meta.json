@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C2_Lumped_Circuit_Model",
  "week": 1,
- "version": "v2.0.7",
+ "version": "v2.0.8",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [
@@ -12,6 +12,7 @@
  ],
  "released": "2026-12-21",
  "changelog": [
+  "v2.0.8 — links only (22 Dec 2026, with C10 Wye–Delta Transformations v2.0.1 linking on to the new lecture C11 Voltage Division v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.9, C2 v2.0.8, C3a v3.5.8, C3b v3.5.8, C4 v2.0.7, C5 v2.0.6, C6 v2.0.6, C7 v2.0.5, C8 v2.0.3, C9 v2.0.2, C10 v2.0.1). No teaching content changed.",
   "v2.0.7 — links only (22 Dec 2026, with C9 Circuit Elements in Parallel v2.0.1 linking on to the new lecture C10 Wye–Delta Transformations v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.8, C2 v2.0.7, C3a v3.5.7, C3b v3.5.7, C4 v2.0.6, C5 v2.0.5, C6 v2.0.5, C7 v2.0.4, C8 v2.0.2, C9 v2.0.1). No teaching content changed.",
   "v2.0.6 — links only (22 Dec 2026, with C8 Circuit Elements in Series v2.0.1 linking on to the new lecture C9 Circuit Elements in Parallel v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.7, C2 v2.0.6, C3a v3.5.6, C3b v3.5.6, C4 v2.0.5, C5 v2.0.4, C6 v2.0.4, C7 v2.0.3, C8 v2.0.1). No teaching content changed.",
   "v2.0.5 — links only (22 Dec 2026, with C7 R, L and C v2.0.2 linking on to the new Week 3 lecture C8 Circuit Elements in Series v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.6, C2 v2.0.5, C3a v3.5.5, C3b v3.5.5, C4 v2.0.4, C5 v2.0.3, C6 v2.0.3, C7 v2.0.2). No teaching content changed.",
