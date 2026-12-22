@@ -385,6 +385,87 @@ def c7():
     check('C7', 'Exit 1: |Z_L| (Ω)', 2 * math.pi * 2000 * 0.005, written_answer(t, '5 mH inductor'))
 
 
+def c7_impedance():
+    """C7 Impedance and Admittance v2.0.0 (Week 2, C7_Impedance/): the lecture circuit's Z3, Y3, the G ≠ 1/R trap, the
+    series and parallel reduction to Z_in, I1 and V_s, the DC check, slide 4's coil and capacitor currents, the worked
+    example, the exit ticket and the experiments, by hand with Python complex numbers. Each value written in the lecture's
+    SHOWN constant is compared at the decimals the page prints (half a unit of its last digit)."""
+    lec = 'C7_Impedance'
+    t, b = src(lec), body(lec)
+    node = lambda name, pat: json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(pat, t, re.S).group(1) + '))']))
+    S = node('SHOWN', r'const SHOWN = (\{.*?\n\});')
+    K = node('CIRCUIT', r'const CIRCUIT = (\{[^}]*\});')
+    cap = jsconst(t, 'C_S4')
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+    r1, r2, r3, w, l, va = 2.0, 3.0, 4.0, 1000.0, 3e-3, 15.0         # Ω, Ω, Ω, rad/s, H, V: the briefing's circuit
+    for k, v in (('R1', r1), ('R2', r2), ('R3', r3), ('W', w), ('L', l), ('VA', va)):
+        at('circuit constant %s' % k, v, K[k], 9)
+    z3 = r3 + 1j * w * l
+    at('Z3 real (Ω)', z3.real, S['z3']['re'], 9); at('Z3 imaginary (Ω)', z3.imag, S['z3']['im'], 9)
+    at('|Z3| (Ω)', abs(z3), S['z3']['mag'], 9); at('∠Z3 (°)', deg(z3), S['z3']['deg'], 2)
+    i3 = va / z3
+    at('|I3| at 15∠0° V (A)', abs(i3), S['i3']['mag'], 9); at('∠I3 (°)', deg(i3), S['i3']['deg'], 2)
+    y3 = (z3.real - 1j * z3.imag) / abs(z3) ** 2                    # conjugate over |Z|², not 1/z3
+    at('Y3 real (S)', y3.real, S['y3']['re'], 9); at('Y3 imaginary (S)', y3.imag, S['y3']['im'], 9)
+    at('|Y3| (S)', abs(y3), S['y3']['mag'], 9); at('∠Y3 (°)', deg(y3), S['y3']['deg'], 2)
+    at('G3 = R/(R² + X²) (mS)', r3 / (r3 ** 2 + z3.imag ** 2) * 1e3, S['mS']['g3'], 9)
+    at('the trap 1/R3 (mS)', 1e3 / r3, S['mS']['invR3'], 9)
+    at('Y2 = 1/R2 (mS)', 1e3 / r2, S['mS']['y2'], 0)
+    ya = 1 / r2 + y3
+    at('Y_A real (S)', ya.real, S['yA']['re'], 3); at('Y_A imaginary (S)', ya.imag, S['yA']['im'], 3)
+    za = r2 * z3 / (r2 + z3)                                         # product over sum, a second route to 1/Y_A
+    at('Z_A real, Z2 Z3/(Z2 + Z3) (Ω)', za.real, S['zA']['re'], 3); at('Z_A imaginary (Ω)', za.imag, S['zA']['im'], 3)
+    at('Z_A against 1/Y_A (Ω)', abs(za - 1 / ya), 0, 9)
+    zin = r1 + za
+    at('Z_in real (Ω)', zin.real, S['zin']['re'], 3); at('Z_in imaginary (Ω)', zin.imag, S['zin']['im'], 3)
+    at('|Z_in| (Ω)', abs(zin), S['zin']['mag'], 2); at('∠Z_in (°)', deg(zin), S['zin']['deg'], 2)
+    i1 = va * ya
+    at('I1 = V_A Y_A real (A)', i1.real, S['i1']['re'], 2); at('I1 imaginary (A)', i1.imag, S['i1']['im'], 2)
+    at('|I1| (A)', abs(i1), S['i1']['mag'], 2); at('∠I1 (°)', deg(i1), S['i1']['deg'], 2)
+    at('KCL at A: I1 = V_A/R2 + V_A/Z3 (A)', abs(i1 - (va / r2 + va / z3)), 0, 9)
+    vs = zin * i1
+    at('|V_s| = |Z_in I1| (V)', abs(vs), S['vs']['mag'], 1); at('∠V_s (°)', deg(vs), S['vs']['deg'], 2)
+    at('KVL: V_s = R1 I1 + V_A (V)', abs(vs - (r1 * i1 + va)), 0, 9)
+    at('DC: 2 + 3 ∥ 4 (Ω)', r1 + r2 * r3 / (r2 + r3), S['zdc'], 2)
+    at('capacitor constant (F), page 333.3 µF', cap, 333.3e-6, 12)
+    at('slide 4: |I3| at DC, coil a short (A)', va / r3, S['s4']['idc'], 9)
+    zc = r3 - 1j / (w * cap)
+    at('slide 4: |I3| with C at 1000 rad/s (A)', abs(va / zc), S['s4']['i1000'], 2)
+    at('slide 4: |I3| with the coil at 1000 rad/s (A)', abs(va / z3), S['s4']['i1000'], 2)
+    at('slide 4: angle between the two currents (°)', deg(va / zc) - deg(va / z3), S['s4']['apart'], 1)
+    at('slide 4: |I3| with C as ω → ∞, ω = 1e9 (A)', abs(va / (r3 - 1j / (1e9 * cap))), S['s4']['ihigh'], 6)
+    W = S['worked']
+    z1, z2, v = 12 + 16j, -25j, 100.0                               # Ω, Ω, V: the worked example as narrated
+    at('worked Z1 real (Ω)', z1.real, W['z1']['re'], 9); at('worked Z1 imaginary (Ω)', z1.imag, W['z1']['im'], 9)
+    at('worked |Z1| (Ω)', abs(z1), W['z1']['mag'], 9); at('worked ∠Z1 (°)', deg(z1), W['z1']['deg'], 2)
+    at('worked Z2 imaginary (Ω)', z2.imag, W['z2']['im'], 9)
+    y1, y2 = z1.conjugate() / abs(z1) ** 2, z2.conjugate() / abs(z2) ** 2
+    at('worked Y1 real (mS)', y1.real * 1e3, W['y1']['re'], 9); at('worked Y1 imaginary (mS)', y1.imag * 1e3, W['y1']['im'], 9)
+    at('worked Y2 imaginary (mS)', y2.imag * 1e3, W['y2']['im'], 9)
+    y = y1 + y2
+    at('worked Y (mS)', y.real * 1e3, W['y'], 9); at('worked B cancels (mS)', y.imag * 1e3, 0, 9)
+    at('worked Z = 1/Y (Ω)', 1 / y.real, W['z'], 1); at('worked wrong 1/R (mS)', 1e3 / 12, W['g1wrong'], 1)
+    for key, cur in (('i1', v / z1), ('i2', v / z2), ('i', v * y)):
+        at('worked |%s| (A)' % key, abs(cur), W[key]['mag'], 9); at('worked ∠%s (°)' % key, deg(cur), W[key]['deg'], 2)
+    at('worked peaks 5 + 4 (A)', abs(v / z1) + abs(v / z2), W['peaks'], 9)
+    at('worked KCL I1 + I2 = I (A)', abs(v / z1 + v / z2 - v * y), 0, 9)
+    E = S['exit']
+    for q, got, anchor in (('q1', deg(6 - 8j), 'What is θ'), ('q2', 1e3 / abs(6 - 8j), 'what is |Y|'),
+                           ('q3', (1 / (12 + 16j)).real * 1e3, 'What is G'), ('q4', abs((10 + 20j) + (10 - 20j)), 'in series: what is |Z|')):
+        at('exit %s, SHOWN' % q, got, E[q], 2)
+        at('exit %s, markup data-ans' % q, got, float(exit_ans(b, anchor)), 2)
+    X = S['exp']
+    at('experiment 1: G of 40 + j30 (mS)', (1 / (40 + 30j)).real * 1e3, X['g1'], 9)
+    at('experiment 1: with X1 = 0, 1/40 (mS)', 1e3 / 40, X['g1x0'], 9)
+    at('experiment 2: |j50 ∥ −j40| (Ω)', abs(1 / (1 / 50j + 1 / -40j)), X['par'], 9)
+    at('experiment 3: |(12 + j16) ∥ −j25| (Ω)', abs(1 / (1 / (12 + 16j) + 1 / -25j)), X['pair'], 1)
+    at('experiment 4: |(10 + j20) + (10 − j20)| (Ω)', abs((10 + 20j) + (10 - 20j)), X['ser'], 9)
+    at('experiment 4: |10 + j20| (Ω)', abs(10 + 20j), X['ser1'], 1)
+
+
 def ladder_hand(vs, r1, r2, r3, r4):
     """The C3a circuit by series and parallel reduction: source current, node voltages and branch currents."""
     r34 = r3 + r4                                   # Ω, R3 in series with R4
@@ -611,7 +692,7 @@ def c5_phasors():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c7_impedance):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
