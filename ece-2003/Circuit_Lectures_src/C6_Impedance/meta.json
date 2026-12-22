@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C6_Impedance_and_Admittance",
  "week": 2,
- "version": "v2.0.3",
+ "version": "v2.0.4",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -12,6 +12,7 @@
  "voice": "en-GB-RyanNeural",
  "respell": [["millimhos", "milli mohs"], ["mhos", "mohs"], ["mho", "moh"], ["cosines", "cosigns"], ["cosine", "cosign"], ["cos", "cosign"], ["sines", "signs"], ["sine", "sign"], ["sin", "sign"], ["thetas?", "thayta"], ["phasors", "fayzers"], ["phasor", "fayzer"], ["dv by dt", "d v by d t"], ["di by dt", "d i by d t"], ["V A", "V sub A"], ["Y A", "Y sub A"]],
  "changelog": [
+  "v2.0.4 — links only (22 Dec 2026, with C8 Circuit Elements in Series v2.0.1 linking on to the new lecture C9 Circuit Elements in Parallel v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.7, C2 v2.0.6, C3a v3.5.6, C3b v3.5.6, C4 v2.0.5, C5 v2.0.4, C6 v2.0.4, C7 v2.0.3, C8 v2.0.1). No teaching content changed.",
   "v2.0.3 — links only (22 Dec 2026, with C7 R, L and C v2.0.2 linking on to the new Week 3 lecture C8 Circuit Elements in Series v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.6, C2 v2.0.5, C3a v3.5.5, C3b v3.5.5, C4 v2.0.4, C5 v2.0.3, C6 v2.0.3, C7 v2.0.2). No teaching content changed.",
   "v2.0.2 — wording to the Week 2 order (22 Dec 2026, Doug: \"Fix wording and waves\"): the model text says the coil itself is the subject of the R, L and C lecture, next (it read \"(the R, L and C lecture)\" as if already given), and slide 1's narration says \"Take R3 in series with a 3 millihenry coil\" (it said \"the coil from the last lecture\"; clip s2_3 re-recorded). Links updated to C5 v2.0.2 and C7 v2.0.1. Units: admittance, conductance and susceptance in mhos, ℧ (22 Dec 2026, Doug: \"Switch them to mhos\"): S → ℧ and mS → m℧ on screen, in the lab and in the worksheet, and \"siemens\" → \"mhos\" in the narration (clips s3_1, s3_4, s3_5, s3_6, s4_2, s6_2 and s6_3 re-recorded; spoken respelling mhos → \"mohs\").",
   "v2.0.1 — renumbered and relinked only (22 Dec 2026, Doug's Week 2 order C5 Phasors, C6 Impedance and Admittance, C7 Resistors, Capacitors and Inductors): the lecture is now C6_Impedance_and_Admittance (was C7_Impedance_and_Admittance v2.0.0); the summary links back to Complex Algebra and Phasors C5 v2.0.1 and on to Resistors, Capacitors and Inductors C7 v2.0.0; the worksheet is stored as ece2003-C6-worksheet and exported as C6_worksheet.txt. Narration: spoken-only respellings V A → \"V sub A\" and Y A → \"Y sub A\" (clip s4_5 re-recorded). Phase stated for the current (Doug's review rule of 22 Dec 2026): slide 1 panel and summary \"θ is how far I lags V\", slide 1 readout \"inductive: I lags V\", slide 1 narration \"theta is how far the current lags the voltage\" (clip s2_4 re-recorded).",

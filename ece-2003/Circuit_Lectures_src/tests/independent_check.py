@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C8, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C9, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7), never by the JavaScript
@@ -850,9 +850,136 @@ def c8_series():
         onpage(txt, txt)
 
 
+def c9_parallel():
+    """C9 Circuit Elements in Parallel v2.0.0 (Week 3, C9_Parallel/): slide 2's resistors, slide 3's inductors and
+    capacitors, slide 4's admittances and impedances, slide 5's sources, the worked parallel RLC circuit, the predict
+    question, the exit ticket, the lab's opening values and the experiments, by hand (Python complex numbers), never by
+    the lecture's JavaScript. Each value written in the lecture's SHOWN constant is compared at the decimals the page
+    prints; the exit answers with the page's data-ans; and each hand value, printed the page's way, must appear in the
+    page's markup."""
+    lec = 'C9_Parallel'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def ang(z):
+        """Angle of z in degrees, printed the page's way (two decimals, true minus)."""
+        return ('%.2f' % deg(z)).replace('-', '−')
+
+    def par(*rs):
+        """Equivalent of resistances (or impedances) in parallel: 1 / Σ(1/R_k)."""
+        return 1 / sum(1 / r for r in rs)
+    # slide 2: 2, 3, 4 and 6 Ω across 12 V
+    v, rs = 12.0, (2.0, 3.0, 4.0, 6.0)
+    ik = [v / r for r in rs]
+    for k, x in enumerate(ik):
+        at('slide 2 i%d = v/R%d (A)' % (k + 1, k + 1), x, S['s2']['i'][k], 9)
+    geq = sum(1 / r for r in rs)
+    at('slide 2 KCL i = Σi_k (A)', sum(ik), S['s2']['I'], 9); at('slide 2 G_eq = Σ1/R_k (℧)', geq, S['s2']['Geq'], 9)
+    at('slide 2 R_eq = 1/G_eq (Ω)', 1 / geq, S['s2']['Req'], 9); at('slide 2 i = v G_eq (A)', v * geq, S['s2']['I'], 9)
+    at('slide 2 3 Ω ∥ 6 Ω = R1R2/(R1 + R2) (Ω)', 3 * 6 / (3 + 6), S['s2']['two'][2], 9); at('slide 2 3 Ω ∥ 6 Ω by 1/Σ(1/R) (Ω)', par(3, 6), 2, 9)
+    for txt in ('>6 A<', '>4 A<', '>3 A<', '>2 A<', '6 + 4 + 3 + 2 = 15 A', '= 1/2 + 1/3 + 1/4 + 1/6 = 1.25 ℧', '= 0.8 Ω', '18 / 9 = 2 Ω'):
+        onpage(txt)
+    # slide 3: 6 mH and 3 mH with 6 V across them; 2 µF and 4 µF at 12 V
+    vl, l1, l2 = 6.0, 6e-3, 3e-3
+    leq = par(l1, l2)
+    at('slide 3 di1/dt = v/L1 (A/s)', vl / l1, S['s3']['didt'][0], 9); at('slide 3 di2/dt = v/L2 (A/s)', vl / l2, S['s3']['didt'][1], 9)
+    at('slide 3 di/dt = Σ (A/s)', vl / l1 + vl / l2, S['s3']['sum'], 9); at('slide 3 L_eq = 1/(1/L1 + 1/L2) (mH)', leq * 1e3, S['s3']['Leq'], 9)
+    at('slide 3 v/L_eq = di/dt (A/s)', vl / leq, vl / l1 + vl / l2, 9)
+    vc, c1, c2 = 12.0, 2e-6, 4e-6
+    at('slide 3 q1 = C1 v (µC)', c1 * vc * 1e6, S['s3']['q'][0], 9); at('slide 3 q2 = C2 v (µC)', c2 * vc * 1e6, S['s3']['q'][1], 9)
+    at('slide 3 q = q1 + q2 (µC)', (c1 + c2) * vc * 1e6, S['s3']['qsum'], 9); at('slide 3 C_eq = C1 + C2 (µF)', (c1 + c2) * 1e6, S['s3']['Ceq'], 9)
+    for txt in ('L₁ = 6 mH', 'L₂ = 3 mH', '>1000<', '>2000<', '= 3000 A/s', '1/6 + 1/3: L', '= 2 mH', 'C₁ = 2 µF', 'C₂ = 4 µF', '24 µC', '48 µC', '= 72 µC', '= C₁ + C₂ = 6 µF'):
+        onpage(txt)
+    # slide 4: Y1 = 0.4 + j0.3, Y2 = −j0.5, Y3 = 0.2 + j1.0 ℧; 4 Ω ∥ j4 Ω
+    ys = (0.4 + 0.3j, -0.5j, 0.2 + 1.0j)
+    yeq = sum(ys)
+    for k, y in enumerate(ys):
+        at('slide 4 |Y%d| (℧, shown to 2 dp)' % (k + 1), abs(y), S['s4']['mags'][k], 2)
+    at('slide 4 G_eq = ΣG_k (℧)', yeq.real, S['s4']['yeq']['re'], 9); at('slide 4 B_eq = ΣB_k (℧)', yeq.imag, S['s4']['yeq']['im'], 9)
+    at('slide 4 |Y_eq| (℧)', abs(yeq), S['s4']['yeq']['mag'], 9); at('slide 4 ∠Y_eq (°)', deg(yeq), S['s4']['yeq']['deg'], 2)
+    ROWS.append((lec, 'slide 4 magnitudes do not add: Σ|Y_k| vs |Y_eq| (℧)', sum(abs(y) for y in ys), abs(yeq), abs(sum(abs(y) for y in ys) - abs(yeq)) > 0.5))
+    zeq = 1 / yeq
+    at('slide 4 |Z_eq| = 1/|Y_eq| (Ω)', abs(zeq), S['s4']['zeq']['mag'], 9); at('slide 4 ∠Z_eq (°)', deg(zeq), S['s4']['zeq']['deg'], 2)
+    at('slide 4 1/Z_eq = Σ1/Z_k (℧)', abs(sum(1 / (1 / y) for y in ys) - 1 / zeq), 0.0, 9)
+    z2 = 4 * 4j / (4 + 4j)
+    at('slide 4 4 ∥ j4: Z1Z2/(Z1 + Z2) real (Ω)', z2.real, S['s4']['two']['zeq']['re'], 9); at('slide 4 4 ∥ j4 imaginary (Ω)', z2.imag, S['s4']['two']['zeq']['im'], 9)
+    at('slide 4 4 ∥ j4 by 1/Σ(1/Z) (Ω)', abs(par(4, 4j) - z2), 0.0, 9)
+    o, px = 400 + 256j, 240.0
+    at('slide 4 Y_eq tip x (px)', (o + px * yeq.conjugate()).real, 544, 9); at('slide 4 Y_eq tip y (px)', (o + px * yeq.conjugate()).imag, 64, 9)
+    for txt in ('0.4 + j0.3 ℧', '−j0.5 ℧', '0.2 + j1.0 ℧', '0.4 + 0 + 0.2 = 0.6 ℧', '0.3 − 0.5 + 1.0 = 0.8 ℧', '= 0.6 + j0.8 = 1∠%s° ℧' % ang(yeq),
+                '0.5 + 0.5 + 1.02 ≠ 1', '1∠%s° Ω' % ang(zeq), 'j16 / (4 + j4) = 2 + j2 Ω'):
+        onpage(txt)
+    # slide 5: 2 A and 3 A current sources; 12 V and 11 V with 0.1 Ω each
+    circ = (12 - 11) / (0.1 + 0.1)
+    at('slide 5 aiding 2 + 3 (A)', 2 + 3, S['s5']['aid'], 9); at('slide 5 opposing 3 − 2 (A)', 3 - 2, S['s5']['opp'], 9)
+    at('slide 5 circulating current (A)', circ, S['s5']['circ'], 9); at('slide 5 terminal voltage 12 − 0.1 i (V)', 12 - 0.1 * circ, S['s5']['term'], 9)
+    at('slide 5 terminal voltage 11 + 0.1 i (V)', 11 + 0.1 * circ, S['s5']['term'], 9)
+    for txt in ('2 + 3 = 5 A out', '3 − 2 = 1 A out', '(12 − 11)/(0.1 + 0.1) = 5 A', 'terminal voltage 11.5 V'):
+        onpage(txt)
+    # worked example: 5 Ω, 4 mH, 400 µF at 1000 rad/s, V = 10∠0° V
+    w, r, l, c, vs = 1000.0, 5.0, 4e-3, 400e-6, 10.0
+    yr, yl, yc = 1 / r, 1 / (1j * w * l), 1j * w * c
+    at('worked Y_R = 1/R (℧)', yr, S['worked']['yr'], 9); at('worked Y_L = 1/(jωL), imaginary (℧)', yl.imag, S['worked']['yl'], 9)
+    at('worked Y_C = jωC, imaginary (℧)', yc.imag, S['worked']['yc'], 9)
+    y = yr + yl + yc; i = y * vs
+    ir, il, ic = yr * vs, yl * vs, yc * vs
+    at('worked G (℧)', y.real, S['worked']['y']['re'], 9); at('worked B (℧)', y.imag, S['worked']['y']['im'], 9)
+    for nm, x, k in (('Y', y, 'y'), ('I', i, 'i'), ('I_R', ir, 'ir'), ('I_L', il, 'il'), ('I_C', ic, 'ic')):
+        at('worked |%s|' % nm, abs(x), S['worked'][k]['mag'], 9); at('worked ∠%s (°)' % nm, deg(x), S['worked'][k]['deg'], 2)
+    tot = ir + il + ic
+    at('worked KCL real (A)', tot.real, S['worked']['sum']['re'], 9); at('worked KCL imaginary (A)', tot.imag, S['worked']['sum']['im'], 9)
+    at('worked KCL |I_R + I_L + I_C − I| (A)', abs(tot - i), 0.0, 9)
+    at('worked peaks 2 + 2.5 + 4 (A)', abs(ir) + abs(il) + abs(ic), S['worked']['peaks'], 9)
+    at('worked the current leads V by (°)', deg(i), S['worked']['lead'], 2)
+    at('worked I_L lags V by (°)', -deg(il), 90, 9); at('worked I_C leads V by (°)', deg(ic), 90, 9)
+    at('worked I tip x (px)', 400 + 50 * i.real, 500, 9); at('worked I tip y (px)', 190 - 50 * i.imag, 115, 9)
+    for txt in ('<b>0.2 ℧</b>', '<b>−j0.25 ℧</b>', '<b>j0.4 ℧</b>', '<b>0.25∠%s° ℧</b>' % ang(y), '<b>2.5∠%s° A</b>' % ang(i), '<b>2∠0°</b>', '<b>2.5∠−90°</b>',
+                '<b>4∠90° A</b>', '2 − j2.5 + j4 = <b>2 + j1.5 A</b>', '2 + 2.5 + 4 = 8.5', 'leads V by %s°' % ang(i)):
+        onpage(txt)
+    # predict: 2 µF and 4 µF across 12 V: the 4 µF one holds C2 v
+    at('predict q on 4 µF (µC)', c2 * vc * 1e6, S['pre']['qBig'], 9); onpage('The 4 µF one, 48 µC.')
+    # exit ticket
+    hand = (par(3, 6), 2 + 4, 3 - 2, abs(0.3 + 1j * (0.6 - 0.2)))
+    for k, (anchor, h) in enumerate(zip(('3 Ω and 6 Ω in parallel', '2 µF and 4 µF in parallel', 'A 2 A and a 3 A', 'G = 0.3 ℧'), hand)):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+    # lab and experiments: a source across four resistors in parallel
+
+    def bank(vv, rr):
+        """G_eq, the branch currents and i of the lab's four parallel resistors."""
+        g = sum(1 / x for x in rr)
+        return g, [vv / x for x in rr], vv * g
+    e = S['exp']
+    a1, a2 = bank(12, [12] * 4), bank(12, [12, 12, 12, 4])
+    at('exp 1 i4 before (A)', a1[1][3], e['e1']['i4'][0], 9); at('exp 1 i4 after (A)', a2[1][3], e['e1']['i4'][1], 9)
+    at('exp 1 i1 after (A)', a2[1][0], 1, 9); at('exp 1 i before (A)', a1[2], e['e1']['i'][0], 9); at('exp 1 i after (A)', a2[2], e['e1']['i'][1], 9)
+    b2 = bank(12, [8] * 4)
+    at('exp 2 G_eq (℧)', b2[0], e['e2']['Geq'], 9); at('exp 2 R_eq (Ω)', 1 / b2[0], e['e2']['Req'], 9); at('exp 2 i (A)', b2[2], e['e2']['i'], 9)
+    at('exp 2 each branch (A)', b2[1][0], e['e2']['ik'], 9)
+    b3 = bank(12, [2, 3, 4, 6])
+    for k in range(4):
+        at('exp 3 i%d (A)' % (k + 1), b3[1][k], e['e3']['ik'][k], 9)
+    at('exp 3 KCL Σi_k (A)', sum(b3[1]), e['e3']['i'], 9); at('exp 3 G_eq (℧)', b3[0], e['e3']['Geq'], 9); at('exp 3 i = V G_eq (A)', b3[2], 15, 9)
+    r4 = 24 / (12 - (24 / 6 + 24 / 8 + 24 / 12))
+    at('exp 4 R4 for i = 12 A (Ω)', r4, e['e4']['R4'], 9); at('exp 4 G_eq = i/V (℧)', 12 / 24, e['e4']['Geq'], 9)
+    at('exp 4 G_eq by Σ1/R_k (℧)', bank(24, [6, 8, 12, r4])[0], e['e4']['Geq'], 9)
+    lab = const(t, 'V'), [float(x) for x in re.search(r'LAB_DEF = \{ V: \d+, R: \[([^\]]+)\]', t).group(1).split(',')]
+    at('lab opens at i = V G_eq (A)', bank(lab[0], lab[1])[2], 15, 9)
+    for txt in ('1 A to 3 A', '4 A to 6 A', 'G<sub>eq</sub> = 0.5 ℧ and R<sub>eq</sub> = 2 Ω', 'i = 12 × 0.5 = 6 A, 1.5 A', '6 + 4 + 3 + 2 = 15 A. G<sub>eq</sub> = 1.25 ℧ and 12 × 1.25 = 15 A',
+                '4 + 3 + 2 = 9 A', 'R₄ = 8 Ω', '12/24 = 0.5 ℧'):
+        onpage(txt)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

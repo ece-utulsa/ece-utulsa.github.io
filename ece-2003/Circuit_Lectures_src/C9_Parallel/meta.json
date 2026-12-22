@@ -1,0 +1,80 @@
+{
+ "id": "C9",
+ "title": "Circuit Elements in Parallel",
+ "id_in_title": false,
+ "stem": "C9_Circuit_Elements_in_Parallel",
+ "week": 3,
+ "version": "v2.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-22",
+ "voice": "en-GB-LibbyNeural",
+ "respell": [
+  [
+   "millimhos",
+   "milli mohs"
+  ],
+  [
+   "mhos",
+   "mohs"
+  ],
+  [
+   "mho",
+   "moh"
+  ],
+  [
+   "phasors",
+   "fayzers"
+  ],
+  [
+   "phasor",
+   "fayzer"
+  ],
+  [
+   "(?-i:nodes a and b)",
+   "nodes ay and bee"
+  ],
+  [
+   "(?-i:between a and b)",
+   "between ay and bee"
+  ],
+  [
+   "(?-i:node a)",
+   "node ay"
+  ],
+  [
+   "(?-i:node b)",
+   "node bee"
+  ],
+  [
+   "(?-i:out at a)",
+   "out at ay"
+  ],
+  [
+   "(?-i:([GRLCYZ]) equivalent)",
+   "\\1 sub e q"
+  ],
+  [
+   "(?-i:I ([RLC]))",
+   "I sub \\1"
+  ],
+  [
+   "(?-i:([CGILRYZiqv])([1-4]))",
+   "\\1 sub \\2"
+  ]
+ ],
+ "changelog": [
+  "v2.0.0 — first build, to match the page \"Circuit Elements in Parallel: slide mockups\" (106,444 bytes, SHA-256 699e2800…044710, version 1797949260-ba05; approved by Doug for demo release, 22 Dec 2026): an opening (Kirchhoff 1845, Kelvin's mho 1883, Heaviside's admittance 1887), five staged slides (parallel by KVL, the same voltage with the loops drawn, currents sum by KCL at node a; resistors in parallel: conductances add, G_eq = 1.25 ℧ and R_eq = 0.8 Ω for 2, 3, 4 and 6 Ω across 12 V, two in parallel R1R2/(R1 + R2); inductors and capacitors in parallel: 1/L_eq = Σ1/L_k with 6 and 3 mH, C_eq = ΣC_k with 2 and 4 µF; admittances and impedances in parallel: Y_eq = ΣY_k tip to tail on the complex plane, 0.6 + j0.8 = 1∠53.13° ℧, 1/Z_eq = Σ1/Z_k and Z1Z2/(Z1 + Z2); sources in parallel: current sources add with signs, ideal voltage sources must match, real ones circulate a current), a worked parallel RLC circuit at 1000 rad/s (Y = 0.25∠36.87° ℧, I = 2.5∠36.87° A, I_R, I_L, I_C tip to tail, KCL, the current leads by 36.87°), the summary (What we determined) with a checked four-question exit ticket, the parallel-branches lab (source 0–24 V, four resistors 1–12 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (42), voice en-GB-LibbyNeural. Shell v05 and core v2, built as C8 Circuit Elements in Series v2.0.0."
+ ],
+ "model": [
+  "Ideal, linear, lumped elements and ideal sources, except slide 5's real sources (0.1 Ω inside each). Slide 1: four resistors in parallel between nodes a and b. Slide 2: 2, 3, 4 and 6 Ω across 12 V (6, 4, 3 and 2 A, 15 A; G_eq = 1.25 ℧, R_eq = 0.8 Ω); 3 Ω and 6 Ω give 2 Ω. Slide 3: L1 = 6 mH and L2 = 3 mH with a steady 6 V across them (1000 and 2000 A/s, L_eq = 2 mH); C1 = 2 µF and C2 = 4 µF fully charged at 12 V (24 and 48 µC, C_eq = 6 µF). Slide 4: Y1 = 0.4 + j0.3 ℧, Y2 = −j0.5 ℧, Y3 = 0.2 + j1.0 ℧, Y_eq = 0.6 + j0.8 = 1∠53.13° ℧ (|Y3| = 1.0198 ℧, shown as 1.02), Z_eq = 1∠−53.13° Ω; 4 Ω and j4 Ω in parallel give 2 + j2 Ω. Slide 5: 2 A and 3 A current sources (5 A aiding, 1 A opposing); 12 V and 12 V (legal), 12 V and 11 V (no solution; with 0.1 Ω each, 5 A circulates and the terminals sit at 11.5 V). Worked example: ω = 1000 rad/s, R = 5 Ω, L = 4 mH, C = 400 µF, V = 10∠0° V: Y = 0.2 − j0.25 + j0.4 = 0.25∠36.87° ℧, I = 2.5∠36.87° A, I_R = 2∠0° A, I_L = 2.5∠−90° A, I_C = 4∠90° A, sum 2 + j1.5 A. Lab: source 0–24 V in 1 V steps, R1 to R4 1–12 Ω in 0.5 Ω steps; G_k = 1/R_k, G_eq = ΣG_k, i_k = V G_k, i = V G_eq.",
+  "Signs: passive sign convention (each branch current enters the + terminal of its element, + at node a); KCL at node a: i − i1 − i2 − i3 − i4 = 0; KVL around the loop through two branches: v1 − v2 = 0. Phasors with the cosine reference, Y = 1/Z = I/V = G + jB: Y_R = 1/R, Y_L = 1/(jωL) = −j/(ωL), Y_C = jωC; susceptances add with their signs (B_C plus, B_L minus). Admittance, conductance and susceptance in mhos (℧). Angles in degrees (shown to two decimals), ω in rad/s, peak values.",
+  "Display: charge dots in the current's colour, at a display speed, never closer than 11 px; slides 1 and 4 at 90 px per branch (no values), slide 2 and the lab at 270 px divided by the branch current in A; slide 3's inductor dots in proportion to each rate of rise, none through a capacitor. Slide 4's complex plane at 240 px per ℧; the worked example's phasors at 50 px per A, I_C drawn 8 px aside of I_L. Lab: the current bar is 460 px for the source current; a part narrower than 40 px is not labelled (the live line gives every current); readouts at two decimals below 10, one decimal from 10; G_eq and i are computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C9_Parallel/c9p.css"
+ ],
+ "toc": true
+}
