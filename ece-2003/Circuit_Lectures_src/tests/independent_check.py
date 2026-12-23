@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C15, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C15, C18, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7), never by the JavaScript
@@ -1624,9 +1624,88 @@ def c15_theveninnorton():
         onpage(txt)
 
 
+def c18_meshcurrent():
+    """C18 Mesh-Current Analysis v1.0.0 (Week 7, C18_MeshCurrent/): slides 2 and 4 to 7, the exit ticket, the lab's opening
+    values and the experiments, by exact fractions (Cramer's rule on equations written here from each circuit), never by
+    the lecture's JavaScript. Each value in the lecture's SHOWN constant is compared at the decimals the page prints, the
+    exit answers with the page's data-ans, and each hand value, printed the page's way, must appear in the markup."""
+    from fractions import Fraction as Fr
+    lec = 'C18_MeshCurrent'
+    t, b = src(lec), re.sub(r'</?(?:tspan|sub)[^>]*>|\u200b', '', body(lec))
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def det(m):
+        """Determinant by expansion along the first row."""
+        return m[0][0] if len(m) == 1 else sum((-1) ** c * m[0][c] * det([r[:c] + r[c + 1:] for r in m[1:]]) for c in range(len(m)))
+
+    def solve(a, z):
+        """Cramer's rule in exact fractions."""
+        a = [[Fr(x) for x in r] for r in a]
+        return [det([r[:c] + [Fr(z[k])] + r[c + 1:] for k, r in enumerate(a)]) / det(a) for c in range(len(a))]
+
+    def lab(v, k, r):
+        """The lab's circuit: KVL in mesh a (4, 10, 2 ohm), i_c - i_b = k i_a, KVL round the supermesh (10, 2, r ohm)."""
+        return solve([[4 + 10 + 2, -10, -2], [-Fr(k), -1, 1], [-(10 + 2), 10, 2 + r]], [0, 0, v])
+    # slide 2: 32 V, 2 ohm, shared 6 ohm, 4 ohm, 2 V
+    a2 = [[2 + 6, -6], [-6, 6 + 4]]
+    ia, ib = solve(a2, [32, -2])
+    at('slide 2 i_a (A)', ia, S['s2']['i'][0], 9); at('slide 2 i_b (A)', ib, S['s2']['i'][1], 9); at('slide 2 i_2 (A)', ia - ib, S['s2']['i2'], 9)
+    at('slide 2 KVL mesh a (V)', -32 + 2 * ia + 6 * (ia - ib), 0, 9); at('slide 2 KVL mesh b (V)', -6 * (ia - ib) + 4 * ib + 2, 0, 9)
+    wa, wb = Fr(32, 8), Fr(-2, 10)
+    at('slide 2 mistake i_a (A)', wa, S['s2']['wrong'][0], 9); at('slide 2 mistake i_b (A)', wb, S['s2']['wrong'][1], 9); at('slide 2 mistake drops (V)', 2 * wa + 6 * (wa - wb), S['s2']['wrong'][2], 9)
+    for k in range(2):
+        for j in range(2):
+            at('slide 2 matrix %d%d' % (k + 1, j + 1), a2[k][j], S['s2']['A'][k][j], 9)
+    onpage('i_a = 7 A, i_b = 4 A, and i_2 = 3 A'.replace('_', ''))
+    # slide 4: meshes a (2 V, 1, 3 V, 5), b (1, 6, 9), c (5, 3 V, 9, 7)
+    a4, z4 = [[1 + 5, -1, -5], [-1, 1 + 9 + 6, -9], [-5, -9, 5 + 9 + 7]], [2 + 3, 0, -3]
+    m4 = solve(a4, z4)
+    for k in range(3):
+        at('slide 4 mesh current %s (A)' % 'abc'[k], m4[k], S['s4']['i'][k], 3); at('slide 4 right side %d (V)' % (k + 1), z4[k], S['s4']['b'][k], 9)
+        for j in range(3):
+            at('slide 4 matrix %d%d' % (k + 1, j + 1), a4[k][j], S['s4']['A'][k][j], 9)
+    for n, g in enumerate((m4[0] - m4[1], m4[0] - m4[2], m4[2] - m4[1])):
+        at('slide 4 i_%d (A)' % (n + 1), g, S['s4']['el'][n], 3)
+    at('slide 4 outer loop 6 i_b + 7 i_c (V)', 6 * m4[1] + 7 * m4[2], S['s4']['loop'], 9)
+    onpage('ia = %.3f A, ib = %.3f A, ic = %.3f A' % tuple(map(float, m4))); onpage('6(0.150) + 7(0.157) = 2.00 V')
+    # slide 5: the sources set the mesh currents
+    at('slide 5 i_2 = 5 - (-2) (A)', 5 + 2, S['s5']['i2'], 9); at('slide 5 4 ohm (V)', 4 * 7, S['s5']['v2'], 9); at('slide 5 v_x (V)', 2 * 5 + 4 * 7, S['s5']['vx'], 9)
+    onpage('vx = 10 + 28 = 38 V')
+    # slides 6 and 7
+    m6 = lab(35, 3, 8)
+    for k in range(3):
+        at('slide 6 mesh current %s (A)' % 'abc'[k], m6[k], S['s6']['i'][k], 3)
+    at('slide 6 i_1 (A)', m6[1] - m6[0], S['s6']['el'][0], 3); at('slide 6 i_2 (A)', m6[2] - m6[0], S['s6']['el'][1], 3)
+    at('slide 6 outer loop -35 + 10 i_1 + 2 i_2 + 8 i_3 (V)', -35 + 10 * (m6[1] - m6[0]) + 2 * (m6[2] - m6[0]) + 8 * m6[2], 0, 9)
+    onpage('ia = %.3f A, ib = %.3f A, ic = %.3f A' % tuple(map(float, m6)))
+    vm = 35 - 10 * (m6[1] - m6[0])
+    pw = {'V': 35 * m6[1], 'D': vm * 3 * m6[0], 'r4': 4 * m6[0] ** 2, 'r10': 10 * (m6[1] - m6[0]) ** 2, 'r2': 2 * (m6[2] - m6[0]) ** 2, 'r8': 8 * m6[2] ** 2}
+    for k, g in pw.items():
+        at('slide 7 power %s (W)' % k, g, S['s7'][k], 2); onpage('>%.2f<' % float(g))
+    at('slide 7 dependent source voltage (V)', vm, S['s7']['vm'], 2); at('slide 7 delivered (W)', pw['V'] + pw['D'], S['s7']['tot'], 2)
+    at('slide 7 delivered - absorbed (W)', pw['V'] + pw['D'] - pw['r4'] - pw['r10'] - pw['r2'] - pw['r8'], 0, 9)
+    # exit ticket
+    for k, (anchor, h) in enumerate((('share a resistor', 3 - 5), ('points against clockwise', -4), ('is lowered to 10 V', solve(a2, [10, -2])[0]), ('has four meshes', 4 - 1))):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+    # experiments
+    e2, e3, e4 = lab(35, 0, 8), lab(35, 2, 8), lab(50, 1, 2)
+    at('exp 2 i_b at k = 0 (A)', e2[1], S['exp']['e2'], 3); at('exp 2 i_c at k = 0 (A)', e2[2], S['exp']['e2'], 3); at('exp 3 i_1 at k = 2 (A)', e3[1] - e3[0], 0, 9); at('exp 3 i_1 at k = 2, 17 V, 5 ohm (A)', lab(17, 2, 5)[1] - lab(17, 2, 5)[0], 0, 9)
+    for k in range(3):
+        at('exp 4 mesh current %s (A)' % 'abc'[k], e4[k], S['exp']['e4']['i'][k], 9)
+    onpage('= 3.182 A')
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c18_meshcurrent):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

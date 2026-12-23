@@ -1,0 +1,752 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<main>
+<header>
+<div><h1>Mesh-Current Analysis</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 7 · C18 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+<div class="side model" id="model">
+<h3>Model and assumptions</h3><p>Ideal, linear, lumped elements, DC steady state, and a planar circuit. All mesh currents are drawn clockwise. An ideal current source holds its current at any voltage. KVL (C3b) and node-voltage analysis (C17) are taken as known. Moving dots show the direction and relative size of the current, not the speed of the charge.</p><p>Passive sign convention throughout (C4). In a KVL sum taken clockwise, a drop counts + and a rise counts −. The figures are schematic: every resistor and source is drawn one size whatever its value, and the numbered boxes on slide 1 stand for any two-terminal element. The dots are spaced evenly and move faster in a larger current, as its square root, so that small currents still move; where two paths share a wire, each branch has its own dots. On slide 4 the 9 Ω carries only 0.007 A, too little to show, so it has no dots. Slide 1, the case cards and the lab have no dots. Currents are shown to three decimals and powers to two; sums use the exact values, so rounded parts may differ from a rounded total in the last digit. Lab: V<sub>s</sub> from 0 to 60 V in 1 V steps, k from 0 to 4 in steps of 0.25, R from 1 to 20 Ω in 1 Ω steps.</p></div>
+<nav aria-label="Slides">
+<a href="#opening" class="t0">Opening</a>
+<a href="#slide-1" class="t1">1 Mesh currents</a>
+<a href="#slide-2" class="t2">2 From KVL</a>
+<a href="#cases" class="t2">3 Three cases</a>
+<a href="#case-1" class="t5">4 Case 1</a>
+<a href="#case-2" class="t3">5 Case 2</a>
+<a href="#case-3" class="t4">6 Supermesh</a>
+<a href="#matrix" class="t5">7 Matrix, power</a>
+<a href="#planar" class="t1">8 Planar</a>
+<a href="#summary" class="t2">9 Summary</a>
+<a href="#lab" class="t6">Lab</a>
+<a href="#experiments" class="t0">Experiments</a></nav>
+<div class="side pre"><b>Before you start: predict.</b> A circuit has eight elements and three window panes. How many current equations do you need to solve together? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>Three.</b> One circulating current per window pane is enough. Slide 1 shows how all eight element currents come from three.</span></div>
+<section id="opening">
+<p class="kicker">Opening</p>
+<h2>Where the idea comes from</h2>
+<div class="grid" data-p="op">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 320" role="img" aria-label="Timeline from Kirchhoff in 1845 to Maxwell's mesh rule in 1881" id="fo">
+<path d="M40,250 H640" class="wire"/>
+<g class="st" data-s="1">
+<circle cx="90" cy="250" r="10" class="f-blue"/>
+<text x="90" y="284" class="tl" text-anchor="middle">1845</text>
+<text x="90" y="306" class="ts" text-anchor="middle">Kirchhoff</text></g>
+<g class="st" data-s="2">
+<circle cx="258" cy="250" r="10" class="f-in"/>
+<text x="258" y="284" class="tl" text-anchor="middle">1873</text>
+<text x="258" y="306" class="ts" text-anchor="middle">Maxwell, 1st edition</text></g>
+<g class="st" data-s="3">
+<circle cx="426" cy="250" r="10" class="f-pur"/>
+<text x="426" y="284" class="tl" text-anchor="middle">1881</text>
+<text x="426" y="306" class="ts" text-anchor="middle">Maxwell, 2nd edition</text></g>
+<g class="st" data-s="4">
+<circle cx="594" cy="250" r="10" class="f-out"/>
+<text x="594" y="284" class="tl" text-anchor="middle">this lecture</text>
+<text x="594" y="306" class="ts" text-anchor="middle">supermeshes</text></g>
+<g class="st" data-s="1">
+<g transform="translate(12,14)">
+<rect width="156" height="200" rx="10" class="sc c-blue"/>
+<text x="78" y="28" class="tl" text-anchor="middle">around a loop</text>
+<path d="M34,60 H122 V146 H34 Z" class="wire"/>
+<text x="78" y="80" class="tl f-blue" text-anchor="middle">+  v<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan>  −</text>
+<text x="78" y="108" class="tl f-blue" text-anchor="middle">+  v<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan>  −</text>
+<text x="78" y="136" class="tl f-blue" text-anchor="middle">+  v<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan>  −</text>
+<text x="78" y="184" class="ts" text-anchor="middle">sum to zero</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(180,14)">
+<rect width="156" height="200" rx="10" class="sc c-in"/>
+<text x="78" y="28" class="tl" text-anchor="middle">at every point</text>
+<text x="78" y="92" class="tl f-blue" text-anchor="middle">(ΣK) v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> − K v<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<text x="78" y="124" class="tl f-pur" text-anchor="middle">= current in</text>
+<text x="78" y="184" class="ts" text-anchor="middle">node equations</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(348,14)">
+<rect width="156" height="200" rx="10" class="sc c-pur"/>
+<text x="78" y="28" class="tl" text-anchor="middle">in every mesh</text>
+<path d="M14,52 H142 V112 H14 Z M78,52 V112" class="wire"/>
+<path d="M60.7,88.5 A17,17 0 1 0 37.5,94.7" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="44" y="85" class="tl f-pur" text-anchor="middle">x</text>
+<path d="M124.7,88.5 A17,17 0 1 0 101.5,94.7" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="108" y="85" class="tl f-pur" text-anchor="middle">y</text>
+<text x="78" y="148" class="tl f-pur" text-anchor="middle">R x − s y = E</text>
+<text x="78" y="184" class="ts" text-anchor="middle">mesh equations</text></g></g>
+<g class="st" data-s="4">
+<g transform="translate(516,14)">
+<rect width="156" height="200" rx="10" class="sc c-out"/>
+<text x="78" y="28" class="tl" text-anchor="middle">a shared source</text>
+<path d="M14,62 H142 V142 H14 Z M78,62 V142" class="wire"/>
+<circle cx="78" cy="102" r="26" class="bgf wire"/>
+<line x1="78" y1="117" x2="78" y2="87" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="112" y="108" class="tl f-pur" text-anchor="start"></text>
+<rect x="24" y="70" width="108" height="64" rx="12" class="box-o"/>
+<text x="78" y="184" class="ts" text-anchor="middle">one larger loop</text></g></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">supermesh, results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="op-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>From a law to a method</h3>
+<div class="row k-blue st" data-s="1"><b>1845, Kirchhoff</b><small>the voltages around any closed path sum to zero</small></div>
+<div class="row k-in st" data-s="2"><b>1873, Maxwell</b><small>Treatise, article 280: one equation per point, in potentials</small></div>
+<div class="row k-pur st" data-s="3"><b>1881, Maxwell</b><small>second edition, article 282, from Fleming's lecture notes: a current in each mesh, and one equation per mesh</small></div>
+<div class="row k-out st" data-s="4"><b>This lecture</b><small>the same rule, derived from KVL, then extended to current sources</small></div></div></div></section>
+<section id="slide-1">
+<p class="kicker">Slide 1</p>
+<h2>What a mesh current is</h2>
+<div class="grid" data-p="s1">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 392" role="img" aria-label="Eight-element circuit with three meshes and their clockwise mesh currents" id="f1">
+<g class="st" data-s="1">
+<rect x="84" y="60" width="222" height="122" class="sc c-blue np"/>
+<rect x="314" y="60" width="222" height="122" class="sc c-in np"/>
+<rect x="84" y="190" width="452" height="96" class="sc c-out np"/></g>
+<g class="st" data-s="1">
+<path d="M80,56 H540 V290 H80 Z M310,56 V186 M80,186 H540" class="wire"/>
+<rect x="66" y="89" width="28" height="64" class="bgf wire"/>
+<text x="80" y="127" class="tl" text-anchor="middle">1</text>
+<rect x="163" y="42" width="64" height="28" class="bgf wire"/>
+<text x="195" y="62" class="tl" text-anchor="middle">2</text>
+<rect x="296" y="89" width="28" height="64" class="bgf wire"/>
+<text x="310" y="127" class="tl" text-anchor="middle">3</text>
+<rect x="163" y="172" width="64" height="28" class="bgf wire"/>
+<text x="195" y="192" class="tl" text-anchor="middle">4</text>
+<rect x="393" y="42" width="64" height="28" class="bgf wire"/>
+<text x="425" y="62" class="tl" text-anchor="middle">5</text>
+<rect x="526" y="89" width="28" height="64" class="bgf wire"/>
+<text x="540" y="127" class="tl" text-anchor="middle">6</text>
+<rect x="393" y="172" width="64" height="28" class="bgf wire"/>
+<text x="425" y="192" class="tl" text-anchor="middle">7</text>
+<rect x="278" y="276" width="64" height="28" class="bgf wire"/>
+<text x="310" y="296" class="tl" text-anchor="middle">8</text>
+<circle cx="310" cy="56" r="6" class="fink"/>
+<circle cx="80" cy="186" r="6" class="fink"/>
+<circle cx="310" cy="186" r="6" class="fink"/>
+<circle cx="540" cy="186" r="6" class="fink"/></g>
+<g class="st" data-s="1" data-to="1">
+<text x="195" y="126" class="tl" text-anchor="middle">mesh a</text>
+<text x="425" y="126" class="tl" text-anchor="middle">mesh b</text>
+<text x="310" y="240" class="tl" text-anchor="middle">mesh c</text></g>
+<g class="st" data-s="2">
+<path d="M170.8,132.0 A28,28 0 1 1 209.0,142.2" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="193" y="123" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<path d="M400.8,132.0 A28,28 0 1 1 439.0,142.2" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="423" y="123" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<path d="M287.5,249.0 A26,26 0 1 1 323.0,258.5" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="308" y="241" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="3">
+<line x1="46" y1="148" x2="46" y2="96" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="30" y="130" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan></text>
+<line x1="170" y1="28" x2="222" y2="28" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="158" y="33" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan></text>
+<line x1="400" y1="28" x2="452" y2="28" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="388" y="33" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">5</tspan><tspan dy="-5">​</tspan></text>
+<line x1="574" y1="96" x2="574" y2="148" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="592" y="126" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">6</tspan><tspan dy="-5">​</tspan></text>
+<line x1="336" y1="318" x2="284" y2="318" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="348" y="323" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">8</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="4">
+<line x1="338" y1="96" x2="338" y2="148" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="355" y="126" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan></text>
+<line x1="196" y1="214" x2="144" y2="214" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="208" y="219" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">4</tspan><tspan dy="-5">​</tspan></text>
+<line x1="476" y1="214" x2="424" y2="214" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="488" y="219" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">7</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="5">
+<circle cx="310" cy="56" r="17" class="ring-o"/></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="356" class="tl fink" text-anchor="start" font-size="18">three window panes, so three meshes</text>
+<text x="14" y="381" class="tl" text-anchor="start">a mesh is a loop with no other loop inside it</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="356" class="tl f-pur" text-anchor="start" font-size="18">one current circulates in each mesh, all clockwise</text>
+<text x="14" y="381" class="tl" text-anchor="start">three unknowns, not eight</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="356" class="tl f-pur" text-anchor="start" font-size="18">an outside element carries one mesh current</text>
+<text x="14" y="381" class="tl" text-anchor="start">elements 1, 2, 5, 6 and 8</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="356" class="tl f-pur" text-anchor="start" font-size="18">a shared element carries the difference</text>
+<text x="14" y="381" class="tl" text-anchor="start">elements 3, 4 and 7</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="356" class="tl f-out" text-anchor="start" font-size="18">KCL holds at every node automatically</text>
+<text x="14" y="381" class="tl" text-anchor="start">so only KVL is left to write</text></g></svg></div>
+<div class="key">
+<span class="k k-pur">current</span>
+<span class="k k-out">results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Element currents from mesh currents</h3>
+<div class="row k-gray st" data-s="1"><b>Three meshes</b><small>a, b and c</small></div>
+<div class="row k-pur st" data-s="2"><b>The unknowns</b><small><math display="block"><mrow><msub><mi>i</mi><mi>a</mi></msub><mo>,</mo><msub><mi>i</mi><mi>b</mi></msub><mo>,</mo><msub><mi>i</mi><mi>c</mi></msub></mrow></math></small></div>
+<div class="row k-pur st" data-s="3"><b>Outside elements</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>5</mn></msub><mo>=</mo><msub><mi>i</mi><mn>6</mn></msub><mo>=</mo><msub><mi>i</mi><mi>b</mi></msub></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>8</mn></msub><mo>=</mo><msub><mi>i</mi><mi>c</mi></msub></mrow></math></small></div>
+<div class="row k-pur st" data-s="4"><b>Shared elements</b><small><math display="block"><mrow><msub><mi>i</mi><mn>3</mn></msub><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>4</mn></msub><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>c</mi></msub></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>7</mn></msub><mo>=</mo><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><msub><mi>i</mi><mi>c</mi></msub></mrow></math></small></div>
+<div class="row k-out st" data-s="5"><b>KCL, top node</b><small><math display="block"><mrow><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><msub><mi>i</mi><mn>3</mn></msub><mo>+</mo><msub><mi>i</mi><mn>5</mn></msub></mrow></math><math display="block"><mrow><msub><mi>i</mi><mi>a</mi></msub><mo>=</mo><mo>(</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo>)</mo><mo>+</mo><msub><mi>i</mi><mi>b</mi></msub></mrow></math></small></div></div></div></section>
+<section id="slide-2">
+<p class="kicker">Slide 2</p>
+<h2>The mesh equations, from KVL</h2>
+<div class="grid" data-p="s2">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 374" role="img" aria-label="Two-mesh circuit with 32 volt and 2 volt sources and three resistors" id="f2">
+<g class="st" data-s="6">
+<path class="fp" d="M340,270 H100 V90 H340" data-i="7" fill="none" stroke="none"/>
+<path class="fp" d="M340,90 V270" data-i="3" fill="none" stroke="none"/>
+<path class="fp" d="M340,90 H600 V270 H340" data-i="4" fill="none" stroke="none"/></g>
+<g class="st" data-s="1">
+<path d="M100,154 V90 H170 M270,90 H410 M510,90 H600 V154 M100,206 V270 H600 V206 M340,90 V130 M340,230 V270" class="wire"/>
+<circle cx="100" cy="180" r="26" class="bgf wire"/>
+<text x="100" y="175" class="tl" text-anchor="middle">+</text>
+<text x="100" y="198" class="tl" text-anchor="middle">−</text>
+<text x="66" y="186" class="tl f-blue" text-anchor="end">32 V</text>
+<circle cx="600" cy="180" r="26" class="bgf wire"/>
+<text x="600" y="175" class="tl" text-anchor="middle">+</text>
+<text x="600" y="198" class="tl" text-anchor="middle">−</text>
+<text x="634" y="186" class="tl f-blue" text-anchor="start">2 V</text>
+<circle cx="340" cy="90" r="6" class="fink"/>
+<circle cx="340" cy="270" r="6" class="fink"/>
+<polyline class="wire" points="170.0,90 176.2,78 188.8,102 201.2,78 213.8,102 226.2,78 238.8,102 251.2,78 263.8,102 270.0,90"/>
+<text x="220.0" y="68" class="tl" text-anchor="middle">2 Ω</text>
+<polyline class="wire" points="340,130.0 328,136.2 352,148.8 328,161.2 352,173.8 328,186.2 352,198.8 328,211.2 352,223.8 340,230.0"/>
+<text x="360" y="186.0" class="tl" text-anchor="start">6 Ω</text>
+<polyline class="wire" points="410.0,90 416.2,78 428.8,102 441.2,78 453.8,102 466.2,78 478.8,102 491.2,78 503.8,102 510.0,90"/>
+<text x="460.0" y="68" class="tl" text-anchor="middle">4 Ω</text></g>
+<g class="st" data-s="2">
+<path d="M196.0,201.0 A30,30 0 1 1 237.0,212.0" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="220" y="191" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<path d="M454.0,201.0 A30,30 0 1 1 495.0,212.0" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="478" y="191" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<line x1="106" y1="66" x2="156" y2="66" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="125" y="46" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan></text>
+<line x1="368" y1="206" x2="368" y2="256" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="386" y="234" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan></text>
+<line x1="530" y1="66" x2="580" y2="66" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="549" y="46" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="3">
+<text x="172" y="124" class="tl f-blue" text-anchor="middle">+</text>
+<text x="220" y="124" class="tl f-blue" text-anchor="middle">v<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan></text>
+<text x="268" y="124" class="tl f-blue" text-anchor="middle">−</text>
+<text x="316" y="140" class="tl f-blue" text-anchor="middle">+</text>
+<text x="320" y="186" class="tl f-blue" text-anchor="end">v<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan></text>
+<text x="316" y="236" class="tl f-blue" text-anchor="middle">−</text>
+<text x="412" y="124" class="tl f-blue" text-anchor="middle">+</text>
+<text x="460" y="124" class="tl f-blue" text-anchor="middle">v<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan></text>
+<text x="508" y="124" class="tl f-blue" text-anchor="middle">−</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="338" class="tl fink" text-anchor="start" font-size="18">two meshes, so two equations</text>
+<text x="14" y="363" class="tl" text-anchor="start">sources 32 V and 2 V</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="338" class="tl f-pur" text-anchor="start" font-size="18">two mesh currents, both clockwise</text>
+<text x="14" y="363" class="tl" text-anchor="start">the 6 Ω is shared</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="338" class="tl f-blue" text-anchor="start" font-size="18">KVL once around each mesh, clockwise</text>
+<text x="14" y="363" class="tl" text-anchor="start">a drop is +, a rise is −</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="338" class="tl f-pur" text-anchor="start" font-size="18">Ohm's law, with the difference in the shared resistor</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="338" class="tl f-out" text-anchor="start" font-size="18">collect: a pattern appears</text>
+<text x="14" y="363" class="tl" text-anchor="start">own resistances, minus the shared one</text></g>
+<g class="st" data-s="6" data-to="6">
+<text x="14" y="338" class="tl f-out" text-anchor="start" font-size="18">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 7 A, i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = 4 A, and i<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan> = 3 A</text>
+<text x="14" y="363" class="tl" text-anchor="start">check: 14 V + 18 V = 32 V,  16 V + 2 V = 18 V</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div><div class="side mt10"><b>Show me the mistake:</b> forget the neighbor's current in the shared 6 Ω. <button id="wrongbtn" aria-expanded="false" aria-controls="wrong">Show me</button><div id="wrong" hidden><math display="block"><mrow><mn>32</mn><mo>=</mo><mn>2</mn><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><mn>6</mn><msub><mi>i</mi><mi>a</mi></msub><mo>→</mo><msub><mi>i</mi><mi>a</mi></msub><mo>=</mo><mn>4</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><mn>0</mn><mo>=</mo><mn>6</mn><msub><mi>i</mi><mi>b</mi></msub><mo>+</mo><mn>4</mn><msub><mi>i</mi><mi>b</mi></msub><mo>+</mo><mn>2</mn><mo>→</mo><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>0.2</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><mn>2</mn><mo>(</mo><mn>4</mn><mo>)</mo><mo>+</mo><mn>6</mn><mo>(</mo><mn>4.2</mn><mo>)</mo><mo>=</mo><mn>33.2</mn><mtext>&nbsp;V</mtext><mo>≠</mo><mn>32</mn><mtext>&nbsp;V</mtext></mrow></math><span class="ts2">The voltages around mesh a no longer sum to zero. The shared resistor carries i<sub>a</sub> − i<sub>b</sub>, in both equations.</span></div></div></div>
+<div class="side">
+<h3>Four steps</h3>
+<div class="row k-gray st" data-s="1"><b>Two meshes</b><small>two unknown mesh currents</small></div>
+<div class="row k-pur st" data-s="2"><b>Step 1: mesh currents</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub><mo>,</mo><msub><mi>i</mi><mn>3</mn></msub><mo>=</mo><msub><mi>i</mi><mi>b</mi></msub></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub></mrow></math></small></div>
+<div class="row k-blue st" data-s="3"><b>Step 2: KVL</b><small><math display="block"><mrow><mo>a:</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>32</mn><mo>+</mo><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow></math><math display="block"><mrow><mo>b:</mo><mo form="prefix" lspace="0" rspace="0">−</mo><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><msub><mi>v</mi><mn>3</mn></msub><mo>+</mo><mn>2</mn><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-pur st" data-s="4"><b>Step 3: Ohm's law</b><small><math display="block"><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><msub><mi>i</mi><mi>a</mi></msub></mrow></math><math display="block"><mrow><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>6</mn><mo>(</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo>)</mo></mrow></math><math display="block"><mrow><msub><mi>v</mi><mn>3</mn></msub><mo>=</mo><mn>4</mn><msub><mi>i</mi><mi>b</mi></msub></mrow></math></small></div>
+<div class="row k-out st" data-s="5"><b>Step 4: collect</b><small><math display="block"><mrow><mo>a:</mo><mo>(</mo><mn>2</mn><mo>+</mo><mn>6</mn><mo>)</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><mn>6</mn><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mn>32</mn></mrow></math><math display="block"><mrow><mo>b:</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>6</mn><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><mo>(</mo><mn>6</mn><mo>+</mo><mn>4</mn><mo>)</mo><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>2</mn></mrow></math></small></div>
+<div class="row k-in st" data-s="6"><b>Solve</b><small><math display="block"><mrow><msub><mi>i</mi><mi>a</mi></msub><mo>=</mo><mn>7</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mn>4</mn><mtext>&nbsp;A</mtext></mrow></math></small></div></div></div></section>
+<section id="cases">
+<p class="kicker">Slide 3</p>
+<h2>Three cases, a process for each</h2>
+<div class="grid" data-p="s3">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 362" role="img" aria-label="Three cases for sources in mesh-current analysis" id="f3">
+<g class="st" data-s="1">
+<g transform="translate(4,14)">
+<rect width="216" height="300" rx="10" class="sc c-blue"/>
+<text x="108" y="28" class="tl" text-anchor="middle">Case 1: voltage</text>
+<text x="108" y="50" class="tl" text-anchor="middle">sources only</text>
+<path d="M50,66 H176 V160 H50 Z" class="wire"/>
+<circle cx="50" cy="113" r="22" class="bgf wire"/>
+<text x="50" y="106" class="tl" text-anchor="middle">+</text>
+<text x="50" y="129" class="tl" text-anchor="middle">−</text>
+<path d="M99.2,123.0 A24,24 0 1 1 132.0,131.8" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="118" y="116" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<text x="12" y="190" class="tl f-pur" text-anchor="start">1. own current times</text>
+<text x="12" y="215" class="tl f-pur" text-anchor="start">    all R in the mesh</text>
+<text x="12" y="240" class="tl f-pur" text-anchor="start">2. minus shared terms</text>
+<text x="12" y="265" class="tl f-blue" text-anchor="start">3. = source rises</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(232,14)">
+<rect width="216" height="300" rx="10" class="sc c-pur"/>
+<text x="108" y="28" class="tl" text-anchor="middle">Case 2: current source</text>
+<text x="108" y="50" class="tl" text-anchor="middle">on the outside</text>
+<path d="M50,66 H176 V160 H50 Z" class="wire"/>
+<circle cx="50" cy="113" r="22" class="bgf wire"/>
+<line x1="50" y1="126" x2="50" y2="102" class="s-pur" marker-end="url(#mk-pur)"/>
+<path d="M99.2,123.0 A24,24 0 1 1 132.0,131.8" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="118" y="116" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<text x="12" y="190" class="tl f-pur" text-anchor="start">1. i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = source value,</text>
+<text x="12" y="215" class="tl f-pur" text-anchor="start">    sign from its arrow</text>
+<text x="12" y="240" class="tl" text-anchor="start">2. no KVL in that mesh</text>
+<text x="12" y="265" class="tl f-blue" text-anchor="start">3. KVL in the others</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(460,14)">
+<rect width="216" height="300" rx="10" class="sc c-out"/>
+<text x="108" y="28" class="tl" text-anchor="middle">Case 3: current source</text>
+<text x="108" y="50" class="tl" text-anchor="middle">between two meshes</text>
+<path d="M22,66 H194 V160 H22 Z M108,66 V160" class="wire"/>
+<circle cx="108" cy="113" r="20" class="bgf wire"/>
+<line x1="108" y1="126" x2="108" y2="102" class="s-pur" marker-end="url(#mk-pur)"/>
+<path d="M43.3,118.5 A17,17 0 1 1 66.5,124.7" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="56" y="115" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<path d="M137.3,118.5 A17,17 0 1 1 160.5,124.7" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="150" y="115" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<rect x="30" y="73" width="156" height="80" rx="14" class="box-o"/>
+<text x="12" y="190" class="tl f-out" text-anchor="start">1. draw the supermesh</text>
+<text x="12" y="215" class="tl f-blue" text-anchor="start">2. one KVL around it</text>
+<text x="12" y="240" class="tl f-pur" text-anchor="start">3. source equation</text>
+<text x="12" y="265" class="tl f-pur" text-anchor="start">    i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> − i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></g></g>
+<g class="st" data-s="4">
+<rect x="4" y="322" width="672" height="34" rx="8" class="ring-o"/>
+<text x="340" y="345" class="tl f-out" text-anchor="middle">dependent source: same case, plus its control in mesh currents</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">supermesh, results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Name the case first</h3>
+<div class="row k-blue st" data-s="1"><b>Case 1: voltage sources only</b><small>write the equations by inspection</small></div>
+<div class="row k-pur st" data-s="2"><b>Case 2: current source outside</b><small>the mesh current is known; no KVL there</small></div>
+<div class="row k-out st" data-s="3"><b>Case 3: current source shared</b><small>supermesh: one KVL and one source equation</small></div>
+<div class="row k-in st" data-s="4"><b>Dependent source</b><small>same case, plus the control. Slides 4 to 6 work the cases</small></div></div></div></section>
+<section id="case-1">
+<p class="kicker">Slide 4</p>
+<h2>Case 1: by inspection</h2>
+<div class="grid" data-p="s4">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 406" role="img" aria-label="Three-mesh circuit with 2 volt and 3 volt sources" id="f4">
+<g class="st" data-s="6">
+<path class="fp" d="M320,330 H90 V40 H320" data-i="0.989" fill="none" stroke="none"/>
+<path class="fp" d="M320,40 V150" data-i="0.839" fill="none" stroke="none"/>
+<path class="fp" d="M320,150 V330" data-i="0.832" fill="none" stroke="none"/>
+<path class="fp" d="M320,40 H560 V150" data-i="0.15" fill="none" stroke="none"/>
+<path class="fp" d="M560,150 V330 H320" data-i="0.157" fill="none" stroke="none"/></g>
+<g class="st" data-s="1">
+<path d="M90,150 V40 H560 V60 M90,202 V330 H560 V310 M320,40 V56 M320,136 V169 M320,150 H390 M490,150 H560 M560,140 V210 M320,221 V235 M320,315 V330" class="wire"/>
+<circle cx="90" cy="176" r="26" class="bgf wire"/>
+<text x="90" y="171" class="tl" text-anchor="middle">+</text>
+<text x="90" y="194" class="tl" text-anchor="middle">−</text>
+<text x="56" y="182" class="tl f-blue" text-anchor="end">2 V</text>
+<polyline class="wire" points="320,56.0 308,61.0 332,71.0 308,81.0 332,91.0 308,101.0 332,111.0 308,121.0 332,131.0 320,136.0"/>
+<text x="340" y="102.0" class="tl" text-anchor="start">1 Ω</text>
+<circle cx="320" cy="195" r="26" class="bgf wire"/>
+<text x="320" y="190" class="tl" text-anchor="middle">−</text>
+<text x="320" y="213" class="tl" text-anchor="middle">+</text>
+<text x="354" y="201" class="tl f-blue" text-anchor="start">3 V</text>
+<polyline class="wire" points="320,235.0 308,240.0 332,250.0 308,260.0 332,270.0 308,280.0 332,290.0 308,300.0 332,310.0 320,315.0"/>
+<text x="340" y="281.0" class="tl" text-anchor="start">5 Ω</text>
+<polyline class="wire" points="390.0,150 396.2,138 408.8,162 421.2,138 433.8,162 446.2,138 458.8,162 471.2,138 483.8,162 490.0,150"/>
+<text x="440.0" y="128" class="tl" text-anchor="middle">9 Ω</text>
+<polyline class="wire" points="560,60.0 548,65.0 572,75.0 548,85.0 572,95.0 548,105.0 572,115.0 548,125.0 572,135.0 560,140.0"/>
+<text x="580" y="106.0" class="tl" text-anchor="start">6 Ω</text>
+<polyline class="wire" points="560,210.0 548,216.2 572,228.8 548,241.2 572,253.8 548,266.2 572,278.8 548,291.2 572,303.8 560,310.0"/>
+<text x="580" y="266.0" class="tl" text-anchor="start">7 Ω</text>
+<circle cx="320" cy="40" r="6" class="fink"/>
+<circle cx="320" cy="150" r="6" class="fink"/>
+<circle cx="560" cy="150" r="6" class="fink"/>
+<circle cx="320" cy="330" r="6" class="fink"/>
+<path d="M156.6,203.0 A34,34 0 1 1 203.0,215.4" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="184" y="191" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<path d="M480.1,99.5 A23,23 0 1 1 511.5,107.9" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="498" y="93" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<path d="M446.0,277.0 A30,30 0 1 1 487.0,288.0" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="470" y="267" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text>
+<line x1="290" y1="68" x2="290" y2="122" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="272" y="98" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan></text>
+<line x1="290" y1="248" x2="290" y2="302" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="272" y="278" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan></text>
+<line x1="410" y1="176" x2="466" y2="176" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="438" y="202" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan></text>
+<line x1="628" y1="72" x2="628" y2="126" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="646" y="102" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">4</tspan><tspan dy="-5">​</tspan></text>
+<line x1="628" y1="232" x2="628" y2="286" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="646" y="262" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">5</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="370" class="tl fink" text-anchor="start" font-size="18">only voltage sources: case 1, by inspection</text>
+<text x="14" y="395" class="tl" text-anchor="start">three meshes, three equations</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="370" class="tl f-blue" text-anchor="start" font-size="18">mesh a: 1 Ω + 5 Ω of its own</text>
+<text x="14" y="395" class="tl" text-anchor="start">both sources are rises: 2 V + 3 V</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="370" class="tl f-blue" text-anchor="start" font-size="18">mesh b: 1 Ω + 9 Ω + 6 Ω of its own</text>
+<text x="14" y="395" class="tl" text-anchor="start">no source in this mesh</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="370" class="tl f-blue" text-anchor="start" font-size="18">mesh c: 5 Ω + 9 Ω + 7 Ω of its own</text>
+<text x="14" y="395" class="tl" text-anchor="start">the 3 V source is a drop here</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="370" class="tl f-out" text-anchor="start" font-size="18">the matrix is symmetric</text>
+<text x="14" y="395" class="tl" text-anchor="start">the shared resistance is the same from either side</text></g>
+<g class="st" data-s="6" data-to="6">
+<text x="14" y="370" class="tl f-out" text-anchor="start" font-size="18">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 0.989 A, i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = 0.150 A, i<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> = 0.157 A</text>
+<text x="14" y="395" class="tl" text-anchor="start">check, outer loop: 6(0.150) + 7(0.157) = 2.00 V</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>One equation per mesh</h3>
+<div class="row k-gray st" data-s="1"><b>The unknowns</b><small><math display="block"><mrow><msub><mi>i</mi><mi>a</mi></msub><mo>,</mo><msub><mi>i</mi><mi>b</mi></msub><mo>,</mo><msub><mi>i</mi><mi>c</mi></msub></mrow></math></small></div>
+<div class="row k-blue st" data-s="2"><b>Mesh a</b><small><math display="block"><mrow><mn>6</mn><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><mn>1</mn><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><mn>5</mn><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>5</mn></mrow></math></small></div>
+<div class="row k-blue st" data-s="3"><b>Mesh b</b><small><math display="block"><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>1</mn><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><mn>16</mn><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><mn>9</mn><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-blue st" data-s="4"><b>Mesh c</b><small><math display="block"><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>5</mn><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><mn>9</mn><msub><mi>i</mi><mi>b</mi></msub><mo>+</mo><mn>21</mn><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>3</mn></mrow></math></small></div>
+<div class="row k-out st" data-s="5"><b>Matrix form</b><small><math display="block"><mrow><mo>[</mo><mtable columnspacing="1em" rowspacing=".4em"><mtr><mtd><mn>6</mn></mtd><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>1</mn></mtd><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>5</mn></mtd></mtr><mtr><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>1</mn></mtd><mtd><mn>16</mn></mtd><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>9</mn></mtd></mtr><mtr><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>5</mn></mtd><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>9</mn></mtd><mtd><mn>21</mn></mtd></mtr></mtable><mo>]</mo><mo>[</mo><mtable columnspacing="1em" rowspacing=".4em"><mtr><mtd><msub><mi>i</mi><mi>a</mi></msub></mtd></mtr><mtr><mtd><msub><mi>i</mi><mi>b</mi></msub></mtd></mtr><mtr><mtd><msub><mi>i</mi><mi>c</mi></msub></mtd></mtr></mtable><mo>]</mo><mo>=</mo><mo>[</mo><mtable columnspacing="1em" rowspacing=".4em"><mtr><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>3</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></small></div>
+<div class="row k-in st" data-s="6"><b>Solve, then the elements</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mn>0.839</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>0.832</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>3</mn></msub><mo>=</mo><msub><mi>i</mi><mi>c</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mn>0.007</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>4</mn></msub><mo>=</mo><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mn>0.150</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>5</mn></msub><mo>=</mo><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>0.157</mn><mtext>&nbsp;A</mtext></mrow></math></small></div></div></div></section>
+<section id="case-2">
+<p class="kicker">Slide 5</p>
+<h2>Case 2: current sources on the outside</h2>
+<div class="grid" data-p="s5">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 374" role="img" aria-label="Two-mesh circuit with 5 ampere and 2 ampere current sources on the outside" id="f5">
+<g class="st" data-s="5">
+<path class="fp" d="M340,270 H100 V90 H340" data-i="5" fill="none" stroke="none"/>
+<path class="fp" d="M340,90 V270" data-i="7" fill="none" stroke="none"/>
+<path class="fp" d="M340,270 H600 V90 H340" data-i="2" fill="none" stroke="none"/></g>
+<g class="st" data-s="1">
+<path d="M100,154 V90 H170 M270,90 H410 M510,90 H600 V154 M100,206 V270 H600 V206 M340,90 V130 M340,230 V270" class="wire"/>
+<circle cx="100" cy="180" r="26" class="bgf wire"/>
+<line x1="100" y1="195" x2="100" y2="165" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="66" y="186" class="tl f-pur" text-anchor="end">5 A</text>
+<circle cx="600" cy="180" r="26" class="bgf wire"/>
+<line x1="600" y1="195" x2="600" y2="165" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="634" y="186" class="tl f-pur" text-anchor="start">2 A</text>
+<circle cx="340" cy="90" r="6" class="fink"/>
+<circle cx="340" cy="270" r="6" class="fink"/>
+<polyline class="wire" points="170.0,90 176.2,78 188.8,102 201.2,78 213.8,102 226.2,78 238.8,102 251.2,78 263.8,102 270.0,90"/>
+<text x="220.0" y="68" class="tl" text-anchor="middle">2 Ω</text>
+<polyline class="wire" points="340,130.0 328,136.2 352,148.8 328,161.2 352,173.8 328,186.2 352,198.8 328,211.2 352,223.8 340,230.0"/>
+<text x="360" y="186.0" class="tl" text-anchor="start">4 Ω</text>
+<polyline class="wire" points="410.0,90 416.2,78 428.8,102 441.2,78 453.8,102 466.2,78 478.8,102 491.2,78 503.8,102 510.0,90"/>
+<text x="460.0" y="68" class="tl" text-anchor="middle">3 Ω</text>
+<path d="M196.0,201.0 A30,30 0 1 1 237.0,212.0" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="220" y="191" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<path d="M454.0,201.0 A30,30 0 1 1 495.0,212.0" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="478" y="191" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<line x1="106" y1="66" x2="156" y2="66" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="125" y="46" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan></text>
+<line x1="368" y1="206" x2="368" y2="256" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="386" y="234" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan></text>
+<line x1="530" y1="66" x2="580" y2="66" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="549" y="46" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="2">
+<text x="136" y="148" class="tl f-blue" text-anchor="middle">+</text>
+<text x="146" y="186" class="tl f-blue" text-anchor="middle">v<tspan dy="5" font-size="12">x</tspan><tspan dy="-5">​</tspan></text>
+<text x="136" y="228" class="tl f-blue" text-anchor="middle">−</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="338" class="tl fink" text-anchor="start" font-size="18">two current sources, each on the outside: case 2</text>
+<text x="14" y="363" class="tl" text-anchor="start">two meshes, two equations</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="338" class="tl f-blue" text-anchor="start" font-size="18">KVL in mesh a would need v<tspan dy="5" font-size="12">x</tspan><tspan dy="-5">​</tspan>, a new unknown</text>
+<text x="14" y="363" class="tl" text-anchor="start">a current source does not set its own voltage</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="338" class="tl f-pur" text-anchor="start" font-size="18">mesh a: i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 5 A</text>
+<text x="14" y="363" class="tl" text-anchor="start">the arrow points up, the clockwise way on the left side</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="338" class="tl f-pur" text-anchor="start" font-size="18">mesh b: i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = −2 A</text>
+<text x="14" y="363" class="tl" text-anchor="start">up on the right side is against clockwise</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="338" class="tl f-out" text-anchor="start" font-size="18">i<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan> = 5 − (−2) = 7 A, so the 4 Ω has 28 V</text>
+<text x="14" y="363" class="tl" text-anchor="start">only now does KVL give v<tspan dy="5" font-size="12">x</tspan><tspan dy="-5">​</tspan> = 10 + 28 = 38 V</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Case 2, step by step</h3>
+<div class="row k-gray st" data-s="1"><b>Two meshes</b><small><math display="block"><mrow><msub><mi>i</mi><mi>a</mi></msub><mo>,</mo><msub><mi>i</mi><mi>b</mi></msub></mrow></math></small></div>
+<div class="row k-blue st" data-s="2"><b>KVL is stuck</b><small><math display="block"><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><msub><mi>v</mi><mi>x</mi></msub><mo>+</mo><mn>2</mn><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><mn>4</mn><mo>(</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>v<sub>x</sub> is unknown</small></div>
+<div class="row k-pur st" data-s="3"><b>Step 1, mesh a</b><small><math display="block"><mrow><msub><mi>i</mi><mi>a</mi></msub><mo>=</mo><mn>5</mn><mtext>&nbsp;A</mtext></mrow></math></small></div>
+<div class="row k-pur st" data-s="4"><b>Step 1, mesh b</b><small><math display="block"><mrow><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>2</mn><mtext>&nbsp;A</mtext></mrow></math></small></div>
+<div class="row k-out st" data-s="5"><b>The rest follows</b><small><math display="block"><mrow><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mn>7</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><msub><mi>v</mi><mi>x</mi></msub><mo>=</mo><mn>2</mn><mo>(</mo><mn>5</mn><mo>)</mo><mo>+</mo><mn>4</mn><mo>(</mo><mn>7</mn><mo>)</mo><mo>=</mo><mn>38</mn><mtext>&nbsp;V</mtext></mrow></math></small></div></div></div></section>
+<section id="case-3">
+<p class="kicker">Slide 6</p>
+<h2>Case 3: a supermesh, with a dependent source</h2>
+<div class="grid" data-p="s6">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 396" role="img" aria-label="Three-mesh circuit with a dependent current source shared by meshes b and c" id="f6">
+<g class="st" data-s="6">
+<path class="fp" d="M370,320 H150 V152" data-i="0.841" fill="none" stroke="none"/>
+<path class="fp" d="M150,152 V40 H370" data-i="1.01" fill="none" stroke="none"/>
+<path class="fp" d="M370,152 H150" data-i="0.168" fill="none" stroke="none"/>
+<path class="fp" d="M370,320 V152" data-i="3.029" fill="none" stroke="none"/>
+<path class="fp" d="M370,152 V40" data-i="2.861" fill="none" stroke="none"/>
+<path class="fp" d="M370,40 H580 V320 H370" data-i="3.87" fill="none" stroke="none"/></g>
+<g class="st" data-s="1">
+<path d="M150,52 V40 H580 V130 M150,142 V204 M150,256 V320 H580 V230 M370,40 V52 M370,142 V207 M370,263 V320 M150,152 H210 M310,152 H370" class="wire"/>
+<polyline class="wire" points="150,52.0 138,57.6 162,68.9 138,80.1 162,91.4 138,102.6 162,113.9 138,125.1 162,136.4 150,142.0"/>
+<text x="130" y="103.0" class="tl" text-anchor="end">4 Ω</text>
+<polyline class="wire" points="370,52.0 358,57.6 382,68.9 358,80.1 382,91.4 358,102.6 382,113.9 358,125.1 382,136.4 370,142.0"/>
+<text x="350" y="103.0" class="tl" text-anchor="end">2 Ω</text>
+<polyline class="wire" points="210.0,152 216.2,140 228.8,164 241.2,140 253.8,164 266.2,140 278.8,164 291.2,140 303.8,164 310.0,152"/>
+<text x="260.0" y="178" class="tl" text-anchor="middle">10 Ω</text>
+<polyline class="wire" points="580,130.0 568,136.2 592,148.8 568,161.2 592,173.8 568,186.2 592,198.8 568,211.2 592,223.8 580,230.0"/>
+<text x="600" y="186.0" class="tl" text-anchor="start">8 Ω</text>
+<circle cx="150" cy="230" r="26" class="bgf wire"/>
+<text x="150" y="225" class="tl" text-anchor="middle">+</text>
+<text x="150" y="248" class="tl" text-anchor="middle">−</text>
+<text x="116" y="236" class="tl f-blue" text-anchor="end">35 V</text>
+<polygon points="370,207 398,235 370,263 342,235" class="bgf wire"/>
+<line x1="370" y1="249" x2="370" y2="221" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="334" y="241" class="tl f-pur" text-anchor="end">3i<tspan dy="5" font-size="12">0</tspan><tspan dy="-5">​</tspan></text>
+<circle cx="370" cy="40" r="6" class="fink"/>
+<circle cx="150" cy="152" r="6" class="fink"/>
+<circle cx="370" cy="152" r="6" class="fink"/>
+<circle cx="370" cy="320" r="6" class="fink"/>
+<path d="M239.5,105.0 A26,26 0 1 1 275.0,114.5" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="260" y="97" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<path d="M231.8,264.0 A28,28 0 1 1 270.0,274.2" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="254" y="255" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<path d="M472.0,195.0 A30,30 0 1 1 513.0,206.0" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="496" y="185" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text>
+<line x1="176" y1="20" x2="232" y2="20" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="244" y="25" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">0</tspan><tspan dy="-5">​</tspan></text>
+<line x1="644" y1="152" x2="644" y2="206" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="658" y="184" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan></text>
+<line x1="400" y1="126" x2="400" y2="72" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="417" y="104" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan></text>
+<line x1="172" y1="128" x2="206" y2="128" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="184" y="108" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="3">
+<path d="M190,190 H424 Q446,190 446,168 V64 H554 V298 H190 Z" class="box-o" fill="none" stroke-linejoin="round"/>
+<text x="674" y="300" class="tl f-out" text-anchor="end" font-size="15">supermesh</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="360" class="tl fink" text-anchor="start" font-size="18">three mesh currents, three equations</text>
+<text x="14" y="385" class="tl" text-anchor="start">the dependent source is between mesh b and mesh c</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="360" class="tl f-blue" text-anchor="start" font-size="18">mesh a has no current source: by inspection</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="360" class="tl f-out" text-anchor="start" font-size="18">case 3: the supermesh goes around b and c</text>
+<text x="14" y="385" class="tl" text-anchor="start">it never crosses the current source</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="360" class="tl f-pur" text-anchor="start" font-size="18">the source equation</text>
+<text x="14" y="385" class="tl" text-anchor="start">the arrow points up: with i<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan>, against i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="360" class="tl f-pur" text-anchor="start" font-size="18">the control in mesh currents: i<tspan dy="5" font-size="12">0</tspan><tspan dy="-5">​</tspan> = i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="385" class="tl" text-anchor="start">three equations, three unknowns</text></g>
+<g class="st" data-s="6" data-to="6">
+<text x="14" y="360" class="tl f-out" text-anchor="start" font-size="18">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 1.010 A, i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = 0.841 A, i<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan> = 3.870 A</text>
+<text x="14" y="385" class="tl" text-anchor="start">i<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan> = i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> − i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> is negative: it flows left</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">supermesh, results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s6-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Three unknowns, three equations</h3>
+<div class="row k-gray st" data-s="1"><b>The unknowns</b><small><math display="block"><mrow><msub><mi>i</mi><mi>a</mi></msub><mo>,</mo><msub><mi>i</mi><mi>b</mi></msub><mo>,</mo><msub><mi>i</mi><mi>c</mi></msub></mrow></math></small></div>
+<div class="row k-blue st" data-s="2"><b>Mesh a</b><small><math display="block"><mrow><mn>16</mn><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><mn>10</mn><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><mn>2</mn><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-out st" data-s="3"><b>KVL, supermesh</b><small><math class="m92" display="block"><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>35</mn><mo>+</mo><mn>10</mn><mo>(</mo><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><msub><mi>i</mi><mi>a</mi></msub><mo>)</mo><mo>+</mo><mn>2</mn><mo>(</mo><msub><mi>i</mi><mi>c</mi></msub><mo>−</mo><msub><mi>i</mi><mi>a</mi></msub><mo>)</mo><mo>+</mo><mn>8</mn><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>0</mn></mrow></math><math display="block"><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>12</mn><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><mn>10</mn><msub><mi>i</mi><mi>b</mi></msub><mo>+</mo><mn>10</mn><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>35</mn></mrow></math></small></div>
+<div class="row k-pur st" data-s="4"><b>Source equation</b><small><math display="block"><mrow><msub><mi>i</mi><mi>c</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mn>3</mn><msub><mi>i</mi><mn>0</mn></msub></mrow></math></small></div>
+<div class="row k-pur st" data-s="5"><b>Control</b><small><math display="block"><mrow><msub><mi>i</mi><mn>0</mn></msub><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub></mrow></math><math display="block"><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>3</mn><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo>+</mo><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-in st" data-s="6"><b>Solve, then the elements</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><msub><mi>i</mi><mi>a</mi></msub><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>0.168</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><msub><mi>i</mi><mi>c</mi></msub><mo>−</mo><msub><mi>i</mi><mi>a</mi></msub><mo>=</mo><mn>2.861</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>3</mn></msub><mo>=</mo><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>3.870</mn><mtext>&nbsp;A</mtext></mrow></math></small></div></div></div></section>
+<section id="matrix">
+<p class="kicker">Slide 7</p>
+<h2>The matrix, and a check by power</h2>
+<div class="grid" data-p="s7">
+<div>
+<div class="fig">
+<div class="matfig"><div class="st mline" data-s="1"><b class="x-blue">Row 1, mesh a</b><math display="block"><mrow><mn>16</mn><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><mn>10</mn><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><mn>2</mn><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>0</mn></mrow></math></div><div class="st mline" data-s="2"><b class="x-pur">Row 2, the source and its control</b><math display="block"><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>3</mn><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><mn>1</mn><msub><mi>i</mi><mi>b</mi></msub><mo>+</mo><mn>1</mn><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>0</mn></mrow></math></div><div class="st mline" data-s="3"><b class="x-blue">Row 3, KVL around the supermesh</b><math display="block"><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>12</mn><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><mn>10</mn><msub><mi>i</mi><mi>b</mi></msub><mo>+</mo><mn>10</mn><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>35</mn></mrow></math></div><div class="st mline big" data-s="4"><math display="block"><mrow><mo>[</mo><mtable columnspacing="1em" rowspacing=".4em"><mtr><mtd><mn>16</mn></mtd><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>10</mn></mtd><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>3</mn></mtd><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mo form="prefix" lspace="0" rspace="0">−</mo><mn>12</mn></mtd><mtd><mn>10</mn></mtd><mtd><mn>10</mn></mtd></mtr></mtable><mo>]</mo><mo>[</mo><mtable columnspacing="1em" rowspacing=".4em"><mtr><mtd><msub><mi>i</mi><mi>a</mi></msub></mtd></mtr><mtr><mtd><msub><mi>i</mi><mi>b</mi></msub></mtd></mtr><mtr><mtd><msub><mi>i</mi><mi>c</mi></msub></mtd></mtr></mtable><mo>]</mo><mo>=</mo><mo>[</mo><mtable columnspacing="1em" rowspacing=".4em"><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>35</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div><div class="st" data-s="5"><table class="pt pw"><tr><th>Delivers</th><th>W</th><th>Absorbs</th><th>W</th></tr><tr><td>35 V source</td><td>29.45</td><td>4 Ω</td><td>4.08</td></tr><tr><td>dependent source</td><td>111.11</td><td>10 Ω</td><td>0.28</td></tr><tr><td></td><td></td><td>2 Ω</td><td>16.37</td></tr><tr><td></td><td></td><td>8 Ω</td><td>119.83</td></tr><tr><td><b>total</b></td><td class="x-in">140.55</td><td><b>total</b></td><td class="x-in">140.55</td></tr></table></div></div></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-in">power</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s7-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>What each row says</h3>
+<div class="row k-blue st" data-s="1"><b>Row 1: mesh a</b><small>own resistance 4 + 2 + 10 = 16 Ω</small></div>
+<div class="row k-pur st" data-s="2"><b>Row 2: source equation</b><small><math display="block"><mrow><msub><mi>i</mi><mi>c</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mn>3</mn><msub><mi>i</mi><mi>a</mi></msub></mrow></math></small></div>
+<div class="row k-blue st" data-s="3"><b>Row 3: supermesh KVL</b><small>the only row with an independent source</small></div>
+<div class="row k-out st" data-s="4"><b>Not symmetric</b><small>expected, with a dependent source or a supermesh</small></div>
+<div class="row k-in st" data-s="5"><b>Power balance</b><small><math display="block"><mrow><mn>140.55</mn><mtext>&nbsp;W</mtext><mo>=</mo><mn>140.55</mn><mtext>&nbsp;W</mtext></mrow></math>rows are rounded; totals use the exact values</small></div></div></div></section>
+<section id="planar">
+<p class="kicker">Slide 8</p>
+<h2>When mesh analysis works, and when to use it</h2>
+<div class="grid" data-p="s8">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 362" role="img" aria-label="Planar, redrawn and non-planar circuits" id="f8">
+<g class="st" data-s="1">
+<g transform="translate(4,14)">
+<rect width="216" height="300" rx="10" class="sc c-blue"/>
+<text x="108" y="28" class="tl" text-anchor="middle">Four nodes,</text>
+<text x="108" y="50" class="tl" text-anchor="middle">wires cross</text>
+<path d="M68,76 H148 V156 H68 Z M68,76 L148,156 M148,76 L68,156" class="wire"/>
+<circle cx="68" cy="76" r="6" class="fink"/>
+<circle cx="148" cy="76" r="6" class="fink"/>
+<circle cx="148" cy="156" r="6" class="fink"/>
+<circle cx="68" cy="156" r="6" class="fink"/>
+<text x="12" y="190" class="tl" text-anchor="start">each line is an element</text>
+<text x="12" y="215" class="tl" text-anchor="start">the crossing is not</text>
+<text x="12" y="240" class="tl" text-anchor="start">a node</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(232,14)">
+<rect width="216" height="300" rx="10" class="sc c-in"/>
+<text x="108" y="28" class="tl" text-anchor="middle">The same circuit,</text>
+<text x="108" y="50" class="tl" text-anchor="middle">redrawn</text>
+<path d="M68,86 H148 V162 H68 Z M68,86 L148,162 M148,86 C130,34 2,50 68,162" class="wire"/>
+<circle cx="68" cy="86" r="6" class="fink"/>
+<circle cx="148" cy="86" r="6" class="fink"/>
+<circle cx="148" cy="162" r="6" class="fink"/>
+<circle cx="68" cy="162" r="6" class="fink"/>
+<text x="12" y="190" class="tl f-in" text-anchor="start">no crossing: planar</text>
+<text x="12" y="215" class="tl" text-anchor="start">three meshes</text>
+<text x="12" y="240" class="tl f-in" text-anchor="start">mesh analysis works</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(460,14)">
+<rect width="216" height="300" rx="10" class="sc c-pur"/>
+<text x="108" y="28" class="tl" text-anchor="middle">Five nodes, every</text>
+<text x="108" y="50" class="tl" text-anchor="middle">pair joined</text>
+<path d="M108.0,66.0 L155.6,100.5 M108.0,66.0 L137.4,156.5 M108.0,66.0 L78.6,156.5 M108.0,66.0 L60.4,100.5 M155.6,100.5 L137.4,156.5 M155.6,100.5 L78.6,156.5 M155.6,100.5 L60.4,100.5 M137.4,156.5 L78.6,156.5 M137.4,156.5 L60.4,100.5 M78.6,156.5 L60.4,100.5" class="wire"/>
+<circle cx="108.0" cy="66.0" r="6" class="fink"/>
+<circle cx="155.6" cy="100.5" r="6" class="fink"/>
+<circle cx="137.4" cy="156.5" r="6" class="fink"/>
+<circle cx="78.6" cy="156.5" r="6" class="fink"/>
+<circle cx="60.4" cy="100.5" r="6" class="fink"/>
+<text x="12" y="190" class="tl f-pur" text-anchor="start">always a crossing:</text>
+<text x="12" y="215" class="tl f-pur" text-anchor="start">non-planar</text>
+<text x="12" y="240" class="tl" text-anchor="start">no meshes to use</text></g></g>
+<g class="st" data-s="4">
+<rect x="4" y="322" width="672" height="34" rx="8" class="ring-o"/>
+<text x="340" y="345" class="tl f-out" text-anchor="middle" font-size="15">planar: take the method with fewer equations.  Non-planar: node voltages</text></g></svg></div>
+<div class="key">
+<span class="k k-out">results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s8-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Planar first, then count</h3>
+<div class="row k-blue st" data-s="1"><b>Planar</b><small>can be drawn flat with no wires crossing</small></div>
+<div class="row k-in st" data-s="2"><b>Redraw first</b><small>a crossing in the drawing may not be needed</small></div>
+<div class="row k-pur st" data-s="3"><b>Non-planar</b><small>KVL still holds, but the meshes are not defined</small></div>
+<div class="row k-out st" data-s="4"><b>Count the equations</b><small>mesh: meshes − current sources<br>node: nodes − 1 − voltage sources<br>Slide 6: 3 − 1 = 2 and 4 − 1 − 1 = 2, a tie</small></div></div></div></section>
+<section id="summary"><p class="kicker">Slide 9</p><h2>Summary and exit ticket</h2><div class="sumgrid"><div class="side"><h3>What we determined</h3><ul class="sum">
+<li><b>Mesh current:</b> one current circulating in each window pane, all clockwise. KCL is then satisfied automatically.</li>
+<li><b>Element currents:</b> an outside element carries one mesh current; a shared element carries the difference of two.</li>
+<li><b>The equations:</b> KVL around each mesh. Own current times the mesh's resistance, minus neighbors' currents times shared resistance, equals the source rises.</li>
+<li><b>Case 1, voltage sources only:</b> write it by inspection; the matrix is symmetric when no source is dependent.</li>
+<li><b>Case 2, a current source on the outside:</b> it is the mesh current, with its sign; no KVL there.</li>
+<li><b>Case 3, a current source between two meshes:</b> supermesh KVL, plus the source equation.</li>
+<li><b>A dependent source:</b> same case, plus its control in mesh currents.</li>
+<li><b>Planar only:</b> a non-planar circuit needs node voltages.</li>
+<li><b>The check:</b> power delivered equals power absorbed.</li></ul></div>
+<div class="side"><h3>Key equations</h3><table class="pt keq">
+<tr><td><math><mrow><mi>i</mi><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub></mrow></math></td><td>a shared element, drawn along i<sub>a</sub></td></tr>
+<tr><td><math><mrow><msub><mi>R</mi><mi>a</mi></msub><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><msub><mi>R</mi><mi>ab</mi></msub><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><msub><mi>V</mi><mi>a</mi></msub></mrow></math></td><td>mesh a: R<sub>a</sub> all its resistance, R<sub>ab</sub> shared with b, V<sub>a</sub> its source rises</td></tr>
+<tr><td><math><mrow><msub><mi>i</mi><mi>a</mi></msub><mo>=</mo><mo>±</mo><msub><mi>I</mi><mi>s</mi></msub></mrow></math></td><td>case 2, + when the arrow is clockwise</td></tr>
+<tr><td><math><mrow><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><msub><mi>i</mi><mi>a</mi></msub><mo>=</mo><msub><mi>I</mi><mi>s</mi></msub></mrow></math></td><td>case 3, arrow along i<sub>b</sub></td></tr></table>
+<p class="ts2">Previous, in Week 6: node-voltage analysis.</p>
+<p class="ts2">Next, in Week 8: op-amp circuits.</p></div></div>
+<div class="side exit"><h3>Exit ticket</h3><ol>
+<li>Clockwise mesh currents i<sub>a</sub> = 3 A and i<sub>b</sub> = 5 A share a resistor. What current does it carry in the direction of i<sub>a</sub>, in A? <input data-ans="-2" data-slide="1" aria-label="answer 1"></li>
+<li>A 4 A source is on the outside of mesh b, and its arrow points against clockwise. What is i<sub>b</sub>, in A? <input data-ans="-4" data-slide="5" aria-label="answer 2"></li>
+<li>In the slide 2 circuit the 32 V source is lowered to 10 V. What is i<sub>a</sub>, in A? <input data-ans="2" data-slide="2" aria-label="answer 3"></li>
+<li>A planar circuit has four meshes, and one current source between two of them. How many KVL equations does it need? <input data-ans="3" data-slide="8" aria-label="answer 4"></li></ol>
+<button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
+<section id="lab"><p class="kicker">Lab</p><h2>Supermesh lab</h2><div class="labgrid"><div><div class="fig">
+<svg viewBox="0 0 680 408" role="img" aria-label="Supermesh lab: the slide 6 circuit with live values" id="flab">
+<path d="M150,52 V40 H580 V130 M150,142 V204 M150,256 V320 H580 V230 M370,40 V52 M370,142 V207 M370,263 V320 M150,152 H210 M310,152 H370" class="wire"/>
+<polyline class="wire" points="150,52.0 138,57.6 162,68.9 138,80.1 162,91.4 138,102.6 162,113.9 138,125.1 162,136.4 150,142.0"/>
+<text x="130" y="103.0" class="tl" text-anchor="end">4 Ω</text>
+<polyline class="wire" points="370,52.0 358,57.6 382,68.9 358,80.1 382,91.4 358,102.6 382,113.9 358,125.1 382,136.4 370,142.0"/>
+<text x="350" y="103.0" class="tl" text-anchor="end">2 Ω</text>
+<polyline class="wire" points="210.0,152 216.2,140 228.8,164 241.2,140 253.8,164 266.2,140 278.8,164 291.2,140 303.8,164 310.0,152"/>
+<text x="260.0" y="178" class="tl" text-anchor="middle">10 Ω</text>
+<polyline class="wire" points="580,130.0 568,136.2 592,148.8 568,161.2 592,173.8 568,186.2 592,198.8 568,211.2 592,223.8 580,230.0"/>
+<text x="598" y="186.0" class="tl" text-anchor="start" id="lR"></text>
+<circle cx="150" cy="230" r="26" class="bgf wire"/>
+<text x="150" y="225" class="tl" text-anchor="middle">+</text>
+<text x="150" y="248" class="tl" text-anchor="middle">−</text>
+<text x="116" y="236" class="tl f-blue" text-anchor="end" id="lV"></text>
+<polygon points="370,207 398,235 370,263 342,235" class="bgf wire"/>
+<line x1="370" y1="249" x2="370" y2="221" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="334" y="241" class="tl f-pur" text-anchor="end" id="lK"></text>
+<circle cx="370" cy="40" r="6" class="fink"/>
+<circle cx="150" cy="152" r="6" class="fink"/>
+<circle cx="370" cy="152" r="6" class="fink"/>
+<circle cx="370" cy="320" r="6" class="fink"/>
+<path d="M239.5,105.0 A26,26 0 1 1 275.0,114.5" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="260" y="97" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
+<path d="M231.8,264.0 A28,28 0 1 1 270.0,274.2" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="254" y="255" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan></text>
+<path d="M472.0,195.0 A30,30 0 1 1 513.0,206.0" class="s-pur marc" fill="none" marker-end="url(#mk-pur)"/>
+<text x="496" y="185" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">​</tspan></text>
+<path d="M190,190 H424 Q446,190 446,168 V64 H554 V298 H190 Z" class="box-o" fill="none" stroke-linejoin="round"/>
+<line x1="176" y1="20" x2="232" y2="20" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="244" y="25" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">0</tspan><tspan dy="-5">​</tspan></text>
+<line x1="654" y1="152" x2="654" y2="206" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="665" y="150" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">​</tspan></text>
+<line x1="400" y1="126" x2="400" y2="72" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="417" y="104" class="tl f-pur" text-anchor="start">i<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">​</tspan></text>
+<line x1="172" y1="128" x2="206" y2="128" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="184" y="108" class="tl f-pur" text-anchor="middle">i<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">​</tspan></text>
+<text id="lv" x="14" y="368" class="tl f-pur" text-anchor="start"></text>
+<text id="li" x="14" y="393" class="tl f-pur" text-anchor="start"></text></svg></div>
+<div class="key"><span class="k k-blue">voltage</span><span class="k k-pur">current</span><span class="k k-out">supermesh</span><span class="k k-in">power</span></div>
+<div class="live" id="liveeq" aria-live="polite"></div></div>
+<div class="side"><h3>Controls</h3>
+<label class="sl"><span>V<sub>s</sub></span> <output id="vVs">35 V</output><input type="range" id="Vs" min="0" max="60" step="1" value="35" aria-label="source voltage" aria-valuetext="35 volts"></label>
+<label class="sl"><span>k</span> <output id="vk">3</output><input type="range" id="kk" min="0" max="4" step="0.25" value="3" aria-label="multiplier k" aria-valuetext="3"></label>
+<label class="sl"><span>R</span> <output id="vR">8 Ω</output><input type="range" id="RR" min="1" max="20" step="1" value="8" aria-label="right-hand resistor R" aria-valuetext="8 ohms"></label>
+<p class="ts2">The dependent source is k i<sub>0</sub>, where i<sub>0</sub> is the current in the 4 Ω. R is the resistor on the right. The 4, 10 and 2 Ω stay as on slide 6.</p>
+<table class="pt"><tr><th>Quantity</th><th>Value</th></tr><tr><td>dependent source current</td><td id="oab"></td></tr><tr><td>power delivered</td><td id="opd" class="x-in"></td></tr><tr><td>power absorbed</td><td id="opa" class="x-in"></td></tr></table></div></div></section>
+<section id="experiments"><p class="kicker">Experiments</p><h2>Four experiments to hand in</h2><div class="side"><h3>Worksheet</h3>
+<div class="ws"><label>Name <input id="wsn" data-k="name"></label><label>Section <input id="wss" data-k="section"></label><label>Date <input id="wsd" data-k="date" type="date"></label></div>
+<div class="xp"><b>Experiment 1: From mesh to element</b><p>With 35 V, k = 3 and R = 8 Ω, record the three mesh currents. From them, work out the current in the 2 Ω, then compare it with i<sub>2</sub>.</p><table class="pt dt"><tr><th>k</th><th>i<sub>a</sub></th><th>i<sub>b</sub></th><th>i<sub>c</sub></th></tr><tr><td>3</td><td><input data-k="e1-3-1" aria-label="experiment 1, row 3, column 1"></td><td><input data-k="e1-3-2" aria-label="experiment 1, row 3, column 2"></td><td><input data-k="e1-3-3" aria-label="experiment 1, row 3, column 3"></td></tr></table><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea><details><summary>What you should see</summary><p>i<sub>a</sub> = 1.010 A and i<sub>c</sub> = 3.870 A, so i<sub>2</sub> = i<sub>c</sub> − i<sub>a</sub> = 2.861 A, flowing up.</p></details></div>
+<div class="xp"><b>Experiment 2: Turn the source off</b><p>Keep 35 V and 8 Ω. Predict how i<sub>b</sub> and i<sub>c</sub> compare at k = 0, then lower k to 0. What has the supermesh become?</p><table class="pt dt"><tr><th>k</th><th>i<sub>b</sub></th><th>i<sub>c</sub></th></tr><tr><td>3</td><td><input data-k="e2-3-1" aria-label="experiment 2, row 3, column 1"></td><td><input data-k="e2-3-2" aria-label="experiment 2, row 3, column 2"></td></tr><tr><td>1</td><td><input data-k="e2-1-1" aria-label="experiment 2, row 1, column 1"></td><td><input data-k="e2-1-2" aria-label="experiment 2, row 1, column 2"></td></tr><tr><td>0</td><td><input data-k="e2-0-1" aria-label="experiment 2, row 0, column 1"></td><td><input data-k="e2-0-2" aria-label="experiment 2, row 0, column 2"></td></tr></table><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea><details><summary>What you should see</summary><p>At k = 0 the source is an open circuit, so i<sub>b</sub> = i<sub>c</sub> = 3.182 A. The supermesh is one ordinary mesh.</p></details></div>
+<div class="xp"><b>Experiment 3: Stop a current</b><p>Keep 35 V and 8 Ω. Change k until i<sub>1</sub>, the current in the 10 Ω, is zero. Then move V<sub>s</sub> and R. Does i<sub>1</sub> stay at zero? Why?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea><details><summary>What you should see</summary><p>At k = 2, i<sub>a</sub> = i<sub>b</sub>, so i<sub>1</sub> = 0 for any V<sub>s</sub> and R. Mesh a says 4i<sub>a</sub> = 2(i<sub>c</sub> − i<sub>a</sub>) when i<sub>1</sub> is zero, so i<sub>c</sub> = 3i<sub>a</sub>, and the source must supply 2i<sub>a</sub>.</p></details></div>
+<div class="xp"><b>Experiment 4: Your turn</b><p>Take 50 V, k = 1 and R = 2 Ω. Work out the three mesh currents by hand, then check. The lab will confirm them.</p>
+<p><label>i<sub>a</sub> <input id="y1" data-k="y1" data-y="6" class="w5" aria-label="mesh current a, in amperes"> A</label> &nbsp; <label>i<sub>b</sub> <input id="y2" data-k="y2" data-y="7" class="w5" aria-label="mesh current b, in amperes"> A</label> &nbsp; <label>i<sub>c</sub> <input id="y3" data-k="y3" data-y="13" class="w5" aria-label="mesh current c, in amperes"> A</label></p>
+<p><button class="pri" id="ychk">Check</button> <button id="yhint">Hint</button> <button id="ysol">Show solution</button> <span id="yres" class="ts2" aria-live="polite"></span></p>
+<p id="yh" hidden>The source equation is i<sub>c</sub> − i<sub>b</sub> = 1 × i<sub>a</sub>, so i<sub>c</sub> = i<sub>a</sub> + i<sub>b</sub>. Put that into mesh a and into the supermesh KVL.</p>
+<div id="ys" hidden><math display="block"><mrow><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><msub><mi>i</mi><mi>b</mi></msub></mrow></math><math display="block"><mrow><mn>16</mn><msub><mi>i</mi><mi>a</mi></msub><mo>−</mo><mn>10</mn><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><mn>2</mn><mo>(</mo><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><msub><mi>i</mi><mi>b</mi></msub><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math><math display="block"><mrow><mn>14</mn><msub><mi>i</mi><mi>a</mi></msub><mo>=</mo><mn>12</mn><msub><mi>i</mi><mi>b</mi></msub></mrow></math><math display="block"><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>12</mn><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><mn>10</mn><msub><mi>i</mi><mi>b</mi></msub><mo>+</mo><mn>4</mn><mo>(</mo><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><msub><mi>i</mi><mi>b</mi></msub><mo>)</mo><mo>=</mo><mn>50</mn></mrow></math><math display="block"><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>8</mn><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><mn>14</mn><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mn>50</mn></mrow></math><math display="block"><mrow><msub><mi>i</mi><mi>a</mi></msub><mo>=</mo><mn>6</mn><mtext>&nbsp;A</mtext><mo>,</mo><msub><mi>i</mi><mi>b</mi></msub><mo>=</mo><mn>7</mn><mtext>&nbsp;A</mtext><mo>,</mo><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>13</mn><mtext>&nbsp;A</mtext></mrow></math></div></div>
+<button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote">Saves in this browser; Export writes the file you hand in.</span></div></section>
+</main>

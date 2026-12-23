@@ -1,0 +1,40 @@
+{
+ "id": "C18",
+ "title": "Mesh-Current Analysis",
+ "id_in_title": false,
+ "stem": "C18_Mesh_Current_Analysis",
+ "week": 7,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-23",
+ "voice": "en-GB-RyanNeural",
+ "respell": [
+  [
+   "(mesh(?: current)?) a",
+   "\\1 ay"
+  ],
+  [
+   "(mesh(?: current)?) b",
+   "\\1 bee"
+  ],
+  [
+   "(mesh(?: current)?) c",
+   "\\1 see"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C18), to match the approved page \"Mesh-Current Analysis: slide mockups\" (version 1798053428-afa6; Doug, 23 Dec 2026: \"good for c18 to be demo released\"): an opening (Kirchhoff 1845, Maxwell 1873 and 1881), eight staged slides (what a mesh current is; the mesh equations from KVL, 32 V and 2 V with 2, 6 and 4 Ω giving 7 A and 4 A, with \"Show me the mistake\"; three cases for sources, a process for each; case 1 by inspection, 0.989, 0.150 and 0.157 A; case 2, current sources on the outside, 5 A and −2 A; case 3, a supermesh with a dependent source, 1.010, 0.841 and 3.870 A; the matrix and a power check, 140.55 W; planar circuits and counting equations), the summary with a checked four-question exit ticket, the supermesh lab (V_s 0–60 V, k 0–4, R 1–20 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (45), voice en-GB-RyanNeural. Shell v05 and core v2, built as C14 Source Transformation v1.0.1."
+ ],
+ "model": [
+  "Ideal, linear, lumped elements; DC steady state; planar circuits; mesh currents clockwise. Slide 2: 32 V, 2 Ω, shared 6 Ω, 4 Ω, 2 V: 8i_a − 6i_b = 32, −6i_a + 10i_b = −2, so i_a = 7 A, i_b = 4 A, i_2 = 3 A. Slide 4: 6i_a − i_b − 5i_c = 5, −i_a + 16i_b − 9i_c = 0, −5i_a − 9i_b + 21i_c = −3, so 0.989, 0.150 and 0.157 A. Slide 5: i_a = 5 A, i_b = −2 A, 4 Ω carries 7 A, v_x = 10 + 28 = 38 V. Slides 6 and 7: 16i_a − 10i_b − 2i_c = 0, −3i_a − i_b + i_c = 0, −12i_a + 10i_b + 10i_c = 35, so 1.010, 0.841 and 3.870 A; delivered 29.45 + 111.11 W = absorbed 4.08 + 0.28 + 16.37 + 119.83 W = 140.55 W. Lab: 16i_a − 10i_b − 2i_c = 0, i_c − i_b = k i_a, −12i_a + 10i_b + (2 + R)i_c = V_s, V_s 0–60 V in 1 V steps, k 0–4 in steps of 0.25, R 1–20 Ω in 1 Ω steps.",
+  "Signs: passive sign convention; in a clockwise KVL sum a drop counts + and a rise counts −; a shared element drawn along i_a carries i_a minus its neighbor's mesh current. Voltages in V, currents in A, resistances in Ω, powers in W.",
+  "Display: schematic figures, every resistor and source one size. Moving dots show the current's direction; their speed grows as the square root of the current and is not to scale. Currents at three decimals, powers at two, every value computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C18_MeshCurrent/c18mc.css"
+ ],
+ "toc": true
+}
