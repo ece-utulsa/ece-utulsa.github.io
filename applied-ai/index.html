@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Applied AI in Engineering — course index
-  Version: v1.3.0 (2026-12-22: Weeks 1–3 cards to scrolling v1.1.0, Week 4 card added; v1.2.0 Week 3 card; v1.1.0 Week 2 card; v1.0.0 demo release 2026-12-21)
+  Version: v1.4.0 (2026-12-23: course objectives and course schedule cards added first; v1.3.0 2026-12-22: Weeks 1–3 cards to scrolling v1.1.0, Week 4 card added; v1.2.0 Week 3 card; v1.1.0 Week 2 card; v1.0.0 demo release 2026-12-21)
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
   Layout, fonts and card style follow the other course indexes (e.g. ece-3033/index.html);
   dark text on a light ground per CLAUDE.md §5. Fonts: the course-index web fonts accepted by ruling 2026-11-15.
@@ -10,7 +10,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v1.3.0">
+<meta name="version" content="v1.4.0">
 <title>Applied AI in Engineering — Weekly Lesson Plans</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -155,7 +155,7 @@ footer{
 
 <footer>
   <span>Applied AI in Engineering · weekly lesson plans · open in this browser, nothing to install</span>
-  <span>v1.3.0</span>
+  <span>v1.4.0</span>
 </footer>
 
 <script>
@@ -170,6 +170,14 @@ footer{
    tags  : short labels
    ================================================================== */
 const WEEKS = [
+  { file:"Applied_AI_Course_Objectives_v1.0.0.html",
+    title:"Course objectives", kind:"Course information", group:"Course Information",
+    blurb:"The nine objectives of the course, from setting up the AI to acting ethically, one short section each. The schedule's Objectives column refers to these numbers. v1.0.0.",
+    tags:["objectives","outcomes"] },
+  { file:"Applied_AI_Course_Schedule_v1.0.0.html",
+    title:"Course schedule", kind:"Course information", group:"Course Information",
+    blurb:"Important facts, grading, major milestones with dates from the Fall 2027 calendar, a coloured 15-week timeline across four stages, and the week-by-week plan of topics and what you do. v1.0.0.",
+    tags:["schedule","milestones","grading"] },
   { file:"Applied_AI_Week_01_Set_Up_the_AI_v1.1.0.html",
     title:"Week 1: Set up the AI", kind:"Lesson plan", group:"Weekly Lesson Plans",
     blurb:"Before an AI can help you engineer, you decide what it can see, what it can do and what it must never do alone. A permissions board with usefulness and risk meters, a project instructions builder with a live checklist, a worked example, ethics from day one, a studio that builds your setup and first AI-use log entry, four scenario questions and a paper exit ticket. v1.1.0.",

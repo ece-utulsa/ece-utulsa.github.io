@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<!--
+  Applied AI in Engineering — course schedule (student page: important facts, grading, milestones and the week-by-week plan)
+  Version: v1.0.0
+  Released: demo release 2026-12-23 (Douglas Jussaume's approval of 23 Dec 2026, "Put both go")
+  Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Source: approved artifact version 1798029390-b15c, SHA-256
+  3deacd8ab228800e672b4c9b8880a706ca3c3ebf777256f991772fd1a9f62255.
+  Changelog: v1.0.0 — first release. From the artifact: release line, version stamp, CSP, no web fonts
+  (Georgia / system-ui fallbacks), jump-link bar built with DOM calls, inline styles moved to classes.
+  The head script that labels table cells now runs once from the page script, and a narrow-screen
+  rule stacks the week table into labelled rows (briefing check at 400 px).
+  Dates from the TU Fall 2027 academic calendar; grading weights are placeholders.
+  Storage: none.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r3u8HZx5tbkOGWK6JScwap62bc/N30Z9/3ThAa8EINU='; style-src 'sha256-qa6jHNPxOAguOX3nHOLENxJwLByNPd7JCAQELMt8L6M='; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v1.0.0">
+<title>Applied AI course schedule v1.0.0</title>
+<style>
+:root{color-scheme:light dark;--red:light-dark(#c8102e,#ff6b6b);--blue:light-dark(#0047c2,#7fb0ff);--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--mut:light-dark(#4a5057,#a9b3b2);--rule:light-dark(#d9dde0,#2a3638);--pan:light-dark(#f3f6f6,#152022);--tl:light-dark(#0b5d63,#5cc3c9);--tlb:light-dark(#e2f0f0,#12373a);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fbe9e7,#3a1a18);--ok:light-dark(#11703f,#7ad9a1);--cv:light-dark(#7a3e00,#ffb870);--cvb:light-dark(#fff3e3,#33240f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px;scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:1.4em}
+p,li{max-width:70ch}
+a{color:var(--tl)}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:28px 20px;border-bottom:1px solid var(--rule)}
+.kick{color:var(--mut);font-size:14px;margin:0 0 8px}
+.sub{font-size:18px;color:var(--mut);margin:6px 0 0}
+.tag{display:inline-block;background:var(--tlb);color:var(--tl);border-radius:4px;padding:2px 8px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:8px;align-items:center;padding-block:8px}
+.scroll{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.scroll button{flex:none}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--tl)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+button.on{background:var(--tl);color:var(--bg);border-color:var(--tl)}
+button.go{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weight:600}
+input[type=text],input[type=date],select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:68px;resize:vertical}
+main section{padding-block:clamp(24px,4vw,48px);border-bottom:1px solid var(--rule)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--pan);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2.4vw,24px)}
+.note{border-inline-start:4px solid var(--tl);background:var(--tlb);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;max-width:72ch}
+.cv{border-inline-start:4px solid var(--cv);background:var(--cvb);padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0;max-width:72ch}
+.cv b:first-child{color:var(--cv);display:block;margin-bottom:2px}
+.cv .you{display:block;margin-top:6px;font-weight:600}
+.small{font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+label{font-weight:600;display:block;margin:12px 0 4px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:8px;text-align:start;vertical-align:top}
+th{font-weight:600}
+.tw{overflow-x:auto}
+ol.steps li{margin-bottom:10px}
+.tpl{font-family:ui-monospace,Menlo,monospace;font-size:14.5px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+/* permissions board */
+.res{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.res:last-child{border-bottom:0}
+.res .nm{font-weight:600}.res .nm span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.lv{display:flex;flex-wrap:wrap;gap:4px}
+.lv button{min-height:40px;padding:0 10px;font-size:14px}
+.res .say{grid-column:1/-1;font-size:14px;color:var(--mut);margin:0}
+.res .say.w{color:var(--bad)}
+.meter{margin:10px 0}
+.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.meter .tr{height:16px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-top:4px}
+.meter .fl{height:100%;background:var(--tl);transition:width .2s}
+.meter.r .fl{background:var(--bad)}
+.stack{display:grid;gap:4px;margin:10px 0}
+.stack div{border-radius:6px;padding:7px 10px;font-size:14px;background:var(--tlb);color:var(--ink);border:1px solid var(--rule)}
+.stack div.me{background:var(--tl);color:var(--bg);font-weight:600}
+.stack div.off{background:transparent;color:var(--mut);text-decoration:line-through;border-style:dashed}
+/* instructions builder */
+.chk{list-style:none;padding:0;margin:8px 0}
+.chk li{padding:4px 0 4px 28px;position:relative;font-size:15px}
+.chk li::before{content:"";position:absolute;left:0;top:7px;width:16px;height:16px;border-radius:50%;border:2px solid var(--bad)}
+.chk li.y::before{background:var(--ok);border-color:var(--ok)}
+.chk li.y{color:var(--ok)}
+/* quiz */
+.q{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:16px 0;max-width:860px}
+.q .opts{display:grid;gap:8px;margin-top:8px}
+.q .opts button{text-align:start;padding:10px 14px;height:auto;line-height:1.4}
+.q .opts button.r{border-color:var(--ok);background:light-dark(#e6f4ec,#13301f)}
+.q .opts button.x{border-color:var(--bad);background:var(--badb)}
+.fb{min-height:1.6em;margin-top:8px}
+footer .wrap{display:flex;justify-content:space-between;gap:10px;padding-block:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){.meter .fl{transition:none}}
+@media(max-width:600px){table{font-size:13px}.res{grid-template-columns:minmax(0,1fr)}}
+
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px}
+.chain .lk{background:var(--bg);border:1px solid var(--tl);border-radius:6px;padding:6px 10px;font-size:14.5px;font-weight:600}
+.chain .lk.end{background:var(--tl);color:var(--bg)}
+.chain .ar{color:var(--tl);font-weight:700}
+.chain p{flex-basis:100%}
+#dg-opts button{text-align:start;padding:10px 14px;height:auto;line-height:1.4}
+#dg-opts button.r{border-color:var(--ok);background:light-dark(#e6f4ec,#13301f)}
+td input[type=text]{min-height:40px}
+td input[type=checkbox]{width:22px;height:22px;accent-color:var(--tl)}
+li .tpl{margin-top:6px}
+
+.red{color:var(--red)}.blue{color:var(--blue)}
+.eq{overflow-x:auto;padding:8px 0;font-size:1.12em}
+math{font-size:1.08em}
+input[type=number]{font-size:16px;width:7em;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--tl);min-height:32px}
+.prompt{font-family:"Libre Caslon Text",Georgia,serif;font-size:19px;padding:12px 14px;background:var(--bg);border:2px dashed var(--ink);border-radius:8px}
+.prompt b{color:var(--blue)}.prompt b.x{color:var(--red)}
+.bars{display:grid;gap:8px;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.2em 3em;gap:8px;align-items:center;font-size:15px}
+.bar .tr{height:24px;background:var(--bg);border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.bar .fl{height:100%;background:var(--red);transition:width .2s}
+.bar.g .fl{background:var(--blue)}.bar.g span:first-child{color:var(--blue);font-weight:700}
+.bar .n{text-align:end;font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.big div{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.big span{display:block;font-size:13px;color:var(--mut)}
+.big strong{font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums}
+.big strong.red{color:var(--red)}.big strong.blue{color:var(--blue)}
+.prob{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:16px 0;max-width:820px}
+.hint{display:none;margin-top:8px}.hint.show{display:block}
+.vt td input[type=text]{min-height:40px;min-width:5em}
+.flist{padding-left:18px}.flist li{margin:8px 0}.flist button{min-height:36px;margin-left:6px}
+@media(prefers-reduced-motion:reduce){.bar .fl{transition:none}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 3.6em 2.4em}.bar .tr{grid-column:1/-1;grid-row:2}.big{grid-template-columns:minmax(0,1fr)}}
+
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;text-align:start;line-height:1.3;padding:8px 12px}
+.said{margin-top:14px;display:grid;gap:8px}
+.said p{margin:0;padding:12px 14px;border-radius:10px;max-width:none}
+.you-said{background:var(--tlb);margin-inline-end:15%!important}
+.agent-said{background:var(--bg);border:2px solid var(--blue);margin-inline-start:15%!important}
+.agent-said.inv{border-color:var(--red)}
+.badtag{display:inline-block;background:var(--red);color:#fff;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:700;margin-left:4px}
+.stepk{font-family:"Libre Caslon Text",Georgia,serif;font-size:22px;font-weight:700;margin:0 0 8px}
+.steptxt{font-size:17px;min-height:5.5em}
+.rule{border-inline-start:4px solid var(--red);padding:8px 12px;font-weight:600;min-height:3em}
+.rule:empty{border:0}
+
+main section{border-bottom:3px solid var(--ink)}
+main section:last-child{border-bottom:0}
+main section>h2:first-child,main section .hero h2,main section .grid>div>h2{scroll-margin-top:130px}
+.scroll a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);text-decoration:none;font-size:15px}
+.scroll a:hover{border-color:var(--tl)}
+.scroll a.on{background:var(--tl);color:var(--bg);border-color:var(--tl);font-weight:600}
+.scroll a:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+footer .wrap{justify-content:flex-start}
+
+:root{--green:light-dark(#0a7d32,#5fd08a);--black:light-dark(#14161a,#e8eceb)}
+.ver{border-inline-start:4px solid var(--red);padding:8px 12px;margin:14px 0 0;max-width:72ch;font-size:15px}
+.tline{margin:18px 0 0}
+.tw-row{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
+.tw-w{height:54px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+.tw-w.s1,.legend i.s1,.dot.s1{background:var(--blue)}.tw-w.s2,.legend i.s2,.dot.s2{background:var(--red)}
+.tw-w.s3,.legend i.s3,.dot.s3{background:var(--green)}.tw-w.s4,.legend i.s4,.dot.s4{background:var(--black)}
+:root[data-theme=dark] .tw-w.s4{color:#14161a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tw-w.s4{color:#14161a}}
+.tw-w.brk{background:transparent;border:3px dashed var(--ink);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.legend i.brk{border:2px dashed var(--ink)}
+.facts li{margin-bottom:8px}
+.draft{border-inline-start:4px solid var(--cv);background:var(--cvb);padding:10px 14px;border-radius:0 8px 8px 0;max-width:72ch;margin-bottom:14px;font-weight:600}
+.gbars{display:grid;gap:10px;max-width:720px}
+.gb{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4em;gap:10px;align-items:center}
+.gb .tr{height:22px;border:2px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--bg)}
+.gb .fl{height:100%;background:var(--blue)}
+.gb strong{text-align:end;font-variant-numeric:tabular-nums}
+.ms{list-style:none;padding:0;margin:0;max-width:760px;border-inline-start:4px solid var(--blue)}
+.ms li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;padding:8px 0 8px 16px;border-bottom:1px solid var(--rule)}
+.ms .md{font-weight:700}
+.sched td{vertical-align:top}
+.sched .tbs{color:var(--mut);font-style:italic}
+.sched .wk{font-weight:700;white-space:nowrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+.sched .note{display:block;margin-top:4px;font-size:13.5px;color:var(--red);font-weight:600}
+@media(max-width:600px){.tw-w{height:40px;font-size:12px}.ms li{grid-template-columns:minmax(0,1fr)}.gb{grid-template-columns:minmax(0,1fr) 3.5em}.gb .tr{grid-column:1/-1;grid-row:2}}
+/* version badge; classes that replace the artifact's inline style attributes (CSP) */
+.vbadge{display:inline-block;border:1px solid var(--tl);color:var(--tl);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600;line-height:1.5}
+.gb .fl.w10{width:10%}.gb .fl.w15{width:15%}.gb .fl.w30{width:30%}.gb .fl.w35{width:35%} /* grading bars: weight in percent */
+/* narrow screens: the week table stacks into one block per week, each cell labelled from its column heading (data-l, set by the page script) */
+@media(max-width:600px){.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.stack,.stack tbody,.stack tr,.stack td{display:block}.stack tr{border:1px solid var(--rule);border-radius:8px;margin:0 0 10px;padding:6px 10px}.stack td{border:0;padding:3px 0 3px 7.5em;position:relative;min-height:1.6em}.stack td::before{content:attr(data-l);position:absolute;left:0;width:7em;font-weight:600;color:var(--mut);font-style:normal}}
+</style>
+</head>
+<body>
+<header class="band" id="top"><div class="wrap">
+<p class="kick">Applied AI in Engineering · Fall 2027 · Student edition · <span class="vbadge">v1.0.0</span></p>
+<h1>Course schedule</h1>
+<p class="sub">Important facts, grading, major milestones and the week-by-week plan for the semester.</p>
+<p class="ver">All projected dates, milestones and assignments are subject to change. Changes are marked by this page’s version number, so check it each time you visit. <strong>Current version: v1.0.0, December 2026.</strong></p>
+<figure class="tline" aria-label="Fifteen teaching weeks across four stages, with Thanksgiving break after Week 13">
+<div class="tw-row"><div class="tw-w s1" title="Week 1: Set up the AI"><b>1</b></div><div class="tw-w s1" title="Week 2: Set up the workstation"><b>2</b></div><div class="tw-w s1" title="Week 3: First tool, verified"><b>3</b></div><div class="tw-w s2" title="Week 4: Your first agent"><b>4</b></div><div class="tw-w s2" title="Week 5: Sub-agents and review order"><b>5</b></div><div class="tw-w s2" title="Week 6: Lessons learned and measuring"><b>6</b></div><div class="tw-w s2" title="Week 7: Simulation, round 1"><b>7</b></div><div class="tw-w s2" title="Week 8: Demo 1 and ethics"><b>8</b></div><div class="tw-w s3" title="Week 9: Talking to a microcontroller"><b>9</b></div><div class="tw-w s3" title="Week 10: Talking to lab instruments"><b>10</b></div><div class="tw-w s3" title="Week 11: AI team communication"><b>11</b></div><div class="tw-w s3" title="Week 12: AI inside the tool"><b>12</b></div><div class="tw-w s3" title="Week 13: Train and deploy"><b>13</b></div><div class="tw-w brk" title="Thanksgiving break"><b>T</b></div><div class="tw-w s4" title="Week 14: Final project build"><b>14</b></div><div class="tw-w s4" title="Week 15: Final demos"><b>15</b></div></div>
+<figcaption class="legend"><span><i class="s1"></i>Set up (1–3)</span><span><i class="s2"></i>Build the team (4–8)</span><span><i class="s3"></i>Connect to hardware (9–13)</span><span><i class="s4"></i>Finish (14–15)</span><span><i class="brk"></i>Thanksgiving break</span></figcaption>
+</figure>
+</div></header>
+
+<nav class="band" aria-label="Sections"><div class="wrap">
+<div class="scroll" id="tabs" role="tablist"></div>
+</div></nav>
+
+<main class="band" id="main"><div class="wrap">
+
+<section data-t="Important facts" id="s-facts">
+<h2>Important facts</h2>
+<div class="grid">
+<div>
+<ul class="facts">
+<li><strong>No textbook.</strong> Each week has a lesson page on this site with the background, worked examples and interactive visuals. Read it before the week’s first class.</li>
+<li><strong>Weekly deliverables</strong> will be listed in the schedule below once they are set.</li>
+<li><strong>Your repository is your record.</strong> Every deliverable goes into the code repository you set up in Week 1.</li>
+<li><strong>AI-use log, all term.</strong> Add an entry every week: what the AI did, how you checked it, what you changed. It is graded at the end of term.</li>
+<li><strong>Disclosure line</strong> on everything you hand in: what the AI did, what you checked and how, what you changed.</li>
+<li><strong>You are the engineer of record.</strong> An AI result you did not verify is not finished work.</li>
+</ul>
+</div>
+<div>
+<p class="small">The nine course objectives are on the course objectives page. The numbers in the schedule’s Objectives column refer to them.</p>
+</div>
+</div>
+</section>
+
+<section data-t="Grading" id="s-grade">
+<h2>Grading</h2>
+<div class="draft">Placeholder weights, from the course proposal (v4.6). They will be revisited before the course starts in Fall 2027.</div>
+<div class="gbars"><div class="gb"><span>Weekly products</span><div class="tr"><div class="fl w35"></div></div><strong>35 %</strong></div><div class="gb"><span>Team files</span><div class="tr"><div class="fl w15"></div></div><strong>15 %</strong></div><div class="gb"><span>Midterm</span><div class="tr"><div class="fl w10"></div></div><strong>10 %</strong></div><div class="gb"><span>Final tool</span><div class="tr"><div class="fl w30"></div></div><strong>30 %</strong></div><div class="gb"><span>Peer testing</span><div class="tr"><div class="fl w10"></div></div><strong>10 %</strong></div></div>
+</section>
+
+<section data-t="Major milestones" id="s-ms">
+<h2>Major milestones</h2>
+<ul class="ms"><li><span class="md">Mon 23 Aug 2027</span><span>First day of class</span></li><li><span class="md">Mon 6 Sep</span><span>Labor Day, no class</span></li><li><span class="md">Week of 11 Oct</span><span>Demo 1 (Week 8)</span></li><li><span class="md">Wed 13 Oct</span><span>Midterm grades due</span></li><li><span class="md">Thu–Fri 14–15 Oct</span><span>Fall break</span></li><li><span class="md">Mon–Fri 22–26 Nov</span><span>Thanksgiving break</span></li><li><span class="md">Mon–Tue 6–7 Dec</span><span>Final demos (Week 15)</span></li><li><span class="md">Tue 7 Dec</span><span>Last day of classes</span></li><li><span class="md">Wed–Thu 8–9 Dec</span><span>Reading days</span></li><li><span class="md">Fri 10 Dec, Mon–Fri 13–17 Dec</span><span>Final examinations</span></li></ul>
+<p class="small">University dates from the University of Tulsa academic calendar for Fall 2027, which is itself subject to change. Final exam times are set by the registrar.</p>
+</section>
+
+<section data-t="Week by week" id="s-weeks">
+<h2>Week by week</h2>
+<div class="tw"><table class="stack sched">
+<thead><tr><th>Week</th><th>Week of</th><th>Topic</th><th>You do</th><th>Deliverable</th><th>Objectives</th></tr></thead>
+<tbody><tr class="s1r"><td class="wk"><span class="dot s1"></span>1</td><td>23 Aug</td><td><strong>Set up the AI</strong></td><td>Create accounts, write project instructions, connect a repository and files; start the AI-use log</td><td class="tbs">To be set</td><td>1, 9</td></tr><tr class="s1r"><td class="wk"><span class="dot s1"></span>2</td><td>30 Aug</td><td><strong>Set up the workstation</strong></td><td>Install the toolchain (Python, Git, editor, serial drivers); list cables and wireless links</td><td class="tbs">To be set</td><td>7, 1</td></tr><tr class="s1r"><td class="wk"><span class="dot s1"></span>3</td><td>6 Sep</td><td><strong>First tool, verified</strong><span class=note>Mon 6 Sep: Labor Day, no class</span></td><td>Build a small circuit tool; check it against hand calculations; record how the AI failed</td><td class="tbs">To be set</td><td>2, 8</td></tr><tr class="s2r"><td class="wk"><span class="dot s2"></span>4</td><td>13 Sep</td><td><strong>Your first agent</strong></td><td>Write an agent’s operating rules, standards and engineering philosophy, with a disagreeing voice</td><td class="tbs">To be set</td><td>3</td></tr><tr class="s2r"><td class="wk"><span class="dot s2"></span>5</td><td>20 Sep</td><td><strong>Sub-agents and review order</strong></td><td>Add reviewer sub-agents; set the check order and a rule that ends review</td><td class="tbs">To be set</td><td>3, 4</td></tr><tr class="s2r"><td class="wk"><span class="dot s2"></span>6</td><td>27 Sep</td><td><strong>Lessons learned and measuring</strong></td><td>Keep a lessons-learned file; run one task with and without a new standard</td><td class="tbs">To be set</td><td>4, 8</td></tr><tr class="s2r"><td class="wk"><span class="dot s2"></span>7</td><td>4 Oct</td><td><strong>Simulation, round 1</strong></td><td>Build a time-domain simulation through the team and process</td><td class="tbs">To be set</td><td>2, 4</td></tr><tr class="s2r"><td class="wk"><span class="dot s2"></span>8</td><td>11 Oct</td><td><strong>Demo 1 and ethics</strong><span class=note>Wed 13 Oct: midterm grades due. Thu–Fri 14–15 Oct: fall break</span></td><td>Demo project 1; discuss intellectual property and accountability</td><td class="tbs">To be set</td><td>2, 9</td></tr><tr class="s3r"><td class="wk"><span class="dot s3"></span>9</td><td>18 Oct</td><td><strong>Talking to a microcontroller</strong></td><td>Connect over serial/USB; the team writes and tests firmware</td><td class="tbs">To be set</td><td>6, 7</td></tr><tr class="s3r"><td class="wk"><span class="dot s3"></span>10</td><td>25 Oct</td><td><strong>Talking to lab instruments</strong></td><td>Control an instrument over LAN or VISA; compare to simulation</td><td class="tbs">To be set</td><td>6, 7</td></tr><tr class="s3r"><td class="wk"><span class="dot s3"></span>11</td><td>1 Nov</td><td><strong>AI team communication</strong></td><td>Agents hand work to each other through queues and handoffs</td><td class="tbs">To be set</td><td>3, 6</td></tr><tr class="s3r"><td class="wk"><span class="dot s3"></span>12</td><td>8 Nov</td><td><strong>AI inside the tool</strong></td><td>Add a learning or model-based part to an earlier tool</td><td class="tbs">To be set</td><td>5, 2</td></tr><tr class="s3r"><td class="wk"><span class="dot s3"></span>13</td><td>15 Nov</td><td><strong>Train and deploy</strong></td><td>Train and test a controller in simulation, then deploy it on the lab robot</td><td class="tbs">To be set</td><td>5, 6</td></tr><tr class="s4r"><td class="wk"><span class="dot s4"></span>14</td><td>29 Nov</td><td><strong>Final project build</strong><span class=note>Mon–Fri 22–26 Nov: Thanksgiving break, the week before</span></td><td>Build a design tool or short lecture series through the full team</td><td class="tbs">To be set</td><td>2, 3, 4</td></tr><tr class="s4r"><td class="wk"><span class="dot s4"></span>15</td><td>6 Dec</td><td><strong>Final demos</strong><span class=note>Tue 7 Dec: last day of classes</span></td><td>Demo; report process metrics; reflect on the ethics log</td><td class="tbs">To be set</td><td>4, 9</td></tr></tbody></table></div>
+<p class="small">Deliverables for each week are still to be set and will be added in a later version of this page.</p>
+</section>
+
+</div></main>
+
+<footer class="band"><div class="wrap"><a href="#top">Back to the top</a></div></footer>
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   Applied AI in Engineering: course schedule — page script (v1.0.0)
+   TOC
+     1. CONSTANTS        scroll band, stacked-table selector
+     2. HELPERS          element lookup, element builder
+     3. TABLE LABELS     give each stacked-table cell its column heading (phones)
+     4. SECTIONS         jump-link bar, scroll highlight, arrow keys
+     5. START
+   All markup is built with createElement / textContent only.
+   ═══════════════════════════════════════════════════════════════════ */
+'use strict';
+{
+/* ═══ 1. CONSTANTS ═══ */
+const SPY_MARGIN='-25% 0px -65% 0px'; // IntersectionObserver band: a section is current while it crosses 25 %–35 % down the viewport
+const STACK_CELLS='.stack td:not([data-l])'; // cells that the narrow-screen layout labels from the header row
+
+/* ═══ 2. HELPERS ═══ */
+/** Return the element with this id. */
+const $=id=>document.getElementById(id);
+/** Build an HTML element with attributes and children (strings become text nodes). */
+function el(tag,attrs,kids){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);
+  for(const c of kids||[])n.append(c);
+  return n;
+}
+
+/* ═══ 3. TABLE LABELS ═══ */
+/** Copy each stacked-table cell's column heading (header row, counted by colspan) into its data-l attribute. */
+function labelStackCells(){
+  for(const c of document.querySelectorAll(STACK_CELLS)){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+}
+
+/* ═══ 4. SECTIONS ═══ */
+/* one scrolling page: jump links, a highlight that follows scrolling, arrow keys step section to section */
+const secs=[...document.querySelectorAll('main section')],tabs=$('tabs');
+tabs.replaceChildren(...secs.map(s=>el('a',{href:'#'+s.id},[s.dataset.t])));
+const tb=[...tabs.children];
+let cur=0;
+/** Highlight the jump link of section i and mark it as the current one. */
+const mark=i=>{cur=i;tb.forEach((a,k)=>{a.classList.toggle('on',k===i);if(k===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})};
+const sio=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)mark(secs.indexOf(e.target))})},{rootMargin:SPY_MARGIN});
+secs.forEach(s=>sio.observe(s));
+/** Scroll section i (clamped to the page) to the top and highlight its link. */
+const go=i=>{i=Math.max(0,Math.min(secs.length-1,i));secs[i].scrollIntoView({block:'start'});mark(i)};
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,textarea,select,button'))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+
+/* ═══ 5. START ═══ */
+labelStackCells();
+mark(0);
+}
+</script>
+</body>
+</html>
