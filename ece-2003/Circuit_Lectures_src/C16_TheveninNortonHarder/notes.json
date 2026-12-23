@@ -1,0 +1,53 @@
+{
+ "slides": [
+  [
+   "In 1893, at the electrical congress in Chicago, Charles Steinmetz showed that AC circuits can be solved with complex numbers. Resistance becomes impedance, so the Thévenin and Norton equivalents carry over to phasors.",
+   "In 1926 Hans Mayer, in his paper on the equivalent circuit of the amplifier tube, drew the tube as a current source set by its grid voltage, in parallel with a resistance. A source set by a voltage elsewhere in the circuit is a dependent source.",
+   "In 1947 the transistor was invented at Bell Labs. Transistor circuits are modelled the same way, with dependent sources, so their equivalents need the Type 2 and Type 3 processes.",
+   "This lecture works harder dependent-source circuits, including one with a negative Thévenin resistance, and then finds both equivalents in phasor form."
+  ],
+  [
+   "C15 named three types of circuit, each with its own process. Type 1 has independent sources only. Step 1, the open-circuit voltage. Step 2, the short-circuit current. Step 3, the Thévenin resistance with the sources off, checked against the ratio of the first two.",
+   "Type 2 has independent and dependent sources. Steps 1 and 2 are the same, and step 3 is the ratio. The dependent sources stay on, and their controlling variables must be solved again in each step.",
+   "Type 3 has dependent sources only. The open-circuit voltage and the short-circuit current are both zero. Step 1, apply a test source. Step 2, find the response. Step 3, divide the test voltage by the test current.",
+   "A dependent source is set by a voltage or a current elsewhere in the circuit, and there are four kinds. A voltage source set by a voltage has a gain with no unit. Set by a current, its gain is in ohms. A current source set by a voltage has its gain in mhos. Set by a current, no unit. This lecture uses all four.",
+   "In sinusoidal steady state the same three processes hold with phasors. The open-circuit voltage and the short-circuit current become phasors, and the Thévenin resistance becomes a complex impedance, the ratio of the two."
+  ],
+  [
+   "An 18 volt source feeds node x through 3 ohms, and 6 ohms runs from x to the bottom, carrying the controlling current. A dependent voltage source, 6 ohms times that current, sits in series with 4 ohms on the way to terminal a. Independent and dependent sources: Type 2.",
+   "Step 1, the open-circuit voltage. With the terminals open, no current flows in the 4 ohms or the dependent source. The 3 and 6 ohms divide the 18 volts, so x is at 12 volts and the controlling current is 2 amperes. The dependent source adds 6 times 2, 12 volts, so the open-circuit voltage is 24 volts.",
+   "Step 2, the short-circuit current. Short the terminals. Now current flows through the dependent source and the 4 ohms, and the controlling current changes. The short-circuit current is the voltage at x plus 6 times the controlling current, over 4, which is half the voltage at x. KCL at x gives 6 volts at x, a controlling current of 1 ampere, and a short-circuit current of 3 amperes.",
+   "Step 3, the Thévenin resistance, is the ratio: 24 volts over 3 amperes, 8 ohms. Turning the dependent source off would give 3 in parallel with 6, plus 4: 6 ohms, which is wrong.",
+   "So the Thévenin equivalent is 24 volts in series with 8 ohms, and the Norton equivalent is 3 amperes in parallel with 8 ohms. The controlling current fell from 2 amperes to 1 when the terminals were shorted. Always solve for it again."
+  ],
+  [
+   "A 30 volt source feeds node x through 5 ohms, with 20 ohms from x to the bottom. 2 ohms joins x to node y, where a dependent current source draws a quarter of the voltage at x, a gain of 0.25 mhos. Then 3 ohms leads to terminal a. Independent and dependent sources: Type 2.",
+   "Step 1, the open-circuit voltage. No current flows in the 3 ohms, so the open-circuit voltage is the voltage at y. KCL at y: the current in the 2 ohms equals the dependent current, so y sits at half the voltage at x. KCL at x then gives 12 volts at x and 6 volts at y. The open-circuit voltage is 6 volts.",
+   "Step 2, the short-circuit current. Short the terminals. Now the 3 ohms carries current, so x and y are both unknown. Write KCL at each node. At x, the current in from the source equals the currents out through the 20 ohms and the 2 ohms. At y, the current in through the 2 ohms equals the dependent current plus the current in the 3 ohms. Solving the two, x is at 10 volts and y at 3 volts, so the short-circuit current is 3 over 3, 1 ampere.",
+   "Step 3, the Thévenin resistance, is 6 volts over 1 ampere, 6 ohms. Turning the dependent source off would give 5 in parallel with 20, plus 2, plus 3: 9 ohms, which is wrong.",
+   "So the Thévenin equivalent is 6 volts with 6 ohms, and the Norton equivalent is 1 ampere with 6 ohms. The dependent source draws 3 amperes with the terminals open, and 2.5 amperes with them shorted."
+  ],
+  [
+   "No independent source here. 2 ohms joins terminal a to node x, 8 ohms runs from x to the bottom carrying the controlling current, and a dependent current source pushes 3 times that current up into x. 4 ohms runs from a to the bottom. Type 3: the open-circuit voltage and the short-circuit current are both zero.",
+   "Step 1: apply a test source. This time it is a 1 volt source across the terminals, and we find the current it drives into terminal a. The 4 ohms takes a quarter of an ampere.",
+   "Step 2: find the response. KCL at x: the current in from a through the 2 ohms, plus 3 times the controlling current, equals the controlling current. That puts x at 2 volts, above terminal a, so minus half an ampere flows from a to x. The test current is a quarter minus a half: minus a quarter of an ampere.",
+   "Step 3: the Thévenin resistance is 1 volt over minus a quarter of an ampere: minus 4 ohms. Ignoring the dependent source would give 4 in parallel with 10, about 2.86 ohms, which is wrong.",
+   "What does minus 4 ohms mean? Current flows out of terminal a into the plus end of the 1 volt source, so the circuit delivers a quarter of a watt instead of absorbing it. The dependent source supplies 1.5 watts and the resistors absorb 1.25 watts. No network of resistors alone can do this. The dependent source models an amplifier, whose own supply provides the energy."
+  ],
+  [
+   "Now a sinusoidal source, 20 cosine 1000 t volts, so its phasor is 20 at 0 degrees. It feeds node x through 4 ohms. A 250 microfarad capacitor runs from x to the bottom, and a 3 millihenry coil leads to terminal a. At 1000 radians per second the capacitor is minus j 4 ohms and the coil is j 3 ohms. Independent sources only: Type 1, with phasors.",
+   "Step 1, the open-circuit voltage. With the terminals open no current flows in the coil, so the open-circuit voltage is the voltage at x. The 4 ohms and the capacitor divide the source: 20 times minus j 4, over 4 minus j 4, which is 10 minus j 10 volts, or 14.14 volts at minus 45 degrees.",
+   "Step 2, the short-circuit current. Seen from x, the source, the 4 ohms and the capacitor make 10 minus j 10 volts behind 2 minus j 2 ohms. Shorting the terminals adds the coil, so the short-circuit current is 10 minus j 10, over 2 plus j 1. That is 2 minus j 6 amperes, or 6.325 amperes at minus 71.57 degrees: it lags the source by 71.57 degrees.",
+   "Step 3, the Thévenin impedance. Turn the source off. 4 ohms in parallel with minus j 4 ohms is 2 minus j 2 ohms, and the coil adds j 3: 2 plus j 1 ohms, which is 2.236 ohms at 26.57 degrees. It checks with the ratio of the open-circuit voltage to the short-circuit current.",
+   "So the Thévenin equivalent is 14.14 volts at minus 45 degrees, in series with 2 plus j 1 ohms: 2 ohms and a 1 millihenry coil. The Norton equivalent is 6.325 amperes at minus 71.57 degrees, in parallel with the same impedance, an admittance of 0.4 minus j 0.2 mhos.",
+   "The two are linked: the Thévenin voltage is the Norton current times the Thévenin impedance. Multiply the magnitudes: 6.325 times 2.236 is 14.14. Add the angles: minus 71.57 plus 26.57 is minus 45 degrees. The Norton current lags the Thévenin voltage by 26.57 degrees, the angle of the impedance, because the impedance is inductive."
+  ],
+  [
+   "The same source, 4 ohms and capacitor as slide 5, at 1000 radians per second. Now a dependent voltage source, half the voltage at x, sits in series with a 4 millihenry coil, j 4 ohms, on the way to terminal a. Its gain has no unit. Independent and dependent sources: Type 2, with phasors.",
+   "Step 1, the open-circuit voltage. With the terminals open no current flows in the coil or the dependent source. Node x is at 10 minus j 10 volts, as on slide 5, and the dependent source adds half of that. The open-circuit voltage is one and a half times the voltage at x: 15 minus j 15 volts, or 21.21 volts at minus 45 degrees.",
+   "Step 2, the short-circuit current. Short the terminals. The short-circuit current is one and a half times the voltage at x, over j 4. KCL at x: the current in through the 4 ohms equals the current in the capacitor plus the short-circuit current. That puts x at 16 plus j 8 volts, so the short-circuit current is 3 minus j 6 amperes, or 6.708 amperes at minus 63.43 degrees.",
+   "Step 3, the Thévenin impedance, is the ratio: 15 minus j 15, over 3 minus j 6, which is 3 plus j 1 ohms, or 3.162 ohms at 18.43 degrees. Turning the dependent source off would give 2 plus j 2 ohms, which is wrong.",
+   "So the Thévenin equivalent is 21.21 volts at minus 45 degrees, in series with 3 plus j 1 ohms, and the Norton equivalent is 6.708 amperes at minus 63.43 degrees, in parallel with 3 plus j 1 ohms. Check: 6.708 times 3.162 is 21.21, and minus 63.43 plus 18.43 is minus 45 degrees. The Norton current lags the Thévenin voltage by 18.43 degrees."
+  ]
+ ]
+}

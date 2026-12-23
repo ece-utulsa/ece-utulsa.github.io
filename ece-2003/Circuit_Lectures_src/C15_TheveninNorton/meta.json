@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C15_Thevenin_and_Norton",
  "week": 5,
- "version": "v1.0.0",
+ "version": "v1.0.1",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -29,6 +29,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.1 — links only (23 Dec 2026, with C16 Thévenin and Norton: Harder Cases v1.0.0): the summary's \"Next\" now reads \"Next in Week 5: C16 Thévenin and Norton: Harder Cases\" and links to C16 v1.0.0 (C16 moved to Week 5), and its Previous link points at C14 v1.0.3. No teaching content, narration or clip changed.",
   "v1.0.0 — first release (there is no earlier C15), to match the page \"Thévenin and Norton Equivalent Circuits: slide mockups\" (105,237 bytes, SHA-256 a7cbd5ca…4009e28, version 1798035304-627d), approved by Doug for demo release: an opening (Helmholtz 1853, Thévenin 1883, Mayer and Norton 1926); slide 1, the theorem (the terminal line v = V_oc − R_Th i by superposition, Thévenin V_Th = V_oc, Norton I_N = I_sc, any two of V_oc, I_sc and R_Th give the third); slide 2, the three circuit types, each with its numbered process; slide 3, Type 1 (36 V, 6 Ω, 3 Ω, 2 A, 6 Ω: V_oc = 16 V, I_sc = 2 A, R_Th = 8 Ω); slide 4, Type 2 (24 V, 6 Ω, 4 Ω, 0.5i_x, 2 Ω: V_oc = 12 V, I_sc = 3 A, R_Th = 4 Ω, not 4.4 Ω); slide 5, Type 3 (2 Ω, 4 Ω, 0.25v_ab with gain 0.25 ℧: a 1 A test source gives v_ab = 3 V, R_Th = 3 Ω, not 6 Ω); slide 6, changing the load on 16 V and 8 Ω (2 to 24 Ω, power peak 8 W at 8 Ω); the summary with a checked exit ticket (5, 0.5, 3, 4.4); the Thévenin lab and four experiments with a worksheet. Narrated in en-GB Libby with the shared speech rules. Departures from the page: one equation per line on slides 3 to 6 and in the key equations, slide 6's power bars green, the lab's load readouts split by quantity (current red, voltage blue, power green), slide 5's 1 A arrow drawn from a to x (the page drew it from x to a), three current labels moved off their arrow heads, lab readouts that agree at the 10 boundary, and the page's mockup-only parts left out."
  ],
  "model": [
