@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C14, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C15, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7), never by the JavaScript
@@ -1526,9 +1526,107 @@ def c14_sourcetransformation():
         onpage(txt)
 
 
+def c15_theveninnorton():
+    """C15 Thévenin and Norton v1.0.0 (Week 5, C15_TheveninNorton/): the predict question, slide 3's Type 1 circuit (V_oc and
+    I_sc by a nodal solve of the whole circuit, R_Th with the sources off), slide 4's Type 2 circuit (KCL at x with the
+    dependent source 0.5i_x, open and shorted, solved as a linear system), slide 5's Type 3 circuit (a 1 A test source, KCL
+    at x and KVL, solved as a linear system), slide 6's load table and power peak, the exit ticket, the lab's opening values
+    and the experiments, by hand, never by the lecture's JavaScript. Each value written in the lecture's SHOWN constant is
+    compared at the decimals the page prints; the exit answers with the page's data-ans; and each hand value, printed the
+    page's way, must appear in the page's markup."""
+    lec = 'C15_TheveninNorton'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def solve2(a11, a12, a21, a22, r1, r2):
+        """Two linear equations a11 x + a12 y = r1, a21 x + a22 y = r2 by Cramer's rule; returns (x, y)."""
+        det = a11 * a22 - a12 * a21
+        return (r1 * a22 - a12 * r2) / det, (a11 * r2 - r1 * a21) / det
+
+    def type1(v, i_s, rl):
+        """Slide 3's circuit: v (V) through 6 Ω to node x, 3 Ω from x down, i_s (A) into x, 6 Ω from x to a, rl (Ω) across a-b
+        (None for open). Nodes x and a, KCL by conductances; returns (v_x, v_a) in V."""
+        g_l = 0.0 if rl is None else 1 / rl
+        return solve2(1 / 6 + 1 / 3 + 1 / 6, -1 / 6, -1 / 6, 1 / 6 + g_l, v / 6 + i_s, 0.0)
+
+    def par(a, c):
+        """Two resistances in parallel (Ω)."""
+        return 1 / (1 / a + 1 / c)
+    # predict: 16 V open, 2 A shorted, 8 Ω load
+    p = S['pre']
+    at('predict R_Th = 16/2 (Ω)', 16 / 2, p['RTh'], 9); at('predict i into 8 Ω (A)', 16 / (16 / 2 + 8), p['i'], 9)
+    # slide 3, Type 1: nodal solve, open and with a near-short at a-b
+    a = S['t1']
+    vx_o, va_o = type1(36, 2, None)
+    vx_s, va_s = type1(36, 2, 1e-12)
+    isc = va_s / 1e-12
+    r_off = par(6, 3) + 6
+    at('slide 3 open: v_x (V)', vx_o, a['vx'], 9); at('slide 3 V_oc = v_a open (V)', va_o, a['Voc'], 9)
+    at('slide 3 I_sc (A)', isc, a['Isc'], 6); at('slide 3 R_Th, sources off (Ω)', r_off, a['RTh'], 9)
+    at('slide 3 V_oc/I_sc (Ω)', va_o / isc, a['RTh'], 6); at('slide 3 36/6 (A)', 36 / 6, a['I1'], 9); at('slide 3 6 + 2 (A)', 36 / 6 + 2, a['Isum'], 9)
+    at('slide 3 6 ∥ 3 (Ω)', par(6, 3), a['par'], 9)
+    for txt in ('6 A + 2 A = 8 A', 'into 6 ∥ 3 = 2 Ω', '16/(2 + 6) = 2 A', '6 ∥ 3 + 6 = 8 Ω', '16/2 = 8 Ω'):
+        onpage(txt)
+    # slide 4, Type 2: unknowns v_x and i_x. i_x = (24 - v_x)/6 -> v_x + 6 i_x = 24; KCL at x: 1.5 i_x - v_x/4 (- v_x/2 shorted) = 0
+    c = S['t2']
+    vx2, ix2 = solve2(1.0, 6.0, -1 / 4, 1.5, 24.0, 0.0)
+    vx2s, ix2s = solve2(1.0, 6.0, -1 / 4 - 1 / 2, 1.5, 24.0, 0.0)
+    at('slide 4 open: v_x = V_oc (V)', vx2, c['Voc'], 9); at('slide 4 shorted: v_x (V)', vx2s, c['vxs'], 9)
+    at('slide 4 I_sc = v_x/2 (A)', vx2s / 2, c['Isc'], 9); at('slide 4 R_Th = V_oc/I_sc (Ω)', vx2 / (vx2s / 2), c['RTh'], 9)
+    at('slide 4 wrong R_Th, dependent source off (Ω)', par(6, 4) + 2, c['wrong'], 9)
+    at('slide 4 KCL check open: i_x + 0.5 i_x - v_x/4 (A)', 1.5 * ix2 - vx2 / 4, 0.0, 9)
+    for txt in ('not 6 ∥ 4 + 2 = 4.4 Ω', '= 12/3 = 4 Ω', '= 6/2 = 3 A'):
+        onpage(txt)
+    # slide 5, Type 3: unknowns v_x and v_ab. KCL at x: v_x/4 + 0.25 v_ab = 1; KVL: v_ab - v_x = 2 × 1
+    d = S['t3']
+    vx3, vab3 = solve2(1 / 4, 0.25, -1.0, 1.0, 1.0, 2.0)
+    at('slide 5 v_x (V)', vx3, d['vx'], 9); at('slide 5 v_ab (V)', vab3, d['vab'], 9); at('slide 5 R_Th = v_ab/1 A (Ω)', vab3 / 1, d['RTh'], 9)
+    at('slide 5 wrong R_Th, dependent source ignored (Ω)', 2 + 4, d['wrong'], 9)
+    for txt in ('= 3 V/1 A = 3 Ω', 'not 2 + 4 = 6 Ω', 'gain 0.25 ℧'):
+        onpage(txt)
+    # slide 6: the load table, the bars (7 px per W) and the peak
+    f = S['s6']
+    best = max(range(1, 4001), key=lambda k: (16 / (8 + k / 100)) ** 2 * k / 100) / 100
+    for row in f['rows']:
+        rl = row[0]
+        il = 16 / (8 + rl)
+        at('slide 6 i_L at %g Ω (A, 2 dp)' % rl, il, row[1], 2); at('slide 6 v_L at %g Ω (V, 2 dp)' % rl, il * rl, row[2], 2)
+        at('slide 6 P_L at %g Ω (W, 2 dp)' % rl, il * il * rl, row[3], 2); at('slide 6 bar height at %g Ω (px, 1 dp)' % rl, il * il * rl * 7, row[4], 1)
+        onpage('%.2f' % il); onpage('%.2f' % (il * il * rl))
+    at('slide 6 peak load by search (Ω)', best, f['peak']['RL'], 9); at('slide 6 peak power 16²/(4 × 8) (W)', 16 ** 2 / (4 * 8), f['peak']['P'], 9)
+    # exit ticket
+    hand = (10 / 2, 16 / (8 + 24), 12 / 4, par(6, 4) + 2)
+    for k, (anchor, h) in enumerate(zip(('V<sub>oc</sub> = 10 V', 'drives a 24 Ω load', 'Norton current of 12 V', 'turns the dependent source off'), hand)):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 6); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 6)
+    # lab and experiments: the original circuit by the nodal solve, the equivalent by hand
+    lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
+
+    def both(v, i_s, rl):
+        """Load current (A) in the original circuit (nodal solve) and in its Thévenin equivalent."""
+        vth = type1(v, i_s, None)[1]
+        return type1(v, i_s, rl)[1] / rl, vth / (r_off + rl), vth
+    i1, i2, vth = both(lab['V'], lab['I'], lab['RL'])
+    at('lab opens: load i, original (A)', i1, 1, 9); at('lab opens: load i, equivalent (A)', i2, 1, 9); at('lab opens: V_Th (V)', vth, 16, 9)
+    e = S['exp']
+    at('exp 1 i (A)', both(36, 2, 8)[0], e['e1']['i'], 9); at('exp 1 v (V)', both(36, 2, 8)[0] * 8, e['e1']['v'], 9)
+    at('exp 2 peak power at 8 Ω (W)', both(36, 2, 8)[1] ** 2 * 8, e['e2']['P'], 9)
+    at('exp 3 V_Th at 72 V (V)', both(72, 2, 8)[2], e['e3']['VTh'], 9); at('exp 3 R_Th (Ω)', r_off, e['e3']['RTh'], 9)
+    at('exp 4 V_Th (V)', both(24, 1, 4)[2], e['e4']['VTh'], 9); at('exp 4 i_L, original (A, 2 dp)', both(24, 1, 4)[0], e['e4']['i'], 2)
+    for txt in ('(72/6 + 2) × 2 = 28 V', '10/(8 + 4) = 0.83 A', 'Both give 1 A and 8 V.'):
+        onpage(txt)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

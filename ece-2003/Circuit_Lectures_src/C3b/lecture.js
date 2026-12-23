@@ -1,4 +1,4 @@
-/* C3b KIRCHHOFF'S VOLTAGE LAW v3.6.0 (C3b/lecture.js)
+/* C3b KIRCHHOFF'S VOLTAGE LAW v3.6.1 (C3b/lecture.js)
    The page of Doug's approved mockup C3b_KVL_v3.3.0_mockups.html with the changes of his approved change page
    C3b_KVL_v3.4.0_approved_change_mockup.html (17 Dec 2026), the v3.5.0 fix pass (briefing 2026-12-21) and the v3.6.0
    fix pass (briefing 2026-12-23, Doug's 13 rulings): opening with a one-tap prediction, four teaching slides, a
