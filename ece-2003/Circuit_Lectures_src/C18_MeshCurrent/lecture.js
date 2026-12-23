@@ -1,20 +1,21 @@
-/* C18 MESH-CURRENT ANALYSIS v1.0.0 (C18_MeshCurrent/lecture.js)
+/* C18 MESH-CURRENT ANALYSIS v1.0.1 (C18_MeshCurrent/lecture.js)
    The approved page "Mesh-Current Analysis: slide mockups" (version 1798053428-afa6): the opening, eight teaching slides
    (slides 4 to 6 the worked cases), the summary with a checked exit ticket, the supermesh lab and four experiments with a
-   worksheet. The first release of C18. The page markup is C18_MeshCurrent/body.html; this script runs each player and its
+   worksheet. v1.0.1: mesh currents named i_1, i_2, i_3 and element
+   currents I_0, I_1, … (Doug, 23 Dec 2026). The page markup is C18_MeshCurrent/body.html; this script runs each player and its
    staged parts, moves the charge dots, solves the lab and keeps the worksheet. Built on shell v05 (its players and its
    Freeze dots) and core v2 (its number format num and DOM helpers), as C14 Source Transformation v1.0.1.
    Model: ideal, linear, lumped elements, DC steady state, planar circuits. Voltages in V, currents in A, resistances in
    Ω, powers in W.
    Sign conventions: every mesh current clockwise; passive sign convention; in a clockwise KVL sum a drop counts + and a
-   rise counts −. The lab's circuit is slide 6's: mesh a (4, 10 and 2 Ω), mesh b (V_s and 10 Ω), mesh c (2 Ω and R), the
-   dependent source k i_0 between meshes b and c, pushing up, with i_0 = i_a. */
+   rise counts −. The lab's circuit is slide 6's: mesh 1 (4, 10 and 2 Ω), mesh 2 (V_s and 10 Ω), mesh 3 (2 Ω and R), the
+   dependent source k I_0 between meshes 2 and 3, pushing up, with I_0 = i_1. */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const MINUS = '−';                        /* U+2212, the minus sign as the page prints it */
 /* Lab: the sliders as the lab opens, and the resistors that stay (Ω). */
 const LAB_DEF = { V: 35, k: 3, R: 8 };    /* V, no unit, Ω */
-const R4 = 4, R10 = 10, R2 = 2;           /* Ω: in the outside of mesh a, shared a–b, shared a–c */
+const R4 = 4, R10 = 10, R2 = 2;           /* Ω: in the outside of mesh 1, shared 1–2, shared 1–3 */
 const DP_A = 3, DP_W = 2, DP_V = 2;       /* decimals shown: currents, powers, voltages */
 const I_ZERO = 0.0005, V_ZERO = 0.005;    /* A, V: smaller magnitudes show as 0 */
 /* Charge dots: one run per path.fp of the markup, whose data-i is the current (A). */
@@ -22,7 +23,7 @@ const DOT_R = 5, DOT_GAP = 62;            /* px: dot radius, spacing along the p
 const DOT_V0 = 14, DOT_V1 = 18;           /* px/s: speed = DOT_V0 + DOT_V1 √i, so a small current still moves */
 const DOT_PH = 13;                        /* px: start offset between successive runs */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py. A holds each set of
-   mesh equations as printed, b its right side, i the mesh currents (A). */
+   mesh equations as printed, b its right side, i the mesh currents i_1, i_2, i_3 (A), i2 and el element currents I_n (A). */
 const SHOWN = {
   s2: { A: [[8, -6], [-6, 10]], b: [32, -2], i: [7, 4], i2: 3, wrong: [4, -0.2, 33.2] },
   s4: { A: [[6, -1, -5], [-1, 16, -9], [-5, -9, 21]], b: [5, 0, -3], i: [0.989, 0.150, 0.157], el: [0.839, 0.832, 0.007], loop: 2 },
@@ -45,9 +46,9 @@ const CHIPS_OF = {
   s1: ['Meshes', 'Mesh currents', 'Outside', 'Shared', 'KCL'],
   s2: ['The circuit', 'Mesh currents', 'KVL', 'Ohm', 'Collect', 'Solve'],
   s3: ['Case 1', 'Case 2', 'Case 3', 'Dependent'],
-  s4: ['The circuit', 'Mesh a', 'Mesh b', 'Mesh c', 'Matrix', 'Solve'],
-  s5: ['The circuit', 'The difficulty', 'Mesh a', 'Mesh b', 'Solve'],
-  s6: ['The circuit', 'Mesh a', 'Supermesh', 'Source', 'Control', 'Solve'],
+  s4: ['The circuit', 'Mesh 1', 'Mesh 2', 'Mesh 3', 'Matrix', 'Solve'],
+  s5: ['The circuit', 'The difficulty', 'Mesh 1', 'Mesh 2', 'Solve'],
+  s6: ['The circuit', 'Mesh 1', 'Supermesh', 'Source', 'Control', 'Solve'],
   s7: ['Row 1', 'Row 2', 'Row 3', 'Matrix', 'Power'],
   s8: ['Crossed', 'Redrawn', 'Non-planar', 'Which method']
 };
@@ -62,8 +63,8 @@ function fA(x) { return fz(x, DP_A, I_ZERO); }
 function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
 /** HTML symbol i with subscript n. */
 function iSub(n) { return ['i', H('sub', {}, [n])]; }
-/** SVG label parts: symbol i with subscript n, then the text after. */
-function iSvg(n, after) { return ['i', S('tspan', { dy: 5, 'font-size': 12 }, [n]), S('tspan', { dy: -5 }, ['\u200b' + after])]; }
+/** SVG label parts: symbol s (i a mesh current, I an element current) with subscript n, then the text after. */
+function iSvg(s, n, after) { return [s, S('tspan', { dy: 5, 'font-size': 12 }, [n]), S('tspan', { dy: -5 }, ['\u200b' + after])]; }
 /** Solve A x = b for a small real system (Gaussian elimination with row pivoting). */
 function solveReal(A, b) {
   const n = b.length, M1 = A.map(function (r, k) { return r.concat([b[k]]); });
@@ -168,7 +169,7 @@ function exitCheck() {
 /** Experiment 4: Check, Hint and Show solution. */
 function yourTurnCheck() {
   $('ychk').onclick = function () {
-    const bad = ['a', 'b', 'c'].filter(function (n, k) { const e = $('y' + (k + 1)); return judge(e.value, +e.dataset.y) !== 'ok'; });
+    const bad = ['1', '2', '3'].filter(function (n, k) { const e = $('y' + (k + 1)); return judge(e.value, +e.dataset.y) !== 'ok'; });
     let msg = ['✓ All three right.'];
     if (bad.length === 3) msg = ['Not yet. Start from the source equation.'];
     else if (bad.length) msg = ['Check '].concat(iSub(bad[0]), bad.length > 1 ? [' and '].concat(iSub(bad[1])) : [], [' again.']);
@@ -182,9 +183,9 @@ function yourTurnCheck() {
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* Slide 6's circuit with V_s (V), the multiplier k and the right-hand resistor R (Ω) free. Three equations: KVL in mesh
-   a, the source equation i_c − i_b = k i_0 with i_0 = i_a, and KVL round the supermesh. */
+   1, the source equation i_3 − i_2 = k I_0 with I_0 = i_1, and KVL round the supermesh. */
 const LAB = Object.assign({}, LAB_DEF);
-/** Solve the lab: mesh currents a, b, c (A), power delivered and absorbed (W) and the supermesh's three drops (V). */
+/** Solve the lab: mesh currents a, b, c = i_1, i_2, i_3 (A), power delivered and absorbed (W) and the supermesh's three drops (V). */
 function labSolve(o) {
   const x = solveReal([[R4 + R10 + R2, -R10, -R2], [-o.k, -1, 1], [-(R10 + R2), R10, R2 + o.R]], [0, 0, o.V]);
   const a = x[0], b = x[1], c = x[2];
@@ -202,12 +203,12 @@ function labLine(o, s) {
   }).join('');
   return [
     H('span', { 'class': 'eq' }, ['KVL around the supermesh: ' + terms + ' = ' + num(o.V, DP_V) + ' V = V', H('sub', {}, ['s'])]),
-    H('span', { 'class': 'eq' }, ['Source equation: '].concat(iSub('c'), [' − '], iSub('b'), [' = ' + fA(s.c - s.b) + ' A = ' + o.k + ' × ' + fA(s.a) + ' A']))
+    H('span', { 'class': 'eq' }, ['Source equation: '].concat(iSub('3'), [' − '], iSub('2'), [' = ' + fA(s.c - s.b) + ' A = ' + o.k + ' × ' + fA(s.a) + ' A']))
   ];
 }
-/** A row of "i_n = value A" labels, comma separated, for SVG text. */
-function iList(pairs) {
-  return pairs.reduce(function (out, q, k) { return out.concat(iSvg(q[0], ' = ' + fA(q[1]) + ' A' + (k < pairs.length - 1 ? ',  ' : ''))); }, []);
+/** A row of "s_n = value A" labels, comma separated, for SVG text. */
+function iList(s, pairs) {
+  return pairs.reduce(function (out, q, k) { return out.concat(iSvg(s, q[0], ' = ' + fA(q[1]) + ' A' + (k < pairs.length - 1 ? ',  ' : ''))); }, []);
 }
 /** Draw the lab: slider readouts, the circuit's values, the currents, the powers and the live line. */
 function labDraw() {
@@ -216,9 +217,9 @@ function labDraw() {
   putText('vk', String(o.k)); $('kk').setAttribute('aria-valuetext', String(o.k));
   putText('vR', o.R + ' Ω'); $('RR').setAttribute('aria-valuetext', o.R + ' ohms');
   putText('lV', o.V + ' V'); putText('lR', o.R + ' Ω');
-  setKids($('lK'), [String(o.k)].concat(iSvg('0', '')));
-  setKids($('lv'), iList([['a', s.a], ['b', s.b], ['c', s.c]]));
-  setKids($('li'), iList([['0', s.a], ['1', s.b - s.a], ['2', s.c - s.a], ['3', s.c]]));
+  setKids($('lK'), [String(o.k)].concat(iSvg('I', '0', '')));
+  setKids($('lv'), iList('i', [['1', s.a], ['2', s.b], ['3', s.c]]));
+  setKids($('li'), iList('I', [['0', s.a], ['1', s.b - s.a], ['2', s.c - s.a], ['3', s.c]]));
   putText('oab', fA(o.k * s.a) + ' A');
   putText('opd', num(s.del, DP_W) + ' W'); putText('opa', num(s.abs, DP_W) + ' W');
   const eqs = labLine(o, s);
