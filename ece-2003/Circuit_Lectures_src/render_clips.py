@@ -13,7 +13,7 @@ meta.json may name a "voice" (an edge-tts voice; default en-GB-SoniaNeural; voic
 22 Dec 2026) and "respell": [[regex, words], ...], whole-word respellings applied, case-insensitive, to every clip's spoken
 text only (Week 2: cosine → "cosign", theta → "thayta", phasor → "fayzer"). SHARED_RESPELL then applies to every
 lecture's spoken text (Doug, 23 Dec 2026: "voltage" → "voltidge"; i₁, i₂ → "eye one", "eye two", with ′ and ″ read as
-"prime" and "double prime"). Prints each clip's length and words per minute
+"prime" and "double prime"; also once written out as "i 1", "i sub 1" or "i one", lowercase i only). Prints each clip's length and words per minute
 (standard N-6: 100-280 wpm).
 """
 import asyncio
@@ -35,6 +35,8 @@ DIGIT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 PRIME_WORDS = {'′': ' prime', '″': ' double prime', '': ''}
 SHARED_RESPELL = [(r'\bvoltages\b', 'voltidges'), (r'\bvoltage\b', 'voltidge')]   # whole words, any case; spoken text only
 I_SUB = re.compile(r'(?<![A-Za-z])i([' + SUBSCRIPT_DIGITS + r'])([′″]?)')               # i₁, i₂′, i₃″ (current symbols)
+I_SUB_SPOKEN = re.compile(r'(?<![A-Za-z])i (?:sub )?([0-9])\b')   # the same symbols once written out: "i 1", "i sub 1" (lecture respells)
+I_WORD_SPOKEN = re.compile(r'(?<![A-Za-z])i (one|two|three|four|five|six|seven|eight|nine)\b')   # "i one" (case-sensitive: I is a phasor)
 
 
 def spoken(text):
@@ -64,7 +66,9 @@ def shared_respelled(text):
     """Spoken text with the respellings every lecture shares: voltage(s) and the subscripted current symbols."""
     for pat, words in SHARED_RESPELL:
         text = re.sub(pat, words, text, flags=re.I)
-    return I_SUB.sub(lambda m: 'eye ' + DIGIT_WORDS[SUBSCRIPT_DIGITS.index(m.group(1))] + PRIME_WORDS[m.group(2)], text)
+    text = I_SUB.sub(lambda m: 'eye ' + DIGIT_WORDS[SUBSCRIPT_DIGITS.index(m.group(1))] + PRIME_WORDS[m.group(2)], text)
+    text = I_SUB_SPOKEN.sub(lambda m: 'eye ' + DIGIT_WORDS[int(m.group(1))], text)
+    return I_WORD_SPOKEN.sub(lambda m: 'eye ' + m.group(1), text)
 
 
 def clip_list(lec):

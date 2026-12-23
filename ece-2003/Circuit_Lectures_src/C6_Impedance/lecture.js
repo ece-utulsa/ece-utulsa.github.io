@@ -1,4 +1,4 @@
-/* C6 IMPEDANCE AND ADMITTANCE v2.0.8 (C6_Impedance/lecture.js)
+/* C6 IMPEDANCE AND ADMITTANCE v2.0.9 (C6_Impedance/lecture.js)
    The page "Impedance and Admittance: slide mockups" (89,574 bytes, SHA-256 56b003be…594c18; Week 2 briefing of 22 Dec
    2026): the opening, four teaching slides, a worked example, the summary with a checked exit ticket, the impedance
    builder lab and four experiments with a worksheet. The page markup is C6_Impedance/body.html; this script runs each
