@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gK86bqp06L3/oK5KsMu8OzxUqT3IP6j7+TUS+Qvg0oA='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bPoif8yBLzPqdRwTErbDP4ijUeBmUu5X5Wo6ekP1Eus='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -392,9 +392,9 @@ const TOOLS = [
     tags:["Thévenin","Norton","equivalent circuits","dependent source","maximum power"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 7 (files in Circuit_Lectures/Week_07/) --- */
-  { file:"Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.0.html",
+  { file:"Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.1.html",
     title:"Mesh-Current Analysis", kind:"lecture", group:"Circuit Analysis Lectures — Week 7",
-    blurb:"From Kirchhoff’s 1845 voltage law to Maxwell’s rule of a current circulating in each mesh (1881): what a mesh current is, and why KCL then holds at every node; the mesh equations built from KVL in four steps, 32 V and 2 V with 2, 6 and 4 Ω giving 7 A and 4 A, with the common mistake shown; three cases for sources, a process for each: voltage sources only, written by inspection (0.989, 0.150 and 0.157 A), a current source on the outside, which sets its mesh current, and a current source between two meshes, which needs a supermesh, worked with a dependent source 3i₀ (1.010, 0.841 and 3.870 A); the matrix and a power check, 140.55 W delivered and absorbed; planar and non-planar circuits, and counting equations to choose between mesh and node analysis. Narrated stages with the voice on, a live supermesh lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
+    blurb:"From Kirchhoff’s 1845 voltage law to Maxwell’s rule of a current circulating in each mesh (1881): what a mesh current is, and why KCL then holds at every node; the mesh equations built from KVL in four steps, 32 V and 2 V with 2, 6 and 4 Ω giving 7 A and 4 A, with the common mistake shown; three cases for sources, a process for each: voltage sources only, written by inspection (0.989, 0.150 and 0.157 A), a current source on the outside, which sets its mesh current, and a current source between two meshes, which needs a supermesh, worked with a dependent source 3I₀ (1.010, 0.841 and 3.870 A); the matrix and a power check, 140.55 W delivered and absorbed; planar and non-planar circuits, and counting equations to choose between mesh and node analysis. Narrated stages with the voice on, a live supermesh lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.1.",
     tags:["mesh current","mesh analysis","supermesh","dependent source","KVL"] },
 
   /* --- analysis methods -------------------------------------------- */
@@ -602,7 +602,7 @@ const SERIES = [
     { id: "C16", title: "Thévenin and Norton with Dependent Sources", file: null, note: "Thévenin/Norton (continued)" },
     { id: "C17", title: "Node-Voltage Analysis", file: null, note: "Node-Voltage Analysis" } ] },
   { wk: 7, topic: "Node-Voltage Analysis (continued) · Mesh-Current Analysis", items: [
-    { id: "C18", title: "Mesh-Current Analysis", file: "Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.0.html", note: "Mesh-Current Analysis" },
+    { id: "C18", title: "Mesh-Current Analysis", file: "Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.1.html", note: "Mesh-Current Analysis" },
     { id: "C19", title: "Mesh-Current Analysis", file: null, note: "Mesh-Current Analysis" } ] },
   { wk: 8, topic: "Op-Amp Circuits", items: [
     { id: "C20", title: "Op-Amp Circuits", file: null, note: "Op-Amp Circuits" } ] },

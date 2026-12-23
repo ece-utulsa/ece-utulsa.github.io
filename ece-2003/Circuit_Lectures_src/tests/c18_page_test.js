@@ -1,4 +1,4 @@
-/* Developer test of C18 Mesh-Current Analysis v1.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C18 Mesh-Current Analysis v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c18_page_test.js <absolute path to the built C18 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
    network requests, no sideways scroll; every player stepped through every stage (staged parts, ringed row, pressed chip,
@@ -10,6 +10,7 @@
    closed-form solution, on the printed text), the exit ticket (−2, −4, 2, 3), experiment 4 (6, 7, 13), the worksheet
    (stored, restored, bad stores refused, Export's file), theme. Narration: every player played through with stand-in
    clips on a fake clock, and once more with the real clips in real time (left out when NO_REAL_CLIPS is set).
+   ONLY=light-1366 (or another theme-width), fake or real runs that part alone, so the parts can run side by side.
    The audits are C14's (c14_page_test.js), unchanged. */
 'use strict';
 const { chromium } = require('playwright');
@@ -17,8 +18,8 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-const FILE = process.argv[2], SHOTS = process.argv[3] || null, URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.0';
+const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
+const VERSION = 'v1.0.1';
 const TITLE = 'Mesh-Current Analysis';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C18_MeshCurrent', 'notes.json'), 'utf8')).slides;
@@ -49,7 +50,7 @@ function cramer(A, b) {
   const D = det(A);
   return [0, 1, 2].map(function (c) { return det(A.map(function (r, k) { const q = r.slice(); q[c] = b[k]; return q; })) / D; });
 }
-/** The lab by hand: i_b and i_c in terms of i_a from mesh a and the source equation, then KVL round the supermesh. */
+/** The lab by hand: i_2 and i_3 in terms of i_1 from mesh 1 and the source equation, then KVL round the supermesh. */
 function labHand(V, k, R) {
   const m = (16 - 2 * k) / 12, a = V / (-12 + 10 * m + (2 + R) * (m + k)), b = m * a, c = b + k * a;
   const vm = V - 10 * (b - a), src = [V * b, vm * k * a], res = 4 * a * a + 10 * (b - a) * (b - a) + 2 * (c - a) * (c - a) + R * c * c;
@@ -224,9 +225,9 @@ async function labRead(page, V, k, R) {
 /** One lab setting against the hand solution. */
 async function labCheck(page, V, k, R, tag) {
   const h = labHand(V, k, R), t = await labRead(page, V, k, R), at = tag + ' lab ' + [V, k, R];
-  ok(t.vVs === V + ' V' && t.lV === V + ' V' && t.vk === String(k) && t.lK === k + 'i0' && t.vR === R + ' Ω' && t.lR === R + ' Ω', at + ' settings shown ' + JSON.stringify(t));
-  [['ia', h.a], ['ib', h.b], ['ic', h.c]].forEach(function (q) { ok(shows(after(t.lv, q[0]), q[1], 3), at + ' ' + q[0] + ' ' + t.lv + ' want ' + q[1]); });
-  [['i0', h.a], ['i1', h.b - h.a], ['i2', h.c - h.a], ['i3', h.c]].forEach(function (q) { ok(shows(after(t.li, q[0]), q[1], 3), at + ' ' + q[0] + ' ' + t.li + ' want ' + q[1]); });
+  ok(t.vVs === V + ' V' && t.lV === V + ' V' && t.vk === String(k) && t.lK === k + 'I0' && t.vR === R + ' Ω' && t.lR === R + ' Ω', at + ' settings shown ' + JSON.stringify(t));
+  [['i1', h.a], ['i2', h.b], ['i3', h.c]].forEach(function (q) { ok(shows(after(t.lv, q[0]), q[1], 3), at + ' ' + q[0] + ' ' + t.lv + ' want ' + q[1]); });
+  [['I0', h.a], ['I1', h.b - h.a], ['I2', h.c - h.a], ['I3', h.c]].forEach(function (q) { ok(shows(after(t.li, q[0]), q[1], 3), at + ' ' + q[0] + ' ' + t.li + ' want ' + q[1]); });
   ok(shows(parseFloat(t.oab.replace('−', '-')), k * h.a, 3), at + ' source current ' + t.oab);
   ok(shows(parseFloat(t.opd), h.del, 2) && shows(parseFloat(t.opa), h.abs, 2) && Math.abs(h.del - h.abs) < 1e-6 * Math.max(1, h.del), at + ' power ' + t.opd + ' / ' + t.opa + ' want ' + h.del + ' / ' + h.abs);
   const kvl = t.liveeq.match(/supermesh: (.*?) = ([0-9.]+) V = Vs/);
@@ -239,9 +240,10 @@ async function deepChecks(page, ctx, tag) {
   const txt = await page.evaluate(function () { const o = {}; document.querySelectorAll('section').forEach(function (s) { o[s.id] = s.textContent.replace(/\u200b/g, ''); }); return o; });
   const x4 = cramer([[6, -1, -5], [-1, 16, -9], [-5, -9, 21]], [5, 0, -3]), x6 = labHand(35, 3, 8);
   const has = function (id, s) { ok(txt[id].indexOf(s) >= 0, tag + ' ' + id + ' shows "' + s + '"'); };
-  has('case-1', 'ia = ' + x4[0].toFixed(3) + ' A, ib = ' + x4[1].toFixed(3) + ' A, ic = ' + x4[2].toFixed(3) + ' A');
-  has('case-3', 'ia = ' + x6.a.toFixed(3) + ' A, ib = ' + x6.b.toFixed(3) + ' A, ic = ' + x6.c.toFixed(3) + ' A');
-  ok(8 * 7 - 6 * 4 === 32 && -6 * 7 + 10 * 4 === -2, 'slide 2 by substitution'); has('slide-2', 'ia = 7 A, ib = 4 A, and i2 = 3 A');
+  has('case-1', 'i1 = ' + x4[0].toFixed(3) + ' A, i2 = ' + x4[1].toFixed(3) + ' A, i3 = ' + x4[2].toFixed(3) + ' A');
+  has('case-3', 'i1 = ' + x6.a.toFixed(3) + ' A, i2 = ' + x6.b.toFixed(3) + ' A, i3 = ' + x6.c.toFixed(3) + ' A');
+  ok(8 * 7 - 6 * 4 === 32 && -6 * 7 + 10 * 4 === -2, 'slide 2 by substitution'); has('slide-2', 'i1 = 7 A, i2 = 4 A, and I2 = 3 A');
+  ok(!/\bi[abc]\b|[Mm]esh(?: current)? [abc](?![a-z])/.test(Object.values(txt).join(' ')), tag + ' no old mesh names left');
   has('case-2', 'vx = 10 + 28 = 38 V'); ok(2 * 5 + 4 * (5 + 2) === 38, 'slide 5 by hand');
   [x6.a * x6.a * 4, 10 * Math.pow(x6.b - x6.a, 2), 2 * Math.pow(x6.c - x6.a, 2), 8 * x6.c * x6.c, 35 * x6.b, x6.vm * 3 * x6.a, x6.del, x6.abs].forEach(function (p) { has('matrix', p.toFixed(2)); });
   /* buttons */
@@ -267,7 +269,7 @@ async function deepChecks(page, ctx, tag) {
   /* experiment 4 */
   const h = labHand(50, 1, 2); ok(Math.abs(h.a - 6) + Math.abs(h.b - 7) + Math.abs(h.c - 13) < 1e-9, 'experiment 4 by hand ' + [h.a, h.b, h.c]);
   const yt = async function (v) { return page.evaluate(function (v) { v.forEach(function (x, k) { const e = document.getElementById('y' + (k + 1)); e.value = x; e.dispatchEvent(new Event('input')); }); document.getElementById('ychk').click(); return document.getElementById('yres').textContent; }, v); };
-  ok(await yt(['6', '7', '13']) === '✓ All three right.' && await yt(['6', '1', '2']) === 'Check ib and ic again.' && await yt(['6', '7', '2']) === 'Check ic again.' && await yt(['', '', '']) === 'Not yet. Start from the source equation.', 'experiment 4 messages');
+  ok(await yt(['6', '7', '13']) === '✓ All three right.' && await yt(['6', '1', '2']) === 'Check i2 and i3 again.' && await yt(['6', '7', '2']) === 'Check i3 again.' && await yt(['', '', '']) === 'Not yet. Start from the source equation.', 'experiment 4 messages');
   const e2 = labHand(35, 0, 8), e3 = labHand(20, 2, 15);
   ok(shows(3.182, e2.b, 3) && Math.abs(e2.b - e2.c) < 1e-12 && Math.abs(e3.a - e3.b) < 1e-12, 'experiments 2 and 3 by hand');
   /* worksheet */
@@ -429,8 +431,8 @@ async function narrationReal(browser) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
-  ok(/Week_07[\\/]C18_Mesh_Current_Analysis_v1\.0\.0\.html$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/Week_07[\\/]C18_Mesh_Current_Analysis_v1\.0\.1\.html$/.test(FILE), 'file name version and week folder');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === N_CLIPS, 'forty-five embedded clips');
@@ -439,6 +441,7 @@ async function narrationReal(browser) {
   const lineTable = {}, VS = VIEWS.concat([{ w: 390, h: 844, z: 'phone' }]);
   for (const theme of ['light', 'dark']) for (const vw of VS) {
     if (vw.z === 'phone' && theme === 'dark') continue;
+    if (ONLY && ONLY !== theme + '-' + vw.w) continue;
     const tag = theme + ' ' + vw.z, ctx = await browser.newContext({ viewport: { width: vw.w, height: vw.h }, acceptDownloads: true });
     await ctx.addInitScript(function (t) { try { localStorage.setItem('ece2003-theme', t); } catch (e) { /* none */ } }, theme);
     const page = await ctx.newPage(), errs = [], net = [];
@@ -476,8 +479,8 @@ async function narrationReal(browser) {
     ok(!errs.length, tag + ': console errors ' + errs.join(' | ')); ok(!net.length, tag + ': network requests ' + net.join(' '));
     await ctx.close();
   }
-  await narrationFake(browser);
-  const real = process.env.NO_REAL_CLIPS ? ['skipped (NO_REAL_CLIPS)'] : await narrationReal(browser);
+  if (!ONLY || ONLY === 'fake') await narrationFake(browser);
+  const real = process.env.NO_REAL_CLIPS || (ONLY && ONLY !== 'real') ? ['skipped'] : await narrationReal(browser);
   await browser.close();
   console.log('Real clips played (s): ' + real.join(' | '));
   if (process.env.LINES) Object.keys(lineTable).sort().forEach(function (k) { console.log('  ' + k); });
