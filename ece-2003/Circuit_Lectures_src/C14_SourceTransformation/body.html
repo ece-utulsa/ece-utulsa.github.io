@@ -1,0 +1,669 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<main>
+<header>
+<div><h1>Source Transformation</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 4 · C14 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+<div class="side model" id="model">
+<h3>Model and assumptions</h3><p>Ideal, linear, lumped elements; DC steady state on slides 1 to 4, sinusoidal steady state with phasors on slide 5. Terminal current i leaves terminal a; v is measured from a to b. Admittance in mhos (℧).</p><p>The figures are schematic: resistors and sources are drawn one size whatever their value, and slide 5's boxes stand for any impedance. The graphs of slides 1 and 2 are drawn to scale, 66 px per A and 15 px per V. On slide 5, Z = 3 + j4 Ω = 5∠53.13° Ω with the angle rounded to two decimals; 2∠−53.13° A is the source current's amplitude and phase relative to the source voltage's 0°. Lab: V<sub>s</sub> from 0 to 24 V in 1 V steps, R from 1 to 20 Ω in 1 Ω steps, R<sub>L</sub> from 0.5 to 40 Ω in 0.5 Ω steps; the current form is always I<sub>s</sub> = V<sub>s</sub>/R with the same R. Readouts show two decimals below 10 and one decimal from 10 up, each computed before rounding.</p></div>
+<nav aria-label="Slides">
+<a href="#opening" class="t0">Opening</a>
+<a href="#slide-1" class="t1">1 Equivalent</a>
+<a href="#slide-2" class="t2">2 The transform</a>
+<a href="#slide-3" class="t3">3 Only at the terminals</a>
+<a href="#worked" class="t4">4 Worked example</a>
+<a href="#slide-5" class="t5">5 Impedances</a>
+<a href="#summary" class="t2">6 Summary</a>
+<a href="#lab" class="t6">Lab</a>
+<a href="#experiments" class="t0">Experiments</a></nav>
+<div class="side pre"><b>Before you start: predict.</b> A 12 V source in series with 4 Ω feeds a 4 Ω load. You replace it with a 3 A source in parallel with 4 Ω. Does the load current change? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>No: 1.5 A either way.</b> The two forms have the same terminal line. Slides 1 and 2 show why, and slide 3 shows what does change.</span></div>
+<section id="opening">
+<p class="kicker">Opening</p>
+<h2>Where source transformation comes from</h2>
+<div class="grid" data-p="op">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 300" role="img" aria-label="Timeline from Helmholtz to Mayer and Norton" id="opsvg">
+<line x1="40" y1="240" x2="640" y2="240" class="wire"/>
+<g class="st" data-s="1">
+<circle cx="80" cy="240" r="10" class="f-blue"/>
+<text x="80" y="272" text-anchor="middle" class="tl">1853</text>
+<text x="80" y="294" text-anchor="middle" class="ts">Helmholtz</text></g>
+<g class="st" data-s="2">
+<circle cx="260" cy="240" r="10" class="f-blue"/>
+<text x="260" y="272" text-anchor="middle" class="tl">1883</text>
+<text x="260" y="294" text-anchor="middle" class="ts">Thévenin</text></g>
+<g class="st" data-s="3">
+<circle cx="440" cy="240" r="10" class="f-pur"/>
+<text x="440" y="272" text-anchor="middle" class="tl">1926</text>
+<text x="440" y="294" text-anchor="middle" class="ts">Mayer, Norton</text></g>
+<g class="st" data-s="4">
+<circle cx="600" cy="240" r="10" class="f-out"/>
+<text x="600" y="272" text-anchor="middle" class="tl">this lecture</text>
+<text x="600" y="294" text-anchor="middle" class="ts">transformation</text></g>
+<g class="st" data-s="1">
+<g transform="translate(30,20)">
+<rect width="190" height="178" rx="10" class="sc c-blue"/>
+<text x="95" y="26" text-anchor="middle" class="tl">seen from two terminals</text>
+<g transform="translate(14,44) scale(0.55)">
+<path class="wire" d="M40,88 V30 H70 M170,30 H240 M40,132 V190 H240"/>
+<polyline class="wire" points="70.0,30 77.1,30 84.3,18 98.6,42 112.9,18 127.1,42 141.4,18 155.7,42 162.9,30 170.0,30"/>
+<circle cx="40" cy="110" r="22" class="bgf wire"/>
+<text x="40" y="106" text-anchor="middle" class="tl">+</text>
+<text x="40" y="128" text-anchor="middle" class="tl">−</text>
+<circle cx="240" cy="30" r="6" class="bgf wire"/>
+<circle cx="240" cy="190" r="6" class="bgf wire"/>
+<text x="252" y="24" class="tl f-out">a</text>
+<text x="252" y="206" class="tl f-out">b</text></g>
+<text x="95" y="170" text-anchor="middle" class="ts">one source, one resistance</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(245,20)">
+<rect width="190" height="178" rx="10" class="sc c-blue"/>
+<text x="95" y="26" text-anchor="middle" class="tl">found again</text>
+<text x="95" y="96" text-anchor="middle" class="tl f-blue" font-size="20">voltage source</text>
+<text x="95" y="124" text-anchor="middle" class="tl f-blue" font-size="20">in series with R</text>
+<text x="95" y="170" text-anchor="middle" class="ts">a telegraph engineer</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(460,20)">
+<rect width="190" height="178" rx="10" class="sc c-pur"/>
+<text x="95" y="26" text-anchor="middle" class="tl">the other form</text>
+<g transform="translate(14,44) scale(0.55)">
+<path class="wire" d="M40,86 V30 H240 M40,134 V190 H240 M140,30 V60 M140,160 V190"/>
+<polyline class="wire" points="140,60.0 140,67.1 129,74.3 151,88.6 129,102.9 151,117.1 129,131.4 151,145.7 140,152.9 140,160.0"/>
+<circle cx="40" cy="110" r="22" class="bgf wire"/>
+<line x1="40.0" y1="123.0" x2="40.0" y2="97.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="140" cy="30" r="5" class="fink"/>
+<circle cx="140" cy="190" r="5" class="fink"/>
+<circle cx="240" cy="30" r="6" class="bgf wire"/>
+<circle cx="240" cy="190" r="6" class="bgf wire"/>
+<text x="252" y="24" class="tl f-out">a</text>
+<text x="252" y="206" class="tl f-out">b</text></g>
+<text x="95" y="170" text-anchor="middle" class="ts">current source ∥ R</text></g></g></svg></div>
+<div class="key"></div>
+<div class="ctl"></div>
+<div class="chips" id="op-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Two forms of one source</h3>
+<div class="row k-blue st" data-s="1"><b>1853, Helmholtz</b><small>shows that a network of sources and resistors, seen from two terminals, acts as one voltage source in series with one resistance</small></div>
+<div class="row k-blue st" data-s="2"><b>1883, Thévenin</b><small>a French telegraph engineer, publishes the same result, apparently unaware of Helmholtz</small></div>
+<div class="row k-pur st" data-s="3"><b>1926, Mayer and Norton</b><small>Hans Mayer at Siemens and Edward Norton at Bell Labs each describe the other form: a current source in parallel with a resistance</small></div>
+<div class="row k-out st" data-s="4"><b>This lecture</b><small>why the two forms are equivalent, how to transform one into the other, the limits, and a worked example</small></div></div></div></section>
+<section id="slide-1">
+<p class="kicker">Slide 1</p>
+<h2>Equivalent at the terminals</h2>
+<div class="grid" data-p="s1">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Terminal voltage against current for a voltage source with a series resistor" id="ls1">
+<g transform="translate(10,30) scale(1.00)">
+<path class="wire" d="M40,88 V30 H70 M170,30 H240 M40,132 V190 H240"/>
+<polyline class="wire" points="70.0,30 77.1,30 84.3,18 98.6,42 112.9,18 127.1,42 141.4,18 155.7,42 162.9,30 170.0,30"/>
+<circle cx="40" cy="110" r="22" class="bgf wire"/>
+<text x="40" y="106" text-anchor="middle" class="tl">+</text>
+<text x="40" y="128" text-anchor="middle" class="tl">−</text>
+<circle cx="240" cy="30" r="6" class="bgf wire"/>
+<circle cx="240" cy="190" r="6" class="bgf wire"/>
+<text x="120" y="14" class="tl" text-anchor="middle">R 4 Ω</text>
+<text x="70" y="116" class="tl">12 V</text>
+<text x="252" y="24" class="tl f-out">a</text>
+<text x="252" y="206" class="tl f-out">b</text>
+<g class="st" data-s="1" data-to="1">
+<rect x="14" y="2" width="200" height="214" rx="8" fill="none" class="sep"/>
+<text x="114" y="236" class="tl f-out" text-anchor="middle">black box</text></g>
+<g class="st" data-s="2">
+<line x1="190.0" y1="46.0" x2="232.0" y2="46.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="204" y="68" class="tl f-pur">i</text>
+<text x="262" y="66" class="tl f-blue">+</text>
+<text x="262" y="116" class="tl f-blue" font-size="18">v</text>
+<text x="262" y="172" class="tl f-blue">−</text></g></g>
+<g class="st" data-s="3">
+<line x1="446" y1="262" x2="446" y2="67" class="gl"/>
+<line x1="512" y1="262" x2="512" y2="67" class="gl"/>
+<line x1="578" y1="262" x2="578" y2="67" class="gl"/>
+<line x1="380" y1="202" x2="604" y2="202" class="gl"/>
+<line x1="380" y1="142" x2="604" y2="142" class="gl"/>
+<line x1="380" y1="82" x2="604" y2="82" class="gl"/>
+<line x1="380" y1="262" x2="611" y2="262" class="axis"/>
+<line x1="380" y1="262" x2="380" y2="55" class="axis"/>
+<text x="618" y="268" class="ts">i (A)</text>
+<text x="370" y="62" class="ts" text-anchor="end">v (V)</text>
+<text x="446" y="282" class="ts" text-anchor="middle">1</text>
+<text x="512" y="282" class="ts" text-anchor="middle">2</text>
+<text x="578" y="282" class="ts" text-anchor="middle">3</text>
+<text x="372" y="207" class="ts" text-anchor="end">4</text>
+<text x="372" y="147" class="ts" text-anchor="end">8</text>
+<text x="372" y="87" class="ts" text-anchor="end">12</text>
+<line x1="380.0" y1="82.0" x2="578.0" y2="262.0" class="s-blue" stroke-width="6"/>
+<text x="472" y="112" class="tl f-blue">v = 12 − 4i</text></g>
+<g class="st" data-s="4">
+<circle cx="380.0" cy="82.0" r="7" class="fink"/>
+<circle cx="578.0" cy="262.0" r="7" class="fink"/>
+<text x="387" y="68" class="tl f-blue">open: 12 V</text>
+<text x="590" y="236" class="tl f-pur">short: 3 A</text></g>
+<g class="st" data-s="5">
+<circle cx="479.0" cy="172.0" r="8" class="fink"/>
+<path d="M479.0,262 V172.0 H380" class="s-out" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
+<text x="491" y="162" class="tl f-out">4 Ω load</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="292" class="tl f-out">equivalent: the same v and i at terminals a and b, for any load</text>
+<text x="14" y="318" class="tl">what is inside the box does not matter to the load</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="292" class="tl f-blue" font-size="18">KVL around the loop: V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> − R i − v = 0</text>
+<text x="14" y="318" class="tl">i leaves terminal a; v is measured from a to b</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="292" class="tl f-blue" font-size="18">v = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> − R i = 12 − 4i: a straight line</text>
+<text x="14" y="318" class="tl">this line is everything the load can see</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="292" class="tl f-blue">open terminals, i = 0: v = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = 12 V</text>
+<text x="14" y="318" class="tl f-pur">shorted terminals, v = 0: i = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan>/R = 3 A</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="292" class="tl f-pur">a 4 Ω load: i = 12/(4 + 4) = 1.5 A</text>
+<text x="14" y="318" class="tl f-blue">and v = 6 V, a point on the same line</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage form, voltages</span>
+<span class="k k-pur">terminal current, currents</span>
+<span class="k k-out">terminals, the load</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Equivalent at the terminals</h3>
+<div class="row k-out st" data-s="1"><b>Equivalent circuits</b><small>the same v–i relation at the terminals, so no load can tell them apart</small></div>
+<div class="row k-blue st" data-s="2"><b>KVL</b><small><math display="block"><mrow><msub><mi>V</mi><mi>s</mi></msub><mo>−</mo><mi>R</mi><mi>i</mi><mo>−</mo><mi>v</mi><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-blue st" data-s="3"><b>Terminal line</b><small><math display="block"><mrow><mi>v</mi><mo>=</mo><msub><mi>V</mi><mi>s</mi></msub><mo>−</mo><mi>R</mi><mi>i</mi></mrow></math>12 − 4i for 12 V and 4 Ω</small></div>
+<div class="row k-out st" data-s="4"><b>End points</b><small>open: v = V<sub>s</sub> = 12 V;<br>short: i = V<sub>s</sub>/R = 3 A</small></div>
+<div class="row k-out st" data-s="5"><b>Any load</b><small>4 Ω: 1.5 A at 6 V, on the line</small></div></div></div></section>
+<section id="slide-2">
+<p class="kicker">Slide 2</p>
+<h2>The current form, and the transform</h2>
+<div class="grid" data-p="s2">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Terminal line of a current source with a parallel resistor, the same as the voltage form" id="ls2">
+<g transform="translate(10,30) scale(1.00)">
+<path class="wire" d="M40,86 V30 H240 M40,134 V190 H240 M140,30 V60 M140,160 V190"/>
+<polyline class="wire" points="140,60.0 140,67.1 129,74.3 151,88.6 129,102.9 151,117.1 129,131.4 151,145.7 140,152.9 140,160.0"/>
+<circle cx="40" cy="110" r="22" class="bgf wire"/>
+<line x1="40.0" y1="123.0" x2="40.0" y2="97.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="140" cy="30" r="5" class="fink"/>
+<circle cx="140" cy="190" r="5" class="fink"/>
+<circle cx="240" cy="30" r="6" class="bgf wire"/>
+<circle cx="240" cy="190" r="6" class="bgf wire"/>
+<text x="70" y="116" class="tl f-pur">3 A</text>
+<text x="156" y="140" class="tl">R 4 Ω</text>
+<text x="252" y="24" class="tl f-out">a</text>
+<text x="252" y="206" class="tl f-out">b</text>
+<g class="st" data-s="1" data-to="1">
+<circle cx="140" cy="30" r="16" class="ring-o"/></g>
+<g class="st" data-s="1">
+<line x1="190.0" y1="46.0" x2="232.0" y2="46.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="204" y="68" class="tl f-pur">i</text>
+<text x="262" y="66" class="tl f-blue">+</text>
+<text x="262" y="116" class="tl f-blue" font-size="18">v</text>
+<text x="262" y="172" class="tl f-blue">−</text>
+<line x1="170.0" y1="70.0" x2="170.0" y2="106.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="184" y="94" class="tl f-pur">v/R</text></g></g>
+<line x1="446" y1="262" x2="446" y2="67" class="gl"/>
+<line x1="512" y1="262" x2="512" y2="67" class="gl"/>
+<line x1="578" y1="262" x2="578" y2="67" class="gl"/>
+<line x1="380" y1="202" x2="604" y2="202" class="gl"/>
+<line x1="380" y1="142" x2="604" y2="142" class="gl"/>
+<line x1="380" y1="82" x2="604" y2="82" class="gl"/>
+<line x1="380" y1="262" x2="611" y2="262" class="axis"/>
+<line x1="380" y1="262" x2="380" y2="55" class="axis"/>
+<text x="618" y="268" class="ts">i (A)</text>
+<text x="370" y="62" class="ts" text-anchor="end">v (V)</text>
+<text x="446" y="282" class="ts" text-anchor="middle">1</text>
+<text x="512" y="282" class="ts" text-anchor="middle">2</text>
+<text x="578" y="282" class="ts" text-anchor="middle">3</text>
+<text x="372" y="207" class="ts" text-anchor="end">4</text>
+<text x="372" y="147" class="ts" text-anchor="end">8</text>
+<text x="372" y="87" class="ts" text-anchor="end">12</text>
+<g class="st" data-s="1">
+<line x1="380.0" y1="82.0" x2="578.0" y2="262.0" class="s-blue" stroke-width="6"/>
+<text x="472" y="112" class="tl f-blue">voltage form</text></g>
+<g class="st" data-s="2">
+<line x1="380.0" y1="82.0" x2="578.0" y2="262.0" class="s-pur" stroke-width="4" stroke-dasharray="12 8"/></g>
+<g class="st" data-s="3" data-to="3">
+<text x="520" y="170" class="tl f-pur">the same line</text></g>
+<g class="st" data-s="5">
+<circle cx="479.0" cy="172.0" r="8" class="fink"/>
+<text x="491" y="162" class="tl f-out">1.5 A, 6 V</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="292" class="tl f-pur" font-size="18">KCL at the top node: I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = v/R + i</text>
+<text x="14" y="318" class="tl">the source current splits between R and the load</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="266" class="tl f-pur" font-size="18">i = I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> − v/R,</text>
+<text x="14" y="292" class="tl f-pur" font-size="18">so v = R I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> − R i</text>
+<text x="14" y="318" class="tl">another straight line, with slope −R</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="266" class="tl f-pur">the same line as v = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> − R i</text>
+<text x="14" y="292" class="tl f-pur">when V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = R I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="318" class="tl f-pur" font-size="18">12 V = 4 Ω × 3 A</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="266" class="tl f-out">transform: I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan>/R</text>
+<text x="14" y="292" class="tl f-out">and V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = R I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan>, with the same R</text>
+<text x="14" y="318" class="tl f-out">series R ↔ parallel R; the arrow head points to the + terminal</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="266" class="tl f-blue">4 Ω load: v = 3 × (4 ∥ 4) = 3 × 2 = 6 V,</text>
+<text x="14" y="292" class="tl f-pur">i = 1.5 A</text>
+<text x="14" y="318" class="tl f-out">the same as the voltage form</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage form, voltages</span>
+<span class="k k-pur">current form, currents</span>
+<span class="k k-out">results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>The current form, and the transform</h3>
+<div class="row k-pur st" data-s="1"><b>KCL</b><small><math display="block"><mrow><msub><mi>I</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><mi>v</mi></mrow><mrow><mi>R</mi></mrow></mfrac><mo>+</mo><mi>i</mi></mrow></math></small></div>
+<div class="row k-pur st" data-s="2"><b>Terminal line</b><small><math display="block"><mrow><mi>v</mi><mo>=</mo><mi>R</mi><msub><mi>I</mi><mi>s</mi></msub><mo>−</mo><mi>R</mi><mi>i</mi></mrow></math></small></div>
+<div class="row k-out st" data-s="3"><b>Same line when</b><small><math display="block"><mrow><msub><mi>V</mi><mi>s</mi></msub><mo>=</mo><mi>R</mi><msub><mi>I</mi><mi>s</mi></msub></mrow></math>12 V = 4 Ω × 3 A</small></div>
+<div class="row k-out st" data-s="4"><b>Transform</b><small><math display="block"><mrow><msub><mi>I</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mi>s</mi></msub></mrow><mrow><mi>R</mi></mrow></mfrac></mrow></math>same R: series becomes parallel. The arrow head points to the + terminal</small></div>
+<div class="row k-out st" data-s="5"><b>Check</b><small>4 Ω load: 6 V and 1.5 A in both forms</small></div></div></div></section>
+<section id="slide-3">
+<p class="kicker">Slide 3</p>
+<h2>Equivalent only at the terminals</h2>
+<div class="grid" data-p="s3">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Open and shorted terminals: the same outside, different inside" id="ls3">
+<g transform="translate(10,20) scale(0.95)">
+<path class="wire" d="M40,88 V30 H70 M170,30 H240 M40,132 V190 H240"/>
+<polyline class="wire" points="70.0,30 77.1,30 84.3,18 98.6,42 112.9,18 127.1,42 141.4,18 155.7,42 162.9,30 170.0,30"/>
+<circle cx="40" cy="110" r="22" class="bgf wire"/>
+<text x="40" y="106" text-anchor="middle" class="tl">+</text>
+<text x="40" y="128" text-anchor="middle" class="tl">−</text>
+<circle cx="240" cy="30" r="6" class="bgf wire"/>
+<circle cx="240" cy="190" r="6" class="bgf wire"/>
+<text x="120" y="14" class="tl" text-anchor="middle">R 4 Ω</text>
+<text x="70" y="116" class="tl">12 V</text>
+<text x="252" y="24" class="tl f-out">a</text>
+<text x="252" y="206" class="tl f-out">b</text>
+<g class="st" data-s="3" data-to="5">
+<line x1="240" y1="30" x2="240" y2="190" class="s-out" stroke-width="6"/></g>
+<g class="st" data-s="1" data-to="2">
+<text x="262" y="66" class="tl f-blue">+</text>
+<text x="262" y="116" class="tl f-blue" font-size="18">v</text>
+<text x="262" y="172" class="tl f-blue">−</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="120" y="70" class="tl f-pur" text-anchor="middle">0 A</text></g>
+<g class="st" data-s="3" data-to="3">
+<line x1="96.0" y1="56.0" x2="150.0" y2="56.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="120" y="88" class="tl f-pur" text-anchor="middle">3 A</text></g></g>
+<g transform="translate(350,20) scale(0.95)">
+<path class="wire" d="M40,86 V30 H240 M40,134 V190 H240 M140,30 V60 M140,160 V190"/>
+<polyline class="wire" points="140,60.0 140,67.1 129,74.3 151,88.6 129,102.9 151,117.1 129,131.4 151,145.7 140,152.9 140,160.0"/>
+<circle cx="40" cy="110" r="22" class="bgf wire"/>
+<line x1="40.0" y1="123.0" x2="40.0" y2="97.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="140" cy="30" r="5" class="fink"/>
+<circle cx="140" cy="190" r="5" class="fink"/>
+<circle cx="240" cy="30" r="6" class="bgf wire"/>
+<circle cx="240" cy="190" r="6" class="bgf wire"/>
+<text x="70" y="116" class="tl f-pur">3 A</text>
+<text x="156" y="140" class="tl">R 4 Ω</text>
+<text x="252" y="24" class="tl f-out">a</text>
+<text x="252" y="206" class="tl f-out">b</text>
+<g class="st" data-s="3" data-to="5">
+<line x1="240" y1="30" x2="240" y2="190" class="s-out" stroke-width="6"/></g>
+<g class="st" data-s="1" data-to="2">
+<text x="262" y="66" class="tl f-blue">+</text>
+<text x="262" y="116" class="tl f-blue" font-size="18">v</text>
+<text x="262" y="172" class="tl f-blue">−</text></g>
+<g class="st" data-s="2" data-to="2">
+<line x1="170.0" y1="70.0" x2="170.0" y2="110.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="190" y="96" class="tl f-pur">3 A</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="190" y="96" class="tl f-pur">0 A</text></g></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="266" class="tl f-blue">open terminals: both read v = 12 V</text>
+<text x="14" y="292" class="tl f-pur">and i = 0</text>
+<text x="14" y="318" class="tl">the same outside</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="292" class="tl f-in">inside, open: voltage form R carries 0 A, 0 W;</text>
+<text x="14" y="318" class="tl f-in">current form R carries 3 A: 3² × 4 = 36 W</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="292" class="tl f-in">shorted: both give i = 3 A. Inside, voltage form R: 36 W;</text>
+<text x="14" y="318" class="tl f-in">current form R: 0 A, 0 W</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="266" class="tl f-out">after a transform R has the same value but other v and i:</text>
+<text x="14" y="292" class="tl">keep any element whose v or i you need, or that</text>
+<text x="14" y="318" class="tl">controls a dependent source, out of the transform</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="292" class="tl f-out">an ideal source has no transform: no series R to carry,</text>
+<text x="14" y="318" class="tl">and V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan>/0 is no current at all</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage form, voltages</span>
+<span class="k k-pur">current form, currents</span>
+<span class="k k-in">inside R: power</span>
+<span class="k k-out">results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Only at the terminals</h3>
+<div class="row k-out st" data-s="1"><b>Open terminals</b><small>both forms: v = 12 V,<br>i = 0</small></div>
+<div class="row k-in st" data-s="2"><b>Inside, open</b><small>voltage form: 0 W in R; current form: 36 W in R</small></div>
+<div class="row k-in st" data-s="3"><b>Inside, shorted</b><small>voltage form: 36 W in R; current form: 0 W in R</small></div>
+<div class="row k-gray st" data-s="4"><b>What to leave out</b><small>the element whose v or i you need, and any element that controls a dependent source</small></div>
+<div class="row k-gray st" data-s="5"><b>Ideal sources</b><small>a voltage source with no series R, or a current source with no parallel R, has no transform</small></div></div></div></section>
+<section id="worked">
+<p class="kicker">Slide 4</p>
+<h2>Worked example: repeated transforms</h2>
+<div class="grid" data-p="s4">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Worked example: repeated source transformations to find the load current" id="ls4">
+<g class="st" data-s="1" data-to="1">
+<g transform="translate(40,6) scale(1.00)">
+<path class="wire" d="M50,152 V210 H480 M380,50 H480 V80 M480,180 V210 M50,108 V50 H80 M160,50 H200 M200,50 V80 M200,180 V210 M200,50 H240 M320,50 H380 M380,50 V108 M380,152 V210"/>
+<polyline class="wire" points="480,80.0 480,87.1 469,94.3 491,108.6 469,122.9 491,137.1 469,151.4 491,165.7 480,172.9 480,180.0"/>
+<polyline class="wire" points="80.0,50 85.7,50 91.4,38 102.9,62 114.3,38 125.7,62 137.1,38 148.6,62 154.3,50 160.0,50"/>
+<polyline class="wire" points="200,80.0 200,87.1 189,94.3 211,108.6 189,122.9 211,137.1 189,151.4 211,165.7 200,172.9 200,180.0"/>
+<polyline class="wire" points="240.0,50 245.7,50 251.4,38 262.9,62 274.3,38 285.7,62 297.1,38 308.6,62 314.3,50 320.0,50"/>
+<circle cx="50" cy="130" r="22" class="bgf wire"/>
+<text x="50" y="126" text-anchor="middle" class="tl">+</text>
+<text x="50" y="148" text-anchor="middle" class="tl">−</text>
+<text x="78" y="136" class="tl">18 V</text>
+<text x="120" y="34" class="tl" text-anchor="middle">3 Ω</text>
+<text x="216" y="136" class="tl">6 Ω</text>
+<text x="280" y="34" class="tl" text-anchor="middle">2 Ω</text>
+<circle cx="380" cy="130" r="22" class="bgf wire"/>
+<line x1="380.0" y1="143.0" x2="380.0" y2="117.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="406" y="136" class="tl f-pur">3 A</text>
+<circle cx="380" cy="50" r="5" class="fink"/>
+<text x="380" y="36" class="tl f-out" text-anchor="middle">b</text>
+<text x="496" y="136" class="tl">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> 4 Ω</text>
+<circle cx="200" cy="50" r="5" class="fink"/>
+<text x="200" y="36" class="tl f-out" text-anchor="middle">a</text>
+<line x1="456.0" y1="90.0" x2="456.0" y2="130.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="438" y="108" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g></g>
+<g class="st" data-s="2" data-to="2">
+<g transform="translate(40,6) scale(1.00)">
+<path class="wire" d="M50,152 V210 H480 M380,50 H480 V80 M480,180 V210 M50,108 V50 H200 M125,50 V80 M125,180 V210 M200,50 V80 M200,180 V210 M200,50 H240 M320,50 H380 M380,50 V108 M380,152 V210"/>
+<polyline class="wire" points="480,80.0 480,87.1 469,94.3 491,108.6 469,122.9 491,137.1 469,151.4 491,165.7 480,172.9 480,180.0"/>
+<polyline class="wire" points="125,80.0 125,87.1 114,94.3 136,108.6 114,122.9 136,137.1 114,151.4 136,165.7 125,172.9 125,180.0"/>
+<polyline class="wire" points="200,80.0 200,87.1 189,94.3 211,108.6 189,122.9 211,137.1 189,151.4 211,165.7 200,172.9 200,180.0"/>
+<polyline class="wire" points="240.0,50 245.7,50 251.4,38 262.9,62 274.3,38 285.7,62 297.1,38 308.6,62 314.3,50 320.0,50"/>
+<circle cx="50" cy="130" r="22" class="bgf wire"/>
+<line x1="50.0" y1="143.0" x2="50.0" y2="117.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="78" y="136" class="tl f-pur">6 A</text>
+<text x="141" y="136" class="tl">3 Ω</text>
+<text x="216" y="136" class="tl">6 Ω</text>
+<text x="280" y="34" class="tl" text-anchor="middle">2 Ω</text>
+<circle cx="380" cy="130" r="22" class="bgf wire"/>
+<line x1="380.0" y1="143.0" x2="380.0" y2="117.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="406" y="136" class="tl f-pur">3 A</text>
+<circle cx="380" cy="50" r="5" class="fink"/>
+<text x="380" y="36" class="tl f-out" text-anchor="middle">b</text>
+<text x="496" y="136" class="tl">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> 4 Ω</text>
+<circle cx="200" cy="50" r="5" class="fink"/>
+<text x="200" y="36" class="tl f-out" text-anchor="middle">a</text>
+<line x1="456.0" y1="90.0" x2="456.0" y2="130.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="438" y="108" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g></g>
+<g class="st" data-s="3" data-to="3">
+<g transform="translate(40,6) scale(1.00)">
+<path class="wire" d="M50,152 V210 H480 M380,50 H480 V80 M480,180 V210 M50,108 V50 H200 M125,50 V80 M125,180 V210 M200,50 H240 M320,50 H380 M380,50 V108 M380,152 V210"/>
+<polyline class="wire" points="480,80.0 480,87.1 469,94.3 491,108.6 469,122.9 491,137.1 469,151.4 491,165.7 480,172.9 480,180.0"/>
+<polyline class="wire" points="125,80.0 125,87.1 114,94.3 136,108.6 114,122.9 136,137.1 114,151.4 136,165.7 125,172.9 125,180.0"/>
+<polyline class="wire" points="240.0,50 245.7,50 251.4,38 262.9,62 274.3,38 285.7,62 297.1,38 308.6,62 314.3,50 320.0,50"/>
+<circle cx="50" cy="130" r="22" class="bgf wire"/>
+<line x1="50.0" y1="143.0" x2="50.0" y2="117.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="78" y="136" class="tl f-pur">6 A</text>
+<text x="141" y="136" class="tl">2 Ω</text>
+<text x="280" y="34" class="tl" text-anchor="middle">2 Ω</text>
+<circle cx="380" cy="130" r="22" class="bgf wire"/>
+<line x1="380.0" y1="143.0" x2="380.0" y2="117.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="406" y="136" class="tl f-pur">3 A</text>
+<circle cx="380" cy="50" r="5" class="fink"/>
+<text x="380" y="36" class="tl f-out" text-anchor="middle">b</text>
+<text x="496" y="136" class="tl">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> 4 Ω</text>
+<circle cx="200" cy="50" r="5" class="fink"/>
+<text x="200" y="36" class="tl f-out" text-anchor="middle">a</text>
+<line x1="456.0" y1="90.0" x2="456.0" y2="130.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="438" y="108" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g></g>
+<g class="st" data-s="4" data-to="4">
+<g transform="translate(40,6) scale(1.00)">
+<path class="wire" d="M50,152 V210 H480 M380,50 H480 V80 M480,180 V210 M50,108 V50 H80 M160,50 H380 M380,50 V108 M380,152 V210"/>
+<polyline class="wire" points="480,80.0 480,87.1 469,94.3 491,108.6 469,122.9 491,137.1 469,151.4 491,165.7 480,172.9 480,180.0"/>
+<polyline class="wire" points="80.0,50 85.7,50 91.4,38 102.9,62 114.3,38 125.7,62 137.1,38 148.6,62 154.3,50 160.0,50"/>
+<circle cx="50" cy="130" r="22" class="bgf wire"/>
+<text x="50" y="126" text-anchor="middle" class="tl">+</text>
+<text x="50" y="148" text-anchor="middle" class="tl">−</text>
+<text x="78" y="136" class="tl">12 V</text>
+<text x="120" y="34" class="tl" text-anchor="middle">2 + 2 = 4 Ω</text>
+<circle cx="380" cy="130" r="22" class="bgf wire"/>
+<line x1="380.0" y1="143.0" x2="380.0" y2="117.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="406" y="136" class="tl f-pur">3 A</text>
+<circle cx="380" cy="50" r="5" class="fink"/>
+<text x="380" y="36" class="tl f-out" text-anchor="middle">b</text>
+<text x="496" y="136" class="tl">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> 4 Ω</text>
+<line x1="456.0" y1="90.0" x2="456.0" y2="130.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="438" y="108" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g></g>
+<g class="st" data-s="5">
+<g transform="translate(40,6) scale(1.00)">
+<path class="wire" d="M50,152 V210 H480 M380,50 H480 V80 M480,180 V210 M50,108 V50 H380 M200,50 V80 M200,180 V210"/>
+<polyline class="wire" points="480,80.0 480,87.1 469,94.3 491,108.6 469,122.9 491,137.1 469,151.4 491,165.7 480,172.9 480,180.0"/>
+<polyline class="wire" points="200,80.0 200,87.1 189,94.3 211,108.6 189,122.9 211,137.1 189,151.4 211,165.7 200,172.9 200,180.0"/>
+<circle cx="50" cy="130" r="22" class="bgf wire"/>
+<line x1="50.0" y1="143.0" x2="50.0" y2="117.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="78" y="136" class="tl f-pur">6 A</text>
+<text x="216" y="136" class="tl">4 Ω</text>
+<circle cx="380" cy="50" r="5" class="fink"/>
+<text x="380" y="36" class="tl f-out" text-anchor="middle">b</text>
+<text x="496" y="136" class="tl">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> 4 Ω</text>
+<line x1="456.0" y1="90.0" x2="456.0" y2="130.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="438" y="108" class="tl f-pur" text-anchor="end">i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g></g>
+<g class="st" data-s="1" data-to="1">
+<text x="340" y="262" class="tl" text-anchor="middle">find i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>; keep R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> out of every transform</text>
+<text x="340" y="290" class="tl f-out" text-anchor="middle">aim: one current source in parallel with R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="340" y="262" class="tl f-pur" text-anchor="middle">18 V with 3 Ω in series → 18/3 = 6 A with 3 Ω in parallel</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="340" y="262" class="tl" text-anchor="middle">3 Ω ∥ 6 Ω = 18/9 = 2 Ω, still in parallel with 6 A</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="340" y="262" class="tl f-blue" text-anchor="middle">6 A with 2 Ω in parallel → 6 × 2 = 12 V with 2 Ω in series</text>
+<text x="340" y="290" class="tl" text-anchor="middle">then 2 Ω + 2 Ω in series = 4 Ω</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="340" y="262" class="tl f-pur" text-anchor="middle">12 V with 4 Ω → 3 A with 4 Ω in parallel; 3 A + 3 A = 6 A</text></g>
+<g class="st" data-s="6" data-to="6">
+<text x="340" y="262" class="tl f-pur" text-anchor="middle" font-size="18">current division: i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 6 × 4/(4 + 4) = 3 A</text>
+<text x="340" y="290" class="tl f-blue" text-anchor="middle" font-size="18">v<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">​</tspan> = 3 × 4 = 12 V</text>
+<text x="340" y="318" class="tl" text-anchor="middle">check, KCL at b in the first circuit: (12 − 12)/2 + 3 = 12/4 ✓</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage form, voltages</span>
+<span class="k k-pur">current form, currents</span>
+<span class="k k-out">results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Worked example: repeated transforms</h3>
+<p class="ts2">Each step fills in as it is narrated.</p>
+<ol class="check">
+<li class="st" data-s="1"><span class="tick">✓</span>Find i<sub>L</sub> in R<sub>L</sub> = 4 Ω; leave R<sub>L</sub> out of every transform</li>
+<li class="st" data-s="2"><span class="tick">✓</span>18 V with 3 Ω in series → <b>6 A</b> with 3 Ω in parallel</li>
+<li class="st" data-s="3"><span class="tick">✓</span>3 Ω ∥ 6 Ω = <b>2 Ω</b></li>
+<li class="st" data-s="4"><span class="tick">✓</span>6 A with 2 Ω → <b>12 V</b> with 2 Ω in series; 2 + 2 = <b>4 Ω</b></li>
+<li class="st" data-s="5"><span class="tick">✓</span>12 V with 4 Ω → 3 A with 4 Ω; 3 A + 3 A = <b>6 A</b></li>
+<li class="st" data-s="6"><span class="tick">✓</span>i<sub>L</sub> = 6 × 4/(4 + 4) = <b>3 A</b>;<br>v<sub>b</sub> = <b>12 V</b>, checked by KCL</li></ol></div></div></section>
+<section id="slide-5">
+<p class="kicker">Slide 5</p>
+<h2>Impedances and dependent sources</h2>
+<div class="grid" data-p="s5">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Source transformation with an impedance, and with a dependent source" id="ls5">
+<g transform="translate(10,20) scale(0.95)">
+<path class="wire" d="M40,88 V30 H70 M170,30 H240 M40,132 V190 H240"/>
+<line x1="70.0" y1="30.0" x2="98.0" y2="30.0" class="wire"/>
+<line x1="142.0" y1="30.0" x2="170.0" y2="30.0" class="wire"/>
+<rect x="98.0" y="20.0" width="44" height="20" rx="3" class="bgf wire" transform="rotate(0.0 120.0 30.0)"/>
+<circle cx="40" cy="110" r="22" class="bgf wire"/>
+<text x="40" y="106" text-anchor="middle" class="tl">+</text>
+<text x="40" y="128" text-anchor="middle" class="tl">−</text>
+<circle cx="240" cy="30" r="6" class="bgf wire"/>
+<circle cx="240" cy="190" r="6" class="bgf wire"/>
+<text x="120" y="14" class="tl" text-anchor="middle">Z = 3 + j4 Ω</text>
+<text x="70" y="116" class="tl">10∠0° V</text>
+<text x="252" y="24" class="tl f-out">a</text>
+<text x="252" y="206" class="tl f-out">b</text></g>
+<g class="st" data-s="2">
+<g transform="translate(350,20) scale(0.95)">
+<path class="wire" d="M40,86 V30 H240 M40,134 V190 H240 M140,30 V60 M140,160 V190"/>
+<line x1="140.0" y1="60.0" x2="140.0" y2="88.0" class="wire"/>
+<line x1="140.0" y1="132.0" x2="140.0" y2="160.0" class="wire"/>
+<rect x="118.0" y="100.0" width="44" height="20" rx="3" class="bgf wire" transform="rotate(90.0 140.0 110.0)"/>
+<circle cx="40" cy="110" r="22" class="bgf wire"/>
+<line x1="40.0" y1="123.0" x2="40.0" y2="97.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="140" cy="30" r="5" class="fink"/>
+<circle cx="140" cy="190" r="5" class="fink"/>
+<circle cx="240" cy="30" r="6" class="bgf wire"/>
+<circle cx="240" cy="190" r="6" class="bgf wire"/>
+<text x="92" y="18" class="tl f-pur" text-anchor="middle">2∠−53.13° A</text>
+<text x="156" y="140" class="tl">Z</text>
+<text x="252" y="24" class="tl f-out">a</text>
+<text x="252" y="206" class="tl f-out">b</text></g>
+<line x1="300.0" y1="120.0" x2="344.0" y2="120.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="266" class="tl f-blue">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = 10∠0° V in series with</text>
+<text x="14" y="292" class="tl">Z = 3 + j4 = 5∠53.13° Ω</text>
+<text x="14" y="318" class="tl">the same transform, with phasors and impedance</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="292" class="tl f-pur" font-size="18">I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan>/Z = 10∠0°/5∠53.13° = 2∠−53.13° A</text>
+<text x="14" y="318" class="tl">= 1.2 − j1.6 A; the arrow points to the + terminal</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="292" class="tl">the same Z, now in parallel. As an admittance:</text>
+<text x="14" y="318" class="tl f-pur" font-size="18">Y = 1/Z = 0.12 − j0.16 ℧ = 0.2∠−53.13° ℧</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="292" class="tl f-out">dependent sources transform the same way: 2i<tspan dy="5" font-size="12">x</tspan><tspan dy="-5">​</tspan> V with 5 Ω</text>
+<text x="14" y="318" class="tl f-out">↔ 0.4i<tspan dy="5" font-size="12">x</tspan><tspan dy="-5">​</tspan> A in parallel with 5 Ω, if the element with i<tspan dy="5" font-size="12">x</tspan><tspan dy="-5">​</tspan> stays out</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage form, voltages</span>
+<span class="k k-pur">current form, currents</span>
+<span class="k k-out">results</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Impedances and dependent sources</h3>
+<div class="row k-blue st" data-s="1"><b>Phasor source</b><small><math display="block"><mrow><msub><mi>V</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn><mo>∠</mo><mn>0°</mn><mtext> V</mtext></mrow></math>with Z = 3 + j4 = 5∠53.13° Ω</small></div>
+<div class="row k-pur st" data-s="2"><b>Transform</b><small><math display="block"><mrow><msub><mi>I</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mi>s</mi></msub></mrow><mrow><mi>Z</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mo>∠</mo><mn>−53.13°</mn><mtext> A</mtext></mrow></math></small></div>
+<div class="row k-pur st" data-s="3"><b>Admittance</b><small><math display="block"><mrow><mi>Y</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>Z</mi></mrow></mfrac><mo>=</mo><mn>0.12</mn><mo>−</mo><mi>j</mi><mn>0.16</mn><mtext> ℧</mtext></mrow></math></small></div>
+<div class="row k-out st" data-s="4"><b>Dependent sources</b><small>2i<sub>x</sub> V with 5 Ω ↔ 0.4i<sub>x</sub> A with 5 Ω, keeping the element that carries i<sub>x</sub> out</small></div></div></div></section>
+<section id="summary">
+<p class="kicker">Slide 6</p>
+<h2>Summary and exit ticket</h2>
+<div class="sumgrid">
+<div class="side">
+<h3>What we determined</h3><ul class="sum">
+<li><b>Equivalent circuits:</b> the same v–i relation at the terminals, so no load can tell them apart.</li>
+<li><b>Voltage form:</b> by KVL, v = V<sub>s</sub> − R i.</li>
+<li><b>Current form:</b> by KCL, i = I<sub>s</sub> − v/R,<br>the same line when V<sub>s</sub> = R I<sub>s</sub>.</li>
+<li><b>The transform:</b> I<sub>s</sub> = V<sub>s</sub>/R with the same R; series R becomes parallel R; the arrow head points to the + terminal.</li>
+<li><b>Only at the terminals:</b> inside, the power in R differs, so keep any element whose v or i you need, or that controls a dependent source, out.</li>
+<li><b>Ideal sources:</b> no series or parallel R, no transform.</li>
+<li><b>Repeated transforms:</b> alternate forms to combine resistors and sources, then finish with division.</li>
+<li><b>Phasors and dependent sources:</b> I<sub>s</sub> = V<sub>s</sub>/Z,<br>with Y = 1/Z in mhos (℧); dependent sources transform the same way.</li></ul></div>
+<div class="side">
+<h3>Key equations</h3>
+<table class="pt keq">
+<tr><td><math><mrow><mi>v</mi><mo>=</mo><msub><mi>V</mi><mi>s</mi></msub><mo>−</mo><mi>R</mi><mi>i</mi></mrow></math></td><td>slide 1</td></tr>
+<tr><td><math><mrow><mi>i</mi><mo>=</mo><msub><mi>I</mi><mi>s</mi></msub><mo>−</mo><mfrac><mrow><mi>v</mi></mrow><mrow><mi>R</mi></mrow></mfrac></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><msub><mi>I</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mi>s</mi></msub></mrow><mrow><mi>R</mi></mrow></mfrac></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><msub><mi>V</mi><mi>s</mi></msub><mo>=</mo><mi>R</mi><msub><mi>I</mi><mi>s</mi></msub></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><msub><mi>I</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mi>s</mi></msub></mrow><mrow><mi>Z</mi></mrow></mfrac></mrow></math></td><td>slide 5</td></tr>
+<tr><td><math><mrow><mi>Y</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>Z</mi></mrow></mfrac></mrow></math></td><td>slide 5</td></tr></table>
+<p class="ts2">Previous: <a href="C13_Linearity_and_Superposition_v1.0.2.html">the linearity and superposition lecture</a>.</p>
+<p class="ts2">Next in Week 5: Thévenin and Norton equivalents.</p></div></div>
+<div class="side exit">
+<h3>Exit ticket</h3>
+<ol>
+<li>20 V in series with 5 Ω is transformed. What is the source current, in A? <input data-ans="4" data-slide="2" aria-label="answer 1"></li>
+<li>3 A in parallel with 6 Ω is transformed. What is the source voltage, in V? <input data-ans="18" data-slide="2" aria-label="answer 2"></li>
+<li>In the slide 4 circuit, R<sub>L</sub> is changed to 12 Ω. What is i<sub>L</sub>, in A? <input data-ans="1.5" data-slide="4" aria-label="answer 3"></li>
+<li>3 A in parallel with 6 Ω, terminals open. What power does the 6 Ω take, in W? <input data-ans="54" data-slide="3" aria-label="answer 4"></li></ol>
+<button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
+<section id="lab">
+<p class="kicker">Lab</p>
+<h2>Source transformation lab</h2>
+<div class="labgrid">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 340" role="img" aria-label="Source transformation lab: both forms with the same load" id="lslab">
+<g transform="translate(4,26) scale(0.92)">
+<path class="wire" d="M40,88 V30 H70 M170,30 H300 V60 M300,160 V190 H40 V132"/>
+<polyline class="wire" points="70.0,30 77.1,30 84.3,18 98.6,42 112.9,18 127.1,42 141.4,18 155.7,42 162.9,30 170.0,30"/>
+<polyline class="wire" points="300,60.0 300,67.1 289,74.3 311,88.6 289,102.9 311,117.1 289,131.4 311,145.7 300,152.9 300,160.0"/>
+<circle cx="40" cy="110" r="22" class="bgf wire"/>
+<text x="40" y="106" text-anchor="middle" class="tl">+</text>
+<text x="40" y="128" text-anchor="middle" class="tl">−</text>
+<text id="lvV" x="70" y="116" class="tl f-blue"></text>
+<text id="lvR" x="120" y="14" class="tl" text-anchor="middle"></text>
+<circle cx="240" cy="30" r="6" class="bgf wire"/>
+<circle cx="240" cy="190" r="6" class="bgf wire"/>
+<text x="316" y="116" class="tl">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g>
+<g transform="translate(344,26) scale(0.92)">
+<path class="wire" d="M40,86 V30 H300 V60 M300,160 V190 H40 V134 M140,30 V60 M140,160 V190"/>
+<polyline class="wire" points="140,60.0 140,67.1 129,74.3 151,88.6 129,102.9 151,117.1 129,131.4 151,145.7 140,152.9 140,160.0"/>
+<polyline class="wire" points="300,60.0 300,67.1 289,74.3 311,88.6 289,102.9 311,117.1 289,131.4 311,145.7 300,152.9 300,160.0"/>
+<circle cx="40" cy="110" r="22" class="bgf wire"/>
+<line x1="40.0" y1="123.0" x2="40.0" y2="97.0" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<circle cx="140" cy="30" r="5" class="fink"/>
+<circle cx="140" cy="190" r="5" class="fink"/>
+<text id="liI" x="70" y="116" class="tl f-pur"></text>
+<text id="liR" x="156" y="116" class="tl"></text>
+<circle cx="240" cy="30" r="6" class="bgf wire"/>
+<circle cx="240" cy="190" r="6" class="bgf wire"/>
+<text x="316" y="116" class="tl">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g>
+<text x="150" y="18" class="tl f-blue" text-anchor="middle">voltage form</text>
+<text x="490" y="18" class="tl f-pur" text-anchor="middle">current form</text>
+<text id="lo1" x="20" y="232" class="tl f-blue"></text>
+<text id="lo2" x="360" y="232" class="tl f-blue"></text>
+<text id="li1" x="20" y="256" class="tl f-pur"></text>
+<text id="li2" x="360" y="256" class="tl f-pur"></text>
+<text id="lr1" x="20" y="282" class="tl f-pur"></text>
+<text id="lr2" x="360" y="282" class="tl f-pur"></text>
+<text id="lp1" x="20" y="306" class="tl f-in"></text>
+<text id="lp2" x="360" y="306" class="tl f-in"></text>
+<text x="20" y="332" class="ts">load: what the load sees, the same in both. R: the R inside, different.</text></svg></div>
+<div class="key">
+<span class="k k-blue">voltages</span>
+<span class="k k-pur">currents</span>
+<span class="k k-in">powers</span></div>
+<div class="live" id="liveeq" aria-live="polite"></div></div>
+<div class="side">
+<h3>Controls</h3>
+<label class="sl"><span>V<sub>s</sub></span> <output id="vVs">12 V</output><input type="range" id="Vs" min="0" max="24" step="1" value="12" aria-label="source voltage" aria-valuetext="12 volts"></label>
+<label class="sl"><span>R</span> <output id="vR">4 Ω</output><input type="range" id="R" min="1" max="20" step="1" value="4" aria-label="R" aria-valuetext="4 ohms"></label>
+<label class="sl"><span>R<sub>L</sub></span> <output id="vRL">4 Ω</output><input type="range" id="RL" min="0.5" max="40" step="0.5" value="4" aria-label="load resistance" aria-valuetext="4 ohms"></label>
+<p class="ts2">The current form is always set to I<sub>s</sub> = V<sub>s</sub>/R with the same R. Move R<sub>L</sub> from small (near a short) to large (near open) and watch the power inside each R.</p></div></div></section>
+<section id="experiments">
+<p class="kicker">Experiments</p>
+<h2>Four experiments to hand in</h2>
+<div class="side">
+<h3>Worksheet</h3>
+<div class="ws">
+<label>Name <input id="wsn" data-k="name"></label>
+<label>Section <input id="wss" data-k="section"></label>
+<label>Date <input id="wsd" data-k="date" type="date"></label></div>
+<div class="xp"><b>Experiment 1: Same at the terminals</b><p>With 12 V, R = 4 Ω and R<sub>L</sub> = 4 Ω, read v and i for each form.</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
+<details><summary>What you should see</summary><p>Both forms give 6 V and 1.5 A at the load.</p></details></div>
+<div class="xp"><b>Experiment 2: Inside R</b><p>Keep 12 V and 4 Ω. Set R<sub>L</sub> to 40 Ω, then to 0.5 Ω. Read the power in R for each form.</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>At 40 Ω the voltage form's R takes about 0.3 W and the current form's R about 30 W; at 0.5 Ω it is about 28 W against 0.4 W. The terminals agree; the insides do not.</p></details></div>
+<div class="xp"><b>Experiment 3: Change R</b><p>Keep 12 V and move R from 4 Ω to 6 Ω. What happens to I<sub>s</sub>?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>I<sub>s</sub> = V<sub>s</sub>/R drops from 3 A to 2 A, and R moves to the parallel branch unchanged.</p></details></div>
+<div class="xp"><b>Experiment 4: Your turn</b><p>Set 20 V, R = 5 Ω and R<sub>L</sub> = 20 Ω. Predict I<sub>s</sub>, v and i before you check.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<details><summary>What you should see</summary><p>I<sub>s</sub> = 4 A; i = 20/25 = 0.8 A; v = 0.8 × 20 = 16 V, in both forms.</p></details></div>
+<button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>

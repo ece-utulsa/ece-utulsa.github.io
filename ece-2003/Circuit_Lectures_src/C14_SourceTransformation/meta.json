@@ -1,0 +1,44 @@
+{
+ "id": "C14",
+ "title": "Source Transformation",
+ "id_in_title": false,
+ "stem": "C14_Source_Transformation",
+ "week": 4,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-23",
+ "voice": "en-GB-RyanNeural",
+ "respell": [
+  [
+   "mhos",
+   "mohs"
+  ],
+  [
+   "(?-i:terminal a)",
+   "terminal ay"
+  ],
+  [
+   "(?-i:from a to b)",
+   "from ay to b"
+  ],
+  [
+   "(?-i:4 i)",
+   "4 times i"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C14), to match the page \"Source Transformation: slide mockups\" (83,674 bytes, SHA-256 e6e1cd5a…bf4b2d, version 1797983145-b4e9): an opening (Helmholtz 1853, Thévenin 1883, Mayer and Norton 1926), five staged slides (equivalent at the terminals, the voltage form's terminal line v = V_s − R i from KVL for 12 V and 4 Ω, open 12 V, short 3 A and a 4 Ω load at 1.5 A and 6 V; the current form from KCL, the same line when V_s = R I_s, the transform I_s = V_s/R with the same R; equivalent only at the terminals, 0 W against 36 W inside R open and 36 W against 0 W shorted, what to leave out and why an ideal source has no transform; a worked example, 18 V through 3 Ω, 6 Ω, 2 Ω, a 3 A source and a 4 Ω load, transformed to 6 A with 4 Ω, i_L = 3 A and v_b = 12 V checked by KCL; phasors, 10∠0° V with Z = 3 + j4 Ω to 2∠−53.13° A, Y = 0.12 − j0.16 ℧, and dependent sources), the summary (What we determined) with a checked four-question exit ticket, the source transformation lab (V_s 0–24 V, R 1–20 Ω, R_L 0.5–40 Ω, both forms with the same load) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (29), voice en-GB-RyanNeural. Shell v05 and core v2, built as C13 Linearity and Superposition v1.0.1."
+ ],
+ "model": [
+  "Ideal, linear, lumped elements; DC steady state on slides 1 to 4, sinusoidal steady state with phasors on slide 5. Predict: 12 V in series with 4 Ω, or 3 A in parallel with 4 Ω, feeding a 4 Ω load: 1.5 A either way. Slide 1: KVL V_s − R i − v = 0, so v = 12 − 4i; open 12 V, short 12/4 = 3 A; 4 Ω load i = 12/(4 + 4) = 1.5 A, v = 6 V. Slide 2: KCL I_s = v/R + i, so v = R I_s − R i, the same line when V_s = R I_s (12 V = 4 Ω × 3 A); 4 Ω load v = 3 × (4 ∥ 4) = 6 V, i = 1.5 A. Slide 3: open, voltage form R 0 A and 0 W, current form R 3 A and 3² × 4 = 36 W; shorted, i = 3 A, voltage form R 36 W, current form R 0 W. Slide 4: 18 V through 3 Ω to node a, 6 Ω from a down, 2 Ω from a to node b, 3 A into node b, R_L = 4 Ω from b down: 18/3 = 6 A with 3 Ω; 3 ∥ 6 = 2 Ω; 6 × 2 = 12 V with 2 Ω; 2 + 2 = 4 Ω; 12/4 = 3 A, 3 + 3 = 6 A; i_L = 6 × 4/(4 + 4) = 3 A, v_b = 12 V; KCL at b, (12 − 12)/2 + 3 = 12/4. Slide 5: 10∠0° V with Z = 3 + j4 = 5∠53.13° Ω; I_s = 10∠0°/5∠53.13° = 2∠−53.13° A = 1.2 − j1.6 A; Y = 1/Z = 0.12 − j0.16 ℧ = 0.2∠−53.13° ℧; 2i_x V with 5 Ω ↔ 0.4i_x A with 5 Ω. Lab: V_s 0–24 V in 1 V steps, R 1–20 Ω in 1 Ω steps, R_L 0.5–40 Ω in 0.5 Ω steps; I_s = V_s/R, i = V_s/(R + R_L), v = i R_L, voltage form R takes i²R, current form R takes (v/R)²R.",
+  "Signs: the terminal current i leaves terminal a; v is measured from a to b, + at a. The current source's arrow points to the + terminal of the voltage form it replaces. Power in a resistor is taken by it. Voltages in V, currents in A, resistances and impedances in Ω, admittances in mhos (℧), powers in W; phasor angles in degrees, relative to the source voltage's 0°.",
+  "Display: schematic figures, every resistor and source one size; slides 1 and 2's graph at 66 px per A and 15 px per V; no charge dots on this page. Lab readouts at two decimals below 10 and one decimal from 10, every value computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C14_SourceTransformation/c14st.css"
+ ],
+ "toc": true
+}

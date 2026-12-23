@@ -1,0 +1,45 @@
+{
+ "slides": [
+  [
+   "In 1853 Hermann Helmholtz showed that a network of sources and resistors, seen from two terminals, acts as one voltage source in series with one resistance.",
+   "In 1883 Léon Thévenin, a French telegraph engineer, published the same result, apparently unaware of Helmholtz.",
+   "In 1926 Hans Mayer at Siemens and Edward Norton at Bell Labs each described the other form: a current source in parallel with a resistance.",
+   "Source transformation swaps one form for the other. This lecture shows why they are equivalent, how to transform, where it stops working, and a worked example."
+  ],
+  [
+   "Two circuits are equivalent when they give the same voltage and current at their terminals, for any load. What is inside the box does not matter to the load.",
+   "Take a 12 volt source in series with 4 ohms. The current i leaves terminal a, and v is measured from a to b. KVL around the loop: the source voltage, minus R times i, minus v, equals zero.",
+   "So v is the source voltage minus R times i: 12 minus 4 i. That straight line is everything the load can see.",
+   "Open the terminals and i is zero, so v is 12 volts. Short them and v is zero, so i is 12 over 4, 3 amperes.",
+   "Connect a 4 ohm load. The current is 12 over 8, 1.5 amperes, and v is 6 volts: a point on the same line."
+  ],
+  [
+   "Now a 3 ampere source in parallel with 4 ohms. KCL at the top node: the source current splits, v over R through the resistor, and i to the load.",
+   "So i is the source current minus v over R. Multiply through by R: v is R times the source current, minus R times i. Another straight line.",
+   "It is the same line as the voltage form when the source voltage equals R times the source current. Here 12 volts is 4 ohms times 3 amperes.",
+   "That is the transform. The source current is the source voltage over R, with the same R. A series R becomes a parallel R, and the arrow head points to the plus terminal.",
+   "Check with a 4 ohm load. 3 amperes into 4 ohms in parallel with 4 ohms gives 6 volts and 1.5 amperes, the same as the voltage form."
+  ],
+  [
+   "Open the terminals of both forms. Each reads 12 volts, with no current. From outside, they are the same.",
+   "Inside they are not. In the voltage form no current flows, so R takes no power. In the current form all 3 amperes flow through R: 3 squared times 4, 36 watts.",
+   "Short the terminals. Both give 3 amperes. Now the voltage form's R takes 36 watts, and the current form's R takes none.",
+   "So after a transform R has the same value, but not the same voltage and current. Keep any element whose voltage or current you need, or that controls a dependent source, out of the transform.",
+   "An ideal source has no transform. A voltage source with no series resistance would need a current of the source voltage over zero."
+  ],
+  [
+   "Find the current in the 4 ohm load. The load stays out of every transform, and the aim is one current source in parallel with it.",
+   "Start at the left. 18 volts in series with 3 ohms becomes 18 over 3, 6 amperes, in parallel with 3 ohms.",
+   "Now 3 ohms and 6 ohms are in parallel: 18 over 9, 2 ohms.",
+   "Transform back. 6 amperes in parallel with 2 ohms becomes 12 volts in series with 2 ohms. That 2 ohms is in series with the next 2 ohms: 4 ohms.",
+   "Transform once more. 12 volts with 4 ohms becomes 3 amperes in parallel with 4 ohms. It sits in parallel with the 3 ampere source, so the two add: 6 amperes.",
+   "By current division, the load current is 6 times 4 over 8: 3 amperes, and node b is at 12 volts. KCL at node b in the first circuit checks it."
+  ],
+  [
+   "The transform works the same way with phasors. Here a 10 volt source at zero degrees is in series with Z equals 3 plus j 4 ohms, which is 5 ohms at 53.13 degrees.",
+   "The source current is the source voltage over Z: 10 at zero degrees, over 5 at 53.13 degrees. That is 2 amperes at minus 53.13 degrees, or 1.2 minus j 1.6 amperes.",
+   "The same Z goes in parallel. As an admittance, Y is one over Z: 0.12 minus j 0.16 mhos.",
+   "Dependent sources transform the same way. A dependent voltage source of 2 times the controlling current, with 5 ohms, becomes 0.4 times that current, in parallel with 5 ohms. Keep the element that carries the controlling current out of the transform."
+  ]
+ ]
+}

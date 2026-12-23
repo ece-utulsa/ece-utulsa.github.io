@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C13_Linearity_and_Superposition",
  "week": 4,
- "version": "v1.0.1",
+ "version": "v1.0.2",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -41,6 +41,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.2 — links only (23 Dec 2026, with C14 Source Transformation v1.0.0): the summary's \"Next in Week 4: source transformation\" now links to C14 v1.0.0, and its Previous link points at C12 v2.0.3. No teaching content, narration or clip changed.",
   "v1.0.1 — links only (23 Dec 2026, with C1–C12 re-recorded): the summary's Previous link points at C12 v2.0.2. Its narration already used the shared speech rules. No teaching content changed.",
   "v1.0.0 — first release (Doug's file name; there is no earlier C13), to match the page \"Linearity and Superposition: slide mockups\" (88,150 bytes, SHA-256 0b76c752…fa99cf, version 1797974557-a5dd; approved by Doug, used as is, 23 Dec 2026): an opening (Ohm 1827, Kirchhoff 1845, Helmholtz 1853), four staged slides (linear elements, homogeneity and additivity on a 4 Ω resistor's v–i line, with L, C and dependent sources linear, an independent source an input and a curved element nonlinear; the linearity theorem from KCL at node a, 12 V through 4 Ω and 2 A into node a with 12 Ω to the bottom, v_a = 15 V = 0.75 V_s + 3 I_s, 9 V from the 12 V and 6 V from the 2 A; superposition one source at a time, a current source off an open and a voltage source off a short, 9 V by voltage division and 6 V by current division with Y_eq = 0.333 ℧, 9 + 6 = 15 V; signs, i₁′ = 0.75 A and i₁″ = −1.5 A giving −0.75 A, and why power does not superpose, 18.75 W against 6.75 + 3 = 9.75 W, the cross term 9 W), a worked example with two voltage sources (10 V through 2 Ω, 6 V through 4 Ω, 4 Ω to the bottom: 5 + 1.5 = 6.5 V, checked by KCL, and 8 V with the 6 V source doubled), the summary (What we determined) with a checked four-question exit ticket, the superposition lab (V_s 0–24 V, I_s 0–5 A, R₁ and R₂ 1–20 Ω, each source on or off) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (36), voice en-GB-LibbyNeural. Shell v05 and core v2, built as C12 Current Division v2.0.0."
  ],
