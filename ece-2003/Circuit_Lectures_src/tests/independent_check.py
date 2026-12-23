@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C11, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C13, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7), never by the JavaScript
@@ -1309,9 +1309,115 @@ def c12_currentdivision():
         onpage(txt)
 
 
+def c13_superposition():
+    """C13 Linearity and Superposition v1.0.0 (Week 4, C13_Superposition/): the predict question, slide 1's 4 Ω v-i line
+    (homogeneity, additivity, the graph's scale, the source line), slide 2's nodal solution and linearity constants, slide
+    3's one-source parts (an open, then a short, Y_eq), slide 4's signed currents, the powers and the cross term, the worked
+    example with two voltage sources and its KCL check, the exit ticket, the lab's opening values and the experiments, by
+    hand (a nodal equation solved here, parallel resistances, the divider), never by the lecture's JavaScript. Each value
+    written in the lecture's SHOWN constant is compared at the decimals the page prints; the exit answers with the page's
+    data-ans; and each hand value, printed the page's way, must appear in the page's markup."""
+    lec = 'C13_Superposition'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def node(v, i, ra, rb):
+        """Node a's voltage (V): v (V) through ra (Ω) to node a, i (A) into node a, rb (Ω) to the bottom; KCL at a solved,
+        (va - v)/ra + va/rb - i = 0."""
+        return (v / ra + i) / (1 / ra + 1 / rb)
+
+    def par(a, c):
+        """Two resistances in parallel (Ω)."""
+        return 1 / (1 / a + 1 / c)
+    # predict: 12 V alone gives 9 V, 2 A alone gives 6 V (the slide 2 circuit)
+    p = S['pre']
+    at('predict: 12 V alone (V)', node(12, 0, 4, 12), p['vs'], 9); at('predict: 2 A alone (V)', node(0, 2, 4, 12), p['is'], 9)
+    at('predict: both (V)', node(12, 2, 4, 12), p['va'], 9)
+    # slide 1: a 4 Ω resistor drawn at 100 px per A and 18 px per V from (110, 280)
+    s1 = S['s1']
+    for k, (i, v) in enumerate(s1['homog']):
+        at('slide 1 v = 4i at %g A (V)' % i, 4 * i, v, 9)
+        at('slide 1 dot x at %g A (px)' % i, 110 + 100 * i, s1['dots'][k][0], 9); at('slide 1 dot y at %g V (px)' % v, 280 - 18 * 4 * i, s1['dots'][k][1], 9)
+    at('slide 1 additivity 4 × (1 + 2) (V)', 4 * (1 + 2), s1['add'][2], 9); at('slide 1 additivity 4 + 8 (V)', 4 * 1 + 4 * 2, s1['add'][2], 9)
+    at('slide 1 line slope (Ω)', (280 - s1['end'][1]) / 18 / ((s1['end'][0] - 110) / 100), 4, 9); at('slide 1 12 V source line y (px)', 280 - 18 * 12, s1['srcY'], 9)
+    for txt in ('resistor, 4 Ω', '1 A gives 4 V,', 'so 2 A gives 8 V', '1 + 2 A gives 12 V', 'v = 12 V for any i,'):
+        onpage(txt)
+    # slide 2: 12 V through 4 Ω to node a, 2 A into node a, 12 Ω to the bottom
+    s2 = S['s2']
+    va = node(12, 2, 4, 12)
+    at('slide 2 v_a (V)', va, s2['va'], 9); at('slide 2 KCL i1 + 2 - i2 (A)', (12 - va) / 4 + 2 - va / 12, 0.0, 9)
+    at('slide 2 v_a/3 (V)', va / 3, s2['third'], 9); at('slide 2 12/4 + 2 (A)', 12 / 4 + 2, s2['third'], 9)
+    at('slide 2 k1 = R2/(R1 + R2)', 12 / (4 + 12), s2['k1'], 9); at('slide 2 k2 = R1 R2/(R1 + R2) (Ω)', par(4, 12), s2['k2'], 9)
+    at('slide 2 part from 12 V (V)', node(12, 0, 4, 12), s2['parts'][0], 9); at('slide 2 part from 2 A (V)', node(0, 2, 4, 12), s2['parts'][1], 9)
+    for txt in ('i₁ + 2 = i₂', '0.75 = 12/(4 + 12) and 3 Ω = 4 × 12/(4 + 12)', '12 V gives 0.75 × 12 = 9 V;  2 A gives 3 × 2 = 6 V;  9 + 6 = 15 V'):
+        onpage(txt)
+    # slide 3: one source at a time
+    s3 = S['s3']
+    yeq = 1 / 4 + 1 / 12
+    at('slide 3 v_a′, I_s open (V)', 12 * 12 / (4 + 12), s3['va1'], 9); at('slide 3 Y_eq (℧, 3 dp)', yeq, s3['Yeq'], 3)
+    at('slide 3 v_a″ = I_s/Y_eq, V_s shorted (V)', 2 / yeq, s3['va2'], 9); at('slide 3 v_a′ + v_a″ = v_a (V)', 12 * 12 / 16 + 2 / yeq, node(12, 2, 4, 12), 9)
+    at('slide 3 v_a (V)', 12 * 12 / 16 + 2 / yeq, s3['va'], 9)
+    at('slide 3 bar of v_a′ (px)', 16 * 9, s3['bars'][0], 9); at('slide 3 bar of v_a″ (px)', 16 * 6, s3['bars'][1], 9)
+    at('slide 3 dots: V_s alone (A)', 12 / 16, s3['dot']['vs'], 9); at('slide 3 dots: R1 with I_s alone (A)', 2 * 12 / 16, s3['dot']['r1'], 9)
+    at('slide 3 dots: R2 with I_s alone (A)', 2 * 4 / 16, s3['dot']['r2'], 9)
+    for txt in ('= 1/4 + 1/12 = 0.333 ℧', '= 2 / 0.333', '= 15 V, as slide 2 found'):
+        onpage(txt)
+    # slide 4: signs and power
+    s4 = S['s4']
+    i1a, i1b = (12 - node(12, 0, 4, 12)) / 4, (0 - node(0, 2, 4, 12)) / 4
+    at('slide 4 i1′ (A)', i1a, s4['i1a'], 9); at('slide 4 i1″ (A)', i1b, s4['i1b'], 9); at('slide 4 the 1.5 A through R1 (A)', 2 * 12 / 16, s4['split'], 9)
+    at('slide 4 i1 = i1′ + i1″ (A)', i1a + i1b, s4['i1'], 9); at('slide 4 i1 = (12 - v_a)/4 (A)', (12 - va) / 4, s4['i1'], 9)
+    at('slide 4 P = v_a²/R2 (W)', va ** 2 / 12, s4['P'], 9); at('slide 4 P1 (W)', 9 ** 2 / 12, s4['P1'], 9); at('slide 4 P2 (W)', 6 ** 2 / 12, s4['P2'], 9)
+    at('slide 4 P1 + P2 (W)', 9 ** 2 / 12 + 6 ** 2 / 12, s4['Psum'], 9); at('slide 4 cross term 2 × 9 × 6/12 (W)', 2 * 9 * 6 / 12, s4['cross'], 9)
+    at('slide 4 P - (P1 + P2) (W)', va ** 2 / 12 - 9 ** 2 / 12 - 6 ** 2 / 12, s4['cross'], 9)
+    for k, w in enumerate((va ** 2 / 12, 9 ** 2 / 12, 6 ** 2 / 12)):
+        at('slide 4 power bar %d (px, 6 px per W)' % (k + 1), 6 * w, s4['bars'][k], 9)
+    for txt in ('= 0.75 − 1.5 = −0.75 A', '= 15²/12 = 18.75 W', '= 6.75 + 3 = 9.75 W', '2 × 9 × 6/12 = 9 W', 'check: (12 − 15)/4 = −0.75 A'):
+        onpage(txt)
+    # worked: 10 V through 2 Ω, 6 V through 4 Ω, 4 Ω from node a to the bottom
+    w = S['worked']
+    wn = lambda v1, v2: (v1 / 2 + v2 / 4) / (1 / 2 + 1 / 4 + 1 / 4)
+    at('worked R2 ∥ R3 (Ω)', par(4, 4), w['par23'], 9); at('worked R1 ∥ R3 (Ω, 2 dp)', par(2, 4), w['par13'], 2)
+    at('worked v_a′ = 10 × 2/(2 + 2) (V)', 10 * par(4, 4) / (2 + par(4, 4)), w['va1'], 9); at('worked v_a″ (V)', 6 * par(2, 4) / (4 + par(2, 4)), w['va2'], 9)
+    at('worked v_a′ by the nodal equation (V)', wn(10, 0), w['va1'], 9); at('worked v_a″ by the nodal equation (V)', wn(0, 6), w['va2'], 9)
+    at('worked v_a (V)', wn(10, 6), w['va'], 9)
+    vw = wn(10, 6)
+    for k, (what, x) in enumerate((('(v_a - 10)/2', (vw - 10) / 2), ('v_a/4', vw / 4), ('(v_a - 6)/4', (vw - 6) / 4))):
+        at('worked KCL term %s (A)' % what, x, w['kcl'][k], 9)
+    at('worked KCL sum (A)', (vw - 10) / 2 + vw / 4 + (vw - 6) / 4, 0.0, 9)
+    at('worked 6 V doubled: its part (V)', wn(0, 12), w['doubled'], 9); at('worked 6 V doubled: v_a (V)', wn(10, 12), w['vaDoubled'], 9)
+    for txt in ('= 10 × 2/(2 + 2) = 5 V', '= 6 × 1.33/(4 + 1.33) = 1.5 V', '= −1.75 + 1.625 + 0.125 = 0 A', '= 5 + 3 = 8 V'):
+        onpage(txt)
+    # exit ticket
+    hand = (0.75 * 8 + 3 * 1, 4 + (-1), (3 + 1) ** 2 * 2, node(24, 2, 4, 12))
+    for k, (anchor, h) in enumerate(zip(('With V<sub>s</sub> = 8 V and I<sub>s</sub> = 1 A', 'Two sources give parts of 4 V and −1 V', 'A 2 Ω resistor gets 3 A', 'V<sub>s</sub> is doubled to 24 V'), hand)):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+    # lab and experiments
+    lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
+    at('lab opens: part from V_s (V)', node(lab['V'], 0, lab['R1'], lab['R2']), 9, 9); at('lab opens: part from I_s (V)', node(0, lab['I'], lab['R1'], lab['R2']), 6, 9)
+    at('lab opens: v_a (V)', node(lab['V'], lab['I'], lab['R1'], lab['R2']), 15, 9); at('lab opens: P in R2 (W)', 15 ** 2 / lab['R2'], 18.75, 9)
+    e = S['exp']
+    at('exp 1 V_s alone (V)', node(12, 0, 4, 12), e['e1']['va1'], 9); at('exp 1 I_s alone (V)', node(0, 2, 4, 12), e['e1']['va2'], 9); at('exp 1 both (V)', node(12, 2, 4, 12), e['e1']['va'], 9)
+    at('exp 2 V_s 24 V: its part (V)', node(24, 0, 4, 12), e['e2']['va1'], 9); at('exp 2 v_a (V)', node(24, 2, 4, 12), e['e2']['va'], 9)
+    at('exp 3 P (W)', node(12, 2, 4, 12) ** 2 / 12, e['e3']['P'], 9); at('exp 3 P1 (W)', node(12, 0, 4, 12) ** 2 / 12, e['e3']['P1'], 9)
+    at('exp 3 P2 (W)', node(0, 2, 4, 12) ** 2 / 12, e['e3']['P2'], 9); at('exp 3 P1 + P2 (W)', node(12, 0, 4, 12) ** 2 / 12 + node(0, 2, 4, 12) ** 2 / 12, e['e3']['sum'], 9)
+    at('exp 4 v_a′ (V)', node(12, 0, 6, 3), e['e4']['va1'], 9); at('exp 4 6 ∥ 3 (Ω)', par(6, 3), e['e4']['par'], 9)
+    at('exp 4 v_a″ (V)', node(0, 3, 6, 3), e['e4']['va2'], 9); at('exp 4 v_a (V)', node(12, 3, 6, 3), e['e4']['va'], 9)
+    for txt in ('= 12 × 3/9 = 4 V', '6 ∥ 3 = 2 Ω) = 6 V', 'v<sub>a</sub> goes from 15 V to 24 V', '18.75 W with both on, 6.75 W and 3 W separately'):
+        onpage(txt)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

@@ -1,4 +1,4 @@
-/* Developer test of C3b v3.5.9 (shell 0.5.0, circuit core 0.2.0, one scrolling page). Not acceptance.
+/* Developer test of C3b v3.5.10 (shell 0.5.0, circuit core 0.2.0, one scrolling page). Not acceptance.
    Usage: node tests/c3b_page_test.js <absolute path to the built C3b html>
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage with no clipped box, no overlapping SVG labels, and text contrast
@@ -257,8 +257,8 @@ async function behaviour(browser) {
   ok((await page.$eval('[data-p="s4"] .txt', function (t) { return Array.prototype.map.call(t.querySelectorAll('sub'), function (e) { return e.textContent; }).join(); })) === 'R3,A,B', 'slide 4 stage 3 subscripts R3, A, B');
   /* v3.4.0 wording: title, no lecture codes, conservation of energy */
   const seen = await page.evaluate(function () { return document.body.innerText; });
-  ok((await page.title()) === "Kirchhoff's Voltage Law (KVL) v3.5.9" && (await page.textContent('h1')) === "Kirchhoff's Voltage Law (KVL)" && (await page.textContent('#badge')) === 'v3.5.9', 'title, heading and badge');
-  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C3a_Kirchhoffs_Current_Law_v3.5.9.html","C4_Passive_Sign_Convention_and_Power_Balance_v2.0.8.html"]', 'v3.5.9: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
+  ok((await page.title()) === "Kirchhoff's Voltage Law (KVL) v3.5.10" && (await page.textContent('h1')) === "Kirchhoff's Voltage Law (KVL)" && (await page.textContent('#badge')) === 'v3.5.10', 'title, heading and badge');
+  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C3a_Kirchhoffs_Current_Law_v3.5.10.html","C4_Passive_Sign_Convention_and_Power_Balance_v2.0.9.html"]', 'v3.5.10: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
   ok(!/C3[ab]/.test(seen), 'no C3a/C3b on screen: ' + (seen.match(/.{0,30}C3[ab].{0,30}/) || [''])[0]);
   const notesAll = await page.evaluate(function () { const m = document.querySelector('script').textContent.match(/const NOTES = (\[.*?\]);\n/); return m ? m[1] : ''; });
   ok(notesAll.length > 1000, 'narration text found');

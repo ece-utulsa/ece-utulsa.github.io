@@ -11,7 +11,9 @@ as its letters, and the symbols listed in SPOKEN are read as words. notes.json m
 the words to speak for that clip in place of its screen text (C3a v3.4.0 slide 2: "R one", "i sub s", "equals").
 meta.json may name a "voice" (an edge-tts voice; default en-GB-SoniaNeural; voices alternate by lecture, Week 2 briefings
 22 Dec 2026) and "respell": [[regex, words], ...], whole-word respellings applied, case-insensitive, to every clip's spoken
-text only (Week 2: cosine → "cosign", theta → "thayta", phasor → "fayzer"). Prints each clip's length and words per minute
+text only (Week 2: cosine → "cosign", theta → "thayta", phasor → "fayzer"). SHARED_RESPELL then applies to every
+lecture's spoken text (Doug, 23 Dec 2026: "voltage" → "voltidge"; i₁, i₂ → "eye one", "eye two", with ′ and ″ read as
+"prime" and "double prime"). Prints each clip's length and words per minute
 (standard N-6: 100-280 wpm).
 """
 import asyncio
@@ -28,6 +30,11 @@ VOICE, RATE = 'en-GB-SoniaNeural', '-4%'          # default voice; meta.json "vo
 CUE_MARKS = '①②③④⑤⑥'
 WPM_MIN, WPM_MAX = 100, 280
 SPOKEN = [('dw/dq', 'd w by d q'), ('dq/dt', 'd q by d t'), ('q/C', 'q over C'), ('Ω', ' ohms'), ('Σ', 'the sum of '), ('→', ' to '), ('×', ' times '), ('λ', 'lambda'), ('−', 'minus '), ('≈', 'about ')]
+SUBSCRIPT_DIGITS = '₀₁₂₃₄₅₆₇₈₉'
+DIGIT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+PRIME_WORDS = {'′': ' prime', '″': ' double prime', '': ''}
+SHARED_RESPELL = [(r'\bvoltages\b', 'voltidges'), (r'\bvoltage\b', 'voltidge')]   # whole words, any case; spoken text only
+I_SUB = re.compile(r'(?<![A-Za-z])i([' + SUBSCRIPT_DIGITS + r'])([′″]?)')               # i₁, i₂′, i₃″ (current symbols)
 
 
 def spoken(text):
@@ -53,6 +60,13 @@ def respelled(text, rules):
     return text
 
 
+def shared_respelled(text):
+    """Spoken text with the respellings every lecture shares: voltage(s) and the subscripted current symbols."""
+    for pat, words in SHARED_RESPELL:
+        text = re.sub(pat, words, text, flags=re.I)
+    return I_SUB.sub(lambda m: 'eye ' + DIGIT_WORDS[SUBSCRIPT_DIGITS.index(m.group(1))] + PRIME_WORDS[m.group(2)], text)
+
+
 def clip_list(lec):
     """Every clip name of the lecture with its spoken text."""
     data = json.load(open(os.path.join(HERE, lec, 'notes.json'), encoding='utf-8'))
@@ -62,7 +76,7 @@ def clip_list(lec):
     for name, t in data.get('spoken', {}).items():   # per-clip spoken text where the screen text reads badly aloud
         assert name in out, 'spoken text for an unknown clip: ' + name
         out[name] = spoken(t)
-    return {n: respelled(t, rules) for n, t in out.items()}
+    return {n: shared_respelled(respelled(t, rules)) for n, t in out.items()}
 
 
 def duration(path):

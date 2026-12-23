@@ -1,4 +1,4 @@
-/* Developer test of C12 Current Division v2.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C12 Current Division v2.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c12_page_test.js <absolute path to the built C12 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -32,9 +32,9 @@ const fs = require('fs');
 const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v2.0.0';
+const VERSION = 'v2.0.1';
 const TITLE = 'Current Division';
-const PREV_HREF = 'C11_Voltage_Division_v2.0.1.html';   /* same week folder; published with this lecture */
+const PREV_HREF = 'C11_Voltage_Division_v2.0.2.html';   /* same week folder; published with this lecture */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C12_CurrentDivision', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -328,9 +328,9 @@ async function deepChecks(page, ctx, tag, theme) {
   ok(sum.heads.join('|') === 'Same voltage:|Currents sum:|Current division:|Shares:|Phasors:|Phase:|Design:|Two elements, the special case:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.join(' ; ') === '1:Yeq=∑Yk|slide 1 ; 1:ik=YkYeqis|slide 1 ; 1:ijik=YjYk|slide 1 ; 1:Ik=YkYeqIs|slides 2, 4 ; 1:Gsh=Gmi−imim|slide 3 ; 1:i1=R2R1+R2is|slide 5 ; 1:i2=R1R1+R2is|slide 5 ; 1:I1=Z2Z1+Z2Is|slide 5', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
   const prevFile = path.resolve(path.dirname(FILE), PREV_HREF);
-  ok(sum.links.length === 1 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the voltage division lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C11 v2.0.1 in this week folder ' + JSON.stringify(sum.links));
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the voltage division lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C11 v2.0.1 in this week folder ' + JSON.stringify(sum.links));
   if (!fs.existsSync(prevFile)) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C11 v2.0.1 is published with this lecture)');
-  ok(/Next: Week 4\./.test(sum.text) && sum.links.every(function (l) { return !/Next|Week 4/i.test(l[1]); }), 'next topic named without a link');
+  ok(/Next in Week 4: linearity and superposition\./.test(sum.text) && sum.links.some(function (l) { return l[0] === '../Week_04/C13_Linearity_and_Superposition_v1.0.0.html' && l[1] === 'linearity and superposition'; }), 'Next link to C13 Linearity and Superposition');
   ok(sum.nav.length === 9 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/[\s\u200b]+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
@@ -448,7 +448,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C12_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Current Division v2\.0\.0 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Equal branches\ni₁ = i₂ = i₃ = 4 A/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Current Division v2\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Equal branches\ni₁ = i₂ = i₃ = 4 A/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C12_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C12-worksheet', v); }, stored);
@@ -696,8 +696,8 @@ async function labCheck(page, I, R, tag, theme, audits) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v2\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C12 · Current Division/.test(html), 'header comment version and owner line');
-  ok(/C12_Current_Division_v2\.0\.0\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v2\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C12 · Current Division/.test(html), 'header comment version and owner line');
+  ok(/C12_Current_Division_v2\.0\.1\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
