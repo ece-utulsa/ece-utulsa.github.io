@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C10_Wye_Delta_Transformations",
  "week": 3,
- "version": "v2.0.2",
+ "version": "v2.0.3",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -109,6 +109,7 @@
   ]
  ],
  "changelog": [
+  "v2.0.3 — links only (23 Dec 2026, with C12 Current Division v2.0.1 linking on to the new lecture C13 Linearity and Superposition v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.11, C2 v2.0.10, C3a v3.5.10, C3b v3.5.10, C4 v2.0.9, C5 v2.0.8, C6 v2.0.8, C7 v2.0.7, C8 v2.0.5, C9 v2.0.4, C10 v2.0.3, C11 v2.0.2, C12 v2.0.1). No teaching content changed.",
   "v2.0.2 — links only (22 Dec 2026, with C11 Voltage Division v2.0.1 linking on to the new lecture C12 Current Division v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.10, C2 v2.0.9, C3a v3.5.9, C3b v3.5.9, C4 v2.0.8, C5 v2.0.7, C6 v2.0.7, C7 v2.0.6, C8 v2.0.4, C9 v2.0.3, C10 v2.0.2, C11 v2.0.1). No teaching content changed.",
   "v2.0.1 — links only (22 Dec 2026, with the new lecture C11 Voltage Division v2.0.0): the summary's \"Next in Week 3: voltage division.\" now links to C11 v2.0.0, and its Previous link points at C9 v2.0.2. No teaching content changed.",
   "v2.0.0 — first build, to match the page \"Wye–Delta Transformations: slide mockups\" (99,514 bytes, SHA-256 bfd1f431…e58def, version 1797952556-13a0; approved by Doug for demo release, \"exactly as it is\", 22 Dec 2026): an opening (Kirchhoff 1845, Kennelly 1899, Rosen 1924), four staged slides (wye and tee, delta and pi: three-terminal networks drawn two ways; delta to wye by matching the resistance between each pair of terminals with the third open, R_a = R_ab R_ca/(R_ab + R_bc + R_ca), balanced R_Y = R_Δ/3; wye to delta from the sum of the pairwise products, R_ab = (R_a R_b + R_b R_c + R_c R_a)/R_c, balanced R_Δ = 3R_Y; the same formulas for impedances, a delta of j10, 10 and −j10 Ω whose sum is 10 Ω and whose wye is 10, j10 and −j10 Ω, and 6 + j9 Ω sides giving 2 + j3 Ω arms), a worked conversion (12, 24 and 36 Ω to 6, 4 and 12 Ω, the a–b check 10 Ω both ways, and back through the products' sum 144), the summary (What we determined) with a checked four-question exit ticket, the delta-to-wye converter lab (three sides 1–100 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (35), voice en-GB-RyanNeural. Shell v05 and core v2, built as C9 Circuit Elements in Parallel v2.0.0."
