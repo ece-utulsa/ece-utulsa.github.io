@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C15, C18, C23, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C16, C18, C23, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
-Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7), never by the JavaScript
+Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7; a complex nodal
+solver written here for C16), never by the JavaScript
 circuit core or AC module, and
 compares each result with the value written in the lecture source (answer: / value: / constants).
 Exit status 0 when every number agrees within REL_TOL.
@@ -1624,6 +1625,237 @@ def c15_theveninnorton():
         onpage(txt)
 
 
+def c16_theveninnortonharder():
+    """C16 Thévenin and Norton: Harder Cases v1.0.0 (Week 5, C16_TheveninNortonHarder/): every circuit is entered element by
+    element into a small complex modified-nodal-analysis solver written here (resistors and impedances, independent
+    sources, the four dependent sources, a 0 V ammeter for each controlling current) and solved by Gaussian elimination,
+    never by the lecture's JavaScript or the page's formulas: V_oc with a-b open, I_sc through a 0 V short, Z_Th by a 1 A
+    test current with the independent sources off (and by V_oc/I_sc); phasors compared in magnitude and angle as well as in
+    rectangular form. Then the predict question, the exit ticket against the page's data-ans, the lab's R_Th formula
+    against a test-source solve over its whole gain range, and the experiments. Each value written in the lecture's SHOWN
+    constant is compared at the decimals the page prints; each hand value, printed the page's way, must appear in the
+    page's markup."""
+    lec = 'C16_TheveninNortonHarder'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def mna(elems, probe):
+        """Solve a circuit by modified nodal analysis. Nodes are names, '0' is the bottom wire. Elements:
+        ('Z', n1, n2, z) impedance; ('V', p, m, v, name) source with V(p) - V(m) = v (its current, from p through the source to
+        m, is an unknown 'name'; a 0 V source is an ammeter); ('I', p, m, i) current i from p through the source to m;
+        ('E', p, m, cp, cm, mu) VCVS V(p) - V(m) = mu (V(cp) - V(cm)); ('H', p, m, ctrl, r) CCVS V(p) - V(m) = r I(ctrl);
+        ('G', p, m, cp, cm, g) VCCS g (V(cp) - V(cm)) from p through the source to m; ('F', p, m, ctrl, beta) CCCS beta I(ctrl)
+        from p through the source to m. Returns the value of each probe: a node voltage or a source current."""
+        nodes = sorted({n for e in elems for n in e[1:3] if isinstance(n, str)} - {'0'})
+        vs = [e[4] if e[0] == 'V' else 'E%d' % k for k, e in enumerate(elems) if e[0] in 'VEH']
+        idx = {n: k for k, n in enumerate(nodes)}
+        jdx = {n: len(nodes) + k for k, n in enumerate(vs)}
+        size = len(nodes) + len(vs)
+        A = [[0j] * size for _ in range(size)]
+        rhs = [0j] * size
+
+        def add(r, c, v):
+            """Add v at (row node/branch r, column c), skipping the bottom wire."""
+            if r != '0' and c != '0':
+                A[r][c] += v
+
+        def node(n):
+            """Row/column of node n ('0' for the bottom wire)."""
+            return '0' if n == '0' else idx[n]
+        k_e = 0
+        for k, e in enumerate(elems):
+            kind = e[0]
+            if kind == 'Z':
+                y = 1 / e[3]; p, m = node(e[1]), node(e[2])
+                add(p, p, y); add(m, m, y); add(p, m, -y); add(m, p, -y)
+            elif kind == 'I':
+                p, m = node(e[1]), node(e[2])
+                if p != '0':
+                    rhs[p] -= e[3]
+                if m != '0':
+                    rhs[m] += e[3]
+            elif kind == 'G':
+                p, m, cp, cm = node(e[1]), node(e[2]), node(e[3]), node(e[4])
+                add(p, cp, e[5]); add(p, cm, -e[5]); add(m, cp, -e[5]); add(m, cm, e[5])
+            elif kind in 'VEH':
+                j = jdx[e[4] if kind == 'V' else 'E%d' % k]
+                p, m = node(e[1]), node(e[2])
+                add(p, j, 1); add(m, j, -1); add(j, p, 1); add(j, m, -1)
+                if kind == 'V':
+                    rhs[j] = e[3]
+                elif kind == 'E':
+                    add(j, node(e[3]), -e[5]); add(j, node(e[4]), e[5])
+                else:
+                    A[j][jdx[e[3]]] -= e[4]
+        for e in elems:
+            if e[0] == 'F':
+                p, m, jc = node(e[1]), node(e[2]), jdx[e[3]]
+                if p != '0':
+                    A[p][jc] += e[4]
+                if m != '0':
+                    A[m][jc] -= e[4]
+        # Gaussian elimination with partial pivoting
+        for c in range(size):
+            piv = max(range(c, size), key=lambda r: abs(A[r][c]))
+            A[c], A[piv] = A[piv], A[c]; rhs[c], rhs[piv] = rhs[piv], rhs[c]
+            for r in range(c + 1, size):
+                f = A[r][c] / A[c][c]
+                if f:
+                    for cc in range(c, size):
+                        A[r][cc] -= f * A[c][cc]
+                    rhs[r] -= f * rhs[c]
+        x = [0j] * size
+        for r in range(size - 1, -1, -1):
+            x[r] = (rhs[r] - sum(A[r][cc] * x[cc] for cc in range(r + 1, size))) / A[r][r]
+        return [x[idx[p]] if p in idx else x[jdx[p]] for p in probe]
+
+    def thevenin(elems, off):
+        """V_oc (a open), I_sc (a 0 V short from a to the bottom wire; current from a to b) and Z_Th (the independent voltage
+        sources named in `off` set to zero, 1 A driven into a: Z_Th = V(a))."""
+        voc = mna(elems, ['a'])[0]
+        isc = mna(elems + [('V', 'a', '0', 0, 'short')], ['short'])[0]
+        dead = [e[:3] + (0,) + e[4:] if e[0] == 'V' and e[4] in off else e for e in elems]
+        z = mna(dead + [('I', '0', 'a', 1.0)], ['a'])[0]
+        return voc, isc, z
+
+    def deg(z):
+        """Angle of z in degrees."""
+        return math.degrees(cmath.phase(z))
+    # predict: 10∠0° V open and 2∠−30° A shorted
+    p = S['pre']
+    zp = 10 / cmath.rect(2, math.radians(-30))
+    at('predict |Z| = 10/2 (Ω)', abs(zp), p['Zmag'], 9); at('predict ∠Z (°)', deg(zp), p['Zang'], 9)
+    at('predict R (Ω, 2 dp)', zp.real, p['R'], 2); at('predict X (Ω)', zp.imag, p['X'], 9)
+    onpage('5∠30° Ω = 4.33 + j2.5 Ω')
+    # slide 2: 18 V, 3 Ω to x, 6 Ω x down (ammeter ix), CCVS 6 i_x (+ toward a), 4 Ω to a
+    c2 = S['s2']
+    s2 = [('V', 's', '0', 18.0, 'vs'), ('Z', 's', 'x', 3.0), ('V', 'x', 'm', 0.0, 'ix'), ('Z', 'm', '0', 6.0),
+          ('H', 'n', 'x', 'ix', 6.0), ('Z', 'n', 'a', 4.0)]
+    voc, isc, z = thevenin(s2, {'vs'})
+    vx_o, ix_o = mna(s2, ['x', 'ix']); vx_s, ix_s = mna(s2 + [('V', 'a', '0', 0, 'short')], ['x', 'ix'])
+    at('slide 2 open: v_x (V)', vx_o.real, c2['vx'], 9); at('slide 2 open: i_x (A)', ix_o.real, c2['ix'], 9); at('slide 2 V_oc (V)', voc.real, c2['Voc'], 9)
+    at('slide 2 shorted: v_x (V)', vx_s.real, c2['vxs'], 9); at('slide 2 shorted: i_x (A)', ix_s.real, c2['ixs'], 9); at('slide 2 I_sc (A)', isc.real, c2['Isc'], 9)
+    at('slide 2 R_Th by a test current (Ω)', z.real, c2['RTh'], 9); at('slide 2 R_Th = V_oc/I_sc (Ω)', (voc / isc).real, c2['RTh'], 9)
+    zw = mna([('Z', 's', '0', 1e-12), ('Z', 's', 'x', 3.0), ('Z', 'x', '0', 6.0), ('Z', 'x', 'a', 4.0), ('I', '0', 'a', 1.0)], ['a'])[0]
+    at('slide 2 wrong R_Th, dependent source off (Ω)', zw.real, c2['wrong'], 6)
+    for txt in ('= 24/3 = 8 Ω', 'not 3 ∥ 6 + 4 = 6 Ω'):
+        onpage(txt)
+    # slide 3: 30 V, 5 Ω to x, 20 Ω x down, 2 Ω x to y, VCCS 0.25 v_x from y down, 3 Ω y to a
+    c3 = S['s3']
+
+    def s3(g, v=30.0):
+        """Slide 3's circuit (the lab) with gain g (℧) and source v (V)."""
+        return [('V', 's', '0', v, 'vs'), ('Z', 's', 'x', 5.0), ('Z', 'x', '0', 20.0), ('Z', 'x', 'y', 2.0), ('G', 'y', '0', 'x', '0', g), ('Z', 'y', 'a', 3.0)]
+    voc, isc, z = thevenin(s3(0.25), {'vs'})
+    vx_o, vy_o = mna(s3(0.25), ['x', 'y']); vx_s, vy_s = mna(s3(0.25) + [('V', 'a', '0', 0, 'short')], ['x', 'y'])
+    at('slide 3 open: v_x (V)', vx_o.real, c3['vx'], 9); at('slide 3 open: v_y = V_oc (V)', vy_o.real, c3['vy'], 9); at('slide 3 V_oc (V)', voc.real, c3['vy'], 9)
+    at('slide 3 shorted: v_x (V)', vx_s.real, c3['vxs'], 9); at('slide 3 shorted: v_y (V)', vy_s.real, c3['vys'], 9); at('slide 3 I_sc (A)', isc.real, c3['Isc'], 9)
+    at('slide 3 R_Th by a test current (Ω)', z.real, c3['RTh'], 9); at('slide 3 R_Th = V_oc/I_sc (Ω)', (voc / isc).real, c3['RTh'], 9)
+    zw = thevenin(s3(0.0), {'vs'})[2]
+    at('slide 3 wrong R_Th, dependent source off (Ω)', zw.real, c3['wrong'], 9)
+    at('slide 3 dependent current, open (A)', 0.25 * vx_o.real, c3['Gopen'], 9); at('slide 3 dependent current, shorted (A)', 0.25 * vx_s.real, c3['Gshort'], 9)
+    for txt in ('= 6/1 = 6 Ω', 'not 5 ∥ 20 + 2 + 3 = 9 Ω'):
+        onpage(txt)
+    # slide 4: 2 Ω a to x, 8 Ω x down (ammeter ix), CCCS 3 i_x up into x, 4 Ω a down; a 1 V test source at a-b
+    c4 = S['s4']
+    s4 = [('Z', 'a', 'x', 2.0), ('V', 'x', 'm', 0.0, 'ix'), ('Z', 'm', '0', 8.0), ('F', '0', 'x', 'ix', 3.0), ('Z', 'a', '0', 4.0)]
+    voc4 = mna(s4 + [('Z', 'a', '0', 1e15)], ['a'])[0]
+    vx4, it_b, ix4 = mna(s4 + [('V', 'a', '0', 1.0, 'vt')], ['x', 'vt', 'ix'])
+    it4 = -it_b                                  # MNA's source current runs from + through the source; i_test leaves + into a
+    i1 = (1.0 - vx4) / 2; i3 = 1.0 / 4
+    z4 = mna(s4 + [('I', '0', 'a', 1.0)], ['a'])[0]
+    ROWS.append((lec, 'slide 4 V_oc with no independent source (V)', abs(voc4), 0.0, abs(voc4) <= ABS_ZERO))
+    at('slide 4 i_3 (A)', i3, c4['i3'], 9); at('slide 4 v_x (V)', vx4.real, c4['vx'], 9); at('slide 4 i_1, a to x (A)', i1.real, c4['i1'], 9)
+    at('slide 4 i_test (A)', it4.real, c4['it'], 9); at('slide 4 R_Th = 1/i_test (Ω)', (1 / it4).real, c4['RTh'], 9); at('slide 4 R_Th by a 1 A test current (Ω)', z4.real, c4['RTh'], 9)
+    zw = mna([('Z', 'a', 'x', 2.0), ('Z', 'x', '0', 8.0), ('Z', 'a', '0', 4.0), ('I', '0', 'a', 1.0)], ['a'])[0]
+    at('slide 4 wrong R_Th, dependent source ignored (Ω, 2 dp)', zw.real, c4['wrong'], 2)
+    p_dep = 3 * ix4.real * vx4.real              # 3 i_x pushes up into x: it delivers 3 i_x v_x
+    p_res = abs(i1) ** 2 * 2 + abs(vx4) ** 2 / 8 + 1.0 / 4
+    at('slide 4 dependent source delivers (W)', p_dep, c4['Pdep'], 9); at('slide 4 resistors absorb (W)', p_res, c4['Pres'], 9)
+    at('slide 4 circuit delivers to the test source (W)', -it4.real * 1.0, c4['Pout'], 9); at('slide 4 power balance: delivered − absorbed − out (W)', p_dep - p_res + it4.real, 0.0, 9)
+    for txt in ('= 1/(−0.25) = −4 Ω', '(2 + 8) = 2.86 Ω', '= −0.25 A', '= 1.25 W', '0.75 A × 2 V = 1.5 W'):
+        onpage(txt)
+    # slide 5: 20∠0° V, 4 Ω to x, 250 µF x down, 3 mH x to a, ω = 1000 rad/s
+    c5 = S['s5']
+    w = 1000.0
+    zc, zl = 1 / (1j * w * 250e-6), 1j * w * 3e-3
+    at('slide 5 Z_C imaginary part (Ω)', zc.imag, c5['ZC'], 9); at('slide 5 Z_L imaginary part (Ω)', zl.imag, c5['ZL'], 9)
+    s5 = [('V', 's', '0', 20.0, 'vs'), ('Z', 's', 'x', 4.0), ('Z', 'x', '0', zc), ('Z', 'x', 'a', zl)]
+    voc, isc, z = thevenin(s5, {'vs'})
+    for nm, got, key in (('V_oc', voc, 'Voc'), ('I_sc', isc, 'Isc'), ('Z_Th', z, 'Z')):
+        at('slide 5 %s real part' % nm, got.real, c5[key][0], 9); at('slide 5 %s imaginary part' % nm, got.imag, c5[key][1], 9)
+    at('slide 5 |V_oc| (V, 2 dp)', abs(voc), c5['VocM'], 2); at('slide 5 ∠V_oc (°)', deg(voc), c5['VocA'], 9)
+    at('slide 5 |I_sc| (A, 3 dp)', abs(isc), c5['IscM'], 3); at('slide 5 ∠I_sc (°, 2 dp)', deg(isc), c5['IscA'], 2)
+    at('slide 5 |Z_Th| (Ω, 3 dp)', abs(z), c5['ZM'], 3); at('slide 5 ∠Z_Th (°, 2 dp)', deg(z), c5['ZA'], 2)
+    at('slide 5 Z_Th = V_oc/I_sc, real (Ω)', (voc / isc).real, c5['Z'][0], 9); at('slide 5 Z_Th = V_oc/I_sc, imaginary (Ω)', (voc / isc).imag, c5['Z'][1], 9)
+    at('slide 5 Y_N = 1/Z_Th, real (℧)', (1 / z).real, c5['Y'][0], 9); at('slide 5 Y_N = 1/Z_Th, imaginary (℧)', (1 / z).imag, c5['Y'][1], 9)
+    at('slide 5 equivalent inductance X/ω (H)', z.imag / w, c5['Lth'], 12)
+    at('slide 5 |I_N| |Z_Th| = |V_Th| (V)', abs(isc) * abs(z), abs(voc), 9); at('slide 5 ∠I_N + ∠Z_Th = ∠V_Th (°)', deg(isc) + deg(z), deg(voc), 9)
+    at('slide 5 I_N lags V_Th by ∠Z_Th (°)', deg(voc) - deg(isc), deg(z), 9)
+    for txt in ('= 10 − j10 V', '14.14∠−45° V', '6.325∠−71.57° A', '= 2 − j6 A', '= 2.236∠26.57° Ω', '0.4 − j0.2 ℧', 'j3 Ω'):
+        onpage(txt)
+    # slide 6: same source, 4 Ω and capacitor; VCVS 0.5 V_x (+ toward the coil), 4 mH (j4 Ω) to a
+    c6 = S['s6']
+    s6 = [('V', 's', '0', 20.0, 'vs'), ('Z', 's', 'x', 4.0), ('Z', 'x', '0', zc), ('E', 'n', 'x', 'x', '0', 0.5), ('Z', 'n', 'a', 1j * w * 4e-3)]
+    voc, isc, z = thevenin(s6, {'vs'})
+    vxs = mna(s6 + [('V', 'a', '0', 0, 'short')], ['x'])[0]
+    for nm, got, key in (('V_oc', voc, 'Voc'), ('I_sc', isc, 'Isc'), ('Z_Th', z, 'Z'), ('V_x shorted', vxs, 'Vxs')):
+        at('slide 6 %s real part' % nm, got.real, c6[key][0], 9); at('slide 6 %s imaginary part' % nm, got.imag, c6[key][1], 9)
+    at('slide 6 |V_oc| (V, 2 dp)', abs(voc), c6['VocM'], 2); at('slide 6 ∠V_oc (°)', deg(voc), c6['VocA'], 9)
+    at('slide 6 |I_sc| (A, 3 dp)', abs(isc), c6['IscM'], 3); at('slide 6 ∠I_sc (°, 2 dp)', deg(isc), c6['IscA'], 2)
+    at('slide 6 |Z_Th| (Ω, 3 dp)', abs(z), c6['ZM'], 3); at('slide 6 ∠Z_Th (°, 2 dp)', deg(z), c6['ZA'], 2)
+    at('slide 6 Z_Th = V_oc/I_sc, real (Ω)', (voc / isc).real, c6['Z'][0], 9); at('slide 6 Z_Th = V_oc/I_sc, imaginary (Ω)', (voc / isc).imag, c6['Z'][1], 9)
+    at('slide 6 Y_N real (℧)', (1 / z).real, c6['Y'][0], 9); at('slide 6 Y_N imaginary (℧)', (1 / z).imag, c6['Y'][1], 9)
+    zw = thevenin([e if e[0] != 'E' else ('Z', 'n', 'x', 1e-12) for e in s6], {'vs'})[2]
+    at('slide 6 wrong Z_Th, dependent source off, real (Ω)', zw.real, c6['wrong'][0], 6); at('slide 6 wrong Z_Th, imaginary (Ω)', zw.imag, c6['wrong'][1], 6)
+    at('slide 6 |I_N| |Z_Th| = |V_Th| (V)', abs(isc) * abs(z), abs(voc), 9); at('slide 6 ∠I_N + ∠Z_Th = ∠V_Th (°)', deg(isc) + deg(z), deg(voc), 9)
+    for txt in ('21.21∠−45° V', '16 + j8 V', '= 3 − j6 = 6.708∠−63.43° A', '= 3 + j1 Ω = 3.162∠18.43° Ω', '0.3 − j0.1 ℧', 'not 2 + j2 Ω'):
+        onpage(txt)
+    # exit ticket
+    zq = 3 + 4j
+    hand = (2 / -0.4, thevenin(s3(0.0), {'vs'})[2].real, abs(10 / zq), deg(10 / zq))
+    for k, (anchor, h) in enumerate(zip(('from a 2 V test source', 'turns the dependent source off', '10∠0° V and', 'what is the angle of'), hand)):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 2); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 2)
+    # the lab: R_Th by the page's written formula against a test-current solve, every gain on the slider; the load both ways
+    lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
+    rp = 1 / (1 / 5 + 1 / 20)
+    worst = 0.0
+    for k in range(21):
+        g = k / 20
+        z_solve = thevenin(s3(g), {'vs'})[2].real
+        z_page = 3 + ((rp + 2) / rp) / (1 / rp + g)
+        worst = max(worst, abs(z_solve - z_page))
+    ROWS.append((lec, 'lab R_Th = 3 + ((Rp + 2)/Rp)/(1/Rp + g) vs a test-current solve, g = 0 to 1 ℧ (largest gap, Ω)', worst, 0.0, worst <= 1e-9))
+    re_formula = re.search(r'RTh = R\.R4 \+ \(\(Rp \+ R\.R3\) / Rp\) / \(1 / Rp \+ o\.g\)', t)
+    ROWS.append((lec, 'lab formula as written in lecture.js', 1.0, 1.0 if re_formula else 0.0, bool(re_formula)))
+
+    def load(v, g, rl):
+        """Load current (A) in the original circuit (MNA) and in its Thévenin equivalent (V_oc, R_Th from MNA)."""
+        voc, _, z = thevenin(s3(g, v), {'vs'})
+        il = mna(s3(g, v) + [('Z', 'a', '0', rl)], ['a'])[0] / rl
+        return il.real, (voc / (z + rl)).real, voc.real, z.real
+    o = load(lab['V'], lab['g'], lab['RL'])
+    at('lab opens: load i, original (A)', o[0], 0.5, 9); at('lab opens: load i, equivalent (A)', o[1], 0.5, 9)
+    e = S['exp']
+    at('exp 1 i (A)', o[0], e['e1']['i'], 9); at('exp 1 v (V)', o[0] * 6, e['e1']['v'], 9); at('exp 1 P (W)', o[0] ** 2 * 6, e['e1']['P'], 9)
+    e2 = load(0.0, 0.25, 6.0)
+    at('exp 2 V_oc at V_s = 0 (V)', e2[2], 0.0, 9); at('exp 2 R_Th by a test current (Ω)', e2[3], e['e2']['RTh'], 9)
+    e3 = load(30.0, 0.0, 6.0)
+    at('exp 3 V_oc at g = 0 (V)', e3[2], e['e3']['Voc'], 9); at('exp 3 R_Th (Ω)', e3[3], e['e3']['RTh'], 9)
+    e4 = load(60.0, 0.25, 4.0)
+    at('exp 4 V_oc at 60 V (V)', e4[2], e['e4']['Voc'], 9); at('exp 4 R_Th (Ω)', e4[3], e['e4']['RTh'], 9); at('exp 4 i_L, original (A)', e4[0], e['e4']['i'], 9)
+    for txt in ('Both give 0.5 A, 3 V and 1.5 W', '= 9 Ω = 5 ∥ 20 + 2 + 3', '= 12/(6 + 4) = 1.2 A'):
+        onpage(txt)
+
+
 def c18_meshcurrent():
     """C18 Mesh-Current Analysis v1.0.1 (Week 7, C18_MeshCurrent/): slides 2 and 4 to 7, the exit ticket, the lab's opening
     values and the experiments, by exact fractions (Cramer's rule on equations written here from each circuit), never by
@@ -1770,7 +2002,7 @@ def c23_powerfactor():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c18_meshcurrent, c23_powerfactor):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c18_meshcurrent, c23_powerfactor):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

@@ -1,4 +1,4 @@
-/* Developer test of C3a v3.6.1 (shell 0.6.0, circuit core 0.2.0, one scrolling page). Not acceptance.
+/* Developer test of C3a v3.6.2 (shell 0.6.0, circuit core 0.2.0, one scrolling page). Not acceptance.
    Usage: node tests/c3a_page_test.js <absolute path to the built C3a html>
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage with no clipped box, no overlapping SVG labels, and text contrast
@@ -8,11 +8,11 @@
    opening shapes, portrait and caption, four opening stages, slide 4 node markers and surface, i4 purple, summary
    wording, no "KCL fails"). v3.5.0 adds: the what-if at one significant figure with ≈, the colour key, the Your-turn
    problem and its feedback, the checked exit ticket with its closed-surface question, and the shared player: one player
-   at a time, Voice off stopping the clip, Play at the last stage playing it, and a failed clip's message. v3.6.1 adds:
+   at a time, Voice off stopping the clip, Play at the last stage playing it, and a failed clip's message. v3.6.2 adds:
    the what-if readout holding the 1 µs state after "Not possible" (ruling 1), the colour key (ruling 2: arrows green
    or orange with a sign tag only at the node or surface in focus, everything else ink, no purple, ink dots, source marks
    clear of the dots), lab whole numbers without decimals and a ✓ only beside a zero sum, the summary's charge balance,
-   the Your-turn figure and the v3.6.1 links.
+   the Your-turn figure and the v3.6.2 links.
    Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
@@ -227,8 +227,8 @@ async function behaviour(browser) {
   ok((await s2.locator('.pos').textContent()) === 'Stage 1 of 5' && (await s2.locator('.pl').textContent()) === '❚❚ Pause', 'Restart goes to stage 1 and plays');
   await s2.locator('.pl').click();
   /* v3.4.0 changes */
-  ok((await page.textContent('h1')) === "Kirchhoff's Current Law (KCL)" && (await page.title()) === "Kirchhoff's Current Law (KCL) v3.6.1", 'title without "C3a": ' + (await page.title()));
-  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C2_Lumped_Circuit_Model_v2.0.14.html","C3b_Kirchhoffs_Voltage_Law_v3.6.1.html"]', 'v3.6.1: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
+  ok((await page.textContent('h1')) === "Kirchhoff's Current Law (KCL)" && (await page.title()) === "Kirchhoff's Current Law (KCL) v3.6.2", 'title without "C3a": ' + (await page.title()));
+  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C2_Lumped_Circuit_Model_v2.0.15.html","C3b_Kirchhoffs_Voltage_Law_v3.6.2.html"]', 'v3.6.2: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
   ok((await page.locator('[data-p="op"] .pos').textContent()).endsWith('of 4'), 'opening has 4 stages');
   ok((await page.textContent('#opening .side h3')) === 'How KCL arrived' && (await page.$$('#opening .side .row')).length === 4, 'opening panel: How KCL arrived, four rows');
   const fills = await page.$$eval('#op-ohm .wire.bgf, #op-net .wire.bgf, #slide-1 g.wire.bgf rect', function (es) { return es.map(function (e) { return getComputedStyle(e).fill; }); });

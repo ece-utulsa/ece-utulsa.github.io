@@ -1,4 +1,4 @@
-/* C15 THÉVENIN AND NORTON v1.0.0 (C15_TheveninNorton/lecture.js)
+/* C15 THÉVENIN AND NORTON v1.0.1 (C15_TheveninNorton/lecture.js)
    The page "Thévenin and Norton Equivalent Circuits: slide mockups" (105,237 bytes, SHA-256 a7cbd5ca…4009e28, version
    1798035304-627d): the opening, six teaching slides (slide 2 the three circuit types and their processes, slides 3 to 5
    one worked circuit of each type, slide 6 a changing load), the summary with a checked exit ticket, the Thévenin lab and

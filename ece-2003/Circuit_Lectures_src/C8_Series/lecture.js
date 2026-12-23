@@ -1,4 +1,4 @@
-/* C8 CIRCUIT ELEMENTS IN SERIES v2.0.9 (C8_Series/lecture.js)
+/* C8 CIRCUIT ELEMENTS IN SERIES v2.0.10 (C8_Series/lecture.js)
    The page "Circuit Elements in Series: slide mockups" (92,898 bytes, SHA-256 1aefefad…f6b70b, version 1797948839-560b,
    approved by Doug for demo release, 22 Dec 2026): the opening, four teaching slides, a worked example, the summary with
    a checked exit ticket, the series-chain lab and four experiments with a worksheet. The page markup is
