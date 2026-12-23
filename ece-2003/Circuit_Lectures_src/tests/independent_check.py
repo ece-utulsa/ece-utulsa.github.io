@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C15, C18, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C15, C18, C23, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7), never by the JavaScript
@@ -1703,9 +1703,74 @@ def c18_meshcurrent():
     onpage('= 3.182 A')
 
 
+def c23_powerfactor():
+    """C23 Power Factor and Its Correction v1.0.0 (Week 11, C23_PowerFactor/): slides 1, 4 to 6, 8 and 9, the exit ticket and
+    the experiments, by complex power written here (S = V I*, a capacitor's S = |V|^2 / Z*), never by the lecture's
+    JavaScript. Each value in the lecture's SHOWN constant is compared at the decimals the page prints, the exit answers
+    with the page's data-ans, and each hand value, printed the page's way, must appear in the markup."""
+    import cmath
+    import math
+    lec = 'C23_PowerFactor'
+    t, b = src(lec), re.sub(r'</?(?:tspan|sub)[^>]*>|\u200b', '', body(lec))
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+    V, W = 240.0, 2 * math.pi * 60
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def load(p, pf):
+        """Complex power (VA) of a load of p watts at pf lagging."""
+        return cmath.rect(p / pf, math.acos(pf))
+
+    def cap(uf):
+        """Complex power (VA) of a capacitor of uf microfarads at 240 V, 60 Hz: |V|^2 / Z*."""
+        return V ** 2 / (1 / (1j * W * uf * 1e-6)).conjugate()
+
+    def amps(s):
+        """Rms current (A) of complex power s at 240 V."""
+        return abs((s / V).conjugate())
+    at('slide 1 angle at pf 0.8 (deg)', math.degrees(cmath.phase(load(1, 0.8))), S['s1']['th'], 1)
+    a, sa, sb = S['s4'], load(4800, 1), load(4800, 0.8)
+    for k, s in enumerate((sa, sb)):
+        at('slide 4 current %s (A)' % 'AB'[k], amps(s), a['I'][k], 9); at('slide 4 line loss %s (W)' % 'AB'[k], amps(s) ** 2 * a['R'], a['loss'][k], 9); at('slide 4 |S| %s (kVA)' % 'AB'[k], abs(s) / 1e3, a['S'][k], 9)
+        onpage('line loss %.0f W' % (amps(s) ** 2 * 0.4)); onpage('needs %.1f kVA' % (abs(s) / 1e3))
+    at('slide 4 extra loss (%)', 100 * (amps(sb) ** 2 / amps(sa) ** 2 - 1), a['more'], 0)
+    m, h, e = load(6000, 0.6), load(9000, 1), S['s5']
+    at('slide 5 motor |S| (kVA)', abs(m) / 1e3, e['S1'], 9); at('slide 5 motor Q (kvar)', m.imag / 1e3, e['Q'], 9); at('slide 5 total |S| (kVA)', abs(m + h) / 1e3, e['S'], 9)
+    at('slide 5 total pf', (m + h).real / abs(m + h), e['pf'], 2); at('slide 5 motor angle (deg)', math.degrees(cmath.phase(m)), e['th1'], 2); onpage('pf = 15/17 = 0.88 lagging')
+    e = S['s6']; s0, s1 = 80 + 60j, 80 + 60j - 45j
+    at('slide 6 |S| before (VA)', abs(s0), e['S'], 9); at('slide 6 Q after (VAR)', s1.imag, e['Q2'], 9); at('slide 6 |S| after (VA)', abs(s1), e['S2'], 1); at('slide 6 pf after', s1.real / abs(s1), e['pf2'], 2); at('slide 6 less current (%)', 100 * (1 - abs(s1) / abs(s0)), e['less'], 0)
+    e = S['s8']; s2 = load(4800, 0.96); dq = (sb - s2).imag; xc = V ** 2 / dq; uf = 1e6 / (W * xc)
+    for k, s in enumerate((sb, s2)):
+        at('slide 8 |S| %d (kVA)' % (k + 1), abs(s) / 1e3, e['S'][k], 9); at('slide 8 Q %d (kvar)' % (k + 1), s.imag / 1e3, e['Q'][k], 9); at('slide 8 I %d (A)' % (k + 1), amps(s), e['I'][k], 1)
+    at('slide 8 dQ (kvar)', dq / 1e3, e['dQ'], 9); at('slide 8 X_C (ohm)', xc, e['XC'], 1); at('slide 8 C (uF)', uf, e['C'], 0); at('slide 8 capacitor current (A)', V / xc, e['IC'], 1); at('slide 8 less loss (%)', 100 * (1 - (amps(s2) / amps(sb)) ** 2), e['loss'], 0)
+    w = sb - 1000j
+    at('slide 8 mistake Q (kvar)', w.imag / 1e3, e['wrong']['Q'], 9); at('slide 8 mistake |S| (kVA)', abs(w) / 1e3, e['wrong']['S'], 2); at('slide 8 mistake pf', w.real / abs(w), e['wrong']['pf'], 2)
+    onpage('X_C = 26.2 Ω and C = 101 µF'.replace('_', '')); onpage('25 A down to 20.8 A')
+    # slide 9 and the experiments: the source sees the load plus the capacitor
+    e, light, L = S['s9'], load(1000, 0.8), S['s9']['light']
+    at('slide 9 C for unity (uF)', 1e6 * sb.imag / (W * V ** 2), e['C1'], 0); over = sb + cap(250); lt = light + cap(101)
+    at('slide 9 250 uF: I (A)', amps(over), e['I2'], 1); at('slide 9 250 uF: pf', over.real / abs(over), e['pfC2'], 2)
+    at('slide 9 1 kW alone: I (A)', amps(light), L['I0'], 1); at('slide 9 1 kW, 101 uF: I (A)', amps(lt), L['I'], 1); at('slide 9 1 kW: Q (kvar)', light.imag / 1e3, L['Q'], 2); at('slide 9 101 uF: Q (kvar)', -cap(101).imag / 1e3, L['QC'], 2); at('slide 9 1 kW, 101 uF: Q (kvar)', lt.imag / 1e3, L['Q2'], 2); at('slide 9 1 kW, 101 uF: pf', lt.real / abs(lt), L['pf'], 2)
+    onpage('21.4 A, 0.93 leading'); onpage('7.3 A, 0.57 leading')
+    # exit ticket
+    for k, (anchor, v) in enumerate((('takes 3 kW and 5 kVA', 3 / 5), ('2.4 kW load at pf 0.50', amps(load(2400, 0.5))), ('load 2 takes 1 kW', abs(3 + 2j + 1 + 1j)), ('to reach unity', load(4, 0.8).imag))):
+        at('exit %d (data-ans)' % (k + 1), v, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), v, S['exit']['q%d' % (k + 1)], 9)
+    e, s = S['exp'], sb + cap(101)
+    at('exp 1 pf', s.real / abs(s), e['e1'][0], 3); at('exp 1 I (A)', amps(s), e['e1'][1], 2); at('exp 2 I (A)', amps(over), e['e2'][0], 2); at('exp 2 pf', over.real / abs(over), e['e2'][1], 3)
+    at('exp 3 I with (A)', amps(lt), e['e3'][0], 2); at('exp 3 I without (A)', amps(light), e['e3'][1], 2); at('exp 3 pf', lt.real / abs(lt), e['e3'][2], 3)
+    y = load(3000, 0.6); q = e['e4']
+    at('exp 4 dQ (kvar)', y.imag / 1e3, q['dQ'], 9); at('exp 4 X_C (ohm)', V ** 2 / y.imag, q['XC'], 9); at('exp 4 C (uF)', 1e6 * y.imag / (W * V ** 2), q['C'], 1); at('exp 4 I (A)', 3000 / V, q['I'], 9); at('exp 4 I before (A)', amps(y), q['I0'], 1)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c18_meshcurrent):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c18_meshcurrent, c23_powerfactor):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

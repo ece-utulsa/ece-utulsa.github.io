@@ -1,0 +1,88 @@
+{
+ "slides": [
+  [
+   "In the first years of alternating current, volts times amperes came out larger than the watts a wattmeter showed. In 1892 John Ambrose Fleming, writing about tests on transformers, gave the ratio of the two a name: the power factor.",
+   "In 1893 Charles Proteus Steinmetz showed engineers how to treat alternating voltages and currents as complex numbers. The missing watts became one angle: the phase between the voltage and the current.",
+   "In January 1894 Steinmetz received a patent for overcoming the lag of the current with condensers, the old word for capacitors. His drawing has an induction motor on the circuit. He also saw the hard part: the right amount changes when the load changes.",
+   "This lecture defines the power factor, shows why a low one costs money, and then works out the capacitor that corrects it."
+  ],
+  [
+   "Start with a resistor. The voltage and the current rise and fall together, so their product, the power, never goes below zero. Energy only flows to the load.",
+   "Now a motor. Its windings make the current lag behind the voltage. For part of each cycle one is positive and the other is negative. The power dips below zero, and energy comes back from the load to the source.",
+   "The useful power is the average of that curve. From the complex power lecture, it is the voltage times the current times the cosine of the angle between them, both in rms values.",
+   "A voltmeter and an ammeter know nothing about the angle. They give voltage times current. That is the apparent power, in volt-amperes. It is what the wires and the transformer must carry.",
+   "The power factor is the ratio: average power over apparent power. The voltage and the current cancel, and the cosine of the angle is left. Here the angle is 36.9 degrees, so the power factor is 0.80."
+  ],
+  [
+   "Compare two loads with phasors. Put the voltage along the horizontal axis in both, as the reference.",
+   "In an inductive load the current lags the voltage. The angle is the voltage angle minus the current angle, so it is positive, and so is the reactive power.",
+   "In a capacitive load the current leads the voltage. Now the angle is negative, and the reactive power is negative. The load gives reactive power out.",
+   "Both loads have the same power factor, 0.80, because the cosine of an angle and of its negative are equal. The number has lost the sign.",
+   "So the number is not enough. State the word too: 0.80 lagging, or 0.80 leading. The word always describes the current with respect to the voltage."
+  ],
+  [
+   "The power factor of a load that takes in power lies between zero and one. At one, called unity, the voltage and current are in phase. All the volt-amperes are watts, and there is no reactive power.",
+   "At zero, the angle is 90 degrees either way. This is an ideal inductor or an ideal capacitor alone. Current flows, but the average power is zero. Everything that goes in comes back.",
+   "Real loads are in between. They have resistance and reactance, so they take both real and reactive power. A motor at full load is often near 0.8, lagging.",
+   "All three are the power triangle. Real power along the bottom, reactive power up the side, and apparent power across. When the angle closes, the apparent power shrinks down to the real power. That is what correction will do."
+  ],
+  [
+   "Two customers each take 4.8 kilowatts at 240 volts. Load A has unity power factor. Load B has a power factor of 0.80, lagging. They do the same useful work.",
+   "The current is the power divided by the voltage and the power factor. Load A draws 20 amperes. Load B draws 25 amperes for the same work.",
+   "The line has 0.4 ohms, and its loss goes as the current squared. That is 160 watts for load A and 250 watts for load B: 56 percent more heat, in the same wires. More current also means more voltage drop along the line.",
+   "Generators, transformers and cables are sized by volt-amperes, because heating follows the current and insulation follows the voltage. Load A needs 4.8 kilovolt-amperes. Load B needs 6.",
+   "For a given power and voltage, the line loss goes as one over the power factor squared. The utility carries that cost, so it often adds a charge for large customers when the power factor is low, typically below 0.90 or 0.95."
+  ],
+  [
+   "A shop has a motor and some heaters on the same line. The motor takes 6 kilowatts at 0.60, lagging. The heaters take 9 kilowatts at unity.",
+   "Do the motor first. Its apparent power is 6 over 0.60, which is 10 kilovolt-amperes. The triangle gives 8 kilovars of reactive power.",
+   "The heaters take 9 kilowatts and no reactive power. Draw them starting at the tip of the motor's triangle.",
+   "Complex power adds, because the currents add and the voltage is shared. Real power adds with real power: 15 kilowatts. Reactive power adds with reactive power: 8 kilovars. The total is 17 kilovolt-amperes, so the power factor is 15 over 17: 0.88 lagging.",
+   "Do not add the apparent powers. 10 plus 9 is 19, but the real total is 17. They have different angles, so they add tip to tail."
+  ],
+  [
+   "Take a load of 80 watts and 60 vars, lagging. Its apparent power is 100 volt-amperes, and the power factor is 0.80.",
+   "The magnetic field in the load needs those 60 vars. They flow in and out twice each cycle. With nothing else on the circuit, they travel the whole line, back and forth, to the generator.",
+   "Put a capacitor in parallel with the load. Its reactive power has the opposite sign. When the load's magnetic field needs energy, the capacitor is giving it up. This one supplies 45 vars, right at the load.",
+   "The source now supplies only 15 vars. The angle closes. The apparent power falls to 81 volt-amperes, and the power factor rises to 0.98, still lagging.",
+   "The real power is the same, because an ideal capacitor takes none. The load voltage is the same, because the capacitor is in parallel. The load still gets its 60 vars. Only the line changes: about 19 percent less current for the same work."
+  ],
+  [
+   "The complex power of any element is the voltage magnitude squared, over the conjugate of its impedance. A capacitor's impedance is minus j times its reactance. The conjugate turns that into plus j, and dividing by j gives minus j. So the capacitor's reactive power is negative: it supplies.",
+   "The source used to supply the reactive power before correction. We want it to supply only the amount after. The capacitor makes up the difference, called delta Q. This is also the kilovar rating you would order.",
+   "Solve for the reactance: voltage squared over delta Q. The voltage is the rms voltage across the load, because the capacitor is in parallel with it.",
+   "The reactance is one over omega C, so the capacitance is delta Q over omega times the voltage squared. A higher voltage needs far less capacitance for the same kilovars.",
+   "The process has four steps. Step 1, find the real and reactive power before. Step 2, find the reactive power after, from the power factor you want. Step 3, take the difference, then the reactance and the capacitance. Step 4, use the apparent power before and after to find the change in current."
+  ],
+  [
+   "The 4.8 kilowatt load from slide 4 is a motor at 0.80, lagging, on 240 volts at 60 hertz. Raise the power factor to 0.96, lagging. Before correction the apparent power is 6 kilovolt-amperes, and the current is 25 amperes.",
+   "Step 1. The real power is 4.8 kilowatts. The triangle gives the reactive power: the square root of 6 squared minus 4.8 squared, which is 3.6 kilovars.",
+   "Step 2. The real power does not change. At 0.96 the apparent power is 4.8 over 0.96, which is 5 kilovolt-amperes. The reactive power after correction is 1.4 kilovars.",
+   "Step 3. The capacitor supplies the difference: 2.2 kilovars. Its reactance is 240 squared over 2200, or 26.2 ohms. At 60 hertz that is 101 microfarads.",
+   "Step 4. The source current falls from 25 to 20.8 amperes, and the line loss falls by 31 percent. Notice the branch currents: 25 amperes to the motor and 9.2 to the capacitor, but only 20.8 from the source. The two are out of phase, so they add as phasors, not as numbers."
+  ],
+  [
+   "Plot the line current against the capacitance, for the same motor. The capacitor of slide 8, 101 microfarads, takes the current from 25 amperes to 20.8.",
+   "Going on to unity needs 166 microfarads. That is 65 more, and it saves only 0.8 amperes more. Each added microfarad buys less, so designs often stop near 0.95 and do not pay for unity.",
+   "Go past unity and the current rises again. The capacitor now supplies more than the load needs, so the extra goes back to the source, and the power factor is leading. Too much capacitor is as bad as too little.",
+   "Now let the load fall to 1 kilowatt, still at 0.80, and leave the 101 microfarads connected. The current was 5.2 amperes, and the capacitor raises it to 7.3. A fixed capacitor fits one load. This is the problem Steinmetz wrote about in 1894, and it is why plants switch capacitors in steps."
+  ]
+ ],
+ "spoken": {
+  "s2_5": "The power factor is the ratio: average power over apparent power. The voltage and the current cancel, and the cosine of the angle is left. Here the angle is 36.9 degrees, so the power factor is 0 point 8 0.",
+  "s3_4": "Both loads have the same power factor, 0 point 8 0, because the cosine of an angle and of its negative are equal. The number has lost the sign.",
+  "s3_5": "So the number is not enough. State the word too: 0 point 8 0 lagging, or 0 point 8 0 leading. The word always describes the current with respect to the voltage.",
+  "s5_1": "Two customers each take 4.8 kilowatts at 240 volts. Load A has unity power factor. Load B has a power factor of 0 point 8 0, lagging. They do the same useful work.",
+  "s5_5": "For a given power and voltage, the line loss goes as one over the power factor squared. The utility carries that cost, so it often adds a charge for large customers when the power factor is low, typically below 0 point 9 0 or 0 point 9 5.",
+  "s6_1": "A shop has a motor and some heaters on the same line. The motor takes 6 kilowatts at 0 point 6 0, lagging. The heaters take 9 kilowatts at unity.",
+  "s6_2": "Do the motor first. Its apparent power is 6 over 0 point 6 0, which is 10 kilovolt-amperes. The triangle gives 8 kilovars of reactive power.",
+  "s6_4": "Complex power adds, because the currents add and the voltage is shared. Real power adds with real power: 15 kilowatts. Reactive power adds with reactive power: 8 kilovars. The total is 17 kilovolt-amperes, so the power factor is 15 over 17: 0 point 8 8 lagging.",
+  "s7_1": "Take a load of 80 watts and 60 vars, lagging. Its apparent power is 100 volt-amperes, and the power factor is 0 point 8 0.",
+  "s7_4": "The source now supplies only 15 vars. The angle closes. The apparent power falls to 81 volt-amperes, and the power factor rises to 0 point 9 8, still lagging.",
+  "s9_1": "The 4.8 kilowatt load from slide 4 is a motor at 0 point 8 0, lagging, on 240 volts at 60 hertz. Raise the power factor to 0 point 9 6, lagging. Before correction the apparent power is 6 kilovolt-amperes, and the current is 25 amperes.",
+  "s9_3": "Step 2. The real power does not change. At 0 point 9 6 the apparent power is 4.8 over 0 point 9 6, which is 5 kilovolt-amperes. The reactive power after correction is 1.4 kilovars.",
+  "s10_2": "Going on to unity needs 166 microfarads. That is 65 more, and it saves only 0.8 amperes more. Each added microfarad buys less, so designs often stop near 0 point 9 5 and do not pay for unity.",
+  "s10_4": "Now let the load fall to 1 kilowatt, still at 0 point 8 0, and leave the 101 microfarads connected. The current was 5.2 amperes, and the capacitor raises it to 7.3. A fixed capacitor fits one load. This is the problem Steinmetz wrote about in 1894, and it is why plants switch capacitors in steps.",
+  "s9_4": "Step three. The capacitor supplies the difference: two point two kilovars. Its reactance is two hundred and forty squared, over two thousand two hundred, or twenty six point two ohms. At sixty hertz that is one hundred and one microfarads."
+ }
+}
