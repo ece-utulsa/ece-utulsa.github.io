@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C14_Source_Transformation",
  "week": 4,
- "version": "v1.0.1",
+ "version": "v1.0.2",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -29,6 +29,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.2 — links only (23 Dec 2026, with C15 Thévenin and Norton v1.0.0): the summary's \"Next in Week 5: Thévenin and Norton equivalents\" now links to C15 v1.0.0. No teaching content, narration or clip changed.",
   "v1.0.1 — links only (23 Dec 2026, with C3a and C3b v3.6.0): the summary's Previous/Next links point at the current files (C1 v2.0.14, C2 v2.0.13, C3a v3.6.0, C3b v3.6.0, C4 v2.0.12, C5 v2.0.11, C6 v2.0.11, C7 v2.0.10, C8 v2.0.8, C9 v2.0.7, C10 v2.0.6, C11 v2.0.5, C12 v2.0.4, C13 v1.0.3, C14 v1.0.1). Narration unchanged: it already uses the shared speech rules. No teaching content changed.",
   "v1.0.0 — first release (there is no earlier C14), to match the page \"Source Transformation: slide mockups\" (83,674 bytes, SHA-256 e6e1cd5a…bf4b2d, version 1797983145-b4e9): an opening (Helmholtz 1853, Thévenin 1883, Mayer and Norton 1926), five staged slides (equivalent at the terminals, the voltage form's terminal line v = V_s − R i from KVL for 12 V and 4 Ω, open 12 V, short 3 A and a 4 Ω load at 1.5 A and 6 V; the current form from KCL, the same line when V_s = R I_s, the transform I_s = V_s/R with the same R; equivalent only at the terminals, 0 W against 36 W inside R open and 36 W against 0 W shorted, what to leave out and why an ideal source has no transform; a worked example, 18 V through 3 Ω, 6 Ω, 2 Ω, a 3 A source and a 4 Ω load, transformed to 6 A with 4 Ω, i_L = 3 A and v_b = 12 V checked by KCL; phasors, 10∠0° V with Z = 3 + j4 Ω to 2∠−53.13° A, Y = 0.12 − j0.16 ℧, and dependent sources), the summary (What we determined) with a checked four-question exit ticket, the source transformation lab (V_s 0–24 V, R 1–20 Ω, R_L 0.5–40 Ω, both forms with the same load) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (29), voice en-GB-RyanNeural. Shell v05 and core v2, built as C13 Linearity and Superposition v1.0.1."
  ],

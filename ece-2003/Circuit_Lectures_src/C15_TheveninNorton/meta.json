@@ -1,0 +1,44 @@
+{
+ "id": "C15",
+ "title": "Thévenin and Norton Equivalent Circuits",
+ "id_in_title": false,
+ "stem": "C15_Thevenin_and_Norton",
+ "week": 5,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-23",
+ "voice": "en-GB-LibbyNeural",
+ "respell": [
+  [
+   "mhos",
+   "mohs"
+  ],
+  [
+   "(?-i:terminals, a and b)",
+   "terminals, ay and b"
+  ],
+  [
+   "(?-i:terminals a and b)",
+   "terminals ay and b"
+  ],
+  [
+   "(?-i:terminal a)",
+   "terminal ay"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C15), to match the page \"Thévenin and Norton Equivalent Circuits: slide mockups\" (105,237 bytes, SHA-256 a7cbd5ca…4009e28, version 1798035304-627d), approved by Doug for demo release: an opening (Helmholtz 1853, Thévenin 1883, Mayer and Norton 1926); slide 1, the theorem (the terminal line v = V_oc − R_Th i by superposition, Thévenin V_Th = V_oc, Norton I_N = I_sc, any two of V_oc, I_sc and R_Th give the third); slide 2, the three circuit types, each with its numbered process; slide 3, Type 1 (36 V, 6 Ω, 3 Ω, 2 A, 6 Ω: V_oc = 16 V, I_sc = 2 A, R_Th = 8 Ω); slide 4, Type 2 (24 V, 6 Ω, 4 Ω, 0.5i_x, 2 Ω: V_oc = 12 V, I_sc = 3 A, R_Th = 4 Ω, not 4.4 Ω); slide 5, Type 3 (2 Ω, 4 Ω, 0.25v_ab with gain 0.25 ℧: a 1 A test source gives v_ab = 3 V, R_Th = 3 Ω, not 6 Ω); slide 6, changing the load on 16 V and 8 Ω (2 to 24 Ω, power peak 8 W at 8 Ω); the summary with a checked exit ticket (5, 0.5, 3, 4.4); the Thévenin lab and four experiments with a worksheet. Narrated in en-GB Libby with the shared speech rules. Departures from the page: one equation per line on slides 3 to 6 and in the key equations, slide 6's power bars green, the lab's load readouts split by quantity (current red, voltage blue, power green), slide 5's 1 A arrow drawn from a to x (the page drew it from x to a), three current labels moved off their arrow heads, lab readouts that agree at the 10 boundary, and the page's mockup-only parts left out."
+ ],
+ "model": [
+  "Ideal, linear, lumped elements, DC steady state. Predict: 16 V open and 2 A shorted give R_Th = 16/2 = 8 Ω, so an 8 Ω load draws 16/(8 + 8) = 1 A. Slide 1: by superposition the terminal line is v = V_oc − R_Th i; Thévenin V_Th = V_oc in series with R_Th, Norton I_N = I_sc = V_Th/R_Th in parallel with R_Th. Slide 3 (Type 1): 36 V and 6 Ω transform to 6 A, plus 2 A is 8 A into 6 ∥ 3 = 2 Ω, v_x = 16 V = V_oc; shorted, 16 V with 2 Ω drives 2 + 6 Ω, I_sc = 2 A; sources off, R_Th = 6 ∥ 3 + 6 = 8 Ω = 16/2. Slide 4 (Type 2): KCL at x, i_x + 0.5i_x = v_x/4 with i_x = (24 − v_x)/6, v_x = 12 V = V_oc; shorted, 1.5i_x = v_x/4 + v_x/2, v_x = 6 V, I_sc = 3 A; R_Th = 12/3 = 4 Ω (6 ∥ 4 + 2 = 4.4 Ω with the dependent source wrongly off). Slide 5 (Type 3): a 1 A test source into a; KCL at x, 1 = v_x/4 + 0.25v_ab; KVL, v_ab = 2 × 1 + v_x; v_x = 1 V, v_ab = 3 V, R_Th = 3 Ω (2 + 4 = 6 Ω ignoring the dependent source). Slide 6: i_L = 16/(8 + R_L), v_L = i_L R_L, P_L = v_L i_L, at 2, 4, 8, 12, 24 Ω: 1.60, 1.33, 1.00, 0.80, 0.50 A; 3.20, 5.33, 8.00, 9.60, 12.00 V; 5.12, 7.11, 8.00, 7.68, 6.00 W, the peak 8 W at R_L = R_Th = 8 Ω.",
+  "Signs: the terminal current i leaves terminal a; v is measured from a to b, + at a. Node voltages (v_x) are measured from node x to the bottom wire (b). A current source's arrow gives its current's direction; the dependent source of slide 4 drives 0.5i_x into node x, that of slide 5 drives 0.25v_ab from x to the bottom wire (gain 0.25 ℧). The slide 5 test source drives 1 A into terminal a. Power in a resistor is taken by it. Voltages in V, currents in A, resistances in Ω, the voltage-controlled source's gain in mhos (℧), powers in W.",
+  "Display: schematic figures, every resistor and source one size; slide 1's terminal line is a sketch; slide 6's power bars at 7 px per W; no charge dots on this page. Lab: the slide 3 circuit with V_s 0 to 72 V, I_s 0 to 6 A and R_L 1 to 40 Ω, solved directly by KCL at x and by its Thévenin equivalent V_Th = (V_s/6 + I_s)(6 ∥ 3), R_Th = 8 Ω. Readouts at two decimals below 10 and one decimal from 10, every value computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C15_TheveninNorton/c15tn.css"
+ ],
+ "toc": true
+}
