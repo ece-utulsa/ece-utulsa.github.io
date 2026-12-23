@@ -1,47 +1,63 @@
 /* C3a COLOUR (v3.4.0, kept in v3.5.0): block F of Doug's approved change page C3a_KCL_v3.4.0_approved_change_mockup.html (17 Dec
    2026), on top of the shell's styles: the page's lecture colours (its .L light and .D dark views), the darker blue
    #1a64bd for --acc and --c-blue in the light view (dark stays #73b2f5), a tinted title band with an 8 px accent edge,
-   slide tabs in their slide's colour, side-panel rows with a 5 px coloured edge and tint, node markers filled in their
-   node colour, and a faint top tint on the figure panels. Light view stays dark text on light. One departure: the page's
-   light purple and blue tints (#ecebfd, #e3eeff) are one step lighter here (#eeedfd, #e7efff), because the ruled orange
-   #ac5300 reaches only 4.48 and 4.49:1 on them (slide 3 node A row); now 4.55 and 4.56:1.
-   v3.5.0: one meaning per colour (Visual VIS-C3A-012, PPR J6): side-panel rows and node marks are blue (in focus) or
-   grey (reference, set aside); green, orange and purple mark currents only; the colour key sits under the nav. */
+   side-panel rows with a 5 px coloured edge and tint, node markers filled in their node colour, and a faint top tint on
+   the figure panels. Light view stays dark text on light. One departure: the page's light blue tint (#e3eeff) is one
+   step lighter here (#e7efff), because the ruled orange #ac5300 reaches only 4.49:1 on it; now 4.56:1.
+   v3.6.0 (ruling 2 of 2026-12-23, PPR-C3A-011 = VIS-C3A-012): green means only "a term counted +" and orange only "a
+   term counted −", at the node or surface in focus; every other arrow and the charge dots are ink; purple is retired;
+   grey means only "set aside" (a dimmed row); the reference node has its own mark. So the slide tabs, the portrait
+   panel, the Restart button, the Voice on switch, answer text and right-answer marks no longer use green or purple
+   (they use ink and the accent blue of the page's controls). Current arrows are drawn heavier than wires (VIS-C3A-022). */
 :root{
 --bg:light-dark(#ffffff,#0e1116);--panel:light-dark(#f1f6ff,#151c28);--line:light-dark(#cfd8e3,#2c3644);
 --ink:light-dark(#111418,#eef1f4);--ink2:light-dark(#46525e,#b3bdc7);--wire:light-dark(#1b1f24,#dfe4ea);
 --acc:light-dark(#1a64bd,#73b2f5);--accbg:light-dark(#e3eeff,#18284a);--band:light-dark(#e8f0fe,#13213a);
---c-in:light-dark(#097a54,#3cc796);--c-out:light-dark(#ac5300,#f5a04a);--c-pur:light-dark(#5a4fd0,#aba5f5);
+--c-in:light-dark(#097a54,#3cc796);--c-out:light-dark(#ac5300,#f5a04a);
 --c-blue:light-dark(#1a64bd,#73b2f5);--c-gray:light-dark(#5d6873,#a5afb9);
---t-in:light-dark(#e3f5ec,#10302a);--t-out:light-dark(#fdeedd,#3a2612);--t-pur:light-dark(#eeedfd,#25224a);
 --t-blue:light-dark(#e7efff,#162a48);--t-gray:light-dark(#eef1f4,#1c232c)}
 
 /* title band */
 header{background:var(--band);border-bottom:0;border-left:8px solid var(--acc);border-radius:10px;padding:12px 14px;margin-top:18px}
 .badge{background:var(--acc);color:var(--bg);border-radius:6px;padding:1px 7px;font-weight:700}
 
-/* slide tabs, each in its slide's colour (border and tint) */
-nav a{border:2px solid;border-radius:999px;padding:5px 12px}
-nav a.t0{border-color:var(--c-gray);background:var(--t-gray)}nav a.t1{border-color:var(--c-in);background:var(--t-in)}
-nav a.t2{border-color:var(--c-blue);background:var(--t-blue)}nav a.t3{border-color:var(--c-pur);background:var(--t-pur)}
-nav a.t4{border-color:var(--c-out);background:var(--t-out)}nav a.t5{border-color:var(--c-blue);background:var(--t-blue)}
-nav a.t6{border-color:var(--c-in);background:var(--t-in)}
+/* section tabs: one neutral outline (green, orange and purple keep their key meanings only) */
+nav a{border:2px solid var(--line);border-radius:999px;padding:5px 10px}
 nav a:hover{background:var(--panel)}
 
-/* side-panel rows: coloured 5 px edge and tint (green in, orange out, purple right-hand path, blue node A); the row in
+/* side-panel rows: a 5 px blue edge and tint; a row set aside turns grey (with the shell's "set aside" tag); the row in
    focus keeps the shell's highlight as a 2 px ring in the accent colour */
-.row.k-in,.row.k-out,.row.k-pur,.row.k-blue,.row.k-gray{border-left:5px solid;border-radius:8px}
-.row.k-in{border-color:var(--c-in);background:var(--t-in)}.row.k-out{border-color:var(--c-out);background:var(--t-out)}
-.row.k-pur{border-color:var(--c-pur);background:var(--t-pur)}.row.k-blue{border-color:var(--c-blue);background:var(--t-blue)}
-.row.k-gray{border-color:var(--c-gray);background:var(--t-gray)}
+.row.k-blue{border-left:5px solid var(--c-blue);border-radius:8px;background:var(--t-blue)}
+.row.k-blue.dim{border-color:var(--c-gray);background:var(--t-gray)}
 .row.cur{box-shadow:inset 0 0 0 2px var(--acc)}
 .row.rowsep{border-top:2px solid var(--line)}
 
-/* node markers (blue: the node in focus), the closed surface, the hidden legend, the misconception line (v3.5.0) */
+/* figures: node markers (blue, the node in focus), closed surface (blue in focus; ink on the Your-turn figure), current
+   arrows heavier than the 2.4 px wires, the sign tags, slide 1's charge cloud (ink with a solid outline; dashed red when
+   it is what would happen), and the q box's bar */
 .node-a{fill:var(--t-blue);stroke:var(--c-blue);stroke-width:2.6}
 .surf{fill:var(--c-blue);fill-opacity:.08}
+.surf-n{fill:none;stroke:var(--ink2)}
+.arrow{stroke-width:4.2;stroke-linecap:butt}
+.s-ink{stroke:var(--ink)}
+.cloud{fill:var(--ink2);fill-opacity:.12;stroke:var(--ink2);stroke-width:2.5}
+.cloud.would{fill:none;stroke:var(--c-red);stroke-dasharray:6 4}
+.qbar{fill:var(--ink2)}
 .legend.gone0{opacity:0}
+.fig .legend{margin-top:4px;font-size:16px;flex-wrap:wrap;gap:4px 20px}
 .mis{margin:10px 0 0}
+
+/* the sign tag as a key mark ("+" on green, "−" on orange), and the reference-node mark in the key */
+.sg{display:inline-flex;justify-content:center;align-items:center;width:20px;height:20px;border-radius:50%;margin-right:6px;color:var(--bg);font-weight:800;font-size:16px;line-height:1;vertical-align:-3px}
+.sg.in{background:var(--c-in)}.sg.out{background:var(--c-out)}
+.gnd{width:20px;height:20px;margin-right:6px;vertical-align:-4px;fill:none;stroke:var(--ink);stroke-width:2}
+
+/* green is off answers and controls (ruling 2): right-answer marks and answer text in ink (each carries a ✓ or its own
+   words), the Voice on switch and Restart in ink and the accent blue */
+.ok,.ans{color:var(--ink)}
+.ctl label.vo{color:var(--ink)}.vo input{accent-color:var(--acc)}
+button.rs{border-color:var(--ink2);color:var(--ink)}
+p.ans{border-left:4px solid var(--acc);padding-left:8px}
 
 /* figure panels: a faint top tint */
 .fig{background:linear-gradient(var(--t-blue),var(--bg) 40%)}
@@ -53,7 +69,7 @@ nav a:hover{background:var(--panel)}
 #opening .op svg .tl{font-size:20px}#opening .op svg .ts{font-size:18px}#opening .op svg #op-k .tl{font-size:17px}
 #opening .row{font-size:19px}
 @media(max-width:700px){.op{grid-template-columns:minmax(0,1fr)}}
-.portrait{background:var(--t-in);border:1px solid var(--line);border-radius:12px;padding:8px;margin:0}
+.portrait{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;margin:0}
 .portrait img{display:block;width:100%;height:auto;border-radius:8px;background:var(--bg)}
 .cap{font-size:15px;line-height:1.4;color:var(--ink2);margin:6px 2px 0}
 .row b{font-weight:700}

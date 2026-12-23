@@ -34,7 +34,7 @@ nav a:hover{background:var(--panel)}
 .row.k-gray{border-color:var(--c-gray);background:var(--t-gray)}
 .row.k-in{border-color:var(--c-in);background:var(--t-in)}.row.k-out{border-color:var(--c-out);background:var(--t-out)}
 .row.k-blue{border-color:var(--c-blue);background:var(--t-blue)}
-.row.k-in.cur,.row.k-out.cur,.row.k-blue.cur,.row.k-gray.cur{box-shadow:inset 0 0 0 2px var(--acc)}
+.row.k-in.cur,.row.k-out.cur,.row.k-blue.cur,.row.k-gray.cur,.row.k-law.cur{box-shadow:inset 0 0 0 2px var(--acc)}
 .row b{font-weight:700}
 
 /* text on the accent colour uses the page colour, as on the change page, so it reads in both views */
@@ -49,3 +49,17 @@ button.rs{border-color:var(--ink2);color:var(--ink)}
 .mis{margin:10px 0 0}
 /* v3.5.1: the Previous and Next line under the exit ticket (lectures linked in order C1 → C2 → C3a → C3b → C4) */
 .navline{font-size:15px;color:var(--ink2);margin:12px 0 0}
+/* v3.6.0 (fix pass, briefing 2026-12-23):
+   PPR-C3B-014: blue marks only the loop being walked in the teaching content. The opening's voltage-law row gets a heavy
+   ink edge (no hue), and slide 1's law equation is picked out at its last stage by an ink ring instead of the accent.
+   VIS-C3B-004: the dark view's loop bands at stroke-opacity .55: #73b2f5 composites to 3.36:1 and #aba5f5 to 3.33:1 on
+   #0e1116 (≥ 3:1 non-text; .45 gave 2.61:1 and 2.64:1). The light view keeps .75 (3.53:1, 3.60:1).
+   Ruling 2: the key adds one line saying the KCL lecture's green and orange meant a current term counted + or −. */
+.row.k-law{border-left:5px solid var(--ink);border-radius:8px}
+.top-eq.hi{color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);border-radius:10px}
+[data-theme=dark] .glow{stroke-opacity:.55}
+.key .keynote{flex-basis:100%;color:var(--ink2);font-size:15px}
+.pre .opts{margin-top:8px}
+/* v3.6.0: the Your-turn figure takes three fifths of the row so its labels read at about the slides' size (PPR-C3B-015) */
+.yt .yt-work{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+@media(max-width:900px){.yt .yt-work{grid-template-columns:minmax(0,1fr)}}

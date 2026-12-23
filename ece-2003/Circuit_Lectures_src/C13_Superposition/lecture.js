@@ -1,4 +1,4 @@
-/* C13 LINEARITY AND SUPERPOSITION v1.0.2 (C13_Superposition/lecture.js)
+/* C13 LINEARITY AND SUPERPOSITION v1.0.3 (C13_Superposition/lecture.js)
    The page "Linearity and Superposition: slide mockups" (88,150 bytes, SHA-256 0b76c752…fa99cf, version
    1797974557-a5dd, approved by Doug, used as is, 23 Dec 2026): the opening, four teaching slides, a worked example, the
    summary with a checked exit ticket, the superposition lab and four experiments with a worksheet. The first release of

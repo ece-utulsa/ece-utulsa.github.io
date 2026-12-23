@@ -1,0 +1,100 @@
+# C14 · Source Transformation: slide spec v1.0.1 (repo copy for lecture_check)
+
+**Design standard:** the page "Source Transformation: slide mockups" (artifact EDmNrBSrPxCnbw9JraXTrX), version 1797983145-b4e9. Scratch copy source.html: 83,674 bytes, SHA-256 e6e1cd5a1d89b19810acba404943334a2f5b51819ead6186e674dd3d4bbf4b2d, 23 Dec 2026.
+
+The page's layout, staged narration, figures, side panels, colours, numbers and text are the specification. Where this file and the page differ, the page governs, except where the principal's lecture rules say otherwise (listed under "Departures" below). Anything the page does not show follows C13 Linearity and Superposition (shell v05, core v2, header, player, theme).
+
+Mockup-only parts are left out: the review note, the "Your call" bars, the voice picker, the "Hear:" button, the browser speech code and the web-font link (the shell embeds its fonts).
+
+**Version:** v1.0.1 is the first release of C14; there is no earlier version.
+
+**Briefing:** the parent session's build briefing for Week 4 C14 v1.0.1 (23 Dec 2026), with the principal's lecture rules:
+- the phase stated for a current where AC appears; one equation per line; time left to right;
+- narration says "times" and "sub" (except the current symbols i₁, i₂, read "eye one" by the shared rule), and "the source voltage", "the source current", never a subscripted symbol;
+- ℧ and "mhos" for admittance, never S or siemens;
+- voltage blue, current red, power green, with legends;
+- light theme first; readable at 1366×768 and 125 %.
+
+Source folder `C14_SourceTransformation/`, built file `Circuit_Lectures/Week_04/C14_Source_Transformation_v1.0.1.html`.
+
+**Master spec:** Dropbox `/Electrical Engineering/Claude/10 Tools/ECE2003 Circuit Lectures/Week 04/`. The master governs; this copy holds what the build checks read.
+
+## Structure (one scrolling page, as on the page)
+
+**Header:** "Source Transformation", "ECE 2003 Circuit Analysis · Week 4 · C14" and the version badge; buttons for Model and assumptions and Dark view. Section links follow.
+
+**"Before you start: predict":** 12 V in series with 4 Ω feeds a 4 Ω load; replaced by 3 A in parallel with 4 Ω, does the load current change? The answer: no, 1.5 A either way.
+
+**Every player has:**
+- ↺ Restart, ◀ Back, ▶ Play / ❚❚ Pause, Next ▶, "Stage n of N" and Voice on;
+- "Watch:" chips, one per stage, each of which plays its stage;
+- a narration box.
+
+Figure parts and side-panel rows appear at their stage, and the current row is ringed. No charge dots (none on the page).
+
+1. **Opening, Where source transformation comes from** (4 stages): Helmholtz 1853; Thévenin 1883; Mayer and Norton 1926; this lecture.
+2. **Slide 1, Equivalent at the terminals** (5 stages): equivalent circuits; KVL V_s − R i − v = 0; the line v = 12 − 4i; open 12 V and short 3 A; a 4 Ω load at 1.5 A and 6 V.
+3. **Slide 2, The current form, and the transform** (5 stages): KCL I_s = v/R + i; v = R I_s − R i; the same line when V_s = R I_s (12 V = 4 Ω × 3 A); the transform I_s = V_s/R with the same R; the check with 4 Ω.
+4. **Slide 3, Equivalent only at the terminals** (5 stages): open, both 12 V; inside, 0 W against 36 W; shorted, 36 W against 0 W; what to leave out; ideal sources have no transform.
+5. **Slide 4, Worked example: repeated transforms** (6 stages): the goal; 18 V with 3 Ω to 6 A; 3 ∥ 6 = 2 Ω; 12 V with 2 Ω, then 4 Ω; 3 A + 3 A = 6 A; i_L = 3 A, v_b = 12 V, checked by KCL.
+6. **Slide 5, Impedances and dependent sources** (4 stages): 10∠0° V with Z = 3 + j4 = 5∠53.13° Ω; I_s = 2∠−53.13° A = 1.2 − j1.6 A; Y = 0.12 − j0.16 ℧; 2i_x V with 5 Ω ↔ 0.4i_x A with 5 Ω.
+7. **Summary and exit ticket** (no player): "What we determined", eight points, one equation per line; key equations one per row (six rows); "Previous: the linearity and superposition lecture" (C13_Linearity_and_Superposition_v1.0.3.html, same folder); "Next in Week 5: Thévenin and Norton equivalents." as text; four questions with Check, 2 % tolerance (4 A; 18 V; 1.5 A; 54 W).
+8. **Lab, Source transformation lab:** V_s 0–24 V in 1 V steps, R 1–20 Ω in 1 Ω steps, R_L 0.5–40 Ω in 0.5 Ω steps (start 12 V, 4 Ω, 4 Ω); both forms feeding the same load; readouts of the load's v and i and of each R's current and power; the live line I_s = V_s/R, i = V_s/(R + R_L), v = i R_L, one per line.
+9. **Four experiments to hand in:** name, section and date; Same at the terminals; Inside R; Change R; Your turn; saved in the browser (key `ece2003-C14-worksheet`); Export writes C14_worksheet.txt.
+
+**Narration:** the page's per-stage notes word for word, read by en-GB-RyanNeural at −4 %, one clip per stage (29 clips). The notes already say "the source voltage" and "the source current".
+
+Spoken-only forms (meta.json "respell", then render_clips.py's shared rules):
+- "mhos" is read "mohs";
+- "terminal a" is read "terminal ay" and "from a to b" "from ay to b";
+- "4 i" is read "4 times i";
+- shared: "voltage(s)" is read "voltidge(s)".
+
+## Departures from the page (the principal's rules, or a picture that would mislead)
+
+- **Colours by quantity.** Single-quantity results the page drew orange or in the form's colour are drawn in their quantity's colour: slide 1's "open: 12 V" and its line blue, "short: 3 A" and its line red; slide 1 stage 5 and slide 2 stage 5 split into a red current line and a blue voltage line; slides 2 and 3's v labels blue (the page drew them red in the current form); slide 3 stage 1 split into "v = 12 V" blue and "i = 0" red; the worked example's last stage split into i_L (red) and v_b (blue). The keys say what each colour means; the lab gains a key (voltages, currents, powers).
+- **Lab readouts.** The page's "load: v = …, i = …" and "R: … A, … W" lines are split one quantity per line (voltage blue, current red, power green) and the caption reworded to match ("load: what the load sees, the same in both. R: the R inside, different."); the live line, three equations on one line on the page, puts each on its own line, built from DOM nodes (no innerHTML).
+- **One equation per line.** Slide 2 stages 2 to 4, slide 5 stage 1 and the worked example's stage 6 take two lines where the page had one; the summary's "Current form" and "Phasors" points break before their second equation; the key equations "I_s = V_s/R, V_s = R I_s" and "I_s = V_s/Z, Y = 1/Z" become four rows; the worked example's last check row breaks before v_b.
+- **No Freeze dots button.** The page has no charge dots, so the button would do nothing (a control must do what it claims).
+- **Layout.** Slides 1 and 2's "i (A)" axis label moved right of the axis end (it ran into the tick "3"); "short: 3 A" up 14 px; the line labels "v = 12 − 4i" and "voltage form" 24 px down, off the 12 V grid line; slide 2's "the same line" moved off the two lines and "v/R" 4 px right; slide 3's current labels moved clear of their arrow heads; the worked example's i_L 8 px left of its arrow head; the lab's circuits and titles 6 px down (the titles ran above the figure).
+- **Model text.** A second paragraph adds the build's disclosures: schematic figures, the graph's scale, the rounding of 53.13°, the phase reference, the lab's ranges and rounding.
+- **Links.** "Previous" to C13 v1.0.2 and "Next in Week 5" (text) are added to the summary.
+- **Exit ticket.** Each wrong answer names the slide that teaches it (slide 2, 2, 4, 3); a box without a number is refused.
+- **Siemens.** The opening's "Hans Mayer at Siemens" names the company, not the unit; it is kept as on the page.
+
+## Running circuit
+
+| Quantity | Value |
+|---|---|
+| predict, slides 1 to 3 | 12 V with 4 Ω, or 3 A with 4 Ω; load 4 Ω |
+| worked example | 18 V through 3 Ω, 6 Ω down, 2 Ω across, 3 A into node b, R_L = 4 Ω |
+| slide 5 | 10∠0° V with Z = 3 + j4 Ω |
+| lab | 12 V, 4 Ω, 4 Ω (start) |
+
+## Key numbers
+| Value in file | Meaning | Recomputed (tests/independent_check.py) |
+|---|---|---|
+| `v = 12 − 4i` | slide 1: terminal line | KVL 12 − 4i − v = 0 |
+| `short: 3 A` | slide 1: short-circuit current | 12/4 |
+| `a 4 Ω load: i = 12/(4 + 4) = 1.5 A` | slide 1: load current | 12/(4 + 4) |
+| `12 V = 4 Ω × 3 A` | slide 2: V_s = R I_s | 4 × 3 |
+| `4 Ω load: v = 3 × (4 ∥ 4) = 3 × 2 = 6 V,` | slide 2: load voltage | 3 × (4 ∥ 4) |
+| `current form R carries 3 A: 3² × 4 = 36 W` | slide 3: power inside R, open | 3² × 4 |
+| `18/3 = 6 A` | worked: first transform | 18/3 |
+| `3 Ω ∥ 6 Ω = 18/9 = 2 Ω` | worked: parallel | 3 × 6/(3 + 6) |
+| `6 × 2 = 12 V` | worked: back to a voltage source | 6 × 2 |
+| `3 A + 3 A = 6 A` | worked: sources added | 12/4 + 3 |
+| `(12 − 12)/2 + 3 = 12/4` | worked: KCL check at b | nodal solve, v_b = 12 V |
+| `2∠−53.13° A` | slide 5: I_s | 10/(3 + j4) |
+| `0.12 − j0.16 ℧` | slide 5: Y | 1/(3 + j4) |
+| `data-ans="4"` | exit 1 (A) | 20/5 |
+| `data-ans="18"` | exit 2 (V) | 3 × 6 |
+| `data-ans="1.5"` | exit 3 (A) | nodal solve with R_L = 12 Ω |
+| `data-ans="54"` | exit 4 (W) | 3² × 6 |
+| `= 4 A; i = 20/25 = 0.8 A; v = 0.8 × 20 = 16 V` | experiment 4 | 20/5, 20/(5 + 20) |
+
+## v1.0.1 (23 Dec 2026)
+First release, to match the page "Source Transformation: slide mockups" (version 1797983145-b4e9).
+
+## v1.0.1 (23 Dec 2026)
+links only (23 Dec 2026, with C3a and C3b v3.6.0): the summary's Previous/Next links point at the current files (C1 v2.0.14, C2 v2.0.13, C3a v3.6.0, C3b v3.6.0, C4 v2.0.12, C5 v2.0.11, C6 v2.0.11, C7 v2.0.10, C8 v2.0.8, C9 v2.0.7, C10 v2.0.6, C11 v2.0.5, C12 v2.0.4, C13 v1.0.3, C14 v1.0.1). Narration unchanged: it already uses the shared speech rules. No teaching content changed.

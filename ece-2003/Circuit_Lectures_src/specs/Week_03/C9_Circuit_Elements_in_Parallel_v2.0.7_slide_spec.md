@@ -1,0 +1,92 @@
+# C9 · Circuit Elements in Parallel: slide spec v2.0.7 (repo copy for lecture_check)
+
+**Design standard:** the page "Circuit Elements in Parallel: slide mockups", version 1797949260-ba05, approved by the principal for demo release (scratch copy parallel_art.html, 106,444 bytes, SHA-256 699e280040f58c48211c64a6a3287471a31dabfa52208941095c57ab14044710, 22 Dec 2026). Its layout, staged narration, figures, side panels, colours, numbers and text are the specification. Where this file and the page differ, the page governs, except where the principal's lecture rules of 22 Dec 2026 say otherwise (listed under "Departures" below). What the page does not show follows C8 Circuit Elements in Series v2.0.7 (shell v05, core v2, header, player, theme, colours). Mockup-only parts are left out: the review note, the ten "Your call" bars, the voice picker, the "Hear:" buttons, the browser speech code and the font link.
+**Briefing:** the parent session's build briefing for Week 3 C9 v2.0.7 (22 Dec 2026), with the principal's lecture rules of the same day: KCL/KVL derivations staged with the KVL loops drawn; nodes a and b; an "admittances and impedances in parallel" slide with Z₁Z₂/(Z₁ + Z₂); no current-divider content; a "What we determined" closing list; ℧ and mhos, never S or siemens; voltage blue, current red, power green (bright primaries for lines, text darkened to 4.5:1); phase stated for the current; summary equations one per line; spoken "times" and "sub"; labels never on arrows, curves or dashed lines; light theme first. Source folder `C9_Parallel/`, built file `Circuit_Lectures/Week_03/C9_Circuit_Elements_in_Parallel_v2.0.7.html`.
+**Master spec:** Dropbox `/Electrical Engineering/Claude/10 Tools/ECE2003 Circuit Lectures/Week 03/`. The master governs; this copy holds what the build checks read.
+
+## Structure (one scrolling page, as on the page)
+
+Header ("Circuit Elements in Parallel", no "C9"; Model and assumptions, Freeze dots, Dark view) · section links · "Before you start: predict" (2 µF and 4 µF in parallel across 12 V: which holds more charge? answer: the 4 µF one, 48 µC) · every player: ↺ Restart, ◀ Back, ▶ Play / ❚❚ Pause, Next ▶, Stage n of N, Voice on, "Watch:" chips (one per stage, each plays its stage), narration box. Figure parts and side-panel rows appear at their stage; the current row is ringed. Charge dots, in the current's red, move along the branches (Freeze dots stops them).
+
+1. **Opening, Where parallel connection comes from** (4 stages): Kirchhoff (1845, KCL and KVL), Kelvin's mho (1883, the unit of conductance), Heaviside's admittance (1887), this lecture.
+2. **Slide 1, Parallel: the same voltage by KVL, currents sum by KCL** (6 stages): the definition (elements connected to the same two nodes, a and b); KVL around R₁ and R₂ (the loop drawn), v₁ − v₂ = 0; the next loops, v₁ = v₂ = v₃ = v₄ = v; signs by the passive sign convention; KCL at node a, i − i₁ − i₂ − i₃ − i₄ = 0; i = i₁ + i₂ + i₃ + i₄.
+3. **Slide 2, Resistors in parallel: conductances add** (6 stages): 12 V across 2, 3, 4 and 6 Ω; i_k = v/R_k = vG_k gives 6, 4, 3 and 2 A; KCL, 15 A into node a; G_eq = ΣG_k = 1.25 ℧; R_eq = 1/G_eq = 0.8 Ω, smaller than the smallest; two in parallel, R₁R₂/(R₁ + R₂), 3 Ω and 6 Ω give 2 Ω.
+4. **Slide 3, Inductors and capacitors in parallel** (6 stages): 6 V across 6 mH and 3 mH gives 1000 and 2000 A/s; 1/L_eq = 1/6 + 1/3, L_eq = 2 mH; same v on every capacitor; q = Cv, 2 µF holds 24 µC and 4 µF 48 µC; charges sum, C_eq = C₁ + C₂ = 6 µF; G and C add, for L the reciprocals add.
+5. **Slide 4, Admittances and impedances in parallel** (8 stages): Y = 1/Z = G + jB for each element; KVL in phasors (the loops drawn), one voltage V; I_k = Y_k V; KCL in phasors, Y_eq = Y₁ + Y₂ + Y₃; tip to tail on the complex plane to Y_eq = 0.6 + j0.8 = 1∠53.13° ℧; parts add (B_C plus, B_L minus), magnitudes 0.5 + 0.5 + 1.02 do not; in impedances 1/Z_eq = Σ1/Z_k, Z_eq = 1∠−53.13° Ω; two impedances, Z₁Z₂/(Z₁ + Z₂), 4 Ω and j4 Ω give 2 + j2 Ω.
+6. **Slide 5, Sources in parallel** (6 stages): current sources add by KCL, 2 + 3 = 5 A; turned around, 3 − 2 = 1 A; one equivalent 1 A source; voltage sources must match (12 V and 12 V, the KVL loop drawn); 12 V and 11 V: KVL demands 12 = 11, no solution; real sources with 0.1 Ω each: 5 A circulates, terminals at 11.5 V.
+7. **Slide 6, Worked example: a parallel RLC circuit** (6 stages): ω = 1000 rad/s, 5 Ω, 4 mH, 400 µF, V = 10∠0° V; Y_R = 0.2 ℧, Y_L = −j0.25 ℧, Y_C = j0.4 ℧; Y = 0.2 + j0.15 = 0.25∠36.87° ℧; I = YV = 2.5∠36.87° A; I_R = 2∠0° (in phase), I_L = 2.5∠−90° (lagging V by 90°), I_C = 4∠90° A (leading V by 90°) tip to tail; KCL 2 − j2.5 + j4 = 2 + j1.5 A, peaks 2 + 2.5 + 4 = 8.5 do not add; B_C > B_L: capacitive, the current leads V by 36.87°.
+8. **Summary and exit ticket** (no player): "What we determined", thirteen points (visible, at most one equation each); key equations one per line (i = i₁ + i₂ + …, G_eq = G₁ + G₂ + …, 1/L_eq = 1/L₁ + 1/L₂, C_eq = C₁ + C₂, Y_eq = ΣY_k, 1/Z_eq = Σ1/Z_k, Z_eq = Z₁Z₂/(Z₁ + Z₂)) and the series/parallel table; "Previous: the series lecture" (C8_Circuit_Elements_in_Series_v2.0.8.html, same week folder); "Next in Week 3: wye–delta transformation." as text, no link; four questions with Check, 2 % tolerance, true minus accepted (2 Ω; 6 µF; 1 A; 0.5 ℧).
+9. **Lab, Parallel branches:** a source 0–24 V (1 V steps, start 12 V) across R₁ to R₄, 1–12 Ω in 0.5 Ω steps (start 2, 3, 4, 6 Ω); the source current as one bar split into the four branch currents, to scale; "v = … V across every resistor; i = … A"; live line "G_eq = 1/R₁ + … = … ℧, i = V × G_eq = … A, i₁ + i₂ + i₃ + i₄ = … A".
+10. **Four experiments to hand in:** name, section, date; four experiments (Change one branch; Equal branches; Check KCL; Your turn) with answer boxes and "What you should see"; saved in the browser (key `ece2003-C9-worksheet`); Export writes C9_worksheet.txt.
+
+Narration: the page's per-stage notes word for word, en-GB-LibbyNeural at −4 %, one clip per stage (42). Spoken-only forms (meta.json "respell"): mhos read "mohs", mho "moh"; R1, i2, Y3, Z1, C2 and so on read "R sub 1"; "R equivalent", "Y equivalent" and so on read "R sub e q"; "I R", "I L", "I C" read "I sub R" and so on; the nodes a and b read "ay" and "bee"; "phasor" read "fayzer".
+
+## Departures from the page (the principal's rules of 22 Dec 2026, or a picture that would mislead)
+- Charge dots in the current's red (the page: blue); on slide 2 their spacing follows each branch current (the page: equal); on slide 3 they run only in the inductor half (no dot through a capacitor); on slide 4 they run under the admittance boxes.
+- Slide 4 stage 2 and slide 5 stages 4 and 5: the KVL loops drawn on the figure, as slide 1 draws them. Nodes a and b labelled on slide 3 and on slide 5's voltage sources.
+- Slide 5's "11 V" in voltage blue (the page: purple); the worked example's "10∠0° V" moved off its wire, in blue.
+- Worked example: the source current I in red (the page: blue); I_C in ink (the page: red) so two red arrows do not meet; I_R green and I_L orange as on the page.
+- The lab's four branch-current parts all red, parted by gaps (the page: blue, red, green, orange).
+- Value arrows of slide 4's complex plane and the worked example's phasors end one stroke width short so the arrowheads' tips land on the values; current labels moved clear of their arrowheads.
+- The model text says slide 5 gives each voltage source 0.1 Ω (the page said slide 4, which is the admittance slide).
+- The summary's "Resistors" and "Impedances" points each split in two (one equation per line): thirteen points (the page: eleven).
+
+## Running circuit
+
+| Quantity | Value |
+|---|---|
+| slide 2 | 12 V across 2, 3, 4 and 6 Ω |
+| slide 3 | L₁ = 6 mH, L₂ = 3 mH with 6 V across; C₁ = 2 µF, C₂ = 4 µF across 12 V |
+| slide 4 | Y₁ = 0.4 + j0.3 ℧, Y₂ = −j0.5 ℧, Y₃ = 0.2 + j1.0 ℧; 4 Ω ∥ j4 Ω |
+| slide 5 | 2 A and 3 A; 12 V and 12 V (or 11 V), 0.1 Ω each |
+| worked example | R = 5 Ω, L = 4 mH, C = 400 µF, ω = 1000 rad/s, V = 10∠0° V |
+| lab | 12 V across 2, 3, 4 and 6 Ω (start) |
+
+## Key numbers
+| Value in file | Meaning | Recomputed (tests/independent_check.py) |
+|---|---|---|
+| `6 + 4 + 3 + 2 = 15 A` | slide 2: KCL | 12/2 + 12/3 + 12/4 + 12/6 |
+| `= 1.25 ℧` | slide 2: G_eq | 1/2 + 1/3 + 1/4 + 1/6 |
+| `= 0.8 Ω` | slide 2: R_eq | 1/1.25 |
+| `18 / 9 = 2 Ω` | slide 2: 3 Ω ∥ 6 Ω | 3 × 6/(3 + 6) |
+| `= 3000 A/s` | slide 3: di/dt | 6/6 mH + 6/3 mH |
+| `= 2 mH` | slide 3: L_eq | 1/(1/6 + 1/3) |
+| `= 72 µC` | slide 3: q₁ + q₂ | 2 µF × 12 + 4 µF × 12 |
+| `= C₁ + C₂ = 6 µF` | slide 3: C_eq | 2 + 4 |
+| `= 0.6 + j0.8 = 1∠53.13° ℧` | slide 4: Y_eq | (0.4 + j0.3) + (−j0.5) + (0.2 + j1.0) |
+| `0.5 + 0.5 + 1.02 ≠ 1` | slide 4: magnitudes | abs(0.4 + j0.3), abs(−j0.5), abs(0.2 + j1.0) |
+| `1∠−53.13° Ω` | slide 4: Z_eq | 1/Y_eq |
+| `j16 / (4 + j4) = 2 + j2 Ω` | slide 4: 4 Ω ∥ j4 Ω | 4 × j4/(4 + j4) |
+| `3 − 2 = 1 A out` | slide 5: opposing current sources | 3 − 2 |
+| `(12 − 11)/(0.1 + 0.1) = 5 A` | slide 5: circulating current | 1/0.2 |
+| `terminal voltage 11.5 V` | slide 5: terminals | 12 − 0.1 × 5 |
+| `0.25∠36.87° ℧` | worked: Y | 0.2 − j0.25 + j0.4 |
+| `2.5∠36.87° A` | worked: I | Y × 10 |
+| `<b>4∠90° A</b>` | worked: I_C | j0.4 × 10 |
+| `2 − j2.5 + j4 = <b>2 + j1.5 A</b>` | worked: KCL | rectangular I_R, I_L, I_C |
+| `2 + 2.5 + 4 = 8.5` | worked: peaks | abs(I_R) + abs(I_L) + abs(I_C) |
+| `data-ans="2"` | exit 1 (Ω) | 3 × 6/(3 + 6) |
+| `data-ans="6"` | exit 2 (µF) | 2 + 4 |
+| `data-ans="1"` | exit 3 (A) | 3 − 2 |
+| `data-ans="0.5"` | exit 4 (℧) | abs(0.3 + j(0.6 − 0.2)) |
+
+## v2.0.7 (22 Dec 2026)
+links only (22 Dec 2026, with the new lecture C10 Wye–Delta Transformations v2.0.0; Doug: "wye delta is good for demo release"): the summary's "Next in Week 3: wye–delta transformation." now links to C10 v2.0.0, and its Previous link points at C8 v2.0.7. No teaching content changed.
+
+## v2.0.7 (22 Dec 2026)
+links only (22 Dec 2026, with C10 Wye–Delta Transformations v2.0.1 linking on to the new lecture C11 Voltage Division v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.9, C2 v2.0.8, C3a v3.5.8, C3b v3.5.8, C4 v2.0.7, C5 v2.0.7, C6 v2.0.7, C7 v2.0.7, C8 v2.0.7, C9 v2.0.7, C10 v2.0.1). No teaching content changed.
+
+## v2.0.7 (22 Dec 2026)
+links only (22 Dec 2026, with C11 Voltage Division v2.0.1 linking on to the new lecture C12 Current Division v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.10, C2 v2.0.9, C3a v3.5.9, C3b v3.5.9, C4 v2.0.8, C5 v2.0.7, C6 v2.0.7, C7 v2.0.7, C8 v2.0.7, C9 v2.0.7, C10 v2.0.2, C11 v2.0.1). No teaching content changed.
+
+## v2.0.7 (22 Dec 2026)
+links only (23 Dec 2026, with C12 Current Division v2.0.1 linking on to the new lecture C13 Linearity and Superposition v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.11, C2 v2.0.10, C3a v3.5.10, C3b v3.5.10, C4 v2.0.9, C5 v2.0.8, C6 v2.0.8, C7 v2.0.7, C8 v2.0.7, C9 v2.0.7, C10 v2.0.3, C11 v2.0.2, C12 v2.0.1). No teaching content changed.
+
+## v2.0.7 (23 Dec 2026)
+narration re-recorded (23 Dec 2026, Doug): every clip rendered again with the shared speech rules in render_clips.py — "voltage"/"voltages" spoken "voltidge"/"voltidges", and the current symbols i₁, i₂ (also written i 1, i sub 1, i one) spoken "eye one", "eye two", with prime and double prime. The summary's Previous/Next links point at the current files (C1 v2.0.12, C2 v2.0.11, C3a v3.5.11, C3b v3.5.11, C4 v2.0.10, C5 v2.0.9, C6 v2.0.9, C7 v2.0.8, C8 v2.0.7, C9 v2.0.7, C10 v2.0.4, C11 v2.0.3, C12 v2.0.2, C13 v1.0.1). No on-screen content changed.
+
+## v2.0.7 (23 Dec 2026)
+links only (23 Dec 2026, with C14 Source Transformation): the summary's Previous/Next links point at the current files (C1 v2.0.13, C2 v2.0.12, C3a v3.5.12, C3b v3.5.12, C4 v2.0.11, C5 v2.0.10, C6 v2.0.10, C7 v2.0.9, C8 v2.0.7, C9 v2.0.7, C10 v2.0.5, C11 v2.0.4, C12 v2.0.3, C13 v1.0.2). Narration unchanged: it already uses the shared speech rules. No teaching content changed.
+
+## v2.0.7 (23 Dec 2026)
+links only (23 Dec 2026, with C3a and C3b v3.6.0): the summary's Previous/Next links point at the current files (C1 v2.0.14, C2 v2.0.13, C3a v3.6.0, C3b v3.6.0, C4 v2.0.12, C5 v2.0.11, C6 v2.0.11, C7 v2.0.10, C8 v2.0.8, C9 v2.0.7, C10 v2.0.6, C11 v2.0.5, C12 v2.0.4, C13 v1.0.3, C14 v1.0.1). Narration unchanged: it already uses the shared speech rules. No teaching content changed.

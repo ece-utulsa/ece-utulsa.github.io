@@ -9,32 +9,32 @@
   [
    "A branch is a single two-terminal element, such as a resistor or a source. A node is an electrical connection between two or more branches. All the wire that joins them belongs to the same node, and in the lumped model a node stores no charge.",
    "Charge flows into the node on branches 1 and 2, in green, and out on branches 3 and 4, in orange. Current is the rate of charge flow, i = dq/dt, so the denser stream carries more current.",
-   "Keep track of the charge q(t) at the node. It changes at the rate charge arrives minus the rate it leaves. That is the charge balance: dq/dt = i1 + i2 − i3 − i4.",
+   "Keep track of the charge q(t) at the node. It changes at the rate charge arrives minus the rate it leaves. That is the charge balance: dq/dt = i_{1} + i_{2} − i_{3} − i_{4}.",
    "What if more charge came in than went out? Slow time down. Suppose branch 3 carried 3 amps, not 4, so 1 amp more enters than leaves. In one microsecond, one microcoulomb piles up. Model the junction as a sphere of radius 1 centimetre, an order-of-magnitude model: its capacitance is about 1 picofarad. So v = q/C is about 1 megavolt. Not possible. Long before that, the rising potential drives the currents back into balance, or the air breaks down and the charge escapes as a spark. So the imbalance cannot build up, and the charge flows back out along the branches.",
    "Charge is conserved, and the node cannot store any, so q never changes: dq/dt = 0. The left side of the charge balance is zero at every instant.",
    "So the branch currents sum to zero: 3 + 2 − 4 − 1 = 0. That is Kirchhoff's current law. It holds at every instant, whether the currents are steady or changing. It rests on the lumped-circuit model: each element is a two-terminal branch, whatever current enters one terminal leaves by the other, and the wires that make up a node hold no charge. Every circuit in this course is drawn that way, so KCL holds at every node, for every element you will meet."
   ],
   [
    "Here is the circuit for the rest of this lecture: a 12 volt source and R1 = 2 Ω, then R2 = 3 Ω on one side and R3 = 4 Ω above R4 = 2 Ω on the other.",
-   "First find the nodes, using the definition from slide 1. This circuit has four: node 1, node A, node B between R3 and R4, and the reference node along the bottom.",
-   "Next count the branches. There are five: the source, R1, R2, R3 and R4.",
-   "Now give every branch a current and an assumed direction. The paths differ, so their currents differ: 3 amps through R1, 2 amps through R2 and 1 amp through R3. Here these currents are given; you will find them yourself once KVL is in hand, in the next lecture. Watch the spacing of the dots: the path with less resistance carries more current. i_{s} and i4 are for slide 3.",
-   "Apply KCL at node A. Current i1 enters; i2 and i3 leave. So i1 = i2 + i3: 3 amps equals 2 amps plus 1 amp. The current divides at the node, but none is lost."
+   "First find the nodes, using the definition from slide 1. This circuit has four: node 1, node A, node B between R3 and R4, and the reference node along the bottom, marked with the ground symbol. The reference node is the one node chosen as the reference for the whole circuit, by convention the bottom one; its role as 0 V comes with KVL, in the next lecture.",
+   "Next count the branches. There are five branches: the source, R1, R2, R3 and R4.",
+   "Now give every branch a current and an assumed direction. The paths differ, so their currents differ: 3 amps through R1, 2 amps through R2 and 1 amp through R3. Here these currents are given; you will find them yourself once KVL is in hand, in the next lecture. Watch the spacing of the dots. Of the two paths from node A to the reference node, R2 alone or R3 with R4, the one with less total resistance carries more current. i_{s} and i_{4} are for slide 3.",
+   "Apply KCL at node A. Current i_{1} enters; i_{2} and i_{3} leave. So i_{1} = i_{2} + i_{3}: 3 amps equals 2 amps plus 1 amp. The current divides at the node, but none is lost."
   ],
   [
    "To write KCL at a node, pick a sign convention and keep it. Here, currents entering the node count as positive and currents leaving count as negative. The sum must be zero.",
-   "Node 1. The source current i_{s} enters from the plus terminal, and i1 leaves through R1. So i_{s} − i1 = 0, and i_{s} is 3 amps.",
-   "Node A. Current i1 enters; i2 and i3 leave. So i1 − i2 − i3 = 0. With i2 at 2 amps, i3 is 1 amp.",
-   "Node B, between R3 and R4. Only two branches meet here: i3 enters and i4 leaves. Write the equation, and find i4. Then compare the dots in R3 and R4. The current is not used up in R3: two elements in series, with nothing else joined between them, always carry the same current.",
-   "The reference node. Currents i2 and i4 return through the bottom wire and enter it; i_{s} leaves it to go up through the source. So i2 + i4 − i_{s} = 0: 2 + 1 − 3 = 0.",
+   "Node 1. The source current i_{s} enters from the plus terminal, and i_{1} leaves through R1. So i_{s} − i_{1} = 0, and i_{s} is 3 amps.",
+   "Node A. Current i_{1} enters; i_{2} and i_{3} leave. So i_{1} − i_{2} − i_{3} = 0. With i_{2} at 2 amps, i_{3} is 1 amp.",
+   "Node B, between R3 and R4. Only two branches meet here: i_{3} enters and i_{4} leaves. Write the equation, and find i_{4}. Then compare the dots in R3 and R4. The current is not used up in R3: two elements in series, with nothing else joined between them, always carry the same current. And R3 and R4 differ, 4 Ω and 2 Ω, yet carry the same current: a resistor does not set its own current.",
+   "The reference node. Currents i_{2} and i_{4} return through the bottom wire and enter it; i_{s} leaves it to go up through the source. So i_{2} + i_{4} − i_{s} = 0: 2 + 1 − 3 = 0.",
    "KCL holds at every node of the circuit. Look at the four equations: every current appears once with a plus sign and once with a minus sign. Do we really need all four?",
    "Add the four equations. Every term cancels, and we are left with 0 = 0. So any one equation follows from the other three: 4 nodes give only 3 independent equations. In general, n nodes give n − 1. Any one can be dropped; by convention we drop the equation of the reference node."
   ],
   [
-   "Suppose we guess the direction of i2 wrong, and draw it pointing up into node A. That's allowed. Write KCL at node A exactly as before, with i2 now entering: i1 + i2 − i3 = 0.",
-   "Solve it: i2 = 1 − 3 = −2 amps. Watch the dots: they still flow down through R2. The minus sign tells us the current flows opposite to the arrow we drew. We never redraw the arrow or rewrite the equation, so you can assume any direction you like.",
-   "KCL also works for a whole region. Draw a closed surface around nodes A and B together, with i2 still drawn up. Three currents cross it: i1 enters through R1, i2 enters through R2 as drawn, and i4 leaves through R4.",
-   "The net current crossing the surface is zero: i1 + i2 − i4 = 0, or 3 + (−2) − 1 = 0. Current i3 never crosses the surface, so it cancels when the equations at A and B are added. Charge cannot pile up inside any closed region. You will meet this again as the supernode in nodal analysis."
+   "Suppose we guess the direction of i_{2} wrong, and draw it pointing up into node A. That's allowed. Write KCL at node A exactly as before, with i_{2} now entering: i_{1} + i_{2} − i_{3} = 0.",
+   "Solve it: i_{2} = 1 − 3 = −2 amps. Watch the dots: they still flow down through R2. The minus sign tells us the current flows opposite to the arrow we drew. We never redraw the arrow or rewrite the equation, so you can assume any direction you like.",
+   "KCL also works for a whole region. Draw a closed surface around nodes A and B together, with i_{2} still drawn up. Three currents cross it: i_{1} enters through R1, i_{2} enters through R2 as drawn, and i_{4} leaves through R4.",
+   "The net current crossing the surface is zero: i_{1} + i_{2} − i_{4} = 0, or 3 + (−2) − 1 = 0. Current i_{3} never crosses the surface, so it cancels when the equations at A and B are added. Charge cannot pile up inside any closed region. You will meet this again as the supernode in nodal analysis."
   ],
   [
    "Kirchhoff's current law: the algebraic sum of the currents at a node is zero, at every instant. What enters equals what leaves.",
@@ -46,9 +46,9 @@
  ],
  "spoken": {
   "s3_1": "Here is the circuit for the rest of this lecture: a 12 volt source and R one, 2 ohms, then R two, 3 ohms, on one side, and R three, 4 ohms, above R four, 2 ohms, on the other.",
-  "s3_2": "First find the nodes, using the definition from slide 1. This circuit has four: node 1, node A, node B between R three and R four, and the reference node along the bottom.",
+  "s3_2": "First find the nodes, using the definition from slide 1. This circuit has four: node 1, node A, node B between R three and R four, and the reference node along the bottom, marked with the ground symbol. The reference node is the one node chosen as the reference for the whole circuit, by convention the bottom one; its role as zero volts comes with KVL, in the next lecture.",
   "s3_3": "Next count the branches. There are five branches: the source, R one, R two, R three and R four.",
-  "s3_4": "Now give every branch a current and an assumed direction. The paths differ, so their currents differ: 3 amps through R one, 2 amps through R two and 1 amp through R three. Here these currents are given; you will find them yourself once KVL is in hand, in the next lecture. Watch the spacing of the dots: the path with less resistance carries more current. i sub s and i four come on slide 3.",
+  "s3_4": "Now give every branch a current and an assumed direction. The paths differ, so their currents differ: 3 amps through R one, 2 amps through R two and 1 amp through R three. Here these currents are given; you will find them yourself once KVL is in hand, in the next lecture. Watch the spacing of the dots. Of the two paths from node A to the reference node, R two alone or R three with R four, the one with less total resistance carries more current. i sub s and i four come on slide 3.",
   "s3_5": "Apply KCL at node A. Current i one enters; i two and i three leave. So i one equals i two plus i three: 3 amps equals 2 amps plus 1 amp. The current divides at the node, but none is lost."
  }
 }
