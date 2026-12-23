@@ -1,4 +1,4 @@
-/* C12 CURRENT DIVISION v2.0.1 (C12_CurrentDivision/lecture.js)
+/* C12 CURRENT DIVISION v2.0.2 (C12_CurrentDivision/lecture.js)
    The page "Current Division: slide mockups" (94,033 bytes, SHA-256 38b66822…9d7a72, version 1797960014-7f61, approved
    by Doug, "exactly as it is", 22 Dec 2026): the opening, three teaching slides, a worked example, the two-element special
    case, the summary with a checked exit ticket, the current divider explorer lab and four experiments with a worksheet.
