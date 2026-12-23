@@ -1,0 +1,70 @@
+{
+ "slides": [
+  [
+   "In 1845 Gustav Kirchhoff stated two laws. The second is about loops: go once around any closed path, and the voltages sum to zero. Mesh-current analysis is that law, organized.",
+   "In 1873 James Clerk Maxwell, in his Treatise on Electricity and Magnetism, wrote one equation at every point of a network. That is the node-voltage method you already know.",
+   "The second edition came out in 1881, after his death. It adds a passage from his lectures, taken down by his student Ambrose Fleming: suppose a current circulates round each mesh. A wire between two meshes carries the difference of the two. Maxwell counted his currents anticlockwise.",
+   "This lecture builds Maxwell's rule from Kirchhoff's voltage law, with the currents clockwise. Then it handles current sources, and the supermesh."
+  ],
+  [
+   "Here is a circuit with eight elements, drawn flat. It has three window panes. Each pane is a mesh: a loop with no other loop inside it. Call them mesh a, mesh b and mesh c.",
+   "Give each mesh one current that circulates around it. Draw all of them clockwise, and keep that direction for the whole analysis. A mesh current is a bookkeeping current, but every real current comes from it. Eight element currents become three unknowns.",
+   "An element on the outside belongs to one mesh, so it carries that mesh current alone. i₁ and i₂ are mesh current a. i₅ and i₆ are mesh current b. i₈ is mesh current c.",
+   "An element between two meshes carries both mesh currents, in opposite directions. So i₃, drawn down, is mesh current a minus mesh current b. i₄ is mesh current a minus mesh current c, and i₇ is mesh current b minus mesh current c.",
+   "Now check KCL at the top node. Mesh current a comes in. The difference goes down, and mesh current b goes on to the right. They balance whatever the values are, because a circulating current enters and leaves every node it passes. KCL is already done. What is left is KVL."
+  ],
+  [
+   "Two voltage sources and three resistors. The circuit is flat, and it has two window panes. Two meshes means two equations.",
+   "Step 1, draw the mesh currents, both clockwise. i₁ is mesh current a, and i₃ is mesh current b. i₂ goes down through the shared 6 ohms, so it is mesh current a minus mesh current b.",
+   "Step 2, mark the voltages by the passive sign convention and write KVL around each mesh. Go clockwise. In mesh a the source is a rise of 32 volts. In mesh b the shared resistor is crossed from minus to plus, so it counts as a rise.",
+   "Step 3, write each voltage with Ohm's law. The shared resistor gets the difference of the two mesh currents.",
+   "Step 4, substitute and collect terms. In each equation, a mesh's own current multiplies all the resistance in that mesh. The neighbor's current multiplies the shared resistance, with a minus sign. The right side is the source rise.",
+   "Solve the pair. Mesh current a is 7 amperes and mesh current b is 4 amperes, so the 6 ohms carries 3 amperes down. The voltages check around both meshes."
+  ],
+  [
+   "What you do depends on the sources. Case 1: voltage sources only. Write each equation by inspection. Step 1, the mesh's own current times all the resistance in the mesh. Step 2, subtract each neighbor's current times the resistance it shares. Step 3, set that equal to the source rises, going clockwise.",
+   "Case 2: a current source on the outside of the circuit, in one mesh only. Step 1, the mesh current is the source value. It is negative if the source's arrow points against the clockwise direction. Step 2, skip KVL in that mesh. Step 3, write KVL in the others.",
+   "Case 3: a current source between two meshes. Its voltage is not known, so KVL in either mesh alone gets stuck. Step 1, draw a supermesh, one larger loop around both meshes. Step 2, write KVL around it. Step 3, write the source equation: the source current is the difference of the two mesh currents.",
+   "A dependent source falls into the same three cases. Add one step: write the quantity that controls it in terms of mesh currents, and substitute. Every time, count the equations. There must be one for each mesh current."
+  ],
+  [
+   "Two voltage sources, five resistors and three meshes. No current sources, so this is case 1, and each equation can be written by looking at the circuit.",
+   "Mesh a contains the 1 ohm and the 5 ohms: 6 ohms of its own. It shares 1 ohm with mesh b and 5 ohms with mesh c. Going clockwise, the 2 volt source is a rise. Going down the middle, the 3 volt source is crossed from minus to plus, so it is a rise too. That makes 5 volts.",
+   "Mesh b contains 1, 9 and 6 ohms: 16 ohms. It shares 1 ohm with mesh a and 9 ohms with mesh c. There is no source in it, so the right side is zero.",
+   "Mesh c contains 5, 9 and 7 ohms: 21 ohms. It shares 5 ohms with mesh a and 9 ohms with mesh b. Going up the middle, the 3 volt source is a drop, so the right side is minus 3.",
+   "Stack the three equations. Each mesh's own resistance is on the diagonal, and the shared resistances are off it, all negative. The matrix is symmetric. If yours is not, and there are no dependent sources, look for a mistake.",
+   "Solve. Mesh current a is 0.989 amperes, mesh current b is 0.150, and mesh current c is 0.157. Check with KVL around the outside: the 6 ohms and the 7 ohms together drop 2 volts, which is the source."
+  ],
+  [
+   "The same shape as slide 2, with current sources in place of the voltage sources. 5 amperes on the left, 2 amperes on the right. Each one is on the outside, in one mesh only.",
+   "Try KVL in mesh a and you need the voltage across the current source. A current source fixes its current, not its voltage. The rest of the circuit decides the voltage. So KVL there brings a new unknown and gets nowhere.",
+   "It is not needed. The 5 ampere source is in mesh a alone, so it is mesh current a. On the left side, clockwise is up, and the arrow points up. Mesh current a is plus 5 amperes.",
+   "The 2 ampere source is in mesh b alone. On the right side, clockwise is down, but the arrow points up. Mesh current b is minus 2 amperes.",
+   "Both mesh currents are known without solving anything. The 4 ohms carries 5 minus minus 2: 7 amperes, so it has 28 volts across it. Now KVL gives the voltage across the left source: 10 plus 28 is 38 volts."
+  ],
+  [
+   "Three meshes, and a dependent current source in the middle wire. It pushes three times the controlling current upward. The controlling current is the one in the 4 ohms, at the top left.",
+   "Start with mesh a. No current source touches it, so write it by inspection. 4, 2 and 10 ohms make 16 ohms of its own. It shares 10 ohms with mesh b and 2 ohms with mesh c. No source rise.",
+   "The dependent source sits between mesh b and mesh c, and its voltage is unknown. That is case 3. Draw one larger loop around both meshes. It never crosses the source. Go clockwise: a rise of 35 volts, then drops in the 10 ohms, the 2 ohms and the 8 ohms.",
+   "The supermesh used up two meshes and gave one equation. The source gives the other. Its arrow points up, the same way as mesh current c and against mesh current b. So mesh current c minus mesh current b is the source current.",
+   "The source is dependent, so write its control in mesh currents. The 4 ohms is on the outside of mesh a, so the controlling current is mesh current a itself. Substitute it.",
+   "Solve the three. Mesh current a is 1.010 amperes, mesh current b is 0.841, and mesh current c is 3.870. i₁ comes out negative, so the current in the 10 ohms really flows to the left."
+  ],
+  [
+   "The three equations from slide 6 go into a matrix. Row 1 is mesh a, written by inspection.",
+   "Row 2 is the source equation, with the control written as mesh current a and everything moved to the left side.",
+   "Row 3 is KVL around the supermesh, with the terms collected. The 35 volts stays on the right side.",
+   "Compare this with slide 4. That matrix was symmetric, and this one is not. The dependent source and the supermesh changed the pattern, so do not expect symmetry here.",
+   "Check with power. The 35 volt source delivers 29.45 watts. The dependent source has 36.68 volts across it and delivers 111.11 watts. The four resistors absorb 140.55 watts, the same total."
+  ],
+  [
+   "A mesh is a window pane, so the circuit must lie flat. Here four nodes are joined with two wires that cross. The crossing is not a node, so the small regions around it are not meshes.",
+   "Before giving up, try to redraw it. Take one of the crossing wires around the outside. Now nothing crosses. The circuit is planar, it has three meshes, and mesh analysis works.",
+   "Some circuits can not be drawn flat at all. Join every pair of five nodes, and at least one crossing always remains. That circuit is non-planar. KVL still holds around every closed path, but there are no window panes to tell you which loops to use.",
+   "So for a non-planar circuit use node voltages, which only need nodes. For a planar circuit, count. Mesh analysis needs one KVL equation per mesh, less one for each current source. Node analysis needs one KCL equation per node, not counting the reference, less one for each voltage source. Take the smaller count."
+  ]
+ ],
+ "spoken": {
+  "s8_5": "Check with power. The 35 volt source delivers 29 point 4 5 watts. The dependent source has 36 point 6 8 volts across it and delivers 111 point 1 1 watts. The four resistors absorb 140 point 5 5 watts, the same total."
+ }
+}
