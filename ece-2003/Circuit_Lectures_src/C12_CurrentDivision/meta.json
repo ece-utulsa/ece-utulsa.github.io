@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C12_Current_Division",
  "week": 3,
- "version": "v2.0.2",
+ "version": "v2.0.3",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -57,7 +57,8 @@
   ]
  ],
  "changelog": [
-  "v2.0.2 — narration re-recorded (23 Dec 2026, Doug): every clip rendered again with the shared speech rules in render_clips.py — \"voltage\"/\"voltages\" spoken \"voltidge\"/\"voltidges\", and the current symbols i₁, i₂ (also written i 1, i sub 1, i one) spoken \"eye one\", \"eye two\", with prime and double prime. The summary's Previous/Next links point at the current files (C1 v2.0.12, C2 v2.0.11, C3a v3.5.11, C3b v3.5.11, C4 v2.0.10, C5 v2.0.9, C6 v2.0.9, C7 v2.0.8, C8 v2.0.6, C9 v2.0.5, C10 v2.0.4, C11 v2.0.3, C12 v2.0.2, C13 v1.0.1). No on-screen content changed.",
+  "v2.0.3 — links only (23 Dec 2026, with C14 Source Transformation): the summary's Previous/Next links point at the current files (C1 v2.0.13, C2 v2.0.12, C3a v3.5.12, C3b v3.5.12, C4 v2.0.11, C5 v2.0.10, C6 v2.0.10, C7 v2.0.9, C8 v2.0.7, C9 v2.0.6, C10 v2.0.5, C11 v2.0.4, C12 v2.0.3, C13 v1.0.2). Narration unchanged: it already uses the shared speech rules. No teaching content changed.",
+  "v2.0.2 — narration re-recorded (23 Dec 2026, Doug): every clip rendered again with the shared speech rules in render_clips.py — \"voltage\"/\"voltages\" spoken \"voltidge\"/\"voltidges\", and the current symbols i₁, i₂ (also written i 1, i sub 1, i one) spoken \"eye one\", \"eye two\", with prime and double prime. The summary's Previous/Next links point at the current files (C1 v2.0.12, C2 v2.0.11, C3a v3.5.11, C3b v3.5.11, C4 v2.0.10, C5 v2.0.9, C6 v2.0.9, C7 v2.0.8, C8 v2.0.6, C9 v2.0.5, C10 v2.0.4, C11 v2.0.3, C12 v2.0.2, C13 v1.0.2). No on-screen content changed.",
   "v2.0.1 — links only (23 Dec 2026, with the new lecture C13 Linearity and Superposition v1.0.0 in Week 4): the summary's \"Next: Week 4.\" now reads \"Next in Week 4: linearity and superposition.\" and links to C13 v1.0.0; its Previous link points at C11 v2.0.2. No teaching content changed.",
   "v2.0.0 — first build, to match the page \"Current Division: slide mockups\" (94,033 bytes, SHA-256 38b66822…9d7a72, version 1797960014-7f61; approved by Doug, \"exactly as it is\", 22 Dec 2026): an opening (Ohm 1827, Kirchhoff 1845, Kelvin's mho 1883), five staged slides (current division as a ratio of admittances from KVL and KCL, i_k = (Y_k/Y_eq) i_s, 12 A into 2, 3 and 6 Ω giving 6, 4 and 2 A, i1/i2 = Y1/Y2 = 1.5; the admittance divider with phasors, 4 Ω and j4 Ω fed by 10∠0° A giving 7.07∠45° A and 7.07∠−45° A, the inductor current lagging V by 90°, magnitudes not adding, and 3.54 A in an inductor from a 1 A source; a meter shunt, 50 Ω and 1 mA full scale extended to 1 A with 0.0501 Ω; a worked resistor and capacitor divider, 4 Ω and −j3 Ω fed by 10∠0° A giving 6∠−53.13° A and 8∠36.87° A, the capacitor current leading V by 90°; and the two-element special case i1 = R2 i_s/(R1 + R2), 9 A into 6 Ω and 3 Ω giving 3 and 6 A, and I1 = Z2 I_s/(Z1 + Z2)), the summary (What we determined) with a checked four-question exit ticket, the current divider explorer lab (source 0–24 A, three resistors 1–20 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (37), voice en-GB-RyanNeural. Shell v05 and core v2, built as C11 Voltage Division v2.0.0."
  ],

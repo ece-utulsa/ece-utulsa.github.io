@@ -1,4 +1,4 @@
-/* Developer test of C8 Circuit Elements in Series v2.0.6 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C8 Circuit Elements in Series v2.0.7 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c8_page_test.js <absolute path to the built C8 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -26,9 +26,9 @@ const fs = require('fs');
 const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v2.0.6';
+const VERSION = 'v2.0.7';
 const TITLE = 'Circuit Elements in Series';
-const PREV_HREF = '../Week_02/C7_Resistors_Capacitors_and_Inductors_v2.0.8.html';
+const PREV_HREF = '../Week_02/C7_Resistors_Capacitors_and_Inductors_v2.0.9.html';
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C8_Series', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -418,8 +418,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v2\.0\.6\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C8 · Circuit Elements in Series/.test(html), 'header comment version and owner line');
-  ok(/C8_Circuit_Elements_in_Series_v2\.0\.6\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v2\.0\.7\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C8 · Circuit Elements in Series/.test(html), 'header comment version and owner line');
+  ok(/C8_Circuit_Elements_in_Series_v2\.0\.7\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -528,7 +528,7 @@ async function deepChecks(page, ctx, tag, theme) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 10 && sum.vis && sum.maths.every(function (k) { return k <= 1; }), 'summary: What we determined, ten points visible, at most one equation each ' + JSON.stringify([sum.h3, sum.n, sum.maths]));
   ok(sum.keq.join(' ; ') === '1:v=v1+v2+…|slide 1 ; 1:Req=R1+R2+…|slide 1 ; 1:1Ceq=1C1+1C2|slide 2 ; 1:Zeq=∑Zk|slides 3, 5', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
   ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the R, L and C lecture' && /^Previous: /.test(sum.links[0][2]) && fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF)), 'summary Previous link to C7 (resolves to a file) ' + JSON.stringify(sum.links));
-  ok(/Next in Week 3: circuit elements in parallel\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C9_Circuit_Elements_in_Parallel_v2.0.5.html' && l[1] === 'circuit elements in parallel'; }), 'Next link to C9 Circuit Elements in Parallel');
+  ok(/Next in Week 3: circuit elements in parallel\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C9_Circuit_Elements_in_Parallel_v2.0.6.html' && l[1] === 'circuit elements in parallel'; }), 'Next link to C9 Circuit Elements in Parallel');
   ok(sum.nav.length === 9 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model'), function (e) { return e.textContent; }).join(' ').replace(/\s+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
@@ -624,7 +624,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C8_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Circuit Elements in Series v2\.0\.6 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Double one resistor\ni falls to 0\.8 A; v₂ = 4\.8 V/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Circuit Elements in Series v2\.0\.7 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Double one resistor\ni falls to 0\.8 A; v₂ = 4\.8 V/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C8_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C8-worksheet', v); }, stored);

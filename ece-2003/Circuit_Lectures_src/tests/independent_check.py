@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C13, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C14, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7), never by the JavaScript
@@ -1415,9 +1415,120 @@ def c13_superposition():
         onpage(txt)
 
 
+def c14_sourcetransformation():
+    """C14 Source Transformation v1.0.0 (Week 4, C14_SourceTransformation/): the predict question, slide 1's voltage form
+    (KVL terminal line, open and short end points, the 4 Ω load point and the graph's scale), slide 2's current form (KCL,
+    the same line when V_s = R I_s, the check with 4 Ω), slide 3's power inside R open and shorted, the worked example (a
+    nodal solve of the first circuit, then each transform), slide 5's phasor transform and admittance (complex arithmetic
+    here), the exit ticket, the lab's opening values and the experiments, by hand, never by the lecture's JavaScript. Each
+    value written in the lecture's SHOWN constant is compared at the decimals the page prints; the exit answers with the
+    page's data-ans; and each hand value, printed the page's way, must appear in the page's markup."""
+    lec = 'C14_SourceTransformation'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def vform(v, r, rl):
+        """Voltage form: v (V) in series with r (Ω) feeding rl (Ω); KVL v - r i - vl = 0. Returns (i, vl, power in r)."""
+        i = v / (r + rl)
+        return i, i * rl, i * i * r
+
+    def iform(i_s, r, rl):
+        """Current form: i_s (A) in parallel with r (Ω) feeding rl (Ω); KCL i_s = vl/r + vl/rl. Returns (i, vl, power in r)."""
+        vl = i_s / (1 / r + 1 / rl)
+        return vl / rl, vl, (vl / r) ** 2 * r
+
+    def par(a, c):
+        """Two resistances in parallel (Ω)."""
+        return 1 / (1 / a + 1 / c)
+
+    def worked(rl):
+        """The worked example's first circuit: 18 V through 3 Ω to node a, 6 Ω from a down, 2 Ω from a to node b, 3 A into
+        node b, rl from b down. Nodal equations solved by Cramer's rule; returns (va, vb) in V."""
+        g11, g12, g22 = 1 / 3 + 1 / 6 + 1 / 2, -1 / 2, 1 / 2 + 1 / rl
+        r1, r2 = 18 / 3, 3.0
+        det = g11 * g22 - g12 * g12
+        return (r1 * g22 - g12 * r2) / det, (g11 * r2 - g12 * r1) / det
+    # predict: 12 V with 4 Ω, or 3 A with 4 Ω, feeding 4 Ω
+    p = S['pre']
+    at('predict: I_s = 12/4 (A)', 12 / 4, p['Is'], 9); at('predict: load current, voltage form (A)', vform(12, 4, 4)[0], p['i'], 9)
+    at('predict: load current, current form (A)', iform(3, 4, 4)[0], p['i'], 9)
+    # slide 1: the voltage form's terminal line on 66 px per A and 15 px per V from (380, 262)
+    s1 = S['s1']
+    i1, v1, _ = vform(12, 4, 4)
+    at('slide 1 open-circuit v = V_s (V)', 12 - 4 * 0, s1['open'], 9); at('slide 1 short-circuit i = V_s/R (A)', 12 / 4, s1['short'], 9)
+    at('slide 1 4 Ω load i (A)', i1, s1['i'], 9); at('slide 1 4 Ω load v (V)', v1, s1['v'], 9); at('slide 1 KVL 12 - 4i - v (V)', 12 - 4 * i1 - v1, 0.0, 9)
+    gx = lambda i: 380 + 66 * i
+    gy = lambda v: 262 - 15 * v
+    at('slide 1 open point y (px)', gy(12), s1['ends'][0][1], 9); at('slide 1 short point x (px)', gx(3), s1['ends'][1][0], 9)
+    at('slide 1 load point x (px)', gx(i1), s1['load'][0], 9); at('slide 1 load point y (px)', gy(v1), s1['load'][1], 9)
+    for txt in ('v = 12 − 4i', 'open: 12 V', 'short: 3 A', 'a 4 Ω load: i = 12/(4 + 4) = 1.5 A', 'and v = 6 V, a point on the same line'):
+        onpage(txt)
+    # slide 2: the current form
+    s2 = S['s2']
+    i2, v2, _ = iform(3, 4, 4)
+    at('slide 2 R I_s = 4 × 3 (V)', 4 * 3, s2['Vs'], 9); at('slide 2 4 ∥ 4 (Ω)', par(4, 4), s2['par'], 9)
+    at('slide 2 load v (V)', v2, s2['v'], 9); at('slide 2 load i (A)', i2, s2['i'], 9); at('slide 2 KCL 3 - v/4 - i (A)', 3 - v2 / 4 - i2, 0.0, 9)
+    for k, i in enumerate((0, 0.5, 1.5, 3)):
+        at('slide 2 same line at %g A: R I_s - R i vs V_s - R i (V)' % i, 4 * 3 - 4 * i, 12 - 4 * i, 9)
+    for txt in ('12 V = 4 Ω × 3 A', '4 Ω load: v = 3 × (4 ∥ 4) = 3 × 2 = 6 V,', 'i = 1.5 A'):
+        onpage(txt)
+    # slide 3: inside R, open and shorted
+    s3 = S['s3']
+    at('slide 3 open: voltage form R power (W)', vform(12, 4, 1e15)[2], s3['pOpenV'], 9); at('slide 3 open: current form R power (W)', iform(3, 4, 1e15)[2], s3['pOpenI'], 9)
+    at('slide 3 short: i (A)', vform(12, 4, 0)[0], s3['short'], 9); at('slide 3 short: voltage form R power (W)', vform(12, 4, 0)[2], s3['pShortV'], 9)
+    at('slide 3 short: current form R power (W)', iform(3, 4, 1e-15)[2], s3['pShortI'], 9); at('slide 3 open: both read v (V)', vform(12, 4, 1e15)[1], s3['openV'], 6)
+    for txt in ('current form R carries 3 A: 3² × 4 = 36 W', 'Inside, voltage form R: 36 W;'):
+        onpage(txt)
+    # worked example
+    w = S['worked']
+    va, vb = worked(4)
+    at('worked nodal v_b (V)', vb, w['vb'], 9); at('worked nodal i_L = v_b/4 (A)', vb / 4, w['iL'], 9)
+    at('worked KCL at b: (va - vb)/2 + 3 - vb/4 (A)', (va - vb) / 2 + 3 - vb / 4, 0.0, 9)
+    at('worked 18/3 (A)', 18 / 3, w['I1'], 9); at('worked 3 ∥ 6 (Ω)', par(3, 6), w['par'], 9); at('worked 6 × 2 (V)', 6 * par(3, 6), w['V2'], 9)
+    at('worked 2 + 2 (Ω)', par(3, 6) + 2, w['Rs'], 9); at('worked 12/4 (A)', 6 * par(3, 6) / (par(3, 6) + 2), w['I2'], 9)
+    at('worked 3 + 3 (A)', 6 * par(3, 6) / (par(3, 6) + 2) + 3, w['Isum'], 9); at('worked 6 × 4/(4 + 4) (A)', 6 * 4 / (4 + 4), w['iL'], 9)
+    for txt in ('18/3 = 6 A', '3 Ω ∥ 6 Ω = 18/9 = 2 Ω', '6 × 2 = 12 V', '2 Ω + 2 Ω in series = 4 Ω', '3 A + 3 A = 6 A', '(12 − 12)/2 + 3 = 12/4'):
+        onpage(txt)
+    # slide 5: phasors
+    f = S['s5']
+    z = complex(3, 4)
+    i_s, y = 10 / z, 1 / z
+    at('slide 5 |Z| (Ω)', abs(z), f['Zmag'], 9); at('slide 5 angle of Z (°, 2 dp)', math.degrees(cmath.phase(z)), f['Zang'], 2)
+    at('slide 5 |I_s| (A)', abs(i_s), f['Imag'], 9); at('slide 5 angle of I_s (°, 2 dp)', math.degrees(cmath.phase(i_s)), f['Iang'], 2)
+    at('slide 5 Re I_s (A)', i_s.real, f['Ire'], 9); at('slide 5 Im I_s (A)', i_s.imag, f['Iim'], 9)
+    at('slide 5 Re Y (℧)', y.real, f['Yre'], 9); at('slide 5 Im Y (℧)', y.imag, f['Yim'], 9); at('slide 5 |Y| (℧)', abs(y), f['Ymag'], 9)
+    at('slide 5 dependent: 2/5', 2 / 5, f['dep'][2], 9)
+    for txt in ('5∠53.13° Ω', '2∠−53.13° A', '1.2 − j1.6 A', '0.12 − j0.16 ℧', '0.2∠−53.13° ℧'):
+        onpage(txt)
+    # exit ticket
+    hand = (20 / 5, 3 * 6, worked(12)[1] / 12, iform(3, 6, 1e15)[2])
+    for k, (anchor, h) in enumerate(zip(('20 V in series with 5 Ω', '3 A in parallel with 6 Ω is transformed', 'is changed to 12 Ω', 'terminals open'), hand)):
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 6); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 6)
+    # lab and experiments
+    lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
+    li, lv, lp = vform(lab['V'], lab['R'], lab['RL'])
+    at('lab opens: I_s (A)', lab['V'] / lab['R'], 3, 9); at('lab opens: load i (A)', li, 1.5, 9); at('lab opens: load v (V)', lv, 6, 9); at('lab opens: power in R (W)', lp, 9, 9)
+    e = S['exp']
+    at('exp 1 v (V)', vform(12, 4, 4)[1], e['e1']['v'], 9); at('exp 1 i (A)', iform(3, 4, 4)[0], e['e1']['i'], 9)
+    at('exp 2 40 Ω: voltage form R (W, 1 dp)', vform(12, 4, 40)[2], e['e2']['hi']['PV'], 1); at('exp 2 40 Ω: current form R (W, 0 dp)', iform(3, 4, 40)[2], e['e2']['hi']['PI'], 0)
+    at('exp 2 0.5 Ω: voltage form R (W, 0 dp)', vform(12, 4, 0.5)[2], e['e2']['lo']['PV'], 0); at('exp 2 0.5 Ω: current form R (W, 1 dp)', iform(3, 4, 0.5)[2], e['e2']['lo']['PI'], 1)
+    at('exp 3 I_s at 4 Ω (A)', 12 / 4, e['e3']['from'], 9); at('exp 3 I_s at 6 Ω (A)', 12 / 6, e['e3']['to'], 9)
+    at('exp 4 I_s (A)', 20 / 5, e['e4']['Is'], 9); at('exp 4 i (A)', iform(4, 5, 20)[0], e['e4']['i'], 9); at('exp 4 v (V)', vform(20, 5, 20)[1], e['e4']['v'], 9)
+    for txt in ('Both forms give 6 V and 1.5 A at the load.', 'drops from 3 A to 2 A', '= 4 A; i = 20/25 = 0.8 A; v = 0.8 × 20 = 16 V'):
+        onpage(txt)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
