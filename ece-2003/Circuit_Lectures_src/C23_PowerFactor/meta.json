@@ -1,0 +1,56 @@
+{
+ "id": "C23",
+ "title": "Power Factor and Its Correction",
+ "id_in_title": false,
+ "stem": "C23_Power_Factor_and_Its_Correction",
+ "week": 11,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-23",
+ "voice": "en-GB-LibbyNeural",
+ "respell": [
+  [
+   "vars",
+   "varz"
+  ],
+  [
+   "rms",
+   "R M S"
+  ],
+  [
+   "minus j",
+   "minus jay"
+  ],
+  [
+   "plus j",
+   "plus jay"
+  ],
+  [
+   "by j",
+   "by jay"
+  ],
+  [
+   "omega C",
+   "omega see"
+  ],
+  [
+   "delta Q",
+   "delta queue"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C23), to match the approved page \"Power Factor and Its Correction: slide mockups\" (version 1798056435-ed6c; Doug, 23 Dec 2026: \"power factor lecture is good for demo release\"): an opening (Fleming 1892, Steinmetz 1893 and 1894), nine staged slides (the definition from instantaneous power; lagging and leading; from zero to one; why a low power factor costs money, 4.8 kW at 240 V, 20 A against 25 A; several loads, 6 kW at 0.60 with 9 kW at unity, 17 kVA; the idea, 80 W and 60 VAR with a 45 VAR capacitor; sizing the capacitor, C = ΔQ/(ω|V|²); a 4.8 kW motor corrected from 0.80 to 0.96, 2.2 kvar, 101 µF, 25 A to 20.8 A, with \"Show me the mistake\"; how far to correct), the summary with a checked four-question exit ticket, the correction lab (P 1–6 kW, pf 0.60–1.00, C 0–250 µF) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (47), voice en-GB-LibbyNeural. Shell v05 and core v2, built as C18 Mesh-Current Analysis v1.0.1."
+ ],
+ "model": [
+  "Sinusoidal steady state at one frequency, 60 Hz; rms values; ideal capacitor; the load voltage held at 240 V rms; constant P and Q in the load; no harmonics. pf = P/|S| = cos θ; I = P/(V pf); ΔQ = P (tan θ_before − tan θ_after); X_C = V²/ΔQ; C = ΔQ/(ω V²). Slide 4: 4.8 kW, 0.4 Ω line: 20 A and 160 W at unity, 25 A and 250 W at 0.80. Slide 5: 6 kW at 0.60 and 9 kW at 1.00: 15 kW, 8 kvar, 17 kVA, 0.88. Slide 6: 80 + j60 VA with 45 VAR: 81.4 VA, 0.98. Slide 8: Q 3.6 to 1.4 kvar, ΔQ = 2.2 kvar, X_C = 26.2 Ω, C = 101 µF, 25 A to 20.8 A. Slide 9: unity at 166 µF, 20 A; 250 µF gives 21.4 A leading; 1 kW with 101 µF takes 7.3 A against 5.2 A. Lab: P 1–6 kW in 0.2 kW steps, pf 0.60–1.00 in steps of 0.01, C 0–250 µF in 1 µF steps.",
+  "Signs: θ = θ_V − θ_I; a lagging load has θ > 0 and Q > 0; a capacitor has Q < 0, that is, it supplies Q. Lagging and leading describe the current with respect to the voltage. P in kW, Q in kvar, |S| in kVA (slide 6 in W, VAR and VA).",
+  "Display: schematic figures; the triangles of slides 5 and 6 and of the lab are to scale. Moving dots swing about fixed points because the current alternates, slowed down greatly; the size of the swing follows the rms current and its timing the phase. Every value is computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C23_PowerFactor/c23pf.css"
+ ],
+ "toc": true
+}

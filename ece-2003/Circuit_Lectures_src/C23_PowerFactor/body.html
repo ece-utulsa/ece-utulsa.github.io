@@ -1,0 +1,717 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<main>
+<header>
+<div><h1>Power Factor and Its Correction</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 11 · C23 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+<div class="side model" id="model">
+<h3>Model and assumptions</h3><p>Sinusoidal steady state at one frequency, 60 Hz where a number is needed, with rms values throughout. No harmonics: with distorted currents pf is no longer just cos θ. Ideal capacitor with no loss. The load voltage is held at its rated value, so the small rise when the line current falls is left out. Loads keep the same P and Q. Complex power and the power triangle (C21) are taken as known.</p><p>Signs: θ is the voltage angle minus the current angle, so a lagging load has θ and Q positive, and a capacitor has Q negative. The figures are schematic. Moving dots swing back and forth because the current alternates; they are slowed down greatly, and only their relative size and timing are meant. Each figure is to its own scale; the triangles of slides 5 and 6 and of the lab are drawn to scale. Values are rounded only when shown. Lab: 240 V rms, 60 Hz, P from 1 to 6 kW in steps of 0.2, pf from 0.60 to 1.00 in steps of 0.01, C from 0 to 250 µF in 1 µF steps.</p></div>
+<nav aria-label="Slides">
+<a href="#opening" class="t0">Opening</a>
+<a href="#slide-1" class="t2">1 Definition</a>
+<a href="#lag-lead" class="t3">2 Lag, lead</a>
+<a href="#range" class="t1">3 Zero to one</a>
+<a href="#why" class="t3">4 Why</a>
+<a href="#combine" class="t1">5 Loads</a>
+<a href="#idea" class="t4">6 Idea</a>
+<a href="#sizing" class="t2">7 Sizing C</a>
+<a href="#worked" class="t4">8 Worked</a>
+<a href="#how-far" class="t3">9 How far</a>
+<a href="#summary" class="t2">10 Summary</a>
+<a href="#lab" class="t6">Lab</a>
+<a href="#experiments" class="t0">Experiments</a></nav>
+<div class="side pre"><b>Before you start: predict.</b> A motor draws 25 A. You connect a capacitor in parallel, and it draws 9.2 A. Does the current from the source go up or down? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>Down, to 20.8 A.</b> The motor's current lags and the capacitor's leads, so part of one cancels part of the other. Slide 8 works it out.</span></div>
+<section id="opening">
+<p class="kicker">Opening</p>
+<h2>Where the idea comes from</h2>
+<div class="grid" data-p="op">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 320" role="img" aria-label="Timeline: Fleming 1892, Steinmetz 1893, the condenser patent of 1894, this lecture" id="fo">
+<path d="M40,250 H640" class="wire"/>
+<g class="st" data-s="1">
+<circle cx="90" cy="250" r="10" class="f-blue"/>
+<text x="90" y="284" class="tl" text-anchor="middle">1892</text>
+<text x="90" y="306" class="ts" text-anchor="middle">Fleming</text></g>
+<g class="st" data-s="2">
+<circle cx="258" cy="250" r="10" class="f-pur"/>
+<text x="258" y="284" class="tl" text-anchor="middle">1893</text>
+<text x="258" y="306" class="ts" text-anchor="middle">Steinmetz</text></g>
+<g class="st" data-s="3">
+<circle cx="426" cy="250" r="10" class="f-out"/>
+<text x="426" y="284" class="tl" text-anchor="middle">1894</text>
+<text x="426" y="306" class="ts" text-anchor="middle">Steinmetz, patent</text></g>
+<g class="st" data-s="4">
+<circle cx="594" cy="250" r="10" class="f-in"/>
+<text x="594" y="284" class="tl" text-anchor="middle">this lecture</text>
+<text x="594" y="306" class="ts" text-anchor="middle">size the capacitor</text></g>
+<g class="st" data-s="1">
+<g transform="translate(12,14)">
+<rect width="156" height="200" rx="10" class="sc c-blue"/>
+<text x="78" y="28" class="tl" text-anchor="middle">one number</text>
+<text x="78" y="84" class="tl f-in" text-anchor="middle">watts</text>
+<path d="M36,100 H120" class="wire"/>
+<text x="78" y="126" class="tl" text-anchor="middle">volts × amperes</text>
+<text x="78" y="184" class="ts" text-anchor="middle">“power factor”</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(180,14)">
+<rect width="156" height="200" rx="10" class="sc c-pur"/>
+<text x="78" y="28" class="tl" text-anchor="middle">phasors</text>
+<line x1="30" y1="96" x2="120.0" y2="96.0" class="s-blue w4" marker-end="url(#mk-blue)"/>
+<text x="118.0" y="86.0" class="tl f-blue" text-anchor="start">V</text>
+<line x1="30" y1="96" x2="96.2" y2="147.7" class="s-pur w4" marker-end="url(#mk-pur)"/>
+<text x="94.2" y="133.7" class="tl f-pur" text-anchor="start">I</text>
+<path d="M68.0,96.0 A38,38 0 0 1 59.9,119.4" class="axis" fill="none"/>
+<text x="79.2" y="118.9" class="tl" text-anchor="middle">θ</text>
+<text x="78" y="184" class="ts" text-anchor="middle">one angle, θ</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(348,14)">
+<rect width="156" height="200" rx="10" class="sc c-out"/>
+<text x="78" y="28" class="tl" text-anchor="middle">a condenser</text>
+<path d="M22,66 H78 V96 M78,108 V148 M22,148 H134 M78,66 H134 V80 M134,132 V148" class="wire"/>
+<path d="M58,96 H98 M58,108 H98" class="wire"/>
+<rect x="112" y="80" width="40" height="52" class="bgf wire"/>
+<text x="132" y="112" class="tl" text-anchor="middle">M</text>
+<text x="78" y="184" class="ts" text-anchor="middle">cancels the lag</text></g></g>
+<g class="st" data-s="4">
+<g transform="translate(516,14)">
+<rect width="156" height="200" rx="10" class="sc c-in"/>
+<text x="78" y="28" class="tl" text-anchor="middle">the triangle</text>
+<path d="M20,146 H130" class="wire"/>
+<line x1="130.0" y1="146.0" x2="130.0" y2="60.0" class="s-out w4"/>
+<line x1="20.0" y1="146.0" x2="130.0" y2="60.0" class="s-gray w3"/>
+<line x1="20.0" y1="146.0" x2="130.0" y2="116.0" class="s-in w4"/>
+<text x="74" y="166" class="tl f-in" text-anchor="middle">P</text>
+<text x="78" y="184" class="ts" text-anchor="middle"></text></g></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">reactive power Q</span>
+<span class="k k-in">real power P</span></div>
+<div class="ctl"></div>
+<div class="chips" id="op-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>From a ratio to a remedy</h3>
+<div class="row k-blue st" data-s="1"><b>1892, Fleming</b><small>names the ratio of true watts to volts times amperes</small></div>
+<div class="row k-pur st" data-s="2"><b>1893, Steinmetz</b><small>complex numbers for alternating current: the ratio is the cosine of a phase angle</small></div>
+<div class="row k-out st" data-s="3"><b>1894, Steinmetz</b><small>US patent 513,370, “preventing phase displacement”: condensers against the lag of the current</small></div>
+<div class="row k-in st" data-s="4"><b>This lecture</b><small>define it, combine loads, then size the capacitor</small></div></div></div></section>
+<section id="slide-1">
+<p class="kicker">Slide 1</p>
+<h2>What power factor is</h2>
+<div class="grid" data-p="s1">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 402" role="img" aria-label="Voltage, current and instantaneous power for a resistor and for a lagging load" id="f1">
+<g class="st" data-s="1">
+<line x1="50" y1="84" x2="660" y2="84" class="axis"/>
+<line x1="50" y1="300" x2="660" y2="300" class="axis"/>
+<path d="M50.0,26.0 L52.8,26.1 L55.5,26.2 L58.3,26.5 L61.1,26.8 L63.9,27.3 L66.6,27.9 L69.4,28.6 L72.2,29.4 L75.0,30.3 L77.7,31.2 L80.5,32.3 L83.3,33.5 L86.0,34.8 L88.8,36.1 L91.6,37.6 L94.4,39.1 L97.1,40.7 L99.9,42.4 L102.7,44.2 L105.5,46.0 L108.2,47.9 L111.0,49.9 L113.8,51.9 L116.5,54.0 L119.3,56.2 L122.1,58.4 L124.9,60.7 L127.6,63.0 L130.4,65.3 L133.2,67.7 L136.0,70.1 L138.7,72.5 L141.5,74.9 L144.3,77.4 L147.0,79.9 L149.8,82.3 L152.6,84.8 L155.4,87.3 L158.1,89.8 L160.9,92.3 L163.7,94.7 L166.5,97.1 L169.2,99.5 L172.0,101.9 L174.8,104.3 L177.5,106.6 L180.3,108.8 L183.1,111.1 L185.9,113.2 L188.6,115.4 L191.4,117.4 L194.2,119.4 L197.0,121.4 L199.7,123.2 L202.5,125.0 L205.3,126.7 L208.0,128.4 L210.8,129.9 L213.6,131.4 L216.4,132.8 L219.1,134.1 L221.9,135.3 L224.7,136.4 L227.5,137.4 L230.2,138.3 L233.0,139.2 L235.8,139.9 L238.5,140.5 L241.3,141.0 L244.1,141.4 L246.9,141.7 L249.6,141.9 L252.4,142.0 L255.2,142.0 L258.0,141.9 L260.7,141.6 L263.5,141.3 L266.3,140.8 L269.0,140.3 L271.8,139.7 L274.6,138.9 L277.4,138.0 L280.1,137.1 L282.9,136.0 L285.7,134.9 L288.5,133.7 L291.2,132.3 L294.0,130.9 L296.8,129.4 L299.5,127.8 L302.3,126.2 L305.1,124.4 L307.9,122.6 L310.6,120.7 L313.4,118.8 L316.2,116.7 L319.0,114.7 L321.7,112.5 L324.5,110.3 L327.3,108.1 L330.0,105.8 L332.8,103.5 L335.6,101.1 L338.4,98.7 L341.1,96.3 L343.9,93.9 L346.7,91.4 L349.5,89.0 L352.2,86.5 L355.0,84.0 L357.8,81.5 L360.5,79.0 L363.3,76.6 L366.1,74.1 L368.9,71.7 L371.6,69.3 L374.4,66.9 L377.2,64.5 L380.0,62.2 L382.7,59.9 L385.5,57.7 L388.3,55.5 L391.0,53.3 L393.8,51.3 L396.6,49.2 L399.4,47.3 L402.1,45.4 L404.9,43.6 L407.7,41.8 L410.5,40.2 L413.2,38.6 L416.0,37.1 L418.8,35.7 L421.5,34.3 L424.3,33.1 L427.1,32.0 L429.9,30.9 L432.6,30.0 L435.4,29.1 L438.2,28.3 L441.0,27.7 L443.7,27.2 L446.5,26.7 L449.3,26.4 L452.0,26.1 L454.8,26.0 L457.6,26.0 L460.4,26.1 L463.1,26.3 L465.9,26.6 L468.7,27.0 L471.5,27.5 L474.2,28.1 L477.0,28.8 L479.8,29.7 L482.5,30.6 L485.3,31.6 L488.1,32.7 L490.9,33.9 L493.6,35.2 L496.4,36.6 L499.2,38.1 L502.0,39.6 L504.7,41.3 L507.5,43.0 L510.3,44.8 L513.0,46.6 L515.8,48.6 L518.6,50.6 L521.4,52.6 L524.1,54.8 L526.9,56.9 L529.7,59.2 L532.5,61.4 L535.2,63.7 L538.0,66.1 L540.8,68.5 L543.5,70.9 L546.3,73.3 L549.1,75.7 L551.9,78.2 L554.6,80.7 L557.4,83.2 L560.2,85.7 L563.0,88.1 L565.7,90.6 L568.5,93.1 L571.3,95.5 L574.0,97.9 L576.8,100.3 L579.6,102.7 L582.4,105.0 L585.1,107.3 L587.9,109.6 L590.7,111.8 L593.5,114.0 L596.2,116.1 L599.0,118.1 L601.8,120.1 L604.5,122.0 L607.3,123.8 L610.1,125.6 L612.9,127.3 L615.6,128.9 L618.4,130.4 L621.2,131.9 L624.0,133.2 L626.7,134.5 L629.5,135.7 L632.3,136.8 L635.0,137.7 L637.8,138.6 L640.6,139.4 L643.4,140.1 L646.1,140.7 L648.9,141.2 L651.7,141.5 L654.5,141.8 L657.2,141.9 L660.0,142.0" class="s-blue w3_5"/>
+<text x="8" y="50" class="tl f-blue" text-anchor="start">v</text>
+<text x="8" y="240" class="tl f-in" text-anchor="start">p</text>
+<text x="660" y="322" class="ts" text-anchor="end">time</text></g>
+<g class="st" data-s="1" data-to="1">
+<path d="M50.0,42.2 L52.8,42.3 L55.5,42.4 L58.3,42.6 L61.1,42.9 L63.9,43.2 L66.6,43.6 L69.4,44.1 L72.2,44.7 L75.0,45.3 L77.7,46.0 L80.5,46.8 L83.3,47.6 L86.0,48.6 L88.8,49.5 L91.6,50.6 L94.4,51.7 L97.1,52.8 L99.9,54.1 L102.7,55.3 L105.5,56.7 L108.2,58.0 L111.0,59.5 L113.8,60.9 L116.5,62.4 L119.3,64.0 L122.1,65.6 L124.9,67.2 L127.6,68.8 L130.4,70.5 L133.2,72.2 L136.0,74.0 L138.7,75.7 L141.5,77.5 L144.3,79.2 L147.0,81.0 L149.8,82.8 L152.6,84.6 L155.4,86.4 L158.1,88.2 L160.9,89.9 L163.7,91.7 L166.5,93.5 L169.2,95.2 L172.0,96.9 L174.8,98.6 L177.5,100.3 L180.3,101.9 L183.1,103.5 L185.9,105.1 L188.6,106.6 L191.4,108.1 L194.2,109.5 L197.0,110.9 L199.7,112.2 L202.5,113.5 L205.3,114.8 L208.0,115.9 L210.8,117.1 L213.6,118.1 L216.4,119.1 L219.1,120.1 L221.9,120.9 L224.7,121.7 L227.5,122.5 L230.2,123.1 L233.0,123.7 L235.8,124.2 L238.5,124.7 L241.3,125.0 L244.1,125.3 L246.9,125.6 L249.6,125.7 L252.4,125.8 L255.2,125.7 L258.0,125.7 L260.7,125.5 L263.5,125.2 L266.3,124.9 L269.0,124.5 L271.8,124.1 L274.6,123.5 L277.4,122.9 L280.1,122.2 L282.9,121.5 L285.7,120.7 L288.5,119.8 L291.2,118.8 L294.0,117.8 L296.8,116.7 L299.5,115.6 L302.3,114.4 L305.1,113.1 L307.9,111.8 L310.6,110.4 L313.4,109.0 L316.2,107.6 L319.0,106.1 L321.7,104.5 L324.5,103.0 L327.3,101.3 L330.0,99.7 L332.8,98.0 L335.6,96.3 L338.4,94.6 L341.1,92.9 L343.9,91.1 L346.7,89.4 L349.5,87.6 L352.2,85.8 L355.0,84.0 L357.8,82.2 L360.5,80.4 L363.3,78.6 L366.1,76.9 L368.9,75.1 L371.6,73.4 L374.4,71.7 L377.2,70.0 L380.0,68.3 L382.7,66.7 L385.5,65.0 L388.3,63.5 L391.0,61.9 L393.8,60.4 L396.6,59.0 L399.4,57.6 L402.1,56.2 L404.9,54.9 L407.7,53.6 L410.5,52.4 L413.2,51.3 L416.0,50.2 L418.8,49.2 L421.5,48.2 L424.3,47.3 L427.1,46.5 L429.9,45.8 L432.6,45.1 L435.4,44.5 L438.2,43.9 L441.0,43.5 L443.7,43.1 L446.5,42.8 L449.3,42.5 L452.0,42.3 L454.8,42.3 L457.6,42.2 L460.4,42.3 L463.1,42.4 L465.9,42.7 L468.7,43.0 L471.5,43.3 L474.2,43.8 L477.0,44.3 L479.8,44.9 L482.5,45.5 L485.3,46.3 L488.1,47.1 L490.9,47.9 L493.6,48.9 L496.4,49.9 L499.2,50.9 L502.0,52.1 L504.7,53.2 L507.5,54.5 L510.3,55.8 L513.0,57.1 L515.8,58.5 L518.6,59.9 L521.4,61.4 L524.1,62.9 L526.9,64.5 L529.7,66.1 L532.5,67.7 L535.2,69.4 L538.0,71.1 L540.8,72.8 L543.5,74.5 L546.3,76.3 L549.1,78.1 L551.9,79.8 L554.6,81.6 L557.4,83.4 L560.2,85.2 L563.0,87.0 L565.7,88.8 L568.5,90.5 L571.3,92.3 L574.0,94.0 L576.8,95.8 L579.6,97.5 L582.4,99.2 L585.1,100.8 L587.9,102.4 L590.7,104.0 L593.5,105.6 L596.2,107.1 L599.0,108.5 L601.8,110.0 L604.5,111.3 L607.3,112.7 L610.1,113.9 L612.9,115.2 L615.6,116.3 L618.4,117.4 L621.2,118.5 L624.0,119.4 L626.7,120.4 L629.5,121.2 L632.3,122.0 L635.0,122.7 L637.8,123.3 L640.6,123.9 L643.4,124.4 L646.1,124.8 L648.9,125.1 L651.7,125.4 L654.5,125.6 L657.2,125.7 L660.0,125.8" class="s-pur w3_5"/>
+<text x="26" y="50" class="tl f-pur" text-anchor="start">i</text>
+<path d="M50.0,180.0 L52.8,180.2 L55.5,180.9 L58.3,182.0 L61.1,183.5 L63.9,185.4 L66.6,187.8 L69.4,190.5 L72.2,193.6 L75.0,197.0 L77.7,200.7 L80.5,204.7 L83.3,209.0 L86.0,213.5 L88.8,218.2 L91.6,223.1 L94.4,228.1 L97.1,233.2 L99.9,238.3 L102.7,243.4 L105.5,248.5 L108.2,253.6 L111.0,258.5 L113.8,263.4 L116.5,268.0 L119.3,272.4 L122.1,276.6 L124.9,280.6 L127.6,284.2 L130.4,287.5 L133.2,290.5 L136.0,293.1 L138.7,295.3 L141.5,297.1 L144.3,298.4 L147.0,299.4 L149.8,299.9 L152.6,300.0 L155.4,299.6 L158.1,298.8 L160.9,297.6 L163.7,295.9 L166.5,293.8 L169.2,291.4 L172.0,288.5 L174.8,285.3 L177.5,281.8 L180.3,278.0 L183.1,273.9 L185.9,269.5 L188.6,264.9 L191.4,260.2 L194.2,255.3 L197.0,250.2 L199.7,245.1 L202.5,240.0 L205.3,234.9 L208.0,229.8 L210.8,224.7 L213.6,219.8 L216.4,215.1 L219.1,210.5 L221.9,206.1 L224.7,202.0 L227.5,198.2 L230.2,194.7 L233.0,191.5 L235.8,188.6 L238.5,186.2 L241.3,184.1 L244.1,182.4 L246.9,181.2 L249.6,180.4 L252.4,180.0 L255.2,180.1 L258.0,180.6 L260.7,181.6 L263.5,182.9 L266.3,184.7 L269.0,186.9 L271.8,189.5 L274.6,192.5 L277.4,195.8 L280.1,199.4 L282.9,203.4 L285.7,207.6 L288.5,212.0 L291.2,216.6 L294.0,221.5 L296.8,226.4 L299.5,231.5 L302.3,236.6 L305.1,241.7 L307.9,246.8 L310.6,251.9 L313.4,256.9 L316.2,261.8 L319.0,266.5 L321.7,271.0 L324.5,275.3 L327.3,279.3 L330.0,283.0 L332.8,286.4 L335.6,289.5 L338.4,292.2 L341.1,294.6 L343.9,296.5 L346.7,298.0 L349.5,299.1 L352.2,299.8 L355.0,300.0 L357.8,299.8 L360.5,299.1 L363.3,298.0 L366.1,296.5 L368.9,294.6 L371.6,292.2 L374.4,289.5 L377.2,286.4 L380.0,283.0 L382.7,279.3 L385.5,275.3 L388.3,271.0 L391.0,266.5 L393.8,261.8 L396.6,256.9 L399.4,251.9 L402.1,246.8 L404.9,241.7 L407.7,236.6 L410.5,231.5 L413.2,226.4 L416.0,221.5 L418.8,216.6 L421.5,212.0 L424.3,207.6 L427.1,203.4 L429.9,199.4 L432.6,195.8 L435.4,192.5 L438.2,189.5 L441.0,186.9 L443.7,184.7 L446.5,182.9 L449.3,181.6 L452.0,180.6 L454.8,180.1 L457.6,180.0 L460.4,180.4 L463.1,181.2 L465.9,182.4 L468.7,184.1 L471.5,186.2 L474.2,188.6 L477.0,191.5 L479.8,194.7 L482.5,198.2 L485.3,202.0 L488.1,206.1 L490.9,210.5 L493.6,215.1 L496.4,219.8 L499.2,224.7 L502.0,229.8 L504.7,234.9 L507.5,240.0 L510.3,245.1 L513.0,250.2 L515.8,255.3 L518.6,260.2 L521.4,264.9 L524.1,269.5 L526.9,273.9 L529.7,278.0 L532.5,281.8 L535.2,285.3 L538.0,288.5 L540.8,291.4 L543.5,293.8 L546.3,295.9 L549.1,297.6 L551.9,298.8 L554.6,299.6 L557.4,300.0 L560.2,299.9 L563.0,299.4 L565.7,298.4 L568.5,297.1 L571.3,295.3 L574.0,293.1 L576.8,290.5 L579.6,287.5 L582.4,284.2 L585.1,280.6 L587.9,276.6 L590.7,272.4 L593.5,268.0 L596.2,263.4 L599.0,258.5 L601.8,253.6 L604.5,248.5 L607.3,243.4 L610.1,238.3 L612.9,233.2 L615.6,228.1 L618.4,223.1 L621.2,218.2 L624.0,213.5 L626.7,209.0 L629.5,204.7 L632.3,200.7 L635.0,197.0 L637.8,193.6 L640.6,190.5 L643.4,187.8 L646.1,185.4 L648.9,183.5 L651.7,182.0 L654.5,180.9 L657.2,180.2 L660.0,180.0" class="s-in w3_5"/></g>
+<g class="st" data-s="2">
+<path d="M50.0,300.0 L52.8,300.0 L55.5,300.0 L58.3,300.0 L61.1,300.0 L63.9,300.0 L66.6,300.0 L69.4,300.0 L72.2,300.0 L75.0,300.0 L77.7,300.0 L80.5,300.0 L83.3,300.0 L86.0,300.0 L88.8,300.0 L91.6,300.0 L94.4,300.0 L97.1,300.0 L99.9,300.0 L102.7,300.0 L105.5,300.0 L108.2,300.0 L111.0,300.0 L113.8,300.0 L116.5,300.0 L119.3,300.0 L122.1,300.0 L124.9,300.0 L127.6,300.0 L130.4,300.0 L133.2,300.0 L136.0,300.0 L138.7,300.0 L141.5,300.0 L144.3,300.0 L147.0,300.0 L149.8,300.0 L152.6,301.0 L155.4,303.8 L158.1,306.2 L160.9,308.2 L163.7,309.8 L166.5,311.0 L169.2,311.7 L172.0,312.0 L174.8,311.9 L177.5,311.3 L180.3,310.3 L183.1,308.8 L185.9,307.0 L188.6,304.7 L191.4,302.0 L194.2,300.0 L197.0,300.0 L199.7,300.0 L202.5,300.0 L205.3,300.0 L208.0,300.0 L210.8,300.0 L213.6,300.0 L216.4,300.0 L219.1,300.0 L221.9,300.0 L224.7,300.0 L227.5,300.0 L230.2,300.0 L233.0,300.0 L235.8,300.0 L238.5,300.0 L241.3,300.0 L244.1,300.0 L246.9,300.0 L249.6,300.0 L252.4,300.0 L255.2,300.0 L258.0,300.0 L260.7,300.0 L263.5,300.0 L266.3,300.0 L269.0,300.0 L271.8,300.0 L274.6,300.0 L277.4,300.0 L280.1,300.0 L282.9,300.0 L285.7,300.0 L288.5,300.0 L291.2,300.0 L294.0,300.0 L296.8,300.0 L299.5,300.0 L302.3,300.0 L305.1,300.0 L307.9,300.0 L310.6,300.0 L313.4,300.0 L316.2,300.0 L319.0,300.0 L321.7,300.0 L324.5,300.0 L327.3,300.0 L330.0,300.0 L332.8,300.0 L335.6,300.0 L338.4,300.0 L341.1,300.0 L343.9,300.0 L346.7,300.0 L349.5,300.0 L352.2,300.0 L355.0,300.0 L357.8,302.9 L360.5,305.4 L363.3,307.6 L366.1,309.3 L368.9,310.6 L371.6,311.5 L374.4,311.9 L377.2,311.9 L380.0,311.5 L382.7,310.6 L385.5,309.3 L388.3,307.6 L391.0,305.5 L393.8,303.0 L396.6,300.1 L399.4,300.0 L402.1,300.0 L404.9,300.0 L407.7,300.0 L410.5,300.0 L413.2,300.0 L416.0,300.0 L418.8,300.0 L421.5,300.0 L424.3,300.0 L427.1,300.0 L429.9,300.0 L432.6,300.0 L435.4,300.0 L438.2,300.0 L441.0,300.0 L443.7,300.0 L446.5,300.0 L449.3,300.0 L452.0,300.0 L454.8,300.0 L457.6,300.0 L460.4,300.0 L463.1,300.0 L465.9,300.0 L468.7,300.0 L471.5,300.0 L474.2,300.0 L477.0,300.0 L479.8,300.0 L482.5,300.0 L485.3,300.0 L488.1,300.0 L490.9,300.0 L493.6,300.0 L496.4,300.0 L499.2,300.0 L502.0,300.0 L504.7,300.0 L507.5,300.0 L510.3,300.0 L513.0,300.0 L515.8,300.0 L518.6,300.0 L521.4,300.0 L524.1,300.0 L526.9,300.0 L529.7,300.0 L532.5,300.0 L535.2,300.0 L538.0,300.0 L540.8,300.0 L543.5,300.0 L546.3,300.0 L549.1,300.0 L551.9,300.0 L554.6,300.0 L557.4,300.0 L560.2,302.0 L563.0,304.6 L565.7,306.9 L568.5,308.8 L571.3,310.2 L574.0,311.3 L576.8,311.8 L579.6,312.0 L582.4,311.7 L585.1,311.0 L587.9,309.8 L590.7,308.2 L593.5,306.2 L596.2,303.8 L599.0,301.1 L601.8,300.0 L604.5,300.0 L607.3,300.0 L610.1,300.0 L612.9,300.0 L615.6,300.0 L618.4,300.0 L621.2,300.0 L624.0,300.0 L626.7,300.0 L629.5,300.0 L632.3,300.0 L635.0,300.0 L637.8,300.0 L640.6,300.0 L643.4,300.0 L646.1,300.0 L648.9,300.0 L651.7,300.0 L654.5,300.0 L657.2,300.0 L660.0,300.0 L660,300 L50,300 Z" class="f-out"/>
+<path d="M50.0,50.6 L52.8,49.5 L55.5,48.6 L58.3,47.7 L61.1,46.8 L63.9,46.0 L66.6,45.3 L69.4,44.7 L72.2,44.1 L75.0,43.6 L77.7,43.2 L80.5,42.9 L83.3,42.6 L86.0,42.4 L88.8,42.3 L91.6,42.2 L94.4,42.3 L97.1,42.4 L99.9,42.6 L102.7,42.8 L105.5,43.2 L108.2,43.6 L111.0,44.1 L113.8,44.7 L116.5,45.3 L119.3,46.0 L122.1,46.8 L124.9,47.6 L127.6,48.5 L130.4,49.5 L133.2,50.5 L136.0,51.6 L138.7,52.8 L141.5,54.0 L144.3,55.3 L147.0,56.6 L149.8,58.0 L152.6,59.4 L155.4,60.9 L158.1,62.4 L160.9,64.0 L163.7,65.5 L166.5,67.2 L169.2,68.8 L172.0,70.5 L174.8,72.2 L177.5,73.9 L180.3,75.7 L183.1,77.4 L185.9,79.2 L188.6,81.0 L191.4,82.8 L194.2,84.6 L197.0,86.3 L199.7,88.1 L202.5,89.9 L205.3,91.7 L208.0,93.4 L210.8,95.2 L213.6,96.9 L216.4,98.6 L219.1,100.2 L221.9,101.9 L224.7,103.5 L227.5,105.0 L230.2,106.5 L233.0,108.0 L235.8,109.5 L238.5,110.9 L241.3,112.2 L244.1,113.5 L246.9,114.7 L249.6,115.9 L252.4,117.0 L255.2,118.1 L258.0,119.1 L260.7,120.0 L263.5,120.9 L266.3,121.7 L269.0,122.5 L271.8,123.1 L274.6,123.7 L277.4,124.2 L280.1,124.7 L282.9,125.0 L285.7,125.3 L288.5,125.5 L291.2,125.7 L294.0,125.8 L296.8,125.7 L299.5,125.7 L302.3,125.5 L305.1,125.3 L307.9,124.9 L310.6,124.5 L313.4,124.1 L316.2,123.5 L319.0,122.9 L321.7,122.2 L324.5,121.5 L327.3,120.7 L330.0,119.8 L332.8,118.8 L335.6,117.8 L338.4,116.7 L341.1,115.6 L343.9,114.4 L346.7,113.1 L349.5,111.8 L352.2,110.5 L355.0,109.1 L357.8,107.6 L360.5,106.1 L363.3,104.6 L366.1,103.0 L368.9,101.4 L371.6,99.7 L374.4,98.1 L377.2,96.4 L380.0,94.7 L382.7,92.9 L385.5,91.2 L388.3,89.4 L391.0,87.6 L393.8,85.8 L396.6,84.0 L399.4,82.2 L402.1,80.5 L404.9,78.7 L407.7,76.9 L410.5,75.2 L413.2,73.4 L416.0,71.7 L418.8,70.0 L421.5,68.3 L424.3,66.7 L427.1,65.1 L429.9,63.5 L432.6,62.0 L435.4,60.5 L438.2,59.0 L441.0,57.6 L443.7,56.2 L446.5,54.9 L449.3,53.7 L452.0,52.5 L454.8,51.3 L457.6,50.2 L460.4,49.2 L463.1,48.3 L465.9,47.4 L468.7,46.5 L471.5,45.8 L474.2,45.1 L477.0,44.5 L479.8,43.9 L482.5,43.5 L485.3,43.1 L488.1,42.8 L490.9,42.5 L493.6,42.3 L496.4,42.3 L499.2,42.2 L502.0,42.3 L504.7,42.4 L507.5,42.7 L510.3,43.0 L513.0,43.3 L515.8,43.8 L518.6,44.3 L521.4,44.9 L524.1,45.5 L526.9,46.2 L529.7,47.0 L532.5,47.9 L535.2,48.8 L538.0,49.8 L540.8,50.9 L543.5,52.0 L546.3,53.2 L549.1,54.4 L551.9,55.7 L554.6,57.1 L557.4,58.5 L560.2,59.9 L563.0,61.4 L565.7,62.9 L568.5,64.5 L571.3,66.1 L574.0,67.7 L576.8,69.4 L579.6,71.1 L582.4,72.8 L585.1,74.5 L587.9,76.3 L590.7,78.0 L593.5,79.8 L596.2,81.6 L599.0,83.4 L601.8,85.2 L604.5,86.9 L607.3,88.7 L610.1,90.5 L612.9,92.3 L615.6,94.0 L618.4,95.7 L621.2,97.4 L624.0,99.1 L626.7,100.8 L629.5,102.4 L632.3,104.0 L635.0,105.5 L637.8,107.0 L640.6,108.5 L643.4,109.9 L646.1,111.3 L648.9,112.6 L651.7,113.9 L654.5,115.1 L657.2,116.3 L660.0,117.4" class="s-pur w3_5"/>
+<text x="26" y="50" class="tl f-pur" text-anchor="start">i</text>
+<path d="M50.0,204.0 L52.8,201.1 L55.5,198.6 L58.3,196.4 L61.1,194.7 L63.9,193.4 L66.6,192.5 L69.4,192.1 L72.2,192.1 L75.0,192.5 L77.7,193.4 L80.5,194.7 L83.3,196.4 L86.0,198.5 L88.8,201.0 L91.6,203.9 L94.4,207.2 L97.1,210.8 L99.9,214.6 L102.7,218.8 L105.5,223.2 L108.2,227.8 L111.0,232.6 L113.8,237.5 L116.5,242.6 L119.3,247.7 L122.1,252.8 L124.9,257.9 L127.6,263.0 L130.4,268.0 L133.2,272.9 L136.0,277.7 L138.7,282.2 L141.5,286.5 L144.3,290.6 L147.0,294.4 L149.8,297.9 L152.6,301.0 L155.4,303.8 L158.1,306.2 L160.9,308.2 L163.7,309.8 L166.5,311.0 L169.2,311.7 L172.0,312.0 L174.8,311.9 L177.5,311.3 L180.3,310.3 L183.1,308.8 L185.9,307.0 L188.6,304.7 L191.4,302.0 L194.2,299.0 L197.0,295.7 L199.7,292.0 L202.5,288.0 L205.3,283.8 L208.0,279.3 L210.8,274.6 L213.6,269.8 L216.4,264.8 L219.1,259.7 L221.9,254.6 L224.7,249.5 L227.5,244.4 L230.2,239.3 L233.0,234.3 L235.8,229.5 L238.5,224.8 L241.3,220.3 L244.1,216.1 L246.9,212.1 L249.6,208.4 L252.4,205.0 L255.2,202.0 L258.0,199.4 L260.7,197.1 L263.5,195.2 L266.3,193.8 L269.0,192.7 L271.8,192.2 L274.6,192.0 L277.4,192.3 L280.1,193.0 L282.9,194.2 L285.7,195.8 L288.5,197.8 L291.2,200.2 L294.0,202.9 L296.8,206.1 L299.5,209.5 L302.3,213.3 L305.1,217.4 L307.9,221.7 L310.6,226.2 L313.4,231.0 L316.2,235.9 L319.0,240.9 L321.7,246.0 L324.5,251.1 L327.3,256.2 L330.0,261.3 L332.8,266.4 L335.6,271.3 L338.4,276.1 L341.1,280.7 L343.9,285.1 L346.7,289.3 L349.5,293.2 L352.2,296.7 L355.0,300.0 L357.8,302.9 L360.5,305.4 L363.3,307.6 L366.1,309.3 L368.9,310.6 L371.6,311.5 L374.4,311.9 L377.2,311.9 L380.0,311.5 L382.7,310.6 L385.5,309.3 L388.3,307.6 L391.0,305.5 L393.8,303.0 L396.6,300.1 L399.4,296.8 L402.1,293.2 L404.9,289.4 L407.7,285.2 L410.5,280.8 L413.2,276.2 L416.0,271.4 L418.8,266.5 L421.5,261.4 L424.3,256.3 L427.1,251.2 L429.9,246.1 L432.6,241.0 L435.4,236.0 L438.2,231.1 L441.0,226.3 L443.7,221.8 L446.5,217.5 L449.3,213.4 L452.0,209.6 L454.8,206.1 L457.6,203.0 L460.4,200.2 L463.1,197.8 L465.9,195.8 L468.7,194.2 L471.5,193.0 L474.2,192.3 L477.0,192.0 L479.8,192.1 L482.5,192.7 L485.3,193.7 L488.1,195.2 L490.9,197.0 L493.6,199.3 L496.4,202.0 L499.2,205.0 L502.0,208.3 L504.7,212.0 L507.5,216.0 L510.3,220.2 L513.0,224.7 L515.8,229.4 L518.6,234.2 L521.4,239.2 L524.1,244.3 L526.9,249.4 L529.7,254.5 L532.5,259.6 L535.2,264.7 L538.0,269.7 L540.8,274.5 L543.5,279.2 L546.3,283.7 L549.1,287.9 L551.9,291.9 L554.6,295.6 L557.4,299.0 L560.2,302.0 L563.0,304.6 L565.7,306.9 L568.5,308.8 L571.3,310.2 L574.0,311.3 L576.8,311.8 L579.6,312.0 L582.4,311.7 L585.1,311.0 L587.9,309.8 L590.7,308.2 L593.5,306.2 L596.2,303.8 L599.0,301.1 L601.8,297.9 L604.5,294.5 L607.3,290.7 L610.1,286.6 L612.9,282.3 L615.6,277.8 L618.4,273.0 L621.2,268.1 L624.0,263.1 L626.7,258.0 L629.5,252.9 L632.3,247.8 L635.0,242.7 L637.8,237.6 L640.6,232.7 L643.4,227.9 L646.1,223.3 L648.9,218.9 L651.7,214.7 L654.5,210.8 L657.2,207.3 L660.0,204.0" class="s-in w3_5"/></g>
+<g class="st" data-s="2">
+<text x="205" y="332" class="tl f-out" text-anchor="middle" font-size="15">power flows back</text></g>
+<g class="st" data-s="3">
+<line x1="50.0" y1="252.0" x2="660.0" y2="252.0" class="s-in w3 dash9-6"/>
+<text x="44" y="268.0" class="tl f-in" text-anchor="end">P</text></g>
+<g class="st" data-s="4">
+<line x1="50.0" y1="240.0" x2="660.0" y2="240.0" class="s-gray w3 dash3-6"/>
+<text x="44" y="234" class="tl f-gray" text-anchor="end">VI</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="362" class="tl fink" text-anchor="start" font-size="18">resistor: v and i in step, p never goes below zero</text>
+<text x="14" y="387" class="tl" text-anchor="start">all the power goes one way</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="362" class="tl f-pur" text-anchor="start" font-size="18">motor: i lags v, and p dips below zero</text>
+<text x="14" y="387" class="tl" text-anchor="start">twice each cycle, energy comes back</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="362" class="tl f-in" text-anchor="start" font-size="18">P is the average of p</text>
+<text x="14" y="387" class="tl" text-anchor="start">P = VI cos θ, with V and I rms</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="362" class="tl f-gray" text-anchor="start" font-size="18">|S| = VI is the average you would get with no phase angle</text>
+<text x="14" y="387" class="tl" text-anchor="start">apparent power, in volt-amperes</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="362" class="tl fink" text-anchor="start" font-size="18">pf = P / |S| = cos θ</text>
+<text x="14" y="387" class="tl" text-anchor="start">here cos 36.9° = 0.80</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-in">real power P</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>From p to pf</h3>
+<div class="row k-gray st" data-s="1"><b>Instantaneous power</b><small><math display="block"><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mi>i</mi></mrow></math></small></div>
+<div class="row k-pur st" data-s="2"><b>The phase angle</b><small><math display="block"><mrow><mi>θ</mi><mo>=</mo><msub><mi>θ</mi><mi>V</mi></msub><mo>−</mo><msub><mi>θ</mi><mi>I</mi></msub></mrow></math>also the angle of the load's impedance</small></div>
+<div class="row k-in st" data-s="3"><b>Average power</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><msub><mi>V</mi><mtext>rms</mtext></msub><msub><mi>I</mi><mtext>rms</mtext></msub><mspace width=".17em"/><mi mathvariant="normal">cos</mi><mspace width=".15em"/><mi>θ</mi></mrow></math></small></div>
+<div class="row k-gray st" data-s="4"><b>Apparent power</b><small><math display="block"><mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mo>=</mo><msub><mi>V</mi><mtext>rms</mtext></msub><msub><mi>I</mi><mtext>rms</mtext></msub></mrow></math></small></div>
+<div class="row k-out st" data-s="5"><b>Power factor</b><small><math display="block"><mrow><mi mathvariant="normal">pf</mi><mo>=</mo><mfrac><mrow><mi>P</mi></mrow><mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow></mrow></mfrac><mo>=</mo><mspace width=".17em"/><mi mathvariant="normal">cos</mi><mspace width=".15em"/><mi>θ</mi></mrow></math></small></div></div></div></section>
+<section id="lag-lead">
+<p class="kicker">Slide 2</p>
+<h2>Lagging or leading</h2>
+<div class="grid" data-p="s2">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 398" role="img" aria-label="Phasor diagrams of a lagging and a leading load" id="f2">
+<g class="st" data-s="1">
+<g>
+<rect x="6" y="8" width="330" height="318" rx="10" class="sc c-pur"/>
+<text x="171" y="36" class="tl" text-anchor="middle">Inductive load</text></g>
+<g>
+<rect x="344" y="8" width="330" height="318" rx="10" class="sc c-in"/>
+<text x="509" y="36" class="tl" text-anchor="middle">Capacitive load</text></g></g>
+<g class="st" data-s="1">
+<line x1="30" y1="160" x2="310" y2="160" class="axis"/>
+<line x1="374" y1="160" x2="654" y2="160" class="axis"/></g>
+<g class="st" data-s="1">
+<line x1="50" y1="160" x2="260.0" y2="160.0" class="s-blue w4" marker-end="url(#mk-blue)"/>
+<text x="266.0" y="152.0" class="tl f-blue" text-anchor="start">V</text>
+<line x1="394" y1="160" x2="604.0" y2="160.0" class="s-blue w4" marker-end="url(#mk-blue)"/>
+<text x="610.0" y="152.0" class="tl f-blue" text-anchor="start">V</text></g>
+<g class="st" data-s="2">
+<line x1="50" y1="160" x2="170.0" y2="250.0" class="s-pur w4" marker-end="url(#mk-pur)"/>
+<text x="180.0" y="258.0" class="tl f-pur" text-anchor="start">I</text>
+<path d="M110.0,160.0 A60,60 0 0 1 98.0,196.0" class="axis" fill="none"/>
+<text x="124.0" y="190.7" class="tl" text-anchor="middle">θ</text>
+<text x="40" y="290" class="tl f-pur" text-anchor="start">I lags V</text>
+<text x="40" y="314" class="tl f-out" text-anchor="start">θ > 0, so Q > 0</text></g>
+<g class="st" data-s="3">
+<line x1="394" y1="160" x2="514.0" y2="70.0" class="s-pur w4" marker-end="url(#mk-pur)"/>
+<text x="524.0" y="74.0" class="tl f-pur" text-anchor="start">I</text>
+<path d="M454.0,160.0 A60,60 0 0 0 442.0,124.0" class="axis" fill="none"/>
+<text x="468.0" y="141.3" class="tl" text-anchor="middle">θ</text>
+<text x="384" y="290" class="tl f-pur" text-anchor="start">I leads V</text>
+<text x="384" y="314" class="tl f-out" text-anchor="start">θ < 0, so Q < 0</text></g>
+<g class="st" data-s="4">
+<text x="300" y="290" class="tl" text-anchor="end">pf 0.80</text>
+<text x="640" y="290" class="tl" text-anchor="end">pf 0.80</text></g>
+<g class="st" data-s="5">
+<text x="300" y="314" class="tl f-pur" text-anchor="end">lagging</text>
+<text x="640" y="314" class="tl f-pur" text-anchor="end">leading</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="360" class="tl fink" text-anchor="start" font-size="18">draw V along the axis: it is the reference</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="360" class="tl f-pur" text-anchor="start" font-size="18">motors, transformers: the current lags</text>
+<text x="14" y="385" class="tl" text-anchor="start">the load takes in reactive power</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="360" class="tl f-pur" text-anchor="start" font-size="18">capacitors: the current leads</text>
+<text x="14" y="385" class="tl" text-anchor="start">the load gives out reactive power</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="360" class="tl fink" text-anchor="start" font-size="18">cos θ is the same for +θ and −θ</text>
+<text x="14" y="385" class="tl" text-anchor="start">the number alone does not tell them apart</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="360" class="tl f-out" text-anchor="start" font-size="18">always say both: 0.80 lagging, or 0.80 leading</text>
+<text x="14" y="385" class="tl" text-anchor="start">the word is about the current</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">reactive power Q</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>The sign that the cosine loses</h3>
+<div class="row k-blue st" data-s="1"><b>Reference</b><small><math display="block"><mrow><msub><mi>θ</mi><mi>V</mi></msub><mo>=</mo><mn>0°</mn></mrow></math></small></div>
+<div class="row k-pur st" data-s="2"><b>Lagging, inductive</b><small><math display="block"><mrow><mi>θ</mi><mo>=</mo><msub><mi>θ</mi><mi>V</mi></msub><mo>−</mo><msub><mi>θ</mi><mi>I</mi></msub><mo>></mo><mn>0</mn></mrow></math><math display="block"><mrow><mi>Q</mi><mo>=</mo><msub><mi>V</mi><mtext>rms</mtext></msub><msub><mi>I</mi><mtext>rms</mtext></msub><mspace width=".17em"/><mi mathvariant="normal">sin</mi><mspace width=".15em"/><mi>θ</mi><mo>></mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-in st" data-s="3"><b>Leading, capacitive</b><small><math display="block"><mrow><mi>θ</mi><mo><</mo><mn>0</mn><mo>,</mo><mi>Q</mi><mo><</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-gray st" data-s="4"><b>The same number</b><small><math display="block"><mrow><mspace width=".17em"/><mi mathvariant="normal">cos</mi><mspace width=".15em"/><mo>(</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mspace width=".17em"/><mi mathvariant="normal">cos</mi><mspace width=".15em"/><mi>θ</mi></mrow></math></small></div>
+<div class="row k-out st" data-s="5"><b>A complete statement</b><small>pf 0.80 lagging: the value and the word</small></div></div></div></section>
+<section id="range">
+<p class="kicker">Slide 3</p>
+<h2>From zero to one</h2>
+<div class="grid" data-p="s3">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 362" role="img" aria-label="Three ranges of power factor" id="f3">
+<g class="st" data-s="1">
+<g transform="translate(4,14)">
+<rect width="216" height="300" rx="10" class="sc c-in"/>
+<text x="108" y="28" class="tl" text-anchor="middle">pf = 1</text>
+<text x="108" y="50" class="ts" text-anchor="middle">unity</text>
+<line x1="40" y1="112" x2="180.0" y2="112.0" class="s-blue w4" marker-end="url(#mk-blue)"/>
+<text x="186.0" y="118.0" class="tl f-blue" text-anchor="start">V</text>
+<line x1="40" y1="112" x2="120.0" y2="112.0" class="s-pur w4" marker-end="url(#mk-pur)"/>
+<text x="104.0" y="138.0" class="tl f-pur" text-anchor="start">I</text>
+<text x="12" y="192" class="tl" text-anchor="start">θ = 0: in phase</text>
+<text x="12" y="217" class="tl f-in" text-anchor="start">P = |S|,  Q = 0</text>
+<text x="12" y="242" class="tl" text-anchor="start">a resistor, or a</text>
+<text x="12" y="267" class="tl" text-anchor="start">corrected load</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(232,14)">
+<rect width="216" height="300" rx="10" class="sc c-out"/>
+<text x="108" y="28" class="tl" text-anchor="middle">pf = 0</text>
+<text x="108" y="50" class="ts" text-anchor="middle">reactance only</text>
+<line x1="40" y1="118" x2="160.0" y2="118.0" class="s-blue w4" marker-end="url(#mk-blue)"/>
+<text x="166.0" y="124.0" class="tl f-blue" text-anchor="start">V</text>
+<line x1="40" y1="118" x2="40.0" y2="70.0" class="s-pur w4" marker-end="url(#mk-pur)"/>
+<text x="48.0" y="78.0" class="tl f-pur" text-anchor="start">I</text>
+<line x1="40" y1="118" x2="40.0" y2="160.0" class="s-pur w4" marker-end="url(#mk-pur)"/>
+<text x="50.0" y="162.0" class="tl f-pur" text-anchor="start">I</text>
+<text x="12" y="192" class="tl" text-anchor="start">θ = ±90°</text>
+<text x="12" y="217" class="tl f-out" text-anchor="start">P = 0,  |Q| = |S|</text>
+<text x="12" y="242" class="tl" text-anchor="start">an ideal inductor</text>
+<text x="12" y="267" class="tl" text-anchor="start">or capacitor</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(460,14)">
+<rect width="216" height="300" rx="10" class="sc c-blue"/>
+<text x="108" y="28" class="tl" text-anchor="middle">0 < pf < 1</text>
+<text x="108" y="50" class="ts" text-anchor="middle">resistance and reactance</text>
+<line x1="40" y1="96" x2="160.0" y2="96.0" class="s-blue w4" marker-end="url(#mk-blue)"/>
+<text x="166.0" y="102.0" class="tl f-blue" text-anchor="start">V</text>
+<line x1="40" y1="96" x2="113.6" y2="151.2" class="s-pur w4" marker-end="url(#mk-pur)"/>
+<text x="121.6" y="155.2" class="tl f-pur" text-anchor="start">I</text>
+<text x="12" y="192" class="tl" text-anchor="start">0 < |θ| < 90°</text>
+<text x="12" y="217" class="tl f-in" text-anchor="start">both P and Q</text>
+<text x="12" y="242" class="tl" text-anchor="start">a motor, a welder,</text>
+<text x="12" y="267" class="tl" text-anchor="start">a transformer</text></g></g>
+<g class="st" data-s="4">
+<rect x="4" y="322" width="672" height="34" rx="8" class="ring-o"/>
+<text x="340" y="345" class="tl" text-anchor="middle">one right triangle covers all three:  |S|² = P² + Q²</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-in">real power P</span>
+<span class="k k-out">reactive power Q</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Read pf as an angle</h3>
+<div class="row k-in st" data-s="1"><b>Unity</b><small><math display="block"><mrow><mi mathvariant="normal">pf</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>Q</mi><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-out st" data-s="2"><b>Zero</b><small><math display="block"><mrow><mi mathvariant="normal">pf</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>P</mi><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-blue st" data-s="3"><b>In between</b><small><math display="block"><mrow><mn>0</mn><mo><</mo><mi mathvariant="normal">pf</mi><mo><</mo><mn>1</mn></mrow></math></small></div>
+<div class="row k-gray st" data-s="4"><b>The power triangle</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mspace width=".17em"/><mi mathvariant="normal">cos</mi><mspace width=".15em"/><mi>θ</mi></mrow></math><math display="block"><mrow><mi>Q</mi><mo>=</mo><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mspace width=".17em"/><mi mathvariant="normal">sin</mi><mspace width=".15em"/><mi>θ</mi></mrow></math><math display="block"><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mrow><mi>P</mi></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mi>Q</mi></mrow><mn>2</mn></msup></mrow></math></small></div></div></div></section>
+<section id="why">
+<p class="kicker">Slide 4</p>
+<h2>Why a low power factor costs money</h2>
+<div class="grid" data-p="s4">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 384" role="img" aria-label="Two loads of 4.8 kilowatts, at unity and at 0.80 power factor, each fed through a 0.4 ohm line" id="f4">
+<g class="st" data-s="2">
+<path class="fp" d="M38,250 V84 H274 V250 Z" data-i="20" data-th="0" fill="none" stroke="none"/>
+<path class="fp" d="M380,250 V84 H616 V250 Z" data-i="25" data-th="36.86989764584401" fill="none" stroke="none"/></g>
+<g class="st" data-s="1">
+<path d="M38,154 V84 H94 M194,84 H274 V120 M274,204 V250 H38 V206" class="wire"/>
+<circle cx="38" cy="180" r="26" class="bgf wire"/>
+<text x="38" y="186" class="tl" text-anchor="middle" font-size="24">~</text>
+<polyline class="wire" points="94.0,84 100.2,72 112.8,96 125.2,72 137.8,96 150.2,72 162.8,96 175.2,72 187.8,96 194.0,84"/>
+<text x="144.0" y="62" class="tl" text-anchor="middle">0.4 Ω</text>
+<rect x="218" y="120" width="112" height="84" rx="8" class="bgf wire"/>
+<text x="274" y="154" class="tl f-in" text-anchor="middle">4.8 kW</text>
+<text x="274" y="182" class="tl" text-anchor="middle">pf 1.00</text>
+<text x="194" y="166" class="tl f-blue" text-anchor="end">240 V</text>
+<text x="169" y="28" class="tl" text-anchor="middle">Load A</text></g>
+<g class="st" data-s="1">
+<path d="M380,154 V84 H436 M536,84 H616 V120 M616,204 V250 H380 V206" class="wire"/>
+<circle cx="380" cy="180" r="26" class="bgf wire"/>
+<text x="380" y="186" class="tl" text-anchor="middle" font-size="24">~</text>
+<polyline class="wire" points="436.0,84 442.2,72 454.8,96 467.2,72 479.8,96 492.2,72 504.8,96 517.2,72 529.8,96 536.0,84"/>
+<text x="486.0" y="62" class="tl" text-anchor="middle">0.4 Ω</text>
+<rect x="560" y="120" width="112" height="84" rx="8" class="bgf wire"/>
+<text x="616" y="154" class="tl f-in" text-anchor="middle">4.8 kW</text>
+<text x="616" y="182" class="tl" text-anchor="middle">pf 0.80</text>
+<text x="536" y="166" class="tl f-blue" text-anchor="end">240 V</text>
+<text x="511" y="28" class="tl" text-anchor="middle">Load B</text></g>
+<g class="st" data-s="2">
+<text x="144" y="120" class="tl f-pur" text-anchor="middle">20 A</text>
+<text x="486" y="120" class="tl f-pur" text-anchor="middle">25 A</text></g>
+<g class="st" data-s="3">
+<text x="140" y="278" class="tl f-out" text-anchor="middle">line loss 160 W</text>
+<text x="486" y="278" class="tl f-out" text-anchor="middle">line loss 250 W</text></g>
+<g class="st" data-s="4">
+<text x="140" y="304" class="tl f-gray" text-anchor="middle">needs 4.8 kVA</text>
+<text x="486" y="304" class="tl f-gray" text-anchor="middle">needs 6.0 kVA</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="346" class="tl fink" text-anchor="start" font-size="18">same voltage, same useful power</text>
+<text x="14" y="371" class="tl" text-anchor="start">only the power factor differs</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="346" class="tl f-pur" text-anchor="start" font-size="18">I = P / (V pf): 20 A against 25 A</text>
+<text x="14" y="371" class="tl" text-anchor="start">the extra 5 A does no work</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="346" class="tl f-out" text-anchor="start" font-size="18">loss = I²R: 250 W against 160 W</text>
+<text x="14" y="371" class="tl" text-anchor="start">56 % more heat in the same wires</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="346" class="tl f-gray" text-anchor="start" font-size="18">generator, transformer and cable are rated in kVA</text>
+<text x="14" y="371" class="tl" text-anchor="start">load B uses up 25 % more of them</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="346" class="tl f-out" text-anchor="start" font-size="18">line loss goes as 1/pf²</text>
+<text x="14" y="371" class="tl" text-anchor="start">so utilities often charge extra below about 0.90 or 0.95</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-in">real power P</span>
+<span class="k k-out">reactive power Q</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Same work, more current</h3>
+<div class="row k-in st" data-s="1"><b>Given</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mn>4.8</mn><mtext>&nbsp;kW</mtext><mo>,</mo><mi>V</mi><mo>=</mo><mn>240</mn><mtext>&nbsp;V</mtext></mrow></math></small></div>
+<div class="row k-pur st" data-s="2"><b>Line current</b><small><math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><mi>P</mi></mrow><mrow><mi>V</mi><mo>×</mo><mi mathvariant="normal">pf</mi></mrow></mfrac></mrow></math><math display="block"><mrow><mn>20</mn><mtext>&nbsp;A</mtext><mo>→</mo><mn>25</mn><mtext>&nbsp;A</mtext></mrow></math></small></div>
+<div class="row k-out st" data-s="3"><b>Line loss</b><small><math display="block"><mrow><msup><mrow><mi>I</mi></mrow><mn>2</mn></msup><mi>R</mi><mo>:</mo><mn>160</mn><mtext>&nbsp;W</mtext><mo>→</mo><mn>250</mn><mtext>&nbsp;W</mtext></mrow></math></small></div>
+<div class="row k-gray st" data-s="4"><b>Capacity</b><small><math display="block"><mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mo>=</mo><mfrac><mrow><mi>P</mi></mrow><mrow><mi mathvariant="normal">pf</mi></mrow></mfrac></mrow></math><math display="block"><mrow><mn>4.8</mn><mtext>&nbsp;kVA</mtext><mo>→</mo><mn>6.0</mn><mtext>&nbsp;kVA</mtext></mrow></math></small></div>
+<div class="row k-out st" data-s="5"><b>In general</b><small><math display="block"><mrow><mtext>&nbsp;loss</mtext><mo>∝</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msup><mrow><mi>pf</mi></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math>fixed P, V and line</small></div></div></div></section>
+<section id="combine">
+<p class="kicker">Slide 5</p>
+<h2>Several loads on one line</h2>
+<div class="grid" data-p="s5">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 372" role="img" aria-label="Power triangles of a motor and heaters added tip to tail" id="f5">
+<g class="st" data-s="1">
+<text x="440" y="52" class="tl f-in" text-anchor="start">Motor: 6 kW</text>
+<text x="440" y="78" class="tl" text-anchor="start">pf 0.60 lagging</text>
+<text x="440" y="116" class="tl f-in" text-anchor="start">Heaters: 9 kW</text>
+<text x="440" y="142" class="tl" text-anchor="start">pf 1.00</text></g>
+<g class="st" data-s="2">
+<line x1="70.0" y1="250.0" x2="190.0" y2="250.0" class="s-in w4"/>
+<line x1="190.0" y1="250.0" x2="190.0" y2="90.0" class="s-out w4"/>
+<line x1="70.0" y1="250.0" x2="190.0" y2="90.0" class="s-gray w4"/>
+<text x="130.0" y="274" class="tl f-in" text-anchor="middle">6 kW</text>
+<text x="200" y="122" class="tl f-out" text-anchor="start">8 kvar</text>
+<text x="114" y="156" class="tl f-gray" text-anchor="end">10 kVA</text></g>
+<g class="st" data-s="3">
+<line x1="190.0" y1="90.0" x2="370.0" y2="90.0" class="s-in w4"/>
+<text x="280.0" y="78" class="tl f-in" text-anchor="middle">9 kW</text></g>
+<g class="st" data-s="4">
+<line x1="190.0" y1="250.0" x2="370.0" y2="250.0" class="s-in w4 dash8-6"/>
+<line x1="370.0" y1="250.0" x2="370.0" y2="90.0" class="s-out w4 dash8-6"/>
+<line x1="70.0" y1="250.0" x2="370.0" y2="90.0" class="s-ink w5"/>
+<text x="310" y="274" class="tl f-in" text-anchor="middle">15 kW in all</text>
+<text x="380" y="190" class="tl f-out" text-anchor="start">8 kvar</text>
+<text x="312" y="192" class="tl" text-anchor="middle">17 kVA</text></g>
+<g class="st" data-s="5">
+<text x="440" y="270" class="tl f-pur" text-anchor="start">10 + 9 = 19 kVA  ✗</text>
+<text x="440" y="296" class="tl f-in" text-anchor="start">√(15² + 8²) = 17 kVA  ✓</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="334" class="tl fink" text-anchor="start" font-size="18">two loads in parallel on the same voltage</text>
+<text x="14" y="359" class="tl" text-anchor="start">what is the power factor of the pair?</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="334" class="tl fink" text-anchor="start" font-size="18">motor: |S| = 6/0.60 = 10 kVA, Q = 8 kvar</text>
+<text x="14" y="359" class="tl" text-anchor="start">each load gets its own triangle</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="334" class="tl f-in" text-anchor="start" font-size="18">heaters: 9 kW and no reactive power</text>
+<text x="14" y="359" class="tl" text-anchor="start">put their triangle at the tip of the first</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="334" class="tl f-out" text-anchor="start" font-size="18">P adds with P, Q adds with Q</text>
+<text x="14" y="359" class="tl" text-anchor="start">pf = 15/17 = 0.88 lagging</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="334" class="tl f-pur" text-anchor="start" font-size="18">never add the kVA of loads with different angles</text>
+<text x="14" y="359" class="tl" text-anchor="start">they are lengths in different directions</text></g></svg></div>
+<div class="key">
+<span class="k k-in">real power P</span>
+<span class="k k-out">reactive power Q</span>
+<span class="k k-gray">apparent power |S|</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Add P and Q, never |S|</h3>
+<div class="row k-gray st" data-s="1"><b>Given</b><small>6 kW at 0.60 lagging, and 9 kW at unity</small></div>
+<div class="row k-out st" data-s="2"><b>Motor</b><small><math display="block"><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>6</mn></mrow><mrow><mn>0.60</mn></mrow></mfrac><mo>=</mo><mn>10</mn><mtext>&nbsp;kVA</mtext></mrow></math><math display="block"><mrow><msub><mi>Q</mi><mn>1</mn></msub><mo>=</mo><mn>6</mn><mspace width=".17em"/><mi mathvariant="normal">tan</mi><mspace width=".15em"/><mn>53.13°</mn><mo>=</mo><mn>8</mn><mtext>&nbsp;kvar</mtext></mrow></math></small></div>
+<div class="row k-in st" data-s="3"><b>Heaters</b><small><math display="block"><mrow><msub><mi>P</mi><mn>2</mn></msub><mo>=</mo><mn>9</mn><mtext>&nbsp;kW</mtext><mo>,</mo><msub><mi>Q</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-gray st" data-s="4"><b>Total</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mn>15</mn><mtext>&nbsp;kW</mtext><mo>,</mo><mi>Q</mi><mo>=</mo><mn>8</mn><mtext>&nbsp;kvar</mtext></mrow></math><math display="block"><mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mo>=</mo><mn>17</mn><mtext>&nbsp;kVA</mtext></mrow></math><math display="block"><mrow><mi mathvariant="normal">pf</mi><mo>=</mo><mfrac><mrow><mn>15</mn></mrow><mrow><mn>17</mn></mrow></mfrac><mo>=</mo><mn>0.88</mn><mtext>&nbsp;lagging</mtext></mrow></math></small></div>
+<div class="row k-pur st" data-s="5"><b>The mistake</b><small><math display="block"><mrow><mn>10</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>19</mn><mo>≠</mo><mn>17</mn></mrow></math></small></div></div></div></section>
+<section id="idea">
+<p class="kicker">Slide 6</p>
+<h2>The idea: supply Q at the load</h2>
+<div class="grid" data-p="s6">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 374" role="img" aria-label="Power triangle before and after a 45 var capacitor" id="f6">
+<g class="st" data-s="1">
+<line x1="60.0" y1="266.0" x2="348.0" y2="266.0" class="s-in w5"/>
+<line x1="348.0" y1="266.0" x2="348.0" y2="50.0" class="s-out w5"/>
+<line x1="60.0" y1="266.0" x2="348.0" y2="50.0" class="s-gray w4"/>
+<text x="204.0" y="292" class="tl f-in" text-anchor="middle">P = 80 W</text>
+<text x="180" y="146" class="tl f-gray" text-anchor="end">100 VA</text>
+<path d="M114.0,266.0 A54,54 0 0 0 103.2,233.6" class="axis" fill="none"/>
+<text x="126" y="243" class="tl" text-anchor="middle">θ</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="360.0" y="150" class="tl f-out" text-anchor="start">Q = 60 VAR</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="470" y="60" class="tl" text-anchor="start">the source supplies</text>
+<text x="470" y="84" class="tl f-out" text-anchor="start">all 60 VAR</text></g>
+<g class="st" data-s="3">
+<line x1="370.0" y1="50.0" x2="370.0" y2="216.0" class="s-blue" marker-end="url(#mk-blue)"/>
+<text x="384.0" y="120" class="tl f-blue" text-anchor="start">capacitor</text>
+<text x="384.0" y="144" class="tl f-blue" text-anchor="start">45 VAR</text></g>
+<g class="st" data-s="4">
+<line x1="60.0" y1="266.0" x2="348.0" y2="212.0" class="s-ink w5"/>
+<text x="384.0" y="246.0" class="tl f-out" text-anchor="start">15 VAR left</text>
+<text x="250" y="196" class="tl" text-anchor="middle">81 VA</text></g>
+<g class="st" data-s="5">
+<text x="500" y="60" class="tl f-in" text-anchor="start">same:  P, V</text>
+<text x="500" y="88" class="tl f-out" text-anchor="start">smaller:  Q, θ,</text>
+<text x="500" y="112" class="tl f-out" text-anchor="start">|S|, line current</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="336" class="tl fink" text-anchor="start" font-size="18">a lagging load: 80 W, 60 VAR, 100 VA</text>
+<text x="14" y="361" class="tl" text-anchor="start">pf = 80/100 = 0.80 lagging</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="336" class="tl f-out" text-anchor="start" font-size="18">the 60 VAR goes back and forth on the line</text>
+<text x="14" y="361" class="tl" text-anchor="start">it does no work, but it takes current</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="336" class="tl f-blue" text-anchor="start" font-size="18">a capacitor across the load supplies 45 VAR</text>
+<text x="14" y="361" class="tl" text-anchor="start">its Q has the opposite sign</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="336" class="tl fink" text-anchor="start" font-size="18">the source sees 15 VAR: pf = 80/81.4 = 0.98 lagging</text>
+<text x="14" y="361" class="tl" text-anchor="start">|S| falls from 100 VA to 81 VA</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="336" class="tl f-in" text-anchor="start" font-size="18">about 19 % less line current for the same work</text>
+<text x="14" y="361" class="tl" text-anchor="start">the load itself still takes 60 VAR</text></g></svg></div>
+<div class="key">
+<span class="k k-in">real power P</span>
+<span class="k k-out">reactive power Q</span>
+<span class="k k-gray">apparent power |S|</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s6-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>What the source sees</h3>
+<div class="row k-out st" data-s="1"><b>Before</b><small><math display="block"><mrow><mi>S</mi><mo>=</mo><mn>80</mn><mo>+</mo><mi>j</mi><mn>60</mn><mtext>&nbsp;VA</mtext></mrow></math><math display="block"><mrow><mi mathvariant="normal">pf</mi><mo>=</mo><mn>0.80</mn><mtext>&nbsp;lagging</mtext></mrow></math></small></div>
+<div class="row k-gray st" data-s="2"><b>On the line</b><small>60 VAR travels, for no work</small></div>
+<div class="row k-blue st" data-s="3"><b>The capacitor</b><small><math display="block"><mrow><msub><mi>S</mi><mi>C</mi></msub><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mi>j</mi><mn>45</mn><mtext>&nbsp;VA</mtext></mrow></math></small></div>
+<div class="row k-in st" data-s="4"><b>After</b><small><math display="block"><mrow><mi>S</mi><mo>=</mo><mn>80</mn><mo>+</mo><mi>j</mi><mn>15</mn><mtext>&nbsp;VA</mtext></mrow></math><math display="block"><mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mo>=</mo><mn>81.4</mn><mtext>&nbsp;VA</mtext><mo>,</mo><mi mathvariant="normal">pf</mi><mo>=</mo><mn>0.98</mn></mrow></math></small></div>
+<div class="row k-gray st" data-s="5"><b>Unchanged</b><small>P, the load voltage and the load's own current</small></div></div></div></section>
+<section id="sizing">
+<p class="kicker">Slide 7</p>
+<h2>Sizing the capacitor</h2>
+<div class="grid" data-p="s7">
+<div>
+<div class="fig">
+<div class="matfig"><div class="st mline" data-s="1"><b class="x-blue">Complex power of the capacitor, from S = |V|² / Z*</b><math display="block"><mrow><msub><mi>S</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>V</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow><mrow><msubsup><mi>Z</mi><mi>C</mi><mo>*</mo></msubsup></mrow></mfrac><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>V</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow><mrow><mo form="prefix" lspace="0" rspace="0">+</mo><mi>j</mi><msub><mi>X</mi><mi>C</mi></msub></mrow></mfrac><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mi>j</mi><mfrac><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>V</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow><mrow><msub><mi>X</mi><mi>C</mi></msub></mrow></mfrac></mrow></math></div><div class="st mline" data-s="2"><b class="x-out">It must supply the change in Q</b><math display="block"><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>Q</mi></mrow><mo>=</mo><msub><mi>Q</mi><mtext>before</mtext></msub><mo>−</mo><msub><mi>Q</mi><mtext>after</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>V</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow><mrow><msub><mi>X</mi><mi>C</mi></msub></mrow></mfrac></mrow></math></div><div class="st mline" data-s="3"><b class="x-ink">So the reactance is</b><math display="block"><mrow><msub><mi>X</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>V</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>Q</mi></mrow></mrow></mfrac></mrow></math></div><div class="st mline" data-s="4"><b class="x-ink">And, because X<sub>C</sub> = 1/(ωC)</b><math display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>Q</mi></mrow></mrow><mrow><mi>ω</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>V</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math></div><div class="st mline" data-s="5"><b>The process</b><ol class="proc"><li>P and Q before correction.</li><li>Q after, from the power factor you want.</li><li>ΔQ, then X<sub>C</sub>, then C.</li><li>|S| before and after, for the change in current.</li></ol></div></div></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-out">reactive power Q</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s7-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Reading the result</h3>
+<div class="row k-blue st" data-s="1"><b>Negative Q</b><small>a capacitor supplies reactive power</small></div>
+<div class="row k-out st" data-s="2"><b>ΔQ is the kvar rating</b><small><math display="block"><mrow><msub><mi>Q</mi><mtext>after</mtext></msub><mo>=</mo><mi>P</mi><mspace width=".17em"/><mi mathvariant="normal">tan</mi><mspace width=".15em"/><msub><mi>θ</mi><mtext>after</mtext></msub></mrow></math></small></div>
+<div class="row k-gray st" data-s="3"><b>V is rms</b><small>and it is the load voltage: the capacitor is in parallel</small></div>
+<div class="row k-gray st" data-s="4"><b>Voltage matters</b><small>twice the voltage, one quarter of the capacitance</small></div>
+<div class="row k-in st" data-s="5"><b>Four steps</b><small>used on the next slide</small></div></div></div></section>
+<section id="worked">
+<p class="kicker">Slide 8</p>
+<h2>Worked problem: correct a motor to 0.96</h2>
+<div class="grid" data-p="s8">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 360" role="img" aria-label="240 volt source feeding a 4.8 kilowatt motor with a correcting capacitor in parallel" id="f8">
+<g class="st" data-s="1" data-to="3">
+<path class="fp" d="M80,260 V90 H470 V260 Z" data-i="25" data-th="36.86989764584401" fill="none" stroke="none"/></g>
+<g class="st" data-s="4">
+<path class="fp" d="M290,260 H80 V90 H290" data-i="20.833" data-th="16.260204708311967" fill="none" stroke="none"/>
+<path class="fp" d="M290,90 V260" data-i="9.167" data-th="-90" fill="none" stroke="none"/>
+<path class="fp" d="M290,90 H470 V260 H290" data-i="25" data-th="36.86989764584401" fill="none" stroke="none"/></g>
+<g class="st" data-s="1">
+<path d="M80,154 V90 H470 V120 M470,214 V260 H80 V206" class="wire"/>
+<circle cx="80" cy="180" r="26" class="bgf wire"/>
+<text x="80" y="186" class="tl" text-anchor="middle" font-size="24">~</text>
+<text x="116" y="176" class="tl f-blue" text-anchor="start">240 V</text>
+<text x="116" y="200" class="ts" text-anchor="start">60 Hz</text>
+<rect x="396" y="120" width="148" height="94" rx="8" class="bgf wire"/>
+<text x="470" y="154" class="tl f-in" text-anchor="middle">4.8 kW</text>
+<text x="470" y="180" class="tl f-out st" data-s="2" text-anchor="middle">3.6 kvar</text>
+<text x="470" y="204" class="ts" text-anchor="middle">motor</text></g>
+<g class="st" data-s="4">
+<path d="M290,90 V169 M290,181 V260" class="wire"/>
+<path d="M270,169 H310 M270,181 H310" class="wire"/>
+<circle cx="290" cy="90" r="6" class="fink"/>
+<circle cx="290" cy="260" r="6" class="fink"/>
+<text x="322" y="170" class="tl" text-anchor="start">101 µF</text>
+<text x="322" y="194" class="tl f-out" text-anchor="start">2.2 kvar</text></g>
+<g class="st" data-s="1" data-to="4">
+<line x1="160" y1="66" x2="214" y2="66" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="150" y="72" class="tl f-pur" text-anchor="end">25 A</text></g>
+<g class="st" data-s="5">
+<line x1="160" y1="66" x2="214" y2="66" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="150" y="72" class="tl f-pur" text-anchor="end">20.8 A</text></g>
+<g class="st" data-s="4">
+<line x1="360" y1="66" x2="414" y2="66" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="424" y="72" class="tl f-pur" text-anchor="start">25 A</text>
+<line x1="262" y1="196" x2="262" y2="244" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="243" y="226" class="tl f-pur" text-anchor="end">9.2 A</text></g>
+<g class="st" data-s="5">
+<text x="560" y="96" class="ts" text-anchor="start">source sees</text>
+<text x="560" y="122" class="tl f-out" text-anchor="start">1.4 kvar</text>
+<text x="560" y="148" class="tl f-gray" text-anchor="start">5.0 kVA</text>
+<text x="560" y="174" class="tl" text-anchor="start">pf 0.96</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="322" class="tl fink" text-anchor="start" font-size="18">0.80 lagging now; the target is 0.96 lagging</text>
+<text x="14" y="347" class="tl" text-anchor="start">|S| = 4.8/0.80 = 6 kVA, so I = 25 A</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="322" class="tl f-out" text-anchor="start" font-size="18">before: Q = √(6² − 4.8²) = 3.6 kvar</text>
+<text x="14" y="347" class="tl" text-anchor="start">step 1</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="322" class="tl f-out" text-anchor="start" font-size="18">after: |S| = 4.8/0.96 = 5 kVA, so Q = 1.4 kvar</text>
+<text x="14" y="347" class="tl" text-anchor="start">step 2: the real power stays 4.8 kW</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="322" class="tl f-blue" text-anchor="start" font-size="18">ΔQ = 2.2 kvar, so X<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 26.2 Ω and C = 101 µF</text>
+<text x="14" y="347" class="tl" text-anchor="start">step 3</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="322" class="tl f-in" text-anchor="start" font-size="18">line current: 25 A down to 20.8 A</text>
+<text x="14" y="347" class="tl" text-anchor="start">step 4: line loss falls by 31 %</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-in">real power P</span>
+<span class="k k-out">reactive power Q</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s8-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div><div class="side mt10"><b>Show me the mistake:</b> take ΔQ from the apparent powers, 6 − 5 = 1. <button id="wrongbtn" aria-expanded="false" aria-controls="wrong">Show me</button><div id="wrong" hidden><math display="block"><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>Q</mi></mrow><mo>=</mo><mn>6</mn><mo>−</mo><mn>5</mn><mo>=</mo><mn>1</mn><mtext>&nbsp;kvar</mtext></mrow></math><math display="block"><mrow><msub><mi>Q</mi><mtext>after</mtext></msub><mo>=</mo><mn>3.6</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>2.6</mn><mtext>&nbsp;kvar</mtext></mrow></math><math display="block"><mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mo>=</mo><mn>5.46</mn><mtext>&nbsp;kVA</mtext><mo>,</mo><mi mathvariant="normal">pf</mi><mo>=</mo><mn>0.88</mn></mrow></math><span class="ts2">The target was 0.96. |S| is the slanted side of the triangle; ΔQ is the change in the upright side.</span></div></div></div>
+<div class="side">
+<h3>The four steps</h3>
+<div class="row k-gray st" data-s="1"><b>Given</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mn>4.8</mn><mtext>&nbsp;kW</mtext><mo>,</mo><mi mathvariant="normal">pf</mi><mo>=</mo><mn>0.80</mn><mo>→</mo><mn>0.96</mn></mrow></math></small></div>
+<div class="row k-out st" data-s="2"><b>1. Before</b><small><math display="block"><mrow><msub><mi>Q</mi><mtext>before</mtext></msub><mo>=</mo><mn>3.6</mn><mtext>&nbsp;kvar</mtext></mrow></math></small></div>
+<div class="row k-out st" data-s="3"><b>2. After</b><small><math display="block"><mrow><msub><mi>Q</mi><mtext>after</mtext></msub><mo>=</mo><mn>1.4</mn><mtext>&nbsp;kvar</mtext></mrow></math></small></div>
+<div class="row k-blue st" data-s="4"><b>3. The capacitor</b><small><math display="block"><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>Q</mi></mrow><mo>=</mo><mn>3.6</mn><mo>−</mo><mn>1.4</mn><mo>=</mo><mn>2.2</mn><mtext>&nbsp;kvar</mtext></mrow></math><math display="block"><mrow><msub><mi>X</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><msup><mrow><mn>240</mn></mrow><mn>2</mn></msup></mrow><mrow><mn>2200</mn></mrow></mfrac><mo>=</mo><mn>26.2</mn><mtext>&nbsp;Ω</mtext></mrow></math><math display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn><mo>π</mo><mo>(</mo><mn>60</mn><mo>)</mo><mo>(</mo><mn>26.2</mn><mo>)</mo></mrow></mfrac><mo>=</mo><mn>101</mn><mtext>&nbsp;µF</mtext></mrow></math></small></div>
+<div class="row k-in st" data-s="5"><b>4. The current</b><small><math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><mn>5000</mn></mrow><mrow><mn>240</mn></mrow></mfrac><mo>=</mo><mn>20.8</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><mfrac><mrow><msup><mrow><mn>20.8</mn></mrow><mn>2</mn></msup></mrow><mrow><msup><mrow><mn>25</mn></mrow><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mn>0.69</mn></mrow></math></small></div></div></div></section>
+<section id="how-far">
+<p class="kicker">Slide 9</p>
+<h2>How far to correct</h2>
+<div class="grid" data-p="s9">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 414" role="img" aria-label="Line current against correction capacitance for full load and light load" id="f9">
+<g class="st" data-s="1">
+<path d="M70,30 V300 H650" class="axis" fill="none"/>
+<line class="gl" x1="70" y1="210" x2="640" y2="210"/>
+<text x="60" y="216" class="ts" text-anchor="end">10</text>
+<line class="gl" x1="70" y1="120" x2="640" y2="120"/>
+<text x="60" y="126" class="ts" text-anchor="end">20</text>
+<line class="gl" x1="70" y1="30" x2="640" y2="30"/>
+<text x="60" y="36" class="ts" text-anchor="end">30</text>
+<text x="60" y="306" class="ts" text-anchor="end">0</text>
+<text x="70.0" y="322" class="ts" text-anchor="middle">0</text>
+<text x="260.0" y="322" class="ts" text-anchor="middle">100</text>
+<text x="450.0" y="322" class="ts" text-anchor="middle">200</text>
+<text x="640.0" y="322" class="ts" text-anchor="middle">300</text>
+<text x="82" y="24" class="tl f-pur" text-anchor="start">line current, A</text>
+<text x="640" y="345" class="ts" text-anchor="end">capacitance, µF</text>
+<path d="M70.0,75.0 L75.7,76.5 L81.4,77.9 L87.1,79.3 L92.8,80.7 L98.5,82.1 L104.2,83.5 L109.9,84.8 L115.6,86.2 L121.3,87.5 L127.0,88.8 L132.7,90.0 L138.4,91.3 L144.1,92.5 L149.8,93.7 L155.5,94.9 L161.2,96.0 L166.9,97.2 L172.6,98.3 L178.3,99.4 L184.0,100.4 L189.7,101.5 L195.4,102.5 L201.1,103.5 L206.8,104.5 L212.5,105.4 L218.2,106.3 L223.9,107.2 L229.6,108.1 L235.3,108.9 L241.0,109.7 L246.7,110.5 L252.4,111.2 L258.1,112.0 L263.8,112.7" class="s-pur w4"/>
+<circle cx="70.0" cy="75.0" r="7" class="f-pur"/>
+<circle cx="261.9" cy="112.4" r="7" class="f-pur"/>
+<text x="84.0" y="65" class="tl" text-anchor="start">25 A, pf 0.80</text>
+<text x="261.9" y="96.44" class="tl" text-anchor="middle">20.8 A, 0.96</text></g>
+<g class="st" data-s="2">
+<path d="M263.8,112.7 L269.5,113.3 L275.2,114.0 L280.9,114.6 L286.6,115.1 L292.3,115.7 L298.0,116.2 L303.7,116.7 L309.4,117.1 L315.1,117.5 L320.8,117.9 L326.5,118.3 L332.2,118.6 L337.9,118.9 L343.6,119.1 L349.3,119.4 L355.0,119.5 L360.7,119.7 L366.4,119.8 L372.1,119.9 L377.8,120.0 L383.5,120.0" class="s-pur w4"/>
+<circle cx="385.0" cy="120.0" r="7" class="f-in"/>
+<text x="385.02" y="148" class="tl f-in" text-anchor="middle">20 A, unity</text></g>
+<g class="st" data-s="3">
+<path d="M383.5,120.0 L389.2,120.0 L394.9,119.9 L400.6,119.9 L406.3,119.8 L412.0,119.6 L417.7,119.5 L423.4,119.2 L429.1,119.0 L434.8,118.7 L440.5,118.4 L446.2,118.1 L451.9,117.7 L457.6,117.3 L463.3,116.9 L469.0,116.4 L474.7,115.9 L480.4,115.4 L486.1,114.9 L491.8,114.3 L497.5,113.7 L503.2,113.0 L508.9,112.3 L514.6,111.6 L520.3,110.9 L526.0,110.1 L531.7,109.3 L537.4,108.5 L543.1,107.7 L548.8,106.8 L554.5,105.9 L560.2,105.0 L565.9,104.0 L571.6,103.0 L577.3,102.0 L583.0,101.0 L588.7,99.9 L594.4,98.9 L600.1,97.8 L605.8,96.6 L611.5,95.5 L617.2,94.3 L622.9,93.1 L628.6,91.9 L634.3,90.7 L640.0,89.4" class="s-pur w4"/>
+<circle cx="545.0" cy="107.4" r="7" class="f-pur"/>
+<text x="522.2" y="85.4" class="tl" text-anchor="middle">21.4 A, 0.93 leading</text></g>
+<g class="st" data-s="4">
+<path d="M70.0,253.1 L75.7,254.5 L81.4,255.9 L87.1,257.1 L92.8,258.2 L98.5,259.3 L104.2,260.2 L109.9,260.9 L115.6,261.5 L121.3,262.0 L127.0,262.3 L132.7,262.5 L138.4,262.5 L144.1,262.3 L149.8,262.0 L155.5,261.5 L161.2,260.9 L166.9,260.2 L172.6,259.3 L178.3,258.3 L184.0,257.2 L189.7,255.9 L195.4,254.6 L201.1,253.2 L206.8,251.7 L212.5,250.1 L218.2,248.4 L223.9,246.7 L229.6,245.0 L235.3,243.2 L241.0,241.3 L246.7,239.4 L252.4,237.5 L258.1,235.5 L263.8,233.5 L269.5,231.5 L275.2,229.4 L280.9,227.3 L286.6,225.2 L292.3,223.1 L298.0,220.9 L303.7,218.8 L309.4,216.6 L315.1,214.4 L320.8,212.2 L326.5,210.0 L332.2,207.8 L337.9,205.5 L343.6,203.3 L349.3,201.0 L355.0,198.8 L360.7,196.5 L366.4,194.2 L372.1,191.9 L377.8,189.6 L383.5,187.3 L389.2,185.0 L394.9,182.7 L400.6,180.4 L406.3,178.1 L412.0,175.8 L417.7,173.4 L423.4,171.1 L429.1,168.8 L434.8,166.4 L440.5,164.1 L446.2,161.7 L451.9,159.4 L457.6,157.0 L463.3,154.6 L469.0,152.3 L474.7,149.9 L480.4,147.6 L486.1,145.2 L491.8,142.8 L497.5,140.4 L503.2,138.1 L508.9,135.7 L514.6,133.3 L520.3,130.9 L526.0,128.5 L531.7,126.2 L537.4,123.8 L543.1,121.4 L548.8,119.0 L554.5,116.6 L560.2,114.2 L565.9,111.8 L571.6,109.4 L577.3,107.0 L583.0,104.6 L588.7,102.2 L594.4,99.8 L600.1,97.4 L605.8,95.0 L611.5,92.6 L617.2,90.2 L622.9,87.8 L628.6,85.4 L634.3,83.0 L640.0,80.6" class="s-pur w4 dash10-6"/>
+<circle cx="70.0" cy="253.1" r="7" class="f-pur"/>
+<circle cx="261.9" cy="234.2" r="7" class="f-pur"/>
+<text x="81.4" y="283.2" class="tl" text-anchor="start">1 kW: 5.2 A</text>
+<text x="271.9" y="260.3" class="tl" text-anchor="start">7.3 A, 0.57 leading</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="376" class="tl f-pur" text-anchor="start" font-size="18">the first 101 µF saves 4.2 A</text>
+<text x="14" y="401" class="tl" text-anchor="start">the motor of slide 8: 4.8 kW at 0.80 lagging</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="376" class="tl f-in" text-anchor="start" font-size="18">the next 65 µF saves only 0.8 A</text>
+<text x="14" y="401" class="tl" text-anchor="start">unity at 166 µF: the smallest current</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="376" class="tl f-pur" text-anchor="start" font-size="18">past unity the current rises again</text>
+<text x="14" y="401" class="tl" text-anchor="start">now it leads: too much capacitor</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="376" class="tl f-out" text-anchor="start" font-size="18">a fixed 101 µF on a light load is too much</text>
+<text x="14" y="401" class="tl" text-anchor="start">5.2 A without it, 7.3 A with it</text></g></svg></div>
+<div class="key">
+<span class="k k-pur">current</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s9-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>More is not always better</h3>
+<div class="row k-pur st" data-s="1"><b>To 0.96</b><small><math display="block"><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>Q</mi></mrow><mo>=</mo><mn>2.2</mn><mtext>&nbsp;kvar</mtext><mo>,</mo><mn>101</mn><mtext>&nbsp;µF</mtext></mrow></math><math display="block"><mrow><mn>25</mn><mo>→</mo><mn>20.8</mn><mtext>&nbsp;A</mtext></mrow></math></small></div>
+<div class="row k-in st" data-s="2"><b>To unity</b><small><math display="block"><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>Q</mi></mrow><mo>=</mo><mn>3.6</mn><mtext>&nbsp;kvar</mtext><mo>,</mo><mn>166</mn><mtext>&nbsp;µF</mtext></mrow></math><math display="block"><mrow><mn>20.8</mn><mo>→</mo><mn>20</mn><mtext>&nbsp;A</mtext></mrow></math></small></div>
+<div class="row k-pur st" data-s="3"><b>Overcorrected</b><small><math display="block"><mrow><mi>Q</mi><mo><</mo><mn>0</mn><mo>:</mo><mtext>&nbsp;leading</mtext></mrow></math></small></div>
+<div class="row k-out st" data-s="4"><b>Light load, 1 kW</b><small><math display="block"><mrow><mi>Q</mi><mo>=</mo><mn>0.75</mn><mo>−</mo><mn>2.19</mn><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>1.44</mn><mtext>&nbsp;kvar</mtext></mrow></math><math display="block"><mrow><mn>5.2</mn><mo>→</mo><mn>7.3</mn><mtext>&nbsp;A</mtext></mrow></math></small></div></div></div></section>
+<section id="summary"><p class="kicker">Slide 10</p><h2>Summary and exit ticket</h2><div class="sumgrid"><div class="side"><h3>What we determined</h3><ul class="sum">
+<li><b>Power factor:</b> average power over apparent power, the cosine of the angle between voltage and current.</li>
+<li><b>Say both:</b> the value, and lagging or leading. The word describes the current.</li>
+<li><b>Low pf costs:</b> more current for the same work, more line loss, more kVA of equipment.</li>
+<li><b>Several loads:</b> add P with P and Q with Q. Never add |S|.</li>
+<li><b>Correction:</b> a capacitor in parallel supplies Q at the load. P and the load voltage stay the same.</li>
+<li><b>The process:</b> Q before, Q after, ΔQ, then X<sub>C</sub> and C, then the current.</li>
+<li><b>How far:</b> the current is smallest at unity; the last part of the way saves little, and past unity it rises.</li>
+<li><b>A fixed capacitor</b> fits one load. At light load it can overcorrect.</li></ul></div>
+<div class="side"><h3>Key equations</h3><table class="pt keq">
+<tr><td><math><mrow><mi mathvariant="normal">pf</mi><mo>=</mo><mfrac><mrow><mi>P</mi></mrow><mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow></mrow></mfrac><mo>=</mo><mspace width=".17em"/><mi mathvariant="normal">cos</mi><mspace width=".15em"/><mi>θ</mi></mrow></math></td><td>θ = θ<sub>V</sub> − θ<sub>I</sub>, lagging when positive</td></tr>
+<tr><td><math><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><mi>P</mi></mrow><mrow><mi>V</mi><mo>×</mo><mi mathvariant="normal">pf</mi></mrow></mfrac></mrow></math></td><td>line current, rms values</td></tr>
+<tr><td><math><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>Q</mi></mrow><mo>=</mo><mi>P</mi><mo>(</mo><mspace width=".17em"/><mi mathvariant="normal">tan</mi><mspace width=".15em"/><msub><mi>θ</mi><mtext>before</mtext></msub><mo>−</mo><mspace width=".17em"/><mi mathvariant="normal">tan</mi><mspace width=".15em"/><msub><mi>θ</mi><mtext>after</mtext></msub><mo>)</mo></mrow></math></td><td>kvar the capacitor supplies</td></tr>
+<tr><td><math><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>Q</mi></mrow></mrow><mrow><mi>ω</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>V</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math></td><td>V is the rms load voltage</td></tr></table>
+<p class="ts2">Previous, in Week 10: effective values and complex power.</p>
+<p class="ts2">Next, in Week 11: maximum power transfer in AC circuits.</p></div></div>
+<div class="side exit"><h3>Exit ticket</h3><ol>
+<li>A load takes 3 kW and 5 kVA. What is its power factor? <input data-ans="0.6" data-slide="1" aria-label="answer 1"></li>
+<li>A 2.4 kW load at pf 0.50 runs on 240 V. What current does it draw, in A? <input data-ans="20" data-slide="4" aria-label="answer 2"></li>
+<li>Load 1 takes 3 kW and 2 kvar; load 2 takes 1 kW and 1 kvar. Both lag. What is the total, in kVA? <input data-ans="5" data-slide="5" aria-label="answer 3"></li>
+<li>A load takes 4 kW at 0.80 lagging. How many kvar must a capacitor supply to reach unity? <input data-ans="3" data-slide="8" aria-label="answer 4"></li></ol>
+<button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
+<section id="lab"><p class="kicker">Lab</p><h2>Correction lab</h2><div class="labgrid"><div><div class="fig">
+<svg viewBox="0 0 680 420" role="img" aria-label="Correction lab: power triangles before and after the capacitor, with live values" id="flab">
+<line x1="50" y1="250" x2="300" y2="250" class="axis"/>
+<line id="gP" class="s-in w5"/>
+<line id="gQ1" class="s-out w5"/>
+<line id="gS1" class="s-gray w4"/>
+<line id="gS2" class="s-ink w5"/>
+<line id="gC" class="s-blue w4" marker-end="url(#mk-blue)"/>
+<text id="tP" x="60" y="30" class="tl f-in" text-anchor="start"></text>
+<text x="360" y="60" class="tl" text-anchor="start">Load alone</text>
+<text id="b1" x="360" y="88" class="tl" text-anchor="start"></text>
+<text id="b2" x="360" y="114" class="tl f-out" text-anchor="start"></text>
+<text id="b3" x="360" y="140" class="tl f-gray" text-anchor="start"></text>
+<text id="b4" x="360" y="166" class="tl f-pur" text-anchor="start"></text>
+<text x="360" y="222" class="tl" text-anchor="start">With the capacitor</text>
+<text id="a1" x="360" y="250" class="tl" text-anchor="start"></text>
+<text id="a2" x="360" y="276" class="tl f-out" text-anchor="start"></text>
+<text id="a3" x="360" y="302" class="tl f-gray" text-anchor="start"></text>
+<text id="a4" x="360" y="328" class="tl f-pur" text-anchor="start"></text></svg></div>
+<div class="key"><span class="k k-in">real power P</span><span class="k k-out">Q of the load</span><span class="k k-blue">Q from the capacitor</span><span class="k k-gray">|S| of the load</span><span class="k k-ink">|S| from the source</span></div>
+<div class="live" id="liveeq" aria-live="polite"></div></div>
+<div class="side"><h3>Controls</h3>
+<label class="sl"><span>P</span> <output id="vP">4.8 kW</output><input type="range" id="sP" min="1" max="6" step="0.2" value="4.8" aria-label="real power P of the load" aria-valuetext="4.8 kilowatts"></label>
+<label class="sl"><span>pf</span> <output id="vF">0.80</output><input type="range" id="sF" min="0.6" max="1" step="0.01" value="0.8" aria-label="power factor of the load, lagging" aria-valuetext="0.80 lagging"></label>
+<label class="sl"><span>C</span> <output id="vC">0 µF</output><input type="range" id="sC" min="0" max="250" step="1" value="0" aria-label="capacitance C" aria-valuetext="0 microfarads"></label>
+<p class="ts2">240 V rms at 60 Hz. P and pf belong to the load, which lags. C is in parallel with it. The heavy slanted line, black here and white in the dark view, is the apparent power the source sees.</p>
+<table class="pt"><tr><th>Quantity</th><th>Value</th></tr><tr><td>line current saved</td><td id="osv" class="x-pur"></td></tr><tr><td>line loss, against no capacitor</td><td id="ols"></td></tr></table></div></div></section>
+<section id="experiments"><p class="kicker">Experiments</p><h2>Four experiments to hand in</h2><div class="side"><h3>Worksheet</h3>
+<div class="ws"><label>Name <input id="wsn" data-k="name"></label><label>Section <input id="wss" data-k="section"></label><label>Date <input id="wsd" data-k="date" type="date"></label></div>
+<div class="xp"><b>Experiment 1: Check slide 8</b><p>Set 4.8 kW and pf 0.80. Record the power factor and the line current at C = 0 and at C = 101 µF. What stayed the same?</p><table class="pt dt"><tr><th>C, µF</th><th>pf</th><th>I, A</th></tr><tr><td>0</td><td><input data-k="e1-0-1" aria-label="experiment 1, row 0, column 1"></td><td><input data-k="e1-0-2" aria-label="experiment 1, row 0, column 2"></td></tr><tr><td>101</td><td><input data-k="e1-101-1" aria-label="experiment 1, row 101, column 1"></td><td><input data-k="e1-101-2" aria-label="experiment 1, row 101, column 2"></td></tr></table><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea><details><summary>What you should see</summary><p>0.800 and 25.00 A, then 0.960 and 20.84 A. P stays 4.8 kW, and the load's own Q stays 3.60 kvar.</p></details></div>
+<div class="xp"><b>Experiment 2: Find the minimum</b><p>Keep 4.8 kW and 0.80. Predict the C that makes the line current smallest, then find it. Go on to 250 µF. What happens, and why?</p><table class="pt dt"><tr><th>C, µF</th><th>pf</th><th>I, A</th></tr><tr><td>166</td><td><input data-k="e2-166-1" aria-label="experiment 2, row 166, column 1"></td><td><input data-k="e2-166-2" aria-label="experiment 2, row 166, column 2"></td></tr><tr><td>250</td><td><input data-k="e2-250-1" aria-label="experiment 2, row 250, column 1"></td><td><input data-k="e2-250-2" aria-label="experiment 2, row 250, column 2"></td></tr></table><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea><details><summary>What you should see</summary><p>166 µF, 20.00 A at unity. At 250 µF the current is 21.40 A and the power factor is 0.934 leading: the capacitor supplies more than the load needs.</p></details></div>
+<div class="xp"><b>Experiment 3: The load goes home</b><p>Set C = 101 µF, then lower P from 4.8 kW to 1 kW at pf 0.80. Compare the line current with and without the capacitor. What would you do in a real plant?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea><details><summary>What you should see</summary><p>At 1 kW the current is 7.32 A with the capacitor and 5.21 A without it, and the power factor is 0.570 leading. Switch the capacitor off, or use smaller ones in steps.</p></details></div>
+<div class="xp"><b>Experiment 4: Your turn</b><p>A 3 kW load runs at 0.60 lagging on 240 V, 60 Hz. Correct it to unity. Work it out by hand, then check. The lab will confirm it.</p>
+<p><label>ΔQ <input id="y1" data-k="y1" data-y="4" class="w5em" aria-label="change in reactive power, in kilovars"> kvar</label> &nbsp; <label>C <input id="y2" data-k="y2" data-y="184.2" class="w5em" aria-label="capacitance, in microfarads"> µF</label> &nbsp; <label>new I <input id="y3" data-k="y3" data-y="12.5" class="w5em" aria-label="new line current, in amperes"> A</label></p>
+<p><button class="pri" id="ychk">Check</button> <button id="yhint">Hint</button> <button id="ysol">Show solution</button> <span id="yres" class="ts2" aria-live="polite"></span></p>
+<p id="yh" hidden>At unity the source supplies no reactive power, so the capacitor supplies all of the load's Q. Find |S| first.</p>
+<div id="ys" hidden><math display="block"><mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>S</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mo>=</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>0.60</mn></mrow></mfrac><mo>=</mo><mn>5</mn><mtext>&nbsp;kVA</mtext></mrow></math><math display="block"><mrow><msub><mi>Q</mi><mtext>before</mtext></msub><mo>=</mo><mn>4</mn><mtext>&nbsp;kvar</mtext><mo>,</mo><msub><mi>Q</mi><mtext>after</mtext></msub><mo>=</mo><mn>0</mn></mrow></math><math display="block"><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>Q</mi></mrow><mo>=</mo><mn>4</mn><mtext>&nbsp;kvar</mtext></mrow></math><math display="block"><mrow><msub><mi>X</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><msup><mrow><mn>240</mn></mrow><mn>2</mn></msup></mrow><mrow><mn>4000</mn></mrow></mfrac><mo>=</mo><mn>14.4</mn><mtext>&nbsp;Ω</mtext></mrow></math><math display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn><mo>π</mo><mo>(</mo><mn>60</mn><mo>)</mo><mo>(</mo><mn>14.4</mn><mo>)</mo></mrow></mfrac><mo>=</mo><mn>184</mn><mtext>&nbsp;µF</mtext></mrow></math><math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><mn>3000</mn></mrow><mrow><mn>240</mn></mrow></mfrac><mo>=</mo><mn>12.5</mn><mtext>&nbsp;A</mtext></mrow></math><span class="ts2">The current was 5000/240 = 20.8 A before correction.</span></div></div>
+<button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote">Saves in this browser; Export writes the file you hand in.</span></div></section>
+</main>
