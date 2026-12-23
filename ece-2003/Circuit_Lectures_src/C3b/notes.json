@@ -35,7 +35,7 @@
   [
    "Kirchhoff's voltage law: the voltages around any closed path sum to zero, at every instant. The rises equal the drops.",
    "It holds because voltage is energy per unit charge and each node has one potential, so a charge carried around a loop comes back with no net energy. That needs the lumped assumption.",
-   "A circuit with b branches and n nodes gives b − n + 1 independent loop equations. Add the n − 1 KCL equations and Ohm's law for each element, and you can find every branch current and every element voltage.",
+   "A circuit with b branches and n nodes gives b − n + 1 independent loop equations. Add the n − 1 KCL equations and each element's own law, Ohm's law for every resistor and the source's fixed voltage, and you can find every branch current and every element voltage.",
    "A negative voltage is not a mistake. It means the real polarity is opposite to the marks you drew.",
    "Node voltages make KVL automatic: every element voltage is a difference of two node voltages, so every closed path sums to zero. Now try the exit ticket."
   ]

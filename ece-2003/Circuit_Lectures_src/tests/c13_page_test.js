@@ -1,4 +1,4 @@
-/* Developer test of C13 Linearity and Superposition v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C13 Linearity and Superposition v1.0.3 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c13_page_test.js <absolute path to the built C13 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -35,10 +35,10 @@ const fs = require('fs');
 const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.0.3';
 const TITLE = 'Linearity and Superposition';
-const PREV_HREF = '../Week_03/C12_Current_Division_v2.0.3.html';   /* published with this lecture */
-const NEXT_HREF = 'C14_Source_Transformation_v1.0.0.html';         /* C14, published with this version */
+const PREV_HREF = '../Week_03/C12_Current_Division_v2.0.4.html';   /* published with this lecture */
+const NEXT_HREF = 'C14_Source_Transformation_v1.0.1.html';         /* C14, published with this version */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C13_Superposition', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -452,7 +452,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C13_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Linearity and Superposition v1\.0\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: One at a time\nvₐ′ = 9 V, vₐ″ = 6 V, sum 15 V/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Linearity and Superposition v1\.0\.3 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: One at a time\nvₐ′ = 9 V, vₐ″ = 6 V, sum 15 V/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C13_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C13-worksheet', v); }, stored);
@@ -722,8 +722,8 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C13 · Linearity and Superposition/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C13_Linearity_and_Superposition_v1\.0\.2\.html$/.test(FILE) && /\/Week_04\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.3\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C13 · Linearity and Superposition/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C13_Linearity_and_Superposition_v1\.0\.3\.html$/.test(FILE) && /\/Week_04\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

@@ -13,9 +13,11 @@ Checks
   5  statements hidden after // in JavaScript, and any // in CSS
   6  version agreement: file name, <title>, <meta name="version">, header comment, footer stamp, badge, index card
   7  no speechSynthesis
-  8  headless load with zero console errors and no network request, on every slide       (scripts/lecture_check_browser.js)
-  9  no scrollbar and no clipped panel at 1366×768 on every slide, before and after its checks are pressed
- 10  text contrast ≥ 4.5:1 for every rendered text run
+  8  headless load with zero console errors and no network request, light and dark view   (scripts/lecture_check_browser.js)
+  9  at 1366×768: no sideways scroll (slide decks: no scroll at all) and no clipped or overflowing box, on every slide, or
+     on a scrolling page at every stage of every player, before and after the check controls are pressed
+ 10  text contrast ≥ 4.5:1 for every rendered text run (SVG text against the shapes painted behind it)
+     Checks 8–10 FAIL when the headless walk could not run: a check that examined nothing never passes (CQ-C3A-018).
  11  the spec's key numbers appear in the file (--spec: the "## Key numbers" table, first column in backticks)
 Data URIs (embedded clips) are removed before the text scans.
 """
@@ -196,24 +198,27 @@ def check_spec(spec, text):
 
 
 def browser(path):
-    """8-10: run the headless walk and turn its report into problem lists."""
-    r = subprocess.run(['node', os.path.join(HERE, 'lecture_check_browser.js'), path], capture_output=True, text=True, timeout=600)
+    """8-10: run the headless walk and turn its report into problem lists (load, layout, contrast, what was walked).
+    If the walk did not run, or walked nothing, all three lists carry that failure: checks 9 and 10 never pass unexamined."""
     try:
-        rep = json.loads(r.stdout.strip().splitlines()[-1])
-    except (ValueError, IndexError):
-        return ['headless run failed: ' + (r.stderr.strip()[-300:] or 'no output')], [], [], 0
+        r = subprocess.run(['node', os.path.join(HERE, 'lecture_check_browser.js'), path], capture_output=True, text=True, timeout=900)
+        out = r.stdout.strip().splitlines()
+        rep = json.loads(out[-1]) if out else {'fatal': r.stderr.strip()[-300:] or 'no output'}
+    except (ValueError, subprocess.TimeoutExpired) as e:
+        rep = {'fatal': str(e)[:300]}
+    if 'fatal' not in rep and not rep.get('steps'):
+        rep = {'fatal': 'the walk audited nothing'}
     if 'fatal' in rep:
-        return ['headless run failed: ' + rep['fatal']], [], [], 0
+        why = 'NOT RUN: headless walk failed: ' + rep['fatal']
+        return [why], [why], [why], 'not run'
     load, layout, contrast = list(rep['errors']), [], []
-    for s in rep['slides']:
-        for when in ('before', 'after'):
-            a = s[when]
-            tag = 'slide %d (%s checks)' % (s['slide'], when)
-            if a['scroll']:
-                layout.append('%s: page scrolls (%s)' % (tag, a['scroll']))
-            layout += ['%s: clipped %s' % (tag, c) for c in a['clipped']]
-            contrast += ['%s: %s' % (tag, c) for c in a['contrast']]
-    return load, layout, contrast, rep['n']
+    for s in rep['steps']:
+        a = s['a']
+        if a['scroll']:
+            layout.append('%s: page scrolls (%s)' % (s['label'], a['scroll']))
+        layout += ['%s: clipped %s' % (s['label'], c) for c in a['clipped']]
+        contrast += ['%s: %s' % (s['label'], c) for c in a['contrast']]
+    return load, layout, contrast, '%s, %d audits' % (rep['units'], len(rep['steps']))
 
 
 def main():
@@ -237,8 +242,8 @@ def main():
     rep.check(6, 'version stamp agrees', check_version(a.file, html, a.index))
     rep.check(7, 'no speechSynthesis', ['speechSynthesis found'] if 'speechSynthesis' in text else [])
     load, layout, contrast, n = browser(a.file)
-    rep.check(8, 'headless load, zero console errors, %d slides' % n, load)
-    rep.check(9, 'no scrollbar or clipping at 1366×768', layout)
+    rep.check(8, 'headless load, zero console errors (%s)' % n, load)
+    rep.check(9, 'no sideways scroll or clipping at 1366×768', layout)
     rep.check(10, 'text contrast ≥ 4.5:1', contrast)
     rep.check(11, 'spec key numbers present', check_spec(a.spec, text) if a.spec else ['no --spec given'])
     print('RESULT: %s (%d failing check%s)' % ('PASS' if not rep.fails else 'FAIL', rep.fails, '' if rep.fails == 1 else 's'))

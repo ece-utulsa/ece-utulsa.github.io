@@ -11,10 +11,11 @@
 
 <nav aria-label="Slides"><a href="#opening" class="t0">Opening</a><a href="#slide-1" class="t1">1 Why KVL holds</a><a href="#slide-2" class="t2">2 The circuit</a><a href="#slide-3" class="t3">3 KVL around every loop</a><a href="#slide-4" class="t4">4 Signs and node voltages</a><a href="#your-turn" class="t0">Your turn</a><a href="#slide-5" class="t5">5 Summary</a><a href="#lab" class="t6">Lab</a><a href="#experiments" class="t0">Experiments</a></nav>
 
-<div class="box"><b>Before you start: predict.</b> Two different paths of resistors join node X to node Y. One path has a single resistor; the other has three resistors in series. Along which path is the voltage from X to Y larger?
-<button id="preBtn" class="ml8">Show answer</button> <span id="preAns" class="ans" hidden>Neither. The voltage between two nodes is the same along every path. Slides 1 and 4 show why.</span></div>
+<div class="box q pre" id="pre"><b>Before you start: predict.</b> Two different paths of resistors join node X to node Y. One path has a single resistor; the other has three resistors in series. Along which path is the voltage from X to Y larger? Tap one to commit, then read the answer.
+<span class="opts" id="preOpts"><button aria-pressed="false">along the single resistor</button><button aria-pressed="false">along the three in series</button><button aria-pressed="false" data-ok>the same along both</button></span>
+<p id="preAns" class="fb" aria-live="polite"></p></div>
 
-<div class="box key" role="note" aria-label="Colour key"><b>Colour key</b><span><i class="bg-in"></i>potential rise</span><span><i class="bg-out"></i>potential drop</span><span><i class="bg-blue"></i>the loop being walked, and the test charge</span><span><i class="bg-pur"></i>a second loop shown with it</span><span><i class="bg-gray"></i>current dots, and elements off the walk</span><span><i class="bg-red"></i>an error</span></div>
+<div class="box key" role="note" aria-label="Colour key"><b>Colour key</b><span><i class="bg-in"></i>potential rise</span><span><i class="bg-out"></i>potential drop</span><span><i class="bg-blue"></i>the loop being walked, and the test charge</span><span><i class="bg-pur"></i>a second loop shown with it</span><span><i class="bg-gray"></i>current dots, and elements off the walk</span><span><i class="bg-red"></i>an error</span><span class="keynote">In the KCL lecture green and orange meant something else: a current term counted + or counted − at a node.</span></div>
 
 <!-- OPENING -->
 <section id="opening">
@@ -44,7 +45,7 @@
 <div class="side"><h3>The two laws</h3>
 <div class="row k-gray" data-r="0"><b>1827, Ohm</b><small>one closed loop: <i>v</i> = <i>i R</i></small></div>
 <div class="row k-gray" data-r="1"><b>1845, current law (the KCL lecture)</b><small>at a node, current in equals current out: <b>charge is conserved</b></small></div>
-<div class="row k-blue" data-r="2"><b>1845, voltage law (this lecture)</b><small>around a loop, the voltages sum to zero: <b>energy is conserved</b></small></div>
+<div class="row k-law" data-r="2"><b>1845, voltage law (this lecture)</b><small>around a loop, the voltages sum to zero: <b>energy is conserved</b></small></div>
 </div></div>
 </section>
 
@@ -91,7 +92,7 @@
 </div></div>
 <div class="obj box"><b>By the end of this lecture you can</b><ol>
 <li>State KVL in both forms and derive it from conservation of energy and the lumped-circuit model (slide 1).</li>
-<li>Write KVL around every loop with one sign convention, and explain why <i>b</i> branches and <i>n</i> nodes give only <i>b</i> − <i>n</i> + 1 independent loop equations (slides 2 and 3).</li>
+<li>Write KVL around every loop with one sign convention, show on this circuit that one loop equation is the sum of the other two, and count the <i>b</i> − <i>n</i> + 1 independent loop equations (slides 2 and 3).</li>
 <li>Read a negative voltage as a polarity opposite to the marks drawn, and find any element voltage from node voltages (slide 4).</li></ol>
 <p class="mis"><b>A common misconception:</b> “the voltage between two nodes depends on the path taken.” Slides 3 and 4 answer it: from node A to the reference node, <i>v</i><sub>R2</sub> = 6 V on the direct path, and <i>v</i><sub>R3</sub> + <i>v</i><sub>R4</sub> = 4 + 2 = 6 V on the right-hand path.</p></div>
 </section>
@@ -119,9 +120,9 @@
 <div class="side"><h3>KVL, clockwise</h3>
 <div class="row" data-r="0">enter at + → write +<i>v</i>; enter at − → write −<i>v</i><small>sign convention: a term whose value is positive is a drop, a negative one a rise</small></div>
 <div class="row" data-r="1"><math><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mi>s</mi></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>1</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub></mrow><mo>=</mo><mn>0</mn></math><small>KVL1: <math><mo>−</mo><mn>12</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>0</mn></math></small></div>
-<div class="row" data-r="2"><math><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>3</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>4</mn></mrow></msub></mrow><mo>=</mo><mn>0</mn></math><small>KVL2: <math><mo>−</mo><mn>6</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>0</mn></math>, so <i>v</i><sub>R2</sub> = 4 + 2 = 6 V</small></div>
+<div class="row" data-r="2"><math><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>3</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>4</mn></mrow></msub></mrow><mo>=</mo><mn>0</mn></math><small>KVL2: <math><mo>−</mo><mn>6</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>0</mn></math>, so <math><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>2</mn></mrow></msub><mo>=</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>6</mn><mspace width="0.2em"/><mi mathvariant="normal">V</mi></math></small></div>
 <div class="row" data-r="3"><math><mrow class="c-in"><mo>−</mo><msub><mi>v</mi><mi>s</mi></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>1</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>3</mn></mrow></msub></mrow><mrow class="c-out"><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">R</mi><mn>4</mn></mrow></msub></mrow><mo>=</mo><mn>0</mn></math><small>KVL3 (outer loop): <math><mo>−</mo><mn>12</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>0</mn></math></small></div>
-<div class="row rowsep" data-r="4">KVL1 + KVL2 = KVL3<small><i>v</i><sub>R2</sub> enters once +, once −, and cancels. Independent loops: <i>b</i> − <i>n</i> + 1 = 5 − 4 + 1 = 2</small></div>
+<div class="row rowsep" data-r="4">KVL1 + KVL2 = KVL3<small><i>v</i><sub>R2</sub> enters once +, once −, and cancels. Independent loops: <math><mi>b</mi><mo>−</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>=</mo><mn>5</mn><mo>−</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>2</mn></math></small></div>
 </div></div>
 </section>
 
@@ -143,7 +144,7 @@
 <!-- YOUR TURN -->
 <section id="your-turn">
 <p class="kicker">Your turn</p><h2>Find two voltages with KVL</h2>
-<div class="box yt" id="yt"><p>The circuit of slides 2–4 with new values: <i>v</i><sub>s</sub> = 18 V, R<sub>1</sub> = 2 Ω, R<sub>2</sub> = 5 Ω, R<sub>3</sub> = 3.5 Ω, R<sub>4</sub> = 1.5 Ω. The polarity marks are drawn as on slide 3. A meter reads <i>v</i><sub>R1</sub> = 8 V and <i>v</i><sub>R4</sub> = 3 V. Use KVL alone to find <i>v</i><sub>R2</sub> and <i>v</i><sub>R3</sub>. Answers to ±0.05 V.</p>
+<div class="box yt" id="yt"><p>The circuit of slides 2–4 with new values: <i>v</i><sub>s</sub> = 18 V, R<sub>1</sub> = 2 Ω, R<sub>2</sub> = 5 Ω, R<sub>3</sub> = 3.5 Ω, R<sub>4</sub> = 1.5 Ω. The figure shows it with the polarity marks of slide 3. A meter reads <i>v</i><sub>R1</sub> = 8 V and <i>v</i><sub>R4</sub> = 3 V. Use KVL alone to find <i>v</i><sub>R2</sub> and <i>v</i><sub>R3</sub>. Answers to ±0.05 V.</p>
 <p><button id="yt-lab">Set it up in the lab afterwards</button></p></div>
 </section>
 
@@ -154,7 +155,7 @@
 <div><div class="fig figpad"><ol class="sum">
 <li data-r="0"><b>The law (slide 1).</b> <math><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>v</mi><mi>m</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0</mn></math> around any closed path: the rises equal the drops.</li>
 <li data-r="1"><b>Why it holds: conservation of energy (slide 1).</b> Voltage is energy per unit charge, and each node has one potential at each instant under the lumped assumption. A charge carried around a loop comes back with no net energy.</li>
-<li data-r="2"><b>How many equations (slide 3).</b> <i>b</i> branches and <i>n</i> nodes give <i>b</i> − <i>n</i> + 1 independent KVL equations. With the <i>n</i> − 1 KCL equations, that is <i>b</i> equations; with Ohm's law for each element, they find the <i>b</i> branch currents and <i>b</i> element voltages.</li>
+<li data-r="2"><b>How many equations (slide 3).</b> <i>b</i> branches and <i>n</i> nodes give <i>b</i> − <i>n</i> + 1 independent KVL equations. With the <i>n</i> − 1 KCL equations, that is <i>b</i> equations; with each element's own law (Ohm's law for every resistor; the source fixes its own voltage), they find the <i>b</i> branch currents and <i>b</i> element voltages.</li>
 <li data-r="3"><b>Negative voltage (slide 4).</b> A negative answer means the polarity is opposite to the marks you drew. Keep the marks and the equation.</li>
 <li data-r="4"><b>Node voltages (slide 4).</b> An element's voltage is the difference of the node voltages at its ends, so every closed path sums to zero.</li>
 </ol></div>
@@ -168,9 +169,9 @@
 <div class="q" data-why="Slide 4: a negative voltage means the polarity is opposite to the marks. Marked + at the bottom and −4 V: the top is 4 V higher.">3. You mark R<sub>3</sub> with + at the bottom and find <i>v</i><sub>R3</sub> = −4 V. Then
 <span class="opts"><button>the bottom is 4 V higher</button><button data-ok>the top is 4 V higher</button><button>the marks are wrong: redraw them</button></span></div>
 <div class="q" data-why="Slide 1: KVL rests on conservation of energy, with each node at one potential at each instant (the lumped model).">4. KVL rests on
-<span class="opts"><button>conservation of charge</button><button>Ohm's law at each resistor</button><button data-ok>conservation of energy, with one potential per node</button></span></div>
+<span class="opts"><button>conservation of charge</button><button data-ok>conservation of energy</button><button>Ohm's law at each resistor</button></span></div>
 </div></div>
-<p class="navline">Previous: <a href="C3a_Kirchhoffs_Current_Law_v3.5.12.html">the KCL lecture</a>. Next: <a href="C4_Passive_Sign_Convention_and_Power_Balance_v2.0.11.html">the passive sign convention and power balance</a>, on this same circuit.</p>
+<p class="navline">Previous: <a href="C3a_Kirchhoffs_Current_Law_v3.6.0.html">the KCL lecture</a>. Next: <a href="C4_Passive_Sign_Convention_and_Power_Balance_v2.0.12.html">the passive sign convention and power balance</a>, on this same circuit.</p>
 </section>
 
 <!-- LAB -->
@@ -196,6 +197,7 @@
 <div class="chips" id="lab-nodes"></div>
 <h3>KVL around each loop, clockwise</h3>
 <div id="lab-kvl" aria-live="polite"></div>
+<p class="small" id="lab-round">Values are rounded to 0.01 V; each row adds exactly as shown.</p>
 </div></div>
 </section>
 

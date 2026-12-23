@@ -1,4 +1,4 @@
-/* C14 SOURCE TRANSFORMATION v1.0.0 (C14_SourceTransformation/lecture.js)
+/* C14 SOURCE TRANSFORMATION v1.0.1 (C14_SourceTransformation/lecture.js)
    The page "Source Transformation: slide mockups" (83,674 bytes, SHA-256 e6e1cd5a…bf4b2d, version 1797983145-b4e9):
    the opening, five teaching slides (slide 4 the worked example), the summary with a checked exit ticket, the source
    transformation lab and four experiments with a worksheet. The first release of C14 (v1.0.0). The page markup is

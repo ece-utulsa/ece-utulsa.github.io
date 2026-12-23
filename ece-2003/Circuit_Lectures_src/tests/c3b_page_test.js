@@ -1,4 +1,4 @@
-/* Developer test of C3b v3.5.12 (shell 0.5.0, circuit core 0.2.0, one scrolling page). Not acceptance.
+/* Developer test of C3b v3.6.0 (shell 0.6.0, circuit core 0.2.0, one scrolling page). Not acceptance.
    Usage: node tests/c3b_page_test.js <absolute path to the built C3b html>
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage with no clipped box, no overlapping SVG labels, and text contrast
@@ -8,6 +8,9 @@
    v_{R2} subscripts. v3.5.0 adds: loops KVL1–KVL3, the Your-turn problem and its feedback, the checked exit ticket, the
    colour key, shown loop rows that balance, no "−0", the test charge kept walking through a slider move, R2's marks kept
    on slide 4, one player at a time, Voice off stopping the clip, Play at the last stage, and a failed clip's message.
+   v3.6.0 adds: the one-tap prediction, the key's line on the KCL lecture's colours, KVL2 moved clear of "R2 = 3 Ω", the
+   source marks clear of the dot path, the slide 3 sums in MathML, the Your-turn figure and sign feedback, the lab button
+   after the answer step, the lab rounding line, exit Q4 options, blue only for the walked loop, dark bands ≥ 3:1.
    Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
@@ -18,9 +21,14 @@ const OVERLAP_PX = 2;                     /* px: label boxes may touch sideways 
 const OVERLAP_FRAC = 0.35;                /* and overlap up and down by this fraction of the smaller box (a text box includes
                                              room above and below the letters, so stacked labels' boxes overlap without touching) */
 const SWEEP = 150;                        /* random lab settings */
+const SRC_WIRE_X = 100, DOT_R = 3.6;    /* viewBox px: the source wire the dots run on, and a dot's radius */
 const SHOWN_TOL = 0.0051;                 /* V: shown to 2 decimals, so within half a hundredth (a value exactly on .xx5 may round either way) */
 const fails = [];
 let checks = 0;
+/** Header toggle id: its constant name (text outside the aria-hidden state word), state word and aria-pressed (shell 0.6.0). */
+function toggleState(page, id) { return page.$eval('#' + id, function (b) { const w = b.querySelector('.tstate'); return { name: b.firstChild.textContent, word: w ? w.textContent : null, hidden: w ? w.getAttribute('aria-hidden') : null, pressed: b.getAttribute('aria-pressed') }; }); }
+/** Whether a toggle reads name and shows "· on"/"· off" in step with aria-pressed. */
+function toggleOk(t, name) { return t.name === name && t.hidden === 'true' && t.word === (t.pressed === 'true' ? ' · on' : ' · off'); }
 /** Record one check. */
 function ok(cond, what) { checks++; if (!cond) fails.push(what); }
 
@@ -116,8 +124,17 @@ async function arrowsClear(page, tag) {
   ok(gap.na > 100 && gap.nl > 100, tag + ': ink found, arrows ' + gap.na + ' px, labels ' + gap.nl + ' px');
   ok(units >= MIN_GAP, tag + ': loop arrows come within ' + units.toFixed(1) + ' viewBox units of a label');
   ok(geo.op === '1', tag + ': slide 3 stage 1 shows the loop arrows');
-  ok(geo.d.join('|') === 'M231.0,212.0 A24,24 0 1,1 243.0,232.8 2.8|M471.0,188.0 A17,17 0 1,1 479.5,202.7 2.8', tag + ': loop arrow paths ' + geo.d.join('|'));
-  ok(geo.nums.join('|') === 'KVL1@255,182 tl f-blue|KVL2@488,169 tl f-blue', tag + ': loop labels ' + geo.nums.join('|'));
+  ok(geo.d.join('|') === 'M231.0,212.0 A24,24 0 1,1 243.0,232.8 2.8|M440.0,188.0 A16,16 0 1,1 448.0,201.9 2.8', tag + ': loop arrow paths ' + geo.d.join('|'));
+  ok(geo.nums.join('|') === 'KVL1@255,182 tl f-blue|KVL2@500,194 tl f-blue', tag + ': loop labels ' + geo.nums.join('|'));
+  /* v3.6.0: KVL2 clear of "R2 = 3 Ω" (VIS-C3B-010), labels 17 px (ruling 8), source marks clear of the dot path (VIS-C3B-002) */
+  const clr = await page.evaluate(function () {
+    const box = function (id) { const b = document.getElementById(id).getBBox(); return { x: b.x, width: b.width }; }, kv = document.querySelectorAll('#s3-cw text')[1].getBBox(), r2 = document.getElementById('s3-r2').parentNode.getBBox();
+    const sizes = Array.prototype.map.call(document.querySelectorAll('#s3-cw text'), function (t) { return getComputedStyle(t).fontSize; }).join();
+    return { gapY: kv.y - (r2.y + r2.height), sizes: sizes, sp: box('s3-sp'), sm: box('s3-sm') };
+  });
+  ok(clr.gapY > 0, tag + ': KVL2 label box sits below the "R2 = 3 Ω" box, gap ' + clr.gapY.toFixed(1));
+  ok(clr.sizes === '17px,17px', tag + ': loop labels 17 px: ' + clr.sizes);
+  ok(clr.sp.x + clr.sp.width < SRC_WIRE_X - DOT_R && clr.sm.x + clr.sm.width < SRC_WIRE_X - DOT_R, tag + ': source + and − clear of the dots on the wire');
   console.log(tag + ': loop arrows, closest ink to a label ' + units.toFixed(1) + ' viewBox units (' + (gap.best / dpr).toFixed(1) + ' CSS px)');
 }
 
@@ -146,7 +163,7 @@ async function walkAll(browser, view, theme) {
   }
   for (const b of await page.$$('#s5-ticket button')) await b.click();
   for (const b of await page.$$('#exps button[data-ans]')) await b.click();
-  await page.click('#preBtn');
+  await page.click('#preOpts button[data-ok]');
   await page.waitForTimeout(300);
   await check(page, tag0 + ' answers shown', true);
   for (let i = 0; i < 4; i++) { await page.click('#exps button[data-set="' + i + '"]'); await page.waitForTimeout(300); await check(page, tag0 + ' experiment ' + (i + 1) + ' set up', true); }
@@ -171,6 +188,38 @@ async function behaviour(browser) {
   /* defaults */
   ok((await txt('lab-n1')) === 'node 1 · 12 V' && (await txt('lab-nA')) === 'node A · 6 V' && (await txt('lab-nB')) === 'node B2 V', 'lab default node voltages');
   ok((await txt('lab-vt1')) === ' = 6 V' && (await txt('lab-vt2')) === ' = 6 V' && (await txt('lab-vt3')) === ' = 4 V' && (await txt('lab-vt4')) === ' = 2 V', 'lab default element voltages');
+  /* v3.6.0 static content */
+  const st = await page.evaluate(function () {
+    const rows = document.querySelectorAll('#slide-3 .side .row');
+    return { key: document.querySelector('.key .keynote').textContent, round: document.getElementById('lab-round').textContent,
+      math2: rows[2].querySelectorAll('small math').length, math4: rows[4].querySelectorAll('small math').length, raw2: rows[2].querySelector('small').textContent,
+      law: document.querySelector('#opening .row[data-r="2"]').className, obj: document.querySelectorAll('.obj li')[1].textContent,
+      preAns: document.getElementById('preAns').textContent, pre: Array.prototype.map.call(document.querySelectorAll('#preOpts button'), function (b) { return b.textContent; }).join('|'),
+      sum3: document.querySelectorAll('#slide-5 .sum li')[2].textContent };
+  });
+  ok(st.key === 'In the KCL lecture green and orange meant something else: a current term counted + or counted − at a node.', 'colour key line on the KCL lecture (ruling 2): ' + st.key);
+  ok(st.round === 'Values are rounded to 0.01 V; each row adds exactly as shown.', 'lab rounding line (ruling 7)');
+  ok(st.math2 === 2 && st.math4 === 1, 'slide 3 rows 2 and 4: sums in MathML (DEFECT-C3B-002) ' + st.math2 + ' ' + st.math4);
+  ok(st.law === 'row k-law', 'opening voltage-law row is not blue (PPR-C3B-014): ' + st.law);
+  ok(st.obj.indexOf('show on this circuit that one loop equation is the sum of the other two, and count the') >= 0 && st.obj.indexOf('explain why') < 0, 'objective 2 reworded (PPR-C3B-012)');
+  ok(st.sum3.indexOf("with each element's own law (Ohm's law for every resistor; the source fixes its own voltage)") >= 0, 'summary point 3 wording (PPR-C3B-011)');
+  ok(st.preAns === '' && st.pre === 'along the single resistor|along the three in series|the same along both', 'prediction: three choices, no answer before a tap (ruling 6)');
+  await page.click('#preOpts button:nth-child(2)');
+  const pa = await txt('preAns');
+  ok(pa.indexOf('✗ Not this one. The voltage between two nodes is the same along every path') === 0 && pa.indexOf('slides 3 and 4 show why') > 0
+    && (await page.getAttribute('#preOpts button:nth-child(2)', 'aria-pressed')) === 'true', 'prediction: a tap reveals the answer, pointing to slides 3 and 4: ' + pa);
+  await page.click('#preOpts button[data-ok]');
+  ok((await txt('preAns')).indexOf('✓ Right. ') === 0, 'prediction: the right choice says so');
+  /* PPR-C3B-014: slide 1's law highlight in ink; VIS-C3B-004: dark-view bands at stroke-opacity ≥ 0.51 */
+  await page.$eval('#s1-eq', function (e) { e.classList.add('hi'); });
+  const hi = await page.$eval('#s1-eq', function (e) { return { c: getComputedStyle(e).color, ink: getComputedStyle(document.body).color }; });
+  ok(hi.c === hi.ink, 'slide 1 law highlight is ink, not the loop blue: ' + JSON.stringify(hi));
+  await page.$eval('#s1-eq', function (e) { e.classList.remove('hi'); });
+  await page.click('#theme');
+  const gop = await page.$eval('#s3-lg0', function (e) { return Number(getComputedStyle(e).strokeOpacity); });
+  ok(gop >= 0.51, 'dark-view loop band stroke-opacity ' + gop + ' (≥ 0.51 gives ≥ 3:1)');
+  await page.click('#theme');
+  await page.evaluate(function () { localStorage.clear(); });
   /* random sweep: node voltages match the hand solution; every loop sum shows 0 */
   const set = async function (id, v) { await page.$eval('#' + id, function (e, x) { e.value = x; e.dispatchEvent(new Event('input')); }, v); };
   const step = function (lo, hi, s) { return lo + s * Math.floor(Math.random() * ((hi - lo) / s + 1)); };
@@ -184,6 +233,9 @@ async function behaviour(browser) {
     ok(Math.abs(shownV(got.n1) - h[1]) <= SHOWN_TOL && Math.abs(shownV(got.nA) - h.A) <= SHOWN_TOL && Math.abs(shownV(got.nB) - h.B) <= SHOWN_TOL,
       'sweep ' + JSON.stringify([V, R]) + ' node voltages ' + JSON.stringify(got));
     ok(got.sums.length === 3 && got.sums.every(function (s) { return s === '0'; }), 'sweep ' + JSON.stringify([V, R]) + ' loop sums ' + got.sums);
+    const marks = await page.$$eval('#lab-kvl .kcl', function (ds) { return ds.map(function (d) { const m = d.querySelector('span.ok, span.warn'); return m ? m.className + ':' + m.textContent : ''; }); });
+    ok(marks.every(function (m) { return m === 'ok:✓ sums to zero'; }), 'sweep ' + JSON.stringify([V, R]) + ' each row marked ✓ from its sum: ' + marks);
+    ok(!/\.00\b/.test(await txt('lab-kvl')) && !/\.00 V/.test(await txt('lab-svgel')), 'sweep ' + JSON.stringify([V, R]) + ' whole numbers shown without .00 (ruling 7)');
     const rows = await page.$$eval('#lab-kvl .kcl .eq2', function (es) { return es.map(function (e) { return e.textContent; }); });
     rows.forEach(function (r) {           /* the shown terms add to the shown sum (PPR-C3B-006), and no term reads −0 (DEFECT-C3B-005) */
       const parts = r.split('=').filter(Boolean), terms = parts[0].replace(/\(−/g, '(-').replace(/−/g, ' -').replace(/\+/g, ' +').replace(/[()]/g, '').split(/\s+/).filter(Boolean).map(Number);
@@ -257,8 +309,8 @@ async function behaviour(browser) {
   ok((await page.$eval('[data-p="s4"] .txt', function (t) { return Array.prototype.map.call(t.querySelectorAll('sub'), function (e) { return e.textContent; }).join(); })) === 'R3,A,B', 'slide 4 stage 3 subscripts R3, A, B');
   /* v3.4.0 wording: title, no lecture codes, conservation of energy */
   const seen = await page.evaluate(function () { return document.body.innerText; });
-  ok((await page.title()) === "Kirchhoff's Voltage Law (KVL) v3.5.12" && (await page.textContent('h1')) === "Kirchhoff's Voltage Law (KVL)" && (await page.textContent('#badge')) === 'v3.5.12', 'title, heading and badge');
-  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C3a_Kirchhoffs_Current_Law_v3.5.12.html","C4_Passive_Sign_Convention_and_Power_Balance_v2.0.11.html"]', 'v3.5.12: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
+  ok((await page.title()) === "Kirchhoff's Voltage Law (KVL) v3.6.0" && (await page.textContent('h1')) === "Kirchhoff's Voltage Law (KVL)" && (await page.textContent('#badge')) === 'v3.6.0', 'title, heading and badge');
+  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C3a_Kirchhoffs_Current_Law_v3.6.0.html","C4_Passive_Sign_Convention_and_Power_Balance_v2.0.12.html"]', 'v3.6.0: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
   ok(!/C3[ab]/.test(seen), 'no C3a/C3b on screen: ' + (seen.match(/.{0,30}C3[ab].{0,30}/) || [''])[0]);
   const notesAll = await page.evaluate(function () { const m = document.querySelector('script').textContent.match(/const NOTES = (\[.*?\]);\n/); return m ? m[1] : ''; });
   ok(notesAll.length > 1000, 'narration text found');
@@ -272,7 +324,7 @@ async function behaviour(browser) {
   ok((await page.textContent('#op-n text')) === 'KCL: currents where branches meet' && (await page.textContent('#op-l text')) === 'KVL: voltages around closed paths'
     && (await page.getAttribute('#op-l text', 'class')) === 'tl', 'opening stage 2 and 3 labels (KVL label neutral, v3.5.0)');
   ok((await page.textContent('#opening svg')).indexOf('Kirchhoff, age 21, Königsberg') >= 0 && (await page.$$('#opening img')).length === 0, 'opening keeps the Kirchhoff label, no portrait');
-  ok((await page.textContent('#motion')) === 'Freeze dots', 'Freeze dots button');
+  ok(toggleOk(await toggleState(page, 'motion'), 'Freeze dots'), 'Freeze dots button: one name, state in words');
   /* v3.5.0: lab loop names, Your turn, exit ticket, slider keeps the walk */
   ok((await txt('lab-kvl')).indexOf('KVL1, left window') >= 0 && (await txt('lab-kvl')).indexOf('KVL3, outer loop') >= 0, 'lab rows named KVL1–KVL3');
   await page.fill('#yt-2', 'x'); await page.click('#yt button.pri');
@@ -284,10 +336,23 @@ async function behaviour(browser) {
   ok((await page.textContent('#yt .fb')).indexOf('Both right') === 0, 'Your turn accepts within 0.05 V');
   await page.fill('#yt-2', '10.06'); await page.click('#yt button.pri');
   ok((await page.textContent('#yt .fb')).indexOf('Both right') < 0, 'Your turn refuses 0.06 V off');
+  /* v3.6.0: sign feedback names the KVL term signs (PPR-C3B-010); figure (PPR-C3B-015); lab button after the answer step (VIS-C3B-013) */
+  await page.fill('#yt-2', '-10'); await page.fill('#yt-3', '-7'); await page.click('#yt button.pri');
+  const ys = (await page.textContent('#yt .fb')).replace(/\s+/g, ' ');
+  ok(ys.indexOf('Check the sign of each term. Walking KVL1 clockwise you enter the source at its − mark (−vs) and R1 and R2 at their + marks, so −18 + 8 + vR2 = 0 and vR2 = +10 V (slide 3).') >= 0
+    && ys.indexOf('Walking KVL2 clockwise you enter R2 at its − mark (−vR2) and R3 and R4 at their + marks, so −10 + vR3 + 3 = 0 and vR3 = +7 V (slide 3).') >= 0 && ys.indexOf('where the current enters') < 0, 'Your turn sign feedback: ' + ys);
+  const yf = await page.evaluate(function () {
+    const f = document.querySelector('#yt .yt-work > figure.yt-fig'), kids = Array.prototype.map.call(document.getElementById('yt').children, function (e) { return e.className || e.tagName; });
+    return { fig: !!f, aria: f ? f.getAttribute('aria-label') : '', t: [1, 2, 3, 4].map(function (k) { return document.getElementById('ytf-vt' + k).textContent; }).join('|'), vs: document.getElementById('ytf-vts').textContent,
+      r: [1, 2, 3, 4].map(function (k) { return document.getElementById('ytf-r' + k).textContent; }).join('|'), kids: kids.join(','), labLast: document.getElementById('yt').lastElementChild.contains(document.getElementById('yt-lab')) };
+  });
+  ok(yf.fig && yf.t === ' = 8 V| = ?| = ?| = 3 V' && yf.vs === ' = 18 V' && yf.r === ' = 2 Ω| = 5 Ω| = 3.5 Ω| = 1.5 Ω' && /polarity marks as on slide 3/.test(yf.aria), 'Your-turn figure: ' + JSON.stringify(yf));
+  ok(yf.labLast, 'Your-turn lab button comes after the answer step: ' + yf.kids);
   await page.click('#yt-lab');
   ok((await txt('lab-Vo')) === '18 V' && (await txt('lab-vt2')) === ' = 10 V' && (await txt('lab-vt3')) === ' = 7 V', 'Your turn set up in the lab');
   const tq = await page.$$('#s5-ticket .q');
-  ok(tq.length === 4, 'four exit questions');
+  ok(tq.length === 4, 'four exit questions (ruling 12: the count is kept)');
+  ok((await page.$$eval('#s5-ticket .q:nth-of-type(4) .opts button', function (b) { return b.map(function (x) { return x.textContent + (x.hasAttribute('data-ok') ? '*' : ''); }).join('|'); })) === "conservation of charge|conservation of energy*|Ohm's law at each resistor", 'exit Q4 options of parallel form (PPR-C3B-013)');
   for (const q of tq) {
     await (await q.$('.opts button:not([data-ok])')).click(); const no = await q.$eval('.fb', function (e) { return e.textContent; });
     await (await q.$('.opts button[data-ok]')).click(); const yes = await q.$eval('.fb', function (e) { return e.textContent; });
@@ -306,7 +371,7 @@ async function behaviour(browser) {
   await page.click('#theme');
   ok((await page.evaluate(function () { return localStorage.getItem('ece2003-theme'); })) === 'dark', 'theme stored as ece2003-theme');
   await page.reload();
-  ok((await page.getAttribute('html', 'data-theme')) === 'dark' && (await page.getAttribute('#theme', 'aria-pressed')) === 'true' && (await page.textContent('#theme')) === 'Dark view', 'theme remembered after reload, one button name');
+  ok((await page.getAttribute('html', 'data-theme')) === 'dark' && (await page.getAttribute('#theme', 'aria-pressed')) === 'true' && toggleOk(await toggleState(page, 'theme'), 'Dark view'), 'theme remembered after reload, one button name, says on');
   ok((await page.evaluate(function () { return Object.keys(localStorage).join(); })) === 'ece2003-theme', 'touches only its own localStorage key');
   ok(errors.length === 0, 'behaviour errors ' + errors.join(' | '));
   await ctx.close();
