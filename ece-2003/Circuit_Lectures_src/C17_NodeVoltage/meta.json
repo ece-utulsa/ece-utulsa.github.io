@@ -1,0 +1,36 @@
+{
+ "id": "C17",
+ "title": "Node-Voltage Analysis",
+ "id_in_title": false,
+ "stem": "C17_Node_Voltage_Analysis",
+ "week": 6,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-25",
+ "voice": "en-GB-LibbyNeural",
+ "respell": [
+  [
+   "mhos",
+   "mohs"
+  ],
+  [
+   "Ruehli",
+   "Roolee"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C17), to match the page \"C17 Node-Voltage Analysis\" slide mockups (121,933 bytes, SHA-256 d3c2b843…1e6d0526, version 1798056553-67a2), approved by Doug for demo release in Week 6: an opening (Kirchhoff 1845, Maxwell 1873, Ho, Ruehli and Brennan 1975); slide 1, the idea (nodes, the reference, node voltages v₁ and v₂, Ohm's law in node voltages, KCL at n − 1 nodes); slide 2, four circuit types with a process for each; slide 3, Type 1, current sources only (v₁ = 16 V, v₂ = 8 V, and G v = i by inspection); slide 4, Type 2, a voltage source to the reference (30 V: v₂ = 20 V, v₃ = 12 V); slide 5, Type 3, a supernode (8 V: v₁ = 12 V, v₂ = 20 V, v₃ = 4 V, 6 A in the source); slide 6, Type 4, a voltage-controlled current source (0.25 ℧: v₁ = 20 V, v₂ = 12 V, G not symmetric); slide 7, every type at once, checked by power (v₁ = 6.23 V, v₂ = 2.08 V, v₃ = 13 V, 77.73 W absorbed and delivered); the summary with a checked exit ticket (1, −12, 8, 3); the node-voltage lab (slide 3's circuit, live G v = i) and four experiments with a worksheet. Narrated in en-GB Libby with the shared speech rules. Departures from the page: one equation per line where the page put two or more on a line (slide 3's three currents, slide 7's figure and side-panel chains, the lab's caption, the experiments' answers); slide 3's currents shown at stage 4, where the narration gives them; slide 7's power axis kept inside its figure; the lab's warning on two lines so it stays inside the figure, and its readout column and separator 10 px right so the I₂ label clears the separator; true minus signs in the lab's matrix; the lab's readouts as output elements; the model's second paragraph (schematic figures, the lab's ranges and rounding); and the page's mockup-only parts left out."
+ ],
+ "model": [
+  "Ideal, linear, lumped elements, DC steady state. Node voltages v₁, v₂, v₃ are measured from the reference node (0 V, the bottom wire, marked with the ground symbol); KCL at each node and supernode, current entering equals current leaving; a resistor current is the difference of its node voltages over its resistance, from the higher node voltage to the lower. Slide 3 (Type 1): 10 A into node 1, 2 Ω, 4 Ω between the nodes, 8 Ω, 1 A out of node 2: G = [0.75, −0.25; −0.25, 0.375] ℧, v₁ = 16 V, v₂ = 8 V, i₁ = 8 A, i₂ = 2 A, i₃ = 1 A. Slide 4 (Type 2): 30 V at node 1, 2 Ω, 5 Ω, 8 Ω, 4 Ω, 2 A into node 3: v₂ = 20 V, v₃ = 12 V, currents 5, 4, 1 and 3 A. Slide 5 (Type 3): 9 A into node 1, 4 Ω, 8 V from node 1 (−) to node 2 (+), 5 Ω, 8 Ω, 2 Ω: v₁ = 12 V, v₂ = 20 V, v₃ = 4 V, the source carries 6 A from node 1 to node 2. Slide 6 (Type 4): 11 A into node 1, 2 Ω, 8 Ω with v_x across it (+ at node 1), 4 Ω, 0.25v_x into node 2 (gain 0.25 ℧): v₁ = 20 V, v₂ = 12 V, v_x = 8 V, 2 A from the dependent source. Slide 7 (all types): 2 A into node 1, 1 Ω, 2v₀ from node 1 (+) to node 2, 4 Ω with v₀ across it, 2 Ω from node 1 to node 3, 8 Ω from node 2 to node 3, 13 V at node 3: 4.875v₂ = 10.125, v₂ = 2.08 V, v₁ = 6.23 V, v₃ = 13 V; resistors absorb 38.82 + 1.08 + 22.91 + 14.91 = 77.73 W, the sources deliver 12.46 + 61.75 + 3.51 = 77.73 W.",
+  "Signs: node voltages from the node to the reference; KCL sums current entering = current leaving; each drawn current arrow is the positive direction, and a negative value flows against it. A voltage source with its + terminal at node k fixes v_k = V_s (Type 2) or the difference of its two node voltages (Type 3). Conductances and the voltage-controlled source's gain in mhos (℧), voltages in V, currents in A, resistances in Ω, powers in W (absorbed by a resistor, delivered by a source).",
+  "Display: schematic figures, every resistor and source one size; slide 7's power bars to scale, 1.8 px per W. Lab: slide 3's circuit, I₁ 0 to 20 A, I₂ 0 to 4 A, R₂ 1 to 20 Ω, R₁ = 2 Ω and R₃ = 8 Ω fixed, solved from G v = i by Cramer's rule; node voltages and currents to two decimals, G to three, every value computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C17_NodeVoltage/c17nv.css"
+ ],
+ "toc": true
+}

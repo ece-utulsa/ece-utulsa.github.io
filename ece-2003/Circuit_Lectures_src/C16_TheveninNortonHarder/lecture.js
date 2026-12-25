@@ -1,4 +1,4 @@
-/* C16 THÉVENIN AND NORTON: HARDER CASES v1.0.0 (C16_TheveninNortonHarder/lecture.js)
+/* C16 THÉVENIN AND NORTON: HARDER CASES v1.0.1 (C16_TheveninNortonHarder/lecture.js)
    The page "Thévenin and Norton, harder cases: slide mockups" (144,886 bytes, SHA-256 12393d22…1ffade832f, version
    1798056424-4944): the opening, six teaching slides (slide 1 the three circuit types and the four dependent sources,
    slides 2 and 3 Type 2 circuits, slide 4 a Type 3 circuit with a negative Thévenin resistance, slides 5 and 6 phasor
