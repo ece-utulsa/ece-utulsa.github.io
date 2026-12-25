@@ -1,0 +1,64 @@
+{
+ "id": "C20",
+ "title": "Op-Amp Circuits",
+ "id_in_title": false,
+ "stem": "C20_Op_Amp_Circuits",
+ "week": 8,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-25",
+ "voice": "en-GB-RyanNeural",
+ "respell": [
+  [
+   "kilohms",
+   "kilo ohms"
+  ],
+  [
+   "op-amps",
+   "op amps"
+  ],
+  [
+   "op-amp",
+   "op amp"
+  ],
+  [
+   "741",
+   "seven forty-one"
+  ],
+  [
+   "(?-i:sub C C)",
+   "sub see see"
+  ],
+  [
+   "(?-i:sub a)",
+   "sub ay"
+  ],
+  [
+   "(?-i:sub b)",
+   "sub bee"
+  ],
+  [
+   "(?-i:sub c)",
+   "sub see"
+  ],
+  [
+   "(?-i:sub o)",
+   "sub oh"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C20), to match the page \"C20 Op-Amp Circuits\" slide mockups (182,663 bytes, SHA-256 47bff5e9…e5283336, version 1798208084-bb5c), checked by two student readers and a second look, every finding fixed, and released by Doug as a Week 8 demo (25 Dec 2026), with his notation v_n and v_p: an opening (the 741 chip and its symbol, the ±V_CC supplies and KCL for the whole op-amp, the rails, this lecture); slide 1, the ideal rules (open loop v_o = A(v_p − v_n), A = 2 × 10⁵, a 75 µV linear band at ±15 V; i_n = i_p = 0; v_n = v_p with negative feedback and the output inside the rails; step 0, the feedback goes to −) and three circuit types; slide 2, Type 1, the inverting amplifier (0.8 V, 4 kΩ, 20 kΩ, ±12 V: i = 0.2 mA, v_o = −4 V, gain −5, linear while |v_s| ≤ 2.4 V; finite gain G = −K/(1 + (1 + K)/A), v_o = −3.99988 V, v_n = 20.0 µV; at 3 V the output clips at −12 V, v_n = 0.5 V, i = 0.625 mA); slide 3, Type 1, the summing amplifier (−2.5 V; v_c from 2.3 V to −3.7 V keeps it linear); slide 4, Type 2, the non-inverting amplifier through a divider (v_p = 2 V, v_o = 6 V, gain 3), the follower and loading (2.5 V direct, 5 V through a follower); slide 5, Type 3, the difference amplifier (2 V; common mode 0 V; unbalanced 0.5 V and −1 V); slide 6, Type 3, two op-amps by node voltages (−1.5 V and +1.5 V; op-amp 1 sinks 150 µA); the summary with a checked exit ticket (−0.45, 10, 0.2, 1.5); the inverting-amplifier lab with clipping and four experiments with a worksheet. Narrated in en-GB Ryan with the shared speech rules and this lecture's respellings. Departures from the page: one equation per line where the page put two on a line (slide 1's figure at stage 4, slide 2's at stage 7, slide 3's at stage 4, which grows 23 px; the side-panel results of slides 2 to 6, five summary points, the experiments' answers and the lab's live lines break at each equation); labels kept clear and inside their figures (slide 2's R_f current arrow starts 16 px further right, clear of stage 7's \"0.5 V\"; slide 4's loading source labels move 4 px right; the lab figure's view widens 16 units left and 8 right); slide 4's \"i_p = 0\" label red like every current; the lab's readouts as output elements with spoken values; the Previous link to C18 v1.0.1; and the page's mockup-only parts left out (the review note, approve bars, voice picker, \"Hear:\" button and the exit ticket's answers for the reviewer)."
+ ],
+ "model": [
+  "Ideal op-amp, DC, linear resistors: i_n = i_p = 0, and with negative feedback and the output inside the rails v_n = v_p; the open-loop model v_o = A(v_p − v_n) with A = 2 × 10⁵ (a 741). The output clips at exactly ±V_CC, and then v_n = v_p no longer holds (i_n = 0 still does). Slide 2 (Type 1): 0.8 V through R_in = 4 kΩ, R_f = 20 kΩ, ±12 V: v_n = 0, i = 0.2 mA, v_o = −4 V, gain −5; finite gain G = −K/(1 + (1 + K)/A), K = 5: v_o = −3.99988 V, v_n = 20.0 µV; at 3 V: v_o = −12 V (clipped), v_n = 0.5 V, i = 0.625 mA. Slide 3: 1 V/30 kΩ, 0.5 V/20 kΩ, −0.2 V/12 kΩ, R_f = 60 kΩ: 33.33 + 25.00 − 16.67 = 41.67 µA, v_o = −2.5 V. Slide 4 (Type 2): 3 V, 10 kΩ and 20 kΩ divider, R_in = 5 kΩ, R_f = 10 kΩ: v_p = 2 V, i = 0.4 mA, v_o = 6 V; loading: 5 V behind 10 kΩ into 10 kΩ gives 2.5 V direct, 5 V through a follower. Slide 5 (Type 3): 1 V and 1.5 V, R_2/R_1 = R_4/R_3 = 4: v_p = 1.2 V, i_1 = −20 µA, v_o = 2 V; common mode 1 V: 0 V; R_3 = 20 kΩ, R_4 = 30 kΩ: 0.5 V and −1 V. Slide 6: 0.5 V, 10 kΩ and 30 kΩ, then 15 kΩ, 10 kΩ and 30 kΩ: v_o1 = −1.5 V, v_o2 = +1.5 V, i_2 = −100 µA, i_f2 = −50 µA; finite gain v_n1 = 7.5 µV, v_n2 = −7.5 µV.",
+  "Signs: every voltage from ground; each current along its drawn arrow, stated with its sign, and a negative value flows against its arrow; with i from n towards the output, v_o = v_n − iR_f. Voltages in V, currents in mA or µA, resistances in kΩ.",
+  "Display: schematic figures, not to scale. Lab: slide 2's amplifier, v_s −5 to 5 V in 0.1 V steps, R_in 1 to 20 kΩ, R_f 1 to 60 kΩ, V_CC 5 to 15 V in 1 V steps; readouts to three significant figures, every value computed before rounding; when the output clips, the lab says so in orange and in words."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C20_OpAmp/c20oa.css"
+ ],
+ "toc": true
+}

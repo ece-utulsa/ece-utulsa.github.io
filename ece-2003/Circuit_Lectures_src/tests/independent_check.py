@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C18, C23, C24, C25, C26, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C18, C20, C23, C24, C25, C26, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7; a complex nodal
-solver written here for C16, a real one for C17), never by the JavaScript
+solver written here for C16, a real one for C17, a real one with ideal, finite-gain and clipped op-amps for C20), never by the JavaScript
 circuit core or AC module, and
 compares each result with the value written in the lecture source (answer: / value: / constants).
 Exit status 0 when every number agrees within REL_TOL.
@@ -2131,6 +2131,254 @@ def c18_meshcurrent():
     onpage('= 3.182 A')
 
 
+def c20_opamp():
+    """C20 Op-Amp Circuits v1.0.0 (Week 8, C20_OpAmp/): every circuit is entered element by element into a small real
+    nodal solver written here (resistors, voltage sources and op-amps, solved by Gaussian elimination with partial
+    pivoting), never by the lecture's JavaScript. An op-amp is solved three ways: ideal (a nullor: v_p - v_n = 0, its output
+    current an unknown), finite gain (its output a VCVS v_o = A (v_p - v_n)), and clipped (when the ideal output would pass
+    a rail, the output is re-solved as a source fixed at that rail, so v_n is whatever the resistors make it). Covered: the
+    predict question and slide 1's band, slides 2 to 6 (with slide 2's finite-gain values and its 3 V case at the rail,
+    slide 3's rail limits on v_c, slide 4's loading, slide 5's common mode, slide 6's two op-amps and op-amp 1's output
+    current), the exit ticket against the page's data-ans, the lab's labSolve against this solver on a sweep of slider
+    settings, linear and clipped (the page's function is run only to be compared), and the experiments. Each value in the
+    lecture's SHOWN constant is compared at the decimals the page prints; each hand value, printed the page's way, must
+    appear in the page's markup."""
+    lec = 'C20_OpAmp'
+    t = src(lec)
+    b = re.sub(r'<[^>]+>', '', re.sub(r'\u200b', '', body(lec)))
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+    A_741 = 2e5                     # V/V: the open-loop gain the page uses (slide 1)
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page's text (markup tags dropped)."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def gauss(M0, z):
+        """Solve M x = z (real, square) by Gaussian elimination with partial pivoting; M and z are copied."""
+        n = len(z)
+        M = [row[:] + [z[k]] for k, row in enumerate(M0)]
+        for c in range(n):
+            p = max(range(c, n), key=lambda r: abs(M[r][c]))
+            M[c], M[p] = M[p], M[c]
+            for r in range(c + 1, n):
+                f = M[r][c] / M[c][c]
+                for k in range(c, n + 1):
+                    M[r][k] -= f * M[c][k]
+        x = [0.0] * n
+        for r in range(n - 1, -1, -1):
+            x[r] = (M[r][n] - sum(M[r][k] * x[k] for k in range(r + 1, n))) / M[r][r]
+        return x
+
+    def nodal(elems, gain=None, fixed=None):
+        """Solve a DC op-amp circuit. Nodes are names, '0' is the reference; resistances in kilohms, so currents in mA.
+        Elements: ('R', a, b, kohm); ('V', p, m, volts, name) V(p) - V(m) = volts; ('OA', p, n, o, name, vcc) an op-amp
+        with inputs p and n, output o and rails +/-vcc. gain None: ideal nullor (V(p) = V(n)); a number: finite gain,
+        V(o) = gain (V(p) - V(n)). fixed {name: volts}: that op-amp's output held at a rail. Returns (node volts,
+        branch currents): a source's current from p through it to m; an op-amp's output current out of o into the
+        circuit; no current ever enters p or n."""
+        fixed = fixed or {}
+        nodes = sorted({x for e in elems for x in (e[1:3] if e[0] != 'OA' else e[1:4])} - {'0'})
+        br = [e[4] for e in elems if e[0] in ('V', 'OA')]
+        ix = {v: k for k, v in enumerate(nodes)}
+        n = len(nodes) + len(br)
+        M = [[0.0] * n for _ in range(n)]
+        z = [0.0] * n
+
+        def put(r, c, v):
+            if r in ix and c in ix:
+                M[ix[r]][ix[c]] += v
+        for e in elems:
+            if e[0] == 'R':
+                g = 1 / e[3]
+                put(e[1], e[1], g); put(e[2], e[2], g); put(e[1], e[2], -g); put(e[2], e[1], -g)
+            elif e[0] == 'V':
+                k = len(nodes) + br.index(e[4])
+                if e[1] in ix: M[ix[e[1]]][k] += 1; M[k][ix[e[1]]] += 1
+                if e[2] in ix: M[ix[e[2]]][k] -= 1; M[k][ix[e[2]]] -= 1
+                z[k] = e[3]
+            else:
+                _, pp, nn, oo, name, _vcc = e
+                k = len(nodes) + br.index(name)
+                if oo in ix: M[ix[oo]][k] -= 1          # its output current leaves the op-amp into node o
+                if name in fixed:
+                    M[k][ix[oo]] = 1.0; z[k] = fixed[name]
+                elif gain is None:
+                    if pp in ix: M[k][ix[pp]] += 1
+                    if nn in ix: M[k][ix[nn]] -= 1
+                else:
+                    M[k][ix[oo]] += 1
+                    if pp in ix: M[k][ix[pp]] -= gain
+                    if nn in ix: M[k][ix[nn]] += gain
+        x = gauss(M, z)
+        v = {'0': 0.0}
+        v.update({nd: x[ix[nd]] for nd in nodes})
+        return v, {name: x[len(nodes) + k] for k, name in enumerate(br)}
+
+    def solve(elems, gain=None):
+        """Solve with the rails: re-solve, holding at its rail every op-amp whose output would pass it, until none does.
+        Returns (volts, currents, the clipped op-amps)."""
+        fixed = {}
+        while True:
+            v, i = nodal(elems, gain, fixed)
+            over = [e for e in elems if e[0] == 'OA' and e[4] not in fixed and abs(v[e[3]]) > e[5] + 1e-9]
+            if not over:
+                return v, i, fixed
+            e = over[0]
+            fixed[e[4]] = math.copysign(e[5], v[e[3]])
+
+    def inv(vs, rin, rf, vcc, gain=None):
+        """Slide 2's inverting amplifier (the lab): source s, R_in to n, R_f from n to o, + input grounded."""
+        return solve([('V', 's', '0', vs, 'Vs'), ('R', 's', 'n', rin), ('R', 'n', 'o', rf), ('OA', '0', 'n', 'o', 'U', vcc)], gain)
+
+    # predict and slide 1: the input difference for 5 V out, and the linear band at +/-15 V (in uV)
+    at('predict: v_p - v_n at 5 V out (uV)', S['pre']['vo'] / A_741 * 1e6, S['pre']['dv_uV'], 9)
+    at('slide 1: linear band at 15 V (uV)', S['s1']['Vcc'] / A_741 * 1e6, S['s1']['band_uV'], 9)
+    onpage('= 25 µV'); onpage('= 75 µV')
+    # slide 2: inverting amplifier, ideal, finite gain, and past the rail
+    B = S['s2']
+    v, i, cl = inv(B['vs'], B['Rin'], B['Rf'], B['Vcc'])
+    at('slide 2: v_n (V)', v['n'], B['vn'], 9); at('slide 2: i (mA)', (v['s'] - v['n']) / B['Rin'], B['i'], 9)
+    at('slide 2: v_o (V)', v['o'], B['vo'], 9); at('slide 2: gain', v['o'] / B['vs'], B['G'], 9)
+    ROWS.append((lec, 'slide 2: inside the rails', 1.0, 1.0, not cl))
+    edge = B['Vcc'] / (B['Rf'] / B['Rin'])
+    at('slide 2: edge of linear v_s (V)', edge, B['lin'], 9)
+    ROWS.append((lec, 'slide 2: 2.4 V linear, 2.41 V clips', 1.0, 1.0, not inv(edge, B['Rin'], B['Rf'], B['Vcc'])[2] and bool(inv(edge + 0.01, B['Rin'], B['Rf'], B['Vcc'])[2])))
+    vA, _, _ = inv(B['vs'], B['Rin'], B['Rf'], 1e9, A_741)
+    at('slide 2: v_o at A = 2e5 (V)', vA['o'], B['voA'], 5); at('slide 2: v_n at A = 2e5 (uV)', vA['n'] * 1e6, B['vnA_uV'], 1)
+    for a, g, dp in B['GA']:
+        at('slide 2: gain at A = %g' % a, inv(1.0, B['Rin'], B['Rf'], 1e9, a)[0]['o'], g, dp)
+    onpage('−3.99988 V'); onpage('20.0 µV'); onpage('−4.9997'); onpage('−4.99997'); onpage('≤ 2.4 V')
+    C = B['clip']
+    v, i, cl = inv(C['vs'], B['Rin'], B['Rf'], B['Vcc'])
+    at('slide 2 at 3 V: ideal v_o (V)', inv(C['vs'], B['Rin'], B['Rf'], 1e9)[0]['o'], C['ideal'], 9)
+    ROWS.append((lec, 'slide 2 at 3 V: clipped', 1.0, 1.0, cl == {'U': -B['Vcc']}))
+    at('slide 2 at 3 V: v_o (V)', v['o'], C['vo'], 9); at('slide 2 at 3 V: v_n (V)', v['n'], C['vn'], 9)
+    at('slide 2 at 3 V: i (mA)', (v['s'] - v['n']) / B['Rin'], C['i'], 9)
+    at('slide 2 at 3 V: i if n stayed at 0 (mA)', C['vs'] / B['Rin'], C['i0'], 9)
+    onpage('0.5 V: not a virtual ground'); onpage('= 0.625 mA'); onpage('= 0.75 mA')
+    # slide 3: summing amplifier (currents in uA)
+    D = S['s3']
+
+    def summ(vs):
+        el = [('R', 'n', 'o', D['Rf']), ('OA', '0', 'n', 'o', 'U', D['Vcc'])]
+        for k, (vk, rk) in enumerate(zip(vs, D['R'])):
+            el += [('V', 'a%d' % k, '0', vk, 'V%d' % k), ('R', 'a%d' % k, 'n', rk)]
+        return solve(el)
+    v, i, cl = summ(D['v'])
+    for k, rk in enumerate(D['R']):
+        at('slide 3: i_%s (uA)' % 'abc'[k], (v['a%d' % k] - v['n']) / rk * 1e3, D['i_uA'][k], 2)
+        at('slide 3: weight %s' % 'abc'[k], -D['Rf'] / rk, D['w'][k], 9)
+    at('slide 3: i_f (uA)', (v['n'] - v['o']) / D['Rf'] * 1e3, D['if_uA'], 2); at('slide 3: v_o (V)', v['o'], D['vo'], 9)
+    ROWS.append((lec, 'slide 3: inside the rails', 1.0, 1.0, not cl))
+
+    def unc(vc):
+        """Slide 3's ideal output with v_c = vc and no rails (linear in vc)."""
+        el = [('R', 'n', 'o', D['Rf']), ('OA', '0', 'n', 'o', 'U', 1e9)]
+        for k, (vk, rk) in enumerate(zip(D['v'][:2] + [vc], D['R'])):
+            el += [('V', 'a%d' % k, '0', vk, 'V%d' % k), ('R', 'a%d' % k, 'n', rk)]
+        return nodal(el)[0]['o']
+    slope = unc(1.0) - unc(0.0)
+    at('slide 3: v_c at the -15 V rail (V)', (-D['Vcc'] - unc(0.0)) / slope, D['vcNeg'], 9)
+    at('slide 3: v_c at the +15 V rail (V)', (D['Vcc'] - unc(0.0)) / slope, D['vcPos'], 9)
+    ROWS.append((lec, 'slide 3: v_c = 2.31 V clips at -15 V', 1.0, 1.0, abs(summ(D['v'][:2] + [2.31])[0]['o'] + D['Vcc']) < 1e-9))
+    for txt in ('= 33.33 µA', '= 25.00 µA', '= −16.67 µA', '= 41.67 µA', '= −2.5 V', '= 2.3 V', '= −3.7 V'):
+        onpage(txt)
+    # slide 4: non-inverting amplifier through a divider; the follower; loading
+    E = S['s4']
+    v, i, cl = solve([('V', 's', '0', E['vs'], 'Vs'), ('R', 's', 'p', E['R1']), ('R', 'p', '0', E['R2']), ('R', 'n', '0', E['Rin']), ('R', 'n', 'o', E['Rf']), ('OA', 'p', 'n', 'o', 'U', E['Vcc'])])
+    at('slide 4: divider current (mA)', -i['Vs'], E['idiv'], 9); at('slide 4: v_p (V)', v['p'], E['vp'], 9)
+    at('slide 4: Thevenin R seen from + (kohm)', 1 / (1 / E['R1'] + 1 / E['R2']), E['Rth'], 2)
+    at('slide 4: i in R_in (mA)', v['n'] / E['Rin'], E['i'], 9); at('slide 4: v_o (V)', v['o'], E['vo'], 9)
+    at('slide 4: gain v_o/v_p', v['o'] / v['p'], E['Gp'], 9); at('slide 4: gain v_o/v_s', v['o'] / E['vs'], E['Gs'], 9)
+    ROWS.append((lec, 'slide 4: inside the rails', 1.0, 1.0, not cl))
+    L = E['load']
+    v, i, _ = solve([('V', 's', '0', L['Vs'], 'Vs'), ('R', 's', 'l', L['Rs']), ('R', 'l', '0', L['RL'])])
+    at('slide 4: load voltage, direct (V)', v['l'], L['vLd'], 9); at('slide 4: load current, direct (mA)', v['l'] / L['RL'], L['iLd'], 9)
+    v, i, _ = solve([('V', 's', '0', L['Vs'], 'Vs'), ('R', 's', 'p', L['Rs']), ('OA', 'p', 'o', 'o', 'U', 15.0), ('R', 'o', '0', L['RL'])])
+    at('slide 4: load voltage, follower (V)', v['o'], L['vLf'], 9); at('slide 4: load current, follower (mA)', i['U'], L['iLf'], 9)
+    at('slide 4: source current with the follower (mA)', -i['Vs'], 0.0, 9)
+    for txt in ('= 0.1 mA', '2 V behind 6.67 kΩ', '= 0.4 mA', '= 6 V', '= 0.25 mA', '= 0.5 mA'):
+        onpage(txt)
+    # slide 5: difference amplifier (currents in uA)
+    F = S['s5']
+
+    def diff(va, vb, r3, r4):
+        return solve([('V', 'a', '0', va, 'Va'), ('V', 'b', '0', vb, 'Vb'), ('R', 'a', 'n', F['R1']), ('R', 'n', 'o', F['R2']), ('R', 'b', 'p', r3), ('R', 'p', '0', r4), ('OA', 'p', 'n', 'o', 'U', F['Vcc'])])
+    v, i, _ = diff(F['va'], F['vb'], F['R3'], F['R4'])
+    at('slide 5: i_3 (uA)', -i['Vb'] * 1e3, F['i3_uA'], 9); at('slide 5: v_p (V)', v['p'], F['vp'], 9)
+    at('slide 5: i_1 (uA)', (v['a'] - v['n']) / F['R1'] * 1e3, F['i1_uA'], 9); at('slide 5: i_2 = i_1 (uA)', (v['n'] - v['o']) / F['R2'] * 1e3, F['i1_uA'], 9)
+    at('slide 5: v_o (V)', v['o'], F['vo'], 9)
+    v, i, _ = diff(F['cm']['v'], F['cm']['v'], F['R3'], F['R4'])
+    at('slide 5 common mode: v_p (V)', v['p'], F['cm']['vp'], 9); at('slide 5 common mode: i_1 (uA)', (v['n'] - v['o']) / F['R2'] * 1e3, F['cm']['i1_uA'], 9)
+    at('slide 5 common mode: v_o (V)', v['o'], F['cm']['vo'], 9)
+    U = F['unb']
+    v, i, _ = diff(F['va'], F['vb'], U['R3'], U['R4'])
+    at('slide 5 unbalanced: v_p (V)', v['p'], U['vp'], 9); at('slide 5 unbalanced: v_o (V)', v['o'], U['vo'], 9)
+    v, i, _ = diff(F['cm']['v'], F['cm']['v'], U['R3'], U['R4'])
+    at('slide 5 unbalanced common mode: v_p (V)', v['p'], U['cmvp'], 9); at('slide 5 unbalanced common mode: v_o (V)', v['o'], U['cmvo'], 9)
+    for txt in ('= 1.2 V', '= 30 µA', '= −20 µA', '= 0.8 V', '= 0.9 V', '= 0.6 V', '= −1 V'):
+        onpage(txt)
+    # slide 6: two op-amps (currents in uA)
+    G = S['s6']
+    two = [('V', 's', '0', G['vs'], 'Vs'), ('R', 's', 'n1', G['R1']), ('R', 'n1', 'o1', G['Rf1']), ('OA', '0', 'n1', 'o1', 'U1', G['Vcc']),
+           ('R', 'o1', 'n2', G['R2']), ('R', 's', 'n2', G['R3']), ('R', 'n2', 'o2', G['Rf2']), ('OA', '0', 'n2', 'o2', 'U2', G['Vcc'])]
+    v, i, cl = solve(two)
+    at('slide 6: i_1 (uA)', (v['s'] - v['n1']) / G['R1'] * 1e3, G['i1_uA'], 9); at('slide 6: v_o1 (V)', v['o1'], G['vo1'], 9)
+    at('slide 6: i_2 (uA)', (v['o1'] - v['n2']) / G['R2'] * 1e3, G['i2_uA'], 9); at('slide 6: i_3 (uA)', (v['s'] - v['n2']) / G['R3'] * 1e3, G['i3_uA'], 9)
+    at('slide 6: i_f2 (uA)', (v['n2'] - v['o2']) / G['Rf2'] * 1e3, G['if2_uA'], 9); at('slide 6: v_o2 (V)', v['o2'], G['vo2'], 9)
+    at('slide 6: op-amp 1 sinks (uA)', -i['U1'] * 1e3, G['sink_uA'], 9)
+    ROWS.append((lec, 'slide 6: both inside the rails', 1.0, 1.0, not cl))
+    vA, _, _ = solve(two, A_741)
+    at('slide 6: v_n1 at A = 2e5 (uV)', vA['n1'] * 1e6, G['vn1_uV'], 1); at('slide 6: v_n2 at A = 2e5 (uV)', vA['n2'] * 1e6, G['vn2_uV'], 1)
+    for txt in ('= 50 µA', '= −1.5 V', '= −100 µA', '= −50 µA', '= +1.5 V', '= 7.5 µV', '= −7.5 µV', 'sinks 150 µA'):
+        onpage(txt)
+    # exit ticket, against the page's data-ans
+    X = S['exit']
+    q1 = inv(-1.5, 2, 18, 9)[0]['n']
+    q2 = solve([('V', 's', '0', 3.0, 'Vs'), ('R', 'n', '0', 4), ('R', 'n', 'o', 12), ('OA', 's', 'n', 'o', 'U', 10)])[0]['o']
+    q3 = solve([('V', 'a', '0', 0.3, 'Va'), ('R', 'a', 'n', 10), ('V', 'b', '0', -0.2, 'Vb'), ('R', 'b', 'n', 5), ('R', 'n', 'o', 20), ('OA', '0', 'n', 'o', 'U', 15)])[0]['o']
+    q4 = solve([('V', 'a', '0', 2.0, 'Va'), ('V', 'b', '0', 2.5, 'Vb'), ('R', 'a', 'n', 1), ('R', 'n', 'o', 3), ('R', 'b', 'p', 1), ('R', 'p', '0', 3), ('OA', 'p', 'n', 'o', 'U', 15)])[0]['o']
+    for k, q in enumerate((q1, q2, q3, q4)):
+        key = 'q%d' % (k + 1)
+        at('exit %d (V), SHOWN' % (k + 1), q, X[key], 9)
+        at('exit %d (V), data-ans' % (k + 1), q, float(re.findall(r'data-ans="([^"]+)"', body(lec))[k]), 9)
+    # the lab: the page's labSolve against this solver on a sweep (linear and clipped settings)
+    lab = t[t.index('function labSolve'):t.index('/** The live lines under the figure')]
+    pts = [(vs / 10, rin, rf, vcc) for vs in range(-50, 51, 7) for rin in (1, 4, 13, 20) for rf in (1, 20, 37, 60) for vcc in (5, 12, 15)]
+    js = 'const LIN_EPS = 1e-9, A_OL = %r;\n%s\nprocess.stdout.write(JSON.stringify(%s.map(function (q) { return labSolve({ vs: q[0], Rin: q[1], Rf: q[2], Vcc: q[3] }); })));' % (A_741, lab, json.dumps(pts))
+    got = json.loads(subprocess.check_output(['node', '-e', js]))
+    worst, nclip, agree = 0.0, 0, True
+    for q, g in zip(pts, got):
+        v, i, cl = inv(*q)
+        vA = inv(q[0], q[1], q[2], 1e9, A_741)[0]
+        agree &= bool(cl) == g['clip']
+        nclip += bool(cl)
+        for a, w in ((v['o'], g['vo']), (v['n'], g['vn']), ((v['s'] - v['n']) / q[1], g['i'])):
+            worst = max(worst, abs(a - w))
+        if not cl:
+            worst = max(worst, abs(vA['n'] - g['vnA']))
+    ROWS.append((lec, 'lab: %d settings (%d clipped) agree on clipping' % (len(pts), nclip), 1.0, 1.0, agree and 0 < nclip < len(pts)))
+    at('lab: worst difference over the sweep (V or mA)', worst, 0.0, 9)
+    # experiments, in the lab
+    P = S['exp']
+    at('exp 1: edge of linear (V)', 10 / 6, P['e1']['edge'], 2); at('exp 1: v_o at 1.6 V (V)', inv(1.6, 5, 30, 10)[0]['o'], P['e1']['vo16'], 9)
+    at('exp 1: v_n at 1.7 V (V)', inv(1.7, 5, 30, 10)[0]['n'], P['e1']['vn'], 4)
+    v = inv(-3, 2, 6, 6)[0]
+    at('exp 2: edge (V)', 6 / 3, P['e2']['edge'], 9); at('exp 2: v_o (V)', v['o'], P['e2']['vo'], 9); at('exp 2: v_n (V)', v['n'], P['e2']['vn'], 9)
+    at('exp 2: i (mA)', (v['s'] - v['n']) / 2, P['e2']['i'], 2)
+    v = inv(-2, 4, 20, 12)[0]
+    at('exp 3: v_o (V)', v['o'], P['e3']['vo'], 9); at('exp 3: i (mA)', (v['s'] - v['n']) / 4, P['e3']['i'], 9)
+    at('exp 4: v_o at 2 V (V)', inv(2, 5, 15, 9)[0]['o'], P['e4']['vo2'], 9)
+    v = inv(3.5, 5, 15, 9)[0]
+    at('exp 4: v_o at 3.5 V (V)', v['o'], P['e4']['vo35'], 9); at('exp 4: v_n at 3.5 V (V)', v['n'], P['e4']['vn'], 9)
+    for txt in ('≤ 1.67 V', '= 0.0286 V', '= −0.75 V', '= −1.13 mA', '= −0.5 mA', '= 0.375 V'):
+        onpage(txt)
+
+
 def c23_powerfactor():
     """C23 Power Factor and Its Correction v1.0.0 (Week 11, C23_PowerFactor/): slides 1, 4 to 6, 8 and 9, the exit ticket and
     the experiments, by complex power written here (S = V I*, a capacitor's S = |V|^2 / Z*), never by the lecture's
@@ -2451,7 +2699,7 @@ def c26_secondorder():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c20_opamp, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
