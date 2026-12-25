@@ -1,0 +1,74 @@
+{
+ "slides": [
+  [
+   "Around 1840 Moritz von Jacobi was driving electric motors from batteries. He found that a battery gives a load the most power when the load's resistance equals the battery's own resistance.",
+   "Many people read that as the best way to run a generator. In 1879 Thomas Edison and Francis Upton argued the opposite for their dynamo. Keep the inside resistance small, and nearly all of the energy reaches the outside circuit. Most power and best efficiency are different goals.",
+   "Alternating current adds reactance. In his 1897 book Charles Proteus Steinmetz gave the condition for a line: the receiver's reactance must be equal to the line's, but of opposite sign. Then the resistances must be equal.",
+   "This lecture derives that result one step at a time, shows what to do when the load can only be a resistor, and then asks when you would want it at all."
+  ],
+  [
+   "Start at two terminals, a and b. Everything behind them is a linear circuit, so replace it with its Thévenin equivalent: 60 volts rms, in series with 6 plus j 8 ohms. The source side is fixed.",
+   "Now connect a load that we can choose. It has a resistance and a reactance. The resistance cannot be negative. The reactance can be positive, an inductor, or negative, a capacitor.",
+   "There is one loop, so there is one current: the Thévenin voltage over the total impedance. The resistances add together, and the reactances add together.",
+   "We want real power. The load's reactance takes energy and gives all of it back, so its average power is zero. Only the load's resistance counts: the current squared, times that resistance.",
+   "So here is the question. The source is fixed. Which load resistance and which load reactance make that power as large as it can be? There are two unknowns, and we take them one at a time."
+  ],
+  [
+   "Take the reactance first. Hold the load resistance at some fixed value, and let only the load's reactance change.",
+   "The load's reactance appears in just one place: added to the source's reactance, and squared, in the denominator. A square is never negative. So whatever that sum is, it can only make the power smaller.",
+   "Here the load resistance is held at 6 ohms. With no load reactance, the sum is 8 ohms and the power is 104 watts. With plus 8 ohms, the sum is 16 and the power falls to 54.",
+   "The best that square can do is be zero. So the load's reactance must be equal to the source's, with the opposite sign: here, negative 8 ohms, a capacitor. This does not depend on the resistance we picked.",
+   "With the reactances cancelled, the loop is purely resistive. The current is in phase with the Thévenin voltage: 60 volts over 12 ohms, 5 amperes. One unknown is settled."
+  ],
+  [
+   "With the reactance cancelled, the power has the same form as in a direct current circuit. The only unknown left is the load resistance.",
+   "Look at the two ends. A short circuit has current but no voltage. An open circuit has voltage but no current. Neither one takes any power, so somewhere in between there must be a peak.",
+   "At the peak the slope is zero. Differentiate the power with respect to the load resistance, using the quotient rule, and set the top of the fraction to zero.",
+   "One factor cancels, and the source resistance plus the load resistance equals twice the load resistance. So the load resistance must equal the source resistance: 6 ohms.",
+   "Put that back in. The largest power is the Thévenin voltage squared, over four times the Thévenin resistance: 3600 over 24, which is 150 watts. The current agrees: 5 amperes squared, times 6 ohms, is 150 watts."
+  ],
+  [
+   "Put the two conditions together on the complex plane. The source impedance is 6 ohms of resistance and 8 ohms of reactance: across 6, and up 8.",
+   "The load needs the same resistance and the opposite reactance. That is the same point reflected in the horizontal axis. It is called the complex conjugate.",
+   "Add the two impedances tip to tail. The reactances cancel, and the sum lies on the axis: 12 ohms, all resistance.",
+   "This is a conjugate match. The current is 5 amperes and the load takes 150 watts. The load voltage is 50 volts, because the load's reactance still has voltage across it. No other load can take more real power from this source.",
+   "Watch the sign. A load equal to the source impedance is not a match. The reactances add up to 16 ohms, the current falls to 3 amperes, and the load gets only 54 watts."
+  ],
+  [
+   "The 4 in the formula belongs to rms values. The source here is 60 volts rms, so the power is 3600 over 4 times 6: 150 watts.",
+   "Many problems give a cosine, with its peak value. This source has a peak of 84.9 volts, which is 60 times the square root of 2. With the peak, the formula has an 8: 7200 over 8 times 6. The answer is the same, 150 watts.",
+   "Here is where the extra 2 comes from. At the match, the power in the load follows a cosine squared. It swings between zero and 300 watts, twice in each cycle, and its average is exactly half of its peak.",
+   "The common mistake is to put a peak voltage into the rms formula. That gives 300 watts, twice too much. Before you use the formula, ask which value you were given."
+  ],
+  [
+   "Sometimes you cannot choose the reactance. A heater or a lamp is only a resistance. Then the load reactance is zero, and the source's 8 ohms stay in the loop.",
+   "Try the old rule, a load of 6 ohms. The power is 104 watts. But look at the curve. It is still rising there, so 6 ohms is not the best any more.",
+   "Set the slope to zero again. This time the source's reactance squared stays in the denominator, and the condition becomes: the load resistance squared equals the source resistance squared plus the source reactance squared.",
+   "That is the magnitude of the source impedance. The best resistor is 10 ohms, and it takes 112.5 watts.",
+   "Compare the two. The best resistor alone gets 112.5 watts, which is 75 percent of the 150 watts that a conjugate match gets. The capacitor is worth the other quarter."
+  ],
+  [
+   "Keep the reactance cancelled, and sweep the load resistance again. The power peaks at 6 ohms, with 150 watts.",
+   "Now add the efficiency: the share of the source's power that reaches the load. The same current flows in both resistances, so at the match they take equal power. 150 watts reach the load, and 150 watts heat the source. The efficiency is only 50 percent.",
+   "Go past the peak to 24 ohms. The current falls to 2 amperes and the load gets 96 watts, but only 24 watts stay inside. The efficiency is 80 percent.",
+   "So match when the source is weak and the aim is to get all the power you can, as with a small signal. Do not match a power system. Its aim is efficiency and steady voltage, so its source impedance is kept far below the load. That was Edison's argument in 1879."
+  ],
+  [
+   "The process has four steps. Step 1, remove the load and find the Thévenin voltage and impedance at its terminals. The method depends on the type of circuit, as in the Thévenin lecture. With dependent sources only, the Thévenin voltage is zero, and there is no power to transfer.",
+   "Step 2, choose the load: the conjugate of the Thévenin impedance. If the load can only be a resistor, use the magnitude instead.",
+   "Step 3, find the power: the Thévenin voltage squared, over four times the Thévenin resistance, with the voltage in rms. That formula is only for the conjugate match. For a resistor alone, find the current first.",
+   "Step 4, turn the reactance into a part. Negative reactance is a capacitor, and positive reactance is an inductor. The value holds at one frequency only, so at another frequency the match is lost."
+  ],
+  [
+   "Find the load that takes the most power at terminals a and b, and find that power. The source is 100 volts rms, at 1000 radians per second. There are independent sources only. Step 1, take the load off. No current flows in the 1 ohm and the j 8 on the right, so the open-circuit voltage is the voltage across the middle inductor. The divider gives 70.7 volts, at 45 degrees.",
+   "Still step 1. Turn the source off: it becomes a short. 8 ohms in parallel with j 8 is 4 plus j 4. Add the 1 ohm and the j 8 in series, and the Thévenin impedance is 5 plus j 12 ohms.",
+   "Step 2. The load is the conjugate: 5 minus j 12 ohms. The negative reactance is a capacitor. At 1000 radians per second, 12 ohms is 83.3 microfarads.",
+   "Step 3. The power is 70.7 squared, which is 5000, over 4 times 5. That is 250 watts.",
+   "Step 4, check it. The current is 70.7 over 10, or 7.07 amperes, and its square times 5 ohms is 250 watts. In the real circuit the source gives 625 watts: 325 in the 8 ohms, 50 in the 1 ohm, and 250 in the load. That is 40 percent, not 50. The 50 percent belongs to the Thévenin equivalent, which matches the circuit only at the terminals."
+  ]
+ ],
+ "spoken": {
+  "s10_5": "Step 4, check it. The current is 70.7 over 10, or 7 point 0 7 amperes, and its square times 5 ohms is 250 watts. In the real circuit the source gives 625 watts: 325 in the 8 ohms, 50 in the 1 ohm, and 250 in the load. That is 40 percent, not 50. The 50 percent belongs to the Thévenin equivalent, which matches the circuit only at the terminals.",
+  "s10_4": "Step three. The power is seventy point seven squared, which is five thousand, over four times five. That is two hundred and fifty watts."
+ }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C16, C18, C23, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C16, C18, C23, C24, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7; a complex nodal
@@ -2000,9 +2000,75 @@ def c23_powerfactor():
     at('exp 4 dQ (kvar)', y.imag / 1e3, q['dQ'], 9); at('exp 4 X_C (ohm)', V ** 2 / y.imag, q['XC'], 9); at('exp 4 C (uF)', 1e6 * y.imag / (W * V ** 2), q['C'], 1); at('exp 4 I (A)', 3000 / V, q['I'], 9); at('exp 4 I before (A)', amps(y), q['I0'], 1)
 
 
+def c24_maxpowerac():
+    """C24 Maximum Power Transfer in AC Circuits v1.0.0 (Week 11, C24_MaxPowerAC/): slides 2 to 7 and 9, the exit ticket and
+    the experiments, by complex phasors written here (P = Re(V I*); slide 9 by its node voltage and by an open and a short
+    circuit), never by the lecture's JavaScript. Each value in the lecture's SHOWN constant is compared at the decimals the
+    page prints, the exit answers with the page's data-ans, and hand values must appear in the markup."""
+    import cmath
+    import math
+    lec = 'C24_MaxPowerAC'
+    t, b = src(lec), re.sub(r'</?(?:tspan|sub)[^>]*>|\u200b', '', body(lec))
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+    Z = 6 + 8j
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def load(zl, v=60, zs=Z):
+        """Load on v (V rms) behind zs: current phasor, complex power in the load, efficiency (%)."""
+        i = v / (zs + zl); s = i * zl * i.conjugate()
+        return i, s, 100 * s.real / (v * i.conjugate()).real
+    e = S['s2']
+    for x, p in zip(e['X'], e['P']):
+        at('slide 2 P at X_L = %d (W)' % x, load(e['R'] + 1j * x)[1].real, p, 0)
+    i, s, eta = load(6 - 8j); e = S['s4']
+    at('slide 2 I at the match (A)', abs(i), S['s2']['I'], 9); at('slide 2 I in phase (deg)', math.degrees(cmath.phase(i)), 0, 9)
+    at('slide 4 I (A)', abs(i), e['I'], 9); at('slide 4 V_L (V)', abs(i * (6 - 8j)), e['VL'], 9); at('slide 4 P (W)', s.real, e['P'], 9); at('slide 4 Q_L (VAR)', s.imag, e['QL'], 9)
+    i, s, _ = load(Z); at('slide 4 Z_L = Z_Th: I (A)', abs(i), e['wrong']['I'], 9); at('slide 4 Z_L = Z_Th: P (W)', s.real, e['wrong']['P'], 9)
+    e = S['s5']; vm = 60 * 2 ** 0.5; pk = [(5 * 2 ** 0.5 * math.cos(math.radians(k))) ** 2 * 6 for k in range(360)]
+    at('slide 5 peak (V)', vm, e['Vm'], 1); at('slide 5 average of p (W)', sum(pk) / 360, e['P'], 9); at('slide 5 peak of p (W)', max(pk), e['pMax'], 9); onpage('84.9 V peak')
+    e = S['s6']; best = max((load(r / 100)[1].real, r / 100) for r in range(0, 4001))
+    at('slide 6 P at 6 ohms (W)', load(6)[1].real, e['P6'], 0); at('slide 6 best resistor by search (ohm)', best[1], e['R'], 9); at('slide 6 its power (W)', best[0], e['P'], 9); at('slide 6 share (%)', 100 * best[0] / 150, e['part'], 9)
+    top = max((load(complex(r / 4, x / 4))[1].real, r / 4, x / 4) for r in range(0, 161) for x in range(-120, 81))
+    at('best load by search: R_L (ohm)', top[1], 6, 9); at('best load by search: X_L (ohm)', top[2], -8, 9); at('best load by search: P (W)', top[0], 150, 9)
+    e = S['s7']; i, s, y = load(24 - 8j)
+    at('slide 7 I (A)', abs(i), e['I'], 9); at('slide 7 P (W)', s.real, e['P'], 9); at('slide 7 heat inside (W)', abs(i) ** 2 * 6, e['H'], 9); at('slide 7 efficiency (%)', y, e['eta'], 9); at('slide 7 efficiency at the match (%)', eta, 50, 9)
+    # slide 9: open-circuit voltage over short-circuit current, then the whole circuit by its node voltage
+    e = S['s9']; vs, r1, xs, z2 = e['V'], e['R1'], 1j * e['Xs'], complex(*e['Z2'])
+
+    def node(y):
+        """Voltage at the shunt inductor with admittance y to the right of it."""
+        return (vs / r1) / (1 / r1 + 1 / xs + y)
+    voc = node(0); zth = voc / (node(1 / z2) / z2); zl = zth.conjugate(); i, s, _ = load(zl, voc, zth)
+    v = node(1 / (z2 + zl)); il = v / (z2 + zl); i1 = (vs - v) / r1
+    at('slide 9 |V_Th| (V)', abs(voc), e['Vth'], 1); at('slide 9 angle (deg)', math.degrees(cmath.phase(voc)), e['ang'], 9); at('slide 9 R_Th (ohm)', zth.real, e['Zth'][0], 9); at('slide 9 X_Th (ohm)', zth.imag, e['Zth'][1], 9)
+    at('slide 9 C (uF)', 1e6 / (e['w'] * -zl.imag), e['C'], 1); at('slide 9 I (A)', abs(i), e['I'], 2); at('slide 9 P (W)', s.real, e['P'], 9); at('slide 9 P in the real circuit (W)', abs(il) ** 2 * zl.real, e['P'], 9)
+    at('slide 9 source (W)', (vs * i1.conjugate()).real, e['src'], 9); at('slide 9 in 8 ohms (W)', abs(i1) ** 2 * r1, e['R1P'], 9); at('slide 9 in 1 ohm (W)', abs(il) ** 2 * z2.real, e['R2P'], 9); at('slide 9 efficiency (%)', 100 * abs(il) ** 2 * zl.real / (vs * i1.conjugate()).real, e['eta'], 9)
+    i, s, _ = load(zth, voc, zth); at('slide 9 mistake |Z| (ohm)', abs(2 * zth), e['wrong']['Z'], 9); at('slide 9 mistake I (A)', abs(i), e['wrong']['I'], 2); at('slide 9 mistake P (W)', s.real, e['wrong']['P'], 0)
+    onpage('Only 37 W of a possible 250 W'); onpage('625 W from the source = 325 + 50 + 250 W'); onpage('83.3 µF')
+    # exit ticket
+    for k, (anchor, v) in enumerate((('What load reactance takes the most power', -(3 - 4j).imag), ('20 V rms and', load(5 - 2j, 20, 5 + 2j)[1].real), ('What is its best value', abs(3 - 4j)), ('40 cos', load(5, 40 / 2 ** 0.5, 5)[1].real))):
+        at('exit %d (data-ans)' % (k + 1), v, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), v, S['exit']['q%d' % (k + 1)], 9)
+    e = S['exp']
+    for k, z in enumerate((24, 24 - 8j, 6 - 8j)):
+        at('exp 1 step %d (W)' % (k + 1), load(z)[1].real, e['e1'][k], 1)
+    for k, z in enumerate((6, 10, 20)):
+        at('exp 2 P at %d ohms (W)' % z, load(z)[1].real, e['e2'][k], 1)
+    for k, z in enumerate((6 - 8j, 24 - 8j)):
+        at('exp 3 P (W)', load(z)[1].real, e['e3'][2 * k], 1); at('exp 3 efficiency (%)', load(z)[2], e['e3'][2 * k + 1], 1)
+    y = e['e4']; z = complex(*y['Z'])
+    at('exp 4 P (W)', load(z.conjugate(), y['V'], z)[1].real, y['P'], 9); at('exp 4 resistor alone (ohm)', abs(z), y['R'], 9); at('exp 4 resistor alone (W)', load(abs(z), y['V'], z)[1].real, y['PR'], 1)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c18_meshcurrent, c23_powerfactor):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c18_meshcurrent, c23_powerfactor, c24_maxpowerac):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
