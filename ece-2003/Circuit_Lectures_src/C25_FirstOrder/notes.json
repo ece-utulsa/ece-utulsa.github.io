@@ -1,0 +1,88 @@
+{
+ "slides": [
+  [
+   "In 1832 Joseph Henry reported that when he broke a circuit containing a long wire, he saw a spark. Coiling the wire made it stronger. The current in a coil does not want to stop at once.",
+   "The capacitor has its own version. In 1853 Michael Faraday looked into why telegraph signals arrived late through cables laid under water. He found that the cable behaves as a long capacitor, and it has to be charged first.",
+   "In 1855 William Thomson, later Lord Kelvin, worked out the theory. The delay is set by the cable's resistance times its capacitance.",
+   "This lecture takes one resistor, with one capacitor or one inductor. You will find that every such circuit with a DC source needs only three numbers: where it starts, where it ends, and how fast it moves."
+  ],
+  [
+   "A capacitor stores energy in its voltage. An inductor stores energy in its current. A resistor stores nothing.",
+   "Now something in the circuit changes: a switch closes or opens. The circuit has to go from one steady condition to another, so the stored energy has to go to a new value. The time in between is called the transient.",
+   "Could it be done at once? A jump in energy needs infinite power. For the capacitor that means infinite current. For the inductor it means infinite voltage. With resistance in the path, neither can happen.",
+   "So the capacitor's voltage and the inductor's current are continuous. Just after the switch moves, each one has the same value it had just before. These two are called the state variables.",
+   "Other quantities can jump. The current in a capacitor can, and so can the voltage across an inductor. A resistor's voltage and current can too. The exception is a resistor connected across the capacitor, or in series with the inductor, both before and after the switch moves. A resistor that the switch has just connected can jump."
+  ],
+  [
+   "Start with no source at all. A 100 microfarad capacitor has been charged to 12 volts. The switch is open, so it stays there.",
+   "At t equals zero the switch closes. The capacitor discharges through the 2 kilohm resistor. We draw the current arrow into the plus terminal, as the passive sign convention asks. The real charge flows the other way, so this current will come out negative.",
+   "Go around the loop clockwise. The drop across the resistor, plus the capacitor's voltage, equals zero.",
+   "The current is also the capacitor's current: C times d v by d t. Put that in, and only the capacitor's voltage is left.",
+   "Read the result. The rate of change of the voltage is proportional to the voltage itself. That is a first-order differential equation, and it took only two ideas: KVL, and the capacitor's own law."
+  ],
+  [
+   "We need a function whose derivative has the same shape as the function itself.",
+   "An exponential does that. So guess K times e to the s t. The derivative brings down one factor of s. Put both into the equation.",
+   "Factor out what is common. K equal to zero is a capacitor with no charge, and that is not interesting. The exponential is never zero. So the bracket must be zero, and s is minus 1, divided by the product R times C.",
+   "K comes from the start. At t equals zero the exponential is 1, so K is the starting voltage.",
+   "There is the answer: the starting voltage, times a decaying exponential. R times C is called the time constant. Ohms times farads gives seconds. Here it is 2 kilohms times 100 microfarads, or 0.2 seconds. This is the natural response. The circuit alone sets its shape and its speed."
+  ],
+  [
+   "Here is the capacitor's voltage. It starts at 12 volts and decays toward zero.",
+   "After one time constant, 0.2 seconds, the exponential is e to the minus 1. That leaves 36.8 percent of the start: 4.41 volts. The final value here is zero, so this is also 36.8 percent of the distance left to go. That fraction is the same for every first-order circuit.",
+   "Each further time constant multiplies what is left by 0.368 again. 13.5 percent, 5 percent, 1.8 percent. After five time constants less than 1 percent is left, and we call the transient finished.",
+   "There is another way to see it. Draw a line along the starting slope. It reaches zero after exactly one time constant. The real curve falls behind that line, because as the voltage drops, so does the current.",
+   "Now change the resistor. With 4 kilohms the current is smaller, and the discharge takes twice as long. With 1 kilohm it takes half as long. The start and the end do not change. Only the speed does."
+  ],
+  [
+   "Now an inductor. A source has built up 3 amperes in it, and at t equals zero a switch takes the source away and leaves only a 4 ohm resistor around it. The energy in the inductor keeps the current going.",
+   "Go around the loop. The resistor's drop, plus the inductor's voltage, equals zero. The inductor's voltage is L times d i by d t. It is the same kind of equation as before.",
+   "So it has the same kind of answer: the starting current, times a decaying exponential. This time the time constant is L over R: 0.8 henrys over 4 ohms, or 0.2 seconds.",
+   "This is duality. Swap voltage with current, capacitance with inductance, and resistance with conductance, 1 over R. The resistor and capacitor result turns into the resistor and inductor result. Use it to remember one from the other.",
+   "Notice what a bigger resistor does. For the capacitor it was slower. For the inductor it is faster. The same current through more ohms gives a bigger voltage, and that voltage is what pulls the current down. Now open the circuit with no other path. The resistance is enormous, so the voltage is enormous too, and it breaks down the air in the switch. That is the spark Henry saw. Always leave an inductor's current a path."
+  ],
+  [
+   "Now add a 12 volt source. The capacitor already has 4 volts on it when the switch closes. KVL gives the same left side as before, but the right side is 12 volts instead of zero.",
+   "The answer has two parts. The first is the forced response, the part the source sets. The source is constant, so try a constant. Its derivative is zero, and that leaves 12 volts.",
+   "The second part is the natural response. It is the same decaying exponential as in the source-free circuit. Its size, K, is not known yet. It will depend on the start and on the source.",
+   "Add the two parts together, and only then use the starting value. At t equals zero, 4 equals K plus 12. So K is minus 8.",
+   "The capacitor's voltage is 12, minus 8 times the exponential. It starts at 4 volts and ends at 12. What shrinks is the gap to the final value. It was 8 volts at the start. After one time constant 36.8 percent of it is left, 2.94 volts, so the voltage is 9.06."
+  ],
+  [
+   "There are four simple circuits: a capacitor or an inductor, with the source and resistor in series, or in parallel. For the series circuits write KVL. For the parallel ones write KCL: the source current equals the resistor's current plus the other element's current. Then divide or multiply by R, so that each unknown stands alone, as in the panel. The right side is then the final value.",
+   "All four give the same form. The time constant, times the derivative of the state variable, plus the state variable itself, equals the final value. The state variable is the capacitor's voltage or the inductor's current.",
+   "So all four have the same answer. Initial minus final, times the decaying exponential, plus final. You never have to solve the differential equation again. You only have to find three numbers.",
+   "There is a second way to read the same curve, by cause. Turn the source off, and the stored energy runs down: 4 volts decaying to zero. That is the zero-input response.",
+   "Now take away the stored energy, and let the source charge an empty capacitor from zero to 12 volts. That is the zero-state response. Add the two and you get the total. These are not the forced and natural parts, which were 12 and minus 8 times the exponential. It is the same total, split by cause instead."
+  ],
+  [
+   "The process has four steps. Step 1 is the initial value. Take the circuit before the switch moves. It has been there a long time, so it is in DC steady state: a capacitor is an open circuit, and an inductor is a short circuit. Find the capacitor's voltage or the inductor's current. It carries across the switch unchanged.",
+   "Step 2 is the final value. Take the circuit after the switch has moved, and wait a long time. It is in DC steady state again, so once more the capacitor is open and the inductor is a short.",
+   "Step 3 is the time constant. Stay with the circuit after the switch. Turn off the independent sources, because the natural response has no source in it. Everything outside the capacitor or inductor can be replaced by its Thévenin equivalent, one source and one resistor. That is the circuit we already solved. So find the Thévenin resistance seen by the capacitor or the inductor.",
+   "Step 4, write the answer: initial minus final, times the exponential, plus final. Then check it at zero and after a long time. If you need any other voltage or current, find it from this one."
+  ],
+  [
+   "Here is the circuit: a 24 volt source, 4 kilohms, and a 50 microfarad capacitor across 12 kilohms. The switch has been open for a long time. It closes at t equals zero, and that brings in 6 more kilohms. Find the capacitor's voltage.",
+   "Step 1, before the switch. The capacitor is an open circuit, so the 4 and 12 kilohms divide the 24 volts. The capacitor has 18 volts.",
+   "Step 2, after the switch, a long time later. The capacitor is open again. 12 kilohms in parallel with 6 is 4 kilohms, so the source divides in half. The final value is 12 volts.",
+   "Step 3, still after the switch. Turn the source off: it becomes a short. From the capacitor's terminals all three resistors are in parallel, and that gives 2 kilohms. Times 50 microfarads, the time constant is 0.1 seconds.",
+   "Step 4, write it. Initial minus final is 6, so the voltage is 12 plus 6 times the exponential. It falls from 18 volts to 12.",
+   "Now check it with the current. C times the derivative gives minus 3 milliamperes just after the switch closes. KCL agrees: 1.5 milliamperes comes in through the 4 kilohms, and 4.5 goes out through the other two. The capacitor supplies the missing 3. The 6 kilohm current jumped from zero to 3 milliamperes, and that is allowed."
+  ],
+  [
+   "Now an inductor of 0.4 henrys, in series with 2 ohms. This time the switch has been closed for a long time, and it opens at t equals zero. That takes the 3 ohms out. Find the inductor's current.",
+   "Step 1, before the switch. The inductor is a short circuit. The 3 ohms and the 2 ohms are then in parallel, which is 1.2 ohms, so the source sees 7.2 ohms and supplies 3.33 amperes. Three fifths of that, 2 amperes, goes through the 2 ohms and the inductor.",
+   "Step 2, after the switch opens. The 3 ohm resistor is out, and one loop is left. The inductor is a short again, so the final current is 24 over 8, or 3 amperes.",
+   "Step 3. Turn the source off. From the inductor's terminals, 2 ohms and 6 ohms are in series: 8 ohms. The time constant is L over R: 0.4 over 8, or 0.05 seconds.",
+   "Step 4, write it. Initial minus final is minus 1. So the current is 3 minus the exponential. It rises from 2 amperes to 3.",
+   "Check it with the voltage. L times the derivative gives 8 volts just after the switch opens. KVL agrees: 2 amperes through 8 ohms takes 16 of the 24 volts, and that leaves 8 volts. The inductor's voltage jumped from zero to 8, which is allowed. Its current did not."
+  ]
+ ],
+ "spoken": {
+  "s5_2": "After one time constant, 0.2 seconds, the exponential is e to the minus 1. That leaves 36.8 percent of the start: 4 point 4 1 volts. The final value here is zero, so this is also 36.8 percent of the distance left to go. That fraction is the same for every first-order circuit.",
+  "s5_3": "Each further time constant multiplies what is left by 0 point 3 6 8 again. 13.5 percent, 5 percent, 1.8 percent. After five time constants less than 1 percent is left, and we call the transient finished.",
+  "s7_5": "The capacitor's voltage is 12, minus 8 times the exponential. It starts at 4 volts and ends at 12. What shrinks is the gap to the final value. It was 8 volts at the start. After one time constant 36.8 percent of it is left, 2 point 9 4 volts, so the voltage is 9 point 0 6.",
+  "s11_2": "Step 1, before the switch. The inductor is a short circuit. The 3 ohms and the 2 ohms are then in parallel, which is 1.2 ohms, so the source sees 7.2 ohms and supplies 3 point 3 3 amperes. Three fifths of that, 2 amperes, goes through the 2 ohms and the inductor.",
+  "s11_4": "Step 3. Turn the source off. From the inductor's terminals, 2 ohms and 6 ohms are in series: 8 ohms. The time constant is L over R: 0.4 over 8, or 0 point 0 5 seconds."
+ }
+}

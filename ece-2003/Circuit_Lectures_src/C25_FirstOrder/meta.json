@@ -1,0 +1,52 @@
+{
+ "id": "C25",
+ "title": "First-Order RC and RL Circuits",
+ "id_in_title": false,
+ "stem": "C25_First_Order_RC_and_RL_Circuits",
+ "week": 12,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-25",
+ "voice": "en-GB-LibbyNeural",
+ "respell": [
+  [
+   "(?-i:the s t)",
+   "the ess tee"
+  ],
+  [
+   "(?-i:s is minus)",
+   "ess is minus"
+  ],
+  [
+   "d v by d t",
+   "dee vee by dee tee"
+  ],
+  [
+   "d i by d t",
+   "dee eye by dee tee"
+  ],
+  [
+   "(?-i:At t equals)",
+   "At tee equals"
+  ],
+  [
+   "(?-i:at t equals)",
+   "at tee equals"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C25), a demo release after the student-reader check (Doug, 25 Dec 2026: \"Yes, demo release them\"): an opening (Henry 1832, Faraday 1853, Thomson 1855), ten staged slides (why there is a transient and what cannot jump; the source-free RC equation; solving it with an exponential; the time constant; the source-free RL circuit and duality; a DC source, forced plus natural, with \"Show me the mistake\"; four circuits with one answer, zero-input and zero-state; the process in four steps; a worked capacitor problem, 18 V to 12 V with 0.1 s; a worked inductor problem, 2 A to 3 A with 0.05 s), the summary with a checked four-question exit ticket, the three-numbers lab and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (55), voice en-GB-LibbyNeural. Shell v05 and core v2, built as C24 Maximum Power Transfer in AC Circuits v1.0.0."
+ ],
+ "model": [
+  "One capacitor or one inductor (or several that combine into one), linear resistors, ideal DC sources, an ideal switch at t = 0, DC steady state before it unless a slide gives the start. x(t) = (x0 − x_final) e^(−t/T_C) + x_final with T_C = R_Th C or L/R_Th. Slides 2 to 4: 2 kΩ, 100 µF, 12 V. Slide 5: 4 Ω, 0.8 H, 3 A. Slide 6 and the lab as it opens: 12 V source, 2 kΩ, 100 µF, v_C(0) = 4 V. Slide 9: 24 V, 4 kΩ, 12 kΩ, switched 6 kΩ, 50 µF. Slide 10: 24 V, 6 Ω, switched 3 Ω, 2 Ω, 0.4 H. Lab: V_0 and V_A −12 to 12 V, R 0.5–4 kΩ, C 50–250 µF, t 0–2 s.",
+  "Signs: passive sign convention; the current arrow enters the + terminal of the capacitor or inductor, so a discharging capacitor has a negative current.",
+  "Display: schematic circuits; every curve is to scale. The moving charge, the falling bar and the markers share one clock, one time constant per second, and repeat after seven; only their relative speed is meant. Every value is computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C25_FirstOrder/c25fo.css"
+ ],
+ "toc": true
+}
