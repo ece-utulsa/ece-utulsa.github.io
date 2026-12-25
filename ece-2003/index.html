@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YntEXRUG9w0aaJ0lzCmetx7erqOpiBKNrY2l37qX4v8='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kzMpDlMmstpM+EQdbd5j8/JHY/aFTSkTE/gG68kq+RU='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -423,6 +423,10 @@ const TOOLS = [
     title:"First-Order RC and RL Circuits", kind:"lecture", group:"Circuit Analysis Lectures — Week 12",
     blurb:"From Henry’s spark of 1832 and Faraday’s slow undersea cables of 1853: what a circuit with one capacitor or one inductor does after a switch moves. Why v_C and i_L cannot jump, the differential equation from KVL and its exponential solution, what the time constant tells you, and why a bigger resistor slows an RC circuit but speeds up an RL one. Then a DC source, forced plus natural, one answer for four circuits, the process in four steps, and two worked problems: 18 V to 12 V in a capacitor and 2 A to 3 A in an inductor. Narrated stages with the voice on, a lab that sets the start, the end and the speed, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
     tags:["first-order circuits","time constant","RC","RL","transient"] },
+  { file:"Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.0.html",
+    title:"Second-Order RLC Circuits", kind:"lecture", group:"Circuit Analysis Lectures — Week 12",
+    blurb:"From Savary’s needles of 1827 and Thomson’s theory of 1853 to Feddersen’s photographs of a spark: what a circuit with an inductor and a capacitor does after a switch moves. Two stores of energy, the second-order equation from KVL, and two numbers, α and ω₀, that tell you the shape: overdamped, critically damped or ringing. Then the two constants from the starting value and slope, the parallel circuit by duality, a DC source, why a 10 V supply can put 16 V on a capacitor, the process in five steps, and two worked problems, one that rings and one that does not. Narrated stages with the voice on, a lab where you make a circuit ring and then stop it, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
+    tags:["second-order circuits","RLC","damping","ringing","transient"] },
   /* --- analysis methods -------------------------------------------- */
   { file:"Nodal Analysis - Part 1.html",
     title:"Nodal Analysis — Part 1", kind:"animation", group:"Analysis Methods",
@@ -640,7 +644,7 @@ const SERIES = [
     { id: "C24", title: "Maximum Power Transfer in AC Circuits", file: "Circuit_Lectures/Week_11/C24_Maximum_Power_Transfer_in_AC_Circuits_v1.0.0.html", note: "Maximum Power (continued)" } ] },
   { wk: 12, topic: "First-Order Circuits · RLC Circuits", items: [
     { id: "C25", title: "First-Order RC and RL Circuits", file: "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.0.html", note: "First-Order Circuits" },
-    { id: "C26", title: "Second-Order RLC Circuits", file: null, note: "RLC Circuits" } ] },
+    { id: "C26", title: "Second-Order RLC Circuits", file: "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.0.html", note: "RLC Circuits" } ] },
   { wk: 13, topic: "Laplace / Inverse Laplace (proposed placement)", items: [
     { id: "L1", title: "What the Laplace Transform Does", file: "Laplace_L1_What_the_Transform_Does_v1.0.2.html", laplace: true },
     { id: "L2", title: "The Table and Its Properties", file: "Laplace_L2_Table_and_Properties_v1.0.2.html", laplace: true },

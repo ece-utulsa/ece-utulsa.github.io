@@ -1,0 +1,101 @@
+{
+ "slides": [
+  [
+   "In 1827 Félix Savary discharged a Leyden jar, an early capacitor, through a coil of wire with a steel needle in it. The current magnetized the needle. But sometimes the needle came out magnetized the wrong way round. He suspected that the current had been going back and forth.",
+   "In 1853 William Thomson, later Lord Kelvin, did the mathematics for a capacitor, a coil and a resistance. With a small resistance the current swings back and forth and dies away. With a large one it never reverses.",
+   "In 1859 Berend Feddersen showed it. He looked at the spark in a fast rotating mirror and photographed it. One spark turned out to be a row of flashes, each weaker than the last.",
+   "This lecture puts a resistor, an inductor and a capacitor in one circuit. You will find that two numbers, alpha and omega zero, tell you what it will do."
+  ],
+  [
+   "In the last lecture there was one capacitor or one inductor. Now there is one of each. The capacitor stores energy in its voltage, and the inductor stores energy in its current.",
+   "Neither of them can jump. So this circuit has two starting values, not one: the capacitor's voltage and the inductor's current. Here the capacitor starts at 10 volts, and the current starts at zero.",
+   "Close the switch, and something new can happen. The capacitor empties, but its energy goes into the inductor's current. That current cannot stop at once, so it keeps going and charges the capacitor the other way. Then it all comes back.",
+   "The resistor turns some of the energy into heat on every pass. So each swing is smaller than the one before, until nothing is left.",
+   "You know this from a car. The mass is the inductor, the springs are the capacitor, and the shock absorbers are the resistor. With worn shock absorbers the car bounces for a long time after a bump. With good ones it settles. That is the question for this lecture: will the circuit bounce, or will it settle?"
+  ],
+  [
+   "Here is the loop. The capacitor starts at 10 volts and the switch has just closed. As before, we draw the current into the plus terminal of the capacitor. It will come out negative at first, because the capacitor is discharging.",
+   "Go around clockwise. The voltages across the resistor, the inductor and the capacitor add up to zero.",
+   "Put in the element laws. The resistor has R times i. The inductor has L times d i by d t. But there are two unknowns now, the current and the capacitor's voltage.",
+   "To get rid of one, take the derivative of every term. The derivative of the capacitor's voltage is the current divided by C. That is the capacitor's own law.",
+   "Now only the current is left. Divide by L, and this is the equation. The highest derivative is the second one, so it is a second-order circuit. Every other voltage and current in this loop follows the same equation. Only the starting values differ."
+  ],
+  [
+   "We need a function that keeps its shape when you take the derivative once, and again when you take it twice.",
+   "The exponential still does that. Guess A times e to the s t. Each derivative brings down one factor of s. Take out what is common. The exponential is never zero, so the bracket must be zero. This is called the characteristic equation.",
+   "It is a quadratic, and its two numbers are worth naming. Half of R over L is alpha, the neper frequency. It is measured in nepers per second. The other is omega zero, the resonant frequency: 1 over the square root of L C, in radians per second.",
+   "The quadratic formula then gives two roots: minus alpha, plus or minus the square root of alpha squared minus omega zero squared.",
+   "Each root gives a solution. The equation is linear, so their sum is a solution too, and it has two constants. That is just what we need, because we have two starting values."
+  ],
+  [
+   "Under the square root is alpha squared minus omega zero squared. It can be positive, zero or negative, and that gives three kinds of answer. I will plot the capacitor's voltage, because it is easy to picture. It follows the same equation as the current.",
+   "First take 300 ohms. Alpha is larger than omega zero, so both roots are real and negative. The answer is two decaying exponentials. The large resistor keeps the current small, so the capacitor empties slowly. The slower exponential sets the time, not alpha. This is called overdamped.",
+   "Lower the resistance to 63.2 ohms. Now alpha equals omega zero, and the two roots are the same. One exponential cannot fit two starting values. The second solution is t times the same exponential. It works only because the root is a double one; the panel shows the check. This is critically damped.",
+   "Lower it again, to 10 ohms. Alpha is smaller than omega zero, so the number under the root is negative and the roots are complex. The voltage swings past zero, goes negative, and comes back. This is underdamped, and we say that it rings.",
+   "Compare the three. The inductor, the capacitor and the starting values never changed. Only the resistor did. In a series circuit, more resistance means more damping."
+  ],
+  [
+   "Look closer at the underdamped case, here with 40 ohms. The number under the root is negative, so take out j. The real part of the root is minus alpha. The imaginary part is a new number, omega d, the damped natural frequency.",
+   "What does an imaginary part do in an exponential? You know it from phasors. It gives a cosine and a sine at that frequency. The two roots are complex conjugates, so the parts with j cancel, and a real cosine and a real sine are left.",
+   "Alpha, omega d and omega zero make a right triangle, and omega zero is the longest side. So the circuit always rings a little slower than omega zero. With little resistance the difference is very small.",
+   "Now the ringing itself, with 10 ohms. Alpha sets the envelope: how fast the swings shrink. Omega d sets the swing: 2 pi over omega d is one period, here 201 microseconds. You can read both from an oscilloscope: the period gives omega d, and the heights of two peaks give alpha. The panel shows how.",
+   "Change the resistor, and the point moves along a circle, because omega zero has no R in it. More resistance gives a bigger alpha and a smaller omega d. At 63.2 ohms omega d is zero. The ringing stops, and that is critical damping."
+  ],
+  [
+   "Back to our loop with 10 ohms: 10 volts on the capacitor and no current. We need two constants, so we need two conditions. The first is the current itself at the start. At t equals zero the cosine is 1 and the sine is zero, so the first constant is the starting current. Here that is zero.",
+   "The second condition is the slope of the current at the start. Nobody gives it to you, but KVL does. At t equals zero we know the current and the capacitor's voltage, so the inductor takes what is left. Its voltage divided by L is the slope: minus 10 thousand amperes per second.",
+   "The formula must have that same slope. Differentiate it with the product rule, then put in t equals zero. Two terms survive.",
+   "The first constant is zero, so the second is the slope divided by omega d: minus 0.32 amperes. The minus sign says what we expected. The capacitor discharges, so the current flows against our arrow.",
+   "The other two cases use the same two conditions, the value and the slope. Only the formulas on the left side change. For the overdamped case you get two equations with two unknowns."
+  ],
+  [
+   "Now connect the same three elements in parallel. They share one voltage, so solve for that voltage. It is the capacitor's voltage, and it cannot jump.",
+   "KCL at the top node: the currents down through the resistor, the inductor and the capacitor add up to zero. Differentiate every term, to get rid of the inductor's current, and divide by C.",
+   "It is the same kind of equation, with the same omega zero. But alpha is different: 1 over 2 R C. Here the resistor shares its voltage with the capacitor, so R times C sets how fast the energy drains. In the series circuit the resistor shared its current with the inductor, and that gave R over 2 L.",
+   "This is duality again. Swap voltage with current, L with C, and R with 1 over R. The whole series result turns into the parallel one, the starting slope too.",
+   "So the resistor works the other way round. In parallel, a small resistor takes a large current from the shared voltage, and that is heavy damping. 100 ohms rings, 15.8 ohms is critical, and 3.33 ohms is overdamped. The plot shows the inductor's current, not the voltage. It starts at 100 milliamperes, with no voltage. By duality its three curves have the same shape as the capacitor's voltage on slide 4."
+  ],
+  [
+   "Now switch in a 10 volt source, in series with 40 ohms. The capacitor already has 4 volts, and there is no current. This time solve for the capacitor's voltage, because you can read both its start and its end from the circuit.",
+   "First the end. After a long time nothing changes any more. Then the capacitor is open and the inductor is a short, as in the last lecture. No current flows, so the capacitor has all 10 volts. That is the steady state.",
+   "The rest is the transient, and it has the same form as with no source. A constant source does not change alpha or omega zero. With 40 ohms alpha is 20 thousand, below omega zero, so the circuit is underdamped.",
+   "Add the two, and only then use the starting values. At the start, 4 equals 10 plus the first constant, so that constant is minus 6. The second condition is the slope. The capacitor's current is C times d v by d t, and the current starts at zero, so the slope is zero too. That gives minus 4.9 for the second constant.",
+   "The voltage starts at 4 volts with no slope, rises, and goes a little past 10 before it settles. That is called overshoot. The source set where it ends. The circuit set how it gets there."
+  ],
+  [
+   "Start from rest: no voltage, no current. Then switch in 10 volts, and try our three resistors again.",
+   "With 10 ohms the voltage shoots past the source and reaches 16 volts. That is 60 percent too much. The peak comes when the slope is zero again, half a period after the start. When the capacitor gets to 10 volts, the inductor's current is still close to its largest, and it cannot stop there. It is a real danger: a capacitor rated for 12 volts could fail on a 10 volt supply.",
+   "With 63.2 ohms it goes to 10 volts and stays there. Starting from rest, critical damping is the fastest you can get with no overshoot at all. Less resistance overshoots. More resistance has a slower root.",
+   "With 300 ohms there is no overshoot either, but it is slow. After 600 microseconds it still has more than a volt to go.",
+   "Engineers name the shape with one number: zeta, the damping ratio, alpha over omega zero. Below 1 it rings, at 1 it is critical, above 1 it is slow. What you want depends on the job. A little below 1 is often the best choice: with 50 ohms the voltage goes under 2 percent too high, and it is within 2 percent of 10 volts after 116 microseconds. The critical circuit needs 184. Car suspensions are set below 1 for the same reason. A radio's tuned circuit wants very little damping, because it has to ring at its station's frequency."
+  ],
+  [
+   "Here is the process in five steps. Step 1, before the switch. The circuit is in DC steady state, so the capacitor is open and the inductor is a short. Find two numbers this time, the capacitor's voltage and the inductor's current.",
+   "Step 2, after the switch. Choose what to solve for. Take the one whose start and end you can read from the circuit. The panel lists it for the four circuits. Then find its value after a long time.",
+   "Step 3. Turn the sources off, and check that what is left is one series loop, or three elements between the same two nodes. If it is not, the panel says what to do. Then find alpha and omega zero, and compare them.",
+   "Step 4. The comparison tells you which of the three forms to write. Put the steady state in front of it. With no source, the steady state is zero.",
+   "Step 5. Use the starting value and the starting slope, on the total, to find the two constants. Then check your answer at zero and after a long time. Most mistakes happen here: the slope is not zero just because the value is."
+  ],
+  [
+   "A 12 volt source, 60 ohms, 10 millihenrys and 4 microfarads. A switch across the capacitor has been closed for a long time. It opens at t equals zero. Find the capacitor's voltage.",
+   "Step 1, before. The closed switch shorts the capacitor, so its voltage is zero. The inductor is a short as well, so the current is 12 volts over 60 ohms: 0.2 amperes. One starting value is zero and the other is not.",
+   "Step 2, after. The switch is open, and that leaves one series loop with a source. So solve for the capacitor's voltage. After a long time the capacitor is open, no current flows, and it has the full 12 volts.",
+   "Step 3. Alpha is R over 2 L, or 3000. Omega zero is 1 over the square root of L C, or 5000. Alpha is smaller, so it is underdamped, and omega d is 4000.",
+   "Step 4 is the underdamped form with 12 in front. Step 5, the constants. The value at the start is zero, so the first constant is minus 12. The slope at the start is 0.2 amperes over 4 microfarads, which is 50 thousand volts per second. That gives 3.5 for the second. The voltage rises to 13.9 volts, then settles at 12. The peak is read from the curve: pi over omega d works only when the starting slope is zero.",
+   "Check it. At zero, 12 minus 12 is zero. After a long time the exponential is gone, and 12 volts is left. The slope checks as well. Opening a switch to send an inductor's current into a capacitor is how older car ignitions started the spark."
+  ],
+  [
+   "Now a parallel circuit: 200 ohms, a quarter of a henry and 1 microfarad. A 30 volt source has been feeding it through 1 kilohm. At t equals zero the switch opens. Find the voltage across the three elements.",
+   "Step 1, before. The inductor is a short, so the voltage is zero. The 200 ohms has no voltage across it and carries nothing. So all the current, 30 volts over 1 kilohm, or 30 milliamperes, goes through the inductor.",
+   "Step 2, after. The source is cut off. What is left has no source, so solve for the voltage. In the end it is zero.",
+   "Step 3. The three elements are between the same two nodes, so use the parallel formula: alpha is 1 over 2 R C, or 2500. Omega zero is 2000. Alpha is larger, so it is overdamped. The roots are minus 1000 and minus 4000.",
+   "Step 4 is two exponentials. Step 5: the value at the start is zero, so the two constants are equal and opposite. The slope comes from KCL. The inductor takes 30 milliamperes down out of the top node, and only the capacitor can supply it, because the resistor has no voltage yet. So the capacitor's current is minus 30 milliamperes, and the slope is minus 30 thousand volts per second. That gives minus 10 and plus 10. The voltage dips to minus 4.72 volts and creeps back to zero.",
+   "Why is it negative? The inductor's current keeps flowing down after the switch opens. It has to come back up through the capacitor and the resistor, and that makes the top node negative. At the first instant the resistor has no voltage, so the capacitor supplies all of it, and KCL agrees."
+  ]
+ ],
+ "spoken": {
+  "s7_4": "The first constant is zero, so the second is the slope divided by omega d: minus 0 point 3 2 amperes. The minus sign says what we expected. The capacitor discharges, so the current flows against our arrow.",
+  "s8_5": "So the resistor works the other way round. In parallel, a small resistor takes a large current from the shared voltage, and that is heavy damping. 100 ohms rings, 15.8 ohms is critical, and 3 point 3 3 ohms is overdamped. The plot shows the inductor's current, not the voltage. It starts at 100 milliamperes, with no voltage. By duality its three curves have the same shape as the capacitor's voltage on slide 4.",
+  "s13_5": "Step 4 is two exponentials. Step 5: the value at the start is zero, so the two constants are equal and opposite. The slope comes from KCL. The inductor takes 30 milliamperes down out of the top node, and only the capacitor can supply it, because the resistor has no voltage yet. So the capacitor's current is minus 30 milliamperes, and the slope is minus 30 thousand volts per second. That gives minus 10 and plus 10. The voltage dips to minus 4 point 7 2 volts and creeps back to zero."
+ }
+}
