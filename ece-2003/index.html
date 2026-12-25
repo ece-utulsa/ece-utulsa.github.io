@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BCbdIvumki/ReiUmrZUXCNDwzwCk4+SlOzh53JxJqPw='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bz/bcqvq08yn49j+eq33Ao8aMS+b7TL6CXT+NdOtIrk='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -406,6 +406,10 @@ const TOOLS = [
     title:"Power Factor and Its Correction", kind:"lecture", group:"Circuit Analysis Lectures — Week 11",
     blurb:"From Fleming naming the power factor in 1892 to Steinmetz’s condenser patent of 1894: what power factor is, from the instantaneous power of a resistor and of a motor; lagging and leading, and why the word is needed; unity, zero and in between; why a low power factor costs money, 4.8 kW at 240 V drawing 20 A at unity and 25 A at 0.80; several loads on one line, 15 kW and 8 kvar making 17 kVA; the capacitor that supplies reactive power at the load, and its size, C = ΔQ/(ω|V|²); a motor corrected from 0.80 to 0.96 with 101 µF, its line current falling from 25 A to 20.8 A; and how far to correct, with overcorrection at light load. Narrated stages with the voice on, a live correction lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
     tags:["power factor","reactive power","capacitor","power triangle","kvar"] },
+  { file:"Circuit_Lectures/Week_11/C24_Maximum_Power_Transfer_in_AC_Circuits_v1.0.0.html",
+    title:"Maximum Power Transfer in AC Circuits", kind:"lecture", group:"Circuit Analysis Lectures — Week 11",
+    blurb:"From Jacobi’s motors about 1840 and Edison’s dynamo of 1879 to Steinmetz’s condition of 1897: which load takes the most power from an AC source. First cancel the reactance, then match the resistance, and see both together as the complex conjugate: 60 V rms behind 6 + j8 Ω gives 150 W to 6 − j8 Ω, but only 54 W to a load equal to the source. Then 4 or 8 in the formula (rms or peak), the best load that is only a resistor, why most power is not best efficiency, the process in four steps, and a worked problem with 250 W into 5 − j12 Ω. Narrated stages with the voice on, a lab that climbs lines of equal power to the peak, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
+    tags:["maximum power transfer","conjugate match","impedance","efficiency","rms"] },
 
   /* --- analysis methods -------------------------------------------- */
   { file:"Nodal Analysis - Part 1.html",
@@ -621,7 +625,7 @@ const SERIES = [
     { id: "C22", title: "Maximum Power Transfer", file: null, note: "Maximum Power" } ] },
   { wk: 11, topic: "Complex Power (continued) · Maximum Power (continued)", items: [
     { id: "C23", title: "Power Factor and Its Correction", file: "Circuit_Lectures/Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html", note: "Complex Power (continued)" },
-    { id: "C24", title: "Maximum Power Transfer in AC Circuits", file: null, note: "Maximum Power (continued)" } ] },
+    { id: "C24", title: "Maximum Power Transfer in AC Circuits", file: "Circuit_Lectures/Week_11/C24_Maximum_Power_Transfer_in_AC_Circuits_v1.0.0.html", note: "Maximum Power (continued)" } ] },
   { wk: 12, topic: "First-Order Circuits · RLC Circuits", items: [
     { id: "C25", title: "First-Order RC and RL Circuits", file: null, note: "First-Order Circuits" },
     { id: "C26", title: "Second-Order RLC Circuits", file: null, note: "RLC Circuits" } ] },

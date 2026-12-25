@@ -1,0 +1,719 @@
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<main>
+<header>
+<div><h1>Maximum Power Transfer in AC Circuits</h1>
+<p class="sub">ECE 2003 Circuit Analysis · Week 11 · C24 · <span class="badge" id="badge">__VERSION__</span></p></div>
+<div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
+</header>
+<div class="side model" id="model">
+<h3>Model and assumptions</h3><p>Sinusoidal steady state at one frequency, with rms values unless a slide says peak. The source side is linear and fixed, so its Thévenin equivalent holds for every load. The load is adjustable: any resistance from zero up, and any reactance. Parts are ideal: capacitors and inductors have no loss. The Thévenin equivalent gives the right voltage, current and power at the terminals, but not the heat inside the original circuit. Thévenin equivalents (C15, C16) and complex power (C21) are taken as known.</p><p>Signs: reactance is positive for an inductor and negative for a capacitor. The figures are schematic; the curves and the impedance plane are drawn to scale. Moving dots swing back and forth because the current alternates; they are slowed down greatly, and only their relative size and timing are meant. On slide 1 they show a load of 10 Ω. Values are rounded only when shown. Lab: 60 V rms and 6 + j8 Ω, R<sub>L</sub> from 1 to 40 Ω and X<sub>L</sub> from −24 to 20 Ω, both in steps of 0.5 Ω.</p></div>
+<nav aria-label="Slides">
+<a href="#opening" class="t0">Opening</a>
+<a href="#slide-1" class="t2">1 Question</a>
+<a href="#reactance" class="t4">2 Cancel X</a>
+<a href="#resistance" class="t1">3 Match R</a>
+<a href="#conjugate" class="t2">4 Both</a>
+<a href="#rms" class="t3">5 Rms</a>
+<a href="#resistor" class="t4">6 R only</a>
+<a href="#efficiency" class="t1">7 Efficiency</a>
+<a href="#process" class="t2">8 Process</a>
+<a href="#worked" class="t3">9 Worked</a>
+<a href="#summary" class="t2">10 Summary</a>
+<a href="#lab" class="t6">Lab</a>
+<a href="#experiments" class="t0">Experiments</a></nav>
+<div class="side pre"><b>Before you start: predict.</b> A source has 6 Ω of resistance and 8 Ω of inductive reactance. Which load takes the most power from it: 6 Ω, 10 Ω, or 6 Ω in series with a capacitor? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>The 6 Ω with a capacitor of −8 Ω.</b> With 60 V rms it takes 150 W. The 10 Ω takes 112.5 W, and the 6 Ω alone takes 104 W. Slides 2 to 6 show why.</span></div>
+<section id="opening">
+<p class="kicker">Opening</p>
+<h2>Where the idea comes from</h2>
+<div class="grid" data-p="op">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 320" role="img" aria-label="Timeline: Jacobi about 1840, Edison and Upton 1879, Steinmetz 1897, this lecture" id="fo">
+<path d="M40,250 H640" class="wire"/>
+<g class="st" data-s="1">
+<circle cx="90" cy="250" r="10" class="f-pur"/>
+<text x="90" y="284" class="tl" text-anchor="middle">about 1840</text>
+<text x="90" y="306" class="ts" text-anchor="middle">Jacobi</text></g>
+<g class="st" data-s="2">
+<circle cx="258" cy="250" r="10" class="f-out"/>
+<text x="258" y="284" class="tl" text-anchor="middle">1879</text>
+<text x="258" y="306" class="ts" text-anchor="middle">Edison, Upton</text></g>
+<g class="st" data-s="3">
+<circle cx="426" cy="250" r="10" class="f-blue"/>
+<text x="426" y="284" class="tl" text-anchor="middle">1897</text>
+<text x="426" y="306" class="ts" text-anchor="middle">Steinmetz</text></g>
+<g class="st" data-s="4">
+<circle cx="594" cy="250" r="10" class="f-in"/>
+<text x="594" y="284" class="tl" text-anchor="middle">this lecture</text>
+<text x="594" y="306" class="ts" text-anchor="middle">match, then ask why</text></g>
+<g class="st" data-s="1">
+<g transform="translate(12,14)">
+<rect width="156" height="200" rx="10" class="sc c-pur"/>
+<text x="78" y="28" class="tl" text-anchor="middle">a battery, a motor</text>
+<path d="M22,146 V112 M22,102 V66 H60 M96,66 H134 V80 M134,132 V146 H22 M10,102 H34 M16,112 H28" class="wire"/>
+<polyline class="wire" points="60,66 63,56 69,76 75,56 81,76 87,56 93,76 96,66"/>
+<rect x="112" y="80" width="40" height="52" class="bgf wire"/>
+<text x="132" y="112" class="tl" text-anchor="middle">M</text>
+<text x="78" y="184" class="ts" text-anchor="middle">equal resistances</text></g></g>
+<g class="st" data-s="2">
+<g transform="translate(180,14)">
+<rect width="156" height="200" rx="10" class="sc c-out"/>
+<text x="78" y="28" class="tl" text-anchor="middle">a dynamo</text>
+<text x="78" y="84" class="tl f-in" text-anchor="middle">most power</text>
+<text x="78" y="106" class="tl" text-anchor="middle">is not</text>
+<text x="78" y="128" class="tl f-out" text-anchor="middle">best efficiency</text>
+<text x="78" y="184" class="ts" text-anchor="middle">keep the inside small</text></g></g>
+<g class="st" data-s="3">
+<g transform="translate(348,14)">
+<rect width="156" height="200" rx="10" class="sc c-blue"/>
+<text x="78" y="28" class="tl" text-anchor="middle">the AC line</text>
+<line x1="40.0" y1="102.0" x2="132.0" y2="102.0" class="s-gray w3"/>
+<line x1="40" y1="102" x2="96" y2="56" class="s-gray w5"/>
+<line x1="40" y1="102" x2="96" y2="148" class="s-out w5"/>
+<text x="104" y="60" class="tl" text-anchor="start">+x</text>
+<text x="104" y="156" class="tl f-out" text-anchor="start">−x</text>
+<text x="78" y="184" class="ts" text-anchor="middle">opposite reactance</text></g></g>
+<g class="st" data-s="4">
+<g transform="translate(516,14)">
+<rect width="156" height="200" rx="10" class="sc c-in"/>
+<text x="78" y="28" class="tl" text-anchor="middle">one peak</text>
+<path d="M20,146 C42,20 62,44 80,72 S120,116 138,122" class="s-in w4"/>
+<path d="M20,56 V146 H140" class="wire"/>
+<circle cx="52.0" cy="58.5" r="7" class="f-in"/>
+<text x="78" y="184" class="ts" text-anchor="middle">power against load</text></g></g></svg></div>
+<div class="key">
+<span class="k k-in">real power P</span>
+<span class="k k-out">reactance</span></div>
+<div class="ctl"></div>
+<div class="chips" id="op-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>One condition, then two</h3>
+<div class="row k-pur st" data-s="1"><b>About 1840, Jacobi</b><small>direct current: load resistance equal to the source resistance</small></div>
+<div class="row k-out st" data-s="2"><b>1879, Edison and Upton</b><small>most power is not best efficiency</small></div>
+<div class="row k-blue st" data-s="3"><b>1897, Steinmetz</b><small>alternating current: reactances “equal, but of opposite sign”, then equal resistances</small></div>
+<div class="row k-in st" data-s="4"><b>This lecture</b><small>derive it, use it, and know when not to</small></div></div></div></section>
+<section id="slide-1">
+<p class="kicker">Slide 1</p>
+<h2>The question: which load gets the most power?</h2>
+<div class="grid" data-p="s1">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 396" role="img" aria-label="Thévenin equivalent of 60 volts and 6 plus j8 ohms with an adjustable load" id="f1">
+<g class="st" data-s="3">
+<path class="fp" d="M90,280 V90 H560 V280 Z" data-i="3.354" data-th="26.565" fill="none" stroke="none"/></g>
+<g class="st" data-s="1">
+<path d="M90,154 V90 H150 M250,90 H290 M390,90 H445 M90,206 V280 H445" class="wire"/>
+<circle cx="90" cy="180" r="26" class="bgf wire"/>
+<text x="90" y="186" class="tl" text-anchor="middle" font-size="24">~</text>
+<text x="126" y="186" class="tl f-blue" text-anchor="start">60 V</text>
+<text x="126" y="212" class="ts" text-anchor="start">rms</text>
+<polyline class="wire" points="150.0,90 156.2,78 168.8,102 181.2,78 193.8,102 206.2,78 218.8,102 231.2,78 243.8,102 250.0,90"/>
+<text x="200.0" y="68" class="tl" text-anchor="middle">6 Ω</text>
+<path d="M290,90 a12.5,12.5 0 0 1 25.0,0 a12.5,12.5 0 0 1 25.0,0 a12.5,12.5 0 0 1 25.0,0 a12.5,12.5 0 0 1 25.0,0" class="wire" fill="none"/>
+<text x="340.0" y="68" class="tl" text-anchor="middle">j8 Ω</text></g>
+<g class="st" data-s="2">
+<path d="M445,90 H560 V112 M560,192 V206 M560,250 V280 H445" class="wire"/>
+<polyline class="wire" points="560,112.0 548,117.0 572,127.0 548,137.0 572,147.0 548,157.0 572,167.0 548,177.0 572,187.0 560,192.0"/>
+<text x="580" y="158.0" class="tl" text-anchor="start">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text>
+<rect x="540" y="206" width="40" height="44" rx="4" class="bgf wire"/>
+<text x="592" y="234" class="tl f-out" text-anchor="start">jX<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="1">
+<circle cx="445" cy="90" r="5" class="bgf wire"/>
+<text x="445" y="76" class="tl" text-anchor="middle">a</text>
+<circle cx="445" cy="280" r="5" class="bgf wire"/>
+<text x="445" y="304" class="tl" text-anchor="middle">b</text></g>
+<g class="st" data-s="1">
+<rect x="40" y="36" width="376" height="282" rx="14" class="box-o"/>
+<text x="228" y="250" class="ts" text-anchor="middle">any linear circuit, as V<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> and Z<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="3">
+<line x1="470" y1="66" x2="524" y2="66" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="534" y="72" class="tl f-pur" text-anchor="start">I</text></g>
+<g class="st" data-s="4">
+<text x="478" y="158" class="tl f-in" text-anchor="start">P here</text>
+<text x="478" y="234" class="tl f-out" text-anchor="start">P = 0</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="356" class="tl fink" text-anchor="start" font-size="18">V<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> = 60 V rms,  Z<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> = 6 + j8 Ω</text>
+<text x="14" y="381" class="tl" text-anchor="start">this circuit carries the whole lecture</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="356" class="tl fink" text-anchor="start" font-size="18">the load is ours to choose: Z<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> + jX<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="381" class="tl" text-anchor="start">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> cannot be negative; X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> can have either sign</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="356" class="tl f-pur" text-anchor="start" font-size="18">one loop, so one current</text>
+<text x="14" y="381" class="tl" text-anchor="start">voltage over total impedance</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="356" class="tl f-in" text-anchor="start" font-size="18">only the resistance takes real power</text>
+<text x="14" y="381" class="tl" text-anchor="start">a reactance gives back all it takes</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="356" class="tl f-in" text-anchor="start" font-size="18">which R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> and X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> make P the largest?</text>
+<text x="14" y="381" class="tl" text-anchor="start">two unknowns, taken one at a time</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-out">reactance</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Set it up</h3>
+<div class="row k-gray st" data-s="1"><b>Fixed</b><small><math display="block"><mrow><msub><mi>Z</mi><mtext>Th</mtext></msub><mo>=</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><mi>j</mi><msub><mi>X</mi><mtext>Th</mtext></msub></mrow></math></small></div>
+<div class="row k-out st" data-s="2"><b>Ours to choose</b><small><math display="block"><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><msub><mi>R</mi><mi>L</mi></msub><mo>+</mo><mi>j</mi><msub><mi>X</mi><mi>L</mi></msub></mrow></math></small></div>
+<div class="row k-pur st" data-s="3"><b>Current, rms</b><small><math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mtext>Th</mtext></msub></mrow><mrow><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><mo>)</mo><mo>+</mo><mi>j</mi><mo>(</mo><msub><mi>X</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>X</mi><mi>L</mi></msub><mo>)</mo></mrow></mfrac></mrow></math></small></div>
+<div class="row k-in st" data-s="4"><b>Power in the load</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>I</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup><msub><mi>R</mi><mi>L</mi></msub></mrow></math></small></div>
+<div class="row k-in st" data-s="5"><b>Together</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup><msub><mi>R</mi><mi>L</mi></msub></mrow><mrow><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo>(</mo><msub><mi>X</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>X</mi><mi>L</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mfrac></mrow></math></small></div></div></div></section>
+<section id="reactance">
+<p class="kicker">Slide 2</p>
+<h2>First the reactance: cancel it</h2>
+<div class="grid" data-p="s2">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 404" role="img" aria-label="Load power against load reactance with the load resistance at 6 ohms" id="f2">
+<g class="st" data-s="1">
+<path d="M80,55 V290 H640" class="axis" fill="none"/>
+<line class="gl" x1="80" y1="215.0" x2="630" y2="215.0"/>
+<line class="gl" x1="80" y1="140.0" x2="630" y2="140.0"/>
+<line class="gl" x1="80" y1="65.0" x2="630" y2="65.0"/>
+<text x="70" y="296.0" class="ts" text-anchor="end">0</text>
+<text x="70" y="221.0" class="ts" text-anchor="end">50</text>
+<text x="70" y="146.0" class="ts" text-anchor="end">100</text>
+<text x="70" y="71.0" class="ts" text-anchor="end">150</text>
+<text x="80" y="312" class="ts" text-anchor="middle">−30</text>
+<text x="190" y="312" class="ts" text-anchor="middle">−20</text>
+<text x="300" y="312" class="ts" text-anchor="middle">−10</text>
+<text x="410" y="312" class="ts" text-anchor="middle">0</text>
+<text x="520" y="312" class="ts" text-anchor="middle">10</text>
+<text x="630" y="312" class="ts" text-anchor="middle">20</text>
+<text x="92" y="31" class="tl f-in" text-anchor="start">power in the load, W</text>
+<text x="630" y="335" class="ts" text-anchor="end">load reactance X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>, Ω</text></g>
+<g class="st" data-s="2">
+<path d="M80.0,238.4 L83.4,237.3 L86.9,236.1 L90.3,234.9 L93.8,233.6 L97.2,232.3 L100.6,231.0 L104.1,229.6 L107.5,228.2 L110.9,226.7 L114.4,225.2 L117.8,223.7 L121.2,222.1 L124.7,220.4 L128.1,218.7 L131.6,217.0 L135.0,215.2 L138.4,213.3 L141.9,211.4 L145.3,209.4 L148.8,207.4 L152.2,205.3 L155.6,203.1 L159.1,200.8 L162.5,198.5 L165.9,196.2 L169.4,193.7 L172.8,191.2 L176.2,188.6 L179.7,185.9 L183.1,183.2 L186.6,180.4 L190.0,177.5 L193.4,174.5 L196.9,171.5 L200.3,168.4 L203.8,165.2 L207.2,161.9 L210.6,158.6 L214.1,155.2 L217.5,151.7 L220.9,148.1 L224.4,144.6 L227.8,140.9 L231.2,137.2 L234.7,133.5 L238.1,129.7 L241.6,125.9 L245.0,122.1 L248.4,118.3 L251.9,114.5 L255.3,110.8 L258.8,107.0 L262.2,103.3 L265.6,99.7 L269.1,96.2 L272.5,92.7 L275.9,89.4 L279.4,86.2 L282.8,83.2 L286.2,80.4 L289.7,77.7 L293.1,75.3 L296.6,73.1 L300.0,71.1 L303.4,69.4 L306.9,67.9 L310.3,66.8 L313.8,65.9 L317.2,65.3 L320.6,65.0 L324.1,65.1 L327.5,65.4 L330.9,66.0 L334.4,67.0 L337.8,68.2 L341.2,69.7 L344.7,71.5 L348.1,73.5 L351.6,75.7 L355.0,78.2 L358.4,80.9 L361.9,83.8 L365.3,86.9 L368.8,90.1 L372.2,93.4 L375.6,96.9 L379.1,100.4 L382.5,104.1 L385.9,107.8 L389.4,111.5 L392.8,115.3 L396.2,119.1 L399.7,122.9 L403.1,126.7 L406.6,130.5 L410.0,134.2 L413.4,138.0 L416.9,141.6 L420.3,145.3 L423.8,148.9 L427.2,152.4 L430.6,155.8 L434.1,159.2 L437.5,162.6 L440.9,165.8 L444.4,169.0 L447.8,172.1 L451.2,175.1 L454.7,178.1 L458.1,181.0 L461.6,183.8 L465.0,186.5 L468.4,189.1 L471.9,191.7 L475.3,194.2 L478.8,196.6 L482.2,199.0 L485.6,201.3 L489.1,203.5 L492.5,205.7 L495.9,207.8 L499.4,209.8 L502.8,211.8 L506.2,213.7 L509.7,215.5 L513.1,217.3 L516.6,219.1 L520.0,220.8 L523.4,222.4 L526.9,224.0 L530.3,225.5 L533.8,227.0 L537.2,228.5 L540.6,229.9 L544.1,231.3 L547.5,232.6 L550.9,233.9 L554.4,235.1 L557.8,236.3 L561.2,237.5 L564.7,238.6 L568.1,239.7 L571.6,240.8 L575.0,241.9 L578.4,242.9 L581.9,243.9 L585.3,244.8 L588.8,245.7 L592.2,246.6 L595.6,247.5 L599.1,248.4 L602.5,249.2 L605.9,250.0 L609.4,250.8 L612.8,251.6 L616.2,252.3 L619.7,253.0 L623.1,253.7 L626.6,254.4 L630.0,255.1" class="s-in w4"/>
+<text x="498" y="170.0" class="ts" text-anchor="start">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> held at 6 Ω</text></g>
+<g class="st" data-s="3">
+<circle cx="410.0" cy="134.2" r="7" class="f-in"/>
+<text x="424" y="132.23076923076923" class="tl" text-anchor="start">no reactance: 104 W</text>
+<circle cx="498.0" cy="209.0" r="7" class="f-in"/>
+<text x="490" y="239.0" class="tl" text-anchor="end">+8 Ω: 54 W</text></g>
+<g class="st" data-s="4">
+<line x1="322.0" y1="290.0" x2="322.0" y2="65.0" class="s-out w3 dash8-6"/>
+<circle cx="322.0" cy="65.0" r="7" class="f-out"/>
+<text x="336" y="57.0" class="tl f-out" text-anchor="start">−8 Ω: 150 W</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="364" class="tl fink" text-anchor="start" font-size="18">start with the reactance</text>
+<text x="14" y="389" class="tl" text-anchor="start">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> stays at some fixed value</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="364" class="tl f-out" text-anchor="start" font-size="18">X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> appears once, inside a square in the denominator</text>
+<text x="14" y="389" class="tl" text-anchor="start">a square is never negative, so it can only cut P</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="364" class="tl f-in" text-anchor="start" font-size="18">X<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> + X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 8 Ω, then 16 Ω</text>
+<text x="14" y="389" class="tl" text-anchor="start">the farther from zero, the less power</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="364" class="tl f-out" text-anchor="start" font-size="18">best: X<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> + X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 0, so X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = −8 Ω</text>
+<text x="14" y="389" class="tl" text-anchor="start">an inductive source wants a capacitive load</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="364" class="tl f-pur" text-anchor="start" font-size="18">what is left is resistance only: 60 V across 12 Ω</text>
+<text x="14" y="389" class="tl" text-anchor="start">I = 5 A, in phase with V<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan></text></g></svg></div>
+<div class="key">
+<span class="k k-in">real power P</span>
+<span class="k k-out">reactance</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Reactance</h3>
+<div class="row k-in st" data-s="1"><b>The power</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup><msub><mi>R</mi><mi>L</mi></msub></mrow><mrow><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo>(</mo><msub><mi>X</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>X</mi><mi>L</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mfrac></mrow></math></small></div>
+<div class="row k-out st" data-s="2"><b>Smallest possible square</b><small><math display="block"><mrow><mo>(</mo><msub><mi>X</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>X</mi><mi>L</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>≥</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-gray st" data-s="3"><b>Away from zero</b><small><math display="block"><mrow><msub><mi>X</mi><mi>L</mi></msub><mo>=</mo><mn>0</mn><mo>:</mo><mn>104</mn><mtext>&nbsp;W</mtext></mrow></math><math display="block"><mrow><msub><mi>X</mi><mi>L</mi></msub><mo>=</mo><mo form="prefix" lspace="0" rspace="0">+</mo><mn>8</mn><mo>:</mo><mn>54</mn><mtext>&nbsp;W</mtext></mrow></math></small></div>
+<div class="row k-out st" data-s="4"><b>Condition 1</b><small><math display="block"><mrow><msub><mi>X</mi><mi>L</mi></msub><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><msub><mi>X</mi><mtext>Th</mtext></msub></mrow></math></small></div>
+<div class="row k-in st" data-s="5"><b>What is left</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup><msub><mi>R</mi><mi>L</mi></msub></mrow><mrow><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mfrac></mrow></math></small></div></div></div></section>
+<section id="resistance">
+<p class="kicker">Slide 3</p>
+<h2>Then the resistance: find the peak</h2>
+<div class="grid" data-p="s3">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 404" role="img" aria-label="Load power against load resistance with the reactance cancelled" id="f3">
+<g class="st" data-s="1">
+<path d="M80,55 V290 H650" class="axis" fill="none"/>
+<line class="gl" x1="80" y1="215.0" x2="640" y2="215.0"/>
+<line class="gl" x1="80" y1="140.0" x2="640" y2="140.0"/>
+<line class="gl" x1="80" y1="65.0" x2="640" y2="65.0"/>
+<text x="70" y="296.0" class="ts" text-anchor="end">0</text>
+<text x="70" y="221.0" class="ts" text-anchor="end">50</text>
+<text x="70" y="146.0" class="ts" text-anchor="end">100</text>
+<text x="70" y="71.0" class="ts" text-anchor="end">150</text>
+<text x="80" y="312" class="ts" text-anchor="middle">0</text>
+<text x="220" y="312" class="ts" text-anchor="middle">10</text>
+<text x="360" y="312" class="ts" text-anchor="middle">20</text>
+<text x="500" y="312" class="ts" text-anchor="middle">30</text>
+<text x="640" y="312" class="ts" text-anchor="middle">40</text>
+<text x="92" y="31" class="tl f-in" text-anchor="start">power in the load, W</text>
+<text x="640" y="335" class="ts" text-anchor="end">load resistance R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>, Ω</text>
+<text x="640" y="51.0" class="ts" text-anchor="end">X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = −8 Ω</text></g>
+<g class="st" data-s="2">
+<circle cx="80.0" cy="290.0" r="7" class="f-in"/>
+<text x="640" y="276.0" class="tl" text-anchor="end">open: 0 W, far to the right</text></g>
+<g class="st" data-s="2" data-to="3">
+<text x="94" y="276.0" class="tl" text-anchor="start">short: 0 W</text></g>
+<g class="st" data-s="3">
+<path d="M80.0,290.0 L83.5,255.4 L87.0,226.1 L90.5,201.1 L94.0,179.8 L97.5,161.6 L101.0,146.0 L104.5,132.7 L108.0,121.2 L111.5,111.5 L115.0,103.1 L118.5,96.0 L122.0,90.0 L125.5,84.9 L129.0,80.6 L132.5,77.0 L136.0,74.0 L139.5,71.6 L143.0,69.6 L146.5,68.0 L150.0,66.9 L153.5,66.0 L157.0,65.4 L160.5,65.1 L164.0,65.0 L167.5,65.1 L171.0,65.4 L174.5,65.8 L178.0,66.3 L181.5,67.0 L185.0,67.8 L188.5,68.6 L192.0,69.6 L195.5,70.6 L199.0,71.7 L202.5,72.8 L206.0,74.0 L209.5,75.2 L213.0,76.5 L216.5,77.8 L220.0,79.1 L223.5,80.4 L227.0,81.7 L230.5,83.1 L234.0,84.5 L237.5,85.8 L241.0,87.2 L244.5,88.6 L248.0,90.0 L251.5,91.4 L255.0,92.8 L258.5,94.2 L262.0,95.5 L265.5,96.9 L269.0,98.3 L272.5,99.6 L276.0,101.0 L279.5,102.3 L283.0,103.7 L286.5,105.0 L290.0,106.3 L293.5,107.6 L297.0,108.9 L300.5,110.2 L304.0,111.5 L307.5,112.7 L311.0,114.0 L314.5,115.2 L318.0,116.5 L321.5,117.7 L325.0,118.9 L328.5,120.1 L332.0,121.2 L335.5,122.4 L339.0,123.6 L342.5,124.7 L346.0,125.8 L349.5,127.0 L353.0,128.1 L356.5,129.2 L360.0,130.2 L363.5,131.3 L367.0,132.4 L370.5,133.4 L374.0,134.4 L377.5,135.5 L381.0,136.5 L384.5,137.5 L388.0,138.5 L391.5,139.4 L395.0,140.4 L398.5,141.4 L402.0,142.3 L405.5,143.3 L409.0,144.2 L412.5,145.1 L416.0,146.0 L419.5,146.9 L423.0,147.8 L426.5,148.7 L430.0,149.5 L433.5,150.4 L437.0,151.2 L440.5,152.1 L444.0,152.9 L447.5,153.7 L451.0,154.5 L454.5,155.3 L458.0,156.1 L461.5,156.9 L465.0,157.7 L468.5,158.4 L472.0,159.2 L475.5,160.0 L479.0,160.7 L482.5,161.4 L486.0,162.2 L489.5,162.9 L493.0,163.6 L496.5,164.3 L500.0,165.0 L503.5,165.7 L507.0,166.4 L510.5,167.1 L514.0,167.7 L517.5,168.4 L521.0,169.0 L524.5,169.7 L528.0,170.3 L531.5,171.0 L535.0,171.6 L538.5,172.2 L542.0,172.8 L545.5,173.5 L549.0,174.1 L552.5,174.7 L556.0,175.2 L559.5,175.8 L563.0,176.4 L566.5,177.0 L570.0,177.6 L573.5,178.1 L577.0,178.7 L580.5,179.2 L584.0,179.8 L587.5,180.3 L591.0,180.9 L594.5,181.4 L598.0,181.9 L601.5,182.5 L605.0,183.0 L608.5,183.5 L612.0,184.0 L615.5,184.5 L619.0,185.0 L622.5,185.5 L626.0,186.0 L629.5,186.5 L633.0,187.0 L636.5,187.4 L640.0,187.9" class="s-in w4"/>
+<text x="360" y="116.23668639053255" class="ts" text-anchor="start">rises, then falls</text></g>
+<g class="st" data-s="4">
+<line x1="164.0" y1="290.0" x2="164.0" y2="65.0" class="s-out w3 dash8-6"/>
+<circle cx="164.0" cy="65.0" r="7" class="f-in"/>
+<line x1="101.0" y1="65.0" x2="227.0" y2="65.0" class="axis"/>
+<text x="174" y="260.0" class="tl" text-anchor="start">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 6 Ω</text></g>
+<g class="st" data-s="5">
+<text x="192" y="55.0" class="tl f-in" text-anchor="start">150 W, the most there is</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="364" class="tl fink" text-anchor="start" font-size="18">now the resistance, with X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = −X<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="389" class="tl" text-anchor="start">the same form as a DC circuit</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="364" class="tl fink" text-anchor="start" font-size="18">short: no voltage. Open: no current</text>
+<text x="14" y="389" class="tl" text-anchor="start">no power at either end, so there is a peak between</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="364" class="tl f-in" text-anchor="start" font-size="18">at the peak the slope is zero</text>
+<text x="14" y="389" class="tl" text-anchor="start">so set dP/dR<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 0</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="364" class="tl fink" text-anchor="start" font-size="18">the slope is zero at R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="389" class="tl" text-anchor="start">6 Ω here</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="364" class="tl f-in" text-anchor="start" font-size="18">P<tspan dy="5" font-size="12">max</tspan><tspan dy="-5">​</tspan> = 60² / (4 × 6) = 150 W</text>
+<text x="14" y="389" class="tl" text-anchor="start">check: I²R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 5² × 6 = 150 W</text></g></svg></div>
+<div class="key">
+<span class="k k-in">real power P</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Resistance</h3>
+<div class="row k-in st" data-s="1"><b>What is left</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup><msub><mi>R</mi><mi>L</mi></msub></mrow><mrow><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mfrac></mrow></math></small></div>
+<div class="row k-gray st" data-s="2"><b>The ends</b><small><math display="block"><mrow><msub><mi>R</mi><mi>L</mi></msub><mo>=</mo><mn>0</mn><mo>:</mo><mi>P</mi><mo>=</mo><mn>0</mn></mrow></math><math display="block"><mrow><msub><mi>R</mi><mi>L</mi></msub><mo>→</mo><mo>∞</mo><mo>:</mo><mi>P</mi><mo>→</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-in st" data-s="3"><b>Slope</b><small><math display="block"><mrow><mfrac><mrow><mtext>&nbsp;dP</mtext></mrow><mrow><mi>d</mi><msub><mi>R</mi><mi>L</mi></msub></mrow></mfrac><mo>=</mo><mn>0</mn></mrow></math><math display="block"><mrow><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>−</mo><mn>2</mn><msub><mi>R</mi><mi>L</mi></msub><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-out st" data-s="4"><b>Condition 2</b><small><math display="block"><mrow><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><mo>=</mo><mn>2</mn><msub><mi>R</mi><mi>L</mi></msub></mrow></math><math display="block"><mrow><msub><mi>R</mi><mi>L</mi></msub><mo>=</mo><msub><mi>R</mi><mtext>Th</mtext></msub></mrow></math></small></div>
+<div class="row k-in st" data-s="5"><b>Largest power</b><small><math display="block"><mrow><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>4</mn><msub><mi>R</mi><mtext>Th</mtext></msub></mrow></mfrac></mrow></math></small></div></div></div></section>
+<section id="conjugate">
+<p class="kicker">Slide 4</p>
+<h2>Both together: the conjugate match</h2>
+<div class="grid" data-p="s4">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 416" role="img" aria-label="Source and load impedances as mirror images on the complex plane" id="f4">
+<g class="st" data-s="1">
+<line x1="40" y1="190" x2="330" y2="190" class="axis"/>
+<line x1="70" y1="40" x2="70" y2="340" class="axis"/>
+<text x="334" y="196" class="ts" text-anchor="start">R, Ω</text>
+<text x="78" y="44" class="ts" text-anchor="start">X, Ω</text>
+<line x1="70.0" y1="190.0" x2="160.0" y2="70.0" class="s-gray w5"/>
+<circle cx="160.0" cy="70.0" r="7" class="f-gray"/>
+<text x="174.0" y="72.0" class="tl f-gray" text-anchor="start">Z<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> = 6 + j8</text></g>
+<g class="st" data-s="2">
+<line x1="70.0" y1="190.0" x2="160.0" y2="310.0" class="s-out w5"/>
+<circle cx="160.0" cy="310.0" r="7" class="f-out"/>
+<text x="174.0" y="320.0" class="tl f-out" text-anchor="start">Z<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 6 − j8</text>
+<line x1="160.0" y1="70.0" x2="160.0" y2="310.0" class="s-ink w2_5 dash5-5"/></g>
+<g class="st" data-s="3">
+<line x1="160.0" y1="70.0" x2="250.0" y2="190.0" class="s-out w4 dash9-6"/>
+<line x1="70" y1="190" x2="250" y2="190" class="s-ink w7"/>
+<text x="208.0" y="218" class="tl" text-anchor="middle">sum: 12 Ω</text></g>
+<g class="st" data-s="4">
+<text x="440" y="66" class="tl" text-anchor="start">at the match</text>
+<text x="440" y="100" class="tl f-pur" text-anchor="start">I = 5 A</text>
+<text x="440" y="130" class="tl f-blue" text-anchor="start">V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 5 × 10 = 50 V</text>
+<text x="440" y="160" class="tl f-in" text-anchor="start">P = 150 W</text>
+<text x="440" y="190" class="tl f-out" text-anchor="start">Q<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = −200 VAR</text></g>
+<g class="st" data-s="5">
+<text x="440" y="240" class="tl" text-anchor="start">Z<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = Z<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> instead:</text>
+<text x="440" y="268" class="tl" text-anchor="start">sum = 12 + j16 Ω</text>
+<text x="440" y="296" class="tl f-pur" text-anchor="start">I = 3 A</text>
+<text x="440" y="324" class="tl f-in" text-anchor="start">P = 54 W</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="376" class="tl fink" text-anchor="start" font-size="18">the source impedance on the complex plane</text>
+<text x="14" y="401" class="tl" text-anchor="start">6 across, 8 up</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="376" class="tl f-out" text-anchor="start" font-size="18">same resistance, opposite reactance</text>
+<text x="14" y="401" class="tl" text-anchor="start">a mirror image: the complex conjugate</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="376" class="tl fink" text-anchor="start" font-size="18">added tip to tail, the reactances cancel</text>
+<text x="14" y="401" class="tl" text-anchor="start">the source drives 12 Ω of pure resistance</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="376" class="tl f-in" text-anchor="start" font-size="18">this is called a conjugate match</text>
+<text x="14" y="401" class="tl" text-anchor="start">the load gets all the power the source can give</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="376" class="tl f-pur" text-anchor="start" font-size="18">equal impedances are not the match</text>
+<text x="14" y="401" class="tl" text-anchor="start">the sign matters: 54 W against 150 W</text></g></svg></div>
+<div class="key">
+<span class="k k-gray">Z<sub>Th</sub></span>
+<span class="k k-out">Z<sub>L</sub></span>
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-in">real power P</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>One line to remember</h3>
+<div class="row k-gray st" data-s="1"><b>Source</b><small><math display="block"><mrow><msub><mi>Z</mi><mtext>Th</mtext></msub><mo>=</mo><mn>6</mn><mo>+</mo><mi>j</mi><mn>8</mn><mtext>&nbsp;Ω</mtext></mrow></math></small></div>
+<div class="row k-out st" data-s="2"><b>Load</b><small><math display="block"><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><mn>6</mn><mo>−</mo><mi>j</mi><mn>8</mn><mtext>&nbsp;Ω</mtext></mrow></math></small></div>
+<div class="row k-gray st" data-s="3"><b>Sum</b><small><math display="block"><mrow><msub><mi>Z</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><mn>2</mn><msub><mi>R</mi><mtext>Th</mtext></msub><mo>=</mo><mn>12</mn><mtext>&nbsp;Ω</mtext></mrow></math></small></div>
+<div class="row k-in st" data-s="4"><b>Conjugate match</b><small><math display="block"><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><msubsup><mi>Z</mi><mtext>Th</mtext><mo>*</mo></msubsup></mrow></math><math display="block"><mrow><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>4</mn><msub><mi>R</mi><mtext>Th</mtext></msub></mrow></mfrac></mrow></math></small></div>
+<div class="row k-pur st" data-s="5"><b>Not this</b><small><math display="block"><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><msub><mi>Z</mi><mtext>Th</mtext></msub><mo>:</mo><mn>54</mn><mtext>&nbsp;W</mtext></mrow></math></small></div></div></div></section>
+<section id="rms">
+<p class="kicker">Slide 5</p>
+<h2>4 or 8? Check rms or peak</h2>
+<div class="grid" data-p="s5">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 402" role="img" aria-label="Thévenin voltage with rms and peak marked, and the load power swinging between 0 and 300 watts" id="f5">
+<g class="st" data-s="1">
+<line x1="70" y1="100" x2="650" y2="100" class="axis"/>
+<path d="M70.0,34.0 L72.4,34.1 L74.8,34.4 L77.2,34.8 L79.7,35.4 L82.1,36.2 L84.5,37.2 L86.9,38.4 L89.3,39.7 L91.8,41.2 L94.2,42.8 L96.6,44.6 L99.0,46.6 L101.4,48.7 L103.8,51.0 L106.2,53.3 L108.7,55.8 L111.1,58.5 L113.5,61.2 L115.9,64.1 L118.3,67.0 L120.8,70.0 L123.2,73.2 L125.6,76.3 L128.0,79.6 L130.4,82.9 L132.8,86.3 L135.2,89.7 L137.7,93.1 L140.1,96.5 L142.5,100.0 L144.9,103.5 L147.3,106.9 L149.8,110.3 L152.2,113.7 L154.6,117.1 L157.0,120.4 L159.4,123.7 L161.8,126.8 L164.2,130.0 L166.7,133.0 L169.1,135.9 L171.5,138.8 L173.9,141.5 L176.3,144.2 L178.8,146.7 L181.2,149.0 L183.6,151.3 L186.0,153.4 L188.4,155.4 L190.8,157.2 L193.2,158.8 L195.7,160.3 L198.1,161.6 L200.5,162.8 L202.9,163.8 L205.3,164.6 L207.8,165.2 L210.2,165.6 L212.6,165.9 L215.0,166.0 L217.4,165.9 L219.8,165.6 L222.2,165.2 L224.7,164.6 L227.1,163.8 L229.5,162.8 L231.9,161.6 L234.3,160.3 L236.8,158.8 L239.2,157.2 L241.6,155.4 L244.0,153.4 L246.4,151.3 L248.8,149.0 L251.2,146.7 L253.7,144.2 L256.1,141.5 L258.5,138.8 L260.9,135.9 L263.3,133.0 L265.8,130.0 L268.2,126.8 L270.6,123.7 L273.0,120.4 L275.4,117.1 L277.8,113.7 L280.2,110.3 L282.7,106.9 L285.1,103.5 L287.5,100.0 L289.9,96.5 L292.3,93.1 L294.8,89.7 L297.2,86.3 L299.6,82.9 L302.0,79.6 L304.4,76.3 L306.8,73.2 L309.2,70.0 L311.7,67.0 L314.1,64.1 L316.5,61.2 L318.9,58.5 L321.3,55.8 L323.8,53.3 L326.2,51.0 L328.6,48.7 L331.0,46.6 L333.4,44.6 L335.8,42.8 L338.2,41.2 L340.7,39.7 L343.1,38.4 L345.5,37.2 L347.9,36.2 L350.3,35.4 L352.8,34.8 L355.2,34.4 L357.6,34.1 L360.0,34.0 L362.4,34.1 L364.8,34.4 L367.2,34.8 L369.7,35.4 L372.1,36.2 L374.5,37.2 L376.9,38.4 L379.3,39.7 L381.8,41.2 L384.2,42.8 L386.6,44.6 L389.0,46.6 L391.4,48.7 L393.8,51.0 L396.2,53.3 L398.7,55.8 L401.1,58.5 L403.5,61.2 L405.9,64.1 L408.3,67.0 L410.8,70.0 L413.2,73.2 L415.6,76.3 L418.0,79.6 L420.4,82.9 L422.8,86.3 L425.2,89.7 L427.7,93.1 L430.1,96.5 L432.5,100.0 L434.9,103.5 L437.3,106.9 L439.8,110.3 L442.2,113.7 L444.6,117.1 L447.0,120.4 L449.4,123.7 L451.8,126.8 L454.2,130.0 L456.7,133.0 L459.1,135.9 L461.5,138.8 L463.9,141.5 L466.3,144.2 L468.8,146.7 L471.2,149.0 L473.6,151.3 L476.0,153.4 L478.4,155.4 L480.8,157.2 L483.2,158.8 L485.7,160.3 L488.1,161.6 L490.5,162.8 L492.9,163.8 L495.3,164.6 L497.8,165.2 L500.2,165.6 L502.6,165.9 L505.0,166.0 L507.4,165.9 L509.8,165.6 L512.2,165.2 L514.7,164.6 L517.1,163.8 L519.5,162.8 L521.9,161.6 L524.3,160.3 L526.8,158.8 L529.2,157.2 L531.6,155.4 L534.0,153.4 L536.4,151.3 L538.8,149.0 L541.2,146.7 L543.7,144.2 L546.1,141.5 L548.5,138.8 L550.9,135.9 L553.3,133.0 L555.8,130.0 L558.2,126.8 L560.6,123.7 L563.0,120.4 L565.4,117.1 L567.8,113.7 L570.2,110.3 L572.7,106.9 L575.1,103.5 L577.5,100.0 L579.9,96.5 L582.3,93.1 L584.8,89.7 L587.2,86.3 L589.6,82.9 L592.0,79.6 L594.4,76.3 L596.8,73.2 L599.2,70.0 L601.7,67.0 L604.1,64.1 L606.5,61.2 L608.9,58.5 L611.3,55.8 L613.8,53.3 L616.2,51.0 L618.6,48.7 L621.0,46.6 L623.4,44.6 L625.8,42.8 L628.2,41.2 L630.7,39.7 L633.1,38.4 L635.5,37.2 L637.9,36.2 L640.3,35.4 L642.8,34.8 L645.2,34.4 L647.6,34.1 L650.0,34.0" class="s-blue w4"/>
+<text x="10" y="40" class="tl f-blue" text-anchor="start">v<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan></text>
+<line x1="70.0" y1="53.3" x2="650.0" y2="53.3" class="s-blue w2_5 dash8-6"/>
+<text x="215" y="77.33095244168786" class="tl f-blue" text-anchor="middle">60 V rms</text></g>
+<g class="st" data-s="2">
+<line x1="70.0" y1="34.0" x2="650.0" y2="34.0" class="s-out w2_5 dash3-6"/>
+<text x="460" y="26" class="tl f-out" text-anchor="middle">84.9 V peak</text></g>
+<g class="st" data-s="3">
+<line x1="70" y1="320" x2="650" y2="320" class="axis"/>
+<path d="M70.0,210.0 L72.4,210.3 L74.8,211.2 L77.2,212.7 L79.7,214.8 L82.1,217.4 L84.5,220.5 L86.9,224.1 L89.3,228.2 L91.8,232.7 L94.2,237.5 L96.6,242.6 L99.0,248.0 L101.4,253.6 L103.8,259.3 L106.2,265.0 L108.7,270.7 L111.1,276.4 L113.5,282.0 L115.9,287.4 L118.3,292.5 L120.8,297.3 L123.2,301.8 L125.6,305.9 L128.0,309.5 L130.4,312.6 L132.8,315.2 L135.2,317.3 L137.7,318.8 L140.1,319.7 L142.5,320.0 L144.9,319.7 L147.3,318.8 L149.8,317.3 L152.2,315.2 L154.6,312.6 L157.0,309.5 L159.4,305.9 L161.8,301.8 L164.2,297.3 L166.7,292.5 L169.1,287.4 L171.5,282.0 L173.9,276.4 L176.3,270.7 L178.8,265.0 L181.2,259.3 L183.6,253.6 L186.0,248.0 L188.4,242.6 L190.8,237.5 L193.2,232.7 L195.7,228.2 L198.1,224.1 L200.5,220.5 L202.9,217.4 L205.3,214.8 L207.8,212.7 L210.2,211.2 L212.6,210.3 L215.0,210.0 L217.4,210.3 L219.8,211.2 L222.2,212.7 L224.7,214.8 L227.1,217.4 L229.5,220.5 L231.9,224.1 L234.3,228.2 L236.8,232.7 L239.2,237.5 L241.6,242.6 L244.0,248.0 L246.4,253.6 L248.8,259.3 L251.2,265.0 L253.7,270.7 L256.1,276.4 L258.5,282.0 L260.9,287.4 L263.3,292.5 L265.8,297.3 L268.2,301.8 L270.6,305.9 L273.0,309.5 L275.4,312.6 L277.8,315.2 L280.2,317.3 L282.7,318.8 L285.1,319.7 L287.5,320.0 L289.9,319.7 L292.3,318.8 L294.8,317.3 L297.2,315.2 L299.6,312.6 L302.0,309.5 L304.4,305.9 L306.8,301.8 L309.2,297.3 L311.7,292.5 L314.1,287.4 L316.5,282.0 L318.9,276.4 L321.3,270.7 L323.8,265.0 L326.2,259.3 L328.6,253.6 L331.0,248.0 L333.4,242.6 L335.8,237.5 L338.2,232.7 L340.7,228.2 L343.1,224.1 L345.5,220.5 L347.9,217.4 L350.3,214.8 L352.8,212.7 L355.2,211.2 L357.6,210.3 L360.0,210.0 L362.4,210.3 L364.8,211.2 L367.2,212.7 L369.7,214.8 L372.1,217.4 L374.5,220.5 L376.9,224.1 L379.3,228.2 L381.8,232.7 L384.2,237.5 L386.6,242.6 L389.0,248.0 L391.4,253.6 L393.8,259.3 L396.2,265.0 L398.7,270.7 L401.1,276.4 L403.5,282.0 L405.9,287.4 L408.3,292.5 L410.8,297.3 L413.2,301.8 L415.6,305.9 L418.0,309.5 L420.4,312.6 L422.8,315.2 L425.2,317.3 L427.7,318.8 L430.1,319.7 L432.5,320.0 L434.9,319.7 L437.3,318.8 L439.8,317.3 L442.2,315.2 L444.6,312.6 L447.0,309.5 L449.4,305.9 L451.8,301.8 L454.2,297.3 L456.7,292.5 L459.1,287.4 L461.5,282.0 L463.9,276.4 L466.3,270.7 L468.8,265.0 L471.2,259.3 L473.6,253.6 L476.0,248.0 L478.4,242.6 L480.8,237.5 L483.2,232.7 L485.7,228.2 L488.1,224.1 L490.5,220.5 L492.9,217.4 L495.3,214.8 L497.8,212.7 L500.2,211.2 L502.6,210.3 L505.0,210.0 L507.4,210.3 L509.8,211.2 L512.2,212.7 L514.7,214.8 L517.1,217.4 L519.5,220.5 L521.9,224.1 L524.3,228.2 L526.8,232.7 L529.2,237.5 L531.6,242.6 L534.0,248.0 L536.4,253.6 L538.8,259.3 L541.2,265.0 L543.7,270.7 L546.1,276.4 L548.5,282.0 L550.9,287.4 L553.3,292.5 L555.8,297.3 L558.2,301.8 L560.6,305.9 L563.0,309.5 L565.4,312.6 L567.8,315.2 L570.2,317.3 L572.7,318.8 L575.1,319.7 L577.5,320.0 L579.9,319.7 L582.3,318.8 L584.8,317.3 L587.2,315.2 L589.6,312.6 L592.0,309.5 L594.4,305.9 L596.8,301.8 L599.2,297.3 L601.7,292.5 L604.1,287.4 L606.5,282.0 L608.9,276.4 L611.3,270.7 L613.8,265.0 L616.2,259.3 L618.6,253.6 L621.0,248.0 L623.4,242.6 L625.8,237.5 L628.2,232.7 L630.7,228.2 L633.1,224.1 L635.5,220.5 L637.9,217.4 L640.3,214.8 L642.8,212.7 L645.2,211.2 L647.6,210.3 L650.0,210.0" class="s-in w4"/>
+<line x1="70.0" y1="265.0" x2="650.0" y2="265.0" class="s-in w2_5 dash8-6"/>
+<text x="62" y="271" class="ts" text-anchor="end">150</text>
+<text x="62" y="216" class="ts" text-anchor="end">300</text>
+<text x="62" y="326" class="ts" text-anchor="end">0</text>
+<text x="10" y="192" class="tl f-in" text-anchor="start">p in the load, W</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="362" class="tl f-blue" text-anchor="start" font-size="18">V<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> = 60 V is an rms value</text>
+<text x="14" y="387" class="tl" text-anchor="start">rms: P = V<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan>² / (4R<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan>) = 3600/24 = 150 W</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="362" class="tl f-out" text-anchor="start" font-size="18">the same source has a peak of 60√2 = 84.9 V</text>
+<text x="14" y="387" class="tl" text-anchor="start">peak: P = V<tspan dy="5" font-size="12">m</tspan><tspan dy="-5">​</tspan>² / (8R<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan>) = 7200/48 = 150 W</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="362" class="tl f-in" text-anchor="start" font-size="18">p swings from 0 to 300 W, twice each cycle</text>
+<text x="14" y="387" class="tl" text-anchor="start">its average is half its peak: 150 W</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="362" class="tl f-pur" text-anchor="start" font-size="18">peak voltage with the 4: 7200/24 = 300 W</text>
+<text x="14" y="387" class="tl" text-anchor="start">twice too much: check which value you are given</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-in">real power P</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Same power, two forms</h3>
+<div class="row k-blue st" data-s="1"><b>V<sub>Th</sub> in rms</b><small><math display="block"><mrow><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>4</mn><msub><mi>R</mi><mtext>Th</mtext></msub></mrow></mfrac></mrow></math></small></div>
+<div class="row k-out st" data-s="2"><b>V<sub>m</sub> is the peak</b><small><math display="block"><mrow><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msubsup><mi>V</mi><mi>m</mi><mn>2</mn></msubsup></mrow><mrow><mn>8</mn><msub><mi>R</mi><mtext>Th</mtext></msub></mrow></mfrac></mrow></math></small></div>
+<div class="row k-in st" data-s="3"><b>Why</b><small><math display="block"><mrow><msubsup><mi>V</mi><mi>m</mi><mn>2</mn></msubsup><mo>=</mo><mn>2</mn><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow></math></small></div>
+<div class="row k-pur st" data-s="4"><b>The mistake</b><small><math display="block"><mrow><mfrac><mrow><msup><mrow><mn>84.9</mn></mrow><mn>2</mn></msup></mrow><mrow><mn>4</mn><mo>×</mo><mn>6</mn></mrow></mfrac><mo>=</mo><mn>300</mn><mtext>&nbsp;W</mtext><mo>≠</mo><mn>150</mn><mtext>&nbsp;W</mtext></mrow></math></small></div></div></div></section>
+<section id="resistor">
+<p class="kicker">Slide 6</p>
+<h2>If the load can only be a resistor</h2>
+<div class="grid" data-p="s6">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 404" role="img" aria-label="Load power for a resistor alone, against the case with the reactance cancelled" id="f6">
+<g class="st" data-s="1">
+<path d="M80,55 V290 H650" class="axis" fill="none"/>
+<line class="gl" x1="80" y1="215.0" x2="640" y2="215.0"/>
+<line class="gl" x1="80" y1="140.0" x2="640" y2="140.0"/>
+<line class="gl" x1="80" y1="65.0" x2="640" y2="65.0"/>
+<text x="70" y="296.0" class="ts" text-anchor="end">0</text>
+<text x="70" y="221.0" class="ts" text-anchor="end">50</text>
+<text x="70" y="146.0" class="ts" text-anchor="end">100</text>
+<text x="70" y="71.0" class="ts" text-anchor="end">150</text>
+<text x="80" y="312" class="ts" text-anchor="middle">0</text>
+<text x="220" y="312" class="ts" text-anchor="middle">10</text>
+<text x="360" y="312" class="ts" text-anchor="middle">20</text>
+<text x="500" y="312" class="ts" text-anchor="middle">30</text>
+<text x="640" y="312" class="ts" text-anchor="middle">40</text>
+<text x="92" y="31" class="tl f-in" text-anchor="start">power in the load, W</text>
+<text x="640" y="335" class="ts" text-anchor="end">load resistance R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>, Ω</text></g>
+<g class="st" data-s="2">
+<path d="M80.0,290.0 L83.5,276.9 L87.0,264.6 L90.5,253.0 L94.0,242.2 L97.5,232.1 L101.0,222.6 L104.5,213.8 L108.0,205.6 L111.5,198.0 L115.0,190.9 L118.5,184.4 L122.0,178.3 L125.5,172.7 L129.0,167.5 L132.5,162.7 L136.0,158.3 L139.5,154.3 L143.0,150.5 L146.5,147.2 L150.0,144.1 L153.5,141.2 L157.0,138.7 L160.5,136.3 L164.0,134.2 L167.5,132.3 L171.0,130.6 L174.5,129.1 L178.0,127.8 L181.5,126.6 L185.0,125.5 L188.5,124.6 L192.0,123.8 L195.5,123.2 L199.0,122.6 L202.5,122.2 L206.0,121.8 L209.5,121.6 L213.0,121.4 L216.5,121.3 L220.0,121.2 L223.5,121.3 L227.0,121.4 L230.5,121.5 L234.0,121.7 L237.5,122.0 L241.0,122.3 L244.5,122.6 L248.0,123.0 L251.5,123.4 L255.0,123.8 L258.5,124.3 L262.0,124.8 L265.5,125.4 L269.0,125.9 L272.5,126.5 L276.0,127.1 L279.5,127.7 L283.0,128.3 L286.5,128.9 L290.0,129.6 L293.5,130.3 L297.0,131.0 L300.5,131.6 L304.0,132.3 L307.5,133.0 L311.0,133.8 L314.5,134.5 L318.0,135.2 L321.5,135.9 L325.0,136.7 L328.5,137.4 L332.0,138.1 L335.5,138.9 L339.0,139.6 L342.5,140.3 L346.0,141.1 L349.5,141.8 L353.0,142.6 L356.5,143.3 L360.0,144.1 L363.5,144.8 L367.0,145.5 L370.5,146.3 L374.0,147.0 L377.5,147.7 L381.0,148.5 L384.5,149.2 L388.0,149.9 L391.5,150.6 L395.0,151.3 L398.5,152.1 L402.0,152.8 L405.5,153.5 L409.0,154.2 L412.5,154.9 L416.0,155.6 L419.5,156.2 L423.0,156.9 L426.5,157.6 L430.0,158.3 L433.5,159.0 L437.0,159.6 L440.5,160.3 L444.0,161.0 L447.5,161.6 L451.0,162.3 L454.5,162.9 L458.0,163.5 L461.5,164.2 L465.0,164.8 L468.5,165.4 L472.0,166.1 L475.5,166.7 L479.0,167.3 L482.5,167.9 L486.0,168.5 L489.5,169.1 L493.0,169.7 L496.5,170.3 L500.0,170.9 L503.5,171.5 L507.0,172.0 L510.5,172.6 L514.0,173.2 L517.5,173.7 L521.0,174.3 L524.5,174.9 L528.0,175.4 L531.5,176.0 L535.0,176.5 L538.5,177.0 L542.0,177.6 L545.5,178.1 L549.0,178.6 L552.5,179.1 L556.0,179.7 L559.5,180.2 L563.0,180.7 L566.5,181.2 L570.0,181.7 L573.5,182.2 L577.0,182.7 L580.5,183.2 L584.0,183.7 L587.5,184.1 L591.0,184.6 L594.5,185.1 L598.0,185.6 L601.5,186.0 L605.0,186.5 L608.5,186.9 L612.0,187.4 L615.5,187.9 L619.0,188.3 L622.5,188.7 L626.0,189.2 L629.5,189.6 L633.0,190.1 L636.5,190.5 L640.0,190.9" class="s-out w4"/>
+<circle cx="164.0" cy="134.2" r="7" class="f-out"/></g>
+<g class="st" data-s="2" data-to="3">
+<text x="168" y="164.23076923076923" class="tl" text-anchor="start">6 Ω: 104 W</text></g>
+<g class="st" data-s="4">
+<line x1="220.0" y1="290.0" x2="220.0" y2="121.2" class="s-out w3 dash8-6"/>
+<circle cx="220.0" cy="121.2" r="7" class="f-out"/>
+<text x="234" y="121.25" class="tl" text-anchor="start"></text>
+<text x="232" y="252.5" class="tl" text-anchor="start">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = |Z<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan>| = 10 Ω</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="262" y="113.25" class="tl f-out" text-anchor="start">112.5 W</text></g>
+<g class="st" data-s="5">
+<path d="M80.0,290.0 L83.5,255.4 L87.0,226.1 L90.5,201.1 L94.0,179.8 L97.5,161.6 L101.0,146.0 L104.5,132.7 L108.0,121.2 L111.5,111.5 L115.0,103.1 L118.5,96.0 L122.0,90.0 L125.5,84.9 L129.0,80.6 L132.5,77.0 L136.0,74.0 L139.5,71.6 L143.0,69.6 L146.5,68.0 L150.0,66.9 L153.5,66.0 L157.0,65.4 L160.5,65.1 L164.0,65.0 L167.5,65.1 L171.0,65.4 L174.5,65.8 L178.0,66.3 L181.5,67.0 L185.0,67.8 L188.5,68.6 L192.0,69.6 L195.5,70.6 L199.0,71.7 L202.5,72.8 L206.0,74.0 L209.5,75.2 L213.0,76.5 L216.5,77.8 L220.0,79.1 L223.5,80.4 L227.0,81.7 L230.5,83.1 L234.0,84.5 L237.5,85.8 L241.0,87.2 L244.5,88.6 L248.0,90.0 L251.5,91.4 L255.0,92.8 L258.5,94.2 L262.0,95.5 L265.5,96.9 L269.0,98.3 L272.5,99.6 L276.0,101.0 L279.5,102.3 L283.0,103.7 L286.5,105.0 L290.0,106.3 L293.5,107.6 L297.0,108.9 L300.5,110.2 L304.0,111.5 L307.5,112.7 L311.0,114.0 L314.5,115.2 L318.0,116.5 L321.5,117.7 L325.0,118.9 L328.5,120.1 L332.0,121.2 L335.5,122.4 L339.0,123.6 L342.5,124.7 L346.0,125.8 L349.5,127.0 L353.0,128.1 L356.5,129.2 L360.0,130.2 L363.5,131.3 L367.0,132.4 L370.5,133.4 L374.0,134.4 L377.5,135.5 L381.0,136.5 L384.5,137.5 L388.0,138.5 L391.5,139.4 L395.0,140.4 L398.5,141.4 L402.0,142.3 L405.5,143.3 L409.0,144.2 L412.5,145.1 L416.0,146.0 L419.5,146.9 L423.0,147.8 L426.5,148.7 L430.0,149.5 L433.5,150.4 L437.0,151.2 L440.5,152.1 L444.0,152.9 L447.5,153.7 L451.0,154.5 L454.5,155.3 L458.0,156.1 L461.5,156.9 L465.0,157.7 L468.5,158.4 L472.0,159.2 L475.5,160.0 L479.0,160.7 L482.5,161.4 L486.0,162.2 L489.5,162.9 L493.0,163.6 L496.5,164.3 L500.0,165.0 L503.5,165.7 L507.0,166.4 L510.5,167.1 L514.0,167.7 L517.5,168.4 L521.0,169.0 L524.5,169.7 L528.0,170.3 L531.5,171.0 L535.0,171.6 L538.5,172.2 L542.0,172.8 L545.5,173.5 L549.0,174.1 L552.5,174.7 L556.0,175.2 L559.5,175.8 L563.0,176.4 L566.5,177.0 L570.0,177.6 L573.5,178.1 L577.0,178.7 L580.5,179.2 L584.0,179.8 L587.5,180.3 L591.0,180.9 L594.5,181.4 L598.0,181.9 L601.5,182.5 L605.0,183.0 L608.5,183.5 L612.0,184.0 L615.5,184.5 L619.0,185.0 L622.5,185.5 L626.0,186.0 L629.5,186.5 L633.0,187.0 L636.5,187.4 L640.0,187.9" class="s-in w4 dash10-6"/>
+<circle cx="164.0" cy="65.0" r="7" class="f-in"/>
+<text x="192" y="54" class="tl f-in" text-anchor="start">with −j8 Ω as well: 150 W</text>
+<text x="640" y="237" class="tl f-out" text-anchor="end">resistor alone: 112.5 W at best</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="364" class="tl fink" text-anchor="start" font-size="18">now the load can only be a resistor</text>
+<text x="14" y="389" class="tl" text-anchor="start">X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 0, so the 8 Ω stays in the loop</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="364" class="tl f-out" text-anchor="start" font-size="18">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> gives 104 W</text>
+<text x="14" y="389" class="tl" text-anchor="start">but the curve is still rising there</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="364" class="tl fink" text-anchor="start" font-size="18">set the slope to zero again</text>
+<text x="14" y="389" class="tl" text-anchor="start">this time X<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan>² stays in the denominator</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="364" class="tl f-out" text-anchor="start" font-size="18">best resistor: R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = |Z<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan>| = √(6² + 8²) = 10 Ω</text>
+<text x="14" y="389" class="tl" text-anchor="start">P = 112.5 W</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="364" class="tl f-in" text-anchor="start" font-size="18">112.5 W is 75 % of 150 W</text>
+<text x="14" y="389" class="tl" text-anchor="start">the capacitor is worth the other quarter</text></g></svg></div>
+<div class="key">
+<span class="k k-out">resistor alone</span>
+<span class="k k-in">reactance cancelled</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s6-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>One knob instead of two</h3>
+<div class="row k-gray st" data-s="1"><b>Resistor alone</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup><msub><mi>R</mi><mi>L</mi></msub></mrow><mrow><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><msubsup><mi>X</mi><mtext>Th</mtext><mn>2</mn></msubsup></mrow></mfrac></mrow></math></small></div>
+<div class="row k-out st" data-s="2"><b>The old rule falls short</b><small><math display="block"><mrow><msub><mi>R</mi><mi>L</mi></msub><mo>=</mo><mn>6</mn><mo>:</mo><mn>104</mn><mtext>&nbsp;W</mtext></mrow></math></small></div>
+<div class="row k-gray st" data-s="3"><b>Slope</b><small><math display="block"><mrow><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><msubsup><mi>X</mi><mtext>Th</mtext><mn>2</mn></msubsup><mo>=</mo><mn>2</mn><msub><mi>R</mi><mi>L</mi></msub><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><mo>)</mo></mrow></math><math display="block"><mrow><msubsup><mi>R</mi><mi>L</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>R</mi><mtext>Th</mtext><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>X</mi><mtext>Th</mtext><mn>2</mn></msubsup></mrow></math></small></div>
+<div class="row k-out st" data-s="4"><b>Best resistor</b><small><math display="block"><mrow><msub><mi>R</mi><mi>L</mi></msub><mo>=</mo><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>Z</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow></mrow></math><math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><mn>3600</mn><mo>×</mo><mn>10</mn></mrow><mrow><msup><mrow><mn>16</mn></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mn>8</mn></mrow><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mn>112.5</mn><mtext>&nbsp;W</mtext></mrow></math></small></div>
+<div class="row k-in st" data-s="5"><b>Compare</b><small><math display="block"><mrow><mfrac><mrow><mn>112.5</mn></mrow><mrow><mn>150</mn></mrow></mfrac><mo>=</mo><mn>75%</mn></mrow></math></small></div></div></div></section>
+<section id="efficiency">
+<p class="kicker">Slide 7</p>
+<h2>Most power is not best efficiency</h2>
+<div class="grid" data-p="s7">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 404" role="img" aria-label="Load power and efficiency against load resistance" id="f7">
+<g class="st" data-s="1">
+<path d="M80,50 V290 H610" class="axis" fill="none"/>
+<line class="gl" x1="80" y1="232.5" x2="600" y2="232.5"/>
+<line class="gl" x1="80" y1="175.0" x2="600" y2="175.0"/>
+<line class="gl" x1="80" y1="117.5" x2="600" y2="117.5"/>
+<line class="gl" x1="80" y1="60.0" x2="600" y2="60.0"/>
+<text x="70" y="296.0" class="ts" text-anchor="end">0</text>
+<text x="70" y="238.5" class="ts" text-anchor="end">50</text>
+<text x="70" y="181.0" class="ts" text-anchor="end">100</text>
+<text x="70" y="123.5" class="ts" text-anchor="end">150</text>
+<text x="70" y="66.0" class="ts" text-anchor="end">200</text>
+<text x="80" y="312" class="ts" text-anchor="middle">0</text>
+<text x="210" y="312" class="ts" text-anchor="middle">10</text>
+<text x="340" y="312" class="ts" text-anchor="middle">20</text>
+<text x="470" y="312" class="ts" text-anchor="middle">30</text>
+<text x="600" y="312" class="ts" text-anchor="middle">40</text>
+<text x="92" y="46" class="tl f-in" text-anchor="start">power, W</text>
+<text x="600" y="335" class="ts" text-anchor="end">load resistance R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>, Ω</text>
+<path d="M80.0,290.0 L83.2,263.5 L86.5,241.0 L89.8,221.9 L93.0,205.5 L96.2,191.5 L99.5,179.6 L102.8,169.4 L106.0,160.6 L109.2,153.1 L112.5,146.7 L115.8,141.3 L119.0,136.7 L122.2,132.7 L125.5,129.4 L128.8,126.7 L132.0,124.4 L135.2,122.5 L138.5,121.0 L141.8,119.8 L145.0,118.9 L148.2,118.3 L151.5,117.8 L154.8,117.6 L158.0,117.5 L161.2,117.6 L164.5,117.8 L167.8,118.1 L171.0,118.5 L174.2,119.0 L177.5,119.6 L180.8,120.3 L184.0,121.0 L187.2,121.8 L190.5,122.6 L193.8,123.5 L197.0,124.4 L200.2,125.3 L203.5,126.3 L206.8,127.3 L210.0,128.3 L213.2,129.3 L216.5,130.3 L219.8,131.4 L223.0,132.4 L226.2,133.5 L229.5,134.5 L232.8,135.6 L236.0,136.7 L239.2,137.7 L242.5,138.8 L245.8,139.9 L249.0,140.9 L252.2,142.0 L255.5,143.0 L258.8,144.1 L262.0,145.1 L265.2,146.1 L268.5,147.2 L271.8,148.2 L275.0,149.2 L278.2,150.2 L281.5,151.2 L284.8,152.2 L288.0,153.1 L291.2,154.1 L294.5,155.1 L297.8,156.0 L301.0,157.0 L304.2,157.9 L307.5,158.8 L310.8,159.7 L314.0,160.6 L317.2,161.5 L320.5,162.4 L323.8,163.3 L327.0,164.1 L330.2,165.0 L333.5,165.8 L336.8,166.7 L340.0,167.5 L343.2,168.3 L346.5,169.1 L349.8,169.9 L353.0,170.7 L356.2,171.5 L359.5,172.3 L362.8,173.1 L366.0,173.8 L369.2,174.6 L372.5,175.3 L375.8,176.1 L379.0,176.8 L382.2,177.5 L385.5,178.2 L388.8,178.9 L392.0,179.6 L395.2,180.3 L398.5,181.0 L401.8,181.6 L405.0,182.3 L408.2,183.0 L411.5,183.6 L414.8,184.2 L418.0,184.9 L421.2,185.5 L424.5,186.1 L427.8,186.7 L431.0,187.4 L434.2,188.0 L437.5,188.6 L440.8,189.1 L444.0,189.7 L447.2,190.3 L450.5,190.9 L453.8,191.4 L457.0,192.0 L460.2,192.5 L463.5,193.1 L466.8,193.6 L470.0,194.2 L473.2,194.7 L476.5,195.2 L479.8,195.7 L483.0,196.3 L486.2,196.8 L489.5,197.3 L492.8,197.8 L496.0,198.3 L499.2,198.7 L502.5,199.2 L505.8,199.7 L509.0,200.2 L512.2,200.6 L515.5,201.1 L518.8,201.6 L522.0,202.0 L525.2,202.5 L528.5,202.9 L531.8,203.4 L535.0,203.8 L538.2,204.2 L541.5,204.7 L544.8,205.1 L548.0,205.5 L551.2,205.9 L554.5,206.3 L557.8,206.7 L561.0,207.2 L564.2,207.6 L567.5,208.0 L570.8,208.3 L574.0,208.7 L577.2,209.1 L580.5,209.5 L583.8,209.9 L587.0,210.3 L590.2,210.6 L593.5,211.0 L596.8,211.4 L600.0,211.7" class="s-in w4"/>
+<circle cx="158.0" cy="117.5" r="7" class="f-in"/>
+<text x="170" y="107.5" class="tl f-in" text-anchor="start">150 W</text></g>
+<g class="st" data-s="2">
+<path d="M80.0,290.0 L83.2,280.8 L86.5,272.3 L89.8,264.4 L93.0,257.1 L96.2,250.3 L99.5,244.0 L102.8,238.1 L106.0,232.5 L109.2,227.3 L112.5,222.4 L115.8,217.7 L119.0,213.3 L122.2,209.2 L125.5,205.3 L128.8,201.5 L132.0,198.0 L135.2,194.6 L138.5,191.4 L141.8,188.4 L145.0,185.5 L148.2,182.7 L151.5,180.0 L154.8,177.4 L158.0,175.0 L161.2,172.7 L164.5,170.4 L167.8,168.2 L171.0,166.2 L174.2,164.2 L177.5,162.2 L180.8,160.4 L184.0,158.6 L187.2,156.8 L190.5,155.2 L193.8,153.6 L197.0,152.0 L200.2,150.5 L203.5,149.0 L206.8,147.6 L210.0,146.2 L213.2,144.9 L216.5,143.6 L219.8,142.4 L223.0,141.2 L226.2,140.0 L229.5,138.9 L232.8,137.7 L236.0,136.7 L239.2,135.6 L242.5,134.6 L245.8,133.6 L249.0,132.6 L252.2,131.7 L255.5,130.8 L258.8,129.9 L262.0,129.0 L265.2,128.1 L268.5,127.3 L271.8,126.5 L275.0,125.7 L278.2,124.9 L281.5,124.2 L284.8,123.4 L288.0,122.7 L291.2,122.0 L294.5,121.3 L297.8,120.7 L301.0,120.0 L304.2,119.4 L307.5,118.7 L310.8,118.1 L314.0,117.5 L317.2,116.9 L320.5,116.3 L323.8,115.8 L327.0,115.2 L330.2,114.7 L333.5,114.1 L336.8,113.6 L340.0,113.1 L343.2,112.6 L346.5,112.1 L349.8,111.6 L353.0,111.1 L356.2,110.6 L359.5,110.2 L362.8,109.7 L366.0,109.3 L369.2,108.8 L372.5,108.4 L375.8,108.0 L379.0,107.6 L382.2,107.2 L385.5,106.8 L388.8,106.4 L392.0,106.0 L395.2,105.6 L398.5,105.2 L401.8,104.9 L405.0,104.5 L408.2,104.2 L411.5,103.8 L414.8,103.5 L418.0,103.1 L421.2,102.8 L424.5,102.5 L427.8,102.1 L431.0,101.8 L434.2,101.5 L437.5,101.2 L440.8,100.9 L444.0,100.6 L447.2,100.3 L450.5,100.0 L453.8,99.7 L457.0,99.4 L460.2,99.1 L463.5,98.9 L466.8,98.6 L470.0,98.3 L473.2,98.1 L476.5,97.8 L479.8,97.6 L483.0,97.3 L486.2,97.0 L489.5,96.8 L492.8,96.6 L496.0,96.3 L499.2,96.1 L502.5,95.8 L505.8,95.6 L509.0,95.4 L512.2,95.2 L515.5,94.9 L518.8,94.7 L522.0,94.5 L525.2,94.3 L528.5,94.1 L531.8,93.9 L535.0,93.7 L538.2,93.5 L541.5,93.3 L544.8,93.1 L548.0,92.9 L551.2,92.7 L554.5,92.5 L557.8,92.3 L561.0,92.1 L564.2,91.9 L567.5,91.7 L570.8,91.5 L574.0,91.4 L577.2,91.2 L580.5,91.0 L583.8,90.8 L587.0,90.7 L590.2,90.5 L593.5,90.3 L596.8,90.2 L600.0,90.0" class="s-out w4"/>
+<text x="610" y="238.5" class="ts" text-anchor="start">25 %</text>
+<text x="610" y="181.0" class="ts" text-anchor="start">50 %</text>
+<text x="610" y="123.5" class="ts" text-anchor="start">75 %</text>
+<text x="610" y="66.00000000000003" class="ts" text-anchor="start">100 %</text>
+<text x="642" y="46" class="tl f-out" text-anchor="end">efficiency</text>
+<circle cx="158.0" cy="175.0" r="7" class="f-out"/>
+<text x="170" y="197.0" class="tl f-out" text-anchor="start">50 %</text></g>
+<g class="st" data-s="3">
+<line x1="392.0" y1="290.0" x2="392.0" y2="106.0" class="s-ink w2_5 dash5-5"/>
+<circle cx="392.0" cy="179.6" r="7" class="f-in"/>
+<circle cx="392.0" cy="106.0" r="7" class="f-out"/>
+<text x="402" y="215" class="tl f-in" text-anchor="start">96 W</text>
+<text x="396" y="90.0" class="tl f-out" text-anchor="start">80 %</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="364" class="tl f-in" text-anchor="start" font-size="18">X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = −8 Ω, and R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> swept as before</text>
+<text x="14" y="389" class="tl" text-anchor="start">the peak is at 6 Ω</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="364" class="tl f-out" text-anchor="start" font-size="18">at the match R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = R<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan>, so half the heat stays inside</text>
+<text x="14" y="389" class="tl" text-anchor="start">150 W to the load, 150 W in R<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="364" class="tl fink" text-anchor="start" font-size="18">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 24 Ω: less power, much better efficiency</text>
+<text x="14" y="389" class="tl" text-anchor="start">I = 2 A: 96 W to the load, 24 W inside</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="364" class="tl f-pur" text-anchor="start" font-size="18">match when the source is weak and power is scarce</text>
+<text x="14" y="389" class="tl" text-anchor="start">never match a power system: half would be lost</text></g></svg></div>
+<div class="key">
+<span class="k k-in">real power P</span>
+<span class="k k-out">efficiency η</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s7-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>Two different goals</h3>
+<div class="row k-in st" data-s="1"><b>Most power</b><small><math display="block"><mrow><msub><mi>R</mi><mi>L</mi></msub><mo>=</mo><msub><mi>R</mi><mtext>Th</mtext></msub></mrow></math></small></div>
+<div class="row k-out st" data-s="2"><b>Efficiency</b><small><math display="block"><mrow><mi>η</mi><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>I</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup><msub><mi>R</mi><mi>L</mi></msub></mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msup><mrow><mi>I</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup><mo>(</mo><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub><mo>)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>L</mi></msub></mrow><mrow><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub></mrow></mfrac></mrow></math></small></div>
+<div class="row k-gray st" data-s="3"><b>At 24 Ω</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><msup><mrow><mn>2</mn></mrow><mn>2</mn></msup><mo>×</mo><mn>24</mn><mo>=</mo><mn>96</mn><mtext>&nbsp;W</mtext></mrow></math><math display="block"><mrow><mi>η</mi><mo>=</mo><mfrac><mrow><mn>24</mn></mrow><mrow><mn>30</mn></mrow></mfrac><mo>=</mo><mn>80%</mn></mrow></math></small></div>
+<div class="row k-pur st" data-s="4"><b>Which goal?</b><small>weak source, small signal: match. Power delivery: keep Z<sub>Th</sub> small and do not match</small></div></div></div></section>
+<section id="process">
+<p class="kicker">Slide 8</p>
+<h2>The process, step by step</h2>
+<div class="grid" data-p="s8">
+<div>
+<div class="fig">
+<div class="matfig"><div class="st mline" data-s="1"><b class="x-blue">Step 1. Find V<sub>Th</sub> and Z<sub>Th</sub> at the load terminals, with the load removed</b><ol class="proc disc"><li><b>Independent sources only:</b> open-circuit voltage; then sources off, and combine the impedances.</li><li><b>Independent and dependent:</b> open-circuit voltage and short-circuit current; Z<sub>Th</sub> is their ratio.</li><li><b>Dependent only:</b> V<sub>Th</sub> = 0, so there is no power to transfer.</li></ol></div><div class="st mline" data-s="2"><b class="x-out">Step 2. Choose the load</b><math display="block"><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><msubsup><mi>Z</mi><mtext>Th</mtext><mo>*</mo></msubsup></mrow></math><span class="ts2">Resistor only: R<sub>L</sub> = |Z<sub>Th</sub>|</span></div><div class="st mline" data-s="3"><b class="x-in">Step 3. Find the power, with V<sub>Th</sub> in rms</b><math display="block"><mrow><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>4</mn><msub><mi>R</mi><mtext>Th</mtext></msub></mrow></mfrac></mrow></math><span class="ts2">Resistor only: use P = |I|²R<sub>L</sub></span></div><div class="st mline" data-s="4"><b class="x-ink">Step 4. Build the reactance, and check with the current</b><math display="block"><mrow><msub><mi>X</mi><mi>L</mi></msub><mo><</mo><mn>0</mn><mo>:</mo><mi>C</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>ω</mi><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>X</mi><mi>L</mi></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow></mrow></mfrac></mrow></math><math display="block"><mrow><msub><mi>X</mi><mi>L</mi></msub><mo>></mo><mn>0</mn><mo>:</mo><mi>L</mi><mo>=</mo><mfrac><mrow><msub><mi>X</mi><mi>L</mi></msub></mrow><mrow><mi>ω</mi></mrow></mfrac></mrow></math></div></div></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-out">reactance</span>
+<span class="k k-in">real power P</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s8-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
+<div class="side">
+<h3>What to watch</h3>
+<div class="row k-blue st" data-s="1"><b>The load comes off first</b><small><math display="block"><mrow><msub><mi>Z</mi><mtext>Th</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mtext>Th</mtext></msub></mrow><mrow><msub><mi>I</mi><mi>N</mi></msub></mrow></mfrac></mrow></math></small></div>
+<div class="row k-out st" data-s="2"><b>Conjugate</b><small>keep the resistance, change the sign of the reactance</small></div>
+<div class="row k-in st" data-s="3"><b>The 4 needs rms</b><small>with a peak value it is 8</small></div>
+<div class="row k-gray st" data-s="4"><b>One frequency</b><small>X depends on ω, so the match does too</small></div></div></div></section>
+<section id="worked">
+<p class="kicker">Slide 9</p>
+<h2>Worked problem: match a load to this circuit</h2>
+<div class="grid" data-p="s9">
+<div>
+<div class="fig">
+<svg viewBox="0 0 680 374" role="img" aria-label="100 volt source, 8 ohms, j8 ohm shunt inductor, 1 ohm and j8 ohms in series, feeding a matched load" id="f9">
+<g class="st" data-s="5">
+<path class="fp" d="M250,270 H80 V90 H250" data-i="6.374" data-th="11.31" fill="none" stroke="none"/>
+<path class="fp" d="M250,90 V270" data-i="6.374" data-th="78.69" fill="none" stroke="none"/>
+<path class="fp" d="M250,90 H590 V270 H250" data-i="7.071" data-th="-45.00" fill="none" stroke="none"/></g>
+<g class="st" data-s="1">
+<path d="M80,154 V90 H120 M210,90 H290 M370,90 H390 M470,90 H500 M250,90 V130 M250,220 V270 M80,206 V270 H500" class="wire"/>
+<circle cx="80" cy="180" r="26" class="bgf wire"/>
+<text x="80" y="186" class="tl" text-anchor="middle" font-size="24">~</text>
+<text x="116" y="186" class="tl f-blue" text-anchor="start">100 V</text>
+<text x="116" y="212" class="ts" text-anchor="start">rms</text>
+<polyline class="wire" points="120.0,90 125.6,78 136.9,102 148.1,78 159.4,102 170.6,78 181.9,102 193.1,78 204.4,102 210.0,90"/>
+<text x="165.0" y="68" class="tl" text-anchor="middle">8 Ω</text>
+<path d="M250,130 a11.25,11.25 0 0 1 0,22.5 a11.25,11.25 0 0 1 0,22.5 a11.25,11.25 0 0 1 0,22.5 a11.25,11.25 0 0 1 0,22.5" class="wire" fill="none"/>
+<text x="274" y="181.0" class="tl" text-anchor="start">j8 Ω</text>
+<polyline class="wire" points="290.0,90 295.0,78 305.0,102 315.0,78 325.0,102 335.0,78 345.0,102 355.0,78 365.0,102 370.0,90"/>
+<text x="330.0" y="68" class="tl" text-anchor="middle">1 Ω</text>
+<path d="M390,90 a10.0,10.0 0 0 1 20.0,0 a10.0,10.0 0 0 1 20.0,0 a10.0,10.0 0 0 1 20.0,0 a10.0,10.0 0 0 1 20.0,0" class="wire" fill="none"/>
+<text x="430.0" y="68" class="tl" text-anchor="middle">j8 Ω</text>
+<circle cx="250" cy="90" r="6" class="fink"/>
+<circle cx="250" cy="270" r="6" class="fink"/>
+<circle cx="500" cy="90" r="5" class="bgf wire"/>
+<text x="500" y="76" class="tl" text-anchor="middle">a</text>
+<circle cx="500" cy="270" r="5" class="bgf wire"/>
+<text x="500" y="296" class="tl" text-anchor="middle">b</text></g>
+<g class="st" data-s="3">
+<path d="M500,90 H590 V108 M590,178 V204 M590,216 V270 H500" class="wire"/>
+<polyline class="wire" points="590,108.0 578,112.4 602,121.1 578,129.9 602,138.6 578,147.4 602,156.1 578,164.9 602,173.6 590,178.0"/>
+<text x="610" y="149.0" class="tl" text-anchor="start">5 Ω</text>
+<path d="M570,204 H610 M570,216 H610" class="wire"/>
+<text x="620" y="204" class="tl f-out" text-anchor="start">−j12 Ω</text>
+<text x="620" y="230" class="ts" text-anchor="start">83.3 µF</text></g>
+<g class="st" data-s="1" data-to="2">
+<text x="516" y="186" class="tl f-blue" text-anchor="start">V<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan></text></g>
+<g class="st" data-s="5">
+<line x1="534" y1="66" x2="580" y2="66" class="s-pur" marker-end="url(#mk-pur)"/>
+<text x="590" y="62" class="tl f-pur" text-anchor="start">7.07 A</text>
+<text x="80" y="34" class="tl f-in" text-anchor="start">source gives 625 W</text></g>
+<g class="st" data-s="1" data-to="1">
+<text x="14" y="334" class="tl f-blue" text-anchor="start" font-size="18">step 1: V<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> = 100 × j8/(8 + j8) = 70.7∠45° V</text>
+<text x="14" y="359" class="tl" text-anchor="start">load off: no current in the 1 Ω and the j8 Ω on the right</text></g>
+<g class="st" data-s="2" data-to="2">
+<text x="14" y="334" class="tl fink" text-anchor="start" font-size="18">step 1: 8 Ω in parallel with j8 Ω is 4 + j4 Ω</text>
+<text x="14" y="359" class="tl" text-anchor="start">Z<tspan dy="5" font-size="12">Th</tspan><tspan dy="-5">​</tspan> = 4 + j4 + 1 + j8 = 5 + j12 Ω</text></g>
+<g class="st" data-s="3" data-to="3">
+<text x="14" y="334" class="tl f-out" text-anchor="start" font-size="18">step 2: Z<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 5 − j12 Ω</text>
+<text x="14" y="359" class="tl" text-anchor="start">5 Ω in series with 83.3 µF, at ω = 1000 rad/s</text></g>
+<g class="st" data-s="4" data-to="4">
+<text x="14" y="334" class="tl f-in" text-anchor="start" font-size="18">step 3: P<tspan dy="5" font-size="12">max</tspan><tspan dy="-5">​</tspan> = 70.7² / (4 × 5) = 250 W</text>
+<text x="14" y="359" class="tl" text-anchor="start">70.7² = 5000</text></g>
+<g class="st" data-s="5" data-to="5">
+<text x="14" y="334" class="tl f-pur" text-anchor="start" font-size="18">step 4: I = 70.7/10 = 7.07 A, and I²R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 250 W</text>
+<text x="14" y="359" class="tl" text-anchor="start">625 W from the source = 325 + 50 + 250 W</text></g></svg></div>
+<div class="key">
+<span class="k k-blue">voltage</span>
+<span class="k k-pur">current</span>
+<span class="k k-in">real power P</span>
+<span class="k k-out">reactance</span></div>
+<div class="ctl"></div>
+<div class="chips" id="s9-chips"><span class="w">Watch:</span></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div><div class="side mt10"><b>Show me the mistake:</b> match the impedance without changing the sign, Z<sub>L</sub> = 5 + j12 Ω. <button id="wrongbtn" aria-expanded="false" aria-controls="wrong">Show me</button><div id="wrong" hidden><math display="block"><mrow><msub><mi>Z</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><mn>10</mn><mo>+</mo><mi>j</mi><mn>24</mn><mtext>&nbsp;Ω</mtext><mo>,</mo><mo>|Z|</mo><mo>=</mo><mn>26</mn><mtext>&nbsp;Ω</mtext></mrow></math><math display="block"><mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>I</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mo>=</mo><mfrac><mrow><mn>70.7</mn></mrow><mrow><mn>26</mn></mrow></mfrac><mo>=</mo><mn>2.72</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><mi>P</mi><mo>=</mo><msup><mrow><mn>2.72</mn></mrow><mn>2</mn></msup><mo>×</mo><mn>5</mn><mo>=</mo><mn>37</mn><mtext>&nbsp;W</mtext></mrow></math><span class="ts2">Only 37 W of a possible 250 W. The reactances added when they should have cancelled.</span></div></div></div>
+<div class="side">
+<h3>The four steps</h3>
+<div class="row k-blue st" data-s="1"><b>1. Thévenin voltage</b><small><math display="block"><mrow><msub><mi>V</mi><mtext>Th</mtext></msub><mo>=</mo><mn>100</mn><mfrac><mrow><mi>j</mi><mn>8</mn></mrow><mrow><mn>8</mn><mo>+</mo><mi>j</mi><mn>8</mn></mrow></mfrac><mo>=</mo><mo>70.7∠45°</mo><mtext>&nbsp;V</mtext></mrow></math></small></div>
+<div class="row k-gray st" data-s="2"><b>1. Thévenin impedance</b><small><math display="block"><mrow><msub><mi>Z</mi><mtext>Th</mtext></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mo>(</mo><mi>j</mi><mn>8</mn><mo>)</mo></mrow><mrow><mn>8</mn><mo>+</mo><mi>j</mi><mn>8</mn></mrow></mfrac><mo>+</mo><mn>1</mn><mo>+</mo><mi>j</mi><mn>8</mn><mo>=</mo><mn>5</mn><mo>+</mo><mi>j</mi><mn>12</mn><mtext>&nbsp;Ω</mtext></mrow></math></small></div>
+<div class="row k-out st" data-s="3"><b>2. The load</b><small><math display="block"><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><mn>5</mn><mo>−</mo><mi>j</mi><mn>12</mn><mtext>&nbsp;Ω</mtext></mrow></math><math display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1000</mn><mo>×</mo><mn>12</mn></mrow></mfrac><mo>=</mo><mn>83.3</mn><mtext>&nbsp;µF</mtext></mrow></math></small></div>
+<div class="row k-in st" data-s="4"><b>3. The power</b><small><math display="block"><mrow><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><mn>5000</mn></mrow><mrow><mn>4</mn><mo>×</mo><mn>5</mn></mrow></mfrac><mo>=</mo><mn>250</mn><mtext>&nbsp;W</mtext></mrow></math></small></div>
+<div class="row k-pur st" data-s="5"><b>4. Check</b><small><math display="block"><mrow><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>I</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mo>=</mo><mfrac><mrow><mn>70.7</mn></mrow><mrow><mn>5</mn><mo>+</mo><mn>5</mn></mrow></mfrac><mo>=</mo><mn>7.07</mn><mtext>&nbsp;A</mtext></mrow></math><math display="block"><mrow><msup><mrow><mn>7.07</mn></mrow><mn>2</mn></msup><mo>×</mo><mn>5</mn><mo>=</mo><mn>250</mn><mtext>&nbsp;W</mtext></mrow></math></small></div></div></div></section>
+<section id="summary"><p class="kicker">Slide 10</p><h2>Summary and exit ticket</h2><div class="sumgrid"><div class="side"><h3>What we determined</h3><ul class="sum">
+<li><b>The question</b> is about real power only. Only the load's resistance takes it.</li>
+<li><b>Reactance first:</b> the load's reactance is equal to the source's, with the opposite sign.</li>
+<li><b>Then resistance:</b> the load's resistance equals the source's.</li>
+<li><b>Together:</b> the load is the complex conjugate of the Thévenin impedance.</li>
+<li><b>4 or 8:</b> 4 with an rms voltage, 8 with a peak voltage.</li>
+<li><b>Resistor only:</b> its best value is the magnitude of the Thévenin impedance, and it gets less power.</li>
+<li><b>Efficiency</b> at the match is 50 % in the Thévenin equivalent. Power systems are not matched.</li>
+<li><b>One frequency:</b> the match holds only where the reactances cancel.</li></ul></div>
+<div class="side"><h3>Key equations</h3><table class="pt keq">
+<tr><td><math><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><msubsup><mi>Z</mi><mtext>Th</mtext><mo>*</mo></msubsup></mrow></math></td><td>conjugate match</td></tr>
+<tr><td><math><mrow><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>V</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>4</mn><msub><mi>R</mi><mtext>Th</mtext></msub></mrow></mfrac></mrow></math></td><td>V<sub>Th</sub> in rms</td></tr>
+<tr><td><math><mrow><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msubsup><mi>V</mi><mi>m</mi><mn>2</mn></msubsup></mrow><mrow><mn>8</mn><msub><mi>R</mi><mtext>Th</mtext></msub></mrow></mfrac></mrow></math></td><td>V<sub>m</sub> is the peak</td></tr>
+<tr><td><math><mrow><msub><mi>R</mi><mi>L</mi></msub><mo>=</mo><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><msub><mi>Z</mi><mtext>Th</mtext></msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow></mrow></math></td><td>load is a resistor only</td></tr>
+<tr><td><math><mrow><mi>η</mi><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>L</mi></msub></mrow><mrow><msub><mi>R</mi><mtext>Th</mtext></msub><mo>+</mo><msub><mi>R</mi><mi>L</mi></msub></mrow></mfrac></mrow></math></td><td>efficiency, in the equivalent</td></tr></table>
+<p class="ts2">Previous, in Week 11: <a href="C23_Power_Factor_and_Its_Correction_v1.0.0.html">Power Factor and Its Correction</a>.</p>
+<p class="ts2">Next, in Week 12: first-order RC and RL circuits.</p></div></div>
+<div class="side exit"><h3>Exit ticket</h3><ol>
+<li>Z<sub>Th</sub> = 3 − j4 Ω. What load reactance takes the most power, in Ω? <input data-ans="4" data-slide="2" aria-label="answer 1"></li>
+<li>V<sub>Th</sub> = 20 V rms and Z<sub>Th</sub> = 5 + j2 Ω. What is the largest power, in W? <input data-ans="20" data-slide="3" aria-label="answer 2"></li>
+<li>Z<sub>Th</sub> = 3 − j4 Ω, and the load can only be a resistor. What is its best value, in Ω? <input data-ans="5" data-slide="6" aria-label="answer 3"></li>
+<li>v<sub>Th</sub> = 40 cos ωt V and R<sub>Th</sub> = 5 Ω. What is the largest average power, in W? <input data-ans="40" data-slide="5" aria-label="answer 4"></li></ol>
+<button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
+<section id="lab"><p class="kicker">Lab</p><h2>Find the peak</h2><div class="labgrid"><div><div class="fig">
+<svg viewBox="0 0 680 420" role="img" aria-label="Load plane: load resistance across, load reactance up, with lines of equal power around the peak" id="flab">
+<line x1="60.0" y1="30.0" x2="60.0" y2="404.0" class="axis"/>
+<line x1="60.0" y1="200.0" x2="408.5" y2="200.0" class="axis"/>
+<text x="52.0" y="36.0" class="ts" text-anchor="end">20</text>
+<text x="52.0" y="121.0" class="ts" text-anchor="end">10</text>
+<text x="52.0" y="206.0" class="ts" text-anchor="end">0</text>
+<text x="52.0" y="291.0" class="ts" text-anchor="end">−10</text>
+<text x="52.0" y="376.0" class="ts" text-anchor="end">−20</text>
+<text x="230.0" y="190.0" class="ts" text-anchor="middle">20</text>
+<text x="315.0" y="190.0" class="ts" text-anchor="middle">30</text>
+<text x="400.0" y="190.0" class="ts" text-anchor="middle">40</text>
+<text x="68.0" y="40.0" class="tl f-out" text-anchor="start">X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>, Ω</text>
+<text x="408.5" y="166.0" class="ts" text-anchor="end">R<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>, Ω</text>
+<circle cx="118.3" cy="268.0" r="28.2" class="s-gray w2_5"/>
+<text x="152.5" y="288.0" class="ts" text-anchor="start">140 W</text>
+<circle cx="145.0" cy="268.0" r="68.0" class="s-gray w2_5"/>
+<text x="219.0" y="288.0" class="ts" text-anchor="start">112.5 W</text>
+<circle cx="200.2" cy="268.0" r="130.6" class="s-gray w2_5"/>
+<text x="336.9" y="288.0" class="ts" text-anchor="start">80 W</text>
+<circle cx="111.0" cy="268.0" r="5" class="f-in"/>
+<circle id="lp" r="9" class="f-out"/>
+<text x="450" y="50" class="tl" text-anchor="start">Your load</text>
+<text id="b1" x="450" y="80" class="tl f-out" text-anchor="start"></text>
+<text id="b2" x="450" y="106" class="ts" text-anchor="start"></text>
+<text x="450" y="152" class="tl" text-anchor="start">The loop</text>
+<text id="b3" x="450" y="182" class="tl" text-anchor="start"></text>
+<text id="b4" x="450" y="208" class="tl f-pur" text-anchor="start"></text>
+<text id="b5" x="450" y="234" class="tl f-blue" text-anchor="start"></text>
+<text x="450" y="280" class="tl" text-anchor="start">Power</text>
+<text id="b6" x="450" y="310" class="tl f-in" text-anchor="start"></text>
+<text id="b7" x="450" y="336" class="tl f-in" text-anchor="start"></text>
+<text id="b8" x="450" y="362" class="tl f-out" text-anchor="start"></text></svg></div>
+<div class="key"><span class="k k-out">your load</span><span class="k k-in">the conjugate match</span><span class="k k-gray">lines of equal power</span></div>
+<div class="live" id="liveeq" aria-live="polite"></div></div>
+<div class="side"><h3>Controls</h3>
+<label class="sl"><span>R<sub>L</sub></span> <output id="vR">20.0 Ω</output><input type="range" id="sR" min="1" max="40" step="0.5" value="20" aria-label="load resistance" aria-valuetext="20.0 ohms"></label>
+<label class="sl"><span>X<sub>L</sub></span> <output id="vX">0.0 Ω</output><input type="range" id="sX" min="-24" max="20" step="0.5" value="0" aria-label="load reactance" aria-valuetext="0.0 ohms"></label>
+<p class="ts2">The source of slide 1: 60 V rms, 6 + j8 Ω. Each point on the figure is one load. The gray lines join loads that take the same power, like height lines on a map, and the green point is the top. The horizontal axis is every load that is a resistor alone.</p>
+<table class="pt"><tr><th>Quantity</th><th>Value</th></tr><tr><td>X<sub>Th</sub> + X<sub>L</sub></td><td id="osx"></td></tr><tr><td>heat in R<sub>Th</sub></td><td id="osh" class="x-pur"></td></tr></table></div></div></section>
+<section id="experiments"><p class="kicker">Experiments</p><h2>Four experiments to hand in</h2><div class="side"><h3>Worksheet</h3>
+<div class="ws"><label>Name <input id="wsn" data-k="name"></label><label>Section <input id="wss" data-k="section"></label><label>Date <input id="wsd" data-k="date" type="date"></label></div>
+<div class="xp"><b>Experiment 1: Climb to the top</b><p>Start at R<sub>L</sub> = 24 Ω and X<sub>L</sub> = 0. Change only X<sub>L</sub> until the power stops rising. Then change only R<sub>L</sub> until it stops rising. Record each step. Does the order matter?</p><table class="pt dt"><tr><th>step</th><th>R<sub>L</sub>, Ω</th><th>X<sub>L</sub>, Ω</th><th>P, W</th></tr><tr><td>start</td><td><input data-k="e1-start-1" aria-label="experiment 1, row start, column 1"></td><td><input data-k="e1-start-2" aria-label="experiment 1, row start, column 2"></td><td><input data-k="e1-start-3" aria-label="experiment 1, row start, column 3"></td></tr><tr><td>after X</td><td><input data-k="e1-after X-1" aria-label="experiment 1, row after X, column 1"></td><td><input data-k="e1-after X-2" aria-label="experiment 1, row after X, column 2"></td><td><input data-k="e1-after X-3" aria-label="experiment 1, row after X, column 3"></td></tr><tr><td>after R</td><td><input data-k="e1-after R-1" aria-label="experiment 1, row after R, column 1"></td><td><input data-k="e1-after R-2" aria-label="experiment 1, row after R, column 2"></td><td><input data-k="e1-after R-3" aria-label="experiment 1, row after R, column 3"></td></tr></table><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea><details><summary>What you should see</summary><p>89.6 W at the start, 96.0 W at X<sub>L</sub> = −8 Ω, then 150.0 W at R<sub>L</sub> = 6 Ω. The best X<sub>L</sub> does not depend on R<sub>L</sub>. The best R<sub>L</sub> does depend on X<sub>L</sub>, so taking the reactance first is quicker.</p></details></div>
+<div class="xp"><b>Experiment 2: A resistor alone</b><p>Keep X<sub>L</sub> = 0. Predict the best R<sub>L</sub>, then record the power at 6, 10 and 20 Ω. Where does the horizontal axis touch the 112.5 W line?</p><table class="pt dt"><tr><th>R<sub>L</sub>, Ω</th><th>P, W</th></tr><tr><td>6</td><td><input data-k="e2-6-1" aria-label="experiment 2, row 6, column 1"></td></tr><tr><td>10</td><td><input data-k="e2-10-1" aria-label="experiment 2, row 10, column 1"></td></tr><tr><td>20</td><td><input data-k="e2-20-1" aria-label="experiment 2, row 20, column 1"></td></tr></table><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea><details><summary>What you should see</summary><p>103.8 W, 112.5 W and 97.3 W. The axis just touches the 112.5 W line at 10 Ω, the magnitude of 6 + j8 Ω. It never crosses inside, so no resistor does better.</p></details></div>
+<div class="xp"><b>Experiment 3: Power or efficiency</b><p>Keep X<sub>L</sub> = −8 Ω. Record the power and the efficiency at 6 Ω and at 24 Ω. Which load would you choose for a power system, and why?</p><table class="pt dt"><tr><th>R<sub>L</sub>, Ω</th><th>P, W</th><th>efficiency, %</th></tr><tr><td>6</td><td><input data-k="e3-6-1" aria-label="experiment 3, row 6, column 1"></td><td><input data-k="e3-6-2" aria-label="experiment 3, row 6, column 2"></td></tr><tr><td>24</td><td><input data-k="e3-24-1" aria-label="experiment 3, row 24, column 1"></td><td><input data-k="e3-24-2" aria-label="experiment 3, row 24, column 2"></td></tr></table><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea><details><summary>What you should see</summary><p>150.0 W at 50.0 %, then 96.0 W at 80.0 %. A power system takes the higher efficiency, and in practice goes much farther, to well above 90 %.</p></details></div>
+<div class="xp"><b>Experiment 4: Your turn</b><p>A source has V<sub>Th</sub> = 100 V rms and Z<sub>Th</sub> = 4 − j3 Ω. Find the load that takes the most power, and that power. Work it out by hand, then check.</p>
+<p><label>R<sub>L</sub> <input id="y1" data-k="y1" data-y="4" class="w5em" aria-label="load resistance, in ohms"> Ω</label> &nbsp; <label>X<sub>L</sub> <input id="y2" data-k="y2" data-y="3" class="w5em" aria-label="load reactance, in ohms"> Ω</label> &nbsp; <label>P<sub>max</sub> <input id="y3" data-k="y3" data-y="625" class="w5em" aria-label="largest power, in watts"> W</label></p>
+<p><button class="pri" id="ychk">Check</button> <button id="yhint">Hint</button> <button id="ysol">Show solution</button> <span id="yres" class="ts2" aria-live="polite"></span></p>
+<p id="yh" hidden>This source is capacitive. What kind of reactance cancels it, and with what sign?</p>
+<div id="ys" hidden><math display="block"><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><msubsup><mi>Z</mi><mtext>Th</mtext><mo>*</mo></msubsup><mo>=</mo><mn>4</mn><mo>+</mo><mi>j</mi><mn>3</mn><mtext>&nbsp;Ω</mtext></mrow></math><math display="block"><mrow><msub><mi>P</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mrow><msup><mrow><mn>100</mn></mrow><mn>2</mn></msup></mrow><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow></mfrac><mo>=</mo><mn>625</mn><mtext>&nbsp;W</mtext></mrow></math><span class="ts2">The load is a resistor in series with an inductor. A resistor alone would be |4 − j3| = 5 Ω and would take 555.6 W.</span></div></div>
+<button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote">Saves in this browser; Export writes the file you hand in.</span></div></section>
+</main>

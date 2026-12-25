@@ -1,0 +1,60 @@
+{
+ "id": "C24",
+ "title": "Maximum Power Transfer in AC Circuits",
+ "id_in_title": false,
+ "stem": "C24_Maximum_Power_Transfer_in_AC_Circuits",
+ "week": 11,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-25",
+ "voice": "en-GB-RyanNeural",
+ "respell": [
+  [
+   "rms",
+   "R M S"
+  ],
+  [
+   "minus j",
+   "minus jay"
+  ],
+  [
+   "plus j",
+   "plus jay"
+  ],
+  [
+   "with j",
+   "with jay"
+  ],
+  [
+   "the j",
+   "the jay"
+  ],
+  [
+   "Jacobi",
+   "Yacobi"
+  ],
+  [
+   "(?-i:terminals, a and b)",
+   "terminals, ay and b"
+  ],
+  [
+   "(?-i:terminals a and b)",
+   "terminals ay and b"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C24), to match the approved page \"Maximum Power Transfer in AC Circuits: slide mockups\" (version 1798060425-fa50; Doug, 25 Dec 2026: \"Good for release\"): an opening (Jacobi about 1840, Edison and Upton 1879, Steinmetz 1897), nine staged slides (the question; cancel the reactance; match the resistance; the conjugate match, 60 V rms behind 6 + j8 Ω giving 150 W; rms or peak, 4 or 8; a resistor alone, 10 Ω and 112.5 W; most power against best efficiency; the process in four steps; a worked problem, 70.7∠45° V and 5 + j12 Ω, 250 W into 5 − j12 Ω, with \"Show me the mistake\"), the summary with a checked four-question exit ticket, the find-the-peak lab (R_L 1–40 Ω, X_L −24 to 20 Ω, lines of equal power) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (46), voice en-GB-RyanNeural. Shell v05 and core v2, built as C23 Power Factor and Its Correction v1.0.0."
+ ],
+ "model": [
+  "Sinusoidal steady state at one frequency; rms values unless a slide says peak; a fixed linear source as its Thévenin equivalent; an adjustable load R_L ≥ 0 with any X_L; ideal parts. P = |V_Th|² R_L / ((R_Th + R_L)² + (X_Th + X_L)²); X_L = −X_Th, then R_L = R_Th; P_max = |V_Th|²/(4 R_Th) = V_m²/(8 R_Th); resistor alone R_L = |Z_Th|; η = R_L/(R_Th + R_L). Slides 1 to 7 and the lab: 60 V rms, 6 + j8 Ω: 5 A, 50 V, 150 W, −200 VAR at the match; 104 W with 6 Ω alone; 54 W with 6 + j8 Ω; 112.5 W with 10 Ω; 96 W at 80 % with 24 − j8 Ω. Slide 9: 100 V rms, 1000 rad/s, 8 Ω, shunt j8 Ω, 1 + j8 Ω: V_Th = 70.7∠45° V, Z_Th = 5 + j12 Ω, load 5 − j12 Ω (83.3 µF), 7.07 A, 250 W of 625 W. Lab: R_L 1–40 Ω, X_L −24 to 20 Ω, both in 0.5 Ω steps.",
+  "Signs: reactance positive for an inductor, negative for a capacitor; Q negative in a capacitive load. Efficiency is that of the Thévenin equivalent, not of the original circuit (slide 9 shows the difference: 50 % and 40 %).",
+  "Display: schematic figures; the power curves, the impedance plane of slide 4 and the lab's load plane are to scale. Moving dots swing about fixed points because the current alternates, slowed down greatly; the size of the swing follows the rms current and its timing the phase; slide 1's dots are drawn for a 10 Ω load. Every value is computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C24_MaxPowerAC/c24mp.css"
+ ],
+ "toc": true
+}
