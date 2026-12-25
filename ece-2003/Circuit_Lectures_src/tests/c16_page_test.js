@@ -1,4 +1,4 @@
-/* Developer test of C16 Thévenin and Norton: Harder Cases v1.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C16 Thévenin and Norton: Harder Cases v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c16_page_test.js <absolute path to the built C16 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -8,7 +8,7 @@
    every figure line in the colour and width it should have (getComputedStyle: bright primaries or the ink, never a pale
    grey). Then: the version in four places, the model text and button, the predict button (5∠30° Ω by complex division),
    no Freeze dots button, the summary (What we determined, eleven points visible, one equation per line, key equations one
-   per line, the Previous link to C15 v1.0.1 in the Week 5 folder, the next lecture C17 named without a link), the
+   per line, the Previous link to C15 v1.0.1 in the Week 5 folder, the Next link to C17 v1.0.0 in the Week 6 folder), the
    terminals a and b labelled, the opening's timeline left to right, the colours (voltages blue, currents red, powers
    green, terminals and results orange), ℧ for admittance and gains and no S or siemens unit, "mhos" in the narration,
    the phase of every current stated for the current (lags or leads), slide 1's three types with their numbered process
@@ -36,9 +36,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const TITLE = 'Thévenin and Norton: Harder Cases';
-const PREV_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.1.html';   /* published with this lecture */
+const PREV_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.2.html';   /* published with this lecture */
+const NEXT_HREF = '../Week_06/C17_Node_Voltage_Analysis_v1.0.0.html';  /* C17, published with this version */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C16_TheveninNortonHarder', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
@@ -323,9 +324,10 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 11 && sum.vis && oneEach, 'summary: What we determined, eleven points visible, one equation per line ' + JSON.stringify([sum.h3, sum.n, sum.lines]));
   ok(sum.heads.join('|') === 'Name the type first:|Type 2, solve the control again:|Type 2, more than one node:|Four dependent sources:|Type 3:|Negative RTh:|Phasor form:|Norton impedance:|VTh = INZTh:|Phase of the Norton current:|Never turn a dependent source off:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.join(' ; ') === '1:RTh=VocIsc|slides 2, 3 ; 1:RTh=vtestitest|slide 4 ; 1:ZTh=VocIsc|slides 5, 6 ; 1:IN=VThZTh|slide 5 ; 1:|VTh|=|IN||ZTh||slide 5 ; 1:∠VTh=∠IN+∠ZTh|slide 5 ; 1:YN=1ZTh|slide 5', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
-  ok(sum.links.length === 1 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C15 Thévenin and Norton' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C15 v1.0.1 in the Week 5 folder ' + JSON.stringify(sum.links));
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C15 Thévenin and Norton' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C15 v1.0.1 in the Week 5 folder ' + JSON.stringify(sum.links));
   if (!fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF))) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C15 v1.0.1 is published with this lecture)');
-  ok(/Next: C17 Node-Voltage Analysis\./.test(sum.text) && sum.links.every(function (l) { return !/C17|Node/i.test(l[1]); }), 'next lecture (C17) named without a link');
+  ok(/Next: C17 Node-Voltage Analysis\./.test(sum.text) && sum.links[1] && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C17 Node-Voltage Analysis' && /\. Next: C17/.test(sum.links[1][2]), 'summary Next link to C17 v1.0.0 in the Week 6 folder ' + JSON.stringify(sum.links));
+  if (!fs.existsSync(path.resolve(path.dirname(FILE), NEXT_HREF))) warns.push('summary Next link ' + NEXT_HREF + ' does not resolve to a file yet');
   ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/[\s\u200b]+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
@@ -429,7 +431,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C16_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Thévenin and Norton: Harder Cases v1\.0\.0 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Both ways\ni = 0\.5 A both ways/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Thévenin and Norton: Harder Cases v1\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Both ways\ni = 0\.5 A both ways/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C16_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C16-worksheet', v); }, stored);
@@ -669,8 +671,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C16 · Thévenin and Norton: Harder Cases/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C16_Thevenin_and_Norton_Harder_Cases_v1\.0\.0\.html$/.test(FILE) && /\/Week_05\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C16 · Thévenin and Norton: Harder Cases/.test(html) && /v1\.0\.1 — links only/.test(html), 'header comment version, owner line and the v1.0.1 changelog line');
+  ok(/C16_Thevenin_and_Norton_Harder_Cases_v1\.0\.1\.html$/.test(FILE) && /\/Week_05\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

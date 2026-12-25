@@ -1,4 +1,4 @@
-/* Developer test of C3b v3.6.2 (shell 0.6.0, circuit core 0.2.0, one scrolling page). Not acceptance.
+/* Developer test of C3b v3.6.3 (shell 0.6.0, circuit core 0.2.0, one scrolling page). Not acceptance.
    Usage: node tests/c3b_page_test.js <absolute path to the built C3b html>
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage with no clipped box, no overlapping SVG labels, and text contrast
@@ -8,7 +8,7 @@
    v_{R2} subscripts. v3.5.0 adds: loops KVL1–KVL3, the Your-turn problem and its feedback, the checked exit ticket, the
    colour key, shown loop rows that balance, no "−0", the test charge kept walking through a slider move, R2's marks kept
    on slide 4, one player at a time, Voice off stopping the clip, Play at the last stage, and a failed clip's message.
-   v3.6.2 adds: the one-tap prediction, the key's line on the KCL lecture's colours, KVL2 moved clear of "R2 = 3 Ω", the
+   v3.6.3 adds: the one-tap prediction, the key's line on the KCL lecture's colours, KVL2 moved clear of "R2 = 3 Ω", the
    source marks clear of the dot path, the slide 3 sums in MathML, the Your-turn figure and sign feedback, the lab button
    after the answer step, the lab rounding line, exit Q4 options, blue only for the walked loop, dark bands ≥ 3:1.
    Prints one line per failure and a summary. */
@@ -126,7 +126,7 @@ async function arrowsClear(page, tag) {
   ok(geo.op === '1', tag + ': slide 3 stage 1 shows the loop arrows');
   ok(geo.d.join('|') === 'M231.0,212.0 A24,24 0 1,1 243.0,232.8 2.8|M440.0,188.0 A16,16 0 1,1 448.0,201.9 2.8', tag + ': loop arrow paths ' + geo.d.join('|'));
   ok(geo.nums.join('|') === 'KVL1@255,182 tl f-blue|KVL2@500,194 tl f-blue', tag + ': loop labels ' + geo.nums.join('|'));
-  /* v3.6.2: KVL2 clear of "R2 = 3 Ω" (VIS-C3B-010), labels 17 px (ruling 8), source marks clear of the dot path (VIS-C3B-002) */
+  /* v3.6.3: KVL2 clear of "R2 = 3 Ω" (VIS-C3B-010), labels 17 px (ruling 8), source marks clear of the dot path (VIS-C3B-002) */
   const clr = await page.evaluate(function () {
     const box = function (id) { const b = document.getElementById(id).getBBox(); return { x: b.x, width: b.width }; }, kv = document.querySelectorAll('#s3-cw text')[1].getBBox(), r2 = document.getElementById('s3-r2').parentNode.getBBox();
     const sizes = Array.prototype.map.call(document.querySelectorAll('#s3-cw text'), function (t) { return getComputedStyle(t).fontSize; }).join();
@@ -188,7 +188,7 @@ async function behaviour(browser) {
   /* defaults */
   ok((await txt('lab-n1')) === 'node 1 · 12 V' && (await txt('lab-nA')) === 'node A · 6 V' && (await txt('lab-nB')) === 'node B2 V', 'lab default node voltages');
   ok((await txt('lab-vt1')) === ' = 6 V' && (await txt('lab-vt2')) === ' = 6 V' && (await txt('lab-vt3')) === ' = 4 V' && (await txt('lab-vt4')) === ' = 2 V', 'lab default element voltages');
-  /* v3.6.2 static content */
+  /* v3.6.3 static content */
   const st = await page.evaluate(function () {
     const rows = document.querySelectorAll('#slide-3 .side .row');
     return { key: document.querySelector('.key .keynote').textContent, round: document.getElementById('lab-round').textContent,
@@ -309,8 +309,8 @@ async function behaviour(browser) {
   ok((await page.$eval('[data-p="s4"] .txt', function (t) { return Array.prototype.map.call(t.querySelectorAll('sub'), function (e) { return e.textContent; }).join(); })) === 'R3,A,B', 'slide 4 stage 3 subscripts R3, A, B');
   /* v3.4.0 wording: title, no lecture codes, conservation of energy */
   const seen = await page.evaluate(function () { return document.body.innerText; });
-  ok((await page.title()) === "Kirchhoff's Voltage Law (KVL) v3.6.2" && (await page.textContent('h1')) === "Kirchhoff's Voltage Law (KVL)" && (await page.textContent('#badge')) === 'v3.6.2', 'title, heading and badge');
-  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C3a_Kirchhoffs_Current_Law_v3.6.2.html","C4_Passive_Sign_Convention_and_Power_Balance_v2.0.14.html"]', 'v3.6.2: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
+  ok((await page.title()) === "Kirchhoff's Voltage Law (KVL) v3.6.3" && (await page.textContent('h1')) === "Kirchhoff's Voltage Law (KVL)" && (await page.textContent('#badge')) === 'v3.6.3', 'title, heading and badge');
+  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C3a_Kirchhoffs_Current_Law_v3.6.3.html","C4_Passive_Sign_Convention_and_Power_Balance_v2.0.15.html"]', 'v3.6.3: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
   ok(!/C3[ab]/.test(seen), 'no C3a/C3b on screen: ' + (seen.match(/.{0,30}C3[ab].{0,30}/) || [''])[0]);
   const notesAll = await page.evaluate(function () { const m = document.querySelector('script').textContent.match(/const NOTES = (\[.*?\]);\n/); return m ? m[1] : ''; });
   ok(notesAll.length > 1000, 'narration text found');
@@ -336,7 +336,7 @@ async function behaviour(browser) {
   ok((await page.textContent('#yt .fb')).indexOf('Both right') === 0, 'Your turn accepts within 0.05 V');
   await page.fill('#yt-2', '10.06'); await page.click('#yt button.pri');
   ok((await page.textContent('#yt .fb')).indexOf('Both right') < 0, 'Your turn refuses 0.06 V off');
-  /* v3.6.2: sign feedback names the KVL term signs (PPR-C3B-010); figure (PPR-C3B-015); lab button after the answer step (VIS-C3B-013) */
+  /* v3.6.3: sign feedback names the KVL term signs (PPR-C3B-010); figure (PPR-C3B-015); lab button after the answer step (VIS-C3B-013) */
   await page.fill('#yt-2', '-10'); await page.fill('#yt-3', '-7'); await page.click('#yt button.pri');
   const ys = (await page.textContent('#yt .fb')).replace(/\s+/g, ' ');
   ok(ys.indexOf('Check the sign of each term. Walking KVL1 clockwise you enter the source at its − mark (−vs) and R1 and R2 at their + marks, so −18 + 8 + vR2 = 0 and vR2 = +10 V (slide 3).') >= 0

@@ -1,4 +1,4 @@
-/* C11 VOLTAGE DIVISION v2.0.7 (C11_VoltageDivision/lecture.js)
+/* C11 VOLTAGE DIVISION v2.0.8 (C11_VoltageDivision/lecture.js)
    The page "Voltage Division: slide mockups" (87,473 bytes, SHA-256 00a48d07…746b70, version 1797956479-4f22, approved
    by Doug for demo release, 22 Dec 2026): the opening, four teaching slides, a worked example, the summary with a checked
    exit ticket, the divider explorer lab and four experiments with a worksheet. The page markup is

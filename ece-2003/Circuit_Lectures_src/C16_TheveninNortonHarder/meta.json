@@ -4,11 +4,11 @@
  "id_in_title": false,
  "stem": "C16_Thevenin_and_Norton_Harder_Cases",
  "week": 5,
- "version": "v1.0.0",
+ "version": "v1.0.1",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
- "released": "2026-12-23",
+ "released": "2026-12-25",
  "voice": "en-GB-RyanNeural",
  "respell": [
   [
@@ -41,6 +41,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.1 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's \"Next: C17 Node-Voltage Analysis\" now links to C17 v1.0.0 in the Week 6 folder; its Previous link now points at C15 v1.0.2 (links-only round of the same release). No teaching content, narration or clip changed.",
   "v1.0.0 — first release (there is no earlier C16), to match the page \"C16 Thévenin and Norton: Harder Cases\" slide mockups (144,886 bytes, SHA-256 12393d22…0ade832f, version 1798056424-4944), approved by Doug for demo release in Week 5: an opening (Steinmetz 1893, Mayer 1926, the transistor 1947); slide 1, the three circuit types and their processes, the four dependent sources with their gain units, and phasors; slide 2, Type 2 with a current-controlled voltage source (18 V, 3 Ω, 6 Ω, 6i_x, 4 Ω: V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, not 6 Ω); slide 3, Type 2 with two unknown nodes when shorted (30 V, 5 Ω, 20 Ω, 2 Ω, 0.25v_x, 3 Ω: V_oc = 6 V, I_sc = 1 A, R_Th = 6 Ω, not 9 Ω); slide 4, Type 3 with a negative Thévenin resistance (a 1 V test source, i_test = −0.25 A, R_Th = −4 Ω, not 2.86 Ω, and the power balance); slide 5, phasor Thévenin and Norton equivalents of a Type 1 circuit at ω = 1000 rad/s (V_Th = 14.14∠−45° V, I_N = 6.325∠−71.57° A, Z_Th = 2 + j1 Ω, Y_N = 0.4 − j0.2 ℧, V_Th = I_N Z_Th on two phasor planes); slide 6, a Type 2 circuit in phasors (V_oc = 21.21∠−45° V, I_sc = 6.708∠−63.43° A, Z_Th = 3 + j1 Ω, not 2 + j2 Ω); the summary with a checked exit ticket (−5, 9, 2, −53.13); the dependent-source lab and four experiments with a worksheet. Narrated in en-GB Ryan with the shared speech rules. Departures from the page: one equation per line where the page put two on a line (slide 1's Type 3 card, slide 4's first row, two summary points, three experiment answers); current labels on slides 2 to 5 and slide 3's V_oc moved clear of their arrow heads, the short and the separator; slide 5's phasor planes with grid lines from the axes and axis heads clear of the tick labels (scale unchanged); the model text's rounding claim corrected; lab readouts cut to 12 significant figures before rounding, so both circuits print the same value at a half; the lab's readouts as output elements; and the page's mockup-only parts left out."
  ],
  "model": [
