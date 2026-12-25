@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C16, C18, C23, C24, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C18, C23, C24, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7; a complex nodal
-solver written here for C16), never by the JavaScript
+solver written here for C16, a real one for C17), never by the JavaScript
 circuit core or AC module, and
 compares each result with the value written in the lecture source (answer: / value: / constants).
 Exit status 0 when every number agrees within REL_TOL.
@@ -1855,6 +1855,202 @@ def c16_theveninnortonharder():
     for txt in ('Both give 0.5 A, 3 V and 1.5 W', '= 9 Ω = 5 ∥ 20 + 2 + 3', '= 12/(6 + 4) = 1.2 A'):
         onpage(txt)
 
+def c17_nodevoltage():
+    """C17 Node-Voltage Analysis v1.0.0 (Week 6, C17_NodeVoltage/): every circuit is entered element by element into a
+    small real modified-nodal-analysis solver written here (resistors, independent current and voltage sources, a VCCS and
+    a VCVS) and solved by Gaussian elimination with partial pivoting, never by the lecture's JavaScript: slides 3 to 7,
+    slide 7's power balance (each resistor's v²/R and each source's delivered power), the G matrices by inspection, the
+    predict question, the exit ticket against the page's data-ans, the lab's solution against this solver on every slider
+    setting (the page's labSolve is run only to be compared), and the experiments. Each value written in the lecture's
+    SHOWN constant is compared at the decimals the page prints; each hand value, printed the page's way, must appear in
+    the page's markup."""
+    lec = 'C17_NodeVoltage'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    plain = re.sub(r'<[^>]+>', '', b)
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page's text (markup tags dropped)."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in plain else 0.0, text in plain))
+
+    def gauss(A, z):
+        """Solve A x = z (real, square) by Gaussian elimination with partial pivoting; A and z are copied."""
+        n = len(z)
+        M = [row[:] + [z[k]] for k, row in enumerate(A)]
+        for c in range(n):
+            p = max(range(c, n), key=lambda r: abs(M[r][c]))
+            M[c], M[p] = M[p], M[c]
+            for r in range(c + 1, n):
+                f = M[r][c] / M[c][c]
+                for k in range(c, n + 1):
+                    M[r][k] -= f * M[c][k]
+        x = [0.0] * n
+        for r in range(n - 1, -1, -1):
+            x[r] = (M[r][n] - sum(M[r][k] * x[k] for k in range(r + 1, n))) / M[r][r]
+        return x
+
+    def mna(elems):
+        """Solve a DC circuit by modified nodal analysis. Nodes are names, '0' is the reference. Elements: ('R', n1, n2, ohms);
+        ('I', p, m, amps) current from p through the source to m; ('V', p, m, volts, name) V(p) - V(m) = volts, its current
+        from p through the source to m an unknown 'name'; ('G', p, m, cp, cm, g) VCCS g (V(cp) - V(cm)) from p through the
+        source to m; ('E', p, m, cp, cm, mu, name) VCVS V(p) - V(m) = mu (V(cp) - V(cm)). Returns a dict of node voltages
+        (V) and source currents (A), with '0' at 0 V."""
+        nodes = sorted({n for e in elems for n in e[1:3]} - {'0'})
+        br = [e[4] if e[0] == 'V' else e[6] for e in elems if e[0] in 'VE']
+        idx = dict((n, k) for k, n in enumerate(nodes))
+        idx.update((n, len(nodes) + k) for k, n in enumerate(br))
+        size = len(idx)
+        A = [[0.0] * size for _ in range(size)]
+        z = [0.0] * size
+
+        def add(r, c, v):
+            """Add v at (r, c), skipping the reference."""
+            if r != '0' and c != '0':
+                A[idx[r]][idx[c]] += v
+        for e in elems:
+            if e[0] == 'R':
+                y = 1 / e[3]
+                add(e[1], e[1], y); add(e[2], e[2], y); add(e[1], e[2], -y); add(e[2], e[1], -y)
+            elif e[0] == 'I':
+                if e[1] != '0':
+                    z[idx[e[1]]] -= e[3]
+                if e[2] != '0':
+                    z[idx[e[2]]] += e[3]
+            elif e[0] == 'G':
+                add(e[1], e[3], e[5]); add(e[1], e[4], -e[5]); add(e[2], e[3], -e[5]); add(e[2], e[4], e[5])
+            else:
+                j = e[4] if e[0] == 'V' else e[6]
+                add(e[1], j, 1); add(e[2], j, -1); add(j, e[1], 1); add(j, e[2], -1)
+                if e[0] == 'V':
+                    z[idx[j]] = e[3]
+                else:
+                    add(j, e[3], -e[5]); add(j, e[4], e[5])
+        x = gauss(A, z)
+        out = dict((n, x[k]) for n, k in idx.items())
+        out['0'] = 0.0
+        return out
+
+    def ginspect(elems, names):
+        """G by inspection (℧): the sum of conductances at each node on the diagonal, minus the shared ones off it."""
+        G = [[0.0] * len(names) for _ in names]
+        for e in elems:
+            if e[0] == 'R':
+                for a in (e[1], e[2]):
+                    if a in names:
+                        G[names.index(a)][names.index(a)] += 1 / e[3]
+                if e[1] in names and e[2] in names:
+                    G[names.index(e[1])][names.index(e[2])] -= 1 / e[3]; G[names.index(e[2])][names.index(e[1])] -= 1 / e[3]
+        return G
+
+    # Slide 3 (Type 1) and the predict question.
+    s = S['s3']
+    c3 = [('I', '0', '1', s['I1']), ('R', '1', '0', s['R1']), ('R', '1', '2', s['R2']), ('R', '2', '0', s['R3']), ('I', '2', '0', s['I2'])]
+    x = mna(c3)
+    at('slide 3 v1 (V)', x['1'], s['v'][0], 2); at('slide 3 v2 (V)', x['2'], s['v'][1], 2)
+    for k, i in enumerate([x['1'] / s['R1'], (x['1'] - x['2']) / s['R2'], x['2'] / s['R3']]):
+        at('slide 3 i%d (A)' % (k + 1), i, s['i'][k], 2)
+    G = ginspect(c3, ['1', '2'])
+    for r in range(2):
+        for c in range(2):
+            at('slide 3 G%d%d by inspection (℧)' % (r + 1, c + 1), G[r][c], s['G'][r][c], 3)
+    at('slide 3 KCL at node 1: I1 - i1 - i2 (A)', s['I1'] - x['1'] / 2 - (x['1'] - x['2']) / 4, 0.0, 9)
+    p = S['pre']
+    at('predict: (v1 - v2)/4 (A)', (x['1'] - x['2']) / p['R'], p['i'], 9)
+    for txt in ('0.75v1\u200b − 0.25v2\u200b = 10', 'v1\u200b = 16 V', 'i2\u200b = 2 A'):
+        onpage(txt)
+
+    # Slide 4 (Type 2).
+    s = S['s4']
+    c4 = [('V', '1', '0', s['V'], 'iV'), ('R', '1', '2', s['R12']), ('R', '2', '0', s['R2']), ('R', '2', '3', s['R23']), ('R', '3', '0', s['R3']), ('I', '0', '3', s['I3'])]
+    x = mna(c4)
+    for k in range(3):
+        at('slide 4 v%d (V)' % (k + 1), x[str(k + 1)], s['v'][k], 2)
+    for k, i in enumerate([(x['1'] - x['2']) / s['R12'], x['2'] / s['R2'], (x['2'] - x['3']) / s['R23'], x['3'] / s['R3']]):
+        at('slide 4 i%d (A)' % (k + 1), i, s['i'][k], 2)
+    G = ginspect(c4, ['2', '3'])
+    at('slide 4 G22 (℧)', G[0][0], 0.825, 3); at('slide 4 G33 (℧)', G[1][1], 0.375, 3); at('slide 4 G23 (℧)', G[0][1], -0.125, 3)
+
+    # Slide 5 (Type 3, supernode).
+    s = S['s5']
+    c5 = [('I', '0', '1', s['I1']), ('R', '1', '0', s['R1']), ('V', '2', '1', s['V'], 'iV'), ('R', '2', '0', s['R2']), ('R', '2', '3', s['R23']), ('R', '3', '0', s['R3'])]
+    x = mna(c5)
+    for k in range(3):
+        at('slide 5 v%d (V)' % (k + 1), x[str(k + 1)], s['v'][k], 2)
+    for k, i in enumerate([x['1'] / s['R1'], x['2'] / s['R2'], (x['2'] - x['3']) / s['R23'], x['3'] / s['R3']]):
+        at('slide 5 i%d (A)' % (k + 1), i, s['i'][k], 2)
+    at('slide 5 source current, node 1 to node 2 (A)', -x['iV'], s['iV'], 2)
+    sol = gauss(s['G'], s['rhs'])
+    at('slide 5 page matrix solved here: v1 (V)', sol[0], x['1'], 9); at('slide 5 page matrix solved here: v3 (V)', sol[2], x['3'], 9)
+
+    # Slide 6 (Type 4, VCCS 0.25 v_x into node 2, v_x = v1 - v2).
+    s = S['s6']
+    c6 = [('I', '0', '1', s['I1']), ('R', '1', '0', s['R1']), ('R', '1', '2', s['R12']), ('R', '2', '0', s['R2']), ('G', '0', '2', '1', '2', s['g'])]
+    x = mna(c6)
+    at('slide 6 v1 (V)', x['1'], s['v'][0], 2); at('slide 6 v2 (V)', x['2'], s['v'][1], 2)
+    at('slide 6 v_x (V)', x['1'] - x['2'], s['vx'], 2); at('slide 6 dependent source (A)', s['g'] * (x['1'] - x['2']), s['idep'], 2)
+    sol = gauss(s['G'], s['rhs'])
+    at('slide 6 page matrix solved here: v1 (V)', sol[0], x['1'], 9); at('slide 6 page matrix solved here: v2 (V)', sol[1], x['2'], 9)
+
+    # Slide 7 (all types): VCVS v1 - v2 = 2 v0 with v0 = v2, 13 V at node 3, and the power balance.
+    s = S['s7']
+    c7 = [('I', '0', '1', s['I1']), ('R', '1', '0', s['R1']), ('E', '1', '2', '2', '0', s['mu'], 'iE'), ('R', '2', '0', s['R2']),
+          ('R', '1', '3', s['R13']), ('R', '2', '3', s['R23']), ('V', '3', '0', s['V3'], 'iV')]
+    x = mna(c7)
+    for k in range(3):
+        at('slide 7 v%d (V)' % (k + 1), x[str(k + 1)], s['v'][k], 2)
+    at('slide 7 supernode: (1 + 1/2)·3 + 1/4 + 1/8 (℧)', (1 / s['R1'] + 1 / s['R13']) * (1 + s['mu']) + 1 / s['R2'] + 1 / s['R23'], s['a'], 9)
+    at('slide 7 v2 · 4.875 (A)', x['2'] * s['a'], s['b'], 9)
+    pr = [x['1'] ** 2 / s['R1'], x['2'] ** 2 / s['R2'], (x['1'] - x['3']) ** 2 / s['R13'], (x['2'] - x['3']) ** 2 / s['R23']]
+    ps = [s['I1'] * x['1'], -x['3'] * x['iV'], -(x['1'] - x['2']) * x['iE']]
+    for k in range(4):
+        at('slide 7 resistor %d absorbs (W)' % (k + 1), pr[k], s['Pr'][k], 2)
+    for k, n in enumerate(('current source', '13 V source', 'dependent source')):
+        at('slide 7 %s delivers (W)' % n, ps[k], s['Ps'][k], 2)
+    at('slide 7 total absorbed (W)', sum(pr), s['P'], 2)
+    at('slide 7 absorbed − delivered (W)', sum(pr) - sum(ps), 0.0, 9)
+    for txt in ('v1\u200b = 6.23 V', 'v2\u200b = 2.08 V', 'total 77.73 W'):
+        onpage(txt)
+
+    # Exit ticket.
+    e = S['exit']
+    q1 = ginspect([('R', 'k', '0', 2.0), ('R', 'k', '0', 4.0), ('R', 'k', '0', 4.0)], ['k'])[0][0]
+    q2 = mna([('V', '0', '1', 12.0, 'i'), ('R', '1', '0', 1.0)])['1']
+    q3 = mna([('V', '1', '2', 5.0, 'i'), ('V', '2', '0', 3.0, 'j')])['1']
+    q4 = (5 - 1) - 1
+    for k, (v, anchor) in enumerate(((q1, '2 Ω, 4 Ω and 4 Ω'), (q2, 'A 12 V source'), (q3, 'A 5 V source'), (q4, 'has 5 nodes'))):
+        at('exit %d (data-ans)' % (k + 1), v, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), v, S['exit']['q%d' % (k + 1)], 9)
+
+    # Lab: every slider setting against the page's labSolve (run only for the comparison), and the experiments.
+    lab = re.search(r'const LAB_R = (\{[^}]*\});', t).group(1)
+    fn = re.search(r'(function labSolve\(o\) \{.*?\n\})', t, re.S).group(1)
+    grid = [(i1, i2 / 2, r2) for i1 in range(0, 21) for i2 in range(0, 9) for r2 in range(1, 21)]
+    js = ('const LAB_R = ' + lab + ';' + fn + 'const out = ' + json.dumps(grid) + '.map(function (g) { const s = labSolve({ I1: g[0], I2: g[1], R2: g[2] }); return [s.v1, s.v2, s.i1, s.i2, s.i3]; });'
+          'process.stdout.write(JSON.stringify(out));')
+    page = json.loads(subprocess.check_output(['node', '-e', js]))
+    worst = 0.0
+
+    def labx(i1, i2, r2):
+        """The lab circuit (slide 3's, R1 = 2 Ω and R3 = 8 Ω) by MNA: v1, v2, i1, i2, i3."""
+        y = mna([('I', '0', '1', i1), ('R', '1', '0', 2.0), ('R', '1', '2', r2), ('R', '2', '0', 8.0), ('I', '2', '0', i2)])
+        return [y['1'], y['2'], y['1'] / 2, (y['1'] - y['2']) / r2, y['2'] / 8]
+    for g, pg in zip(grid, page):
+        worst = max(worst, max(abs(a - c) for a, c in zip(labx(*g), pg)))
+    ROWS.append((lec, 'lab: labSolve vs MNA on all %d slider settings (largest gap, V or A)' % len(grid), worst, 0.0, worst <= 1e-9))
+    x = S['exp']
+    y = labx(10, 1, 4); at('exp 1 v1 (V)', y[0], x['e1']['v'][0], 2); at('exp 1 v2 (V)', y[1], x['e1']['v'][1], 2); at('exp 1 i1 (A)', y[2], x['e1']['i'][0], 2); at('exp 1 i2 (A)', y[3], x['e1']['i'][1], 2)
+    y = labx(10, 0, 4); at('exp 2 v1 (V)', y[0], x['e2']['v'][0], 2); at('exp 2 v2 (V)', y[1], x['e2']['v'][1], 2)
+    y = labx(10, 1, 8); at('exp 3 v1 (V)', y[0], x['e3']['v'][0], 2); at('exp 3 v2 (V)', y[1], x['e3']['v'][1], 2)
+    G = ginspect([('R', '1', '0', 2.0), ('R', '1', '2', 8.0), ('R', '2', '0', 8.0)], ['1', '2'])
+    at('exp 3 G11 (℧)', G[0][0], x['e3']['G'][0], 3); at('exp 3 G22 (℧)', G[1][1], x['e3']['G'][1], 3); at('exp 3 G12 (℧)', G[0][1], x['e3']['G'][2], 3)
+    y = labx(7, 0, 4); at('exp 4 v1 (V)', y[0], x['e4']['v'][0], 2); at('exp 4 v2 (V)', y[1], x['e4']['v'][1], 2)
+    for txt in ('v1 = 17.14 V and', 'v1 = 16.89 V,', 'G11 = 0.625 ℧,'):
+        onpage(txt)
+
 
 def c18_meshcurrent():
     """C18 Mesh-Current Analysis v1.0.1 (Week 7, C18_MeshCurrent/): slides 2 and 4 to 7, the exit ticket, the lab's opening
@@ -2068,7 +2264,7 @@ def c24_maxpowerac():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c18_meshcurrent, c23_powerfactor, c24_maxpowerac):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c23_powerfactor, c24_maxpowerac):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

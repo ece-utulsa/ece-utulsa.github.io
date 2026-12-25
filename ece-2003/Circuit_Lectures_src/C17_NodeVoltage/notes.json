@@ -1,0 +1,62 @@
+{
+ "slides": [
+  [
+   "In 1845 Gustav Kirchhoff, still a student, stated his current law: the currents meeting at a node sum to zero. Node-voltage analysis is that law, applied at every node and written in voltages.",
+   "In 1873 James Clerk Maxwell, in his Treatise on Electricity and Magnetism, wrote the equations of a network of conductors in terms of the potentials at its junctions, one equation for each junction.",
+   "In 1975 Ho, Ruehli and Brennan published the modified nodal approach, which handles voltage sources as well. Circuit simulators such as SPICE solve circuits this way.",
+   "This lecture builds the method from KCL and Ohm's law, sorts circuits into four types with a process for each, and checks an answer by power."
+  ],
+  [
+   "A node is a point where two or more elements meet. This circuit has three: the top left, the top right, and the whole bottom wire, which counts as one node.",
+   "First, choose one node as the reference and call it zero volts. The bottom wire is the usual choice, because it touches the most elements. The ground symbol marks it.",
+   "Every other node gets a node voltage, measured from the reference: the voltage at node 1 and the voltage at node 2. The voltage across any element is the difference of the node voltages at its two ends.",
+   "Ohm's law then gives every resistor current in node voltages. Current flows from the higher node voltage to the lower, so the current in the 4 ohms is the voltage at node 1 minus the voltage at node 2, over 4 ohms. A resistor to the reference carries its node voltage over its resistance.",
+   "Then write KCL at each node except the reference. With n nodes that gives n minus 1 equations, one for each unknown node voltage. Finally, solve them together. Here that is two equations for two unknowns."
+  ],
+  [
+   "The process depends on the type of circuit, but every type starts the same way: choose the reference node and label the node voltages. Type 1 has current sources only. Step 1, write KCL at each non-reference node. Step 2, write each resistor current with Ohm's law. Step 3, solve. The equations can also be written by inspection, as G times v equals i.",
+   "Type 2 has a voltage source with one end on the reference. Step 1, the source fixes that node voltage outright. Step 2, skip KCL there and write it at the other nodes. Step 3, solve.",
+   "Type 3 has a voltage source between two nodes, neither of them the reference. Its current is unknown, so step 1 is to draw a closed surface, a supernode, around the source and both its nodes. Step 2, write KCL for the supernode, and the source equation, which sets the difference of the two node voltages. Step 3, solve.",
+   "Type 4 has dependent sources. Step 1, treat each one as an independent source and write the equations as for types 1 to 3. Step 2, write the quantity that controls it in node voltages. Step 3, substitute and solve. A dependent source is never turned off.",
+   "So first choose the reference and label the node voltages, then name the type and follow its process. A circuit can hold more than one type at once. Slides 3 to 6 work one circuit of each type."
+  ],
+  [
+   "Type 1: current sources only. A 10 ampere source feeds node 1, 2 ohms runs from node 1 to the reference, 4 ohms joins node 1 to node 2, 8 ohms runs from node 2 to the reference, and a 1 ampere source draws current out of node 2.",
+   "Step 1, KCL at each node, with the current entering equal to the currents leaving. At node 1, 10 amperes enters, and eye one and eye two leave. At node 2, eye two enters, and eye three and the 1 ampere source leave.",
+   "Step 2, Ohm's law. Eye one is the voltage at node 1 over 2 ohms. Eye two is the voltage at node 1 minus the voltage at node 2, over 4 ohms. Eye three is the voltage at node 2 over 8 ohms.",
+   "Step 3, collect the terms and solve. Node 1 is at 16 volts and node 2 at 8 volts. Then eye one is 8 amperes, eye two is 2 amperes and eye three is 1 ampere. At node 1, 10 equals 8 plus 2.",
+   "The same equations can be written by inspection, as G times v equals i. Each diagonal entry is the sum of the conductances at that node: 0.75 mhos at node 1, and 0.375 mhos at node 2. Each off-diagonal entry is minus the conductance joining the two nodes, minus 0.25 mhos. The right side holds the source current into each node: 10 amperes, and minus 1 ampere, because that source draws current out."
+  ],
+  [
+   "Type 2: a voltage source tied to the reference. A 30 volt source has its plus terminal at node 1 and its minus terminal on the reference. 2 ohms joins node 1 to node 2, 5 ohms runs from node 2 down, 8 ohms joins node 2 to node 3, 4 ohms runs from node 3 down, and a 2 ampere source feeds node 3.",
+   "Step 1, the source fixes node 1. Its plus terminal is there, so the voltage at node 1 is 30 volts. Had the plus terminal been on the reference, it would be minus 30 volts. Only two node voltages are left to find.",
+   "Step 2, skip node 1 and write KCL at node 2. Eye one enters through the 2 ohms, and eye two and eye three leave. In node voltages: 30 minus the voltage at node 2, over 2, equals the voltage at node 2 over 5, plus the difference of the voltages at nodes 2 and 3, over 8.",
+   "KCL at node 3: eye three and the 2 amperes enter, and eye four leaves through the 4 ohms. So the difference of the voltages at nodes 2 and 3, over 8, plus 2, equals the voltage at node 3 over 4.",
+   "Step 3, solve. Node 2 is at 20 volts and node 3 at 12 volts. The currents are 5, 4, 1 and 3 amperes, and at node 3, 1 plus 2 equals 3. In the matrix, node 1 is a row with a single 1, and 30 volts on the right."
+  ],
+  [
+   "Type 3: a voltage source between two nodes. A 9 ampere source feeds node 1, with 4 ohms to the reference. An 8 volt source joins node 1 to node 2, with its plus terminal at node 2. 5 ohms runs from node 2 down, 8 ohms joins node 2 to node 3, and 2 ohms runs from node 3 down. The current in the 8 volt source is unknown: Ohm's law can not give it.",
+   "Step 1, draw a supernode: one closed surface around the source and both of its nodes. The source's current stays inside the surface, so it never appears in KCL.",
+   "Step 2, KCL for the supernode. 9 amperes enters. Eye one leaves through the 4 ohms, eye two through the 5 ohms, and eye three through the 8 ohms. In node voltages, 9 equals the voltage at node 1 over 4, plus the voltage at node 2 over 5, plus the difference of the voltages at nodes 2 and 3, over 8.",
+   "The source gives the second equation: the voltage at node 2 is 8 volts above the voltage at node 1. Node 3 is an ordinary node, so it gets ordinary KCL: eye three enters, and eye four leaves through the 2 ohms.",
+   "Step 3, solve the three equations. Node 1 is at 12 volts, node 2 at 20 and node 3 at 4. Check the supernode: 3, 4 and 2 amperes leave, and 9 enter. KCL at node 1 then gives the source's own current: 6 amperes, from node 1 to node 2."
+  ],
+  [
+   "Type 4: a dependent source. An 11 ampere source feeds node 1, with 2 ohms to the reference. 8 ohms joins node 1 to node 2, and the voltage across it, plus at node 1, controls a dependent current source. That source feeds node 2 with 0.25 mhos times the control voltage. 4 ohms runs from node 2 down.",
+   "Step 1, treat the dependent source as an independent current source and write KCL. At node 1, 11 amperes enters, and eye one and eye two leave: 11 equals the voltage at node 1 over 2, plus the difference of the voltages at nodes 1 and 2, over 8.",
+   "At node 2, eye two and the dependent source's current enter, and eye three leaves. So the difference over 8, plus 0.25 times the control voltage, equals the voltage at node 2 over 4.",
+   "Step 2, write the control in node voltages. It is the voltage across the 8 ohms, plus at node 1, so it is the voltage at node 1 minus the voltage at node 2.",
+   "Step 3, substitute and solve. Node 1 is at 20 volts and node 2 at 12, so the control voltage is 8 volts and the dependent source supplies 2 amperes. At node 2, 1 plus 2 equals 3. The dependent source puts its 0.25 mhos into the matrix itself, so the matrix is no longer symmetric."
+  ],
+  [
+   "This circuit holds every type at once. A 2 ampere current source feeds node 1. A 13 volt source fixes node 3. A dependent voltage source sits between nodes 1 and 2, and its value is twice the voltage across the 4 ohms.",
+   "Type 2: node 3 is at 13 volts. Type 3: the dependent source joins nodes 1 and 2, so draw a supernode and write one KCL for it. Type 4: node 1 is above node 2 by twice the control voltage, and the control voltage is across the 4 ohms, so it is the voltage at node 2. That makes the voltage at node 1 three times the voltage at node 2.",
+   "Substitute into the supernode KCL, and the voltage at node 2 is 2.08 volts. Node 1 is at 6.23 volts.",
+   "Now check the answer by power. The four resistors absorb 38.82, 1.08, 22.91 and 14.91 watts: 77.73 watts in all.",
+   "The sources deliver 12.46 watts from the current source, 61.75 from the 13 volt source and 3.51 from the dependent source: 77.73 watts again. Power delivered equals power absorbed, so the node voltages are right. A sign slip anywhere would break the balance."
+  ]
+ ],
+ "spoken": {
+  "s8_4": "Now check the answer by power. The four resistors absorb thirty-eight point eight two, one point oh eight, twenty-two point nine one and fourteen point nine one watts: seventy-seven point seven three watts in all."
+ }
+}
