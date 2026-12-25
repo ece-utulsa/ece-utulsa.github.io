@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C18, C23, C24, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C18, C23, C24, C25, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7; a complex nodal
@@ -2031,7 +2031,7 @@ def c17_nodevoltage():
     grid = [(i1, i2 / 2, r2) for i1 in range(0, 21) for i2 in range(0, 9) for r2 in range(1, 21)]
     js = ('const LAB_R = ' + lab + ';' + fn + 'const out = ' + json.dumps(grid) + '.map(function (g) { const s = labSolve({ I1: g[0], I2: g[1], R2: g[2] }); return [s.v1, s.v2, s.i1, s.i2, s.i3]; });'
           'process.stdout.write(JSON.stringify(out));')
-    page = json.loads(subprocess.check_output(['node', '-e', js]))
+    page = json.loads(subprocess.check_output(['node', '-'], input=js.encode('utf-8')))   # by stdin: too long for a Windows command line
     worst = 0.0
 
     def labx(i1, i2, r2):
@@ -2262,9 +2262,98 @@ def c24_maxpowerac():
     at('exp 4 P (W)', load(z.conjugate(), y['V'], z)[1].real, y['P'], 9); at('exp 4 resistor alone (ohm)', abs(z), y['R'], 9); at('exp 4 resistor alone (W)', load(abs(z), y['V'], z)[1].real, y['PR'], 1)
 
 
+def c25_firstorder():
+    """C25 First-Order RC and RL Circuits v1.0.0 (Week 12, C25_FirstOrder/): slides 2 to 6, 9 and 10, the exit ticket and the
+    experiments, by stepping each circuit's KCL or KVL through time (midpoint rule, written here), so the exponential formula
+    the lecture uses is never used to check it. DC values come from node voltages. Each value in the lecture's SHOWN constant
+    is compared at the decimals the page prints, the exit answers with the page's data-ans, and hand values must appear in
+    the markup."""
+    lec = 'C25_FirstOrder'
+    t, b = src(lec), re.sub(r'</?(?:tspan|sub)[^>]*>|\u200b', '', body(lec))
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-6))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def run(rate, x, time, n=20000):
+        """x after time, from its rate of change."""
+        h = time / n
+        for _ in range(n):
+            x += h * rate(x + h * rate(x) / 2)
+        return x
+
+    def tau(rate, x0, xf):
+        """Time for the distance to xf to fall to 1/e of the start (bisection on the stepped circuit)."""
+        lo, hi = 0.0, 5.0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if abs(run(rate, x0, mid, 2000) - xf) > abs(x0 - xf) / 2.718281828459045 else (lo, mid)
+        return lo
+
+    def rc(a, r, c):
+        """Rate of a capacitor's voltage behind source a and resistance r."""
+        return lambda v: (a - v) / r / c
+
+    def rl(a, r, ind):
+        """Rate of an inductor's current in a loop with source a and resistance r."""
+        return lambda i: (a - r * i) / ind
+    e = S['s2']; g = rc(0, 2000, 1e-4)
+    at('slides 2-4 T_C (s)', tau(g, 12, 0), e['Tc'], 4); at('slide 4 v at T_C (V)', run(g, 12, 0.2), e['v1'], 2); at('slide 4 starting slope (V/s)', -g(12), e['slope'], 9)
+    for k, x in enumerate(e['left']):
+        at('slide 4 left after %d T_C' % (k + 1), run(g, 12, 0.2 * (k + 1)) / 12, x, 3)
+    onpage('4.41 V, 36.8 % left')
+    e = S['s5']; g = rl(0, 4, 0.8)
+    at('slide 5 T_C (s)', tau(g, 3, 0), e['Tc'], 4); at('slide 5 i at T_C (A)', run(g, 3, 0.2), e['i1'], 2); at('slide 5 v_L at 0+ (V)', 0.8 * g(3), e['v0'], 9); at('slide 5 v_L with 8 ohms (V)', 0.8 * rl(0, 8, 0.8)(3), e['v2'], 9); onpage('1.10 A at T_C'.replace('_', ''))
+    e = S['s6']; g = rc(12, 2000, 1e-4); v = run(g, 4, 0.2)
+    at('slide 6 v at T_C (V)', v, e['v1'], 2); at('slide 6 gap at T_C (V)', 12 - v, e['gap'], 2); at('slide 6 K (V)', 4 - run(g, 4, 5), e['K'], 6)
+    at('slide 7 zero-input + zero-state (V)', run(rc(0, 2000, 1e-4), 4, 0.2) + run(g, 0, 0.2), e['v1'], 2)
+
+    def node9(closed):
+        """Slide 9's capacitor voltage in DC steady state (kilohms)."""
+        return (24 / 4) / (1 / 4 + 1 / 12 + (1 / 6 if closed else 0))
+
+    def rate9(v):
+        """Slide 9 after the switch: KCL at the capacitor."""
+        return ((24 - v) / 4e3 - v / 12e3 - v / 6e3) / 50e-6
+    e = S['s9']
+    at('slide 9 V_0 (V)', node9(False), e['V0'], 9); at('slide 9 V_final (V)', node9(True), e['Vf'], 9); at('slide 9 T_C (s)', tau(rate9, 18, 12), e['Tc'], 4); at('slide 9 R_Th (kohm)', tau(rate9, 18, 12) / 50e-6 / 1e3, e['Rth'], 3)
+    at('slide 9 v at T_C (V)', run(rate9, 18, 0.1), e['v1'], 1); at('slide 9 i_C at 0+ (mA)', 50e-6 * rate9(18) * 1e3, e['iC'], 9); at('slide 9 in (mA)', (24 - 18) / 4, e['iIn'], 9); at('slide 9 out (mA)', 18 / 12 + 18 / 6, e['iOut'], 9)
+    at('slide 9 mistake T_C (s)', tau(lambda v: ((24 - v) / 4e3 - v / 12e3) / 50e-6, 0, 18), e['wrong']['Tc'], 4); onpage('1.5 mA in, 4.5 mA out')
+
+    def node10(closed):
+        """Slide 10's node voltage with the inductor a short."""
+        return (24 / 6) / (1 / 6 + 1 / 2 + (1 / 3 if closed else 0))
+    e = S['s10']; g = rl(24, 8, 0.4)
+    at('slide 10 I_0 (A)', node10(True) / 2, e['I0'], 9); at('slide 10 I_final (A)', node10(False) / 2, e['If'], 9); at('slide 10 source (A)', (24 - node10(True)) / 6, e['Is'], 2); at('slide 10 seen (ohm)', 24 / ((24 - node10(True)) / 6), e['seen'], 9)
+    at('slide 10 T_C (s)', tau(g, 2, 3), e['Tc'], 4); at('slide 10 i at T_C (A)', run(g, 2, 0.05), e['i1'], 2); at('slide 10 v_L at 0+ (V)', 0.4 * g(2), e['vL'], 9); onpage('= 8 V across L')
+    for k, (anchor, v, dp) in enumerate((('20 µF capacitor has', tau(lambda v: (-v / 6e3 - v / 3e3) / 20e-6, 10, 0), 4), ('0.6 H inductor is', tau(rl(0, 3, 0.6), 2, 0), 4), ('How many volts are across it', abs(0.6 * rl(0, 3, 0.6)(2)), 6), ('starts at 10 V and ends at 2 V', run(rc(2, 1000, 1e-3), 10, 1), 3))):
+        at('exit %d (data-ans)' % (k + 1), v, float(exit_ans(b, anchor)), dp); at('exit %d (SHOWN)' % (k + 1), v, S['exit']['q%d' % (k + 1)], dp)
+    e = S['exp']; g = rc(6, 2500, 120e-6)
+    for k, n in enumerate((1, 2, 5)):
+        at('exp 1 after %d T_C (V)' % n, run(g, -12, 0.3 * n), e['e1'][k], 2)
+    for n in range(3):
+        at('exp 1 gap after %d T_C (V)' % n, 6 - run(g, -12, 0.3 * n), e['gap'][n], 2)
+    for r, cap in ((4000, 180e-6), (3000, 240e-6)):
+        at('exp 2 v at 0.5 s (V)', run(rc(12, r, cap), 0, 0.5), e['e2']['v'], 2)
+    lo, hi = 0.1, 2.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if run(rc(12, 1, mid), 0, 0.5, 2000) > 6 else (lo, mid)
+    at('exp 2 T_C that reaches 6 V at 0.5 s (s)', lo, e['e2']['Tc'], 3)
+    v = run(rc(-12, 3000, 1e-4), 12, 0.3)
+    at('exp 3 i at 0+ (mA)', (-12 - 12) / 3, e['e3'][0], 9); at('exp 3 v (V)', v, e['e3'][1], 2); at('exp 3 i (mA)', (-12 - v) / 3, e['e3'][2], 2)
+    e = e['e4']; g = rl(10, 2, 1)
+    at('exp 4 T_C (s)', tau(g, 3, 5), e['Tc'], 4); at('exp 4 I_final (A)', run(g, 3, 20), e['If'], 6); at('exp 4 i at T_C (A)', run(g, 3, 0.5), e['i1'], 3)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c23_powerfactor, c24_maxpowerac):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c23_powerfactor, c24_maxpowerac, c25_firstorder):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
