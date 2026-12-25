@@ -1,0 +1,80 @@
+{
+ "id": "C26",
+ "title": "Second-Order RLC Circuits",
+ "id_in_title": false,
+ "stem": "C26_Second_Order_RLC_Circuits",
+ "week": 12,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-25",
+ "voice": "en-GB-RyanNeural",
+ "respell": [
+  [
+   "(?-i:the s t)",
+   "the ess tee"
+  ],
+  [
+   "d v by d t",
+   "dee vee by dee tee"
+  ],
+  [
+   "d i by d t",
+   "dee eye by dee tee"
+  ],
+  [
+   "(?-i:At t equals)",
+   "At tee equals"
+  ],
+  [
+   "(?-i:at t equals)",
+   "at tee equals"
+  ],
+  [
+   "(?-i:is t times)",
+   "is tee times"
+  ],
+  [
+   "(?-i:R times i)",
+   "R times eye"
+  ],
+  [
+   "(?-i:L C)",
+   "ell see"
+  ],
+  [
+   "(?-i:2 R C)",
+   "2 are see"
+  ],
+  [
+   "omega d",
+   "omega dee"
+  ],
+  [
+   "(?-i:e to the)",
+   "ee to the"
+  ],
+  [
+   "nepers",
+   "naypers"
+  ],
+  [
+   "neper",
+   "nayper"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C26), a demo release after the student-reader check (Doug, 25 Dec 2026: \"Yes, release both\"): an opening (Savary 1827, Thomson 1853, Feddersen 1859), twelve staged slides (two stores of energy; the source-free series equation; the characteristic equation, α and ω0; overdamped, critically damped and underdamped; how it rings; two constants from the value and the slope; the parallel circuit and duality; a DC source, with \"Show me the mistake\"; overshoot and the damping ratio; the process in five steps, with the fourth circuit; a worked series problem, 13.9 V at 0.55 ms; a worked parallel problem, −4.72 V at 0.46 ms), the summary with a checked four-question exit ticket, the series RLC lab and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (66), voice en-GB-RyanNeural. Shell v05 and core v2, built as C25 First-Order RC and RL Circuits v1.0.0."
+ ],
+ "model": [
+  "One R, L and C, all in one loop or all between two nodes; linear; ideal DC sources; an ideal switch at t = 0; DC steady state before it unless a slide gives the start. x'' + 2αx' + ω0²x = ω0²x_final with α = R/2L (series) or 1/2RC (parallel) and ω0 = 1/√(LC). Slides 1 to 6 and 9: 1 mH, 1 µF, series R 10, 63.2 and 300 Ω. Slide 7: the same L and C, parallel R 100, 15.8 and 3.33 Ω. Slide 8: 40 Ω, 10 V source, v_C(0) = 4 V. Slide 11: 12 V, 60 Ω, 10 mH, 4 µF. Slide 12: 30 V, 1 kΩ, 200 Ω, 0.25 H, 1 µF. Lab: L = 1 mH, R 5–300 Ω, C 0.4–4 µF, V_S 0–10 V, V_0 −10 to 10 V, I_0 −200 to 200 mA, t 0–500 µs.",
+  "Signs: the series current enters the + terminal of the capacitor (passive), so a discharging capacitor gives a negative current; in the parallel circuit every current points down from the top node.",
+  "Display: schematic circuits; every curve is to scale. The charge, the energy bars and the markers share one clock, slowed many thousand times, and repeat every nine seconds. Every value is computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C26_SecondOrder/c26so.css"
+ ],
+ "toc": true
+}

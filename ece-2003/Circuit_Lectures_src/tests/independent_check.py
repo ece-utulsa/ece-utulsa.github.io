@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C18, C23, C24, C25, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C18, C23, C24, C25, C26, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7; a complex nodal
@@ -2351,9 +2351,107 @@ def c25_firstorder():
     at('exp 4 T_C (s)', tau(g, 3, 5), e['Tc'], 4); at('exp 4 I_final (A)', run(g, 3, 20), e['If'], 6); at('exp 4 i at T_C (A)', run(g, 3, 0.5), e['i1'], 3)
 
 
+def c26_secondorder():
+    """C26 Second-Order RLC Circuits v1.0.0 (Week 12, C26_SecondOrder/): slides 4 to 9, 11 and 12, the exit ticket and the
+    experiments, by stepping each circuit's KVL or KCL through time (midpoint rule, written here), so the three formulas and
+    the roots the lecture teaches are never used to check it. Peaks, periods and settling times are read off the stepped
+    curves. Each value in the lecture's SHOWN constant is compared at the decimals the page prints, the exit answers with the
+    page's data-ans, and hand values must appear in the markup."""
+    lec = 'C26_SecondOrder'
+    t, b = src(lec), re.sub(r'</?(?:tspan|sub)[^>]*>|\u200b', '', body(lec))
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-6))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def walk(rate, x, y, end, n=30000):
+        """The states (time, x, y) from 0 to end, from their rates of change."""
+        h = end / n
+        out = [(0.0, x, y)]
+        for k in range(n):
+            p, q = rate(x, y)
+            p, q = rate(x + h * p / 2, y + h * q / 2)
+            x, y = x + h * p, y + h * q
+            out.append(((k + 1) * h, x, y))
+        return out
+
+    def series(r, ind, cap, a, v0, i0, end):
+        """Capacitor voltage and loop current: C v' = i, L i' = a - R i - v."""
+        return walk(lambda v, i: (i / cap, (a - r * i - v) / ind), v0, i0, end)
+
+    def parallel(r, ind, cap, v0, i0, end):
+        """Node voltage and inductor current, no source: C v' = -v/R - i, L i' = v."""
+        return walk(lambda v, i: ((-v / r - i) / cap, v / ind), v0, i0, end)
+
+    def high(run, j=1, sign=1):
+        """The row where state j is highest (sign 1) or lowest (-1)."""
+        return max(run, key=lambda q: sign * q[j])
+
+    def value(run, time):
+        """State 1 at the step nearest time."""
+        return run[round(time / run[1][0])][1]
+
+    def peaks(run, final):
+        """Rows of the local maxima above final."""
+        return [run[k] for k in range(1, len(run) - 1) if run[k - 1][1] < run[k][1] >= run[k + 1][1] and run[k][1] > final]
+
+    def edge(rings, lo, hi):
+        """The R where the circuit stops (or starts) to swing past its final value, by bisection on stepped runs."""
+        up = rings(lo)
+        for _ in range(14):
+            mid = (lo * hi) ** 0.5
+            lo, hi = (mid, hi) if rings(mid) == up else (lo, mid)
+        return (lo * hi) ** 0.5
+    k = S['c']; ind, cap = k['L'], k['C']
+    free = series(1e-9, ind, cap, 0, 10, 0, 2.5e-4)
+    at('omega_0: 2 pi over the period with no resistance (rad/s, 3 figures)', 2 * 3.141592653589793 / peaks(free, 0)[0][0] / 1e3, k['w0'] / 1e3, 1)
+    rs = edge(lambda r: min(q[1] for q in series(r, ind, cap, 0, 10, 0, 1.5e-3)[::30]) < -1e-9, 40, 90)
+    ROWS.append((lec, 'series R where the swing stops (ohm, within 2 %)', rs, k['Rs'], abs(rs - k['Rs']) < 0.02 * k['Rs']))
+    at('series edge: R^2 = 4L/C', (4 * ind / cap) ** 0.5, k['Rs'], 1); at('parallel edge: 1/R^2 = 4C/L', (4 * cap / ind) ** -0.5, k['Rp'], 1)
+    e = S['s4']; w = series(e['R'], ind, cap, 0, 10, 0, 6e-4); at('slide 4 slower rate at 300 ohms, late (1/s)', math.log(value(w, 6e-4) / value(w, 4e-4)) / 2e-4, e['s1'], 0); at('slide 4 1/3371 (us)', -1e6 / e['s1'], e['tau'], 0)
+    e = S['s5']; w = series(e['R'], ind, cap, 0, 10, 0, 2.5e-4); q = peaks(w, 0)[0]
+    at('slide 5 period (us)', q[0] * 1e6, e['T'], 0); at('slide 5 second peak (V)', q[1], e['p2'], 2); at('slide 5 alpha from the peaks (Np/s)', math.log(10 / q[1]) / q[0] / 1e3, e['a'] / 1e3, 2); at('slide 5 omega_d (1000 rad/s)', 2 * math.pi / q[0] / 1e3, e['wd'] / 1e3, 1)
+    e = S['s6']; q = high(w, 2, -1); at('slide 6 starting slope (A/s)', -(0 * 10 + 10) / ind, e['slope'], 6); at('slide 6 first peak (A)', q[2], e['peak'], 2); at('slide 6 at (us)', q[0] * 1e6, e['tp'], 0); at('slide 6 A_2 (A)', e['slope'] / S['s5']['wd'], e['A2'], 3)
+    e = S['s8']; w = series(e['R'], ind, cap, e['VS'], e['V0'], 0, 3e-4); q = high(w)
+    at('slide 8 peak (V)', q[1], e['peak'], 2); at('slide 8 at (us)', q[0] * 1e6, e['tp'], 0); at('slide 8 A_1 (V)', e['V0'] - w[-1][1], e['A1'], 0); at('slide 8 A_2 (V)', e['a'] * e['A1'] / e['wd'], e['A2'], 2)
+    quarter = math.pi / 2 / e['wd']; at('slide 8 v a quarter swing in (V)', value(w, quarter), 10 + math.exp(-e['a'] * quarter) * e['A2'], 2)
+    e = S['s9']; q = high(series(10, ind, cap, 10, 0, 0, 2e-4)); at('slide 9 peak at 10 ohms (V)', q[1], e['peak'], 2); at('slide 9 at (us)', q[0] * 1e6, e['tp'], 0); at('slide 9 overshoot', q[1] / 10 - 1, e['over'], 3)
+    at('slide 9 left at 300 ohms (V)', 10 - series(300, ind, cap, 10, 0, 0, 6e-4)[-1][1], e['left'], 1)
+    for r, want in ((e['R'], e['t50']), ((4 * ind / cap) ** 0.5, e['t63'])):
+        at('slide 9 settling at %.1f ohms (us)' % r, max(q[0] for q in series(r, ind, cap, 10, 0, 0, 3e-4) if abs(q[1] - 10) > 0.2) * 1e6, want, 0)
+    e = S['s11']; i0 = e['V'] / e['R']; w = series(e['R'], e['L'], e['C'], e['V'], 0, i0, 3e-3); q = high(w)
+    at('slide 11 I_0 (A)', i0, e['I0'], 9); at('slide 11 starting slope (V/s)', i0 / e['C'], e['slope'], 6); at('slide 11 peak (V)', q[1], e['peak'], 1); at('slide 11 at (ms)', q[0] * 1e3, e['tp'], 2)
+    x = math.pi / 2 / e['wd']; at('slide 11 the written answer at 4000t = pi/2 (V)', value(w, x), 12 + math.exp(-e['a'] * x) * e['A2'], 2); at('slide 11 the written answer at 4000t = pi (V)', value(w, 2 * x), 12 - math.exp(-2 * e['a'] * x) * e['A1'], 2)
+    at('slide 11 mistake: peak from zero slope (V)', high(series(e['R'], e['L'], e['C'], e['V'], 0, 0, 3e-3))[1], e['wrong']['peak'], 1)
+    e = S['s12']; i0 = e['V'] / e['Rs']; w = parallel(e['R'], e['L'], e['C'], 0, i0, 5e-3); q = high(w, 1, -1)
+    at('slide 12 I_0 (A)', i0, e['I0'], 9); at('slide 12 starting slope (V/s)', -i0 / e['C'], e['slope'], 6); at('slide 12 dip (V)', q[1], e['dip'], 2); at('slide 12 at (ms)', q[0] * 1e3, e['tp'], 2)
+    for x in (2e-4, 1e-3, 3e-3):
+        at('slide 12 the written answer at %g ms (V)' % (x * 1e3), value(w, x), e['A1'] * math.exp(e['s1'] * x) + e['A2'] * math.exp(e['s2'] * x), 3)
+    onpage('it opens at t = 0: find v_C'.replace('_', '')); onpage('slope: 36,000 + 14,000 = 50,000 V/s'); onpage('all of 30 V/1 kΩ = 30 mA goes through L')
+    ring = peaks(series(0, 0.025, 1.6e-6, 0, 1, 0, 1.5e-3), 0)[0][0]
+    damped = peaks(series(2 * 600, 1.0, 1e-6, 0, 0, 1e-3, 1.2e-2), 0)
+    w0q, slope = 2 * math.pi / ring, walk(lambda v, i: (i / 1.6e-6, (-30 * i - v) / 0.025), 2, 0.1, 1e-10, 100)
+    answers = (('500 Ω, 2 µF and an inductor', 1 / 500 / 2e-6 / 2, 6), ('L = 25 mH and C = 1.6 µF', round(w0q), 0), ('That circuit has R = 30 Ω', (slope[-1][2] - 0.1) / 1e-10, 1), ('α = 600 Np/s', 2 * math.pi / (damped[1][0] - damped[0][0]), 0))
+    for j, (anchor, v, dp) in enumerate(answers):
+        at('exit %d (data-ans)' % (j + 1), v, float(exit_ans(b, anchor)), dp); at('exit %d (SHOWN)' % (j + 1), v, S['exit']['q%d' % (j + 1)], dp)
+    e = S['exp']
+    for c_uf, r in e['e1']:
+        at('exp 1 critical R at %g uF (ohm)' % c_uf, (4 * 1e-3 / (c_uf * 1e-6)) ** 0.5, r, 6)
+    y = e['e2']; q = peaks(series(y['R'], 1e-3, y['C'] * 1e-6, 10, 0, 0, 2.5e-4), 10)
+    at('exp 2 first peak (V)', q[0][1], y['v1'], 2); at('exp 2 at (us)', q[0][0] * 1e6, y['t1'], 0); at('exp 2 second peak (V)', q[1][1], y['v2'], 2); at('exp 2 at (us)', q[1][0] * 1e6, y['t2'], 0)
+    for r, v in zip(e['e3']['R'], e['e3']['v']):
+        at('exp 3 highest voltage at %d ohms (V)' % r, high(series(r, 1e-3, 1.6e-6, 10, 0, 0, 3e-4))[1], v, 2)
+    y = e['e4']; at('exp 4 omega_0 (rad/s)', (y['L'] * y['C']) ** -0.5, y['w0'], 6); at('exp 4 R (ohm)', (4 * y['L'] / y['C']) ** 0.5, y['R'], 6); at('exp 4 v at 1 ms (V)', series(y['R'], y['L'], y['C'], 10, 0, 0, 1e-3)[-1][1], y['v'], 3)
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c23_powerfactor, c24_maxpowerac, c25_firstorder):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
