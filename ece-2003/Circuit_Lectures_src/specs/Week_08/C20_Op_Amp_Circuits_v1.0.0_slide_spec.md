@@ -43,7 +43,7 @@ Figure parts and side-panel rows appear at their stage, and the current row is r
 5. **Slide 4, Type 2: the non-inverting amplifier, the follower and loading** (6 stages): 3 V, 10 kΩ and 20 kΩ divider to +, R_in = 5 kΩ, R_f = 10 kΩ; step 1 v_p = 2 V (i_p = 0, divider current 0.1 mA; 2 V behind 6.67 kΩ); steps 2, 3 v_n = 2 V, i = 0.4 mA from the output towards n, v_o = 6 V, gain 3 (2 from v_s); the follower, gain 1; loading: 5 V behind 10 kΩ into 10 kΩ gives 2.5 V and 0.25 mA direct, 5 V and 0.5 mA from the op-amp through a follower, 0 from the source.
 6. **Slide 5, Type 3: the difference amplifier** (7 stages): v_a = 1 V, v_b = 1.5 V, 10 kΩ, 40 kΩ, 10 kΩ, 40 kΩ, ±15 V; v_p = 1.2 V, i_3 = 30 µA; KCL at n, i_1 = i_2 = −20 µA; v_o = 2 V; in symbols v_o = (R_2/R_1)(v_b − v_a); common mode 1 V: v_p = 0.8 V, 20 µA, v_o = 0; unbalanced (R_3 = 20 kΩ, R_4 = 30 kΩ): v_p = 0.9 V, v_o = 0.5 V; common mode v_p = 0.6 V, v_o = −1 V.
 7. **Slide 6, Type 3 with two op-amps** (5 stages): 0.5 V, R_1 = 10 kΩ, R_f1 = 30 kΩ, R_2 = 15 kΩ, R_3 = 10 kΩ, R_f2 = 30 kΩ; v_n1 = v_n2 = 0; KCL at n1: i_1 = i_f1 = 50 µA, v_o1 = −1.5 V; KCL at n2: i_2 = −100 µA, i_3 = 50 µA, i_f2 = −50 µA, v_o2 = +1.5 V; rails at both outputs; finite gain v_n1 = 7.5 µV, v_n2 = −7.5 µV; op-amp 1 sinks 150 µA.
-8. **Summary and exit ticket** (no player): "What we determined", one equation per line; key equations; "Previous: C18 Mesh-Current Analysis" (../Week_07/C18_Mesh_Current_Analysis_v1.0.1.html); "Next: C21 Effective Values and Complex Power (Week 10; Week 9 is spring break)" as plain text (not built yet); four questions with Check, 2 % tolerance (−0.45; 10; 0.2; 1.5), each wrong answer naming its slide.
+8. **Summary and exit ticket** (no player): "What we determined", one equation per line; key equations; "Previous: C18 Mesh-Current Analysis" (../Week_07/C18_Mesh_Current_Analysis_v1.0.1.html); "Next: C21 Effective Values and Complex Power (Week 10; Week 9 is spring break)" linked (../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.0.html); four questions with Check, 2 % tolerance (−0.45; 10; 0.2; 1.5), each wrong answer naming its slide.
 9. **Lab, Inverting-amplifier lab:** slide 2's amplifier; v_s −5 to 5 V in 0.1 V steps, R_in 1 to 20 kΩ, R_f 1 to 60 kΩ, V_CC 5 to 15 V in 1 V steps (start 0.8 V, 4 kΩ, 20 kΩ, ±12 V); readouts v_n, i, v_o, the gain and the rail state; live lines (KCL at n, the current's direction, v_o, and either the finite-gain v_n at A = 2 × 10⁵ or, when clipped, v_n re-solved with i_n = 0); when the output clips, the readouts, the state line and the live box turn orange and say so in words ("Clipped: v_o is held at −12 V, not the ideal −15 V.").
 10. **Four experiments to hand in:** name, section and date; Find the edge; The positive rail; Which way does the current flow?; Your turn; saved in the browser (key `ece2003-C20-worksheet`); Export writes C20_worksheet.txt.
 
@@ -70,7 +70,7 @@ Spoken-only forms (meta.json "respell", then render_clips.py's shared rules):
 - **Colour.** Slide 4's "i_p = 0, so no drop across it" is red, as every other current label (ink on the page).
 - **Lab.** Readouts are output elements with spoken values ("0.8 volts", "4 kilohms", "plus and minus 12 volts").
 - **Inline styles** the page set on the predict box and the summary links are classes (the build allows no inline styles).
-- **Links.** "Previous" links to C18 v1.0.1; "Next" stays plain text (C21 is not built yet).
+- **Links.** "Previous" links to C18 v1.0.1; "Next" links to C21 v1.0.0 in the Week 10 folder (released with this lecture).
 - **Kept as the page has them (flagged):**
   - givens, questions, instructions and the model text stay as sentences;
   - the predict box keeps "v_p − v_n = 5 V/(2 × 10⁵) = 25 µV" as one chain;
@@ -146,3 +146,5 @@ Spoken-only forms (meta.json "respell", then render_clips.py's shared rules):
 
 ## v1.0.0 (25 Dec 2026)
 First release, to match the page "C20 Op-Amp Circuits" slide mockups (version 1798208084-bb5c). Departures as listed above.
+
+(25 Dec 2026) summary Next linked to C21 Effective Values and Complex Power v1.0.0 (../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.0.html), released with this lecture; still v1.0.0.

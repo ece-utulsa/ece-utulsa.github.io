@@ -14,7 +14,7 @@
    underscore in SVG text); SVG text at least 13 px. Then: the version in four places, the model text and button (ideal
    op-amp, clipping at exactly ±V_CC, schematic, not to scale), the predict button (25 µV), no Freeze dots button, the
    summary (What we determined, ten points visible, one equation per line, ten key equations, the Previous link to C18
-   v1.0.1 in the Week 7 folder resolving to a file, Next as plain text: C21, Week 10), the notation v_n and v_p, the colours
+   v1.0.1 in the Week 7 folder and the Next link to C21 v1.0.0 in the Week 10 folder, each resolving to a file), the notation v_n and v_p, the colours
    (voltages blue, currents red, power green, results and rail checks orange; every current equation in a figure red),
    the three types on slide 1 and slides 2 to 6 named by type with steps numbered to match, ℧ or S never used as a unit,
    every number on slides 1 to 6 against hand solutions by an op-amp nodal solver written for this test (ideal nullor,
@@ -41,6 +41,7 @@ const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const VERSION = 'v1.0.0';
 const TITLE = 'Op-Amp Circuits';
 const PREV_HREF = '../Week_07/C18_Mesh_Current_Analysis_v1.0.1.html';   /* published before this lecture */
+const NEXT_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.0.html';   /* released with this lecture */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C20_OpAmp', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
@@ -512,14 +513,13 @@ async function deepChecks(page, ctx, tag) {
       heads: Array.prototype.map.call(li, function (e) { return e.querySelector('b').textContent; }),
       keq: Array.prototype.map.call(tab.rows, function (r) { return [r.cells[0].querySelectorAll('math').length, r.cells[1].textContent]; }),
       links: Array.prototype.map.call(a, function (x) { return [x.getAttribute('href'), x.textContent, x.parentNode.textContent]; }),
-      next: document.querySelector('#summary p.ts2.mt12').textContent,
       nav: Array.prototype.map.call(document.querySelectorAll('nav a'), function (x) { return !!document.querySelector(x.getAttribute('href')); }) };
   });
   ok(sum.h3.join('|') === 'What we determined|Key equations|Exit ticket' && sum.n === 10 && sum.vis, 'summary: What we determined, ten points visible ' + JSON.stringify([sum.h3, sum.n]));
   ok(sum.heads.join('|') === 'The device:|Two ideal rules:|Open loop:|Where the power comes from:|Type 1, input at −:|Type 2, input at +:|Type 3, both inputs or two op-amps:|Difference amplifier:|Currents:|Always check the rails:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.length === 10 && sum.keq.every(function (r) { return r[0] === 1; }) && sum.keq.map(function (r) { return r[1]; }).join('|') === 'slide 1, open loop|slide 1, always|slide 1, negative feedback, inside the rails|slide 2, inverting|slide 3, summing|slide 4, non-inverting|slide 5, balanced difference|slide 2, inverting, clipped|slide 2, finite gain, + grounded|every slide: the rail check', 'summary key equations, one per row: ' + JSON.stringify(sum.keq));
-  ok(sum.links.length === 1 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C18 Mesh-Current Analysis' && /^Previous: C18 Mesh-Current Analysis \(Week 7\)\./.test(sum.links[0][2]) && /Next: C21 Effective Values and Complex Power \(Week 10; Week 9 is spring break\)\.$/.test(sum.next), 'summary Previous link to C18 v1.0.1 (Week 7), Next C21 as plain text ' + JSON.stringify([sum.links, sum.next]));
-  ok(fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF)), 'summary Previous link resolves to a file: ' + PREV_HREF);
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C18 Mesh-Current Analysis' && /^Previous: C18 Mesh-Current Analysis \(Week 7\)\./.test(sum.links[0][2]) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C21 Effective Values and Complex Power' && /Next: C21 Effective Values and Complex Power \(Week 10; Week 9 is spring break\)\.$/.test(sum.links[1][2]), 'summary Previous link to C18 v1.0.1 (Week 7) and Next link to C21 v1.0.0 (Week 10) ' + JSON.stringify(sum.links));
+  [PREV_HREF, NEXT_HREF].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'summary link resolves to a file: ' + h); });
   ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   /* Notation, units, model statement. */
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/[\s\u200b]+/g, ' '); });

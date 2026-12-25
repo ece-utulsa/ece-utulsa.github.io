@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C18, C20, C23, C24, C25, C26, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C18, C20, C21, C22, C23, C24, C25, C26, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7; a complex nodal
-solver written here for C16, a real one for C17, a real one with ideal, finite-gain and clipped op-amps for C20), never by the JavaScript
+solver written here for C16, a real one for C17, a real one with ideal, finite-gain and clipped op-amps for C20;
+numerical rms and average integrals and Python complex phasors for C21; a real modified-nodal one for C22), never by the JavaScript
 circuit core or AC module, and
 compares each result with the value written in the lecture source (answer: / value: / constants).
 Exit status 0 when every number agrees within REL_TOL.
@@ -2379,6 +2380,445 @@ def c20_opamp():
         onpage(txt)
 
 
+def c21_complexpower():
+    """C21 Effective Values and Complex Power v1.0.0 (Week 10, C21_ComplexPower/): every rms value and average power is
+    recomputed here by numerical integration over one period (the composite Simpson rule on N_SIMPSON intervals, or the
+    sampled waveform for the extremes of p), and every phasor by Python complex numbers: slide 1's p(t) (its mean, swing,
+    extremes and the share of the cycle with p < 0), slide 2's rms values (sinusoid, sawtooth, square wave, pulse) and the
+    power they give a resistor, slide 3's average powers for R, L and C, slide 4's S = V I* and its sign, slide 5's circuit
+    by a complex nodal solve at its one middle node (each element's S, the source's V I*, the balance and the magnitudes),
+    the exit ticket against the page's data-ans, the lab against a series RLC solve written here on a grid of slider
+    settings (the page's labSolve is run only to be compared), and the experiments. Each value written in the lecture's
+    SHOWN constant is compared at the decimals the page prints; each hand value, printed the page's way, must appear in
+    the page's markup."""
+    lec = 'C21_ComplexPower'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+    N_SIMPSON = 20000                    # Simpson intervals per period (even)
+    N_SAMPLE = 200000                    # samples per period for the extremes of p and the share with p < 0
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, got, want, abs(got - want) <= 0.5 * 10 ** -dp + 1e-9))
+
+    plain = re.sub(r'<[^>]+>', '', b)
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page's text (markup tags dropped)."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in plain else 0.0, text in plain))
+
+    def mean(f, T):
+        """(1/T) times the integral of f over one period [0, T], by the composite Simpson rule."""
+        h = T / N_SIMPSON
+        acc = f(0.0) + f(T) + sum((4 if k % 2 else 2) * f(k * h) for k in range(1, N_SIMPSON))
+        return acc * h / 3 / T
+
+    def rms(f, T):
+        """Root of the mean of f squared over one period."""
+        return math.sqrt(mean(lambda x: f(x) ** 2, T))
+
+    def ang(z):
+        """Angle of z in degrees."""
+        return math.degrees(cmath.phase(z))
+
+    # Opening and predict: 120 V rms at 60 Hz into 14.4 Ω.
+    o = S['open']
+    w60 = 2 * math.pi * o['f']
+    T60 = 1 / o['f']
+    at('opening: ω of 60 Hz (rad/s)', w60, o['w'], 0)
+    at('opening: outlet peak (V)', 120 * math.sqrt(2), o['Vm'], 1)
+    at('opening: rms of 169.7 cos 377t by integral (V)', rms(lambda x: o['Vr'] * math.sqrt(2) * math.cos(w60 * x), T60), o['Vr'], 1)
+    at('opening: heater mean of v²/R on 120 V rms AC (W)', mean(lambda x: (o['Vr'] * math.sqrt(2) * math.cos(w60 * x)) ** 2 / o['R'], T60), o['P'], 6)
+    at('opening: heater on 120 V DC (W)', o['Vr'] ** 2 / o['R'], o['P'], 9)
+
+    # Slide 1: 16 + j12 Ω at 1000 rad/s on 100 V rms; v and i in peak values, p = v i by sampling and by integral.
+    a = S['s1']
+    Z1 = complex(a['R'], a['X'])
+    Vm, Im, th = a['Vr'] * math.sqrt(2), a['Vr'] * math.sqrt(2) / abs(Z1), cmath.phase(Z1)
+    T1 = 2 * math.pi / a['w']
+    v1 = lambda x: Vm * math.cos(a['w'] * x)
+    i1 = lambda x: Im * math.cos(a['w'] * x - th)
+    p1 = lambda x: v1(x) * i1(x)
+    at('slide 1: |Z| (Ω)', abs(Z1), a['Z'], 9); at('slide 1: ∠Z (°)', math.degrees(th), a['th'], 2)
+    at('slide 1: V_m (V)', Vm, a['Vm'], 1); at('slide 1: I_m (A)', Im, a['Im'], 3)
+    at('slide 1: constant part, mean of v·i by integral (W)', mean(p1, T1), a['P'], 6)
+    ps = [p1(k * T1 / N_SAMPLE) for k in range(N_SAMPLE)]
+    at('slide 1: p max, sampled (W)', max(ps), a['pmax'], 3); at('slide 1: p min, sampled (W)', min(ps), a['pmin'], 3)
+    at('slide 1: swing amplitude (max − min)/2 (W)', (max(ps) - min(ps)) / 2, a['A'], 3)
+    at('slide 1: share of the cycle with p < 0, sampled (%)', 100 * sum(1 for q in ps if q < 0) / N_SAMPLE, a['negPct'], 1)
+    at('slide 1: arccos(0.8) (rad)', math.acos(0.8), a['acos'], 4)
+    at('slide 1: swing phase −θ checked: p(0) = 400 + 500 cos(−36.87°) (W)', p1(0.0), a['P'] + a['A'] * math.cos(-th), 9)
+
+    # Slide 2: rms by integral.
+    c = S['s2']
+    at('slide 2: rms/peak of a sinusoid, by integral', rms(lambda x: math.cos(2 * math.pi * x), 1.0), c['k'], 4)
+    saw = lambda x: c['saw'] * x          # T = 1: 0 to 12 V
+    at('slide 2: sawtooth mean square by integral (V²)', mean(lambda x: saw(x) ** 2, 1.0), c['ms'], 6)
+    at('slide 2: sawtooth rms by integral (V)', rms(saw, 1.0), c['rms'], 3)
+    at('slide 2: sawtooth average by integral (V)', mean(saw, 1.0), c['avg'], 6)
+    at('slide 2: the wrong answer 12/√2 (V)', c['saw'] / math.sqrt(2), c['wrong'], 3)
+    at('slide 2: sawtooth in 4 Ω, mean of v²/R (W)', mean(lambda x: saw(x) ** 2 / c['R'], 1.0), c['P'], 6)
+    at('slide 2: sawtooth in 4 Ω, peak power (W)', c['saw'] ** 2 / c['R'], c['ppk'], 9)
+    at('slide 2: ±12 V square wave rms by integral (V)', rms(lambda x: c['sq'] if x < 0.5 else -c['sq'], 1.0), c['sq'], 3)
+    pulse = lambda x: c['pulse'] if x < 0.25 else 0.0
+    at('slide 2: 6 V pulse on T/4, mean square by integral (V²)', mean(lambda x: pulse(x) ** 2, 1.0), c['pms'], 2)
+    at('slide 2: 6 V pulse on T/4, rms by integral (V)', rms(pulse, 1.0), c['prms'], 2)
+
+    # Slide 3: average power P = mean of v·i, and the special cases at |Z| = 20 Ω.
+    d = S['s3']
+    at('slide 3: P, mean of v·i (W)', mean(p1, T1), d['P'], 6)
+    I1r = a['Vr'] / abs(Z1)
+    at('slide 3: I_rms² R (W)', I1r ** 2 * a['R'], d['I2R'], 9)
+    for nm, z in (('R 20 Ω', complex(d['Rz'], 0)), ('L 20 mH', complex(0, a['w'] * d['L'])), ('C 50 µF', 1 / complex(0, a['w'] * d['C']))):
+        im, ph = a['Vr'] * math.sqrt(2) / abs(z), cmath.phase(z)
+        at('slide 3: |Z| of %s (Ω)' % nm, abs(z), d['Rz'], 9)
+        P = mean(lambda x: Vm * math.cos(a['w'] * x) * im * math.cos(a['w'] * x - ph), T1)
+        at('slide 3: %s average power by integral (W)' % nm, P, d['PR'] if nm[0] == 'R' else 0.0, 6)
+    at('slide 3: resistor p peak, sampled (W)', max(Vm * math.cos(a['w'] * k * T1 / N_SAMPLE) ** 2 * Vm / d['Rz'] for k in range(N_SAMPLE)), d['pRmax'], 6)
+    at('slide 3: |I| at 20 Ω (A rms)', a['Vr'] / d['Rz'], d['I'], 9)
+
+    # Slide 4: S = V I* with rms phasors.
+    e = S['s4']
+    V = complex(e['V'], 0)
+    I4 = V / Z1
+    S4 = V * I4.conjugate()
+    at('slide 4: |I| (A rms)', abs(I4), e['I'], 9); at('slide 4: ∠I (°)', ang(I4), e['thI'], 2)
+    at('slide 4: |S| (VA)', abs(S4), e['S'], 9); at('slide 4: ∠S (°)', ang(S4), e['th'], 2)
+    at('slide 4: P = Re S (W)', S4.real, e['P'], 9); at('slide 4: Q = Im S (VAR)', S4.imag, e['Q'], 9)
+    at('slide 4: P equals slide 3 mean of v·i (W)', S4.real, mean(p1, T1), 6)
+    Sc = V * (V / complex(a['R'], -a['X'])).conjugate()
+    at('slide 4: Q of 16 − j12 Ω (VAR)', Sc.imag, e['Qc'], 9)
+    at('slide 4: V²/Z* = I²Z (VA, real part)', (abs(V) ** 2 / Z1.conjugate()).real, abs(I4) ** 2 * Z1.real, 9)
+    q_wave = mean(lambda x: p1(x) * math.sin(2 * a['w'] * x), T1) * 2
+    at('slide 4: Q as the sin 2ωt amplitude of p(t), by integral (VAR)', q_wave, e['Q'], 6)
+
+    # Slide 5: nodal solve at node 2 (top of C ∥ R2): (V2 − Vs)/(R1 + jωL) + V2/R2 + V2 jωC = 0.
+    f = S['s5']
+    Vs, wv = complex(f['Vs'], 0), f['w']
+    ZL, ZC = complex(0, wv * f['L']), 1 / complex(0, wv * f['C'])
+    Zs = f['R1'] + ZL
+    V2 = (Vs / Zs) / (1 / Zs + 1 / f['R2'] + 1 / ZC)
+    I1 = (Vs - V2) / Zs
+    I2, I3 = V2 / f['R2'], V2 / ZC
+    Y2 = 1 / f['R2'] + 1 / ZC
+    at('slide 5: X_L (Ω)', ZL.imag, f['XL'], 9); at('slide 5: X_C (Ω)', ZC.imag, f['XC'], 9)
+    at('slide 5: Y2 real (℧)', Y2.real, f['Y2'][0], 9); at('slide 5: Y2 imag (℧)', Y2.imag, f['Y2'][1], 9)
+    at('slide 5: Z2 real (Ω)', (1 / Y2).real, f['Z2'][0], 9); at('slide 5: Z2 imag (Ω)', (1 / Y2).imag, f['Z2'][1], 9)
+    at('slide 5: Z real (Ω)', (Vs / I1).real, f['Z'][0], 6); at('slide 5: Z imag (Ω)', (Vs / I1).imag, f['Z'][1], 6)
+    for nm, z, w, dm in (('I1', I1, f['I1'], 9), ('V2', V2, f['V2'], 2), ('I2', I2, f['I2'], 3), ('I3', I3, f['I3'], 3)):
+        at('slide 5: |%s|' % nm, abs(z), w[0], dm); at('slide 5: ∠%s (°)' % nm, ang(z), w[1], 2)
+    at('slide 5: KCL I1 = I2 + I3 (A, largest gap)', abs(I1 - I2 - I3), 0.0, 9)
+    at('slide 5: |V2|² (V²)', abs(V2) ** 2, f['V2sq'], 6)
+    Sk = {'R1': (Vs - V2 - I1 * ZL) * I1.conjugate(), 'L': (I1 * ZL) * I1.conjugate(), 'R2': V2 * I2.conjugate(), 'C': V2 * I3.conjugate()}
+    at('slide 5: S of R1, V I* (W)', Sk['R1'].real, f['SR1'], 6); at('slide 5: S of R1 imag', Sk['R1'].imag, 0.0, 6)
+    at('slide 5: S of L, V I* (VAR)', Sk['L'].imag, f['QL'], 6); at('slide 5: S of L real', Sk['L'].real, 0.0, 6)
+    at('slide 5: S of R2, V I* (W)', Sk['R2'].real, f['SR2'], 6); at('slide 5: S of C, V I* (VAR)', Sk['C'].imag, f['QC'], 6)
+    Ssrc = Vs * I1.conjugate()
+    tot = sum(Sk.values())
+    at('slide 5: source V_s I1* real (W)', Ssrc.real, f['S'][0], 6); at('slide 5: source V_s I1* imag (VAR)', Ssrc.imag, f['S'][1], 6)
+    at('slide 5: Σ S absorbed − V_s I1* (VA, gap)', abs(tot - Ssrc), 0.0, 9)
+    at('slide 5: Σ|S_k| (VA)', sum(abs(z) for z in Sk.values()), f['sumAbs'], 6); at('slide 5: |S| of the source (VA)', abs(Ssrc), f['srcAbs'], 6)
+
+    # Exit ticket.
+    q = S['exit']
+    q1 = rms(lambda x: 10.0 if x < 0.5 else 0.0, 1.0)
+    q2 = mean(lambda x: 100 * math.cos(2 * math.pi * x) * 2 * math.sin(2 * math.pi * x + math.radians(30)), 1.0)
+    q3 = (complex(120, 0) * (complex(120, 0) / complex(6, -8)).conjugate()).imag
+    q4 = 200 - 450                        # Q delivered = Σ Q absorbed: 200 = 450 + Q_C
+    for k, (v, anchor, dp) in enumerate(((q1, 'for the first half', 3), (q2, '100 cos ωt', 6), (q3, '6 − j8', 6), (q4, '500 + j200', 9))):
+        at('exit %d (data-ans)' % (k + 1), v, float(exit_ans(b, anchor)), dp); at('exit %d (SHOWN)' % (k + 1), v, q['q%d' % (k + 1)], dp)
+
+    # Lab: a series RLC solve here on a slider grid, against the page's labSolve (run only to be compared).
+    def labx(R, Lm, Cu, w, Vr):
+        """Series RLC on V_rms∠0°: [|Z|, ∠Z (rad), |I| (A rms), P (W), Q (VAR), |S| (VA), Re V I*, Im V I*]."""
+        Z = complex(R, w * Lm * 1e-3) + 1 / complex(0, w * Cu * 1e-6)
+        I = complex(Vr, 0) / Z
+        Sx = complex(Vr, 0) * I.conjugate()
+        return [abs(Z), cmath.phase(Z), abs(I), abs(I) ** 2 * R, abs(I) ** 2 * Z.imag, abs(Sx), Sx.real, Sx.imag]
+    fn_js = re.search(r'(function labSolve\(o\) \{.*?\n\})', t, re.S).group(1)
+    core = os.path.join(HERE, 'core', 'v2', 'circuit_core.js')
+    grid = [(R, Lm, Cu, w, Vr) for R in (1, 7, 25, 50) for Lm in (0, 13, 50, 100) for Cu in (10, 100, 250, 500)
+            for w in (100, 700, 1000, 3000) for Vr in (0, 5, 100, 150)]
+    js = (open(core, encoding='utf-8').read() + '\nconst MILLI = 1e-3, MICRO = 1e-6;' + fn_js + 'const out = ' + json.dumps(grid) +
+          '.map(function (g) { const s = labSolve({ R: g[0], L: g[1], C: g[2], w: g[3], Vr: g[4] }); return [s.Z, s.thZ, s.I, s.P, s.Q, s.S, s.VIr, s.VIi]; });'
+          'process.stdout.write(JSON.stringify(out));')
+    page = json.loads(subprocess.check_output(['node', '-'], input=js.encode('utf-8')))
+    worst = 0.0
+    for g, pg in zip(grid, page):
+        mine = labx(*g)
+        worst = max(worst, max(abs(x - y) / max(1.0, abs(x)) for x, y in zip(mine, pg)))
+    ROWS.append((lec, 'lab: labSolve vs this solver on %d settings (largest relative gap)' % len(grid), worst, 0.0, worst <= 1e-9))
+    L0 = labx(25, 50, 100, 1000, 100)
+    g = S['lab']
+    at('lab start: P (W)', L0[3], g['P'], 1); at('lab start: Q (VAR)', L0[4], g['Q'], 1); at('lab start: |S| (VA)', L0[5], g['S'], 1)
+    at('lab start: |Z| (Ω)', L0[0], g['Z'], 2); at('lab start: ∠Z (°)', math.degrees(L0[1]), g['th'], 2)
+    x = S['exp']
+    lo, hi = 10.0, 500.0                  # µF: experiment 1, net Q = 0 found by bisection on Q(C), not by the formula
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if labx(25, 50, mid, 1000, 100)[4] < 0:
+            lo = mid
+        else:
+            hi = mid
+    e1 = labx(25, 50, lo, 1000, 100)
+    at('exp 1: C for net Q = 0, by bisection (µF)', lo, x['e1']['C'], 6); at('exp 1: |I| (A rms)', e1[2], x['e1']['I'], 6)
+    at('exp 1: P (W)', e1[3], x['e1']['P'], 4); at('exp 1: Q_L = |I|² ωL (VAR)', e1[2] ** 2 * 1000 * 50e-3, x['e1']['QL'], 4)
+    i2 = L0[2] ** 2
+    at('exp 2: |S_R| (VA)', i2 * 25, x['e2']['SR'], 1); at('exp 2: |S_L| (VA)', i2 * 50, x['e2']['SL'], 1)
+    at('exp 2: |S_C| (VA)', i2 * 10, x['e2']['SC'], 2); at('exp 2: Σ|S_k| (VA)', i2 * 85, x['e2']['sum'], 1); at('exp 2: |S| source (VA)', L0[5], x['e2']['S'], 1)
+    e3 = labx(25, 50, 100, 2000, 100)
+    at('exp 3: X (Ω)', e3[0] * math.sin(e3[1]), x['e3']['X'], 6); at('exp 3: |Z| (Ω)', e3[0], x['e3']['Z'], 2)
+    at('exp 3: |I| (A rms)', e3[2], x['e3']['I'], 3); at('exp 3: P (W)', e3[3], x['e3']['P'], 2); at('exp 3: Q (VAR)', e3[4], x['e3']['Q'], 2)
+    e4 = labx(30, 40, 50, 1000, 150)
+    at('exp 4: |Z| (Ω)', e4[0], x['e4']['Z'], 2); at('exp 4: |I| (A rms)', e4[2], x['e4']['I'], 3); at('exp 4: ∠I (°)', -math.degrees(e4[1]), x['e4']['th'], 2)
+    at('exp 4: P (W)', e4[3], x['e4']['P'], 1); at('exp 4: Q (VAR)', e4[4], x['e4']['Q'], 1); at('exp 4: |S| (VA)', e4[5], x['e4']['S'], 1)
+    for txt in ('= 6.928 V', '= 0.6435/π = 20.5 %', '5∠−36.87° A', '44.72∠−63.43° V', '4.472∠−63.43° A', '2.236∠26.57° A',
+                '200 + 400 + 200 + 100 = 900 VA', 'C = 1/(1000 × 50) = 20 µF.', '|S| = 624.0 VA.', '4.160∠−33.69° A rms', 'P = 25.91 W'):
+        onpage(txt)
+
+
+def c22_maxpower():
+    """C22 Maximum Power Transfer v1.0.0 (Week 10, C22_MaxPower/): every circuit is entered element by element into a small
+    real modified-nodal-analysis solver written here (resistors, independent current and voltage sources and a
+    current-controlled current source whose control current is that of a 0 V source in series with the controlling
+    resistor) and solved by Gaussian elimination with partial pivoting, never by the lecture's JavaScript. Thévenin values
+    three ways: V_oc with the terminals open, I_sc with a 0 V source across them, R_Th with the independent sources off
+    and a 1 A test source pushed into terminal a (the dependent source left on). The original circuits' efficiencies:
+    the load's v·i over the total power the sources deliver (each source's delivered power, counted when it is positive):
+    slide 4's 23.1 % and 100 %, experiment 4's 96.2 % and the exit ticket's 17.1 %. A dense sweep of R_L (0 to 60 Ω in
+    5 mΩ steps, then refined) finds every best load and its power. The lab's labSolve (run only to be compared) against
+    this solver on every slider setting. Each value written in the lecture's SHOWN constant is compared at the three
+    significant figures the page prints; each hand value, printed the page's way, must appear in the page's markup."""
+    lec = 'C22_MaxPower'
+    t, b = src(lec), body(lec)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+    plain = re.sub(r'<[^>]+>', '', b).replace('\u200b', '')
+
+    def at(what, got, want):
+        """Record got (recomputed) against want (written), agreeing to the three significant figures the page prints."""
+        tol = 0.5 * 10 ** (math.floor(math.log10(abs(want))) - 2) if want else 1e-12
+        ROWS.append((lec, what, got, want, abs(got - want) <= tol + 1e-9))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page's text (markup tags dropped)."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in plain else 0.0, text in plain))
+
+    def gauss(A, z):
+        """Solve A x = z (real, square) by Gaussian elimination with partial pivoting; A and z are copied."""
+        n = len(z)
+        M = [row[:] + [z[k]] for k, row in enumerate(A)]
+        for c in range(n):
+            p = max(range(c, n), key=lambda r: abs(M[r][c]))
+            if abs(M[p][c]) < 1e-14:
+                raise ZeroDivisionError('singular circuit')
+            M[c], M[p] = M[p], M[c]
+            for r in range(c + 1, n):
+                f = M[r][c] / M[c][c]
+                for k in range(c, n + 1):
+                    M[r][k] -= f * M[c][k]
+        x = [0.0] * n
+        for r in range(n - 1, -1, -1):
+            x[r] = (M[r][n] - sum(M[r][k] * x[k] for k in range(r + 1, n))) / M[r][r]
+        return x
+
+    def mna(elems):
+        """Solve a DC circuit by modified nodal analysis. Nodes are names, '0' is the reference. Elements: ('R', n1, n2,
+        ohms); ('I', p, m, amps) current from p through the source to m; ('V', p, m, volts, name) V(p) - V(m) = volts,
+        its current from p through the source to m an unknown 'name'; ('F', p, m, ctrl, gain) a CCCS: gain times the
+        current of voltage source ctrl, from p through the source to m. Returns a dict of node voltages (V) and
+        source currents (A), with '0' at 0 V."""
+        nodes = sorted({n for e in elems for n in e[1:3]} - {'0'})
+        br = [e[4] for e in elems if e[0] == 'V']
+        idx = dict((n, k) for k, n in enumerate(nodes))
+        idx.update((n, len(nodes) + k) for k, n in enumerate(br))
+        A = [[0.0] * len(idx) for _ in idx]
+        z = [0.0] * len(idx)
+
+        def add(r, c, v):
+            """Add v at (r, c), skipping the reference."""
+            if r != '0' and c != '0':
+                A[idx[r]][idx[c]] += v
+        for e in elems:
+            if e[0] == 'R':
+                y = 1 / e[3]
+                add(e[1], e[1], y); add(e[2], e[2], y); add(e[1], e[2], -y); add(e[2], e[1], -y)
+            elif e[0] == 'I':
+                if e[1] != '0':
+                    z[idx[e[1]]] -= e[3]
+                if e[2] != '0':
+                    z[idx[e[2]]] += e[3]
+            elif e[0] == 'F':
+                add(e[1], e[3], e[4]); add(e[2], e[3], -e[4])
+            else:
+                add(e[1], e[4], 1); add(e[2], e[4], -1); add(e[4], e[1], 1); add(e[4], e[2], -1)
+                z[idx[e[4]]] = e[3]
+        x = gauss(A, z)
+        out = dict((n, x[k]) for n, k in idx.items())
+        out['0'] = 0.0
+        return out
+
+    def load(RL):
+        """A load across a and b: a resistor, or a 0 V source (a short) at R_L = 0, its current named 'iL' (a to b)."""
+        return [('V', 'a', 'b0', 0.0, 'iL'), ('R', 'b0', '0', RL)] if RL > 0 else [('V', 'a', '0', 0.0, 'iL')]
+
+    def thevenin(build):
+        """V_oc, I_sc (from a to b through the short) and R_Th by a 1 A test source of circuit build(on, extra)."""
+        voc = mna(build(True) + [('R', 'a', '0', 1e12)])['a']
+        isc = mna(build(True) + load(0))['iL']
+        rth = mna(build(False) + [('I', '0', 'a', 1.0)])['a']
+        return voc, isc, rth
+
+    def p_load(build, RL):
+        """Power the load R_L takes (W) and the circuit's own efficiency at that load."""
+        x = mna(build(True) + load(RL))
+        pl = x['a'] * x['iL']
+        return pl, x
+
+    def best(build, rmax=60.0):
+        """The best load (Ω) and its power (W) by a dense sweep of R_L (5 mΩ steps), refined by golden-section search."""
+        n = int(rmax / 0.005)
+        k = max(range(1, n + 1), key=lambda j: p_load(build, j * 0.005)[0])
+        lo, hi = max(1e-6, (k - 1) * 0.005), (k + 1) * 0.005
+        g = (math.sqrt(5) - 1) / 2
+        for _ in range(60):
+            m1, m2 = hi - g * (hi - lo), lo + g * (hi - lo)
+            if p_load(build, m1)[0] < p_load(build, m2)[0]:
+                lo = m1
+            else:
+                hi = m2
+        r = (lo + hi) / 2
+        return r, p_load(build, r)[0]
+
+    def eq(V, R):
+        """A Thévenin equivalent: V volts behind R ohms (R = 0: the source straight onto a)."""
+        return lambda on: [('V', 's', '0', V if on else 0.0, 'is'), ('R', 's', 'a', R) if R > 0 else ('V', 's', 'a', 0.0, 'ir')]
+
+    # Slides 1 and 2 (12 V behind 6 Ω) and the predict question: best load, the pairs, the broad peak.
+    s1, s2, pre = S['s1'], S['s2'], S['pre']
+    e12 = eq(12.0, 6.0)
+    r, p = best(e12)
+    at('slides 1-2 best R_L by sweep (Ω)', r, s1['R']); at('slides 1-2 p_max by sweep (W)', p, s1['pmax']); at('predict p_max (W)', p, pre['pmax'])
+    at('slide 1 Norton I_N (A)', thevenin(e12)[1], s1['IN'])
+    for RL, key in ((3.0, 'p3'), (12.0, 'p12')):
+        at('predict p_L at %g Ω (W)' % RL, p_load(e12, RL)[0], pre[key])
+    at('predict i_L at 3 Ω (A)', p_load(e12, 3.0)[1]['iL'], pre['i3']); at('predict i_L at 12 Ω (A)', p_load(e12, 12.0)[1]['iL'], pre['i12'])
+    at('slide 2 p_L at 30 Ω (W)', p_load(e12, 30.0)[0], s2['p30'])
+    for a, c, w in s2['pair']:
+        at('slide 2 pair %g Ω (W)' % a, p_load(e12, a)[0], w); at('slide 2 pair %g Ω (W)' % c, p_load(e12, c)[0], w)
+    at('slide 2 k = 2 fraction', p_load(e12, 12.0)[0] / p, s2['k2'])
+    # Slide 3 (Type 1): 30 V + at s; R1 s-x 6 Ω; R2 x-0 12 Ω; 1 A from 0 into x; R3 x-a 4 Ω.
+    s3 = S['s3']
+    t1 = lambda on: [('V', 's', '0', 30.0 if on else 0.0, 'is'), ('R', 's', 'x', 6.0), ('R', 'x', '0', 12.0), ('I', '0', 'x', 1.0 if on else 0.0), ('R', 'x', 'a', 4.0)]
+    voc, isc, rth = thevenin(t1)
+    at('slide 3 V_oc (V)', voc, s3['Voc']); at('slide 3 I_sc, a to b (A)', isc, s3['Isc']); at('slide 3 R_Th by test source (Ω)', rth, s3['Rth']); at('slide 3 R_Th = V_oc/I_sc (Ω)', voc / isc, s3['Rth'])
+    x = mna(t1(True) + [('R', 'a', '0', 1e12)])
+    at('slide 3 open: v_x (V)', x['x'], s3['vxoc']); at('slide 3 open: i1 (A)', (30 - x['x']) / 6, s3['i1']); at('slide 3 open: i2 (A)', x['x'] / 12, s3['i2'])
+    at('slide 3 short: v_x (V)', mna(t1(True) + load(0))['x'], s3['vxsc'])
+    r, p = best(t1)
+    at('slide 3 best R_L by sweep (Ω)', r, s3['Rth']); at('slide 3 p_max by sweep (W)', p, s3['pmax']); at('slide 3 i_L at the match (A)', p_load(t1, rth)[1]['iL'], s3['iL'])
+
+    def efficiency(build, RL, srcs):
+        """The original circuit's efficiency at load RL: p_L over the total power its sources deliver (positive ones).
+        srcs: ('V', name, node+, node-) voltage sources by branch name, ('I', amps, from, to) current sources."""
+        pl, x = p_load(build, RL)
+        given = []
+        for s_ in srcs:
+            if s_[0] == 'V':
+                given.append(-(x[s_[2]] - x[s_[3]]) * x[s_[1]])        # its current runs from + through the source to −
+            else:
+                given.append(s_[1] * (x[s_[3]] - x[s_[2]]))             # amps pushed from node s_[2] to s_[3] through it
+        return pl / sum(g for g in given if g > 0), given, x
+    # Slide 4: the equivalent's efficiency, then slide 3's own with 8 Ω, and the 100 % circuit.
+    s4 = S['s4']
+    at('slide 4 η at the match', 6 / 12, s4['eta6']); at('slide 4 p_L at 18 Ω (W)', p_load(e12, 18.0)[0], s4['p18']); at('slide 4 η at 18 Ω', 18 / 24, s4['eta18'])
+    at('slide 4 p_L at 54 Ω (W)', p_load(e12, 54.0)[0], s4['p54']); at('slide 4 η at 54 Ω', 54 / 60, s4['eta54'])
+    eta3, given3, x3 = efficiency(t1, 8.0, [('V', 'is', 's', '0'), ('I', 1.0, '0', 'x')])
+    o = s4['orig']
+    at('slide 4 slide 3 with 8 Ω: v_x (V)', x3['x'], o['vx']); at('slide 4 30 V source gives (W)', given3[0], o['P30']); at('slide 4 1 A source gives (W)', given3[1], o['PIs'])
+    at('slide 4 total delivered (W)', sum(given3), o['total']); at('slide 4 original efficiency 23.1 %', 100 * eta3, 100 * o['eta'])
+    hi_ = lambda on: [('V', 's', '0', 1.0 if on else 0.0, 'is'), ('R', 's', 'a', 1.0), ('I', '0', 'a', 1.0 if on else 0.0)]
+    voc, isc, rth = thevenin(hi_)
+    etah, _, xh = efficiency(hi_, rth, [('V', 'is', 's', '0'), ('I', 1.0, '0', 'a')])
+    at('slide 4 100 % circuit V_Th (V)', voc, s4['hi']['V']); at('slide 4 100 % circuit R_Th (Ω)', rth, s4['hi']['R']); at('slide 4 100 % circuit v_a (V)', xh['a'], s4['hi']['va'])
+    at('slide 4 100 % circuit efficiency', etah, s4['hi']['eta'])
+    # Slide 5 (Type 2): 24 V + at s; 0 V ammeter s-m names i1; R1 m-x 12 Ω; R2 x-0 4 Ω; CCCS 2 i1 from 0 into x; R3 x-a 2 Ω.
+    s5 = S['s5']
+    t2 = lambda on: [('V', 's', '0', 24.0 if on else 0.0, 'is'), ('V', 's', 'm', 0.0, 'i1'), ('R', 'm', 'x', 12.0), ('R', 'x', '0', 4.0), ('F', '0', 'x', 'i1', 2.0), ('R', 'x', 'a', 2.0)]
+    voc, isc, rth = thevenin(t2)
+    at('slide 5 V_oc (V)', voc, s5['Voc']); at('slide 5 I_sc, a to b (A)', isc, s5['Isc']); at('slide 5 R_Th by test source (Ω)', rth, s5['Rth']); at('slide 5 R_Th = V_oc/I_sc (Ω)', voc / isc, s5['Rth'])
+    xo = mna(t2(True) + [('R', 'a', '0', 1e12)]); xs = mna(t2(True) + load(0)); xt = mna(t2(False) + [('I', '0', 'a', 1.0)])
+    at('slide 5 open: v_x (V)', xo['x'], s5['vxoc']); at('slide 5 open: i1 (A)', xo['i1'], s5['i1'])
+    at('slide 5 short: v_x (V)', xs['x'], s5['vxsc']); at('slide 5 short: i1 (A)', xs['i1'], s5['i1sc'])
+    at('slide 5 test: v_x (V)', xt['x'], s5['vxt']); at('slide 5 test: v_T (V)', xt['a'], s5['vT']); at('slide 5 test: i1 (A)', xt['i1'], s5['i1t']); at('slide 5 test: 2 i1 (A)', 2 * xt['i1'], s5['dept'])
+    at('slide 5 the wrong R_Th, dependent source off (Ω)', mna([('V', 's', '0', 0.0, 'is'), ('R', 's', 'x', 12.0), ('R', 'x', '0', 4.0), ('R', 'x', 'a', 2.0), ('I', '0', 'a', 1.0)])['a'], s5['Roff'])
+    r, p = best(t2)
+    at('slide 5 best R_L by sweep (Ω)', r, s5['Rth']); at('slide 5 p_max by sweep (W)', p, s5['pmax']); at('slide 5 i_L at the match (A)', p_load(t2, rth)[1]['iL'], s5['iL'])
+    # Slide 6: a fixed 10 Ω load, 20 V, R_s from 0 to 20 Ω.
+    s6 = S['s6']
+    for Rs, w in s6['p']:
+        at('slide 6 p_L at R_s = %g Ω (W)' % Rs, p_load(eq(20.0, Rs), 10.0)[0], w)
+    pp = [p_load(eq(20.0, k * 0.01), 10.0)[0] for k in range(0, 2001)]
+    ROWS.append((lec, 'slide 6: p_L falls for every R_s from 0 to 20 Ω (2001 points)', 1.0, 1.0 if all(a > c for a, c in zip(pp, pp[1:])) else 0.0, all(a > c for a, c in zip(pp, pp[1:]))))
+    at('slide 6 current at R_s = 0 (A)', p_load(eq(20.0, 0.0), 10.0)[1]['iL'], s6['iMax'])
+    # Exit ticket, against the page's data-ans and SHOWN.
+    e = S['exit']
+    q1 = best(eq(18.0, 9.0))[1]
+    q2 = best(lambda on: [('I', '0', 'a', 2.0 if on else 0.0), ('R', 'a', '0', 10.0)])[1]
+    q3c = lambda on: [('V', 's', '0', 20.0 if on else 0.0, 'is'), ('R', 's', 'x', 4.0), ('R', 'x', '0', 4.0), ('R', 'x', 'a', 3.0)]
+    rq3, q3 = best(q3c)
+    _, x4 = p_load(t2, 4.0)
+    given4 = [24.0 * x4['i1'], 2 * x4['i1'] * x4['x']]          # the 24 V source; the CCCS pushes 2 i1 up into x, at v_x
+    q4 = 100 * x4['a'] * x4['iL'] / sum(g for g in given4 if g > 0)
+    for k, (v, anchor) in enumerate(((q1, 'V<sub>Th</sub> = 18 V'), (q2, 'I<sub>N</sub> = 2 A in parallel'), (q3, 'A 20 V source feeds node x'), (q4, "Slide 5's circuit has its best load"))):
+        at('exit %d (data-ans)' % (k + 1), v, float(exit_ans(b, anchor))); at('exit %d (SHOWN)' % (k + 1), v, e['q%d' % (k + 1)])
+    at('exit 3 best R_L by sweep (Ω)', rq3, 5.0)
+    # Experiments.
+    x_ = S['exp']
+    e1 = eq(12.0, 3.0)
+    at('exp 1 p_max (W)', best(e1)[1], x_['e1']['pmax']); at('exp 1 p_L at 9 Ω (W)', p_load(e1, 9.0)[0], x_['e1']['p9'])
+    partner = 3.0 * 3.0 / 9.0
+    at('exp 1 partner load (Ω)', partner, x_['e1']['partner']); at('exp 1 p_L at the partner (W)', p_load(e1, partner)[0], x_['e1']['p9'])
+    r, p = best(eq(24.0, 6.0))
+    at('exp 2 best R_L by sweep (Ω)', r, x_['e2']['RL']); at('exp 2 p_max (W)', p, x_['e2']['pmax'])
+    lo, hi = 0.0, 60.0
+    for _ in range(80):                                     # the R_L where the equivalent's η is 80 %, by bisection
+        mid = (lo + hi) / 2
+        pl, xm = p_load(e12, mid)
+        lo, hi = (mid, hi) if pl / (12.0 * xm['iL']) < 0.8 else (lo, mid)
+    at('exp 3 R_L for η = 80 % (Ω)', lo, x_['e3']['RL']); at('exp 3 i_L (A)', p_load(e12, lo)[1]['iL'], x_['e3']['i']); at('exp 3 p_L (W)', p_load(e12, lo)[0], x_['e3']['p'])
+    at('exp 3 p_L/p_max', p_load(e12, lo)[0] / 6.0, x_['e3']['frac'])
+    c4 = lambda on: [('V', 's', '0', 3.0 if on else 0.0, 'is'), ('R', 's', 'a', 2.0), ('I', '0', 'a', 1.0 if on else 0.0)]
+    voc, isc, rth = thevenin(c4)
+    eta4, given4e, xe = efficiency(c4, rth, [('V', 'is', 's', '0'), ('I', 1.0, '0', 'a')])
+    at('exp 4 V_Th (V)', voc, x_['e4']['V']); at('exp 4 R_Th (Ω)', rth, x_['e4']['R']); at('exp 4 p_L at the match (W)', p_load(c4, rth)[0], x_['e4']['pL'])
+    at('exp 4 v_a (V)', xe['a'], x_['e4']['va']); at('exp 4 current from the 3 V source (A)', -xe['is'], x_['e4']['i3V']); at('exp 4 delivered (W)', sum(given4e), x_['e4']['given'])
+    at('exp 4 original efficiency 96.2 %', 100 * eta4, 100 * x_['e4']['eta'])
+    # Lab: every slider setting against the page's labSolve (run only for the comparison).
+    fn = re.search(r'(function labSolve\(V, R, RL\) \{.*?\n\})', t, re.S).group(1)
+    grid = [(v, r2 / 2, l2 / 2) for v in range(1, 25) for r2 in range(0, 41) for l2 in range(0, 121)]
+    js = (fn + 'const out = ' + json.dumps(grid) + '.map(function (g) { const s = labSolve(g[0], g[1], g[2]); return s ? [s.i, s.vL, s.pL, s.pR, s.ps, s.eta, isFinite(s.pmax) ? s.pmax : -1] : null; });'
+          'process.stdout.write(JSON.stringify(out));')
+    page = json.loads(subprocess.check_output(['node', '-'], input=js.encode('utf-8')))
+    worst, nulls_ok = 0.0, True
+    for (v, r_, l_), pg in zip(grid, page):
+        if r_ == 0 and l_ == 0:
+            try:
+                mna(eq(v, 0.0)(True) + load(0.0))
+                nulls_ok = False                             # an ideal source shorted must be singular here
+            except ZeroDivisionError:
+                pass
+            nulls_ok = nulls_ok and pg is None
+            continue
+        pl, xl = p_load(eq(v, r_), l_)
+        i = xl['iL']
+        mine = [i, xl['a'], pl, i * i * r_, v * i, pl / (v * i), v * v / (4 * r_) if r_ > 0 else -1]
+        worst = max(worst, max(abs(a - c) / max(1.0, abs(c)) for a, c in zip(mine, pg)))
+    ROWS.append((lec, 'lab: labSolve vs MNA on all %d slider settings (largest relative gap)' % len(grid), worst, 0.0, worst <= 1e-9))
+    ROWS.append((lec, 'lab: R_Th = 0 with R_L = 0 is singular here and null on the page', 1.0, 1.0 if nulls_ok else 0.0, nulls_ok))
+    for txt in ('pmax = 24²/(4 × 8) = 18 W', 'η = 18/78 = 23.1 %, not 50 %', 'RTh = vT/1 A = 4 Ω', 'i1 = −0.167 A: against its arrow', 'pmax = 12²/(4 × 4) = 9 W', 'η = 3.125/3.25 = 96.2 %, far above 50 %.', 'Rs = 5 Ω: 17.8 W', '8/9 = 89 %'):
+        onpage(txt)
+
+
 def c23_powerfactor():
     """C23 Power Factor and Its Correction v1.0.0 (Week 11, C23_PowerFactor/): slides 1, 4 to 6, 8 and 9, the exit ticket and
     the experiments, by complex power written here (S = V I*, a capacitor's S = |V|^2 / Z*), never by the lecture's
@@ -2699,7 +3139,7 @@ def c26_secondorder():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c20_opamp, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

@@ -1,0 +1,146 @@
+/* C22 MAXIMUM POWER TRANSFER v1.0.0 STYLES (C22_MaxPower/c22mp.css), on top of shell v05's styles.
+   The look of the page "C22 Maximum Power Transfer" slide mockups (168,615 bytes, SHA-256 70fd34ce…2beae4), the same
+   page design as C15, C16 and C17, whose styles these are: light and dark colours as light-dark() pairs, the grey page
+   with white section cards, the tinted title band, slide tabs in their slide's colour, side-panel rows with a coloured
+   edge, staged parts (.st) that appear at their stage, and the figure parts. The page's own colour block (C20's) sets one
+   shade for lines and text so every coloured label reaches 4.5:1 on the figure and panel backgrounds: blue #0038ff, red
+   #c4000f, green #08702f, orange #b04500 light; #4d94ff, #ff6b6b, #1fe05a, #ffa31a dark. Class names follow the page
+   except where the shell already uses a name for something else: side-panel rows use k-* (the shell's c-* sets text
+   colour), experiment blocks use .xp (the shell's .exp is the card grid). Colour rule: voltages blue, currents red,
+   powers green, results and warnings orange, efficiency grey (dashed). This page adds the schematic text sizes (.tc 20 px,
+   .tpm 21 px for source polarity), the current-source and adjustable-resistor arrows (.sym), the short (.short, .wsh),
+   the power and efficiency curves (.curve, .cp, .ce) with their markers (.mkp, .mko, .mke) and dashed guides (.gd), the
+   pictorial amplifier and loudspeaker (.pic, .pic2), a leader line (.ldr) and the lab's live lines and warning state
+   (.live .li/.lv/.lp/.le/.warn, .live.clip). Light view: dark text on light throughout. Left out: the page's "Mockup for
+   your OK" note, approve bars, voice picker and "Hear:" button. */
+
+/* ── colours (page: .L light, .D dark, then the page's C20 override block: one shade for lines and text) ── */
+:root{
+--bg:light-dark(#ffffff,#0e1116);--page:light-dark(#f3f5f8,#0a0c10);--panel:light-dark(#f1f6ff,#151c28);--line:light-dark(#cfd8e3,#2c3644);
+--ink:light-dark(#111418,#eef1f4);--ink2:light-dark(#2b3440,#d0d7de);--wire:light-dark(#1b1f24,#dfe4ea);
+--acc:light-dark(#0038ff,#4d94ff);--accbg:light-dark(#e3eeff,#18284a);--band:light-dark(#e8f0fe,#13213a);
+--c-in:light-dark(#08702f,#1fe05a);--c-out:light-dark(#b04500,#ffa31a);--c-pur:light-dark(#c4000f,#ff6b6b);
+--c-blue:light-dark(#0038ff,#4d94ff);--c-gray:light-dark(#5d6873,#a5afb9);
+--x-in:light-dark(#08702f,#1fe05a);--x-out:light-dark(#b04500,#ffa31a);--x-pur:light-dark(#c4000f,#ff6b6b);
+--t-in:light-dark(#e3f5ec,#10302a);--t-out:light-dark(#fdeedd,#3a2612);--t-pur:light-dark(#ecebfd,#25224a);
+--t-blue:light-dark(#e3eeff,#162a48);--t-gray:light-dark(#eef1f4,#1c232c)}
+
+/* ── page, header, tabs, sections ── */
+body{background:var(--page);font-size:17px}
+main{padding:16px 16px 60px}
+header{background:var(--band);border-bottom:0;border-left:8px solid var(--acc);border-radius:10px;padding:12px 14px;margin:0}
+header h1{font-size:32px;line-height:1.1}
+.sub{font-size:15px;margin-top:4px}
+.badge{background:var(--acc);color:var(--bg);border-radius:6px;padding:1px 7px;font-weight:700}
+.hbtns{gap:6px}
+button{font-size:15px;min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
+button.pri{color:var(--bg)}
+button.rs{border-color:var(--c-pur);color:var(--x-pur)}
+nav{background:var(--page);border-bottom:0;flex-wrap:wrap;margin:10px 0 14px;padding:6px 0}
+nav a{font-size:14px;padding:5px 10px;border:2px solid;border-radius:999px}
+nav a.t0{border-color:var(--c-gray);background:var(--t-gray)}nav a.t1{border-color:var(--c-in);background:var(--t-in)}
+nav a.t2,nav a.t5{border-color:var(--c-blue);background:var(--t-blue)}nav a.t3{border-color:var(--c-pur);background:var(--t-pur)}
+nav a.t4{border-color:var(--c-out);background:var(--t-out)}nav a.t6{border-color:var(--c-in);background:var(--t-in)}
+section{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 22px;scroll-margin-top:60px}
+.kicker{font-size:14px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+section h2{font-size:26px;margin:2px 0 10px;padding-left:10px;border-left:6px solid var(--acc)}
+.side{background:var(--panel);border-radius:12px;padding:10px 12px}
+.side h3{margin:0 0 8px;font-size:19px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.side.pre{margin:0 0 16px}
+.model{display:none;margin-top:10px}.model.open{display:block}
+
+/* ── slide layout and player (the shell's player parts, styled as on the page) ── */
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+.fig{background:linear-gradient(var(--t-blue),var(--bg) 40%);border-radius:12px;padding:8px}
+.nar{margin-top:10px;background:var(--t-blue);border-top:0;border-left:5px solid var(--acc);border-radius:8px;padding:10px 12px;font-size:16.5px;min-height:4.6em}
+.nar .cue{color:var(--bg);font-size:14px;min-width:1.7em;height:1.7em;line-height:1.7em}
+.ctl{margin-top:10px}.ctl .pos{font-size:15px}.ctl label.vo{font-size:15px;color:var(--x-in)}
+.pips{display:none}
+.chips{margin:8px 0 0;align-items:center}.chips span.w{font-size:14px;font-weight:700;color:var(--ink2)}
+.chips button{min-height:32px;padding:3px 10px;font-size:14px;border-radius:999px}
+.chips button.on{background:var(--accbg);border-color:var(--acc);font-weight:700}
+.key{gap:12px;margin-top:8px;font-size:14px;color:var(--ink2)}
+.k::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.k-in::before{background:var(--c-in)}.k-out::before{background:var(--c-out)}.k-pur::before{background:var(--c-pur)}.k-blue::before{background:var(--c-blue)}
+
+/* ── staged parts: shown from their stage on; the current row ringed ── */
+.st{transition:opacity .45s}.st.off{opacity:0;pointer-events:none}
+div.st.off,ol li.st.off,.row.st.off{display:none}
+.row{opacity:1;transform:none;border-left:5px solid;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:16px;animation:in .5s}
+.row small{font-size:15px}
+.row math{font-size:1.12em}
+.row.now{box-shadow:0 0 0 2px var(--acc)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.row.k-blue{border-color:var(--c-blue);background:var(--t-blue)}.row.k-gray{border-color:var(--c-gray);background:var(--t-gray)}
+.row.k-out{border-color:var(--c-out);background:var(--t-out)}.row.k-in{border-color:var(--c-in);background:var(--t-in)}
+.row.k-pur{border-color:var(--c-pur);background:var(--t-pur)}
+math{font-size:1.12em}math[display=block]{margin:4px 0}
+
+/* ── figure parts: text colours, grid lines, axes, arrows, curves ── */
+text.f-in,text .f-in{fill:var(--x-in)}text.f-out,text .f-out{fill:var(--x-out)}text.f-pur,text .f-pur{fill:var(--x-pur)}
+.fink{fill:var(--ink)}
+.sc{stroke-width:2}.sc.c-in{fill:var(--t-in);stroke:var(--c-in)}.sc.c-blue{fill:var(--t-blue);stroke:var(--c-blue)}.sc.c-out{fill:var(--t-out);stroke:var(--c-out)}
+.sc.c-gray{fill:var(--t-gray);stroke:var(--c-gray)}
+.s-in,.s-out,.s-pur,.s-blue{fill:none}
+line.gl{stroke:var(--ink2);stroke-width:1.2;opacity:.55}
+.axis{stroke:var(--ink);stroke-width:3}
+svg line[marker-end]{stroke-width:5px}
+svg line[marker-end][stroke-dasharray]{stroke-width:4px}
+
+/* ── tables, worked example, summary, exit ticket ── */
+table.pt{border-collapse:collapse;width:100%;font-size:15px;margin-top:4px}.pt th,.pt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.ts2{font-size:15px;color:var(--ink2)}
+ol.check{list-style:none;padding:0;margin:0}ol.check li{background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:7px 10px;margin-bottom:6px;animation:in .5s}
+.tick{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--x-in);color:var(--bg);font-weight:700;margin-right:8px;font-size:13px}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.exit{margin-top:14px}.exit li{margin-bottom:10px}
+.exit input{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:9px;width:6em;padding:4px 6px}
+.exit .ok,.ok{color:var(--x-in);font-weight:700}.exit .no{color:var(--x-out);font-weight:700}
+
+/* ── lab and worksheet ── */
+.labgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+label.sl{display:grid;grid-template-columns:3.5em 4.5em 1fr;align-items:center;gap:6px;font-weight:600;margin:0 0 4px;font-size:17px}
+label.sl output{text-align:left}
+label.sl input{accent-color:var(--acc)}
+.live{font-size:17px;background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:8px 12px}
+.ws{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.ws input,.xp textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:9px;padding:4px 6px}
+.xp{border-top:1px solid var(--line);padding:8px 0}.xp p{margin:4px 0}.xp textarea{width:100%;padding:6px}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
+@media(max-width:820px){.grid,.labgrid{grid-template-columns:1fr}header h1{font-size:25px}}
+.ml8{margin-left:8px}
+
+/* ── this page's figure parts (the page's classes) ── */
+.sc.c-pur{fill:var(--t-pur);stroke:var(--c-pur)}
+.k-gray::before{background:var(--c-gray)}
+.ring-o{fill:none;stroke:var(--c-out);stroke-width:4}
+.sep{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 6}
+.bgf{fill:var(--bg)}
+ul.sum{margin:0;padding-left:1.2em}ul.sum li{opacity:1;transform:none;margin:0 0 6px;padding:0}
+
+/* ── this page's parts (the page's classes) ── */
+svg.st.off{display:none}
+svg text.fs13{font-size:13px}svg text.fs14{font-size:14px}svg text.fs15{font-size:15px}svg text.fs16{font-size:16px}
+svg text.fs17{font-size:17px}svg text.fs18{font-size:18px}svg text.fs19{font-size:19px}svg text.fs22{font-size:22px}
+svg text.fs21{font-size:21px}svg text.fs24{font-size:24px}
+.live div{margin:2px 0}
+.live .lv{color:var(--c-blue);font-weight:600}.live .li{color:var(--x-pur);font-weight:600}.live .lp{color:var(--x-in);font-weight:600}.live .le{color:var(--c-gray);font-weight:600}
+.fig>svg+svg{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+
+
+/* ── this page's parts: schematics, curves, pictures, lab (the page's classes) ── */
+.ts{font-size:16px}
+.tc{font-size:20px;font-weight:600}
+.tpm{font-size:21px;font-weight:700}
+.sym{stroke:var(--wire);stroke-width:2.4;fill:none;stroke-linecap:round}
+.wire.wsh{stroke:var(--c-out)}
+.short{stroke:var(--c-out);stroke-width:6;stroke-linecap:round}
+.curve{fill:none;stroke-width:3.5;stroke-linejoin:round}
+.cp{stroke:var(--c-in)}.ce{stroke:var(--c-gray);stroke-dasharray:10 7;stroke-width:3}
+.mkp{fill:var(--c-in);stroke:var(--bg);stroke-width:2}.mko{fill:var(--c-out);stroke:var(--bg);stroke-width:2}.mke{fill:var(--bg);stroke:var(--c-gray);stroke-width:3}
+line.gd{stroke-dasharray:5 5;opacity:.8}
+.pic{fill:var(--t-gray);stroke:var(--wire);stroke-width:2.4;stroke-linejoin:round}.pic2{fill:var(--bg);stroke:var(--wire);stroke-width:2.4;stroke-linejoin:round}
+.ldr{stroke:var(--ink2);stroke-width:1.4}
+.live .warn{color:var(--x-out);font-weight:700}
+.live.clip{background:var(--t-out);border-left-color:var(--c-out)}
+.side h3.mt10{margin-top:10px}.ts2.mt12{margin-top:12px}
