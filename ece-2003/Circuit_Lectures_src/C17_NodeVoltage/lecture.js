@@ -1,4 +1,4 @@
-/* C17 NODE-VOLTAGE ANALYSIS v1.0.0 (C17_NodeVoltage/lecture.js)
+/* C17 NODE-VOLTAGE ANALYSIS v1.0.1 (C17_NodeVoltage/lecture.js)
    The page "C17 Node-Voltage Analysis" slide mockups (121,933 bytes, SHA-256 d3c2b843…1e6d0526, version
    1798056553-67a2): the opening, seven teaching slides (slide 1 the idea, slide 2 the four circuit types and their
    processes, slides 3 to 6 one circuit of each type: current sources only, a voltage source to the reference, a

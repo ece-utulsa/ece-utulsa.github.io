@@ -1,4 +1,4 @@
-/* Developer test of C21 Effective Values and Complex Power v1.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C21 Effective Values and Complex Power v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c21_page_test.js <absolute path to the built C21 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -8,8 +8,8 @@
    every figure line in the colour and width it should have (getComputedStyle: voltage blue, current red, power green,
    results orange, or the ink). Then: the version in four places, the model text and button, the predict button (the
    same heat: 120 V is the rms value), no Freeze dots button, the summary (What we determined, ten points visible, key
-   equations one per row, the Previous link to C20 Op-Amp Circuits v1.0.0 in the Week 8 folder, the Next link to
-   C22 Maximum Power Transfer v1.0.0 in the same Week 10 folder, each resolving to a file, Week 11 naming C23 and C24), the opening's cards left to right in time,
+   equations one per row, the Previous link to C20 Op-Amp Circuits v1.0.1 in the Week 8 folder, the Next link to
+   C22 Maximum Power Transfer v1.0.1 in the same Week 10 folder, each resolving to a file, Week 11 naming C23 and C24), the opening's cards left to right in time,
    time running left to right on every waveform axis, the legends (voltage, current, power) under every figure, ℧ for
    admittance and no S or siemens unit, "mhos" in the narration, peak or rms on every value, a phase on every current
    phasor, the model stated (linear, sinusoidal steady state at one frequency), one equation per line on every figure,
@@ -23,7 +23,9 @@
    Z, |Z|, I with its angle, S, P, Q, |S|, pf, the six live lines one equation each with real subscripts, the warnings
    for 0 V and for a net Q within 2 % of |S|, the triangle's sides in proportion, and the identities P = |I|²R,
    |S|² = P² + Q², Q = Q_L + Q_C, V I* = S_R + S_L + S_C and pf = P/|S| on the printed numbers within their rounding),
-   the experiments' numbers in the lab, the exit ticket (7.071 V, 50 W, −1152 VAR, −250 VAR), the worksheet (stored,
+   the source's power stated as delivered on slide 5 (Doug, 25 Dec 2026: the figure, the side row's balance "complex power
+   delivered = complex power absorbed", the passive-sign line shown once, in the side row, the narration and the model
+   text; the capacitor's −100 VAR kept), the experiments' numbers in the lab, the exit ticket (7.071 V, 50 W, −1152 VAR, −250 VAR), the worksheet (stored,
    restored in a fresh context, 5 bad stores refused with their reason, Export's file), theme, chips.
    Narration: no note ends on a comma or colon; the notes write symbols as spoken (no symbol, unit sign or bare
    subscripted name); currents voiced "eye"; "times" for a product; "R M S", "varz", "jay", "voltidge" and "mohs"
@@ -39,10 +41,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const TITLE = 'Effective Values and Complex Power';
-const PREV_HREF = '../Week_08/C20_Op_Amp_Circuits_v1.0.0.html';   /* released with this lecture */
-const NEXT_HREF = 'C22_Maximum_Power_Transfer_v1.0.0.html';   /* C22, same Week 10 folder, released with this lecture */
+const PREV_HREF = '../Week_08/C20_Op_Amp_Circuits_v1.0.1.html';   /* released with this lecture */
+const NEXT_HREF = 'C22_Maximum_Power_Transfer_v1.0.1.html';   /* C22, same Week 10 folder, released with this lecture */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C21_ComplexPower', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
@@ -316,7 +318,8 @@ async function colourChecks(page, tag, theme) {
     chips (light, 1366). */
 async function deepChecks(page, ctx, tag) {
   const model = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#model p'), function (p) { return p.textContent; }); });
-  ok(model.length === 2 && /^Sinusoidal steady state at one frequency \(1000 rad\/s on slides 1 to 5, 60 Hz for the outlet\), linear ideal elements\. Passive sign convention/.test(model[0]) && /phasors carry rms magnitudes/.test(model[0]) && /admittance in ℧/.test(model[0]) && /the schematics are not to scale/.test(model[0]) && /four significant figures/.test(model[0]), 'model text (the page\'s): ' + model[0]);
+  ok(model.length === 2 && /^Sinusoidal steady state at one frequency \(1000 rad\/s on slides 1 to 5, 60 Hz for the outlet\), linear ideal elements\. Passive sign convention: with the current reference entering the \+ terminal, p = vi, P and S are the powers an element absorbs\./.test(model[0]) && /phasors carry rms magnitudes/.test(model[0]) && /admittance in ℧/.test(model[0]) && /the schematics are not to scale/.test(model[0]) && /four significant figures/.test(model[0]), 'model text (the page\'s): ' + model[0]);
+  ok(/P and S are the powers an element absorbs\. A source’s power is stated as delivered: on slide 5 the passive sign convention gives the source −\(400 \+ j300\) VA absorbed, which is stated as 400 \+ j300 VA delivered\./.test(model[0]) && !/absorbs a negative amount/.test(model[0]), 'model text: a source\'s power stated as delivered (Doug, 25 Dec 2026): ' + model[0]);
   ok(/R from 1 to 50 Ω in 1 Ω steps, L from 0 to 100 mH in 1 mH steps, C from 10 to 500 µF in 10 µF steps, ω from 100 to 3000 rad\/s in 10 rad\/s steps and Vrms from 0 to 150 V in 5 V steps/.test(model[1]) && /0 V \(no current and no power\)/.test(model[1]) && /within 2 % of \|S\|/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && document.getElementById('preBtn').getAttribute('aria-expanded') === 'true' && /^The same\./.test(a.textContent) && /14\.4 Ω/.test(a.textContent) && /169\.7 V/.test(a.textContent); }), 'predict button');
@@ -335,7 +338,7 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 10 && sum.vis, 'summary: What we determined, ten points visible ' + JSON.stringify([sum.h3, sum.n]));
   ok(sum.heads.join('|') === 'Model:|Instantaneous power:|Effective value:|120 V at the outlet:|Average power:|Complex power:|Reactive power:|From the impedance:|Conservation:|Week 11:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.length === 9 && sum.keq.every(function (r) { return r[0] === 1; }) && sum.keq.map(function (r) { return r[1]; }).join('|') === 'slide 1, absorbed|slide 2, any shape|slide 2, sinusoid with no DC part|slide 3|slide 4, rms phasors|slide 4, apparent power, VA|slide 4, VAR|slide 4|slide 5', 'summary key equations, one per row: ' + JSON.stringify(sum.keq));
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C20 Op-Amp Circuits' && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C22 Maximum Power Transfer' && /Previous: C20 Op-Amp Circuits \(Week 8; Week 9 is spring break\)\. ?Next: C22 Maximum Power Transfer \(Week 10\)\. ?Week 11: C23 Power Factor and Its Correction, and C24 Maximum Power Transfer in AC Circuits\./.test(sum.links[0][2]), 'summary: Previous links to C20 v1.0.0 (Week 8); Next links to C22 v1.0.0 (Week 10, same folder); Week 11 names C23 and C24 ' + JSON.stringify(sum.links));
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C20 Op-Amp Circuits' && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C22 Maximum Power Transfer' && /Previous: C20 Op-Amp Circuits \(Week 8; Week 9 is spring break\)\. ?Next: C22 Maximum Power Transfer \(Week 10\)\. ?Week 11: C23 Power Factor and Its Correction, and C24 Maximum Power Transfer in AC Circuits\./.test(sum.links[0][2]), 'summary: Previous links to C20 v1.0.1 (Week 8); Next links to C22 v1.0.1 (Week 10, same folder); Week 11 names C23 and C24 ' + JSON.stringify(sum.links));
   [PREV_HREF, NEXT_HREF].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'summary link resolves to a file: ' + h); });
   ok(sum.nav.length >= 9 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   let ph = await page.evaluate(function () {   /* every text node but the chips' (numbered "2 S = V I*"), space-separated (SVG labels would otherwise run together) */
@@ -423,6 +426,21 @@ async function deepChecks(page, ctx, tag) {
     && near(ca(sR1) + ca(sL) + ca(sR2) + ca(sC), 900) && near(ca(sS), 500) && near(I1[0] - I2[0] - I3[0], 0) && near(I1[1] - I2[1] - I3[1], 0),
     'slide 5 by hand: Z2 = 8 − j4 Ω, I1 = 5∠−36.87° A, V2 = 44.72∠−63.43° V, I2 = 4.472∠−63.43° A, I3 = 2.236∠26.57° A, S = 200, j400, 200, −j100 VA, sum 400 + j300 VA = Vs I1*, Σ|S| = 900 VA against 500 VA');
   allOn(await tx('conserve'), ['Y2 = 1/10 + j/20 = 0.1 + j0.05 ℧', 'Z2 = 1/Y2 = 8 − j4 Ω', 'Z = 8 + j16 + 8 − j4 = 16 + j12 Ω', 'I1 = 100/(16 + j12) = 5∠−36.87° A', 'V2 = I1 Z2 = 44.72∠−63.43° V', 'I2 = V2/10 = 4.472∠−63.43° A', 'I3 = V2/(−j20) = 2.236∠26.57° A', 'SR1 = |I1|²R1 = 25 × 8 = 200 VA', 'SL = |I1|²ZL = 25(j16) = j400 VA', '|V2|² = 44.72² = 2000 V²', 'SR2 = |V2|²/R2 = 2000/10 = 200 VA', 'SC = |V2|²/ZC* = 2000/(j20) = −j100 VA', 'Vs I1* = 400 + j300 VA', 'Σ|S| = 200 + 400 + 200 + 100 = 900 VA', '|S| of the source = 500 VA', 'C supplies 100 VAR'], 'slide 5');
+  /* Source power stated as delivered (Doug, 25 Dec 2026): the figure and the side row's balance; the passive-sign line shown once, in the side row. */
+  const s5 = await page.evaluate(function () {
+    const f = function (e) { return e.textContent.replace(/\u200b/g, '').replace(/\s+/g, ' ').trim(); };
+    const st5 = Array.prototype.map.call(document.querySelectorAll('#f5 g.st[data-s="5"] text'), f);
+    const row = document.querySelector('#conserve .row[data-s="5"]');
+    const pg = document.body.cloneNode(true); Array.prototype.forEach.call(pg.querySelectorAll('script, style'), function (e) { e.remove(); });   /* the page's text, not its scripts */
+    return { st5: st5, row: f(row), rowMath: Array.prototype.map.call(row.querySelectorAll('math'), f), page: f(pg) };
+  });
+  ok(s5.st5.join(' | ') === 'I1 leaves the source’s + terminal, | so Vs I1* is the power delivered: | Vs I1* = 400 + j300 VA | the source delivers S = 400 + j300 VA | complex power delivered = | complex power absorbed: | 400 + j300 = ΣS of R1, L, R2, C ✓ | KCL and KVL at one frequency: | Σ V I* over all elements = 0 | (Tellegen’s theorem)',
+    'slide 5 figure, stage 5: the source delivers S = 400 + j300 VA; complex power delivered = complex power absorbed: ' + s5.st5.join(' | '));
+  ok(/the source delivers S = VsI1\* = 400 \+ j300 VA\. By the passive sign convention the source’s S = −\(400 \+ j300\) VA absorbed: that is 400 \+ j300 VA delivered\. Complex power delivered = complex power absorbed:/.test(s5.row)
+    && s5.rowMath.length === 2 && s5.rowMath[1].replace(/\s/g, '') === '400+j300=SR1+SL+SR2+SC' && /P: 200 \+ 200 = 400 W\. Q: 400 − 100 = 300 VAR/.test(s5.row),
+    'slide 5 side row "The balance": delivered = absorbed, 400 + j300 = SR1 + SL + SR2 + SC: ' + s5.row);
+  ok(!/source absorbs/.test(s5.page) && (s5.page.match(/−\(400 \+ j300\) VA absorbed/g) || []).length === 2 && /The capacitor absorbs −100 VAR: it supplies 100 VAR/.test(s5.page),
+    'source power: no "source absorbs" on the page; the passive-sign −(400 + j300) VA absorbed only in the model text and once on slide 5; the capacitor\'s −100 VAR kept');
   /* Slide 5 bars to scale: one length per W or VAR. */
   const bars = await page.evaluate(function () { return ['bp1', 'bp2', 'bp3', 'bp4'].map(function (c) { return Array.prototype.map.call(document.querySelectorAll('#f5b rect.' + c), function (r) { return +r.getAttribute('width'); }); }); });
   const k5 = bars[2][0] / 400;
@@ -479,7 +497,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C21_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Effective Values and Complex Power v1\.0\.0 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Net Q = 0\nC = 20 µF, P = 400 W/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Effective Values and Complex Power v1\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Net Q = 0\nC = 20 µF, P = 400 W/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C21_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C21-worksheet', v); }, stored);
@@ -840,8 +858,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C21 · Effective Values and Complex Power/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C21_Effective_Values_and_Complex_Power_v1\.0\.0\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C21 · Effective Values and Complex Power/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C21_Effective_Values_and_Complex_Power_v1\.0\.1\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -851,6 +869,8 @@ async function narrationReal(browser) {
   NOTES.forEach(function (seg, s) { seg.forEach(function (t, k) { ok(/[.!?]$/.test(t.trim()), 'note s' + (s + 1) + '_' + (k + 1) + ' ends on a full stop, not "' + t.slice(-1) + '"'); }); });
   ok(NOTES.map(function (n) { return n.length; }).join(',') === PLAYERS.map(function (p) { return p[2]; }).join(','), 'one note per stage');
   const rawNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
+  ok(/400 plus j 300 volt-amperes delivered\. Complex power delivered equals complex power absorbed/.test(NOTES[5][4]) && !/absorbs minus 400|source absorbs/.test(rawNotes),
+    'narration: slide 5 stage 5 states the source\'s 400 plus j 300 as delivered, and no clip says the source absorbs minus 400');
   const badNotes = [].concat.apply([], NOTES).filter(function (n) { return /[_₀-₉Ωµ×−≤≥→=∠°√²½*∫Σ℧]|\bk[ΩO]\b|\bVAR\b|\bVA\b|\bW\b/.test(n); });
   ok(!badNotes.length, 'the notes write every symbol as spoken (no symbol, unit sign or bare subscripted name) ' + JSON.stringify(badNotes.slice(0, 2)));
   ok((rawNotes.match(/\b[Ee]ye\b/g) || []).length >= 10 && !/\bi sub\b|\bI (sub|star|one|two|three|equals)\b/.test(rawNotes), 'currents voiced "eye", never "i sub" or a bare capital I');

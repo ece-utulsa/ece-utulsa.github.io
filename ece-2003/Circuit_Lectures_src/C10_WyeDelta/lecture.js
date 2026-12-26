@@ -1,4 +1,4 @@
-/* C10 WYE–DELTA TRANSFORMATIONS v2.0.9 (C10_WyeDelta/lecture.js)
+/* C10 WYE–DELTA TRANSFORMATIONS v2.0.10 (C10_WyeDelta/lecture.js)
    The page "Wye–Delta Transformations: slide mockups" (99,514 bytes, SHA-256 bfd1f431…e58def, version 1797952556-13a0,
    approved by Doug for demo release, 22 Dec 2026): the opening, four teaching slides, a worked example, the summary with
    a checked exit ticket, the delta-to-wye converter lab and four experiments with a worksheet. The page markup is

@@ -1,4 +1,4 @@
-/* C18 MESH-CURRENT ANALYSIS v1.0.1 (C18_MeshCurrent/lecture.js)
+/* C18 MESH-CURRENT ANALYSIS v1.0.2 (C18_MeshCurrent/lecture.js)
    The approved page "Mesh-Current Analysis: slide mockups" (version 1798053428-afa6): the opening, eight teaching slides
    (slides 4 to 6 the worked cases), the summary with a checked exit ticket, the supermesh lab and four experiments with a
    worksheet. v1.0.1: mesh currents named i_1, i_2, i_3 and element

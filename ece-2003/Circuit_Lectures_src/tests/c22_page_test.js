@@ -1,4 +1,4 @@
-/* Developer test of C22 Maximum Power Transfer v1.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C22 Maximum Power Transfer v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c22_page_test.js <absolute path to the built C22 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -8,7 +8,7 @@
    every figure line in the colour and width it should have (getComputedStyle: the page's single-shade primaries, the
    grey of the efficiency curve, or the ink, never a pale grey). Then: the version in four places, the model text and
    button, the predict button (6 Ω and 6 W; 5.33 W at 3 Ω and at 12 Ω), no Freeze dots button, the summary (What we
-   determined, ten points visible, key equations one per line, the Previous link to C21 v1.0.0 in the Week 10 folder and
+   determined, ten points visible, key equations one per line, the Previous link to C21 v1.0.1 in the Week 10 folder and
    the Next link to C23 v1.0.0 in the Week 11 folder), the symbols V_Th, R_Th, R_L, p_max and η as C24 writes them, the
    colours (voltages blue, currents red, powers green, results orange, efficiency grey dashed), no S or siemens unit,
    one equation per line (a chain of equal values counts as one; the lab's live lines and warnings excepted, as in C17)
@@ -39,9 +39,9 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const TITLE = 'Maximum Power Transfer';
-const PREV_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.0.html';   /* released with this lecture */
+const PREV_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.1.html';   /* released with this lecture */
 const NEXT_HREF = '../Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C22_MaxPower', 'notes.json'), 'utf8')).slides;
@@ -408,7 +408,7 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 10 && sum.vis, 'summary: What we determined, ten points visible ' + JSON.stringify([sum.h3, sum.n]));
   ok(sum.heads.join('|') === 'The model:|Load power:|The peak:|The most power:|A broad peak:|Efficiency:|Two goals:|The process:|A fixed load:|Currents:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.length === 8 && sum.keq.every(function (r, k) { return r[0] === 1 && r[1] === (k === 7 ? 0 : 1); }) && sum.keq.map(function (r) { return r[2]; }).join('|') === 'slide 1|slide 1|slide 1, the matched load|slide 1|slide 1, Norton form|slide 2, RL = kRTh|slide 4, the Thévenin equivalent|slide 6, a fixed load, Vs fixed', 'summary key equations, one per line: ' + JSON.stringify(sum.keq));
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C21 Effective Values and Complex Power' && /^Previous: C21 Effective Values and Complex Power \(Week 10\)\./.test(sum.links[0][2]) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C23 Power Factor and Its Correction' && /Next: C23 Power Factor and Its Correction \(Week 11\)\. Next week, C24 finds the AC version of this lecture, the conjugate match\./.test(sum.links[1][2]), 'summary Previous link to C21 v1.0.0 (Week 10) and Next link to C23 v1.0.0 (Week 11) ' + JSON.stringify(sum.links));
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C21 Effective Values and Complex Power' && /^Previous: C21 Effective Values and Complex Power \(Week 10\)\./.test(sum.links[0][2]) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C23 Power Factor and Its Correction' && /Next: C23 Power Factor and Its Correction \(Week 11\)\. Next week, C24 finds the AC version of this lecture, the conjugate match\./.test(sum.links[1][2]), 'summary Previous link to C21 v1.0.1 (Week 10) and Next link to C23 v1.0.0 (Week 11) ' + JSON.stringify(sum.links));
   [PREV_HREF, NEXT_HREF].forEach(function (h) { if (!fs.existsSync(path.resolve(path.dirname(FILE), h))) warns.push('summary link ' + h + ' does not resolve to a file'); });
   ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/[\s\u200b]+/g, ' '); });
@@ -550,7 +550,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C22_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Maximum Power Transfer v1\.0\.0 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Three times the match\npmax = 12 W, 9 W at 9 Ω and 1 Ω/.test(txt) && /Experiment 4: Beat 50 %\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Maximum Power Transfer v1\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Three times the match\npmax = 12 W, 9 W at 9 Ω and 1 Ω/.test(txt) && /Experiment 4: Beat 50 %\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C22_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C22-worksheet', v); }, stored);
@@ -836,8 +836,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C22 · Maximum Power Transfer/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C22_Maximum_Power_Transfer_v1\.0\.0\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C22 · Maximum Power Transfer/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C22_Maximum_Power_Transfer_v1\.0\.1\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

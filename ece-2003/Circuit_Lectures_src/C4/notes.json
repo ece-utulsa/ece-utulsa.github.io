@@ -16,11 +16,11 @@
   ],
   [
    "Put references on all five elements: the source and the four resistors. The current arrows are the ones from the KCL lecture.",
-   "The source's arrow enters its minus terminal, so p equals minus v times i: minus 12 times 3, minus 36 watts. Negative: the source delivers 36 watts.",
+   "The source's arrow enters its minus terminal, so p equals minus v times i: minus 12 times 3, minus 36 watts absorbed. That is 36 watts delivered. From here on we state a source's power as the power it delivers.",
    "R1's arrow enters its plus terminal: 6 volts times 3 amperes, plus 18 watts. It absorbs.",
    "In the same way R2 absorbs 12 watts, R3 4 watts and R4 2 watts.",
-   "Add every element's power, with its sign: minus 36 plus 18 plus 12 plus 4 plus 2 is zero. With every element on the passive sign convention, the powers in a circuit add to zero.",
-   "That makes a built-in check. Count the source as plus 36 by mistake and the sum is 72, not zero. A sum that is not zero means a sign is wrong somewhere."
+   "Now balance the books. The source delivers 36 watts. The resistors absorb 18 plus 12 plus 4 plus 2, which is 36 watts. Power delivered equals power absorbed. On the passive sign convention the same fact reads: the powers, with their signs, add to zero.",
+   "That makes a built-in check. Count the source's 36 watts as absorbed by mistake, and 72 watts are absorbed while nothing delivers. When delivered and absorbed do not match, a sign is wrong somewhere."
   ],
   [
    "Draw R2's current arrow upward, the wrong way. The charge still flows down, so when you solve, i2 comes out as minus 2 amperes.",
@@ -31,16 +31,16 @@
   [
    "Take out R4 and put in a 2 volt battery, plus at the top. R4 had exactly 2 volts across it, so nothing else in the circuit changes.",
    "The currents are the same: 3, 2 and 1 amperes. The 1 ampere flows down into the battery's plus terminal.",
-   "The arrow enters plus, so p equals v times i: 2 times 1, plus 2 watts. The battery absorbs power. A source that absorbs power is being charged, as a phone battery is on its charger.",
-   "Raise the battery to 8 volts. The branch current reverses to minus 0.15 amperes. Now p is 8 times minus 0.15: minus 1.23 watts. The battery delivers.",
-   "Between the two is a changeover at 7.2 volts, where the branch carries no current and the battery neither absorbs nor delivers. In every case the powers still add to zero."
+   "The arrow enters plus, so p equals v times i: 2 times 1, plus 2 watts. The battery absorbs power. A source that absorbs power is being charged, as a phone battery is on its charger. It acts as a load, so we state its power as absorbed.",
+   "Raise the battery to 8 volts. The branch current reverses to minus 0.154 amperes, so 0.154 amperes flows up and out of the battery's plus terminal. The battery delivers 8 times 0.154: 1.23 watts.",
+   "Between the two is a changeover at 7.2 volts, where the branch carries no current and the battery neither absorbs nor delivers. In every case the power delivered still equals the power absorbed."
   ],
   [
-   "Replace R4 with a 15 volt battery and keep every reference as drawn. The readings are frozen on the schematic. Start with the 12 volt source: its arrow enters minus, so minus 12 times 1.5, minus 18 watts. It delivers.",
+   "Replace R4 with a 15 volt battery and keep every reference as drawn. The readings are frozen on the schematic. Start with the 12 volt source: 1.5 amperes leaves its plus terminal, so it delivers 12 times 1.5: 18 watts.",
    "R1 has 3 volts and 1.5 amperes: plus 4.5 watts. R2 has 9 volts and 3 amperes: plus 27 watts.",
    "R3's arrow enters plus, but both its readings are negative: minus 6 volts and minus 1.5 amperes. Their product is plus 9 watts. R3 absorbs, as every resistor must.",
-   "The battery's arrow enters plus, and its current is minus 1.5 amperes: 15 times minus 1.5, minus 22.5 watts. The battery delivers.",
-   "Add them: minus 18 plus 4.5 plus 27 plus 9 minus 22.5 is zero. The balance checks.",
+   "The battery's arrow enters plus, but its current is minus 1.5 amperes, so 1.5 amperes leaves its plus terminal. The battery delivers 15 times 1.5: 22.5 watts.",
+   "Balance the books: the sources deliver 18 plus 22.5, which is 40.5 watts, and the resistors absorb 4.5 plus 27 plus 9, also 40.5 watts. The balance checks.",
    "Both sources deliver here, and the battery supplies more power than the 12 volt source."
   ]
  ],

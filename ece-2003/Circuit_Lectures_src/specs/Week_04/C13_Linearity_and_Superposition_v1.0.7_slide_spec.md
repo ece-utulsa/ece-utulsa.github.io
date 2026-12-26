@@ -1,0 +1,168 @@
+# C13 · Linearity and Superposition: slide spec v1.0.7 (repo copy for lecture_check)
+
+**Design standard:** the page "Linearity and Superposition: slide mockups" (artifact H2zrzLdW9CzNHXPcv2iJXj), version 1797974557-a5dd. The principal approved it, to be used as is. Scratch copy super_art.html: 88,150 bytes, SHA-256 0b76c752f9aaafadd9078dd5d6eee9e247eddb16c123c6a32afdfb9622fa99cf, 23 Dec 2026.
+
+The page's layout, staged narration, figures, side panels, colours, numbers and text are the specification. Where this file and the page differ, the page governs, except where the principal's lecture rules say otherwise (listed under "Departures" below). Anything the page does not show follows C12 Current Division (shell v05, core v2, header, player, theme).
+
+Mockup-only parts are left out: the review note, the nine "Your call" bars, the voice picker, the "Hear:" button and the browser speech code.
+
+**Version:** v1.0.1 is Doug's file name and the first release of C13; there is no earlier version.
+
+**Briefing:** the parent session's build briefing for Week 4 C13 v1.0.1 (23 Dec 2026), with the principal's lecture rules:
+- KCL/KVL derivations staged, with the KVL loop drawn where a slide derives with KVL; nodes labelled.
+- A visible "What we determined" closing list; summary equations one per line.
+- ℧ and "mhos" for admittance and conductance, never S or siemens.
+- Voltage blue, current red, power green; charge dots red.
+- The phase of the current stated where AC appears (no AC on this page); spoken "times" and "sub", except the current symbols i₁, i₂ (and primes), read "eye one", "eye two prime" by the shared rule.
+- Labels never on arrows, curves or dashed lines; light theme first; readable at 1366×768 and 125 %.
+
+Source folder `C13_Superposition/`, built file `Circuit_Lectures/Week_04/C13_Linearity_and_Superposition_v1.0.7.html`.
+
+**Master spec:** Dropbox `/Electrical Engineering/Claude/10 Tools/ECE2003 Circuit Lectures/Week 04/`. The master governs; this copy holds what the build checks read.
+
+## Structure (one scrolling page, as on the page)
+
+**Header:** "Linearity and Superposition", no "C13"; buttons for Model and assumptions, Freeze dots and Dark view. Section links follow.
+
+**"Before you start: predict":** a 12 V source alone gives 9 V at node a, a 2 A source alone gives 6 V. With both on, what is v_a? The answer: 15 V.
+
+**Every player has:**
+- ↺ Restart, ◀ Back, ▶ Play / ❚❚ Pause, Next ▶, "Stage n of N" and Voice on;
+- "Watch:" chips, one per stage, each of which plays its stage;
+- a narration box.
+
+Figure parts and side-panel rows appear at their stage, and the current row is ringed. Red charge dots show the current on slide 3 only (as on the page).
+
+1. **Opening, Where superposition comes from** (4 stages):
+   - Ohm (1827, v = iR);
+   - Kirchhoff (1845, Σ i = 0 and Σ v = 0);
+   - Helmholtz (1853, effects of several sources add, crediting du Bois-Reymond);
+   - this lecture.
+2. **Slide 1, Linear elements: straight lines through the origin** (6 stages):
+   - a 4 Ω resistor, v = 4i;
+   - homogeneity: 1 A gives 4 V, so 2 A gives 8 V;
+   - additivity: 1 + 2 A gives 12 V;
+   - L, C and dependent sources are linear;
+   - an independent source (12 V for any i) is an input, not a linear element;
+   - a curved relation is nonlinear (diodes, transistors).
+3. **Slide 2, The linearity theorem** (7 stages):
+   - the circuit: 12 V through R1 = 4 Ω to node a, R2 = 12 Ω to the bottom node b, 2 A into node a;
+   - KCL at node a: i1 + 2 = i2;
+   - Ohm's law: i1 = (12 − v_a)/4, i2 = v_a/12;
+   - substitute; solve: 5 = v_a/3, v_a = 15 V;
+   - any source values: v_a = 0.75 V_s + 3 I_s;
+   - the theorem: 9 V + 6 V = 15 V.
+4. **Slide 3, Superposition: one source at a time** (7 stages):
+   - I_s off (an open): the 12 V drives R1 and R2 in series;
+   - v_a′ = 12 × 12/(4 + 12) = 9 V (voltage division);
+   - V_s off (a short): R1 and R2 in parallel, Y_eq = 1/4 + 1/12 = 0.333 ℧;
+   - v_a″ = I_s/Y_eq = 2/0.333 = 6 V (current division);
+   - v_a = 9 + 6 = 15 V;
+   - a voltage source off is a short, a current source off an open; dependent sources stay on;
+   - the four steps.
+5. **Slide 4, Signs, and why power does not superpose** (6 stages):
+   - i1′ = 0.75 A, in the arrow's direction;
+   - i1″ = −1.5 A, against it;
+   - i1 = −0.75 A, checked by (12 − 15)/4;
+   - P = 15²/12 = 18.75 W;
+   - 9²/12 + 6²/12 = 6.75 + 3 = 9.75 W, not 18.75 W;
+   - the cross term 2 × 9 × 6/12 = 9 W.
+6. **Slide 5, Worked example: two voltage sources** (6 stages):
+   - 10 V through 2 Ω and 6 V through 4 Ω into node a, 4 Ω to the bottom;
+   - 10 V alone: R2 ∥ R3 = 2 Ω, v_a′ = 5 V;
+   - 6 V alone: R1 ∥ R3 = 1.33 Ω, v_a″ = 1.5 V;
+   - v_a = 6.5 V;
+   - KCL check −1.75 + 1.625 + 0.125 = 0 A;
+   - the 6 V source doubled: 5 + 3 = 8 V.
+7. **Summary and exit ticket** (no player):
+   - "What we determined": eight points, all visible, one equation per line;
+   - key equations, one per line (four rows);
+   - "Previous: the current division lecture" (../Week_03/C12_Current_Division_v2.0.8.html);
+   - "Next in Week 4: source transformation." as text, with no link;
+   - four questions with Check, 2 % tolerance, true minus accepted (9 V; 3 V; 32 W; 24 V).
+8. **Lab, Superposition lab:**
+   - V_s 0–24 V in 1 V steps, I_s 0–5 A in 0.5 A steps, R1 and R2 1–20 Ω in 1 Ω steps (start 12 V, 2 A, 4 Ω, 12 Ω); V_s on and I_s on switches (a source off is drawn as a short or an open);
+   - readouts: v_a from V_s, from I_s, v_a, the power in R2 and, with both on, the one-source powers and their sum;
+   - the bar of v_a, the part from V_s then the part from I_s;
+   - live line "k1 = … ,  k2 = … Ω,  va = k1 × Vs + k2 × Is = … V".
+9. **Four experiments to hand in:**
+   - name, section and date;
+   - four experiments (One at a time; Double a source; Power; Your turn), each with an answer box and "What you should see";
+   - saved in the browser (key `ece2003-C13-worksheet`);
+   - Export writes C13_worksheet.txt.
+
+**Narration:** the page's per-stage notes word for word, read by en-GB-LibbyNeural at −4 %, one clip per stage (36 clips).
+
+Spoken-only forms (meta.json "respell", then render_clips.py's shared rules):
+- "mhos" is read "mohs";
+- "node a" is read "node ay";
+- "Y equivalent" is read "Y sub e q";
+- "4 i" is read "4 times i", "L d i" "L times d i" and "C d v" "C times d v";
+- G, I, R, Y, Z and v with 1 to 3 are read "R sub 1" and so on (not i: the current symbols are left to the shared rule);
+- shared: "voltage(s)" is read "voltidge(s)"; i₁, i₂ with ′ or ″ are read "eye one", "eye one prime", "eye one double prime" and so on.
+
+## Departures from the page (the principal's rules, or a picture that would mislead)
+
+- **Colours by quantity.** The page coloured slides 3 to 5 and the lab by source (V_s blue, I_s red, results orange). Each voltage, current or power is now drawn in its quantity's colour: v_a″ and the sums of v_a blue (slide 3 stages 4 and 5, the worked example stages 3, 4 and 6, the lab's "from Iₛ" and "vₐ"); i1′ and i1 red (slide 4 stages 1 and 3); the powers green (slide 4 stages 4 and 5, the lab's power readouts); the opening's "Σ v = 0" blue. Slide 3's bar of v_a is blue (v_a″ a lighter blue, v_a′'s value in the page colour), the lab's bar likewise; slide 4's power bars green. The keys under slides 3, 4 and 5 say what each colour now means.
+- **Charge dots.** Red (current), not the page's blue, and spaced by the real branch currents at one scale (45 divided by the current in A, in the circuit's drawing units): 0.75 A with V_s alone, 1.5 A in R1 and 0.5 A in R2 with I_s alone. The page used 1, 3 and 1 units, so its left circuit's 0.75 A was drawn as dense as the right circuit's 0.5 A.
+- **Nodes labelled.** Slide 2's bottom node, marked with a dot on the page, is named b; v_a is measured from it (model text). No KVL derivation on the page, so no KVL loop is drawn.
+- **Layout.** Slide 2's substituted KCL equation at 15 px (it ran 20 px past the figure); slide 3's "open" moved right of the open terminals (it lay over "R₂ 12 Ω"); slide 4's power chart 20 px left (its first label ran past the figure); the lab's source current value moved left of its circle (2.5 A ran into the readouts); the lab's slider names wrapped so V_s and I_s stay on one line. Slide 1's "resistor, 4 Ω" moved 8 px right and 3 px up, off the end of its line; slide 2's i₁ moved 8 px down, clear of its arrowhead; slide 2's stage 7 lines moved 6 px up, inside the figure at 125 %. The page's "V_s" and "I_s" (slide 3's key and chips) are written V<sub>s</sub>, I<sub>s</sub> (Vₛ, Iₛ on the chips).
+- **Previous link.** "Previous: the current division lecture" is added to the summary (the page names no previous lecture).
+- **Next link.** From v1.0.7, "Next in Week 4: source transformation" links to C14 Source Transformation v1.0.0 in the same folder.
+- **Model text.** The model text adds the build's disclosures: v_a's reference node; the dot spacing; figures schematic; the scales of slide 1's graph and the bars; the rounding of 0.333 ℧ and 1.33 Ω; the lab's ranges, bar and rounding.
+- **Exit ticket.** Each wrong answer names the slide that teaches it (slide 2, 4, 4, 2); a box without a number is refused.
+
+## Running circuit
+
+| Quantity | Value |
+|---|---|
+| predict | 9 V from 12 V alone, 6 V from 2 A alone |
+| slide 1 | 4 Ω resistor; 12 V source |
+| slides 2 to 4 | V_s = 12 V, R1 = 4 Ω, R2 = 12 Ω, I_s = 2 A into node a |
+| worked example | 10 V through 2 Ω, 6 V through 4 Ω, 4 Ω to the bottom |
+| lab | 12 V, 2 A, 4 Ω, 12 Ω (start), both on |
+
+## Key numbers
+| Value in file | Meaning | Recomputed (tests/independent_check.py) |
+|---|---|---|
+| `1 + 2 A gives 12 V` | slide 1: additivity | 4 × (1 + 2) |
+| `i₁ + 2 = i₂` | slide 2: KCL at node a | (12 − 15)/4 + 2 = 15/12 |
+| `0.75 = 12/(4 + 12) and 3 Ω = 4 × 12/(4 + 12)` | slide 2: k1, k2 | R2/(R1 + R2), R1R2/(R1 + R2) |
+| `12 V gives 0.75 × 12 = 9 V;  2 A gives 3 × 2 = 6 V;  9 + 6 = 15 V` | slide 2: the parts | k1 × 12, k2 × 2 |
+| `= 1/4 + 1/12 = 0.333 ℧` | slide 3: Y_eq | 1/4 + 1/12 |
+| `= 2 / 0.333` | slide 3: v_a″ | 2/Y_eq = 6 V |
+| `= 15 V, as slide 2 found` | slide 3: v_a | 9 + 6 |
+| `= 0.75 − 1.5 = −0.75 A` | slide 4: i1 | 0.75 + (−1.5) |
+| `= 15²/12 = 18.75 W` | slide 4: P | 15²/12 |
+| `= 6.75 + 3 = 9.75 W` | slide 4: sum of powers | 9²/12 + 6²/12 |
+| `2 × 9 × 6/12 = 9 W` | slide 4: cross term | 2 v_a′ v_a″/R2 |
+| `= 10 × 2/(2 + 2) = 5 V` | worked: v_a′ | 10 (4 ∥ 4)/(2 + 4 ∥ 4) |
+| `= 6 × 1.33/(4 + 1.33) = 1.5 V` | worked: v_a″ | 6 (2 ∥ 4)/(4 + 2 ∥ 4) |
+| `= −1.75 + 1.625 + 0.125 = 0 A` | worked: KCL | (6.5 − 10)/2 + 6.5/4 + (6.5 − 6)/4 |
+| `= 5 + 3 = 8 V` | worked: 6 V doubled | 5 + 2 × 1.5 |
+| `data-ans="9"` | exit 1 (V) | 0.75 × 8 + 3 × 1 |
+| `data-ans="3"` | exit 2 (V) | 4 + (−1) |
+| `data-ans="32"` | exit 3 (W) | (3 + 1)² × 2 |
+| `data-ans="24"` | exit 4 (V) | 0.75 × 24 + 3 × 2 |
+| `= 12 × 3/9 = 4 V` | experiment 4: v_a′ | 12 × 3/(6 + 3) |
+
+## v1.0.1 (23 Dec 2026)
+links only (23 Dec 2026, with C1–C12 re-recorded): the summary's Previous link points at C12 v2.0.2. Its narration already used the shared speech rules. No teaching content changed.
+
+## v1.0.7 (23 Dec 2026)
+links only (with C14 Source Transformation v1.0.0): the summary's "Next in Week 4: source transformation" now links to `C14_Source_Transformation_v1.0.5.html`. No teaching content, narration or clip changed (the clips are those of v1.0.1).
+
+## v1.0.7 (23 Dec 2026)
+links only (23 Dec 2026, with C3a and C3b v3.6.0): the summary's Previous/Next links point at the current files (C1 v2.0.14, C2 v2.0.13, C3a v3.6.0, C3b v3.6.0, C4 v2.0.12, C5 v2.0.11, C6 v2.0.11, C7 v2.0.10, C8 v2.0.8, C9 v2.0.7, C10 v2.0.6, C11 v2.0.5, C12 v2.0.4, C13 v1.0.7, C14 v1.0.1). Narration unchanged: it already uses the shared speech rules. No teaching content changed.
+
+## v1.0.7 (23 Dec 2026)
+links only (23 Dec 2026, with C15 Thévenin and Norton v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.15, C2 v2.0.14, C3a v3.6.1, C3b v3.6.1, C4 v2.0.13, C5 v2.0.12, C6 v2.0.12, C7 v2.0.11, C8 v2.0.9, C9 v2.0.8, C10 v2.0.7, C11 v2.0.6, C12 v2.0.5, C13 v1.0.7, C14 v1.0.2, C15 v1.0.0). Narration unchanged. No teaching content changed.
+
+## v1.0.7 (23 Dec 2026)
+links only (23 Dec 2026, with C16 Thévenin and Norton: Harder Cases v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.16, C2 v2.0.15, C3a v3.6.2, C3b v3.6.2, C4 v2.0.14, C5 v2.0.13, C6 v2.0.13, C7 v2.0.12, C8 v2.0.10, C9 v2.0.9, C10 v2.0.8, C11 v2.0.7, C12 v2.0.6, C13 v1.0.7, C14 v1.0.3, C15 v1.0.1, C16 v1.0.0). Narration unchanged. No teaching content changed.
+
+## v1.0.7 (25 Dec 2026)
+links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.7, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.
+
+## v1.0.7 (26 Dec 2026)
+links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.

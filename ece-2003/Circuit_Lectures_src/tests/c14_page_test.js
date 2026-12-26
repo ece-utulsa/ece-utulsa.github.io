@@ -1,4 +1,4 @@
-/* Developer test of C14 Source Transformation v1.0.4 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C14 Source Transformation v1.0.5 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c14_page_test.js <absolute path to the built C14 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -8,7 +8,7 @@
    every figure line in the colour and width it should have (getComputedStyle: bright primaries or the ink, never a pale
    grey). Then: the version in four places, the model text and button, the predict button, no Freeze dots button (the
    page has no dots), the summary (What we determined, eight points visible, one equation per line, key equations one per
-   line, the Previous link to C13 v1.0.4 in this week folder, the Next link to C15 Thévenin and Norton v1.0.0 in the Week 5
+   line, the Previous link to C13 v1.0.5 in this week folder, the Next link to C15 Thévenin and Norton v1.0.0 in the Week 5
    folder), the terminals a and b
    labelled, the colours (voltages blue, currents red, powers green, terminals orange), ℧ for the admittance and no S or
    siemens unit (Siemens the company, in the opening, is allowed), "mhos" in the narration, the phase of slide 5's
@@ -34,10 +34,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.4';
+const VERSION = 'v1.0.5';
 const TITLE = 'Source Transformation';
-const PREV_HREF = 'C13_Linearity_and_Superposition_v1.0.6.html';   /* published with this lecture */
-const NEXT_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.2.html';   /* C15, published with this version */
+const PREV_HREF = 'C13_Linearity_and_Superposition_v1.0.7.html';   /* published with this lecture */
+const NEXT_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.3.html';   /* C15, published with this version */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C14_SourceTransformation', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
@@ -328,8 +328,8 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 8 && sum.vis && oneEach, 'summary: What we determined, eight points visible, one equation per line ' + JSON.stringify([sum.h3, sum.n, sum.lines]));
   ok(sum.heads.join('|') === 'Equivalent circuits:|Voltage form:|Current form:|The transform:|Only at the terminals:|Ideal sources:|Repeated transforms:|Phasors and dependent sources:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.join(' ; ') === '1:v=Vs−Ri|slide 1 ; 1:i=Is−vR|slide 2 ; 1:Is=VsR|slide 2 ; 1:Vs=RIs|slide 2 ; 1:Is=VsZ|slide 5 ; 1:Y=1Z|slide 5', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the linearity and superposition lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C13 v1.0.4 in this week folder ' + JSON.stringify(sum.links));
-  if (!fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF))) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C13 v1.0.4 is published with this lecture)');
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the linearity and superposition lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C13 v1.0.5 in this week folder ' + JSON.stringify(sum.links));
+  if (!fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF))) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C13 v1.0.5 is published with this lecture)');
   ok(/Next in Week 5: Thévenin and Norton equivalents\./.test(sum.text) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'Thévenin and Norton equivalents' && /^Next in Week 5: /.test(sum.links[1][2]), 'Next link to C15 Thévenin and Norton ' + JSON.stringify(sum.links[1]));
   if (!fs.existsSync(path.resolve(path.dirname(FILE), NEXT_HREF))) warns.push('summary Next link ' + NEXT_HREF + ' does not resolve to a file yet (C15 v1.0.0 is published with this version)');
   ok(sum.nav.length === 9 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
@@ -415,7 +415,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C14_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Source Transformation v1\.0\.4 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Same at the terminals\nv = 6 V, i = 1\.5 A in both forms/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Source Transformation v1\.0\.5 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Same at the terminals\nv = 6 V, i = 1\.5 A in both forms/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C14_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C14-worksheet', v); }, stored);
@@ -653,8 +653,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C14 · Source Transformation/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C14_Source_Transformation_v1\.0\.4\.html$/.test(FILE) && /\/Week_04\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.5\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C14 · Source Transformation/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C14_Source_Transformation_v1\.0\.5\.html$/.test(FILE) && /\/Week_04\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

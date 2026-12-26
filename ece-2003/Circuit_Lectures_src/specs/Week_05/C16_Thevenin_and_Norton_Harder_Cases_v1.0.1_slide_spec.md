@@ -13,7 +13,7 @@ Mockup-only parts are left out: the review note, the "Your call" bars, the voice
 **Briefing:** the parent session's build briefing for Week 5 C16 v1.0.0 (23 Dec 2026), with the principal's lecture rules:
 - the phase always stated for a current (slides 5 and 6: I_sc and I_N with their angles, and "I_N lags V_Th by …");
 - one equation per line; time left to right;
-- narration says "times" and "sub", and never voices a subscripted symbol: the notes say "the open-circuit voltage", "the voltage at x", "the controlling current", "the Thévenin impedance";
+- narration says "times" and "sub", and never voices a subscripted symbol: the notes say "the open-circuit voltage", "the voltage at node 1", "the controlling current", "the Thévenin impedance";
 - ℧ for admittance, conductance and a voltage-controlled source's gain, spoken "mhos", never S or siemens;
 - Z_Th and R_Th notation as the page writes it; Y_N in rectangular form only;
 - voltage blue, current red, power green, with legends;
@@ -38,11 +38,11 @@ Figure parts and side-panel rows appear at their stage, and the current row is r
 
 1. **Opening, Where dependent sources and phasor equivalents come from** (4 stages): Steinmetz 1893 (AC by algebra, impedance in place of R); Mayer 1926 (the tube as a current source set by its grid voltage); the transistor 1947 (transistor models, Type 2 and Type 3 circuits); this lecture. Timeline left to right.
 2. **Slide 1, Three circuit types, four dependent sources** (5 stages): Type 1 (1 V_oc, 2 I_sc, 3 R_Th with the sources off, checked by V_oc/I_sc); Type 2 (1 V_oc, 2 I_sc, 3 R_Th = V_oc/I_sc, solve the control again); Type 3 (V_oc = 0 and I_sc = 0; 1 test source, 2 the response, 3 R_Th = v_test/i_test); the four dependent sources by what sets them, with gain units (none, Ω, ℧, none) and the slide that uses each; phasors: the same steps with Z_Th = V_oc/I_sc complex.
-3. **Slide 2, Type 2: a source set by a current elsewhere** (5 stages): 18 V, 3 Ω to x, 6 Ω down carrying i_x, 6i_x (gain 6 Ω) in series with 4 Ω to a; step 1 v_x = 12 V, i_x = 2 A, V_oc = 24 V; step 2 KCL at x, v_x = 6 V, i_x = 1 A, I_sc = 3 A; step 3 R_Th = 24/3 = 8 Ω, not 6 Ω; equivalents 24 V with 8 Ω, 3 A with 8 Ω.
-4. **Slide 3, Type 2: when the short leaves two unknown nodes** (5 stages): 30 V, 5 Ω to x, 20 Ω down, 2 Ω to y, 0.25v_x from y down (gain 0.25 ℧), 3 Ω to a; step 1 v_y = 0.5v_x, v_x = 12 V, V_oc = 6 V; step 2 KCL at x and y, v_x = 10 V, v_y = 3 V, I_sc = 1 A; step 3 R_Th = 6 Ω, not 9 Ω; equivalents 6 V with 6 Ω, 1 A with 6 Ω; the dependent current 3 A open, 2.5 A shorted.
-5. **Slide 4, Type 3: a negative Thévenin resistance** (5 stages): 2 Ω from a to x, 8 Ω down carrying i_x, 3i_x up into x, 4 Ω from a down; step 1 a 1 V test source, i₃ = 0.25 A; step 2 KCL at x, v_x = 2 V, i₁ = −0.5 A, i_test = −0.25 A; step 3 R_Th = −4 Ω, not 2.86 Ω; what it means: the circuit delivers 0.25 W, 3i_x supplies 1.5 W, the resistors absorb 1.25 W.
-6. **Slide 5, Phasor Thévenin and Norton equivalents** (6 stages): 20 cos 1000t V, 4 Ω to x, 250 µF down (−j4 Ω), 3 mH to a (j3 Ω); Type 1 in phasors; step 1 V_oc = 10 − j10 = 14.14∠−45° V; step 2 I_sc = 2 − j6 = 6.325∠−71.57° A, lagging the source by 71.57°; step 3 Z_Th = 2 + j1 = 2.236∠26.57° Ω, checked by V_oc/I_sc; both equivalents (Y_N = 0.4 − j0.2 ℧); V_Th = I_N Z_Th on a voltage plane and a current plane drawn to scale, I_N lagging V_Th by 26.57°, with v_Th(t) and i_N(t).
-7. **Slide 6, Type 2 in phasor form: a dependent source at ω** (5 stages): the same source, 4 Ω and capacitor, 0.5V_x (gain none) in series with 4 mH (j4 Ω) to a; step 1 V_oc = 1.5V_x = 15 − j15 = 21.21∠−45° V; step 2 KCL at x, V_x = 16 + j8 V, I_sc = 3 − j6 = 6.708∠−63.43° A; step 3 Z_Th = 3 + j1 = 3.162∠18.43° Ω, not 2 + j2 Ω; both equivalents (Y_N = 0.3 − j0.1 ℧), the check |V_Th| = |I_N||Z_Th| and ∠V_Th = ∠I_N + ∠Z_Th.
+3. **Slide 2, Type 2: a source set by a current elsewhere** (5 stages): 18 V, 3 Ω to node 1, 6 Ω down carrying i_x, 6i_x (gain 6 Ω) in series with 4 Ω to a; step 1 v_1 = 12 V, i_x = 2 A, V_oc = 24 V; step 2 KCL at node 1, v_1 = 6 V, i_x = 1 A, I_sc = 3 A; step 3 R_Th = 24/3 = 8 Ω, not 6 Ω; equivalents 24 V with 8 Ω, 3 A with 8 Ω.
+4. **Slide 3, Type 2: when the short leaves two unknown nodes** (5 stages): 30 V, 5 Ω to node 1, 20 Ω down, 2 Ω to node 2, 0.25v_1 from node 2 down (gain 0.25 ℧), 3 Ω to a; step 1 v_2 = 0.5v_1, v_1 = 12 V, V_oc = 6 V; step 2 KCL at nodes 1 and 2, v_1 = 10 V, v_2 = 3 V, I_sc = 1 A; step 3 R_Th = 6 Ω, not 9 Ω; equivalents 6 V with 6 Ω, 1 A with 6 Ω; the dependent current 3 A open, 2.5 A shorted.
+5. **Slide 4, Type 3: a negative Thévenin resistance** (5 stages): 2 Ω from a to node 1, 8 Ω down carrying i_x, 3i_x up into node 1, 4 Ω from a down; step 1 a 1 V test source, i₃ = 0.25 A; step 2 KCL at node 1, v_1 = 2 V, i₁ = −0.5 A, i_test = −0.25 A; step 3 R_Th = −4 Ω, not 2.86 Ω; what it means: the circuit delivers 0.25 W, 3i_x supplies 1.5 W, the resistors absorb 1.25 W.
+6. **Slide 5, Phasor Thévenin and Norton equivalents** (6 stages): 20 cos 1000t V, 4 Ω to node 1, 250 µF down (−j4 Ω), 3 mH to a (j3 Ω); Type 1 in phasors; step 1 V_oc = 10 − j10 = 14.14∠−45° V; step 2 I_sc = 2 − j6 = 6.325∠−71.57° A, lagging the source by 71.57°; step 3 Z_Th = 2 + j1 = 2.236∠26.57° Ω, checked by V_oc/I_sc; both equivalents (Y_N = 0.4 − j0.2 ℧); V_Th = I_N Z_Th on a voltage plane and a current plane drawn to scale, I_N lagging V_Th by 26.57°, with v_Th(t) and i_N(t).
+7. **Slide 6, Type 2 in phasor form: a dependent source at ω** (5 stages): the same source, 4 Ω and capacitor, 0.5V_1 (gain none) in series with 4 mH (j4 Ω) to a; step 1 V_oc = 1.5V_1 = 15 − j15 = 21.21∠−45° V; step 2 KCL at node 1, V_1 = 16 + j8 V, I_sc = 3 − j6 = 6.708∠−63.43° A; step 3 Z_Th = 3 + j1 = 3.162∠18.43° Ω, not 2 + j2 Ω; both equivalents (Y_N = 0.3 − j0.1 ℧), the check |V_Th| = |I_N||Z_Th| and ∠V_Th = ∠I_N + ∠Z_Th.
 8. **Summary and exit ticket** (no player): "What we determined", eleven points, one equation per line; key equations one per row (seven rows); "Previous: C15 Thévenin and Norton" (../Week_05/C15_Thevenin_and_Norton_v1.0.2.html); "Next: C17 Node-Voltage Analysis." with "C17 Node-Voltage Analysis" linked to ../Week_06/C17_Node_Voltage_Analysis_v1.0.0.html; four questions with Check, 2 % tolerance (−5 Ω; 9 Ω; 2 A; −53.13°), each wrong answer naming its slide.
 9. **Lab, Dependent-source lab: one circuit, three types:** slide 3's circuit with a load, and its Thévenin equivalent with the same load; V_s 0–60 V in 1 V steps, g 0–1 ℧ in 0.05 ℧ steps, R_L 1–40 Ω in 1 Ω steps (start 30 V, 0.25 ℧, 6 Ω); the type named (V_s = 0 makes it Type 3, g = 0 Type 1); R_Th by V_oc/I_sc when both are nonzero, from a test source otherwise, with a warning that says which; readouts of the load's i, v and power in both; the live line, one equation per line.
 10. **Four experiments to hand in:** name, section and date; Both ways; Make it Type 3; Make it Type 1; Your turn; saved in the browser (key `ece2003-C16-worksheet`); Export writes C16_worksheet.txt.
@@ -64,18 +64,19 @@ Spoken-only forms (meta.json "respell", then render_clips.py's shared rules):
 - **Lab readouts** are output elements with spoken values ("30 volts", "0.25 mhos", "6 ohms").
 - **Font sizes** the page set with style attributes on figure text are classes (the build allows no inline styles).
 - **Links.** "Previous" points to C15 v1.0.2, published with this lecture; "Next" links to C17 v1.0.0 in the Week 6 folder (v1.0.1).
-- **Kept as the page has them (flagged):** the node names v_x and v_y, not the numbered v₁ and v₂ of revision 29; the lab's readout table keeps its three columns; the side rows that define several quantities in a sentence stay as sentences.
+- **Node names (Doug, 26 Dec 2026: v_x becomes v₁ everywhere, v_y becomes v₂, to match his other lectures).** Nodes x and y are nodes 1 and 2 on slides 2 to 6 and in the lab, in every figure, side panel, narration clip and the model text, including the dependent-source labels (0.25v₁, 0.5V₁, g·v₁); slide 4's v₁ shares the slide with i₁, which Doug accepts. Slide 1's generic dependent-source labels μv_x, ri_x, gv_x and βi_x stay, as the textbook writes them, and i_x stays wherever it is a controlling current.
+- **Kept as the page has them (flagged):** the lab's readout table keeps its three columns; the side rows that define several quantities in a sentence stay as sentences.
 
 ## Running circuit
 
 | Quantity | Value |
 |---|---|
 | predict | 10∠0° V open, 2∠−30° A shorted |
-| slide 2 (Type 2) | 18 V through 3 Ω to x, 6 Ω down (i_x), 6i_x and 4 Ω to a |
-| slide 3 (Type 2), lab | 30 V through 5 Ω to x, 20 Ω down, 2 Ω to y, 0.25v_x from y down, 3 Ω to a |
-| slide 4 (Type 3) | 2 Ω from a to x, 8 Ω down (i_x), 3i_x up into x, 4 Ω from a down; 1 V test source |
-| slide 5 (Type 1, phasors) | 20∠0° V, 4 Ω to x, −j4 Ω down, j3 Ω to a; ω = 1000 rad/s |
-| slide 6 (Type 2, phasors) | 20∠0° V, 4 Ω to x, −j4 Ω down, 0.5V_x and j4 Ω to a |
+| slide 2 (Type 2) | 18 V through 3 Ω to node 1, 6 Ω down (i_x), 6i_x and 4 Ω to a |
+| slide 3 (Type 2), lab | 30 V through 5 Ω to node 1, 20 Ω down, 2 Ω to node 2, 0.25v_1 from node 2 down, 3 Ω to a |
+| slide 4 (Type 3) | 2 Ω from a to node 1, 8 Ω down (i_x), 3i_x up into node 1, 4 Ω from a down; 1 V test source |
+| slide 5 (Type 1, phasors) | 20∠0° V, 4 Ω to node 1, −j4 Ω down, j3 Ω to a; ω = 1000 rad/s |
+| slide 6 (Type 2, phasors) | 20∠0° V, 4 Ω to node 1, −j4 Ω down, 0.5V_1 and j4 Ω to a |
 | lab | 30 V, 0.25 ℧, 6 Ω (start) |
 
 ## Key numbers
@@ -84,20 +85,20 @@ Spoken-only forms (meta.json "respell", then render_clips.py's shared rules):
 | `5∠30° Ω = 4.33 + j2.5 Ω` | predict: Z_Th | 10∠0° / 2∠−30° |
 | `= 24/3 = 8 Ω` | slide 2: R_Th by ratio | MNA with 6i_x, open and shorted; test current |
 | `not 3 ∥ 6 + 4 = 6 Ω` | slide 2: the wrong R_Th | MNA, dependent source off |
-| `= 6/1 = 6 Ω` | slide 3: R_Th by ratio | MNA with 0.25v_x; test current |
+| `= 6/1 = 6 Ω` | slide 3: R_Th by ratio | MNA with 0.25v_1; test current |
 | `not 5 ∥ 20 + 2 + 3 = 9 Ω` | slide 3: the wrong R_Th | MNA, g = 0 |
 | `= −0.25 A` | slide 4: i_test | MNA with 3i_x and a 1 V source |
 | `= 1/(−0.25) = −4 Ω` | slide 4: R_Th | 1/i_test; 1 A test current |
 | `(2 + 8) = 2.86 Ω` | slide 4: the wrong R_Th | 4 ∥ 10 |
 | `= 1.25 W` | slide 4: resistors absorb | Σ i²R |
-| `0.75 A × 2 V = 1.5 W` | slide 4: 3i_x delivers | 3i_x v_x |
+| `0.75 A × 2 V = 1.5 W` | slide 4: 3i_x delivers | 3i_x v_1 |
 | `= 10 − j10 V` | slide 5: V_oc | complex MNA |
 | `14.14∠−45° V` | slide 5: V_oc, polar | |V_oc|, ∠V_oc |
 | `6.325∠−71.57° A` | slide 5: I_sc = I_N | complex MNA, shorted |
 | `= 2.236∠26.57° Ω` | slide 5: Z_Th | test current; V_oc/I_sc |
 | `0.4 − j0.2 ℧` | slide 5: Y_N | 1/Z_Th |
-| `21.21∠−45° V` | slide 6: V_oc | complex MNA with 0.5V_x |
-| `16 + j8 V` | slide 6: V_x shorted | complex MNA, shorted |
+| `21.21∠−45° V` | slide 6: V_oc | complex MNA with 0.5V_1 |
+| `16 + j8 V` | slide 6: V_1 shorted | complex MNA, shorted |
 | `= 3 − j6 = 6.708∠−63.43° A` | slide 6: I_sc | complex MNA, shorted |
 | `= 3 + j1 Ω = 3.162∠18.43° Ω` | slide 6: Z_Th | V_oc/I_sc; test current |
 | `0.3 − j0.1 ℧` | slide 6: Y_N | 1/Z_Th |

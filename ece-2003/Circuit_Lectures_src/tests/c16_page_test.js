@@ -1,4 +1,4 @@
-/* Developer test of C16 Thévenin and Norton: Harder Cases v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C16 Thévenin and Norton: Harder Cases v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c16_page_test.js <absolute path to the built C16 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -8,7 +8,7 @@
    every figure line in the colour and width it should have (getComputedStyle: bright primaries or the ink, never a pale
    grey). Then: the version in four places, the model text and button, the predict button (5∠30° Ω by complex division),
    no Freeze dots button, the summary (What we determined, eleven points visible, one equation per line, key equations one
-   per line, the Previous link to C15 v1.0.1 in the Week 5 folder, the Next link to C17 v1.0.0 in the Week 6 folder), the
+   per line, the Previous link to C15 v1.0.2 in the Week 5 folder, the Next link to C17 v1.0.0 in the Week 6 folder), the
    terminals a and b labelled, the opening's timeline left to right, the colours (voltages blue, currents red, powers
    green, terminals and results orange), ℧ for admittance and gains and no S or siemens unit, "mhos" in the narration,
    the phase of every current stated for the current (lags or leads), slide 1's three types with their numbered process
@@ -20,7 +20,7 @@
    swept over its range; a random sweep of 200 settings against a hand solution written for this test, R_Th found by a
    test-current nodal solve, not the page's formula: the readouts, the type, the warning, the live line (six lines, one
    equation each) and the theorem's identities: the original circuit and its equivalent give the same load current,
-   KCL at x and y holds, the load point lies on the terminal line v = V_oc − R_Th i, the power is i²R_L; on the page's
+   KCL at nodes 1 and 2 holds, the load point lies on the terminal line v = V_oc − R_Th i, the power is i²R_L; on the page's
    printed numbers within their rounding), the experiments' numbers in the lab, the exit ticket (−5, 9, 2, −53.13), the
    worksheet (stored, restored in a fresh context, 5 bad stores refused with their reason, Export's file), theme, chips.
    Narration: no note ends on a comma or colon; no spoken text voices a subscripted symbol ("V oc", "R th", "v x",
@@ -36,10 +36,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 const TITLE = 'Thévenin and Norton: Harder Cases';
-const PREV_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.2.html';   /* published with this lecture */
-const NEXT_HREF = '../Week_06/C17_Node_Voltage_Analysis_v1.0.0.html';  /* C17, published with this version */
+const PREV_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.3.html';   /* published with this lecture */
+const NEXT_HREF = '../Week_06/C17_Node_Voltage_Analysis_v1.0.1.html';  /* C17, published with this version */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C16_TheveninNortonHarder', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
@@ -91,8 +91,8 @@ function csolve2(a11, a12, a21, a22, r1, r2) { const d = C.sub(C.mul(a11, a22), 
 /** x cut to 12 significant figures, then one decimal from 100, two from 10, three below, trailing zeros dropped, true
     minus (the page's lab readouts, written again for this test). */
 function f3(x) { if (Math.abs(x) < 5e-4) return '0'; const y = +x.toPrecision(12), a = Math.abs(y); return String(+(a >= 100 ? y.toFixed(1) : a >= 10 ? y.toFixed(2) : y.toFixed(3))).replace('-', '−'); }
-/** Slide 3's circuit (the lab) by a nodal solve written for this test: unknowns v_x, v_y with a load G (S of the branch
-    from y through 3 Ω and R_L; 0 open) and a test current It (A) injected at y (V_s off for R_Th). Returns [v_x, v_y]. */
+/** Slide 3's circuit (the lab) by a nodal solve written for this test: unknowns v_1, v_2 with a load G (S of the branch
+    from node 2 through 3 Ω and R_L; 0 open) and a test current It (A) injected at node 2 (V_s off for R_Th). Returns [v_1, v_2]. */
 function lab2(V, g, Gy, It) { return solve2(1 / 5 + 1 / 20 + 1 / 2, -1 / 2, -1 / 2 + g, 1 / 2 + Gy, V / 5, It || 0); }
 /** The lab by hand: V_oc, I_sc, R_Th (a 1 A test current into y with V_s off, plus 3 Ω), the original circuit's load and
     the equivalent's, the type, the warning, the readouts and the six live lines. */
@@ -279,17 +279,17 @@ async function colourChecks(page, tag, theme) {
   await goStage(page, 's1', 4);
   colours(await page.evaluate(textsRead, '#ls1'), [['1. Voc: open a–b', BLUE], ['2. Isc: short a–b', RED_TEXT], ['1. test source at a–b', RED_TEXT], ['2. find the response', BLUE], ['μvx', BLUE], ['rix', BLUE], ['gvx', RED_TEXT], ['βix', RED_TEXT]], 'slide 1 stage 5');
   await goStage(page, 's2', 4);
-  colours(await page.evaluate(textsRead, '#ls2'), [['vx = 18 × 6/(3 + 6) = 12 V', BLUE], ['ix = 12/6 = 2 A', RED_TEXT], ['Voc = 12 + 6 × 2 = 24 V', BLUE], ['Isc = 3 A', RED_TEXT], ['ix', RED_TEXT], ['a', ORANGE_TEXT], ['b', ORANGE_TEXT], ['Step 3: RTh = 24/3 = 8 Ω', ORANGE_TEXT]], 'slide 2 stage 5');
+  colours(await page.evaluate(textsRead, '#ls2'), [['v1 = 18 × 6/(3 + 6) = 12 V', BLUE], ['ix = 12/6 = 2 A', RED_TEXT], ['Voc = 12 + 6 × 2 = 24 V', BLUE], ['Isc = 3 A', RED_TEXT], ['ix', RED_TEXT], ['a', ORANGE_TEXT], ['b', ORANGE_TEXT], ['Step 3: RTh = 24/3 = 8 Ω', ORANGE_TEXT]], 'slide 2 stage 5');
   await goStage(page, 's3', 4);
-  colours(await page.evaluate(textsRead, '#ls3'), [['vx = 12 V', BLUE], ['Voc = vy = 6 V', BLUE], ['Isc = vy/3 = 1 A', RED_TEXT], ['0.25vx', RED_TEXT]], 'slide 3 stage 5');
+  colours(await page.evaluate(textsRead, '#ls3'), [['v1 = 12 V', BLUE], ['Voc = v2 = 6 V', BLUE], ['Isc = v2/3 = 1 A', RED_TEXT], ['0.25v1', RED_TEXT]], 'slide 3 stage 5');
   await goStage(page, 's4', 4);
-  colours(await page.evaluate(textsRead, '#ls4'), [['vx = 2 V', BLUE], ['itest = i3 + i1 = −0.25 A', RED_TEXT], ['itest', RED_TEXT], ['i1', RED_TEXT], ['i3', RED_TEXT], ['ix', RED_TEXT], ['circuit delivers 1 × 0.25 = 0.25 W', GREEN_TEXT], ['3ix delivers 0.75 A × 2 V = 1.5 W', GREEN_TEXT], ['resistors absorb 0.5 + 0.5 + 0.25 = 1.25 W', GREEN_TEXT]], 'slide 4 stage 5');
+  colours(await page.evaluate(textsRead, '#ls4'), [['v1 = 2 V', BLUE], ['itest = i3 + i1 = −0.25 A', RED_TEXT], ['itest', RED_TEXT], ['i1', RED_TEXT], ['i3', RED_TEXT], ['ix', RED_TEXT], ['circuit delivers 1 × 0.25 = 0.25 W', GREEN_TEXT], ['3ix delivers 0.75 A × 2 V = 1.5 W', GREEN_TEXT], ['resistors absorb 0.5 + 0.5 + 0.25 = 1.25 W', GREEN_TEXT]], 'slide 4 stage 5');
   await goStage(page, 's5', 5);
   colours(await page.evaluate(textsRead, '#ls5'), [['Voc = 14.14∠−45° V', BLUE], ['Isc = 6.325∠−71.57° A', RED_TEXT], ['VTh = 14.14∠−45° V', BLUE], ['IN = 6.325∠−71.57° A', RED_TEXT]], 'slide 5 stage 6');
   colours(await page.evaluate(textsRead, '#ls5p'), [['VTh', BLUE], ['IN', RED_TEXT], ['vTh(t) = 14.14 cos(1000t − 45°) V', BLUE], ['iN(t) = 6.325 cos(1000t − 71.57°) A', RED_TEXT], ['IN lags VTh', RED_TEXT]], 'slide 5 phasor planes');
   ok(await page.evaluate(function (c) { const v = document.querySelector('#ls5p line.s-blue[marker-end]'), i = document.querySelector('#ls5p line.s-pur[marker-end]'); return getComputedStyle(v).stroke === c[0] && getComputedStyle(i).stroke === c[1]; }, [BLUE[theme], BRIGHT[theme][1]]), tag + ' slide 5: the voltage phasor blue, the current phasor red');
   await goStage(page, 's6', 4);
-  colours(await page.evaluate(textsRead, '#ls6'), [['Voc = 21.21∠−45° V', BLUE], ['Isc = 3 − j6 = 6.708∠−63.43° A', RED_TEXT], ['IN = 6.708∠−63.43° A', RED_TEXT], ['Vx = 16 + j8 V', BLUE]], 'slide 6 stage 5');
+  colours(await page.evaluate(textsRead, '#ls6'), [['Voc = 21.21∠−45° V', BLUE], ['Isc = 3 − j6 = 6.708∠−63.43° A', RED_TEXT], ['IN = 6.708∠−63.43° A', RED_TEXT], ['V1 = 16 + j8 V', BLUE]], 'slide 6 stage 5');
   colours(await page.evaluate(textsRead, '#lslab'), [['iL = 0.5 A', RED_TEXT], ['vL = 3 V', BLUE], ['PL = 1.5 W', GREEN_TEXT], ['30 V', BLUE], ['6 V', BLUE], ['Type 2: independent and dependent', ORANGE_TEXT]], 'lab');
   const live = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#liveeq div'), function (d) { return [d.textContent, getComputedStyle(d).color]; }); });
   ok(live.length === 6 && live[1][1] === BLUE[theme] && live[2][1] === RED_TEXT[theme] && live[4][1] === RED_TEXT[theme] && live[5][1] === GREEN_TEXT[theme] && live[0][1] === ORANGE_TEXT[theme], tag + ' lab live line colours ' + JSON.stringify(live));
@@ -324,8 +324,8 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 11 && sum.vis && oneEach, 'summary: What we determined, eleven points visible, one equation per line ' + JSON.stringify([sum.h3, sum.n, sum.lines]));
   ok(sum.heads.join('|') === 'Name the type first:|Type 2, solve the control again:|Type 2, more than one node:|Four dependent sources:|Type 3:|Negative RTh:|Phasor form:|Norton impedance:|VTh = INZTh:|Phase of the Norton current:|Never turn a dependent source off:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.join(' ; ') === '1:RTh=VocIsc|slides 2, 3 ; 1:RTh=vtestitest|slide 4 ; 1:ZTh=VocIsc|slides 5, 6 ; 1:IN=VThZTh|slide 5 ; 1:|VTh|=|IN||ZTh||slide 5 ; 1:∠VTh=∠IN+∠ZTh|slide 5 ; 1:YN=1ZTh|slide 5', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C15 Thévenin and Norton' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C15 v1.0.1 in the Week 5 folder ' + JSON.stringify(sum.links));
-  if (!fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF))) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C15 v1.0.1 is published with this lecture)');
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C15 Thévenin and Norton' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C15 v1.0.2 in the Week 5 folder ' + JSON.stringify(sum.links));
+  if (!fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF))) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C15 v1.0.2 is published with this lecture)');
   ok(/Next: C17 Node-Voltage Analysis\./.test(sum.text) && sum.links[1] && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C17 Node-Voltage Analysis' && /\. Next: C17/.test(sum.links[1][2]), 'summary Next link to C17 v1.0.0 in the Week 6 folder ' + JSON.stringify(sum.links));
   if (!fs.existsSync(path.resolve(path.dirname(FILE), NEXT_HREF))) warns.push('summary Next link ' + NEXT_HREF + ' does not resolve to a file yet');
   ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
@@ -334,7 +334,7 @@ async function deepChecks(page, ctx, tag) {
   ok(!/siemens|\d ?S\b|\bS\)/i.test(ph + allNotes) && (ph.match(/℧/g) || []).length >= 6 && /\bmhos\b/.test(allNotes) && !/℧/.test(allNotes), 'admittance and gains in ℧ on screen and "mhos" in the narration; no S or siemens unit (' + (ph.match(/℧/g) || []).length + ' ℧)');
   /* Phase stated for the current: every "lags"/"leads" has a current (I_N, I_sc, "it" for a current, "the Norton current") as its subject; never a voltage leading or lagging. */
   const lagText = ((ph + ' ' + allNotes).match(/[^.;:]{0,40}\b(lags?|leads?)\b(?! to\b)[^.;]{0,30}/g) || []);
-  ok(lagText.length >= 6 && lagText.every(function (s) { return !/(voltage|VTh|Voc|Vx)\s+(lags?|leads?)/i.test(s) && /(IN|Isc|current|it lags|it leads|leads it|lag 26)/.test(s); }), 'phase stated for the current, never "the voltage leads" ' + JSON.stringify(lagText));
+  ok(lagText.length >= 6 && lagText.every(function (s) { return !/(voltage|VTh|Voc|V1)\s+(lags?|leads?)/i.test(s) && /(IN|Isc|current|it lags|it leads|leads it|lag 26)/.test(s); }), 'phase stated for the current, never "the voltage leads" ' + JSON.stringify(lagText));
   const parts = await page.evaluate(function () { const st = function (e) { const c = getComputedStyle(e); return [c.stroke, c.strokeWidth, c.fill]; }; return { caps: Array.prototype.map.call(document.querySelectorAll('line.cap'), st), boxes: Array.prototype.map.call(document.querySelectorAll('rect.bgf.wire'), st) }; });
   ok(parts.caps.length === 16 && parts.caps.every(function (c) { return c[0] === WIRE.light && c[1] === '4px'; }) && parts.boxes.length === 4 && parts.boxes.every(function (c) { return c[0] === WIRE.light && c[1] === '2.4px' && c[2] !== 'none'; }), 'capacitor plates (16, 4 px) and Z_Th/Z_N boxes (4) drawn in the wire ink ' + JSON.stringify(parts));
   ok(await page.evaluate(function () { return !document.querySelector('.wv'); }), 'no time waves on the page (time functions are written, not plotted)');
@@ -354,37 +354,40 @@ async function deepChecks(page, ctx, tag) {
   ok(heads.join('|') === 'Type 2: a source set by a current elsewhere|Type 2: when the short leaves two unknown nodes|Type 3: a negative Thévenin resistance|Phasor Thévenin and Norton equivalents|Type 2 in phasor form: a dependent source at ω', 'slides 2 to 6 titles ' + heads.join('|'));
   const sides = await page.evaluate(function () { return ['type-2a', 'type-2b', 'type-3', 'phasor-1', 'phasor-2'].map(function (id) { return document.querySelector('#' + id + ' .side h3').textContent; }); });
   ok(sides.join('|') === 'Type 2: a current-controlled voltage source|Type 2: KCL at two nodes|Type 3: dependent source only|Type 1 with phasors|Type 2 with phasors', 'slides 2 to 6 name their type ' + sides.join('|'));
-  /* Slide 2 by hand: open i_x = 18/9; shorted, unknowns v_x, i_x: v_x = 6 i_x, (18 − v_x)/3 = i_x + (v_x + 6 i_x)/4. */
+  /* Slide 2 by hand: open i_x = 18/9; shorted, unknowns v_1, i_x: v_1 = 6 i_x, (18 − v_1)/3 = i_x + (v_1 + 6 i_x)/4. */
   const s2 = solve2(1, -6, 1 / 3 + 1 / 4, 1 + 6 / 4, 0, 6);
-  ok(near(18 / 9 * 6, 12) && near(18 / 9, 2) && near(12 + 6 * 2, 24) && near(s2[0], 6) && near(s2[1], 1) && near((s2[0] + 6 * s2[1]) / 4, 3) && near(24 / 3, 8) && near(par(3, 6) + 4, 6), 'slide 2 by hand: V_oc = 24 V, v_x = 6 V and i_x = 1 A shorted, I_sc = 3 A, R_Th = 8 Ω, the wrong 6 Ω');
-  allOn(await tx('type-2a'), ['vx = 18 × 6/(3 + 6) = 12 V', 'ix = 12/6 = 2 A', 'Voc = 12 + 6 × 2 = 24 V', 'Isc = (vx + 6ix)/4 = vx/2', '(18 − vx)/3 = vx/6 + vx/2', 'vx = 6 V', 'ix = 1 A, not 2 A', 'Isc = 3 A', 'Step 3: RTh = 24/3 = 8 Ω', 'not 3 ∥ 6 + 4 = 6 Ω', 'Thévenin: 24 V with 8 Ω. Norton: 3 A with 8 Ω'], 'slide 2');
+  ok(near(18 / 9 * 6, 12) && near(18 / 9, 2) && near(12 + 6 * 2, 24) && near(s2[0], 6) && near(s2[1], 1) && near((s2[0] + 6 * s2[1]) / 4, 3) && near(24 / 3, 8) && near(par(3, 6) + 4, 6), 'slide 2 by hand: V_oc = 24 V, v_1 = 6 V and i_x = 1 A shorted, I_sc = 3 A, R_Th = 8 Ω, the wrong 6 Ω');
+  allOn(await tx('type-2a'), ['v1 = 18 × 6/(3 + 6) = 12 V', 'ix = 12/6 = 2 A', 'Voc = 12 + 6 × 2 = 24 V', 'Isc = (v1 + 6ix)/4 = v1/2', '(18 − v1)/3 = v1/6 + v1/2', 'v1 = 6 V', 'ix = 1 A, not 2 A', 'Isc = 3 A', 'Step 3: RTh = 24/3 = 8 Ω', 'not 3 ∥ 6 + 4 = 6 Ω', 'Thévenin: 24 V with 8 Ω. Norton: 3 A with 8 Ω'], 'slide 2');
   /* Slide 3 by hand: the lab circuit at 30 V, 0.25 ℧. */
   const o3 = lab2(30, 0.25, 0), sc3 = lab2(30, 0.25, 1 / 3), t3 = lab2(0, 0.25, 0, 1);
-  ok(near(o3[0], 12) && near(o3[1], 6) && near(sc3[0], 10) && near(sc3[1], 3) && near(sc3[1] / 3, 1) && near(3 + t3[1], 6) && near(par(5, 20) + 2 + 3, 9) && near(0.25 * o3[0], 3) && near(0.25 * sc3[0], 2.5), 'slide 3 by hand: v_x = 12, v_y = 6 V open; 10, 3 V shorted; I_sc = 1 A; R_Th = 6 Ω by a test current; the wrong 9 Ω; dependent current 3 A and 2.5 A');
-  allOn(await tx('type-2b'), ['y: (vx − vy)/2 = 0.25vx', 'vy = 0.5vx', 'x: (30 − vx)/5 = vx/20 + 0.25vx', 'vx = 12 V', 'Voc = vy = 6 V', 'x: (30 − vx)/5 = vx/20 + (vx − vy)/2', 'y: (vx − vy)/2 = 0.25vx + vy/3', 'vx = 10 V', 'vy = 3 V', 'Isc = vy/3 = 1 A', 'Step 3: RTh = 6/1 = 6 Ω', 'not 5 ∥ 20 + 2 + 3 = 9 Ω', 'Thévenin: 6 V with 6 Ω. Norton: 1 A with 6 Ω'], 'slide 3');
-  /* Slide 4 by hand: 1 V at a; KCL at x with i_x = v_x/8: (1 − v_x)/2 + 3 v_x/8 = v_x/8. */
-  const vx4 = 0.5 / (0.5 + 1 / 8 - 3 / 8), i1 = (1 - vx4) / 2, it4 = 1 / 4 + i1, pr = i1 * i1 * 2 + vx4 * vx4 / 8 + 1 / 4, pd = 3 * (vx4 / 8) * vx4;
-  ok(near(vx4, 2) && near(i1, -0.5) && near(it4, -0.25) && near(1 / it4, -4) && par(4, 10).toFixed(2) === '2.86' && near(pd, 1.5) && near(pr, 1.25) && near(pd - pr, -it4 * 1), 'slide 4 by hand: v_x = 2 V, i₁ = −0.5 A, i_test = −0.25 A, R_Th = −4 Ω, the wrong 2.86 Ω, 1.5 W supplied, 1.25 W absorbed, 0.25 W delivered');
-  allOn(await tx('type-3'), ['Voc = 0', 'Isc = 0', 'i3 = 1/4 = 0.25 A', 'KCL at x: i1 + 3ix = ix', '(1 − vx)/2 = −2vx/8', 'vx = 2 V', 'i1 = (1 − 2)/2 = −0.5 A', 'itest = i3 + i1 = −0.25 A', 'Step 3: RTh = 1/(−0.25) = −4 Ω', 'not 4 ∥ (2 + 8) = 2.86 Ω', 'circuit delivers 1 × 0.25 = 0.25 W', '3ix delivers 0.75 A × 2 V = 1.5 W', 'resistors absorb 0.5 + 0.5 + 0.25 = 1.25 W'], 'slide 4');
-  /* Slide 5 by hand: nodal at x with the coil to a (open: no current; shorted: j3 Ω to ground). */
+  ok(near(o3[0], 12) && near(o3[1], 6) && near(sc3[0], 10) && near(sc3[1], 3) && near(sc3[1] / 3, 1) && near(3 + t3[1], 6) && near(par(5, 20) + 2 + 3, 9) && near(0.25 * o3[0], 3) && near(0.25 * sc3[0], 2.5), 'slide 3 by hand: v_1 = 12, v_2 = 6 V open; 10, 3 V shorted; I_sc = 1 A; R_Th = 6 Ω by a test current; the wrong 9 Ω; dependent current 3 A and 2.5 A');
+  allOn(await tx('type-2b'), ['node 2: (v1 − v2)/2 = 0.25v1', 'v2 = 0.5v1', 'node 1: (30 − v1)/5 = v1/20 + 0.25v1', 'v1 = 12 V', 'Voc = v2 = 6 V', 'node 1: (30 − v1)/5 = v1/20 + (v1 − v2)/2', 'node 2: (v1 − v2)/2 = 0.25v1 + v2/3', 'v1 = 10 V', 'v2 = 3 V', 'Isc = v2/3 = 1 A', 'Step 3: RTh = 6/1 = 6 Ω', 'not 5 ∥ 20 + 2 + 3 = 9 Ω', 'Thévenin: 6 V with 6 Ω. Norton: 1 A with 6 Ω'], 'slide 3');
+  /* Slide 4 by hand: 1 V at a; KCL at node 1 with i_x = v_1/8: (1 − v_1)/2 + 3 v_1/8 = v_1/8. */
+  const v14 = 0.5 / (0.5 + 1 / 8 - 3 / 8), i1 = (1 - v14) / 2, it4 = 1 / 4 + i1, pr = i1 * i1 * 2 + v14 * v14 / 8 + 1 / 4, pd = 3 * (v14 / 8) * v14;
+  ok(near(v14, 2) && near(i1, -0.5) && near(it4, -0.25) && near(1 / it4, -4) && par(4, 10).toFixed(2) === '2.86' && near(pd, 1.5) && near(pr, 1.25) && near(pd - pr, -it4 * 1), 'slide 4 by hand: v_1 = 2 V, i₁ = −0.5 A, i_test = −0.25 A, R_Th = −4 Ω, the wrong 2.86 Ω, 1.5 W supplied, 1.25 W absorbed, 0.25 W delivered');
+  allOn(await tx('type-3'), ['Voc = 0', 'Isc = 0', 'i3 = 1/4 = 0.25 A', 'KCL at node 1: i1 + 3ix = ix', '(1 − v1)/2 = −2v1/8', 'v1 = 2 V', 'i1 = (1 − 2)/2 = −0.5 A', 'itest = i3 + i1 = −0.25 A', 'Step 3: RTh = 1/(−0.25) = −4 Ω', 'not 4 ∥ (2 + 8) = 2.86 Ω', 'circuit delivers 1 × 0.25 = 0.25 W', '3ix delivers 0.75 A × 2 V = 1.5 W', 'resistors absorb 0.5 + 0.5 + 0.25 = 1.25 W'], 'slide 4');
+  /* Slide 5 by hand: nodal at node 1 with the coil to a (open: no current; shorted: j3 Ω to ground). */
   const w = 1000, ZC = C.div(C.of(1), C.of(0, w * 250e-6)), ZL = C.of(0, w * 3e-3), Y = function (z) { return C.div(C.of(1), z); };
-  const vx5 = C.div(C.of(20 / 4), C.add(C.of(1 / 4), Y(ZC))), vxs5 = C.div(C.of(20 / 4), C.add(C.add(C.of(1 / 4), Y(ZC)), Y(ZL))), isc5 = C.div(vxs5, ZL);
+  const v15 = C.div(C.of(20 / 4), C.add(C.of(1 / 4), Y(ZC))), v1s5 = C.div(C.of(20 / 4), C.add(C.add(C.of(1 / 4), Y(ZC)), Y(ZL))), isc5 = C.div(v1s5, ZL);
   const zth5 = C.add(C.div(C.of(1), C.add(C.of(1 / 4), Y(ZC))), ZL), y5 = Y(zth5);
-  ok(near(ZC.im, -4) && near(ZL.im, 3) && near(vx5.re, 10) && near(vx5.im, -10) && C.abs(vx5).toFixed(2) === '14.14' && near(C.deg(vx5), -45) && near(isc5.re, 2) && near(isc5.im, -6) && C.abs(isc5).toFixed(3) === '6.325' && C.deg(isc5).toFixed(2) === '-71.57'
-    && near(zth5.re, 2) && near(zth5.im, 1) && C.abs(zth5).toFixed(3) === '2.236' && C.deg(zth5).toFixed(2) === '26.57' && near(C.div(vx5, isc5).re, 2) && near(C.div(vx5, isc5).im, 1) && near(y5.re, 0.4) && near(y5.im, -0.2)
-    && near(C.abs(isc5) * C.abs(zth5), C.abs(vx5)) && near(C.deg(isc5) + C.deg(zth5), C.deg(vx5)) && near(zth5.im / w, 1e-3), 'slide 5 by hand: V_oc = 10 − j10 = 14.14∠−45° V, I_sc = 2 − j6 = 6.325∠−71.57° A, Z_Th = 2 + j1 = 2.236∠26.57° Ω by both ways, Y_N = 0.4 − j0.2 ℧, 1 mH');
+  ok(near(ZC.im, -4) && near(ZL.im, 3) && near(v15.re, 10) && near(v15.im, -10) && C.abs(v15).toFixed(2) === '14.14' && near(C.deg(v15), -45) && near(isc5.re, 2) && near(isc5.im, -6) && C.abs(isc5).toFixed(3) === '6.325' && C.deg(isc5).toFixed(2) === '-71.57'
+    && near(zth5.re, 2) && near(zth5.im, 1) && C.abs(zth5).toFixed(3) === '2.236' && C.deg(zth5).toFixed(2) === '26.57' && near(C.div(v15, isc5).re, 2) && near(C.div(v15, isc5).im, 1) && near(y5.re, 0.4) && near(y5.im, -0.2)
+    && near(C.abs(isc5) * C.abs(zth5), C.abs(v15)) && near(C.deg(isc5) + C.deg(zth5), C.deg(v15)) && near(zth5.im / w, 1e-3), 'slide 5 by hand: V_oc = 10 − j10 = 14.14∠−45° V, I_sc = 2 − j6 = 6.325∠−71.57° A, Z_Th = 2 + j1 = 2.236∠26.57° Ω by both ways, Y_N = 0.4 − j0.2 ℧, 1 mH');
   allOn(await tx('phasor-1'), ['ZC = 1/(jωC) = −j4 Ω', 'ZL = jωL = j3 Ω', 'Voc = 20 × (−j4)/(4 − j4)', '= 10 − j10 V', 'Voc = 14.14∠−45° V', '4 ∥ (−j4) = 2 − j2 Ω', 'Isc = (10 − j10)/(2 − j2 + j3)', '= 2 − j6 A', 'Isc = 6.325∠−71.57° A', 'ZTh = 2 − j2 + j3 = 2 + j1 Ω', '= 2.236∠26.57° Ω', 'YN = 0.4 − j0.2 ℧', '|VTh| = 6.325 × 2.236', '= 14.14 V', '∠VTh = −71.57°', '+ 26.57°', '= −45°', 'IN lags VTh', 'by 26.57°', 'vTh(t) = 14.14 cos(1000t − 45°) V', 'iN(t) = 6.325 cos(1000t − 71.57°) A', 'it lags the source by 71.57°'], 'slide 5');
+  /* Node names (Doug, 26 Dec 2026): slides 2 to 6 and the lab name their nodes 1 and 2 (v_1, v_2, V_1), in the figures and the side panels; slide 1's generic μv_x, ri_x, gv_x, βi_x stay. */
+  for (const id of ['type-2a', 'type-2b', 'type-3', 'phasor-1', 'phasor-2']) { const t = await tx(id); ok(!/[vV][xy]\b|node [xy]|at [xy]\b|from [xy]\b|into [xy]\b|[xy]: \(/.test(t) && /node 1/.test(t), id + ': the nodes are named 1 and 2, no v_x, v_y or V_x left'); }
+  ok(await page.evaluate(function () { return [['#ls2', 4], ['#ls3', 4], ['#ls4', 2], ['#ls5', 4], ['#ls6', 4], ['#lslab', 1]].every(function (q) { const s = q[0]; const ls = Array.prototype.map.call(document.querySelectorAll(s + ' text.f-out'), function (t) { return t.textContent.trim(); }); return ls.filter(function (x) { return x === '1'; }).length === q[1] && ls.indexOf('x') < 0 && ls.indexOf('y') < 0; }); }), 'slides 2 to 6 and the lab: every stage figure labels its nodes 1 and 2, never x or y');
   /* Slide 5's phasor arrows: tips at the phasors on each plane's scale (y down is −j). */
   const arr = await page.evaluate(function () { return ['line.s-blue[marker-end]', 'line.s-pur[marker-end]'].map(function (s) { const e = document.querySelector('#ls5p ' + s); return ['x1', 'y1', 'x2', 'y2'].map(function (a) { return +e.getAttribute(a); }); }); });
-  ok(Math.abs(arr[0][2] - (PLANE.v.x0 + PLANE.v.k * vx5.re)) < 0.6 && Math.abs(arr[0][3] - (PLANE.v.y0 - PLANE.v.k * vx5.im)) < 0.6 && Math.abs(arr[1][2] - (PLANE.i.x0 + PLANE.i.k * isc5.re)) < 0.6 && Math.abs(arr[1][3] - (PLANE.i.y0 - PLANE.i.k * isc5.im)) < 0.6
+  ok(Math.abs(arr[0][2] - (PLANE.v.x0 + PLANE.v.k * v15.re)) < 0.6 && Math.abs(arr[0][3] - (PLANE.v.y0 - PLANE.v.k * v15.im)) < 0.6 && Math.abs(arr[1][2] - (PLANE.i.x0 + PLANE.i.k * isc5.re)) < 0.6 && Math.abs(arr[1][3] - (PLANE.i.y0 - PLANE.i.k * isc5.im)) < 0.6
     && arr[0][0] === PLANE.v.x0 && arr[0][1] === PLANE.v.y0 && arr[1][0] === PLANE.i.x0 && arr[1][1] === PLANE.i.y0, 'slide 5: the phasor arrows end at 10 − j10 V (11 px/V) and 2 − j6 A (27 px/A) ' + JSON.stringify(arr));
-  /* Slide 6 by hand: VCVS 0.5V_x before the j4 Ω coil; shorted, KCL at x: (20 − V_x)/4 = V_x/Z_C + 1.5V_x/(j4). */
-  const ZL6 = C.of(0, 4), voc6 = C.mul(C.of(1.5), vx5), vxs6 = C.div(C.of(5), C.add(C.add(C.of(1 / 4), Y(ZC)), C.div(C.of(1.5), ZL6))), isc6 = C.div(C.mul(C.of(1.5), vxs6), ZL6), z6 = C.div(voc6, isc6);
-  /* Z_Th by a test current 1 A into a with the source off: V_x from the left part, v_a = 1.5 V_x + j4 × 1. */
+  /* Slide 6 by hand: VCVS 0.5V_1 before the j4 Ω coil; shorted, KCL at node 1: (20 − V_1)/4 = V_1/Z_C + 1.5V_1/(j4). */
+  const ZL6 = C.of(0, 4), voc6 = C.mul(C.of(1.5), v15), v1s6 = C.div(C.of(5), C.add(C.add(C.of(1 / 4), Y(ZC)), C.div(C.of(1.5), ZL6))), isc6 = C.div(C.mul(C.of(1.5), v1s6), ZL6), z6 = C.div(voc6, isc6);
+  /* Z_Th by a test current 1 A into a with the source off: V_1 from the left part, v_a = 1.5 V_1 + j4 × 1. */
   const zt6 = C.add(C.mul(C.of(1.5), C.div(C.of(1), C.add(C.of(1 / 4), Y(ZC)))), ZL6), wrong6 = C.add(C.div(C.of(1), C.add(C.of(1 / 4), Y(ZC))), ZL6);
-  ok(near(voc6.re, 15) && near(voc6.im, -15) && C.abs(voc6).toFixed(2) === '21.21' && near(vxs6.re, 16) && near(vxs6.im, 8) && near(isc6.re, 3) && near(isc6.im, -6) && C.abs(isc6).toFixed(3) === '6.708' && C.deg(isc6).toFixed(2) === '-63.43'
-    && near(z6.re, 3) && near(z6.im, 1) && near(zt6.re, 3) && near(zt6.im, 1) && C.abs(z6).toFixed(3) === '3.162' && C.deg(z6).toFixed(2) === '18.43' && near(Y(z6).re, 0.3) && near(Y(z6).im, -0.1) && near(wrong6.re, 2) && near(wrong6.im, 2), 'slide 6 by hand: V_oc = 15 − j15 = 21.21∠−45° V, V_x = 16 + j8 V shorted, I_sc = 3 − j6 = 6.708∠−63.43° A, Z_Th = 3 + j1 Ω by the ratio and by a test source, Y_N = 0.3 − j0.1 ℧, the wrong 2 + j2 Ω');
-  allOn(await tx('phasor-2'), ['Vx = 10 − j10 V (slide 5)', 'Voc = 1.5Vx = 15 − j15 V', 'Voc = 21.21∠−45° V', 'Isc = 1.5Vx/(j4)', '(20 − Vx)/4 = Vx/(−j4) + Isc', 'Vx = 16 + j8 V', 'Isc = 3 − j6 = 6.708∠−63.43° A', '= 3 + j1 Ω = 3.162∠18.43° Ω', 'not 2 + j2 Ω', '|VTh| = 6.708 × 3.162 = 21.21 V', '∠VTh = −63.43° + 18.43° = −45°', 'YN = 0.3 − j0.1 ℧', 'IN lags VTh by 18.43°'], 'slide 6');
+  ok(near(voc6.re, 15) && near(voc6.im, -15) && C.abs(voc6).toFixed(2) === '21.21' && near(v1s6.re, 16) && near(v1s6.im, 8) && near(isc6.re, 3) && near(isc6.im, -6) && C.abs(isc6).toFixed(3) === '6.708' && C.deg(isc6).toFixed(2) === '-63.43'
+    && near(z6.re, 3) && near(z6.im, 1) && near(zt6.re, 3) && near(zt6.im, 1) && C.abs(z6).toFixed(3) === '3.162' && C.deg(z6).toFixed(2) === '18.43' && near(Y(z6).re, 0.3) && near(Y(z6).im, -0.1) && near(wrong6.re, 2) && near(wrong6.im, 2), 'slide 6 by hand: V_oc = 15 − j15 = 21.21∠−45° V, V_1 = 16 + j8 V shorted, I_sc = 3 − j6 = 6.708∠−63.43° A, Z_Th = 3 + j1 Ω by the ratio and by a test source, Y_N = 0.3 − j0.1 ℧, the wrong 2 + j2 Ω');
+  allOn(await tx('phasor-2'), ['V1 = 10 − j10 V (slide 5)', 'Voc = 1.5V1 = 15 − j15 V', 'Voc = 21.21∠−45° V', 'Isc = 1.5V1/(j4)', '(20 − V1)/4 = V1/(−j4) + Isc', 'V1 = 16 + j8 V', 'Isc = 3 − j6 = 6.708∠−63.43° A', '= 3 + j1 Ω = 3.162∠18.43° Ω', 'not 2 + j2 Ω', '|VTh| = 6.708 × 3.162 = 21.21 V', '∠VTh = −63.43° + 18.43° = −45°', 'YN = 0.3 − j0.1 ℧', 'IN lags VTh by 18.43°'], 'slide 6');
   /* Lab: defaults, the page's experiments, random sweep. */
   await labSet(page, 30, 0.25, 6);
   const L0 = await labRead(page);
@@ -431,7 +434,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C16_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Thévenin and Norton: Harder Cases v1\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Both ways\ni = 0\.5 A both ways/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Thévenin and Norton: Harder Cases v1\.0\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Both ways\ni = 0\.5 A both ways/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C16_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C16-worksheet', v); }, stored);
@@ -511,7 +514,7 @@ async function labSweep(page, V, g, RL, tag, audits) {
   const L = await labCheck(page, V, g, RL, tag, audits), h = labHand(V, g, RL), x = h.x, s = Math.max(1, V);
   /* by hand */
   ok(Math.abs(h.o.i - h.e.i) <= 1e-9 * s && Math.abs(h.o.v - h.e.v) <= 1e-9 * s, where + ': the original circuit and its equivalent give the same load current and voltage');
-  ok(Math.abs((x[0] - V) / 5 + x[0] / 20 + (x[0] - x[1]) / 2) <= 1e-9 * s && Math.abs((x[1] - x[0]) / 2 + g * x[0] + x[1] / (3 + RL)) <= 1e-9 * s, where + ': KCL at x and at y hold in the original circuit');
+  ok(Math.abs((x[0] - V) / 5 + x[0] / 20 + (x[0] - x[1]) / 2) <= 1e-9 * s && Math.abs((x[1] - x[0]) / 2 + g * x[0] + x[1] / (3 + RL)) <= 1e-9 * s, where + ': KCL at nodes 1 and 2 hold in the original circuit');
   ok(Math.abs(h.Voc - h.RTh * h.e.i - h.e.v) <= 1e-9 * s, where + ': the load point lies on the terminal line v = V_oc − R_Th i');
   ok(near(h.e.P, h.e.i * h.e.i * RL) && h.e.P <= h.Voc * h.Voc / (4 * h.RTh) + 1e-9 && h.RTh > 0, where + ': P = i²R_L, never above V_oc²/(4R_Th); R_Th > 0');
   if (h.ratio) ok(Math.abs(h.Voc / h.Isc - h.RTh) <= 1e-9 * h.RTh, where + ': V_oc/I_sc equals the test-source R_Th');
@@ -671,8 +674,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C16 · Thévenin and Norton: Harder Cases/.test(html) && /v1\.0\.1 — links only/.test(html), 'header comment version, owner line and the v1.0.1 changelog line');
-  ok(/C16_Thevenin_and_Norton_Harder_Cases_v1\.0\.1\.html$/.test(FILE) && /\/Week_05\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C16 · Thévenin and Norton: Harder Cases/.test(html) && /v1\.0\.2 — node names/.test(html), 'header comment version, owner line and the v1.0.2 changelog line');
+  ok(/C16_Thevenin_and_Norton_Harder_Cases_v1\.0\.2\.html$/.test(FILE) && /\/Week_05\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -684,7 +687,7 @@ async function narrationReal(browser) {
   /* The spoken text of every clip (render_clips.py's rules): no subscripted symbol voiced; quantities said in words. */
   const said = JSON.parse(execFileSync('python3', ['-B', '-c', 'import json, render_clips as r; print(json.dumps(r.clip_list("C16_TheveninNortonHarder")))'], { cwd: SRC, encoding: 'utf8' }));
   const sv = Object.keys(said).map(function (k) { return said[k]; }).join(' ');
-  ok(Object.keys(said).length === N_CLIPS && !/\b[VIRZY] ?(oc|sc|Th|th)\b|\b[VIRZY] (N|L|C)\b|\b[vi] ?(ab|test)\b|\b[vi] (x|y|L)\b|\bsub\b|[ₓₐ]/.test(sv) && /the open-circuit voltidge/.test(sv) && /the short-circuit current/.test(sv) && /the voltidge at x/.test(sv) && /the controlling current/.test(sv) && /the Thévenin impedance/.test(sv), 'narration says the quantities in words, never a subscripted symbol');
+  ok(Object.keys(said).length === N_CLIPS && !/\b[VIRZY] ?(oc|sc|Th|th)\b|\b[VIRZY] (N|L|C)\b|\b[vi] ?(ab|test)\b|\b[vi] (x|y|L)\b|\bsub\b|[ₓₐ]/.test(sv) && /the open-circuit voltidge/.test(sv) && /the short-circuit current/.test(sv) && /the voltidge at node 1/.test(sv) && /the controlling current/.test(sv) && /the Thévenin impedance/.test(sv), 'narration says the quantities in words, never a subscripted symbol');
   ok(/\btimes\b/.test(sv) && !/×|∠|℧|[−]/.test(sv), 'narration says "times" and the units in words (no ×, ∠, ℧ or minus sign spoken as a symbol)');
   ok(/terminal ay\b/.test(said.s3_1) && /terminal ay\b/.test(said.s4_1) && /mohs/.test(said.s2_4) && /mohs/.test(said.s4_1) && /mohs/.test(said.s6_5) && !/\bmhos\b|siemens/i.test(sv) && /fayzer/.test(said.s1_1) && /cosign 1000 t/.test(said.s6_1) && /\bvoltidge\b/.test(sv) && !/\bvoltage\b/i.test(sv), 'spoken respellings: "terminal ay", "mohs", "fayzer", "cosign", "voltidge"; never siemens ' + [said.s3_1.slice(-80), said.s2_4.slice(0, 40)]);
   ok(/minus 71\.57 degrees: it lags the source/.test(said.s6_3) && /lags the Thévenin voltidge by 26\.57 degrees/.test(said.s6_6) && /lags the Thévenin voltidge by 18\.43 degrees/.test(said.s7_5), 'narration states the phase of the currents (lags)');

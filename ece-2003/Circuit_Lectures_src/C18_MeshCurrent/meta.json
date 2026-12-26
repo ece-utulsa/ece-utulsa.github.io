@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C18_Mesh_Current_Analysis",
  "week": 7,
- "version": "v1.0.1",
+ "version": "v1.0.2",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -12,6 +12,7 @@
  "voice": "en-GB-RyanNeural",
  "respell": [],
  "changelog": [
+  "v1.0.2 — links (26 Dec 2026, Doug: \"Yes, add the link\"): the summary's Previous and Next are now links, to C17 Node-Voltage Analysis and C20 Op-Amp Circuits, in place of plain text. No teaching content changed; narration unchanged.",
   "v1.0.1 — mesh currents are named i₁, i₂, i₃ in place of i_a, i_b, i_c, and the meshes are mesh 1, mesh 2 and mesh 3 (Doug, 23 Dec 2026: \"Switch to i₁ i₂ i₃\"), on every slide, in the lab, the experiments, the exit ticket and the narration. The element currents, which had those names, are now capital: I₀, I₁, I₂, …. The key equation reads R₁₁i₁ − R₁₂i₂ = V_s1, and the opening's two node voltages are v₁ and v₂. 22 of the 45 clips recorded again. No number changed.",
   "v1.0.0 — first release (there is no earlier C18), to match the approved page \"Mesh-Current Analysis: slide mockups\" (version 1798053428-afa6; Doug, 23 Dec 2026: \"good for c18 to be demo released\"): an opening (Kirchhoff 1845, Maxwell 1873 and 1881), eight staged slides (what a mesh current is; the mesh equations from KVL, 32 V and 2 V with 2, 6 and 4 Ω giving 7 A and 4 A, with \"Show me the mistake\"; three cases for sources, a process for each; case 1 by inspection, 0.989, 0.150 and 0.157 A; case 2, current sources on the outside, 5 A and −2 A; case 3, a supermesh with a dependent source, 1.010, 0.841 and 3.870 A; the matrix and a power check, 140.55 W; planar circuits and counting equations), the summary with a checked four-question exit ticket, the supermesh lab (V_s 0–60 V, k 0–4, R 1–20 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (45), voice en-GB-RyanNeural. Shell v05 and core v2, built as C14 Source Transformation v1.0.1."
  ],

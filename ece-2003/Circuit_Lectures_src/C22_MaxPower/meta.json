@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C22_Maximum_Power_Transfer",
  "week": 10,
- "version": "v1.0.0",
+ "version": "v1.0.1",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -45,6 +45,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.1 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
   "v1.0.0 — first release (there is no earlier C22), to match the page \"C22 Maximum Power Transfer\" slide mockups (168,615 bytes, SHA-256 70fd34ce…2beae4, artifact 83d488b7-8460-4d15-bdd6-a06443bc7821), reviewed for demo release in Week 10: an opening (an amplifier and a loudspeaker: choose the load, or choose the source?); slide 1, the derivation (R_L = R_Th, p_max = V_Th²/(4R_Th) = I_N² R_Th/4, a maximum not a minimum); slide 2, the curve (12 V behind 6 Ω: 6 W at 6 Ω, equal power in pairs, a broad peak, 89 % at half or twice the match); slide 3, Type 1 (V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, 18 W); slide 4, efficiency (50 % at the match for the equivalent; the original circuit's own 23.1 %, and 100 %); slide 5, Type 2 with a dependent source (V_oc = 12 V, I_sc = 3 A, R_Th = 4 Ω by a test source, 9 W); slide 6, a fixed load (make the source resistance small; the loudspeaker); the summary with a checked exit ticket (9, 10, 5, 17.1); the maximum power lab and four experiments with a worksheet. Narrated in en-GB Ryan with the shared speech rules and \"eeta\" and terminal \"ay\". Departures from the page: one equation per line where the page put two on a line (figure lines on slides 1, 2 and 6, side rows, three summary points, the predict answer, three experiments' answers); a reference to the course book in the model text and one note reads \"the course\" (lecture_check bans the word); \"p max\" spoken \"p sub max\"; the model's second paragraph (the lab's ranges, rounding and edge cases); the lab's readout column and separator 10 units right so a four-character R_L value clears the separator; plot tick labels and axis titles 4 units lower so the last tick label clears the axis arrowhead, the lab plot 4 units taller; the i₁ labels of slides 3 and 5 4 units lower to clear their arrowheads; readouts as output elements; the Previous link to C21; the shell's exit marks; the worksheet's Export file and stored-answer check; and the page's mockup-only parts left out."
  ],
  "model": [
