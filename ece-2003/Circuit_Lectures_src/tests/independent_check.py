@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent recomputation of every key number in lectures C1-C18, C20, C21, C22, C23, C24, C25, C26, C3a and C3b (Interactive Lecture Standard C-4).
+"""Independent recomputation of every key number in lectures C1-C18, C20, C21, C22, C23, C24, C25, C26, C27, C28, C29, C30, C31, C32, C3a and C3b (Interactive Lecture Standard C-4).
 
 Usage: python3 tests/independent_check.py
 Works by hand formulas (series loop, divider, KCL sum, p = +/-vi; Python complex numbers for C5-C7; a complex nodal
@@ -3184,9 +3184,937 @@ def c26_secondorder():
     y = e['e4']; at('exp 4 omega_0 (rad/s)', (y['L'] * y['C']) ** -0.5, y['w0'], 6); at('exp 4 R (ohm)', (4 * y['L'] / y['C']) ** 0.5, y['R'], 6); at('exp 4 v at 1 ms (V)', series(y['R'], y['L'], y['C'], 10, 0, 0, 1e-3)[-1][1], y['v'], 3)
 
 
+def c27_laplace():
+    """C27 The Laplace Transform and Its Table v1.0.0 (Week 13, C27_Laplace/): every transform the page shows is checked by
+    integrating f(t)e^(-st) numerically (Simpson's rule, written here) at several real s, never by the table; C25's RC and
+    C26's RLC are stepped through time (midpoint rule) from their KVL, so the responses the page transforms come from the
+    circuits; limits of sF(s) are taken at large and small s numerically. Each value in the lecture's SHOWN constant is
+    compared at the decimals the page prints, the exit answers with the page's data-ans, and hand values must appear in
+    the markup."""
+    lec = 'C27_Laplace'
+    t, b = src(lec), re.sub(r'</?(?:tspan|sub|sup|mi|mo|mn|mrow|msup|msub|mfrac|math)[^>]*>|\u200b', '', body(lec))
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-6))
+
+    def same(what, got, want, rel=1e-4):
+        """Record got against want to a relative rel (for transforms compared at a point)."""
+        ROWS.append((lec, what, float(got), float(want), abs(got - want) <= rel * max(1.0, abs(want))))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def lap(f, s, end=60.0, n=120000, impulse=0.0):
+        """The one-sided transform of f at real s: Simpson's rule on f(t)e^(-st) from 0 to end, plus an impulse's area at 0."""
+        h = end / n
+        tot = f(0.0) + f(end) * math.exp(-s * end)
+        for k in range(1, n):
+            x = k * h
+            tot += (4 if k % 2 else 2) * f(x) * math.exp(-s * x)
+        return tot * h / 3 + impulse
+
+    def walk(rate, x, y, end, n):
+        """States (time, x, y) from 0 to end from their rates of change (midpoint rule)."""
+        h = end / n
+        out = [(0.0, x, y)]
+        for k in range(n):
+            p, q = rate(x, y)
+            p, q = rate(x + h * p / 2, y + h * q / 2)
+            x, y = x + h * p, y + h * q
+            out.append(((k + 1) * h, x, y))
+        return out
+
+    def interp(run, j):
+        """State j of a stepped run as a function of time (straight lines between steps; the last value after the end)."""
+        h = run[1][0]
+        def f(x):
+            k = x / h
+            i = int(k)
+            if i >= len(run) - 1:
+                return run[-1][j]
+            return run[i][j] + (run[i + 1][j] - run[i][j]) * (k - i)
+        return f
+
+    def limit(F, s):
+        """s F(s) at one value of s (the theorems' limits are read at very large and very small s)."""
+        return s * F(s)
+
+    # ── C25's RC circuit, stepped from KVL: RC v' = V − v, v(0) = V0 ──
+    k = S['rc']
+    tau = k['R'] * k['C']
+    at('opening tau = RC (s)', tau, k['tau'], 3)
+    rc = walk(lambda v, _y: ((k['V'] - v) / tau, 0.0), k['V0'], 0.0, 6.0, 60000)
+    vc = interp(rc, 1)
+    at('opening decay rate 1/tau from the stepped curve (1/s)', math.log((k['V'] - vc(0.2)) / (k['V'] - vc(0.4))) / 0.2, k['a'], 2)
+    at('opening K1 = v(inf) from the stepped curve (V)', rc[-1][1], k['K1'], 3)
+    at('opening K2 = v(0) - v(inf) (V)', k['V0'] - rc[-1][1], k['K2'], 3)
+    for s in (1.0, 2.0, 7.5):
+        same('opening V(s) = (4s + 60)/(s(s + 5)) at s = %g, stepped curve integrated' % s, lap(vc, s, 6.0, 60000) + k['V'] * math.exp(-6 * s) / s, (k['top'][0] * s + k['top'][1]) / (s * (s + k['a'])), 1e-5)
+    # KVL transformed: (RC s + 1)V(s) = V/s + RC V0, so the top is RC V0 s + V over RC: 0.8 and 12, times 5
+    at('opening RC V0 (V s), the 0.8', tau * k['V0'], 0.8, 3)
+    at('opening top s-coefficient after x5 (V)', tau * k['V0'] / tau, k['top'][0], 6)
+    at('opening top constant after x5 (V/s)', k['V'] / tau, k['top'][1], 6)
+    onpage('RC = 2 kΩ × 100 µF = 0.2 s')
+    # ── slide 1: the area at s = 2 ──
+    at('slide 1 V(2) = area under v e^(-2t) (V s)', lap(vc, S['s1']['s'], 6.0, 60000) + k['V'] * math.exp(-12) / 2, S['s1']['area'], 2)
+    onpage('= 4.86 V·s')
+    # ── slide 2: three transforms from the definition, at several s ──
+    for s in (0.5, 1.0, 3.0):
+        same('slide 2 u(t) at s = %g: 1/s' % s, lap(lambda x: 1.0, s), 1 / s)
+        same('slide 2 e^(-2t) at s = %g: 1/(s + 2)' % s, lap(lambda x: math.exp(-2 * x), s), 1 / (s + 2))
+        same('slide 3 t at s = %g: 1/s^2' % s, lap(lambda x: x, s, 120.0, 240000), 1 / s ** 2)
+        same('slide 3 t e^(-2t) at s = %g: 1/(s + 2)^2' % s, lap(lambda x: x * math.exp(-2 * x), s), 1 / (s + 2) ** 2)
+        same('slide 3 sin 4t at s = %g: 4/(s^2 + 16)' % s, lap(lambda x: math.sin(4 * x), s, 80.0, 400000), 4 / (s * s + 16))
+        same('slide 3 cos 4t at s = %g: s/(s^2 + 16)' % s, lap(lambda x: math.cos(4 * x), s, 80.0, 400000), s / (s * s + 16))
+        same('slide 3 e^(-t) sin 4t at s = %g' % s, lap(lambda x: math.exp(-x) * math.sin(4 * x), s), 4 / ((s + 1) ** 2 + 16))
+        same('slide 3 e^(-t) cos 4t at s = %g' % s, lap(lambda x: math.exp(-x) * math.cos(4 * x), s), (s + 1) / ((s + 1) ** 2 + 16))
+    # δ(t): area 1 at 0, so the transform is its area times e^0
+    same('slide 2 delta(t): the area times e^(-s 0)', lap(lambda x: 0.0, 2.0, impulse=1.0), 1.0)
+    # ── slide 4: linearity, frequency shift, time shift ──
+    e = S['s4']
+    for s in (0.5, 2.0):
+        same('slide 4 (2t + 4) at s = %g: (4s + 2)/s^2' % s, lap(lambda x: e['ramp'][0] * x + e['ramp'][1], s, 120.0, 240000), (e['top'][0] * s + e['top'][1]) / s ** 2)
+        same('slide 4 e^(-2t) sin 4t at s = %g: 4/((s + 2)^2 + 16)' % s, lap(lambda x: math.exp(-e['shiftA'] * x) * math.sin(e['shiftW'] * x), s), e['shiftW'] / ((s + e['shiftA']) ** 2 + e['shiftB']))
+        src_v = lambda x: 3.0 if x < 1 else (-2.0 if x < 2 else 0.0)
+        steps = sum(a * math.exp(-d * s) for a, d in e['steps']) / s
+        same('slide 4 the switched source at s = %g: steps 3, -5 at 1, +2 at 2' % s, lap(src_v, s, 20.0, 400000), steps, 1e-3)
+        same('slide 4 (t - 1)u(t - 1) at s = %g: e^(-s)/s^2' % s, lap(lambda x: max(0.0, x - 1), s, 120.0, 240000), math.exp(-s) / s ** 2)
+        same('slide 4 t u(t - 1) at s = %g: e^(-s)(1/s^2 + 1/s)' % s, lap(lambda x: x if x >= 1 else 0.0, s, 120.0, 240000), math.exp(-s) * (1 / s ** 2 + 1 / s), 1e-3)
+    at('slide 4 shift: omega^2', e['shiftW'] ** 2, e['shiftB'], 6)
+    # ── slide 5: derivative rule and the theorems on C25's V(s) ──
+    dv = lambda x: (k['V'] - vc(x)) / tau
+    F = lambda s: (k['top'][0] * s + k['top'][1]) / (s * (s + k['a']))
+    cum = [0.0]
+    for j in range(1, len(rc)):
+        cum.append(cum[-1] + (rc[j][1] + rc[j - 1][1]) / 2 * rc[1][0])
+    area = interp([(p[0], c, 0.0) for p, c in zip(rc, cum)], 1)
+    for s in (1.0, 3.0):
+        same('slide 5 dv/dt transform = sV(s) - v(0-) at s = %g' % s, lap(dv, s, 6.0, 60000), s * (k['top'][0] * s + k['top'][1]) / (s * (s + k['a'])) - k['V0'], 1e-4)
+        same('slide 5 integral of v transforms to V(s)/s at s = %g' % s, lap(area, s, 6.0, 60000) + area(6.0) * math.exp(-6 * s) / s + k['V'] * (math.exp(-6 * s) * (6 / s + 1 / s ** 2)) - k['V'] * 6 * math.exp(-6 * s) / s, F(s) / s, 1e-4)
+    at('slide 5 initial value: sV(s) at s = 1e9 (V)', limit(F, 1e9), k['ivt'], 3)
+    at('slide 5 initial value is the stepped v(0+) (V)', rc[0][1], k['ivt'], 6)
+    at('slide 5 final value: sV(s) at s = 1e-9 (V)', limit(F, 1e-9), k['fvt'], 3)
+    at('slide 5 final value is the stepped v at 6 s (V)', rc[-1][1], k['fvt'], 3)
+    sw = S['s5']['trapW']
+    swing = max(abs(math.sin(sw * (100 + 0.01 * j))) for j in range(300))
+    ROWS.append((lec, 'slide 5 trap: s F(s) -> 0 at s = 1e-9 but sin 3t still swings to 1 after 100 s', swing, 1.0, limit(lambda s: sw / (s * s + sw * sw), 1e-9) < 1e-8 and swing > 0.99))
+    # ── slide 6: C26's series RLC stepped from KVL, then transformed ──
+    r = S['rlc']
+    rl = walk(lambda v, i: (i / r['C'], (-r['R'] * i - v) / r['L']), r['V0'], r['I0'], 1.2e-3, 240000)
+    cur = interp(rl, 2)
+    al = r['R'] / (2 * r['L'])
+    at('slide 6 alpha = R/2L (Np/s)', al, r['alpha'], 0)
+    zero = [rl[j][0] for j in range(1, len(rl)) if rl[j - 1][2] < 0 <= rl[j][2] or rl[j - 1][2] > 0 >= rl[j][2]]
+    wd = math.pi / (zero[1] - zero[0])
+    at('slide 6 omega_d from the stepped current zeros (rad/s)', wd, r['wd'], -1)
+    at('slide 6 omega_d^2 = 1/LC - alpha^2 ((rad/s)^2, 3 figures)', (1 / (r['L'] * r['C']) - al ** 2) / 1e6, r['wd2'] / 1e6, 0)
+    slope = (rl[1][2] - rl[0][2]) / rl[1][0]
+    at('slide 6 starting slope of the stepped current (A/s, 3 figures)', slope / 1e3, r['slope'] / 1e3, 0)
+    peak_env = cur(math.pi / 2 / wd) / (math.exp(-al * math.pi / 2 / wd))
+    at('slide 6 amplitude from the stepped current a quarter swing in (A)', peak_env, r['amp'], 3)
+    at('slide 6 I(s) top: -V0/L (A/s)', -r['V0'] / r['L'], -r['b1'], 6)
+    at('slide 6 R/L (1/s)', r['R'] / r['L'], r['b1'], 6)
+    at('slide 6 1/LC (1/s^2)', 1 / (r['L'] * r['C']), r['b0'], 6)
+    for s in (2e3, 1e4, 5e4):
+        same('slide 6 I(s) = -1e4/(s^2 + 1e4 s + 1e9) at s = %g, stepped current integrated' % s, lap(cur, s, 1.2e-3, 240000), -r['b1'] / (s * s + r['b1'] * s + r['b0']), 2e-3)
+    Fi = lambda s: -r['b1'] / (s * s + r['b1'] * s + r['b0'])
+    ROWS.append((lec, 'slide 6 sI(s) -> 0 at both ends (i(0+) = 0, i(inf) = 0)', abs(limit(Fi, 1e12)) + abs(limit(Fi, 1e-9)), 0.0, abs(limit(Fi, 1e12)) < 1e-6 and abs(limit(Fi, 1e-9)) < 1e-6))
+    at('slide 6 s^2 I(s) at s = 1e9: the starting slope (A/s, 3 figures)', 1e9 * limit(Fi, 1e9) / 1e3, r['slope'] / 1e3, 0)
+    onpage('= 31,225 rad/s'); onpage('≈ −0.320 A'); onpage('α = 5000 Np/s, ω')
+    # ── exit ticket ──
+    q = S['exit']
+    answers = (
+        ('to find the transform of cos 4t', lap(lambda x: math.cos(4 * x), 3.0, 80.0, 400000), q['q1'], 2),
+        ('An RL circuit', lap(lambda x: 2 - 2 * math.exp(-10 * x), 1.0) * 1.0 * (1.0 + 10), q['q2'], 3),
+        ('A source is 5 V for 0', lap(lambda x: 5.0 if x < 2 else 0.0, 0.5, 4.0, 400000), q['q3'], 2),
+        ('Use the final value theorem', limit(lambda s: 50 / (s * (s * s + 6 * s + 25)), 1e-9), q['q4'], 3))
+    for j, (anchor, v, want, dp) in enumerate(answers):
+        at('exit %d (data-ans)' % (j + 1), v, float(exit_ans(body(lec), anchor)), dp)
+        at('exit %d (SHOWN)' % (j + 1), v, want, dp)
+    roots = [complex(-3, 4), complex(-3, -4)]
+    ROWS.append((lec, 'exit 4 poles -3 +/- j4 are roots of s^2 + 6s + 25', max(abs(z * z + 6 * z + 25) for z in roots), 0.0, max(abs(z * z + 6 * z + 25) for z in roots) < 1e-12))
+    # ── experiments, from stepped first- and second-order circuits ──
+    x = S['exp']
+    for a, tt in ((x['e1']['a1'], x['e1']['t1']), (x['e1']['a4'], x['e1']['t4'])):
+        run = walk(lambda v, _y: (-a * v, 0.0), x['e1']['A'], 0.0, 3.0, 30000)
+        cross = next(p[0] for p in run if p[1] <= x['e1']['A'] * math.exp(-1))
+        at('exp 1 time to 36.8 %% at a = %g (s)' % a, cross, tt, 2)
+    at('exp 1 v at 36.8 % (V)', x['e1']['A'] * math.exp(-1), x['e1']['v1'], 2)
+    at('exp 2 one swing 2 pi/omega (s)', 2 * math.pi / x['e2']['w'], x['e2']['T'], 2)
+    # exp 4: t e^(-at) is the critically damped response: v' = y, y' = -2a y - a^2 v, v(0) = 0, v'(0) = A
+    a4 = x['e4']['a']
+    run = walk(lambda v, y: (y, -2 * a4 * y - a4 * a4 * v), 0.0, x['e4']['A'], 3.0, 60000)
+    pk = max(run, key=lambda p: p[1])
+    at('exp 4 peak time from the stepped curve (s)', pk[0], x['e4']['tp'], 2)
+    at('exp 4 peak from the stepped curve (V)', pk[1], x['e4']['peak'], 2)
+    onpage('= 1.57 s.'); onpage('= 1.84 V.')
+
+
+def c28_inverselaplace():
+    """C28 Inverse Laplace by Partial Fractions v1.0.0 (Week 13, C28_InverseLaplace/): every set of coefficients is found
+    by matching F(s) at as many sample points as there are unknowns (a linear solve by Gaussian elimination, written here),
+    never by cover-up or the page's formulas; each f(t) the page writes is transformed back numerically (Simpson's rule on
+    f(t)e^(-st)) and compared with F(s) at real s; C26's series RLC is stepped through time from KVL (midpoint rule) so its
+    current comes from the circuit; theorem limits are read from sF(s) at very large and very small s. Each value in the
+    lecture's SHOWN constant is compared at the decimals the page prints, the exit answers with the page's data-ans, and
+    hand values must appear in the markup."""
+    lec = 'C28_InverseLaplace'
+    t, b = src(lec), re.sub(r'</?(?:tspan|sub|sup|mi|mo|mn|mrow|msup|msub|mfrac|math)[^>]*>|\u200b', '', body(lec))
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-6))
+
+    def same(what, got, want, rel=1e-4):
+        """Record got against want to a relative rel."""
+        ROWS.append((lec, what, float(got), float(want), abs(got - want) <= rel * max(1.0, abs(want))))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def solve(a, y):
+        """x with a x = y, by Gaussian elimination with partial pivoting."""
+        n = len(y)
+        m = [row[:] + [y[i]] for i, row in enumerate(a)]
+        for c in range(n):
+            p = max(range(c, n), key=lambda r: abs(m[r][c]))
+            m[c], m[p] = m[p], m[c]
+            for r in range(n):
+                if r != c:
+                    f = m[r][c] / m[c][c]
+                    m[r] = [u - f * v for u, v in zip(m[r], m[c])]
+        return [m[i][n] / m[i][i] for i in range(n)]
+
+    def fit(F, terms, pts):
+        """Coefficients x with sum x_k terms_k(s) = F(s) at the sample points pts."""
+        return solve([[g(s) for g in terms] for s in pts], [F(s) for s in pts])
+
+    def poly(c, s):
+        """Polynomial with coefficients c (highest power first) at s."""
+        v = 0
+        for x in c:
+            v = v * s + x
+        return v
+
+    def lap(f, s, end=60.0, n=120000):
+        """The one-sided transform of f at real s: Simpson's rule on f(t)e^(-st) from 0 to end."""
+        h = end / n
+        tot = f(0.0) + f(end) * math.exp(-s * end)
+        for k in range(1, n):
+            x = k * h
+            tot += (4 if k % 2 else 2) * f(x) * math.exp(-s * x)
+        return tot * h / 3
+
+    def big(F):
+        """s F(s) at s = 1e9: the initial value theorem."""
+        return 1e9 * F(1e9)
+
+    def small(F):
+        """s F(s) at s = 1e-9: the final value theorem."""
+        return 1e-9 * F(1e-9)
+    pts = (0.37, 1.7, 2.9, 4.3, 6.1)
+    # ── opening: C25's V(s) = (4s + 60)/(s(s + 5)) ──
+    k = S['rc']
+    V = lambda s: (k['top'][0] * s + k['top'][1]) / (s * (s + k['a']))
+    K = fit(V, [lambda s: 1 / s, lambda s: 1 / (s + k['a'])], pts[:2])
+    at('opening K1 (V)', K[0], k['K1'], 6); at('opening K2 (V)', K[1], k['K2'], 6)
+    same('opening 12 - 8e^(-5t) transforms back to V(s) at s = 2', lap(lambda x: k['K1'] + k['K2'] * math.exp(-k['a'] * x), 2.0), V(2.0))
+    o = S['open']
+    D = [1.0]
+    for p in (1, 2, 3):
+        D = [x + p * y for x, y in zip(D + [0.0], [0.0] + D)]
+    ROWS.append((lec, 'opening D(s) = (s + 1)(s + 2)(s + 3) coefficients', sum(abs(x - y) for x, y in zip(D, o['D'])), 0.0, D == [float(v) for v in o['D']]))
+    rem = fit(lambda s: s ** 3 / poly(D, s) - 1, [lambda s: s * s / poly(D, s), lambda s: s / poly(D, s), lambda s: 1 / poly(D, s)], pts[:3])
+    for j in range(3):
+        at('opening s^3/D(s) - 1 remainder coefficient %d' % j, rem[j], o['rem'][j], 6)
+    # ── slide 1: three quadratics ──
+    e = S['s1']
+    for name, (bq, cq) in (('simple', e['simple'][:2]), ('rep', e['rep'][:2]), ('cplx', e['cplx'][:2])):
+        dd = bq * bq - 4 * cq
+        if name == 'simple':
+            at('slide 1 simple: discriminant', dd, 1, 6)
+            r1, r2 = (-bq + dd ** 0.5) / 2, (-bq - dd ** 0.5) / 2
+            at('slide 1 simple: pole -2', -r1, e['simple'][2], 6); at('slide 1 simple: pole -3', -r2, e['simple'][3], 6)
+        elif name == 'rep':
+            at('slide 1 repeated: discriminant', dd, e['rep'][3], 6); at('slide 1 repeated: pole -2 twice', bq / 2, e['rep'][2], 6)
+        else:
+            at('slide 1 complex: discriminant', dd, e['cplx'][4], 6)
+            z = complex(-bq / 2, (-dd) ** 0.5 / 2)
+            ROWS.append((lec, 'slide 1 complex: -2 + j3 is a root', abs(z * z + bq * z + cq), 0.0, abs(z * z + bq * z + cq) < 1e-12))
+            at('slide 1 complex: alpha', -z.real, e['cplx'][2], 6); at('slide 1 complex: beta', z.imag, e['cplx'][3], 6)
+    # ── slide 2: 10s/((s + 1)(s + 2)(s + 3)) ──
+    e = S['s2']
+    F2 = lambda s, e=e: e['n1'] * s / ((s + 1) * (s + 2) * (s + 3))
+    K = fit(F2, [lambda s, p=p: 1 / (s + p) for p in e['p']], pts[:3])
+    for j, lab in enumerate('ABC'):
+        at('slide 2 %s' % lab, K[j], e['K'][j], 6)
+    at('slide 2 A + B + C = 0 (no s^2 on top)', sum(K), 0, 6)
+    f2 = lambda x, e=e: sum(c * math.exp(-p * x) for c, p in zip(e['K'], e['p']))
+    for s in (0.5, 2.0):
+        same('slide 2 f(t) transforms back to F(s) at s = %g' % s, lap(f2, s), F2(s))
+    # ── slide 3: (s^3 + 2s + 6)/(s(s + 1)^2(s + 3)) ──
+    e = S['s3']
+    F3 = lambda s, e=e: poly(e['N'], s) / (s * (s + 1) ** 2 * (s + 3))
+    K = fit(F3, [lambda s: 1 / s, lambda s: 1 / (s + 1) ** 2, lambda s: 1 / (s + 1), lambda s: 1 / (s + 3)], pts[:4])
+    for j, lab in enumerate('ABCD'):
+        at('slide 3 %s' % lab, K[j], e[lab], 6)
+    G = lambda s, e=e: poly(e['N'], s) / (s * (s + 3))
+    h = 1e-5
+    at('slide 3 C = d/ds of (s + 1)^2 F(s) at -1, numerically', (G(-1 + h) - G(-1 - h)) / (2 * h), e['C'], 6)
+    Nd = lambda s, e=e: (poly(e['N'], s + h) - poly(e['N'], s - h)) / (2 * h)
+    Dd = lambda s: ((s + h) * (s + h + 3) - (s - h) * (s - h + 3)) / (2 * h)
+    for j, (got, lab) in enumerate(((poly(e['N'], -1), 'N'), (Nd(-1), "N'"), ((-1) * (2), 'D'), (Dd(-1), "D'"))):
+        at('slide 3 %s at s = -1' % lab, got, e['at'][j], 6)
+    f3 = lambda x, e=e: e['A'] + e['B'] * x * math.exp(-x) + e['C'] * math.exp(-x) + e['D'] * math.exp(-3 * x)
+    for s in (0.5, 2.0):
+        same('slide 3 f(t) transforms back to F(s) at s = %g' % s, lap(f3, s, 120.0, 240000), F3(s))
+    # ── slide 4: 60/((s + 1)(s^2 + 4s + 13)) ──
+    e = S['s4']
+    F4 = lambda s, e=e: e['n0'] / ((s + e['p']) * (s * s + e['q'][0] * s + e['q'][1]))
+    qd = lambda s, e=e: s * s + e['q'][0] * s + e['q'][1]
+    K = fit(F4, [lambda s: 1 / (s + 1), lambda s: s / qd(s), lambda s: 1 / qd(s)], pts[:3])
+    for j, lab in enumerate('ABC'):
+        at('slide 4 %s' % lab, K[j], e[lab], 6)
+    al, be = e['q'][0] / 2, (e['q'][1] - e['q'][0] ** 2 / 4) ** 0.5
+    at('slide 4 alpha (Np/s)', al, e['alpha'], 6); at('slide 4 beta (rad/s)', be, e['beta'], 6)
+    at('slide 4 sin part (C - B alpha)/beta', (K[2] - K[1] * al) / be, e['Ks'], 6)
+    at('slide 4 one swing 2 pi/beta (s)', 2 * math.pi / be, e['T'], 2)
+    f4 = lambda x, e=e: e['A'] * math.exp(-x) + e['B'] * math.exp(-al * x) * math.cos(be * x) + e['Ks'] * math.exp(-al * x) * math.sin(be * x)
+    for s in (0.5, 2.0):
+        same('slide 4 f(t) transforms back to F(s) at s = %g' % s, lap(f4, s, 60.0, 240000), F4(s))
+    # ── slide 5: the checks, and C26's current ──
+    e = S['s5']
+    for j, F in enumerate((F2, F3, F4)):
+        at('slide 5 f(0+) = lim sF(s), slide %d' % (j + 2), big(F), e['f0'][j], 6)
+        at('slide 5 f(inf) = lim sF(s) at 0, slide %d' % (j + 2), small(F), e['finf'][j], 6)
+    at('slide 5 the slip C = +15: f(0+)', S['s2']['K'][0] + S['s2']['K'][1] - S['s2']['K'][2], e['slip'], 6)
+    r = S['rlc']
+    h = 1.2e-3 / 240000
+    v, i, run = r['V0'], r['I0'], [(0.0, r['I0'])]
+    for j in range(240000):
+        dv, di = i / r['C'], (-r['R'] * i - v) / r['L']
+        vm, im = v + h * dv / 2, i + h * di / 2
+        v, i = v + h * im / r['C'], i + h * (-r['R'] * im - vm) / r['L']
+        run.append(((j + 1) * h, i))
+    al = r['R'] / (2 * r['L'])
+    at('slide 5 alpha = R/2L (Np/s)', al, e['alpha'], 0)
+    zs = [run[j][0] for j in range(1, len(run)) if (run[j - 1][1] < 0) != (run[j][1] < 0)]
+    at('slide 5 omega_d from the stepped current zeros (rad/s)', math.pi / (zs[1] - zs[0]), e['wd'], -1)
+    at('slide 5 omega_d^2 ((rad/s)^2 / 1e6)', (1 / (r['L'] * r['C']) - al * al) / 1e6, e['wd2'] / 1e6, 0)
+    q = math.pi / 2 / e['wd']
+    at('slide 5 amplitude from the stepped current a quarter swing in (A)', run[round(q / h)][1] / math.exp(-al * q), e['amp'], 3)
+    at('slide 5 starting slope (A/s / 1000)', (run[1][1] - run[0][1]) / h / 1e3, e['slope'] / 1e3, 0)
+    onpage('sin 31,225t A ✓'); onpage('= 975 × 10'); onpage('−5 + 20 − 15 = 0 ✓')
+    # ── exit ticket ──
+    qx = S['exit']
+    Fa = lambda s: (2 * s + 12) / ((s + 2) * (s + 4))
+    Ka = fit(Fa, [lambda s: 1 / (s + 2), lambda s: 1 / (s + 4)], pts[:2])
+    Fb = lambda s: (s + 3) / (s + 1) ** 2
+    Kb = fit(Fb, [lambda s: 1 / (s + 1) ** 2, lambda s: 1 / (s + 1)], pts[:2])
+    fb1 = Kb[0] * 1 * math.exp(-1) + Kb[1] * math.exp(-1)
+    Fc = lambda s: (s + 7) / (s * s + 2 * s + 10)
+    ac, bc = 1.0, (10 - 1) ** 0.5
+    Kc = fit(Fc, [lambda s: (s + ac) / ((s + ac) ** 2 + bc * bc), lambda s: bc / ((s + ac) ** 2 + bc * bc)], pts[:2])
+    Fd = lambda s: (5 * s * s + 3 * s + 20) / (s * (s * s + 4 * s + 10))
+    answers = (('A current has', Ka[0], qx['q1'], 6), ('Write it as', fb1, qx['q2'], 2), ('A voltage has', Kc[1], qx['q3'], 6), ('Its poles are 0 and −2', small(Fd), qx['q4'], 6))
+    for j, (anchor, val, want, dp) in enumerate(answers):
+        at('exit %d (data-ans)' % (j + 1), val, float(exit_ans(body(lec), anchor)), dp)
+        at('exit %d (SHOWN)' % (j + 1), val, want, dp)
+    same('exit 2 f(t) = (2t + 1)e^(-t) transforms back at s = 1.5', lap(lambda x: (Kb[0] * x + Kb[1]) * math.exp(-x), 1.5), Fb(1.5))
+    # ── experiments ──
+    x = S['exp']
+    for key, ps in (('e1', (1, 2, 4)), ('e2a', (1, 1.5, 3)), ('e2b', (1, 1.1, 3))):
+        Fx = lambda s, ps=ps: 10 * s / ((s + ps[0]) * (s + ps[1]) * (s + ps[2]))
+        Kx = fit(Fx, [lambda s, p=p: 1 / (s + p) for p in ps], pts[:3])
+        for j in range(3):
+            at('%s coefficient for the pole -%g' % (key, ps[j]), Kx[j], x[key][j], 2 if key != 'e2b' else (1 if abs(x[key][j]) > 10 else 2))
+    Fe = lambda s: s ** 3 / poly(D, s) - 1
+    Ke = fit(Fe, [lambda s, p=p: 1 / (s + p) for p in (1, 2, 3)], pts[:3])
+    for j in range(3):
+        at('exp 3 proper part coefficient %d' % (j + 1), Ke[j], x['e3'][j], 6)
+    Ke4 = [S['s4']['A'], S['s4']['B'], S['s4']['Ks']]
+    K4 = fit(F4, [lambda s: 1 / (s + 1), lambda s: (s + 2) / qd(s), lambda s: 3 / qd(s)], pts[:3])
+    for j in range(3):
+        at('exp 4 at alpha = 2: A, cos part, sin part (%d)' % (j + 1), K4[j], x['e4'][j], 6)
+    ROWS.append((lec, 'exp 4 agrees with slide 4', 0.0, 0.0, Ke4 == x['e4']))
+    onpage('= −3.33,'); onpage('At α = 2: A = 6, cos part −6, sin part −2, as slide 4.')
+
+
+def c29_selements():
+    """C29 Circuit Elements in the s-Domain v1.0.0 (Week 14, C29_SElements/): the predict question, the opening, slides 1,
+    4, 5 and 6, the exit ticket and the experiments. Every circuit is stepped through time from its KVL (midpoint rule,
+    written here), and every transform is a numeric Laplace integral of the stepped waveform (trapezoid rule, written
+    here), so neither the exponential formula nor the s-domain algebra the lecture teaches is used to check it. Each value
+    in the lecture's SHOWN constant is compared at the decimals the page prints, the exit answers with the page's
+    data-ans, and hand values must appear in the markup."""
+    lec = 'C29_SElements'
+    t, b = src(lec), re.sub(r'</?(?:tspan|sub|sup)[^>]*>|\u200b', '', body(lec))
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+    H = 1e-3                                       # s: time step
+    T_END = 60.0                                   # s: integration span (e^{-sT} negligible for the s used)
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-6))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def rc(a, r, c):
+        """Rate of a capacitor's voltage behind source a and resistance r (KVL: a = r C dv/dt + v)."""
+        return lambda v: (a - v) / r / c
+
+    def wave(rate, x, time=T_END, h=H):
+        """Samples of x from 0 to time, stepped from its rate of change."""
+        out = [x]
+        for _ in range(int(round(time / h))):
+            x += h * rate(x + h * rate(x) / 2)
+            out.append(x)
+        return out
+
+    def run(rate, x, time):
+        """x after time."""
+        return wave(rate, x, time, time / 20000)[-1] if time > 0 else x
+
+    def tau(rate, x0, xf):
+        """Time for the distance to xf to fall to 1/e of the start (bisection on the stepped circuit)."""
+        lo, hi = 0.0, 20.0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if abs(run(rate, x0, mid) - xf) > abs(x0 - xf) / math.e else (lo, mid)
+        return lo
+
+    def lap(xs, s, h=H):
+        """Numeric Laplace integral of samples xs (step h) at real s: trapezoid sum of x e^{-st}."""
+        tot = sum(x * math.exp(-s * k * h) for k, x in enumerate(xs))
+        return h * (tot - (xs[0] + xs[-1] * math.exp(-s * h * (len(xs) - 1))) / 2)
+
+    def line(f, s1, s2):
+        """Coefficients (a, b) of a s + b through f(s1) and f(s2)."""
+        a = (f(s2) - f(s1)) / (s2 - s1)
+        return a, f(s1) - a * s1
+
+    # predict and opening: 2 V through 5 ohm onto 0.5 F holding 1.8 V
+    e = S['pre']; g = rc(e['V'], e['R'], e['C']); vc = wave(g, e['v0'])
+    at('predict i(0+) (A)', (e['V'] - vc[0]) / e['R'], e['i0'], 2); at('predict tau (s)', tau(g, e['v0'], run(g, e['v0'], T_END)), e['tau'], 2)
+    o = S['op']; num = line(lambda s: lap(vc, s) * s * (2.5 * s + 1), 1.0, 2.0)
+    at('opening RC (s)', tau(g, e['v0'], 2), o['RC'], 1); at('opening numerator s', num[0], o['num'][0], 1); at('opening numerator 1', num[1], o['num'][1], 1)
+    den = line(lambda s: (num[0] * s + num[1]) / (lap(vc, s) * s), 1.0, 2.0)
+    at('opening denominator s', den[0], o['den'][0], 1); at('opening denominator 1', den[1], o['den'][1], 1)
+    onpage('2.5[sV'); onpage('4.5s + 2')
+    # slide 1: f = 3e^{-2t} for t > 0 (stepped from df/dt = -2f); the transform of df/dt from 0- holds the jump
+    a = S['s1']; f = wave(lambda x: -a['a'] * x, a['K'], 30.0)
+    df = [(f[k + 1] - f[k - 1]) / (2 * H) for k in range(1, len(f) - 1)]
+    df = [(f[1] - f[0]) / H] + df + [df[-1]]
+    at('slide 1 jump f(0+) - f(0-)', f[0] - 0, a['k0'], 9)
+    at('slide 1 smooth part (s + 2) x integral of df/dt e^-st, s = 1', lap(df, 1.0) * 3.0, a['k1'], 2)
+    at('slide 1 sF(s) - f(0-) at s = 1, against k0 + k1/(s + 2)', 1.0 * lap(f, 1.0) - 0, a['k0'] + a['k1'] / 3.0, 2)
+    onpage('3δ(t)')
+    # slide 4: jwL, 1/(jwC), and 5 ohm + 0.5 F in series
+    d = S['s4']
+    at('slide 4 X_L (ohm)', (1j * d['w'] * d['L']).imag, d['XL'], 9); at('slide 4 X_C (ohm)', (1 / (1j * d['w'] * d['Cw'])).imag, d['XC'], 9)
+    at('slide 4 s(Z - 5) at s = 3', 3 * (d['R'] + 1 / (3 * d['C']) - d['R']), d['Zc'], 9); onpage('2 H at 5 rad/s: j10 Ω'); onpage('0.01 F at 5 rad/s: −j20 Ω')
+    # slide 5: the theorems' answers against the stepped circuit
+    q = S['s5']
+    at('slide 5 v(0+) (V)', vc[0], q['v0p'], 1); at('slide 5 v(inf) (V)', vc[-1], q['vinf'], 1); at('slide 5 pole (1/s)', -1 / tau(g, e['v0'], 2), q['pole'], 1)
+    at('slide 5 cos 2t poles (imag)', cmath.sqrt(-q['w'] ** 2).imag, 2, 9)
+    ex = wave(lambda x: x, 1.0, 10.0); at('slide 5 e^t grows (pole +1, e^10)', ex[-1] / math.exp(10), 1, 3)
+    # slide 6: the transforms of the stepped current and voltage
+    w = S['s6']; ii = [(e['V'] - v) / e['R'] for v in vc]
+    at('slide 6 tau (s)', tau(g, e['v0'], 2), w['tau'], 1); at('slide 6 KVL source 2/s - 1.8/s, x s', 2 - e['v0'], w['Is'], 1)
+    at('slide 6 I(s)(s + 0.4) at s = 1', lap(ii, 1.0) * 1.4, w['I'][0], 2); at('slide 6 pole of I(s) (1/s)', 1 / tau(g, e['v0'], 2), w['I'][1], 1)
+    at('slide 6 (V_C - 1.8/s) s(s + 0.4) at s = 1', (lap(vc, 1.0) - e['v0']) * 1.4, w['VCa'], 2)
+    at('slide 6 K1 = v_C(inf) (V)', vc[-1], w['K1'], 0); at('slide 6 K2 = v_C(0+) - v_C(inf) (V)', vc[0] - vc[-1], w['K2'], 1)
+    at('slide 6 i(0+) (A)', ii[0], w['i0'], 2); at('slide 6 dv_C/dt at 0+ (V/s)', (vc[1] - vc[0]) / H, w['dvdt'], 2); at('slide 6 C dv/dt = i (A)', e['C'] * (vc[1] - vc[0]) / H, w['i0'], 2)
+    onpage('(t) = 2 − 0.2e'); onpage('i(t) = 0.04e'); onpage('= 0.5 × 0.08e')
+    # exit ticket
+    big, small = 1e7, 1e-7
+    ans = ((('0.2 F capacitor', 0.2 * 5, 9), ('4 H inductor', 4 * 2, 9), ('Use the final-value theorem', small * (4 * small + 18) / (small * (small + 3)), 3),
+            ('at t = 2 s', run(rc(6, 2, 1), 2, 2), 2)))
+    for k, (anchor, v, dp) in enumerate(ans):
+        at('exit %d (data-ans)' % (k + 1), v, float(exit_ans(b, anchor)), dp); at('exit %d (SHOWN)' % (k + 1), v, S['exit']['q%d' % (k + 1)], dp)
+    at('exit 3 initial value', big * (4 * big + 18) / (big * (big + 3)), S['exit']['q3init'], 3)
+    # experiments
+    x = S['exp']
+    at('exp 1 series source (V s)', e['v0'], x['e1']['ser'], 1); at('exp 1 Z s (ohm s)', 2.0 * (1 / (2.0 * e['C'])), x['e1']['Z'], 9); at('exp 1 parallel source C v(0-)', e['C'] * e['v0'], x['e1']['par'], 1)
+    at('exp 1 series / impedance', e['v0'] / (1 / e['C']), x['e1']['par'], 1)
+    at('exp 2 transient coefficient', run(g, 2, 0) - run(g, 2, T_END), 0, 9)
+    g3 = rc(2, 5, 0.5)
+    at('exp 3 i(0+) (A)', (2 - 5) / 5, x['e3']['i0'], 1); at('exp 3 K2 (V)', run(g3, 5, 0) - run(g3, 5, T_END), x['e3']['K2'], 6)
+    at('exp 4 v_C at tau (V)', run(g, e['v0'], 2.5), x['e4']['vtau'], 2); at('exp 4 tau with 10 ohm (s)', tau(rc(2, 10, 0.5), 1.8, 2), x['e4']['tau2'], 1)
+    onpage('= −0.6 A'); onpage('= 1.93 V')
+
+
+def c30_sanalysis():
+    """C30 s-Domain Circuit Analysis v1.0.0 (Week 14, C30_SAnalysis/): the predict question, slides 1 to 6, the exit ticket
+    and the experiments. Every circuit is stepped through time from its KVL or KCL (midpoint rule, written here); every
+    transform is a numeric Laplace integral of the stepped waveform (trapezoid rule) and every partial-fraction
+    coefficient a residue found by summing round a small circle (written here), so neither the exponential formula, the
+    phasor formula nor the cover-up rule the lecture teaches is used to check it. Each value in the lecture's SHOWN
+    constant is compared at the decimals the page prints, the exit answers with the page's data-ans, and hand values must
+    appear in the markup."""
+    lec = 'C30_SAnalysis'
+    t, b = src(lec), re.sub(r'</?(?:tspan|sub|sup)[^>]*>|\u200b', '', body(lec))
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+    H = 1e-3                                       # s: time step
+    T_END = 40.0                                   # s: integration span (e^{-sT} negligible for the s used)
+    N_RING = 256                                   # points on a residue circle
+    R_RING = 0.25                                  # radius of a residue circle (no other pole within it)
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-6))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def rl(a, r, ind):
+        """Rate of an inductor's current in a loop with source a(t) and resistance r (KVL: a = r i + L di/dt)."""
+        return lambda tt, i: (a(tt) - r * i) / ind
+
+    def dc(v):
+        """A constant source of v."""
+        return lambda tt: v
+
+    def wave(rate, x, time=T_END, h=H):
+        """Samples of x from 0 to time, stepped from its rate of change (rate(t, x))."""
+        out = [x]
+        for k in range(int(round(time / h))):
+            tt = k * h
+            x += h * rate(tt + h / 2, x + h * rate(tt, x) / 2)
+            out.append(x)
+        return out
+
+    def run(rate, x, time):
+        """x after time."""
+        return wave(rate, x, time, time / 20000)[-1] if time > 0 else x
+
+    def tau(rate, x0, xf):
+        """Time for the distance to xf to fall to 1/e of the start (bisection on the stepped circuit)."""
+        lo, hi = 0.0, 10.0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if abs(run(rate, x0, mid) - xf) > abs(x0 - xf) / math.e else (lo, mid)
+        return lo
+
+    def lap(xs, s, h=H):
+        """Numeric Laplace integral of samples xs (step h) at real s: trapezoid sum of x e^{-st}."""
+        tot = sum(x * math.exp(-s * k * h) for k, x in enumerate(xs))
+        return h * (tot - (xs[0] + xs[-1] * math.exp(-s * h * (len(xs) - 1))) / 2)
+
+    def residue(f, p):
+        """Residue of f at pole p: (1/2πj) times the sum of f ds round a circle of radius R_RING."""
+        tot = 0
+        for k in range(N_RING):
+            z = cmath.exp(2j * math.pi * k / N_RING)
+            tot += f(p + R_RING * z) * R_RING * z * 2j * math.pi / N_RING
+        return tot / (2j * math.pi)
+
+    def solve(rows, rhs):
+        """Solve the small linear system rows x = rhs (Gaussian elimination)."""
+        n = len(rhs); m = [list(r) + [v] for r, v in zip(rows, rhs)]
+        for c in range(n):
+            piv = max(range(c, n), key=lambda r: abs(m[r][c])); m[c], m[piv] = m[piv], m[c]
+            for r in range(n):
+                if r != c:
+                    q = m[r][c] / m[c][c]; m[r] = [a - q * bb for a, bb in zip(m[r], m[c])]
+        return [m[r][n] / m[r][r] for r in range(n)]
+
+    def ac_fit(rate, x0, w, time):
+        """Amplitude and angle (degrees) of the steady state A cos(wt + φ), from the stepped waveform's last period."""
+        h = 2e-4; xs = wave(rate, x0, time, h); n = int(round(2 * math.pi / w / h))
+        tail = xs[-n - 1:-1]; t0 = (len(xs) - n - 1) * h
+        c = 2 / n * sum(x * math.cos(w * (t0 + k * h)) for k, x in enumerate(tail))
+        s = 2 / n * sum(x * math.sin(w * (t0 + k * h)) for k, x in enumerate(tail))
+        return math.hypot(c, s), math.degrees(math.atan2(-s, c))
+
+    # predict, slides 1 to 4: 6 V before (the inductor a short), 10 V after, 2 ohm, 1 H
+    e = S['pre']; g = rl(dc(e['V']), e['R'], e['L']); I0 = run(rl(dc(e['Vold']), e['R'], e['L']), 0, 20)
+    ii = wave(g, I0)
+    at('predict I0 (A)', I0, e['I0'], 6); at('predict i(inf) (A)', ii[-1], e['iEnd'], 6); at('predict tau (s)', tau(g, I0, ii[-1]), e['tau'], 2)
+    at('slide 1 L I0', e['L'] * I0, S['s1']['LI0'], 6)
+    c3 = S['s3']; N = lambda s: lap(ii, s) * s * (s + 2)
+    a1 = (N(2.0) - N(1.0)); b1 = N(1.0) - a1
+    at('slide 2 numerator s', a1, c3['num'][0], 2); at('slide 2 numerator 1', b1, c3['num'][1], 2)
+    F = lambda s: (a1 * s + b1) / (s * (s + 2))
+    at('slide 3 K1 (residue at 0)', residue(F, 0).real, c3['K1'], 2); at('slide 3 K2 (residue at -2)', residue(F, -2).real, c3['K2'], 2)
+    at('slide 3 K2 numerator at s = -2', a1 * -2 + b1, c3['K2num'], 2)
+    at('slide 3 K1 = i(inf), K2 = i(0+) - i(inf)', ii[0] - ii[-1], c3['K2'], 6)
+    d = S['s4']
+    at('slide 4 i(0+) (A)', ii[0], d['i0p'], 6); at('slide 4 i(inf) (A)', ii[-1], d['iinf'], 6); at('slide 4 pole (1/s)', -1 / tau(g, I0, ii[-1]), d['pole'], 2)
+    at('slide 4 tau (s)', tau(g, I0, ii[-1]), d['tau'], 2); at('slide 4 v_L(0+) = L di/dt (V)', e['L'] * (ii[1] - ii[0]) / H, d['vL0'], 2)
+    at('slide 4 v_L(0-) (V)', e['Vold'] - e['R'] * I0, d['vLm'], 6)
+    k = int(0.3 / H); at('slide 4 KVL 2i + v_L at 0.3 s (V)', e['R'] * ii[k] + e['L'] * (ii[k + 1] - ii[k - 1]) / (2 * H), e['V'], 3)
+    onpage('i(t) = 5 − 2e'); onpage('(6 − 2 × 3)')
+    # slide 5: 16 V before, 10 V after, 2 ohm to node a, 2 ohm and 1 F from a down
+    q = S['s5']
+    kcl = lambda vs: (lambda tt, v: ((vs - v) / q['R1'] - v / q['R2']) / q['C'])
+    v0 = run(kcl(q['Vold']), 0, 40); vv = wave(kcl(q['V']), v0)
+    at('slide 5 v_C(0-) (V)', v0, q['v0'], 6); at('slide 5 C v_C(0-)', q['C'] * v0, q['Cv0'], 6)
+    Nv = lambda s: lap(vv, s) * s * (s + 1)
+    a5 = Nv(2.0) - Nv(1.0); b5 = Nv(1.0) - a5
+    at('slide 5 numerator s', a5, q['num'][0], 2); at('slide 5 numerator 1', b5, q['num'][1], 2)
+    Fv = lambda s: (a5 * s + b5) / (s * (s + 1))
+    at('slide 5 K1 (residue at 0)', residue(Fv, 0).real, q['K1'], 2); at('slide 5 K2 (residue at -1)', residue(Fv, -1).real, q['K2'], 2)
+    at('slide 5 v(inf) (V)', vv[-1], q['K1'], 6); at('slide 5 tau (s)', tau(kcl(q['V']), v0, vv[-1]), q['tau'], 2)
+    at('slide 5 i_C(0+) = C dv/dt (A)', q['C'] * (vv[1] - vv[0]) / H, q['iC'], 2)
+    onpage('v(t) = 5 + 3e')
+    # slide 6: 10 cos 10t V into 2 ohm and 1 H, I0 = 3 A
+    w = S['s6']; src10 = lambda tt: 10 * math.cos(w['w'] * tt); ga = rl(src10, e['R'], e['L'])
+    amp, ang = ac_fit(ga, I0, w['w'], 20.0)
+    at('slide 6 X (ohm)', (e['R'] + 1j * w['w'] * e['L']).imag, w['X'], 9); at('slide 6 |I| (A)', amp, w['mag'], 3); at('slide 6 angle (deg)', ang, w['ang'], 1)
+    full = wave(ga, I0, 30.0, 2e-4)
+    Nf = lambda s: lap(full, s, 2e-4) * (s * s + 100) * (s + 2)
+    cf = solve([[s * s, s, 1] for s in (1.0, 2.0, 3.0)], [Nf(s) for s in (1.0, 2.0, 3.0)])
+    for j, nm in enumerate(('s^2', 's', '1')):
+        at('slide 6 numerator ' + nm, cf[j], w['num'][j], 1)
+    at('slide 6 transient 2.81 (i(0) minus the steady state at 0)', I0 - amp * math.cos(math.radians(ang)), w['Ktr'], 2)
+    Ff = lambda s: (cf[0] * s * s + cf[1] * s + cf[2]) / ((s * s + 100) * (s + 2))
+    K = residue(Ff, 10j)
+    at('slide 6 |K| (residue at j10)', abs(K), w['K'], 3); at('slide 6 angle of K (deg)', math.degrees(cmath.phase(K)), w['ang'], 1)
+    at('slide 6 transient (residue at -2)', residue(Ff, -2).real, w['Ktr'], 2)
+    onpage('0.981 cos(10t − 78.7°) A')
+    # exit ticket
+    x = S['exit']
+    q2 = lambda s: (2 * s + 12) / (s * (s + 4))
+    v2 = run(kcl(4), 0, 40); vend = run(kcl(q['V']), v2, 40)
+    ans = (('A step source of 12 V', run(rl(dc(12), 4, 2), 1, 0.5), 2), ('in its partial fractions', residue(q2, -4).real, 3), ('suppose instead that', v2 - vend, 3),
+           ('driven by 10 cos 10t V', ac_fit(rl(lambda tt: 10 * math.cos(10 * tt), 6, 0.8), 0, 10, 6.0)[0], 3))
+    for kk, (anchor, v, dp) in enumerate(ans):
+        at('exit %d (data-ans)' % (kk + 1), v, float(exit_ans(b, anchor)), dp); at('exit %d (SHOWN)' % (kk + 1), v, x['q%d' % (kk + 1)], dp)
+    at('exit 2 K1 (residue at 0)', residue(q2, 0).real, x['q2K1'], 3)
+    # experiments
+    p = S['exp']; g1 = rl(dc(10), 2, 1)
+    at('exp 1 K2 (A)', run(g1, 5, 0) - run(g1, 5, 40), p['e1']['K2'], 6)
+    at('exp 2 K2 (A)', run(g1, -2, 0) - run(g1, -2, 40), p['e2']['K2'], 6)
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if run(g1, -2, mid) < 0 else (lo, mid)
+    at('exp 2 zero crossing (s)', lo, p['e2']['tz'], 3)
+    g3 = rl(dc(10), 2, 0.5); at('exp 3 pole (1/s)', -1 / tau(g3, 3, 5), p['e3']['pole'], 2); at('exp 3 tau (s)', tau(g3, 3, 5), p['e3']['tau'], 3)
+    g4 = rl(dc(10), 4, 1); i4 = run(g4, 3, 40)
+    at('exp 4 K1 (A)', i4, p['e4']['K1'], 6); at('exp 4 K2 (A)', 3 - i4, p['e4']['K2'], 6); at('exp 4 pole (1/s)', -1 / tau(g4, 3, i4), p['e4']['pole'], 2)
+    onpage('= 0.168 s, then clockwise'); onpage('= 3 − 2.5 = 0.5 A')
+
+
+def c31_smesh():
+    """C31 Mesh Analysis in the s-Domain v1.0.0 (Week 15, C31_SMesh/): the predict question, slides 1 to 6, the exit
+    ticket and the experiments. The two-mesh circuit is stepped through time from its node equations (states v_C and
+    i_L, midpoint rule, written here); the mesh currents in s are solved at numeric complex s by Gaussian elimination
+    (written here), the polynomials the page prints are fitted through those values, and every partial-fraction
+    coefficient is a residue found by summing round a small circle, so neither the page's script, its Cramer's-rule
+    algebra nor the cover-up rule it teaches is used to check it. Each value in the lecture's SHOWN constant is compared at
+    the decimals the page prints, the exit answers with the page's data-ans, and hand values must appear in the markup."""
+    lec = 'C31_SMesh'
+    t, raw = src(lec), body(lec)
+    b = re.sub(r'</?(?:tspan|sub|sup)[^>]*>|\u200b', '', raw)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+    H = 2e-4                                       # s: time step
+    N_RING = 512                                   # points on a residue circle
+    R_RING = 0.05                                  # radius of a residue circle (no other pole within it)
+    BIG = 1e7                                      # 1/s: "s → ∞" for the initial value theorem
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-6))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def csolve(rows, rhs):
+        """Solve the small (complex) linear system rows x = rhs (Gaussian elimination with pivoting)."""
+        n = len(rhs); m = [list(r) + [v] for r, v in zip(rows, rhs)]
+        for c in range(n):
+            piv = max(range(c, n), key=lambda r: abs(m[r][c])); m[c], m[piv] = m[piv], m[c]
+            for r in range(n):
+                if r != c:
+                    q = m[r][c] / m[c][c]; m[r] = [a - q * bb for a, bb in zip(m[r], m[c])]
+        return [m[r][n] / m[r][r] for r in range(n)]
+
+    def residue(f, p):
+        """Residue of f at pole p: (1/2πj) times the sum of f ds round a circle of radius R_RING."""
+        tot = 0
+        for k in range(N_RING):
+            z = cmath.exp(2j * math.pi * k / N_RING)
+            tot += f(p + R_RING * z) * R_RING * z * 2j * math.pi / N_RING
+        return tot / (2j * math.pi)
+
+    def fit(f, deg):
+        """Coefficients (lowest power first) of the polynomial of degree deg through f at deg + 1 real points."""
+        xs = [1.0 + k for k in range(deg + 1)]
+        return [c.real for c in csolve([[x ** j for j in range(deg + 1)] for x in xs], [f(x) for x in xs])]
+
+    # the circuit: v1 = V1 e^{-a1 t} (+ at the top, left), C from a to b, R from b down, L from b to c, v2 = V2 e^{-a2 t}
+    # with its − at the top, so node c sits at −v2. Node b: v_b = v1 − v_C; i_1 = C dv_C/dt = i_L + v_b/R; L di_L/dt = v_b + v2.
+    def mesh_s(s, V1, a1, V2, a2, R, C, L, v0=0.0, i0=0.0):
+        """I1, I2 (clockwise) at complex s: KVL round each mesh with the series models, solved here."""
+        Z = [[1 / (s * C) + R, -R], [-R, s * L + R]]
+        rhs = [V1 / (s + a1) - v0 / s, V2 / (s + a2) + L * i0]
+        return csolve(Z, rhs)
+
+    def step(V1, a1, V2, a2, R, C, L, v0, i0, time, h=H):
+        """Samples [t, i1, i2] of the circuit stepped from its node equations (midpoint rule)."""
+        def rate(tt, x):
+            v1, v2 = V1 * math.exp(-a1 * tt), V2 * math.exp(-a2 * tt)
+            vb = v1 - x[0]
+            return [(x[1] + vb / R) / C, (vb + v2) / L]
+        x, out = [v0, i0], []
+        n = int(round(time / h))
+        for k in range(n + 1):
+            tt = k * h
+            out.append((tt, x[1] + (V1 * math.exp(-a1 * tt) - x[0]) / R, x[1]))
+            r1 = rate(tt, x); xm = [x[0] + h / 2 * r1[0], x[1] + h / 2 * r1[1]]; r2 = rate(tt + h / 2, xm)
+            x = [x[0] + h * r2[0], x[1] + h * r2[1]]
+        return out
+
+    P = dict(V1=4.0, a1=2.0, V2=2.0, a2=1.0, R=10.0, C=1 / 3, L=4.0)
+    # predict and slide 5: i1(0+) from the stepped circuit (empty C a short, L with no current an open)
+    w0 = step(**P, v0=0.0, i0=0.0, time=0.01)
+    at('predict i1(0+) (A)', w0[0][1], S['pre']['i10'], 6)
+    # slide 3: s·Δ fitted through the determinant of the impedance matrix; the numerators through I·(s + 1)(s + 2)·sΔ
+    det = lambda s: ((1 / (s * P['C']) + P['R']) * (s * P['L'] + P['R']) - P['R'] ** 2) * s
+    sD = fit(det, 2)
+    for j, want in enumerate(S['s3']['D']):
+        at('slide 3 s·Δ, coefficient of s^%d' % j, sD[j], want, 6)
+    full = lambda s: (s + 1) * (s + 2) * det(s)
+    N1 = fit(lambda s: mesh_s(s, **P)[0] * full(s), 3); N2 = fit(lambda s: mesh_s(s, **P)[1] * full(s), 2)
+    for j, want in enumerate(S['s3']['N1']):
+        at('slide 3 numerator of I1, s^%d' % j, N1[j], want, 4)
+    for j, want in enumerate(S['s3']['N2']):
+        at('slide 3 numerator of I2, s^%d' % j, N2[j], want, 4)
+    # slide 4: completed square, poles and residues (contour sums round the poles of the numeric I1, I2)
+    c = S['s4']; sig = -sD[1] / (2 * sD[2]); w2 = sD[0] / sD[2] - sig ** 2; w = math.sqrt(w2); pc = complex(sig, w)
+    at('slide 4 real part of the pair (1/s)', sig, c['sig'], 6); at('slide 4 ω² (0.7275)', w2, c['w2'], 6); at('slide 4 ω (rad/s)', w, c['w'], 3)
+    I1 = lambda s: mesh_s(s, **P)[0]; I2 = lambda s: mesh_s(s, **P)[1]
+    at('slide 4 K at −1 in I1', residue(I1, -1).real, c['K11'], 3); at('slide 4 K at −2 in I1', residue(I1, -2).real, c['K12'], 4)
+    at('slide 4 K at −1 in I2', residue(I2, -1).real, c['K21'], 3); at('slide 4 K at −2 in I2', residue(I2, -2).real, c['K22'], 3)
+    for nm, f, A, B, G in (('1', I1, c['A1'], c['B1'], c['G1']), ('2', I2, c['A2'], c['B2'], c['G2'])):
+        K = residue(f, pc)
+        at('slide 4 A%s = 2 Re K' % nm, 2 * K.real, A, 3); at('slide 4 B%s = −2 Im K' % nm, -2 * K.imag, B, 3)
+        at('slide 4 complex cover-up of I%s, real part (2jωK)' % nm, (2j * w * K).real, G[0], 4); at('slide 4 complex cover-up of I%s, imaginary part' % nm, (2j * w * K).imag, G[1], 4)
+    onpage('+ 76s + 80)'); onpage('+ 86s + 12'); onpage('+ 12s + 30)'); onpage('+ 0.7275]'); onpage('ω = √0.7275 ≈ 0.853'); onpage('poles −0.15 ± j0.853')
+    onpage('= 0.1686 + j0.7175'); onpage('= 0.4033 + j0.6169')
+    # slide 5: the stepped waveforms against the printed time functions, the checks at 0+ and as t → ∞
+    ww = step(**P, v0=0.0, i0=0.0, time=150.0, h=5e-4)
+    f1 = lambda tt: math.exp(sig * tt) * (c['A1'] * math.cos(w * tt) + c['B1'] * math.sin(w * tt)) + c['K11'] * math.exp(-tt) + c['K12'] * math.exp(-2 * tt)
+    f2 = lambda tt: math.exp(sig * tt) * (c['A2'] * math.cos(w * tt) + c['B2'] * math.sin(w * tt)) + c['K21'] * math.exp(-tt) + c['K22'] * math.exp(-2 * tt)
+    worst = max(max(abs(q[1] - f1(q[0])), abs(q[2] - f2(q[0]))) for q in ww[:120001:20])
+    at('slide 5 printed i1(t), i2(t) against the stepped circuit, worst (A)', worst, 0.0, 2)
+    e = S['s5']
+    at('slide 5 i1(0+) by s·I1 at large s (A)', (BIG * I1(BIG)).real, e['i10'], 6); at('slide 5 i2(0+) (A)', (BIG * I2(BIG)).real, e['i20'], 6)
+    at('slide 5 i1(0+) stepped (A)', ww[0][1], e['i10'], 6); at('slide 5 i1(∞) stepped (A)', ww[-1][1], e['i1inf'], 6); at('slide 5 i2(∞) stepped (A)', ww[-1][2], e['i2inf'], 6)
+    onpage('formula: 0.841 − 0.345 − 0.0964 = 0.400 ✓'); onpage('0.723 − 0.241 − 0.482 = 0 ✓'); onpage('(0.841 cos 0.853t + 0.198 sin 0.853t)'); onpage('(0.723 cos 0.853t + 0.473 sin 0.853t)')
+    # slide 6: 12 V then 24 V through R1 = 2 to node b; R2 = 2 from b down; R3 = 2 and L = 1 H from b down (node equations, stepped)
+    g = S['s6']; R = g['R']; L6 = g['L']
+    vb_dc = csolve([[1 / R + 1 / R + 1 / R]], [g['Vold'] / R])[0].real          # L a short: R2 ∥ R3 at node b
+    iL0 = vb_dc / R; i1m = (g['Vold'] - vb_dc) / R
+    at('slide 6 i_L(0−) (A)', iL0, g['iL0'], 6); at('slide 6 i1(0−) (A)', i1m, g['i1m'], 6)
+    def rate6(tt, iL):
+        vb = (g['V'] / R - iL) / (2 / R)                                        # KCL at b: (24 − vb)/R = vb/R + iL
+        return (vb - R * iL) / L6
+    x, h6, samples = iL0, 1e-4, []
+    for k in range(int(round(3.0 / h6)) + 1):
+        vb = (g['V'] / R - x) / (2 / R); samples.append((k * h6, (g['V'] - vb) / R, x))
+        x += h6 * rate6(0, x + h6 / 2 * rate6(0, x))
+    at('slide 6 i1(0+) stepped (A)', samples[0][1], g['i1p'], 6); at('slide 6 i2(0+) = i_L(0+) (A)', samples[0][2], g['i2p'], 6)
+    at('slide 6 i1(∞) (A)', samples[-1][1], g['K1'][0], 3); at('slide 6 i2(∞) (A)', samples[-1][2], g['K2'][0], 3)
+    k1 = int(round(1.0 / h6)); pole = math.log((samples[k1][2] - samples[-1][2]) / (samples[0][2] - samples[-1][2])) / 1.0
+    at('slide 6 pole from the stepped decay (1/s)', pole, g['pole'], 2)
+    m6 = lambda s: csolve([[2 * R, -R], [-R, s * L6 + 2 * R]], [g['V'] / s, L6 * iL0])
+    at('slide 6 residue of I1 at 0', residue(lambda s: m6(s)[0], 0).real, g['K1'][0], 6); at('slide 6 residue of I1 at −3', residue(lambda s: m6(s)[0], -3).real, g['K1'][1], 6)
+    at('slide 6 residue of I2 at 0', residue(lambda s: m6(s)[1], 0).real, g['K2'][0], 6); at('slide 6 residue of I2 at −3', residue(lambda s: m6(s)[1], -3).real, g['K2'][1], 6)
+    onpage('2 ∥ (2 + 0) = 1 Ω'); onpage('1 Ω + 2 Ω = 3 Ω'); onpage('Δ = 4(s + 4) − 4 = 4(s + 3)'); onpage('(0⁺) = 7 A'); onpage('(t) = 8 − e'); onpage('(t) = 4 − 2e')
+    onpage('cover-up at s = 0 and s = −3: 8 and −1')
+    # exit ticket
+    X = S['exit']
+    Kq = residue(lambda s: (2 * s + 5) / ((s + 1) ** 2 + 4), complex(-1, 2))
+    x, h = iL0, 1e-5
+    for k in range(int(round(0.5 / h))):
+        f = lambda iL: ((0 / R - iL) / (2 / R) - R * iL) / L6
+        x += h * f(x + h / 2 * f(x))
+    q2 = (0 - (0 / R - x) / (2 / R)) / R
+    q3 = BIG * (6 * BIG ** 2 + 5 * BIG) / ((BIG + 1) * (2 * BIG ** 2 + 3 * BIG + 4))
+    q4 = step(**dict(P, R=5.0), v0=0.0, i0=0.0, time=0.001)[0][1]
+    for kk, (anchor, v, dp) in enumerate((('What is B, in A?', -2 * Kq.imag, 3), ('at t = 0.5 s, in A?', q2, 3), ('What is i(0⁺), in A?', q3, 3), ('change the shared resistor from 10 Ω to 5 Ω', q4, 3))):
+        want = float(exit_ans(raw, anchor))
+        at('exit %d (data-ans)' % (kk + 1), v, want, dp); at('exit %d (SHOWN)' % (kk + 1), v, X['q%d' % (kk + 1)], dp)
+    # experiments
+    Q = S['exp']
+    e1 = step(**P, v0=0.0, i0=0.5, time=0.001)[0]; at('exp 1 i2(0+) (A)', e1[2], Q['e1']['i20'], 6); at('exp 1 i1(0+) (A)', e1[1], Q['e1']['i10'], 6)
+    e2 = step(**P, v0=4.0, i0=0.0, time=0.001)[0]; at('exp 2 i1(0+) (A)', e2[1], Q['e2']['i10'], 6)
+    lo, hi = 0.5, 5.0                                                          # the pair meets the real axis: s·Δ's discriminant changes sign
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        d = fit(lambda s, r=mid: ((1 / (s * P['C']) + r) * (s * P['L'] + r) - r * r) * s, 2)
+        lo, hi = (mid, hi) if d[1] ** 2 - 4 * d[2] * d[0] >= 0 else (lo, mid)
+    at('exp 3 critical R (ohm)', lo, Q['e3']['Rc'], 2)
+    e4 = step(**dict(P, a2=0.0), v0=0.0, i0=0.0, time=200.0, h=2e-3)[-1]
+    at('exp 4 i2(∞) (A)', e4[2], Q['e4']['i2inf'], 4); at('exp 4 i1(∞) (A)', e4[1], Q['e4']['i1inf'], 4)
+    onpage('i1(0⁺) = 0.4 + 0.5 = 0.9 A'); onpage('here R ≤ √3 ≈ 1.73 Ω'); onpage('= 0.2 A.')
+
+
+def c32_snode():
+    """C32 Node-Voltage Analysis in the s-Domain v1.0.0 (Week 15, C32_SNode/): slides 1 to 6, the exit ticket and the
+    experiments. The slides solve by node analysis with the parallel models; here the circuit is solved instead by MESH
+    analysis in s with the SERIES models at numeric complex s (Gaussian elimination, written here), the impulse is a
+    narrow pulse of the same charge stepped through time (midpoint rule), the op-amp has a finite gain of 10⁹, and every
+    partial-fraction coefficient is a residue found by summing round a small circle. Neither the page's script, its
+    Cramer's-rule algebra nor the jump rule Q/C it teaches is used to check it. Each value in the lecture's SHOWN
+    constant is compared at the decimals the page prints, the exit answers with the page's data-ans, and hand values must
+    appear in the markup."""
+    lec = 'C32_SNode'
+    t, raw = src(lec), body(lec)
+    b = re.sub(r'</?(?:tspan|sub|sup)[^>]*>|\u200b', '', raw)
+    S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
+    N_RING = 512                                   # points on a residue circle
+    R_RING = 0.05                                  # radius of a residue circle (no other pole within it)
+    BIG = 1e7                                      # 1/s: "s → ∞" for the initial value theorem
+    PULSE = 1e-5                                   # s: width of the pulse that stands in for the impulse
+    GAIN = 1e9                                     # open-loop gain of the op-amp (ideal as it grows)
+
+    def at(what, got, want, dp):
+        """Record got (recomputed) against want (written), agreeing to dp decimals."""
+        ROWS.append((lec, what, float(got), want, abs(float(got) - want) <= 0.5 * 10 ** -dp + 1e-6))
+
+    def onpage(text):
+        """Record whether text (a hand value printed the page's way) appears in the page markup."""
+        ROWS.append((lec, 'on the page: ' + text, 1.0, 1.0 if text in b else 0.0, text in b))
+
+    def csolve(rows, rhs):
+        """Solve the small (complex) linear system rows x = rhs (Gaussian elimination with pivoting)."""
+        n = len(rhs); m = [list(r) + [v] for r, v in zip(rows, rhs)]
+        for c in range(n):
+            piv = max(range(c, n), key=lambda r: abs(m[r][c])); m[c], m[piv] = m[piv], m[c]
+            for r in range(n):
+                if r != c:
+                    q = m[r][c] / m[c][c]; m[r] = [a - q * bb for a, bb in zip(m[r], m[c])]
+        return [m[r][n] / m[r][r] for r in range(n)]
+
+    def residue(f, p):
+        """Residue of f at pole p: (1/2πj) times the sum of f ds round a circle of radius R_RING."""
+        tot = 0
+        for k in range(N_RING):
+            z = cmath.exp(2j * math.pi * k / N_RING)
+            tot += f(p + R_RING * z) * R_RING * z * 2j * math.pi / N_RING
+        return tot / (2j * math.pi)
+
+    def fit(f, deg):
+        """Coefficients (lowest power first) of the polynomial of degree deg through f at deg + 1 real points."""
+        xs = [1.0 + k for k in range(deg + 1)]
+        return [c.real for c in csolve([[x ** j for j in range(deg + 1)] for x in xs], [f(x) for x in xs])]
+
+    def dc(I0, R1, R2):
+        """v_C(0−), i_L(0−) by a resistive node solve (C open, L a short to the reference): node V_C only."""
+        v = csolve([[1 / R1 + 1 / R2]], [I0])[0].real
+        return v, v / R2
+
+    def mesh(s, R1, C, R2, L, Q, v0, i0):
+        """V_C, I_L (down through L), V_L at complex s by mesh analysis with the series models: mesh a is the source
+        (I_a = Q, the impulse), mesh b runs through R1 and C, mesh c through C, R2 and L, all clockwise."""
+        zc = 1 / (s * C)
+        Ib, Ic = csolve([[R1 + zc, -zc], [-zc, zc + R2 + s * L]], [R1 * Q - v0 / s, v0 / s + L * i0])
+        return zc * (Ib - Ic) + v0 / s, Ic, s * L * Ic - L * i0
+
+    def pulse_step(R1, C, R2, L, I0, Q, time, h):
+        """[t, v_C, i_L] from 0− (the DC state): a pulse of charge Q over PULSE seconds, then nothing; midpoint rule."""
+        v0, i0 = dc(I0, R1, R2)
+        def rate(tt, x):
+            src_ = Q / PULSE if tt < PULSE else 0.0
+            return [(src_ - x[0] / R1 - x[1]) / C, (x[0] - R2 * x[1]) / L]
+        x, out, hp = [v0, i0], [], PULSE / 200
+        tt = 0.0
+        while tt < PULSE - 1e-15:                   # fine steps through the pulse
+            r1 = rate(tt, x); r2 = rate(tt + hp / 2, [x[0] + hp / 2 * r1[0], x[1] + hp / 2 * r1[1]])
+            x = [x[0] + hp * r2[0], x[1] + hp * r2[1]]; tt += hp
+        out.append((0.0, x[0], x[1]))
+        for k in range(int(round(time / h))):
+            r1 = rate(PULSE, x); r2 = rate(PULSE, [x[0] + h / 2 * r1[0], x[1] + h / 2 * r1[1]])
+            x = [x[0] + h * r2[0], x[1] + h * r2[1]]; out.append(((k + 1) * h, x[0], x[1]))
+        return out
+
+    # slide 1: the DC values before t = 0
+    a = S['s1']; v0, i0 = dc(a['I0'], a['R1'], a['R2'])
+    at('slide 1 R1 ∥ R2 (ohm)', 1 / (1 / a['R1'] + 1 / a['R2']), a['Rp'], 6); at('slide 1 v_C(0−) (V)', v0, a['v0'], 6); at('slide 1 i_L(0−) (A)', i0, a['i0'], 6)
+    P = dict(R1=a['R1'], C=1.0, R2=a['R2'], L=1.0, Q=1.0, v0=v0, i0=i0)
+    # slides 4 and 5: the denominator from the mesh determinant, the numerators, the residues at −1 + j
+    det = lambda s: ((P['R1'] + 1 / (s * P['C'])) * (1 / (s * P['C']) + P['R2'] + s * P['L']) - 1 / (s * P['C']) ** 2) * s
+    dq = fit(det, 2); p_, q_ = dq[1] / dq[2], dq[0] / dq[2]
+    d = S['s4']; at('slide 4 denominator s² + ps + q: p', p_, d['den'][0], 6); at('slide 4 denominator: q', q_, d['den'][1], 6)
+    D2 = lambda s: s * s + p_ * s + q_
+    VC = fit(lambda s: mesh(s, **P)[0] * D2(s), 1); IL = fit(lambda s: mesh(s, **P)[1] * D2(s), 1); VL = fit(lambda s: mesh(s, **P)[2] * D2(s), 1)
+    at('slide 4 V_C numerator, s', VC[1], d['VC'][0], 6); at('slide 4 V_C numerator, 1', VC[0], d['VC'][1], 6)
+    pc = complex(-p_ / 2, math.sqrt(q_ - p_ ** 2 / 4))
+    K = residue(lambda s: mesh(s, **P)[0], pc); at('slide 4 v_C: A = 2 Re K', 2 * K.real, d['A'], 6); at('slide 4 v_C: B = −2 Im K', -2 * K.imag, d['B'], 6)
+    e = S['s5']
+    at('slide 5 I_L numerator, s', IL[1], e['IL'][0], 6); at('slide 5 I_L numerator, 1', IL[0], e['IL'][1], 6)
+    at('slide 5 V_L numerator, s', VL[1], e['VL'][0], 6); at('slide 5 V_L numerator, 1', VL[0], e['VL'][1], 6)
+    K = residue(lambda s: mesh(s, **P)[1], pc); at('slide 5 i_L: A', 2 * K.real, e['Ail'], 6); at('slide 5 i_L: B', -2 * K.imag, e['Bil'], 6)
+    K = residue(lambda s: mesh(s, **P)[2], pc); at('slide 5 v_L: A', 2 * K.real, e['Avl'], 6); at('slide 5 v_L: B', -2 * K.imag, e['Bvl'], 6)
+    at('slide 5 v_C(0+) by s·V_C at large s (V)', (BIG * mesh(BIG, **P)[0]).real, e['vc0'], 5)
+    at('slide 5 i_L(0+) (A)', (BIG * mesh(BIG, **P)[1]).real, e['il0'], 5); at('slide 5 v_L(0+) (V)', (BIG * mesh(BIG, **P)[2]).real, e['vl0'], 5)
+    w = pulse_step(P['R1'], P['C'], P['R2'], P['L'], a['I0'], P['Q'], 8.0, 1e-4)
+    at('slide 5 v_C after the pulse (V)', w[0][1], e['vc0'], 3); at('slide 5 the jump, pulse (V)', w[0][1] - v0, e['jump'], 3); at('slide 5 i_L after the pulse (A)', w[0][2], e['il0'], 3)
+    worst = max(max(abs(q[1] - math.exp(-q[0]) * (2 * math.cos(q[0]) - math.sin(q[0]))), abs(q[2] - math.exp(-q[0]) * (math.cos(q[0]) + 2 * math.sin(q[0])))) for q in w[::20])
+    at('slide 4, 5 printed v_C(t), i_L(t) against the stepped circuit, worst', worst, 0.0, 3)
+    onpage('(t) = e−t(2 cos t − sin t) V'); onpage('(cos t + 2 sin t) A, t &gt; 0'); onpage('(cos t − 3 sin t) V, t &gt; 0')
+    onpage('(0⁺) = 1 A = i'); onpage('(0⁺) = 2 V − (1 Ω)(1 A) = 1 V'); onpage('formula: 2 cos 0 − sin 0 = 2 ✓')
+    # slide 6: the op-amp, finite gain; nodal at the inverting input n and the output o
+    f = S['s6']
+    def opamp(s, R2):
+        """V_o/V_in at s: KCL at n with gain GAIN, V_o = −GAIN·V_n."""
+        Yf = 1 / R2 + s * f['C']
+        vn = csolve([[1 / f['R1'] + Yf * (1 + GAIN)]], [1 / f['R1']])[0]
+        return -GAIN * vn
+    Hs = lambda s: opamp(s, f['R2'])
+    at('slide 6 Y1 (m℧)', 1e3 / f['R1'], f['Y1'], 6); at('slide 6 Y2 (m℧)', 1e3 / f['R2'], f['Y2'], 6); at('slide 6 C (m℧·s)', 1e3 * f['C'], f['Cm'], 6)
+    at('slide 6 DC gain H(0)', Hs(1e-9).real, f['gain'], 4)
+    inv = fit(lambda s: 1 / Hs(s), 1); at('slide 6 pole (1/s)', -inv[0] / inv[1], f['pole'], 4)
+    x, h = 0.0, 1e-4
+    for k in range(int(round(40.0 / h))):
+        g = lambda vo: (-f['Vin'] / f['R1'] - vo / f['R2']) / f['C']
+        x += h * g(x + h / 2 * g(x))
+    at('slide 6 v_o(∞) stepped (V)', x, f['vinf'], 4)
+    x, k1 = 0.0, int(round(f['tau'] / h))
+    for k in range(k1):
+        x += h * g(x + h / 2 * g(x))
+    at('slide 6 τ: v_o(τ)/v_o(∞) = 1 − 1/e', x / f['vinf'], 1 - math.exp(-1), 4)
+    onpage('(t) = −4(1 − e'); onpage('τ = R'); onpage('sC = 0.05s (C = 50 µF)')
+    # exit ticket
+    X = S['exit']
+    cq, rq = 0.5, 1.0                              # exit 1: 0.5 F at 3 V with any resistor; a pulse of 2 C
+    x, hp = 3.0, PULSE / 200
+    for k in range(200):
+        g = lambda v: (2.0 / PULSE - v / rq) / cq
+        x += hp * g(x + hp / 2 * g(x))
+    q2 = (BIG * (3 * BIG + 5) / (BIG ** 2 + 4 * BIG + 8))
+    nodes, branches = 2, 4; q3 = min(nodes - 1, branches - nodes + 1)
+    q4 = opamp(1e-9, 40e3).real * f['Vin']
+    for kk, (anchor, v, dp) in enumerate((('2δ(t) A enters the node', x, 2), ('A node voltage has', q2, 4), ('how many equations do you need?', q3, 6), ('change R', q4, 4))):
+        at('exit %d (data-ans)' % (kk + 1), v, float(exit_ans(raw, anchor)), dp); at('exit %d (SHOWN)' % (kk + 1), v, X['q%d' % (kk + 1)], dp)
+    # experiments
+    Q = S['exp']
+    w1 = pulse_step(1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1e-4)[0]; at('exp 1 v_C(0+) (V)', w1[1], Q['e1']['vc0'], 3); at('exp 1 i_L(0+) (A)', w1[2], Q['e1']['il0'], 4)
+    w3 = pulse_step(1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 0.0, 1e-4)[0]; at('exp 3 v_C(0+) (V)', w3[1], Q['e3']['vc0'], 3)
+    d3 = fit(lambda s: ((1 + 1 / (2 * s)) * (1 / (2 * s) + 1 + s) - 1 / (2 * s) ** 2) * s, 2); p3, q3_ = d3[1] / d3[2], d3[0] / d3[2]
+    at('exp 3 pole, real part', -p3 / 2, Q['e3']['sig'], 4); at('exp 3 pole, ω', math.sqrt(q3_ - p3 ** 2 / 4), Q['e3']['w'], 3)
+    v4, i4 = dc(2.0, 1.0, Q['e4']['R2']); at('exp 4 v_C(0−) (V)', v4, Q['e4']['v0'], 6); at('exp 4 i_L(0−) (A)', i4, Q['e4']['i0'], 6)
+    d4 = fit(lambda s: ((1 + 1 / s) * (1 / s + Q['e4']['R2'] + s) - 1 / s ** 2) * s, 2); p4, q4_ = d4[1] / d4[2], d4[0] / d4[2]
+    at('exp 4 discriminant p² − 4q (0: repeated)', p4 ** 2 - 4 * q4_, 0.0, 6); at('exp 4 repeated pole', -p4 / 2, Q['e4']['pole'], 6)
+    onpage('The jump is'); onpage('−0.75 ± j0.661 s'); onpage('at R2 = 3 Ω: a repeated pole at −2 s')
+
+
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder):
+    for f in (c1, c2, c3, c4, c5, c6, c7, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

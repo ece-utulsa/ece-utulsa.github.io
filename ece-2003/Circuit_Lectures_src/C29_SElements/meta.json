@@ -1,0 +1,56 @@
+{
+ "id": "C29",
+ "title": "Circuit Elements in the s-Domain",
+ "id_in_title": false,
+ "stem": "C29_Circuit_Elements_in_the_s_Domain",
+ "week": 14,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-26",
+ "voice": "en-GB-LibbyNeural",
+ "respell": [
+  [
+   "(?<!')(?-i:s)",
+   "ess"
+  ],
+  [
+   "(?-i:t)",
+   "tee"
+  ],
+  [
+   "(?-i:d)",
+   "dee"
+  ],
+  [
+   "(?-i:j)",
+   "jay"
+  ],
+  [
+   "(?-i:e to the)",
+   "ee to the"
+  ],
+  [
+   "mhos",
+   "mohs"
+  ],
+  [
+   "mho",
+   "moh"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C29; it replaces the old Laplace Lecture 3, From Derivatives to Circuit Models), to match the page \"C29 Circuit Elements in the s-Domain\" slide mockups (172,855 bytes, SHA-256 495d5fea…27bf25), reviewed for demo release in Week 14: an opening (a 2 V source switched through 5 Ω onto 0.5 F holding 1.8 V: the differential equation 2.5 dv_C/dt + v_C = 2 becomes V_C(s) = (4.5s + 2)/(s(2.5s + 1))); slide 1, the derivative property by parts, ℒ{df/dt} = sF(s) − f(0⁻), and why 0⁻ (3e^{−2t}: the impulse kept from 0⁻, lost from 0⁺); slide 2, the resistor V = RI and the capacitor's parallel model I = sCV − Cv(0⁻) and series model V = I/(sC) + v(0⁻)/s, one source transformation apart; slide 3, the inductor's series model V = sLI − Li(0⁻) and parallel model I = V/(sL) + i(0⁻)/s; slide 4, impedance R, sL, 1/(sC) in Ω and admittance in ℧, s = jω giving C6's phasor impedances (j10 Ω, −j20 Ω); slide 5, the initial- and final-value theorems (1.8 V and 2 V; cos 2t and e^{t} where the final value fails); slide 6, the RC circuit drawn in s: I(s) = 0.04/(s + 0.4), V_C(s) = 2/s − 0.2/(s + 0.4), v_C(t) = 2 − 0.2e^{−0.4t} V, i(t) = 0.04e^{−0.4t} A clockwise; the summary with a checked exit ticket (1, 8, 6, 4.53); the element-model lab (one element's model; the RC circuit for any values, with live equations and plain-words warnings) and four experiments with a worksheet. Narrated in en-GB Libby with the shared speech rules; lone letters spoken \"ess\", \"tee\", \"dee\", \"jay\", \"ee to the\", and \"mohs\". Departures from the page: the lab's voltage axis takes the smallest nice step whose four steps cover the curve (the page's range could leave the curve above the axis top, as at V_s = 0, v_C(0⁻) = 1.8 V) and its tick labels carry the decimals their step needs (the page printed 10, 10, 10 at V_s = v_C(0⁻) = 10 V); the x-axis tick labels of slide 1's plot (and slide 6's two plots and the lab plot, with their axis titles, the lab's axis note and the lab figure 4 units taller) moved 4 units down, so the last tick label (\"2.5\", \"12.5\") clears the axis arrowhead; slide 5's σ axis label 6 units up, clear of its arrowhead; the opening's dashed separator 3 units up, clear of \"do it once per element instead:\"; every mention of the course book and its authors left out or replaced, as lecture_check bans those words (the model text twice, slide 1's row, now \"(C27's table)\", slide 2's units row, and three notes: s2_3, now \"This is the property in C27's table.\", s3_2 and s5_1); the exit ticket's marks as the shell's (\" ✓\", \" ✗ enter a number\", \" ✗ try again (slide N)\"); the browser voice replaced by recorded clips (no voice picker or \"Hear:\" button); readouts as output elements with spoken values; the worksheet's Export file and stored-answer check; and the page's mockup-only parts left out (the review note, the \"Your call\" bars, the exit ticket's answers panel)."
+ ],
+ "model": [
+  "Linear, time-invariant ideal sources, resistors, capacitors and inductors. Each time function is zero-based at the switching instant t = 0; the transform runs from 0⁻ (C27), so the stored values used are v_C(0⁻) and i_L(0⁻). Derivative property ℒ{df/dt} = sF(s) − f(0⁻). Element models with I(s) entering the + terminal: R: V = RI; C: I = sCV − Cv(0⁻) (parallel, source towards +) or V = I/(sC) + v(0⁻)/s (series, + towards +); L: V = sLI − Li(0⁻) (series, + towards −) or I = V/(sL) + i(0⁻)/s (parallel, + to −). Impedance R, sL, 1/(sC) (Ω); admittance 1/R, 1/(sL), sC (℧). Initial value f(0⁺) = lim sF(s) as s → ∞; final value f(∞) = lim sF(s) as s → 0 only when every pole of sF(s) has a negative real part. Slide 6: 2 V switched at t = 0 through 5 Ω onto 0.5 F holding 1.8 V: τ = 2.5 s, I(s) = 0.04/(s + 0.4), V_C(s) = 2/s − 0.2/(s + 0.4), v_C(t) = 2 − 0.2e^{−0.4t} V, i(t) = 0.04e^{−0.4t} A.",
+  "Signs: every current enters the + terminal of its element (passive sign convention); the lab's i(t) is positive clockwise, from the source's + through R into the capacitor's + plate, and a negative value flows anticlockwise. Voltages in V, currents in A, R in Ω, C in F, L in H, time in s, s in s⁻¹; a transform carries its time function's unit times s and is shown without a unit.",
+  "Display: schematic figures, not to scale; the plots drawn to scale, an axis that does not start at zero saying so. Lab: element C 0.1 to 5 F or L 0.1 to 5 H, initial condition −5 to 5 V or A in 0.1 steps; V_s 0 to 10 V in 0.5 V steps, R 1 to 20 Ω in 0.5 Ω steps, C 0.1 to 2 F in 0.1 F steps, v_C(0⁻) −5 to 10 V in 0.1 V steps; the plot runs for five time constants, held between 1 s and 25 s; readouts to three significant figures, every value computed before rounding; plain-words warnings at v_C(0⁻) = V_s (no transient), v_C(0⁻) > V_s (discharging), V_s = 0, a held plot length, and a zero or negative initial condition in part 1."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C29_SElements/c29se.css"
+ ],
+ "toc": true
+}

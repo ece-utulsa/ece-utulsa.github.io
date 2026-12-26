@@ -1,0 +1,88 @@
+{
+  "id": "C28",
+  "title": "Inverse Laplace by Partial Fractions",
+  "id_in_title": false,
+  "stem": "C28_Inverse_Laplace_by_Partial_Fractions",
+  "week": 13,
+  "version": "v1.0.0",
+  "shell": "v05",
+  "core": "core/v2/circuit_core.js",
+  "modules": [],
+  "released": "2026-12-26",
+  "voice": "en-GB-RyanNeural",
+  "respell": [
+    [
+      "(?-i:e to the)",
+      "ee to the"
+    ],
+    [
+      "(?-i:If a is not 1)",
+      "If ay is not 1"
+    ],
+    [
+      "(?-i:by a first)",
+      "by ay first"
+    ],
+    [
+      "(?-i:is a s squared)",
+      "is ay s squared"
+    ],
+    [
+      "(?-i:A over)",
+      "ay over"
+    ],
+    [
+      "(?-i:A equals)",
+      "ay equals"
+    ],
+    [
+      "(?-i:A plus)",
+      "ay plus"
+    ],
+    [
+      "(?-i:For A)",
+      "For ay"
+    ],
+    [
+      "(?-i:So A is)",
+      "So ay is"
+    ],
+    [
+      "(?-i:A is left alone)",
+      "ay is left alone"
+    ],
+    [
+      "(?-i:A comes from)",
+      "ay comes from"
+    ],
+    [
+      "(?-i:equals A times)",
+      "equals ay times"
+    ],
+    [
+      "(?-i:13 A)",
+      "13 ay"
+    ],
+    [
+      "nepers",
+      "naypers"
+    ],
+    [
+      "neper",
+      "nayper"
+    ]
+  ],
+  "changelog": [
+    "v1.0.0 — first release (there is no earlier C28), a demo release after the student-reader check (Doug's demo-release words, relayed 26 Dec 2026), to match the page \"C28 Inverse Laplace by Partial Fractions\" slide mockups (C28_Inverse_Laplace_by_Partial_Fractions_v1.0.0_mockups.html, 178,442 bytes, SHA-256 815c74cb…33f5ad): an opening (C25's V(s) = (4s + 60)/(s(s + 5)) split by cover-up into 12/s − 8/(s + 5); the five steps; divide first when the fraction is improper); slide 1, factor D(s) (Δ > 0, = 0, < 0, and the damping names); slide 2, simple poles by cover-up (10s/((s + 1)(s + 2)(s + 3)): −5, 20, −15); slide 3, a repeated pole (2, −1.5, −3.25, 2.25, by a derivative or by matching); slide 4, a complex pair (60/((s + 1)(s² + 4s + 13)): 6, −6s − 18, completing the square); slide 5, checks by the initial and final value theorems, a slip caught, and C26's current recovered; the summary with a checked exit ticket (4, 1.10, 2, 2); the partial-fraction lab and four experiments with a worksheet. Recorded narration, one clip per stage (32), voice en-GB-RyanNeural, with the shared speech rules and the coefficient A said \"ay\". Shell v05 and core v2, built as C22 Maximum Power Transfer v1.0.0. Departures from the page: the page's mockup-only parts left out (the review note, the voice picker and its \"Hear:\" button, the \"Your call\" bars, the browser speech code, the exit ticket's \"Answers (mockup only)\" panel and the web-font link: the shell embeds its fonts); the browser's voice replaced by recorded clips, one per stage; the shell's header, player and theme (the badge shows the version; the Model button reports whether it is open); the shell's exit marks (\" ✓\", \" ✗ enter a number\", \" ✗ try again (slide N)\" in place of the page's \" enter a number\" and \" ✗ see slide N\"); the worksheet's Export writes a file (C28_worksheet.txt) and stored answers are checked before they fill a box; the lab's readouts are output elements with spoken values; the lab's greyed-out sliders keep their label and value in the grey text colour and fade only the slider (the page faded the whole label to 55 %, 3.99:1, below the 4.5:1 that lecture_check requires); on slides 2 and 3 the s-plane's \"σ, Np/s\" title sits 5 units higher (y 80 → 75), clear of the pole cross at −3 that it touched; the lab's time plot starts 8 units further right (its frame 78 to 630) so a six-character tick label such as \"−25000\" fits inside the figure; the impulse arrow stops 14 units inside the frame and its label sits on the value-axis title row, clear of the curve; the s-plane's axis titles sit clear of the axis arrowheads (σ title 14 units above its axis, jω title 13 units right of its axis), the time axis's tick labels and title 4 units lower; the s-plane's tick labels, pole labels and \"×2\" marks are placed, by measuring the drawn text, at the first of a few spots that clears every other label, cross and axis (on the page they could land on a pole or on each other); the lab's value axis keeps room on the impulse's side of 0 for its arrow; in the opening and slide 3 the time-axis tick labels and their \"t, s\" titles sit 4 units lower so the last tick label clears the axis arrowhead; slide 5's \"slide 2\" curve label sits 5 units lower, clear of the curve; slide 5's side row \"C26’s current, back\" puts i = −(10⁴/31,225)e^{−5000t} sin 31,225t and ≈ −0.320e^{−5000t} sin 31,225t A on two lines (one equation per line; on one line it spilled out of its panel at 125 % and at phone width)."
+  ],
+  "model": [
+    "F(s) = N(s)/D(s), a ratio of polynomials with real coefficients, as every circuit of lumped linear elements gives. Proper: the degree of N(s) less than that of D(s); otherwise divide first, and the quotient gives impulses at t = 0. D(s) is monic. A factor (s + p) is a pole at s = −p. A simple pole's coefficient is (s + p)F(s) at s = −p (cover-up); a pole repeated twice needs one term per power, the lower one by a derivative or by matching; a complex pair keeps its quadratic, Bs + C found by matching, then the square is completed to (s + α)² + β² and the damped cosine and sine pairs are read off. Each time function holds for t ≥ 0 and carries u(t). Checks: f(0⁺) = lim s→∞ of sF(s) for a proper F(s); f(∞) = lim s→0 of sF(s) when every pole of sF(s) is in the left half-plane.",
+    "Circuits are C25's RC circuit (V(s) = (4s + 60)/(s(s + 5)) V·s, v_C = 12 − 8e^{−5t} V) and C26's series RLC (I(s) = −10⁴/(s² + 10⁴s + 10⁹) A·s, i(t) = −0.320e^{−5000t} sin 31,225t A). A circuit whose resistance damps it has every pole in the left half-plane; a pole on the jω axis means a lossless LC or a sinusoidal source. Circuits are schematic; curves and s-planes are drawn to scale.",
+    "Lab: three pole patterns (three simple real poles; a repeated pole and a simple pole; a real pole and a complex pair), each p from −1 to 6 Np/s in 0.5 steps (a factor (s + p), a pole at s = −p), α from 0 to 4 Np/s and β from 0.5 to 6 rad/s in 0.5 steps, and a numerator n₃s³ + n₂s² + n₁s + n₀ (n₃ −3 to 3, n₂ and n₁ −20 to 20, n₀ −60 to 60, whole numbers). The time plot runs from 0 to 6 s to scale; the s-plane spans σ from −7 to 2 Np/s and jω from −7 to 7 rad/s. Readouts to three significant figures, computed before rounding; plain-words warnings for an improper fraction (divided first, the impulse drawn as an arrow), coinciding poles, a zero that cancels a pole, a right-half-plane pole, α = 0 and N(s) = 0."
+  ],
+  "body": "body.html",
+  "styles": [
+    "C28_InverseLaplace/c28il.css"
+  ],
+  "toc": true
+}
