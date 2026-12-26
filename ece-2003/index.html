@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kzMpDlMmstpM+EQdbd5j8/JHY/aFTSkTE/gG68kq+RU='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-djzpNPM55sSBVzDKpZlv2N2/boL8uYf3ckDFvqeCIsI='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -407,6 +407,22 @@ const TOOLS = [
     blurb:"From Kirchhoff’s 1845 voltage law to Maxwell’s rule of a current circulating in each mesh (1881): what a mesh current is, and why KCL then holds at every node; the mesh equations built from KVL in four steps, 32 V and 2 V with 2, 6 and 4 Ω giving 7 A and 4 A, with the common mistake shown; three cases for sources, a process for each: voltage sources only, written by inspection (0.989, 0.150 and 0.157 A), a current source on the outside, which sets its mesh current, and a current source between two meshes, which needs a supermesh, worked with a dependent source 3I₀ (1.010, 0.841 and 3.870 A); the matrix and a power check, 140.55 W delivered and absorbed; planar and non-planar circuits, and counting equations to choose between mesh and node analysis. Narrated stages with the voice on, a live supermesh lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.1.",
     tags:["mesh current","mesh analysis","supermesh","dependent source","KVL"] },
 
+  /* --- ECE 2003 Circuit Analysis Lectures, Week 8 (files in Circuit_Lectures/Week_08/) --- */
+  { file:"Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v1.0.0.html",
+    title:"Op-Amp Circuits", kind:"lecture", group:"Circuit Analysis Lectures — Week 8",
+    blurb:"The 741 op-amp, its two supplies and the rails its output cannot pass; the ideal op-amp’s two rules, iₙ = iₚ = 0 and, with negative feedback inside the rails, vₙ = vₚ, from an open-loop gain of 2 × 10⁵ that leaves only 75 µV of linear range; three circuit types, each solved in four numbered steps (the ideal rules, KCL at the inverting input, solve, check the rails): the inverting amplifier (0.8 V through 4 kΩ and 20 kΩ gives −4 V, gain −5), its finite-gain result and what happens past a rail (3 V clips at −12 V and vₙ rises to 0.5 V), the summing amplifier (−2.5 V), the non-inverting amplifier (6 V, gain 3), the voltage follower and loading, the difference amplifier and common mode, and two op-amps solved by node voltages (−1.5 V and +1.5 V). Narrated stages with the voice on, a live inverting-amplifier lab that shows clipping, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
+    tags:["op-amp","operational amplifier","inverting amplifier","non-inverting amplifier","difference amplifier"] },
+
+  /* --- ECE 2003 Circuit Analysis Lectures, Week 10 (files in Circuit_Lectures/Week_10/) --- */
+  { file:"Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.0.html",
+    title:"Effective Values and Complex Power", kind:"lecture", group:"Circuit Analysis Lectures — Week 10",
+    blurb:"From Joule’s heating law of 1841 to the 120 V outlet: why 120 V is an rms number (it peaks at 169.7 V, and 14.4 Ω takes 1000 W from it or from 120 V DC); instantaneous power p = vi as a constant plus a swing at twice the frequency, 400 + 500 cos(2000t − 36.87°) W, negative for 20.5 % of each cycle; the effective value by equal heating, V_rms = V_m/√2 for a sinusoid and 6.928 V for a 12 V sawtooth; average power P = V_rms I_rms cos(θ_v − θ_i), all of it in a resistor and none in an inductor or a capacitor; complex power S = V I* = P + jQ with rms phasors, 500∠36.87° VA, the power triangle and the sign of Q; and a worked RLC circuit in which the complex powers balance, 400 + j300 VA, while the apparent powers do not (900 VA against 500 VA). Narrated stages with the voice on, a live series RLC lab with its power triangle, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
+    tags:["rms","effective value","average power","complex power","reactive power"] },
+  { file:"Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v1.0.0.html",
+    title:"Maximum Power Transfer", kind:"lecture", group:"Circuit Analysis Lectures — Week 10",
+    blurb:"An amplifier drives a loudspeaker: choose the load, or choose the source? Seen from the load, the source is its Thévenin equivalent, and calculus gives the load that takes the most power: a load equal to the Thévenin resistance, which takes V²/(4R), so 12 V behind 6 Ω gives 6 W to 6 Ω. The curve has one broad peak, with loads in pairs taking equal power (3 Ω and 12 Ω both take 5.33 W); efficiency at the match is 50 % for the equivalent, while the original circuit can differ (23.1 %, or up to 100 %); two worked examples, Type 1 with independent sources (8 Ω, 18 W) and Type 2 with a dependent source checked by a test source (4 Ω, 9 W); and a fixed load, where the source resistance should be as small as possible, which is why a loudspeaker is not matched. Narrated stages with the voice on, a live power-and-efficiency lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
+    tags:["maximum power transfer","Thévenin","matched load","efficiency","dependent source"] },
+
   /* --- ECE 2003 Circuit Analysis Lectures, Week 11 (files in Circuit_Lectures/Week_11/) --- */
   { file:"Circuit_Lectures/Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html",
     title:"Power Factor and Its Correction", kind:"lecture", group:"Circuit Analysis Lectures — Week 11",
@@ -634,11 +650,11 @@ const SERIES = [
   { wk: 7, topic: "Mesh-Current Analysis", items: [
     { id: "C18", title: "Mesh-Current Analysis", file: "Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.1.html", note: "Mesh-Current Analysis" } ] },
   { wk: 8, topic: "Op-Amp Circuits", items: [
-    { id: "C20", title: "Op-Amp Circuits", file: null, note: "Op-Amp Circuits" } ] },
+    { id: "C20", title: "Op-Amp Circuits", file: "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v1.0.0.html", note: "Op-Amp Circuits" } ] },
   { wk: 9, topic: "Spring break", items: [], none: "Spring break: no lectures." },
   { wk: 10, topic: "Complex Power · Maximum Power", items: [
-    { id: "C21", title: "Effective Values and Complex Power", file: null, note: "Complex Power" },
-    { id: "C22", title: "Maximum Power Transfer", file: null, note: "Maximum Power" } ] },
+    { id: "C21", title: "Effective Values and Complex Power", file: "Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.0.html", note: "Complex Power" },
+    { id: "C22", title: "Maximum Power Transfer", file: "Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v1.0.0.html", note: "Maximum Power" } ] },
   { wk: 11, topic: "Complex Power (continued) · Maximum Power (continued)", items: [
     { id: "C23", title: "Power Factor and Its Correction", file: "Circuit_Lectures/Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html", note: "Complex Power (continued)" },
     { id: "C24", title: "Maximum Power Transfer in AC Circuits", file: "Circuit_Lectures/Week_11/C24_Maximum_Power_Transfer_in_AC_Circuits_v1.0.0.html", note: "Maximum Power (continued)" } ] },
@@ -708,6 +724,8 @@ const GROUP_ORDER = [
   "Circuit Analysis Lectures — Week 5",
   "Circuit Analysis Lectures — Week 6",
   "Circuit Analysis Lectures — Week 7",
+  "Circuit Analysis Lectures — Week 8",
+  "Circuit Analysis Lectures — Week 10",
   "Circuit Analysis Lectures — Week 11",
   "Analysis Methods",
   "Operational Amplifiers",

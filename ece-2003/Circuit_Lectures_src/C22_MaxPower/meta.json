@@ -1,0 +1,60 @@
+{
+ "id": "C22",
+ "title": "Maximum Power Transfer",
+ "id_in_title": false,
+ "stem": "C22_Maximum_Power_Transfer",
+ "week": 10,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-25",
+ "voice": "en-GB-RyanNeural",
+ "respell": [
+  [
+   "eta",
+   "eeta"
+  ],
+  [
+   "(?-i:terminal a)",
+   "terminal ay"
+  ],
+  [
+   "(?-i:terminals a and b)",
+   "terminals ay and b"
+  ],
+  [
+   "(?-i:plus at a)",
+   "plus at ay"
+  ],
+  [
+   "(?-i:With a and b)",
+   "With ay and b"
+  ],
+  [
+   "(?-i:Short a to b)",
+   "Short ay to b"
+  ],
+  [
+   "(?-i:from a to b)",
+   "from ay to b"
+  ],
+  [
+   "(?-i:from a down)",
+   "from ay down"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C22), to match the page \"C22 Maximum Power Transfer\" slide mockups (168,615 bytes, SHA-256 70fd34ce…2beae4, artifact 83d488b7-8460-4d15-bdd6-a06443bc7821), reviewed for demo release in Week 10: an opening (an amplifier and a loudspeaker: choose the load, or choose the source?); slide 1, the derivation (R_L = R_Th, p_max = V_Th²/(4R_Th) = I_N² R_Th/4, a maximum not a minimum); slide 2, the curve (12 V behind 6 Ω: 6 W at 6 Ω, equal power in pairs, a broad peak, 89 % at half or twice the match); slide 3, Type 1 (V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, 18 W); slide 4, efficiency (50 % at the match for the equivalent; the original circuit's own 23.1 %, and 100 %); slide 5, Type 2 with a dependent source (V_oc = 12 V, I_sc = 3 A, R_Th = 4 Ω by a test source, 9 W); slide 6, a fixed load (make the source resistance small; the loudspeaker); the summary with a checked exit ticket (9, 10, 5, 17.1); the maximum power lab and four experiments with a worksheet. Narrated in en-GB Ryan with the shared speech rules and \"eeta\" and terminal \"ay\". Departures from the page: one equation per line where the page put two on a line (figure lines on slides 1, 2 and 6, side rows, three summary points, the predict answer, three experiments' answers); a reference to the course book in the model text and one note reads \"the course\" (lecture_check bans the word); \"p max\" spoken \"p sub max\"; the model's second paragraph (the lab's ranges, rounding and edge cases); the lab's readout column and separator 10 units right so a four-character R_L value clears the separator; plot tick labels and axis titles 4 units lower so the last tick label clears the axis arrowhead, the lab plot 4 units taller; the i₁ labels of slides 3 and 5 4 units lower to clear their arrowheads; readouts as output elements; the Previous link to C21; the shell's exit marks; the worksheet's Export file and stored-answer check; and the page's mockup-only parts left out."
+ ],
+ "model": [
+  "Linear, DC, resistive load. A linear source seen from terminals a and b is its Thévenin equivalent V_Th in series with R_Th (C15); the load R_L ≥ 0 is a resistor. One loop, one current: i_L = V_Th/(R_Th + R_L), from a through R_L to b; p_L = V_Th² R_L/(R_Th + R_L)², with dp_L/dR_L = V_Th²(R_Th − R_L)/(R_Th + R_L)³, so the most power is at R_L = R_Th: p_max = V_Th²/(4R_Th) = I_N² R_Th/4. Efficiency of the equivalent η = R_L/(R_Th + R_L). Slides 1 and 2: 12 V behind 6 Ω, 6 W at 6 Ω, 5.33 W at 3 and 12 Ω, 4.5 W at 2 and 18 Ω. Slide 3 (Type 1): 30 V through 6 Ω to x, 12 Ω from x down, 1 A up into x, 4 Ω from x to a: V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, p_max = 18 W. Slide 4: 50 % at the match, 75 % at 18 Ω, 90 % at 54 Ω; slide 3's circuit with 8 Ω delivers 78 W, of which the load takes 18 W, 23.1 %; 1 V behind 1 Ω with 1 A pushed into a reaches 100 %. Slide 5 (Type 2): 24 V through 12 Ω (i₁) to x, 4 Ω from x down, 2i₁ up into x, 2 Ω from x to a: V_oc = 12 V, I_sc = 3 A, R_Th = 4 Ω (test source: v_x = 2 V, v_T = 4 V, i₁ = −0.167 A), p_max = 9 W. Slide 6: 20 V, R_s 0 to 20 Ω, a fixed 10 Ω: 10 W matched, 17.8 W at 5 Ω, 40 W at R_s = 0.",
+  "Signs: i_L flows from a through R_L to b and v_L is + at a; a drawn current arrow is the positive direction and a negative value flows against it. A resistor absorbs power; a source delivers it, and the original circuit's efficiency is p_L over the total power of the sources that deliver power (a source that absorbs power acts as a load). The dependent source 2i₁ is a current-controlled current source, gain 2, no unit. Voltages in V, currents in A, resistances in Ω, powers in W, efficiency in %.",
+  "Display: schematic figures, not to scale; the power and efficiency curves drawn to scale. Lab: V_Th 1 to 24 V in 1 V steps, R_Th 0 to 20 Ω and R_L 0 to 60 Ω in 0.5 Ω steps, the curves sampled at 241 points; readouts to three significant figures, every value computed before rounding; plain-words warnings at R_L = 0, R_Th = 0 (the curve then starts at R_L = 0.5 Ω), both together (no values), R_L below R_Th/5 and above 5R_Th."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C22_MaxPower/c22mp.css"
+ ],
+ "toc": true
+}
