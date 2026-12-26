@@ -12,7 +12,9 @@
    − terminal; i1 from node 1 to node A through R1; i2 from A down through R2; i3 from A to B through R3 and on down into
    the + terminal of R4 or of the battery. Every element is on the passive sign convention: p = v i when the current arrow
    enters the + terminal, p = −v i when it enters the − terminal, and p is the power the element ABSORBS (negative p: it
-   delivers). Node voltages are measured from the reference node (0 V).
+   delivers). A source's power is shown as the power it DELIVERS, −p ≥ 0 (Doug, 25 Dec 2026: "source power: always
+   delivered"), except while it absorbs (p > 0, acting as a load, e.g. a battery being charged); the balance is shown as
+   power delivered = power absorbed. Node voltages are measured from the reference node (0 V).
    Charge dots are + charge moving the way the current flows: along the arrow for a positive current, against it for a
    negative one. Spacing shows the size of the current; every dot moves at one speed (schematic, not to scale). */
 
@@ -32,19 +34,19 @@ const VB_WORKED = 15;                     /* V: the worked example's battery */
 const DOT_SAT_A = DOT_STYLE.colour.gapPerA / DOT_STYLE.colour.gapMin;   /* A: above this the dots are at their closest (≈ 8.2 A) */
 /* Numbers the slides show, checked against the core in checkModel (A, V, W). */
 const SHOWN = {
-  normal: { p: { s: -36, 1: 18, 2: 12, 3: 4, 4: 2 }, wrong: 72, is: 3, i2: 2, i3: 1, v1: 6 },
+  normal: { p: { s: -36, 1: 18, 2: 12, 3: 4, 4: 2 }, del: 36, abs: 36, wrong: 72, is: 3, i2: 2, i3: 1, v1: 6 },
   rev2: { i2: -2, v2: 6, p: 12 },
   bat2: { is: 3, i2: 2, i3: 1, pB: 2 },
-  bat8: { vA: 96 / 13, is: 2.31, i2: 2.46, i3: -0.15, pB: -1.23 },
+  bat8: { vA: 96 / 13, is: 2.31, i2: 2.46, i3: -0.154, delB: 1.23 },
   change: { VB: 7.2 },
-  worked: { is: 1.5, v1: 3, v2: 9, i2: 3, v3: -6, i3: -1.5, p: { s: -18, 1: 4.5, 2: 27, 3: 9, 4: -22.5 } },
+  worked: { is: 1.5, v1: 3, v2: 9, i2: 3, v3: -6, i3: -1.5, p: { 1: 4.5, 2: 27, 3: 9 }, del: { s: 18, 4: 22.5 }, total: 40.5 },
   yourTurn: { V: 11, VB: 4, vA: 6, i3: 0.5, pB: 2 },
   exit: { v: 4, i: 2, p: -8, pB: 2 }
 };
 const VA_BAT = { s: 6, b: 3, d: 13 };     /* node A with the battery: vA = (6 Vs + 3 VB) / 13 for R1 2, R2 3, R3 4 Ω */
 /* Lab. */
 const LAB_DEF = { V: 12, VB: 2 };         /* V: source and battery as the lab opens (R4 in place) */
-const CENTS = 100;                        /* per W: the Σp line rounds powers to 0.01 W */
+const CENTS = 100;                        /* per W: the balance line rounds powers to 0.01 W */
 const LAB_ZERO = 0.005;                   /* V, A, W: smaller magnitudes show as 0 and neither absorb nor deliver */
 const KJ = 1000;                          /* J: the energy counter changes to kJ at this */
 const SNAP = 1e9;                         /* a value is rounded to 1e-9 of its unit before it is shown, so solver round-off
@@ -61,10 +63,10 @@ const URL_HOLD_MS = 1000;                 /* ms the exported file's address is k
 const CHIPS = {
   op: ['By eye', 'Arrows first', 'Two views', 'One rule'],
   s1: ['Two references', 'Enters +', 'Enters −', 'The sign', 'Flip both', 'Resistors'],
-  s2: ['References', 'The source', 'R1', 'R2 to R4', 'Σp = 0', 'The check'],
+  s2: ['References', 'The source', 'R1', 'R2 to R4', 'Balance', 'The check'],
   s3: ['Arrow upward', 'Enters −', 'Flip + and −', 'Same answer'],
   s4: ['2 V battery', 'Same currents', 'It absorbs', '8 V: it delivers', 'Changeover'],
-  s5: ['The source', 'R1 and R2', 'R3', 'The battery', 'Σp = 0', 'Who delivers']
+  s5: ['The source', 'R1 and R2', 'R3', 'The battery', 'Balance', 'Who delivers']
 };
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
@@ -227,11 +229,12 @@ const LAB = { V: LAB_DEF.V, bat: false, VB: LAB_DEF.VB };
 const labE = { W: 0, t: 0, P: 0 };        /* energy counter: J the source delivered since Reset, time of the last count (ms),
                                              power the source delivers now (W; negative while it absorbs) */
 let LF = null;
-/** A lab value x with unit u as the page shows it (3 significant places, true minus); below LAB_ZERO it is 0. */
+/** A lab value x with unit u as the page shows it (3 significant places down to 0.1, 3 decimals below 1, true minus);
+    below LAB_ZERO it is 0. */
 function labFmt(x, u) {
   x = Math.round(x * SNAP) / SNAP; const a = Math.abs(x);
   if (a < LAB_ZERO) return '0 ' + u;
-  return (a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : x.toFixed(2)).replace('-', MINUS) + ' ' + u;
+  return (a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : a >= 1 ? x.toFixed(2) : x.toFixed(3)).replace('-', MINUS) + ' ' + u;
 }
 /** Powers p (W) rounded to 0.01 W so that they add to exactly zero, as they do in the circuit: the rounding leftover goes,
     a hundredth at a time, to the powers whose rounding moved them furthest the other way. Returns cents. */
@@ -250,7 +253,7 @@ function labShowW() {
   labCount(); const a = Math.abs(labE.W);
   $('labw').textContent = (a >= KJ ? (labE.W / KJ).toFixed(2) + ' kJ' : labE.W.toFixed(0) + ' J').replace('-', MINUS);
 }
-/** Solve the lab circuit and redraw its battery, labels, dots, table, Σp line and notes. */
+/** Solve the lab circuit and redraw its battery, labels, dots, table, balance line and notes. */
 function labDraw() {
   const e = solveC4(LAB.V, LAB), ids = ['s', '1', '2', '3', '4'];
   const names = ['source', 'R1', 'R2', 'R3', LAB.bat ? 'battery' : 'R4'];
@@ -266,20 +269,27 @@ function labDraw() {
   $('labc').setAttribute('aria-label', 'Lab circuit: source ' + LAB.V + ' V; in R4\'s place ' + (LAB.bat ? 'a ' + LAB.VB + ' V battery, + at the top' : 'R4, 2 ohm')
     + '; source current ' + labFmt(e.i.s, 'A') + '; R3 branch current ' + labFmt(e.i['3'], 'A'));
   const c = flowI(e); LF[0].set(c.s); LF[1].set(c['2']); LF[2].set(c['3']);
-  setKids($('labtab'), [H('tr', {}, [H('th'), H('th', {}, [H('i', {}, ['v'])]), H('th', {}, [H('i', {}, ['i'])]), H('th', {}, [H('i', {}, ['p']), ' (absorbed)'])]),
+  /* Power column: a delivering element shows the power it delivers (−p), an absorbing one the power it absorbs (p). */
+  setKids($('labtab'), [H('tr', {}, [H('th'), H('th', {}, [H('i', {}, ['v'])]), H('th', {}, [H('i', {}, ['i'])]), H('th', {}, ['power'])]),
     ids.map(function (id, n) {
-      const p = e.p[id], verb = p >= LAB_ZERO ? ' absorbs' : p <= -LAB_ZERO ? ' delivers' : '';
+      const p = e.p[id], txt = p >= LAB_ZERO ? labFmt(p, 'W') + ' absorbed' : p <= -LAB_ZERO ? labFmt(-p, 'W') + ' delivered' : labFmt(p, 'W');
       return H('tr', {}, [H('td', {}, [names[n]]), H('td', {}, [labFmt(e.v[id], 'V')]), H('td', {}, [labFmt(e.i[id], 'A')]),
-        H('td', p <= -LAB_ZERO ? { 'class': 'f-in' } : {}, [labFmt(p, 'W') + verb])]);
+        H('td', p <= -LAB_ZERO ? { 'class': 'f-in' } : {}, [txt])]);
     })]);
-  const cents = zeroSumCents(ids.map(function (id) { return e.p[id]; })), tot = cents.reduce(function (s, x) { return s + x; }, 0);
-  $('liveeq').textContent = 'Σp = ' + cents.map(function (x, n) {
-    const t = (Math.abs(x) / CENTS).toFixed(2);
-    return n === 0 ? (x < 0 ? MINUS : '') + t : (x < 0 ? ' ' + MINUS + ' ' : ' + ') + t;
-  }).join('') + ' = ' + (tot / CENTS).toFixed(2).replace('-', MINUS) + ' W';
-  const note = ['Powers in the Σp line are rounded to 0.01 W so that they add up as shown. The energy counter counts the energy the source delivers.'];
+  const cents = zeroSumCents(ids.map(function (id) { return e.p[id]; }));
+  /** One side of the balance: the elements whose rounded power has sign sg (−1 delivered, +1 absorbed), named. */
+  const side = function (sg) {
+    const t = cents.map(function (x, n) { return x * sg > 0 ? names[n] + ' ' + (Math.abs(x) / CENTS).toFixed(2) : null; }).filter(Boolean);
+    return t.length ? t.join(' + ') : '0';
+  };
+  const tot = cents.reduce(function (s, x) { return s + Math.max(x, 0); }, 0);
+  const still = [c.s, c['2'], c['3']].every(function (x) { return Math.abs(x) < LAB_ZERO; });
+  $('liveeq').textContent = tot > 0 ? 'Power delivered = power absorbed: ' + side(-1) + ' = ' + side(1) + ' = ' + (tot / CENTS).toFixed(2) + ' W'
+    : (still ? 'No current flows' : 'Every power is below 0.005 W') + ': nothing delivers or absorbs power (0.00 W)';
+  const note = ['Powers in the balance line are rounded to 0.01 W so that the two sides agree as shown. The energy counter counts the energy the source delivers.'];
   if (!LAB.bat) note.push(' The battery slider works when R4\'s position holds the battery.');
-  if (e.p.s >= LAB_ZERO) note.push(' The source is absorbing power now, so the energy counter goes down.');
+  if (e.p.s >= LAB_ZERO) note.push(' The source is absorbing power now: current enters its + terminal, so it acts as a load and the energy counter goes down.');
+  if (LAB.bat && e.p['4'] >= LAB_ZERO) note.push(' The battery absorbs power: current enters its + terminal, so it is being charged and acts as a load.');
   if (Math.max(Math.abs(c.s), Math.abs(c['2']), Math.abs(c['3'])) > DOT_SAT_A) note.push(' Above ' + DOT_SAT_A.toFixed(1) + ' A the dots are at their closest, so their spacing no longer shows more current: read the table.');
   if (LF.some(function (f, k) { return !f.count() && Math.abs([c.s, c['2'], c['3']][k]) > DOT_I_MIN; })) note.push(' A branch with too little current for one dot on its path shows none: read its current in the table.');
   if ([c.s, c['2'], c['3']].some(function (x) { return x < -DOT_I_MIN; })) note.push(' Dots that run against an arrow show a negative current.');
@@ -358,6 +368,7 @@ function checkModel() {
   const n = solveC4(V, { bat: false });
   ids.forEach(function (id) { if (!near(n.p[id], N.normal.p[id], ZERO_V)) fail('slide 2 power of ' + id); });
   if (!near(sum(n), 0, ZERO_V) || !near(sum(n) - 2 * n.p.s, N.normal.wrong, ZERO_V)) fail('slide 2 power balance');
+  if (!near(-n.p.s, N.normal.del, ZERO_V) || !near(n.p['1'] + n.p['2'] + n.p['3'] + n.p['4'], N.normal.abs, ZERO_V)) fail('slide 2 delivered = absorbed');
   if (!at2(n.i.s, N.normal.is) || !at2(n.i['2'], N.normal.i2) || !at2(n.i['3'], N.normal.i3) || !near(n.v['1'], N.normal.v1, ZERO_V)) fail('normal currents');
   const r = N.rev2;                                                    /* slide 3: R2's arrow reversed */
   if (!at2(-n.i['2'], r.i2) || !near(-r.v2 * r.i2, r.p, ZERO_V) || !near(-r.v2 * r.i2, n.p['2'], ZERO_V)) fail('slide 3');
@@ -365,11 +376,14 @@ function checkModel() {
   if (S1[0][0] * S1[0][1] !== n.p['2'] || -S1[2][0] * S1[2][1] !== -n.p['2'] || -S1[4][0] * S1[4][1] !== n.p['2']) fail('slide 1 presets');
   const b2 = solveC4(V, { bat: true, VB: S4_VB[0] }), b8 = solveC4(V, { bat: true, VB: S4_VB[3] }), bc = solveC4(V, { bat: true, VB: S4_VB[4] });
   if (!at2(b2.i.s, N.bat2.is) || !at2(b2.i['2'], N.bat2.i2) || !at2(b2.i['3'], N.bat2.i3) || !near(b2.p['4'], N.bat2.pB, ZERO_V)) fail('2 V battery');
-  if (!near(b8.V.A, N.bat8.vA, ZERO_V) || !at2(b8.i.s, N.bat8.is) || !at2(b8.i['2'], N.bat8.i2) || !at2(b8.i['3'], N.bat8.i3) || !at2(b8.p['4'], N.bat8.pB)) fail('8 V battery');
+  if (!near(b8.V.A, N.bat8.vA, ZERO_V) || !at2(b8.i.s, N.bat8.is) || !at2(b8.i['2'], N.bat8.i2) || !at2(b8.i['3'], N.bat8.i3) || !at2(-b8.p['4'], N.bat8.delB) || !near(S4_VB[3] * -N.bat8.i3, N.bat8.delB, ZERO_V)
+    || Math.abs(b8.i['3'] - N.bat8.i3) > 0.0005) fail('8 V battery');
   if (S4_VB[4] !== N.change.VB || !near(bc.i['3'], 0, ZERO_I) || !near(bc.p['4'], 0, ZERO_V)) fail('changeover');
   const w = solveC4(V, { bat: true, VB: VB_WORKED }), W = N.worked;
   if (!at2(w.i.s, W.is) || !near(w.v['1'], W.v1, ZERO_V) || !near(w.v['2'], W.v2, ZERO_V) || !at2(w.i['2'], W.i2) || !near(w.v['3'], W.v3, ZERO_V) || !at2(w.i['3'], W.i3)) fail('worked example readings');
-  ids.forEach(function (id) { if (!near(w.p[id], W.p[id], ZERO_V)) fail('worked example power of ' + id); });
+  ['1', '2', '3'].forEach(function (id) { if (!near(w.p[id], W.p[id], ZERO_V)) fail('worked example power of ' + id); });
+  if (!near(-w.p.s, W.del.s, ZERO_V) || !near(-w.p['4'], W.del['4'], ZERO_V) || !near(W.del.s + W.del['4'], W.total, ZERO_V)
+    || !near(w.p['1'] + w.p['2'] + w.p['3'], W.total, ZERO_V)) fail('worked example delivered = absorbed');
   [b2, b8, bc, w].forEach(function (e) { if (!near(sum(e), 0, ZERO_V)) fail('power balance with the battery'); });
   const y = N.yourTurn, yt = solveC4(y.V, { bat: true, VB: y.VB });
   if (!near(yt.V.A, y.vA, ZERO_V) || !at2(yt.i['3'], y.i3) || !near(yt.p['4'], y.pB, ZERO_V)) fail('experiment 4');

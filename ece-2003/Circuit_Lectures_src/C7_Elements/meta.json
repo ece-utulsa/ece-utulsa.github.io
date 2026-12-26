@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C7_Resistors_Capacitors_and_Inductors",
  "week": 2,
- "version": "v2.0.13",
+ "version": "v2.0.14",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -12,6 +12,7 @@
  "voice": "en-GB-LibbyNeural",
  "respell": [["millimhos", "milli mohs"], ["mhos", "mohs"], ["mho", "moh"], ["cosines","cosigns"],["cosine","cosign"],["cos","cosign"],["sines","signs"],["sine","sign"],["sin","sign"],["thetas?","thayta"],["phasors","fayzers"],["phasor","fayzer"],["dv by dt","d v by d t"],["di by dt","d i by d t"],["A over l","ay over el"],["mu N","mew en"],["psi","sigh"],["Musschenbroek","Mussenbrook"],["Le[iy]den","Lyden"],["-turns"," turns"],["(?-i:R i)","R times i"],["(?-i:R I)","R times I"],["(?-i:C v)","C times v"],["(?-i:L i)","L times i"],["(?-i:Z I)","Z times I"],["(?-i:X L)","X sub L"],["(?-i:X C)","X sub C"]],
  "changelog": [
+  "v2.0.14 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
   "v2.0.13 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",
   "v2.0.12 — links only (23 Dec 2026, with C16 Thévenin and Norton: Harder Cases v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.16, C2 v2.0.15, C3a v3.6.2, C3b v3.6.2, C4 v2.0.14, C5 v2.0.13, C6 v2.0.13, C7 v2.0.12, C8 v2.0.10, C9 v2.0.9, C10 v2.0.8, C11 v2.0.7, C12 v2.0.6, C13 v1.0.5, C14 v1.0.3, C15 v1.0.1, C16 v1.0.0). Narration unchanged. No teaching content changed.",
   "v2.0.11 — links only (23 Dec 2026, with C15 Thévenin and Norton v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.15, C2 v2.0.14, C3a v3.6.1, C3b v3.6.1, C4 v2.0.13, C5 v2.0.12, C6 v2.0.12, C7 v2.0.11, C8 v2.0.9, C9 v2.0.8, C10 v2.0.7, C11 v2.0.6, C12 v2.0.5, C13 v1.0.4, C14 v1.0.2, C15 v1.0.0). Narration unchanged. No teaching content changed.",

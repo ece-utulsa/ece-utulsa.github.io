@@ -1,4 +1,4 @@
-/* C5 COMPLEX ALGEBRA AND PHASORS v2.0.14 (C5_Phasors/lecture.js)
+/* C5 COMPLEX ALGEBRA AND PHASORS v2.0.15 (C5_Phasors/lecture.js)
    The page "Complex Algebra and Phasors: slide mockups" (SHA-256 90f1ace4…22870; Week 2 briefing of 22 Dec 2026): the
    opening, five staged slides (three forms of a complex number; complex algebra; Euler, the turning arrow and the phasor;
    KCL with phasors; a worked example), the summary with a checked exit ticket, the phasor calculator lab and four

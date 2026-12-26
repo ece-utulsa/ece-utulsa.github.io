@@ -1,4 +1,4 @@
-/* C22 MAXIMUM POWER TRANSFER v1.0.0 (C22_MaxPower/lecture.js)
+/* C22 MAXIMUM POWER TRANSFER v1.0.1 (C22_MaxPower/lecture.js)
    The page "C22 Maximum Power Transfer" slide mockups (168,615 bytes, SHA-256 70fd34ce…2beae4, claude.ai artifact
    83d488b7-8460-4d15-bdd6-a06443bc7821): the opening (choose the load, or choose the source?), six teaching slides
    (slide 1 the derivation of R_L = R_Th and p_max, slide 2 the power curve, slide 3 a Type 1 worked example, slide 4

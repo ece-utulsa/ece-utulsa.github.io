@@ -231,7 +231,9 @@ def c3():
 def c4():
     """C4 v2.0.0: the passive sign convention, the power balance on the lecture circuit, the battery in R4's place (2 V, 8 V,
     the 7.2 V changeover, the worked 15 V), Your turn, the exit ticket and the Experiments, by hand (series and parallel
-    reduction; node A by one KCL equation) and against the circuit core with the battery as a V element."""
+    reduction; node A by one KCL equation) and against the circuit core with the battery as a V element.
+    Source power is stated as delivered (Doug, 25 Dec 2026): a delivering source's power is recomputed in the generator
+    view, v times the current leaving its + terminal, and the balance as power delivered = power absorbed."""
     t, b = src('C4'), body('C4')
     shown = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
     vs, r1, r2, r3, r4 = 12, 2, 3, 4, 2
@@ -239,7 +241,17 @@ def c4():
     pw = {'s': -vs * h['s'], '1': h['1'] ** 2 * r1, '2': h['2'] ** 2 * r2, '3': h['3'] ** 2 * r3, '4': h['4'] ** 2 * r4}
     for k in ('s', '1', '2', '3', '4'):
         check('C4', 'normal: p_%s absorbed (W), page %g' % (k, shown['normal']['p'][k]), pw[k], shown['normal']['p'][k])
-    check0('C4', 'normal: Σp = −36 + 18 + 12 + 4 + 2 (W)', sum(pw.values()), 0)
+    p_del = vs * h['s']                              # W: 3 A leaves the source's + terminal (generator view)
+    p_abs = sum(h[k] ** 2 * r for k, r in (('1', r1), ('2', r2), ('3', r3), ('4', r4)))
+    check('C4', 'normal: source delivers v·i = 12 · 3 (W), page %g' % shown['normal']['del'], p_del, shown['normal']['del'])
+    check('C4', 'normal: resistors absorb Σ i²R (W), page %g' % shown['normal']['abs'], p_abs, shown['normal']['abs'])
+    check0('C4', 'normal: delivered − absorbed (W)', p_del - p_abs, 0)
+    m = re.search(r'delivered ([0-9.]+) W = absorbed ([0-9.]+) \+ ([0-9.]+) \+ ([0-9.]+) \+ ([0-9.]+) = ([0-9.]+) W', b)
+    check('C4', 'slide 2 bars: delivered as written (W)', p_del, float(m.group(1)))
+    for k, g in (('1', 2), ('2', 3), ('3', 4), ('4', 5)):
+        check('C4', 'slide 2 bars: R%s absorbed as written (W)' % k, pw[k], float(m.group(g)))
+    check('C4', 'slide 2 bars: absorbed total as written (W)', p_abs, float(m.group(6)))
+    check('C4', 'slide 2 pill: source delivers (W)', p_del, float(re.search(r'>([0-9.]+) W delivered</text>', b).group(1)))
     check('C4', 'normal: source as if absorbing, +12·3 counted twice in error (W), page 72', 36 + 18 + 12 + 4 + 2, shown['normal']['wrong'])
     for k, key in (('s', 'is'), ('2', 'i2'), ('3', 'i3')):
         check('C4', 'normal: %s (A)' % key, h[k], shown['normal'][key])
@@ -261,9 +273,12 @@ def c4():
         check('C4', 'slide 4 2 V battery: %s, page %g' % (key, shown['bat2'][key]), b2[key], shown['bat2'][key])
     b8 = bat(12, 8)
     check('C4', 'slide 4 8 V battery: vA = 96/13 (V)', b8['vA'], shown['bat8']['vA'])
-    for key in ('is', 'i2', 'i3', 'pB'):
-        check('C4', 'slide 4 8 V battery: %s to 2 dp, page %g' % (key, shown['bat8'][key]), round(b8[key], 2), shown['bat8'][key])
-    check0('C4', 'slide 4 8 V battery: Σp (W)', sum(b8['p'].values()), 0)
+    for key, dp in (('is', 2), ('i2', 2), ('i3', 3)):
+        check('C4', 'slide 4 8 V battery: %s to %d dp, page %g' % (key, dp, shown['bat8'][key]), round(b8[key], dp), shown['bat8'][key])
+    check('C4', 'slide 4 8 V battery: (8)(0.154) as written multiplies out to 2 dp (W)', round(8 * float(re.search(r'It delivers \(8\)\(([0-9.]+)\)', b).group(1)), 2), float(re.search(r'It delivers \(8\)\([0-9.]+\) = <b>([0-9.]+) W', b).group(1)))
+    check('C4', 'slide 4 8 V battery delivers 8 · (−i3) to 2 dp (W), page %g' % shown['bat8']['delB'], round(8 * -b8['i3'], 2), shown['bat8']['delB'])
+    check('C4', 'slide 4 8 V battery pill: delivered (W)', round(8 * -b8['i3'], 2), float(re.search(r'>([0-9.]+) W delivered</text>', b[b.index('id="slide-4"'):]).group(1)))
+    check0('C4', 'slide 4 8 V battery: delivered − absorbed, source and battery against R1 to R3 (W)', 12 * b8['is'] + 8 * -b8['i3'] - (b8['p']['1'] + b8['p']['2'] + b8['p']['3']), 0)
     vc = vs * r2 / (r1 + r2)                         # V: with no branch current node A is the R1–R2 divider
     check('C4', 'changeover battery = 12 · 3 / (2 + 3) (V), page %g' % shown['change']['VB'], vc, shown['change']['VB'])
     check0('C4', 'changeover: i3 at 7.2 V (A)', bat(12, vc)['i3'], 0)
@@ -273,15 +288,28 @@ def c4():
     check('C4', 'worked 15 V: v_R1 (V)', w['is'] * r1, W['v1'])
     check('C4', 'worked 15 V: v_R2 (V)', w['vA'], W['v2'])
     check('C4', 'worked 15 V: v_R3 (V)', w['vA'] - 15, W['v3'])
-    for k in ('s', '1', '2', '3', '4'):
-        check('C4', 'worked 15 V: p_%s (W), page %g' % (k, W['p'][k]), w['p'][k], W['p'][k])
-    check0('C4', 'worked 15 V: Σp (W)', sum(w['p'].values()), 0)
+    for k in ('1', '2', '3'):
+        check('C4', 'worked 15 V: p_%s absorbed (W), page %g' % (k, W['p'][k]), w['p'][k], W['p'][k])
+    wd = {'s': 12 * w['is'], '4': 15 * -w['i3']}    # W: current leaving each source's + terminal times its voltage
+    for k, name in (('s', 'source'), ('4', 'battery')):
+        check('C4', 'worked 15 V: %s delivers (W), page %g' % (name, W['del'][k]), wd[k], W['del'][k])
+    wabs = w['p']['1'] + w['p']['2'] + w['p']['3']
+    check('C4', 'worked 15 V: delivered 18 + 22.5 (W), page %g' % W['total'], wd['s'] + wd['4'], W['total'])
+    check('C4', 'worked 15 V: absorbed 4.5 + 27 + 9 (W), page %g' % W['total'], wabs, W['total'])
+    check0('C4', 'worked 15 V: delivered − absorbed (W)', wd['s'] + wd['4'] - wabs, 0)
+    m = re.search(r'it delivers \(12\)\(1\.5\) = <b>([0-9.]+) W</b>.*?it delivers \(15\)\(1\.5\) = <b>([0-9.]+) W</b>.*?Delivered ([0-9.]+) \+ ([0-9.]+) = <b>([0-9.]+) W</b> = absorbed ([0-9.]+) \+ ([0-9.]+) \+ ([0-9.]+)', b, re.S)
+    for g, want, what in ((1, wd['s'], 'source'), (2, wd['4'], 'battery'), (3, wd['s'], 'sum: source'), (4, wd['4'], 'sum: battery'), (5, wd['s'] + wd['4'], 'total'),
+                          (6, w['p']['1'], 'R1'), (7, w['p']['2'], 'R2'), (8, w['p']['3'], 'R3')):
+        check('C4', 'worked 15 V as written: %s (W)' % what, want, float(m.group(g)))
+    m = re.search(r'The 12 V source delivers ([0-9.]+) W and the battery ([0-9.]+) W: ([0-9.]+) W delivered\. R1, R2 and R3 absorb ([0-9.]+) \+ ([0-9.]+) \+ ([0-9.]+) = ([0-9.]+) W', b)
+    for g, want, what in ((1, wd['s'], 'source'), (2, wd['4'], 'battery'), (3, wd['s'] + wd['4'], 'delivered'), (4, w['p']['1'], 'R1'), (5, w['p']['2'], 'R2'), (6, w['p']['3'], 'R3'), (7, wabs, 'absorbed')):
+        check('C4', 'Experiment 3 as written: %s (W)' % what, want, float(m.group(g)))
     y, Y = bat(11, 4), shown['yourTurn']
     check('C4', 'Your turn 11 V, 4 V: vA (V)', y['vA'], Y['vA'])
     check('C4', 'Your turn: i3 (A)', y['i3'], Y['i3'])
     check('C4', 'Your turn: battery absorbs (W)', y['pB'], Y['pB'])
     check('C4', 'exit 1: arrow leaves +, p = −(4)(2) (W)', -shown['exit']['v'] * shown['exit']['i'], float(exit_ans(b, 'leaving the + terminal')))
-    ROWS.append(('C4', 'exit 2: Σp = 0 on the convention: true', 0, 0, exit_ans(b, 'With every element on the passive sign convention, the powers add to zero. <select') == 'true'))
+    ROWS.append(('C4', 'exit 2: power delivered = power absorbed: true', p_del, p_abs, abs(p_del - p_abs) < 1e-9 and exit_ans(b, 'In any circuit, the total power delivered equals the total power absorbed. <select') == 'true'))
     ROWS.append(('C4', 'exit 3: a source can absorb (8 V battery, 2 V source): yes', b8['pB'], 0, exit_ans(b, 'Can a source absorb power? <select') == 'yes' and bat(2, 20)['p']['s'] > 0))
     check('C4', 'exit 4: 2 V battery absorbs (W)', b2['pB'], float(exit_ans(b, 'replaced by a 2 V battery')))
     for v, vb, key, want in ((12, 2, 'pB', 2), (12, 7.2, 'i3', 0), (12, 15, 'is', 1.5), (11, 4, 'pB', 2)):
@@ -1736,60 +1764,60 @@ def c16_theveninnortonharder():
     at('predict |Z| = 10/2 (Ω)', abs(zp), p['Zmag'], 9); at('predict ∠Z (°)', deg(zp), p['Zang'], 9)
     at('predict R (Ω, 2 dp)', zp.real, p['R'], 2); at('predict X (Ω)', zp.imag, p['X'], 9)
     onpage('5∠30° Ω = 4.33 + j2.5 Ω')
-    # slide 2: 18 V, 3 Ω to x, 6 Ω x down (ammeter ix), CCVS 6 i_x (+ toward a), 4 Ω to a
+    # slide 2: 18 V, 3 Ω to node 1, 6 Ω node 1 down (ammeter ix), CCVS 6 i_x (+ toward a), 4 Ω to a
     c2 = S['s2']
-    s2 = [('V', 's', '0', 18.0, 'vs'), ('Z', 's', 'x', 3.0), ('V', 'x', 'm', 0.0, 'ix'), ('Z', 'm', '0', 6.0),
-          ('H', 'n', 'x', 'ix', 6.0), ('Z', 'n', 'a', 4.0)]
+    s2 = [('V', 's', '0', 18.0, 'vs'), ('Z', 's', '1', 3.0), ('V', '1', 'm', 0.0, 'ix'), ('Z', 'm', '0', 6.0),
+          ('H', 'n', '1', 'ix', 6.0), ('Z', 'n', 'a', 4.0)]
     voc, isc, z = thevenin(s2, {'vs'})
-    vx_o, ix_o = mna(s2, ['x', 'ix']); vx_s, ix_s = mna(s2 + [('V', 'a', '0', 0, 'short')], ['x', 'ix'])
-    at('slide 2 open: v_x (V)', vx_o.real, c2['vx'], 9); at('slide 2 open: i_x (A)', ix_o.real, c2['ix'], 9); at('slide 2 V_oc (V)', voc.real, c2['Voc'], 9)
-    at('slide 2 shorted: v_x (V)', vx_s.real, c2['vxs'], 9); at('slide 2 shorted: i_x (A)', ix_s.real, c2['ixs'], 9); at('slide 2 I_sc (A)', isc.real, c2['Isc'], 9)
+    v1_o, ix_o = mna(s2, ['1', 'ix']); v1_s, ix_s = mna(s2 + [('V', 'a', '0', 0, 'short')], ['1', 'ix'])
+    at('slide 2 open: v_1 (V)', v1_o.real, c2['v1'], 9); at('slide 2 open: i_x (A)', ix_o.real, c2['ix'], 9); at('slide 2 V_oc (V)', voc.real, c2['Voc'], 9)
+    at('slide 2 shorted: v_1 (V)', v1_s.real, c2['v1s'], 9); at('slide 2 shorted: i_x (A)', ix_s.real, c2['ixs'], 9); at('slide 2 I_sc (A)', isc.real, c2['Isc'], 9)
     at('slide 2 R_Th by a test current (Ω)', z.real, c2['RTh'], 9); at('slide 2 R_Th = V_oc/I_sc (Ω)', (voc / isc).real, c2['RTh'], 9)
-    zw = mna([('Z', 's', '0', 1e-12), ('Z', 's', 'x', 3.0), ('Z', 'x', '0', 6.0), ('Z', 'x', 'a', 4.0), ('I', '0', 'a', 1.0)], ['a'])[0]
+    zw = mna([('Z', 's', '0', 1e-12), ('Z', 's', '1', 3.0), ('Z', '1', '0', 6.0), ('Z', '1', 'a', 4.0), ('I', '0', 'a', 1.0)], ['a'])[0]
     at('slide 2 wrong R_Th, dependent source off (Ω)', zw.real, c2['wrong'], 6)
     for txt in ('= 24/3 = 8 Ω', 'not 3 ∥ 6 + 4 = 6 Ω'):
         onpage(txt)
-    # slide 3: 30 V, 5 Ω to x, 20 Ω x down, 2 Ω x to y, VCCS 0.25 v_x from y down, 3 Ω y to a
+    # slide 3: 30 V, 5 Ω to node 1, 20 Ω node 1 down, 2 Ω node 1 to node 2, VCCS 0.25 v_1 from node 2 down, 3 Ω node 2 to a
     c3 = S['s3']
 
     def s3(g, v=30.0):
         """Slide 3's circuit (the lab) with gain g (℧) and source v (V)."""
-        return [('V', 's', '0', v, 'vs'), ('Z', 's', 'x', 5.0), ('Z', 'x', '0', 20.0), ('Z', 'x', 'y', 2.0), ('G', 'y', '0', 'x', '0', g), ('Z', 'y', 'a', 3.0)]
+        return [('V', 's', '0', v, 'vs'), ('Z', 's', '1', 5.0), ('Z', '1', '0', 20.0), ('Z', '1', '2', 2.0), ('G', '2', '0', '1', '0', g), ('Z', '2', 'a', 3.0)]
     voc, isc, z = thevenin(s3(0.25), {'vs'})
-    vx_o, vy_o = mna(s3(0.25), ['x', 'y']); vx_s, vy_s = mna(s3(0.25) + [('V', 'a', '0', 0, 'short')], ['x', 'y'])
-    at('slide 3 open: v_x (V)', vx_o.real, c3['vx'], 9); at('slide 3 open: v_y = V_oc (V)', vy_o.real, c3['vy'], 9); at('slide 3 V_oc (V)', voc.real, c3['vy'], 9)
-    at('slide 3 shorted: v_x (V)', vx_s.real, c3['vxs'], 9); at('slide 3 shorted: v_y (V)', vy_s.real, c3['vys'], 9); at('slide 3 I_sc (A)', isc.real, c3['Isc'], 9)
+    v1_o, v2_o = mna(s3(0.25), ['1', '2']); v1_s, v2_s = mna(s3(0.25) + [('V', 'a', '0', 0, 'short')], ['1', '2'])
+    at('slide 3 open: v_1 (V)', v1_o.real, c3['v1'], 9); at('slide 3 open: v_2 = V_oc (V)', v2_o.real, c3['v2'], 9); at('slide 3 V_oc (V)', voc.real, c3['v2'], 9)
+    at('slide 3 shorted: v_1 (V)', v1_s.real, c3['v1s'], 9); at('slide 3 shorted: v_2 (V)', v2_s.real, c3['v2s'], 9); at('slide 3 I_sc (A)', isc.real, c3['Isc'], 9)
     at('slide 3 R_Th by a test current (Ω)', z.real, c3['RTh'], 9); at('slide 3 R_Th = V_oc/I_sc (Ω)', (voc / isc).real, c3['RTh'], 9)
     zw = thevenin(s3(0.0), {'vs'})[2]
     at('slide 3 wrong R_Th, dependent source off (Ω)', zw.real, c3['wrong'], 9)
-    at('slide 3 dependent current, open (A)', 0.25 * vx_o.real, c3['Gopen'], 9); at('slide 3 dependent current, shorted (A)', 0.25 * vx_s.real, c3['Gshort'], 9)
+    at('slide 3 dependent current, open (A)', 0.25 * v1_o.real, c3['Gopen'], 9); at('slide 3 dependent current, shorted (A)', 0.25 * v1_s.real, c3['Gshort'], 9)
     for txt in ('= 6/1 = 6 Ω', 'not 5 ∥ 20 + 2 + 3 = 9 Ω'):
         onpage(txt)
-    # slide 4: 2 Ω a to x, 8 Ω x down (ammeter ix), CCCS 3 i_x up into x, 4 Ω a down; a 1 V test source at a-b
+    # slide 4: 2 Ω a to node 1, 8 Ω node 1 down (ammeter ix), CCCS 3 i_x up into node 1, 4 Ω a down; a 1 V test source at a-b
     c4 = S['s4']
-    s4 = [('Z', 'a', 'x', 2.0), ('V', 'x', 'm', 0.0, 'ix'), ('Z', 'm', '0', 8.0), ('F', '0', 'x', 'ix', 3.0), ('Z', 'a', '0', 4.0)]
+    s4 = [('Z', 'a', '1', 2.0), ('V', '1', 'm', 0.0, 'ix'), ('Z', 'm', '0', 8.0), ('F', '0', '1', 'ix', 3.0), ('Z', 'a', '0', 4.0)]
     voc4 = mna(s4 + [('Z', 'a', '0', 1e15)], ['a'])[0]
-    vx4, it_b, ix4 = mna(s4 + [('V', 'a', '0', 1.0, 'vt')], ['x', 'vt', 'ix'])
+    v14, it_b, ix4 = mna(s4 + [('V', 'a', '0', 1.0, 'vt')], ['1', 'vt', 'ix'])
     it4 = -it_b                                  # MNA's source current runs from + through the source; i_test leaves + into a
-    i1 = (1.0 - vx4) / 2; i3 = 1.0 / 4
+    i1 = (1.0 - v14) / 2; i3 = 1.0 / 4
     z4 = mna(s4 + [('I', '0', 'a', 1.0)], ['a'])[0]
     ROWS.append((lec, 'slide 4 V_oc with no independent source (V)', abs(voc4), 0.0, abs(voc4) <= ABS_ZERO))
-    at('slide 4 i_3 (A)', i3, c4['i3'], 9); at('slide 4 v_x (V)', vx4.real, c4['vx'], 9); at('slide 4 i_1, a to x (A)', i1.real, c4['i1'], 9)
+    at('slide 4 i_3 (A)', i3, c4['i3'], 9); at('slide 4 v_1 (V)', v14.real, c4['v1'], 9); at('slide 4 i_1, a to node 1 (A)', i1.real, c4['i1'], 9)
     at('slide 4 i_test (A)', it4.real, c4['it'], 9); at('slide 4 R_Th = 1/i_test (Ω)', (1 / it4).real, c4['RTh'], 9); at('slide 4 R_Th by a 1 A test current (Ω)', z4.real, c4['RTh'], 9)
-    zw = mna([('Z', 'a', 'x', 2.0), ('Z', 'x', '0', 8.0), ('Z', 'a', '0', 4.0), ('I', '0', 'a', 1.0)], ['a'])[0]
+    zw = mna([('Z', 'a', '1', 2.0), ('Z', '1', '0', 8.0), ('Z', 'a', '0', 4.0), ('I', '0', 'a', 1.0)], ['a'])[0]
     at('slide 4 wrong R_Th, dependent source ignored (Ω, 2 dp)', zw.real, c4['wrong'], 2)
-    p_dep = 3 * ix4.real * vx4.real              # 3 i_x pushes up into x: it delivers 3 i_x v_x
-    p_res = abs(i1) ** 2 * 2 + abs(vx4) ** 2 / 8 + 1.0 / 4
+    p_dep = 3 * ix4.real * v14.real              # 3 i_x pushes up into node 1: it delivers 3 i_x v_1
+    p_res = abs(i1) ** 2 * 2 + abs(v14) ** 2 / 8 + 1.0 / 4
     at('slide 4 dependent source delivers (W)', p_dep, c4['Pdep'], 9); at('slide 4 resistors absorb (W)', p_res, c4['Pres'], 9)
     at('slide 4 circuit delivers to the test source (W)', -it4.real * 1.0, c4['Pout'], 9); at('slide 4 power balance: delivered − absorbed − out (W)', p_dep - p_res + it4.real, 0.0, 9)
     for txt in ('= 1/(−0.25) = −4 Ω', '(2 + 8) = 2.86 Ω', '= −0.25 A', '= 1.25 W', '0.75 A × 2 V = 1.5 W'):
         onpage(txt)
-    # slide 5: 20∠0° V, 4 Ω to x, 250 µF x down, 3 mH x to a, ω = 1000 rad/s
+    # slide 5: 20∠0° V, 4 Ω to node 1, 250 µF node 1 down, 3 mH node 1 to a, ω = 1000 rad/s
     c5 = S['s5']
     w = 1000.0
     zc, zl = 1 / (1j * w * 250e-6), 1j * w * 3e-3
     at('slide 5 Z_C imaginary part (Ω)', zc.imag, c5['ZC'], 9); at('slide 5 Z_L imaginary part (Ω)', zl.imag, c5['ZL'], 9)
-    s5 = [('V', 's', '0', 20.0, 'vs'), ('Z', 's', 'x', 4.0), ('Z', 'x', '0', zc), ('Z', 'x', 'a', zl)]
+    s5 = [('V', 's', '0', 20.0, 'vs'), ('Z', 's', '1', 4.0), ('Z', '1', '0', zc), ('Z', '1', 'a', zl)]
     voc, isc, z = thevenin(s5, {'vs'})
     for nm, got, key in (('V_oc', voc, 'Voc'), ('I_sc', isc, 'Isc'), ('Z_Th', z, 'Z')):
         at('slide 5 %s real part' % nm, got.real, c5[key][0], 9); at('slide 5 %s imaginary part' % nm, got.imag, c5[key][1], 9)
@@ -1803,19 +1831,19 @@ def c16_theveninnortonharder():
     at('slide 5 I_N lags V_Th by ∠Z_Th (°)', deg(voc) - deg(isc), deg(z), 9)
     for txt in ('= 10 − j10 V', '14.14∠−45° V', '6.325∠−71.57° A', '= 2 − j6 A', '= 2.236∠26.57° Ω', '0.4 − j0.2 ℧', 'j3 Ω'):
         onpage(txt)
-    # slide 6: same source, 4 Ω and capacitor; VCVS 0.5 V_x (+ toward the coil), 4 mH (j4 Ω) to a
+    # slide 6: same source, 4 Ω and capacitor; VCVS 0.5 V_1 (+ toward the coil), 4 mH (j4 Ω) to a
     c6 = S['s6']
-    s6 = [('V', 's', '0', 20.0, 'vs'), ('Z', 's', 'x', 4.0), ('Z', 'x', '0', zc), ('E', 'n', 'x', 'x', '0', 0.5), ('Z', 'n', 'a', 1j * w * 4e-3)]
+    s6 = [('V', 's', '0', 20.0, 'vs'), ('Z', 's', '1', 4.0), ('Z', '1', '0', zc), ('E', 'n', '1', '1', '0', 0.5), ('Z', 'n', 'a', 1j * w * 4e-3)]
     voc, isc, z = thevenin(s6, {'vs'})
-    vxs = mna(s6 + [('V', 'a', '0', 0, 'short')], ['x'])[0]
-    for nm, got, key in (('V_oc', voc, 'Voc'), ('I_sc', isc, 'Isc'), ('Z_Th', z, 'Z'), ('V_x shorted', vxs, 'Vxs')):
+    v1s = mna(s6 + [('V', 'a', '0', 0, 'short')], ['1'])[0]
+    for nm, got, key in (('V_oc', voc, 'Voc'), ('I_sc', isc, 'Isc'), ('Z_Th', z, 'Z'), ('V_1 shorted', v1s, 'V1s')):
         at('slide 6 %s real part' % nm, got.real, c6[key][0], 9); at('slide 6 %s imaginary part' % nm, got.imag, c6[key][1], 9)
     at('slide 6 |V_oc| (V, 2 dp)', abs(voc), c6['VocM'], 2); at('slide 6 ∠V_oc (°)', deg(voc), c6['VocA'], 9)
     at('slide 6 |I_sc| (A, 3 dp)', abs(isc), c6['IscM'], 3); at('slide 6 ∠I_sc (°, 2 dp)', deg(isc), c6['IscA'], 2)
     at('slide 6 |Z_Th| (Ω, 3 dp)', abs(z), c6['ZM'], 3); at('slide 6 ∠Z_Th (°, 2 dp)', deg(z), c6['ZA'], 2)
     at('slide 6 Z_Th = V_oc/I_sc, real (Ω)', (voc / isc).real, c6['Z'][0], 9); at('slide 6 Z_Th = V_oc/I_sc, imaginary (Ω)', (voc / isc).imag, c6['Z'][1], 9)
     at('slide 6 Y_N real (℧)', (1 / z).real, c6['Y'][0], 9); at('slide 6 Y_N imaginary (℧)', (1 / z).imag, c6['Y'][1], 9)
-    zw = thevenin([e if e[0] != 'E' else ('Z', 'n', 'x', 1e-12) for e in s6], {'vs'})[2]
+    zw = thevenin([e if e[0] != 'E' else ('Z', 'n', '1', 1e-12) for e in s6], {'vs'})[2]
     at('slide 6 wrong Z_Th, dependent source off, real (Ω)', zw.real, c6['wrong'][0], 6); at('slide 6 wrong Z_Th, imaginary (Ω)', zw.imag, c6['wrong'][1], 6)
     at('slide 6 |I_N| |Z_Th| = |V_Th| (V)', abs(isc) * abs(z), abs(voc), 9); at('slide 6 ∠I_N + ∠Z_Th = ∠V_Th (°)', deg(isc) + deg(z), deg(voc), 9)
     for txt in ('21.21∠−45° V', '16 + j8 V', '= 3 − j6 = 6.708∠−63.43° A', '= 3 + j1 Ω = 3.162∠18.43° Ω', '0.3 − j0.1 ℧', 'not 2 + j2 Ω'):
@@ -2386,7 +2414,9 @@ def c21_complexpower():
     sampled waveform for the extremes of p), and every phasor by Python complex numbers: slide 1's p(t) (its mean, swing,
     extremes and the share of the cycle with p < 0), slide 2's rms values (sinusoid, sawtooth, square wave, pulse) and the
     power they give a resistor, slide 3's average powers for R, L and C, slide 4's S = V I* and its sign, slide 5's circuit
-    by a complex nodal solve at its one middle node (each element's S, the source's V I*, the balance and the magnitudes),
+    by a complex nodal solve at its one middle node (each element's S, the source's V I*, the balance and the magnitudes;
+    the source's power stated as delivered, Doug's rule of 25 Dec 2026: S delivered = V_s times the conjugate of the
+    current leaving its + terminal, its passive-sign value the negative of that, and delivered = absorbed as written),
     the exit ticket against the page's data-ans, the lab against a series RLC solve written here on a grid of slider
     settings (the page's labSolve is run only to be compared), and the experiments. Each value written in the lecture's
     SHOWN constant is compared at the decimals the page prints; each hand value, printed the page's way, must appear in
@@ -2518,6 +2548,23 @@ def c21_complexpower():
     at('slide 5: source V_s I1* real (W)', Ssrc.real, f['S'][0], 6); at('slide 5: source V_s I1* imag (VAR)', Ssrc.imag, f['S'][1], 6)
     at('slide 5: Σ S absorbed − V_s I1* (VA, gap)', abs(tot - Ssrc), 0.0, 9)
     at('slide 5: Σ|S_k| (VA)', sum(abs(z) for z in Sk.values()), f['sumAbs'], 6); at('slide 5: |S| of the source (VA)', abs(Ssrc), f['srcAbs'], 6)
+    # Source power stated as delivered (Doug, 25 Dec 2026). The current entering the source's + terminal is −I1 (KCL at the
+    # source's top node), so its passive-sign S is V_s (−I1)*; the power delivered is the negative of that.
+    s_psc = Vs * (-I1).conjugate()                    # VA: the source's S on the passive sign convention (absorbed)
+    s_del = -s_psc                                    # VA: stated as delivered
+    s_abs = sum(Sk.values())                          # VA: R1, L, R2 and C on the passive sign convention
+    at('slide 5: source S absorbed (passive sign) real (W)', s_psc.real, -f['S'][0], 6); at('slide 5: source S absorbed (passive sign) imag (VAR)', s_psc.imag, -f['S'][1], 6)
+    at('slide 5: source S delivered real (W)', s_del.real, f['S'][0], 6); at('slide 5: source S delivered imag (VAR)', s_del.imag, f['S'][1], 6)
+    at('slide 5: complex power delivered − absorbed (VA, gap)', abs(s_del - s_abs), 0.0, 9)
+    m = re.search(r'the source delivers S = ([0-9.]+) \+ j([0-9.]+) VA', plain)
+    at('slide 5 figure as written: source delivers P (W)', s_del.real, float(m.group(1)), 6); at('slide 5 figure as written: source delivers Q (VAR)', s_del.imag, float(m.group(2)), 6)
+    m = re.search(r'complex power absorbed:\s*([0-9.]+) \+ j([0-9.]+) = ΣS of R', plain)
+    at('slide 5 figure as written: delivered = absorbed, P (W)', s_abs.real, float(m.group(1)), 6); at('slide 5 figure as written: delivered = absorbed, Q (VAR)', s_abs.imag, float(m.group(2)), 6)
+    m = re.search(r'the source’s S = −\(([0-9.]+) \+ j([0-9.]+)\) VA absorbed: that is ([0-9.]+) \+ j([0-9.]+) VA delivered', plain)
+    at('slide 5 side row as written: passive-sign P absorbed (W)', s_psc.real, -float(m.group(1)), 6); at('slide 5 side row as written: passive-sign Q absorbed (VAR)', s_psc.imag, -float(m.group(2)), 6)
+    at('slide 5 side row as written: P delivered (W)', s_del.real, float(m.group(3)), 6); at('slide 5 side row as written: Q delivered (VAR)', s_del.imag, float(m.group(4)), 6)
+    ROWS.append((lec, 'slide 5: no "source absorbs" on the page; the capacitor keeps its −100 VAR', 0.0, 0.0,
+                 'source absorbs' not in plain and 'The capacitor absorbs −100 VAR' in plain and abs(Sk['C'].imag - f['QC']) < 1e-6))
 
     # Exit ticket.
     q = S['exit']

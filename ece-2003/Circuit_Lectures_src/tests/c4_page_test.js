@@ -1,4 +1,4 @@
-/* Developer test of C4 The Passive Sign Convention and Power Balance v2.0.15 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C4 The Passive Sign Convention and Power Balance v2.0.16 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c4_page_test.js <absolute path to the built C4 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -6,8 +6,10 @@
    contrast ≥ 4.5:1 (SVG text is measured against the shape under it, blended with its opacity, or the page; text hidden
    under an opaque box drawn over it, as R4's label under the battery, is left out of the overlap check); slide 1's
    readouts and arrow at each stage's preset; the dots of slides 2, 3 and 4 at each stage (slide 4 following its battery).
-   Then: the version in four places, the model text, slide 1's sliders and arrow flip, the lab (a random sweep of source,
-   R4 position and battery against a hand solution, absorbs and delivers, the Σp line adding to zero as shown, the
+   Then: the version in four places, the model text, source power stated as delivered (Doug, 25 Dec 2026: no negative
+   delivered or absorbed power of a delivering source on the slides, exit ticket or experiments), slide 1's sliders and
+   arrow flip, the lab (a random sweep of source, R4 position and battery against a hand solution, each power shown as
+   delivered or absorbed, the balance line "power delivered = power absorbed" agreeing as shown, the
    battery drawn and its slider active only with the battery, toggles' pressed state, notes, dots running backwards for a
    negative current), the energy counter and Reset (falling while the source absorbs), the experiments' numbers, the
    exit ticket, the worksheet (stored, restored, a bad store refused with its reason, Export's file), Freeze dots, the
@@ -108,9 +110,18 @@ function hand(V, bat, VB) {
 const DOTS_NORMAL = dotsFor([3, 2, 1]);
 const S4_DOTS = [2, 2, 2, 8, 7.2].map(function (VB) { const h = hand(12, true, VB); return dotsFor([h[0][1], h[2][1], h[3][1]]); });
 /** The page's lab number format (true minus; below 0.005 shows as 0). */
-function fmt(x, u) { x = Math.round(x * 1e9) / 1e9; const a = Math.abs(x); if (a < 0.005) return '0 ' + u; return (a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : x.toFixed(2)).replace('-', '−') + ' ' + u; }
-/** The verb the table puts after a power p (W). */
-function verb(p) { return p >= 0.005 ? ' absorbs' : p <= -0.005 ? ' delivers' : ''; }
+function fmt(x, u) { x = Math.round(x * 1e9) / 1e9; const a = Math.abs(x); if (a < 0.005) return '0 ' + u; return (a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : a >= 1 ? x.toFixed(2) : x.toFixed(3)).replace('-', '−') + ' ' + u; }
+/** The power column's text for a power p absorbed (W): a delivering element shows −p delivered, an absorbing one p absorbed. */
+function powerTxt(p) { return p >= 0.005 ? fmt(p, 'W') + ' absorbed' : p <= -0.005 ? fmt(-p, 'W') + ' delivered' : fmt(p, 'W'); }
+const NAMES = ['source', 'R1', 'R2', 'R3'];
+/** Parse the balance line: {del: {name: W}, abs: {name: W}, tot: W} or null. */
+function parseBalance(eq) {
+  if (/^(No current flows|Every power is below 0\.005 W): nothing delivers or absorbs power \(0\.00 W\)$/.test(eq)) return { del: {}, abs: {}, tot: 0 };
+  const m = eq.match(/^Power delivered = power absorbed: (.+) = (.+) = (\d+\.\d\d) W$/);
+  if (!m || m[1] === '0' || m[2] === '0') return null;
+  const side = function (t) { const o = {}; if (t === '0') return o; t.split(' + ').forEach(function (x) { const q = x.match(/^(source|R1|R2|R3|R4|battery) (\d+\.\d\d)$/); o[q ? q[1] : '?' + x] = q ? +q[2] : NaN; }); return o; };
+  return { del: side(m[1]), abs: side(m[2]), tot: +m[3] };
+}
 
 /** Step one player through its stages and check each stage's view; audit at each stage. */
 async function stepPlayer(page, p, sec, n, tag) {
@@ -176,9 +187,9 @@ async function labRead(page) {
   const browser = await chromium.launch();
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
-  ok(ver === 'v2.0.15', 'meta version ' + ver);
-  ok(/<title>The Passive Sign Convention and Power Balance v2\.0\.15<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.0\.15\n/.test(html), 'header comment version');
+  ok(ver === 'v2.0.16', 'meta version ' + ver);
+  ok(/<title>The Passive Sign Convention and Power Balance v2\.0\.16<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.0\.16\n/.test(html), 'header comment version');
   ok(!/innerHTML|window\.__|eval\(|document\.write/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   for (const theme of ['light', 'dark']) {
@@ -194,7 +205,7 @@ async function labRead(page) {
       await page.goto('file://' + FILE);
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
-      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.15' && document.getElementById('ver').textContent.indexOf('v2.0.15') === 0; }), tag + ': badge/footer version');
+      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.16' && document.getElementById('ver').textContent.indexOf('v2.0.16') === 0; }), tag + ': badge/footer version');
       if (SHOTS && vw.w === 1366) await page.screenshot({ path: SHOTS + '/' + theme + '_header.png', clip: { x: 0, y: 0, width: vw.w, height: 420 } });
       for (const pl of PLAYERS) {
         await stepPlayer(page, pl[0], pl[1], pl[2], tag);
@@ -221,10 +232,25 @@ async function deepChecks(page, ctx, tag) {
   /* Model text, as the briefing gives it. */
   const model = await page.evaluate(function () { return document.querySelector('#model p').textContent; });
   ok(model === "Ideal source, ideal battery (a constant voltage, no internal resistance or state of charge), resistors obeying Ohm's law, DC steady state, lumped-circuit model. Dot spacing shows current; all dots move at one speed; dots run backwards where a current is negative against its arrow.", 'model text: ' + model);
+  /* Source power stated as delivered (Doug, 25 Dec 2026): the passive-sign line −36 W absorbed appears once, then 36 W
+     delivered; no delivering source is given a negative power anywhere else (slides, summary, exit ticket, experiments). */
+  const sp = await page.evaluate(function () {
+    const txt = function (sel) { return Array.prototype.map.call(document.querySelectorAll(sel), function (e) { return e.textContent.replace(/\s+/g, ' '); }).join(' | '); };
+    return { pill: txt('#s2c .p-in + text'), row: txt('#slide-2 .row[data-s="2"]'), bar: txt('#slide-2 svg[data-s="5"] text'), s4: txt('#slide-4 .p-in + text'),
+      worked: txt('#worked .check li'), all: txt('#opening, #slide-2, #slide-4, #worked, #summary, #experiments'), nav: txt('nav a') };
+  });
+  ok(sp.pill === '36 W delivered', 'slide 2 source pill: ' + sp.pill);
+  ok(sp.row.indexOf('p=−(12)(3)=−36 W absorbed: that is 36 W delivered.') >= 0, 'slide 2 source row: ' + sp.row);
+  ok(/delivered 36 W = absorbed 18 \+ 12 \+ 4 \+ 2 = 36 W/.test(sp.bar) && /^source 36 \|/.test(sp.bar), 'slide 2 balance bars: ' + sp.bar);
+  ok(sp.s4 === '1.23 W delivered', 'slide 4 8 V battery pill: ' + sp.s4);
+  ok(/it delivers \(12\)\(1\.5\) = 18 W/.test(sp.worked) && /it delivers \(15\)\(1\.5\) = 22\.5 W/.test(sp.worked) && /Delivered 18 \+ 22\.5 = 40\.5 W = absorbed 4\.5 \+ 27 \+ 9/.test(sp.worked), 'worked example delivered: ' + sp.worked);
+  const neg = sp.all.match(/−\s*(36|18|22\.5|1\.23)\s*W(?! absorbed: that is)/g);
+  ok(!neg, 'no negative source power stated outside the one passive-sign line: ' + JSON.stringify(neg));
+  ok(!/Σp = 0|Σp=0/.test(sp.nav) && !/−36 \+ 18|−18 \+ 4\.5/.test(sp.all), 'no signed-sum balance as the main statement: ' + sp.nav);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden; }), 'predict button');
-  ok(await page.evaluate(function () { return document.querySelector('#summary a').getAttribute('href'); }) === 'C3b_Kirchhoffs_Voltage_Law_v3.6.3.html', 'summary Previous link to C3b v3.5.2');
-  ok(await page.evaluate(function () { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[1].getAttribute('href') === '../Week_02/C5_Complex_Algebra_and_Phasors_v2.0.14.html'; }), 'summary Next link to Week 2 Complex Algebra and Phasors v2.0.0 (v2.0.15)');
+  ok(await page.evaluate(function () { return document.querySelector('#summary a').getAttribute('href'); }) === 'C3b_Kirchhoffs_Voltage_Law_v3.6.4.html', 'summary Previous link to C3b v3.5.2');
+  ok(await page.evaluate(function () { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[1].getAttribute('href') === '../Week_02/C5_Complex_Algebra_and_Phasors_v2.0.15.html'; }), 'summary Next link to Week 2 Complex Algebra and Phasors v2.0.0 (v2.0.16)');
   /* Slide 1: the sliders and the arrow flip. */
   const s1 = await page.evaluate(function () {
     const pv = document.getElementById('pvs'), pi = document.getElementById('pis'), fl = document.getElementById('pflip');
@@ -240,8 +266,8 @@ async function deepChecks(page, ctx, tag) {
   ok(s1[4] === 'p = (10)(−3) = −30 W ; delivers 30 W ; f-in ; 320 ; 150 ; false ; 10 volts ; −3 amperes', 'slide 1 flipped back: ' + s1[4]);
   /* Lab at its defaults. */
   let L = await labRead(page);
-  ok(L.rows.map(function (r) { return r.join('|'); }).join(';') === 'source|12.0 V|3.00 A|−36.0 W delivers;R1|6.00 V|3.00 A|18.0 W absorbs;R2|6.00 V|2.00 A|12.0 W absorbs;R3|4.00 V|1.00 A|4.00 W absorbs;R4|2.00 V|1.00 A|2.00 W absorbs', 'lab default table ' + JSON.stringify(L.rows));
-  ok(L.eq === 'Σp = −36.00 + 18.00 + 12.00 + 4.00 + 2.00 = 0.00 W', 'lab default Σp ' + L.eq);
+  ok(L.rows.map(function (r) { return r.join('|'); }).join(';') === 'source|12.0 V|3.00 A|36.0 W delivered;R1|6.00 V|3.00 A|18.0 W absorbed;R2|6.00 V|2.00 A|12.0 W absorbed;R3|4.00 V|1.00 A|4.00 W absorbed;R4|2.00 V|1.00 A|2.00 W absorbed', 'lab default table ' + JSON.stringify(L.rows));
+  ok(L.eq === 'Power delivered = power absorbed: source 36.00 = R1 18.00 + R2 12.00 + R3 4.00 + R4 2.00 = 36.00 W', 'lab default balance ' + L.eq);
   ok(L.vbOff && L.over === 0 && /battery slider works when/.test(L.note), 'battery slider off with R4 in place');
   /* Random sweep: source, R4 position and battery. */
   let seed = 11;
@@ -252,14 +278,19 @@ async function deepChecks(page, ctx, tag) {
     L = await labRead(page);
     const h = hand(o.V, o.bat, o.VB), units = ['V', 'A', 'W'], tag2 = 'sweep ' + JSON.stringify(o);
     ok(L.rows.length === 5 && L.rows[4][0] === (o.bat ? 'battery' : 'R4'), tag2 + ' rows ' + L.rows.length);
-    h.forEach(function (row, k) { row.forEach(function (x, j) { const got = (L.rows[k] || [])[j + 1], want = fmt(x, units[j]) + (j === 2 ? verb(x) : ''); ok(got === want, tag2 + ' row ' + k + ' col ' + j + ': ' + got + ' vs ' + want); }); });
+    h.forEach(function (row, k) { row.forEach(function (x, j) { const got = (L.rows[k] || [])[j + 1], want = j === 2 ? powerTxt(x) : fmt(x, units[j]); ok(got === want, tag2 + ' row ' + k + ' col ' + j + ': ' + got + ' vs ' + want); }); });
     ok(L.delivers.join(',') === h.map(function (r) { return r[2] <= -0.005; }).join(','), tag2 + ' delivered powers in green ' + L.delivers);
-    const m = L.eq.match(/^Σp = (−?[\d.]+) ([+−]) ([\d.]+) ([+−]) ([\d.]+) ([+−]) ([\d.]+) ([+−]) ([\d.]+) = 0\.00 W$/);
-    ok(!!m, tag2 + ' Σp line form: ' + L.eq);
-    if (m) {
-      const parts = [+m[1].replace('−', '-')].concat([2, 4, 6, 8].map(function (k) { return (m[k] === '−' ? -1 : 1) * +m[k + 1]; }));
-      ok(Math.round(parts.reduce(function (s, x) { return s + x * 100; }, 0)) === 0, tag2 + ' Σp adds to zero as shown: ' + L.eq);
-      parts.forEach(function (x, k) { ok(Math.abs(x - h[k][2]) <= 0.0100001, tag2 + ' Σp part ' + k + ' within 0.01 W: ' + x + ' vs ' + h[k][2]); });
+    const B = parseBalance(L.eq);
+    ok(!!B, tag2 + ' balance line form: ' + L.eq);
+    if (B) {
+      const cents = function (o) { return Math.round(Object.keys(o).reduce(function (s, k) { return s + o[k] * 100; }, 0)); };
+      ok(cents(B.del) === cents(B.abs) && cents(B.abs) === Math.round(B.tot * 100), tag2 + ' delivered = absorbed as shown: ' + L.eq);
+      NAMES.concat([o.bat ? 'battery' : 'R4']).forEach(function (nm, k) {
+        const pk = h[k][2], onDel = nm in B.del, onAbs = nm in B.abs, x = onDel ? -B.del[nm] : onAbs ? B.abs[nm] : 0;
+        ok(!(onDel && onAbs) && Math.abs(x - pk) <= 0.0100001, tag2 + ' balance part ' + nm + ' within 0.01 W: ' + x + ' vs ' + pk);
+        ok(!(pk >= 0.0100001 && !onAbs) && !(pk <= -0.0100001 && !onDel), tag2 + ' balance side of ' + nm + ': ' + L.eq);
+      });
+      ok(Object.keys(B.del).concat(Object.keys(B.abs)).every(function (k) { return k[0] !== '?'; }), tag2 + ' balance names: ' + L.eq);
     }
     ok(L.vl === o.V + ' V', tag2 + ' source label ' + L.vl);
     ok(L.over === (o.bat ? 1 : 0) && (o.bat ? L.bat === o.VB + ' V' : L.bat === null) && L.vbOff === !o.bat, tag2 + ' battery drawn ' + L.over + ' ' + L.bat);
@@ -289,15 +320,25 @@ async function deepChecks(page, ctx, tag) {
   const dDown = await drift(); ok(dDown === 'down', 'lab: dots run down R3\'s wire (with i3) with R4 in place: ' + dDown);
   /* Experiments' numbers. */
   await labSet(page, { V: 12, bat: true, VB: 2 }); L = await labRead(page);
-  ok(L.rows[4].join('|') === 'battery|2.00 V|1.00 A|2.00 W absorbs' && L.rows[0][2] === '3.00 A', 'experiment 1: 2 V battery ' + JSON.stringify(L.rows));
+  ok(L.rows[4].join('|') === 'battery|2.00 V|1.00 A|2.00 W absorbed' && L.rows[0][2] === '3.00 A' && /battery absorbs power: current enters its \+ terminal, so it is being charged/.test(L.note), 'experiment 1: 2 V battery ' + JSON.stringify(L.rows) + ' ' + L.note);
   await labSet(page, { V: 12, bat: true, VB: 7.2 }); L = await labRead(page);
   ok(L.rows[4].join('|') === 'battery|7.20 V|0 A|0 W', 'experiment 2: changeover at 7.2 V ' + JSON.stringify(L.rows[4]));
   await labSet(page, { V: 12, bat: true, VB: 15 }); L = await labRead(page);
-  ok(L.rows[0][3] === '−18.0 W delivers' && L.rows[4][3] === '−22.5 W delivers' && L.rows[3].join('|') === 'R3|−6.00 V|−1.50 A|9.00 W absorbs' && L.eq === 'Σp = −18.00 + 4.50 + 27.00 + 9.00 − 22.50 = 0.00 W', 'experiment 3: 15 V ' + JSON.stringify(L.rows) + ' ' + L.eq);
+  ok(L.rows[0][3] === '18.0 W delivered' && L.rows[4][3] === '22.5 W delivered' && L.rows[3].join('|') === 'R3|−6.00 V|−1.50 A|9.00 W absorbed' && L.eq === 'Power delivered = power absorbed: source 18.00 + battery 22.50 = R1 4.50 + R2 27.00 + R3 9.00 = 40.50 W' && !/battery absorbs power/.test(L.note), 'experiment 3: 15 V ' + JSON.stringify(L.rows) + ' ' + L.eq);
   await labSet(page, { V: 11, bat: true, VB: 4 }); L = await labRead(page);
-  ok(L.rows[2][1] === '6.00 V' && L.rows[4].join('|') === 'battery|4.00 V|0.50 A|2.00 W absorbs', 'experiment 4: 11 V and 4 V ' + JSON.stringify(L.rows));
+  ok(L.rows[2][1] === '6.00 V' && L.rows[4].join('|') === 'battery|4.00 V|0.500 A|2.00 W absorbed', 'experiment 4: 11 V and 4 V ' + JSON.stringify(L.rows));
   await labSet(page, { V: 12, bat: true, VB: 8 }); L = await labRead(page);
-  ok(L.rows[4].join('|') === 'battery|8.00 V|−0.15 A|−1.23 W delivers' && L.rows[0][2] === '2.31 A' && L.rows[2][2] === '2.46 A', 'slide 4 numbers at 8 V ' + JSON.stringify(L.rows));
+  ok(L.rows[4].join('|') === 'battery|8.00 V|−0.154 A|1.23 W delivered' && L.rows[0][2] === '2.31 A' && L.rows[2][2] === '2.46 A', 'slide 4 numbers at 8 V ' + JSON.stringify(L.rows));
+  /* Nothing flowing: the balance line says so in words. */
+  await labSet(page, { V: 0, bat: false, VB: 2 }); L = await labRead(page);
+  ok(L.eq === 'No current flows: nothing delivers or absorbs power (0.00 W)', 'lab with no current: ' + L.eq);
+  await labSet(page, { V: 0, bat: true, VB: 0 }); L = await labRead(page);
+  ok(L.eq === 'No current flows: nothing delivers or absorbs power (0.00 W)', 'lab with no current, 0 V battery: ' + L.eq);
+  /* Slide 4 at 8 V: the current to three figures, so (8)(0.154) multiplies out to 1.23 W. */
+  const s4t = await page.evaluate(function () { return [document.querySelector('#slide-4 .row[data-s="4"] small').textContent, Array.prototype.map.call(document.querySelectorAll('#slide-4 .p-blue + text'), function (t) { return t.textContent; }).join('|')]; });
+  ok(s4t[0] === "the branch current reverses: −0.154 A, so 0.154 A flows up out of the battery's + terminal. It delivers (8)(0.154) = 1.23 W" && /−0\.154 A/.test(s4t[1]) && !/0\.15 A/.test(s4t[1]) && Math.abs(8 * 0.154 - 1.23) < 0.005, 'slide 4 at 8 V: ' + JSON.stringify(s4t));
+  /* Exit ticket Q1 asks for the power absorbed (key −8 W). */
+  ok(await page.evaluate(function () { const li = document.querySelector('.exit li'); return li.textContent.indexOf('What is p, the power the element absorbs?') > 0 && li.querySelector('input').dataset.ans === '-8'; }), 'exit Q1 asks for p absorbed');
   /* Energy counter and Reset: rises at 36 W; falls while the source absorbs (2 V source against a 20 V battery). */
   await labSet(page, { V: 12, bat: false, VB: 2 });
   await page.click('#labreset');
@@ -310,7 +351,7 @@ async function deepChecks(page, ctx, tag) {
   await labSet(page, { V: 2, bat: true, VB: 20 }); L = await labRead(page);
   await page.click('#labreset'); await page.waitForTimeout(1200);
   const w2 = await page.evaluate(function () { return document.getElementById('labw').textContent; });
-  ok(/source is absorbing power now/.test(L.note) && /absorbs$/.test(L.rows[0][3]) && /^−\d+ J$/.test(w2), 'energy counter falls while the source absorbs: ' + w2 + ' ' + L.rows[0][3]);
+  ok(/source is absorbing power now: current enters its \+ terminal, so it acts as a load/.test(L.note) && /absorbed$/.test(L.rows[0][3]) && /^−\d+ J$/.test(w2), 'energy counter falls while the source absorbs: ' + w2 + ' ' + L.rows[0][3]);
   await labSet(page, { V: 12, bat: false, VB: 2 });
   /* Exit ticket. */
   const ex = await page.evaluate(function () {
@@ -332,7 +373,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C4_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · The Passive Sign Convention and Power Balance v2\.0\.15 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: A battery being charged\n\+2 W, it absorbs/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
+  ok(/^ECE 2003 · The Passive Sign Convention and Power Balance v2\.0\.16 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: A battery being charged\n\+2 W, it absorbs/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C4_worksheet.txt.', 'export status');
   /* Restored: a fresh context that holds exactly what the page stored (as in the C1 and C2 tests). */
   const rc = await ctx.browser().newContext();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-djzpNPM55sSBVzDKpZlv2N2/boL8uYf3ckDFvqeCIsI='; style-src 'sha256-52iB0vxyk9psS99OVCnVl2BFS58nQUzyzKXTtMeogfk='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oqqsb2l80OneHgYABzmogIMN5SYvkxmzdaVZbc4jIg0='; style-src 'sha256-zY3kfyHqhmohS1HFqgV9rKEmTFL+Gewd3hozs6J/VNQ='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -236,7 +236,6 @@ a.lec:hover,a.lec:focus-visible{background:#e8eef6}
 .lec-laplace{border-left-color:#6b3fa0}
 .lec-laplace .lec-id{color:#6b3fa0}
 .week-none{font-size:14px;color:#46525e;margin:0}
-.series-flag{font-size:13px;color:#46525e;margin:4px 0 0}
 
 @media (max-width:560px){
   .readout{margin-left:0;width:100%}
@@ -276,7 +275,6 @@ a.lec:hover,a.lec:focus-visible{background:#e8eef6}
     <h2 id="seriesTitle">ECE 2003 Circuit Analysis Lectures</h2>
     <p class="series-lede">Interactive, narrated lectures, one for each topic on the course schedule, grouped by week. Each lecture ends with an exit check and links to the related animations. Lectures not yet released are marked “coming”.</p>
     <div id="seriesWeeks"></div>
-    <p class="series-flag">Weeks 13–15: the placement of the existing Laplace lectures is a proposal awaiting approval.</p>
   </div>
 </section>
 
@@ -312,113 +310,113 @@ const TOOLS = [
     tags:["overview"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 1 (files in Circuit_Lectures/Week_01/) --- */
-  { file:"Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v2.0.17.html",
+  { file:"Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v2.0.18.html",
     title:"Charge, Current, Voltage and Power", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
     blurb:"Where the four quantities came from, Franklin (1747) to the SI (2019). Charge and current as charge in motion, with drifting electrons, i = dq/dt and the drift speed; voltage as energy per charge, the reference node and the energy walk round the loop; power p = v i and the power balance; energy, kWh and why a resistor uses up energy, not current. A worked example at 18 V, all on the KCL and KVL circuit. Narrated stages with the voice on, a live lab with an energy counter, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.17.",
     tags:["charge","current","voltage","power","energy"] },
 
-  { file:"Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v2.0.16.html",
+  { file:"Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v2.0.17.html",
     title:"The Lumped Circuit Model", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
     blurb:"Where the lumped circuit model came from, Ohm (1827) and Kirchhoff (1845) to Maxwell (1865) and the lumped model of 1969. Lumped elements, ideal wires and nodes; when a circuit is lumped, with a moving wave, λ = c/f, the λ/10 rule, a frequency slider and four circuit sizes; open and short circuits; a switch as an open or a short; a worked example with the switch open. All on the KCL and KVL circuit. Narrated stages with the voice on, a live lab with switch, short and open toggles, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.16.",
     tags:["lumped","wavelength","open","short","switch"] },
 
-  { file:"Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.6.3.html",
+  { file:"Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.6.4.html",
     title:"Kirchhoff’s Current Law (KCL)", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
     blurb:"KCL from conservation of charge: charge in and out of a node, a slowed what-if of charge piling up, and why a node stores none. Then one resistor circuit: nodes and branches, KCL at every node, n − 1 independent equations, negative currents and closed surfaces. How KCL arrived, from Ohm (1827) to Kirchhoff (1845, 1847). Narrated stages with the voice on, a live lab and four experiments, with a Your-turn problem, a checked exit ticket and a light/dark switch. v3.6.3.",
     tags:["KCL","nodes","closed surface","supernode"] },
 
-  { file:"Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.6.3.html",
+  { file:"Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.6.4.html",
     title:"Kirchhoff’s Voltage Law (KVL)", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
     blurb:"KVL from conservation of energy: a test charge carried around a loop, rises and drops, KVL around every loop of the KCL lecture’s circuit, why only b − n + 1 loops are independent, negative voltages and node voltages. Narrated stages with the voice on, a live lab and four experiments, with a Your-turn problem, a checked exit ticket and a light/dark switch. v3.6.3.",
     tags:["KVL","loops","node voltages","potential"] },
 
-  { file:"Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.0.15.html",
+  { file:"Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.0.16.html",
     title:"The Passive Sign Convention and Power Balance", kind:"lecture", group:"Circuit Analysis Lectures — Week 1",
     blurb:"Why circuits need a sign rule for power: references first, then p = v i when the current arrow enters +, p = −v i when it enters −, and p is the power absorbed. Every element of the KCL and KVL circuit on the same rule, the powers summing to zero; a wrong guess of direction still giving the right power; a battery in R4’s place that absorbs, delivers and changes over at 7.2 V; a worked example with two sources. Narrated stages with the voice on, a live lab with a battery toggle and a signed power table, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.15.",
     tags:["passive sign convention","power balance","absorbed","delivered","battery"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 2 (files in Circuit_Lectures/Week_02/) --- */
-  { file:"Circuit_Lectures/Week_02/C5_Complex_Algebra_and_Phasors_v2.0.14.html",
+  { file:"Circuit_Lectures/Week_02/C5_Complex_Algebra_and_Phasors_v2.0.15.html",
     title:"Complex Algebra and Phasors", kind:"lecture", group:"Circuit Analysis Lectures — Week 2",
     blurb:"From Euler, Wessel and Argand to Heaviside and Steinmetz: j, rectangular, polar and exponential form on the complex plane; adding, subtracting, multiplying and dividing, turning by j and the conjugate; the phasor as a rotating arrow whose shadow is the cosine, with d/dt becoming jω; KCL at node A of the lecture circuit, where 5 A and 3 A add to 7.62 A, not 8; a worked example adding two voltages. Narrated stages with the voice on, a live phasor calculator, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.14.",
     tags:["complex numbers","phasor","sinusoid","Euler","polar form"] },
 
-  { file:"Circuit_Lectures/Week_02/C6_Impedance_and_Admittance_v2.0.14.html",
+  { file:"Circuit_Lectures/Week_02/C6_Impedance_and_Admittance_v2.0.15.html",
     title:"Impedance and Admittance", kind:"lecture", group:"Circuit Analysis Lectures — Week 2",
     blurb:"From Ohm’s resistance to Heaviside’s impedance and admittance and Kennelly and Steinmetz’s R + jX: Z = V/I = R + jX = |Z|∠θ on the impedance plane, with R and X sliders; Y = 1/Z = G + jB and the trap that G is not 1/R; series impedances and parallel admittances reducing the lecture circuit to 3.94∠6.78° Ω; how a branch’s impedance and current change with ω for a coil and a capacitor; a worked example where a capacitor cancels a coil. Narrated stages with the voice on, a live impedance builder with Z and Y planes, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.14.",
     tags:["impedance","admittance","reactance","susceptance","conductance"] },
 
-  { file:"Circuit_Lectures/Week_02/C7_Resistors_Capacitors_and_Inductors_v2.0.13.html",
+  { file:"Circuit_Lectures/Week_02/C7_Resistors_Capacitors_and_Inductors_v2.0.14.html",
     title:"Resistors, Capacitors and Inductors", kind:"lecture", group:"Circuit Analysis Lectures — Week 2",
     blurb:"From the Leyden jar to Henry’s coil: the resistor’s v = Ri and power that never goes negative; the capacitor’s q = Cv and i = C dv/dt, open at DC, with voltage that cannot jump; the inductor’s ψ = Li and v = L di/dt, short at DC, with current that cannot jump; stored energy ½Cv² and ½Li² with no average power; AC phase (current lags in an inductor, leads in a capacitor) and reactance X_L = ωL, X_C = 1/(ωC); a worked example on the lecture circuit’s coil branch. Narrated stages with the voice on, a live element explorer, four experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.13.",
     tags:["resistor","capacitor","inductor","reactance","energy storage"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 3 (files in Circuit_Lectures/Week_03/) --- */
-  { file:"Circuit_Lectures/Week_03/C8_Circuit_Elements_in_Series_v2.0.11.html",
+  { file:"Circuit_Lectures/Week_03/C8_Circuit_Elements_in_Series_v2.0.12.html",
     title:"Circuit Elements in Series", kind:"lecture", group:"Circuit Analysis Lectures — Week 3",
     blurb:"From Volta’s pile to Kirchhoff’s laws: why elements in series carry one current (KCL at each two-element node) and why their voltages add (KVL around the loop, drawn on the figure); resistances add, R = R₁ + R₂ + …; inductances add while capacitances add as reciprocals, since series capacitors hold the same charge; impedances in series add as complex numbers, tip to tail, Z = Z₁ + Z₂ + …; voltage sources add with signs and current sources must match; a worked series RLC loop at 1000 rad/s in which the current lags the source by 53.13° and the peaks 6 + 16 + 8 = 30 V do not add. Narrated stages with the voice on, a live series-chain lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.11.",
     tags:["series","KVL","KCL","equivalent resistance","impedance"] },
-  { file:"Circuit_Lectures/Week_03/C9_Circuit_Elements_in_Parallel_v2.0.10.html",
+  { file:"Circuit_Lectures/Week_03/C9_Circuit_Elements_in_Parallel_v2.0.11.html",
     title:"Circuit Elements in Parallel", kind:"lecture", group:"Circuit Analysis Lectures — Week 3",
     blurb:"From Kirchhoff’s laws to Kelvin’s mho and Heaviside’s admittance: why elements in parallel share one voltage (KVL around each pair of branches, drawn on the figure) and why their currents add (KCL at node a); conductances add, G = G₁ + G₂ + …, so 2, 3, 4 and 6 Ω across 12 V draw 15 A and R = 0.8 Ω, and two resistors give R₁R₂/(R₁ + R₂); capacitances add while inductances add as reciprocals; admittances in parallel add as complex numbers, tip to tail, Y = Y₁ + Y₂ + …, and two impedances give Z₁Z₂/(Z₁ + Z₂); current sources add with signs and ideal voltage sources must match; a worked parallel RLC circuit at 1000 rad/s in which the current leads the voltage by 36.87° and the peaks 2 + 2.5 + 4 = 8.5 A do not add. Narrated stages with the voice on, a live parallel-branches lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.10.",
     tags:["parallel","KCL","KVL","conductance","admittance"] },
-  { file:"Circuit_Lectures/Week_03/C10_Wye_Delta_Transformations_v2.0.9.html",
+  { file:"Circuit_Lectures/Week_03/C10_Wye_Delta_Transformations_v2.0.10.html",
     title:"Wye–Delta Transformations", kind:"lecture", group:"Circuit Analysis Lectures — Week 3",
     blurb:"From Kirchhoff’s laws to Kennelly’s 1899 equivalence and Rosen’s star–mesh: the wye (tee) and the delta (pi) as three-terminal networks that meet the circuit only at a, b and c; Δ to Y by matching the resistance between every pair of terminals, the third open, so each arm is the product of the two sides that touch its terminal over the sum of all three, R_a = R_abR_ca/(R_ab + R_bc + R_ca); Y to Δ by dividing the sum of the arms’ pairwise products by the arm opposite, R_ab = (R_aR_b + R_bR_c + R_cR_a)/R_c; balanced networks, R_Y = R_Δ/3 and R_Δ = 3R_Y; the same rules for impedances, where j10, 10 and −j10 Ω become 10, j10 and −j10 Ω; a worked conversion of 12, 24 and 36 Ω to 6, 4 and 12 Ω, checked across a and b (12 ∥ 60 = 10 = 6 + 4 Ω) and converted back. Narrated stages with the voice on, a live Δ-to-Y converter lab with a pair check, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.9.",
     tags:["wye-delta","delta-wye","three-terminal network","equivalent resistance","impedance"] },
-  { file:"Circuit_Lectures/Week_03/C11_Voltage_Division_v2.0.8.html",
+  { file:"Circuit_Lectures/Week_03/C11_Voltage_Division_v2.0.9.html",
     title:"Voltage Division", kind:"lecture", group:"Circuit Analysis Lectures — Week 3",
     blurb:"From Ohm’s 1827 chain of parts and Poggendorff’s potentiometer to Kirchhoff’s laws: why resistors in series with nothing across the output carry one current (KCL at node b) and why their voltages add up to the source (KVL round the loop, drawn on the figure); the divider v₂ = R₂v_s/(R₁ + R₂), so 4 Ω and 2 Ω across 12 V take 8 V and 4 V; any number in series, v_k = (R_k/R_eq)v_s, so 2, 4 and 6 Ω across 24 V take 4, 8 and 12 V, in the ratio of their resistances; designing a divider (3.3 V from 5 V with 1.7 kΩ and 3.3 kΩ) and the potentiometer, v_out = αv_s; the impedance divider V_k = (Z_k/Z_eq)V_s, whose shares are phasors that add tip to tail while their magnitudes 8 + 6 = 14 do not, and one share can exceed the source; a worked RC divider in which the current leads the source by 53.13°. Narrated stages with the voice on, a live three-resistor divider lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.8.",
     tags:["voltage division","voltage divider","series","potentiometer","impedance"] },
-  { file:"Circuit_Lectures/Week_03/C12_Current_Division_v2.0.7.html",
+  { file:"Circuit_Lectures/Week_03/C12_Current_Division_v2.0.8.html",
     title:"Current Division", kind:"lecture", group:"Circuit Analysis Lectures — Week 3",
     blurb:"From Ohm’s 1827 law and Kirchhoff’s laws to Kelvin’s mho (℧): why parallel branches share one voltage (KVL round each loop, drawn on the figure) and why their currents add to the source (KCL at node a); current division as a ratio of admittances, i_k = (Y_k/Y_eq)i_s, so 2, 3 and 6 Ω fed by 12 A take 6, 4 and 2 A, in the ratio of their conductances; the admittance divider with phasors, where 4 Ω and j4 Ω fed by 10 A carry 7.07∠45° A and 7.07∠−45° A (the inductor current lagging V by 90°), currents that add tip to tail to 10 A while their magnitudes give 14.1, and one branch of an RLC can carry more than the source; designing a meter shunt that extends a 50 Ω, 1 mA meter to 1 A with 0.0501 Ω; a worked RC example in which the capacitor current leads V by 90°; and the two-element form i₁ = R₂i_s/(R₁ + R₂). Narrated stages with the voice on, a live three-branch current divider lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v2.0.7.",
     tags:["current division","current divider","parallel","admittance","meter shunt"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 4 (files in Circuit_Lectures/Week_04/) --- */
-  { file:"Circuit_Lectures/Week_04/C13_Linearity_and_Superposition_v1.0.6.html",
+  { file:"Circuit_Lectures/Week_04/C13_Linearity_and_Superposition_v1.0.7.html",
     title:"Linearity and Superposition", kind:"lecture", group:"Circuit Analysis Lectures — Week 4",
     blurb:"From Ohm’s 1827 law, Kirchhoff’s 1845 laws and Helmholtz’s 1853 superposition principle: why a linear element is a straight line through the origin (homogeneity and additivity, v = 4i), while a diode’s curve is not; the linearity theorem from KCL at node a, where 12 V through 4 Ω and 2 A into 12 Ω give v_a = 0.75V_s + 3I_s = 15 V; superposition one source at a time, a voltage source turned off becoming a short and a current source an open (9 V by voltage division, 6 V by current division with Y_eq = 0.333 ℧); adding the parts with their signs, i₁ = 0.75 − 1.5 = −0.75 A; why power does not superpose (18.75 W, not 6.75 + 3 = 9.75 W, the cross term worth 9 W); and a worked example with two voltage sources, 5 + 1.5 = 6.5 V, checked by KCL. Narrated stages with the voice on, a live two-source superposition lab with each source switched on or off, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.6.",
     tags:["superposition","linearity","homogeneity","source turn-off","power"] },
-  { file:"Circuit_Lectures/Week_04/C14_Source_Transformation_v1.0.4.html",
+  { file:"Circuit_Lectures/Week_04/C14_Source_Transformation_v1.0.5.html",
     title:"Source Transformation", kind:"lecture", group:"Circuit Analysis Lectures — Week 4",
     blurb:"From Helmholtz’s 1853 result, Thévenin’s 1883 rediscovery and Mayer’s and Norton’s 1926 current-source form: why two circuits are equivalent when they give the same voltage and current at their terminals for any load; the voltage form’s terminal line from KVL, v = V_s − Ri, so 12 V with 4 Ω gives 12 V open, 3 A shorted and 1.5 A at 6 V into a 4 Ω load; the current form from KCL, the same line when V_s = RI_s; the transform I_s = V_s/R with the same R, series becoming parallel; why the two are equivalent only at the terminals (36 W in R against 0 W, open or shorted), what to keep out of a transform and why an ideal source has none; a worked example of repeated transforms, 18 V, 3 Ω, 6 Ω, 2 Ω and a 3 A source reduced to 6 A with 4 Ω, so i_L = 3 A, checked by KCL; and phasors, 10∠0° V with 3 + j4 Ω becoming 2∠−53.13° A with Y = 0.12 − j0.16 ℧, and dependent sources. Narrated stages with the voice on, a live lab with both forms feeding the same load, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.4.",
     tags:["source transformation","equivalent circuits","Thévenin","Norton","current source"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 5 (files in Circuit_Lectures/Week_05/) --- */
-  { file:"Circuit_Lectures/Week_05/C15_Thevenin_and_Norton_v1.0.2.html",
+  { file:"Circuit_Lectures/Week_05/C15_Thevenin_and_Norton_v1.0.3.html",
     title:"Thévenin and Norton Equivalent Circuits", kind:"lecture", group:"Circuit Analysis Lectures — Week 5",
     blurb:"From Helmholtz’s 1853 result, Thévenin’s 1883 rediscovery and Mayer’s and Norton’s 1926 dual: why any linear circuit seen from two terminals has a straight terminal line, v = V_oc − R_Th i, by superposition, so a source V_Th = V_oc in series with R_Th, or I_N = I_sc in parallel with it, can replace it; the three circuit types and the numbered process for each, then one worked circuit of each type: independent sources only (36 V, 2 A and three resistors give 16 V, 2 A and 8 Ω, checked by V_oc/I_sc), independent and dependent sources (V_oc = 12 V, I_sc = 3 A, R_Th = 4 Ω by the ratio, not the 4.4 Ω of turning the dependent source off), and dependent sources only (a 1 A test source gives 3 V, so 3 Ω alone, with a gain of 0.25 ℧); and why it pays: one division per load on 16 V with 8 Ω, with the load power peaking at 8 W when R_L = R_Th. Narrated stages with the voice on, a live lab solving the circuit both directly and by its equivalent, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.2.",
     tags:["Thévenin","Norton","equivalent circuits","dependent source","maximum power"] },
-  { file:"Circuit_Lectures/Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.1.html",
+  { file:"Circuit_Lectures/Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.2.html",
     title:"Thévenin and Norton: Harder Cases", kind:"lecture", group:"Circuit Analysis Lectures — Week 5",
     blurb:"From Steinmetz’s 1893 complex numbers, Mayer’s 1926 controlled source for the amplifier tube and the 1947 transistor: the three circuit types again, with the four dependent sources and the unit of each gain (none, Ω, ℧); harder Type 2 circuits, a current-controlled source whose controlling current changes when the terminals are shorted (24 V, 3 A, R_Th = 8 Ω, not 6 Ω) and a short that leaves two unknown nodes, solved by KCL at each (6 V, 1 A, R_Th = 6 Ω, not 9 Ω); a Type 3 circuit with a negative Thévenin resistance, −4 Ω from a 1 V test source, and the power balance that shows the dependent source supplying it; and both equivalents in phasor form at ω = 1000 rad/s, V_Th = 14.14∠−45° V with Z_Th = 2 + j1 Ω and I_N = 6.325∠−71.57° A, lagging V_Th by 26.57°, with Y_N = 0.4 − j0.2 ℧, then a dependent source at ω (Z_Th = 3 + j1 Ω, not 2 + j2 Ω). Narrated stages with the voice on, a live dependent-source lab that moves one circuit between the three types, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.1.",
     tags:["Thévenin","Norton","dependent source","negative resistance","phasor"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 6 (files in Circuit_Lectures/Week_06/) --- */
-  { file:"Circuit_Lectures/Week_06/C17_Node_Voltage_Analysis_v1.0.0.html",
+  { file:"Circuit_Lectures/Week_06/C17_Node_Voltage_Analysis_v1.0.1.html",
     title:"Node-Voltage Analysis", kind:"lecture", group:"Circuit Analysis Lectures — Week 6",
     blurb:"From Kirchhoff’s 1845 current law, Maxwell’s 1873 treatise and the 1975 modified nodal analysis of Ho, Ruehli and Brennan that circuit simulators still use: nodes, the reference node at 0 V and the node voltages v₁, v₂, v₃; Ohm’s law written in node voltages and KCL at n − 1 nodes; four circuit types with a numbered process for each, then one worked circuit of each type: current sources only, written as G v = i by inspection (10 A and 1 A with 2, 4 and 8 Ω give v₁ = 16 V and v₂ = 8 V), a voltage source to the reference, which fixes its node (30 V: 20 V and 12 V), a voltage source between two nodes, which needs a supernode (8 V: 12, 20 and 4 V, 6 A in the source), and a voltage-controlled current source of 0.25 ℧, which makes G unsymmetric (20 V and 12 V); and every type at once, checked by power: v₁ = 6.23 V, v₂ = 2.08 V and v₃ = 13 V, 77.73 W absorbed and delivered. Narrated stages with the voice on, a live node-voltage lab with its G v = i, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
     tags:["node voltage","nodal analysis","supernode","dependent source","KCL"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 7 (files in Circuit_Lectures/Week_07/) --- */
-  { file:"Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.1.html",
+  { file:"Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.2.html",
     title:"Mesh-Current Analysis", kind:"lecture", group:"Circuit Analysis Lectures — Week 7",
     blurb:"From Kirchhoff’s 1845 voltage law to Maxwell’s rule of a current circulating in each mesh (1881): what a mesh current is, and why KCL then holds at every node; the mesh equations built from KVL in four steps, 32 V and 2 V with 2, 6 and 4 Ω giving 7 A and 4 A, with the common mistake shown; three cases for sources, a process for each: voltage sources only, written by inspection (0.989, 0.150 and 0.157 A), a current source on the outside, which sets its mesh current, and a current source between two meshes, which needs a supermesh, worked with a dependent source 3I₀ (1.010, 0.841 and 3.870 A); the matrix and a power check, 140.55 W delivered and absorbed; planar and non-planar circuits, and counting equations to choose between mesh and node analysis. Narrated stages with the voice on, a live supermesh lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.1.",
     tags:["mesh current","mesh analysis","supermesh","dependent source","KVL"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 8 (files in Circuit_Lectures/Week_08/) --- */
-  { file:"Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v1.0.0.html",
+  { file:"Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v1.0.1.html",
     title:"Op-Amp Circuits", kind:"lecture", group:"Circuit Analysis Lectures — Week 8",
     blurb:"The 741 op-amp, its two supplies and the rails its output cannot pass; the ideal op-amp’s two rules, iₙ = iₚ = 0 and, with negative feedback inside the rails, vₙ = vₚ, from an open-loop gain of 2 × 10⁵ that leaves only 75 µV of linear range; three circuit types, each solved in four numbered steps (the ideal rules, KCL at the inverting input, solve, check the rails): the inverting amplifier (0.8 V through 4 kΩ and 20 kΩ gives −4 V, gain −5), its finite-gain result and what happens past a rail (3 V clips at −12 V and vₙ rises to 0.5 V), the summing amplifier (−2.5 V), the non-inverting amplifier (6 V, gain 3), the voltage follower and loading, the difference amplifier and common mode, and two op-amps solved by node voltages (−1.5 V and +1.5 V). Narrated stages with the voice on, a live inverting-amplifier lab that shows clipping, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
     tags:["op-amp","operational amplifier","inverting amplifier","non-inverting amplifier","difference amplifier"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 10 (files in Circuit_Lectures/Week_10/) --- */
-  { file:"Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.0.html",
+  { file:"Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.1.html",
     title:"Effective Values and Complex Power", kind:"lecture", group:"Circuit Analysis Lectures — Week 10",
     blurb:"From Joule’s heating law of 1841 to the 120 V outlet: why 120 V is an rms number (it peaks at 169.7 V, and 14.4 Ω takes 1000 W from it or from 120 V DC); instantaneous power p = vi as a constant plus a swing at twice the frequency, 400 + 500 cos(2000t − 36.87°) W, negative for 20.5 % of each cycle; the effective value by equal heating, V_rms = V_m/√2 for a sinusoid and 6.928 V for a 12 V sawtooth; average power P = V_rms I_rms cos(θ_v − θ_i), all of it in a resistor and none in an inductor or a capacitor; complex power S = V I* = P + jQ with rms phasors, 500∠36.87° VA, the power triangle and the sign of Q; and a worked RLC circuit in which the complex powers balance, 400 + j300 VA, while the apparent powers do not (900 VA against 500 VA). Narrated stages with the voice on, a live series RLC lab with its power triangle, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
     tags:["rms","effective value","average power","complex power","reactive power"] },
-  { file:"Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v1.0.0.html",
+  { file:"Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v1.0.1.html",
     title:"Maximum Power Transfer", kind:"lecture", group:"Circuit Analysis Lectures — Week 10",
     blurb:"An amplifier drives a loudspeaker: choose the load, or choose the source? Seen from the load, the source is its Thévenin equivalent, and calculus gives the load that takes the most power: a load equal to the Thévenin resistance, which takes V²/(4R), so 12 V behind 6 Ω gives 6 W to 6 Ω. The curve has one broad peak, with loads in pairs taking equal power (3 Ω and 12 Ω both take 5.33 W); efficiency at the match is 50 % for the equivalent, while the original circuit can differ (23.1 %, or up to 100 %); two worked examples, Type 1 with independent sources (8 Ω, 18 W) and Type 2 with a dependent source checked by a test source (4 Ω, 9 W); and a fixed load, where the source resistance should be as small as possible, which is why a loudspeaker is not matched. Narrated stages with the voice on, a live power-and-efficiency lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
     tags:["maximum power transfer","Thévenin","matched load","efficiency","dependent source"] },
@@ -624,54 +622,54 @@ const TOOLS = [
    ================================================================== */
 const SERIES = [
   { wk: 1, topic: "Voltage, Current, Charge, and Power · Lumped Circuit Model · KCL/KVL · Power/Passive Sign Convention", items: [
-    { id: "C1", title: "Charge, Current, Voltage and Power", file: "Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v2.0.17.html", note: "Voltage, Current, Charge, and Power" },
-    { id: "C2", title: "The Lumped Circuit Model", file: "Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v2.0.16.html", note: "Lumped Circuit Model" },
-    { id: "C3a", title: "Kirchhoff’s Current Law (KCL)", file: "Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.6.3.html", note: "KCL" },
-    { id: "C3b", title: "Kirchhoff’s Voltage Law (KVL)", file: "Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.6.3.html", note: "KVL" },
-    { id: "C4", title: "The Passive Sign Convention and Power Balance", file: "Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.0.15.html", note: "Power/Passive Sign Convention" } ] },
+    { id: "C1", title: "Charge, Current, Voltage and Power", file: "Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v2.0.18.html", note: "Voltage, Current, Charge, and Power" },
+    { id: "C2", title: "The Lumped Circuit Model", file: "Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v2.0.17.html", note: "Lumped Circuit Model" },
+    { id: "C3a", title: "Kirchhoff’s Current Law (KCL)", file: "Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.6.4.html", note: "KCL" },
+    { id: "C3b", title: "Kirchhoff’s Voltage Law (KVL)", file: "Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.6.4.html", note: "KVL" },
+    { id: "C4", title: "The Passive Sign Convention and Power Balance", file: "Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.0.16.html", note: "Power/Passive Sign Convention" } ] },
   { wk: 2, topic: "Complex Algebra/Phasors · Impedance/Admittance · Circuit Elements", items: [
-    { id: "C5", title: "Complex Algebra and Phasors", file: "Circuit_Lectures/Week_02/C5_Complex_Algebra_and_Phasors_v2.0.14.html", note: "Complex Algebra/Phasors" },
-    { id: "C6", title: "Impedance and Admittance", file: "Circuit_Lectures/Week_02/C6_Impedance_and_Admittance_v2.0.14.html", note: "Impedance/Admittance" },
-    { id: "C7", title: "Resistors, Capacitors and Inductors", file: "Circuit_Lectures/Week_02/C7_Resistors_Capacitors_and_Inductors_v2.0.13.html", note: "Circuit Elements" } ] },
+    { id: "C5", title: "Complex Algebra and Phasors", file: "Circuit_Lectures/Week_02/C5_Complex_Algebra_and_Phasors_v2.0.15.html", note: "Complex Algebra/Phasors" },
+    { id: "C6", title: "Impedance and Admittance", file: "Circuit_Lectures/Week_02/C6_Impedance_and_Admittance_v2.0.15.html", note: "Impedance/Admittance" },
+    { id: "C7", title: "Resistors, Capacitors and Inductors", file: "Circuit_Lectures/Week_02/C7_Resistors_Capacitors_and_Inductors_v2.0.14.html", note: "Circuit Elements" } ] },
   { wk: 3, topic: "Series/Parallel · Wye/Delta", items: [
-    { id: "C8", title: "Circuit Elements in Series", file: "Circuit_Lectures/Week_03/C8_Circuit_Elements_in_Series_v2.0.11.html", note: "Series" },
-    { id: "C9", title: "Circuit Elements in Parallel", file: "Circuit_Lectures/Week_03/C9_Circuit_Elements_in_Parallel_v2.0.10.html", note: "Parallel" },
-    { id: "C10", title: "Wye–Delta Transformations", file: "Circuit_Lectures/Week_03/C10_Wye_Delta_Transformations_v2.0.9.html", note: "Wye/Delta" },
-    { id: "C11", title: "Voltage Division", file: "Circuit_Lectures/Week_03/C11_Voltage_Division_v2.0.8.html", note: "Voltage Division" },
-    { id: "C12", title: "Current Division", file: "Circuit_Lectures/Week_03/C12_Current_Division_v2.0.7.html", note: "Current Division" } ] },
+    { id: "C8", title: "Circuit Elements in Series", file: "Circuit_Lectures/Week_03/C8_Circuit_Elements_in_Series_v2.0.12.html", note: "Series" },
+    { id: "C9", title: "Circuit Elements in Parallel", file: "Circuit_Lectures/Week_03/C9_Circuit_Elements_in_Parallel_v2.0.11.html", note: "Parallel" },
+    { id: "C10", title: "Wye–Delta Transformations", file: "Circuit_Lectures/Week_03/C10_Wye_Delta_Transformations_v2.0.10.html", note: "Wye/Delta" },
+    { id: "C11", title: "Voltage Division", file: "Circuit_Lectures/Week_03/C11_Voltage_Division_v2.0.9.html", note: "Voltage Division" },
+    { id: "C12", title: "Current Division", file: "Circuit_Lectures/Week_03/C12_Current_Division_v2.0.8.html", note: "Current Division" } ] },
   { wk: 4, topic: "Linear Circuits/Superposition · Source Transformation", items: [
-    { id: "C13", title: "Linearity and Superposition", file: "Circuit_Lectures/Week_04/C13_Linearity_and_Superposition_v1.0.6.html", note: "Linear Circuits/Superposition" },
-    { id: "C14", title: "Source Transformation", file: "Circuit_Lectures/Week_04/C14_Source_Transformation_v1.0.4.html", note: "Source Transformation" } ] },
+    { id: "C13", title: "Linearity and Superposition", file: "Circuit_Lectures/Week_04/C13_Linearity_and_Superposition_v1.0.7.html", note: "Linear Circuits/Superposition" },
+    { id: "C14", title: "Source Transformation", file: "Circuit_Lectures/Week_04/C14_Source_Transformation_v1.0.5.html", note: "Source Transformation" } ] },
   { wk: 5, topic: "Thévenin/Norton", items: [
-    { id: "C15", title: "Thévenin and Norton Equivalents", file: "Circuit_Lectures/Week_05/C15_Thevenin_and_Norton_v1.0.2.html", note: "Thévenin/Norton" },
-    { id: "C16", title: "Thévenin and Norton: Harder Cases", file: "Circuit_Lectures/Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.1.html", note: "Thévenin/Norton" } ] },
+    { id: "C15", title: "Thévenin and Norton Equivalents", file: "Circuit_Lectures/Week_05/C15_Thevenin_and_Norton_v1.0.3.html", note: "Thévenin/Norton" },
+    { id: "C16", title: "Thévenin and Norton: Harder Cases", file: "Circuit_Lectures/Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.2.html", note: "Thévenin/Norton" } ] },
   { wk: 6, topic: "Node-Voltage Analysis", items: [
-    { id: "C17", title: "Node-Voltage Analysis", file: "Circuit_Lectures/Week_06/C17_Node_Voltage_Analysis_v1.0.0.html", note: "Node-Voltage Analysis" } ] },
+    { id: "C17", title: "Node-Voltage Analysis", file: "Circuit_Lectures/Week_06/C17_Node_Voltage_Analysis_v1.0.1.html", note: "Node-Voltage Analysis" } ] },
   { wk: 7, topic: "Mesh-Current Analysis", items: [
-    { id: "C18", title: "Mesh-Current Analysis", file: "Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.1.html", note: "Mesh-Current Analysis" } ] },
+    { id: "C18", title: "Mesh-Current Analysis", file: "Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.2.html", note: "Mesh-Current Analysis" } ] },
   { wk: 8, topic: "Op-Amp Circuits", items: [
-    { id: "C20", title: "Op-Amp Circuits", file: "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v1.0.0.html", note: "Op-Amp Circuits" } ] },
+    { id: "C20", title: "Op-Amp Circuits", file: "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v1.0.1.html", note: "Op-Amp Circuits" } ] },
   { wk: 9, topic: "Spring break", items: [], none: "Spring break: no lectures." },
   { wk: 10, topic: "Complex Power · Maximum Power", items: [
-    { id: "C21", title: "Effective Values and Complex Power", file: "Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.0.html", note: "Complex Power" },
-    { id: "C22", title: "Maximum Power Transfer", file: "Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v1.0.0.html", note: "Maximum Power" } ] },
+    { id: "C21", title: "Effective Values and Complex Power", file: "Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.1.html", note: "Complex Power" },
+    { id: "C22", title: "Maximum Power Transfer", file: "Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v1.0.1.html", note: "Maximum Power" } ] },
   { wk: 11, topic: "Complex Power (continued) · Maximum Power (continued)", items: [
     { id: "C23", title: "Power Factor and Its Correction", file: "Circuit_Lectures/Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html", note: "Complex Power (continued)" },
     { id: "C24", title: "Maximum Power Transfer in AC Circuits", file: "Circuit_Lectures/Week_11/C24_Maximum_Power_Transfer_in_AC_Circuits_v1.0.0.html", note: "Maximum Power (continued)" } ] },
   { wk: 12, topic: "First-Order Circuits · RLC Circuits", items: [
     { id: "C25", title: "First-Order RC and RL Circuits", file: "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.0.html", note: "First-Order Circuits" },
     { id: "C26", title: "Second-Order RLC Circuits", file: "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.0.html", note: "RLC Circuits" } ] },
-  { wk: 13, topic: "Laplace / Inverse Laplace (proposed placement)", items: [
+  { wk: 13, topic: "Laplace / Inverse Laplace", items: [
     { id: "L1", title: "What the Laplace Transform Does", file: "Laplace_L1_What_the_Transform_Does_v1.0.2.html", laplace: true },
     { id: "L2", title: "The Table and Its Properties", file: "Laplace_L2_Table_and_Properties_v1.0.2.html", laplace: true },
     { id: "L4", title: "Factoring the Denominator", file: "Factoring_the_Denominator_v1.1.1.html", laplace: true },
     { id: "L5", title: "Inverse Laplace — Simple Poles", file: "Inverse_Laplace_Simple_Poles_v1.2.1.html", laplace: true },
     { id: "L6", title: "Inverse Laplace — Repeated Poles", file: "Inverse_Laplace_Repeated_Poles_v1.2.1.html", laplace: true },
     { id: "L7", title: "Inverse Laplace — Complex Poles", file: "Inverse_Laplace_Complex_Poles_v1.3.0.html", laplace: true } ] },
-  { wk: 14, topic: "s-domain elements (proposed placement)", items: [
+  { wk: 14, topic: "s-domain elements", items: [
     { id: "L3", title: "From Derivatives to Circuit Models", file: "Laplace_L3_Circuit_Element_Models_v1.0.2.html", laplace: true },
     { id: "L8", title: "S-Domain Circuit Analysis", file: "S-Domain_Circuit_Analysis_v1.1.2.html", laplace: true } ] },
-  { wk: 15, topic: "Circuit analysis in the s-domain (proposed placement)", items: [
+  { wk: 15, topic: "Circuit analysis in the s-domain", items: [
     { id: "L9", title: "Mesh Analysis in the s-Domain", file: "Laplace_L9_Mesh_Analysis_s-Domain_v1.0.1.html", laplace: true },
     { id: "L10", title: "Node-Voltage Analysis in the s-Domain", file: "Laplace_L10_Node_Analysis_s-Domain_v1.0.1.html", laplace: true } ] },
   { wk: 16, topic: "Last day", items: [], none: "Last day of class: no new lecture." }

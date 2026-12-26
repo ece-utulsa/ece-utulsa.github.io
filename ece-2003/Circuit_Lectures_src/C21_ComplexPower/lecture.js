@@ -1,4 +1,4 @@
-/* C21 EFFECTIVE VALUES AND COMPLEX POWER v1.0.0 (C21_ComplexPower/lecture.js)
+/* C21 EFFECTIVE VALUES AND COMPLEX POWER v1.0.1 (C21_ComplexPower/lecture.js)
    The page "C21 Effective Values and Complex Power" slide mockups (195,120 bytes, SHA-256 86d9f3ec…e4fd3e1): the
    opening (the 120 V outlet, Joule 1841, equal heating), five teaching slides (slide 1 instantaneous power, slide 2 the
    effective or rms value, slide 3 average power and the special cases R, L and C, slide 4 complex power and the power
@@ -10,9 +10,11 @@
    Model: linear, ideal elements in sinusoidal steady state at one frequency. The lab: a series RLC load, R (1 to 50 Ω),
    L (0 to 100 mH) and C (10 to 500 µF), on a source V_rms∠0° (0 to 150 V rms) at ω (100 to 3000 rad/s). Voltages in V,
    currents in A, impedances in Ω, angles in degrees, S and |S| in VA, P in W, Q in VAR.
-   Sign conventions: the passive sign convention: p = vi and S = V I* are the powers an element absorbs (a source that
-   delivers power absorbs a negative amount). Phasors carry rms magnitudes; θ = θ_v − θ_i = ∠Z, so Q > 0 for an
-   inductive load and Q < 0 for a capacitive one. The lab's current I flows clockwise, out of the source's + terminal. */
+   Sign conventions: the passive sign convention: with the current reference entering the + terminal, p = vi and
+   S = V I* are the powers an element absorbs; a source's power
+   is stated as delivered (the source's S = −(400 + j300) VA absorbed is 400 + j300 VA delivered). Phasors carry rms
+   magnitudes; θ = θ_v − θ_i = ∠Z, so Q > 0 for an inductive load and Q < 0 for a capacitive one. The lab's current I
+   flows clockwise, out of the source's + terminal. */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const MINUS = '−';                        /* U+2212, the minus sign as the page prints it */

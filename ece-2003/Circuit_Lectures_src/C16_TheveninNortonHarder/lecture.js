@@ -1,4 +1,4 @@
-/* C16 THÉVENIN AND NORTON: HARDER CASES v1.0.1 (C16_TheveninNortonHarder/lecture.js)
+/* C16 THÉVENIN AND NORTON: HARDER CASES v1.0.2 (C16_TheveninNortonHarder/lecture.js)
    The page "Thévenin and Norton, harder cases: slide mockups" (144,886 bytes, SHA-256 12393d22…1ffade832f, version
    1798056424-4944): the opening, six teaching slides (slide 1 the three circuit types and the four dependent sources,
    slides 2 and 3 Type 2 circuits, slide 4 a Type 3 circuit with a negative Thévenin resistance, slides 5 and 6 phasor
@@ -9,19 +9,19 @@
    charge dots, so the shell's Freeze dots button is left out.
    Model: ideal, linear, lumped elements; slides 2 to 4 and the lab DC steady state, slides 5 and 6 sinusoidal steady
    state at ω = 1000 rad/s with peak-amplitude phasors on a cosine reference. The lab: slide 3's circuit, a DC voltage
-   source V_s of 0 to 60 V through R₁ = 5 Ω to node x, R₂ = 20 Ω from x to the bottom wire, R₃ = 2 Ω from x to node y,
-   a dependent current source g·v_x (g from 0 to 1 ℧) from y to the bottom wire, and R₄ = 3 Ω from y to terminal a, with a
+   source V_s of 0 to 60 V through R₁ = 5 Ω to node 1, R₂ = 20 Ω from node 1 to the bottom wire, R₃ = 2 Ω from node 1 to node 2,
+   a dependent current source g·v_1 (g from 0 to 1 ℧) from node 2 to the bottom wire, and R₄ = 3 Ω from node 2 to terminal a, with a
    load R_L of 1 to 40 Ω across a–b; beside it, its Thévenin equivalent with the same load. Voltages in V, currents in A,
    resistances in Ω, the gain g in ℧ (mhos), powers in W.
-   Sign conventions: v is measured from a to b, + at a; node voltages (v_x, v_y) are measured from the node to the bottom
-   wire; KCL sums the currents leaving a node. The dependent current g·v_x flows from y down to the bottom wire. A test
+   Sign conventions: v is measured from a to b, + at a; node voltages (v_1, v_2) are measured from the node to the bottom
+   wire; KCL sums the currents leaving a node. The dependent current g·v_1 flows from node 2 down to the bottom wire. A test
    current flows into terminal a. Power in a resistor is i²R, taken by it. */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const MINUS = '−';                        /* U+2212, the minus sign as the page prints it */
 /* Lab: the page's sliders as the lab opens, and the fixed resistors of slide 3's circuit. */
 const LAB_DEF = { V: 30, g: 0.25, RL: 6 };          /* V, ℧, Ω */
-const LAB_R = { R1: 5, R2: 20, R3: 2, R4: 3 };      /* Ω: source to x, x down, x to y, y to terminal a */
+const LAB_R = { R1: 5, R2: 20, R3: 2, R4: 3 };      /* Ω: source to node 1, node 1 down, node 1 to node 2, node 2 to terminal a */
 const ZERO = 1e-9;                        /* V or A: below this a value counts as zero (the ratio V_oc/I_sc is not used) */
 const SHOW_ZERO = 5e-4;                   /* a readout smaller than this in size prints "0" */
 const DP_FROM = [[100, 1], [10, 2]];      /* readouts: one decimal from 100 up, two from 10 up, three below (the page's f3) */
@@ -32,12 +32,12 @@ const PRE_SIG = 12;                       /* significant figures kept before a r
    [real, imaginary]; angles in degrees. */
 const SHOWN = {
   pre: { Voc: [10, 0], Isc: [2 * Math.cos(-Math.PI / 6), 2 * Math.sin(-Math.PI / 6)], Zmag: 5, Zang: 30, R: 4.33, X: 2.5 },
-  s2: { V: 18, R1: 3, R2: 6, r: 6, R3: 4, vx: 12, ix: 2, Voc: 24, vxs: 6, ixs: 1, Isc: 3, RTh: 8, wrong: 6 },
-  s3: { V: 30, R1: 5, R2: 20, R3: 2, g: 0.25, R4: 3, vx: 12, vy: 6, vxs: 10, vys: 3, Isc: 1, RTh: 6, wrong: 9, Gopen: 3, Gshort: 2.5 },
-  s4: { R1: 2, R2: 8, R3: 4, beta: 3, vt: 1, i3: 0.25, vx: 2, i1: -0.5, it: -0.25, RTh: -4, wrong: 2.86, Pdep: 1.5, Pres: 1.25, Pout: 0.25 },
+  s2: { V: 18, R1: 3, R2: 6, r: 6, R3: 4, v1: 12, ix: 2, Voc: 24, v1s: 6, ixs: 1, Isc: 3, RTh: 8, wrong: 6 },
+  s3: { V: 30, R1: 5, R2: 20, R3: 2, g: 0.25, R4: 3, v1: 12, v2: 6, v1s: 10, v2s: 3, Isc: 1, RTh: 6, wrong: 9, Gopen: 3, Gshort: 2.5 },
+  s4: { R1: 2, R2: 8, R3: 4, beta: 3, vt: 1, i3: 0.25, v1: 2, i1: -0.5, it: -0.25, RTh: -4, wrong: 2.86, Pdep: 1.5, Pres: 1.25, Pout: 0.25 },
   s5: { w: 1000, V: 20, R: 4, C: 250e-6, L: 3e-3, ZC: -4, ZL: 3, Voc: [10, -10], VocM: 14.14, VocA: -45, Isc: [2, -6], IscM: 6.325, IscA: -71.57,
     Z: [2, 1], ZM: 2.236, ZA: 26.57, Y: [0.4, -0.2], Lth: 1e-3 },
-  s6: { L: 4e-3, mu: 0.5, ZL: 4, Voc: [15, -15], VocM: 21.21, VocA: -45, Vxs: [16, 8], Isc: [3, -6], IscM: 6.708, IscA: -63.43,
+  s6: { L: 4e-3, mu: 0.5, ZL: 4, Voc: [15, -15], VocM: 21.21, VocA: -45, V1s: [16, 8], Isc: [3, -6], IscM: 6.708, IscA: -63.43,
     Z: [3, 1], ZM: 3.162, ZA: 18.43, Y: [0.3, -0.1], wrong: [2, 2] },
   exit: { q1: -5, q2: 9, q3: 2, q4: -53.13 },
   exp: { e1: { i: 0.5, v: 3, P: 1.5 }, e2: { RTh: 6 }, e3: { Voc: 24, RTh: 9 }, e4: { Voc: 12, RTh: 6, i: 1.2 } }
@@ -170,19 +170,19 @@ function exitCheck() {
 // ── END EXIT TICKET ──────────────────────────────────────────────────────────────────────────────
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
-/* Original circuit, KCL at x and at y (currents leaving each node), with G_y = 1/(R₄ + R_L) the load branch seen from y
-   (0 open, 1/R₄ shorted):
-     x: (v_x − V_s)/R₁ + v_x/R₂ + (v_x − v_y)/R₃ = 0
-     y: (v_y − v_x)/R₃ + g v_x + G_y v_y = 0
-   V_oc = v_y open, I_sc = v_y/R₄ shorted, load current i_L = v_y/(R₄ + R_L). R_Th by a test source with V_s off (the
-   page's formula): with R_p = R₁ ∥ R₂, v_x = R_p/(R_p + R₃) v_y and the test current i_t = v_x(1/R_p + g), so
+/* Original circuit, KCL at nodes 1 and 2 (currents leaving each node), with G_2 = 1/(R₄ + R_L) the load branch seen from
+   node 2 (0 open, 1/R₄ shorted):
+     node 1: (v_1 − V_s)/R₁ + v_1/R₂ + (v_1 − v_2)/R₃ = 0
+     node 2: (v_2 − v_1)/R₃ + g v_1 + G_2 v_2 = 0
+   V_oc = v_2 open, I_sc = v_2/R₄ shorted, load current i_L = v_2/(R₄ + R_L). R_Th by a test source with V_s off (the
+   page's formula): with R_p = R₁ ∥ R₂, v_1 = R_p/(R_p + R₃) v_2 and the test current i_t = v_1(1/R_p + g), so
    R_Th = R₄ + ((R_p + R₃)/R_p)/(1/R_p + g). The equivalent: i = V_oc/(R_Th + R_L), v = i R_L, P = i² R_L. */
 const LAB = Object.assign({}, LAB_DEF);
-/** Node voltages v_x, v_y (V) of the lab circuit at V_s = V (V), gain g (℧) and load RL (Ω; Infinity open, 0 shorted). */
+/** Node voltages v_1, v_2 (V) of the lab circuit at V_s = V (V), gain g (℧) and load RL (Ω; Infinity open, 0 shorted). */
 function nodes(V, g, RL) {
-  const R = LAB_R, Gy = isFinite(RL) ? 1 / (R.R4 + RL) : 0;
-  const a11 = 1 / R.R1 + 1 / R.R2 + 1 / R.R3, a12 = -1 / R.R3, a21 = -1 / R.R3 + g, a22 = 1 / R.R3 + Gy, b1 = V / R.R1, det = a11 * a22 - a12 * a21;
-  return { x: b1 * a22 / det, y: -a21 * b1 / det };
+  const R = LAB_R, G2 = isFinite(RL) ? 1 / (R.R4 + RL) : 0;
+  const a11 = 1 / R.R1 + 1 / R.R2 + 1 / R.R3, a12 = -1 / R.R3, a21 = -1 / R.R3 + g, a22 = 1 / R.R3 + G2, b1 = V / R.R1, det = a11 * a22 - a12 * a21;
+  return { v1: b1 * a22 / det, v2: -a21 * b1 / det };
 }
 /** The circuit's type as the page names it. */
 function labType(V, g) {
@@ -193,7 +193,7 @@ function labType(V, g) {
     circuit's load i, v, P and the equivalent's. */
 function labSolve(o) {
   const R = LAB_R, oc = nodes(o.V, o.g, Infinity), sc = nodes(o.V, o.g, 0), ld = nodes(o.V, o.g, o.RL);
-  const Voc = oc.y, Isc = sc.y / R.R4, iL = ld.y / (R.R4 + o.RL);
+  const Voc = oc.v2, Isc = sc.v2 / R.R4, iL = ld.v2 / (R.R4 + o.RL);
   const Rp = par(R.R1, R.R2), RTh = R.R4 + ((Rp + R.R3) / Rp) / (1 / Rp + o.g);
   const byRatio = Math.abs(Voc) > ZERO && Math.abs(Isc) > ZERO, iE = Voc / (RTh + o.RL);
   return { Voc: Voc, Isc: Isc, RTh: RTh, byRatio: byRatio, type: labType(o.V, o.g),
@@ -285,30 +285,30 @@ function checkModel() {
   const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
   const P = SHOWN.pre, Zp = cDiv(P.Voc, P.Isc);
   if (!at(cAbs(Zp), P.Zmag, 9) || !at(cAng(Zp), P.Zang, 9) || !at(Zp[0], P.R, 2) || !at(Zp[1], P.X, 9)) fail('predict');
-  /* Slide 2 (CCVS r·i_x): open, i_x = V/(R₁ + R₂); shorted, i_x = (V − v_x)/R₁ = v_x/R₂ + (v_x + r i_x)/R₃. */
-  const A = SHOWN.s2, ixo = A.V / (A.R1 + A.R2), vxo = ixo * A.R2;
-  const vxs = A.V / A.R1 / (1 / A.R1 + 1 / A.R2 + (1 + A.r / A.R2) / A.R3), ixs = vxs / A.R2, isc2 = (vxs + A.r * ixs) / A.R3;
-  if (!at(vxo, A.vx, 9) || !at(ixo, A.ix, 9) || !at(vxo + A.r * ixo, A.Voc, 9) || !at(vxs, A.vxs, 9) || !at(ixs, A.ixs, 9) || !at(isc2, A.Isc, 9)
+  /* Slide 2 (CCVS r·i_x): open, i_x = V/(R₁ + R₂); shorted, KCL at node 1: (V − v_1)/R₁ = v_1/R₂ + (v_1 + r i_x)/R₃. */
+  const A = SHOWN.s2, ixo = A.V / (A.R1 + A.R2), v1o = ixo * A.R2;
+  const v1s = A.V / A.R1 / (1 / A.R1 + 1 / A.R2 + (1 + A.r / A.R2) / A.R3), ixs = v1s / A.R2, isc2 = (v1s + A.r * ixs) / A.R3;
+  if (!at(v1o, A.v1, 9) || !at(ixo, A.ix, 9) || !at(v1o + A.r * ixo, A.Voc, 9) || !at(v1s, A.v1s, 9) || !at(ixs, A.ixs, 9) || !at(isc2, A.Isc, 9)
     || !at(A.Voc / A.Isc, A.RTh, 9) || !at(par(A.R1, A.R2) + A.R3, A.wrong, 9)) fail('slide 2');
   /* Slide 3: the lab circuit at 30 V and 0.25 ℧. */
   const B = SHOWN.s3, o3 = nodes(B.V, B.g, Infinity), s3 = nodes(B.V, B.g, 0), L3 = labSolve({ V: B.V, g: B.g, RL: 1 });
-  if (!at(o3.x, B.vx, 9) || !at(o3.y, B.vy, 9) || !at(s3.x, B.vxs, 9) || !at(s3.y, B.vys, 9) || !at(s3.y / B.R4, B.Isc, 9) || !at(B.vy / B.Isc, B.RTh, 9)
-    || !at(L3.RTh, B.RTh, 9) || !at(par(B.R1, B.R2) + B.R3 + B.R4, B.wrong, 9) || !at(B.g * o3.x, B.Gopen, 9) || !at(B.g * s3.x, B.Gshort, 9)) fail('slide 3');
-  /* Slide 4 (CCCS β·i_x up into x): 1 V at a; KCL at x: (v_t − v_x)/R₁ + β v_x/R₂ = v_x/R₂. */
-  const C = SHOWN.s4, vx4 = (C.vt / C.R1) / (1 / C.R1 + (1 - C.beta) / C.R2), i1 = (C.vt - vx4) / C.R1, it = C.vt / C.R3 + i1;
-  const pres = i1 * i1 * C.R1 + Math.pow(vx4 / C.R2, 2) * C.R2 + C.vt * C.vt / C.R3, pdep = C.beta * (vx4 / C.R2) * vx4;
-  if (!at(C.vt / C.R3, C.i3, 9) || !at(vx4, C.vx, 9) || !at(i1, C.i1, 9) || !at(it, C.it, 9) || !at(C.vt / it, C.RTh, 9)
+  if (!at(o3.v1, B.v1, 9) || !at(o3.v2, B.v2, 9) || !at(s3.v1, B.v1s, 9) || !at(s3.v2, B.v2s, 9) || !at(s3.v2 / B.R4, B.Isc, 9) || !at(B.v2 / B.Isc, B.RTh, 9)
+    || !at(L3.RTh, B.RTh, 9) || !at(par(B.R1, B.R2) + B.R3 + B.R4, B.wrong, 9) || !at(B.g * o3.v1, B.Gopen, 9) || !at(B.g * s3.v1, B.Gshort, 9)) fail('slide 3');
+  /* Slide 4 (CCCS β·i_x up into node 1): 1 V at a; KCL at node 1: (v_t − v_1)/R₁ + β v_1/R₂ = v_1/R₂. */
+  const C = SHOWN.s4, v14 = (C.vt / C.R1) / (1 / C.R1 + (1 - C.beta) / C.R2), i1 = (C.vt - v14) / C.R1, it = C.vt / C.R3 + i1;
+  const pres = i1 * i1 * C.R1 + Math.pow(v14 / C.R2, 2) * C.R2 + C.vt * C.vt / C.R3, pdep = C.beta * (v14 / C.R2) * v14;
+  if (!at(C.vt / C.R3, C.i3, 9) || !at(v14, C.v1, 9) || !at(i1, C.i1, 9) || !at(it, C.it, 9) || !at(C.vt / it, C.RTh, 9)
     || !at(par(C.R3, C.R1 + C.R2), C.wrong, 2) || !at(pdep, C.Pdep, 9) || !at(pres, C.Pres, 9) || !at(-C.vt * it, C.Pout, 9) || !at(pdep - pres, C.Pout, 9)) fail('slide 4');
-  /* Slide 5: Type 1 at ω; divider for V_oc, Thévenin seen from x for I_sc, Z_Th with the source off. */
+  /* Slide 5: Type 1 at ω; divider for V_oc, Thévenin seen from node 1 for I_sc, Z_Th with the source off. */
   const D = SHOWN.s5, zc = [0, -1 / (D.w * D.C)], zl = [0, D.w * D.L], Rr = [D.R, 0];
   const voc = cDiv(cMul([D.V, 0], zc), cAdd(Rr, zc)), zx = cDiv(cMul(Rr, zc), cAdd(Rr, zc)), zth = cAdd(zx, zl), isc = cDiv(voc, zth);
   if (!at(zc[1], D.ZC, 9) || !at(zl[1], D.ZL, 9) || !atC(voc, D.Voc, 9) || !at(cAbs(voc), D.VocM, 2) || !at(cAng(voc), D.VocA, 9) || !atC(isc, D.Isc, 9)
     || !at(cAbs(isc), D.IscM, 3) || !at(cAng(isc), D.IscA, 2) || !atC(zth, D.Z, 9) || !at(cAbs(zth), D.ZM, 3) || !at(cAng(zth), D.ZA, 2)
     || !atC(cDiv([1, 0], zth), D.Y, 9) || !at(zth[1] / D.w, D.Lth, 9) || !at(cAbs(isc) * cAbs(zth), cAbs(voc), 9) || !at(cAng(isc) + cAng(zth), cAng(voc), 9)) fail('slide 5');
-  /* Slide 6: VCVS μ·V_x; open V_oc = (1 + μ)V_x; shorted KCL at x: (V − V_x)/R = V_x/Z_C + (1 + μ)V_x/Z_L. */
+  /* Slide 6: VCVS μ·V_1; open V_oc = (1 + μ)V_1; shorted KCL at node 1: (V − V_1)/R = V_1/Z_C + (1 + μ)V_1/Z_L. */
   const E = SHOWN.s6, zl6 = [0, D.w * E.L], k6 = [1 + E.mu, 0], voc6 = cMul(k6, voc);
-  const yx = cAdd(cAdd(cDiv([1, 0], Rr), cDiv([1, 0], zc)), cDiv(k6, zl6)), vxs6 = cDiv([D.V / D.R, 0], yx), isc6 = cDiv(cMul(k6, vxs6), zl6), z6 = cDiv(voc6, isc6);
-  if (!at(zl6[1], E.ZL, 9) || !atC(voc6, E.Voc, 9) || !at(cAbs(voc6), E.VocM, 2) || !at(cAng(voc6), E.VocA, 9) || !atC(vxs6, E.Vxs, 9) || !atC(isc6, E.Isc, 9)
+  const y1 = cAdd(cAdd(cDiv([1, 0], Rr), cDiv([1, 0], zc)), cDiv(k6, zl6)), v1s6 = cDiv([D.V / D.R, 0], y1), isc6 = cDiv(cMul(k6, v1s6), zl6), z6 = cDiv(voc6, isc6);
+  if (!at(zl6[1], E.ZL, 9) || !atC(voc6, E.Voc, 9) || !at(cAbs(voc6), E.VocM, 2) || !at(cAng(voc6), E.VocA, 9) || !atC(v1s6, E.V1s, 9) || !atC(isc6, E.Isc, 9)
     || !at(cAbs(isc6), E.IscM, 3) || !at(cAng(isc6), E.IscA, 2) || !atC(z6, E.Z, 9) || !at(cAbs(z6), E.ZM, 3) || !at(cAng(z6), E.ZA, 2)
     || !atC(cDiv([1, 0], z6), E.Y, 9) || !atC(cAdd(zx, zl6), E.wrong, 9)) fail('slide 6');
   const X = SHOWN.exit, q3 = cDiv([10, 0], [3, 4]);

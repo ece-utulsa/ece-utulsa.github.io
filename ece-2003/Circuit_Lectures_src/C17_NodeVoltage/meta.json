@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C17_Node_Voltage_Analysis",
  "week": 6,
- "version": "v1.0.0",
+ "version": "v1.0.1",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -21,6 +21,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.1 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
   "v1.0.0 — first release (there is no earlier C17), to match the page \"C17 Node-Voltage Analysis\" slide mockups (121,933 bytes, SHA-256 d3c2b843…1e6d0526, version 1798056553-67a2), approved by Doug for demo release in Week 6: an opening (Kirchhoff 1845, Maxwell 1873, Ho, Ruehli and Brennan 1975); slide 1, the idea (nodes, the reference, node voltages v₁ and v₂, Ohm's law in node voltages, KCL at n − 1 nodes); slide 2, four circuit types with a process for each; slide 3, Type 1, current sources only (v₁ = 16 V, v₂ = 8 V, and G v = i by inspection); slide 4, Type 2, a voltage source to the reference (30 V: v₂ = 20 V, v₃ = 12 V); slide 5, Type 3, a supernode (8 V: v₁ = 12 V, v₂ = 20 V, v₃ = 4 V, 6 A in the source); slide 6, Type 4, a voltage-controlled current source (0.25 ℧: v₁ = 20 V, v₂ = 12 V, G not symmetric); slide 7, every type at once, checked by power (v₁ = 6.23 V, v₂ = 2.08 V, v₃ = 13 V, 77.73 W absorbed and delivered); the summary with a checked exit ticket (1, −12, 8, 3); the node-voltage lab (slide 3's circuit, live G v = i) and four experiments with a worksheet. Narrated in en-GB Libby with the shared speech rules. Departures from the page: one equation per line where the page put two or more on a line (slide 3's three currents, slide 7's figure and side-panel chains, the lab's caption, the experiments' answers); slide 3's currents shown at stage 4, where the narration gives them; slide 7's power axis kept inside its figure; the lab's warning on two lines so it stays inside the figure, and its readout column and separator 10 px right so the I₂ label clears the separator; true minus signs in the lab's matrix; the lab's readouts as output elements; the model's second paragraph (schematic figures, the lab's ranges and rounding); and the page's mockup-only parts left out."
  ],
  "model": [

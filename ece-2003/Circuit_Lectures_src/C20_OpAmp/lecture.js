@@ -1,4 +1,4 @@
-/* C20 OP-AMP CIRCUITS v1.0.0 (C20_OpAmp/lecture.js)
+/* C20 OP-AMP CIRCUITS v1.0.1 (C20_OpAmp/lecture.js)
    The page "C20 Op-Amp Circuits" slide mockups (182,663 bytes, SHA-256 47bff5e9…e5283336, version 1798208084-bb5c):
    the opening (the 741 chip and its symbol, the two supplies and KCL for the whole op-amp, the rails, this lecture), six
    teaching slides (slide 1 the ideal rules and the three circuit types; slide 2 Type 1, the inverting amplifier, its

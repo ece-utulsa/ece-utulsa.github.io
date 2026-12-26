@@ -18,7 +18,7 @@
 <nav aria-label="Slides">
 <a href="#opening" class="t0">Opening</a>
 <a href="#slide-1" class="t1">1 The rule</a>
-<a href="#slide-2" class="t2">2 Σp = 0</a>
+<a href="#slide-2" class="t2">2 Power balance</a>
 <a href="#slide-3" class="t3">3 A wrong guess</a>
 <a href="#slide-4" class="t4">4 A source absorbing</a>
 <a href="#worked" class="t5">5 Worked example</a>
@@ -117,7 +117,7 @@
 <div class="row k-gray st" data-s="6"><b>For a resistor</b><small>draw + where the current arrow enters; then p = v i = i²R is always positive</small></div></div></div></section>
 <section id="slide-2">
 <p class="kicker">Slide 2</p>
-<h2>Every element on the same rule: the powers sum to zero</h2>
+<h2>Every element on the same rule: power delivered = power absorbed</h2>
 <div class="grid" data-p="s2">
 <div>
 <div class="fig">
@@ -145,8 +145,8 @@
 <text x="519" y="40" text-anchor="middle" class="tl f-in"><tspan font-style="italic">i</tspan><tspan dy="5" font-size="12">3</tspan></text></g>
 <g class="st" data-s="2">
 <g>
-<rect x="8" y="240" width="104" height="26" rx="13" class="pill p-in"/>
-<text x="60" y="258" text-anchor="middle" class="tl f-in" font-size="15">−36 W</text></g></g>
+<rect x="4" y="240" width="128" height="26" rx="13" class="pill p-in"/>
+<text x="68" y="258" text-anchor="middle" class="tl f-in" font-size="15">36 W delivered</text></g></g>
 <g class="st" data-s="3">
 <g>
 <rect x="188" y="92" width="84" height="26" rx="13" class="pill p-out"/>
@@ -161,19 +161,21 @@
 <g>
 <rect x="590" y="252" width="70" height="26" rx="13" class="pill p-out"/>
 <text x="625" y="270" text-anchor="middle" class="tl f-out" font-size="15">+2 W</text></g></g></svg>
-<svg viewBox="0 0 680 140" role="img" aria-label="Signed power of each element" class="st" data-s="5">
-<line x1="340" y1="10" x2="340" y2="120" class="axis"/>
+<svg viewBox="0 0 680 140" role="img" aria-label="Power delivered and power absorbed by each element" class="st" data-s="5">
+<line x1="340" y1="10" x2="340" y2="70" class="axis"/>
 <rect x="124" y="20" width="216" height="26" class="f-in"/>
-<text x="132" y="39" class="tw">source −36</text>
+<text x="132" y="39" class="tw">source 36</text>
 <rect x="340" y="20" width="108" height="26" class="b1"/>
 <rect x="448" y="20" width="72" height="26" class="b2"/>
 <rect x="520" y="20" width="24" height="26" class="b3"/>
 <rect x="544" y="20" width="12" height="26" class="b4"/>
 <text x="394" y="39" text-anchor="middle" class="tw">R1</text>
 <text x="484" y="39" text-anchor="middle" class="tw tw2">R2</text>
-<text x="340" y="80" text-anchor="middle" class="tl">−36 + 18 + 12 + 4 + 2 = 0</text>
+<text x="330" y="64" text-anchor="end" class="ts f-in">delivered</text>
+<text x="350" y="64" class="ts f-out">absorbed</text>
+<text x="340" y="90" text-anchor="middle" class="tl">delivered 36 W = absorbed 18 + 12 + 4 + 2 = 36 W</text>
 <g class="st" data-s="6">
-<text x="340" y="112" text-anchor="middle" class="tl f-out">source counted as +36 by mistake: the sum is 72, not 0</text></g></svg></div>
+<text x="340" y="122" text-anchor="middle" class="tl f-out">source's 36 W counted as absorbed by mistake: 72 W absorbed, 0 delivered</text></g></svg></div>
 <div class="key">
 <span class="k k-in">current reference; delivered</span>
 <span class="k k-out">voltage reference; absorbed</span></div>
@@ -183,11 +185,11 @@
 <div class="side">
 <h3>Every element on the same rule</h3>
 <div class="row k-gray st" data-s="1"><b>References on all five elements</b><small>source and resistors alike; the arrows are the KCL lecture's</small></div>
-<div class="row k-in st" data-s="2"><b>The source</b><small>its arrow enters the − terminal: <math><mrow><mi>p</mi><mo>=</mo><mo>−</mo><mrow><mo>(</mo><mn>12</mn><mo>)</mo></mrow><mrow><mo>(</mo><mn>3</mn><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mn>36</mn></mrow></math> W: it delivers</small></div>
+<div class="row k-in st" data-s="2"><b>The source</b><small>its arrow enters the − terminal: <math><mrow><mi>p</mi><mo>=</mo><mo>−</mo><mrow><mo>(</mo><mn>12</mn><mo>)</mo></mrow><mrow><mo>(</mo><mn>3</mn><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mn>36</mn></mrow></math> W absorbed: that is <b>36 W delivered</b>. From here on a source's power is stated as delivered</small></div>
 <div class="row k-out st" data-s="3"><b>R1</b><small>arrow enters +: (6)(3) = +18 W absorbed</small></div>
 <div class="row k-out st" data-s="4"><b>R2, R3, R4</b><small>+12, +4 and +2 W absorbed</small></div>
-<div class="row k-blue st" data-s="5"><b>Power balance</b><small><math display="block"><mrow><mo>∑</mo><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math>with every element on the convention, the powers add to zero</small></div>
-<div class="row k-out st" data-s="6"><b>A built-in check</b><small>a sign error shows up at once: the sum is not zero</small></div></div></div></section>
+<div class="row k-blue st" data-s="5"><b>Power balance</b><small>power delivered = power absorbed: 36 W = 18 + 12 + 4 + 2 W. On the convention the same fact reads <math><mrow><mo>∑</mo><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-out st" data-s="6"><b>A built-in check</b><small>a sign error shows up at once: delivered and absorbed do not match</small></div></div></div></section>
 <section id="slide-3">
 <p class="kicker">Slide 3</p>
 <h2>A wrong guess still gives the right power</h2>
@@ -274,11 +276,11 @@
 <text x="631" y="270" text-anchor="middle" class="tl f-out" font-size="15">+2 W</text></g></g>
 <g class="st" data-s="4" data-to="4">
 <g>
-<rect x="574" y="128" width="104" height="26" rx="13" class="pill p-blue"/>
-<text x="626" y="146" text-anchor="middle" class="tl f-blue" font-size="15">−0.15 A</text></g>
+<rect x="566" y="128" width="104" height="26" rx="13" class="pill p-blue"/>
+<text x="618" y="146" text-anchor="middle" class="tl f-blue" font-size="15">−0.154 A</text></g>
 <g>
-<rect x="578" y="252" width="100" height="26" rx="13" class="pill p-in"/>
-<text x="628" y="270" text-anchor="middle" class="tl f-in" font-size="15">−1.23 W</text></g></g>
+<rect x="500" y="276" width="130" height="26" rx="13" class="pill p-in"/>
+<text x="565" y="294" text-anchor="middle" class="tl f-in" font-size="15">1.23 W delivered</text></g></g>
 <g class="st" data-s="5">
 <g>
 <rect x="590" y="128" width="82" height="26" rx="13" class="pill p-blue"/>
@@ -297,9 +299,9 @@
 <h3>Can a source absorb power?</h3>
 <div class="row k-pur st" data-s="1"><b>Swap R4 for a 2 V battery</b><small>+ at the top. R4 had exactly 2 V across it, so nothing else changes</small></div>
 <div class="row k-blue st" data-s="2"><b>Same currents</b><small>3, 2 and 1 A: 1 A flows down into the battery's + terminal</small></div>
-<div class="row k-out st" data-s="3"><b>The battery absorbs</b><small>(2)(1) = <b>+2 W</b>. A source that absorbs power is being charged, like a phone battery</small></div>
-<div class="row k-in st" data-s="4"><b>Raise it to 8 V</b><small>the branch current reverses: −0.15 A. Now (8)(−0.15) = −1.23 W: the battery delivers</small></div>
-<div class="row k-gray st" data-s="5"><b>The changeover</b><small>at 7.2 V, node A's voltage with no branch current, the battery neither absorbs nor delivers. In every case Σp = 0</small></div></div></div></section>
+<div class="row k-out st" data-s="3"><b>The battery absorbs</b><small>(2)(1) = <b>+2 W</b> absorbed. A source that absorbs power is being charged, like a phone battery: it acts as a load, so its power is stated as absorbed</small></div>
+<div class="row k-in st" data-s="4"><b>Raise it to 8 V</b><small>the branch current reverses: −0.154 A, so 0.154 A flows up out of the battery's + terminal. It delivers (8)(0.154) = <b>1.23 W</b></small></div>
+<div class="row k-gray st" data-s="5"><b>The changeover</b><small>at 7.2 V, node A's voltage with no branch current, the battery neither absorbs nor delivers. In every case, power delivered = power absorbed</small></div></div></div></section>
 <section id="worked">
 <p class="kicker">Slide 5</p>
 <h2>Worked example: two sources, every sign from the rule</h2>
@@ -361,11 +363,11 @@
 <h3>Worked example: a 15 V battery in place of R4</h3>
 <p class="ts2">Readings frozen, references as drawn. Find each power and check the sum.</p>
 <ol class="check">
-<li class="st" data-s="1"><span class="tick">✓</span>Source: arrow enters −: −(12)(1.5) = <b>−18 W</b>, delivers</li>
+<li class="st" data-s="1"><span class="tick">✓</span>Source: 1.5 A leaves its + terminal: it delivers (12)(1.5) = <b>18 W</b></li>
 <li class="st" data-s="2"><span class="tick">✓</span>R1: (3)(1.5) = <b>+4.5 W</b>; R2: (9)(3) = <b>+27 W</b></li>
 <li class="st" data-s="3"><span class="tick">✓</span>R3: arrow enters +, v = −6 V, i = −1.5 A: (−6)(−1.5) = <b>+9 W</b></li>
-<li class="st" data-s="4"><span class="tick">✓</span>Battery: arrow enters +: (15)(−1.5) = <b>−22.5 W</b>, delivers</li>
-<li class="st" data-s="5"><span class="tick">✓</span>Σp = −18 + 4.5 + 27 + 9 − 22.5 = <b>0</b> ✓</li>
+<li class="st" data-s="4"><span class="tick">✓</span>Battery: arrow enters +, but i = −1.5 A, so 1.5 A leaves its + terminal: it delivers (15)(1.5) = <b>22.5 W</b></li>
+<li class="st" data-s="5"><span class="tick">✓</span>Delivered 18 + 22.5 = <b>40.5 W</b> = absorbed 4.5 + 27 + 9 ✓</li>
 <li class="st" data-s="6"><span class="tick">✓</span>Both sources deliver; the battery supplies more than the 12 V source</li></ol></div></div></section>
 <section id="summary">
 <p class="kicker">Slide 6</p>
@@ -377,27 +379,27 @@
 <li><b>References first:</b> a current arrow and a + and − on every element, before solving.</li>
 <li><b>Arrow enters +:</b> <math><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mi>i</mi></mrow></math>. <b>Arrow enters −:</b> <math><mrow><mi>p</mi><mo>=</mo><mo>−</mo><mi>v</mi><mi>i</mi></mrow></math>. Then <i>p</i> is the power absorbed.</li>
 <li><b>Sign:</b> <i>p</i> &gt; 0 absorbs; <i>p</i> &lt; 0 delivers. A wrong guess of direction still gives the right power.</li>
-<li><b>Power balance:</b> <math><mrow><mo>∑</mo><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math> over every element; a sum that is not zero means a sign error.</li>
-<li><b>Sources can absorb:</b> a battery being charged has current entering its + terminal.</li></ol></div>
+<li><b>Power balance:</b> power delivered = power absorbed (on the convention, <math><mrow><mo>∑</mo><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math>); if they do not match, a sign is wrong.</li>
+<li><b>Source power is stated as delivered</b> (the 12 V source delivers 36 W), unless the source acts like a passive element: a battery being charged has current entering its + terminal and absorbs power.</li></ol></div>
 <div class="side">
 <h3>Key equations</h3>
 <table class="pt keq">
 <tr><td><math><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mi>i</mi></mrow></math> (enters +)</td><td>slide 1</td></tr>
 <tr><td><math><mrow><mi>p</mi><mo>=</mo><mo>−</mo><mi>v</mi><mi>i</mi></mrow></math> (enters −)</td><td>slide 1</td></tr>
-<tr><td><math><mrow><mo>∑</mo><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math></td><td>slide 2</td></tr>
+<tr><td>power delivered = power absorbed (<math><mrow><mo>∑</mo><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math>)</td><td>slide 2</td></tr>
 <tr><td>resistor: <math><mrow><mi>p</mi><mo>=</mo><msup><mi>i</mi><mn>2</mn></msup><mi>R</mi><mo>≥</mo><mn>0</mn></mrow></math></td><td>slide 1</td></tr></table>
-<p class="ts2">Previous: <a href="C3b_Kirchhoffs_Voltage_Law_v3.6.3.html">the KVL lecture</a>. Next: <a href="../Week_02/C5_Complex_Algebra_and_Phasors_v2.0.14.html">Week 2, complex algebra and phasors</a>, on this same circuit.</p></div></div>
+<p class="ts2">Previous: <a href="C3b_Kirchhoffs_Voltage_Law_v3.6.4.html">the KVL lecture</a>. Next: <a href="../Week_02/C5_Complex_Algebra_and_Phasors_v2.0.15.html">Week 2, complex algebra and phasors</a>, on this same circuit.</p></div></div>
 <div class="side exit">
 <h3>Exit ticket</h3>
 <ol>
-<li><i>v</i> = 4 V and <i>i</i> = 2 A, with the current arrow leaving the + terminal. What is <i>p</i>? <input data-ans="-8" data-slide="1" aria-label="answer 1"> W</li>
-<li>With every element on the passive sign convention, the powers add to zero. <select data-ans="true" data-slide="2" aria-label="answer 2"><option value="">choose</option><option value="true">true</option><option value="false">false</option></select></li>
+<li><i>v</i> = 4 V and <i>i</i> = 2 A, with the current arrow leaving the + terminal. What is <i>p</i>, the power the element absorbs? <input data-ans="-8" data-slide="1" aria-label="answer 1"> W</li>
+<li>In any circuit, the total power delivered equals the total power absorbed. <select data-ans="true" data-slide="2" aria-label="answer 2"><option value="">choose</option><option value="true">true</option><option value="false">false</option></select></li>
 <li>Can a source absorb power? <select data-ans="yes" data-slide="4" aria-label="answer 3"><option value="">choose</option><option value="yes">yes</option><option value="no">no</option></select></li>
 <li>R4 is replaced by a 2 V battery, + at the top. What power does the battery absorb? <input data-ans="2" data-slide="4" aria-label="answer 4"> W</li></ol>
 <button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
 <section id="lab">
 <p class="kicker">Lab</p>
-<h2>The circuit, live: signed power and a battery</h2>
+<h2>The circuit, live: power delivered and absorbed, and a battery</h2>
 <div class="labgrid">
 <div>
 <div class="fig">
@@ -444,11 +446,11 @@
 <label>Section <input id="wss" data-k="section"></label>
 <label>Date <input id="wsd" data-k="date" type="date"></label></div>
 <div class="xp"><b>Experiment 1: A battery being charged</b><p>Put the battery in R4's place at 2 V. What is its power, and does it absorb or deliver?</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
-<details><summary>What you should see</summary><p>+2 W: it absorbs. Nothing else in the circuit changes.</p></details></div>
+<details><summary>What you should see</summary><p>2 W absorbed: current enters its + terminal, so it is being charged and acts as a load. Nothing else in the circuit changes.</p></details></div>
 <div class="xp"><b>Experiment 2: The changeover</b><p>Raise the battery voltage slowly. At what voltage does it stop absorbing and start delivering?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
 <details><summary>What you should see</summary><p>7.2 V: there the branch carries no current.</p></details></div>
-<div class="xp"><b>Experiment 3: Two sources delivering</b><p>Set the battery to 15 V. Which elements have negative power? Check that the powers add to zero.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
-<details><summary>What you should see</summary><p>The 12 V source (−18 W) and the battery (−22.5 W) deliver; the sum is zero.</p></details></div>
+<div class="xp"><b>Experiment 3: Two sources delivering</b><p>Set the battery to 15 V. Which elements deliver power, and how much? Check that the power delivered equals the power absorbed.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>The 12 V source delivers 18 W and the battery 22.5 W: 40.5 W delivered. R1, R2 and R3 absorb 4.5 + 27 + 9 = 40.5 W.</p></details></div>
 <div class="xp"><b>Experiment 4: Your turn</b><p>Source 11 V, battery 4 V. Find the battery's power and say whether it absorbs or delivers.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
-<details><summary>What you should see</summary><p>Node A is at 6 V, the branch carries 0.5 A down into the battery's +: +2 W, it absorbs.</p></details></div>
+<details><summary>What you should see</summary><p>Node A is at 6 V, the branch carries 0.5 A down into the battery's +: 2 W absorbed, it is being charged.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>
