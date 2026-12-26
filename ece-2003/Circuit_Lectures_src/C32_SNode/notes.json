@@ -1,0 +1,57 @@
+{
+ "slides": [
+  [
+   "The last lecture of the series. Here is the circuit. A current source feeds a node we call v sub C. From that node a one ohm resistor and a one farad capacitor go down to the reference. A second one ohm resistor leads to the node v sub L, and a one henry inductor goes down from there. The source is two amperes for all time before zero, then at t equal to zero it delivers a unit impulse, one coulomb in an instant. We want v sub C of t after zero.",
+   "We have the tools. C17 solved circuits by node voltages: Kirchhoff’s current law at every node but the reference. C29 gave every element an admittance in s, and turned stored energy into sources. For node analysis we use the parallel models, because they are current sources.",
+   "The recipe. Step zero: the initial conditions, from the DC circuit before zero. Then transform with the parallel models, write Kirchhoff’s current law at each node, stack the equations as Y times V equals J, and solve by Cramer’s rule. Invert with C28, and check at zero plus and as time grows.",
+   "After that, slide six puts an op-amp from C20 into s, and slide seven pulls the whole series together: one method for DC, for AC and for transients, and when to choose mesh or node."
+  ],
+  [
+   "Step zero is always the initial conditions. The source has two parts. Two u of minus t is two amperes for all time before zero, steady, so the circuit has settled to DC. Delta of t is the impulse at zero itself: one coulomb of charge, delivered in an instant.",
+   "Before zero the circuit is DC, as in C25. A capacitor in a DC circuit carries no current, so it is an open. An inductor has no voltage across it, so it is a short.",
+   "So the two amperes meets R one in parallel with R two, which is half an ohm. The two branches are equal, so the current splits evenly: one ampere down through R one, and one ampere through R two and down through the inductor.",
+   "The values at zero minus. Eye sub L at zero minus is one ampere, flowing down. The capacitor sits across R one, so v sub C at zero minus is one ampere times one ohm: one volt, positive at the top."
+  ],
+  [
+   "Step one: transform. After zero, two u of minus t is zero, so only the impulse is left. From C27’s table, delta of t transforms to one. The source becomes a current of one.",
+   "The capacitor, with C29’s parallel model. Its admittance is s C, here s mhos; its impedance is one over s C, one over s. Beside it sits a current source of C times v sub C at zero minus: one times one, which is one. It points up, into the node v sub C, the plate that was positive.",
+   "The inductor, with the parallel model too. Its admittance is one over s L, here one over s; its impedance is s L, which is s. Beside it, a current source of eye sub L at zero minus over s: one over s. It points down, the way the inductor’s current was flowing.",
+   "Here is the s-domain circuit, with every element labelled by its admittance, because Kirchhoff’s current law wants admittances. Each resistor is one mho. The capacitor is s C, which is s. The inductor is one over s L, which is one over s."
+  ],
+  [
+   "The rule is C17’s. At each node except the reference, the current leaving through the admittances equals the current the sources push in. A current leaving through an admittance is the admittance times the voltage across it.",
+   "Node V sub C. Out through R one: V sub C. Out through the capacitor: s times V sub C. Out through R two: V sub C minus V sub L. In from the sources: one from the impulse, and one from the capacitor’s initial-condition source, which points up into this node.",
+   "Collect: s plus two, times V sub C, minus V sub L, equals two.",
+   "Node V sub L. Out through R two: V sub L minus V sub C. Out through the inductor: V sub L over s. The inductor’s initial-condition source points down, out of this node, so it enters with a minus sign: minus one over s.",
+   "Collect: minus V sub C, plus s plus one over s, times V sub L, equals minus one over s. Two equations, two unknowns, and no calculus."
+  ],
+  [
+   "Stack the two node equations. The matrix Y holds the admittances: on the diagonal, everything connected to each node; off the diagonal, minus the admittance between the nodes. The column V holds the node voltages, and J holds the source currents. So Y times V equals J.",
+   "Cramer’s rule, as in C31. Delta is s plus two, times s plus one over s, minus one. Over a common denominator: s squared plus two s plus two, all over s.",
+   "Delta C replaces column one with J. Two times s plus one over s, minus one over s: that is two s plus one, over s.",
+   "So V sub C is delta C over delta: two s plus one, over s squared plus two s plus two. The denominator has complex roots, so complete the square, from C28: s plus one, squared, plus one. Then write the top to match: two times s plus one, minus one.",
+   "Now each piece is a line of the table, with alpha equal to one and omega equal to one. V sub C of t is e to the minus t, times two cos t minus sin t, volts, for t greater than zero."
+  ],
+  [
+   "Always check. The initial value theorem from C27: v sub C at zero plus is the limit of s times V sub C as s grows without end. Two s squared plus s, over s squared plus two s plus two, tends to two. So v sub C at zero plus is two volts. The formula agrees: two cos zero minus sin zero is two.",
+   "But just before zero, v sub C was one volt. So the capacitor voltage jumped. That is the impulse: it delivers one coulomb in an instant, and the capacitor is the only element that can take it at once. A charge of one coulomb on one farad is one volt, so the voltage rises from one volt to two. The jump is real, and the transform from zero minus captured it.",
+   "The inductor’s current, on the other hand, cannot jump. Delta L puts J in column two: minus s plus two over s, plus two, which is s minus two, over s. So V sub L is s minus two, over s squared plus two s plus two. Now the inductor current. In the parallel model the real inductor is the impedance s L and the source beside it together, so its current is the current in s L, V sub L over s L, plus the source’s current, eye sub L at zero minus over s. Here that is V sub L over s, plus one over s: s plus three, over the same denominator. At zero plus it is one ampere, the same as at zero minus. Inverted, eye sub L is e to the minus t, times cos t plus two sin t.",
+   "One more check, straight from the circuit. R two carries the inductor’s current, by Kirchhoff’s current law at node v sub L, so by Ohm’s law across R two, at zero plus, v sub L is v sub C minus R two times eye sub L: two volts minus one volt, which is one volt. The formula for v sub L gives cos zero minus three sin zero: one. It agrees.",
+   "As time grows, the final value theorem gives zero, from the limit of s times V sub C as s goes to zero. It is valid because both poles, minus one plus and minus j one, have negative real parts. And it makes sense: after zero nothing drives the circuit, so the stored energy dies away in the resistors."
+  ],
+  [
+   "Node analysis is also how we handle op-amps. This is C20’s inverting amplifier, with one change: a fifty microfarad capacitor across the feedback resistor. The input is a two volt step, and the op-amp’s rails are plus and minus twelve volts.",
+   "Transform. The input becomes two over s, and the capacitor one over s C. The op-amp is ideal with negative feedback, so as in C20 the inverting input is a virtual ground: V sub n is zero, and no current flows into either input.",
+   "Kirchhoff’s current law at the inverting input, V sub n, with admittances in millimhos. Y one is one over R one, 0.1. Y two is one over R two, 0.05, and the capacitor adds s C, 0.05 s. Out through R one: 0.1 times zero minus V in. Out through the feedback: 0.05 plus 0.05 s, times zero minus V out. The sum is zero. So V out is minus Y one over Y two plus s C, times V in. Written with impedances, Z one is R one, and the feedback impedance Z f is R two in parallel with one over s C, which is one over Y two plus s C. So the gain is minus Z f over Z one: C20’s gain with impedances in place of resistances.",
+   "Put in the numbers. The transfer function H is V out over V in: minus 0.1 over 0.05 plus 0.05 s, which is minus two over s plus one. V out is minus two over s plus one, times two over s: minus four over s times s plus one. In partial fractions, minus four over s, plus four over s plus one. So v out is minus four times one minus e to the minus t volts, for t greater than zero.",
+   "Check both ends. At zero plus the capacitor is empty, a short across R two, so the output starts at zero. As time grows the capacitor is an open, the gain is minus R two over R one, minus two, and the output settles at minus four volts. It never comes near the twelve volt rails, so the ideal model holds. The time constant R two C is one second. Why low-pass? Put s equal to j omega, as slide seven explains: the size of H is two over the square root of one plus omega squared. It is two at low frequency and falls as omega rises, so this is a first-order active low-pass filter."
+  ],
+  [
+   "Step back and look at what we have built. Every circuit in this series comes down to one matrix equation, C31’s A times x equals b. In node analysis A is Y of s, x is the node voltages and b is J, the source currents. In mesh analysis A is Z of s, x is the mesh currents and b is the source voltages. What changes from one kind of problem to the next is only the value of s.",
+   "For DC, let s go to zero. The capacitor’s admittance s C goes to zero, an open circuit, and the inductor’s, one over s L, grows without end, a short. That is exactly how we found slide one’s values at zero minus, and it is C17 and C18 with resistors only.",
+   "For the AC steady state, put s equal to j omega. The admittances become j omega C and one over j omega L: the phasor admittances of C5 and C6. Phasors go in and phasors come out, with the same node equations.",
+   "For transients, keep all of s. Stored energy goes into J as initial-condition sources, the poles of the answer give the natural response, and partial fractions take us back to time. That is C25 and C26 again, without solving a differential equation.",
+   "Mesh or node? Count the unknowns: one per mesh, or one per node other than the reference, and choose the smaller set. Current sources and op-amps favour node analysis, because they give currents at a node. Voltage sources in series favour mesh analysis. Either way, a correct setup gives the same answer."
+  ]
+ ]
+}

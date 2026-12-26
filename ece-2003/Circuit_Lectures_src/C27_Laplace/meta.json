@@ -1,0 +1,72 @@
+{
+  "id": "C27",
+  "title": "The Laplace Transform and Its Table",
+  "id_in_title": false,
+  "stem": "C27_The_Laplace_Transform_and_Its_Table",
+  "week": 13,
+  "version": "v1.0.0",
+  "shell": "v05",
+  "core": "core/v2/circuit_core.js",
+  "modules": [],
+  "released": "2026-12-26",
+  "voice": "en-GB-LibbyNeural",
+  "respell": [
+    [
+      "(?-i:e to the)",
+      "ee to the"
+    ],
+    [
+      "(?-i:the s t)",
+      "the ess tee"
+    ],
+    [
+      "(?-i:the minus a t)",
+      "the minus ay tee"
+    ],
+    [
+      "(?-i:s plus a)",
+      "s plus ay"
+    ],
+    [
+      "(?-i:at minus a)",
+      "at minus ay"
+    ],
+    [
+      "(?-i:than minus a)",
+      "than minus ay"
+    ],
+    [
+      "(?-i:at rate a)",
+      "at rate ay"
+    ],
+    [
+      "(?-i:with a equal)",
+      "with ay equal"
+    ],
+    [
+      "(?-i:for complex a)",
+      "for complex ay"
+    ],
+    [
+      "nepers",
+      "naypers"
+    ],
+    [
+      "neper",
+      "nayper"
+    ]
+  ],
+  "changelog": [
+    "v1.0.0 — first release (there is no earlier C27), a demo release after the student-reader check (Doug's demo-release words, relayed 26 Dec 2026), to match the page \"C27 The Laplace Transform and Its Table\" slide mockups (C27_The_Laplace_Transform_and_Its_Table_v1.0.0_mockups.html, 200,012 bytes, SHA-256 66418c49…5289b8): an opening (C25 guessed and fitted, C26 needed two constants: algebra instead); slide 1, the definition from 0⁻ and what s = σ + jω means (V(2) = 4.86 V·s as an area); slide 2, the step, e⁻ᵃᵗ and the impulse from the integral, with poles and zeros; slide 3, the table of nine pairs and how the poles set the shape; slide 4, linearity, frequency shift and time shift (3u(t) − 5u(t − 1) + 2u(t − 2)); slide 5, derivatives, integrals and the initial and final value theorems, with the trap of poles on the jω axis; slide 6, C26's underdamped current transformed, I(s) = −10⁴/(s² + 10⁴s + 10⁹) A·s, poles −5000 ± j31,225; the summary with a checked exit ticket (0.12, 20, 6.32, 2); the transform lab and four experiments with a worksheet. Recorded narration, one clip per stage (32), voice en-GB-LibbyNeural, with the shared speech rules and the lone symbol a said \"ay\". Shell v05 and core v2, built as C22 Maximum Power Transfer v1.0.0. Departures from the page: the page's mockup-only parts left out (the review note, the voice picker and its \"Hear:\" button, the \"Your call\" bars, the browser speech code, the exit ticket's \"Answers (mockup only)\" panel and the web-font link: the shell embeds its fonts); the browser's voice replaced by recorded clips, one per stage; the shell's header, player and theme (the badge shows the version; the Model button reports whether it is open); the shell's exit marks (\" ✓\", \" ✗ enter a number\", \" ✗ try again (slide N)\" in place of the page's \" enter a number\" and \" ✗ see slide N\"); the worksheet's Export writes a file (C27_worksheet.txt) and stored answers are checked before they fill a box; the lab's readouts are output elements with spoken values; the lab's greyed-out sliders keep their label and value in the grey text colour and fade only the slider (the page faded the whole label to 55 %, 3.99:1, below the 4.5:1 that lecture_check requires); every figure fraction that follows a \"↔\" (fifteen of them, on slides 2 to 6) moves right, with what follows it on its line, so that the arrowhead ends 5 units before the fraction bar: on the page the bar began 5 units inside the arrowhead in the shell's font; the lab's time plot starts 8 units further right (its frame 78 to 630) so a six-character tick label such as \"−25000\" fits inside the figure; the impulse arrow stops 14 units inside the frame and its label sits on the value-axis title row, clear of the curve; the s-plane's axis titles sit clear of the axis arrowheads (σ title 14 units above its axis, jω title 13 units right of its axis), the time axis's tick labels and title 4 units lower; the s-plane's tick labels, pole labels and \"×2\" marks are placed, by measuring the drawn text, at the first of a few spots that clears every other label, cross and axis (on the page they could land on a pole or on each other); on slides 1, 4 and 5 the time-axis tick labels and their \"t, s\" titles sit 4 units lower so the last tick label clears the axis arrowhead."
+  ],
+  "model": [
+    "The one-sided Laplace transform F(s) = ∫ from 0⁻ to ∞ of f(t)e^{−st} dt: only t ≥ 0⁻ enters, so every pair holds for t ≥ 0 and each f(t) is read as f(t)u(t); an impulse at t = 0 is counted. s = σ + jω, σ in Np/s, ω in rad/s; s is in 1/s, so the transform of a voltage is in V·s and of a current in A·s. A transform exists where its integral is finite (Re s large enough); every waveform here qualifies. δ(t) is the ideal impulse: area 1, all at t = 0. Poles: values of s where F(s) is infinite; zeros: where F(s) = 0. The initial value theorem needs F(s) proper; the final value theorem needs every pole of sF(s) in the left half-plane.",
+    "Circuits are C25's (12 V, 2 kΩ, 100 µF, v_C(0⁻) = 4 V: V(s) = 12/s − 8/(s + 5) V·s) and C26's series RLC (10 Ω, 1 mH, 1 µF, v_C(0⁻) = 10 V, i(0⁻) = 0: α = 5000 Np/s, ω_d = 31,225 rad/s, i(t) = −0.320e^{−5000t} sin 31,225t A). Each current arrow enters the + terminal of its capacitor or inductor (the passive sign convention); a negative value flows against the arrow. Circuits are schematic; curves and s-planes are drawn to scale.",
+    "Lab: nine waveforms (A u(t), A δ(t), A t, A e^{−at}, A t e^{−at}, A sin ωt, A cos ωt and the damped sine and cosine); A from −10 to 10 in 0.5 steps (V; V/s for the ramp and t e^{−at}; V·s for the impulse), a from −1 to 6 Np/s in 0.1 steps, ω from 0.5 to 10 rad/s in 0.5 steps. The time plot runs from 0 to 6 s to scale; the s-plane spans σ from −8 to 3 Np/s and jω from −12 to 12 rad/s. Readouts to three significant figures, computed before rounding; plain-words warnings for a < 0 (a right-half-plane pole), a = 0 (no damping) and A = 0, and the two theorems say when they do not apply."
+  ],
+  "body": "body.html",
+  "styles": [
+    "C27_Laplace/c27lt.css"
+  ],
+  "toc": true
+}

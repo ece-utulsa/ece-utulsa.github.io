@@ -1,0 +1,56 @@
+{
+ "id": "C32",
+ "title": "Node-Voltage Analysis in the s-Domain",
+ "id_in_title": false,
+ "stem": "C32_Node_Voltage_Analysis_in_the_s_Domain",
+ "week": 15,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-26",
+ "voice": "en-GB-RyanNeural",
+ "respell": [
+  [
+   "(?<![’'])(?-i:s)",
+   "ess"
+  ],
+  [
+   "(?<![’'])(?-i:t)",
+   "tee"
+  ],
+  [
+   "(?-i:j)",
+   "jay"
+  ],
+  [
+   "(?-i:e to the)",
+   "ee to the"
+  ],
+  [
+   "millimhos",
+   "millimohs"
+  ],
+  [
+   "mhos",
+   "mohs"
+  ],
+  [
+   "mho",
+   "moh"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C32; it replaces the old Laplace Lecture 10, Node-Voltage Analysis in the s-Domain, and ends the series), to match the page \"C32 Node-Voltage Analysis in the s-Domain\" slide mockups (181,290 bytes, SHA-256 0bc5a553…3a92ac), reviewed by two student readers and approved for demo release in Week 15: an opening (a current source holding 2 A that fires an impulse of 1 C at t = 0 into a node with 1 Ω and 1 F, then 1 Ω and 1 H to a second node; the recipe and the plan); slide 1, the values at 0⁻ from the DC circuit (C open, L a short: v_C(0⁻) = 1 V, i_L(0⁻) = 1 A); slide 2, transform with C29's parallel models (Cv_C(0⁻) = 1 up, i_L(0⁻)/s = 1/s down) and admittances in ℧; slide 3, KCL at V_C and V_L, (s + 2)V_C − V_L = 2 and −V_C + (s + 1)V_L/s = −1/s; slide 4, Y V = J and Cramer's rule, Δ = (s² + 2s + 2)/s, V_C(s) = (2s + 1)/(s² + 2s + 2), v_C(t) = e^{−t}(2 cos t − sin t) V; slide 5, the checks: v_C jumps from 1 V to 2 V (Q/C = 1 V), i_L(0⁺) = 1 A = i_L(0⁻), I_L = (s + 3)/(s² + 2s + 2), V_L = (s − 2)/(s² + 2s + 2), v_L(0⁺) = 1 V, both → 0; slide 6, an op-amp low-pass filter in s (10 kΩ in, 20 kΩ ∥ 50 µF feedback, a 2 V step: H = −2/(s + 1), v_o(t) = −4(1 − e^{−t}) V, |H(jω)| = 2/√(1 + ω²)); slide 7, one method, A x = b (C31) for DC, AC and transients, and when to choose mesh or node; the summary with a checked exit ticket (7, 3, 1, −8); the node lab (any R₁, C, R₂, L, holding current and impulse, with live equations, the s-plane, a direct time-step check and a plain-words warning) and four experiments with a worksheet. Narrated in en-GB Ryan with the shared speech rules; lone letters spoken \"ess\", \"tee\", \"jay\", \"ee to the\", and \"mohs\". Departures from the page: the browser voice replaced by recorded clips (no voice picker or \"Hear:\" button); the exit ticket's marks as the shell's (\" ✓\", \" ✗ enter a number\", \" ✗ try again (slide N)\" for the page's \" ✗ see slide N\"); readouts as output elements with spoken values; the lab's sliders set at start from the page's own starting values; the worksheet's Export file and stored-answer check; and the page's mockup-only parts left out (the review note, the \"Your call\" bars, the exit ticket's answers panel); and, in the lab figure only, the source's label \"i_s = …\" moved up from the top wire's level (y 72) to y 44, because at long values (for example −3.5u(−t) + −0.5δ(t) A) the page's label ran into the node label v_C. No wording changed: the page already passes lecture_check's banned-word and one-equation-per-line checks."
+ ],
+ "model": [
+  "Linear, time-invariant circuits for t > 0. The transform runs from 0⁻ (C27), so the initial conditions are the values at 0⁻, found from the DC circuit before t = 0 (C open, L a short); in the s-domain an element is its admittance (C29), 1/R, sC, 1/(sL) in ℧, and stored energy is a parallel source: Cv_C(0⁻) pointing towards the + plate, and i_L(0⁻)/s in the direction of i_L. KCL at each node in s gives Y V = J, the A x = b of C31 (Y the admittances, V the node voltages, J the source currents and initial-condition sources), solved by Cramer's rule; partial fractions and C27's table give the time functions; the initial value theorem checks t = 0⁺ (an impulse of charge Q at a node whose only capacitor is C, with no inductor or voltage source in parallel, makes v_C jump by Q/C; i_L does not jump), and the final value theorem t → ∞ when every pole of sV(s) has a negative real part. Slides 1 to 5: 2 A then a 1 C impulse; 1 Ω, 1 F, 1 Ω, 1 H; poles −1 ± j1 s⁻¹; v_C(t) = e^{−t}(2 cos t − sin t) V, i_L(t) = e^{−t}(cos t + 2 sin t) A, v_L(t) = e^{−t}(cos t − 3 sin t) V. Slide 6: an ideal op-amp (virtual ground, no input current), 10 kΩ in, 20 kΩ ∥ 50 µF feedback, a 2 V step: H(s) = −2/(s + 1), v_o(t) = −4(1 − e^{−t}) V, inside the ±12 V supply.",
+  "Signs: v_C is + at the top; i_L flows down through L; the source's holding current and its impulse point up, into node V_C; a current leaving a node through an element is written as its admittance times (that node's voltage minus the other's); a negative value flows against its arrow. Voltages in V, currents in A, resistances and impedances in Ω, conductances and admittances in ℧ (slide 6 in m℧), C in F, L in H, charge in C, time in s, poles in s⁻¹; in the s-domain figures transforms carry no unit.",
+  "Display: schematic figures, not to scale; the time plots and the s-plane drawn to scale. Lab: R₁ 0.5 to 5 Ω, C 0.1 to 2 F in six steps, R₂ 0 to 5 Ω (0 joins the two nodes), L 0.25 to 4 H, I₀ −4 to 4 A, Q −2 to 2 C; the curves start a little before t = 0 at the DC values and are a direct RK4 solution from the state just after the impulse (at least 6000 steps), compared with the partial-fraction formula, which is built from the 0⁻ form so its 0⁺ checks are real checks; readouts to three significant figures, every value computed before rounding; a plain-words warning when nothing is stored and there is no impulse; complex, real and repeated poles each get their own formula."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C32_SNode/c32sn.css"
+ ],
+ "toc": true
+}
