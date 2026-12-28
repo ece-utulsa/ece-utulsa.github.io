@@ -42,6 +42,9 @@ async function rate(p, ms) {
   const b = await p.evaluate(() => window.__probe.frames); return (b - a) / (ms / 1000);
 }
 
+/** v0.9.0: the opening screen shows first; a key finishes its build and "Start designing" opens the tool. */
+async function passIntro(p) { await p.keyboard.press('Shift'); await p.click('#in-bdesign'); await p.waitForTimeout(SETTLE_MS); }
+
 async function main() {
   const b = await chromium.launch({ args: GL_ARGS });
   const ctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
@@ -52,8 +55,10 @@ async function main() {
   const blank = path.join(require('os').tmpdir(), 'stage3d_blank.html'); require('fs').writeFileSync(blank, '<!DOCTYPE html><title>blank</title>');
   const bp = await ctx.newPage(); await bp.goto('file://' + blank); const base = await bp.evaluate(() => Object.keys(window)); await bp.close();
   await p.goto('file://' + FILE); await p.waitForTimeout(SETTLE_MS);
+  check('opening screen: the one surface is in the introduction', await p.evaluate(() => document.querySelectorAll('.stage3d').length === 1 && !!document.querySelector('#in-stage > .stage3d')));
+  await passIntro(p);
 
-  check('one 3D surface, laid over its box', await p.evaluate(() => document.querySelectorAll('.stage3d').length === 1 && !document.querySelector('.stage3d').hidden && !!document.getElementById('stageBox')));
+  check('one 3D surface, in its box', await p.evaluate(() => document.querySelectorAll('.stage3d').length === 1 && !!document.querySelector('#stageBox > .stage3d')));
   const extra = (await p.evaluate(() => Object.keys(window))).filter(k => !base.includes(k) && k !== '__probe');
   check('nothing left on window but the library marker', extra.every(k => k === '__THREE__'), extra);
   check('still: no pictures', await rate(p, COUNT_MS) === 0);
@@ -93,7 +98,7 @@ async function main() {
 
   // a new design rebuilds the motor in the same surface: one graphics context for the life of the page
   await p.click('#tab-section'); await p.waitForTimeout(300);
-  check('another tab: surface hidden', await p.evaluate(() => document.querySelector('.stage3d').hidden));
+  check('another tab: surface out of the page', await p.evaluate(() => !document.querySelector('.stage3d')));
   await p.click('#tab-machine'); await p.waitForTimeout(300);
   await p.check('input[name="hp"][value="10"]');                  // decision 1: a 10 hp motor, a new design
   await p.waitForTimeout(SETTLE_MS);
@@ -116,7 +121,7 @@ async function main() {
   // the graphics context is lost: the flat cross section takes the motor's place, and says so
   await p.evaluate(() => { const g = document.querySelector('.stage3d-cv').getContext('webgl2') || document.querySelector('.stage3d-cv').getContext('webgl'); g.getExtension('WEBGL_lose_context').loseContext(); });
   await p.waitForTimeout(800);
-  check('context lost: flat cross section and a plain line', await p.evaluate(() => !!document.querySelector('.stagebox.flat svg') && /3D view stopped/.test(document.querySelector('.stagebox.flat .warnline').textContent) && document.querySelector('.stage3d').hidden));
+  check('context lost: flat cross section and a plain line', await p.evaluate(() => !!document.querySelector('.stagebox.flat svg') && /3D view stopped/.test(document.querySelector('.stagebox.flat .warnline').textContent) && !document.querySelector('.stage3d')));
   check('context lost: the part buttons still work', await p.evaluate(() => { document.getElementById('p3-shaft').click(); return /Shaft/.test(document.querySelector('.stage3dcard .readout strong').textContent); }));
   const csp = await p.evaluate(() => window.__probe.csp);
   check('no CSP violation', csp.length === 0, csp);
@@ -126,7 +131,7 @@ async function main() {
   // the pacing alone: draw calls made free, so only the page's own limits hold the rate down (software GL is slower than 30)
   const ctx3 = await b.newContext({ viewport: { width: 1366, height: 768 } });
   await ctx3.addInitScript(PROBE, true);
-  const p3 = await ctx3.newPage(); await p3.goto('file://' + FILE); await p3.waitForTimeout(SETTLE_MS);
+  const p3 = await ctx3.newPage(); await p3.goto('file://' + FILE); await p3.waitForTimeout(SETTLE_MS); await passIntro(p3);
   await p3.check('#v3turn'); await p3.waitForTimeout(500);
   const cheapSaver = await rate(p3, COUNT_MS);
   check('pacing, Save power: at most ' + SAVER_FPS + ' a second', cheapSaver > SAVER_FPS * 0.7 && cheapSaver <= SAVER_FPS * SLACK, cheapSaver);
@@ -149,7 +154,7 @@ async function main() {
   const b2 = await chromium.launch({ args: ['--disable-webgl', '--disable-3d-apis'] });
   const p2 = await b2.newPage({ viewport: { width: 1366, height: 768 } }), logs2 = [];
   p2.on('pageerror', e => logs2.push(e.message));
-  await p2.goto('file://' + FILE); await p2.waitForTimeout(1500);
+  await p2.goto('file://' + FILE); await p2.waitForTimeout(1500); await passIntro(p2);
   check('no 3D: flat cross section, a plain line, part buttons', await p2.evaluate(() => !!document.querySelector('.stagebox.flat svg') && /cannot draw 3D/.test(document.querySelector('.stagebox.flat .warnline').textContent) && document.querySelectorAll('.stage3dcard .legend button').length >= 12));
   check('no 3D: no page error', logs2.length === 0, logs2);
   await b2.close(); await b.close();

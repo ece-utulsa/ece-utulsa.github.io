@@ -420,13 +420,13 @@ class Motor {
     if (!this.wc) this.wc = this.wireCoils();
     const cur = w => this.coilCurrent(theta + this.coilBar(w.c, w.k0, w.j)), wireI = i => { const w = this.wc[i]; return w.sg * cur(w); };
     const slotI = (k, layer, j) => { const w = Object.assign({ j }, d.coilOf(k, j, layer)); return w.sg * cur(w); };
-    const copper = new T.Color(PART.wind.color).lerp(this.ghost || c.set(0x888888), this.dim.wind || 0), colOf = i => Math.abs(i) < 0.999 ? INK.amber : i > 0 ? INK.red : INK.blue;
+    const pm = this.paintMap && this.paintMap.wind, copper = pm ? new T.Color(pm) : new T.Color(PART.wind.color).lerp(this.ghost || c.set(0x888888), this.dim.wind || 0), colOf = i => Math.abs(i) < 0.999 ? INK.amber : i > 0 ? INK.red : INK.blue;
     const live = d.closes && !this.fieldOnly;                                         // no current colours for a winding that does not close
     if (this.wires && (S.cur > 0 || this.wasCur)) {
       for (let i = 0; i < this.cond.length; i++) { c.copy(copper); if (S.cur > 0 && live) c.lerp(new T.Color(colOf(wireI(i))), S.cur); this.wires.setColorAt(i, c); }
       this.wires.instanceColor.needsUpdate = true;
-    } else if (this.wires && this.lastDim !== this.dim.wind) { for (let i = 0; i < this.cond.length; i++) this.wires.setColorAt(i, copper); this.wires.instanceColor.needsUpdate = true; }
-    this.wasCur = S.cur > 0; this.lastDim = this.dim.wind;
+    } else if (this.wires && this.lastDim !== this.dim.wind + (pm || '')) { for (let i = 0; i < this.cond.length; i++) this.wires.setColorAt(i, copper); this.wires.instanceColor.needsUpdate = true; }
+    this.wasCur = S.cur > 0; this.lastDim = this.dim.wind + (pm || '');
     /* symbols sit just in front of the cut face */
     const face = this.slicer.on && this.slicer.mode === 'across' && Math.abs(faceX) < R.L2, xf = faceX - Q.faceGap, z0 = new T.Matrix4().makeScale(0, 0, 0);
     this.sym.forEach(q => { q.visible = face && S.cur > 0.3; });
@@ -493,7 +493,7 @@ class Motor {
   /** Colour parts by a quantity: map of part key → CSS colour ('teeth' colours the core beyond the slot-bottom radius), or null
    *  for the parts' own colours. Used for "Colour by flux density" and for the temperature colour. Cut faces follow. */
   paint(map) {
-    const id = map ? JSON.stringify(map) : ''; if (id === this.painted) return false; this.painted = id;
+    const id = map ? JSON.stringify(map) : ''; if (id === this.painted) return false; this.painted = id; this.paintMap = map;
     for (const key in this.sg) {
       const c = map && map[key] ? new T.Color(map[key]) : new T.Color(PART[key].color).lerp(this.ghost || new T.Color(0xffffff), this.dim[key] || 0);
       if (this.mats[key]) this.mats[key].color.copy(c); this.sg[key].cap.material.color.copy(c);

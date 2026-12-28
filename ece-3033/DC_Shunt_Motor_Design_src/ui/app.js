@@ -319,15 +319,20 @@ const cache = new Map();
 function evaluate(ch) {
   const key = JSON.stringify(ch);
   if (cache.has(key)) return cache.get(key);
-  const d = designOf(ch);
+  const r = solveDesign(ch, designOf(ch));
+  if (cache.size >= RESULT_CACHE_MAX) cache.delete(cache.keys().next().value);
+  cache.set(key, r);
+  return r;
+}
+
+/** Solve design d (made from choice ch) at its rated output and run its checks; the result record every view reads. */
+function solveDesign(ch, d) {
   let op = null, err = null;
   try { op = atShaftPower(d, d.P_rated_W, {}); } catch (e) { err = e.message; }
   let chk;
   try { chk = designChecks(d, op, err); } catch (e) { chk = { checks: [], error: e.message }; }
   const r = { ch, d, op, err, chk, w: windingLayout(d), gm: magneticGeometry(d), fc: fieldCoil(d, T_RATED_WINDING_C) };
   r.status = worstStatus(chk.checks);
-  if (cache.size >= RESULT_CACHE_MAX) cache.delete(cache.keys().next().value);
-  cache.set(key, r);
   return r;
 }
 
@@ -366,7 +371,6 @@ function decisionName(no) { return 'decision ' + no + ': ' + decision(no).title;
 function render() {
   if (state.dataOpen) return;
   renderFitLine(); renderPath(); renderDecision(); renderResults(); renderView(); renderChecks();
-  Stage3D.place();                                                    // the panels above may have changed height
   const done = OPEN_DECISIONS.filter(n => state.locked.has(n)).length;
   document.getElementById('ratingChip').textContent = state.committed.hp + ' hp · ' + REFERENCE_DESIGN.V_T + ' V · ' + RATED_SPEED_TARGET_RPM + ' rpm';
   document.getElementById('progress').textContent = 'Locked ' + done + ' of ' + OPEN_DECISIONS.length + ' open decisions';
@@ -1443,7 +1447,7 @@ function renderView() {
   const act = document.activeElement;
   const fid = act && act !== body && body.contains(act) && act.id ? act.id : null;
   if (state.view !== 'winding') stopWinding();
-  if (state.view !== 'machine') { MachineViews.stop(); Stage3D.attach(null); }
+  if (state.view !== 'machine') { MachineViews.stop(); if (!Intro.shown()) Stage3D.attach(null); }
   const r = shown();
   const f = { machine: viewMachine, section: viewSection, slot: viewSlot, winding: viewWinding, bh: viewBH, bench: viewBench, flow: viewFlow, tests: viewTests, lessons: viewLessons, homework: viewHomework }[state.view];
   pendingFigs.length = 0;
@@ -1708,14 +1712,14 @@ function motor3dExtraInfo(r, g) {
 /** The 3D motor block: the box the surface sits on (or the flat cross section without 3D), its buttons and a part readout. */
 function motor3dBlock(r) {
   Stage3D.init();
-  const has3d = Stage3D.ok(), g = Stage3D.setDesign(r), views = motor3dViews(g);
+  const has3d = Stage3D.ok(), g = Intro.shown() ? motorSizes(r) : Stage3D.setDesign(r), views = motor3dViews(g);   // the introduction keeps the reference
   const info = Object.assign(partInfo(r), motor3dExtraInfo(r, g));
   const parts = ['frame', 'pole', 'coil', 'gap', 'teeth', 'core', 'wind', 'shaft', 'comm', 'brush', 'bearing', 'bolt', 'fan', 'shield'];
   if (!info[m3.part]) m3.part = 'frame';
   if (!m3.hooked) {                                                   // once: a lost 3D view falls back; a click in the picture picks a part
     m3.hooked = true;
-    Stage3D.onFail(() => queueMicrotask(() => { if (state.view === 'machine' && !state.dataOpen) renderView(); }));
-    Stage3D.onPick(k => { const p = MOTOR3D_PICK[k] || k; if (p && parts.includes(p)) { m3.part = p; renderView(); } });
+    Stage3D.onFail(() => queueMicrotask(() => { if (Intro.shown()) Intro.lostContext(); else if (state.view === 'machine' && !state.dataOpen) renderView(); }));
+    Stage3D.onPick((k, e) => { if (Intro.shown()) { Intro.pick(k, e); return; } const p = MOTOR3D_PICK[k] || k; if (p && parts.includes(p)) { m3.part = p; renderView(); } });
   }
   const box = has3d ? el('div', { class: 'stagebox', id: 'stageBox', role: 'img', 'aria-label': '3D view of your motor, drawn to scale from your design; drag to turn it, use the part buttons for numbers' })
     : el('div', { class: 'stagebox flat' }, figHolder(w => sectionSvg(r, w)), el('p', { class: 'warnline', role: 'status' }, Stage3D.failed() || MOTOR3D_NO_3D));
@@ -1759,24 +1763,26 @@ function loadLimitsNote() {
 /** Lay the surface over the box and set the view (after renderView has put the box in the page). */
 function motor3dShow(r) {
   const box = document.getElementById('stageBox');
+  if (Intro.shown()) return;                                          // the surface is the introduction's while it is open
   if (!Stage3D.ok() || !box) { Stage3D.attach(null); return; }
   const g = Stage3D.sizes(), v = Object.assign({}, motor3dViews(g)[m3.view].v);
   v.spin = m3.turn ? 1 : 0; v.flux = m3.flux ? 1 : 0; v.cur = m3.turn && r.op ? 1 : 0; v.axes = m3.axes ? 1 : 0;
   v.paint = m3.bcolor && r.op ? motor3dB(r) : null;
   v.labels = m3.names ? motor3dNames(r, Stage3D.sizes(), m3.view) : null;
-  Stage3D.attach(box); Stage3D.view(v);
+  Stage3D.attach(box); Stage3D.view(v, { reset: m3.shownView !== m3.view });
+  m3.shownView = m3.view;
 }
 
-/** Part names on the 3D view: [text, [x mm, r mm, angle deg], group, class]. The commutator says "bars shallow" in amber
+/** Part names on the 3D view: [part, text, [x mm, r mm, angle deg], group, up/down hint, class]. The commutator says "bars shallow" in amber
  *  when its bar-depth check is amber, as the isometric does. Points are on each part's surface, from motorSizes. */
 function motor3dNames(r, g, view) {
   const shallow = commWallShallow(r.d);
   const xc = g.L / 2 + g.overhang + g.commGap + g.Lcomm / 2;
   return [
-    ['Frame (yoke)', [-g.Lfr * 0.3, g.Ro, 30], 'frame'],
-    ['Commutator' + (shallow ? ', bars shallow' : ''), [xc, g.Dcomm / 2, 60], 'rotor', shallow ? 'amber' : ''],
-    ['Shaft', [view === 'open' ? -g.Lshaft * MOTOR3D_SHAFT_TAG_OPEN : -g.Lshaft / 2 + 5 * g.k, g.dshaft / 2, 90], 'rotor'],   // a part of the shaft in view
-    ['Foot', [0, g.feet.h, 180], 'frame']
+    ['frame', 'Frame (yoke)', [-g.Lfr * 0.3, g.Ro, 30], 'frame'],
+    ['comm', 'Commutator' + (shallow ? ', bars shallow' : ''), [xc, g.Dcomm / 2, 60], 'rotor', 0, shallow ? 'amber' : ''],
+    ['shaft', 'Shaft', [view === 'open' ? -g.Lshaft * MOTOR3D_SHAFT_TAG_OPEN : -g.Lshaft / 2 + 5 * g.k, g.dshaft / 2, 90], 'rotor'],   // a part of the shaft in view
+    ['foot', 'Foot', [0, g.feet.h, 180], 'frame']
   ];
 }
 
@@ -2696,7 +2702,7 @@ function togglePage(which, open) {
   document.getElementById('certPage').hidden = !(open && which === 'cert');
   document.getElementById('tutPage').hidden = !(open && which === 'tut');
   if (open) {
-    stopWinding(); MachineViews.stop(); Stage3D.attach(null);
+    stopWinding(); MachineViews.stop(); if (!Intro.shown()) Stage3D.attach(null);
     ({ data: renderDataPage, cert: renderCertificate, tut: renderGuide })[which]();
     document.getElementById(PAGE_IDS[which]).querySelector('button').focus();
   } else { render(); }
@@ -3258,10 +3264,19 @@ function start() {
   for (const b of document.querySelectorAll('.tabs button')) {
     b.addEventListener('click', () => { state.view = b.dataset.view; renderView(); });
   }
+  document.getElementById('btnOpening').addEventListener('click', () => Intro.show('opening'));
+  document.getElementById('btnMeet').addEventListener('click', () => Intro.show('tour'));
   render();
   watchWidth();
   watchDecisionWidth();
   startReferenceRun();
+  Intro.init({ solve: (ch, over) => solveDesign(ch, over ? Object.assign(designOf(ch), over) : designOf(ch)), sectionSvg, onStart: leaveIntro });
+}
+
+/** Out of the introduction ("Start designing"): the design tool as it was, at the current decision (decision 1 at first). */
+function leaveIntro() {
+  if (state.dataOpen) togglePage(state.dataOpen, false); else render();
+  scrollTo(0, 0); document.getElementById('decision').focus({ preventScroll: true });
 }
 
 try { start(); } catch (e) {

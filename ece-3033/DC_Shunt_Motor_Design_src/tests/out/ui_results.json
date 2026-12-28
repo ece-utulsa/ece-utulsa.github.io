@@ -1,5 +1,15 @@
 [
  {
+  "name": "1366x768 opening screen shows on load",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1366x768 \"Start designing\" lands on decision 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "name": "1366x768 title",
   "ok": true,
   "detail": ""
@@ -267,37 +277,37 @@
  {
   "name": "machine view \"Fit and size\" draws",
   "ok": true,
-  "detail": "1 canvas"
+  "detail": "2 canvas"
  },
  {
   "name": "machine view \"Running motor\" draws",
   "ok": true,
-  "detail": "1 canvas"
+  "detail": "2 canvas"
  },
  {
   "name": "machine view \"Field under load\" draws",
   "ok": true,
-  "detail": "1 canvas"
+  "detail": "2 canvas"
  },
  {
   "name": "machine view \"Commutation\" draws",
   "ok": true,
-  "detail": "1 canvas"
+  "detail": "2 canvas"
  },
  {
   "name": "machine view \"Parts (isometric)\" draws",
   "ok": true,
-  "detail": "1 canvas"
+  "detail": "2 canvas"
  },
  {
   "name": "machine view \"Shaft and bearings\" draws",
   "ok": true,
-  "detail": "4 canvas"
+  "detail": "5 canvas"
  },
  {
   "name": "machine view \"Housing and fasteners\" draws",
   "ok": true,
-  "detail": "1 canvas"
+  "detail": "2 canvas"
  },
  {
   "name": "B–H readout for the frame",
@@ -638,6 +648,16 @@
   "name": "3 hp: starting design runs within 3 % of 1750 rpm, Baldor CD2003P-2 shown, locks reset to 1 of 14",
   "ok": true,
   "detail": "1749 rpm"
+ },
+ {
+  "name": "zoom125 opening screen shows on load",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "zoom125 \"Start designing\" lands on decision 1",
+  "ok": true,
+  "detail": ""
  },
  {
   "name": "zoom125 title",

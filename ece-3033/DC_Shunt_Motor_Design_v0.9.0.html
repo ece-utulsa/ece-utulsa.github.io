@@ -10,6 +10,10 @@
     context, drawn only while something moves (≤ 30 a second turning, ≤ 60 dragging, 0 still, hidden or scrolled away;
     ≤ 1.3 million dots; Save power), cut across, cut along, opened out, names, flux paths, brush axes, colour by flux
     density, click a part; the flat cross section in its place when a browser cannot draw 3D. three.js r160 (MIT).
+    Stage 3: the introduction (approved/opening): the opening screen (parts slide together, silent; any key finishes it; one
+    line and two buttons; "Play it with music", Escape stops it), Meet the motor (11 stops, 21 sentences; "More about this
+    part" opens 12; cut, pull apart, flux, current, force, names; "try it" numbers from the engine), on the same 3D surface;
+    the voice (say() after a press only, captions always). Both ways out land on decision 1; the header opens either again.
   Changelog: v0.8.16 — Doug, 22 Dec 2026 ("fix all 7 Minors"; J16 yes; one fixed bar-depth minimum): the commutator bars must
     stand at least 10 mm above the hub bore at every rating (a course choice, no longer scaled by k); the lock status, checks
     summary and legend tell a usual-range amber from a course minimum and a model-validity flag; the bearing-span fit margin
@@ -181,7 +185,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+hSzE5Y10pfkn0n929ADUTYSC9HytoPPzcuqh2ZS6NA='; style-src 'sha256-LEOazN+hT8YHWQfPW6GZaoHBvpCvoBmCttSyoJyH8C8='; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tD56uGtHmvh2C83liSQAsFEZKydGMhARyTgpQsf9FsU='; style-src 'sha256-GR83cGvFXUZuK+jvLVPQCLEIGuJXYsinYC+8zbM92BM='; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="version" content="v0.9.0">
 <title>DC Shunt Motor Design Simulation v0.9.0</title>
@@ -384,17 +388,101 @@ ul.drawnums{list-style:none;margin:4px 0 0;padding:0;font-size:.85rem;line-heigh
 .mvcanvas:focus-visible{outline:2px solid #1f5fa8;outline-offset:2px}
 .mvrow .mvcanvas{min-width:0}
 /* 3D motor (v0.9.0): one surface laid over its box; labels are HTML so they can be measured */
-.stage3d{position:absolute;z-index:5;overflow:hidden;border-radius:6px;background:linear-gradient(#ffffff,#eef2f6)}
+.stage3d{position:absolute;inset:0;overflow:hidden;border-radius:6px;background:linear-gradient(#ffffff,#eef2f6)}
 .stage3d-cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .stage3d-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stage3d-lines line{stroke:var(--ink);stroke-width:1.2}.stage3d-lines circle{fill:var(--ink)}
 .stage3d-tags{position:absolute;inset:0;pointer-events:none}
 .stage3d-tags .tag{position:absolute;left:0;top:0;background:#fff;color:var(--ink);border:1px solid #8a98a6;border-radius:4px;padding:1px 6px;font-size:.85rem;white-space:nowrap}
+.stage3d-tags .tag.ns{width:28px;height:28px;border-radius:50%;padding:0;text-align:center;line-height:26px;font-weight:700}
 .stage3d-tags .tag.amber{background:var(--warnbg);color:#7a2e00;border-color:#b07800}
-.stagebox{border:1px solid var(--line);border-radius:6px;min-height:120px}
+.stagebox{position:relative;border:1px solid var(--line);border-radius:6px;min-height:120px}
 .stagebox.flat{border:0}
 .stagetools{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px}
 .stagetools button[aria-pressed="true"]{background:var(--sel);color:#fff;border-color:var(--sel)}
+/* Introduction (v0.9.0): the opening screen and the whole 3D page behind "Meet the motor", from approved/opening (light view only, Arial) */
+body.intro-on{overflow:hidden}
+body.intro-on>header,body.intro-on>main,body.intro-on>footer,body.intro-on>.datapage{display:none!important}
+.intro{position:fixed;inset:0;z-index:20;background:#fff;color:#10202e;--ink:#10202e;--soft:#40546a;--panel:#fff;--line:#c3ced8;--field:#eef3f7;--accent:#b84a00;--accent-ink:#fff;--say:#ffe9b8;--st1:#ffffff;--st2:#cfdde8;--flux:#007a2d;--force:#7a12c0;--red:#cc1206;--blue:#0b4fe0;--amber:#8a5a00;font-size:16px;line-height:1.5}
+.intro[hidden]{display:none}
+.intro button{white-space:nowrap;min-height:40px;padding:6px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600;font-size:16px}
+.intro button:hover{border-color:var(--ink)}
+.intro button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.intro button.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.intro button:disabled{opacity:.5;cursor:default}
+.intro :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#in-app{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) clamp(330px,31vw,430px);grid-template-areas:"head head" "stage panel" "foot foot"}
+.in-head{grid-area:head;display:flex;align-items:center;gap:8px;padding:7px 14px;border-bottom:1.5px solid var(--line)}
+.in-title{font-size:24px;line-height:1;margin:0 auto 0 0}
+.in-title small{font-weight:400;font-size:14px;color:var(--soft);margin-left:10px}
+#in-stage{grid-area:stage;position:relative;background:radial-gradient(ellipse 80% 75% at 50% 42%,var(--st1),var(--st2));overflow:hidden;touch-action:none}
+#in-stage .stage3d{background:none;border-radius:0}
+#in-stage .stage3d-lines line{stroke:var(--ink);stroke-width:2.6}
+#in-stage .stage3d-tags .tag{border:2px solid var(--ink);border-radius:7px;padding:2px 9px;font-weight:600;font-size:15px}
+#in-stage .stage3d-tags .tag.ns{width:34px;height:34px;border-radius:50%;padding:0;line-height:30px;font-size:19px}
+#in-tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:6px;padding:3px 9px;font-size:14px;font-weight:600;z-index:2}
+#in-key{position:absolute;left:12px;top:10px;display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600;max-width:46%;z-index:1}
+#in-key span,#in-slow{background:var(--panel);padding:2px 8px;border-radius:6px}
+#in-key span{display:none;align-items:center;gap:6px}#in-key span.on{display:inline-flex}
+#in-key em{font-style:normal;color:var(--ink)}#in-key i{width:20px;height:6px;border-radius:3px;background:currentColor}
+.intro .c-flux{color:var(--flux)}.intro .c-current{color:var(--red)}.intro .c-away{color:var(--blue)}.intro .c-switch{color:#b07800}.intro .c-force{color:var(--force)}.intro .c-heat{color:var(--accent)}.intro .c-load{color:var(--ink)}
+#in-right{position:absolute;right:10px;top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;max-width:60%;z-index:1}
+#in-right button{min-height:34px;padding:3px 10px;font-size:14px}
+#in-slow{font-size:14px;color:var(--ink);text-align:right;margin-right:4px}
+#in-msg{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--ink);border-radius:9px;padding:9px 12px;max-width:min(92%,520px);font-size:15px;z-index:2}
+#in-msg button{margin:6px 6px 0 0}
+#in-tools{position:absolute;left:10px;right:10px;bottom:9px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;z-index:1}
+#in-tools .set{display:flex;align-items:center;gap:5px;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:4px 7px}
+#in-tools .set button{min-height:34px;padding:3px 9px;font-size:14px}
+#in-tools .set label,#in-tools .set .lbl{font-size:14px;font-weight:600;white-space:nowrap}
+#in-tools .set input[type=range]{width:84px;accent-color:var(--accent);height:30px}
+#in-panel{grid-area:panel;border-left:1.5px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 18px 18px}
+#in-name{font-size:30px;line-height:1.05;margin:0 0 6px}
+#in-carry{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:700;font-size:15px;margin-bottom:8px}
+#in-carry b{font-weight:400;color:var(--soft)}
+#in-say{list-style:none;margin:0 -8px;padding:0}
+#in-say li{padding:5px 8px;border-radius:7px;cursor:pointer;font-size:17px;line-height:1.42}
+#in-say li.on{background:var(--say)}
+#in-sense{margin-top:12px;padding:11px 13px;background:var(--field);border-radius:10px}
+#in-sense h4{margin:0 0 3px;font-size:19px;line-height:1.15}
+#in-sense p{margin:0}#in-sense button{margin-top:9px;width:100%}
+#in-fine{font-size:14px;color:var(--soft);margin:9px 0 0}
+#in-fine:empty,.short #in-sense,.short #in-fine,.short #in-facts,.short .deep{display:none}
+#in-bmore{margin-top:14px;width:100%}.short #in-say li{font-size:20px;line-height:1.4;padding:7px 8px}
+#in-facts{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin:12px 0 0;font-size:15px}
+#in-facts dt,#in-facts dd{margin:0;padding:4px 0;border-top:1.5px solid var(--line)}#in-facts dd{font-weight:700;text-align:right}
+#in-cmp{margin-top:9px;font-size:15px;font-weight:600}#in-cmp div{display:grid;grid-template-columns:1fr auto;gap:8px;border-top:1.5px solid var(--line);padding:3px 0}
+.in-foot{grid-area:foot;border-top:1.5px solid var(--line);display:flex;align-items:center;gap:8px;padding:7px 12px}
+#in-stops{display:flex;gap:5px;overflow-x:auto;flex:1;scrollbar-width:thin;padding:3px}
+#in-stops button{flex:none;min-height:36px;padding:3px 11px;font-size:14px}
+#in-stops button.done:not([aria-current]){background:var(--field)}
+#in-stops button[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#in-flat{position:absolute;inset:0;display:none;padding:40px 12px 112px}#in-flat svg{width:100%;height:100%}
+.isflat .stage3d,.isflat .only3d{display:none!important}.isflat #in-flat{display:block}
+@media(max-width:1100px){#in-tools .set input[type=range]{width:74px}.in-title small{display:none}}
+@media(max-width:760px){
+#in-app{grid-template:auto 50% minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"head" "stage" "panel" "foot"}
+#in-panel{border-left:0;border-top:1.5px solid var(--line);padding:10px 14px}
+.in-head{padding:5px 6px;gap:4px}.in-title{font-size:17px}.in-head button{flex:none;padding:4px 6px;font-size:12px}
+#in-name{font-size:25px}#in-stops{display:none}.in-foot{justify-content:center}
+#in-tools{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;left:0;right:0;padding:0 8px}#in-tools .set{flex:none}
+#in-key{font-size:12px;top:50px;left:8px;max-width:70%}#in-slow{display:none}#in-flat{padding:30px 6px 60px}#in-msg{bottom:62px}}
+/* opening screen: the motor, one line, two buttons; music only when asked */
+#in-bhush{display:none}.opening.loud #in-bhush{display:block;position:fixed;right:14px;top:12px;z-index:23;border:2px solid var(--ink)}
+#in-hello #in-bmusic{min-height:44px;padding:6px 20px;font-size:18px;border-width:2px}.loud #in-bmusic{visibility:hidden}#in-quiet{font-size:15px}#in-quiet:empty{display:none}
+#in-hello{display:none}
+.opening #in-app{grid-template:minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"stage"}
+.opening .in-head,.opening #in-panel,.opening .in-foot,.opening #in-tools,.opening #in-right,.opening #in-key,.opening .stage3d-tags,.opening .stage3d-lines,.opening #in-msg{display:none!important}
+.opening #in-hello{grid-area:stage;align-self:end;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 16px 3.5vh;pointer-events:none;z-index:2;text-align:center}
+#in-hello p{font-weight:700;font-size:clamp(32px,4.4vw,56px);line-height:1.05;margin:0}
+#in-hello div{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+#in-hello button{pointer-events:auto;min-height:58px;padding:10px 30px;font-size:22px;border:3px solid var(--ink);border-radius:12px;background:var(--panel)}
+#in-hello button.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#in-hello button:hover{filter:brightness(.93)}
+#in-hello>*{transition:opacity .5s}.making #in-hello>*{opacity:0;visibility:hidden}
+.opening #in-flat{padding:24px 12px 220px}
+@media(prefers-reduced-motion:reduce){#in-hello>*{transition:none}}
+@media(max-width:760px){#in-hello button{min-height:52px;padding:8px 20px;font-size:19px}}
 </style>
 </head>
 <body>
@@ -406,6 +494,8 @@ ul.drawnums{list-style:none;margin:4px 0 0;padding:0;font-size:.85rem;line-heigh
   </div>
   <div class="actions">
     <span id="progress" aria-live="polite"></span>
+    <button type="button" id="btnOpening">Opening screen</button>
+    <button type="button" id="btnMeet">Meet the motor</button>
     <button type="button" id="btnCert">Test certificate</button>
     <button type="button" id="btnTut">Design guide</button>
     <button type="button" id="btnData">Data page</button>
@@ -444,6 +534,28 @@ ul.drawnums{list-style:none;margin:4px 0 0;padding:0;font-size:.85rem;line-heigh
 <section id="certPage" class="card datapage cert" hidden aria-label="Test certificate"></section>
 <section id="tutPage" class="card datapage tut" hidden aria-label="Design guide: how the motor is designed"></section>
 <footer>Guided design of a 3 to 25 hp shunt motor: machine views, test bench, trial score, lessons, a design guide and the first homework. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
+<section id="in-root" class="intro opening making" hidden aria-label="Introduction: the 5 hp reference motor">
+<div id="in-app">
+<div class="in-head"><h2 class="in-title">Inside a DC shunt motor<small>The introduction, with the 5 hp reference motor</small></h2>
+<button type="button" id="in-bhello">Opening screen</button><button type="button" id="in-bsave" aria-pressed="false">Save power</button><button type="button" id="in-bdesign2" class="go">Start designing</button></div>
+<div id="in-stage" role="img" aria-label="3D view of the 5 hp reference motor. Drag to turn it.">
+<div id="in-flat"></div>
+<div id="in-key"><span data-k="flux" class="c-flux"><i></i>Flux</span><span data-k="cur" class="c-current"><i></i>Current toward the drive end</span><span data-k="cur" class="c-away"><i></i>Current away</span><span data-k="cur" class="c-switch"><i></i><em>Current being switched</em></span><span data-k="force" class="c-force"><i></i>Force on the armature</span></div>
+<div id="in-right"><div id="in-slow"></div><button type="button" id="in-bspin">Stop turning</button><button type="button" id="in-breset">Reset view</button></div><div id="in-tip" hidden></div><div id="in-msg" role="status" hidden></div>
+<div id="in-tools">
+<div class="set only3d" role="group" aria-label="Cut the motor"><span class="lbl">Cut</span><button type="button" data-cut="" aria-pressed="true">Whole</button><button type="button" data-cut="across">Across</button><button type="button" data-cut="along">Along</button><input type="range" id="in-cutpos" min="0" max="100" value="50" aria-label="Where to cut"></div>
+<div class="set only3d"><label for="in-apart">Pull apart</label><input type="range" id="in-apart" min="0" max="100" value="0"></div>
+<div class="set" role="group" aria-label="Show"><span class="lbl">Show</span><button type="button" data-show="flux">Flux</button><button type="button" data-show="cur">Current</button><button type="button" data-show="force">Force</button><button type="button" data-show="names" class="only3d">Names</button></div>
+</div>
+</div>
+<section id="in-hello" aria-label="Start"><p>You are going to design this motor.</p><div><button type="button" id="in-bmeet" class="go">Meet the motor</button><button type="button" id="in-bdesign">Start designing</button></div><button type="button" id="in-bmusic">Play it with music</button><span id="in-quiet" role="status"></span></section>
+<button type="button" id="in-bhush">Stop the music</button>
+<aside id="in-panel"><h3 id="in-name"></h3><div id="in-carry"></div><ol id="in-say"></ol>
+<section id="in-sense"><h4></h4><p></p><button type="button" id="in-btry"></button><div id="in-cmp"></div></section>
+<p id="in-fine"></p><dl id="in-facts"></dl><button type="button" id="in-bmore">More about this part</button></aside>
+<div class="in-foot"><button type="button" id="in-bprev" aria-label="Previous stop">Back</button><button type="button" id="in-bplay" class="go">Play intro</button><button type="button" id="in-bnext" aria-label="Next stop">Next</button><nav id="in-stops" aria-label="Tour stops"></nav><button type="button" id="in-bvoice" aria-pressed="true">Voice</button></div>
+</div>
+</section>
 <script>
 (function () {
 'use strict';
@@ -4316,13 +4428,13 @@ class Motor {
     if (!this.wc) this.wc = this.wireCoils();
     const cur = w => this.coilCurrent(theta + this.coilBar(w.c, w.k0, w.j)), wireI = i => { const w = this.wc[i]; return w.sg * cur(w); };
     const slotI = (k, layer, j) => { const w = Object.assign({ j }, d.coilOf(k, j, layer)); return w.sg * cur(w); };
-    const copper = new T.Color(PART.wind.color).lerp(this.ghost || c.set(0x888888), this.dim.wind || 0), colOf = i => Math.abs(i) < 0.999 ? INK.amber : i > 0 ? INK.red : INK.blue;
+    const pm = this.paintMap && this.paintMap.wind, copper = pm ? new T.Color(pm) : new T.Color(PART.wind.color).lerp(this.ghost || c.set(0x888888), this.dim.wind || 0), colOf = i => Math.abs(i) < 0.999 ? INK.amber : i > 0 ? INK.red : INK.blue;
     const live = d.closes && !this.fieldOnly;                                         // no current colours for a winding that does not close
     if (this.wires && (S.cur > 0 || this.wasCur)) {
       for (let i = 0; i < this.cond.length; i++) { c.copy(copper); if (S.cur > 0 && live) c.lerp(new T.Color(colOf(wireI(i))), S.cur); this.wires.setColorAt(i, c); }
       this.wires.instanceColor.needsUpdate = true;
-    } else if (this.wires && this.lastDim !== this.dim.wind) { for (let i = 0; i < this.cond.length; i++) this.wires.setColorAt(i, copper); this.wires.instanceColor.needsUpdate = true; }
-    this.wasCur = S.cur > 0; this.lastDim = this.dim.wind;
+    } else if (this.wires && this.lastDim !== this.dim.wind + (pm || '')) { for (let i = 0; i < this.cond.length; i++) this.wires.setColorAt(i, copper); this.wires.instanceColor.needsUpdate = true; }
+    this.wasCur = S.cur > 0; this.lastDim = this.dim.wind + (pm || '');
     /* symbols sit just in front of the cut face */
     const face = this.slicer.on && this.slicer.mode === 'across' && Math.abs(faceX) < R.L2, xf = faceX - Q.faceGap, z0 = new T.Matrix4().makeScale(0, 0, 0);
     this.sym.forEach(q => { q.visible = face && S.cur > 0.3; });
@@ -4389,7 +4501,7 @@ class Motor {
   /** Colour parts by a quantity: map of part key → CSS colour ('teeth' colours the core beyond the slot-bottom radius), or null
    *  for the parts' own colours. Used for "Colour by flux density" and for the temperature colour. Cut faces follow. */
   paint(map) {
-    const id = map ? JSON.stringify(map) : ''; if (id === this.painted) return false; this.painted = id;
+    const id = map ? JSON.stringify(map) : ''; if (id === this.painted) return false; this.painted = id; this.paintMap = map;
     for (const key in this.sg) {
       const c = map && map[key] ? new T.Color(map[key]) : new T.Color(PART[key].color).lerp(this.ghost || new T.Color(0xffffff), this.dim[key] || 0);
       if (this.mats[key]) this.mats[key].color.copy(c); this.sg[key].cap.material.color.copy(c);
@@ -4440,28 +4552,29 @@ return { Motor, PART, INK }; })();
 /* TOC: STAGE 3D (v0.9.0): the one 3D picture surface of the page
  *   CONSTANTS   the drawing budget that kept Doug's laptop fan quiet (briefing §6): do not loosen one
  *   SETUP       one renderer and one graphics context for the life of the page, low-power chip, lights, floor
- *   PLACE       the canvas is its own fixed element laid over a holder element; it is moved and resized, never rebuilt
- *   VIEW        the goal view and the eased current view (az, el, fit, at, cut, explode, flux, current, ...)
+ *   PLACE       the surface is one element moved into the box it is shown in (never rebuilt), and sized to it
+ *   VIEW        the goal view and the eased current view (az, el, fit, at, cut, explode, flux, current, ...); drag and zoom by hand
  *   LOOP        draws only when something moves; 0 pictures while still, hidden or scrolled away; ≤ 30 a second turning
- *   SNAPSHOT    a still view drawn once and copied to a plain canvas (impact views, certificate)
  *   LABELS      HTML name tags with leader lines (measurable by the Visual gate), placed after each picture
- *   POINTER     turn by drag (≤ 60 a second), zoom by wheel, click a part
+ *   SNAPSHOT    a still view drawn once and copied to a plain canvas (impact views, certificate)
+ *   POINTER     turn by drag (≤ 60 a second), zoom by wheel or pinch, click a part
  *   LOAD        the readout for Doug and the gates: pictures a second, dots, triangles, chip
- * Lengths of views are mm (motorSizes); the scene uses 1 unit = 100 mm. Angles in degrees. Author: Claude Code.
+ * Lengths of views are mm (motorSizes); the scene uses 1 unit = 100 mm. Angles in degrees unless named rad. Author: Claude Code.
  */
 const Stage3D = (function () {
-const T = THREE, Motor = Motor3D.Motor, U = 0.01, DEG = Math.PI / 180;
+const T = THREE, Motor = Motor3D.Motor, U = 0.01, DEG = Math.PI / 180, TAU = 2 * Math.PI;
 
 /* ═══ CONSTANTS ═══ */
 // Drawing budget, measured on Doug's laptop ("The fan did not come at all", 26 Dec 2026). Pictures a second, most dots in
 // one picture, most dots per screen unit, shadows. Save power: 20 a second, 0.7 million dots, no shadows.
-const LOAD = Object.freeze({ normal: { fps: 30, dots: 1.3e6, ratio: 1.5, shadow: true }, saver: { fps: 20, dots: 0.7e6, ratio: 1, shadow: false } });
+const LOAD = Object.freeze({ normal: Object.freeze({ fps: 30, dots: 1.3e6, ratio: 1.5, shadow: true }), saver: Object.freeze({ fps: 20, dots: 0.7e6, ratio: 1, shadow: false }) });
 const DRAG_FPS = 60;               // pictures a second at most while the student drags
 const TRI_BUDGET = 300000;         // triangles in one picture at most, every design (briefing §6; tests/motor_faults.js holds every design to it)
 const REST_AFTER_S = 60;           // s untouched while turning, then the motor stops turning until the next touch
 const FLOW_S = 4;                  // s the flux arrows drift after a change, then they rest
 const EASE_RATE = 3.2;             // 1/s, view easing (k = 1 − e^(−rate·dt))
-const SPIN_RAD_S = 0.9;            // rad/s, the slowed rotor turn of the pictures (not the motor's speed; said on screen)
+const SLOWDOWN = 200;              // the pictures turn 200 times slower than the motor's speed at rated load (said on screen)
+const SPIN_IDLE_RPM = 1750;        // rpm used for the slowed turn when the design does not run (the rated speed target)
 const QUALITY_RATIO = [1, 0.8, 0.65, 0.5];   // dots per screen unit steps on a slow computer
 const SLOW_FRAMES = 45, SLOW_FACTOR = 1.6;   // every 45 pictures: slower than 1.6 × the asked interval → one step down
 const SOFTWARE_CHIP = /swiftshader|llvmpipe|basic render|software/i;
@@ -4469,19 +4582,21 @@ const CAMERA = Object.freeze({ fov: 28, pad: 1.2, padShort: 1.12, shortH: 420, l
 const DRAG = Object.freeze({ az: 0.35, el: 0.3, elMin: -35, elMax: 85, zoomMin: 0.5, zoomMax: 8, wheel: 0.0012, click_px: 6 });
 const GHOST = 0xc4d0da;            // colour a part fades toward when it is not in the focus list
 const FLOOR_OPACITY = 0.28;
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const TAG = Object.freeze({ reach_frac: 0.11, reachMin_px: 40, reachMax_px: 95, edge_px: 6, gapX_px: 6, gapY_px: 5, tries: 12, slide_px: 40, flatDy: 0.35, flatTo: 0.55 });
 const PROPS = ['ex', 'fan', 'flux', 'cur', 'force', 'hero', 'gap', 'spin'];
 const HOME = Object.freeze({ az: -38, el: 16, fit: null, at: null, cut: null, ex: 0, fan: 0, flux: 0, cur: 0, force: 0, hero: 0, gap: 0, focus: null, spin: 0, zoom: 1 });
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const TAG = Object.freeze({ reach_frac: 0.11, reachMin_px: 40, reachMax_px: 95, edge_px: 6, gapX_px: 6, gapY_px: 5, tries: 12, slide_px: 40, flatDy: 0.35, flatTo: 0.55, dot_px: 3.5 });
+const NO_3D = 'This browser cannot draw 3D, so this is the flat cross section. Every step still works.';
+const LOST_3D = 'The 3D view stopped (the graphics chip was lost), so this is the flat cross section. Every step still works.';
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ═══ SETUP ═══ */
 let renderer = null, scene, camera, key, floor, motor = null, sizes = null, motorId = '', wrap = null, canvas = null, holder = null;
-let tags = null, lines = null, labelId = '';
-let failed = '', saver = false, quality = 0, onscreen = true, failCb = null, pickCb = null, drawCb = null;
-let cur = null, goal = null, theta = 0, tNow = 0, flowUntil = 0, touched = 0, resting = false, dirty = 0, last = 0, due = 0, queued = false, shade = '';
-const ptr = new Map(); let pinch = 0, moved = 0;
-const meter = { on: false, frames: 0, total: 0, tri: 0, dots: 0, fps: 0 };
+let tags = null, lines = null, labelId = '', io = null, ro = null;
+let failed = '', saver = false, quality = 0, onscreen = true, failCb = null, pickCb = null, driver = null, spinRate = 0;
+let cur = null, goal = null, hand = {}, theta = 0, tNow = 0, flowUntil = 0, touched = 0, resting = false, dirty = 0, last = 0, due = 0, queued = false, shade = '';
+const ptr = new Map(); let pinch = 0, moved = 0, slowAcc = 0, slowN = 0;
+const meter = { frames: 0, total: 0, tri: 0, dots: 0, fps: 0 };
 
 /** A studio of light panels, used only for reflections (approved page). */
 function studio() {
@@ -4495,11 +4610,11 @@ function studio() {
 function init() {
   if (renderer || failed) return !!renderer;
   try {
-    wrap = document.createElement('div'); wrap.className = 'stage3d'; wrap.hidden = true;
-    canvas = document.createElement('canvas'); canvas.className = 'stage3d-cv'; canvas.tabIndex = -1; canvas.setAttribute('aria-hidden', 'true');
+    wrap = document.createElement('div'); wrap.className = 'stage3d';
+    canvas = document.createElement('canvas'); canvas.className = 'stage3d-cv'; canvas.setAttribute('aria-hidden', 'true');
     tags = document.createElement('div'); tags.className = 'stage3d-tags';
     lines = document.createElementNS(SVG_NS, 'svg'); lines.setAttribute('class', 'stage3d-lines'); lines.setAttribute('aria-hidden', 'true');
-    wrap.append(canvas, lines, tags); document.body.append(wrap);
+    wrap.append(canvas, lines, tags);
     renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true, powerPreference: 'low-power' });
     renderer.localClippingEnabled = true; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
     renderer.setClearColor(0xffffff, 0);
@@ -4509,27 +4624,26 @@ function init() {
     scene.add(key, new T.HemisphereLight(0xffffff, 0x8093a5, 0.3));
     floor = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: FLOOR_OPACITY })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = 40; scene.add(floor);
     scene.environment = studio();
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail('The 3D view stopped (the graphics chip was lost), so this is the flat cross section. Every step still works.'); });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail(LOST_3D); });
     bindPointer();
     if (SOFTWARE_CHIP.test(chip())) setSaver(true);                                 // no graphics chip: Save power turns on by itself
     if (typeof IntersectionObserver === 'function') io = new IntersectionObserver(es => { onscreen = es.some(e => e.isIntersecting); if (onscreen) ask(2); });
-    if (typeof ResizeObserver === 'function') ro = new ResizeObserver(() => place());
+    if (typeof ResizeObserver === 'function') ro = new ResizeObserver(() => { camera.userData = {}; ask(2); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) ask(2); });
-    addEventListener('resize', () => place());
+    for (const t of ['pointerdown', 'keydown', 'wheel']) addEventListener(t, wake, { passive: true, capture: true });   // any press wakes a motor that rested
     return true;
   } catch (e) {
-    fail('This browser cannot draw 3D, so this is the flat cross section. Every step still works.');
+    fail(NO_3D);
     return false;
   }
 }
-let io = null, ro = null;
 
-/** Give up the 3D view for good: free it, hide the surface and tell the page (it shows the cross section and this line). */
+/** Give up the 3D view for good: free it, take the surface out of the page and tell the page (it shows the cross section). */
 function fail(why) {
   failed = why;
   if (motor) { motor.dispose(); motor = null; }
-  if (renderer) { try { renderer.dispose(); } catch (e) { /* already gone */ } renderer = null; }
-  if (wrap) wrap.hidden = true;
+  if (renderer) { try { renderer.dispose(); } catch (e) { /* the context is already gone */ } renderer = null; }
+  if (wrap) wrap.remove();
   if (failCb) failCb(why);
 }
 
@@ -4541,26 +4655,17 @@ function chip() {
 }
 
 /* ═══ PLACE ═══ */
-/** Lay the surface over element h (null: hide it; nothing is drawn while it is hidden). */
+/** Show the surface in element h (moved into it as its first child; the graphics context survives the move), or take it out (null). */
 function attach(h) {
-  if (holder === h) { place(); return; }
-  if (holder && io) io.unobserve(holder); if (holder && ro) ro.unobserve(holder);
-  holder = h;
   if (!renderer) return;
-  if (!h) { wrap.hidden = true; return; }
-  if (io) io.observe(h); if (ro) ro.observe(h);
-  place(); ask(3);
-}
-
-/** Move and size the surface to its holder (document coordinates); the renderer is kept, only resized. */
-function place() {
-  if (!renderer || !holder) return;
-  const b = holder.getBoundingClientRect(), w = Math.max(1, Math.round(b.width)), h = Math.max(1, Math.round(b.height));
-  if (!holder.isConnected || b.width < 2 || b.height < 2) { wrap.hidden = true; return; }
-  wrap.hidden = false;
-  wrap.style.left = Math.round(b.left + scrollX) + 'px'; wrap.style.top = Math.round(b.top + scrollY) + 'px';
-  wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
-  if (camera.userData.w !== w || camera.userData.h !== h) { camera.userData = {}; ask(2); }
+  if (holder !== h) {
+    if (holder && io) io.unobserve(holder); if (holder && ro) ro.unobserve(holder);
+    holder = h;
+    if (h) { if (io) io.observe(h); if (ro) ro.observe(h); }
+  }
+  if (!h) { wrap.remove(); return; }
+  if (wrap.parentNode !== h) h.prepend(wrap);
+  camera.userData = {}; ask(3);
 }
 
 /** Pixel ratio inside the budget: at most 1.5 dots per screen unit (1 in Save power) and 1.3 million dots (0.7). */
@@ -4584,29 +4689,32 @@ function edge(mode) { return mode === 'across' ? -(sizes.Lshaft / 2 + 20 * sizes
 
 /** Show design r (rebuilt only when its sizes change; the old geometry is disposed). Returns its motorSizes. */
 function setDesign(r) {
-  if (!renderer) { sizes = motorSizes(r); return sizes; }
   const g = motorSizes(r), id = JSON.stringify(r.ch);
+  spinRate = (r.op ? r.op.n : SPIN_IDLE_RPM) / SLOWDOWN * Math.PI / 30;
+  if (!renderer) { sizes = g; return g; }
   if (id === motorId && motor) return sizes;
   if (motor) motor.dispose();
   sizes = g; motorId = id; motor = new Motor(scene, g); motor.fanOut(0); motor.showPacks(false); motor.forceDim = true;
   floor.position.y = -g.feet.h * U;
-  const hf = homeFit(g);
-  if (!cur) { cur = Object.assign({}, HOME, hf, { fit: hf.fit.slice(), at: hf.at.slice(), cutMode: '', cutAt: 0 }); goal = Object.assign({}, HOME, hf); }
+  if (!cur) { const hf = homeFit(g); cur = Object.assign({}, HOME, hf, { fit: hf.fit.slice(), at: hf.at.slice(), cutMode: '', cutAt: 0 }); goal = Object.assign({}, cur); }
   shade = ''; dirty = 3; ask(3);
   return g;
 }
 
 /** Set the goal view (merged with home): az, el, fit [half width, half height] mm, at [x, y, z] mm, cut ['across'|'along', mm],
- *  ex, fan, flux, cur, force, hero, gap (0…1), focus [part keys], spin (0 or 1), zoom; not eased: paint {part: CSS colour},
- *  axes (brush axes in a cut across), labels [[text, [x mm, r mm, a deg], group, class]]. instant: no easing. */
-function view(v, instant) {
+ *  ex, fan, flux, cur, force, hero, gap (0…1), focus [part keys], spin (multiple of the slowed speed), zoom, turn (deg, where the
+ *  rotor rests), hideFrame, fieldOnly; not eased: paint {part: CSS colour}, axes (brush axes in a cut across), labels
+ *  [[part, text, [x mm, r mm, a deg], group, up/down hint, class]], tagRoom(h) → [top, bottom] px the labels keep clear. opts.instant: no easing; opts.reset: forget the hand's turn and zoom. */
+function view(v, opts) {
   if (!sizes) return;
-  const hf = homeFit(sizes);
-  goal = Object.assign({}, HOME, hf, v || {});
+  const o = opts || {}, hf = homeFit(sizes);
+  if (o.reset) hand = {};
+  goal = Object.assign({}, HOME, hf, v || {}, hand);
   if (!goal.fit) goal.fit = hf.fit; if (!goal.at) goal.at = hf.at;
-  if (instant || reduce) { Object.assign(cur, goal, { fit: goal.fit.slice(), at: goal.at.slice(), cutMode: goal.cut ? goal.cut[0] : '', cutAt: goal.cut ? goal.cut[1] : 0 }); }
+  if (!cur) return;
+  if (o.instant || reduce) Object.assign(cur, goal, { fit: goal.fit.slice(), at: goal.at.slice(), cutMode: goal.cut ? goal.cut[0] : '', cutAt: goal.cut ? goal.cut[1] : 0 });
   if (goal.flux > 0 && !reduce) flowUntil = performance.now() + FLOW_S * 1000;
-  touched = performance.now(); resting = false; dirty = 3; ask(3);
+  wake(); dirty = 3; ask(3);
 }
 
 /** Ease the current view toward the goal; returns true while anything is still moving. */
@@ -4637,11 +4745,14 @@ function aim(c, w, h) {
   floor.visible = c.el > 1 && dist > 5;
 }
 
-/** Put the motor in the state of view c at rotor angle th. */
+/** Put the motor in the state of view c at rotor angle th (rad), time t (s). */
 function pose(c, th, t) {
-  motor.show = { flux: c.flux, cur: c.cur, force: c.force, hero: c.hero, gap: c.gap };
-  motor.explode(c.ex); motor.fanOut(c.fan < 0.002 ? 0 : c.fan);
   const src = c === cur ? goal : c;                                                   // switches are not eased: take them from the goal
+  motor.show = { flux: c.flux, cur: c.cur, force: c.force, hero: c.hero, gap: c.gap }; motor.fieldOnly = !!src.fieldOnly;
+  motor.explode(c.ex);
+  if (driver && driver.place) driver.place(motor);
+  motor.fanOut(c.fan < 0.002 ? 0 : c.fan);
+  const hide = !!src.hideFrame; motor.g.frame.visible = motor.g.shieldD.visible = motor.g.shieldC.visible = !hide;
   if (motor.setDim(src.focus, 1, new T.Color(GHOST))) motor.painted = null;
   motor.paint(src.paint || null);
   motor.slicer.set(c.cutMode, c.cutAt, Motor.rotorKeys, c.ex < 1e-4 && c.fan < 0.002);
@@ -4651,49 +4762,59 @@ function pose(c, th, t) {
 
 /* ═══ LOOP ═══ */
 const L = () => LOAD[saver ? 'saver' : 'normal'];
-/** May a picture be drawn now? Not while the tab is hidden, the surface is off screen or hidden, or 3D has failed. */
-function allowed() { return !!renderer && !!motor && !!holder && !wrap.hidden && onscreen && !document.hidden; }
+/** May a picture be drawn now? Not while the tab is hidden, the surface is out of the page or off screen, or 3D has failed. */
+function allowed() { return !!renderer && !!motor && !!holder && wrap.isConnected && wrap.clientWidth > 1 && wrap.clientHeight > 1 && onscreen && !document.hidden; }
 
-/** Ask for pictures: n more at least (dirty), drawn by the next allowed frame. */
+/** Ask for pictures: n more at least, drawn by the next allowed frame. */
 function ask(n) { dirty = Math.max(dirty, n || 1); if (!queued) { queued = true; requestAnimationFrame(frame); } }
+
+/** A press, a key or the voice: the motor turns again if it had rested. */
+function wake() { touched = performance.now(); if (resting) { resting = false; ask(2); } }
+
+/** Whether the motor is turning now. */
+function turning() { return !!goal && goal.spin > 0 && !resting && !reduce && !!sizes && sizes.closes && !(driver && driver.moving); }
 
 /** One animation frame: draw only when something moves, at most the budget's pictures a second (exact on any screen). */
 function frame(ms) {
   queued = false;
-  if (!allowed()) return;                                                          // 0 pictures; the next ask() or onscreen brings it back
+  if (!allowed()) { last = 0; due = 0; return; }                                   // 0 pictures; the next ask(), onscreen or wake brings it back
   const fps = ptr.size ? DRAG_FPS : L().fps, step = 1000 / fps;
   if (due && ms < due - 1) { queued = true; requestAnimationFrame(frame); return; }
   due = (due && ms - due < step) ? due + step : ms + step;                          // a fixed time grid: an exact 30 on a 60, 100, 120 or 165 Hz screen
   const raw = last ? (ms - last) / 1000 : 0, dt = Math.min(0.1, raw); last = ms;
-  if (ptr.size) touched = ms;
-  if (!resting && goal.spin && ms - touched > REST_AFTER_S * 1000) resting = true;  // untouched for a minute while turning: stop
-  const k = reduce ? 1 : 1 - Math.exp(-dt * EASE_RATE), moving = ease(k);
-  const turning = goal.spin && !resting && !reduce && sizes.closes;
-  if (turning) theta += SPIN_RAD_S * cur.spin * dt;
-  const flowing = !reduce && ms < flowUntil && cur.flux > 0;
-  if (turning || flowing) tNow += dt;
-  if (!moving && !turning && !flowing && dirty <= 0) { last = 0; due = 0; return; }  // still: stop asking for frames
+  if (ptr.size) touched = performance.now();
+  if (!resting && (goal.spin || goal.flux || goal.gap) && performance.now() - touched > REST_AFTER_S * 1000) resting = true;   // untouched for a minute: rest
+  const k = reduce ? 1 : 1 - Math.exp(-dt * EASE_RATE), moving = driver && driver.moving ? driver.step(raw, cur) : ease(k);
+  const turn = turning();
+  let settling = false;
+  if (turn) theta += spinRate * cur.spin * dt;
+  else if (!goal.spin && !resting && sizes) {                                        // not turning: the rotor comes to rest on a slot, or at goal.turn
+    const sa = TAU / sizes.S, base = goal.turn == null ? 0 : Math.round(goal.turn * DEG / sa) * sa;
+    const to = goal.turn == null ? Math.ceil(theta / sa - 1e-4) * sa : base + Math.ceil((theta - base) / TAU - 1e-4) * TAU;
+    theta += (to - theta) * k; if (Math.abs(to - theta) > 1e-3) settling = true; else theta = to;
+  }
+  const flowing = !reduce && !resting && performance.now() < flowUntil && cur.flux > 0;
+  if (turn || flowing || (cur.gap > 0 && !resting)) tNow += dt;
+  if (!moving && !turn && !settling && !flowing && dirty <= 0) { last = 0; due = 0; return; }   // still: stop asking for frames
   if (dirty > 0) dirty--;
-  draw(ms, raw);
+  draw(raw);
   queued = true; requestAnimationFrame(frame);
 }
 
 /** Draw the main view into the surface. */
-function draw(ms, raw) {
+function draw(raw) {
   const w = wrap.clientWidth, h = wrap.clientHeight; size(w, h);
   pose(cur, theta, tNow); aim(cur, w, h);
-  const sa = 2 * Math.PI / sizes.S, s = [cur.ex.toFixed(4), cur.fan.toFixed(3), cur.cutMode, Math.floor(theta / sa), motorId].join();
+  const sa = TAU / sizes.S, s = [cur.ex.toFixed(4), cur.fan.toFixed(3), cur.cutMode, Math.floor(theta / sa), motorId, !!goal.hideFrame, driver && driver.moving ? cur.ex.toFixed(3) : ''].join();
   if (s !== shade) { shade = s; renderer.shadowMap.needsUpdate = true; }          // shadows once per slot turned, not once per picture
   renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); renderer.clear(); renderer.render(scene, camera);
   meter.frames++; meter.total++; meter.tri = renderer.info.render.triangles;
   const g = renderer.getContext(); meter.dots = g.drawingBufferWidth * g.drawingBufferHeight;
   watch(raw);
   placeLabels();
-  if (drawCb) drawCb(project);
 }
 
 /** Every 45 pictures: if they come much slower than asked for, step the picture quality down. */
-let slowAcc = 0, slowN = 0;
 function watch(dt) {
   if (!dt || dt > 0.5) return; slowAcc += dt; if (++slowN < SLOW_FRAMES) return;
   const avg = slowAcc / slowN; slowAcc = slowN = 0;
@@ -4710,72 +4831,76 @@ function shadows() {
 /** Save power on or off (a visible button; on by itself without a graphics chip). */
 function setSaver(on) { saver = !!on; quality = 0; if (camera) camera.userData = {}; shadows(); }
 
-/** Screen position (px in the surface) of a motor point x, r, a (mm, mm, rad) in group grp ('rotor' turns with the rotor). */
+/** Screen position (px in the surface) of a motor point x, r, a (mm, mm, rad) in group grp: 'rotor' turns with the rotor, 'rotor0'
+ *  moves with it but does not turn; 'frame', 'shieldD', 'shieldC', 'brushes' move with their parts. Third value: in front of the camera. */
 function project(x, r, a, grp) {
-  const th = grp === 'rotor' ? theta : 0, v = new T.Vector3(x * U, r * U * Math.cos(a + th), r * U * Math.sin(a + th));
-  if (grp && motor.g[grp]) v.x += motor.g[grp].position.x;
+  const th = grp === 'rotor' ? theta : 0, v = new T.Vector3(x * U, r * U * Math.cos(a + th), r * U * Math.sin(a + th)), g = motor.g[grp === 'rotor0' ? 'rotor' : grp];
+  if (g) v.x += g.position.x;
   v.project(camera); return [(v.x + 1) / 2 * wrap.clientWidth, (1 - v.y) / 2 * wrap.clientHeight, v.z < 1];
 }
 
 /* ═══ LABELS ═══ */
-/** Put each label of the goal view beside its point, pushed outward from the view centre, with a leader; tags never overlap. */
+/** Whether the cut has taken away the point x, r, a (mm, mm, rad): before a cut across, or beyond a cut along (rotor parts stay whole). */
+function cutAway(x, r, a, grp) {
+  if (cur.cutMode === 'across') return x < cur.cutAt;
+  if (cur.cutMode === 'along') return !/rotor/.test(grp || '') && r * Math.sin(a) > cur.cutAt;
+  return false;
+}
+
+/** Put each label of the goal view beside its point, pushed outward from the view centre, with a leader; tags never overlap.
+ *  A one-letter label (N, S) sits on its point, in a circle. */
 function placeLabels() {
-  const list = goal.labels || [], id = JSON.stringify(list.map(l => [l[0], l[3] || '']));
+  const list = goal.labels || [], id = JSON.stringify(list.map(l => [l[1], l[5] || '']));
   if (id !== labelId) {
     labelId = id; tags.replaceChildren(); lines.replaceChildren();
     for (const l of list) {
-      const e = document.createElement('div'); e.className = 'tag' + (l[3] ? ' ' + l[3] : ''); e.textContent = l[0]; tags.append(e);
+      const e = document.createElement('div'); e.className = 'tag' + (l[1].length === 1 ? ' ns' : '') + (l[5] ? ' ' + l[5] : ''); e.textContent = l[1]; tags.append(e);
       lines.append(document.createElementNS(SVG_NS, 'line'), document.createElementNS(SVG_NS, 'circle'));
     }
   }
   if (!list.length) return;
   const w = wrap.clientWidth, h = wrap.clientHeight, at = new T.Vector3(...cur.at).multiplyScalar(U).project(camera), cx = (at.x + 1) / 2 * w, cy = (1 - at.y) / 2 * h;
+  const [top, foot] = typeof goal.tagRoom === 'function' ? goal.tagRoom(h) : [TAG.edge_px, TAG.edge_px];   // room kept clear of the screen's own buttons, px
   const placed = [], ln = lines.querySelectorAll('line'), ci = lines.querySelectorAll('circle'), reach = Math.min(TAG.reachMax_px, Math.max(TAG.reachMin_px, w * TAG.reach_frac));
+  const vis = (q, on) => q.setAttribute('visibility', on ? 'visible' : 'hidden');                              // SVG has no hidden property
   list.forEach((l, i) => {
-    const e = tags.children[i], [x, r, a] = l[1], [px, py, front] = project(x, r, a * DEG, l[2]), ew = e.offsetWidth, eh = e.offsetHeight;
-    const shown = front && !cutAway(x, r, a * DEG, l[2]);
-    e.hidden = !shown; for (const q of [ln[i], ci[i]]) q.setAttribute('visibility', shown ? 'visible' : 'hidden');   // SVG has no hidden property
+    const e = tags.children[i], [x, r, a] = l[2], [px, py, front] = project(x, r, a * DEG, l[3]), ew = e.offsetWidth, eh = e.offsetHeight;
+    const shown = front && !cutAway(x, r, a * DEG, l[3]), ns = l[1].length === 1;
+    e.hidden = !shown; vis(ln[i], shown && !ns); vis(ci[i], shown && !ns);
     if (!shown) return;
-    let dx = px - cx, dy = py - cy; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len; if (Math.abs(dy) < TAG.flatDy) dy = dy < 0 ? -TAG.flatTo : TAG.flatTo;
-    const clampX = v => Math.min(w - ew - TAG.edge_px, Math.max(TAG.edge_px, v)), clampY = v => Math.min(h - eh - TAG.edge_px, Math.max(TAG.edge_px, v));
+    if (ns) { e.style.transform = 'translate(' + Math.round(px - ew / 2) + 'px,' + Math.round(py - eh / 2) + 'px)'; return; }
+    let dx = px - cx, dy = py - cy; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
+    if (Math.abs(dy) < TAG.flatDy) dy = dy < 0 ? -TAG.flatTo : TAG.flatTo;
+    if (l[4]) { dy = l[4] * 0.9; dx *= 0.4; }                                                                     // the tour's up or down hint
+    const clampX = v => Math.min(w - ew - TAG.edge_px, Math.max(TAG.edge_px, v)), clampY = v => Math.min(h - eh - foot, Math.max(top, v));
     let tx = clampX(px + dx * reach - (dx < 0 ? ew : 0)), ty = clampY(py + dy * reach - eh / 2);
     for (let n = 0; n < TAG.tries; n++) {
       const hit = placed.some(q => tx < q[0] + q[2] + TAG.gapX_px && tx + ew + TAG.gapX_px > q[0] && ty < q[1] + q[3] + TAG.gapY_px && ty + eh + TAG.gapY_px > q[1]);
       if (!hit) break; ty += (dy < 0 ? -1 : 1) * (eh + TAG.gapY_px);
-      if (ty < TAG.edge_px || ty > h - eh - TAG.edge_px) { ty = clampY(ty); tx = clampX(tx + (tx < w / 2 ? 1 : -1) * TAG.slide_px); dy = -dy; }
+      if (ty < top || ty > h - eh - foot) { ty = clampY(ty); tx = clampX(tx + (tx < w / 2 ? 1 : -1) * TAG.slide_px); dy = -dy; }
     }
     placed.push([tx, ty, ew, eh]); e.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px)';
-    const ex = tx + ew / 2 < px ? tx + ew : tx, ey = ty + eh / 2;
+    const ex = Math.min(tx + ew, Math.max(tx, px)), ey = Math.min(ty + eh, Math.max(ty, py));
     ln[i].setAttribute('x1', px.toFixed(1)); ln[i].setAttribute('y1', py.toFixed(1)); ln[i].setAttribute('x2', ex.toFixed(1)); ln[i].setAttribute('y2', ey.toFixed(1));
-    ci[i].setAttribute('cx', px.toFixed(1)); ci[i].setAttribute('cy', py.toFixed(1)); ci[i].setAttribute('r', '3');
+    ci[i].setAttribute('cx', px.toFixed(1)); ci[i].setAttribute('cy', py.toFixed(1)); ci[i].setAttribute('r', String(TAG.dot_px));
   });
-}
-
-/** Whether the cut has taken away the point x, r, a (mm, mm, rad): before a cut across, or beyond a cut along (rotor parts stay whole). */
-function cutAway(x, r, a, grp) {
-  if (cur.cutMode === 'across') return x < cur.cutAt;
-  if (cur.cutMode === 'along') return grp !== 'rotor' && r * Math.sin(a) > cur.cutAt;
-  return false;
 }
 
 /* ═══ SNAPSHOT ═══ */
 /** Draw view v once (no loop) at w × h px and copy it to a new plain canvas; the main view is drawn again next frame. */
 function snapshot(v, w, h) {
-  if (!renderer || !motor) return null;
+  if (!renderer || !motor || !wrap.isConnected) return null;
   const hf = homeFit(sizes), c = Object.assign({}, HOME, hf, v || {}); if (!c.fit) c.fit = hf.fit; if (!c.at) c.at = hf.at;
   c.cutMode = c.cut ? c.cut[0] : ''; c.cutAt = c.cut ? c.cut[1] : 0;
-  const W = wrap.clientWidth, H = wrap.clientHeight, keepW = camera.userData.w, keepH = camera.userData.h;
-  const L0 = L(), ratio = Math.min(devicePixelRatio || 1, L0.ratio, Math.sqrt(L0.dots / (w * h)));
-  renderer.setPixelRatio(ratio); renderer.setSize(Math.max(w, W), Math.max(h, H), false); camera.userData = {};
+  const W = Math.max(w, wrap.clientWidth), H = Math.max(h, wrap.clientHeight), L0 = L(), ratio = Math.min(devicePixelRatio || 1, L0.ratio, Math.sqrt(L0.dots / (w * h)));
+  renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); camera.userData = {};
   pose(c, v && v.turn != null ? v.turn * DEG : 0, 0); aim(c, w, h);
   const out = document.createElement('canvas'); out.width = Math.round(w * ratio); out.height = Math.round(h * ratio);
-  const bh = renderer.getContext().drawingBufferHeight;
-  renderer.setScissorTest(true); renderer.setViewport(0, (Math.max(h, H) - h), w, h); renderer.setScissor(0, (Math.max(h, H) - h), w, h);
+  renderer.setScissorTest(true); renderer.setViewport(0, H - h, w, h); renderer.setScissor(0, H - h, w, h);
   renderer.clear(); renderer.render(scene, camera); renderer.setScissorTest(false);
   out.getContext('2d').drawImage(canvas, 0, 0, out.width, out.height, 0, 0, out.width, out.height);
   meter.total++; meter.frames++;
-  camera.userData = { w: keepW, h: keepH, stale: true }; camera.userData = {}; ask(2);
-  void bh;
+  ask(2);
   return out;
 }
 
@@ -4795,33 +4920,598 @@ function hit(cx, cy) {
   return null;
 }
 
-/** Turn by drag, zoom by wheel or pinch, click a part. */
+/** Turn by drag, zoom by wheel or pinch, click a part. What the hand sets stays until the next view with reset. */
 function bindPointer() {
-  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; touched = performance.now(); resting = false; });
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; wake(); });
   canvas.addEventListener('pointermove', e => {
-    const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); ptr.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptr.size === 1) { goal.az -= dx * DRAG.az; goal.el = Math.min(DRAG.elMax, Math.max(DRAG.elMin, goal.el + dy * DRAG.el)); cur.az = goal.az; cur.el = goal.el; }
-    else { const [a, b] = [...ptr.values()], l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) goal.zoom = Math.min(DRAG.zoomMax, Math.max(DRAG.zoomMin, (goal.zoom || 1) * l / pinch)); pinch = l; }
+    const p = ptr.get(e.pointerId); if (!p || !goal) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptr.size === 1) { hand.az = goal.az = goal.az - dx * DRAG.az; hand.el = goal.el = Math.min(DRAG.elMax, Math.max(DRAG.elMin, goal.el + dy * DRAG.el)); cur.az = goal.az; cur.el = goal.el; }
+    else { const [a, b] = [...ptr.values()], l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) hand.zoom = goal.zoom = Math.min(DRAG.zoomMax, Math.max(DRAG.zoomMin, (goal.zoom || 1) * l / pinch)); pinch = l; }
     ask(1);
   });
   const up = e => { ptr.delete(e.pointerId); pinch = 0; if (moved < DRAG.click_px && e.type === 'pointerup' && pickCb && motor) pickCb(hit(e.clientX, e.clientY), e); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); goal.zoom = Math.min(DRAG.zoomMax, Math.max(DRAG.zoomMin, (goal.zoom || 1) * Math.exp(-e.deltaY * DRAG.wheel))); touched = performance.now(); resting = false; ask(1); }, { passive: false });
+  canvas.addEventListener('wheel', e => { if (!goal) return; e.preventDefault(); hand.zoom = goal.zoom = Math.min(DRAG.zoomMax, Math.max(DRAG.zoomMin, (goal.zoom || 1) * Math.exp(-e.deltaY * DRAG.wheel))); ask(1); }, { passive: false });
 }
 
 /* ═══ LOAD ═══ */
 /** Readout: pictures in the last second, dots in a picture, triangles in the last picture, pictures in all, the chip. */
-function info() { return { fps: meter.fps, dots: meter.dots, triangles: meter.tri, total: meter.total, chip: chip(), saver, quality, failed }; }
+function info() { return { fps: meter.fps, dots: meter.dots, triangles: meter.tri, total: meter.total, chip: chip(), saver, quality, failed, resting, turning: turning(), slowdown: SLOWDOWN }; }
 setInterval(() => { meter.fps = meter.frames; meter.frames = 0; }, 1000);
 
 return {
-  init, attach, place, setDesign, view, snapshot, setSaver, info, ask, limits: () => ({ LOAD, DRAG_FPS, TRI_BUDGET }),
-  ok: () => !!renderer, failed: () => failed, saver: () => saver, sizes: () => sizes,
-  onFail: cb => { failCb = cb; if (failed) cb(failed); }, onPick: cb => { pickCb = cb; }, onDraw: cb => { drawCb = cb; },
-  motor: () => motor
+  init, attach, setDesign, view, snapshot, setSaver, info, ask, wake, limits: () => ({ LOAD, DRAG_FPS, TRI_BUDGET }),
+  ok: () => !!renderer, failed: () => failed, saver: () => saver, sizes: () => sizes, motor: () => motor, goal: () => goal, current: () => cur,
+  hand: () => hand, setHand: o => { hand = Object.assign({}, o); }, resting: () => resting,
+  /** An outside driver of the current view (the opening's build): {moving, step(dt, cur) → moving, place(motor)}; null to end. */
+  drive: d => { driver = d; ask(3); },
+  onFail: cb => { failCb = cb; if (failed) cb(failed); }, onPick: cb => { pickCb = cb; }
 };
 })();
 // ── END PAGE: stage3d.js ─────────────────────────────────────────────────────────────────────────
+// ── PAGE: tour.js ────────────────────────────────────────────────────────────────────────────────
+const Tour = (function () {
+/* TOC: TOUR
+ *   sense: [title, text]
+ *   STOPS   one record per stop: text (each sentence is spoken and shown), what the part carries, dimensions, common sense, view, sources
+ *   View fields: az, el (deg), fit [half-width, half-height in mm], at [x, y, z in mm], cut ['across'|'along', mm], ex (0..1), fan (0..1),
+ *   flux, cur, force, hero, gap (0..1), focus (part keys), spin (display speed, 1 = 1/200 of real), labels [part, text, [x, r, angle deg], group]
+ *   then: {sentence number: view changes at that sentence}
+ * Every number is checked against the design tool's engine by the test script. Lengths are in millimetres.
+ */
+'use strict';
+const HOME = { az: -38, el: 16, fit: [255, 185], at: [0, -5, 0], cut: null, ex: 0, fan: 0, flux: 0, cur: 0, force: 0, hero: 0, gap: 0, focus: null, spin: 1, labels: [] };
+const SECTION = { ex: 0, fan: 0, az: -74, el: 7, fit: [178, 172], at: [0, 0, 0], cut: ['across', 0] };
+
+const STOPS = [
+  { id: 'whole', name: 'The whole motor', chip: 'Whole motor',
+    say: ['This is a 5 hp, 240 V DC shunt motor. It is the reference motor in the design tool, and its iron and copper are drawn from the tool’s own dimensions.',
+      'Cut it open and you find two magnets, one inside the other.',
+      'The outer one, the field, stands still and makes the magnetic flux. The inner one, the armature, turns and carries the main current.',
+      'Every other part is there to bring in current, to hold things in place, or to let the armature turn.'],
+    sense: ['Three questions to ask of any part', 'What does it carry? Where does that go next? What goes wrong if the part is too small? You can judge most of this motor with those three.'],
+    facts: [['Output', '5 hp (3,730 W)'], ['Supply', '240 V DC'], ['Speed at full load', '1,757 rpm'], ['Frame diameter', '310 mm']],
+    view: { ...HOME }, then: { 1: { ...SECTION, az: -62, el: 10 }, 2: { labels: [['pole', 'Field: stands still', [0, 116, 8], 'frame'], ['core', 'Armature: turns', [0, 42, 150], 'frame']] }, 3: { ...HOME, cut: ['along', 0], az: -14, el: 12, labels: [] } },
+    src: ['Rating, dimensions, speed: tool engine v0.8.16, reference design (Design Reference, “Reference motor and check values”).', 'Field and armature: ECE 3033 reader, section 1.'] },
+
+  { id: 'frame', name: 'Frame (yoke)', chip: 'Frame', part: 'frame', carries: ['flux', 'load'],
+    say: ['The frame, also called the yoke, does two jobs. It holds the motor together, and it carries flux from each pole round to its neighbors.',
+      'The flux in a pole splits in two at the frame, half going each way. So each side of the ring carries only half of one pole’s flux.',
+      'At 18 mm thick, the steel works at 1.13 T. That is comfortable: the usual limit for a frame is 1.4 T.',
+      'Flux also sets the speed. The turning armature generates a voltage of its own, the back-emf. It settles at 229 V, just under the 240 V supply, and the small difference drives 16.8 A through the armature. With less flux, the armature has to turn faster to reach that voltage.'],
+    sense: ['It looks like a cover. It is part of the circuit.', 'Thin the frame from 18 mm to 12 mm to save weight and the motor runs faster, which is no bonus. At 1.56 T the steel starts to saturate, so the same field current makes 8% less flux. The motor runs well above its 1,750 rpm rating, and at the same 5 hp more speed means less torque.'],
+    fine: 'The design tool calculates 5.56 mWb of flux for each pole. About 15% of a pole’s flux leaks past the armature but still returns through the frame: 1.15 × 5.56 mWb ÷ 2, through 18 × 157 mm of steel, is 1.13 T.',
+    tryit: ['frame12', 'Show a 12 mm frame', 'Back to 18 mm', 0, '18 mm', '12 mm'],
+    facts: [['Thickness', '18 mm'], ['Length', '157 mm'], ['Flux density', '1.13 T'], ['Weight', '20.4 kg']],
+    view: { ...SECTION, az: -58, el: 14, focus: ['frame', 'foot', 'bolt'], labels: [['frame', 'Frame, 18 mm thick', [0, 146, 42], 'frame']] },
+    then: { 1: { ...SECTION, flux: 1, focus: ['frame', 'foot', 'pole', 'core', 'bolt'], spin: 0.35, labels: [['frame', 'Half goes this way', [0, 146, 40], 'frame'], ['frame', 'and half this way', [0, 146, -40], 'frame']] } },
+    src: ['Two jobs: Design Reference, “Housing and mounting”. Flux split: B_y = σΦ/(2 t_y L_fr), “Magnetic circuit”.', '1.13 T; 12 mm gives 1.56 T, 5.12 mWb against 5.56 mWb, 1,909 rpm: engine v0.8.16. Usual range 1.1 to 1.4 T is a starting value in the reference.', 'Weight 20.4 kg: engine v0.8.16. Leakage factor 1.15: a starting value in the reference. Back-emf: 240 − 2 − 16.79 × 0.563 = 228.5 V. Speed: E_A = PΦZn/(60a).'] },
+
+  { id: 'poles', name: 'Poles and pole shoes', chip: 'Poles', part: 'pole', carries: ['flux'],
+    say: ['Four poles are bolted inside the frame. They alternate: north, south, north, south.',
+      'The body is only 45 mm wide, which keeps each turn of the field coil around it short.',
+      'Next to the armature the pole widens into a shoe. The shoe spreads the flux over 65% of the distance from one pole to the next, and its edges hold the coil in place.'],
+    sense: ['Narrow where the copper is, wide where the flux is', 'If a narrow pole saves copper, why stop at 45 mm? At 35 mm the body reaches 1.75 T, above its usual limit of 1.7 T, and the flux falls 12%. The saved copper is not worth it. Go the other way, to a wider body, and every turn of field wire gets longer.'],
+    fine: '1.15 × 5.56 mWb through 45 × 97 mm, 95% of it steel, is 1.54 T.',
+    tryit: ['pole35', 'Show a 35 mm pole', 'Back to 45 mm', 1, '45 mm', '35 mm'],
+    facts: [['Body width', '45 mm'], ['Total height', '56 mm'], ['Shoe thickness', '8 mm'], ['Flux density in the body', '1.54 T']],
+    view: { ...SECTION, az: -58, el: 13, focus: ['pole', 'bolt'], spin: 0.35, labels: [['pole', 'N', [0, 113, 0], 'frame'], ['pole', 'S', [0, 113, 90], 'frame'], ['pole', 'N', [0, 113, 180], 'frame'], ['pole', 'S', [0, 113, 270], 'frame']] },
+    then: { 1: { az: -72, el: 8, fit: [92, 80], at: [0, 108, 0], labels: [['pole', 'Pole body, 45 mm wide', [0, 118, 0], 'frame']] }, 2: { flux: 1, labels: [['pole', 'Pole shoe', [0, 85, 24], 'frame'], ['coil', 'Coil held by the shoe', [0, 111, -16.5], 'frame']] } },
+    src: ['Bolted poles: ECE 3033 reader, section 1. Dimensions: Design Reference, “Inputs”.', 'Shoe spreads the flux and supports the field winding: Tutorialspoint, “Construction of DC machines” (web page, read 26 Dec 2026).', '1.54 T; 35 mm gives 1.75 T, 4.90 mWb, 1,992 rpm: engine v0.8.16, run for this page. Limit 1.2 to 1.7 T: AAIEC notes, in the Design Reference.', 'Short turns: L_f = 2(L + w_p) + πd_f + 0.02, “Shunt field”.'] },
+
+  { id: 'coils', name: 'Shunt field coils', chip: 'Field coils', part: 'coil', carries: ['current', 'heat'],
+    say: ['Each pole carries a coil of 2,200 turns of thin wire. The four coils are joined end to end.',
+      'That string is connected straight across the 240 V supply, in parallel with the armature. Shunt simply means parallel.',
+      'There is more than 3 kilometers of wire in it. Its 409 Ω of resistance lets through only 0.587 A.',
+      'What magnetizes the iron is current times turns: 1,291 ampere-turns on each pole.'],
+    sense: ['For a stronger field, use thicker wire, not more turns', 'Adding turns adds resistance as fast as it adds turns, so the ampere-turns hardly move. One gauge thicker, AWG 24 in place of 25, raises them 21%. The price is more current and more heat.'],
+    fine: 'AWG 24 has 26% more area than AWG 25, but the thicker coil also makes each turn longer. That leaves 21%.',
+    facts: [['Turns per pole', '2,200'], ['Wire', 'AWG 25'], ['Field current', '0.587 A'], ['Power, all lost as heat', '141 W']],
+    view: { ...SECTION, az: -52, el: 16, focus: ['coil'], spin: 0.35, labels: [['coil', 'Shunt field coil', [0, 112, 17], 'frame']] },
+    then: { 1: { ex: 1, cut: null, az: -30, el: 20, fit: [490, 215], at: [165, -10, 0], labels: [['coil', 'Four coils in series', [-66, 112, 270], 'frame']], spin: 0 }, 3: { ...SECTION, az: -72, el: 8, fit: [98, 84], at: [0, 106, 0], cur: 1, fieldOnly: 1, flux: 1, labels: [['coil', 'Current toward you', [0, 116, 17], 'frame'], ['coil', 'Current away', [0, 116, -17], 'frame']] } },
+    src: ['Series coils: R_F = ρ P N_F L_f / A_fw, Design Reference, “Shunt field”. Parallel (“shunt”): reader, section 1.', '409 Ω (75 °C), 0.587 A, 1,291 ampere-turns, 141 W: engine v0.8.16. Wire length 4 × 2,200 × 0.360 m = 3,169 m.', 'Gauge against turns: N_F I_F = V_T A_fw / (ρ P L_f); AWG 24 gives 1,563 ampere-turns (+21%), 3,000 turns gives 1,221 (−5%): engine v0.8.16.'] },
+
+  { id: 'gap', name: 'The air gap', chip: 'Air gap', part: 'gap', carries: ['flux'],
+    say: ['Between each pole and the armature there is 1.2 mm of air. It is easy to overlook.',
+      'That thin layer uses 836 of the 1,291 ampere-turns on each pole. That is about two thirds, more than all the iron in the path put together.',
+      'So why not close it? Because the armature turns inside it at 1,757 rpm and must never touch.'],
+    sense: ['The gap is a bargain between magnetics and manufacturing', 'The gap costs a lot. Yet closing it from 1.2 mm to 0.8 mm, a third less air, gives only 5% more flux, and the speed drops below the 1,750 rpm rating. The armature teeth, your next stop, are already near saturation and cannot take more. Meanwhile the builder has lost a third of the clearance. Opening the gap is no better: at 1.8 mm the flux falls 10%.'],
+    fine: '0.70 T across 1.2 mm needs 669 ampere-turns. The slot openings make the gap act 25% longer than it is, so it takes 836.',
+    facts: [['Gap length', '1.2 mm'], ['Flux density under a pole', '0.70 T'], ['Ampere-turns used', '836 of 1,291']],
+    view: { ...SECTION, az: -76, el: 5, fit: [40, 32], at: [0, 80, 0], focus: ['core', 'pole', 'gap'], gap: 1, spin: 0.2, labels: [['gap', 'Air gap, 1.2 mm', [0, 80.6, 9], 'frame'], ['pole', 'Pole shoe', [0, 86, -14], 'frame'], ['core', 'Armature tooth', [0, 72, -4.6], 'frame']] },
+    then: { 1: { fit: [92, 72], at: [0, 84, 0], flux: 1, labels: [['gap', 'Air gap', [0, 80.6, 22], 'frame']] }, 2: { ...SECTION, gap: 1, spin: 1, flux: 0, labels: [] } },
+    src: ['836 and 1,291 ampere-turns, 0.70 T, 1.8 mm gives 5.00 mWb, 0.8 mm gives 5.83 mWb and teeth at 1.87 T: engine v0.8.16. Carter factor 1.25: “Magnetic circuit”.', '“Smaller gap is harder to build”: Design Reference, decision 2.'] },
+
+  { id: 'core', name: 'Armature core: slots and teeth', chip: 'Core and teeth', part: 'core', carries: ['flux', 'heat'],
+    say: ['The armature iron is not one solid block. It is a stack of about 260 thin steel sheets, each 0.36 mm thick and insulated from the next.',
+      'As the iron turns past north and south poles, its flux goes back and forth 59 times a second. In a solid block that would drive large eddy currents. Thin sheets break up their path.',
+      'The 39 slots hold the copper. The teeth between them carry the flux in from the gap, at 1.78 T. They are the hardest-working iron in the motor.'],
+    sense: ['Copper and iron compete for the same space', 'Widen the slots from 5.4 mm to 6.4 mm and there is room for more copper, but the motor does not get stronger. Every tooth loses the 1 mm that the slot gained. The teeth reach 1.89 T and choke the flux, which falls 14%. The torque from each ampere falls with it.'],
+    fine: 'A tooth narrows from 7.5 mm at the surface to 4.3 mm at the slot bottom. The 1.78 T is taken a third of the way up, where it is 5.3 mm wide. Each part has its own usual limit: about 1.4 T in the frame, 1.7 T in the pole body and 2.0 T in the teeth, which are short, so pushing them hard costs fewer ampere-turns. A limit is where designers usually stop. Saturation starts earlier and builds up, so flux is lost even below it.',
+    tryit: ['slot64', 'Show 6.4 mm slots', 'Back to 5.4 mm', 2, '', ''],
+    facts: [['Diameter', '160 mm'], ['Length', '97 mm'], ['Slots', '39, each 5.4 × 20 mm'], ['Tooth flux density', '1.78 T']],
+    view: { ...HOME, ex: 1, az: -34, el: 18, fit: [215, 130], at: [350, 0, 0], focus: ['core'], fan: 1, spin: 0.35, labels: [['core', 'Steel laminations (drawn as 24 packs)', [0, 80, 20], 'rotor0']] },
+    then: { 2: { ...SECTION, az: -75, el: 6, ex: 0, fan: 0, fit: [66, 54], at: [0, 62, 0], flux: 1, spin: 0, focus: ['core', 'pole', 'slot', 'wind'], labels: [['core', 'Tooth', [0, 70, 4.6], 'rotor0'], ['slot', 'Slot', [0, 66, -9.23], 'rotor0']] } },
+    src: ['29 gauge = 0.014 in = 0.36 mm: Design Reference, “Lamination steel”. Sheets: 0.95 × 97 mm / 0.356 mm = 259.', '59 cycles a second: f = P n / 120 = 58.6 Hz, “Losses”. Laminating to cut eddy-current loss: RCET notes, “Construction of DC machines” (web, read 26 Dec 2026).', '1.78 T; 6.4 mm slots give 1.89 T, 4.80 mWb, 2,036 rpm: engine v0.8.16. Limits: Design Reference table (Still, Art. 32; AAIEC notes; the frame figure is a starting value). That short teeth can be pushed harder is my reasoning, not a quoted source.'] },
+
+  { id: 'winding', name: 'Armature winding', chip: 'Winding', part: 'wind', carries: ['current', 'heat'],
+    say: ['There are 702 conductors in the slots, 18 in each. Every one of them is drawn here.',
+      'They form 117 coils of 3 turns. One side of a coil lies in the top of a slot. The other side lies in the bottom of a slot about one pole away.',
+      'So when one side is under a north pole, the other is under a south pole. Their currents run in opposite directions, and both sides push the armature the same way round.',
+      'The coils are joined in a simple wave winding, which always makes two parallel paths, whatever the number of poles. So each conductor carries half the armature current: 8.4 A.'],
+    sense: ['Thin wire is a heater', 'Go from AWG 14 to the thinner AWG 16, and the armature resistance rises from 0.56 Ω to 0.90 Ω. The armature runs 41 °C above the room in place of 26 °C, and the efficiency drops from 89.5% to 87.2%.'],
+    facts: [['Conductors', '702'], ['Coils and commutator bars', '117'], ['Wire', 'AWG 14, 1.63 mm'], ['Current in each', '8.4 A']],
+    view: { ...SECTION, az: -72, el: 8, fit: [44, 34], at: [0, 70, 0], focus: ['wind', 'slot'], spin: 0, labels: [['wind', '18 conductors in each slot', [0, 70, 0], 'rotor0']] },
+    then: { 1: { ...HOME, ex: 1, az: 26, el: 26, fit: [190, 125], at: [392, 0, 0], hero: 1, focus: ['core', 'shaft'], spin: 0, turn: 28, labels: [['wind', 'One side, top of its slot', [-20, 79, 0], 'rotor'], ['wind', 'Other side, bottom of its slot', [-20, 65, 92.3], 'rotor']] }, 3: { ...SECTION, cur: 1, spin: 0.5, focus: null } },
+    src: ['702 conductors, 117 coils, 3 turns, 2 paths, 10-slot span: engine v0.8.16 and Design Reference, “Winding and induced voltage”.', '16.79 A / 2 = 8.39 A. AWG 16: 0.90 Ω, 87.2%, 41 °C rise: engine v0.8.16. Simplex wave gives two paths: Design Reference, “Armature winding decisions”.', '“Above the room”: the engine’s rise over ambient.'] },
+
+  { id: 'force', name: 'Where the torque comes from', chip: 'Torque', carries: ['flux', 'current', 'force'],
+    say: ['Now look at the field and the current together. You are looking from the drive end, where the shaft leaves to turn the load. Red current flows toward you and blue flows away.',
+      'A conductor with current in a magnetic field feels a force, F equals B times I times L. Here each one gets 0.57 newtons, about the weight of a tennis ball.',
+      'But 456 of the 702 conductors are under a pole at any moment, all pushing the same way round, 80 mm from the center.',
+      'Added up, that is 20.8 N·m. After friction, air drag and iron losses, 20.3 N·m reaches the shaft.'],
+    sense: ['Bigger diameter beats longer core', 'Keep the same flux density and the same current per millimeter of circumference. A rotor 10% longer then gives 10% more torque. A rotor 10% larger in diameter gives 21% more, because there is room for more conductors and each one pushes on a longer lever.'],
+    fine: '0.70 T × 8.4 A × 0.097 m = 0.57 N. In a slotted armature most of this force acts on the teeth, not on the wires, and the teeth reach the surface. That is why the lever is the full 80 mm. The sum of B·I·L still gives the right total torque.',
+    facts: [['Flux density under a pole', '0.70 T'], ['Force on one conductor', '0.57 N'], ['Torque at the shaft', '20.3 N·m']],
+    view: { ...SECTION, fit: [150, 145], cur: 1, flux: 1, spin: 0.35, labels: [] },
+    then: { 1: { fit: [74, 60], at: [0, 66, 0], force: 1, labels: [] }, 2: { ...SECTION, fit: [112, 108], at: [0, 0, 0], force: 1, cur: 1, flux: 0, spin: 0.6 } },
+    src: ['0.701 T × 8.39 A × 0.097 m = 0.571 N. 0.571 N × 0.65 × 702 × 0.080 m = 20.8 N·m, equal to E_A I_A / ω. Shaft torque 20.27 N·m: engine v0.8.16.', 'Tennis ball: 56.0 to 59.4 g (ITF rules), 0.55 to 0.58 N.', 'Diameter against length: T ∝ D²L at fixed loadings, reader, section 3.', 'Force on the teeth: a standard result, but no source was opened for it. UNCONFIRMED.'] },
+
+  { id: 'comm', name: 'Commutator', chip: 'Commutator', part: 'comm', carries: ['current'],
+    say: ['There is a problem to solve. A quarter turn later, each conductor has moved from a north pole to a south pole. If its current stayed the same, it would now push backwards.',
+      'The commutator prevents that. It is a ring of 117 copper bars, insulated from each other with mica, one bar for each coil.',
+      'Follow the marked coil. Its two ends go to two bars, on opposite sides of the ring. As those bars slide under brushes, the coil leaves one of the two parallel paths and joins the other. That turns its current around: red becomes blue, and blue becomes red. The brushes are placed so that this happens while the coil’s sides are between poles, where almost no voltage is generated in them.',
+      'The armature turns, but the pattern of currents stands still in space, so the torque never reverses.'],
+    sense: ['More bars run smoother, until they get too thin to make', 'With 117 bars, neighbors differ by 8.2 V on average. The usual limit is 15 V, to keep them from sparking across. But each bar gets just 3.2 mm. The design tool refuses below 2.5 mm and warns below 4 mm, so this motor sets off a warning. A warning asks you to think. Only a refusal stops you.'],
+    fine: 'The 240 V builds up over the 29 bars from one brush to the next: 240 ÷ 29.25 = 8.2 V.',
+    facts: [['Diameter', '120 mm'], ['Bars', '117'], ['Bar pitch', '3.2 mm'], ['Average voltage between bars', '8.2 V']],
+    view: { ...SECTION, cur: 1, flux: 0, force: 1, spin: 0.5, fit: [112, 108], labels: [['pole', 'N', [0, 100, 0], 'frame'], ['pole', 'S', [0, 100, 90], 'frame'], ['pole', 'N', [0, 100, 180], 'frame'], ['pole', 'S', [0, 100, 270], 'frame']] },
+    then: { 1: { ...HOME, ex: 0.55, cut: null, az: 52, el: 18, fit: [120, 88], at: [335, 0, 0], focus: ['comm', 'mica'], labels: [['comm', 'Commutator bars', [112, 60, 35], 'rotor0']] },
+      2: { ...HOME, hideFrame: 1, ex: 0, cut: null, az: 48, el: 24, fit: [140, 100], at: [55, 0, 0], hero: 1, focus: ['brush'], spin: 0.45, labels: [['brush', 'Brush', [108, 85, 45], 'frame']] },
+      3: { ...SECTION, cur: 1, force: 1, spin: 1, fit: [112, 108], focus: null, hideFrame: 0 } },
+    src: ['Reversal of the coil current at the brush: reader, sections 1 and 10. Copper bars and mica: idc-online, “Constructional features of DC machines” (web, read 26 Dec 2026).', '8.2 V, 3.2 mm: engine v0.8.16. 15 V limit: Still, Art. 27, and AAIEC notes, in the Design Reference; 4 mm and 2.5 mm are starting values there.', 'Brushes on the neutral axis: Design Reference, “Brush rigging”. The page draws them midway between poles, as the design tool does.'] },
+
+  { id: 'brush', name: 'Brushes', chip: 'Brushes', part: 'brush', carries: ['current', 'heat'],
+    say: ['Four carbon brushes ride on the commutator, two positive and two negative. Springs press them down, and they carry current between the part that stands still and the part that turns.',
+      'Each brush is 8 mm wide, about two and a half bars. So it always touches at least two bars. In this wave winding, two coils in series lie between neighboring bars, and the brush short-circuits them for a moment.',
+      'In that moment, 0.72 ms, the current in each of those coils must go from 8.4 A one way to 8.4 A the other way.',
+      'A coil’s inductance resists the change. If the current is late, it finishes the trip through the air, as a spark.'],
+    sense: ['Why carbon, when copper conducts far better?', 'The current crosses two brushes, one in and one out, and loses 2 V. At 16.8 A that is 34 W. But carbon’s contact resistance earns that back. As a bar slides out from under the brush, its contact shrinks, its resistance rises, and the current is steered to the next bar in time. A brush with very little drop saves power and sparks more.'],
+    fine: '8 mm of brush at a surface speed of 11.04 m/s is 0.72 ms.',
+    facts: [['Width along the turn', '8 mm'], ['Length along the shaft', '12.5 mm'], ['Time to reverse', '0.72 ms'], ['Drop, one in and one out', '2.0 V']],
+    view: { ...HOME, hideFrame: 1, az: 56, el: 22, fit: [98, 74], at: [100, 0, 0], focus: ['brush', 'holder', 'comm'], spin: 0.35, labels: [['brush', 'Carbon brush', [108, 84, 45], 'frame'], ['holder', 'Brush holder', [100, 88, -45], 'frame']] },
+    then: { 1: { cut: ['across', 108], az: -62, el: 14, hideFrame: 1, fit: [27, 21], at: [108, 45, 45], spin: 0.08, focus: ['brush', 'comm', 'mica'], labels: [['brush', 'Brush, 8 mm wide', [108, 74, 45], 'frame'], ['comm', 'Bar, 3.2 mm pitch', [108, 57, 33], 'frame']] },
+      3: { ...HOME, hideFrame: 1, az: 48, el: 24, fit: [140, 100], at: [55, 0, 0], hero: 1, focus: ['brush'], spin: 0.3, labels: [] } },
+    src: ['Carbon, springs and holders: idc-online notes. 8 × 12.5 mm, four arms, 2.0 V: Design Reference, “Inputs” and “Brushes”.', '8 mm / 3.22 mm = 2.5 bars. 8 mm / 11.0 m/s = 0.725 ms, shown as 0.72. 2.0 V × 16.8 A = 33.6 W: engine v0.8.16.', 'Low drop gives less help with commutation: Design Reference, “Brushes”. Two coils between neighboring bars: the 59-bar pitch, taken twice, comes back to the next bar (118 = 117 + 1). How the shrinking contact steers the current is the standard explanation, but no source was opened for it. UNCONFIRMED.', ' Sparking when the reversal is late: MIT 6.685 notes, chapter 6.'] },
+
+  { id: 'shaft', name: 'Shaft, bearings and end shields', chip: 'Shaft and bearings', part: 'shaft', carries: ['force', 'load'],
+    say: ['The shaft takes the torque out. For strength alone, a shaft of 21 mm would do. This one is 38 mm, and 35 mm at the bearings.',
+      'Stiffness matters as much as strength, because the armature must stay centered in a gap of 1.2 mm. If it sags toward one pole, that pole pulls harder and bends it further.',
+      'Two ball bearings carry the shaft, and the end shields hold them in line with the poles.',
+      'A fan on the shaft moves air through the motor, because 440 W of losses must leave as heat.'],
+    sense: ['Strong enough is not the same as stiff enough', 'Sag goes as one over the fourth power of the diameter. This shaft sags 0.007 mm. At 21 mm, just strong enough, it would sag 0.07 mm. That is over half of the 0.12 mm the design tool allows, before the pull of the nearer pole adds to it.'],
+    facts: [['Shaft diameter', '38 mm'], ['Bearing bore', '35 mm'], ['Bearing span', '320 mm'], ['Sag at the center', '0.007 mm']],
+    view: { ...HOME, cut: ['along', 0], az: -8, el: 8, fit: [250, 170], focus: ['shaft', 'bearing', 'fan', 'shield'], labels: [['shaft', 'Shaft', [-205, 17, 40], 'frame']] },
+    then: { 2: { labels: [['bearing', 'Bearing', [-160, 33, 20], 'frame'], ['bearing', 'Bearing', [160, 33, 20], 'frame'], ['shield', 'End shield', [140, 120, 0], 'frame']] }, 3: { labels: [['fan', 'Fan', [-96, 62, 20], 'frame']] } },
+    src: ['20.5 mm needed at the journal, 0.0069 mm sag, 0.12 mm allowed (10% of the gap, a starting value): engine v0.8.16.', 'Off-center pull: Design Reference, “Key, deflection, critical speed, bearings”. Fourth power: δ = Wℓ³/(48EI), I ∝ d⁴: (38/21)⁴ = 10.7.', '4,170 W in, 3,730 W out: 440 W lost, engine v0.8.16. The bearing size, end shields and fan are drawn schematically.'] },
+
+  { id: 'together', name: 'All of it together', chip: 'Together', carries: ['current', 'flux', 'force'],
+    say: ['Follow the power once. 4,170 W come in from the supply, and the field coils take 141 W of it to keep up the flux.',
+      'The rest goes through the brushes and the commutator into the armature, where the flux pushes on the current and turns the shaft.',
+      '3,730 W come out at the shaft. That is 5 horsepower, at 89.5% efficiency.',
+      'Now it is your turn. In the design tool you choose the size of each of these parts, and no choice changes only one thing.'],
+    sense: ['Now beat it', 'The design tool scores a motor out of 100: efficiency, speed, temperature, torque per kilogram, sparking, how steadily the speed falls as load rises, and cost. This one earns about 75. It runs cool, but at 66 kg it is bigger and heavier than it needs to be. For every change, ask what it carries, where that goes next, and what you traded away.'],
+    facts: [['Power in', '4,170 W'], ['Lost in the armature winding', '159 W'], ['Lost in the field coils', '141 W'], ['All other losses', '140 W'], ['Power out', '3,730 W (5 hp)'], ['Efficiency', '89.5%']],
+    view: { ...HOME, cut: ['along', 0], az: -14, el: 11, cur: 1, fit: [250, 175] }, then: { 1: { ...SECTION, cur: 1, flux: 1, force: 1, spin: 0.6 }, 2: { ...HOME, spin: 1.5 }, 3: { ex: 1, az: -30, el: 20, fit: [490, 215], at: [165, -10, 0], spin: 0.4 } },
+    src: ['4,170 W, 141 W, 3,730 W, 89.5%: engine v0.8.16.', '“Larger and heavier than it needs to be”: Design Reference, “Expected results at rated load”. Score 74.6: the v0.8.16 reader and its test results; the weights are a trial. 66 kg includes a 12 kg allowance for housing and hardware.'] }
+];
+
+/* Short introduction, played first: [sentence, view step of that stop]. Stops not listed here are only in the full tour. */
+const INTRO = {
+  whole: [['This is a 5 hp, 240 V DC shunt motor, the reference motor in the design tool.', 0], ['Cut it open and you find two magnets, one inside the other.', 1], ['The outer one, the field, stands still. The inner one, the armature, is a magnet only while its winding carries current, and it turns.', 2]],
+  frame: [['The frame, also called the yoke, holds the motor together. It also carries magnetic flux from each pole round to its neighbors.', 1]],
+  poles: [['Four poles are bolted inside the frame. They alternate: north, south, north, south.', 0], ['Each pole widens into a shoe, which spreads the flux over the armature.', 2]],
+  coils: [['A coil of fine wire on each pole makes the flux.', 0], ['The four coils are joined in one string, and that string connects across the supply, in parallel with the armature. That is what shunt means.', 1]],
+  core: [['The armature core is a stack of thin steel sheets. Thin sheets keep eddy currents small.', 0], ['The slots hold the copper, and the teeth between them carry the flux.', 2]],
+  winding: [['The armature winding carries the main current. Each coil spans about one pole, so one side sits under a north pole while the other sits under a south pole.', 1]],
+  force: [['Here is how the motor turns. Red current flows toward you and blue flows away.', 0], ['Wherever that current crosses the flux, the armature is pushed. All the pushes act the same way round, and together they make the torque.', 2]],
+  comm: [['But a quarter turn later, each wire is under the opposite pole. Unless its current reverses, it will push backwards.', 0], ['The commutator reverses it. It is a ring of copper bars, connected to the coils.', 1]],
+  brush: [['Carbon brushes press on the commutator. They pass current between the part that stands still and the part that turns.', 0], ['As the copper bars slide under the brushes, each coil is switched over, and its current reverses.', 3]],
+  shaft: [['The shaft takes the torque out to the load.', 0], ['Two bearings carry the shaft, and the end shields hold it centered between the poles.', 2]],
+  together: [['Current comes in, the flux pushes on it, and the shaft delivers the power.', 1], ['Those are the major parts. In the design tool, you choose their sizes.', 3]]
+};
+
+const CARRY = { flux: 'Flux', current: 'Current', force: 'Torque', heat: 'Heat', load: 'Weight and pull' };
+
+return { HOME, SECTION, STOPS, INTRO, CARRY }; })();
+// ── END PAGE: tour.js ────────────────────────────────────────────────────────────────────────────
+// ── PAGE: music.js ───────────────────────────────────────────────────────────────────────────────
+const Music = (function () {
+/* TOC: MUSIC
+ *   SCORE   an original four-bar piece in 12/8, D minor, written for this page: war drums, a horn call, heavy chords
+ *   SOUNDS  every sound is calculated here from sines, saws and noise; there is no recording and no outside file
+ *   PLAYER  renders the piece once, then plays it only after a press
+ */
+'use strict';
+const Music = {
+  BEAT: 0.6, BEATS: 16, TAIL: 3.4,                                   // s a beat (three eighths); beats until the motor is whole; s of ringing after it
+  HITS: [4, 5, 6, 7, 10, 12, 14, 16],                                // beats where a part locks in: four poles, rotor, brushes, two end shields
+  /* horn call: [length in eighths, midi note, second voice from bar two] */
+  HORN: [[3, 50], [4, 57], [1, 55], [1, 57], [3, 60], [6, 57, 50], [3, 53, 48], [3, 55, 48], [4, 58, 53], [1, 57, 53], [1, 55, 50], [5, 60, 55], [1, 58, 55], [3, 55, 50], [3, 57, 50], [3, 60, 57], [3, 64, 57], [15, 62, 57]],
+  /* chords: [beat, length in beats, root midi note, muted] */
+  CHORDS: [[4, 1, 38], [5, 1, 38], [6, 1, 41], [7, 1, 36], [8, 1.9, 34], [10, 1.9, 36], [12, 1.9, 31], [14, 1.9, 33], [16, 5.4, 38]],
+  /** Write the whole piece into an audio context (used offline). */
+  write(c, out) {
+    const f = m => 440 * 2 ** ((m - 69) / 12), B = this.BEAT, E = B / 3, len = c.length / c.sampleRate, nz = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), nd = nz.getChannelData(0);
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 * 2 - 1; for (let i = 0; i < nd.length; i++) nd[i] = rnd();
+    const gain = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }, filt = (type, hz, q, to, db = 0) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = hz; n.Q.value = q; n.gain.value = db; n.connect(to); return n; };
+    const pan = (v, to) => { const p = c.createStereoPanner(); p.pan.value = v; p.connect(to); return p; }, osc = (type, hz, t, d, to, det = 0) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(hz, t); o.detune.value = det; o.connect(to); o.start(t); o.stop(t + d); return o; };
+    const hiss = (t, d, to) => { const s = c.createBufferSource(); s.buffer = nz; s.loop = true; s.connect(to); s.start(t, (t * 0.37) % 1.5); s.stop(t + d); };
+    const fall = (g, t, v, d, a = 0.002) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(v * 0.001, t + d); };
+    /* the hall: decaying noise, darker as it fades */
+    const ir = c.createBuffer(2, c.sampleRate * 2.6, c.sampleRate); for (let k = 0; k < 2; k++) { const a = ir.getChannelData(k); let y = 0; for (let i = 0; i < a.length; i++) { const x = i / a.length; y += (rnd() - y) * (0.55 - 0.45 * x); a[i] = y * (1 - x) ** 3.2; } }
+    const hall = c.createConvolver(); hall.buffer = ir; hall.connect(gain(0.55, out)); const dry = (v, wet, p = 0) => { const n = pan(p, out), g = gain(v, n); if (wet) g.connect(gain(wet, hall)); return g; };
+    /* big drum: a falling tone and a skin slap */
+    const boom = (t, v, hz = 54, p = 0) => { const g = dry(1, 0.3, p), e = gain(0, g); fall(e, t, v * 0.75, 0.6); const o = osc('sine', hz * 2.6, t, 0.8, e); o.frequency.exponentialRampToValueAtTime(hz, t + 0.09); const s = gain(0, filt('lowpass', 900, 0.7, g)); fall(s, t, v * 0.9, 0.13); hiss(t, 0.15, s); const k = gain(0, g); fall(k, t, v * 0.5, 0.16); const q = osc('triangle', hz * 5.2, t, 0.2, k); q.frequency.exponentialRampToValueAtTime(hz * 3, t + 0.12); };   // the knock is what a laptop's small speakers can play
+    /* iron: partials that do not line up, as on a struck bar */
+    const iron = (t, v, base = 610, d = 0.9) => { const g = dry(1, 0.5, 0.15); [1, 1.52, 2.42, 3.17, 4.31, 5.83].forEach((r, i) => { const e = gain(0, g); fall(e, t, v / (i + 1.6), d / (1 + i * 0.35)); osc('sine', base * r, t, d, e); }); const s = gain(0, filt('highpass', 3500, 0.7, g)); fall(s, t, v * 0.5, 0.05); hiss(t, 0.06, s); };
+    const crash = (t, v, d) => { const g = dry(1, 0.35, -0.2), e = gain(0, filt('highpass', 4200, 0.5, g)); fall(e, t, v, d); hiss(t, d, e); };
+    /* heavy strings: root, fifth and octave pushed hard, one player on each side */
+    const curve = new Float32Array(2049).map((_, i) => Math.tanh((i / 1024 - 1) * 5.5));
+    const heavy = [-1, 1].map(side => { const o = dry(0.62, 0.12, side * 0.62), cab = filt('lowpass', 4400, 0.8, filt('peaking', 2200, 0.8, filt('peaking', 260, 0.8, filt('highpass', 95, 0.7, o), -4), 7)), sh = c.createWaveShaper(); sh.curve = curve; sh.oversample = '2x'; sh.connect(cab); return { sh, side }; });
+    const chord = (t, d, m, mute) => { for (const h of heavy) { const low = filt('lowpass', mute ? 1500 : 6500, 0.7, h.sh), e = gain(0, low), G = e.gain; G.setValueAtTime(0, t); G.linearRampToValueAtTime(0.5, t + 0.006); G.setTargetAtTime(mute ? 0 : 0.26, t + 0.02, mute ? 0.045 : d * 0.6); G.setTargetAtTime(0, t + d - 0.05, 0.03); for (const [k, v] of [[0, 1], [7, 0.75], [12, 0.6]]) for (const det of [-6, 7]) osc('sawtooth', f(m + k), t, d + 0.15, gain(v * 0.5, e), det + h.side * 4 + k * 0.3); } const s = gain(0, dry(0.5, 0)); fall(s, t, mute ? 0.16 : 0.26, mute ? 0.16 : d); osc('triangle', f(m - 12), t, d + 0.1, s); };
+    /* horns: brass opens up as it gets louder, and reaches each note from just below */
+    const horn = (t, d, m, v, p) => { const g = dry(v, 0.7, p), lp = filt('lowpass', 300, 1.1, g), F = lp.frequency, e = gain(0, lp), G = e.gain, last = d > 2; F.setValueAtTime(260, t); F.linearRampToValueAtTime(2900, t + 0.13); F.setTargetAtTime(1900, t + 0.15, 0.25); G.setValueAtTime(0, t); G.linearRampToValueAtTime(1, t + 0.07); G.setTargetAtTime(0.75, t + 0.1, 0.2); G.setTargetAtTime(0, t + d - (last ? 1.6 : 0.09), last ? 0.5 : 0.045); for (const det of [-9, 0, 8]) { const o = osc('sawtooth', f(m) * 0.955, t, d + 0.3, gain(0.3, e), det + p * 8); o.frequency.exponentialRampToValueAtTime(f(m), t + 0.07); const w = c.createOscillator(), wg = c.createGain(); w.frequency.value = 5.1; wg.gain.setValueAtTime(0, t); wg.gain.linearRampToValueAtTime(f(m) * 0.006, t + Math.min(d, 0.6)); w.connect(wg); wg.connect(o.frequency); w.start(t); w.stop(t + d + 0.3); } };
+    /* ── the score ── */
+    for (let b = 0; b < this.BEATS; b++) { const t = b * B, big = b % 2 === 0; boom(t, big ? 0.95 : 0.6, big ? 50 : 66, big ? 0 : 0.25); if (b % 2) { boom(t + E, 0.4, 82, -0.35); boom(t + 2 * E, 0.55, 74, 0.35); } if (b > 7) boom(t + 2 * E, 0.45, 50); if (b === 15) for (let i = 0; i < 6; i++) boom(t + i * E / 2, 0.35 + i * 0.08, 90 - i * 6, (i % 2 - 0.5) * 0.7); }
+    let e = 0; for (const [n, m, under] of this.HORN) { horn(e * E, n * E * (n > 5 ? 0.97 : 0.94), m, 0.64, -0.25); if (under) horn(e * E, n * E * 0.94, under, 0.28, 0.35); if (n === 15) horn(e * E, n * E, 50, 0.22, 0.1); e += n; }
+    for (const [b, d, m] of this.CHORDS) { if (d < 1.5 || b === 16) chord(b * B, d * B * (b < 8 ? 0.94 : 1), m); else { chord(b * B, 0.95 * B, m); for (let i = 3; i < 6; i++) chord(b * B + i * E, E * 0.9, m, true); } }
+    for (const b of this.HITS) { const end = b === 16; iron(b * B, end ? 0.42 : 0.3, b < 8 ? 560 + (b - 4) * 45 : 520, end ? 2.2 : 0.9); boom(b * B, end ? 1 : 0.7, end ? 41 : 58); if (b === 4 || b === 10 || end) crash(b * B, end ? 0.3 : 0.16, end ? 3 : 1.1); }
+  },
+  /** The finished piece as a buffer, scaled so its loudest point is at 0.7 of full scale: loud enough, and it cannot clip. */
+  async render(rate = 44100) {
+    if (this.buffer) return this.buffer; const O = window.OfflineAudioContext, c = new O(2, Math.ceil((this.BEATS * this.BEAT + this.TAIL) * rate), rate), comp = c.createDynamicsCompressor(); Object.assign(comp.threshold, { value: -20 }); comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18; const low = c.createBiquadFilter(); low.type = 'highpass'; low.frequency.value = 42; comp.connect(low); low.connect(c.destination);
+    this.write(c, comp); const b = await c.startRendering(); let top = 0; for (let k = 0; k < 2; k++) for (const v of b.getChannelData(k)) top = Math.max(top, Math.abs(v)); const n = b.length, end = Math.floor(rate * 1.2);
+    for (let k = 0; k < 2; k++) { const a = b.getChannelData(k); for (let i = 0; i < n; i++) a[i] *= 0.7 / top * (i > n - end ? ((n - i) / end) ** 1.5 : 1); } return this.buffer = b;
+  },
+  /** Call from a press. Resolves to true once sound is running, or false if this browser gives none. */
+  async play(done, wait) {
+    this.stop(0.05); const my = this.ticket = (this.ticket || 0) + 1;
+    try {
+      const A = window.AudioContext; if (!A) return false; this.ctx = this.ctx || new A(); const wake = this.ctx.resume(); await new Promise(r => setTimeout(r, 40)); const b = await this.render(); await wait; await Promise.race([wake, new Promise(r => setTimeout(r, 800))]); if (my !== this.ticket) return null; if (this.ctx.state !== 'running') return false;
+      const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.connect(g); g.connect(this.ctx.destination); this.t0 = this.ctx.currentTime + 0.12; s.start(this.t0); s.onended = () => { if (this.src === s) { this.src = null; this.ctx.suspend(); done(); } }; this.src = s; this.vol = g; return true;
+    } catch (e) { console.warn(e); return false; }
+  },
+  /** Seconds into the piece as heard. */
+  now() { return this.ctx.currentTime - this.t0 - (this.ctx.outputLatency || this.ctx.baseLatency || 0); },
+  stop(fade = 0.3) { this.ticket = (this.ticket || 0) + 1; const s = this.src; if (!s) return; this.src = null; const t = this.ctx.currentTime; this.vol.gain.setValueAtTime(1, t); this.vol.gain.linearRampToValueAtTime(0, t + fade); s.stop(t + fade + 0.02); }
+};
+
+return Music; })();
+// ── END PAGE: music.js ───────────────────────────────────────────────────────────────────────────
+// ── PAGE: voice.js ───────────────────────────────────────────────────────────────────────────────
+/* TOC: VOICE (v0.9.0): one function speaks every line, only after a press; captions always show the same words
+ *   CONSTANTS   the voice source (Doug's open choice: 'browser' is built), the speech rules, timings
+ *   VOICES      the best voice on this computer: Ryan, then Libby, then British English, then any English
+ *   SAY         say(id, text, done): speaks, or times the caption when there is no voice; hush() stops it
+ * The speech rules start from the opening page's list (the voice Doug heard) and add what the decision lines need.
+ * The music never plays while the voice speaks: say() stops it, and Music.play is only called after hush(). Author: Claude Code.
+ */
+const Voice = (function () {
+/* ═══ CONSTANTS ═══ */
+const VOICE_SOURCE = 'browser';         // Doug's open choice (briefing §7): 'browser' built; 'recorded' would need media-src data: (a Security ruling)
+const WORDS_PER_S = 2.45, LEAD_S = 0.9;  // caption timing with no voice: words a second, plus a lead (approved page)
+const RATE = 0.97;                       // speaking rate (approved page)
+const START_WAIT_MS = 4000;              // a voice that has not started by then is taken as broken: captions run instead
+const END_SLACK = 2.4, END_LEAD_MS = 4000;   // a started line that never reports its end is ended after slack × its caption time + lead
+/** Speech rules: [pattern, spoken]. The opening page's list as Doug heard it, with the additions of briefing §7; the two unit
+ *  rules that the page's "A" rule would otherwise cut in half come first (the introduction's lines hold neither). */
+const SPOKEN = Object.freeze([
+  [/(\d)\s?A\/mm²/g, '$1 amps per square millimetre'], [/(\d)\s?A\/m\b/g, '$1 amps per metre'],
+  [/(\d),(\d{3})/g, '$1$2'], [/5 hp, 240 V DC/g, '5 horsepower, 240 volt D C'], [/N·m/g, 'newton metres'], [/ ÷ /g, ' divided by '],
+  [/(\d) mm\b/g, '$1 millimetres'], [/(\d) ms\b/g, '$1 milliseconds'], [/(\d) T\b/g, '$1 teslas'], [/(\d) A\b/g, '$1 amps'],
+  [/(\d) V supply/g, '$1 volt supply'], [/(\d) V\b/g, '$1 volts'], [/(\d) W\b/g, '$1 watts'], [/(\d) hp\b/g, '$1 horsepower'],
+  [/(\d) Ω/g, '$1 ohms'], [/\brpm\b/g, 'R P M'], [/\bvoltage/gi, 'voltidge'], [/’/g, "'"],
+  // added for the decision lines (briefing §7)
+  [/\s?→\s?/g, ' to '], [/(\d)\s?%/g, '$1 percent'], [/(\d)\s?µm\b/g, '$1 micrometres'],
+  [/(\d)\s?mWb\b/g, '$1 milliwebers'], [/(\d)\s?°C\b/g, '$1 degrees'], [/(\d)\s?kg\b/g, '$1 kilograms'],
+  [/(\d)\s?MPa\b/g, '$1 megapascals'], [/(\d)\s?N\b/g, '$1 newtons'], [/−/g, 'minus ']
+]);
+
+/* ═══ VOICES ═══ */
+const synth = typeof window.speechSynthesis === 'object' ? window.speechSynthesis : null;
+let voice = null, on = true, broken = !synth, timer = 0, ticket = 0, current = null, utter = null, brokenCb = null, changeCb = null;
+
+/** Spoken form of a line (the speech rules applied in order). */
+function spoken(t) { return SPOKEN.reduce((s, [a, b]) => s.replace(a, b), t); }
+
+/** Best voice on this computer: the course's Ryan or Libby if present, then any British English voice, then any English one. */
+function findVoice() {
+  if (!synth) return;
+  const en = synth.getVoices().filter(v => /^en/i.test(v.lang));
+  const rank = v => /ryan/i.test(v.name) ? 0 : /libby/i.test(v.name) ? 1 : 9, gb = v => /GB/i.test(v.lang) ? 0 : 1, nat = v => /natural|google|premium|enhanced/i.test(v.name) ? 0 : 1;
+  en.sort((a, b) => rank(a) - rank(b) || gb(a) - gb(b) || nat(a) - nat(b)); voice = en[0] || null;
+  if (changeCb) changeCb();
+}
+if (synth) { findVoice(); synth.addEventListener('voiceschanged', findVoice); }
+
+/* ═══ SAY ═══ */
+/** Speak line id with text (only call from a press or a tour started by one); done() runs when it ends or is timed out.
+ *  With no voice the caption is timed instead. A newer say() or hush() cancels this one without calling its done(). */
+function say(id, text, done) {
+  const my = ++ticket, secs = text.split(/\s+/).length / WORDS_PER_S + LEAD_S; clearTimeout(timer); current = id;
+  if (typeof Music === 'object' && Music.src) Music.stop();                     // music and voice never together
+  const end = () => { if (my === ticket) { ticket++; clearTimeout(timer); current = null; if (done) done(); } };
+  const silent = () => { timer = setTimeout(end, secs * 1000); };
+  if (!on || broken || !voice || VOICE_SOURCE !== 'browser') return silent();
+  synth.cancel(); const u = new SpeechSynthesisUtterance(spoken(text)); u.voice = voice; u.lang = voice.lang; u.rate = RATE; let began = false;
+  u.onstart = () => { began = true; clearTimeout(timer); timer = setTimeout(end, secs * 1000 * END_SLACK + END_LEAD_MS); };
+  u.onend = () => { if (began) end(); };
+  u.onerror = e => { if (my !== ticket || e.error === 'interrupted' || e.error === 'canceled') return; fail(); clearTimeout(timer); silent(); };
+  timer = setTimeout(() => { if (!began && my === ticket) { fail(); synth.cancel(); silent(); } }, START_WAIT_MS);
+  utter = u;                                                                    // held here so the browser does not drop it mid-line
+  synth.speak(u);
+}
+
+/** The browser's voice did not start: captions from now on, and the page is told once. */
+function fail() { if (broken) return; broken = true; if (brokenCb) brokenCb('Your browser\u2019s voice did not start, so the words run as captions.'); if (changeCb) changeCb(); }
+
+/** Stop speaking now (no done() is called). */
+function hush() { ticket++; clearTimeout(timer); current = null; utter = null; if (synth) synth.cancel(); }
+
+return {
+  say, hush, spoken,
+  /** Whether a voice can speak here (no voice: "Hear it" is not shown and captions run by themselves). */
+  available: () => !!synth && !broken && !!voice && VOICE_SOURCE === 'browser',
+  speaking: () => current, enabled: () => on,
+  setEnabled: v => { on = !!v; if (!on) hush(); },
+  onBroken: cb => { brokenCb = cb; },
+  /** cb() runs whenever available() may have changed (voices loaded, or the voice broke). */
+  onChange: cb => { changeCb = cb; }
+};
+})();
+// ── END PAGE: voice.js ───────────────────────────────────────────────────────────────────────────
+// ── PAGE: intro.js ───────────────────────────────────────────────────────────────────────────────
+/* TOC: INTRODUCTION (v0.9.0 stage 3): the opening screen, the music and the whole 3D page behind "Meet the motor"
+ *   CONSTANTS   names, the three "try it" motors (changes to the 5 hp reference), cut and pull-apart ranges
+ *   VIEW        one target view per stop and sentence, then what the student changed by hand; drawn by Stage3D
+ *   TOUR        sentences, voice and captions, the stop list, "More about this part", "try it" with the engine's numbers
+ *   CONTROLS    cut, pull apart, show flux/current/force/names, turn, reset, Save power, click a part
+ *   OPENING     the parts slide together (silent), then one line and two buttons; "Play it with music"
+ *   SCREEN      show and leave; both ways out ("Start designing") land in the design tool
+ * Ported from approved/opening/app.js (Doug: "perfect", "Keep the music", "The full mockup should be the introduction").
+ * Left out, as the briefing says: the #test hook, window.motorTest, window.__u, flat.js (the tool's cross section takes its place),
+ * Google fonts, the Sources dialog, the "Mockup for review" line and the dark view. The introduction always shows the 5 hp
+ * reference motor and says so. Lengths mm, angles degrees. Author: Claude Code.
+ */
+const Intro = (function () {
+const $ = id => document.getElementById('in-' + id);
+const { HOME, SECTION, STOPS, INTRO, CARRY } = Tour;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), copy = o => JSON.parse(JSON.stringify(o));
+const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═══ CONSTANTS ═══ */
+const INTRO_SHOW = 'every';            // Doug's open choice (briefing §7): 'every' built (two buttons, one press passes it); 'first' would store an item
+/** Every part's name, for "Names": [part, text, [x mm, r mm, angle deg], group, up/down hint] (approved page). */
+const ALL = [['frame', 'Frame (yoke)', [55, 155, 20], 'frame'], ['pole', 'Pole', [-49, 100, 200], 'frame', 1], ['coil', 'Field coil', [-66, 112, 282], 'frame'], ['core', 'Armature core', [-30, 80, 40], 'rotor0', -1], ['wind', 'Winding ends', [-66, 74, 110], 'rotor0', 1], ['comm', 'Commutator', [118, 60, 95], 'rotor0', 1], ['brush', 'Brush', [108, 85, 135], 'brushes', 1], ['shaft', 'Shaft', [-205, 17, 100], 'rotor0', 1], ['fan', 'Fan', [-96, 62, 20], 'rotor0', -1], ['bearing', 'Bearing', [-168, 30, 60], 'shieldD'], ['shield', 'End shield', [130, 140, 20], 'shieldC']];
+/** The tour's "try it" motors: the change to the 5 hp reference that each one makes (a choice, or a size the tool holds fixed). */
+const VARIANT = Object.freeze({ frame12: { ch: { t_y_mm: 12 } }, pole35: { d: { w_p: 0.035 } }, slot64: { ch: { w_s_mm: 6.4 } } });
+const VARIANT_B = Object.freeze({ frame12: ['Frame flux density', 'B_y'], pole35: ['Pole flux density', 'B_p'], slot64: ['Tooth flux density', 'B_t'] });
+const CUT_ACROSS = [-75, 210], CUT_ALONG = 150;   // mm: the across cut runs from −75 over 210 mm; the along cut from 150 mm to 0 (approved page)
+const APART_FIT = [235, 30], APART_AT = 165;      // mm the view widens, rises and moves when pulled fully apart (approved page)
+const CUT_VIEW = { across: { az: -66, el: 10 }, along: { az: -12, el: 11 } };
+const NEXT_LINE_MS = 260, NEXT_STOP_MS = 900, NEXT_STOP_FULL_MS = 1900;   // pauses in the spoken tour (approved page)
+const TAG_TOP_PX = 50, TAG_FOOT_PX = 108, TAG_FOOT_SHORT_PX = 58, TAG_SHORT_H = 420;   // px kept clear of the stage's buttons by labels
+const TICK_MS = 1000;                              // ms between checks of whether the motor has rested (text only)
+
+/* ═══ VIEW ═══ */
+let tool = null, refR = null, shown = false, full = false, stop = 0, line = 0, playing = false, stopped = reduce, names = false, variant = 'ref', user = {}, restSeen = false;
+let goal = copy(HOME);
+
+/** Sentences of a stop as [text, view step]: the short introduction, or every sentence when full. */
+const lines = i => full ? STOPS[i].say.map((t, k) => [t, k]) : INTRO[STOPS[i].id];
+const route = () => STOPS.map((s, i) => i).filter(i => full || INTRO[STOPS[i].id]);
+const step = d => { const r = route(); return r[clamp(r.indexOf(stop) + d, 0, r.length - 1)]; };
+const atEnd = () => stop === STOPS.length - 1 && line === lines(stop).length - 1;
+const still = () => stopped || Stage3D.resting();
+
+/** The view for this stop and sentence, then whatever the person changed by hand; sent to the one 3D surface. */
+function retarget(reset) {
+  const s = STOPS[stop]; let v = { ...copy(HOME), ...copy(s.view) };
+  for (let k = 1; k <= lines(stop)[line][1]; k++) if (s.then && s.then[k]) v = { ...v, ...copy(s.then[k]) };
+  goal = { ...v, ...user };
+  const w0 = variant !== 'ref' && s.tryit, list = names ? ALL : (goal.labels || []).map(l => w0 && w0[4] ? [l[0], l[1].replace(w0[4], w0[5]), l[2], l[3], l[4]] : l);
+  if (Stage3D.ok()) Stage3D.view({ ...goal, spin: stopped ? 0 : goal.spin, labels: list, tagRoom }, { reset: !!reset });
+  syncTools();
+}
+
+/** Room the labels keep clear at the top (the stage's buttons) and bottom (its tools), px, for a stage h px high (approved page). */
+function tagRoom(h) { return [TAG_TOP_PX, h > TAG_SHORT_H ? TAG_FOOT_PX : TAG_FOOT_SHORT_PX]; }
+
+/** Something the person changed: kept over the tour's views until the next stop. */
+function hand(o) { Object.assign(user, o); retarget(); }
+
+/* ═══ TOUR ═══ */
+let timer = 0;
+/** A message over the stage, with one button. */
+function tell(t, btn) {
+  const m = $('msg'); m.textContent = t; m.hidden = !t; if (!t) return;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = btn ? btn[0] : 'OK'; b.onclick = () => { m.hidden = true; if (btn && btn[1]) btn[1](); };
+  m.append(document.createElement('br'), b);
+}
+/** Show sentence k as the one being said, and move the view to it. */
+function setLine(k) { line = k; [...$('say').children].forEach((li, i) => li.classList.toggle('on', i === k && (playing || k > 0))); const li = $('say').children[k]; if (li && playing) li.scrollIntoView({ block: 'nearest' }); retarget(); play(); }
+/** Say the current sentence, then the next, stop by stop, until paused or at the end. The voice keeps the motor awake. */
+function run() {
+  if (!playing) return; setLine(line); Stage3D.wake();
+  Voice.say('intro.' + STOPS[stop].id + '.' + line, lines(stop)[line][0], () => {
+    if (line + 1 < lines(stop).length) { setLine(line + 1); timer = setTimeout(run, NEXT_LINE_MS); }
+    else timer = setTimeout(() => { if (stop + 1 < STOPS.length) { open(step(1)); run(); } else pause(); }, full ? NEXT_STOP_FULL_MS : NEXT_STOP_MS);
+  });
+}
+function hush() { clearTimeout(timer); Voice.hush(); }
+function pause() { playing = false; hush(); play(); }
+/** The play button's words. */
+function play() { const b = $('bplay'); b.textContent = playing ? 'Pause' : stop === 0 && line === 0 ? (full ? 'Start the tour' : 'Play intro') : atEnd() ? 'Start again' : 'Continue'; }
+/** Open stop i: its words, what it carries, the common-sense box, the facts, and its view. */
+function open(i) {
+  stop = i; line = 0; user = {}; if (variant !== 'ref') useMotor(refR); variant = 'ref'; const s = STOPS[i], put = (id, t) => { $(id).textContent = t; };
+  put('name', s.name); const c = $('carry'); c.textContent = '';
+  if (s.carries) { const b = document.createElement('b'); b.textContent = 'Carries:'; c.append(b); for (const k of s.carries) { const e = document.createElement('span'); e.className = 'c-' + k; e.textContent = CARRY[k]; c.append(e); } }
+  const ol = $('say'); ol.textContent = '';
+  lines(i).forEach(([t], k) => { const li = document.createElement('li'); li.textContent = t; li.tabIndex = 0; const go = () => { hush(); if (playing) { line = k; run(); } else setLine(k); play(); }; li.onclick = go; li.onkeydown = e => { if (e.key === 'Enter') go(); }; ol.append(li); });
+  $('sense').querySelector('h4').textContent = s.sense[0]; $('sense').querySelector('p').textContent = s.sense[1]; $('btry').hidden = !s.tryit; if (s.tryit) $('btry').textContent = s.tryit[1]; $('cmp').textContent = ''; put('fine', s.fine ? 'By hand: ' + s.fine : '');
+  const dl = $('facts'); dl.textContent = ''; for (const [a, b] of s.facts) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = a; dd.textContent = b; dl.append(dt, dd); }
+  [...$('stops').children].forEach((b, k) => { if (k === i) { b.setAttribute('aria-current', 'step'); const n = $('stops'); n.scrollLeft = b.offsetLeft - n.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; } else b.removeAttribute('aria-current'); if (k < i) b.classList.add('done'); });
+  $('panel').scrollTop = 0; $('panel').classList.toggle('short', !full); $('bmore').textContent = full ? 'Back to the short introduction' : 'More about this part'; $('stops').classList.toggle('short', !full);
+  $('bprev').disabled = i === 0; $('bnext').disabled = i === STOPS.length - 1; if (!Stage3D.ok()) drawFlat(); retarget(true); play();
+}
+/** Show a motor on the one surface (the reference, or a "try it" motor). */
+function useMotor(r) { Stage3D.setDesign(r); if (!Stage3D.ok()) drawFlat(r); }
+/** Swap in the changed motor and show what the design tool's engine calculates for it. */
+function tryIt() {
+  const s = STOPS[stop], [v, , back, at] = s.tryit, on = variant === 'ref'; if (playing) pause(); if (on) { user = {}; setLine(at); }
+  const vr = on ? variantResult(v) : refR; useMotor(vr); variant = on ? v : 'ref';
+  $('btry').textContent = on ? back : s.tryit[1]; const c = $('cmp'); c.textContent = ''; retarget(); if (!on) return;
+  if (!vr.op || !refR.op) { const d = document.createElement('div'); d.textContent = 'This motor does not run at 5 hp, so there are no numbers to compare.'; c.append(d); return; }
+  const a = refR.op, b = vr.op, f = (x, n) => x.toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n });
+  const row = (n, p, q) => { const d = document.createElement('div'), e = document.createElement('span'), g = document.createElement('span'); e.textContent = n; g.textContent = p + ' → ' + q; d.append(e, g); c.append(d); };
+  const B = VARIANT_B[v];
+  row('Flux per pole', f(a.phi * 1e3, 2), f(b.phi * 1e3, 2) + ' mWb'); row(B[0], f(a.mag[B[1]], 2), f(b.mag[B[1]], 2) + ' T');
+  row('Speed at 5 hp', f(a.n, 0), f(b.n, 0) + ' rpm'); row('Torque at 5 hp', f(a.torque, 1), f(b.torque, 1) + ' N·m');
+}
+/** A "try it" motor solved by the tool's engine: the reference with one change. */
+function variantResult(v) { const q = VARIANT[v]; return tool.solve(Object.assign({}, REFERENCE_CHOICE, q.ch || {}, { variant: v }), q.d || null); }
+
+/* ═══ CONTROLS ═══ */
+/** Buttons and sliders show the view as it is. */
+function syncTools() {
+  const m = goal.cut ? goal.cut[0] : ''; document.querySelectorAll('#in-root [data-cut]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cut === m))); const r = $('cutpos'); r.disabled = !m;
+  if (m === 'across') r.value = (goal.cut[1] - CUT_ACROSS[0]) / CUT_ACROSS[1] * 100; if (m === 'along') r.value = (CUT_ALONG - goal.cut[1]) / CUT_ALONG * 100; $('apart').value = goal.ex * 100;
+  document.querySelectorAll('#in-root [data-show]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.show === 'names' ? names : !!goal[b.dataset.show])));
+  document.querySelectorAll('#in-key span').forEach(e => e.classList.toggle('on', goal[e.dataset.k] > 0 || e.dataset.k === 'cur' && goal.hero > 0));
+  restSeen = Stage3D.resting(); $('bspin').textContent = still() ? 'Turn it' : 'Stop turning';
+  const sp = still() || (goal.ex > 0.9 && !goal.spin) ? 0 : goal.spin, slow = Stage3D.info().slowdown;
+  $('slow').textContent = sp ? Math.round(slow / sp / 50) * 50 + '× slower than real' : 'Not turning';
+  $('bsave').setAttribute('aria-pressed', String(Stage3D.saver()));
+}
+/** Wire the controls once. */
+function bind() {
+  document.querySelectorAll('#in-root [data-cut]').forEach(b => { b.onclick = () => { const m = b.dataset.cut; hand({ cut: m ? [m, 0] : null, ex: 0, fan: 0, hideFrame: 0, fit: m ? SECTION.fit : HOME.fit, at: [0, -5, 0], ...(CUT_VIEW[m] || {}), zoom: 1, labels: [], focus: null }); }; });
+  $('cutpos').oninput = e => { const f = e.target.value / 100; if (goal.cut) hand({ cut: [goal.cut[0], goal.cut[0] === 'across' ? CUT_ACROSS[0] + CUT_ACROSS[1] * f : CUT_ALONG * (1 - f)] }); };
+  $('apart').oninput = e => { const f = e.target.value / 100; hand({ ex: f, cut: null, fan: 0, hideFrame: 0, focus: null, labels: [], fit: [HOME.fit[0] + APART_FIT[0] * f, HOME.fit[1] + APART_FIT[1] * f], at: [APART_AT * f, -5, 0], zoom: 1 }); };
+  document.querySelectorAll('#in-root [data-show]').forEach(b => { b.onclick = () => {
+    const k = b.dataset.show;
+    if (k === 'names') { names = !names; if (names) { if (!goal.cut && goal.ex < 0.9) { $('apart').value = 100; $('apart').oninput({ target: $('apart') }); } hand({ focus: null, gap: 0, hideFrame: 0 }); } else retarget(); return; }
+    const on = goal[k] > 0 ? 0 : 1, o = { [k]: on };
+    if (on && Stage3D.ok() && k !== 'cur' && !goal.cut) Object.assign(o, { cut: ['across', 0], ex: 0, fan: 0, hideFrame: 0, az: -66, el: 10, fit: SECTION.fit, at: [0, 0, 0], labels: [], focus: null });
+    hand(o);
+  }; });
+  $('bspin').onclick = () => { if (Stage3D.resting()) Stage3D.wake(); else stopped = !stopped; retarget(); };
+  $('bsave').onclick = () => { Stage3D.setSaver(!Stage3D.saver()); syncTools(); };
+  $('breset').onclick = () => { user = {}; names = false; retarget(true); };
+  $('bplay').onclick = () => { if (playing) return pause(); if (atEnd()) open(0); playing = true; play(); run(); };
+  const jump = i => { hush(); open(clamp(i, 0, STOPS.length - 1)); if (playing) run(); };
+  $('bnext').onclick = () => jump(step(1)); $('bprev').onclick = () => jump(step(-1));
+  $('bmore').onclick = () => { if (playing) pause(); full = !full; jump(full || INTRO[STOPS[stop].id] ? stop : stop + 1); };
+  $('bvoice').onclick = () => { Voice.setEnabled(!Voice.enabled()); $('bvoice').setAttribute('aria-pressed', String(Voice.enabled())); $('bvoice').textContent = Voice.enabled() ? 'Voice' : 'Voice off'; if (playing) { hush(); run(); } };
+  $('btry').onclick = tryIt;
+  STOPS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.chip; b.onclick = () => jump(i); if (!INTRO[s.id]) b.className = 'deep'; $('stops').append(b); });
+  $('bmeet').onclick = () => { Opening.leave(); $('bplay').focus(); }; $('bhello').onclick = () => Opening.start(); $('bmusic').onclick = () => Opening.music(); $('bhush').onclick = () => Opening.hushMusic();
+  $('bdesign').onclick = leave; $('bdesign2').onclick = leave;
+  for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { if (shown && Opening.moving && !Opening.loud) Opening.finish(); }, { capture: true });   // any press finishes the silent build
+  addEventListener('keydown', e => {
+    if (!shown) return;
+    if (e.key === 'Escape' && Opening.loud) { Opening.hushMusic(); return; }
+    if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || Opening.on) return;
+    if (e.key === 'ArrowRight') jump(step(1)); else if (e.key === 'ArrowLeft') jump(step(-1));
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && Music.src) Opening.hushMusic(); });
+  addEventListener('resize', () => { if (shown && Opening.on) { Opening.frameWhole(); if (!Opening.moving) hand(copy(Opening.WHOLE)); } if (shown && !Stage3D.ok()) drawFlat(); });
+  Voice.onBroken(t => { if (shown) tell(t); });
+  const voiceButton = () => { $('bvoice').hidden = !Voice.available(); }; Voice.onChange(voiceButton); voiceButton();   // no voice: captions run by themselves
+  setInterval(() => { if (shown && Stage3D.resting() !== restSeen) syncTools(); }, TICK_MS);
+}
+/** A click on a part: its name beside the pointer. */
+function pick(k, e) {
+  const t = $('tip'); if (!k) { t.hidden = true; return; }
+  const b = $('stage').getBoundingClientRect(); t.textContent = Motor3D.PART[k] ? Motor3D.PART[k].name : k; t.hidden = false;
+  t.style.left = clamp(e.clientX - b.left + 12, 0, b.width - 150) + 'px'; t.style.top = (e.clientY - b.top - 30) + 'px';
+}
+/** No 3D here: the tool's own cross section of the motor in its place. */
+function drawFlat(r) { const box = $('flat'); box.replaceChildren(tool.sectionSvg(r || (variant === 'ref' ? refR : variantResult(variant)), Math.max(200, box.clientWidth || 600))); }
+
+/* ═══ OPENING ═══ */
+/** The parts slide together in order, then one line and two buttons. It opens silent. "Play it with music" takes the motor apart
+ *  and builds it again in time with Music (music.js): a strike as each part locks in. Any press finishes the move at once. */
+const Opening = {
+  t: 0, b: 0, moving: false, loud: false, SECS: 6, FROM: 2.2,        // s: the silent build; beat it starts from (the first bar of the music shows the parts apart)
+  APART: { az: -33, el: 18, fit: [640, 260], at: [70, -8, 0] }, WHOLE: { az: -38, el: 16, fit: [285, 288], at: [0, -56, 0] },
+  /** Part, how far out it starts (hundreds of mm along the shaft), beats of travel; it lands on the matching beat of Music.HITS. */
+  PARTS: [['pole0', -2.1, 1.6], ['pole1', -2.1, 1.6], ['pole2', -2.1, 1.6], ['pole3', -2.1, 1.6], ['rotor', 3.75, 3], ['brushes', 4.75, 2.6], ['shieldC', 5.7, 2.6], ['shieldD', -4.1, 2.8]],
+  /** Size and height of the finished motor, so it fits the space above the words on any screen. */
+  frameWhole() { const st = $('stage'), w = st.clientWidth || 1, h = st.clientHeight || 1, t = $('hello').offsetHeight, pad = h < 420 ? 1.12 : 1.2, v = 228 * h / Math.max(80, h - t) / pad, half = Math.max(v, 225 * h / w) * pad; this.WHOLE = { ...this.WHOLE, fit: [225, v], at: [0, v * 0.06 + 6 - half * t / h, 0] }; },
+  get on() { return $('root').classList.contains('opening'); },
+  start() { if (playing) pause(); hush(); Music.stop(); names = false; tell(''); full = false; open(0); $('root').classList.add('opening'); this.begin(false); },
+  begin(loud) {
+    const R = $('root').classList, whole = !R.contains('making'); R.add('making'); R.toggle('loud', loud); this.loud = loud; this.t = 0; this.back = loud && whole ? 1.3 : 0; this.b = this.back ? Music.BEATS : loud ? 0 : this.FROM; this.frameWhole();
+    hand({ ...copy(this.WHOLE), spin: 0, labels: [], focus: null, cut: null }); this.moving = Stage3D.ok() && !reduce; if (this.moving) { Stage3D.drive(this); this.pose(); } else this.finish();
+  },
+  out(p) { const [, off, beats] = this.PARTS[p], u = clamp((this.b - Music.HITS[p] + beats) / beats, 0, 1); return off * (1 - (this.loud ? u * u * u : u * u * (3 - 2 * u))); },
+  /** The camera follows the parts in. */
+  pose(cur) {
+    cur = cur || Stage3D.current(); if (!cur) return;
+    const q = clamp((this.b - 10) / (Music.BEATS - 10), 0, 1), c = q * q * (3 - 2 * q), a = this.APART, b = this.WHOLE, mix = (x, y) => x + (y - x) * c;
+    cur.az = mix(a.az, b.az); cur.el = mix(a.el, b.el); cur.fit = a.fit.map((v, i) => mix(v, b.fit[i])); cur.at = a.at.map((v, i) => mix(v, b.at[i])); cur.ex = Math.max(...this.PARTS.map((_, i) => Math.abs(this.out(i))));
+    Object.assign(cur, { zoom: 1, fan: 0, flux: 0, cur: 0, force: 0, hero: 0, gap: 0, spin: 0, cutMode: '' });
+  },
+  /** Called for every picture after Motor.explode: puts each part where the build has it. */
+  place(m) {
+    const on = this.moving, g = m.g; m.poles.forEach((p, i) => { p.arm.position.x = on ? this.out(i % 4) : 0; }); if (!on) return;
+    m.explode(0); m.poles.forEach((p, i) => { p.arm.position.x = this.out(i % 4); }); g.rotor.position.x = this.out(4); g.brushes.position.x = this.out(5); g.shieldC.position.x = this.out(6); g.shieldD.position.x = this.out(7);
+    const lift = Math.min(0.3, this.out(5) * 0.5); for (const a of m.arms) a.children.forEach(c => { c.position.y = lift; });
+  },
+  /** One picture's step of the build; returns true while it moves. */
+  step(dt, cur) {
+    if (this.back > 0) { this.back -= Math.min(dt, 0.25); this.b = Music.BEATS * Math.max(0, this.back) / 1.3; if (this.back <= 0 && this.ready) this.ready(); }   // the motor comes apart first
+    else if (this.loud) { if (Music.src) this.b = Math.max(0, Music.now() / Music.BEAT); }
+    else { this.t += Math.min(dt, 0.25); this.b = this.FROM + (Music.BEATS - this.FROM) * this.t / this.SECS; }
+    this.pose(cur); if (this.b >= Music.BEATS) this.finish(); return true;
+  },
+  finish() { if (this.moving) { this.b = Music.BEATS; this.pose(); } this.moving = false; hand({ ...copy(this.WHOLE), spin: 1 }); $('root').classList.remove('making'); Stage3D.ask(3); },
+  async music() {
+    hush(); this.begin(true); const apart = this.moving && this.back > 0 ? new Promise(r => { this.ready = r; }) : null, ok = await Music.play(() => $('root').classList.remove('loud'), apart);
+    if (ok === null) return; if (!ok) { $('root').classList.remove('loud'); this.begin(false); $('quiet').textContent = 'This browser gave no sound, so the motor was built without it.'; }
+  },
+  hushMusic() { Music.stop(); this.back = 0; $('root').classList.remove('loud'); if (this.moving) this.finish(); },
+  leave() { this.hushMusic(); $('root').classList.remove('opening', 'making'); this.moving = false; open(0); }
+};
+
+/* ═══ SCREEN ═══ */
+/** Show the introduction: 'opening' (the opening screen) or 'tour' (Meet the motor). The design underneath is kept. */
+function show(mode) {
+  if (!refR) refR = tool.solve(Object.assign({}, REFERENCE_CHOICE), null);
+  shown = true; $('root').hidden = false; document.body.classList.add('intro-on');
+  Stage3D.init(); Stage3D.setDesign(refR); variant = 'ref';
+  if (Stage3D.ok()) { Stage3D.attach($('stage')); $('root').classList.remove('isflat'); }
+  else { $('root').classList.add('isflat'); tell(Stage3D.failed() || 'This browser cannot draw 3D, so this is the flat cross section. The tour is the same.'); }
+  syncTools();
+  if (mode === 'tour') { Opening.leave(); $('bplay').focus(); } else { Opening.start(); $('bmeet').focus(); }
+}
+/** "Start designing": stop the music and the voice, close the introduction and go to the design tool. */
+function leave() {
+  Opening.hushMusic(); pause(); Stage3D.drive(null); shown = false; $('root').hidden = true; document.body.classList.remove('intro-on'); tell('');
+  tool.onStart();
+}
+/** Start the introduction module: tool gives solve(ch, dOverride), sectionSvg(r, w) and onStart(). Opens on page load (INTRO_SHOW). */
+function init(t) {
+  tool = t; bind();
+  if (INTRO_SHOW === 'every') show('opening');
+}
+
+return { init, show, pick, shown: () => shown, lostContext: () => { if (shown) { $('root').classList.add('isflat'); drawFlat(); tell(Stage3D.failed()); } } };
+})();
+// ── END PAGE: intro.js ───────────────────────────────────────────────────────────────────────────
 // ── PAGE: app.js ─────────────────────────────────────────────────────────────────────────────────
 /* TOC (this file): PAGE — guided design, test bench, lessons and homework for a 3 to 25 hp, 240 V, 1750 rpm shunt motor.
  *  CONSTANTS · DOM HELPERS · BACKGROUND JOBS · FIGURES · DESIGN STATE AND SOLVE · DECISIONS · DECISION CARD ·
@@ -5144,15 +5834,20 @@ const cache = new Map();
 function evaluate(ch) {
   const key = JSON.stringify(ch);
   if (cache.has(key)) return cache.get(key);
-  const d = designOf(ch);
+  const r = solveDesign(ch, designOf(ch));
+  if (cache.size >= RESULT_CACHE_MAX) cache.delete(cache.keys().next().value);
+  cache.set(key, r);
+  return r;
+}
+
+/** Solve design d (made from choice ch) at its rated output and run its checks; the result record every view reads. */
+function solveDesign(ch, d) {
   let op = null, err = null;
   try { op = atShaftPower(d, d.P_rated_W, {}); } catch (e) { err = e.message; }
   let chk;
   try { chk = designChecks(d, op, err); } catch (e) { chk = { checks: [], error: e.message }; }
   const r = { ch, d, op, err, chk, w: windingLayout(d), gm: magneticGeometry(d), fc: fieldCoil(d, T_RATED_WINDING_C) };
   r.status = worstStatus(chk.checks);
-  if (cache.size >= RESULT_CACHE_MAX) cache.delete(cache.keys().next().value);
-  cache.set(key, r);
   return r;
 }
 
@@ -5191,7 +5886,6 @@ function decisionName(no) { return 'decision ' + no + ': ' + decision(no).title;
 function render() {
   if (state.dataOpen) return;
   renderFitLine(); renderPath(); renderDecision(); renderResults(); renderView(); renderChecks();
-  Stage3D.place();                                                    // the panels above may have changed height
   const done = OPEN_DECISIONS.filter(n => state.locked.has(n)).length;
   document.getElementById('ratingChip').textContent = state.committed.hp + ' hp · ' + REFERENCE_DESIGN.V_T + ' V · ' + RATED_SPEED_TARGET_RPM + ' rpm';
   document.getElementById('progress').textContent = 'Locked ' + done + ' of ' + OPEN_DECISIONS.length + ' open decisions';
@@ -6268,7 +6962,7 @@ function renderView() {
   const act = document.activeElement;
   const fid = act && act !== body && body.contains(act) && act.id ? act.id : null;
   if (state.view !== 'winding') stopWinding();
-  if (state.view !== 'machine') { MachineViews.stop(); Stage3D.attach(null); }
+  if (state.view !== 'machine') { MachineViews.stop(); if (!Intro.shown()) Stage3D.attach(null); }
   const r = shown();
   const f = { machine: viewMachine, section: viewSection, slot: viewSlot, winding: viewWinding, bh: viewBH, bench: viewBench, flow: viewFlow, tests: viewTests, lessons: viewLessons, homework: viewHomework }[state.view];
   pendingFigs.length = 0;
@@ -6533,14 +7227,14 @@ function motor3dExtraInfo(r, g) {
 /** The 3D motor block: the box the surface sits on (or the flat cross section without 3D), its buttons and a part readout. */
 function motor3dBlock(r) {
   Stage3D.init();
-  const has3d = Stage3D.ok(), g = Stage3D.setDesign(r), views = motor3dViews(g);
+  const has3d = Stage3D.ok(), g = Intro.shown() ? motorSizes(r) : Stage3D.setDesign(r), views = motor3dViews(g);   // the introduction keeps the reference
   const info = Object.assign(partInfo(r), motor3dExtraInfo(r, g));
   const parts = ['frame', 'pole', 'coil', 'gap', 'teeth', 'core', 'wind', 'shaft', 'comm', 'brush', 'bearing', 'bolt', 'fan', 'shield'];
   if (!info[m3.part]) m3.part = 'frame';
   if (!m3.hooked) {                                                   // once: a lost 3D view falls back; a click in the picture picks a part
     m3.hooked = true;
-    Stage3D.onFail(() => queueMicrotask(() => { if (state.view === 'machine' && !state.dataOpen) renderView(); }));
-    Stage3D.onPick(k => { const p = MOTOR3D_PICK[k] || k; if (p && parts.includes(p)) { m3.part = p; renderView(); } });
+    Stage3D.onFail(() => queueMicrotask(() => { if (Intro.shown()) Intro.lostContext(); else if (state.view === 'machine' && !state.dataOpen) renderView(); }));
+    Stage3D.onPick((k, e) => { if (Intro.shown()) { Intro.pick(k, e); return; } const p = MOTOR3D_PICK[k] || k; if (p && parts.includes(p)) { m3.part = p; renderView(); } });
   }
   const box = has3d ? el('div', { class: 'stagebox', id: 'stageBox', role: 'img', 'aria-label': '3D view of your motor, drawn to scale from your design; drag to turn it, use the part buttons for numbers' })
     : el('div', { class: 'stagebox flat' }, figHolder(w => sectionSvg(r, w)), el('p', { class: 'warnline', role: 'status' }, Stage3D.failed() || MOTOR3D_NO_3D));
@@ -6584,24 +7278,26 @@ function loadLimitsNote() {
 /** Lay the surface over the box and set the view (after renderView has put the box in the page). */
 function motor3dShow(r) {
   const box = document.getElementById('stageBox');
+  if (Intro.shown()) return;                                          // the surface is the introduction's while it is open
   if (!Stage3D.ok() || !box) { Stage3D.attach(null); return; }
   const g = Stage3D.sizes(), v = Object.assign({}, motor3dViews(g)[m3.view].v);
   v.spin = m3.turn ? 1 : 0; v.flux = m3.flux ? 1 : 0; v.cur = m3.turn && r.op ? 1 : 0; v.axes = m3.axes ? 1 : 0;
   v.paint = m3.bcolor && r.op ? motor3dB(r) : null;
   v.labels = m3.names ? motor3dNames(r, Stage3D.sizes(), m3.view) : null;
-  Stage3D.attach(box); Stage3D.view(v);
+  Stage3D.attach(box); Stage3D.view(v, { reset: m3.shownView !== m3.view });
+  m3.shownView = m3.view;
 }
 
-/** Part names on the 3D view: [text, [x mm, r mm, angle deg], group, class]. The commutator says "bars shallow" in amber
+/** Part names on the 3D view: [part, text, [x mm, r mm, angle deg], group, up/down hint, class]. The commutator says "bars shallow" in amber
  *  when its bar-depth check is amber, as the isometric does. Points are on each part's surface, from motorSizes. */
 function motor3dNames(r, g, view) {
   const shallow = commWallShallow(r.d);
   const xc = g.L / 2 + g.overhang + g.commGap + g.Lcomm / 2;
   return [
-    ['Frame (yoke)', [-g.Lfr * 0.3, g.Ro, 30], 'frame'],
-    ['Commutator' + (shallow ? ', bars shallow' : ''), [xc, g.Dcomm / 2, 60], 'rotor', shallow ? 'amber' : ''],
-    ['Shaft', [view === 'open' ? -g.Lshaft * MOTOR3D_SHAFT_TAG_OPEN : -g.Lshaft / 2 + 5 * g.k, g.dshaft / 2, 90], 'rotor'],   // a part of the shaft in view
-    ['Foot', [0, g.feet.h, 180], 'frame']
+    ['frame', 'Frame (yoke)', [-g.Lfr * 0.3, g.Ro, 30], 'frame'],
+    ['comm', 'Commutator' + (shallow ? ', bars shallow' : ''), [xc, g.Dcomm / 2, 60], 'rotor', 0, shallow ? 'amber' : ''],
+    ['shaft', 'Shaft', [view === 'open' ? -g.Lshaft * MOTOR3D_SHAFT_TAG_OPEN : -g.Lshaft / 2 + 5 * g.k, g.dshaft / 2, 90], 'rotor'],   // a part of the shaft in view
+    ['foot', 'Foot', [0, g.feet.h, 180], 'frame']
   ];
 }
 
@@ -7521,7 +8217,7 @@ function togglePage(which, open) {
   document.getElementById('certPage').hidden = !(open && which === 'cert');
   document.getElementById('tutPage').hidden = !(open && which === 'tut');
   if (open) {
-    stopWinding(); MachineViews.stop(); Stage3D.attach(null);
+    stopWinding(); MachineViews.stop(); if (!Intro.shown()) Stage3D.attach(null);
     ({ data: renderDataPage, cert: renderCertificate, tut: renderGuide })[which]();
     document.getElementById(PAGE_IDS[which]).querySelector('button').focus();
   } else { render(); }
@@ -8083,10 +8779,19 @@ function start() {
   for (const b of document.querySelectorAll('.tabs button')) {
     b.addEventListener('click', () => { state.view = b.dataset.view; renderView(); });
   }
+  document.getElementById('btnOpening').addEventListener('click', () => Intro.show('opening'));
+  document.getElementById('btnMeet').addEventListener('click', () => Intro.show('tour'));
   render();
   watchWidth();
   watchDecisionWidth();
   startReferenceRun();
+  Intro.init({ solve: (ch, over) => solveDesign(ch, over ? Object.assign(designOf(ch), over) : designOf(ch)), sectionSvg, onStart: leaveIntro });
+}
+
+/** Out of the introduction ("Start designing"): the design tool as it was, at the current decision (decision 1 at first). */
+function leaveIntro() {
+  if (state.dataOpen) togglePage(state.dataOpen, false); else render();
+  scrollTo(0, 0); document.getElementById('decision').focus({ preventScroll: true });
 }
 
 try { start(); } catch (e) {

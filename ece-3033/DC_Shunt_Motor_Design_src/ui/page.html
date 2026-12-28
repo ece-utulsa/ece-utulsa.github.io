@@ -10,6 +10,10 @@
     context, drawn only while something moves (≤ 30 a second turning, ≤ 60 dragging, 0 still, hidden or scrolled away;
     ≤ 1.3 million dots; Save power), cut across, cut along, opened out, names, flux paths, brush axes, colour by flux
     density, click a part; the flat cross section in its place when a browser cannot draw 3D. three.js r160 (MIT).
+    Stage 3: the introduction (approved/opening): the opening screen (parts slide together, silent; any key finishes it; one
+    line and two buttons; "Play it with music", Escape stops it), Meet the motor (11 stops, 21 sentences; "More about this
+    part" opens 12; cut, pull apart, flux, current, force, names; "try it" numbers from the engine), on the same 3D surface;
+    the voice (say() after a press only, captions always). Both ways out land on decision 1; the header opens either again.
   Changelog: v0.8.16 — Doug, 22 Dec 2026 ("fix all 7 Minors"; J16 yes; one fixed bar-depth minimum): the commutator bars must
     stand at least 10 mm above the hub bore at every rating (a course choice, no longer scaled by k); the lock status, checks
     summary and legend tell a usual-range amber from a course minimum and a model-validity flag; the bearing-span fit margin
@@ -196,6 +200,8 @@
   </div>
   <div class="actions">
     <span id="progress" aria-live="polite"></span>
+    <button type="button" id="btnOpening">Opening screen</button>
+    <button type="button" id="btnMeet">Meet the motor</button>
     <button type="button" id="btnCert">Test certificate</button>
     <button type="button" id="btnTut">Design guide</button>
     <button type="button" id="btnData">Data page</button>
@@ -234,6 +240,28 @@
 <section id="certPage" class="card datapage cert" hidden aria-label="Test certificate"></section>
 <section id="tutPage" class="card datapage tut" hidden aria-label="Design guide: how the motor is designed"></section>
 <footer>Guided design of a 3 to 25 hp shunt motor: machine views, test bench, trial score, lessons, a design guide and the first homework. Model: magnetic-circuit (first-order) design equations of the build brief, not a field solution.</footer>
+<section id="in-root" class="intro opening making" hidden aria-label="Introduction: the 5 hp reference motor">
+<div id="in-app">
+<div class="in-head"><h2 class="in-title">Inside a DC shunt motor<small>The introduction, with the 5 hp reference motor</small></h2>
+<button type="button" id="in-bhello">Opening screen</button><button type="button" id="in-bsave" aria-pressed="false">Save power</button><button type="button" id="in-bdesign2" class="go">Start designing</button></div>
+<div id="in-stage" role="img" aria-label="3D view of the 5 hp reference motor. Drag to turn it.">
+<div id="in-flat"></div>
+<div id="in-key"><span data-k="flux" class="c-flux"><i></i>Flux</span><span data-k="cur" class="c-current"><i></i>Current toward the drive end</span><span data-k="cur" class="c-away"><i></i>Current away</span><span data-k="cur" class="c-switch"><i></i><em>Current being switched</em></span><span data-k="force" class="c-force"><i></i>Force on the armature</span></div>
+<div id="in-right"><div id="in-slow"></div><button type="button" id="in-bspin">Stop turning</button><button type="button" id="in-breset">Reset view</button></div><div id="in-tip" hidden></div><div id="in-msg" role="status" hidden></div>
+<div id="in-tools">
+<div class="set only3d" role="group" aria-label="Cut the motor"><span class="lbl">Cut</span><button type="button" data-cut="" aria-pressed="true">Whole</button><button type="button" data-cut="across">Across</button><button type="button" data-cut="along">Along</button><input type="range" id="in-cutpos" min="0" max="100" value="50" aria-label="Where to cut"></div>
+<div class="set only3d"><label for="in-apart">Pull apart</label><input type="range" id="in-apart" min="0" max="100" value="0"></div>
+<div class="set" role="group" aria-label="Show"><span class="lbl">Show</span><button type="button" data-show="flux">Flux</button><button type="button" data-show="cur">Current</button><button type="button" data-show="force">Force</button><button type="button" data-show="names" class="only3d">Names</button></div>
+</div>
+</div>
+<section id="in-hello" aria-label="Start"><p>You are going to design this motor.</p><div><button type="button" id="in-bmeet" class="go">Meet the motor</button><button type="button" id="in-bdesign">Start designing</button></div><button type="button" id="in-bmusic">Play it with music</button><span id="in-quiet" role="status"></span></section>
+<button type="button" id="in-bhush">Stop the music</button>
+<aside id="in-panel"><h3 id="in-name"></h3><div id="in-carry"></div><ol id="in-say"></ol>
+<section id="in-sense"><h4></h4><p></p><button type="button" id="in-btry"></button><div id="in-cmp"></div></section>
+<p id="in-fine"></p><dl id="in-facts"></dl><button type="button" id="in-bmore">More about this part</button></aside>
+<div class="in-foot"><button type="button" id="in-bprev" aria-label="Previous stop">Back</button><button type="button" id="in-bplay" class="go">Play intro</button><button type="button" id="in-bnext" aria-label="Next stop">Next</button><nav id="in-stops" aria-label="Tour stops"></nav><button type="button" id="in-bvoice" aria-pressed="true">Voice</button></div>
+</div>
+</section>
 <script>__JS__</script>
 </body>
 </html>

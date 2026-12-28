@@ -56,6 +56,10 @@ async function overlaps(page) {
     page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !LIBRARY_NOTICE.test(m.text())) errors.push(vp.name + ': ' + m.text()); });
     page.on('pageerror', e => errors.push(vp.name + ': ' + e.message));
     await page.goto('file://' + FILE);
+    // v0.9.0: the opening screen shows first; a key finishes the build, then "Start designing" opens the tool at decision 1
+    check(vp.name + ' opening screen shows on load', await page.locator('#in-root').isVisible());
+    await page.keyboard.press('Shift'); await page.click('#in-bdesign');
+    check(vp.name + ' "Start designing" lands on decision 1', await page.evaluate(() => document.getElementById('in-root').hidden && /^1/.test(document.querySelector('#path [aria-current]').textContent)));
     check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation ' + VERSION);
     check(vp.name + ' no window test hooks (three.js\u2019s own __THREE__ marker allowed, briefing §5)', await page.evaluate(() => Object.keys(window).filter(k => k.startsWith('__') && k !== '__THREE__').length === 0));
     const n0 = await speed(page);

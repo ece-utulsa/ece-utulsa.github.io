@@ -4,7 +4,8 @@
 Usage: python3 build.py            (writes ../DC_Shunt_Motor_Design_v<VERSION>.html)
 Inputs: ui/page.html (shell), ui/page.css, engine/*.js (in filename order), ui/views.js, ui/motor_sizes.js,
         vendor/three.min.js (three.js r160, unmodified; its SHA-256 is checked) with vendor/three.LICENSE,
-        ui/motor3d.js, ui/stage3d.js, ui/app.js.
+        ui/motor3d.js, ui/stage3d.js, ui/tour.js and ui/music.js (approved, each in its own function), ui/voice.js,
+        ui/intro.js, ui/app.js.
 The engine files and the page script are joined into one script inside a strict-mode function,
 so nothing is left on window. The build is deterministic: the same inputs give the same bytes.
 The CSP hashes are recomputed from the final style and script text on every build and printed.
@@ -67,6 +68,10 @@ def main():
     parts.append(wrap('LIBRARY: three.min.js', library()))
     parts.append(wrap('PAGE: motor3d.js', 'const Motor3D = (function () {\n' + read('ui/motor3d.js') + '\nreturn { Motor, PART, INK }; })();'))
     parts.append(wrap('PAGE: stage3d.js', read('ui/stage3d.js')))
+    parts.append(wrap('PAGE: tour.js', 'const Tour = (function () {\n' + read('ui/tour.js') + '\nreturn { HOME, SECTION, STOPS, INTRO, CARRY }; })();'))
+    parts.append(wrap('PAGE: music.js', 'const Music = (function () {\n' + read('ui/music.js') + '\nreturn Music; })();'))
+    parts.append(wrap('PAGE: voice.js', read('ui/voice.js')))
+    parts.append(wrap('PAGE: intro.js', read('ui/intro.js')))
     parts.append(wrap('PAGE: app.js', read('ui/app.js')))
     js = '\n(function () {\n\'use strict\';\n' + '\n'.join(parts) + '\n})();\n'
     css = read('ui/page.css')
