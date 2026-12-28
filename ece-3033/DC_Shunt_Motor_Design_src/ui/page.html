@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <!--
   DC Shunt Motor Design Simulation — ECE 3033
-  Version: v0.8.16
-  Status: gate-fix build for the v0.8.15 gate findings (2026-12-22); published only on Doug's approval.
+  Version: v0.9.0
+  Status: build in progress (briefing of 27 Dec 2026, Doug's go 28 Dec 2026); gated together with v0.8.16; published only on Doug's approval.
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
+  Changelog: v0.9.0 — Doug, 28 Dec 2026 ("start the motor build"): stage 1 of 6, the 3D motor's sizes come from the engine
+    for every design (ui/motor_sizes.js, ui/motor3d.js; tests/motor_faults.js: the 13 faults of the briefing at zero over
+    its 643 designs). No screen change yet.
   Changelog: v0.8.16 — Doug, 22 Dec 2026 ("fix all 7 Minors"; J16 yes; one fixed bar-depth minimum): the commutator bars must
     stand at least 10 mm above the hub bore at every rating (a course choice, no longer scaled by k); the lock status, checks
     summary and legend tell a usual-range amber from a course minimum and a model-validity flag; the bearing-span fit margin
@@ -177,15 +180,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v0.8.16">
-<title>DC Shunt Motor Design Simulation v0.8.16</title>
+<meta name="version" content="v0.9.0">
+<title>DC Shunt Motor Design Simulation v0.9.0</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
   <div class="title">
     <h1>DC Shunt Motor Design Simulation</h1>
-    <span class="badge">ECE 3033 · Guided · v0.8.16</span>
+    <span class="badge">ECE 3033 · Guided · v0.9.0</span>
     <span class="chip" id="ratingChip">5 hp · 240 V · 1750 rpm</span>
   </div>
   <div class="actions">

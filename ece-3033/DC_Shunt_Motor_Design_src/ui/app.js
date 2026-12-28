@@ -734,7 +734,6 @@ const DEC_DRAW = Object.freeze({
   brushAngle: 0.5,         // brush p drawn at (p + this)/P of a turn: the brushes evenly spaced, one per pole (end view, poles not drawn)
   boltMaxH: 150            // px, longest pole drawn in the bolt plan view
 });
-const BOLT_NOMINAL_MM = size => Number(size.slice(1));   // ISO metric coarse: M10 → 10 mm nominal diameter
 const DRAW_SLOT = [DEC.SLOTS, DEC.LAYERS, DEC.TURNS, DEC.ARM_WIRE];
 const DRAW_SECTION = [DEC.POLES_GAP, DEC.FRAME];
 const DRAW_WIND = [DEC.LAP_WAVE, DEC.PLEX];

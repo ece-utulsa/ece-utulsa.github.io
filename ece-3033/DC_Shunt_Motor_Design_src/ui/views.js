@@ -1724,6 +1724,6 @@ function mount(after, before, fitFn) {
 /** Open the machine views at one sub-view (the "See it" links of the decisions). */
 function show(sub) { mv.sub = sub; mv.which = 'after'; }
 
-return { mount, stop, show, MIN_DRAWN_PX };   // MIN_DRAWN_PX shared with the decision drawings (one threshold, CQ-DSM-015)
+return { mount, stop, show, MIN_DRAWN_PX, ASSUMED };   // MIN_DRAWN_PX shared with the decision drawings (one threshold, CQ-DSM-015); ASSUMED with the 3D motor (motorSizes)
 // ── END MOUNT ────────────────────────────────────────────────────────────────────────────────────
 })();
