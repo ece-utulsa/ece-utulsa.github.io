@@ -11,6 +11,8 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 
 const VERSION = fs.readFileSync(path.resolve(__dirname, '..', 'build.py'), 'utf8').match(/^VERSION = '(v[0-9.]+)'$/m)[1];   // e.g. 'v0.4.4'
+// expected, not errors: three.js r160's one notice about a future version (briefing §5) and the software GL driver's performance notes
+const LIBRARY_NOTICE = /build\/three\.min\.js" are deprecated with r150|GL Driver Message/;
 const FILE = path.resolve(__dirname, '..', '..', 'DC_Shunt_Motor_Design_' + VERSION + '.html');
 const CUE_VIEW_PX = 1024;          // px, the small laptop width at which the Fit drawing is wider than its panel
 const RESIZE_NARROW_PX = 800;      // px, a window narrow enough for the one-column layout
@@ -51,11 +53,11 @@ async function overlaps(page) {
   const errors = [];
   for (const vp of [{ name: '1366x768', width: 1366, height: 768 }, { name: 'zoom125', width: 1093, height: 614 }]) {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.name === 'zoom125' ? 1.25 : 1 });
-    page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(vp.name + ': ' + m.text()); });
+    page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !LIBRARY_NOTICE.test(m.text())) errors.push(vp.name + ': ' + m.text()); });
     page.on('pageerror', e => errors.push(vp.name + ': ' + e.message));
     await page.goto('file://' + FILE);
     check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation ' + VERSION);
-    check(vp.name + ' no window test hooks', await page.evaluate(() => Object.keys(window).filter(k => k.startsWith('__')).length === 0));
+    check(vp.name + ' no window test hooks (three.js\u2019s own __THREE__ marker allowed, briefing §5)', await page.evaluate(() => Object.keys(window).filter(k => k.startsWith('__') && k !== '__THREE__').length === 0));
     const n0 = await speed(page);
     check(vp.name + ' reference speed 1757 rpm', Math.abs(n0 - 1757) <= 1, n0 + ' rpm');
     const ov = await overlaps(page);

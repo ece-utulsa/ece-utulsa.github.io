@@ -39,6 +39,7 @@ const DRAW3D = Object.freeze({     // drawing clearances of the 3D model, mm at 
   ringIn: 9, ringOut: 6, ringX: [5, 11], holderTube: 4, fluxTube: 1.05, fluxHead: [4.1, 10], arrow: [10, 1.5, 4.2, 19],
   outline: 1.9, symbol: 6.6, coilSymbol: 13, faceGap: 0.8, fluxFace: 2.6, forceFace: 4, forceIn: 6
 });
+const BRUSH_AXIS = Object.freeze({ in: 1.2, out: 0.98, dash: 6, gap: 4, front: 0.5 });   // × core-bore / frame-bore radius; dash, gap and lift off the cut, mm × k
 const WIRE_SIDES_MANY = 5, WIRE_SIDES = 8, MANY_WIRES = 1000;   // simpler round wires above 1,000 conductors (triangle budget, briefing §6)
 const END_SIDES_MANY = 4, END_SIDES = 6, MANY_COILS = 150;     // simpler end-winding tubes above 150 coils (same budget)
 
@@ -489,10 +490,50 @@ class Motor {
     for (const m of [...this.pick]) if (keys.includes(m.userData.part) && !(m.isInstancedMesh && m.count > 150)) { const q = m.isInstancedMesh ? new T.InstancedMesh(m.geometry, mat, m.count) : new T.Mesh(m.geometry, mat); if (m.isInstancedMesh) { q.instanceMatrix = m.instanceMatrix; q.frustumCulled = false; } q.renderOrder = 45; q.visible = m.visible; m.parent.add(q); (this.shells = this.shells || []).push(q); }
     this.shellMat = mat;
   }
+  /** Colour parts by a quantity: map of part key → CSS colour ('teeth' colours the core beyond the slot-bottom radius), or null
+   *  for the parts' own colours. Used for "Colour by flux density" and for the temperature colour. Cut faces follow. */
+  paint(map) {
+    const id = map ? JSON.stringify(map) : ''; if (id === this.painted) return false; this.painted = id;
+    for (const key in this.sg) {
+      const c = map && map[key] ? new T.Color(map[key]) : new T.Color(PART[key].color).lerp(this.ghost || new T.Color(0xffffff), this.dim[key] || 0);
+      if (this.mats[key]) this.mats[key].color.copy(c); this.sg[key].cap.material.color.copy(c);
+    }
+    const on = !!(map && map.teeth), tc = new T.Color(on ? map.teeth : 0xffffff);
+    for (const m of [this.mats.core, this.sg.core.cap.material]) if (m) this.splitColour(m, on, tc);
+    return true;
+  }
+  /** Teeth and core are one shape: give the part beyond the slot-bottom radius its own colour (shader, by radius from the shaft). */
+  splitColour(m, on, c) {
+    if (!m.userData.split) {
+      const u = { uSplitOn: { value: 0 }, uSplitR: { value: this.d.Rs * U }, uSplitC: { value: new T.Color() } }; m.userData.split = u;
+      m.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, u);
+        sh.vertexShader = 'varying float vShaftR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nwq = modelMatrix * wq; vShaftR = length(wq.yz);');
+        sh.fragmentShader = 'varying float vShaftR; uniform float uSplitOn; uniform float uSplitR; uniform vec3 uSplitC;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif (uSplitOn > 0.5 && vShaftR > uSplitR) diffuseColor.rgb = uSplitC;');
+      };
+      m.needsUpdate = true;
+    }
+    m.userData.split.uSplitOn.value = on ? 1 : 0; m.userData.split.uSplitC.value.copy(c);
+  }
+  /** Brush axes, dashed, in the plane of a cut across at x (mm), as the design tool's Running motor draws them:
+   *  at (p + ½)·360°/P, from 1.2 × the core-bore radius to 0.98 × the frame-bore radius. */
+  brushAxes(on, x) {
+    if (!on) { if (this.axes) this.axes.visible = false; return; }
+    const d = this.d;
+    if (!this.axes) {
+      const pts = [];
+      for (let p = 0; p < d.arms; p++) { const a = (p + 0.5) * TAU / d.arms; pts.push(new T.Vector3(...pol(0, d.bore / 2 * BRUSH_AXIS.in, a)), new T.Vector3(...pol(0, d.Rfi * BRUSH_AXIS.out, a))); }
+      const mat = new T.LineDashedMaterial({ color: PART.comm.color, dashSize: BRUSH_AXIS.dash * d.k * U, gapSize: BRUSH_AXIS.gap * d.k * U, depthTest: false, toneMapped: false });
+      this.axes = new T.LineSegments(new T.BufferGeometry().setFromPoints(pts), mat); this.axes.computeLineDistances(); this.axes.renderOrder = 90; this.root.add(this.axes);
+    }
+    this.axes.visible = true; this.axes.position.x = (x - BRUSH_AXIS.front * d.k) * U;
+  }
   /** One solid core normally, 24 packs while fanned. */
   showPacks(on) { if (!this.core) return; this.core.visible = on; this.block.visible = !on; for (const s of this.core.userData.sten) s.userData.off = !on; for (const s of this.block.userData.sten) s.userData.off = on; }
   dispose() {
     this.scene.remove(this.root); this.slicer.groups.forEach(g => { this.scene.remove(g.cap); g.cap.material.dispose(); });
-    this.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    const seen = new Set(), drop = m => { if (!m || seen.has(m)) return; seen.add(m); for (const k of ['map', 'alphaMap']) if (m[k]) m[k].dispose(); m.dispose(); };
+    this.root.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(drop); });
+    Object.values(this.mats).forEach(drop);
   }
 }

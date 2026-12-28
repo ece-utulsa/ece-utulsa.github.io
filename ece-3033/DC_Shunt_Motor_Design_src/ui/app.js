@@ -366,6 +366,7 @@ function decisionName(no) { return 'decision ' + no + ': ' + decision(no).title;
 function render() {
   if (state.dataOpen) return;
   renderFitLine(); renderPath(); renderDecision(); renderResults(); renderView(); renderChecks();
+  Stage3D.place();                                                    // the panels above may have changed height
   const done = OPEN_DECISIONS.filter(n => state.locked.has(n)).length;
   document.getElementById('ratingChip').textContent = state.committed.hp + ' hp · ' + REFERENCE_DESIGN.V_T + ' V · ' + RATED_SPEED_TARGET_RPM + ' rpm';
   document.getElementById('progress').textContent = 'Locked ' + done + ' of ' + OPEN_DECISIONS.length + ' open decisions';
@@ -1442,7 +1443,7 @@ function renderView() {
   const act = document.activeElement;
   const fid = act && act !== body && body.contains(act) && act.id ? act.id : null;
   if (state.view !== 'winding') stopWinding();
-  if (state.view !== 'machine') MachineViews.stop();
+  if (state.view !== 'machine') { MachineViews.stop(); Stage3D.attach(null); }
   const r = shown();
   const f = { machine: viewMachine, section: viewSection, slot: viewSlot, winding: viewWinding, bh: viewBH, bench: viewBench, flow: viewFlow, tests: viewTests, lessons: viewLessons, homework: viewHomework }[state.view];
   pendingFigs.length = 0;
@@ -1630,10 +1631,10 @@ function fitChecksBlock(r) {
       el('p', { class: 'note' }, 'Close means less than ' + mmIn(FIT_NEAR_M, 0) + ' to the limit (a placeholder). Each margin says which way it is measured: on the radius, on the diameter or along the axis. The commutator\u2019s bar depth is the size of one part, not a gap between parts: its own check (decision 10) wants at least ' + mmIn(LIMITS.commWallMin_m, 0) + ', a course choice, the same at every rating.')));
 }
 
-/** Machine views tab: the design on screen and, while the trial differs from it, the locked design for before-and-after. */
+/** Machine views tab: the 3D motor, then the drawings of the design on screen and, while the trial differs, the locked design. */
 function viewMachine(r) {
   const before = trialChanged() ? evaluate(state.committed) : null;
-  return MachineViews.mount(r, before, fitChecksBlock);
+  return [motor3dBlock(r), MachineViews.mount(r, before, fitChecksBlock)];
 }
 
 const SECTION_PART_COLOR = Object.freeze({ frame: 'frame', pole: 'pole', coil: 'copper', gap: 'gap', teeth: 'armature', core: 'armature', shaft: 'shaft' }); // part button → PART_COLOR key
@@ -1663,6 +1664,128 @@ function colorScale() {
   return el('div', null, bar, el('div', { class: 'bscalelbl', 'aria-hidden': 'true' }, B_SCALE_LABELS_T.map(t => el('span', null, t + ' T'))));
 }
 // ── END VIEW: CROSS SECTION ──────────────────────────────────────────────────────────────────────
+
+// ── VIEW: 3D MOTOR (v0.9.0 stage 2) ──────────────────────────────────────────────────────────────
+/* One 3D surface for the life of the page (ui/stage3d.js). renderView() rebuilds #viewBody at every change, so the
+ * surface is not in it: this block holds an empty box, and the surface is laid over the box after each render. */
+const MOTOR3D_HEIGHT_PX = 380;          // px, the 3D view's box in the Machine views tab
+const MOTOR3D_CUT_FIT = 1.15;           // half-size of a cut view over the frame's outside radius
+const MOTOR3D_OPEN_TRAVEL = 5.4;        // ×100 mm × k, how far the commutator-end shield travels when opened out (motor3d.js explode)
+const MOTOR3D_OPEN_BACK = 1.7;          // ×100 mm × k, how far the drive-end shield travels the other way (motor3d.js explode)
+const MOTOR3D_OPEN_FIT = 1.12;          // room round the opened-out motor
+const MOTOR3D_SHAFT_TAG_OPEN = 0.4;     // × shaft length toward the drive end: the bare shaft between frame and fan when opened out
+const MOTOR3D_NO_3D = 'This browser cannot draw 3D, so this is the flat cross section. Every step still works.';
+const MOTOR3D_PICK = Object.freeze({ foot: 'frame', mica: 'comm', holder: 'brush', slot: 'teeth' });   // 3D part → readout part
+const m3 = { view: 'whole', turn: false, flux: false, bcolor: false, part: 'frame', axes: false, names: true, load: false };
+const LOAD_TICK_MS = 1000;              // ms between updates of the drawing-load line (text only; it draws nothing)
+
+/** The views offered, built from this motor's sizes (mm): the whole motor, cut across, cut along, opened out. */
+function motor3dViews(g) {
+  const across = { az: -74, el: 7, fit: [g.Ro * MOTOR3D_CUT_FIT, g.Ro * MOTOR3D_CUT_FIT], at: [0, 0, 0], cut: ['across', 0] };
+  const right = g.Lshaft / 2 + MOTOR3D_OPEN_TRAVEL * 100 * g.k, left = -g.Lshaft / 2 - MOTOR3D_OPEN_BACK * 100 * g.k, half = (right - left) / 2;
+  return {
+    whole: { label: 'Whole motor', v: {} },
+    across: { label: 'Cut across', v: across },
+    along: { label: 'Cut along', v: { az: -8, el: 8, cut: ['along', 0] } },
+    open: { label: 'Opened out', v: { ex: 1, az: -34, el: 18, fit: [half * MOTOR3D_OPEN_FIT, (g.Ro + g.feet.h) * 0.75], at: [(right + left) / 2, 0, 0] } }
+  };
+}
+
+/** Rows for a part the cross section does not describe: the sizes the tool already shows elsewhere. */
+function motor3dExtraInfo(r, g) {
+  const d = r.d;
+  return {
+    comm: { name: 'Commutator', rows: [['Diameter D_{comm}', mmIn(d.D_comm)], ['Length L_{comm}', mmIn(d.L_comm)], ['Bars', String(r.w.C)], ['Hub bore', mmIn(d.D_comm_bore)]] },
+    brush: { name: 'Brushes', rows: [['Thickness t_{b}', mmIn(d.t_brush)], ['Width w_{b}', mmIn(d.w_brush)], ['Brush arms', String(d.brushArms)]] },
+    bearing: { name: 'Bearings', rows: [['Bore', mmIn(d.d_b)], ['Span between bearings', mmIn(d.bearingSpan)], ['Outside diameter', mmIn(2 * g.bearing.oR / M_TO_MM) + ' (drawn as twice the bore; not in the data)']] },
+    bolt: { name: 'Pole bolts', rows: [['Size', r.ch.boltSize], ['Bolts per pole', String(r.ch.boltsPerPole)], ['Bolts in all', String(r.ch.boltsPerPole * d.P)]] },
+    fan: { name: 'Cooling fan', rows: [['Drawn', 'schematic: its size is not in the data'], ['Fan pressure and efficiency', fx(d.dp_fan, 0) + ' Pa, ' + fx(d.eta_fan * PER_CENT, 0) + ' %']] },
+    wind: { name: 'Armature winding', rows: [['Conductors on the rotor', String(r.w.Z)], ['Turns per coil T_{c}', String(d.T_c)], ['Wire', awgWords(r.ch.armAWG, AWG_AREA_DP.arm)], ['Coil sides per layer in a slot u', String(d.u)]] },
+    shield: { name: 'End shields', rows: [['Drawn', 'schematic: their size is not in the data'], ['They hold', 'the bearings, ' + mmIn(d.bearingSpan) + ' apart']] }
+  };
+}
+
+/** The 3D motor block: the box the surface sits on (or the flat cross section without 3D), its buttons and a part readout. */
+function motor3dBlock(r) {
+  Stage3D.init();
+  const has3d = Stage3D.ok(), g = Stage3D.setDesign(r), views = motor3dViews(g);
+  const info = Object.assign(partInfo(r), motor3dExtraInfo(r, g));
+  const parts = ['frame', 'pole', 'coil', 'gap', 'teeth', 'core', 'wind', 'shaft', 'comm', 'brush', 'bearing', 'bolt', 'fan', 'shield'];
+  if (!info[m3.part]) m3.part = 'frame';
+  if (!m3.hooked) {                                                   // once: a lost 3D view falls back; a click in the picture picks a part
+    m3.hooked = true;
+    Stage3D.onFail(() => queueMicrotask(() => { if (state.view === 'machine' && !state.dataOpen) renderView(); }));
+    Stage3D.onPick(k => { const p = MOTOR3D_PICK[k] || k; if (p && parts.includes(p)) { m3.part = p; renderView(); } });
+  }
+  const box = has3d ? el('div', { class: 'stagebox', id: 'stageBox', role: 'img', 'aria-label': '3D view of your motor, drawn to scale from your design; drag to turn it, use the part buttons for numbers' })
+    : el('div', { class: 'stagebox flat' }, figHolder(w => sectionSvg(r, w)), el('p', { class: 'warnline', role: 'status' }, Stage3D.failed() || MOTOR3D_NO_3D));
+  if (has3d) box.style.height = MOTOR3D_HEIGHT_PX + 'px';
+  const pick = k => { m3.part = k; renderView(); };
+  const tool = el('div', { class: 'stagetools', role: 'group', 'aria-label': '3D view' },
+    has3d ? Object.keys(views).map(k => el('button', { type: 'button', id: 'v3-' + k, 'aria-pressed': String(m3.view === k), onclick: () => { m3.view = k; if (k !== 'across') m3.axes = false; renderView(); } }, views[k].label)) : null,
+    has3d ? el('label', null, el('input', { type: 'checkbox', id: 'v3turn', checked: m3.turn, onchange: e => { m3.turn = e.target.checked; motor3dShow(r); } }), ' Turn (slowed down)') : null,
+    has3d ? el('label', null, el('input', { type: 'checkbox', id: 'v3flux', checked: m3.flux, onchange: e => { m3.flux = e.target.checked; motor3dShow(r); } }), ' Flux paths') : null,
+    has3d ? el('label', null, el('input', { type: 'checkbox', id: 'v3names', checked: m3.names, onchange: e => { m3.names = e.target.checked; motor3dShow(r); } }), ' Names') : null,
+    has3d ? el('label', null, el('input', { type: 'checkbox', id: 'v3b', checked: m3.bcolor, onchange: e => { m3.bcolor = e.target.checked; renderView(); } }), ' Colour by flux density') : null,
+    has3d && m3.view === 'across' ? el('button', { type: 'button', id: 'v3axes', 'aria-pressed': String(m3.axes), onclick: () => { m3.axes = !m3.axes; renderView(); } }, 'Brush axes') : null,
+    has3d ? el('button', { type: 'button', id: 'v3saver', 'aria-pressed': String(Stage3D.saver()), onclick: () => { Stage3D.setSaver(!Stage3D.saver()); renderView(); } }, 'Save power') : null);
+  const legend = el('div', { class: 'legend' }, el('strong', null, has3d ? 'Click a part in the picture, or here' : 'Parts'),
+    parts.map(p => el('button', { type: 'button', id: 'p3-' + p, 'aria-pressed': String(m3.part === p), onclick: () => pick(p) }, info[p].name)),
+    m3.bcolor && has3d ? colorScale() : null, readout(info[m3.part]));
+  const words = 'Your motor, drawn to scale from your design. The wires, bars, bolts and bearings are counted and sized from your choices; ' +
+    'the feet, fan, end shields and bearing outside diameter are drawn but not in the data (schematic). Turning is slowed down to be watched; it is not the motor\u2019s speed.' +
+    (r.op ? '' : ' The motor does not run at its rated output, so no current or force is drawn.');
+  queueMicrotask(() => motor3dShow(r));
+  const load = m3.load && has3d ? el('p', { class: 'note', id: 'loadLine', 'aria-live': 'off' }, loadText()) : null;
+  return el('section', { class: 'stage3dcard', 'aria-label': '3D motor' }, el('h3', null, '3D motor'), tool, el('div', { class: 'figwrap' }, el('div', null, box, load, el('p', { class: 'caption' }, words)), legend));
+}
+
+/** The drawing-load line (Data page checkbox): pictures in the last second, dots in a picture, triangles, pictures in all, chip. */
+function loadText() {
+  const i = Stage3D.info();
+  return 'Drawing load: ' + (i.fps ? i.fps + ' pictures a second' : 'nothing moving, nothing drawn') + ' · ' + fx(i.dots / 1e6, 2) + ' million dots a picture · ' +
+    fx(i.triangles, 0) + ' triangles' + (i.triangles > Stage3D.limits().TRI_BUDGET ? ' (over the limit)' : '') + ' · ' + i.total + ' pictures since the page opened' + (i.saver ? ' · Save power on' : '') + ' · drawn by ' + (i.chip || 'unknown chip');
+}
+setInterval(() => { const e = m3.load && document.getElementById('loadLine'); if (e) e.textContent = loadText(); }, LOAD_TICK_MS);
+
+/** The drawing limits in words, from Stage3D's own constants. */
+function loadLimitsNote() {
+  const q = Stage3D.limits(), n = q.LOAD.normal, sv = q.LOAD.saver;
+  return el('p', { class: 'note' }, 'Limits: no pictures while nothing moves, the tab is hidden or the motor is scrolled away; at most ' + n.fps + ' a second while it turns and ' +
+    q.DRAG_FPS + ' while you drag; at most ' + fx(n.dots / 1e6, 1) + ' million dots a picture, ' + fx(n.ratio, 1) + ' dots per screen unit and ' + fx(q.TRI_BUDGET, 0) +
+    ' triangles. Save power: ' + sv.fps + ' a second, ' + fx(sv.dots / 1e6, 1) + ' million dots, no shadows.');
+}
+
+/** Lay the surface over the box and set the view (after renderView has put the box in the page). */
+function motor3dShow(r) {
+  const box = document.getElementById('stageBox');
+  if (!Stage3D.ok() || !box) { Stage3D.attach(null); return; }
+  const g = Stage3D.sizes(), v = Object.assign({}, motor3dViews(g)[m3.view].v);
+  v.spin = m3.turn ? 1 : 0; v.flux = m3.flux ? 1 : 0; v.cur = m3.turn && r.op ? 1 : 0; v.axes = m3.axes ? 1 : 0;
+  v.paint = m3.bcolor && r.op ? motor3dB(r) : null;
+  v.labels = m3.names ? motor3dNames(r, Stage3D.sizes(), m3.view) : null;
+  Stage3D.attach(box); Stage3D.view(v);
+}
+
+/** Part names on the 3D view: [text, [x mm, r mm, angle deg], group, class]. The commutator says "bars shallow" in amber
+ *  when its bar-depth check is amber, as the isometric does. Points are on each part's surface, from motorSizes. */
+function motor3dNames(r, g, view) {
+  const shallow = commWallShallow(r.d);
+  const xc = g.L / 2 + g.overhang + g.commGap + g.Lcomm / 2;
+  return [
+    ['Frame (yoke)', [-g.Lfr * 0.3, g.Ro, 30], 'frame'],
+    ['Commutator' + (shallow ? ', bars shallow' : ''), [xc, g.Dcomm / 2, 60], 'rotor', shallow ? 'amber' : ''],
+    ['Shaft', [view === 'open' ? -g.Lshaft * MOTOR3D_SHAFT_TAG_OPEN : -g.Lshaft / 2 + 5 * g.k, g.dshaft / 2, 90], 'rotor'],   // a part of the shaft in view
+    ['Foot', [0, g.feet.h, 180], 'frame']
+  ];
+}
+
+/** Flux density by part for "Colour by flux density" (T, from the solve at the rated output), in the 2D section's colours. */
+function motor3dB(r) {
+  const m = r.op.mag, c = B => bColor(B);
+  return { frame: c(m.B_y), pole: c(m.B_p), core: c(m.B_c), teeth: c(m.B_t), gap: c(m.B_g) };
+}
+// ── END VIEW: 3D MOTOR ───────────────────────────────────────────────────────────────────────────
 
 // ── VIEW: SLOT DETAIL ────────────────────────────────────────────────────────────────────────────
 
@@ -2573,7 +2696,7 @@ function togglePage(which, open) {
   document.getElementById('certPage').hidden = !(open && which === 'cert');
   document.getElementById('tutPage').hidden = !(open && which === 'tut');
   if (open) {
-    stopWinding(); MachineViews.stop();
+    stopWinding(); MachineViews.stop(); Stage3D.attach(null);
     ({ data: renderDataPage, cert: renderCertificate, tut: renderGuide })[which]();
     document.getElementById(PAGE_IDS[which]).querySelector('button').focus();
   } else { render(); }
@@ -2979,6 +3102,10 @@ function renderDataPage() {
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', onclick: () => togglePage('data', false) }, 'Back to the design')),
     el('h2', null, 'Data page'),
     el('p', null, 'Every placeholder and starting value used in this release, the rulings that fixed values the source left open, and the data still missing. A placeholder stays listed here until it is replaced.'),
+    el('h3', null, '3D drawing load'),
+    el('label', null, el('input', { type: 'checkbox', id: 'showLoad', checked: m3.load, onchange: e => { m3.load = e.target.checked; } }),
+      ' Show the drawing load under the 3D motor: pictures a second, dots in a picture, triangles and the chip that draws them'),
+    loadLimitsNote(),
     el('h3', null, 'Placeholders and starting values'),
     table(['Item', 'Value used', 'Status'], [
       ['Pole leakage factor σ', fx(R.sigma, DP.ratio), 'starting value'],

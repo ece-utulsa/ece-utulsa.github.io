@@ -5,7 +5,7 @@
   "detail": ""
  },
  {
-  "name": "1366x768 no window test hooks",
+  "name": "1366x768 no window test hooks (three.js’s own __THREE__ marker allowed, briefing §5)",
   "ok": true,
   "detail": ""
  },
@@ -645,7 +645,7 @@
   "detail": ""
  },
  {
-  "name": "zoom125 no window test hooks",
+  "name": "zoom125 no window test hooks (three.js’s own __THREE__ marker allowed, briefing §5)",
   "ok": true,
   "detail": ""
  },

@@ -2,7 +2,9 @@
 """Build ece-3033/DC_Shunt_Motor_Design_v<version>.html from this folder.
 
 Usage: python3 build.py            (writes ../DC_Shunt_Motor_Design_v<VERSION>.html)
-Inputs: ui/page.html (shell), ui/page.css, engine/*.js (in filename order), ui/views.js, ui/motor_sizes.js, ui/app.js.
+Inputs: ui/page.html (shell), ui/page.css, engine/*.js (in filename order), ui/views.js, ui/motor_sizes.js,
+        vendor/three.min.js (three.js r160, unmodified; its SHA-256 is checked) with vendor/three.LICENSE,
+        ui/motor3d.js, ui/stage3d.js, ui/app.js.
 The engine files and the page script are joined into one script inside a strict-mode function,
 so nothing is left on window. The build is deterministic: the same inputs give the same bytes.
 The CSP hashes are recomputed from the final style and script text on every build and printed.
@@ -17,6 +19,7 @@ VERSION = 'v0.9.0'
 DELIM_WIDTH = 100     # characters in a section delimiter line
 DELIM_MIN_RULE = 3    # shortest rule after a long name
 OUT = os.path.join(HERE, '..', 'DC_Shunt_Motor_Design_%s.html' % VERSION)
+THREE_SHA256 = '170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa'   # three.min.js r160 as approved (briefing §12)
 
 
 def read(name):
@@ -41,12 +44,29 @@ def wrap(name, text):
     return delimiter(name) + '\n' + text.rstrip('\n') + '\n' + delimiter('END ' + name)
 
 
+def library():
+    """three.js r160 inside its own function (THREE stays in the tool's scope), with its full MIT licence as a comment."""
+    with open(os.path.join(HERE, 'vendor', 'three.min.js'), 'rb') as f:
+        raw = f.read()
+    got = hashlib.sha256(raw).hexdigest()
+    if got != THREE_SHA256:
+        raise SystemExit('vendor/three.min.js is not the approved r160 file (sha256 %s)' % got)
+    licence = read('vendor/three.LICENSE').rstrip('\n')
+    assert '*/' not in licence
+    return ('/* three.js r160 (https://threejs.org), used unmodified under this licence:\n\n' + licence + '\n*/\n'
+            'const THREE = (function () { const exports = {}, module = { exports }; ' + raw.decode('utf-8') +
+            '\nreturn module.exports; }).call({});')
+
+
 def main():
     """Assemble the page, compute the CSP hashes and write the output file."""
     engine = sorted(glob.glob(os.path.join(HERE, 'engine', '*.js')))
     parts = [wrap('ENGINE: ' + os.path.basename(p), read(os.path.relpath(p, HERE))) for p in engine]
     parts.append(wrap('PAGE: views.js', read('ui/views.js')))
     parts.append(wrap('PAGE: motor_sizes.js', read('ui/motor_sizes.js')))
+    parts.append(wrap('LIBRARY: three.min.js', library()))
+    parts.append(wrap('PAGE: motor3d.js', 'const Motor3D = (function () {\n' + read('ui/motor3d.js') + '\nreturn { Motor, PART, INK }; })();'))
+    parts.append(wrap('PAGE: stage3d.js', read('ui/stage3d.js')))
     parts.append(wrap('PAGE: app.js', read('ui/app.js')))
     js = '\n(function () {\n\'use strict\';\n' + '\n'.join(parts) + '\n})();\n'
     css = read('ui/page.css')
