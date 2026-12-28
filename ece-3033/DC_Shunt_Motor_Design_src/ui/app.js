@@ -369,6 +369,7 @@ function decisionName(no) { return 'decision ' + no + ': ' + decision(no).title;
 
 /** Redraw everything once (one redraw per interaction). */
 function render() {
+  if (Steps.shown()) { Steps.render(); return; }                       // the fourteen-decision screen (v0.9.0) draws itself
   if (state.dataOpen) return;
   renderFitLine(); renderPath(); renderDecision(); renderResults(); renderView(); renderChecks();
   const done = OPEN_DECISIONS.filter(n => state.locked.has(n)).length;
@@ -388,7 +389,7 @@ function goTo(no) {
   state.current = no;
   state.trial = Object.assign({}, state.committed);
   render();
-  document.getElementById('decision').focus();
+  if (!Steps.shown()) document.getElementById('decision').focus();
 }
 
 /** Save the design state for "Undo last lock" (capped). */
@@ -3266,6 +3267,7 @@ function start() {
   }
   document.getElementById('btnOpening').addEventListener('click', () => Intro.show('opening'));
   document.getElementById('btnMeet').addEventListener('click', () => Intro.show('tour'));
+  document.getElementById('btnSteps').addEventListener('click', leaveIntro);
   render();
   watchWidth();
   watchDecisionWidth();
@@ -3273,10 +3275,12 @@ function start() {
   Intro.init({ solve: (ch, over) => solveDesign(ch, over ? Object.assign(designOf(ch), over) : designOf(ch)), sectionSvg, onStart: leaveIntro });
 }
 
-/** Out of the introduction ("Start designing"): the design tool as it was, at the current decision (decision 1 at first). */
+/** Out of the introduction ("Start designing"), or back from the old screen: the fourteen-decision screen at the current decision. */
 function leaveIntro() {
-  if (state.dataOpen) togglePage(state.dataOpen, false); else render();
-  scrollTo(0, 0); document.getElementById('decision').focus({ preventScroll: true });
+  if (state.dataOpen) { state.dataOpen = false; ['dataPage', 'certPage', 'tutPage'].forEach(id => { document.getElementById(id).hidden = true; }); document.getElementById('app').hidden = false; }
+  stopWinding(); MachineViews.stop();
+  document.getElementById('btnSteps').hidden = true;
+  Steps.open();
 }
 
 try { start(); } catch (e) {

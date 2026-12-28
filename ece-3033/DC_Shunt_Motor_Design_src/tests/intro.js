@@ -14,6 +14,8 @@ const FILE = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'D
 const GL_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const SETTLE_MS = 1500, CAPTION_WAIT_MS = 9000;
 const INTRO_STOPS = 11, INTRO_LINES = 21, FULL_STOPS = 12;           // briefing §7
+/** Open an item of the step screen's menu (v0.9.0: the menu replaces the header buttons while the step screen is shown). */
+async function menu(p, label) { await p.click('#st-bmenu'); await p.click('#st-mbody .st-mall button:text-is("' + label + '")'); }
 /** approved/opening/data.js "res" (v0.8.16 engine; the engine folder is unchanged since): phi mWb, B T, n rpm, torque N·m. */
 const APPROVED = {
   ref: { phi: 5.55769, B_y: 1.13081, B_p: 1.54129, B_t: 1.78197, n: 1757.35, T: 20.2685 },
@@ -27,9 +29,10 @@ let pass = 0, fail = 0;
 /** Record one check. */
 function check(name, ok, info) { if (ok) pass++; else fail++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? ' — ' + (typeof info === 'string' ? info : JSON.stringify(info)) : '')); }
 /** Results panel text: the same motor gives the same text. */
-const results = p => p.evaluate(() => document.getElementById('results').textContent);
+const results = p => p.evaluate(() => document.getElementById(document.body.classList.contains('steps-on') ? 'st-read' : 'results').textContent);
 /** Index of the step marked current in the tool. */
-const current = p => p.evaluate(() => document.querySelector('#path [aria-current]').textContent.trim().match(/^\d+/)[0]);
+const current = p => p.evaluate(() => document.body.classList.contains('steps-on') ? document.getElementById('st-title').textContent.match(/^Decision (\d+)/)[1]
+  : document.querySelector('#path [aria-current]').textContent.trim().match(/^\d+/)[0]);   // v0.9.0: the step screen when it is shown
 /** Overlapping boxes among the given selectors. */
 const overlaps = (p, sel) => p.evaluate(sel => { const b = sel.map(s => [s, document.querySelector(s).getBoundingClientRect()]), bad = []; for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) { const x = b[i][1], y = b[j][1]; if (x.width && y.width && x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) bad.push(b[i][0] + ' / ' + b[j][0]); } return bad; }, sel);
 
@@ -50,9 +53,10 @@ async function main() {
   await p.click('#in-bdesign'); await p.waitForTimeout(SETTLE_MS);
   const r1 = await results(p);
   check('"Start designing" lands on decision 1', await current(p) === '1');
+  check('v0.9.0: it lands on the fourteen-decision screen', await p.locator('#st-title').textContent().then(t => t.startsWith('Decision 1 of 14')));
 
   // way out 2: through Meet the motor
-  await p.click('#btnOpening'); await p.waitForTimeout(300); await p.keyboard.press('Shift'); await p.click('#in-bmeet'); await p.waitForTimeout(SETTLE_MS);
+  await menu(p, 'Opening screen'); await p.waitForTimeout(300); await p.keyboard.press('Shift'); await p.click('#in-bmeet'); await p.waitForTimeout(SETTLE_MS);
   check('Meet the motor opens the tour with "Start designing" in view', await p.locator('#in-bdesign2').isVisible());
   const route = await p.evaluate(() => [...document.querySelectorAll('#in-stops button')].filter(x => getComputedStyle(x).display !== 'none').length);
   check('the introduction has ' + INTRO_STOPS + ' stops', route === INTRO_STOPS, route);
@@ -63,12 +67,12 @@ async function main() {
   check('both ways out land on decision 1 with the same motor', await current(p) === '1' && await results(p) === r1);
 
   // coming back keeps the design
-  await p.locator('#path button').nth(2).click(); await p.waitForTimeout(300); const r2 = await results(p), at = await current(p);
-  await p.click('#btnMeet'); await p.waitForTimeout(SETTLE_MS); await p.click('#in-bdesign2'); await p.waitForTimeout(SETTLE_MS);
+  await p.click('#st-bmenu'); await p.locator('#st-mbody .st-mdec button').nth(2).click(); await p.waitForTimeout(300); const r2 = await results(p), at = await current(p);
+  await menu(p, 'Meet the motor'); await p.waitForTimeout(SETTLE_MS); await p.click('#in-bdesign2'); await p.waitForTimeout(SETTLE_MS);
   check('coming back from the introduction keeps the design and the decision', await results(p) === r2 && await current(p) === at, at);
 
   // the full tour and "try it"
-  await p.click('#btnMeet'); await p.waitForTimeout(SETTLE_MS); await p.click('#in-bmore'); await p.waitForTimeout(300);
+  await menu(p, 'Meet the motor'); await p.waitForTimeout(SETTLE_MS); await p.click('#in-bmore'); await p.waitForTimeout(300);
   const full = await p.evaluate(() => [...document.querySelectorAll('#in-stops button')].filter(x => getComputedStyle(x).display !== 'none').length);
   check('"More about this part" opens the ' + FULL_STOPS + '-stop tour', full === FULL_STOPS, full);
   const f = (x, n) => x.toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n }), A = APPROVED.ref;

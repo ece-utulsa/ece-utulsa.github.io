@@ -6,6 +6,8 @@
  *   LOOP        draws only when something moves; 0 pictures while still, hidden or scrolled away; ≤ 30 a second turning
  *   LABELS      HTML name tags with leader lines (measurable by the Visual gate), placed after each picture
  *   SNAPSHOT    a still view drawn once and copied to a plain canvas (impact views, certificate)
+ *   OUTLINE     the heavy black outline of the part being designed: a mask pass, grown by a few pixels, drawn when the view rests
+ *               (briefing §5, dev_notes/outline.py); the page's own marks are placed then too (onRest)
  *   POINTER     turn by drag (≤ 60 a second), zoom by wheel or pinch, click a part
  *   LOAD        the readout for Doug and the gates: pictures a second, dots, triangles, chip
  * Lengths of views are mm (motorSizes); the scene uses 1 unit = 100 mm. Angles in degrees unless named rad. Author: Claude Code.
@@ -35,6 +37,9 @@ const PROPS = ['ex', 'fan', 'flux', 'cur', 'force', 'hero', 'gap', 'spin'];
 const HOME = Object.freeze({ az: -38, el: 16, fit: null, at: null, cut: null, ex: 0, fan: 0, flux: 0, cur: 0, force: 0, hero: 0, gap: 0, focus: null, spin: 0, zoom: 1 });
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const TAG = Object.freeze({ reach_frac: 0.11, reachMin_px: 40, reachMax_px: 95, edge_px: 6, gapX_px: 6, gapY_px: 5, tries: 12, slide_px: 40, flatDy: 0.35, flatTo: 0.55, dot_px: 3.5 });
+const STORY = Object.freeze({ fov: 20, pad: 1.04 });   // the storyboard's camera (dev_notes/storyboard_scene/lab.js): steps.json fits are for it
+const EDGE = Object.freeze({ grow_px: 2.6, open_px: 4, ink: [11, 17, 24], cut: 120 });   // outline: grown px, opening px (thin parts), colour, mask threshold
+const PAIR_GAP_MM = 15;            // mm between the two motors at decision 1 (locked and new, side by side at one scale)
 const NO_3D = 'This browser cannot draw 3D, so this is the flat cross section. Every step still works.';
 const LOST_3D = 'The 3D view stopped (the graphics chip was lost), so this is the flat cross section. Every step still works.';
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,6 +48,7 @@ const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-
 let renderer = null, scene, camera, key, floor, motor = null, sizes = null, motorId = '', wrap = null, canvas = null, holder = null;
 let tags = null, lines = null, labelId = '', io = null, ro = null;
 let failed = '', saver = false, quality = 0, onscreen = true, failCb = null, pickCb = null, driver = null, spinRate = 0;
+let second = null, secondId = '', secondSizes = null, edgeCv = null, restCb = null, moveCb = null, marked = false;
 let cur = null, goal = null, hand = {}, theta = 0, tNow = 0, flowUntil = 0, touched = 0, resting = false, dirty = 0, last = 0, due = 0, queued = false, shade = '';
 const ptr = new Map(); let pinch = 0, moved = 0, slowAcc = 0, slowN = 0;
 const meter = { frames: 0, total: 0, tri: 0, dots: 0, fps: 0 };
@@ -63,7 +69,8 @@ function init() {
     canvas = document.createElement('canvas'); canvas.className = 'stage3d-cv'; canvas.setAttribute('aria-hidden', 'true');
     tags = document.createElement('div'); tags.className = 'stage3d-tags';
     lines = document.createElementNS(SVG_NS, 'svg'); lines.setAttribute('class', 'stage3d-lines'); lines.setAttribute('aria-hidden', 'true');
-    wrap.append(canvas, lines, tags);
+    edgeCv = document.createElement('canvas'); edgeCv.className = 'stage3d-edge'; edgeCv.setAttribute('aria-hidden', 'true');
+    wrap.append(canvas, edgeCv, lines, tags);
     renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true, powerPreference: 'low-power' });
     renderer.localClippingEnabled = true; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
     renderer.setClearColor(0xffffff, 0);
@@ -77,7 +84,7 @@ function init() {
     bindPointer();
     if (SOFTWARE_CHIP.test(chip())) setSaver(true);                                 // no graphics chip: Save power turns on by itself
     if (typeof IntersectionObserver === 'function') io = new IntersectionObserver(es => { onscreen = es.some(e => e.isIntersecting); if (onscreen) ask(2); });
-    if (typeof ResizeObserver === 'function') ro = new ResizeObserver(() => { camera.userData = {}; ask(2); });
+    if (typeof ResizeObserver === 'function') ro = new ResizeObserver(() => { camera.userData = {}; unmark(); ask(2); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) ask(2); });
     for (const t of ['pointerdown', 'keydown', 'wheel']) addEventListener(t, wake, { passive: true, capture: true });   // any press wakes a motor that rested
     return true;
@@ -91,6 +98,7 @@ function init() {
 function fail(why) {
   failed = why;
   if (motor) { motor.dispose(); motor = null; }
+  if (second) { second.dispose(); second = null; }
   if (renderer) { try { renderer.dispose(); } catch (e) { /* the context is already gone */ } renderer = null; }
   if (wrap) wrap.remove();
   if (failCb) failCb(why);
@@ -146,8 +154,19 @@ function setDesign(r) {
   sizes = g; motorId = id; motor = new Motor(scene, g); motor.fanOut(0); motor.showPacks(false); motor.forceDim = true;
   floor.position.y = -g.feet.h * U;
   if (!cur) { const hf = homeFit(g); cur = Object.assign({}, HOME, hf, { fit: hf.fit.slice(), at: hf.at.slice(), cutMode: '', cutAt: 0 }); goal = Object.assign({}, cur); }
-  shade = ''; dirty = 3; ask(3);
+  shade = ''; unmark(); dirty = 3; ask(3);
   return g;
+}
+
+/** The second motor, beside the first (decision 1: the locked design next to the new one), from evaluate() record r; null: none. */
+function pair(r) {
+  if (!renderer) return;
+  const id = r ? JSON.stringify(r.ch) : '';
+  if (id === secondId) return;
+  if (second) { second.dispose(); second = null; }
+  secondId = id; secondSizes = null;
+  if (r) { secondSizes = motorSizes(r); second = new Motor(scene, secondSizes); second.fanOut(0); second.showPacks(false); second.forceDim = true; }
+  shade = ''; unmark(); dirty = 3; ask(3);
 }
 
 /** Set the goal view (merged with home): az, el, fit [half width, half height] mm, at [x, y, z] mm, cut ['across'|'along', mm],
@@ -163,7 +182,7 @@ function view(v, opts) {
   if (!cur) return;
   if (o.instant || reduce) Object.assign(cur, goal, { fit: goal.fit.slice(), at: goal.at.slice(), cutMode: goal.cut ? goal.cut[0] : '', cutAt: goal.cut ? goal.cut[1] : 0 });
   if (goal.flux > 0 && !reduce) flowUntil = performance.now() + FLOW_S * 1000;
-  wake(); dirty = 3; ask(3);
+  unmark(); wake(); dirty = 3; ask(3);
 }
 
 /** Ease the current view toward the goal; returns true while anything is still moving. */
@@ -185,13 +204,14 @@ function ease(k) {
 
 /** Camera for the current view in a w × h window. */
 function aim(c, w, h) {
-  const t = Math.tan(camera.fov * DEG / 2), pad = h < CAMERA.shortH ? CAMERA.padShort : CAMERA.pad, aspect = w / h;
+  camera.fov = c.story ? STORY.fov : CAMERA.fov;
+  const t = Math.tan(camera.fov * DEG / 2), pad = c.story ? STORY.pad : h < CAMERA.shortH ? CAMERA.padShort : CAMERA.pad, aspect = w / h;
   const dist = Math.max(c.fit[1] / t, c.fit[0] / (t * aspect)) * U * pad / (c.zoom || 1), a = c.az * DEG, e = c.el * DEG;
-  const at = new T.Vector3(...c.at).multiplyScalar(U); at.y -= c.fit[1] * U * CAMERA.lift;
+  const at = new T.Vector3(...c.at).multiplyScalar(U); if (!c.story) at.y -= c.fit[1] * U * CAMERA.lift;
   camera.aspect = aspect;
   camera.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(dist).add(at);
   camera.near = Math.max(CAMERA.near, dist - 9); camera.far = dist + CAMERA.depth; camera.lookAt(at); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  floor.visible = c.el > 1 && dist > 5;
+  floor.visible = c.el > 1 && dist > 5 && !c.story;
 }
 
 /** Put the motor in the state of view c at rotor angle th (rad), time t (s). */
@@ -201,13 +221,40 @@ function pose(c, th, t) {
   motor.explode(c.ex);
   if (driver && driver.place) driver.place(motor);
   motor.fanOut(c.fan < 0.002 ? 0 : c.fan);
-  const hide = !!src.hideFrame; motor.g.frame.visible = motor.g.shieldD.visible = motor.g.shieldC.visible = !hide;
+  for (const m of [motor, second]) if (m) poseParts(m, src);
   if (motor.setDim(src.focus, 1, new T.Color(GHOST))) motor.painted = null;
   motor.paint(src.paint || null);
   motor.slicer.set(c.cutMode, c.cutAt, Motor.rotorKeys, c.ex < 1e-4 && c.fan < 0.002);
   motor.brushAxes(!!src.axes && c.cutMode === 'across', c.cutAt);
   motor.update(th, t, c.cutAt);
+  if (second) { second.show = motor.show; second.explode(c.ex); poseParts(second, src); second.slicer.set(c.cutMode, c.cutAt, Motor.rotorKeys, true); second.update(th, t, c.cutAt); }
+  placePair(src);
 }
+
+/** Groups shown or left out, the roll about the shaft, brushes riding on the commutator, one field coil only, the bars of each
+ *  winding in turn: steps.json's hide, roll (deg), ride, armOnly, tint (briefing §3). Undone when a view does not ask for them. */
+function poseParts(m, src) {
+  const hide = src.hide || [], all = !!src.hideFrame;
+  for (const k of ['frame', 'rotor', 'shieldD', 'shieldC', 'brushes']) m.g[k].visible = !hide.includes(k) && !(all && /frame|shield/.test(k));
+  m.root.rotation.x = (src.roll || 0) * DEG;
+  m.ring.visible = !src.ride;
+  if (src.ride) { m.g.brushes.position.x = m.g.rotor.position.x; for (const a of m.arms) a.children.forEach(o => { o.position.y = 0; }); }
+  m.poles.forEach((p, i) => { p.arm.visible = !src.armOnly || i === 0; });
+  if (src.armOnly) m.g.frame.children.forEach(o => { if (o !== m.poles[0].arm) o.visible = false; }); else m.g.frame.children.forEach(o => { o.visible = true; });
+  m.tintBars(src.tint || null);
+}
+
+/** Decision 1 with a change: the locked motor and the new one stand side by side, feet on the floor, at one scale (lab.js '1m').
+ *  v.pair = 'side' (side by side, across the view) or 'stack' (rotors one above the other); otherwise the one motor at the origin. */
+function placePair(src) {
+  const a = motor.root.position; a.set(0, 0, 0);
+  if (!second || !src.pair) { if (second) second.root.visible = false; return; }
+  second.root.visible = true; const b = second.root.position, A = sizes, B = secondSizes;
+  if (src.pair === 'side') { const wa = pairHalf(A), wb = pairHalf(B); a.set(0, A.feet.h * U, -(wa + PAIR_GAP_MM / 2) * U); b.set(0, B.feet.h * U, (wb + PAIR_GAP_MM / 2) * U); }
+  else { a.set(0, (B.D / 2 + PAIR_GAP_MM + A.D / 2) / 2 * U, 0); b.set(0, -(B.D / 2 + PAIR_GAP_MM + A.D / 2) / 2 * U, 0); }
+}
+/** Half the width of a motor across the shaft (feet or frame, the wider), mm. */
+function pairHalf(g) { return Math.max(g.Do / 2, g.feet.halfW || 0); }
 
 /* ═══ LOOP ═══ */
 const L = () => LOAD[saver ? 'saver' : 'normal'];
@@ -244,9 +291,11 @@ function frame(ms) {
   }
   const flowing = !reduce && !resting && performance.now() < flowUntil && cur.flux > 0;
   if (turn || flowing || (cur.gap > 0 && !resting)) tNow += dt;
-  if (!moving && !turn && !settling && !flowing && dirty <= 0) { last = 0; due = 0; return; }   // still: stop asking for frames
+  if (!moving && !turn && !settling && !flowing && dirty <= 0) { last = 0; due = 0; rest(); return; }   // still: stop asking for frames
   if (dirty > 0) dirty--;
+  if (marked && (moving || turn || settling)) unmark();
   draw(raw);
+  if (!moving && !turn && !settling && dirty <= 0 && !marked) rest();   // the camera and parts are still while the flux arrows drift: outline and marks now
   queued = true; requestAnimationFrame(frame);
 }
 
@@ -261,6 +310,50 @@ function draw(raw) {
   const g = renderer.getContext(); meter.dots = g.drawingBufferWidth * g.drawingBufferHeight;
   watch(raw);
   placeLabels();
+}
+
+/* ═══ OUTLINE ═══ */
+/** The view has come to rest: draw the outline of goal.lit (if any) and tell the page, which places its own marks. */
+function rest() {
+  if (marked || !motor || !wrap.isConnected) return;
+  marked = true;
+  if (goal.lit && goal.lit.length) { const w = wrap.clientWidth, h = wrap.clientHeight; pose(cur, theta, tNow); aim(cur, w, h); renderer.setViewport(0, 0, w, h); renderer.clear(); renderer.render(scene, camera); outline(goal.lit, !!goal.open, edgeCv, w, h); }
+  if (restCb) restCb();
+}
+/** Take the outline away and tell the page (the view moves, or changes, or the surface is resized). */
+function unmark() { marked = false; if (edgeCv && edgeCv.width) edgeCv.getContext('2d').clearRect(0, 0, edgeCv.width, edgeCv.height); if (moveCb) moveCb(); }
+
+/** Render the parts in keys white and every other part black (a mask), grow the white by EDGE.grow_px and paint the grown ring
+ *  in EDGE.ink onto canvas out (w × h CSS px). open: first take away white parts thinner than EDGE.open_px (wires, bars).
+ *  The motor is drawn again afterwards, so the surface still shows it (lab.js edge(), dev_notes/outline.py). */
+function outline(keys, open, out, w, h) {
+  const gl = renderer.domElement, W = gl.width, H = gl.height;
+  const saved = [], black = new T.MeshBasicMaterial({ color: 0 }), white = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), list = [motor].concat(second && second.root.visible ? [second] : []);
+  const fl = floor.visible; floor.visible = false;
+  for (const m of list) {
+    m.over.visible = false; m.hero.visible = false; if (m.gap) m.gap.visible = false;
+    for (const q of m.pick) { const M = (keys.includes(q.userData.part) ? white : black).clone(); M.clippingPlanes = q.material.clippingPlanes; saved.push([q, q.material, q.instanceColor]); q.material = M; q.instanceColor = null; }
+    for (const g of m.slicer.groups) { const o = g.cap.material, n = (keys.includes(g.key) ? white : black).clone(); for (const k of ['stencilWrite', 'stencilRef', 'stencilFunc', 'stencilFail', 'stencilZFail', 'stencilZPass', 'side']) n[k] = o[k]; saved.push([g.cap, o]); g.cap.material = n; }
+  }
+  renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera); renderer.setClearColor(0xffffff, 0);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(gl, 0, 0);
+  const d = x.getImageData(0, 0, W, H), a = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) a[i] = d.data[4 * i] > EDGE.cut ? 1 : 0;
+  const dpr = W / Math.max(1, w), src = open ? grow(grow(a, W, H, Math.round(EDGE.open_px * dpr), 0), W, H, Math.round(EDGE.open_px * dpr), 1) : a, big = grow(src, W, H, Math.round(EDGE.grow_px * dpr), 1);
+  for (let i = 0; i < W * H; i++) { const on = big[i] && !a[i]; d.data[4 * i] = EDGE.ink[0]; d.data[4 * i + 1] = EDGE.ink[1]; d.data[4 * i + 2] = EDGE.ink[2]; d.data[4 * i + 3] = on ? 255 : 0; }
+  for (const [q, m, ic] of saved) { q.material.dispose(); q.material = m; if (ic !== undefined) q.instanceColor = ic; }
+  for (const m of list) { m.over.visible = true; if (m.gap) m.gap.visible = true; }
+  floor.visible = fl; black.dispose(); white.dispose();
+  renderer.clear(); renderer.render(scene, camera);
+  x.putImageData(d, 0, 0);
+  if (out) { out.width = W; out.height = H; out.style.width = w + 'px'; out.style.height = h + 'px'; const e = out.getContext('2d'); e.clearRect(0, 0, W, H); e.drawImage(c, 0, 0); }
+  return c;
+}
+/** Grow (t = 1) or shrink (t = 0) the ones of mask a (w × h) by r pixels, a square brush done as two strokes (lab.js grow()). */
+function grow(a, w, h, r, t) {
+  const b = new Uint8Array(w * h), c = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { let v = 1 - t; for (let k = -r; k <= r; k++) { const j = i + k; if (j >= 0 && j < w && a[y * w + j] === t) { v = t; break; } } b[y * w + i] = v; }
+  for (let i = 0; i < w; i++) for (let y = 0; y < h; y++) { let v = 1 - t; for (let k = -r; k <= r; k++) { const j = y + k; if (j >= 0 && j < h && b[j * w + i] === t) { v = t; break; } } c[y * w + i] = v; }
+  return c;
 }
 
 /** Every 45 pictures: if they come much slower than asked for, step the picture quality down. */
@@ -285,6 +378,7 @@ function setSaver(on) { saver = !!on; quality = 0; if (camera) camera.userData =
 function project(x, r, a, grp) {
   const th = grp === 'rotor' ? theta : 0, v = new T.Vector3(x * U, r * U * Math.cos(a + th), r * U * Math.sin(a + th)), g = motor.g[grp === 'rotor0' ? 'rotor' : grp];
   if (g) v.x += g.position.x;
+  motor.root.updateMatrixWorld(); v.applyMatrix4(motor.root.matrixWorld);                // the roll about the shaft, and the place beside a second motor
   v.project(camera); return [(v.x + 1) / 2 * wrap.clientWidth, (1 - v.y) / 2 * wrap.clientHeight, v.z < 1];
 }
 
@@ -348,6 +442,10 @@ function snapshot(v, w, h) {
   renderer.setScissorTest(true); renderer.setViewport(0, H - h, w, h); renderer.setScissor(0, H - h, w, h);
   renderer.clear(); renderer.render(scene, camera); renderer.setScissorTest(false);
   out.getContext('2d').drawImage(canvas, 0, 0, out.width, out.height, 0, 0, out.width, out.height);
+  if (c.lit && c.lit.length) { const ring = outline(c.lit, !!c.open, null, W, H); out.getContext('2d').drawImage(ring, 0, 0, out.width, out.height, 0, 0, out.width, out.height); }
+  const M = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse);
+  /** Motor point x, y, z (mm, the scene's axes) to px in the still. */
+  out.project = (x, y, z) => { const q = new T.Vector3(x * U, y * U, z * U).applyMatrix4(M); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]; };
   meter.total++; meter.frames++;
   ask(2);
   return out;
@@ -389,11 +487,17 @@ function info() { return { fps: meter.fps, dots: meter.dots, triangles: meter.tr
 setInterval(() => { meter.fps = meter.frames; meter.frames = 0; }, 1000);
 
 return {
-  init, attach, setDesign, view, snapshot, setSaver, info, ask, wake, limits: () => ({ LOAD, DRAG_FPS, TRI_BUDGET }),
+  init, attach, setDesign, pair, view, snapshot, setSaver, info, ask, wake, limits: () => ({ LOAD, DRAG_FPS, TRI_BUDGET }),
   ok: () => !!renderer, failed: () => failed, saver: () => saver, sizes: () => sizes, motor: () => motor, goal: () => goal, current: () => cur,
   hand: () => hand, setHand: o => { hand = Object.assign({}, o); }, resting: () => resting,
   /** An outside driver of the current view (the opening's build): {moving, step(dt, cur) → moving, place(motor)}; null to end. */
   drive: d => { driver = d; ask(3); },
-  onFail: cb => { failCb = cb; if (failed) cb(failed); }, onPick: cb => { pickCb = cb; }
+  onFail: cb => { failCb = cb; if (failed) cb(failed); }, onPick: cb => { pickCb = cb; },
+  /** The view has come to rest (the outline is drawn): cb(); it moves again: cb2(). The page places its marks at rest. */
+  onRest: (cb, cb2) => { restCb = cb; moveCb = cb2; },
+  /** Screen point (px in the surface) of motor point x, r, a (mm, mm, rad) in group grp, as the labels use; [x, y, in front]. */
+  point: (x, r, a, grp) => (motor ? project(x, r, a, grp) : null),
+  /** Whether the view is at rest with its outline drawn. */
+  marked: () => marked
 };
 })();

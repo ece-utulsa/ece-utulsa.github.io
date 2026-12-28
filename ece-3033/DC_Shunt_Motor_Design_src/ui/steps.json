@@ -1,0 +1,4061 @@
+{
+ "note": "Made by script from the approved storyboard and the scene its pictures were drawn from. Numbers are from the engine of v0.8.16. view: az, el in degrees; fit = half-width, half-height in mm; at = x, y, z in mm; cut = [across|along, position in mm]; ex 0..1 pulled apart; hero = marked coil; ride = brushes stay on the commutator while pulled apart; lit = parts with the heavy black outline; hide = groups left out; turn = rotor angle in degrees. Settings are for the 5 hp motor: scale fit and at with the design. At step 1 both motors share one scale that fits the pair. Steps 7, 8 and 9: the slot itself is drawn flat over the 3D cut, with its own heavy outline, so lit is empty. low, high, step and bar_end are for 5 hp: take the controls from rangesFor(hp). \"flat\" views have no camera: lab/lab.js in dev_notes draws them, by the picture's name. before/after numbers are the storyboard's example change from the 5 hp reference; the tool shows the student's own. other_moves: what the three readings do for a move of each other control.",
+ "steps": [
+  {
+   "step": 1,
+   "title": "Motor size and voltage",
+   "choice": {
+    "controls": [
+     {
+      "name": "Motor size, hp",
+      "key": "hp",
+      "options": [
+       "3",
+       "5",
+       "7.5",
+       "10",
+       "15",
+       "20",
+       "25"
+      ],
+      "reference": "5",
+      "example": "10"
+     },
+     {
+      "name": "Terminal voltage",
+      "key": null,
+      "options": [
+       "240 V"
+      ],
+      "reference": "240 V"
+     }
+    ],
+    "try_button": "Try 10 hp",
+    "line_on_arrival": "Start with how much power you need. Every later size follows from it.",
+    "line_after_example": "A 10 hp motor needs twice the torque at the same speed. So the rotor grows, and the line current goes from 17 to 34 A."
+   },
+   "example_change": {
+    "startingPoint_hp": 10
+   },
+   "main_view": {
+    "heading_before": "The whole motor, to scale",
+    "heading_after": "The whole motor, to scale",
+    "before": {
+     "picture": "approved/storyboard/img/1mA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -72,
+      "el": 9,
+      "fit": [
+       405,
+       262
+      ],
+      "at": [
+       0,
+       180,
+       -4
+      ]
+     },
+     "words_on_picture": [
+      "5 hp"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/1mB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -72,
+      "el": 9,
+      "fit": [
+       405,
+       262
+      ],
+      "at": [
+       0,
+       180,
+       -4
+      ]
+     },
+     "words_on_picture": [
+      "5 hp",
+      "10 hp"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "The rotor, to the same scale",
+    "caption_before": "160 mm across and 97 mm long.",
+    "caption_after": "A 10 hp rotor is 197 mm across and 120 mm long.",
+    "before": {
+     "picture": "approved/storyboard/img/1sA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -14,
+      "el": 12,
+      "fit": [
+       215,
+       226
+      ],
+      "at": [
+       20,
+       0,
+       0
+      ],
+      "hide": [
+       "frame",
+       "shieldD",
+       "shieldC",
+       "brushes"
+      ]
+     },
+     "words_on_picture": [
+      "5 hp: 160 × 97 mm"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/1sB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -14,
+      "el": 12,
+      "fit": [
+       215,
+       226
+      ],
+      "at": [
+       20,
+       0,
+       0
+      ],
+      "hide": [
+       "frame",
+       "shieldD",
+       "shieldC",
+       "brushes"
+      ]
+     },
+     "words_on_picture": [
+      "5 hp: 160 × 97 mm",
+      "10 hp: 197 × 120 mm"
+     ]
+    }
+   },
+   "second_impact_view": null,
+   "readings": [
+    {
+     "name": "Torque at full load",
+     "unit": "N·m",
+     "decimals": 1,
+     "bar_end": 60,
+     "color": "#8a1fd1",
+     "before": 20.2685,
+     "after": 40.7255,
+     "words_under": null,
+     "zone": null
+    },
+    {
+     "name": "Line current",
+     "unit": "A",
+     "decimals": 1,
+     "bar_end": 50,
+     "color": "#e3170a",
+     "before": 17.3743,
+     "after": 33.6924,
+     "words_under": null,
+     "zone": null
+    },
+    {
+     "name": "Rotor weight",
+     "unit": "kg",
+     "decimals": 0,
+     "bar_end": 60,
+     "color": "#4f94d4",
+     "before": 21.2279,
+     "after": 39.9053,
+     "words_under": null,
+     "zone": null
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     }
+    ],
+    "after": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     }
+    ],
+    "lock_after": "Lock and go on"
+   },
+   "other_moves": []
+  },
+  {
+   "step": 2,
+   "title": "Poles and air gap",
+   "choice": {
+    "controls": [
+     {
+      "name": "Poles",
+      "key": "P",
+      "options": [
+       "2",
+       "4",
+       "6"
+      ],
+      "reference": "4",
+      "example": "2"
+     },
+     {
+      "name": "Air gap",
+      "key": "g_mm",
+      "unit": "mm",
+      "low": 0.8,
+      "high": 4,
+      "step": 0.1,
+      "decimals": 1,
+      "reference": 1.2
+     }
+    ],
+    "try_button": "Try 2 poles",
+    "line_on_arrival": "The poles send the flux across the air gap. With fewer poles, the frame has to carry more of it.",
+    "line_after_example": "Each of the two poles carries about half again as much flux, so the frame works harder. But the total flux is about a quarter less. The spinning rotor makes a voltage close to 240 V, so with less flux it must spin faster."
+   },
+   "example_change": {
+    "P": 2
+   },
+   "main_view": {
+    "heading_before": "The poles, coils and air gap",
+    "heading_after": "The poles, coils and air gap",
+    "before": {
+     "picture": "approved/storyboard/img/2mA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       172,
+       172
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "gap": 1,
+      "lit": [
+       "pole",
+       "coil"
+      ]
+     },
+     "words_on_picture": [
+      "Air gap 1.2 mm",
+      "4 poles"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/2mB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       172,
+       172
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "gap": 1,
+      "lit": [
+       "pole",
+       "coil"
+      ]
+     },
+     "words_on_picture": [
+      "Air gap 1.2 mm",
+      "2 poles"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "Flux in the frame",
+    "caption_before": "Each pole’s flux splits and goes both ways around the frame.",
+    "caption_after": "5.56 → 8.49 mWb from each pole. Half goes each way around the frame.",
+    "before": {
+     "picture": "approved/storyboard/img/2sA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       158,
+       158
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "flux": 1,
+      "lit": [
+       "frame"
+      ]
+     },
+     "words_on_picture": []
+    },
+    "after": {
+     "picture": "approved/storyboard/img/2sB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       158,
+       158
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "flux": 1,
+      "lit": [
+       "frame"
+      ]
+     },
+     "words_on_picture": []
+    }
+   },
+   "second_impact_view": {
+    "heading": "Room for the field coils",
+    "caption_before": "Coil corner to the frame’s inside (green line).",
+    "caption_after": "The coils no longer fit inside the frame (red line).",
+    "before": {
+     "picture": "approved/storyboard/img/2tA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       44,
+       23
+      ],
+      "at": [
+       0,
+       126.19999999999999,
+       24.363999999999997
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": [
+       "coil"
+      ]
+     },
+     "words_on_picture": [
+      "1.9 mm to spare"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/2tB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       66,
+       34.5
+      ],
+      "at": [
+       0,
+       124.69999999999999,
+       38.86399999999999
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": [
+       "coil"
+      ]
+     },
+     "words_on_picture": [
+      "7.2 mm too big"
+     ]
+    },
+    "by_last_choice_touched": [
+     {
+      "key": "P",
+      "view": "Room for the field coils",
+      "status": "drawn on the storyboard"
+     },
+     {
+      "key": "g_mm",
+      "view": "The field across the gap (the tool's Field under load drawing, at no load)",
+      "status": "NOT drawn on the storyboard: our proposal"
+     }
+    ]
+   },
+   "readings": [
+    {
+     "name": "Flux density in the frame",
+     "unit": "T",
+     "decimals": 2,
+     "bar_end": 2,
+     "color": "#006b26",
+     "before": 1.13081,
+     "after": 1.72644,
+     "words_under": "usual 1.1 to 1.4 T",
+     "zone": {
+      "usual": [
+       1.1,
+       1.4
+      ],
+      "outside": "amber"
+     }
+    },
+    {
+     "name": "Field coil temperature rise",
+     "unit": "°C",
+     "decimals": 0,
+     "bar_end": 140,
+     "color": "#e85a0a",
+     "before": 54.2545,
+     "after": 117.812,
+     "words_under": "limit 105 °C",
+     "zone": {
+      "at_most": 105,
+      "beyond": "red"
+     }
+    },
+    {
+     "name": "Speed at 5 hp",
+     "unit": "rpm",
+     "decimals": 0,
+     "bar_end": 3500,
+     "color": "#10202e",
+     "before": 1757.35,
+     "after": 2245.39,
+     "words_under": "target 1,750",
+     "target": 1750,
+     "zone": null
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     }
+    ],
+    "after": [
+     {
+      "light": "warn",
+      "lead": "Amber, you may lock.",
+      "words": "The armature reaction is outside the model, so speed and flux are rough, and 1 more."
+     },
+     {
+      "light": "none",
+      "lead": "To fix at decision 11:",
+      "words": "the field coils do not fit inside the frame, and 1 more to fix."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "P",
+     "from": 4,
+     "to": 2,
+     "readings_change": {
+      "frame flux density": "+53 %",
+      "field coil rise": "+117 %",
+      "speed": "+28 %"
+     }
+    },
+    {
+     "key": "P",
+     "from": 4,
+     "to": 6,
+     "not_calculated": "Winding does not close: commutator pitch is not a whole number"
+    },
+    {
+     "key": "g_mm",
+     "from": 1.2,
+     "to": 0.8,
+     "readings_change": {
+      "frame flux density": "+5.0 %",
+      "field coil rise": "+2.9 %",
+      "speed": "-4.7 %"
+     }
+    },
+    {
+     "key": "g_mm",
+     "from": 1.2,
+     "to": 2,
+     "readings_change": {
+      "frame flux density": "-14 %",
+      "field coil rise": "-8.9 %",
+      "speed": "+16 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 3,
+   "title": "Rotor diameter and length",
+   "choice": {
+    "controls": [
+     {
+      "name": "Rotor diameter",
+      "key": "D_mm",
+      "unit": "mm",
+      "low": 130,
+      "high": 190,
+      "step": 1,
+      "decimals": 0,
+      "reference": 160,
+      "example": 175
+     },
+     {
+      "name": "Rotor length",
+      "key": "L_mm",
+      "unit": "mm",
+      "low": 70,
+      "high": 125,
+      "step": 1,
+      "decimals": 0,
+      "reference": 97
+     }
+    ],
+    "try_button": "Try 175 mm across",
+    "line_on_arrival": "The rotor makes the torque. Make it wide and short, or narrow and long.",
+    "line_after_example": "A wider rotor gives each pole more face, so more flux crosses the gap: +12 %. With more flux the motor turns slower: −11 %."
+   },
+   "example_change": {
+    "D_mm": 175
+   },
+   "main_view": {
+    "heading_before": "The rotor, slid out of the frame",
+    "heading_after": "The rotor, slid out of the frame",
+    "before": {
+     "picture": "approved/storyboard/img/3mA.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 1,
+      "az": -34,
+      "el": 16,
+      "fit": [
+       165,
+       118
+      ],
+      "at": [
+       372,
+       0,
+       0
+      ],
+      "lit": [
+       "core",
+       "slot",
+       "wind"
+      ]
+     },
+     "words_on_picture": [
+      "Diameter 160 mm",
+      "Length 97 mm"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/3mB.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 1,
+      "az": -34,
+      "el": 16,
+      "fit": [
+       165,
+       118
+      ],
+      "at": [
+       372,
+       0,
+       0
+      ],
+      "lit": [
+       "core",
+       "slot",
+       "wind"
+      ]
+     },
+     "words_on_picture": [
+      "Diameter 175 mm",
+      "was 160 mm",
+      "Length 97 mm"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "Flux in the whole motor",
+    "caption_before": "5.56 mWb from each pole.",
+    "caption_after": "5.56 → 6.25 mWb from each pole.",
+    "before": {
+     "picture": "approved/storyboard/img/3sA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       158,
+       158
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "flux": 1
+     },
+     "words_on_picture": []
+    },
+    "after": {
+     "picture": "approved/storyboard/img/3sB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       158,
+       158
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "flux": 1
+     },
+     "words_on_picture": []
+    }
+   },
+   "second_impact_view": {
+    "heading": "Room for the commutator",
+    "caption_before": "Dashed: the bottom of the rotor’s slots. The 120 mm commutator just fits.",
+    "caption_after": "The slot bottom is now 135 mm across, so there is room to spare.",
+    "before": {
+     "picture": "approved/storyboard/img/3tA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       82,
+       38
+      ],
+      "at": [
+       84,
+       38,
+       0
+      ],
+      "cut": [
+       "across",
+       84.5
+      ]
+     },
+     "words_on_picture": []
+    },
+    "after": {
+     "picture": "approved/storyboard/img/3tB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       82,
+       38
+      ],
+      "at": [
+       84,
+       38,
+       0
+      ],
+      "cut": [
+       "across",
+       84.5
+      ]
+     },
+     "words_on_picture": []
+    },
+    "by_last_choice_touched": [
+     {
+      "key": "D_mm",
+      "view": "Room for the commutator",
+      "status": "drawn on the storyboard"
+     },
+     {
+      "key": "L_mm",
+      "view": "Room along the shaft (the tool's Fit and size, side view)",
+      "status": "NOT drawn on the storyboard: our proposal"
+     }
+    ]
+   },
+   "readings": [
+    {
+     "name": "Speed at 5 hp",
+     "unit": "rpm",
+     "decimals": 0,
+     "bar_end": 3500,
+     "color": "#10202e",
+     "before": 1757.35,
+     "after": 1559.57,
+     "words_under": "target 1,750",
+     "target": 1750,
+     "zone": null
+    },
+    {
+     "name": "Flux from each pole",
+     "unit": "mWb",
+     "decimals": 2,
+     "bar_end": 8,
+     "color": "#006b26",
+     "before": 5.55769,
+     "after": 6.24955,
+     "words_under": null,
+     "zone": null
+    },
+    {
+     "name": "Electric loading",
+     "unit": "A/m",
+     "decimals": 0,
+     "bar_end": 20000,
+     "color": "#e8722c",
+     "before": 11722.7,
+     "after": 10700.2,
+     "words_under": "current around the rotor, 11,000 at least",
+     "zone": {
+      "at_least": 11000,
+      "beyond": "amber"
+     }
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     }
+    ],
+    "after": [
+     {
+      "light": "warn",
+      "lead": "Amber, you may lock.",
+      "words": "Electric loading is 10,700 A/m (11,000 at least)."
+     },
+     {
+      "light": "none",
+      "lead": "For decision 6:",
+      "words": "the slots are narrow for this rotor."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "D_mm",
+     "from": 160,
+     "to": 145,
+     "readings_change": {
+      "speed": "+21 %",
+      "flux": "-17 %",
+      "electric loading": "+11 %"
+     }
+    },
+    {
+     "key": "D_mm",
+     "from": 160,
+     "to": 175,
+     "readings_change": {
+      "speed": "-11 %",
+      "flux": "+12 %",
+      "electric loading": "-8.7 %"
+     }
+    },
+    {
+     "key": "L_mm",
+     "from": 97,
+     "to": 83,
+     "readings_change": {
+      "speed": "+14 %",
+      "flux": "-12 %",
+      "electric loading": "+0.3 %"
+     }
+    },
+    {
+     "key": "L_mm",
+     "from": 97,
+     "to": 111,
+     "readings_change": {
+      "speed": "-10 %",
+      "flux": "+11 %",
+      "electric loading": "-0.2 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 4,
+   "title": "Lap or wave",
+   "choice": {
+    "controls": [
+     {
+      "name": "Winding",
+      "key": "windingType",
+      "options": [
+       "Wave",
+       "Lap"
+      ],
+      "reference": "Wave",
+      "example": "Lap"
+     }
+    ],
+    "try_button": "Try lap",
+    "line_on_arrival": "Lap or wave is how the coils are joined. It sets how many paths share the current.",
+    "line_after_example": "With 4 poles, lap gives 4 paths where wave gives 2. With the same coils, each path has half the conductors in series, so the motor must turn about twice as fast to make its voltage."
+   },
+   "example_change": {
+    "windingType": "lap"
+   },
+   "main_view": {
+    "heading_before": "One coil, followed to its two bars",
+    "heading_after": "One coil, followed to its two bars",
+    "before": {
+     "picture": "approved/storyboard/img/4mA.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 1,
+      "az": 26,
+      "el": 24,
+      "fit": [
+       178,
+       122
+      ],
+      "at": [
+       396,
+       0,
+       0
+      ],
+      "hero": 1,
+      "turn": 28,
+      "hide": [
+       "shieldD",
+       "shieldC",
+       "brushes"
+      ],
+      "lit": [
+       "comm"
+      ]
+     },
+     "words_on_picture": [
+      "Wave",
+      "one coil marked",
+      "Its ends: bars 1 and 60"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/4mB.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 1,
+      "az": 26,
+      "el": 24,
+      "fit": [
+       178,
+       122
+      ],
+      "at": [
+       396,
+       0,
+       0
+      ],
+      "hero": 1,
+      "turn": 28,
+      "hide": [
+       "shieldD",
+       "shieldC",
+       "brushes"
+      ],
+      "lit": [
+       "comm"
+      ]
+     },
+     "words_on_picture": [
+      "Lap",
+      "one coil marked",
+      "Its ends: bars 1 and 2"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "The paths through the winding",
+    "caption_before": "Every ampere takes one of 2 paths.",
+    "caption_after": "Twice the paths, half the current in each.",
+    "before": {
+     "picture": "approved/storyboard/img/4sA.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "+",
+      "−",
+      "2 paths",
+      "about 59 coils in each · 8.4 A in each"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/4sB.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "+",
+      "−",
+      "4 paths",
+      "about 29 coils in each · 4.3 A in each"
+     ]
+    }
+   },
+   "second_impact_view": {
+    "heading": "The current reversing at a brush",
+    "caption_before": "While a brush joins two bars, the coil between them reverses.",
+    "caption_after": "Half the current, in half the time, and one coil, not two in series.",
+    "before": {
+     "picture": "approved/storyboard/img/4tA.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "+8.4 A",
+      "−8.4 A",
+      "0",
+      "0.72 ms to reverse"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/4tB.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "+4.3 A",
+      "−4.3 A",
+      "0",
+      "0.36 ms to reverse"
+     ]
+    },
+    "by_last_choice_touched": [
+     {
+      "key": "windingType",
+      "view": "The current reversing at a brush",
+      "status": "drawn on the storyboard"
+     }
+    ]
+   },
+   "readings": [
+    {
+     "name": "Parallel paths",
+     "unit": "",
+     "decimals": 0,
+     "bar_end": 8,
+     "color": "#e8722c",
+     "before": 2,
+     "after": 4,
+     "words_under": null,
+     "zone": null
+    },
+    {
+     "name": "Speed at 5 hp",
+     "unit": "rpm",
+     "decimals": 0,
+     "bar_end": 6000,
+     "color": "#10202e",
+     "before": 1757.35,
+     "after": 3566.26,
+     "words_under": "target 1,750",
+     "target": 1750,
+     "zone": null
+    },
+    {
+     "name": "Commutation voltage",
+     "unit": "V",
+     "decimals": 2,
+     "bar_end": 1.25,
+     "color": "#ffb000",
+     "before": 0.260298,
+     "after": 0.136175,
+     "words_under": "limit 1.0 V: higher makes sparks",
+     "zone": {
+      "at_most": 1,
+      "beyond": "amber"
+     }
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     }
+    ],
+    "after": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 3:",
+      "words": "electric loading is 6,044 A/m (11,000 at least)."
+     },
+     {
+      "light": "none",
+      "lead": "To fix at decision 6:",
+      "words": "lap needs an even number of slots here, and this motor has 39, and 1 more to fix."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "windingType",
+     "from": "wave",
+     "to": "lap",
+     "readings_change": {
+      "parallel paths": "+100 %",
+      "speed": "+103 %",
+      "commutation voltage": "-48 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 5,
+   "title": "Simplex, duplex or triplex",
+   "choice": {
+    "controls": [
+     {
+      "name": "Windings side by side",
+      "key": "plex",
+      "options": [
+       "Simplex",
+       "Duplex",
+       "Triplex"
+      ],
+      "reference": "Simplex",
+      "example": "Triplex"
+     }
+    ],
+    "try_button": "Try triplex",
+    "line_on_arrival": "Duplex and triplex put two or three windings side by side. That adds parallel paths, and each brush must cover more bars.",
+    "line_after_example": "Triplex puts three windings side by side: 6 paths, not 2. Each has a third of the conductors in series, so the motor turns about three times as fast."
+   },
+   "example_change": {
+    "plex": 3
+   },
+   "main_view": {
+    "heading_before": "One coil and the bars it uses",
+    "heading_after": "One coil and the bars it uses",
+    "before": {
+     "picture": "approved/storyboard/img/5mA.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 1,
+      "az": 26,
+      "el": 24,
+      "fit": [
+       178,
+       122
+      ],
+      "at": [
+       396,
+       0,
+       0
+      ],
+      "hero": 1,
+      "turn": 28,
+      "hide": [
+       "shieldD",
+       "shieldC",
+       "brushes"
+      ],
+      "lit": [
+       "comm"
+      ]
+     },
+     "words_on_picture": [
+      "Wave, simplex",
+      "one coil marked",
+      "Its ends: bars 1 and 60"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/5mB.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 1,
+      "az": 26,
+      "el": 24,
+      "fit": [
+       178,
+       122
+      ],
+      "at": [
+       396,
+       0,
+       0
+      ],
+      "hero": 1,
+      "turn": 28,
+      "hide": [
+       "shieldD",
+       "shieldC",
+       "brushes"
+      ],
+      "lit": [
+       "comm"
+      ]
+     },
+     "words_on_picture": [
+      "Wave, triplex",
+      "three windings, in turn",
+      "Its ends: bars 1 and 61"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "The paths through the winding",
+    "caption_before": "One winding, 2 paths.",
+    "caption_after": "Three windings, 2 paths in each.",
+    "before": {
+     "picture": "approved/storyboard/img/5sA.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "+",
+      "−",
+      "2 paths",
+      "about 59 coils in each · 8.4 A in each"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/5sB.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "+",
+      "−",
+      "6 paths",
+      "about 20 coils in each · 3.2 A in each"
+     ]
+    }
+   },
+   "second_impact_view": {
+    "heading": "The bars under one brush",
+    "caption_before": "Simplex: the brush must cover at least 1 bar.",
+    "caption_after": "The three windings take turns around the commutator, so a brush must reach all three.",
+    "before": {
+     "picture": "approved/storyboard/img/5tA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       30,
+       13.5
+      ],
+      "at": [
+       108,
+       64,
+       0
+      ],
+      "cut": [
+       "across",
+       108
+      ],
+      "roll": -45,
+      "hide": [
+       "shieldD",
+       "frame"
+      ]
+     },
+     "words_on_picture": [
+      "Covers 2.5 bars"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/5tB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       30,
+       13.5
+      ],
+      "at": [
+       84.9,
+       64,
+       0
+      ],
+      "cut": [
+       "across",
+       84.9
+      ],
+      "roll": -45,
+      "hide": [
+       "shieldD",
+       "frame"
+      ]
+     },
+     "words_on_picture": [
+      "Covers 2.5 bars",
+      "needs 3"
+     ]
+    },
+    "by_last_choice_touched": [
+     {
+      "key": "plex",
+      "view": "The bars under one brush",
+      "status": "drawn on the storyboard"
+     }
+    ]
+   },
+   "readings": [
+    {
+     "name": "Parallel paths",
+     "unit": "",
+     "decimals": 0,
+     "bar_end": 8,
+     "color": "#e8722c",
+     "before": 2,
+     "after": 6,
+     "words_under": null,
+     "zone": null
+    },
+    {
+     "name": "Speed at 5 hp",
+     "unit": "rpm",
+     "decimals": 0,
+     "bar_end": 6000,
+     "color": "#10202e",
+     "before": 1757.35,
+     "after": 5364.21,
+     "words_under": "target 1,750",
+     "target": 1750,
+     "zone": null
+    },
+    {
+     "name": "Bars under a brush",
+     "unit": "bars",
+     "decimals": 1,
+     "bar_end": 5,
+     "color": "#b87a2a",
+     "before": 2.48282,
+     "after": 2.48282,
+     "words_under": "needs at least 1",
+     "words_under_after": "now needs at least 3",
+     "zone": {
+      "at_least": 1,
+      "at_least_after": 3,
+      "beyond": "red"
+     }
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     }
+    ],
+    "after": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 3:",
+      "words": "electric loading is 4,471 A/m (11,000 at least)."
+     },
+     {
+      "light": "none",
+      "lead": "To fix at decision 10:",
+      "words": "the brush covers too few bars, and 1 more to fix."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "plex",
+     "from": 1,
+     "to": 2,
+     "not_calculated": "Winding does not close: commutator pitch is not a whole number"
+    },
+    {
+     "key": "plex",
+     "from": 1,
+     "to": 3,
+     "readings_change": {
+      "parallel paths": "+200 %",
+      "speed": "+205 %",
+      "bars under a brush": "0 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "title": "Slots",
+   "choice": {
+    "controls": [
+     {
+      "name": "Slot width",
+      "key": "w_s_mm",
+      "unit": "mm",
+      "low": 4,
+      "high": 8,
+      "step": 0.1,
+      "decimals": 1,
+      "reference": 5.4,
+      "example": 6.4
+     },
+     {
+      "name": "Slot depth",
+      "key": "d_s_mm",
+      "unit": "mm",
+      "low": 12,
+      "high": 30,
+      "step": 0.5,
+      "decimals": 1,
+      "reference": 20
+     },
+     {
+      "name": "Number of slots",
+      "key": "S",
+      "unit": "",
+      "low": 18,
+      "high": 72,
+      "step": 1,
+      "decimals": 0,
+      "reference": 39
+     }
+    ],
+    "try_button": "Try 6.4 mm wide",
+    "line_on_arrival": "Slots hold the copper and teeth carry the flux. Widen one and the other gets narrower.",
+    "line_after_example": "Wider slots leave narrower teeth. The flux falls 14 %. With less flux the motor must turn faster: the speed rises 16 %."
+   },
+   "example_change": {
+    "w_s_mm": 6.4
+   },
+   "main_view": {
+    "heading_before": "The slots and teeth",
+    "heading_after": "The slots and teeth",
+    "before": {
+     "picture": "approved/storyboard/img/6mA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       23,
+       19.5
+      ],
+      "at": [
+       0,
+       70.5,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": []
+     },
+     "from": "the approved Slots sample (approved/slots_sample), drawn live there"
+    },
+    "after": {
+     "picture": "approved/storyboard/img/6mB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       23,
+       19.5
+      ],
+      "at": [
+       0,
+       70.5,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": []
+     },
+     "from": "the approved Slots sample (approved/slots_sample), drawn live there"
+    }
+   },
+   "first_impact_view": {
+    "heading": "Flux in the whole motor",
+    "caption_before": "5.56 mWb from each pole.",
+    "caption_after": "5.56 → 4.80 mWb from each pole.",
+    "before": {
+     "picture": "approved/storyboard/img/6sA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       164,
+       164
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "flux": 1
+     },
+     "from": "the approved Slots sample (approved/slots_sample), drawn live there"
+    },
+    "after": {
+     "picture": "approved/storyboard/img/6sB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       164,
+       164
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "flux": 1
+     },
+     "from": "the approved Slots sample (approved/slots_sample), drawn live there"
+    }
+   },
+   "second_impact_view": {
+    "heading": "How hard the teeth work",
+    "caption_before": "1.78 T in the teeth. More flux would take far more field.",
+    "caption_after": "1.78 → 1.89 T: the narrower teeth saturate more.",
+    "before": {
+     "picture": "approved/storyboard/img/6tA.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "1 T",
+      "2 T",
+      "10",
+      "20",
+      "30",
+      "field the steel needs, kA/m",
+      "amber: over 2.0 T"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/6tB.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "1 T",
+      "2 T",
+      "10",
+      "20",
+      "30",
+      "field the steel needs, kA/m",
+      "amber: over 2.0 T"
+     ]
+    },
+    "by_last_choice_touched": [
+     {
+      "key": "w_s_mm",
+      "view": "How hard the teeth work",
+      "status": "drawn on the storyboard"
+     },
+     {
+      "key": "d_s_mm",
+      "view": "Room for the commutator",
+      "status": "in the approved Slots sample"
+     },
+     {
+      "key": "S",
+      "view": "The commutator bars get narrower or wider",
+      "status": "in the approved Slots sample"
+     }
+    ]
+   },
+   "readings": [
+    {
+     "name": "Speed at 5 hp",
+     "unit": "rpm",
+     "decimals": 0,
+     "bar_end": 3500,
+     "color": "#10202e",
+     "before": 1757.35,
+     "after": 2035.84,
+     "words_under": "target 1,750",
+     "target": 1750,
+     "zone": null
+    },
+    {
+     "name": "Flux density in the teeth",
+     "unit": "T",
+     "decimals": 2,
+     "bar_end": 2.4,
+     "color": "#006b26",
+     "before": 1.78197,
+     "after": 1.89216,
+     "words_under": "limit 2.0 T",
+     "zone": {
+      "at_most": 2,
+      "beyond": "amber"
+     }
+    },
+    {
+     "name": "Copper in the slot",
+     "unit": "%",
+     "decimals": 0,
+     "bar_end": 80,
+     "color": "#e8722c",
+     "before": 34.6667,
+     "after": 29.25,
+     "words_under": "limit 40 % of the slot area",
+     "zone": {
+      "at_most": 40,
+      "beyond": "red"
+     }
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "warn",
+      "lead": "Amber, you may lock.",
+      "words": "Slot depth is 3.70 times the width (3.5 at most)."
+     }
+    ],
+    "after": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 2:",
+      "words": "average gap flux density is 0.39 T (usual 0.4 to 0.8 T)."
+     },
+     {
+      "light": "none",
+      "lead": "For decision 12:",
+      "words": "the frame flux density is out of its usual range."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "w_s_mm",
+     "from": 5.4,
+     "to": 4.4,
+     "readings_change": {
+      "speed": "-6.2 %",
+      "tooth flux density": "-10 %",
+      "copper in the slot": "+23 %"
+     }
+    },
+    {
+     "key": "w_s_mm",
+     "from": 5.4,
+     "to": 6.4,
+     "readings_change": {
+      "speed": "+16 %",
+      "tooth flux density": "+6.2 %",
+      "copper in the slot": "-16 %"
+     }
+    },
+    {
+     "key": "d_s_mm",
+     "from": 20,
+     "to": 15.5,
+     "readings_change": {
+      "speed": "-3.6 %",
+      "tooth flux density": "-4.8 %",
+      "copper in the slot": "+29 %"
+     }
+    },
+    {
+     "key": "d_s_mm",
+     "from": 20,
+     "to": 24.5,
+     "readings_change": {
+      "speed": "+6.2 %",
+      "tooth flux density": "+3.4 %",
+      "copper in the slot": "-18 %"
+     }
+    },
+    {
+     "key": "S",
+     "from": 39,
+     "to": 37,
+     "readings_change": {
+      "speed": "+3.1 %",
+      "tooth flux density": "-2.6 %",
+      "copper in the slot": "0 %"
+     }
+    },
+    {
+     "key": "S",
+     "from": 39,
+     "to": 41,
+     "readings_change": {
+      "speed": "-2.2 %",
+      "tooth flux density": "+2.4 %",
+      "copper in the slot": "0 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 7,
+   "title": "Layers and coil sides",
+   "choice": {
+    "controls": [
+     {
+      "name": "Layers in a slot",
+      "key": "N_layer",
+      "options": [
+       "Single",
+       "Double"
+      ],
+      "reference": "Double"
+     },
+     {
+      "name": "Coil sides in each layer",
+      "key": "u",
+      "options": [
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "reference": "3",
+      "example": "1"
+     }
+    ],
+    "try_button": "Try 1 coil side",
+    "line_on_arrival": "Each coil has two sides, in two different slots. More coil sides in a slot means more coils, and each coil needs its own bar.",
+    "line_after_example": "Now there are 39 coils, not 117, so only 39 bars share the voltage: 25 V between neighbors. With a third of the conductors, the motor runs three times as fast."
+   },
+   "example_change": {
+    "u": 1
+   },
+   "main_view": {
+    "heading_before": "One slot and its layers",
+    "heading_after": "One slot and its layers",
+    "before": {
+     "picture": "approved/storyboard/img/7mA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       16,
+       13
+      ],
+      "at": [
+       0,
+       69.6,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": []
+     },
+     "words_on_picture": [
+      "Air gap",
+      "Top layer",
+      "3 coil sides",
+      "Bottom layer",
+      "3 coil sides",
+      "18 wires in the slot"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/7mB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       16,
+       13
+      ],
+      "at": [
+       0,
+       69.6,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": []
+     },
+     "words_on_picture": [
+      "Air gap",
+      "Top layer",
+      "1 coil side",
+      "Bottom layer",
+      "1 coil side",
+      "6 wires in the slot"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "The commutator bars",
+    "caption_before": "39 slots × 3 coil sides = 117 coils and 117 bars.",
+    "caption_after": "39 slots × 1 coil side = 39 coils and 39 bars.",
+    "before": {
+     "picture": "approved/storyboard/img/7sA.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 0.55,
+      "az": 52,
+      "el": 18,
+      "fit": [
+       104,
+       108
+      ],
+      "at": [
+       322,
+       -2,
+       0
+      ],
+      "lit": [
+       "comm"
+      ],
+      "hide": [
+       "shieldC",
+       "shieldD",
+       "brushes"
+      ]
+     },
+     "words_on_picture": [
+      "117 bars, 3.2 mm apart",
+      "8.2 V between neighbors"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/7sB.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 0.55,
+      "az": 52,
+      "el": 18,
+      "fit": [
+       104,
+       108
+      ],
+      "at": [
+       322,
+       -2,
+       0
+      ],
+      "lit": [
+       "comm"
+      ],
+      "hide": [
+       "shieldC",
+       "shieldD",
+       "brushes"
+      ]
+     },
+     "words_on_picture": [
+      "39 bars, 9.7 mm apart",
+      "24.6 V between neighbors",
+      "limit 15 V"
+     ]
+    }
+   },
+   "second_impact_view": null,
+   "readings": [
+    {
+     "name": "Volts between bars",
+     "unit": "V",
+     "decimals": 1,
+     "bar_end": 30,
+     "color": "#b87a2a",
+     "before": 8.20513,
+     "after": 24.6154,
+     "words_under": "limit 15 V",
+     "zone": {
+      "at_most": 15,
+      "beyond": "red"
+     }
+    },
+    {
+     "name": "Conductors on the rotor",
+     "unit": "",
+     "decimals": 0,
+     "bar_end": 900,
+     "color": "#e8722c",
+     "before": 702,
+     "after": 234,
+     "words_under": null,
+     "zone": null
+    },
+    {
+     "name": "Copper in the slot",
+     "unit": "%",
+     "decimals": 0,
+     "bar_end": 80,
+     "color": "#e8722c",
+     "before": 34.6667,
+     "after": 11.5556,
+     "words_under": "limit 40 % of the slot area",
+     "zone": {
+      "at_most": 40,
+      "beyond": "red"
+     }
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most)."
+     }
+    ],
+    "after": [
+     {
+      "light": "fail",
+      "lead": "Red, it blocks the design.",
+      "words": "24.6 V between bars (15 V at most)."
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 3:",
+      "words": "electric loading is 4,502 A/m (11,000 at least), and 1 more."
+     },
+     {
+      "light": "none",
+      "lead": "To fix at decision 8:",
+      "words": "the rotor surface is too fast, and 1 more to fix."
+     }
+    ],
+    "lock_after": "Cannot lock"
+   },
+   "other_moves": [
+    {
+     "key": "N_layer",
+     "from": 2,
+     "to": 1,
+     "not_calculated": "Winding does not close: commutator pitch is not a whole number"
+    },
+    {
+     "key": "u",
+     "from": 3,
+     "to": 1,
+     "readings_change": {
+      "volts between bars": "+200 %",
+      "conductors": "-67 %",
+      "copper in the slot": "-67 %"
+     }
+    },
+    {
+     "key": "u",
+     "from": 3,
+     "to": 2,
+     "not_calculated": "Winding does not close: commutator pitch is not a whole number"
+    },
+    {
+     "key": "u",
+     "from": 3,
+     "to": 4,
+     "not_calculated": "Winding does not close: commutator pitch is not a whole number"
+    }
+   ]
+  },
+  {
+   "step": 8,
+   "title": "Turns per coil",
+   "choice": {
+    "controls": [
+     {
+      "name": "Turns in each coil",
+      "key": "T_c",
+      "unit": "",
+      "low": 1,
+      "high": 6,
+      "step": 1,
+      "decimals": 0,
+      "reference": 3,
+      "example": 4
+     }
+    ],
+    "try_button": "Try 4 turns",
+    "line_on_arrival": "More turns give more torque for each ampere, and a slower motor.",
+    "line_after_example": "One more turn is a third more conductors, so the motor makes its voltage at a lower speed: −25 %. The longer wire has more resistance, and the armature runs hotter."
+   },
+   "example_change": {
+    "T_c": 4
+   },
+   "main_view": {
+    "heading_before": "One slot, filling turn by turn",
+    "heading_after": "One slot, filling turn by turn",
+    "before": {
+     "picture": "approved/storyboard/img/8mA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       16,
+       13
+      ],
+      "at": [
+       0,
+       69.6,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": []
+     },
+     "words_on_picture": [
+      "Air gap",
+      "3",
+      "2",
+      "1",
+      "One coil side:",
+      "3 turns",
+      "Copper fills 35 %",
+      "limit 40 %"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/8mB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       16,
+       13
+      ],
+      "at": [
+       0,
+       69.6,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": []
+     },
+     "words_on_picture": [
+      "Air gap",
+      "4",
+      "3",
+      "2",
+      "1",
+      "One coil side:",
+      "4 turns",
+      "Copper fills 46 %",
+      "limit 40 %"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "The armature’s temperature",
+    "caption_before": "Yellow is cool. Red is the limit.",
+    "caption_after": "More copper loss, and less cooling at the lower speed.",
+    "before": {
+     "picture": "approved/storyboard/img/8sA.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 1,
+      "az": -34,
+      "el": 16,
+      "fit": [
+       118,
+       132
+      ],
+      "at": [
+       372,
+       -16,
+       0
+      ],
+      "hide": [
+       "shieldD",
+       "shieldC",
+       "brushes",
+       "frame"
+      ]
+     },
+     "temperature_color": "wind and core and slot rgb(255,186,33)",
+     "words_on_picture": [
+      "26 °C above the room",
+      "limit 105 °C",
+      "0"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/8sB.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 1,
+      "az": -34,
+      "el": 16,
+      "fit": [
+       118,
+       132
+      ],
+      "at": [
+       372,
+       -16,
+       0
+      ],
+      "hide": [
+       "shieldD",
+       "shieldC",
+       "brushes",
+       "frame"
+      ]
+     },
+     "temperature_color": "wind and core and slot rgb(254,167,20)",
+     "words_on_picture": [
+      "38 °C above the room",
+      "limit 105 °C",
+      "0"
+     ]
+    }
+   },
+   "second_impact_view": null,
+   "readings": [
+    {
+     "name": "Speed at 5 hp",
+     "unit": "rpm",
+     "decimals": 0,
+     "bar_end": 3500,
+     "color": "#10202e",
+     "before": 1757.35,
+     "after": 1325.01,
+     "words_under": "target 1,750",
+     "target": 1750,
+     "zone": null
+    },
+    {
+     "name": "Armature temperature rise",
+     "unit": "°C",
+     "decimals": 0,
+     "bar_end": 140,
+     "color": "#e85a0a",
+     "before": 26.0613,
+     "after": 37.8532,
+     "words_under": "limit 105 °C",
+     "zone": {
+      "at_most": 105,
+      "beyond": "red"
+     }
+    },
+    {
+     "name": "Copper in the slot",
+     "unit": "%",
+     "decimals": 0,
+     "bar_end": 80,
+     "color": "#e8722c",
+     "before": 34.6667,
+     "after": 46.2222,
+     "words_under": "limit 40 % of the slot area",
+     "zone": {
+      "at_most": 40,
+      "beyond": "red"
+     }
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most)."
+     }
+    ],
+    "after": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most)."
+     },
+     {
+      "light": "none",
+      "lead": "To fix at decision 9:",
+      "words": "copper fills 46 % of the slot, over the 40 % limit. It needs thinner wire."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "T_c",
+     "from": 3,
+     "to": 2,
+     "readings_change": {
+      "speed": "+50 %",
+      "armature rise": "-32 %",
+      "copper in the slot": "-33 %"
+     }
+    },
+    {
+     "key": "T_c",
+     "from": 3,
+     "to": 4,
+     "readings_change": {
+      "speed": "-25 %",
+      "armature rise": "+45 %",
+      "copper in the slot": "+33 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 9,
+   "title": "Armature wire",
+   "choice": {
+    "controls": [
+     {
+      "name": "Wire gauge, AWG",
+      "key": "armAWG",
+      "unit": "",
+      "low": 12,
+      "high": 20,
+      "step": 1,
+      "decimals": 0,
+      "reference": 14,
+      "example": 16
+     }
+    ],
+    "try_button": "Try AWG 16",
+    "line_on_arrival": "Thicker wire wastes less power, as long as it fits in the slot.",
+    "line_after_example": "AWG 16 has 37 % less copper than AWG 14. The same current heats it more, so the armature runs 15 °C hotter."
+   },
+   "example_change": {
+    "armAWG": 16
+   },
+   "main_view": {
+    "heading_before": "One slot and its wire",
+    "heading_after": "The same slot, with thinner wire",
+    "before": {
+     "picture": "approved/storyboard/img/9mA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       16,
+       13
+      ],
+      "at": [
+       0,
+       69.6,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": []
+     },
+     "words_on_picture": [
+      "Air gap",
+      "Wire 1.63 mm across",
+      "AWG 14",
+      "Copper fills 35 %",
+      "limit 40 %"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/9mB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       16,
+       13
+      ],
+      "at": [
+       0,
+       69.6,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": []
+     },
+     "words_on_picture": [
+      "Air gap",
+      "Wire 1.29 mm across",
+      "AWG 16",
+      "Copper fills 22 %",
+      "limit 40 %"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "The armature’s temperature",
+    "caption_before": "Yellow is cool. Red is the limit.",
+    "caption_after": "Copper loss 159 → 266 W.",
+    "before": {
+     "picture": "approved/storyboard/img/9sA.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 1,
+      "az": -34,
+      "el": 16,
+      "fit": [
+       118,
+       132
+      ],
+      "at": [
+       372,
+       -16,
+       0
+      ],
+      "hide": [
+       "shieldD",
+       "shieldC",
+       "brushes",
+       "frame"
+      ]
+     },
+     "temperature_color": "wind and core and slot rgb(255,186,33)",
+     "words_on_picture": [
+      "26 °C above the room",
+      "limit 105 °C",
+      "0"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/9sB.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 1,
+      "az": -34,
+      "el": 16,
+      "fit": [
+       118,
+       132
+      ],
+      "at": [
+       372,
+       -16,
+       0
+      ],
+      "hide": [
+       "shieldD",
+       "shieldC",
+       "brushes",
+       "frame"
+      ]
+     },
+     "temperature_color": "wind and core and slot rgb(253,159,19)",
+     "words_on_picture": [
+      "41 °C above the room",
+      "limit 105 °C",
+      "0"
+     ]
+    }
+   },
+   "second_impact_view": null,
+   "readings": [
+    {
+     "name": "Armature temperature rise",
+     "unit": "°C",
+     "decimals": 0,
+     "bar_end": 140,
+     "color": "#e85a0a",
+     "before": 26.0613,
+     "after": 40.9321,
+     "words_under": "limit 105 °C",
+     "zone": {
+      "at_most": 105,
+      "beyond": "red"
+     }
+    },
+    {
+     "name": "Current density in the wire",
+     "unit": "A/mm²",
+     "decimals": 1,
+     "bar_end": 9,
+     "color": "#e3170a",
+     "before": 4.03549,
+     "after": 6.58249,
+     "words_under": "usual 2.3 to 4.7",
+     "zone": {
+      "usual": [
+       2.3,
+       4.7
+      ],
+      "outside": "amber"
+     }
+    },
+    {
+     "name": "Copper in the slot",
+     "unit": "%",
+     "decimals": 0,
+     "bar_end": 80,
+     "color": "#e8722c",
+     "before": 34.6667,
+     "after": 21.8116,
+     "words_under": "limit 40 % of the slot area",
+     "zone": {
+      "at_most": 40,
+      "beyond": "red"
+     }
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most)."
+     }
+    ],
+    "after": [
+     {
+      "light": "warn",
+      "lead": "Amber, you may lock.",
+      "words": "Current density is 6.58 A/mm² (usual 2.3 to 4.7)."
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most)."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "armAWG",
+     "from": 14,
+     "to": 13,
+     "readings_change": {
+      "armature rise": "-18 %",
+      "current density": "-21 %",
+      "copper in the slot": "+26 %"
+     }
+    },
+    {
+     "key": "armAWG",
+     "from": 14,
+     "to": 15,
+     "readings_change": {
+      "armature rise": "+24 %",
+      "current density": "+27 %",
+      "copper in the slot": "-21 %"
+     }
+    },
+    {
+     "key": "armAWG",
+     "from": 14,
+     "to": 16,
+     "readings_change": {
+      "armature rise": "+57 %",
+      "current density": "+63 %",
+      "copper in the slot": "-37 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 10,
+   "title": "Commutator and brushes",
+   "choice": {
+    "controls": [
+     {
+      "name": "Commutator diameter",
+      "key": "D_comm_mm",
+      "unit": "mm",
+      "low": 70,
+      "high": 130,
+      "step": 5,
+      "decimals": 0,
+      "reference": 120
+     },
+     {
+      "name": "Commutator length",
+      "key": "L_comm_mm",
+      "unit": "mm",
+      "low": 20,
+      "high": 60,
+      "step": 5,
+      "decimals": 0,
+      "reference": 45
+     },
+     {
+      "name": "Brush thickness",
+      "key": "t_brush_mm",
+      "unit": "mm",
+      "low": 6,
+      "high": 16,
+      "step": 1,
+      "decimals": 0,
+      "reference": 8,
+      "example": 12
+     },
+     {
+      "name": "Brush width",
+      "key": "w_brush_mm",
+      "unit": "mm",
+      "low": 10,
+      "high": 25,
+      "step": 2.5,
+      "decimals": 1,
+      "reference": 12.5
+     }
+    ],
+    "try_button": "Try a 12 mm brush",
+    "line_on_arrival": "The commutator turns each coil’s current around. A thicker brush gives it more time, and more friction.",
+    "line_after_example": "A thicker brush gives each coil half as much time again to reverse, so the commutation voltage falls by a third. The larger contact rubs more."
+   },
+   "example_change": {
+    "t_brush_mm": 12
+   },
+   "main_view": {
+    "heading_before": "The commutator and its brushes",
+    "heading_after": "The commutator and its brushes",
+    "before": {
+     "picture": "approved/storyboard/img/10mA.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 0.55,
+      "az": 54,
+      "el": 16,
+      "fit": [
+       84,
+       60
+      ],
+      "at": [
+       340,
+       18,
+       6
+      ],
+      "ride": 1,
+      "hide": [
+       "shieldC"
+      ],
+      "lit": [
+       "brush"
+      ]
+     },
+     "words_on_picture": [
+      "Brush 8 mm thick",
+      "117 bars, 3.2 mm apart"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/10mB.jpg",
+     "kind": "3D",
+     "view": {
+      "ex": 0.55,
+      "az": 54,
+      "el": 16,
+      "fit": [
+       84,
+       60
+      ],
+      "at": [
+       340,
+       18,
+       6
+      ],
+      "ride": 1,
+      "hide": [
+       "shieldC"
+      ],
+      "lit": [
+       "brush"
+      ]
+     },
+     "words_on_picture": [
+      "Brush 12 mm thick",
+      "was 8 mm",
+      "117 bars, 3.2 mm apart"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "The current reversing at a brush",
+    "caption_before": "Fast reversal makes a higher voltage, and sparks.",
+    "caption_after": "More time to reverse, so a gentler slope.",
+    "before": {
+     "picture": "approved/storyboard/img/10sA.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "+8.4 A",
+      "−8.4 A",
+      "0",
+      "0.72 ms to reverse"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/10sB.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "+8.4 A",
+      "−8.4 A",
+      "0",
+      "1.09 ms to reverse"
+     ]
+    }
+   },
+   "second_impact_view": {
+    "heading": "The bars under one brush",
+    "caption_before": "The amber line is where the brush touches.",
+    "caption_after": "The brush now touches more bars.",
+    "before": {
+     "picture": "approved/storyboard/img/10tA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       30,
+       13.5
+      ],
+      "at": [
+       108,
+       64,
+       0
+      ],
+      "cut": [
+       "across",
+       108
+      ],
+      "roll": -45,
+      "hide": [
+       "shieldD",
+       "frame"
+      ]
+     },
+     "words_on_picture": [
+      "Covers 2.5 bars"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/10tB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       30,
+       13.5
+      ],
+      "at": [
+       108,
+       64,
+       0
+      ],
+      "cut": [
+       "across",
+       108
+      ],
+      "roll": -45,
+      "hide": [
+       "shieldD",
+       "frame"
+      ]
+     },
+     "words_on_picture": [
+      "Covers 3.7 bars"
+     ]
+    },
+    "by_last_choice_touched": [
+     {
+      "key": "t_brush_mm",
+      "view": "The bars under one brush",
+      "status": "drawn on the storyboard"
+     },
+     {
+      "key": "w_brush_mm",
+      "view": "The brush on the bars, seen from the side (length on the bars)",
+      "status": "NOT drawn on the storyboard: our proposal"
+     },
+     {
+      "key": "L_comm_mm",
+      "view": "The brush on the bars, seen from the side (length on the bars)",
+      "status": "NOT drawn on the storyboard: our proposal"
+     },
+     {
+      "key": "D_comm_mm",
+      "view": "Room under the coil ends",
+      "status": "NOT drawn on the storyboard: our proposal"
+     }
+    ]
+   },
+   "readings": [
+    {
+     "name": "Commutation voltage",
+     "unit": "V",
+     "decimals": 2,
+     "bar_end": 1.25,
+     "color": "#ffb000",
+     "before": 0.260298,
+     "after": 0.173919,
+     "words_under": "limit 1.0 V: higher makes sparks",
+     "zone": {
+      "at_most": 1,
+      "beyond": "amber"
+     }
+    },
+    {
+     "name": "Brush and bearing friction",
+     "unit": "W",
+     "decimals": 0,
+     "bar_end": 40,
+     "color": "#76838f",
+     "before": 20.1609,
+     "after": 28.1117,
+     "words_under": null,
+     "zone": null
+    },
+    {
+     "name": "Bar and its insulation",
+     "unit": "mm",
+     "decimals": 1,
+     "bar_end": 6,
+     "color": "#b87a2a",
+     "before": 3.22215,
+     "after": 3.22215,
+     "words_under": "4.0 mm or more is usual, 2.5 mm at least",
+     "zone": {
+      "at_least": 4,
+      "beyond": "amber",
+      "red_below": 2.5
+     }
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "warn",
+      "lead": "Amber, you may lock.",
+      "words": "Bar and insulation take 3.2 mm (4.0 mm is usual)."
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most)."
+     }
+    ],
+    "after": [
+     {
+      "light": "warn",
+      "lead": "Amber, you may lock.",
+      "words": "Bar and insulation take 3.2 mm (4.0 mm is usual)."
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most)."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "D_comm_mm",
+     "from": 120,
+     "to": 105,
+     "readings_change": {
+      "commutation voltage": "-13 %",
+      "friction": "-9.9 %",
+      "bar pitch": "-13 %"
+     }
+    },
+    {
+     "key": "D_comm_mm",
+     "from": 120,
+     "to": 130,
+     "readings_change": {
+      "commutation voltage": "+8.4 %",
+      "friction": "+6.6 %",
+      "bar pitch": "+8.3 %"
+     }
+    },
+    {
+     "key": "L_comm_mm",
+     "from": 45,
+     "to": 35,
+     "readings_change": {
+      "commutation voltage": "0 %",
+      "friction": "0 %",
+      "bar pitch": "0 %"
+     }
+    },
+    {
+     "key": "L_comm_mm",
+     "from": 45,
+     "to": 55,
+     "readings_change": {
+      "commutation voltage": "0 %",
+      "friction": "0 %",
+      "bar pitch": "0 %"
+     }
+    },
+    {
+     "key": "t_brush_mm",
+     "from": 8,
+     "to": 6,
+     "readings_change": {
+      "commutation voltage": "+33 %",
+      "friction": "-20 %",
+      "bar pitch": "0 %"
+     }
+    },
+    {
+     "key": "t_brush_mm",
+     "from": 8,
+     "to": 11,
+     "readings_change": {
+      "commutation voltage": "-27 %",
+      "friction": "+30 %",
+      "bar pitch": "0 %"
+     }
+    },
+    {
+     "key": "w_brush_mm",
+     "from": 12.5,
+     "to": 10,
+     "readings_change": {
+      "commutation voltage": "-0.1 %",
+      "friction": "-16 %",
+      "bar pitch": "0 %"
+     }
+    },
+    {
+     "key": "w_brush_mm",
+     "from": 12.5,
+     "to": 17.5,
+     "readings_change": {
+      "commutation voltage": "+0.2 %",
+      "friction": "+32 %",
+      "bar pitch": "0 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 11,
+   "title": "Field coils and wire",
+   "choice": {
+    "controls": [
+     {
+      "name": "Turns on each pole",
+      "key": "N_F",
+      "unit": "",
+      "low": 1000,
+      "high": 4000,
+      "step": 100,
+      "decimals": 0,
+      "reference": 2200
+     },
+     {
+      "name": "Field wire gauge, AWG",
+      "key": "fieldAWG",
+      "unit": "",
+      "low": 22,
+      "high": 28,
+      "step": 1,
+      "decimals": 0,
+      "reference": 25,
+      "example": 26
+     }
+    ],
+    "try_button": "Try AWG 26",
+    "line_on_arrival": "The field coils make the flux. Thicker wire makes a stronger field, but it needs more room.",
+    "line_after_example": "The field coils sit across a fixed 240 V, so thinner wire lets less current flow. The flux falls 8 % and the motor speeds up. The coils waste less power and run cooler."
+   },
+   "example_change": {
+    "fieldAWG": 26
+   },
+   "main_view": {
+    "heading_before": "One coil on its pole",
+    "heading_after": "One coil on its pole",
+    "before": {
+     "picture": "approved/storyboard/img/11mA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       104,
+       72
+      ],
+      "at": [
+       0,
+       112,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": [
+       "coil"
+      ]
+     },
+     "words_on_picture": [
+      "Coil 17.9 mm thick",
+      "1.9 mm to spare"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/11mB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       104,
+       72
+      ],
+      "at": [
+       0,
+       112,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "lit": [
+       "coil"
+      ]
+     },
+     "words_on_picture": [
+      "Coil 14.2 mm thick",
+      "dashed: before",
+      "3.0 mm to spare"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "Flux in the whole motor",
+    "caption_before": "5.56 mWb from each pole.",
+    "caption_after": "5.56 → 5.13 mWb from each pole.",
+    "before": {
+     "picture": "approved/storyboard/img/11sA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       158,
+       158
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "flux": 1
+     },
+     "words_on_picture": []
+    },
+    "after": {
+     "picture": "approved/storyboard/img/11sB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       158,
+       158
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "flux": 1
+     },
+     "words_on_picture": []
+    }
+   },
+   "second_impact_view": {
+    "heading": "The coil’s temperature",
+    "caption_before": "Yellow is cool. Red is the limit.",
+    "caption_after": "Field loss 141 → 115 W.",
+    "before": {
+     "picture": "approved/storyboard/img/11tA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -52,
+      "el": 22,
+      "fit": [
+       118,
+       74
+      ],
+      "at": [
+       0,
+       84,
+       0
+      ],
+      "armOnly": 1,
+      "hide": [
+       "rotor",
+       "shieldD",
+       "shieldC",
+       "brushes"
+      ]
+     },
+     "temperature_color": "coil rgb(247,126,14)",
+     "words_on_picture": [
+      "limit 105 °C",
+      "0"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/11tB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -52,
+      "el": 22,
+      "fit": [
+       118,
+       74
+      ],
+      "at": [
+       0,
+       84,
+       0
+      ],
+      "armOnly": 1,
+      "hide": [
+       "rotor",
+       "shieldD",
+       "shieldC",
+       "brushes"
+      ]
+     },
+     "temperature_color": "coil rgb(250,144,17)",
+     "words_on_picture": [
+      "limit 105 °C",
+      "0"
+     ]
+    },
+    "by_last_choice_touched": [
+     {
+      "key": "fieldAWG",
+      "view": "The coil's temperature",
+      "status": "drawn on the storyboard"
+     },
+     {
+      "key": "N_F",
+      "view": "Room for the field coils (as at step 2)",
+      "status": "drawn on the storyboard at step 2"
+     }
+    ]
+   },
+   "readings": [
+    {
+     "name": "Flux from each pole",
+     "unit": "mWb",
+     "decimals": 2,
+     "bar_end": 8,
+     "color": "#006b26",
+     "before": 5.55769,
+     "after": 5.13442,
+     "words_under": null,
+     "zone": null
+    },
+    {
+     "name": "Speed at 5 hp",
+     "unit": "rpm",
+     "decimals": 0,
+     "bar_end": 3500,
+     "color": "#10202e",
+     "before": 1757.35,
+     "after": 1902.07,
+     "words_under": "target 1,750",
+     "target": 1750,
+     "zone": null
+    },
+    {
+     "name": "Field coil temperature rise",
+     "unit": "°C",
+     "decimals": 0,
+     "bar_end": 140,
+     "color": "#e85a0a",
+     "before": 54.2545,
+     "after": 46.8693,
+     "words_under": "limit 105 °C",
+     "zone": {
+      "at_most": 105,
+      "beyond": "red"
+     }
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "warn",
+      "lead": "Amber, you may lock.",
+      "words": "Field current density is 3.61 A/mm² (3.5 at most)."
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most), and 1 more."
+     }
+    ],
+    "after": [
+     {
+      "light": "warn",
+      "lead": "Amber, you may lock.",
+      "words": "Field current density is 3.73 A/mm² (3.5 at most)."
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most), and 1 more."
+     },
+     {
+      "light": "none",
+      "lead": "For decision 12:",
+      "words": "the frame flux density is out of its usual range."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "N_F",
+     "from": 2200,
+     "to": 1500,
+     "readings_change": {
+      "flux": "+1.6 %",
+      "speed": "-1.6 %",
+      "field coil rise": "+82 %"
+     }
+    },
+    {
+     "key": "N_F",
+     "from": 2200,
+     "to": 3000,
+     "readings_change": {
+      "flux": "-1.9 %",
+      "speed": "+1.9 %",
+      "field coil rise": "-42 %"
+     }
+    },
+    {
+     "key": "fieldAWG",
+     "from": 25,
+     "to": 24,
+     "readings_change": {
+      "flux": "+5.4 %",
+      "speed": "-5.1 %",
+      "field coil rise": "+11 %"
+     }
+    },
+    {
+     "key": "fieldAWG",
+     "from": 25,
+     "to": 26,
+     "readings_change": {
+      "flux": "-7.6 %",
+      "speed": "+8.2 %",
+      "field coil rise": "-14 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 12,
+   "title": "Frame steel and thickness",
+   "choice": {
+    "controls": [
+     {
+      "name": "Frame thickness",
+      "key": "t_y_mm",
+      "unit": "mm",
+      "low": 10,
+      "high": 30,
+      "step": 1,
+      "decimals": 0,
+      "reference": 18,
+      "example": 13
+     },
+     {
+      "name": "Frame steel",
+      "key": "frameSteel",
+      "options": [
+       "1020 steel",
+       "Cast steel",
+       "Cast iron"
+      ],
+      "reference": "1020 steel"
+     }
+    ],
+    "try_button": "Try 13 mm",
+    "line_on_arrival": "The frame carries the flux from pole to pole. Too thin, and the steel saturates.",
+    "line_after_example": "Nearly the same flux squeezes into less steel: 1.13 → 1.49 T. The frame now needs more of the field, so the flux falls 5 % and the speed rises 5 %."
+   },
+   "example_change": {
+    "t_y_mm": 13
+   },
+   "main_view": {
+    "heading_before": "The frame, with the flux it carries",
+    "heading_after": "The frame, with the flux it carries",
+    "before": {
+     "picture": "approved/storyboard/img/12mA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       172,
+       172
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "flux": 1,
+      "lit": [
+       "frame"
+      ]
+     },
+     "words_on_picture": [
+      "Frame 18 mm thick"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/12mB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -90,
+      "el": 0,
+      "fit": [
+       172,
+       172
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "cut": [
+       "across",
+       0
+      ],
+      "flux": 1,
+      "lit": [
+       "frame"
+      ]
+     },
+     "words_on_picture": [
+      "Frame 13 mm thick",
+      "dashed: before"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "How hard the frame steel works",
+    "caption_before": "Near the top the curve flattens, and more flux takes much more field.",
+    "caption_after": "The white dot is before. The steel now needs nearly three times the field.",
+    "before": {
+     "picture": "approved/storyboard/img/12sA.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "0.5 T",
+      "1 T",
+      "1.5 T",
+      "1",
+      "2",
+      "3",
+      "field the steel needs, kA/m",
+      "usual 1.1 to 1.4 T"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/12sB.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "0.5 T",
+      "1 T",
+      "1.5 T",
+      "1",
+      "2",
+      "3",
+      "field the steel needs, kA/m",
+      "usual 1.1 to 1.4 T"
+     ]
+    }
+   },
+   "second_impact_view": null,
+   "readings": [
+    {
+     "name": "Flux density in the frame",
+     "unit": "T",
+     "decimals": 2,
+     "bar_end": 2,
+     "color": "#006b26",
+     "before": 1.13081,
+     "after": 1.49344,
+     "words_under": "usual 1.1 to 1.4 T",
+     "zone": {
+      "usual": [
+       1.1,
+       1.4
+      ],
+      "outside": "amber"
+     }
+    },
+    {
+     "name": "Weight of the motor",
+     "unit": "kg",
+     "decimals": 1,
+     "bar_end": 90,
+     "color": "#2f5f96",
+     "before": 66.1298,
+     "after": 60.2175,
+     "words_under": null,
+     "zone": null
+    },
+    {
+     "name": "Speed at 5 hp",
+     "unit": "rpm",
+     "decimals": 0,
+     "bar_end": 3500,
+     "color": "#10202e",
+     "before": 1757.35,
+     "after": 1842.34,
+     "words_under": "target 1,750",
+     "target": 1750,
+     "zone": null
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most), and 2 more."
+     }
+    ],
+    "after": [
+     {
+      "light": "warn",
+      "lead": "Amber, you may lock.",
+      "words": "Frame flux density is 1.49 T (usual 1.1 to 1.4 T)."
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most), and 2 more."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "t_y_mm",
+     "from": 18,
+     "to": 13,
+     "readings_change": {
+      "frame flux density": "+32 %",
+      "weight": "-8.9 %",
+      "speed": "+4.8 %"
+     }
+    },
+    {
+     "key": "t_y_mm",
+     "from": 18,
+     "to": 23,
+     "readings_change": {
+      "frame flux density": "-21 %",
+      "weight": "+9.2 %",
+      "speed": "-0.7 %"
+     }
+    },
+    {
+     "key": "frameSteel",
+     "from": "Steel1020",
+     "to": "SteelCastingAsCast",
+     "readings_change": {
+      "frame flux density": "-1.4 %",
+      "weight": "0 %",
+      "speed": "+1.4 %"
+     }
+    },
+    {
+     "key": "frameSteel",
+     "from": "Steel1020",
+     "to": "GrayCastIronAsCast",
+     "readings_change": {
+      "frame flux density": "-34 %",
+      "weight": "0 %",
+      "speed": "+51 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 13,
+   "title": "Shaft and bearings",
+   "choice": {
+    "controls": [
+     {
+      "name": "Shaft diameter",
+      "key": "d_shaft_mm",
+      "unit": "mm",
+      "low": 30,
+      "high": 40,
+      "step": 2,
+      "decimals": 0,
+      "reference": 38
+     },
+     {
+      "name": "Bearing bore",
+      "key": "d_b_mm",
+      "unit": "mm",
+      "low": 25,
+      "high": 35,
+      "step": 5,
+      "decimals": 0,
+      "reference": 35
+     },
+     {
+      "name": "Bearing spacing",
+      "key": "span_mm",
+      "unit": "mm",
+      "low": 260,
+      "high": 380,
+      "step": 20,
+      "decimals": 0,
+      "reference": 320,
+      "example": 380
+     },
+     {
+      "name": "Belt overhang",
+      "key": "overhang_mm",
+      "unit": "mm",
+      "low": 40,
+      "high": 80,
+      "step": 10,
+      "decimals": 0,
+      "reference": 60
+     }
+    ],
+    "try_button": "Try 380 mm apart",
+    "line_on_arrival": "The shaft must hold the rotor centered in a very thin air gap.",
+    "line_after_example": "Bearings farther apart let the shaft bend more: 6.9 → 11.9 µm. It is still far inside the limit, a tenth of the air gap."
+   },
+   "example_change": {
+    "span_mm": 380
+   },
+   "main_view": {
+    "heading_before": "The motor, cut along its length",
+    "heading_after": "The motor, cut along its length",
+    "before": {
+     "picture": "approved/storyboard/img/13mA.jpg",
+     "kind": "3D",
+     "view": {
+      "cut": [
+       "along",
+       0
+      ],
+      "az": 0,
+      "el": 0,
+      "fit": [
+       275,
+       175
+      ],
+      "at": [
+       0,
+       -6,
+       0
+      ],
+      "lit": [
+       "shaft",
+       "bearing"
+      ],
+      "open": 1
+     },
+     "words_on_picture": [
+      "320 mm between bearings"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/13mB.jpg",
+     "kind": "3D",
+     "view": {
+      "cut": [
+       "along",
+       0
+      ],
+      "az": 0,
+      "el": 0,
+      "fit": [
+       275,
+       175
+      ],
+      "at": [
+       0,
+       -6,
+       0
+      ],
+      "lit": [
+       "shaft",
+       "bearing"
+      ],
+      "open": 1
+     },
+     "words_on_picture": [
+      "380 mm between bearings"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "The bending, drawn much larger",
+    "caption_before": "Real bending is far too small to see.",
+    "caption_after": "Dashed: before.",
+    "before": {
+     "picture": "approved/storyboard/img/13sA.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "Under the rotor’s weight",
+      "drawn about 16,000 times too deep",
+      "208 N",
+      "6.9 µm",
+      "limit 120 µm, a tenth of the air gap"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/13sB.jpg",
+     "kind": "flat",
+     "words_on_picture": [
+      "Under the rotor’s weight",
+      "drawn about 16,000 times too deep",
+      "213 N",
+      "11.9 µm",
+      "limit 120 µm, a tenth of the air gap"
+     ]
+    }
+   },
+   "second_impact_view": null,
+   "readings": [
+    {
+     "name": "Bending at the middle",
+     "unit": "µm",
+     "decimals": 1,
+     "bar_end": 140,
+     "color": "#8a1fd1",
+     "before": 6.94228,
+     "after": 11.9179,
+     "words_under": "limit 120 µm; shown, not graded",
+     "zone": {
+      "at_most": 120,
+      "beyond": "shown, not graded"
+     }
+    },
+    {
+     "name": "Critical speed",
+     "unit": "rpm",
+     "decimals": 0,
+     "bar_end": 14000,
+     "color": "#10202e",
+     "before": 11351.5,
+     "after": 8663.75,
+     "words_under": "where it would shake; keep above 2,856",
+     "zone": {
+      "at_least": 2855.7,
+      "beyond": "shown, not graded"
+     }
+    },
+    {
+     "name": "Bending moment at bearing",
+     "unit": "N·m",
+     "decimals": 1,
+     "bar_end": 60,
+     "color": "#8a1fd1",
+     "before": 44.1,
+     "after": 44.1,
+     "words_under": "set by the belt’s pull on the shaft end",
+     "zone": null
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most), and 2 more."
+     }
+    ],
+    "after": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most), and 2 more."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "d_shaft_mm",
+     "from": 38,
+     "to": 36,
+     "readings_change": {
+      "bending": "+22 %",
+      "critical speed": "-9.3 %",
+      "bending moment": "0 %"
+     }
+    },
+    {
+     "key": "d_shaft_mm",
+     "from": 38,
+     "to": 40,
+     "readings_change": {
+      "bending": "-17 %",
+      "critical speed": "+9.6 %",
+      "bending moment": "0 %"
+     }
+    },
+    {
+     "key": "d_b_mm",
+     "from": 35,
+     "to": 30,
+     "readings_change": {
+      "bending": "0 %",
+      "critical speed": "0 %",
+      "bending moment": "0 %"
+     }
+    },
+    {
+     "key": "span_mm",
+     "from": 320,
+     "to": 300,
+     "readings_change": {
+      "bending": "-18 %",
+      "critical speed": "+11 %",
+      "bending moment": "0 %"
+     }
+    },
+    {
+     "key": "span_mm",
+     "from": 320,
+     "to": 360,
+     "readings_change": {
+      "bending": "+45 %",
+      "critical speed": "-17 %",
+      "bending moment": "0 %"
+     }
+    },
+    {
+     "key": "overhang_mm",
+     "from": 60,
+     "to": 50,
+     "readings_change": {
+      "bending": "0 %",
+      "critical speed": "0 %",
+      "bending moment": "-17 %"
+     }
+    },
+    {
+     "key": "overhang_mm",
+     "from": 60,
+     "to": 70,
+     "readings_change": {
+      "bending": "0 %",
+      "critical speed": "0 %",
+      "bending moment": "+17 %"
+     }
+    }
+   ]
+  },
+  {
+   "step": 14,
+   "title": "Housing and fasteners",
+   "choice": {
+    "controls": [
+     {
+      "name": "Bolts on each pole",
+      "key": "boltsPerPole",
+      "options": [
+       "1",
+       "2"
+      ],
+      "reference": "2",
+      "example": "1"
+     },
+     {
+      "name": "Bolt size",
+      "key": "boltSize",
+      "options": [
+       "M8",
+       "M10",
+       "M12"
+      ],
+      "reference": "M10"
+     }
+    ],
+    "try_button": "Try 1 bolt",
+    "line_on_arrival": "These bolts hold each pole against the magnetic pull. Your motor is ready to test.",
+    "line_after_example": "One bolt must now carry the whole pull and the pole’s weight by itself, so its stress doubles."
+   },
+   "example_change": {
+    "boltsPerPole": 1
+   },
+   "main_view": {
+    "heading_before": "The motor closed up, bolts outlined",
+    "heading_after": "The motor closed up, bolts outlined",
+    "before": {
+     "picture": "approved/storyboard/img/14mA.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -36,
+      "el": 36,
+      "fit": [
+       225,
+       182
+      ],
+      "at": [
+       0,
+       10,
+       0
+      ],
+      "lit": [
+       "bolt"
+      ]
+     },
+     "words_on_picture": [
+      "2 bolts on each pole",
+      "M10"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/14mB.jpg",
+     "kind": "3D",
+     "view": {
+      "az": -36,
+      "el": 36,
+      "fit": [
+       225,
+       182
+      ],
+      "at": [
+       0,
+       10,
+       0
+      ],
+      "lit": [
+       "bolt"
+      ]
+     },
+     "words_on_picture": [
+      "1 bolt on each pole",
+      "M10"
+     ]
+    }
+   },
+   "first_impact_view": {
+    "heading": "The magnetic pull on one pole",
+    "caption_before": "The pull, plus the pole’s weight, shared by two bolts.",
+    "caption_after": "The same pull and weight, on one bolt.",
+    "before": {
+     "picture": "approved/storyboard/img/14sA.jpg",
+     "kind": "3D",
+     "view": {
+      "cut": [
+       "along",
+       0
+      ],
+      "az": 0,
+      "el": 0,
+      "fit": [
+       70,
+       82
+      ],
+      "at": [
+       0,
+       106,
+       0
+      ],
+      "lit": [
+       "pole"
+      ],
+      "hide": [
+       "shieldD",
+       "shieldC"
+      ]
+     },
+     "words_on_picture": [
+      "1,551 N",
+      "Each bolt carries 785 N"
+     ]
+    },
+    "after": {
+     "picture": "approved/storyboard/img/14sB.jpg",
+     "kind": "3D",
+     "view": {
+      "cut": [
+       "along",
+       0
+      ],
+      "az": 0,
+      "el": 0,
+      "fit": [
+       70,
+       82
+      ],
+      "at": [
+       0,
+       106,
+       0
+      ],
+      "lit": [
+       "pole"
+      ],
+      "hide": [
+       "shieldD",
+       "shieldC"
+      ]
+     },
+     "words_on_picture": [
+      "1,551 N",
+      "The one bolt carries 1,571 N"
+     ]
+    }
+   },
+   "second_impact_view": null,
+   "readings": [
+    {
+     "name": "Stress in each bolt",
+     "unit": "MPa",
+     "decimals": 1,
+     "bar_end": 40,
+     "color": "#8a1fd1",
+     "before": 13.5397,
+     "after": 27.0794,
+     "words_under": "shown, not graded",
+     "zone": null
+    },
+    {
+     "name": "Load on each bolt",
+     "unit": "N",
+     "decimals": 0,
+     "bar_end": 2000,
+     "color": "#8a1fd1",
+     "before": 785.303,
+     "after": 1570.61,
+     "words_under": null,
+     "zone": null
+    },
+    {
+     "name": "Magnetic pull on the pole",
+     "unit": "N",
+     "decimals": 0,
+     "bar_end": 2000,
+     "color": "#006b26",
+     "before": 1551.15,
+     "after": 1551.15,
+     "words_under": "the flux sets it, not the bolts",
+     "zone": null
+    }
+   ],
+   "status_box": {
+    "before": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most), and 2 more."
+     }
+    ],
+    "after": [
+     {
+      "light": "ok",
+      "lead": "Green for this step.",
+      "words": ""
+     },
+     {
+      "light": "warn",
+      "lead": "From decision 6:",
+      "words": "slot depth is 3.70 times the width (3.5 at most), and 2 more."
+     }
+    ],
+    "lock_after": "Lock with warning"
+   },
+   "other_moves": [
+    {
+     "key": "boltsPerPole",
+     "from": 2,
+     "to": 1,
+     "readings_change": {
+      "bolt stress": "+100 %",
+      "bolt load": "+100 %",
+      "magnetic pull": "0 %"
+     }
+    },
+    {
+     "key": "boltSize",
+     "from": "M10",
+     "to": "M8",
+     "readings_change": {
+      "bolt stress": "+58 %",
+      "bolt load": "0 %",
+      "magnetic pull": "0 %"
+     }
+    },
+    {
+     "key": "boltSize",
+     "from": "M10",
+     "to": "M12",
+     "readings_change": {
+      "bolt stress": "-31 %",
+      "bolt load": "0 %",
+      "magnetic pull": "0 %"
+     }
+    }
+   ]
+  }
+ ],
+ "tests": {
+  "n": [
+   1765.3501384634037,
+   1757.3524211909407
+  ],
+  "I": [
+   8.927437776044009,
+   17.374264547294935
+  ],
+  "eta": [
+   87.0443852778697,
+   89.45222759967518
+  ]
+ },
+ "trial_score": 74.55711604667168,
+ "certificate": [
+  [
+   "Power",
+   "5 hp"
+  ],
+  [
+   "Voltage",
+   "240 V"
+  ],
+  [
+   "Speed at full load",
+   "1,757 rpm"
+  ],
+  [
+   "Line current",
+   "17.4 A"
+  ],
+  [
+   "Efficiency",
+   "89.5 %"
+  ],
+  [
+   "Weight",
+   "66 kg"
+  ],
+  [
+   "Trial score",
+   "74.6 of 100"
+  ]
+ ],
+ "test_views": {
+  "motor": {
+   "kind": "3D",
+   "view": {
+    "az": -70,
+    "el": 8,
+    "fit": [
+     134,
+     112
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "cut": [
+     "across",
+     0
+    ],
+    "cur": 1,
+    "force": 1,
+    "turn": 14
+   },
+   "words_on_picture": [
+    "100 % load"
+   ]
+  },
+  "speed": {
+   "kind": "flat",
+   "words_on_picture": [
+    "0",
+    "1,000",
+    "2,000",
+    "0 %",
+    "50 %",
+    "100 %",
+    "load",
+    "1,757 rpm"
+   ]
+  },
+  "current": {
+   "kind": "flat",
+   "words_on_picture": [
+    "0",
+    "10",
+    "20",
+    "0 %",
+    "50 %",
+    "100 %",
+    "load",
+    "17.4 A"
+   ]
+  }
+ },
+ "certificate_view": {
+  "kind": "3D",
+  "view": {
+   "az": -40,
+   "el": 20,
+   "fit": [
+    225,
+    172
+   ],
+   "at": [
+    0,
+    -6,
+    0
+   ]
+  },
+  "words_on_picture": []
+ }
+}

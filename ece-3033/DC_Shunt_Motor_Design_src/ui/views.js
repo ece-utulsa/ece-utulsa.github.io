@@ -1721,9 +1721,21 @@ function mount(after, before, fitFn) {
   return el('div', { class: 'mviews' }, parts);
 }
 
+/** One of the tool's drawings, drawn once for result r at load % of rated load, as a plain canvas: 'gap' (the field under load)
+ *  or 'ax' (fit and size, side view). Null when it needs an operating point the design does not have (v0.9.0 step screen). */
+function still(id, r, load) {
+  const keep = mv.load; mv.load = load; const D = viewDesign(r); mv.load = keep;
+  const size = { gap: [GAP_W, GAP_H, 'Air-gap flux density round the machine'], ax: [AX_W, AX_H, 'Longitudinal section of this design, to scale'] }[id];
+  if (!size || (id === 'gap' && !D.op)) return null;
+  const cv = el('canvas', { role: 'img', 'aria-label': size[2] }), ctx = hiDpi(cv, size[0], size[1]);
+  cv.style.minWidth = '0';
+  if (id === 'gap') drawGap(ctx, D); else drawAxial(ctx, D);
+  return cv;
+}
+
 /** Open the machine views at one sub-view (the "See it" links of the decisions). */
 function show(sub) { mv.sub = sub; mv.which = 'after'; }
 
-return { mount, stop, show, MIN_DRAWN_PX, ASSUMED };   // MIN_DRAWN_PX shared with the decision drawings (one threshold, CQ-DSM-015); ASSUMED with the 3D motor (motorSizes)
+return { mount, stop, show, still, MIN_DRAWN_PX, ASSUMED };   // MIN_DRAWN_PX shared with the decision drawings (one threshold, CQ-DSM-015); ASSUMED with the 3D motor (motorSizes)
 // ── END MOUNT ────────────────────────────────────────────────────────────────────────────────────
 })();

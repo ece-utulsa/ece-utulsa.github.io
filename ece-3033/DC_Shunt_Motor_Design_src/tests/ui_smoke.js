@@ -60,6 +60,11 @@ async function overlaps(page) {
     check(vp.name + ' opening screen shows on load', await page.locator('#in-root').isVisible());
     await page.keyboard.press('Shift'); await page.click('#in-bdesign');
     check(vp.name + ' "Start designing" lands on decision 1', await page.evaluate(() => document.getElementById('in-root').hidden && /^1/.test(document.querySelector('#path [aria-current]').textContent)));
+    // v0.9.0 stage 4: the fourteen-decision screen comes first; these checks drive the old screen, one press away from its menu
+    check(vp.name + ' the step screen shows decision 1 of 14', (await page.locator('#st-title').textContent()).startsWith('Decision 1 of 14'));
+    await page.click('#st-bmenu'); await page.click('#st-mbody .st-mall button:text-is("Test bench")');
+    check(vp.name + ' the menu opens the old screen with "Back to decision 1"', await page.locator('#btnSteps').isVisible() && (await page.locator('#btnSteps').textContent()) === 'Back to decision 1');
+    await page.click('.tabs button[data-view="machine"]').catch(() => {});
     check(vp.name + ' title', (await page.title()) === 'DC Shunt Motor Design Simulation ' + VERSION);
     check(vp.name + ' no window test hooks (three.js\u2019s own __THREE__ marker allowed, briefing §5)', await page.evaluate(() => Object.keys(window).filter(k => k.startsWith('__') && k !== '__THREE__').length === 0));
     const n0 = await speed(page);

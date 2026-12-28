@@ -5,7 +5,7 @@ Usage: python3 build.py            (writes ../DC_Shunt_Motor_Design_v<VERSION>.h
 Inputs: ui/page.html (shell), ui/page.css, engine/*.js (in filename order), ui/views.js, ui/motor_sizes.js,
         vendor/three.min.js (three.js r160, unmodified; its SHA-256 is checked) with vendor/three.LICENSE,
         ui/motor3d.js, ui/stage3d.js, ui/tour.js and ui/music.js (approved, each in its own function), ui/voice.js,
-        ui/intro.js, ui/app.js.
+        ui/intro.js, ui/stepscreen.js with ui/steps.json (approved; the screen's part of it, as STEP_DATA), ui/app.js.
 The engine files and the page script are joined into one script inside a strict-mode function,
 so nothing is left on window. The build is deterministic: the same inputs give the same bytes.
 The CSP hashes are recomputed from the final style and script text on every build and printed.
@@ -13,6 +13,7 @@ The CSP hashes are recomputed from the final style and script text on every buil
 import base64
 import glob
 import hashlib
+import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,6 +60,27 @@ def library():
             '\nreturn module.exports; }).call({});')
 
 
+STEP_KEEP = ('step', 'title', 'choice', 'main_view', 'first_impact_view', 'second_impact_view', 'readings')   # steps.json keys the screen reads
+VIEW_KEEP = ('heading', 'heading_before', 'heading_after', 'caption_before', 'caption_after', 'by_last_choice_touched')
+
+
+def step_data():
+    """The step screen's part of the approved ui/steps.json, as one constant (pictures' paths and example numbers left out)."""
+    steps = json.loads(read('ui/steps.json'))['steps']
+    out = []
+    for st in steps:
+        o = {k: st[k] for k in STEP_KEEP if k in st}
+        for k in ('main_view', 'first_impact_view', 'second_impact_view'):
+            if o.get(k):
+                v = o[k]
+                o[k] = dict({q: v[q] for q in VIEW_KEEP if q in v}, after={q: v['after'][q] for q in ('kind', 'view') if q in v['after']})
+        o['readings'] = [{q: r[q] for q in ('name', 'unit', 'decimals', 'bar_end', 'color', 'words_under') if q in r} for r in o['readings']]
+        out.append(o)
+    text = json.dumps(out, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    assert '</' not in text
+    return 'const STEP_DATA = Object.freeze(' + text + ');'
+
+
 def main():
     """Assemble the page, compute the CSP hashes and write the output file."""
     engine = sorted(glob.glob(os.path.join(HERE, 'engine', '*.js')))
@@ -72,6 +94,8 @@ def main():
     parts.append(wrap('PAGE: music.js', 'const Music = (function () {\n' + read('ui/music.js') + '\nreturn Music; })();'))
     parts.append(wrap('PAGE: voice.js', read('ui/voice.js')))
     parts.append(wrap('PAGE: intro.js', read('ui/intro.js')))
+    parts.append(wrap('PAGE: steps.json', step_data()))
+    parts.append(wrap('PAGE: stepscreen.js', read('ui/stepscreen.js')))
     parts.append(wrap('PAGE: app.js', read('ui/app.js')))
     js = '\n(function () {\n\'use strict\';\n' + '\n'.join(parts) + '\n})();\n'
     css = read('ui/page.css')

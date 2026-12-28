@@ -528,6 +528,12 @@ class Motor {
     }
     this.axes.visible = true; this.axes.position.x = (x - BRUSH_AXIS.front * d.k) * U;
   }
+  /** Colour the commutator bars in turn with cols (the windings of a duplex or triplex winding, briefing §8), or back to copper (null). */
+  tintBars(cols) {
+    const id = cols ? cols.join() : ''; if (!this.bars || id === (this.tinted || '')) return; this.tinted = id;
+    const c = new T.Color(); for (let i = 0; i < this.bars.count; i++) this.bars.setColorAt(i, c.set(cols ? cols[i % cols.length] : 0xffffff));
+    this.bars.instanceColor.needsUpdate = true;
+  }
   /** One solid core normally, 24 packs while fanned. */
   showPacks(on) { if (!this.core) return; this.core.visible = on; this.block.visible = !on; for (const s of this.core.userData.sten) s.userData.off = !on; for (const s of this.block.userData.sten) s.userData.off = on; }
   dispose() {

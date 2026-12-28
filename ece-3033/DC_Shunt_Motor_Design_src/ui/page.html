@@ -14,6 +14,12 @@
     line and two buttons; "Play it with music", Escape stops it), Meet the motor (11 stops, 21 sentences; "More about this
     part" opens 12; cut, pull apart, flux, current, force, names; "try it" numbers from the engine), on the same 3D surface;
     the voice (say() after a press only, captions always). Both ways out land on decision 1; the header opens either again.
+    Stage 4: the fourteen-decision screen (briefing §3, steps.json, the approved Slots sample): one explanation line with
+    Hear it, the controls with their "was" values, a status box of at most three rows, Lock and Undo; the motor on the one
+    3D surface with the part being chosen in a heavy black outline (a mask pass, drawn when the view rests) and the locked
+    design dashed; one or two impact views that follow the last control touched; three readings with zones from LIMITS;
+    All checks, All results, Equations, Notes and Drawings one press away; one menu for the decisions and the rest. The old
+    screen stays one press away (the menu), with "Back to decision N".
   Changelog: v0.8.16 — Doug, 22 Dec 2026 ("fix all 7 Minors"; J16 yes; one fixed bar-depth minimum): the commutator bars must
     stand at least 10 mm above the hub bore at every rating (a course choice, no longer scaled by k); the lock status, checks
     summary and legend tell a usual-range amber from a course minimum and a model-validity flag; the bearing-span fit margin
@@ -200,6 +206,7 @@
   </div>
   <div class="actions">
     <span id="progress" aria-live="polite"></span>
+    <button type="button" id="btnSteps" class="primary" hidden>Back to the decisions</button>
     <button type="button" id="btnOpening">Opening screen</button>
     <button type="button" id="btnMeet">Meet the motor</button>
     <button type="button" id="btnCert">Test certificate</button>
@@ -262,6 +269,7 @@
 <div class="in-foot"><button type="button" id="in-bprev" aria-label="Previous stop">Back</button><button type="button" id="in-bplay" class="go">Play intro</button><button type="button" id="in-bnext" aria-label="Next stop">Next</button><nav id="in-stops" aria-label="Tour stops"></nav><button type="button" id="in-bvoice" aria-pressed="true">Voice</button></div>
 </div>
 </section>
+<section id="st-root" class="steps" hidden aria-label="Design decisions, one at a time"></section>
 <script>__JS__</script>
 </body>
 </html>

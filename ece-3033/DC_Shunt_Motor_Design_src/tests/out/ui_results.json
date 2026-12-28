@@ -10,6 +10,16 @@
   "detail": ""
  },
  {
+  "name": "1366x768 the step screen shows decision 1 of 14",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "1366x768 the menu opens the old screen with \"Back to decision 1\"",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "name": "1366x768 title",
   "ok": true,
   "detail": ""
@@ -277,37 +287,37 @@
  {
   "name": "machine view \"Fit and size\" draws",
   "ok": true,
-  "detail": "2 canvas"
+  "detail": "3 canvas"
  },
  {
   "name": "machine view \"Running motor\" draws",
   "ok": true,
-  "detail": "2 canvas"
+  "detail": "3 canvas"
  },
  {
   "name": "machine view \"Field under load\" draws",
   "ok": true,
-  "detail": "2 canvas"
+  "detail": "3 canvas"
  },
  {
   "name": "machine view \"Commutation\" draws",
   "ok": true,
-  "detail": "2 canvas"
+  "detail": "3 canvas"
  },
  {
   "name": "machine view \"Parts (isometric)\" draws",
   "ok": true,
-  "detail": "2 canvas"
+  "detail": "3 canvas"
  },
  {
   "name": "machine view \"Shaft and bearings\" draws",
   "ok": true,
-  "detail": "5 canvas"
+  "detail": "6 canvas"
  },
  {
   "name": "machine view \"Housing and fasteners\" draws",
   "ok": true,
-  "detail": "2 canvas"
+  "detail": "3 canvas"
  },
  {
   "name": "B–H readout for the frame",
@@ -656,6 +666,16 @@
  },
  {
   "name": "zoom125 \"Start designing\" lands on decision 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "zoom125 the step screen shows decision 1 of 14",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "zoom125 the menu opens the old screen with \"Back to decision 1\"",
   "ok": true,
   "detail": ""
  },
