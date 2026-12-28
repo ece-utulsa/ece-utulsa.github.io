@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uRCvNmcfpc0cXLxOYdNta0/WZEHtqA3MgeSJLMr2Bjk='; style-src 'sha256-zY3kfyHqhmohS1HFqgV9rKEmTFL+Gewd3hozs6J/VNQ='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xTiFgidIqU5J/ImjIwGRIWe3IPj+I8LCsTtq1SYqTWU='; style-src 'sha256-zY3kfyHqhmohS1HFqgV9rKEmTFL+Gewd3hozs6J/VNQ='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -553,60 +553,11 @@ const TOOLS = [
     tags:["pf correction"] },
 
   /* --- Laplace and the s-domain ------------------------------------- */
-  { file:"Laplace_L1_What_the_Transform_Does_v1.0.2.html",
-    title:"Lecture 1 · What the Laplace Transform Does", kind:"lecture", group:"Laplace & the s-Domain",
-    blurb:"Why the transform turns a circuit's differential equation into algebra, then u(t), e^(−at) and δ(t) straight from the definition. Narrated, with a Your-turn problem. v1.0.2.",
-    tags:["Laplace","definition","transform pairs"] },
-
-  { file:"Laplace_L2_Table_and_Properties_v1.0.2.html",
-    title:"Lecture 2 · The Table and Its Properties", kind:"lecture", group:"Laplace & the s-Domain",
-    blurb:"The seven transform pairs circuits use, and the three properties that stretch them: linearity, frequency shift and time shift. Narrated, with a Your-turn problem. v1.0.2.",
-    tags:["Laplace","transform table","properties"] },
-
-  { file:"Laplace_L3_Circuit_Element_Models_v1.0.2.html",
-    title:"Lecture 3 · From Derivatives to Circuit Models", kind:"lecture", group:"Laplace & the s-Domain",
-    blurb:"The derivative property becomes s-domain models for the capacitor and the inductor, then the initial and final value theorems check an answer. Narrated, with a Your-turn problem. v1.0.2.",
-    tags:["Laplace","s-domain models","initial value","final value"] },
-
-  { file:"Factoring_the_Denominator_v1.1.1.html",
-    title:"Lecture 4 · Factoring the Denominator", kind:"lecture", group:"Laplace & the s-Domain",
-    blurb:"Finding the poles before you can expand anything: the discriminant decides. Narrated, with Your-turn problems. v1.1.1.",
-    tags:["poles","factoring"] },
 
   { file:"Partial Fraction Exp Properness Fall2026.html",
     title:"Partial Fractions — Properness", kind:"animation", group:"Laplace & the s-Domain",
     blurb:"Checking degree before expanding, and what to do when it fails.",
     tags:["PFE","properness"] },
-
-  { file:"Inverse_Laplace_Simple_Poles_v1.2.1.html",
-    title:"Lecture 5 · Inverse Laplace — Simple Poles", kind:"lecture", group:"Laplace & the s-Domain",
-    blurb:"Distinct real poles and the residues that go with them. Narrated, with a Your-turn problem. v1.2.1.",
-    tags:["PFE","simple"] },
-
-  { file:"Inverse_Laplace_Repeated_Poles_v1.2.1.html",
-    title:"Lecture 6 · Inverse Laplace — Repeated Poles", kind:"lecture", group:"Laplace & the s-Domain",
-    blurb:"Multiple poles at one location and the extra terms they require. Narrated, with a Your-turn problem. v1.2.1.",
-    tags:["PFE","repeated"] },
-
-  { file:"Inverse_Laplace_Complex_Poles_v1.3.0.html",
-    title:"Lecture 7 · Inverse Laplace — Complex Poles", kind:"lecture", group:"Laplace & the s-Domain",
-    blurb:"Conjugate pairs at s = −α ± jβ, and reading the sinusoid (decaying when α > 0) straight off them. Narrated, with a Your-turn problem. v1.3.0.",
-    tags:["PFE","complex"] },
-
-  { file:"S-Domain_Circuit_Analysis_v1.1.2.html",
-    title:"Lecture 8 · S-Domain Circuit Analysis", kind:"lecture", group:"Laplace & the s-Domain",
-    blurb:"Analysing the circuit directly in s, initial conditions included. Narrated, with a Your-turn problem. v1.1.2.",
-    tags:["s-domain"] },
-
-  { file:"Laplace_L9_Mesh_Analysis_s-Domain_v1.0.1.html",
-    title:"Lecture 9 · Mesh Analysis in the s-Domain", kind:"lecture", group:"Laplace & the s-Domain",
-    blurb:"A two-mesh circuit solved entirely in s: mesh equations, Cramer's rule, and a check at t = 0⁺. Narrated, with a Your-turn problem. v1.0.1.",
-    tags:["s-domain","mesh"] },
-
-  { file:"Laplace_L10_Node_Analysis_s-Domain_v1.0.1.html",
-    title:"Lecture 10 · Node-Voltage Analysis in the s-Domain", kind:"lecture", group:"Laplace & the s-Domain",
-    blurb:"A circuit that already holds energy: initial conditions as sources, node equations, and the jump an impulse causes. Narrated, with a Your-turn problem. v1.0.1.",
-    tags:["s-domain","nodal"] },
 
   /* --- calculators and plotters ------------------------------------- */
   { file:"../ece-4123/Circuit_Math_Toolkit.html",
