@@ -1,0 +1,11 @@
+// many numbers and formulas through the page; expected values from an independent complex class written here
+const w=require('./smoke.cjs'),D=w.document,fs=require('fs'),$=i=>D.getElementById(i),ty=(e,v)=>{e.value=v;e.dispatchEvent(new w.Event('input',{bubbles:true}))},ck=s=>D.querySelector(s).dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
+const vals=['3 + j4','1 − j2','5','−3','j2','−j7','5∠30','2∠−170','47k','−0.002 + j0.001','1∠180','12∠90','−3 − j4','1/(4+j3)','0','1e-9','2∠45°','10k||4.7k','1e200','1e-200'];const wrong=['x','5<','','10mH'];
+const forms=['-(A+B)∥C','A*(-B||C)','A--B','-A','(A||B)||C','AB','jA','A*','|A|','1/-A','((A-B)||1)*1∠30','(A+B)||C','A∥B+C','A*B/(A+B)','1/(1/A+1/B+1/C)','A − B∥C','-A∥B','A/B/C','A*B-C*A','(A+j2)*(B-3)','2*A+C/2','A∥(B+C∥A)','A∠30','((A))','A∥B∥C','A/(B-B)','a+b*c','A 2','2A','A B','(A)(B)','A^2','','D','A+','A∥','A||(0-A)','A - A','5∠30*A','sin(A)','A+B)','(A+B'];
+const out=[];let bad=0,n=0;const scan=l=>{const t=$('view-calc').textContent+$('plane').outerHTML;if(/NaN|undefined|Infinity|null|\[object/.test(t)){bad++;if(bad<8)console.log('BAD',l,t.match(/.{60}(NaN|undefined|Infinity|null|\[object).{40}/s)?.[0])}};
+const only=+process.argv[2];for(let c=2;c<=6;c++){if(c>2)ck('#add');if(c!==only)continue;seed=7+c;for(let i=0;i<140;i++){const v=[];for(let k=0;k<c;k++){v.push(pick(vals));ty($('ABCDEF'[k]),v[k])}
+ for(const o of ['add','sub','mul','div','par']){ck(`[data-op=${o}]`);scan([v,o]);n++;out.push({k:o,v,t:$('result').textContent,big:[...$('result').querySelectorAll('.big')].map(x=>x.textContent)})}
+ if(i%10===0){ty($('B'),wrong[(i/10)%4]);for(const o of ['add','par','conj','roots','form']){ck(`[data-op=${o}]`);scan(['wrong',o])}ty($('B'),v[1])}ck(`[data-one="${c-1}"]`);for(const o of ['conj','recip','abs','arg','pow','roots']){ck(`[data-op=${o}]`);scan([v,o]);n++}
+ if(c>=3)for(const f of forms){ck('[data-op=form]');ty($('form'),f);scan([v,f]);n++;out.push({k:'form',f,v,t:$('result').textContent,big:[...$('result').querySelectorAll('.big')].map(x=>x.textContent)})}}}
+console.log(only,'numbers:',n,'states, bad',bad);fs.writeFileSync('n'+only+'.json',JSON.stringify(out));

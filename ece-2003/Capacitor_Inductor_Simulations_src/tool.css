@@ -1,0 +1,40 @@
+/* ═══ CAPACITOR AND INDUCTOR SIMULATIONS ═══ rules of these two pages only; the shared look is in tool_style.css */
+:root{--copper:light-dark(#8a3a0c,#e0905a);--steel:light-dark(#dfe6f2,#2a3650);--plate:light-dark(#3a4656,#c3ccd8)}
+.stage{display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.06fr);gap:14px;align-items:start}
+.ctl .lab:first-child{margin-top:0}
+.row{margin:0 0 7px}.row label{display:flex;justify-content:space-between;gap:8px;font-size:16px}.row output{font-weight:700;white-space:nowrap}
+input[type=range]{border:0;padding:0;min-height:30px;background:none;accent-color:var(--acc);cursor:pointer}
+.main{width:100%;background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+.main:hover{background:var(--ink);border-color:var(--ink)}
+.formula{font-size:17px;margin:8px 0 0;font-weight:600}
+.run{display:grid;grid-template-columns:auto auto auto minmax(120px,1fr) auto auto;gap:10px;align-items:center;margin-top:10px}
+.run #play{min-width:112px;background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+.run #clock{font-weight:700;min-width:7.2em;white-space:nowrap}
+.cap{min-height:3.1em}
+.rule{font-size:17px;margin:6px 4px 2px;min-height:3.1em}
+.books{margin-top:12px}.books p{margin:0 0 5px;font-size:16px}
+.books .bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:center;font-size:15px}
+.track{height:20px;display:flex;border:2px solid var(--ink);border-radius:5px;overflow:hidden;background:var(--bg)}
+.track i{display:block;height:100%}.b-src{background:var(--acc)}.b-w{background:var(--green)}.b-h{background:var(--ink)}
+.wire{stroke:var(--ink);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.plate{fill:var(--plate)}.diel{fill:var(--blue-b)}.steel{fill:var(--steel);stroke:var(--ink);stroke-width:2}
+.coil{stroke:var(--copper);stroke-width:7;fill:none;stroke-linecap:round}.coil.back{stroke-width:4}
+.bg{fill:var(--bg)}.g-line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 5;fill:none}
+.wave{fill:none;stroke-width:4.5;stroke-linejoin:round;stroke-linecap:round}.ahead{fill:none;stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}
+.now{stroke:var(--ink);stroke-width:2.5}.a-green{fill:var(--green-b)}.a-red{fill:var(--red-b)}.a-blue{fill:var(--blue-b)}
+#gr{cursor:ew-resize;touch-action:pan-y}#swHit{cursor:pointer}#pic.turn{cursor:grab;touch-action:pan-y}
+#swHit:focus-visible{outline:3px solid var(--acc)}
+.facts{display:grid;gap:9px;padding:6px 4px}
+.fact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:18px;align-items:baseline}
+.fact .val{font-weight:700;white-space:nowrap}.scale{grid-column:1/3;position:relative;height:16px;border-radius:4px;background:linear-gradient(90deg,transparent calc(50% - 1.5px),var(--ink) 0 calc(50% + 1.5px),transparent 0)}
+.scale i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.fact small{grid-column:1/3;font-size:15px;color:var(--ink2)}
+.exp{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}.exp h3{margin:0 0 3px;font-size:17px}.exp p{margin:3px 0 8px;font-size:16px}.exp details{margin:4px 0 0}
+.exps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.helpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px}.helpgrid h2{font-size:18px;margin:4px 0}.helpgrid ul{margin:4px 0;padding-left:20px}.helpgrid li{margin:4px 0;font-size:16px}
+section+section{margin-top:14px}section>h2{font-size:20px;margin:0 0 8px}
+@media(max-width:1080px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl{grid-column:1/3;order:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.ctl .wide{grid-column:1/3}.exps,.helpgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.ctl{grid-column:1;grid-template-columns:minmax(0,1fr)}.ctl .wide{grid-column:1}.run{grid-template-columns:repeat(3,auto)}.run #scrub{grid-column:1/4}.exps,.helpgrid{grid-template-columns:minmax(0,1fr)}.cap,.rule{min-height:0}}
+/* ═══ MOVED FROM style="…" ═══ for the hashed Content-Security-Policy; same values as before */
+#help{margin-top:12px}#turnRow{padding:0 6px}#third{margin:2px 4px}#pace{margin:4px 0 0}
+label.autorow{display:flex;gap:8px;align-items:center;margin-top:8px}.autorow input{width:20px;min-height:20px}

@@ -1,0 +1,41 @@
+<main>
+<header>
+ <div><h1>{{h1}} <span class="badge">v{{version}}</span></h1><p class="sub">{{sub}}</p></div>
+ <div class="right"><button id="helpBtn" aria-expanded="false" aria-controls="help">Help</button><button id="darkBtn" aria-pressed="false">Dark view</button></div>
+</header>
+<section id="help" hidden><div class="helpgrid">
+{{HELP}}</div></section>
+<div class="tabs" role="tablist" aria-label="What to do">
+ <button role="tab" id="tab-sw" data-tab="sw" aria-controls="stage" aria-selected="true">Switch a DC source</button>
+ <button role="tab" id="tab-sh" data-tab="sh" aria-controls="stage" aria-selected="false">Shape the source</button>
+ <button role="tab" id="tab-bd" data-tab="bd" aria-controls="stage" aria-selected="false">Build the {{el}}</button>
+</div>
+<section id="stage" role="tabpanel">
+ <div class="stage">
+  <div class="ctl" id="ctl"></div>
+  <div class="fig">
+   <svg id="pic" viewBox="0 0 640 430" role="img" aria-label="The circuit, with the {{el}} drawn large"></svg>
+   <div class="key" id="key"><span class="k-blue">voltage</span><span class="k-red" id="kI">current</span><span class="k-orange">{{stored}}</span><span class="k-green">stored energy, power</span></div>
+   <div id="turnRow" class="row" hidden><label for="turnIn">Turn it (or drag the picture)</label><input type="range" id="turnIn" min="-80" max="80" step="1"></div>
+   <p class="cap" id="cap"></p>
+  </div>
+  <div class="fig">
+   <svg id="gr" viewBox="0 0 640 476" role="img" aria-label="Graphs against time. The time slider below moves the same line."></svg>
+   <div class="bar" id="third"></div>
+   <p class="rule" id="rule"></p>
+   <div class="facts" id="facts" hidden></div>
+  </div>
+ </div>
+ <div class="run" id="runbar">
+  <button id="play">▶ Play</button><button id="step">Step</button><button id="again">Start over</button>
+  <input type="range" id="scrub" min="0" max="1000" step="1" aria-label="Time">
+  <span id="clock"></span><span id="speed"></span>
+ </div>
+ <p class="small" id="pace"></p>
+ <div class="books" id="books">
+  <p><span id="booksTxt"></span></p>
+  <div class="bars" aria-hidden="true"><span><b class="t-green">Stored</b> and <b>heat</b></span><div class="track"><i class="b-w" id="bW"></i><i class="b-h" id="bH"></i></div></div>
+ </div>
+</section>
+<section><h2>Try this</h2><div class="exps" id="exps"></div></section>
+</main>

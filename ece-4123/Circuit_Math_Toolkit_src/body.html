@@ -1,0 +1,88 @@
+<main>
+<header>
+ <div><h1>Circuit Math Toolkit <span class="badge">v2.0.0</span></h1>
+ <p class="sub">Complex numbers, node voltages and mesh currents</p></div>
+ <div class="right">
+  <div class="seg" id="ang" role="group" aria-label="Angle unit"><button data-ang="deg" aria-pressed="true">Degrees</button><button data-ang="rad" aria-pressed="false">Radians</button></div>
+  <button id="modelBtn" aria-expanded="false" aria-controls="model">Help</button>
+  <button id="darkBtn" aria-pressed="false">Dark view</button>
+ </div>
+</header>
+<section id="model" hidden><div class="helpgrid">
+ <div><h2>What you can type</h2><ul>
+  <li>3 + j4, or a phasor such as 5∠30. Typing &lt; gives ∠.</li>
+  <li>Angles are in the unit picked above. 5∠30° is always degrees, and 5∠π/6 is always radians.</li>
+  <li>Arithmetic with + − * / and brackets, such as 1/(4 + j3). Type || for ∥, as in 10k || 4.7k.</li>
+  <li>∠ belongs to the number just before it, so 1/2∠30 means 1 ÷ (2∠30). It takes one number after it, so 5∠30/2 means (5∠30) ÷ 2.</li>
+  <li>Prefixes p, n, u, m, k, M and G: 10k is 10,000, 5m is 0.005 and 5M is 5,000,000.</li></ul></div>
+ <div><h2>Words and symbols</h2><ul>
+  <li><b>j</b>: the square root of −1. Math books write i.</li>
+  <li><b>Rectangular form</b>, 3 + j4: a real part and an imaginary part. <b>Polar form</b>, 5∠53.13°: a length (the magnitude) and an angle.</li>
+  <li><b>Impedance</b> <i class="v">Z</i> = <i class="v">V</i>/<i class="v">I</i>, in ohms (Ω). <b>Admittance</b> <i class="v">Y</i> = 1/<i class="v">Z</i>, in mhos (℧).</li>
+  <li><b>A ∥ B</b>: impedances A and B in parallel.</li>
+  <li><b>A*</b>: the conjugate, A with the sign of its imaginary part changed.</li>
+  <li>With three or more numbers the tool goes from left to right: A ÷ B ÷ C is (A ÷ B) ÷ C.</li>
+  <li><b>Formula</b>: ∥ is done before × and ÷, and those before + and −. So A + B ∥ C is not (A + B) ∥ C.</li>
+  <li><b>Reference node</b>: the node taken as 0 V.</li>
+  <li><b>Determinant</b>: 0 when the equations have no single answer.</li>
+  <li><b>Dependent source</b>: a source whose value is set by a voltage or current elsewhere in the circuit.</li></ul></div>
+ <div><h2>Model and assumptions</h2><ul>
+  <li>Linear circuits in sinusoidal steady state, with every source at one frequency. Real entries give the DC case.</li>
+  <li>Peak-value sources give peak-value answers, and RMS sources give RMS answers.</li>
+  <li>A source current entering a node is positive. Mesh currents run clockwise, and a source that rises clockwise is positive.</li>
+  <li>Voltage sources in node analysis: use a source transformation, or type the supernode equation as a row. Current sources in mesh analysis: the same, with a supermesh.</li>
+  <li>Dependent sources: move their terms to the left side, into the matrix.</li>
+  <li>Numbers show up to five significant digits. Angles show up to two decimals in degrees and four in radians, from −180° to 180°. The tool works with the full values.</li>
+  <li>Equations count as dependent when elimination leaves a pivot below 10⁻¹² of its row.</li></ul></div>
+</div></section>
+<div class="tabs" role="tablist" aria-label="Tool">
+ <button role="tab" id="tab-calc" aria-controls="view-calc" aria-selected="true">Complex numbers</button>
+ <button role="tab" id="tab-solve" aria-controls="view-solve" aria-selected="false">Node and mesh equations</button>
+</div>
+
+<section id="view-calc" role="tabpanel" aria-labelledby="tab-calc">
+ <div class="two" id="calcGrid">
+  <div>
+   <div id="nums"></div>
+   <p class="small" id="howto"></p>
+   <div class="bar" id="numBar"><button id="add">+ Add C</button><button class="quiet" id="drop" hidden>Remove C</button><button class="quiet" id="swap">Swap A and B</button></div>
+   <div class="lab" id="allLab">With A and B</div>
+   <div class="pick" id="ops2" role="group" aria-labelledby="allLab"></div>
+   <div id="formWrap" hidden><label for="form">Formula</label><input id="form" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="formHow"><p class="small" id="formHow">Use the letters with + − * / and brackets. Type || for ∥. The tool does ∥ first, then * and /, then + and −.</p></div>
+   <div class="lab oneRow"><span id="oneLab">With A alone</span><span class="seg" id="one" role="group" aria-label="Which number"></span></div>
+   <div class="pick" id="ops1" role="group" aria-labelledby="oneLab"></div>
+   <div id="result" aria-live="polite"></div>
+   <details id="stepsBox"><summary>Show the steps </summary><div id="steps"></div></details>
+  </div>
+  <div class="fig">
+   <svg id="plane" viewBox="0 0 600 470" role="img" aria-label="Complex plane"></svg>
+   <div class="key" id="calcKey"></div>
+   <p class="cap" id="planeCap"></p>
+   <div class="bar"><button id="play">Play the motion again</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="view-solve" role="tabpanel" aria-labelledby="tab-solve" hidden>
+ <div class="bar">
+  <div class="seg" id="mode" role="group" aria-label="Method"><button data-mode="node" aria-pressed="true">Node voltages: Y V = I</button><button data-mode="mesh" aria-pressed="false">Mesh currents: Z I = V</button></div>
+  <div class="size"><span id="sizeName">Nodes</span><button id="dec" aria-label="One fewer">−</button><output id="size">3</output><button id="inc" aria-label="One more">+</button></div>
+  <button id="example">Load example</button><button id="clear">Clear</button><button id="undo" hidden>Undo</button>
+ </div>
+ <div class="two" id="solveGrid">
+  <div>
+   <div class="scroll"><div class="mrow" id="matrix"></div></div>
+   <div id="cellRead" aria-live="polite"></div>
+   <div id="solution" aria-live="polite"></div>
+   <details id="elimBox"><summary>Show the steps </summary><div id="elim"></div></details>
+  </div>
+  <div class="fig" id="solveFig">
+   <div class="bar"><div class="seg" id="pic" role="group" aria-label="Picture"><button data-pic="circuit" aria-pressed="true">Example circuit</button><button data-pic="arrows" aria-pressed="false">Answers as arrows</button></div></div>
+   <svg id="picSvg" viewBox="0 0 690 350" role="group" aria-label="Picture of the problem"></svg>
+   <div class="key" id="picKey"></div>
+   <p class="cap" id="picCap"></p>
+  </div>
+ </div>
+</section>
+
+</main>
