@@ -67,3 +67,6 @@ Every value below was recomputed by `tests/independent_check_c25b.py` (stepping 
 ## v2.0.0 (29 Dec 2026)
 
 New page, approved by Doug (words above). Replaces v1.0.1 in Week 12. C25, C26, C26b to C32 and the Roadmap follow the new file name in their links only.
+
+## Colour change after the draft
+Doug, 29 Dec 2026: "Darken the orange". The light-view orange is #c94700 (4.79:1 on white) instead of the approved #d94f00 (4.14:1), to meet the 4.5:1 text rule. Nothing else changed.
