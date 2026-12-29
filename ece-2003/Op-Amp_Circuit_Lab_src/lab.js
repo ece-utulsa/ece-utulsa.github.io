@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Op-Amp Circuit Lab v4.0.1 — application script
+   Op-Amp Circuit Lab v4.0.2 — application script
    TABLE OF CONTENTS
      §0  Constants (numerical, control lists, presets)
      §1  Formatting (3 significant figures, SI prefixes, U+2212 minus)
@@ -52,7 +52,8 @@ const LOG_EPS = 1e-9;                  // guard so log10 of an exact power of te
 const REL_TOL = 1e-9;                  // relative tolerance: two values this close are the same stop or ratio
 const STEP_TOL = 1e-6;                 // a value is on a slider step when value/step is within this of a whole number
 const SERIES_X = 1e-6;                 // dt/τ below this: the capacitor step uses the series ph2 ≈ x/2 (no cancellation)
-const PAUSED_STEP_BUDGET = 300000;     // engine steps allowed for one recompute of the present state while paused
+const RECOMPUTE_SLICE_MS = 10;         // ms of engine work per animation frame for a paused recompute (keeps each task < 50 ms)
+const RECOMPUTE_CHECK = 250;           // engine steps between clock reads during a paused recompute
 const HALF_PERIOD = 0.5;               // phase (in turns) at which a square wave flips and a triangle peaks
 const TRI_SLOPE = 4;                   // triangle 1 − 4·|phase − ½|: unit peak, slope 4 per turn
 const SMALL_UNIT_FLOOR = 0.1;          // V, A, W are shown down to 0.1 of a unit before the next prefix (C20 style)
@@ -64,6 +65,7 @@ const RAIL_DIGITS = 6;                 // decimals kept when testing whether a r
 const GAIN_ZERO = 0.5 * Math.pow(DEC, -GAIN_DECIMALS);   // |gain| below this rounds to 0.0 and gets no minus sign
 const WS_BAD_SHOWN = 3;                // refused worksheet fields named in the message
 const VSAT_TXT = 'V_CC − ' + VSAT_HEADROOM + ' V';        // the Real swing limit in words, built from VSAT_HEADROOM
+const vsatWhy = ideal => (ideal ? ' (= V_CC, ideal)' : ' (= ' + VSAT_TXT + ', Real)');   // what V_sat equals in this model, in words
 const LS_KEY = 'opamp-lab-v4';         // localStorage key for the settings (this tool's own)
 const WS_KEY = 'opamp-lab-v4-worksheet';   // localStorage key for the worksheet answers (this tool's own)
 const FILE_KIND = 'opamp-lab-settings';// "kind" field of an exported settings file
@@ -328,12 +330,19 @@ const DEF_NOTE = { inv: ' (C20 slide 2: 0.8 V, 4 kΩ, 20 kΩ, ±12 V)', ninv: ' 
 const copy = o => JSON.parse(JSON.stringify(o));
 const S = { circ: 'inv', mode: 'ideal', oa: Object.assign({ preset: DEF_PART }, PRESETS[DEF_PART]), running: true, speed: 1, vdiv: 'auto', c: copy(DEF) };
 let CUR = CIRC.inv;
-const sim = { t: 0, vo: 0, vc: 0, head: 0, n: 0, acc: 0, buf: {}, tb: new Float64Array(SCOPE_SAMPLES), flag: new Uint8Array(SCOPE_SAMPLES),
-  last: null, flagNow: FLAG_LIN, tMeas: 0, capped: false, slowF: 1 };
+/* an empty engine state: time t (s), output v_o and capacitor v_C (V), the scope ring (head, count n, sample-clock
+   remainder acc, traces buf, sample times tb, flags, and the exact v_o and v_C of each sample, svo and svc, from which
+   a paused change restarts), the last sample, the start t0 of this stretch of the run (0, or where a paused change
+   took effect), the start of the window measures tMeas, and the frame-cap state (capped, slowF) */
+const newSim = () => ({ t: 0, t0: 0, vo: 0, vc: 0, head: 0, n: 0, acc: 0, buf: {}, tb: new Float64Array(SCOPE_SAMPLES), flag: new Uint8Array(SCOPE_SAMPLES),
+  svo: new Float64Array(SCOPE_SAMPLES), svc: new Float64Array(SCOPE_SAMPLES), last: null, flagNow: FLAG_LIN, tMeas: 0, capped: false, slowF: 1 });
+let sim = newSim();                    // the displayed run (a paused recompute works on its own state until it is complete)
 /* the settings of the present circuit */
 const cs = () => S.c[S.circ];
 /* output swing: ±V_CC ideal (C20), ±(V_CC − VSAT_HEADROOM) Real */
 const vsat = () => (S.mode === 'ideal' ? cs().vcc : cs().vcc - VSAT_HEADROOM);
+/* v_o at a rail: |v| ≥ V_sat − EPS_SAT */
+const atRail = (v, vs) => Math.abs(v) >= vs - EPS_SAT;
 /* source value at time t: DC level, or offset + amplitude × unit waveform */
 function wave(s, t) {
   if (s.wave === 'dc') return s.amp;
@@ -398,7 +407,7 @@ function step(dt, p) {
     if (Math.abs(io) > S.oa.ilim * (1 + REL_TOL)) flag |= FLAG_OVER;
     if (flag & FLAG_OVER || Math.abs(io) < S.oa.ilim * (1 - REL_TOL)) flag &= ~FLAG_ILIM;   // I_lim is not what sets v_o
   }
-  if (Math.abs(vo) >= vs - EPS_SAT) flag |= FLAG_SAT;
+  if (atRail(vo, vs)) flag |= FLAG_SAT;
   if (cc) sim.vc = cc.c0 + cc.c1 * vo;
   sim.vo = vo; sim.t += dt; sim.flagNow = flag;
 }
@@ -411,7 +420,7 @@ function record() {
   P.n.vd = P.n.vp - P.n.vn;
   sim.last = P;
   for (const k in sim.buf) sim.buf[k][sim.head] = P.n[k] == null ? 0 : P.n[k];
-  sim.tb[sim.head] = sim.t;
+  sim.tb[sim.head] = sim.t; sim.svo[sim.head] = sim.vo; sim.svc[sim.head] = sim.vc;
   sim.flag[sim.head] = sim.flagNow;
   sim.head = (sim.head + 1) % SCOPE_SAMPLES;
   sim.n = Math.min(sim.n + 1, SCOPE_SAMPLES);
@@ -434,13 +443,17 @@ function advance(simT, maxSteps) {
   let n = Math.ceil(simT / dt0), dt;
   sim.capped = !!(maxSteps && n > maxSteps);
   if (sim.capped) { sim.slowF = n / maxSteps; n = maxSteps; dt = dt0; } else { sim.slowF = 1; dt = simT / n; }
+  steps(n, dt, p, Ts);
+  if (!sim.n) record();
+  return dt;
+}
+/* n engine steps of dt, recording a scope sample every Ts of simulated time */
+function steps(n, dt, p, Ts) {
   for (let k = 0; k < n; k++) {
     step(dt, p);
     sim.acc += dt;
     while (sim.acc >= Ts) { record(); sim.acc -= Ts; }
   }
-  if (!sim.n) record();
-  return dt;
 }
 /* start-up time left out of the window measures: closed-loop settling, slewing to the rails, R_sC */
 function settleTime() {
@@ -453,48 +466,77 @@ function settleTime() {
   if (S.circ === 'dif') t += SETTLE_RC * p.Rs * p.C;
   return t;
 }
-/* the state at t = 0, solved without a time step: C uncharged (v_C = 0); ideal: v_o from the resistors (or the
-   sign of v_p − v_n without negative feedback); Real: v_o = 0, the output has not moved yet, with the limits that
-   act at that instant (SR when |dv_o/dt| = 2π·GBW·|v_p − v_n| would exceed it; the current limit when |i_o| at
-   v_o = 0 already exceeds I_lim, which only SR then holds) */
-function solveT0(p) {
-  sim.t = 0; sim.vc = 0; sim.vo = 0;
-  const x = inputs(0), vs = vsat(), L = CUR.lin(p, x, 0), a = L.vp0 - L.vm0, beta = L.dvm - L.dvp;
-  let flag = FLAG_LIN;
+/* the state at the instant t, solved without a time step, with the capacitor at vc and the output last at voPrev:
+   ideal: v_o from the network (or, without negative feedback, by the sign of v_p − v_n, voPrev on a tie); Real:
+   v_o = voPrev held inside the rails (the output cannot jump), with the limits that act at that instant (SR when
+   |dv_o/dt| = ω_p|A(v_p − v_n) − v_o| would exceed it; the current limit when |i_o| already exceeds I_lim, which
+   only SR then holds). At t = 0: C uncharged (vc = 0) and voPrev = 0. */
+function solveAt(p, t, vc, voPrev) {
+  sim.t = t; sim.vc = vc;
+  const x = inputs(t), vs = vsat(), L = CUR.lin(p, x, vc), a = L.vp0 - L.vm0, beta = L.dvm - L.dvp;
+  let flag = FLAG_LIN, vo;
   if (S.mode === 'ideal') {
-    if (beta > EPS_BETA) sim.vo = clamp(a / beta, -vs, vs);
-    else sim.vo = a > 0 ? vs : a < 0 ? -vs : 0;
+    if (beta > EPS_BETA) vo = clamp(a / beta, -vs, vs);
+    else { const d = a - beta * voPrev; vo = d > 0 ? vs : d < 0 ? -vs : voPrev; }
   } else {
-    if (Math.abs(TAU * S.oa.gbw * a) > S.oa.sr) flag |= FLAG_SLEW;
-    if (Math.abs(outCurrent(p, x, 0, 0)) > S.oa.ilim) flag |= FLAG_OVER | FLAG_SLEW;
+    const A = S.oa.aol, wp = TAU * S.oa.gbw / A;   // dominant pole ω_p, rad/s
+    vo = clamp(voPrev, -vs, vs);
+    if (Math.abs(wp * (A * (a - beta * vo) - vo)) > S.oa.sr) flag |= FLAG_SLEW;
+    if (Math.abs(outCurrent(p, x, vo, vc)) > S.oa.ilim) flag |= FLAG_OVER | FLAG_SLEW;
   }
-  if (Math.abs(sim.vo) >= vs - EPS_SAT) flag |= FLAG_SAT;
+  sim.vo = vo;
+  if (atRail(vo, vs)) flag |= FLAG_SAT;
   sim.flagNow = flag;
 }
-/* clear time, output, capacitor and scope */
+/* an empty trace buffer for every source and node the scope can show */
+function traceBufs() { const b = {}; for (const k of new Set(CUR.srcs.concat(['vn', 'vp', 'vo', 'vd']))) b[k] = new Float32Array(SCOPE_SAMPLES); return b; }
+/* clear time, output, capacitor and scope; start from the network's own state at t = 0 */
 function resetSim() {
-  sim.t = 0; sim.vo = 0; sim.vc = 0; sim.head = 0; sim.n = 0; sim.acc = 0; sim.flag.fill(0); sim.buf = {};
-  for (const k of new Set(CUR.srcs.concat(['vn', 'vp', 'vo', 'vd']))) sim.buf[k] = new Float32Array(SCOPE_SAMPLES);
+  job = null;
+  sim = newSim(); sim.buf = traceBufs();
   CUR.RL = cs().RL;
   sim.tMeas = settleTime();
-  solveT0(cs().p);
+  solveAt(cs().p, 0, 0, 0);
   record();
   numsDirty = true; drawDirty = true;
 }
-/* while paused, after a change that keeps the run going: recompute the present state with the new values by
-   re-running from t = 0 to the same moment (whole windows earlier when that needs more than PAUSED_STEP_BUDGET
-   steps, so every source keeps its phase where it can); returns a note in words, or '' */
-function recomputePaused() {
-  const tNow = sim.t;
-  resetSim();
-  if (tNow <= 0) return '';
-  const dt0 = stepSize(), Tw = windowT(), tMin = sim.tMeas + Tw;   // least time that still fills a window after the start-up
-  let tTo = tNow;
-  if (tTo / dt0 > PAUSED_STEP_BUDGET && tTo > tMin) tTo -= Math.floor((tTo - tMin) / Tw) * Tw;
-  const dt = advance(tTo, PAUSED_STEP_BUDGET);
-  if (sim.capped) return 'Paused: recomputed with the new value, but only to t = ' + fs(sim.t) + ' (the limit of ' + PAUSED_STEP_BUDGET + ' steps of ' + fs(dt) + '); press Run to go on.';
-  return 'Paused: every value shown was recomputed with the new value' + (tTo < tNow ? ', at t = ' + fs(sim.t) + ' (whole windows before the paused moment, to keep the recompute short).' : '.');
+/* ── a change while paused ──
+   The present state is recomputed with the new value, over at most one scope window: from t = 0 while the window
+   is not yet full (exact: as if the value had always been set), otherwise from the oldest sample on the scope,
+   whose exact v_o and v_C were kept (as if the change had been made at the left edge of the scope). The work is
+   split across animation frames (RECOMPUTE_SLICE_MS each), a drag restarts it, and nothing is drawn from it until
+   it is complete, so a part of a window is never shown as the whole window. */
+let job = null;                        // the recompute in progress: { sim, n, k, dt, p, Ts }, or null
+/* start (or restart) the recompute of the present state from the displayed run */
+function startRecompute() {
+  const shown = sim, j0 = (shown.head - shown.n + SCOPE_SAMPLES) % SCOPE_SAMPLES, t0 = shown.tb[j0], tEnd = shown.t;
+  sim = newSim(); sim.buf = traceBufs();
+  CUR.RL = cs().RL;
+  const p = cs().p;
+  if (t0 > 0) solveAt(p, t0, shown.svc[j0], shown.svo[j0]); else solveAt(p, 0, 0, 0);
+  sim.t0 = sim.t; sim.tMeas = sim.t0 + settleTime();
+  record();
+  const span = tEnd - sim.t, n = span > 0 ? Math.ceil(span / stepSize()) : 0;
+  job = { sim, n, k: 0, dt: n ? span / n : 0, p, Ts: windowT() / SCOPE_SAMPLES };
+  sim = shown;
 }
+/* run the recompute for up to budgetMs; true when it is complete (its state is then the displayed run) */
+function runRecompute(budgetMs) {
+  const tStart = performance.now(), shown = sim;
+  sim = job.sim; CUR.RL = cs().RL;
+  while (job.k < job.n) {
+    const m = Math.min(RECOMPUTE_CHECK, job.n - job.k);
+    steps(m, job.dt, job.p, job.Ts); job.k += m;
+    if (performance.now() - tStart > budgetMs) break;
+  }
+  if (job.k < job.n) { sim = shown; return false; }
+  job = null;
+  return true;
+}
+/* the note after a completed paused recompute: where the new value took effect */
+const pausedDoneNote = () => (sim.t0 > 0
+  ? 'Paused: the new value applies from the left edge of the scope, t = ' + fs(sim.t0) + ': the window was recomputed from the circuit’s state at that moment, as if the change had been made then.'
+  : 'Paused: every value shown was recomputed with the new value, from t = 0.');
 
 /* ═══ §4 MEASUREMENTS ═══ */
 let M = {};
@@ -540,10 +582,10 @@ function gainNote() {
 }
 /* the current-limit status, in words, or null when no current limit acts now or for part of the window */
 function ilimStatus(P, vs, pct) {
-  const f = P.flag, lim = fA(S.oa.ilim), atRail = Math.abs(P.n.vo) >= vs - EPS_SAT;
-  if (f & FLAG_OVER) return ['outside the model now: ' + (atRail ? 'the rail holds v_o at ' + fV(P.n.vo) + ' (|v_o| ≤ ' + VSAT_TXT + ' = ' + fRail(vs) + ')'
+  const f = P.flag, lim = fA(S.oa.ilim), rail = atRail(P.n.vo, vs);
+  if (f & FLAG_OVER) return ['outside the model now: ' + (rail ? 'the rail holds v_o at ' + fV(P.n.vo) + ' (|v_o| ≤ ' + VSAT_TXT + ' = ' + fRail(vs) + ')'
     : 'SR holds v_o at ' + fV(P.n.vo)) + ', where the network forces |i_o| = ' + fA(Math.abs(P.i.io)) + ', more than I_lim = ' + lim
-    + '. The model cannot meet both limits: it keeps ' + (atRail ? 'the rail' : 'SR') + ', and i_o is more than the part can deliver', 'warn'];
+    + '. The model cannot meet both limits: it keeps ' + (rail ? 'the rail' : 'SR') + ', and i_o is more than the part can deliver', 'warn'];
   if (f & FLAG_ILIM) return ['current-limited now: |i_o| = I_lim = ' + lim + ', so the current limit sets v_o = ' + fV(P.n.vo) + ', not the '
     + (CUR.kind === 'neg' ? 'gain formula' : 'rail') + (f & FLAG_SLEW ? '; v_o is also slewing at SR = ' + fSR(S.oa.sr) : ''), 'warn'];
   if (M.over > STATUS_FRACTION) return ['outside the model for ' + pct(M.over) + ': a rail or SR held v_o where the network forced |i_o| above I_lim = ' + lim, 'warn'];
@@ -552,13 +594,14 @@ function ilimStatus(P, vs, pct) {
 }
 /* the status in words and its class: 'ok' (green), 'warn' (orange) or 'info' (ink); follows the state now */
 function status() {
-  const P = sim.last, vs = vsat(), vo = P.n.vo, f = P.flag, atRail = Math.abs(vo) >= vs - EPS_SAT, pct = q => Math.round(q * PERCENT) + ' % of the window';
+  const P = sim.last, vs = vsat(), vo = P.n.vo, f = P.flag, rail = atRail(vo, vs);
+  const pct = q => Math.round(q * PERCENT) + ' % of the window';   // a fraction of the window, in words
   const il = S.mode === 'real' ? ilimStatus(P, vs, pct) : null;
   if (CUR.kind !== 'neg') {
     if (S.mode === 'ideal' && vo === 0) return ['v_p = v_n: the ideal output is undefined (shown as 0 V)', 'warn'];
     if (il && f & (FLAG_ILIM | FLAG_OVER)) return il;
     const side = vo > 0 ? '+' : '−';
-    if (atRail) {
+    if (rail) {
       if (CUR.kind === 'pos') {
         const [hi, lo] = CUR.thresholds(cs().p, vs, P.x.vr);
         return [vo > 0 ? 'v_o at the + rail, ' + fV(vo) + ': it flips to − when v_s rises above V_T+ = ' + fV(hi)
@@ -571,7 +614,7 @@ function status() {
     return ['between the rails: v_o = ' + fV(vo) + ', v_p − v_n = ' + fV(P.n.vp - P.n.vn) + ' (in transition)', 'info'];
   }
   if (il) return il;
-  if (atRail) return ['clipped at ±' + fRail(vs) + ' now: v_n = v_p no longer holds; v_n comes from the resistors', 'warn'];
+  if (rail) return ['clipped at ±' + fRail(vs) + ' now: v_n = v_p no longer holds; v_n comes from the resistors', 'warn'];
   if (M.sat > STATUS_FRACTION) return ['clipped at ±' + fRail(vs) + ' for ' + pct(M.sat) + ': v_n = v_p fails while clipped', 'warn'];
   if (f & FLAG_SLEW || M.slew > STATUS_FRACTION) return [(Math.round(M.slew * PERCENT) >= 1 ? 'slew-limited for ' + pct(M.slew) : 'slew-limited now') + ': |dv_o/dt| = SR = ' + fSR(S.oa.sr), 'warn'];   // no '0 %' while the window has not yet caught a slewing sample
   return [S.mode === 'ideal' ? 'linear: v_n = v_p, |v_o| < ' + fRail(vs) : 'linear: |v_o| < ' + fRail(vs) + ' (Real: v_p − v_n is small but not 0)', 'ok'];
@@ -650,7 +693,7 @@ function lines(P) {
   const c = cs(), p = c.p, n = P.n, i = P.i, ideal = S.mode === 'ideal', vs = vsat();
   /* V, I, Wp, R: value parts for a voltage, a current, a power and a part value (with the display floors) */
   const V = (q, v, w) => val(q, fV(zf(v, Z.v)), 'v', w), I = (q, v, w) => val(q, fA(zf(v, Z.i)), 'i', w), Wp = (q, v) => val(q, fW(zf(v, Z.p)), 'p');
-  const R = k => val(k, fR(p[k])), clipped = Math.abs(n.vo) >= vs - EPS_SAT;   // R: a part value; clipped: v_o at a rail
+  const R = k => val(k, fR(p[k])), clipped = atRail(n.vo, vs);   // R: a part value; clipped: v_o at a rail
   const ro = [], eq = [];
   /* the load-current line */
   const iL = () => eq.push(['i_L = v_o/R_L = ', V('vo', n.vo, true), '/', val('RL', fR(c.RL)), ' = ', I('iL', i.iL)]);
@@ -730,13 +773,13 @@ function lines(P) {
       eq.push(['v_p = v_s = ', V('vp', n.vp)]);
       eq.push(['v_n = V_ref = ', V('vn', n.vn)]);
       eq.push(['v_p − v_n = ', V('vd', n.vd)]);
-      eq.push(['no feedback: v_o heads for +V_sat when v_p > v_n and −V_sat when v_p < v_n; V_sat = ', val('vsat', fRail(vs)), ideal ? ' (= V_CC, ideal)' : ' (= ' + VSAT_TXT + ', Real)']);
+      eq.push(['no feedback: v_o heads for +V_sat when v_p > v_n and −V_sat when v_p < v_n; V_sat = ', val('vsat', fRail(vs)), vsatWhy(ideal)]);
       eq.push(['v_o = ', V('vo', n.vo)]);
       iL(); eq.push(['i_o = i_L = ', I('io', i.io)]); break;
     case 'sch': {
       const [hi, lo] = CUR.thresholds(p, vs, P.x.vr);
       ro.push(['v_n = v_s = ', V('vn', n.vn)], ['v_p = ', V('vp', n.vp)], ['V_T+ = ', V('VTp', hi)], ['V_T− = ', V('VTm', lo)], ['v_o = ', V('vo', n.vo)], ['i = ', I('i', i.i)]);
-      eq.push(['positive feedback: v_o sits at ±V_sat, V_sat = ', val('vsat', fRail(vs)), ideal ? ' (= V_CC, ideal)' : ' (= ' + VSAT_TXT + ', Real)']);
+      eq.push(['positive feedback: v_o sits at ±V_sat, V_sat = ', val('vsat', fRail(vs)), vsatWhy(ideal)]);
       eq.push(['v_p = (R_2 v_o + R_1 V_ref)/(R_1 + R_2) = ', V('vp', n.vp)]);
       eq.push(['V_T+ = (R_2 V_sat + R_1 V_ref)/(R_1 + R_2) = ', V('VTp', hi)]);
       eq.push(['V_T− = (−R_2 V_sat + R_1 V_ref)/(R_1 + R_2) = ', V('VTm', lo)]);
@@ -788,15 +831,19 @@ function renderNumbers() {
 const statusPart = st => val('status', st[0], st[1] === 'warn' ? 'w' : st[1] === 'ok' ? 'g' : '');
 /* replace an element's text with subscripted text */
 function setSub(id, str) { const e = $(id); e.textContent = ''; appendSubText(e, str, false); }
+/* a note line: subscripted text, in warning colour when warn */
+function noteIn(id, msg, warn) { setSub(id, msg); $(id).classList.toggle('q-w', !!warn); }
 /* the readout boxes under the scope (window measures, after the start-up) */
 function renderBoxes(st, why, g) {
   const c = cs(), p = c.p, vs = vsat(), srcK = CUR.srcs[0];
   const set = (idq, parts) => renderLine($(idq), parts, false), zv = v => fV(zf(v, Z.v));   // set: one box's line; zv: a voltage with its floor
-  const after = sim.tMeas > 0 ? (M.settling ? 'still settling: the start-up (' + fs(sim.tMeas) + ') is left out' : 'after the start-up (first ' + fs(sim.tMeas) + ')') : 'max to min';
+  const lead = sim.tMeas - sim.t0, what = sim.t0 > 0 ? 'the paused change' : 'the start-up';   // time left out of the measures, and after what
+  const after = lead > 0 ? (M.settling ? 'still settling: the first ' + fs(lead) + ' after ' + what + ' are left out' : 'after ' + what + ' (first ' + fs(lead) + ' left out)')
+    : sim.t0 > 0 ? 'max to min since the paused change' : 'max to min';
   set('bx-vs', [val('smax', zv(M.max[srcK]), 'v'), ' to ', val('smin', zv(M.min[srcK]), 'v')]);
   setSub('bxl-vs', TRACE_NAME[srcK] + ' range in the window'); setSub('bxs-vs', after);
   set('bx-vo', [val('vomax', zv(M.max.vo), 'v'), ' to ', val('vomin', zv(M.min.vo), 'v')]);
-  const pp = M.max.vo - M.min.vo, noRail = M.max.vo < vs - EPS_SAT && M.min.vo > -vs + EPS_SAT;
+  const pp = M.max.vo - M.min.vo, noRail = !atRail(M.max.vo, vs) && !atRail(M.min.vo, vs);
   if (CUR.kind !== 'neg' && S.mode === 'real' && noRail && !M.settling && pp > EPS_SAT)
     renderLine($('bxs-vo'), [val('swing', 'swing ' + zv(pp) + ' peak to peak; it never reaches a rail, so its level is left over from where v_o started', 'w')], false);
   else setSub('bxs-vo', 'rails ±' + fRail(vs) + (S.mode === 'ideal' ? ' (ideal: ±V_CC)' : ' (Real: ±(' + VSAT_TXT + '))'));
@@ -834,9 +881,10 @@ function renderModel() {
 }
 /* ── scope and transfer plot (canvas) ── */
 /* scope layout, px: halo around a dashed trace, padding of a rail label box, left/right/top/bottom margins,
-   divisions, auto-range margin, rail dash pattern, tick length, axis and rail line widths, label inset and gap */
+   divisions, auto-range margin, rail dash pattern, tick length, axis and rail line widths, label inset and gap, and
+   the inset of the corner texts (scale, rails off scale) from the plot's top and right edges */
 const SC = { HALO: 2.5, LABPAD: 3, LM: 62, RM: 66, TM: 18, BM: 30, XDIV: 10, YDIV: 8, MARGIN: 1.1, DASH: [6, 5], TICK: 6,
-  AXIS_W: 1.5, RAIL_W: 1.5, LABX: 4, LABGAP: 4 };
+  AXIS_W: 1.5, RAIL_W: 1.5, LABX: 4, LABGAP: 4, INSET: 2 };
 const HALF_DIV = SC.YDIV / 2;          // divisions from the centre line to the top of the scope (full scale = HALF_DIV × V/div)
 const FONT_PX = 13;                    // px, canvas label size (≥ 13 px)
 const FONT_FAMILY = 'Figtree, system-ui, sans-serif';
@@ -938,9 +986,9 @@ function drawScope() {
     /* one rail label with its top at yTop */
     const railLabel = (str, yTop) => { const tw = g.measureText(str).width, pad = SC.LABPAD; g.fillStyle = COL['--bg']; g.fillRect(L + SC.LABX - pad, yTop - pad, tw + 2 * pad, FONT_PX + 2 * pad); g.fillStyle = out; g.textBaseline = 'top'; g.fillText(str, L + SC.LABX, yTop); };
     railLabel('rail +' + fRail(vs), Yp(vs, Y) - FONT_PX - SC.LABGAP); railLabel('rail −' + fRail(vs), Yp(-vs, Y) + SC.LABGAP);
-  } else { g.textBaseline = 'top'; g.fillText('rails ±' + fRail(vs) + ': off this scale', L + SC.LABX, T + 2); }
+  } else { g.textBaseline = 'top'; g.fillText('rails ±' + fRail(vs) + ': off this scale', L + SC.LABX, T + SC.INSET); }
   g.fillStyle = ink; g.textAlign = 'right'; g.textBaseline = 'top';
-  g.fillText(tk.scale, L + pw - 2, T + 2);
+  g.fillText(tk.scale, L + pw - SC.INSET, T + SC.INSET);
   renderLegend(Yd);
 }
 /* legend chips under the scope (text and a class per trace colour and pattern); rebuilt only when they change */
@@ -968,6 +1016,17 @@ function transferCurve(Y, vs) {
     return [];
   });
 }
+/* the part of the segment (x1, y1)–(x2, y2) inside the square |x|, |y| ≤ Y (Liang–Barsky), or null when none is:
+   the dashed transfer curve is stroked only where it can show, so a small scale does not dash a line far off the plot */
+function clipToSquare(x1, y1, x2, y2, Y) {
+  const dx = x2 - x1, dy = y2 - y1; let t0 = 0, t1 = 1;
+  for (const [pk, qk] of [[-dx, x1 + Y], [dx, Y - x1], [-dy, y1 + Y], [dy, Y - y1]]) {
+    if (pk === 0) { if (qk < 0) return null; continue; }   // parallel to this edge: wholly outside it, or no limit from it
+    const r = qk / pk;
+    if (pk < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+  }
+  return [x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy];
+}
 /* transfer plot v_o against the first source, with tick values and the model's DC transfer curve dashed */
 function drawXY() {
   const { g, w, h } = canvasCtx($('xy')), P = XY.PAD, pw = w - 2 * P + XY.WIDEN, ph = h - 2 * P + XY.TALLEN, k0 = CUR.srcs[0], vs = vsat();
@@ -988,7 +1047,16 @@ function drawXY() {
   g.save(); g.translate(XY.YTITLE_X, cy); g.rotate(-Math.PI / 2); g.textBaseline = 'middle'; g.fillText('vₒ (V)', 0, 0); g.restore();
   g.save(); g.beginPath(); g.rect(x0, y0, pw, ph); g.clip();
   g.setLineDash(XY.DASH); g.strokeStyle = COL['--ink2']; g.lineWidth = XY.CURVE_W; g.beginPath();
-  for (const seg of transferCurve(Y, vs)) seg.forEach(([x, y], k) => { if (k) g.lineTo(X2(x), Y2(y)); else g.moveTo(X2(x), Y2(y)); });
+  for (const seg of transferCurve(Y, vs)) {
+    let joined = false;   // the path already ends at this segment's (clipped) start
+    for (let k = 1; k < seg.length; k++) {
+      const c = clipToSquare(seg[k - 1][0], seg[k - 1][1], seg[k][0], seg[k][1], Y);
+      if (!c) { joined = false; continue; }
+      if (!joined || c[0] !== seg[k - 1][0] || c[1] !== seg[k - 1][1]) g.moveTo(X2(c[0]), Y2(c[1]));
+      g.lineTo(X2(c[2]), Y2(c[3]));
+      joined = c[2] === seg[k][0] && c[3] === seg[k][1];
+    }
+  }
   g.stroke(); g.setLineDash([]);
   g.strokeStyle = COL['--c-vo']; g.lineWidth = TRACE_W.vo; g.beginPath();
   const bi = sim.buf[k0], bo = sim.buf.vo;
@@ -1003,6 +1071,7 @@ let numsDirty = true, drawDirty = true, lastNum = 0, lastStateKey = '';
 /* index slider bound to a value list: value → nearest stop */
 const nearest = (list, v) => { let b = 0; for (let k = 1; k < list.length; k++) if (Math.abs(Math.log(list[k] / v)) < Math.abs(Math.log(list[b] / v))) b = k; return b; };
 const LISTS = { R: R_LIST, C: C_LIST, F: F_LIST, A: A_LIST, GBW: GBW_LIST, SR: SR_LIST, ILIM: ILIM_LIST };
+/* the formatter of each control kind (as data-kind); VCC: a supply shown as ±V */
 const FMTS = { R: fR, C: fC, F: fHz, A: fAol, GBW: fHz, SR: fSR, ILIM: fA, V: fV, VCC: v => '±' + fRail(v) };
 /* the value a control edits, as [object, key] for the present circuit */
 function target(path) {
@@ -1039,7 +1108,11 @@ function setRanges() {
   });
 }
 /* say something about the controls (role=status), in words */
-function ctlNote(msg, warn) { const e = $('ctlnote'); e.textContent = ''; appendSubText(e, msg, false); e.classList.toggle('q-w', !!warn); }
+let pausedNote = false;                // the control note now shown is about a paused change (cleared when that no longer holds)
+/* the note under the run buttons; paused: it describes a paused change */
+function ctlNote(msg, warn, paused) { noteIn('ctlnote', msg, warn); pausedNote = !!paused; }
+/* clear the control note if it describes a paused change */
+function clearPausedNote() { if (pausedNote) ctlNote(''); }
 /* the Run / Pause labels say what a press does (no aria-pressed) */
 function showRun() { for (const id of ['runbtn', 'runbtn2']) $(id).textContent = S.running ? '❚❚ Pause' : '▶ Run'; }
 /* show the controls that belong to the present circuit and model */
@@ -1065,11 +1138,12 @@ function syncControls() {
   $('xywrap').hidden = !xyShown;
   renderModel();
 }
-/* one action's consequences, once each: reset the run (or, paused, recompute the present state), sync the
-   controls (or only the model line), mark the numbers and plots for redraw, save */
+/* one action's consequences, once each: reset the run (a change while paused that keeps the run goes through
+   onSlider and the recompute instead), sync the controls (or only the model line), mark the numbers and plots for
+   redraw, save; a note about an earlier paused change no longer holds and is cleared */
 function commit(reset, sync) {
+  clearPausedNote();
   if (reset) resetSim();
-  else if (!S.running) ctlNote(recomputePaused());
   if (sync) syncControls(); else renderModel();
   numsDirty = true; drawDirty = true;
   save();
@@ -1077,7 +1151,11 @@ function commit(reset, sync) {
 /* switch circuit */
 function setCircuit(id) { S.circ = id; CUR = CIRC[id]; commit(true, true); }
 /* run / pause (both buttons) */
-function toggleRun() { S.running = !S.running; showRun(); numsDirty = true; save(); }
+function toggleRun() {
+  S.running = !S.running; showRun();
+  if (S.running) { job = null; pausedEdit = false; clearPausedNote(); }   // Run goes on from the run shown, with the new values
+  numsDirty = true; drawDirty = true; save();
+}
 /* DC ↔ AC switch of one source, said in words (a negative DC level has no sign as a peak) */
 function setWave(sel) {
   const s = cs().s[sel.dataset.src], k = sel.dataset.src, nm = TRACE_NAME[k];
@@ -1097,8 +1175,8 @@ function resetCircuit() {
   commit(true, true);
   ctlNote(CUR.name + ' reset to its default values' + (DEF_NOTE[S.circ] || '') + ', the ideal model and the ' + DEF_PART + ' part; the run restarted.');
 }
-let pausedEdit = false;                // a slider moved while paused; frame() commits it once
-/* a slider moved: while paused, many input events in one frame give one recompute (in frame) */
+let pausedEdit = false;                // a slider moved while paused; frame() starts one recompute for it
+/* a slider moved: while paused, the input events of a drag give one recompute (started in frame) */
 function onSlider(inp) {
   readCtl(inp); showCtl(inp);
   if (inp.dataset.reset === '1' || S.running) { commit(inp.dataset.reset === '1', false); return; }
@@ -1179,7 +1257,7 @@ function showStrip(n) {
   title.appendChild(document.createTextNode(card.querySelector('.kicker').textContent + ': '));
   for (const nd of card.querySelector('b').childNodes) title.appendChild(nd.cloneNode(true));   // keeps the subscripts
   $('expstrip').hidden = false;
-  $('expstrip').scrollIntoView();
+  $('expstrip').scrollIntoView({ behavior: 'auto', block: 'start' });   // an instant jump, never an animated scroll
 }
 /* worksheet boxes: name, section, date and one prediction per experiment */
 const WS_FIELDS = ['name', 'section', 'date'].concat(Object.keys(EXPS).map(k => 'e' + k));
@@ -1295,10 +1373,19 @@ const snapshot = () => ({ kind: FILE_KIND, version: FILE_VERSION, circ: S.circ, 
 /* apply a validated state: one reset and one sync */
 function applyState(st) {
   S.circ = st.circ; S.mode = st.mode; S.speed = st.speed; S.running = st.running; S.vdiv = st.vdiv; S.oa = st.oa; S.c = st.c; CUR = CIRC[S.circ];
-  resetSim(); syncControls();
+  resetSim(); syncControls(); holdForReducedMotion();
+}
+/* the browser asks for reduced motion */
+const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* under reduced motion the scope does not start scrolling by itself (start-up, restore, import, experiment load): it
+   starts paused, and the note says so */
+function holdForReducedMotion() {
+  if (!reducedMotion() || !S.running) return;
+  S.running = false; showRun();
+  ctlNote('This browser asks for reduced motion, so the scope starts paused; press Run to start it.');
 }
 /* say what happened to a restore or import, in words */
-function note(msg, warn) { const e = $('ionote'); e.textContent = ''; appendSubText(e, msg, false); e.classList.toggle('q-w', !!warn); }
+function note(msg, warn) { noteIn('ionote', msg, warn); }
 let saveT = 0;
 /* debounced save to this tool's own key */
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(snapshot())); } catch (e) { note('Could not save in this browser: ' + e.name + '.', true); } }, SAVE_DEBOUNCE_MS); }
@@ -1346,14 +1433,19 @@ function renderSlow() {
   if (slow) { $('slowf').textContent = String(Math.round(sim.slowF)); setSub('slowwhy', slowCause()); }
 }
 let lastT = 0;
-/* one animation frame: commit a paused slider edit, advance the engine, redraw the plots that show, refresh
-   numbers at most every NUM_REFRESH_MS */
+/* one animation frame: start or continue a paused recompute, advance the engine, redraw the plots that show,
+   refresh numbers at most every NUM_REFRESH_MS (nothing is redrawn while a recompute is incomplete) */
 function frame(now) {
   const rdt = Math.min(MAX_FRAME_DT, (now - lastT) / MS_PER_S || 0); lastT = now;
-  if (pausedEdit) { pausedEdit = false; commit(false, false); }
+  if (pausedEdit) { pausedEdit = false; startRecompute(); }
+  const computing = !!job;               // a frame that does recompute work draws nothing (the next one draws the result)
+  if (job) {
+    if (runRecompute(RECOMPUTE_SLICE_MS)) { ctlNote(pausedDoneNote(), false, true); renderModel(); numsDirty = true; drawDirty = true; save(); }
+    else ctlNote('Recomputing with the new value: ' + Math.floor(job.k / job.n * PERCENT) + ' % done. The values and plots shown are from before the change until it is complete.', true, true);
+  }
   if (S.running) { advance(windowT() / SCROLL_DIV * rdt * S.speed, MAX_STEPS_PER_FRAME); drawDirty = true; if (now - lastNum > NUM_REFRESH_MS) numsDirty = true; }
-  if (numsDirty) { renderNumbers(); renderSlow(); numsDirty = false; lastNum = now; }
-  if (drawDirty) { drawScope(); if (VIEW.xyShown) drawXY(); drawDirty = false; }
+  if (numsDirty && !computing) { renderNumbers(); renderSlow(); numsDirty = false; lastNum = now; }
+  if (drawDirty && !computing) { drawScope(); if (VIEW.xyShown) drawXY(); drawDirty = false; }
   requestAnimationFrame(frame);
 }
 /* start: colours, bind, restore (validated) or defaults, one reset and one sync, draw */
@@ -1363,8 +1455,7 @@ function init() {
   worksheet();
   VIEW.showNP = $('shownp').checked; VIEW.showVD = $('showvd').checked;   // a browser may restore checkboxes on reload
   const st = restored();
-  if (st) applyState(st); else { CUR = CIRC[S.circ]; resetSim(); syncControls(); }
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches && S.running) { S.running = false; showRun(); }   // reduced motion starts paused
+  if (st) applyState(st); else { CUR = CIRC[S.circ]; resetSim(); syncControls(); holdForReducedMotion(); }
   /* a canvas is measured again after any change of its size */
   const resized = () => { for (const k in CV) delete CV[k]; drawDirty = true; };
   window.addEventListener('resize', resized);
@@ -1375,13 +1466,15 @@ function init() {
     /* apply a settings object through the same validation as an import; returns the refusal cause or null */
     load(d) { const [st, why] = validate(parseSafe(JSON.stringify(d))); if (st) applyState(st); return why; },
     /* run `w` scope windows of simulated time synchronously, then render every number */
-    run(w) { S.running = false; advance(windowT() * w, 0); renderNumbers(); drawScope(); if (VIEW.xyShown) drawXY(); return this.now(); },
+    run(w) { S.running = false; job = null; advance(windowT() * w, 0); renderNumbers(); drawScope(); if (VIEW.xyShown) drawXY(); return this.now(); },
     /* the displayed state as it is now, without advancing (what every shown number comes from) */
-    now() { return { t: sim.last.t, vo: sim.last.vo, vc: sim.last.vc, x: sim.last.x, vsat: vsat(), M, last: sim.last, status: status(), Tw: windowT(), flag: sim.last.flag, tMeas: sim.tMeas, gmeas: measuredGain(), gnote: gainNote(), running: S.running }; },
+    now() { return { t0: sim.t0, n: sim.n, t: sim.last.t, vo: sim.last.vo, vc: sim.last.vc, x: sim.last.x, vsat: vsat(), M, last: sim.last, status: status(), Tw: windowT(), flag: sim.last.flag, tMeas: sim.tMeas, gmeas: measuredGain(), gnote: gainNote(), running: S.running }; },
     /* run nf animation frames of rdt seconds with the per-frame step cap, as the page does */
-    frames(nf, rdt) { S.running = false; const dt0 = stepSize(); let capped = false, maxDt = 0; for (let k = 0; k < nf; k++) { const dt = advance(windowT() / SCROLL_DIV * rdt * S.speed, MAX_STEPS_PER_FRAME); capped = capped || sim.capped; maxDt = Math.max(maxDt, dt || 0); } renderNumbers(); return { capped, dt0, maxDt, t: sim.t, vo: sim.vo, vc: sim.vc, slowF: sim.slowF }; },
+    frames(nf, rdt) { S.running = false; job = null; const dt0 = stepSize(); let capped = false, maxDt = 0; for (let k = 0; k < nf; k++) { const dt = advance(windowT() / SCROLL_DIV * rdt * S.speed, MAX_STEPS_PER_FRAME); capped = capped || sim.capped; maxDt = Math.max(maxDt, dt || 0); } renderNumbers(); return { capped, dt0, maxDt, t: sim.t, vo: sim.vo, vc: sim.vc, slowF: sim.slowF }; },
     /* advance to simulated time t with no cap */
-    runTo(t) { advance(t - sim.t, 0); return { t: sim.t, vo: sim.vo, vc: sim.vc }; },
+    runTo(t) { job = null; advance(t - sim.t, 0); return { t: sim.t, vo: sim.vo, vc: sim.vc }; },
+    /* true while a paused change waits for, or is in, its recompute */
+    busy() { return pausedEdit || !!job; },
     /* restart the run from t = 0 */
     reset() { resetSim(); },
     /* the trace k in the window, oldest first */

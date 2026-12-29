@@ -1,57 +1,142 @@
 #!/usr/bin/env python3
-"""build.py: builds the ECE 2003 Op-Amp Circuit Lab, v4.0.1, from this folder.
+"""build.py: builds the ECE 2003 Op-Amp Circuit Lab, v4.0.2, from this folder.
 
-Two outputs from one source: the release Op-Amp_Circuit_Lab_v4.0.1.html and a separate test build
-Op-Amp_Circuit_Lab_v4.0.1_testbuild.html (the release plus the test hook; never shipped).
+Two outputs from one source: the release Op-Amp_Circuit_Lab_v4.0.2.html and a separate test build
+Op-Amp_Circuit_Lab_v4.0.2_testbuild.html (the release plus the test hook; never shipped).
 
 The page is drawn in the house look of the circuit lectures (C20 Op-Amp Circuits): Figtree, light view first with a
 dark switch, C20's schematic helpers and names (v_s, v_n, v_p, v_o, R_in, R_f, ...). It is self-contained: the
 Figtree font is embedded (figtree_fontface.css), there are no network calls, no inline style attributes, no
 innerHTML; the script and the style sheet are pinned by SHA-256 in the CSP, recomputed on every build.
 lab.js holds the application script; the test build sets TEST_BUILD = true and keeps the hook block, which the
-release strips. The release must rebuild byte for byte from this folder (CLAUDE.md §4).
+release strips. Values the page text and the controls share with the script (slider and V/div lists, speeds,
+presets, the output headroom, the worksheet box size) are read from lab.js, never typed here twice.
+The release must rebuild byte for byte from this folder (CLAUDE.md §4).
 
 Usage: python3 build.py [--out DIR]     (default DIR: this folder)
 """
-import argparse, base64, hashlib, json, os, re
+# ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# TABLE OF CONTENTS (each entry is a "# ═══ … ═══" section below)
+#   VERSION AND SOURCES      version, release date, changelog, the source files
+#   VALUES READ FROM lab.js  lists, presets and limits the markup shares with the script
+#   CONSTANTS                schematic geometry (SVG user units) and figure layout
+#   TEXT HELPERS             SVG and HTML text with subscripts
+#   SCHEMATIC HELPERS        wires, dots, op-amp, ground, source, resistor, capacitor, arrows, output stage
+#   CIRCUITS                 one coordinate table and one drawing function per circuit; the figure wrapper
+#   CONTROLS                 the side panel's static markup (the script binds it by data-path)
+#   PAGE SECTIONS            lab, scope, Real mode, experiments, saving
+#   PAGE                     style sheet, model panel, experiment numbers, the page and its CSP
+#   BUILD                    command line: write the release and the test build
+# ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+import argparse, base64, hashlib, os, re
 
+# ═══ VERSION AND SOURCES ═══
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "v4.0.1"
+VERSION = "v4.0.2"
 RELEASED = "2026-12-29"
-FROM = "v4.0.0 (2026-12-28)"
-CHANGELOG = ("v4.0.1 fixes the Code Quality findings on v4.0.0: CQ-OA4-001 (a change while paused recomputes the present state), "
-             "002 (the current limit obeys the rails and SR; the status says which limits act), 003 (the strip and card prediction "
-             "boxes stay in step both ways), 004 (t = 0 solved for the capacitor circuits), 005 (per-frame constants cached), "
-             "006 (one reset and one sync per action), 007 (named constants; slider ranges from the validator's constants), "
-             "008, 013 (shared helpers), 009 (purpose comments), 010 (dead code and unused CSS removed), 011 (speed, run state "
-             "and V/div saved), 012 (renames), 014 (reduced-motion rule for the card animation). Settings files are format 5.")
+FROM = "v4.0.1 (2026-12-29)"
+CHANGELOG = ("v4.0.2 fixes the Code Quality findings on v4.0.1: CQ-OA41-001 (a paused change recomputes at most one scope "
+             "window, from t = 0 or from the state kept at the window's left edge, and is never shown part-done), 002 (the "
+             "recompute is split across frames, under 50 ms a task; a drag gives one recompute; the dashed transfer curve "
+             "is clipped to the plot, so a small scale no longer dashes a line far off it), 003 (named constants and "
+             "per-circuit coordinate tables in build.py; the scope's corner inset named), 004 (table of contents in build.py), "
+             "005 (the paused note clears on Run, on a reset and on a running change), 006 (purpose comments in build.py; "
+             "the circuit header corrected; the checks are in tests/), 007 (unused import, constant and colour variable "
+             "removed), 008 (build.py reads the lists, presets and limits from lab.js), 009 (one note helper, one V_sat "
+             "phrase, one at-rail test), and the rest of CQ-OA4-009 (comments on pct and FMTS); under reduced motion an "
+             "experiment load or an import no longer starts the scope, and the jump to the experiment strip is never "
+             "animated. Settings files stay format 5.")
 REL_NAME = "Op-Amp_Circuit_Lab_%s.html" % VERSION
 TEST_NAME = "Op-Amp_Circuit_Lab_%s_testbuild.html" % VERSION
 BASE_CSS = open(os.path.join(HERE, "c15_base.css"), encoding="utf-8").read()
 FONT_CSS = open(os.path.join(HERE, "figtree_fontface.css"), encoding="utf-8").read()
 JS_SRC = open(os.path.join(HERE, "lab.js"), encoding="utf-8").read()
-# the Real model's output headroom, read from lab.js so the page text and the script cannot disagree
-VSAT_HEADROOM = float(re.search(r"const VSAT_HEADROOM = ([0-9.]+);", JS_SRC).group(1))
-HR = "%g V" % VSAT_HEADROOM
 
-# ═══ CONSTANTS (SVG user units; schematic native coordinates as in C20) ═══
+# ═══ VALUES READ FROM lab.js ═══
+def js_const(name, pattern=r"([^;]+)"):
+    """The text of lab.js's `const NAME = …;` (the build stops if lab.js no longer defines it)."""
+    m = re.search(r"^const %s = %s;" % (name, pattern), JS_SRC, re.M | re.S)
+    assert m, "lab.js has no const %s" % name
+    return m.group(1).strip()
+def js_list(name):
+    """A lab.js list of numbers, `const NAME = [a, b, …];`, as floats."""
+    return [float(v) for v in js_const(name, r"\[([^\]]*)\]").split(",")]
+VSAT_HEADROOM = float(js_const("VSAT_HEADROOM"))         # V, the Real model's output headroom
+HR = "%g V" % VSAT_HEADROOM
+VDIV_LIST = js_list("VDIV_LIST")                          # V/div stops of the scope
+SPEEDS = js_list("SPEEDS")                                # scroll speeds
+SPEED0 = float(re.search(r"^const S = \{.*?\bspeed: ([0-9.]+)", JS_SRC, re.M).group(1))   # the speed the lab starts at
+WS_MAX_CHARS = int(js_const("WS_MAX_CHARS"))              # characters per worksheet box
+DEF_PART = js_const("DEF_PART").strip("'")
+PRESETS = {m.group(1): dict((k, float(v)) for k, v in re.findall(r"(\w+): ([0-9.e]+)", m.group(2)))
+           for m in re.finditer(r"'(\w+)':\s*\{([^}]*)\}", js_const("PRESETS", r"\{(.*?)\n\}"))}   # aol, gbw (Hz), sr (V/s), ilim (A)
+assert DEF_PART in PRESETS and SPEED0 in SPEEDS
+MV_PER_V, HZ_PER_MHZ, VS_PER_VUS, MA_PER_A = 1e3, 1e6, 1e6, 1e3   # unit conversions for the page text
+MV_BELOW = 0.1           # V/div stops below this are written in mV
+DECIMAL = 10.0           # the base of a power of ten
+SPEED_GLYPH = {0.25: "¼", 0.5: "½"}   # speeds written as fractions
+NAME_MAX, SECTION_MAX = 80, 40        # characters in the worksheet's name and section boxes
+
+# ═══ CONSTANTS ═══
+# Schematic geometry and figure layout (SVG user units; native coordinates as in C20).
+# Every length below is in SVG user units of a circuit's native frame (x to the right, y down), before schematic()
+# scales the circuit into the figure; font sizes are set by the CSS classes, not here.
 ZW = "\u200b"            # zero-width space that closes a subscript run
 SUB_DY = 4               # subscript drop
 SUB_FS = "90%"           # subscript size (≥ 11 px at the 125 % layout)
+# parts
 R_SRC = 22               # source circle radius
-R_TERM = 6               # open terminal radius
 R_DOT = 5                # junction dot radius
 ZZ_AMP = 12              # resistor zigzag half-height (C20)
+ZZ_SEGS = 14             # a resistor's length is cut into 14 equal parts: lead, six peaks two parts apart, lead
+ZZ_PEAKS = 6             # zigzag peaks per resistor
+ZZ_V_INSET = 1           # a vertical zigzag is this much narrower each side than a horizontal one
 OA_W, OA_H = 84, 92      # op-amp triangle (C20); inputs at H/4 above and below the axis
+OA_PIN_DIV = 4           # the input pins sit OA_H / OA_PIN_DIV above (−) and below (+) the axis
+OA_PIN = OA_H / OA_PIN_DIV
+OA_SIGN_DX, OA_SIGN_DY = 15, 8   # − and + marks: right of the left edge, below the pin line
 RAIL_L = 20              # rail stub length
+RAIL_LBL_DX = 7          # rail labels: right of the stub
+RAIL_LBL_DY_TOP, RAIL_LBL_DY_BOT = 7, 15   # + rail label baseline below the top stub end; − rail label below the bottom end
+GND_STUB = 14            # ground: stub down from the connection point
+GND_BARS = ((16, 0), (10, 6), (4, 12))     # ground bars: (half-width, drop below the stub end)
+GND_BODY_PAD = 1         # the ground's body box reaches this far beyond the first and last bar
+SRC_PLUS_DY, SRC_MINUS_DY = -4, 17         # + and − marks inside the source circle, baselines from the centre
+SRC_LBL_GAP = 9          # source name and value: this far outside the circle
+SRC_NAME_DY, SRC_VAL_DY = -4, 20           # source name and value baselines from the centre
 ARR_GAP = 6              # extra space between an arrow end and a label beside it (native units)
 OUT_MIN = 116            # least run from the op-amp tip to the load R_L (native units), so i_o clears the + mark
 GAP_LBL = 9              # gap between a zigzag peak and its label
+LBL_BELOW_DY = 15        # a label under a horizontal part: extra drop for its baseline
+RV_NAME_DY, RV_VAL_DY = -5, 19             # vertical resistor: name and value baselines from its middle
 CAP_HALF = 16            # capacitor plate half-length
 CAP_GAP = 12             # gap between the plates
+CAP_BODY_PAD = 2         # the capacitor's body box reaches this far beyond the plates
+CAP_LBL_ABOVE, CAP_LBL_BELOW = 8, 22       # 'C = value' baseline above the plates, or below them
+CAP_MARK_DX = 11         # + and − marks: this far outside the plates
+CAP_MARK_BELOW, CAP_MARK_ABOVE = 10, 2     # mark baselines: below the plates (label above), or inside the top (label below)
+# output stage (from the op-amp tip to the load)
+OUT_DROP = 17            # the output wire turns down this far to the top of R_L
+RL_LEN = 72              # load resistor length
+VO_MARK_DX = 18          # + and − of v_o: this far left of R_L
+VO_LBL_DX = 24           # the v_o name: this far left of R_L (right-aligned)
+VO_PLUS_DY, VO_LBL_DY, VO_MINUS_DY = 36, 60, 84   # + mark, v_o name and − mark baselines below the output wire
+IL_DX, IL_DY, IL_LEN = 10, 16, 34          # i_L arrow: right of the take-off dot, above the output wire, length
+IL_LBL_DX, IL_LBL_DY = 48, 10              # i_L label: from the arrow start, above the output wire
+IO_X0, IO_X1, IO_DY = 4, 26, 24            # i_o arrow: from and to (right of the tip), below the output wire
+IO_LBL_DX, IO_LBL_DY = 38, 31              # i_o label: right of the tip (plus ARR_GAP), below the output wire
+# figure
 FIG_W = 760              # figure width; the circuit fills 0 … CKT_W, the readout column starts at SEP_X
 CKT_W, SEP_X, RO_X = 498, 508, 520
 RO_Y0, RO_DY = 34, 30    # readout column: header baseline and line pitch
+RO_HEAD_DY = 8           # the 'readouts (now)' header sits this far above RO_Y0
+RO_FIRST_DY = 22         # first readout line below RO_Y0
+RO_LINES = 6             # readout lines (filled by the script)
+FIG_TOP = 8              # the circuit starts this far below the top of the figure
+FIG_PAD_H = 70           # figure height below the scaled circuit: room for the caption
+FIG_MIN_H = 330          # least figure height
+SEP_TOP, SEP_BOT = 12, 50   # dashed separator: from this y to this far above the bottom
+CAP_X, CAP_DY = 14, 18   # caption: left inset, baseline above the bottom
 
 # ═══ TEXT HELPERS ═══
 def T(s):
@@ -69,7 +154,11 @@ def txt(x, y, s, cls="tl", anchor="start", extra=""):
 
 # ═══ SCHEMATIC HELPERS (C20's, with live-value ids) ═══
 def _el(inner, pins, body):
+    """An element group: its pins and body box as data attributes (for layout checks), the drawing inside."""
     return '<g class="el" data-pins="%s" data-body="%s">%s</g>' % (" ".join("%g,%g" % p for p in pins), body, inner)
+def svgpath(*segs):
+    """SVG path data from ("M", x, y), ("H", x) and ("V", y) runs: 'M50,210 V150 H100'."""
+    return " ".join("M%g,%g" % sg[1:] if sg[0] == "M" else "%s%g" % sg for sg in segs)
 def wire(d):
     """A wire: straight M/H/V runs."""
     return '<path d="%s" class="wire"/>' % d
@@ -78,46 +167,48 @@ def dot(x, y):
     return '<circle cx="%g" cy="%g" r="%d" class="fink jd"/>' % (x, y, R_DOT)
 def opamp(x0, y, cid, W=OA_W, Hh=OA_H):
     """Op-amp pointing right, left edge x0, axis y; − on top (C20); rail stubs labelled right of the stub (live ids)."""
-    q = Hh / 4.0
+    q = Hh / float(OA_PIN_DIV)
     pn, pp, xm = (x0, y - q), (x0, y + q), x0 + W / 2.0
     pts = [(x0, y - Hh / 2.0), (x0 + W, y), (x0, y + Hh / 2.0)]
     s = '<polygon points="%s" class="oa"/>' % " ".join("%g,%g" % p for p in pts)
-    s += txt(x0 + 15, pn[1] + 8, "−", "tsym fink", "middle") + txt(x0 + 15, pp[1] + 8, "+", "tsym fink", "middle")
+    s += txt(x0 + OA_SIGN_DX, pn[1] + OA_SIGN_DY, "−", "tsym fink", "middle") + txt(x0 + OA_SIGN_DX, pp[1] + OA_SIGN_DY, "+", "tsym fink", "middle")
     s += '<path d="M%g,%g V%g M%g,%g V%g" class="rail"/>' % (xm, y - q, y - q - RAIL_L, xm, y + q, y + q + RAIL_L)
-    lab = ('<text x="%g" y="%g" class="tc fink" id="lv-%s-vccp">+15 V</text>' % (xm + 7, y - q - RAIL_L + 7, cid) +
-           '<text x="%g" y="%g" class="tc fink" id="lv-%s-vccn">−15 V</text>' % (xm + 7, y + q + RAIL_L + 15, cid))
+    lab = ('<text x="%g" y="%g" class="tc fink" id="lv-%s-vccp">+15 V</text>' % (xm + RAIL_LBL_DX, y - q - RAIL_L + RAIL_LBL_DY_TOP, cid) +
+           '<text x="%g" y="%g" class="tc fink" id="lv-%s-vccn">−15 V</text>' % (xm + RAIL_LBL_DX, y + q + RAIL_L + RAIL_LBL_DY_BOT, cid))
     return _el(s, [pn, pp, (x0 + W, y)], "t," + ",".join("%g,%g" % p for p in pts)) + lab
 def ground(x, y):
-    """Ground: a 14-unit stub down from (x, y), then three bars."""
-    d = "M%g,%g V%g M%g,%g H%g M%g,%g H%g M%g,%g H%g" % (x, y, y + 14, x - 16, y + 14, x + 16, x - 10, y + 20, x + 10, x - 4, y + 26, x + 4)
-    return _el('<path d="%s" class="gnd"/>' % d, [(x, y)], "b,%g,%g,%g,%g" % (x - 16, y + 13, x + 16, y + 27))
+    """Ground: a GND_STUB stub down from (x, y), then three bars."""
+    d = "M%g,%g V%g" % (x, y, y + GND_STUB) + "".join(" M%g,%g H%g" % (x - hw, y + GND_STUB + dy, x + hw) for hw, dy in GND_BARS)
+    w0, (_, last) = GND_BARS[0][0], GND_BARS[-1]
+    return _el('<path d="%s" class="gnd"/>' % d, [(x, y)], "b,%g,%g,%g,%g" % (x - w0, y + GND_STUB - GND_BODY_PAD, x + w0, y + GND_STUB + last + GND_BODY_PAD))
 def vsrc(cx, cy, name, vid, side="l"):
     """Independent voltage source, + at the top, marks inside the circle; name over its live value (blue)."""
     s = '<circle cx="%g" cy="%g" r="%d" class="bgf wire"/>' % (cx, cy, R_SRC)
-    s += txt(cx, cy - 4, "+", "tpm fink", "middle") + txt(cx, cy + 17, "−", "tpm fink", "middle")
+    s += txt(cx, cy + SRC_PLUS_DY, "+", "tpm fink", "middle") + txt(cx, cy + SRC_MINUS_DY, "−", "tpm fink", "middle")
     el = _el(s, [(cx, cy - R_SRC), (cx, cy + R_SRC)], "c,%g,%g,%d" % (cx, cy, R_SRC))
-    xl, an = (cx - R_SRC - 9, "end") if side == "l" else (cx + R_SRC + 9, "start")
-    return el + txt(xl, cy - 4, name, "tc f-blue", an) + '<text x="%g" y="%g" class="tc f-blue" text-anchor="%s" id="%s">0 V</text>' % (xl, cy + 20, an, vid)
+    xl, an = (cx - R_SRC - SRC_LBL_GAP, "end") if side == "l" else (cx + R_SRC + SRC_LBL_GAP, "start")
+    return el + txt(xl, cy + SRC_NAME_DY, name, "tc f-blue", an) + '<text x="%g" y="%g" class="tc f-blue" text-anchor="%s" id="%s">0 V</text>' % (xl, cy + SRC_VAL_DY, an, vid)
 def resistor(x1, y1, x2, y2, name, vid, side=None, loff=0):
     """Zigzag resistor (six peaks), horizontal or vertical; 'name = value' (horizontal, side 'a'/'b') or name over value
     (vertical, side 'r'/'l'), clear of the zigzag by GAP_LBL; the value is a live tspan."""
+    seg = float(ZZ_SEGS)
     if y1 == y2:
         L = x2 - x1
-        pts = [(x1, y1), (x1 + L / 14.0, y1)] + [(x1 + (2 * k + 2) * L / 14.0, y1 + (-ZZ_AMP if k % 2 == 0 else ZZ_AMP)) for k in range(6)] + [(x1 + 13 * L / 14.0, y1), (x2, y2)]
-        body = "b,%g,%g,%g,%g" % (min(x1, x2) + abs(L) / 14.0, y1 - ZZ_AMP, max(x1, x2) - abs(L) / 14.0, y1 + ZZ_AMP)
+        pts = [(x1, y1), (x1 + L / seg, y1)] + [(x1 + (2 * k + 2) * L / seg, y1 + (-ZZ_AMP if k % 2 == 0 else ZZ_AMP)) for k in range(ZZ_PEAKS)] + [(x1 + (ZZ_SEGS - 1) * L / seg, y1), (x2, y2)]
+        body = "b,%g,%g,%g,%g" % (min(x1, x2) + abs(L) / seg, y1 - ZZ_AMP, max(x1, x2) - abs(L) / seg, y1 + ZZ_AMP)
     else:
         L = y2 - y1
-        pts = [(x1, y1), (x1, y1 + L / 14.0)] + [(x1 + (-ZZ_AMP + 1 if k % 2 == 0 else ZZ_AMP - 1), y1 + (2 * k + 2) * L / 14.0) for k in range(6)] + [(x1, y1 + 13 * L / 14.0), (x2, y2)]
-        body = "b,%g,%g,%g,%g" % (x1 - ZZ_AMP, min(y1, y2) + abs(L) / 14.0, x1 + ZZ_AMP, max(y1, y2) - abs(L) / 14.0)
+        pts = [(x1, y1), (x1, y1 + L / seg)] + [(x1 + (-ZZ_AMP + ZZ_V_INSET if k % 2 == 0 else ZZ_AMP - ZZ_V_INSET), y1 + (2 * k + 2) * L / seg) for k in range(ZZ_PEAKS)] + [(x1, y1 + (ZZ_SEGS - 1) * L / seg), (x2, y2)]
+        body = "b,%g,%g,%g,%g" % (x1 - ZZ_AMP, min(y1, y2) + abs(L) / seg, x1 + ZZ_AMP, max(y1, y2) - abs(L) / seg)
     s = _el('<polyline points="%s" class="wire"/>' % " ".join("%.1f,%.1f" % p for p in pts), [(x1, y1), (x2, y2)], body)
     vt = '<tspan id="%s">…</tspan>' % vid
     if y1 == y2:
         xc = (x1 + x2) / 2.0
-        y = y1 - ZZ_AMP - GAP_LBL if side in (None, "a") else y1 + ZZ_AMP + GAP_LBL + 15
+        y = y1 - ZZ_AMP - GAP_LBL if side in (None, "a") else y1 + ZZ_AMP + GAP_LBL + LBL_BELOW_DY
         return s + '<text x="%g" y="%g" class="tc fink" text-anchor="middle">%s = %s</text>' % (xc, y, T(name), vt)
     yc = (y1 + y2) / 2.0
     xl, an = (x1 + ZZ_AMP + GAP_LBL + loff, "start") if side in (None, "r") else (x1 - ZZ_AMP - GAP_LBL - loff, "end")
-    return s + txt(xl, yc - 5, name, "tc fink", an) + '<text x="%g" y="%g" class="tc fink" text-anchor="%s">%s</text>' % (xl, yc + 19, an, vt)
+    return s + txt(xl, yc + RV_NAME_DY, name, "tc fink", an) + '<text x="%g" y="%g" class="tc fink" text-anchor="%s">%s</text>' % (xl, yc + RV_VAL_DY, an, vt)
 def capacitor(x1, y, x2, name, vid, side="a", lx=None):
     """Horizontal capacitor between (x1, y) and (x2, y): leads to two plates CAP_GAP apart; 'C = value' above or below;
     + beside the left plate and − beside the right plate on the other side (v_C is measured left plate minus right)."""
@@ -125,10 +216,10 @@ def capacitor(x1, y, x2, name, vid, side="a", lx=None):
     a, b = xm - CAP_GAP / 2.0, xm + CAP_GAP / 2.0
     s = wire("M%g,%g H%g" % (x1, y, a)) + wire("M%g,%g H%g" % (b, y, x2))
     s += '<path d="M%g,%g V%g M%g,%g V%g" class="wire cap"/>' % (a, y - CAP_HALF, y + CAP_HALF, b, y - CAP_HALF, y + CAP_HALF)
-    el = _el(s, [(x1, y), (x2, y)], "b,%g,%g,%g,%g" % (a - 2, y - CAP_HALF, b + 2, y + CAP_HALF))
-    ly = y - CAP_HALF - 8 if side == "a" else y + CAP_HALF + 22
-    my = y + CAP_HALF + 10 if side == "a" else y - CAP_HALF + 2
-    marks = txt(a - 11, my, "+", "tpm f-blue", "middle") + txt(b + 11, my, "−", "tpm f-blue", "middle")
+    el = _el(s, [(x1, y), (x2, y)], "b,%g,%g,%g,%g" % (a - CAP_BODY_PAD, y - CAP_HALF, b + CAP_BODY_PAD, y + CAP_HALF))
+    ly = y - CAP_HALF - CAP_LBL_ABOVE if side == "a" else y + CAP_HALF + CAP_LBL_BELOW
+    my = y + CAP_HALF + CAP_MARK_BELOW if side == "a" else y - CAP_HALF + CAP_MARK_ABOVE
+    marks = txt(a - CAP_MARK_DX, my, "+", "tpm f-blue", "middle") + txt(b + CAP_MARK_DX, my, "−", "tpm f-blue", "middle")
     return el + marks + '<text x="%g" y="%g" class="tc fink" text-anchor="middle">%s = <tspan id="%s">…</tspan></text>' % (lx if lx is not None else xm, ly, T(name), vid)
 def arrow(x1, y1, x2, y2, label=None, lx=None, ly=None, anchor="middle"):
     """Current reference arrow beside a wire (never on an element), red, with its name."""
@@ -138,132 +229,215 @@ def arrow(x1, y1, x2, y2, label=None, lx=None, ly=None, anchor="middle"):
         elif anchor == "end" and lx <= min(x1, x2): lx -= ARR_GAP
         s += txt(lx, ly, label, "tc f-pur", anchor)
     return s
-def out_stage(cid, tip=324, xdot=362, xl=420, y=173):
+def out_stage(cid, tip, xdot, xl, y):
     """Output wire from the op-amp tip to the load R_L (to ground), the feedback take-off dot, the + v_o − marks,
-    the load-current arrow i_L and the output-pin current arrow i_o (out of the op-amp)."""
+    the load-current arrow i_L and the output-pin current arrow i_o (out of the op-amp). tip: op-amp tip x; xdot:
+    take-off dot x (None: no feedback); xl: R_L x (at least tip + OUT_MIN); y: the op-amp axis."""
     xl = max(xl, tip + OUT_MIN)   # room for the i_o label between the arrow and the + mark
-    s = wire("M%g,%g H%g V%g" % (tip, y, xl, y + 17))
+    s = wire("M%g,%g H%g V%g" % (tip, y, xl, y + OUT_DROP))
     if xdot: s += dot(xdot, y)
-    s += resistor(xl, y + 17, xl, y + 89, "R_L", "lv-%s-RL" % cid, "r") + ground(xl, y + 89)
-    s += txt(xl - 18, y + 36, "+", "tpm f-blue", "middle") + txt(xl - 24, y + 60, "v_o", "tc f-blue", "end") + txt(xl - 18, y + 84, "−", "tpm f-blue", "middle")
-    ax = (xdot or tip) + 10
-    s += arrow(ax, y - 16, ax + 34, y - 16, "i_L", ax + 48, y - 10, "start")
-    s += arrow(tip + 4, y + 24, tip + 26, y + 24) + txt(tip + 38 + ARR_GAP, y + 31, "i_o", "tc f-pur", "start")   # out of the output pin; label right of the arrow
+    s += resistor(xl, y + OUT_DROP, xl, y + OUT_DROP + RL_LEN, "R_L", "lv-%s-RL" % cid, "r") + ground(xl, y + OUT_DROP + RL_LEN)
+    s += (txt(xl - VO_MARK_DX, y + VO_PLUS_DY, "+", "tpm f-blue", "middle") + txt(xl - VO_LBL_DX, y + VO_LBL_DY, "v_o", "tc f-blue", "end")
+          + txt(xl - VO_MARK_DX, y + VO_MINUS_DY, "−", "tpm f-blue", "middle"))
+    ax = (xdot or tip) + IL_DX
+    s += arrow(ax, y - IL_DY, ax + IL_LEN, y - IL_DY, "i_L", ax + IL_LBL_DX, y - IL_LBL_DY, "start")
+    s += arrow(tip + IO_X0, y + IO_DY, tip + IO_X1, y + IO_DY) + txt(tip + IO_LBL_DX + ARR_GAP, y + IO_LBL_DY, "i_o", "tc f-pur", "start")   # out of the output pin; label right of the arrow
     return s
+def oa_of(G, cid):
+    """The op-amp of a circuit table G (see CIRCUITS)."""
+    return opamp(G["oa"][0], G["oa"][1], cid)
+def out_of(G, cid):
+    """The output stage of a circuit table G: from the op-amp tip to R_L."""
+    ox, oy = G["oa"]
+    return out_stage(cid, ox + OA_W, G["out_x"], G["load_x"], oy)
+def labels_of(G):
+    """The node-name labels of a circuit table G."""
+    return "".join(txt(x, y, t, cls, an) for x, y, t, cls, an in G["labels"])
+def arrows_of(G):
+    """The current arrows of a circuit table G."""
+    return "".join(arrow(x1, y1, x2, y2, t, lx, ly, an) for x1, y1, x2, y2, t, lx, ly, an in G["arrows"])
+def place(G, cid):
+    """The op-amp, its output stage, then the labels and arrows of a circuit table G (drawn in that order)."""
+    return oa_of(G, cid) + out_of(G, cid) + labels_of(G) + arrows_of(G)
 
-# ═══ CIRCUITS (native coordinates; each returns (svg body, native width, native height, caption)) ═══
+# ═══ CIRCUITS ═══
+# One coordinate table per circuit, then the function that draws it. Units: SVG user units of the circuit's native
+# frame; origin: the top-left of that frame (x to the right, y down); schematic() scales the frame (BOX, below) into
+# the figure. Common keys: src = source centre (x, y); oa = op-amp left edge x and axis y; out_x = output take-off x
+# (None: no feedback); load_x = R_L x (at least tip + OUT_MIN); labels = (x, y, text, class, anchor) node names;
+# arrows = (x1, y1, x2, y2, name, label x, label y, anchor) current arrows. The input wires reach the op-amp at its
+# pins, oa y ∓ OA_PIN; a source's wire leaves its top pin, src y − R_SRC, and its ground is at src y + R_SRC.
+# Each function returns (svg body, caption).
+N_BLUE, N_INK = "tc f-blue", "tc fink"   # label classes: node voltage names (blue), plain notes (ink)
+
+G_INV = dict(src=(50, 232), oa=(240, 173), out_x=362, load_x=420,
+             rin=(100, 180),            # R_in from x to x on the n row (oa y − OA_PIN)
+             n_x=215,                   # n junction, and the column down to the + input's ground
+             gnd_p_y=226,               # + input ground
+             fb_y=64, rf=(240, 320),    # feedback row and R_f ends
+             labels=[(204, 134, "v_n", N_BLUE, "end"), (207, 214, "v_p", N_BLUE, "end")],
+             arrows=[(118, 120, 162, 120, "i", 110, 127, "end"), (258, 92, 302, 92, "i", 316, 99, "start")])
 def c_inv():
-    c = "inv"
-    s = wire("M50,210 V150 H100") + wire("M180,150 H240") + wire("M240,196 H215 V226")
-    s += wire("M215,150 V64 H240") + wire("M320,64 H362 V173")
-    s += resistor(100, 150, 180, 150, "R_in", "lv-inv-Rin", "b") + resistor(240, 64, 320, 64, "R_f", "lv-inv-Rf", "a")
-    s += opamp(240, 173, c) + vsrc(50, 232, "v_s", "lv-inv-vs") + ground(50, 254) + ground(215, 226)
-    s += dot(215, 150) + out_stage(c)
-    s += txt(204, 134, "v_n", "tc f-blue", "end") + txt(207, 214, "v_p", "tc f-blue", "end")
-    s += arrow(118, 120, 162, 120, "i", 110, 127, "end") + arrow(258, 92, 302, 92, "i", 316, 99, "start")
-    return s, "i: v_s → R_in → n → R_f → output; a negative value flows against its arrow"
+    """C20 slide 2: v_s through R_in into n, R_f from n to the output, + input grounded."""
+    G, c = G_INV, "inv"
+    (sx, sy), (ox, oy), ny, py = G["src"], G["oa"], G["oa"][1] - OA_PIN, G["oa"][1] + OA_PIN
+    s = wire(svgpath(("M", sx, sy - R_SRC), ("V", ny), ("H", G["rin"][0]))) + wire(svgpath(("M", G["rin"][1], ny), ("H", ox)))
+    s += wire(svgpath(("M", ox, py), ("H", G["n_x"]), ("V", G["gnd_p_y"])))
+    s += wire(svgpath(("M", G["n_x"], ny), ("V", G["fb_y"]), ("H", G["rf"][0]))) + wire(svgpath(("M", G["rf"][1], G["fb_y"]), ("H", G["out_x"]), ("V", oy)))
+    s += resistor(G["rin"][0], ny, G["rin"][1], ny, "R_in", "lv-inv-Rin", "b") + resistor(G["rf"][0], G["fb_y"], G["rf"][1], G["fb_y"], "R_f", "lv-inv-Rf", "a")
+    s += oa_of(G, c) + vsrc(sx, sy, "v_s", "lv-inv-vs") + ground(sx, sy + R_SRC) + ground(G["n_x"], G["gnd_p_y"]) + dot(G["n_x"], ny)
+    return s + out_of(G, c) + labels_of(G) + arrows_of(G), "i: v_s → R_in → n → R_f → output; a negative value flows against its arrow"
 
+G_NINV = dict(src=(70, 320), oa=(300, 173), out_x=420, load_x=480,
+              p_row=240, r1=(100, 180),  # the divider row (to p) and R_1 ends
+              p_x=275,                   # column from the divider row up to the + input
+              r2_x=210, r2_y1=320,       # R_2 from the divider row down to its ground
+              gnd_n_x=130, rin=(150, 230), n_x=255,   # R_in from its ground to n (on the n row), n junction
+              fb_y=64, rf=(290, 370),
+              labels=[(282, 140, "v_n", N_BLUE, "middle"), (268, 230, "v_p", N_BLUE, "end")],
+              arrows=[(118, 270, 158, 270, "i_1", 110, 277, "end"), (180, 288, 180, 322, "i_1", 166, 316, "end"),
+                      (212, 178, 168, 178, "i", 154, 185, "end"), (352, 92, 308, 92, "i", 294, 99, "end")])
 def c_ninv():
     """C20 slide 4: v_s into + through the R_1–R_2 divider; R_in from n to ground, R_f from the output to n."""
-    c = "ninv"
-    s = vsrc(70, 320, "v_s", "lv-ninv-vs") + ground(70, 342) + wire("M70,298 V240 H100")
-    s += resistor(100, 240, 180, 240, "R_1", "lv-ninv-R1", "a") + wire("M180,240 H275 V196 H300")
-    s += resistor(210, 240, 210, 320, "R_2", "lv-ninv-R2", "r") + ground(210, 320) + dot(210, 240)
-    s += ground(130, 150) + wire("M130,150 H150") + resistor(150, 150, 230, 150, "R_in", "lv-ninv-Rin", "a") + wire("M230,150 H300") + dot(255, 150)
-    s += wire("M255,150 V64 H290") + resistor(290, 64, 370, 64, "R_f", "lv-ninv-Rf", "a") + wire("M370,64 H420 V173")
-    s += opamp(300, 173, c) + out_stage(c, tip=384, xdot=420, xl=480)
-    s += txt(282, 140, "v_n", "tc f-blue", "middle") + txt(268, 230, "v_p", "tc f-blue", "end")
-    s += arrow(118, 270, 158, 270, "i_1", 110, 277, "end") + arrow(180, 288, 180, 322, "i_1", 166, 316, "end")
-    s += arrow(212, 178, 168, 178, "i", 154, 185, "end") + arrow(352, 92, 308, 92, "i", 294, 99, "end")
-    return s, "i_1: v_s → R_1 → p → R_2 → ground; i: output → R_f → n → R_in → ground; negative: against the arrow"
+    G, c = G_NINV, "ninv"
+    (sx, sy), (ox, oy), ny, py, pr = G["src"], G["oa"], G["oa"][1] - OA_PIN, G["oa"][1] + OA_PIN, G["p_row"]
+    s = vsrc(sx, sy, "v_s", "lv-ninv-vs") + ground(sx, sy + R_SRC) + wire(svgpath(("M", sx, sy - R_SRC), ("V", pr), ("H", G["r1"][0])))
+    s += resistor(G["r1"][0], pr, G["r1"][1], pr, "R_1", "lv-ninv-R1", "a") + wire(svgpath(("M", G["r1"][1], pr), ("H", G["p_x"]), ("V", py), ("H", ox)))
+    s += resistor(G["r2_x"], pr, G["r2_x"], G["r2_y1"], "R_2", "lv-ninv-R2", "r") + ground(G["r2_x"], G["r2_y1"]) + dot(G["r2_x"], pr)
+    s += (ground(G["gnd_n_x"], ny) + wire(svgpath(("M", G["gnd_n_x"], ny), ("H", G["rin"][0]))) + resistor(G["rin"][0], ny, G["rin"][1], ny, "R_in", "lv-ninv-Rin", "a")
+          + wire(svgpath(("M", G["rin"][1], ny), ("H", ox))) + dot(G["n_x"], ny))
+    s += wire(svgpath(("M", G["n_x"], ny), ("V", G["fb_y"]), ("H", G["rf"][0]))) + resistor(G["rf"][0], G["fb_y"], G["rf"][1], G["fb_y"], "R_f", "lv-ninv-Rf", "a")
+    s += wire(svgpath(("M", G["rf"][1], G["fb_y"]), ("H", G["out_x"]), ("V", oy)))
+    return s + place(G, c), "i_1: v_s → R_1 → p → R_2 → ground; i: output → R_f → n → R_in → ground; negative: against the arrow"
 
+G_BUF = dict(src=(140, 262), oa=(240, 173), out_x=362, load_x=420,
+             fb_y=96, n_x=215,          # the feedback wire: up from the output to fb_y, left to n_x, down to the n row
+             labels=[(204, 140, "v_n", N_BLUE, "end"), (205, 186, "v_p", N_BLUE, "middle"), (290, 86, "v_n = v_o: a wire", N_INK, "middle")],
+             arrows=[])
 def c_buf():
-    c = "buf"
-    s = vsrc(140, 262, "v_s", "lv-buf-vs") + ground(140, 284) + wire("M140,240 V196 H240")
-    s += wire("M362,173 V96 H215 V150 H240") + opamp(240, 173, c) + out_stage(c)
-    s += txt(204, 140, "v_n", "tc f-blue", "end") + txt(205, 186, "v_p", "tc f-blue", "middle")
-    s += txt(290, 86, "v_n = v_o: a wire", "tc fink", "middle")
-    return s, "R_f = 0 (a wire) and R_in removed; i_p = 0; a negative value flows against its arrow"
+    """C20's voltage follower: v_s into +, the output wired straight back to n."""
+    G, c = G_BUF, "buf"
+    (sx, sy), (ox, oy), ny, py = G["src"], G["oa"], G["oa"][1] - OA_PIN, G["oa"][1] + OA_PIN
+    s = vsrc(sx, sy, "v_s", "lv-buf-vs") + ground(sx, sy + R_SRC) + wire(svgpath(("M", sx, sy - R_SRC), ("V", py), ("H", ox)))
+    s += wire(svgpath(("M", G["out_x"], oy), ("V", G["fb_y"]), ("H", G["n_x"]), ("V", ny), ("H", ox)))
+    return s + place(G, c), "R_f = 0 (a wire) and R_in removed; i_p = 0; a negative value flows against its arrow"
 
+G_SUM = dict(oa=(300, 333), out_x=440, load_x=490,
+             rows=[(90, "v_a", "va", "R_a", "Ra", "i_a"), (200, "v_b", "vb", "R_b", "Rb", "i_b"), (310, "v_c", "vc", "R_c", "Rc", "i_c")],
+             src_x=80, src_dy=52,       # each source: at src_x, its centre src_dy below its row
+             r=(140, 220), bus_x=260,   # each input resistor's ends; the n bus
+             arr_x=(158, 202), arr_dy=31, arr_lbl=(210, 38),   # each input's current arrow: x ends, drop below its row; label x and drop
+             gnd_p=(280, 380),          # + input ground
+             fb_y=40, rf=(300, 380),
+             labels=[(286, 296, "v_n", N_BLUE, "middle")],
+             arrows=[(318, 68, 362, 68, "i_f", 370, 75, "start")])
 def c_sum():
-    c = "sum"
+    """C20's summing amplifier: three sources through R_a, R_b, R_c into n, R_f to the output."""
+    G, c = G_SUM, "sum"
+    (ox, oy), py, bx, sx = G["oa"], G["oa"][1] + OA_PIN, G["bus_x"], G["src_x"]
     s = ""
-    rows = [(90, "v_a", "va", "R_a", "Ra", "i_a"), (200, "v_b", "vb", "R_b", "Rb", "i_b"), (310, "v_c", "vc", "R_c", "Rc", "i_c")]
-    for y, vn_, vk, rn, rk, il in rows:
-        s += vsrc(80, y + 52, vn_, "lv-sum-" + vk) + ground(80, y + 74) + wire("M80,%d V%d H140" % (y + 30, y))
-        s += resistor(140, y, 220, y, rn, "lv-sum-" + rk, "a") + wire("M220,%d H260" % y)
-        s += arrow(158, y + 31, 202, y + 31, il, 210, y + 38, "start")
-    s += wire("M260,90 V310 H300") + dot(260, 200) + dot(260, 310)
-    s += opamp(300, 333, c) + wire("M300,356 H280 V380") + ground(280, 380)
-    s += wire("M260,90 V40 H300") + resistor(300, 40, 380, 40, "R_f", "lv-sum-Rf", "a") + dot(260, 90)
-    s += wire("M380,40 H440 V333") + arrow(318, 68, 362, 68, "i_f", 370, 75, "start")
-    s += out_stage(c, tip=384, xdot=440, xl=490, y=333)
-    s += txt(286, 296, "v_n", "tc f-blue", "middle")
-    return s, "i_a, i_b, i_c flow into n; i_f from n through R_f to the output; a negative value flows against its arrow"
+    for y, vn_, vk, rn, rk, il in G["rows"]:
+        cy = y + G["src_dy"]
+        s += vsrc(sx, cy, vn_, "lv-sum-" + vk) + ground(sx, cy + R_SRC) + wire(svgpath(("M", sx, cy - R_SRC), ("V", y), ("H", G["r"][0])))
+        s += resistor(G["r"][0], y, G["r"][1], y, rn, "lv-sum-" + rk, "a") + wire(svgpath(("M", G["r"][1], y), ("H", bx)))
+        s += arrow(G["arr_x"][0], y + G["arr_dy"], G["arr_x"][1], y + G["arr_dy"], il, G["arr_lbl"][0], y + G["arr_lbl"][1], "start")
+    y0, y1, y2 = (r[0] for r in G["rows"])
+    s += wire(svgpath(("M", bx, y0), ("V", y2), ("H", ox))) + dot(bx, y1) + dot(bx, y2)
+    s += oa_of(G, c) + wire(svgpath(("M", ox, py), ("H", G["gnd_p"][0]), ("V", G["gnd_p"][1]))) + ground(*G["gnd_p"])
+    s += wire(svgpath(("M", bx, y0), ("V", G["fb_y"]), ("H", G["rf"][0]))) + resistor(G["rf"][0], G["fb_y"], G["rf"][1], G["fb_y"], "R_f", "lv-sum-Rf", "a") + dot(bx, y0)
+    s += wire(svgpath(("M", G["rf"][1], G["fb_y"]), ("H", G["out_x"]), ("V", oy))) + arrows_of(G)
+    return s + out_of(G, c) + labels_of(G), "i_a, i_b, i_c flow into n; i_f from n through R_f to the output; a negative value flows against its arrow"
 
+G_DIFF = dict(oa=(310, 173), out_x=430, load_x=490,
+              src_a=(60, 230), r1=(130, 210), n_x=250,          # v_a, R_1 ends on the n row, n junction
+              src_b=(130, 300), p_row=240, r3=(160, 240), p_x=275, r4_y1=330,   # v_b, the R_3–R_4 row, column up to +, R_4 bottom
+              fb_y=64, r2=(270, 350),
+              labels=[(280, 140, "v_n", N_BLUE, "middle"), (300, 230, "v_p", N_BLUE, "middle")],
+              arrows=[(148, 180, 192, 180, "i_1", 140, 187, "end"), (288, 92, 332, 92, "i_2", 346, 99, "start"), (178, 271, 222, 271, "i_3", 170, 278, "end")])
 def c_diff():
-    c = "diff"
-    s = vsrc(60, 230, "v_a", "lv-diff-va") + ground(60, 252) + wire("M60,208 V150 H130")
-    s += resistor(130, 150, 210, 150, "R_1", "lv-diff-R1", "a") + wire("M210,150 H310") + dot(250, 150)
-    s += vsrc(130, 300, "v_b", "lv-diff-vb") + ground(130, 322) + wire("M130,278 V240 H160")
-    s += resistor(160, 240, 240, 240, "R_3", "lv-diff-R3", "a") + wire("M240,240 H275 V196 H310") + dot(275, 240)
-    s += resistor(275, 240, 275, 330, "R_4", "lv-diff-R4", "r") + ground(275, 330)
-    s += opamp(310, 173, c) + wire("M250,150 V64 H270") + resistor(270, 64, 350, 64, "R_2", "lv-diff-R2", "a") + wire("M350,64 H430 V173")
-    s += out_stage(c, tip=394, xdot=430, xl=490)
-    s += txt(280, 140, "v_n", "tc f-blue", "middle") + txt(300, 230, "v_p", "tc f-blue", "middle")
-    s += arrow(148, 180, 192, 180, "i_1", 140, 187, "end") + arrow(288, 92, 332, 92, "i_2", 346, 99, "start")
-    s += arrow(178, 271, 222, 271, "i_3", 170, 278, "end")
-    return s, "i_1: v_a → R_1 → n; i_2 = i_1: n → R_2 → output; i_3: v_b → R_3 → p → R_4 → ground; negative: against the arrow"
+    """C20 slide 5: v_a through R_1 into n with R_2 to the output; v_b through the R_3–R_4 divider into +."""
+    G, c = G_DIFF, "diff"
+    (ax_, ay), (bx_, by), (ox, oy), ny, py, pr = G["src_a"], G["src_b"], G["oa"], G["oa"][1] - OA_PIN, G["oa"][1] + OA_PIN, G["p_row"]
+    s = vsrc(ax_, ay, "v_a", "lv-diff-va") + ground(ax_, ay + R_SRC) + wire(svgpath(("M", ax_, ay - R_SRC), ("V", ny), ("H", G["r1"][0])))
+    s += resistor(G["r1"][0], ny, G["r1"][1], ny, "R_1", "lv-diff-R1", "a") + wire(svgpath(("M", G["r1"][1], ny), ("H", ox))) + dot(G["n_x"], ny)
+    s += vsrc(bx_, by, "v_b", "lv-diff-vb") + ground(bx_, by + R_SRC) + wire(svgpath(("M", bx_, by - R_SRC), ("V", pr), ("H", G["r3"][0])))
+    s += resistor(G["r3"][0], pr, G["r3"][1], pr, "R_3", "lv-diff-R3", "a") + wire(svgpath(("M", G["r3"][1], pr), ("H", G["p_x"]), ("V", py), ("H", ox))) + dot(G["p_x"], pr)
+    s += resistor(G["p_x"], pr, G["p_x"], G["r4_y1"], "R_4", "lv-diff-R4", "r") + ground(G["p_x"], G["r4_y1"])
+    s += oa_of(G, c) + wire(svgpath(("M", G["n_x"], ny), ("V", G["fb_y"]), ("H", G["r2"][0]))) + resistor(G["r2"][0], G["fb_y"], G["r2"][1], G["fb_y"], "R_2", "lv-diff-R2", "a")
+    s += wire(svgpath(("M", G["r2"][1], G["fb_y"]), ("H", G["out_x"]), ("V", oy)))
+    return s + out_of(G, c) + labels_of(G) + arrows_of(G), "i_1: v_a → R_1 → n; i_2 = i_1: n → R_2 → output; i_3: v_b → R_3 → p → R_4 → ground; negative: against the arrow"
 
+G_INT = dict(src=(50, 312), oa=(240, 253), out_x=362, load_x=420,
+             rin=(100, 180), n_x=215, gnd_p_y=306,   # R_in ends on the n row; n column (also down to the + ground)
+             cap_y=40,                               # C row (from the n column to the output column)
+             rf_y=145, rf=(240, 320),                # leak R_f row and ends
+             labels=[(206, 220, "v_n", N_BLUE, "end"), (207, 294, "v_p", N_BLUE, "end")],
+             arrows=[(118, 200, 162, 200, "i", 110, 207, "end"), (212, 12, 242, 12, "i_C", 204, 19, "end"), (258, 106, 300, 106, "i_f", 312, 113, "start")])
 def c_int():
-    c = "int"
-    s = wire("M50,290 V230 H100") + resistor(100, 230, 180, 230, "R_in", "lv-int-Rin", "b") + wire("M180,230 H240")
-    s += wire("M240,276 H215 V306") + ground(215, 306)
-    s += wire("M215,230 V40") + capacitor(215, 40, 362, "C", "lv-int-C", "b") + wire("M362,40 V253")
-    s += wire("M215,145 H240") + resistor(240, 145, 320, 145, "R_f", "lv-int-Rf", "b") + wire("M320,145 H362")
-    s += dot(215, 230) + dot(215, 145) + dot(362, 145)
-    s += opamp(240, 253, c) + vsrc(50, 312, "v_s", "lv-int-vs") + ground(50, 334) + out_stage(c, y=253)
-    s += txt(206, 220, "v_n", "tc f-blue", "end") + txt(207, 294, "v_p", "tc f-blue", "end")
-    s += arrow(118, 200, 162, 200, "i", 110, 207, "end")
-    s += arrow(212, 12, 242, 12, "i_C", 204, 19, "end") + arrow(258, 106, 300, 106, "i_f", 312, 113, "start")
-    return s, "i: v_s → R_in → n; i_C and i_f: n → output; v_C = v_n − v_o (+ at n); negative: against the arrow"
+    """C20's integrator with a leak: v_s through R_in into n, C and R_f in parallel from n to the output."""
+    G, c = G_INT, "int"
+    (sx, sy), (ox, oy), ny, py, nx, xo = G["src"], G["oa"], G["oa"][1] - OA_PIN, G["oa"][1] + OA_PIN, G["n_x"], G["out_x"]
+    s = wire(svgpath(("M", sx, sy - R_SRC), ("V", ny), ("H", G["rin"][0]))) + resistor(G["rin"][0], ny, G["rin"][1], ny, "R_in", "lv-int-Rin", "b") + wire(svgpath(("M", G["rin"][1], ny), ("H", ox)))
+    s += wire(svgpath(("M", ox, py), ("H", nx), ("V", G["gnd_p_y"]))) + ground(nx, G["gnd_p_y"])
+    s += wire(svgpath(("M", nx, ny), ("V", G["cap_y"]))) + capacitor(nx, G["cap_y"], xo, "C", "lv-int-C", "b") + wire(svgpath(("M", xo, G["cap_y"]), ("V", oy)))
+    s += wire(svgpath(("M", nx, G["rf_y"]), ("H", G["rf"][0]))) + resistor(G["rf"][0], G["rf_y"], G["rf"][1], G["rf_y"], "R_f", "lv-int-Rf", "b") + wire(svgpath(("M", G["rf"][1], G["rf_y"]), ("H", xo)))
+    s += dot(nx, ny) + dot(nx, G["rf_y"]) + dot(xo, G["rf_y"])
+    s += oa_of(G, c) + vsrc(sx, sy, "v_s", "lv-int-vs") + ground(sx, sy + R_SRC)
+    return s + out_of(G, c) + labels_of(G) + arrows_of(G), "i: v_s → R_in → n; i_C and i_f: n → output; v_C = v_n − v_o (+ at n); negative: against the arrow"
 
+G_DIF = dict(src=(30, 232), oa=(310, 173), out_x=432, load_x=476,
+             rs=(66, 130), cap=(165, 275), n_x=292,  # R_s ends, C ends, n junction (all on the n row)
+             gnd_p=(285, 226),                       # + input ground
+             fb_y=64, rf=(310, 390),
+             labels=[(282, 138, "v_n", N_BLUE, "end"), (277, 214, "v_p", N_BLUE, "end"), (152, 134, "v_x", N_BLUE, "middle")],
+             arrows=[(80, 114, 116, 114, "i", 72, 121, "end"), (328, 92, 372, 92, "i", 386, 99, "start")])
 def c_dif():
-    c = "dif"
-    s = wire("M30,210 V150 H66") + resistor(66, 150, 130, 150, "R_s", "lv-dif-Rs", "b") + wire("M130,150 H165")
-    s += capacitor(165, 150, 275, "C", "lv-dif-C", "b") + wire("M275,150 H310") + dot(292, 150)
-    s += wire("M310,196 H285 V226") + ground(285, 226)
-    s += wire("M292,150 V64 H310") + resistor(310, 64, 390, 64, "R_f", "lv-dif-Rf", "a") + wire("M390,64 H432 V173")
-    s += opamp(310, 173, c) + vsrc(30, 232, "v_s", "lv-dif-vs") + ground(30, 254) + out_stage(c, tip=394, xdot=432, xl=476)
-    s += txt(282, 138, "v_n", "tc f-blue", "end") + txt(277, 214, "v_p", "tc f-blue", "end") + txt(152, 134, "v_x", "tc f-blue", "middle")
-    s += arrow(80, 114, 116, 114, "i", 72, 121, "end") + arrow(328, 92, 372, 92, "i", 386, 99, "start")
-    return s, "i: v_s → R_s → C → n → R_f → output; v_C = v_x − v_n; negative: against the arrow"
+    """C20's differentiator with R_s: v_s through R_s and C into n, R_f from n to the output."""
+    G, c = G_DIF, "dif"
+    (sx, sy), (ox, oy), ny, py = G["src"], G["oa"], G["oa"][1] - OA_PIN, G["oa"][1] + OA_PIN
+    s = wire(svgpath(("M", sx, sy - R_SRC), ("V", ny), ("H", G["rs"][0]))) + resistor(G["rs"][0], ny, G["rs"][1], ny, "R_s", "lv-dif-Rs", "b") + wire(svgpath(("M", G["rs"][1], ny), ("H", G["cap"][0])))
+    s += capacitor(G["cap"][0], ny, G["cap"][1], "C", "lv-dif-C", "b") + wire(svgpath(("M", G["cap"][1], ny), ("H", ox))) + dot(G["n_x"], ny)
+    s += wire(svgpath(("M", ox, py), ("H", G["gnd_p"][0]), ("V", G["gnd_p"][1]))) + ground(*G["gnd_p"])
+    s += wire(svgpath(("M", G["n_x"], ny), ("V", G["fb_y"]), ("H", G["rf"][0]))) + resistor(G["rf"][0], G["fb_y"], G["rf"][1], G["fb_y"], "R_f", "lv-dif-Rf", "a")
+    s += wire(svgpath(("M", G["rf"][1], G["fb_y"]), ("H", G["out_x"]), ("V", oy)))
+    s += oa_of(G, c) + vsrc(sx, sy, "v_s", "lv-dif-vs") + ground(sx, sy + R_SRC)
+    return s + out_of(G, c) + labels_of(G) + arrows_of(G), "i: v_s → R_s → C → n → R_f → output; v_C = v_x − v_n; negative: against the arrow"
 
+G_CMP = dict(oa=(240, 173), out_x=None, load_x=420,
+             src_r=(80, 232), src_s=(170, 300),      # V_ref (to n) and v_s (to p)
+             labels=[(204, 140, "v_n", N_BLUE, "end"), (207, 186, "v_p", N_BLUE, "end"), (282, 70, "no feedback: open loop", N_INK, "middle")],
+             arrows=[])
 def c_cmp():
-    c = "cmp"
-    s = vsrc(80, 232, "V_ref", "lv-cmp-vr") + ground(80, 254) + wire("M80,210 V150 H240")
-    s += vsrc(170, 300, "v_s", "lv-cmp-vs") + ground(170, 322) + wire("M170,278 V196 H240")
-    s += opamp(240, 173, c) + out_stage(c, xdot=None)
-    s += txt(204, 140, "v_n", "tc f-blue", "end") + txt(207, 186, "v_p", "tc f-blue", "end")
-    s += txt(282, 70, "no feedback: open loop", "tc fink", "middle")
-    return s, "no feedback path: v_o goes to the + rail when v_p > v_n and to the − rail when v_p < v_n"
+    """Comparator: V_ref into n, v_s into +, no feedback."""
+    G, c = G_CMP, "cmp"
+    (rx, ry), (sx, sy), ox, ny, py = G["src_r"], G["src_s"], G["oa"][0], G["oa"][1] - OA_PIN, G["oa"][1] + OA_PIN
+    s = vsrc(rx, ry, "V_ref", "lv-cmp-vr") + ground(rx, ry + R_SRC) + wire(svgpath(("M", rx, ry - R_SRC), ("V", ny), ("H", ox)))
+    s += vsrc(sx, sy, "v_s", "lv-cmp-vs") + ground(sx, sy + R_SRC) + wire(svgpath(("M", sx, sy - R_SRC), ("V", py), ("H", ox)))
+    return s + place(G, c), "no feedback path: v_o goes to the + rail when v_p > v_n and to the − rail when v_p < v_n"
 
+G_SCH = dict(oa=(240, 173), out_x=392, load_x=446,
+             src_s=(50, 215), src_r=(90, 330),       # v_s (to n) and V_ref (through R_2 to p)
+             p_row=270, r2=(110, 180), p_x=215,      # the R_2 row, R_2 ends, p junction (column up to +)
+             fb_y=390, r1=(262, 342),                # feedback row under the circuit and R_1 ends
+             labels=[(204, 140, "v_n", N_BLUE, "end"), (207, 186, "v_p", N_BLUE, "end")],
+             arrows=[(324, 420, 280, 420, "i", 266, 427, "end")])
 def c_sch():
-    c = "sch"
-    s = vsrc(50, 215, "v_s", "lv-sch-vs") + ground(50, 237) + wire("M50,193 V150 H240")
-    s += vsrc(90, 330, "V_ref", "lv-sch-vr") + ground(90, 352) + wire("M90,308 V270 H110")
-    s += resistor(110, 270, 180, 270, "R_2", "lv-sch-R2", "a") + wire("M180,270 H215 V196 H240") + dot(215, 270)
-    s += wire("M215,270 V390 H262") + resistor(262, 390, 342, 390, "R_1", "lv-sch-R1", "a") + wire("M342,390 H392 V173")
-    s += opamp(240, 173, c) + out_stage(c, xdot=392, xl=446)
-    s += txt(204, 140, "v_n", "tc f-blue", "end") + txt(207, 186, "v_p", "tc f-blue", "end")
-    s += arrow(324, 420, 280, 420, "i", 266, 427, "end")
-    return s, "positive feedback: R_1 from the output to the + input; i: output → R_1 → p → R_2 → V_ref"
+    """Inverting Schmitt trigger: v_s into n; R_1 from the output and R_2 from V_ref set p."""
+    G, c = G_SCH, "sch"
+    (sx, sy), (rx, ry), (ox, oy), ny, py, pr, px = G["src_s"], G["src_r"], G["oa"], G["oa"][1] - OA_PIN, G["oa"][1] + OA_PIN, G["p_row"], G["p_x"]
+    s = vsrc(sx, sy, "v_s", "lv-sch-vs") + ground(sx, sy + R_SRC) + wire(svgpath(("M", sx, sy - R_SRC), ("V", ny), ("H", ox)))
+    s += vsrc(rx, ry, "V_ref", "lv-sch-vr") + ground(rx, ry + R_SRC) + wire(svgpath(("M", rx, ry - R_SRC), ("V", pr), ("H", G["r2"][0])))
+    s += resistor(G["r2"][0], pr, G["r2"][1], pr, "R_2", "lv-sch-R2", "a") + wire(svgpath(("M", G["r2"][1], pr), ("H", px), ("V", py), ("H", ox))) + dot(px, pr)
+    s += wire(svgpath(("M", px, pr), ("V", G["fb_y"]), ("H", G["r1"][0]))) + resistor(G["r1"][0], G["fb_y"], G["r1"][1], G["fb_y"], "R_1", "lv-sch-R1", "a")
+    s += wire(svgpath(("M", G["r1"][1], G["fb_y"]), ("H", G["out_x"]), ("V", oy)))
+    return s + place(G, c), "positive feedback: R_1 from the output to the + input; i: output → R_1 → p → R_2 → V_ref"
 
 CIRCS = [("inv", "Inverting", c_inv), ("ninv", "Non-inverting", c_ninv), ("buf", "Follower", c_buf), ("sum", "Summing", c_sum),
          ("diff", "Difference", c_diff), ("int", "Integrator", c_int), ("dif", "Differentiator", c_dif), ("cmp", "Comparator", c_cmp),
          ("sch", "Schmitt", c_sch)]
 NAMES = {"inv": "Inverting amplifier", "ninv": "Non-inverting amplifier", "buf": "Voltage follower", "sum": "Summing amplifier",
          "diff": "Difference amplifier", "int": "Integrator", "dif": "Differentiator", "cmp": "Comparator", "sch": "Schmitt trigger (inverting)"}
+# each circuit's native frame (x0, y0, x1, y1), in its own units: the part of the drawing scaled into 0 … CKT_W
 BOX = {"inv": (-90, 30, 530, 300), "ninv": (-60, 20, 600, 375), "buf": (30, 60, 530, 320), "sum": (-50, 10, 600, 420), "diff": (-70, 30, 605, 360),
        "int": (-90, -16, 530, 380), "dif": (-95, 30, 590, 300), "cmp": (-50, 50, 530, 360), "sch": (-80, 110, 545, 445)}
 
@@ -273,14 +447,14 @@ def schematic(cid):
     body, cap = dict((k, f) for k, _, f in CIRCS)[cid]()
     x0, y0, x1, y1 = BOX[cid]
     sc = min(CKT_W / float(x1 - x0), 1.0)
-    h = max(int((y1 - y0) * sc) + 70, 330)
-    tr = "translate(%g,%g) scale(%.4f)" % (-x0 * sc, 8 - y0 * sc, sc)
+    h = max(int((y1 - y0) * sc) + FIG_PAD_H, FIG_MIN_H)
+    tr = "translate(%g,%g) scale(%.4f)" % (-x0 * sc, FIG_TOP - y0 * sc, sc)
     s = '<g class="ckt" transform="%s">%s</g>' % (tr, body)
-    s += '<line x1="%d" y1="12" x2="%d" y2="%d" class="sep"/>' % (SEP_X, SEP_X, h - 50)
-    s += txt(RO_X, RO_Y0 - 8, "readouts (now)", "tl fink")
-    for k in range(6):
-        s += '<text x="%d" y="%d" class="tl ro fink"></text>' % (RO_X, RO_Y0 + 22 + k * RO_DY)
-    s += txt(14, h - 18, cap, "ts")
+    s += '<line x1="%d" y1="%d" x2="%d" y2="%d" class="sep"/>' % (SEP_X, SEP_TOP, SEP_X, h - SEP_BOT)
+    s += txt(RO_X, RO_Y0 - RO_HEAD_DY, "readouts (now)", "tl fink")
+    for k in range(RO_LINES):
+        s += '<text x="%d" y="%d" class="tl ro fink"></text>' % (RO_X, RO_Y0 + RO_FIRST_DY + k * RO_DY)
+    s += txt(CAP_X, h - CAP_DY, cap, "ts")
     return ('<svg viewBox="0 0 %d %d" role="img" class="sch" id="sch-%s" aria-label="%s schematic with live values"%s>\n%s</svg>\n'
             % (FIG_W, h, cid, NAMES[cid], "" if cid == "inv" else " hidden", s))
 
@@ -308,8 +482,9 @@ def controls():
     out = '<div class="side" id="ctls">\n<h3>Controls</h3>\n'
     out += ('<div class="runrow"><button id="runbtn" class="pri">❚❚ Pause</button>'
             '<button id="resetbtn" class="rs">↺ Reset</button>'
-            '<label class="inl">Speed <select id="speed" aria-label="scroll speed"><option value="0.25">¼×</option><option value="0.5">½×</option>'
-            '<option value="1" selected>1×</option><option value="2">2×</option></select></label></div>\n'
+            '<label class="inl">Speed <select id="speed" aria-label="scroll speed">' + "".join(
+                '<option value="%g"%s>%s×</option>' % (v, " selected" if v == SPEED0 else "", SPEED_GLYPH.get(v, "%g" % v)) for v in SPEEDS)
+            + '</select></label></div>\n'
             '<p class="ctlnote" id="ctlnote" role="status"></p>\n')
     for cid, _, _ in CIRCS:
         out += '<div data-for="%s"%s>\n' % (cid, "" if cid == "inv" else " hidden")
@@ -333,7 +508,7 @@ def controls():
     out += ('<fieldset class="mode"><legend>Op-amp model</legend><label><input type="radio" name="mode" value="ideal" checked> Ideal</label>'
             '<label><input type="radio" name="mode" value="real"> Real (one pole)</label></fieldset>\n'
             '<div id="realbox" hidden><label class="inl">Part <select id="preset" aria-label="op-amp part preset">'
-            '<option value="741">741</option><option value="LM358">LM358</option><option value="TL071">TL071</option><option value="OPA2134">OPA2134</option>'
+            + "".join('<option value="%s">%s</option>' % (k, k) for k in PRESETS) +
             '<option value="custom" disabled>custom</option></select></label>\n')
     out += slider("oa", "aol", "oa.aol", "A", "A", reset=True) + slider("oa", "gbw", "oa.gbw", "GBW", "GBW", reset=True)
     out += slider("oa", "sr", "oa.sr", "SR", "SR", reset=True) + slider("oa", "ilim", "oa.ilim", "ILIM", "I_lim", reset=True)
@@ -364,7 +539,7 @@ def sec_lab():
     out += controls() + "</div>\n</section>\n"
     return out
 
-VDIV = [(1e-3, "1 mV"), (2e-3, "2 mV"), (5e-3, "5 mV"), (1e-2, "10 mV"), (2e-2, "20 mV"), (5e-2, "50 mV"), (0.1, "0.1 V"), (0.2, "0.2 V"), (0.5, "0.5 V"), (1, "1 V"), (2, "2 V"), (5, "5 V")]
+VDIV = [(v, "%g mV" % (v * MV_PER_V) if v < MV_BELOW else "%g V" % v) for v in VDIV_LIST]   # (value, label) of each V/div stop
 def sec_scope():
     """The scope section: run and display controls, the rolling scope, the transfer plot and the readout boxes."""
     box = lambda i, lab, sub: ('<div class="bx"><div class="bxl" id="bxl-%s">%s</div><output class="bxv" id="bx-%s">—</output><div class="bxs" id="bxs-%s">%s</div></div>'
@@ -391,7 +566,7 @@ def sec_scope():
     return out
 
 # Experiments: setup, predict, "what you should see". Numbers marked {key} come from EXP_NUMBERS (below, next to page());
-# check_opamp.py recomputes every number in this text independently.
+# tests/check_opamp.py recomputes every number in this text independently.
 BEYOND_TAG = '<a class="beyondtag" href="#real">Beyond C20: uses Real mode</a>'
 EXP_TEXT = [
     (1, "Inverting", "Gain is a resistor ratio",
@@ -436,17 +611,17 @@ def sec_experiments(nums):
     out = '<section id="experiments">\n<p class="kicker">Experiments</p>\n<h2>Ten experiments: predict, then load and check</h2>\n'
     out += ('<p>Write your prediction in each box before you press Load. The answers stay in this browser (under this lab’s own key) and '
             '<b>Export worksheet</b> saves them, with your name, as a text file to hand in. Load shows the experiment above the lab, so you can read it while you work.</p>\n'
-            '<div class="ws"><label>Name <input type="text" data-k="name" maxlength="80" aria-label="your name"></label>'
-            '<label>Section <input type="text" data-k="section" maxlength="40" aria-label="your section"></label>'
+            '<div class="ws"><label>Name <input type="text" data-k="name" maxlength="%d" aria-label="your name"></label>'
+            '<label>Section <input type="text" data-k="section" maxlength="%d" aria-label="your section"></label>'
             '<label>Date <input type="date" data-k="date" aria-label="date"></label>'
-            '<button type="button" id="wsexp">Export worksheet</button></div>\n<p class="ionote" id="wsnote" role="status"></p>\n<div class="sumgrid">\n')
+            '<button type="button" id="wsexp">Export worksheet</button></div>\n<p class="ionote" id="wsnote" role="status"></p>\n<div class="sumgrid">\n') % (NAME_MAX, SECTION_MAX)
     for n, tag, title, body, see in EXP_TEXT:
         see = see.format(**nums)
         out += ('<div class="xp" data-n="%d"><p class="kicker">Experiment %d · %s</p><b>%s</b>%s<p class="xtext">%s</p>'
-                '<label class="pred">Your prediction<textarea data-k="e%d" rows="2" maxlength="4000" aria-label="your prediction for experiment %d"></textarea></label>'
+                '<label class="pred">Your prediction<textarea data-k="e%d" rows="2" maxlength="%d" aria-label="your prediction for experiment %d"></textarea></label>'
                 '<button type="button" class="pri" data-exp="%d">Load the setup</button>'
                 '<details><summary>What you should see</summary><p>%s</p></details></div>\n') % (
-                n, n, tag, title, (" " + BEYOND_TAG) if n in BEYOND_EXPS else "", body, n, n, n, see)
+                n, n, tag, title, (" " + BEYOND_TAG) if n in BEYOND_EXPS else "", body, n, WS_MAX_CHARS, n, n, see)
     out += "</div>\n</section>\n"
     return out
 
@@ -548,6 +723,20 @@ DEFS = ('<svg width="0" height="0" class="defs" aria-hidden="true"><defs>\n'
         '<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">\n<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>'
         '</defs></svg>\n')
 
+def aol_text(a):
+    """An open-loop gain as the page writes it: 2 × 10<sup>5</sup>, or 10<sup>6</sup> for a mantissa of 1."""
+    e = floor_log10(a); m = a / DECIMAL ** e
+    return ("" if m == 1 else "%g × " % m) + "10<sup>%d</sup>" % e
+def floor_log10(a):
+    """floor(log10 a) for a > 0, exact at powers of ten."""
+    e = 0
+    while DECIMAL ** (e + 1) <= a: e += 1
+    while DECIMAL ** e > a: e -= 1
+    return e
+def preset_text():
+    """The presets in words, from lab.js's PRESETS: '741 A = 2 × 10<sup>5</sup>, 1 MHz, 0.5 V/µs, 25 mA; LM358 …'."""
+    return "; ".join("%s %s%s, %g MHz, %g V/µs, %g mA" % (k, "A = " if i == 0 else "", aol_text(v["aol"]), v["gbw"] / HZ_PER_MHZ, v["sr"] / VS_PER_VUS, v["ilim"] * MA_PER_A)
+                     for i, (k, v) in enumerate(PRESETS.items()))
 def model_box():
     """The 'Model and assumptions' panel (opened from the header)."""
     return ('<div class="side model" id="model">\n<h3>Model and assumptions</h3>'
@@ -558,19 +747,21 @@ def model_box():
             '|dv<sub>o</sub>/dt| ≤ SR, |v<sub>o</sub>| ≤ V<sub>CC</sub> − ' + HR + ', and |i<sub>o</sub>| ≤ I<sub>lim</sub> on the total output current (load and feedback). '
             'The current limit is applied first, then SR, then the rails, so v<sub>o</sub> never leaves the rails. When the network forces more than I<sub>lim</sub> '
             'through the output while a rail (or SR) holds v<sub>o</sub>, the model cannot meet both: it keeps the rail, and the status line says the case is outside the model. '
-            'Presets are representative datasheet values (carried from v3.1.1): 741 A = 2 × 10<sup>5</sup>, 1 MHz, 0.5 V/µs, 25 mA; LM358 10<sup>5</sup>, 1 MHz, 0.3 V/µs, 40 mA; '
-            'TL071 2 × 10<sup>5</sup>, 3 MHz, 13 V/µs, 40 mA; OPA2134 10<sup>6</sup>, 8 MHz, 20 V/µs, 40 mA.</p>'
+            'Presets are representative datasheet values (carried from v3.1.1): ' + preset_text() + '.</p>'
             '<p><b>Signs</b>: every voltage from ground. Each current is drawn with one reference arrow and shown with its sign; a negative value flows against its arrow. '
             'i<sub>o</sub> is the current out of the op-amp’s output pin. Source power is the power a source delivers; element power is the power it absorbs; the two totals are shown equal.</p>'
             '<p><b>Numbers</b>: three significant figures, every value worked out before rounding; gains to one decimal. A negative value put into a formula is shown in parentheses. '
             'Values smaller than 10<sup>−10</sup> of the circuit’s largest voltage (or current, or power) are round-off and show as 0. Readouts in the figure are the values now; '
-            'the boxes under the scope cover the window after the start-up. The engine steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
+            'the boxes under the scope cover the window after the start-up. A change made while paused is worked out again over the window: from t = 0 '
+            'early in a run, otherwise from the circuit’s state at the left edge of the scope, as if the change had been made then (the note under the run '
+            'buttons says which); nothing is shown until that is complete. The engine steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
             'Schematics are not to scale.</p></div>\n')
 
-# Numbers in the experiment text marked {key}: computed by check_opamp.py from an independent RK4 solution of the
-# one-pole model (and checked against the lab's own run); check_opamp.py fails if any of them no longer agrees.
+# Numbers in the experiment text marked {key}: computed by tests/check_opamp.py (section C) from an independent RK4
+# solution of the one-pole model and checked against the lab's own run; that check fails if any of them no longer agrees.
 EXP_NUMBERS = {"peak": "4.41", "dip": "3.98", "fx100": "33", "pm100": "64.5", "fx1k": "273", "pm1k": "90", "swing": "12.3"}
-EXP10_VCC, EXP10_SR_V_PER_US = 15, 0.5   # Experiment 10 setup: ±15 V, 741 slew rate
+EXP10_VCC = 15                                            # V, Experiment 10's supply (±15 V)
+EXP10_SR_V_PER_US = PRESETS["741"]["sr"] / VS_PER_VUS     # Experiment 10's part: the 741's slew rate, V/µs
 EXP_NUMBERS.update(hr="%g" % VSAT_HEADROOM, vsat10="%.3g" % (EXP10_VCC - VSAT_HEADROOM), edge10="%.3g" % (2 * (EXP10_VCC - VSAT_HEADROOM)),
                    tedge10="%.3g" % (2 * (EXP10_VCC - VSAT_HEADROOM) / EXP10_SR_V_PER_US))
 
@@ -606,6 +797,7 @@ def page(mode):
     foot = ('<footer class="ts2 vfoot"><span id="ver">%s · released %s · author Claude Code · owner Douglas Jussaume, University of Tulsa ECE</span></footer>\n' % (VERSION, RELEASED))
     return head + DEFS + top + body + foot + "</main>\n<script>" + js + "</script>\n</body></html>\n"
 
+# ═══ BUILD ═══
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Build the Op-Amp Circuit Lab release and its test build.")
     ap.add_argument("--out", default=HERE, help="folder to write into (default: this folder)")
