@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Op-Amp Circuit Lab v4.0.6 — application script
+   Op-Amp Circuit Lab v4.0.7 — application script
    TABLE OF CONTENTS
      §0  Constants (numerical, control lists, presets)
      §1  Formatting (3 significant figures, SI prefixes, U+2212 minus)
@@ -80,7 +80,11 @@ const WS_MAX_CHARS = 4000;             // characters per worksheet box
 const URL_HOLD_MS = 1000;              // ms before a download URL is revoked
 const SAVE_DEBOUNCE_MS = 200;
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-const DATE_RE = /^(\d{4}-\d{2}-\d{2})?$/;
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;   // a worksheet date as the date box writes it (YYYY-MM-DD, four-digit year)
+const DATE_MIN = '1900-01-01', DATE_MAX = '2099-12-31';   // the date box's limits (min/max attributes; the generator reads this line)
+const FOCUS_MARGIN_PX = 8;              // px kept between a focused control and the window edge (or the sticky section bar)
+const SHOWN_TEXT_MAX = 24;             // characters of a received text value quoted in a refusal message
+const PLAIN = '\u2063';                // invisible separator: text between two of these is shown as typed (no subscripts)
 /* Control ranges (shared by the sliders and the validated import: CTL_RANGE below sets every slider's
    min, max and step at start-up, so the markup carries none) */
 const VCC_MIN = 3, VCC_MAX = 18, VCC_STEP = 0.5;        // V
@@ -650,6 +654,10 @@ const NS = 'http://www.w3.org/2000/svg';
 const val = (q, s, c, w) => ({ q, s, c, w });
 /* append text with "_x" subscripts to an HTML or SVG parent */
 function appendSubText(parent, str, svg) {
+  if (str.indexOf(PLAIN) >= 0) {   // runs between PLAIN marks are text as received (a file name, a value quoted in a refusal): no subscripts
+    str.split(PLAIN).forEach((t, k) => { if (k % 2) { if (t) parent.appendChild(svg ? document.createElementNS(NS, 'tspan') : document.createTextNode('')).textContent = t; } else appendSubText(parent, t, svg); });
+    return;
+  }
   const re = /([A-Za-zα-ω])_(\{[^}]*\}|[A-Za-z0-9+−]+)/g;
   let last = 0, m;
   /* append one run of text, as a subscript when sub is set */
@@ -688,24 +696,35 @@ function setFloors(P) {
   for (const k in P.i) si = Math.max(si, Math.abs(P.i[k]));
   Z.v = ZERO_REL * sv; Z.i = ZERO_REL * si; Z.p = ZERO_REL * sv * si;
 }
+const EQ_HEAD = { mark: 'head' }, EQ_ITEM = { mark: 'item' };   // first part of an equation line: a group heading or an item under it (power lines)
 /* v, or 0 when |v| is below the display floor z */
 const zf = (v, z) => (Math.abs(v) < z ? 0 : v);
-/* the power lines: each source delivered, the op-amp output delivered, each element absorbed, and the balance */
+/* the power lines (PED-05): two groups, "Delivered to the circuit" and "Absorbed from the circuit", every figure
+   positive. A source (or the op-amp output) whose delivered power v·i comes out negative acts as a passive element:
+   it is listed in the absorbed group with −v·i; a capacitor giving back stored energy is listed in the delivered group.
+   Quantity names: pd_<name> in the delivered group, pa_<name> in the absorbed group; the computed values are unchanged. */
 function powerLines(P, eq, Wp) {
   const c = cs(), n = P.n, i = P.i, pw = CUR.pw(c.p, n, i), po = n.vo * i.io, pL = n.vo * n.vo / c.RL;
-  let del = po, ab = pL;
-  for (const [nm, v, f] of pw.src) {
-    del += v;
-    if (f.charAt(0) === '0') { eq.push(['p delivered by ' + nm + ' = ', Wp('p_' + nm, v), f.slice(1)]); continue; }
-    eq.push(['p delivered by ' + nm + ' = ' + f + ' = ', Wp('p_' + nm, v), zf(v, Z.p) < 0 ? ': negative, so ' + nm + ' is absorbing power' : '']);
-  }
-  eq.push(['p delivered by the op-amp output = v_o i_o = ', Wp('po', po), zf(po, Z.p) < 0 ? ': negative, so power flows into the output pin and out through the supply pins' : '']);
+  const dl = [], al = [];   // the two groups' lines
+  let del = 0, ab = 0;
+  /* the formula of the opposite sign: −(v i) written as −v i, and −(−V i) as V i */
+  const negF = f => (f.charAt(0) === '−' ? f.slice(1) : '−' + f);
+  /* a source-like entry: delivered when v ≥ 0, else absorbed with −v; why says what absorbing means for it */
+  const source = (nm, v, f, q, why) => {
+    if (f.charAt(0) === '0') { dl.push([nm + ': ', Wp('pd_' + q, 0), f.slice(1)]); return; }
+    if (zf(v, Z.p) < 0) { ab -= v; al.push([nm + ' (' + why + '): ' + negF(f) + ' = ', Wp('pa_' + q, -v)]); }
+    else { del += v; dl.push([nm + ': ' + f + ' = ', Wp('pd_' + q, v)]); }
+  };
+  for (const [nm, v, f] of pw.src) source(nm, v, f, nm, 'the analysis shows it absorbing power');
+  source('the op-amp output', po, 'v_o i_o', 'o', 'absorbing: power flows into the output pin and out through the supply pins');
   for (const [nm, v, f] of pw.abs) {
-    ab += v;
-    eq.push(['p absorbed by ' + nm + ' = ' + f + ' = ', Wp('p_' + nm, v), nm === 'C' && zf(v, Z.p) < 0 ? ': negative, so C is giving back stored energy' : '']);
+    if (nm === 'C' && zf(v, Z.p) < 0) { del -= v; dl.push(['C (giving back stored energy): ' + negF(f) + ' = ', Wp('pd_C', -v)]); }
+    else { ab += v; al.push([nm + ': ' + f + ' = ', Wp('pa_' + nm, v)]); }
   }
-  eq.push(['p absorbed by R_L = v_o²/R_L = ', Wp('pL', pL)]);
-  eq.push(['delivered = absorbed: ', Wp('pdel', del), ' = ', Wp('pabs', ab)]);
+  ab += pL; al.push(['R_L: v_o²/R_L = ', Wp('pa_R_L', pL)]);
+  eq.push([EQ_HEAD, 'Delivered to the circuit:']); for (const l of dl) eq.push([EQ_ITEM].concat(l));
+  eq.push([EQ_HEAD, 'Absorbed from the circuit:']); for (const l of al) eq.push([EQ_ITEM].concat(l));
+  eq.push(['total delivered = total absorbed: ', Wp('pdel', del), ' = ', Wp('pabs', ab)]);
 }
 /* readouts (schematic column), status, gain note and equation lines for the present circuit and state */
 function lines(P) {
@@ -845,7 +864,11 @@ function renderNumbers() {
   $('stline').classList.toggle('info', st[1] === 'info' && !why);
   const host = $('liveeq');
   clearChildren(host);
-  for (const l of eq) renderLine(host.appendChild(document.createElement('div')), l, false);
+  for (const l of eq) {   // a group heading or a group item (power lines) gets its class; the marker is not shown
+    const d = host.appendChild(document.createElement('div')), marked = l[0] === EQ_HEAD || l[0] === EQ_ITEM;
+    if (l[0] === EQ_HEAD) d.className = 'eqhead'; else if (l[0] === EQ_ITEM) d.className = 'eqitem';
+    renderLine(d, marked ? l.slice(1) : l, false);
+  }
   host.classList.toggle('clip', st[1] === 'warn');
   renderBoxes(st, why, g);
 }
@@ -1106,14 +1129,16 @@ function drawScope() {
   for (const k of traces()) drawTrace(k, Y);
   if (Yd) drawTrace('vd', Yd);
   g.restore();
-  g.fillStyle = out; g.textAlign = 'left'; g.font = FONT_RAIL;
-  if (vs <= Y) {   // rail labels on a background box, so a trace sitting on the rail stays readable around them
-    /* one rail label with its top at yTop */
-    const railLabel = (str, yTop) => { const tw = g.measureText(str).width, pad = SC.LABPAD; g.fillStyle = COL['--bg']; g.fillRect(L + SC.LABX - pad, yTop - pad, tw + 2 * pad, FONT_PX + 2 * pad); g.fillStyle = out; g.textBaseline = 'top'; g.fillText(str, L + SC.LABX, yTop); };
-    railLabel('rail +' + fRail(vs), Yp(vs, Y) - FONT_PX - SC.LABGAP); railLabel('rail −' + fRail(vs), Yp(-vs, Y) + SC.LABGAP);
-  } else { g.textBaseline = 'top'; g.fillText('rails ±' + fRail(vs) + ': off this scale', L + SC.LABX, T + SC.INSET); }
-  g.fillStyle = ink; g.textAlign = 'right'; g.textBaseline = 'top';
-  g.fillText(tk.scale, L + pw - SC.INSET, T + SC.INSET);
+  /* a label on a background plate (left edge at x, or right edge at x), so no grid line or trace crosses its text
+     (VIS-OA46-002): the rail labels, the off-scale rail note and the scale label */
+  const plated = (str, x, yTop, colour, right) => {
+    g.font = FONT_RAIL; const tw = g.measureText(str).width, pad = SC.LABPAD, x0 = right ? x - tw : x;
+    g.fillStyle = COL['--bg']; g.fillRect(x0 - pad, yTop - pad, tw + 2 * pad, FONT_PX + 2 * pad);
+    g.fillStyle = colour; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(str, x0, yTop);
+  };
+  if (vs <= Y) { plated('rail +' + fRail(vs), L + SC.LABX, Yp(vs, Y) - FONT_PX - SC.LABGAP, out); plated('rail −' + fRail(vs), L + SC.LABX, Yp(-vs, Y) + SC.LABGAP, out); }
+  else plated('rails ±' + fRail(vs) + ': off this scale', L + SC.LABX, T + SC.INSET, out);
+  plated(tk.scale, L + pw - SC.INSET, T + SC.INSET, ink, true);
   renderLegend(Yd);
 }
 /* legend chips under the scope (text and a class per trace colour and pattern); rebuilt only when they change */
@@ -1215,6 +1240,15 @@ function readCtl(inp) {
   const [o, k] = target(inp.dataset.path); if (!o) return;
   o[k] = ctlValue(inp);
   if (inp.dataset.path.startsWith('oa.')) { S.oa.preset = PRESET_CUSTOM; $('preset').value = PRESET_CUSTOM; }
+}
+/* the Part list: a named part sets its values and restarts the run; "custom" keeps the values in force, so nothing the
+   run uses changes and it does not restart (TEST-OA46-004): the part is then named custom and the note says why */
+function onPreset() {
+  const v = $('preset').value;
+  if (PRESETS[v]) { Object.assign(S.oa, PRESETS[v], { preset: v }); commit(true, true); return; }
+  const was = S.oa.preset; S.oa.preset = PRESET_CUSTOM;
+  if (was !== PRESET_CUSTOM && !HELD.size) ctlNote('Part set to custom: the op-amp values stay those of the ' + was + ' until you change them with the sliders; the run did not restart, because nothing it uses changed.');
+  renderModel(); save();
 }
 /* a control's quantity in words (subscript notation), from its path */
 function ctlName(inp) {
@@ -1355,7 +1389,7 @@ function bindControls() {
   document.querySelectorAll('input[data-path]').forEach(inp => inp.addEventListener('input', () => onSlider(inp)));
   document.querySelectorAll('select[data-src]').forEach(sel => sel.addEventListener('change', () => setWave(sel)));
   document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { S.mode = r.value; commit(true, true); }));
-  $('preset').addEventListener('change', () => { const v = $('preset').value; if (PRESETS[v]) { Object.assign(S.oa, PRESETS[v], { preset: v }); } commit(true, true); });
+  $('preset').addEventListener('change', onPreset);
   $('runbtn').addEventListener('click', toggleRun); $('runbtn2').addEventListener('click', toggleRun);
   $('resetbtn').addEventListener('click', resetCircuit);
   $('speed').addEventListener('change', () => { const v = +$('speed').value; if (SPEEDS.includes(v)) S.speed = v; save(); });
@@ -1429,42 +1463,80 @@ function showStrip(n) {
 const WS_FIELDS = ['name', 'section', 'date'].concat(Object.keys(EXPS).map(k => 'e' + k));
 /* the worksheet's boxes by field name (the card boxes; the strip's copy is not one of them) */
 const wsBoxes = () => { const B = {}; document.querySelectorAll('[data-k]').forEach(e => { if (!e.closest('#xsbody')) B[e.dataset.k] = e; }); return B; };
-/* check saved worksheet text: only known fields, text, not too long, a date or empty */
+/* a date as the date box writes it: YYYY-MM-DD with a four-digit year inside DATE_MIN … DATE_MAX, and a real day */
+function validDate(t) {
+  const m = DATE_RE.exec(t); if (!m) return false;
+  const y = +m[1], mo = +m[2], d = +m[3], dt = new Date(Date.UTC(y, mo - 1, d));
+  return t >= DATE_MIN && t <= DATE_MAX && dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
+/* the cause, in words, that one stored worksheet field fails its check, or null */
+function wsFieldWhy(k, v) {
+  if (typeof v !== 'string') return 'it ' + isWord(v) + ', expected text';
+  if (v.length > WS_MAX_CHARS) return 'it has ' + v.length + ' characters, more than ' + WS_MAX_CHARS;
+  if (k === 'date' && v !== '' && !validDate(v)) return 'it is ' + described(v) + ', not a date from ' + DATE_MIN + ' to ' + DATE_MAX;
+  return null;
+}
+/* the field's name as the worksheet shows it */
+const wsName = k => (k === 'name' || k === 'section' || k === 'date' ? 'the ' + k : 'the Experiment ' + k.slice(1) + ' prediction');
+/* check saved worksheet text field by field (TEST-OA46-001): every field that passes is kept; a field that fails
+   is dropped alone and named; an unknown key is skipped and named. Returns { data, dropped: [words] } or { why } when
+   nothing can be read (not JSON, not an object). */
 function wsParse(raw) {
   let d; try { d = parseSafe(raw); } catch (e) { return { why: 'they are not valid JSON' }; }
-  if (!isObj(d)) return { why: 'they are not a worksheet' };
-  const bad = Object.keys(d).filter(k => !WS_FIELDS.includes(k) || typeof d[k] !== 'string' || d[k].length > WS_MAX_CHARS);
-  if (bad.length) return { why: 'a field is unknown, not text or too long (' + bad.slice(0, WS_BAD_SHOWN).join(', ') + ')' };
-  if (d.date !== undefined && !DATE_RE.test(d.date)) return { why: 'the date is not a date' };
-  return { data: d };
+  if (!isObj(d)) return { why: 'they are ' + described(d) + ', not a worksheet' };
+  const data = {}, dropped = [];
+  for (const k of Object.keys(d)) {
+    if (!WS_FIELDS.includes(k)) { dropped.push('an unknown entry “' + plain(k.slice(0, SHOWN_TEXT_MAX)) + '” was skipped'); continue; }
+    const why = wsFieldWhy(k, d[k]);
+    if (why) dropped.push(wsName(k) + ' could not be read (' + why + ') and was left empty'); else data[k] = d[k];
+  }
+  return { data, dropped };
 }
-/* store every worksheet box under this tool's worksheet key */
+let wsStored = {};   // the worksheet as last read from or written to storage: a field the boxes cannot give is kept from here
+/* store every worksheet box under this tool's worksheet key; a date the box holds but that is not a valid date is not
+   written: the last valid one stays stored, and the note under the worksheet says so (never silent) */
 function wsSave() {
-  const B = wsBoxes(), d = {}; for (const k of WS_FIELDS) if (B[k]) d[k] = B[k].value;
-  try { localStorage.setItem(WS_KEY, JSON.stringify(d)); } catch (e) { $('wsnote').textContent = 'This browser would not save the answers; export them before you leave the page.'; }
+  const B = wsBoxes(), d = {};
+  for (const k of WS_FIELDS) if (B[k]) d[k] = B[k].value;
+  const badDate = B.date && B.date.value !== '' && !validDate(B.date.value);
+  if (B.date) { B.date.setAttribute('aria-invalid', String(!!badDate)); B.date.classList.toggle('bad', !!badDate); }
+  if (badDate) {
+    if (wsStored.date !== undefined) d.date = wsStored.date; else delete d.date;
+    noteIn('wsnote', 'The date ' + plain(B.date.value) + ' is not a date this worksheet keeps (a four-digit year, ' + DATE_MIN.slice(0, 4) + ' to ' + DATE_MAX.slice(0, 4) + '), so it is not saved' +
+      (d.date ? '; the date saved before, ' + d.date + ', is kept' : '') + '. Your other answers are saved.', true);
+  } else if ($('wsnote').dataset.date === '1') noteIn('wsnote', '', false);
+  $('wsnote').dataset.date = badDate ? '1' : '';
+  try { localStorage.setItem(WS_KEY, JSON.stringify(d)); wsStored = d; } catch (e) { noteIn('wsnote', 'This browser would not save the answers; export them before you leave the page.', true); }
 }
-/* restore the worksheet (validated) and wire its boxes and Export */
+/* restore the worksheet (validated field by field) and wire its boxes and Export */
 function worksheet() {
   const B = wsBoxes(); let raw = null;
+  if (B.date) { B.date.min = DATE_MIN; B.date.max = DATE_MAX; }
   try { raw = localStorage.getItem(WS_KEY); } catch (e) { raw = null; }
   if (raw !== null) {
     const r = wsParse(raw);
-    if (r.data) { for (const k of WS_FIELDS) if (r.data[k] !== undefined && B[k]) B[k].value = r.data[k]; }
-    else $('wsnote').textContent = 'Answers saved earlier in this browser were not loaded: ' + r.why + '. The worksheet starts empty.';
+    if (r.data) {
+      wsStored = r.data;
+      for (const k of WS_FIELDS) if (r.data[k] !== undefined && B[k]) B[k].value = r.data[k];
+      if (r.dropped.length) noteIn('wsnote', 'Answers saved earlier in this browser were restored, except: ' + r.dropped.slice(0, WS_BAD_SHOWN).join('; ') +
+        (r.dropped.length > WS_BAD_SHOWN ? '; and ' + (r.dropped.length - WS_BAD_SHOWN) + ' more' : '') + '.', true);
+    } else noteIn('wsnote', 'Answers saved earlier in this browser could not be read: ' + r.why + '. The worksheet starts empty.', true);
   }
   for (const k of WS_FIELDS) if (B[k]) B[k].addEventListener('input', () => { mirrorPrediction(B[k]); wsSave(); });
   $('wsexp').addEventListener('click', () => {
     const txt = ['ECE 2003 · Op-Amp Circuit Lab ' + $('badge').textContent + ' · Experiments', '', 'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + B.date.value, ''];
     document.querySelectorAll('#experiments .xp').forEach(card => { txt.push(card.querySelector('.kicker').textContent + ': ' + card.querySelector('b').textContent); txt.push(card.querySelector('textarea').value, ''); });
     download(new Blob([txt.join('\n')], { type: 'text/plain' }), WS_FILE);
-    $('wsnote').textContent = 'Exported to ' + WS_FILE + '.';
+    noteIn('wsnote', 'Exported to ' + WS_FILE + '.', false);
   });
 }
 
 /* ═══ §8 SAVE, EXPORT, VALIDATED IMPORT / RESTORE ═══
    validate() never trusts its input: unsafe keys are dropped at parse time, only known fields are read, and
-   every value must be the right type and one of its control's stops. Any failure refuses the WHOLE file with a
-   message naming the first cause, with units; the lab is left exactly as it was (CLAUDE.md §5). */
+   every value's type is checked before it is compared or used, and it must be one of its control's stops. An import
+   that fails anywhere is refused WHOLE with a message naming the first cause and what was received, with units; the
+   lab is left exactly as it was (CLAUDE.md §5). Stored settings at start-up: a bad head (kind, version) uses the
+   defaults; any other field that fails is set to its default alone and named (salvage). */
 /* a plain object (not null, not an array) */
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 /* o is an object with its own key k */
@@ -1481,58 +1553,103 @@ function parseSafe(raw) {
 const isNum = v => typeof v === 'number' && isFinite(v);
 /* v is a whole number of steps st */
 const onStep = (v, st) => Math.abs(v / st - Math.round(v / st)) < STEP_TOL;
-/* check a settings object; returns [state, null] or [null, cause] */
+/* text shown as received, never read for subscripts (any PLAIN mark inside is removed first) */
+const plain = t => PLAIN + String(t).split(PLAIN).join('') + PLAIN;
+/* a received value in words for a refusal: its type and, for a number or short text, the value itself */
+function described(v) {
+  if (v === undefined) return 'missing';
+  if (v === null) return 'null';
+  if (Array.isArray(v)) return 'a list';
+  if (typeof v === 'object') return 'an object';
+  if (typeof v === 'boolean') return String(v);
+  if (typeof v === 'number') return isFinite(v) ? 'the number ' + String(v).replace('-', '−') : 'not a finite number';
+  if (typeof v === 'string') return 'the text “' + plain(v.length > SHOWN_TEXT_MAX ? v.slice(0, SHOWN_TEXT_MAX) + '…' : v) + '”';
+  return 'of an unknown type';
+}
+/* "is missing", "is an object", "is the text “1”" … */
+const isWord = v => (v === undefined ? 'is missing' : 'is ' + described(v));
+/* a list of allowed words or numbers, as a refusal writes it */
+const quoted = l => l.map(x => '“' + x + '”').join(', ');
+/* The field checks. Each reads one field of a parsed settings object d (types are checked before any value is
+   compared or used), writes the accepted value into out, and returns null, or the cause of a refusal in words naming
+   the field and what it received. FIELD_CHECKS lists every field after kind and version; validate() needs them all,
+   salvage() (stored settings at start-up) keeps the ones that pass. */
+/* missing or not a number, else null */
+const miss = (v, name) => (v === undefined ? name + ' is missing' : !isNum(v) ? name + ' ' + isWord(v) + ', expected a number' : null);
+/* the offending value at full precision (FULL_FIGS), so a near-miss such as 1001 Hz is not shown as a valid 1 kHz; a
+   value its formatter cannot write (e.g. a negative gain in powers of ten) is written as the plain number */
+const shownAs = (f, v) => { const t = f(v, FULL_FIGS); return /NaN|undefined|Infinity/.test(t) ? String(v) : t; };
+const range = (v, lo, hi, name, f) => miss(v, name) || (v >= lo && v <= hi ? null : name + ' = ' + shownAs(f, v) + ' is outside ' + f(lo) + ' to ' + f(hi));
+/* not one of a slider's listed values, else null */
+const inList = (v, list, name, f) => miss(v, name) || (list.some(x => Math.abs(x - v) <= REL_TOL * x) ? null : name + ' = ' + shownAs(f, v) + ' is not one of the slider values (' + f(list[0]) + ' to ' + f(list[list.length - 1]) + ')');
+/* not on the V_STEP grid, else null */
+const vstep = (v, name) => (onStep(v, V_STEP) ? null : name + ' = ' + fmt(v, 'V', FULL_FIGS) + ' is not on the ' + V_STEP + ' V steps of its slider');
+/* the head of the file: its kind and format version (a file failing these is not read further) */
+function checkHead(d) {
+  if (!isObj(d)) return 'the file is ' + described(d) + ', not a settings object';
+  if (d.kind !== FILE_KIND) return '“kind” ' + isWord(d.kind) + ', expected the text “' + FILE_KIND + '”';
+  if (d.version !== FILE_VERSION) return 'the settings version ' + isWord(d.version) + ', expected the number ' + FILE_VERSION;
+  return null;
+}
+/* the op-amp part block */
+function checkOa(o, out) {
+  if (!isObj(o)) return 'the op-amp part (“oa”) ' + isWord(o) + ', expected a block of part values';
+  if (typeof o.preset !== 'string' || (!own(PRESETS, o.preset) && o.preset !== PRESET_CUSTOM)) return 'the op-amp part name ' + isWord(o.preset) + ', expected one of ' + quoted(Object.keys(PRESETS).concat(PRESET_CUSTOM));
+  const e0 = inList(o.aol, A_LIST, 'A', fAol) || inList(o.gbw, GBW_LIST, 'GBW', fHz) || inList(o.sr, SR_LIST, 'SR', fSR) || inList(o.ilim, ILIM_LIST, 'I_lim', fA);
+  if (e0) return e0;
+  if (o.preset !== PRESET_CUSTOM) {
+    const P = PRESETS[o.preset], F = { aol: ['A', fAol], gbw: ['GBW', fHz], sr: ['SR', fSR], ilim: ['I_lim', fA] };
+    for (const k in F) if (Math.abs(o[k] - P[k]) > REL_TOL * P[k]) return 'the part is named ' + o.preset + ' but its ' + F[k][0] + ' is ' + F[k][1](o[k]) + ' (the ' + o.preset + ' has ' + F[k][1](P[k]) + '); name it “custom” or use the part’s values';
+  }
+  out.oa = { preset: o.preset, aol: o.aol, gbw: o.gbw, sr: o.sr, ilim: o.ilim };
+  return null;
+}
+/* one circuit's block (rails, R_L, part values, sources) */
+function checkCirc(id, c, out) {
+  const C = CIRC[id];
+  if (!isObj(c)) return 'the ' + C.name + ' settings ' + isWord(c) + ', expected a block of values';
+  const e1 = range(c.vcc, VCC_MIN, VCC_MAX, C.name + ' V_CC', fV) || (onStep(c.vcc, VCC_STEP) ? null : C.name + ' V_CC = ' + fmt(c.vcc, 'V', FULL_FIGS) + ' is not on a 0.5 V step') || inList(c.RL, R_LIST, C.name + ' R_L', fR);
+  if (e1) return e1;
+  const o = { vcc: c.vcc, RL: c.RL, p: {}, s: {} };
+  if (!isObj(c.p)) return 'the ' + C.name + ' part values ' + isWord(c.p) + ', expected a block of values';
+  for (const k of C.params) { const nm = C.name + ' ' + PNAME[k]; const e2 = PKIND[k] === 'C' ? inList(c.p[k], C_LIST, nm, fC) : inList(c.p[k], R_LIST, nm, fR); if (e2) return e2; o.p[k] = c.p[k]; }
+  if (!isObj(c.s)) return 'the ' + C.name + ' sources ' + isWord(c.s) + ', expected a block of sources';
+  for (const k of C.srcs) {
+    const s = c.s[k], nm = C.name + ' ' + TRACE_NAME[k]; if (!isObj(s)) return nm + ' ' + isWord(s) + ', expected a block of source values';
+    if (typeof s.wave !== 'string' || !WAVES.includes(s.wave)) return nm + ': the waveform ' + isWord(s.wave) + ', expected one of ' + quoted(WAVES);
+    if (C.noDC && s.wave === 'dc') return 'the integrator takes no DC input';
+    if (C.noDC && s.off !== 0) return 'the integrator has no offset: its offset must be 0 V, not ' + (isNum(s.off) ? fV(s.off) : described(s.off));
+    const e3 = (s.wave === 'dc' ? range(s.amp, -LEVEL_MAX, LEVEL_MAX, nm + ' level', fV) : range(s.amp, 0, LEVEL_MAX, nm + ' peak', fV)) || vstep(s.amp, nm + (s.wave === 'dc' ? ' level' : ' peak')) ||
+      inList(s.f, F_LIST, nm + ' frequency', fHz) || (C.noDC ? null : range(s.off, -OFF_MAX, OFF_MAX, nm + ' offset', fV) || vstep(s.off, nm + ' offset'));
+    if (e3) return e3;
+    o.s[k] = { wave: s.wave, amp: s.amp, f: s.f, off: s.off };
+  }
+  out.c[id] = o;
+  return null;
+}
+/* every field after the head: [name in words, check(d, out)] */
+const FIELD_CHECKS = [
+  ['the circuit', (d, out) => (typeof d.circ === 'string' && ORDER.includes(d.circ) ? ((out.circ = d.circ), null) : 'the circuit ' + isWord(d.circ) + ', expected one of ' + quoted(ORDER))],
+  ['the model', (d, out) => (d.mode === 'ideal' || d.mode === 'real' ? ((out.mode = d.mode), null) : 'the model ' + isWord(d.mode) + ', expected “ideal” or “real”')],
+  ['the speed', (d, out) => (typeof d.speed === 'number' && SPEEDS.includes(d.speed) ? ((out.speed = d.speed), null) : 'the speed ' + isWord(d.speed) + ', expected one of the numbers ' + SPEEDS.join(', '))],
+  ['Run or Pause', (d, out) => (typeof d.running === 'boolean' ? ((out.running = d.running), null) : '“running” ' + isWord(d.running) + ', expected true or false')],
+  ['the scope V/div', (d, out) => (d.vdiv === 'auto' || (typeof d.vdiv === 'number' && VDIV_LIST.includes(d.vdiv)) ? ((out.vdiv = d.vdiv), null) : 'the scope V/div ' + isWord(d.vdiv) + ', expected “auto” or one of the numbers ' + VDIV_LIST.join(', '))],
+  ['the op-amp part', (d, out) => checkOa(d.oa, out)],
+].concat(ORDER.map(id => ['the ' + CIRC[id].name + ' settings', (d, out) => (isObj(d.c) ? checkCirc(id, d.c[id], out) : 'the circuit settings (“c”) ' + isWord(d.c) + ', expected a block per circuit')]));
+/* check a settings object (import): every field must pass; returns [state, null] or [null, the first cause] */
 function validate(d) {
-  const fail = s => [null, s];   // a refusal with its cause
-  /* missing or not a number, else null */
-  const miss = (v, name) => (v === undefined ? name + ' is missing' : !isNum(v) ? name + ' is not a number' : null);
-  /* the offending value is printed at full precision (FULL_FIGS), so a near-miss such as 1001 Hz is not shown as a valid 1 kHz */
-  const range = (v, lo, hi, name, f) => miss(v, name) || (v >= lo && v <= hi ? null : name + ' = ' + f(v, FULL_FIGS) + ' is outside ' + f(lo) + ' to ' + f(hi));
-  /* not one of a slider's listed values, else null */
-  const inList = (v, list, name, f) => miss(v, name) || (list.some(x => Math.abs(x - v) <= REL_TOL * x) ? null : name + ' = ' + f(v, FULL_FIGS) + ' is not one of the slider values (' + f(list[0]) + ' to ' + f(list[list.length - 1]) + ')');
-  /* not on the V_STEP grid, else null */
-  const vstep = (v, name) => (onStep(v, V_STEP) ? null : name + ' = ' + fmt(v, 'V', FULL_FIGS) + ' is not on the ' + V_STEP + ' V steps of its slider');
-  if (!isObj(d)) return fail('the file is not a settings object');
-  if (d.kind !== FILE_KIND) return fail('"kind" is not "' + FILE_KIND + '"');
-  if (d.version !== FILE_VERSION) return fail('settings version ' + String(d.version) + ' is not ' + FILE_VERSION);
-  if (!ORDER.includes(d.circ)) return fail('unknown circuit "' + String(d.circ) + '"');
-  if (d.mode !== 'ideal' && d.mode !== 'real') return fail('the model must be "ideal" or "real"');
-  if (!SPEEDS.includes(d.speed)) return fail('the speed ' + (d.speed === undefined ? 'is missing' : String(d.speed) + ' is not one of ' + SPEEDS.join(', ')));
-  if (typeof d.running !== 'boolean') return fail('"running" must be true or false');
-  if (d.vdiv !== 'auto' && !VDIV_LIST.includes(d.vdiv)) return fail('the scope V/div ' + (d.vdiv === undefined ? 'is missing' : String(d.vdiv) + ' is not "auto" or one of its stops'));
-  if (!isObj(d.oa)) return fail('the op-amp part ("oa") is missing');
-  const oa = d.oa;
-  if (!own(PRESETS, oa.preset) && oa.preset !== PRESET_CUSTOM) return fail('unknown op-amp part "' + String(oa.preset) + '"');
-  const e0 = inList(oa.aol, A_LIST, 'A', fAol) || inList(oa.gbw, GBW_LIST, 'GBW', fHz) || inList(oa.sr, SR_LIST, 'SR', fSR) || inList(oa.ilim, ILIM_LIST, 'I_lim', fA);
-  if (e0) return fail(e0);
-  if (oa.preset !== PRESET_CUSTOM) {
-    const P = PRESETS[oa.preset], F = { aol: ['A', fAol], gbw: ['GBW', fHz], sr: ['SR', fSR], ilim: ['I_lim', fA] };
-    for (const k in F) if (Math.abs(oa[k] - P[k]) > REL_TOL * P[k]) return fail('the part is named ' + oa.preset + ' but its ' + F[k][0] + ' is ' + F[k][1](oa[k]) + ' (the ' + oa.preset + ' has ' + F[k][1](P[k]) + '); name it “custom” or use the part’s values');
-  }
-  if (!isObj(d.c)) return fail('the circuit settings ("c") are missing');
-  const out = { circ: d.circ, mode: d.mode, speed: d.speed, running: d.running, vdiv: d.vdiv, oa: { preset: oa.preset, aol: oa.aol, gbw: oa.gbw, sr: oa.sr, ilim: oa.ilim }, c: {} };
-  for (const id of ORDER) {
-    const c = d.c[id], C = CIRC[id];
-    if (!isObj(c)) return fail('the ' + C.name + ' settings are missing');
-    const e1 = range(c.vcc, VCC_MIN, VCC_MAX, C.name + ' V_CC', fV) || (onStep(c.vcc, VCC_STEP) ? null : C.name + ' V_CC = ' + fmt(c.vcc, 'V', FULL_FIGS) + ' is not on a 0.5 V step') || inList(c.RL, R_LIST, C.name + ' R_L', fR);
-    if (e1) return fail(e1);
-    const o = { vcc: c.vcc, RL: c.RL, p: {}, s: {} };
-    if (!isObj(c.p)) return fail('the ' + C.name + ' part values are missing');
-    for (const k of C.params) { const nm = C.name + ' ' + PNAME[k]; const e2 = PKIND[k] === 'C' ? inList(c.p[k], C_LIST, nm, fC) : inList(c.p[k], R_LIST, nm, fR); if (e2) return fail(e2); o.p[k] = c.p[k]; }
-    if (!isObj(c.s)) return fail('the ' + C.name + ' sources are missing');
-    for (const k of C.srcs) {
-      const s = c.s[k], nm = C.name + ' ' + TRACE_NAME[k]; if (!isObj(s)) return fail(nm + ' is missing');
-      if (!WAVES.includes(s.wave)) return fail(nm + ': waveform "' + String(s.wave) + '" is unknown');
-      if (C.noDC && s.wave === 'dc') return fail('the integrator takes no DC input');
-      if (C.noDC && s.off !== 0) return fail('the integrator has no offset: its offset must be 0 V' + (isNum(s.off) ? ', not ' + fV(s.off) : ''));
-      const e3 = (s.wave === 'dc' ? range(s.amp, -LEVEL_MAX, LEVEL_MAX, nm + ' level', fV) : range(s.amp, 0, LEVEL_MAX, nm + ' peak', fV)) || vstep(s.amp, nm + (s.wave === 'dc' ? ' level' : ' peak')) ||
-        inList(s.f, F_LIST, nm + ' frequency', fHz) || (C.noDC ? null : range(s.off, -OFF_MAX, OFF_MAX, nm + ' offset', fV) || vstep(s.off, nm + ' offset'));
-      if (e3) return fail(e3);
-      o.s[k] = { wave: s.wave, amp: s.amp, f: s.f, off: s.off };
-    }
-    out.c[id] = o;
-  }
+  const h = checkHead(d); if (h) return [null, h];
+  const out = { c: {} };
+  for (const [, chk] of FIELD_CHECKS) { const e = chk(d, out); if (e) return [null, e]; }
   return [out, null];
+}
+/* stored settings at start-up: the head must pass; then every field that passes is kept and each one that fails is
+   replaced by its default (def, a settings object of the defaults) alone. Returns [state, causes] or [null, cause]. */
+function salvage(d, def) {
+  const h = checkHead(d); if (h) return [null, h];
+  const out = { c: {} }, causes = [];
+  for (const [, chk] of FIELD_CHECKS) { const e = chk(d, out); if (e) { causes.push(e); chk(def, out); } }
+  return [out, causes];
 }
 /* the state as a settings object */
 const snapshot = () => ({ kind: FILE_KIND, version: FILE_VERSION, circ: S.circ, mode: S.mode, speed: S.speed, running: S.running, vdiv: S.vdiv, oa: copy(S.oa), c: copy(S.c) });
@@ -1553,20 +1670,23 @@ function holdForReducedMotion() {
 }
 /* say what happened to a restore or import, in words */
 function note(msg, warn) { noteIn('ionote', msg, warn); }
-/* the note under the settings buttons with a file name in it: the name as plain text (no subscripts) */
-function noteFile(pre, name, post) { const e = $('ionote'); e.textContent = pre; e.appendChild(document.createTextNode(name)); appendSubText(e, post, false); e.classList.remove('q-w'); }
 let saveT = 0;
 /* debounced save to this tool's own key */
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(snapshot())); } catch (e) { note('Could not save in this browser: ' + e.name + '.', true); } }, SAVE_DEBOUNCE_MS); }
-/* the validated saved settings from this tool's key, or null with the reason said in words */
-function restored() {
+/* the validated saved settings from this tool's key, or null with the reason said in words; a field that fails its
+   check is replaced by its default alone (salvage), and the note names it; start-up never stops on what is stored */
+function restored(def) {
   let raw = null;
   try { raw = localStorage.getItem(LS_KEY); } catch (e) { note('This browser blocks saved settings (' + e.name + '); the lab starts from its defaults.', true); return null; }
   if (raw == null) { note('No saved settings: the lab starts from its defaults (C20 slide 2).'); return null; }
   let d; try { d = parseSafe(raw); } catch (e) { note('Saved settings refused: they are not valid JSON. The lab starts from its defaults.', true); return null; }
-  const [st, why] = validate(d);
+  let st, why;
+  try { [st, why] = salvage(d, def); } catch (e) { note('Saved settings refused: they could not be checked (' + e.name + '). The lab starts from its defaults.', true); return null; }
   if (!st) { note('Saved settings refused: ' + why + '. The lab starts from its defaults.', true); return null; }
-  note('Saved settings restored.');
+  if (why.length) {
+    const shown = why.slice(0, WS_BAD_SHOWN).join('; ') + (why.length > WS_BAD_SHOWN ? '; and ' + (why.length - WS_BAD_SHOWN) + ' more' : '');
+    note('Saved settings restored, except ' + (why.length === 1 ? 'one value that was refused and set to its default: ' : why.length + ' values that were refused and set to their defaults: ') + shown + '.', true);
+  } else note('Saved settings restored.');
   return st;
 }
 /* write the settings file */
@@ -1582,9 +1702,10 @@ function importFile(ev) {
   if (f.size > MAX_IMPORT_BYTES) { note('Import refused: the file is ' + f.size + ' bytes, more than ' + MAX_IMPORT_BYTES + '. Nothing changed.', true); return; }
   f.text().then(raw => {
     let d; try { d = parseSafe(raw); } catch (e) { note('Import refused: the file is not valid JSON. Nothing changed.', true); return; }
-    const [st, why] = validate(d);
+    let st, why;
+    try { [st, why] = validate(d); } catch (e) { note('Import refused: the file could not be checked (' + e.name + '). Nothing changed.', true); return; }
     if (!st) { note('Import refused: ' + why + '. Nothing changed.', true); return; }
-    applyState(st); save(); noteFile('Settings imported from ', f.name, '.');
+    applyState(st); save(); note('Settings imported from ' + plain(f.name) + '.');
   }, () => note('Import refused: the file could not be read. Nothing changed.', true));
 }
 
@@ -1610,13 +1731,25 @@ function frame(now) {
   if (drawDirty) { drawScope(); if (VIEW.xyShown) drawXY(); drawDirty = false; }
   requestAnimationFrame(frame);
 }
+/* a control that takes keyboard focus is scrolled fully into view, clear of the sticky section bar (VIS-OA46-003,
+   WCAG 2.2 SC 2.4.11): only when part of it is out of view, and instantly */
+function keepFocusInView(e) {
+  const t = e.target;
+  if (!(t instanceof Element) || !t.matches(':focus-visible')) return;
+  const nav = document.querySelector('nav'), top = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0, r = t.getBoundingClientRect(), m = FOCUS_MARGIN_PX;
+  let dy = 0;
+  if (r.bottom + m > window.innerHeight) dy = r.bottom + m - window.innerHeight;
+  if (r.top - dy - m < top) dy = r.top - m - top;   // the top edge wins when the control is taller than the space
+  if (dy) window.scrollBy({ top: dy, left: 0, behavior: 'instant' });
+}
 /* start: colours, bind, restore (validated) or defaults, one reset and one sync, draw */
 function init() {
   refreshColours();
   bindControls();
+  document.addEventListener('focusin', keepFocusInView);
   worksheet();
   VIEW.showNP = $('shownp').checked; VIEW.showVD = $('showvd').checked;   // a browser may restore checkboxes on reload
-  const st = restored();
+  const st = restored(snapshot());   // the defaults, as a settings object, stand in for any stored field that is refused
   if (st) applyState(st); else { CUR = CIRC[S.circ]; resetSim(); syncControls(); holdForReducedMotion(); }
   /* a canvas is measured again after any change of its size */
   const resized = () => { for (const k in CV) delete CV[k]; drawDirty = true; };

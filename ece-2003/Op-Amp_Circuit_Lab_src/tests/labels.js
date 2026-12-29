@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   await p.goto('file://' + file); await p.waitForTimeout(300);
   if (theme === 'dark') { await p.click('#theme'); await p.waitForTimeout(100); }
   const res = await p.evaluate(() => {
-    const T = window.OPAMP_TEST, F = T.fmt, L = T.lists, MARGIN = 3, GAP = 0.5;
+    const T = window.OPAMP_TEST, F = T.fmt, L = T.lists, MARGIN = 3, GAP = 0.5, SEP_CLEAR = 3;
     // every voltage a source label can show: dense sweep of −15 … 15 V plus each 3-figure decade edge
     const volts = new Set();
     for (let k = -15000; k <= 15000; k++) volts.add(k / 1000);
@@ -75,6 +75,9 @@ const { chromium } = require('playwright'); const fs = require('fs');
         if (k === 'c') { const ctr = tf(g, v[0], v[1]), r = v[2] * g.getCTM().a; return { g, circ: [ctr[0], ctr[1], r], desc: 'source circle' }; }
         const c = [[v[0], v[1]], [v[2], v[3]]];
         const a = tf(g, ...c[0]), z = tf(g, ...c[1]); return { g, desc: g.dataset.body, x0: Math.min(a[0], z[0]), x1: Math.max(a[0], z[0]), y0: Math.min(a[1], z[1]), y1: Math.max(a[1], z[1]) }; });
+      // the dashed readout separator, as a box SEP_CLEAR units wide each side (VIS-OA46-001: a label needs clear space from it)
+      for (const l of svg.querySelectorAll('line.sep')) { const a = tf(l, +l.getAttribute('x1'), +l.getAttribute('y1')), z = tf(l, +l.getAttribute('x2'), +l.getAttribute('y2'));
+        bodies.push({ g: null, desc: 'readout separator', x0: Math.min(a[0], z[0]) - SEP_CLEAR, x1: Math.max(a[0], z[0]) + SEP_CLEAR, y0: Math.min(a[1], z[1]), y1: Math.max(a[1], z[1]) }); }
       const inTri = (t, x, y) => { const s = (p, q) => (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]); const a = s(t[0], t[1]), b = s(t[1], t[2]), c = s(t[2], t[0]); return (a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0); };
       const hitsBody = (R, B) => {
         if (B.circ) { const [cx, cy, r] = B.circ, nx = Math.max(R.x0, Math.min(cx, R.x1)), ny = Math.max(R.y0, Math.min(cy, R.y1)); return Math.hypot(nx - cx, ny - cy) < r + GAP; }
@@ -91,7 +94,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
         const isLv = X.id.startsWith('lv-');
         if (X.b.x0 < MARGIN || X.b.y0 < MARGIN || X.b.x1 > vb.width - MARGIN || X.b.y1 > vb.height - MARGIN) issues.push({ kind: 'outside viewBox', text: X.s, id: X.id, box: X.b, vb: [vb.width, vb.height], live: isLv });
         for (const Y of texts) if (Y !== X && Y.t.compareDocumentPosition(X.t) & Node.DOCUMENT_POSITION_PRECEDING && ov(X.b, Y.b) && !(X.el && X.el === Y.el)) issues.push({ kind: 'text overlap', text: X.s, other: Y.s, live: isLv || Y.id.startsWith('lv-') });
-        for (const B of bodies) if (B.g !== X.el && hitsBody(X.b, B)) issues.push({ kind: 'over element body', body: B.desc, text: X.s, live: isLv });
+        for (const B of bodies) if ((B.g === null || B.g !== X.el) && hitsBody(X.b, B)) issues.push({ kind: 'over element body', body: B.desc, text: X.s, live: isLv });
         for (const S of segs) if ((!X.el || !X.el.contains(S.w)) && segHits(X.b, S)) { issues.push({ kind: 'over wire', seg: [S.a.map(Math.round), S.b.map(Math.round)], box: [X.b.x0, X.b.y0, X.b.x1, X.b.y1].map(Math.round), text: X.s, live: isLv }); break; }
       }
       const minMargin = Math.min(...texts.map(X => Math.min(X.b.x0, X.b.y0, vb.width - X.b.x1, vb.height - X.b.y1)));

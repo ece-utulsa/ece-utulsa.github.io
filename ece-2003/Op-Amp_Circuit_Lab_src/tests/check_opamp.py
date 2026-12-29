@@ -131,8 +131,20 @@ def powers(circ, p, n, i, RL):
           "int": lambda: {"p_R_in": sq(i["i"], p["Rin"]), "p_R_f": sq(i["if"], p["Rf"]), "p_C": n["vc"] * i["iC"]},
           "dif": lambda: {"p_R_s": sq(i["i"], p["Rs"]), "p_C": n["vc"] * i["i"], "p_R_f": sq(i["iRf"], p["Rf"])},
           "sch": lambda: {"p_R_1": sq(i["i"], p["R1"]), "p_R_2": sq((vr - n["vp"]) / p["R2"], p["R2"])}}[circ]()
-    out = dict(src); out.update(ab)
-    out["pdel"] = sum(src.values()) + n["po"]; out["pabs"] = sum(ab.values()) + n["pL"]
+    # PED-05 (TEST-OA46-005): the page shows two groups, every figure positive. A source (or the op-amp output) with
+    # negative v·i is in the absorbed group with −v·i; a capacitor giving back energy is in the delivered group.
+    # Quantity names: pd_<name> delivered, pa_<name> absorbed; both are given here (one of them is 0), so a figure
+    # shown in the wrong group fails the comparison.
+    out = {}
+    signed_src = dict((k[2:], v) for k, v in src.items()); signed_src["o"] = n["po"]
+    for nm, v in signed_src.items(): out["pd_" + nm] = max(v, 0.0); out["pa_" + nm] = max(-v, 0.0)
+    for k, v in ab.items():
+        nm = k[2:]
+        if nm == "C": out["pa_C"] = max(v, 0.0); out["pd_C"] = max(-v, 0.0)
+        else: out["pa_" + nm] = v
+    out["pa_R_L"] = n["pL"]
+    out["pdel"] = sum(v for k, v in out.items() if k.startswith("pd_")); out["pabs"] = sum(v for k, v in out.items() if k.startswith("pa_"))
+    out["_signed_balance"] = (sum(src.values()) + n["po"], sum(ab.values()) + n["pL"])
     return out
 
 def kcl_and_power(circ, p, n, i, RL):
@@ -580,7 +592,7 @@ def imports():
             {"set": {"circ": "inv", "mode": "ideal"}, "edit": [["version", 4]], "w": 1},
             {"set": {"circ": "inv", "mode": "ideal"}, "edit": [["speed", 2], ["running", False], ["vdiv", 0.5]], "w": 1}]
     out = drive(jobs)
-    w = [(o["why"] or "").replace("\u2060", "").replace("\u00a0", " ") for o in out]
+    w = [(o["why"] or "").replace("\u2060", "").replace("\u00a0", " ").replace("\u2063", "") for o in out]
     ok(out[0]["why"] is None, "defaults refused")
     ok("R_f = 5 GΩ is not one of the slider values (100 Ω to 100 MΩ)" in w[1], "bad R_f: %r" % w[1])
     for k in range(1, 15):   # jobs 15 on load a valid state first, then refuse an edit
@@ -598,10 +610,10 @@ def imports():
     ok("no offset" in w[12] and "0.5 V" in w[12], "integrator offset: %r" % w[12])
     ok("frequency = 1.001 kHz is not one of" in w[13], "off-list frequency at full precision: %r" % w[13])
     ok("R_in = 4.001 kΩ is not one of" in w[14], "off-list resistor at full precision: %r" % w[14])
-    ok("speed 3 is not one of" in w[15], "bad speed: %r" % w[15])
-    ok('"running" must be true or false' in w[16], "bad running: %r" % w[16])
-    ok("V/div 0.3 is not" in w[17], "bad V/div: %r" % w[17])
-    ok("settings version 4 is not 5" in w[18], "old format: %r" % w[18])
+    ok("the speed is the number 3, expected one of the numbers 0.25, 0.5, 1, 2" in w[15], "bad speed: %r" % w[15])
+    ok("“running” is the text “yes”, expected true or false" in w[16], "bad running: %r" % w[16])
+    ok("the scope V/div is the number 0.3, expected “auto” or one of the numbers" in w[17], "bad V/div: %r" % w[17])
+    ok("the settings version is the number 4, expected the number 5" in w[18], "old format: %r" % w[18])
     ok(out[19]["why"] is None and out[19]["state"]["speed"] == 2 and out[19]["state"]["running"] is False and out[19]["state"]["vdiv"] == 0.5, "speed, running, V/div kept: %r" % (out[19]["state"],))
     for s in w:
         ok("-" not in re.sub(r"[A-Za-z]-[A-Za-z]", "", s) and not re.search(r"\b0 (\S+ )?to 0\b", s) and "undefined" not in s and "NaN" not in s, "message wording: %r" % s)

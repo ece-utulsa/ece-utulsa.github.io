@@ -37,24 +37,25 @@ import argparse, base64, hashlib, json, math, os, re
 
 # ═══ VERSION AND SOURCES ═══
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "v4.0.6"
+VERSION = "v4.0.7"
 RELEASED = "2026-12-29"
-FROM = "v4.0.5 (2026-12-29)"
-CHANGELOG = ("v4.0.6 answers the Visual gate (NO-GO) and Code Quality findings on v4.0.5. VIS-OA45-001 (Critical: the "
-             "Follower's v_s label lost its minus sign at the figure edge; every circuit's frame is widened so the widest "
-             "string each value label can show fits inside the figure with margin, the + rail label sits above its stub, "
-             "the v_o marks, two arrow labels, the difference amplifier's v_p and the non-inverting R_in label are moved "
-             "clear, and the readout column is wider; tests/labels.js checks every label at its widest), 002 (the selected "
-             "circuit chip is filled), 003 (V_ref is drawn in long dashes, also in the legend), 004 (grid lines at least "
-             "3:1 in both themes), 005 (prediction boxes get the focus ring), 006 (warnings above the scope: a lead sentence, "
-             "then a short list), 007 (the status note names what is shown: a percentage or \"linear\"), 008 (a held value's "
-             "slider turns warning colour too), 009 (when the engine step cannot follow a source the schematic readouts turn "
-             "warning colour under \"readouts (now): not reliable\"), 010 (\"0.5 V/µs\" never breaks). CQ-OA45-001 (every "
-             "step the page states is the step in force, with the bound that sets it), 002 (the time-step text states its "
-             "limit), 003 (the note about values applied by a restart stays until Run, Reset, a load or another note, and "
-             "names the circuit they belonged to), 004 (build.py reads the frequency list and MILLION from lab.js; the "
-             "experiment constants sit in the constants block). Cybersecurity's display note: an imported file's name is "
-             "shown as plain text. Settings files stay format 5.")
+FROM = "v4.0.6 (2026-12-29)"
+CHANGELOG = ("v4.0.7 answers the Test gate (NO-GO) and the Visual gate's Minors on v4.0.6. TEST-OA46-001 (Critical: a "
+             "worksheet date with a five-digit year made the next load discard every saved answer): the date box takes "
+             "1900 to 2099 only, a date it cannot keep is not saved and the note under the worksheet says so, and on load "
+             "each worksheet field is checked alone, so a bad field is left empty and named while every other answer is "
+             "restored. TEST-OA46-002 (Major): every settings field is type-checked before it is compared or used; an "
+             "import with an object, list, null, text or out-of-range value anywhere is refused with the field named and "
+             "nothing changed, and stored settings never stop the start-up: a bad kind or version uses the defaults, any "
+             "other bad field is set to its default alone and named. TEST-OA46-003: refusals name what was received "
+             "(\"the settings version is an object, expected the number 5\"). TEST-OA46-004: \"custom\" in the Part list "
+             "keeps the values in force and does not restart the run, and says so. TEST-OA46-005 (PED-05): the power lines "
+             "are grouped as \"Delivered to the circuit\" and \"Absorbed from the circuit\", every figure positive; a source "
+             "whose v i comes out negative is listed as absorbing, a capacitor giving back energy as delivering; computed "
+             "values unchanged. VIS-OA46-001 (Follower, Differentiator and Comparator frames refitted so R_L = 100 MΩ "
+             "clears the readout separator), VIS-OA46-002 (the scope's scale label and off-scale rail note sit on a "
+             "background plate), VIS-OA46-003 (a control that takes keyboard focus is scrolled fully into view). Settings "
+             "files stay format 5.")
 REL_NAME = "Op-Amp_Circuit_Lab_%s.html" % VERSION
 TEST_NAME = "Op-Amp_Circuit_Lab_%s_testbuild.html" % VERSION
 BASE_CSS = open(os.path.join(HERE, "c15_base.css"), encoding="utf-8").read()
@@ -112,6 +113,7 @@ assert EXP2_PART in PRESETS and {"Rin", "Rf", "amp", "f"} <= set(EXP2)
 SMALL_UNIT_FLOOR = float(js_const("SMALL_UNIT_FLOOR"))    # a unit is shown down to this fraction before the next prefix
 MS_PER_S = 1e3           # ms per s
 NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}   # small counts written as words
+DATE_LIMITS = re.search(r"const DATE_MIN = '([0-9-]+)', DATE_MAX = '([0-9-]+)';", JS_SRC).groups()   # the worksheet date box's min and max
 MILLION = float(js_const("MILLION"))                      # one million (lab.js's constant)
 PERCENT = float(js_const("PERCENT"))                      # per cent
 def f_stops():
@@ -495,7 +497,7 @@ CIRCS = [("inv", "Inverting", c_inv), ("ninv", "Non-inverting", c_ninv), ("buf",
 NAMES = {"inv": "Inverting amplifier", "ninv": "Non-inverting amplifier", "buf": "Voltage follower", "sum": "Summing amplifier",
          "diff": "Difference amplifier", "int": "Integrator", "dif": "Differentiator", "cmp": "Comparator", "sch": "Schmitt trigger (inverting)"}
 # each circuit's native frame (x0, y0, x1, y1), in its own units: the part of the drawing scaled into 0 … CKT_W
-BOX = {"inv": (-98, 30, 530, 300), "ninv": (-77, 20, 600, 375), "buf": (-7, 60, 530, 320), "sum": (-67, 5, 600, 420), "diff": (-87, 30, 605, 360), "int": (-98, -16, 530, 380), "dif": (-117, 30, 590, 300), "cmp": (-66, 50, 530, 360), "sch": (-97, 110, 545, 445)}
+BOX = {"inv": (-98, 30, 545, 300), "ninv": (-77, 20, 600, 375), "buf": (-7, 60, 545, 320), "sum": (-67, 5, 600, 420), "diff": (-87, 30, 605, 360), "int": (-98, -16, 545, 380), "dif": (-117, 30, 615, 300), "cmp": (-66, 50, 545, 360), "sch": (-97, 110, 545, 445)}
 
 def schematic(cid):
     """One circuit in its own <svg>: the circuit scaled into 0 … CKT_W, the dashed separator, the readout column
@@ -565,7 +567,7 @@ def controls():
             '<label><input type="radio" name="mode" value="real"> Real (one pole)</label></fieldset>\n'
             '<div id="realbox" hidden><label class="inl">Part <select id="preset" aria-label="op-amp part preset">'
             + "".join('<option value="%s">%s</option>' % (k, k) for k in PRESETS) +
-            '<option value="custom" disabled>custom</option></select></label>\n')
+            '<option value="custom">custom</option></select></label>\n')
     out += slider("oa", "aol", "oa.aol", "A", "A", reset=True) + slider("oa", "gbw", "oa.gbw", "GBW", "GBW", reset=True)
     out += slider("oa", "sr", "oa.sr", "SR", "SR", reset=True) + slider("oa", "ilim", "oa.ilim", "ILIM", "I_lim", reset=True)
     out += '</div>\n<p class="ts2" id="modeltxt"></p>\n</div>\n'
@@ -734,8 +736,8 @@ def sec_experiments(nums):
             '<b>Export worksheet</b> saves them, with your name, as a text file to hand in. Load shows the experiment above the lab, so you can read it while you work.</p>\n'
             '<div class="ws"><label>Name <input type="text" data-k="name" maxlength="%d" aria-label="your name"></label>'
             '<label>Section <input type="text" data-k="section" maxlength="%d" aria-label="your section"></label>'
-            '<label>Date <input type="date" data-k="date" aria-label="date"></label>'
-            '<button type="button" id="wsexp">Export worksheet</button></div>\n<p class="ionote" id="wsnote" role="status"></p>\n<div class="sumgrid">\n') % (NAME_MAX, SECTION_MAX)
+            '<label>Date <input type="date" data-k="date" aria-label="date" min="%s" max="%s"></label>'
+            '<button type="button" id="wsexp">Export worksheet</button></div>\n<p class="ionote" id="wsnote" role="status"></p>\n<div class="sumgrid">\n') % ((NAME_MAX, SECTION_MAX) + DATE_LIMITS)
     for n, tag, title, body, see in EXP_TEXT:
         fields = exp_fields(n)
         tag, title, body, see = tag.format_map(fields), title.format_map(fields), body.format_map(fields), see.format_map(dict(fields, **nums))
@@ -804,7 +806,8 @@ def sec_io():
     out += ('<p>The lab saves its settings in this browser under its own key, <b>' + LS_KEY + '</b>, and the worksheet under <b>' + WS_KEY + '</b>; it touches no other key. '
             '<b>Export</b> writes the settings to a file; <b>Import</b> reads a file back. Every value is checked against its control before anything changes: '
             'a value out of range, of the wrong type or off the slider’s stops refuses the whole file, the message names the value and the reason, and the lab stays as it was. '
-            'The experiments load through the same check.</p>\n'
+            'The experiments load through the same check. The settings saved in this browser are checked the same way when the lab opens: a value that fails is set to its default alone and named in the note below, and the rest is kept; '
+            'a saved worksheet answer that cannot be read is left empty and named, and every other answer is restored.</p>\n'
             '<div class="runrow"><button id="expbtn" type="button">Export settings</button>'
             '<label class="filebtn">Import settings <input type="file" id="impfile" accept="application/json,.json"></label></div>\n'
             '<p class="ionote" id="ionote" role="status"></p>\n</div>\n')
@@ -852,6 +855,8 @@ fieldset.mode label{display:flex;gap:6px;align-items:center}
 .stline{margin:4px 0 0;padding:5px 10px;font-size:17px;font-weight:600;border-left:5px solid var(--c-in);background:var(--panel);overflow-wrap:anywhere}
 .stline.warn{border-left-color:var(--c-out);background:var(--t-out)}.stline.info{border-left-color:var(--ink2)}
 .ctlnote{min-height:0;margin:0 0 6px;font-size:15px;font-weight:600}
+input.bad{border-color:var(--c-out);box-shadow:0 0 0 2px var(--c-out)}
+#liveeq .eqhead{font-weight:700;margin-top:4px}#liveeq .eqitem{padding-left:1.2em}
 .alias p{margin:0}.alias ul{margin:2px 0 0;padding-left:20px;font-weight:500}
 #circs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
 label.sl input.held{accent-color:var(--c-out)}
@@ -909,7 +914,8 @@ def model_box():
             'through the output while a rail (or SR) holds v<sub>o</sub>, the model cannot meet both: it keeps the rail, and the status line says the case is outside the model. '
             'Presets are representative datasheet values (carried from v3.1.1): ' + preset_text() + '.</p>'
             '<p><b>Signs</b>: every voltage from ground. Each current is drawn with one reference arrow and shown with its sign; a negative value flows against its arrow. '
-            'i<sub>o</sub> is the current out of the op-amp’s output pin. Source power is the power a source delivers; element power is the power it absorbs; the two totals are shown equal.</p>'
+            'i<sub>o</sub> is the current out of the op-amp’s output pin. Power is listed in two groups, <i>Delivered to the circuit</i> and <i>Absorbed from the circuit</i>, every figure positive (PED-05): a source delivers, '
+            'unless the analysis shows it (or the op-amp output) absorbing power, and then it is listed with the absorbed power; a capacitor giving back stored energy is listed with the delivered. The two totals are shown equal.</p>'
             '<p><b>Numbers</b>: three significant figures, every value worked out before rounding; gains to one decimal. A negative value put into a formula is shown in parentheses. '
             'Values smaller than 10<sup>' + ("−%d" % -floor_log10(ZERO_REL)) + '</sup> of the circuit’s largest voltage (or current, or power) are round-off and show as 0. Readouts in the figure are the values now; '
             'the boxes under the scope cover the window after the start-up.</p>'
