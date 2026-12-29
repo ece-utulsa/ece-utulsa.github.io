@@ -1,4 +1,4 @@
-/* Developer test of C30 s-Domain Circuit Analysis v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C30 s-Domain Circuit Analysis v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c30_page_test.js <absolute path to the built C30 html> [screenshot folder]
    Modelled on the C22 test. At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no
    network requests, no sideways scroll; every player stepped through every stage (staged parts shown from their stage
@@ -7,7 +7,7 @@
    contrast ≥ 4.5:1, no label on an arrow (shaft or head), a curve or a dashed line, and every figure line in the colour
    and width it should have (getComputedStyle). Then: the version in four places, the model text and button, the
    predict button, no Freeze dots button, the summary (seven points, key equations one per row, the Previous link to
-   C29 v1.0.1 in this folder and the Next link to C31 v1.0.1 in the Week 15 folder), the schematic topology of every
+   C29 v1.0.2 in this folder and the Next link to C31 v1.0.2 in the Week 15 folder), the schematic topology of every
    circuit drawing (the mockup checker's section 2), every current label drawn with an arrow, the numbers the slides
    show against hand solutions written for this test (each circuit stepped through time; KVL and KCL in s evaluated at
    test points; the phasor by complex arithmetic), the lab (defaults, slider ends and edges with their warnings, every
@@ -30,12 +30,12 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C30', LEC = 'C30_SAnalysis', WEEK = 'Week_14';
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 const TITLE = 's-Domain Circuit Analysis';
 const STEM = 'C30_s_Domain_Circuit_Analysis';
 const VOICE = 'en-GB-RyanNeural';
-const PREV_HREF = 'C29_Circuit_Elements_in_the_s_Domain_v1.0.1.html';
-const NEXT_HREF = '../Week_15/C31_Mesh_Analysis_in_the_s_Domain_v1.0.1.html';
+const PREV_HREF = 'C29_Circuit_Elements_in_the_s_Domain_v1.0.2.html';
+const NEXT_HREF = '../Week_15/C31_Mesh_Analysis_in_the_s_Domain_v1.0.2.html';
 const WS_KEY = 'ece2003-C30-worksheet', WS_FILE = 'C30_worksheet.txt';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8')).slides;

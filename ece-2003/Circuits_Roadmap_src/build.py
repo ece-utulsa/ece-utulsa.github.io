@@ -2,7 +2,7 @@
 """build.py: build the Circuits Roadmap release file from this folder alone.
 
 Usage: python3 build.py --out PATH
-  PATH is a folder (the file Circuits_Roadmap_v2.0.2.html is written inside it) or a file name ending in .html.
+  PATH is a folder (the file Circuits_Roadmap_v2.0.3.html is written inside it) or a file name ending in .html.
 Reads, by paths relative to this script, never by hand:
   data/lectures.json   the lecture schedule (week, topic, id, title, file relative to ece-2003/)
   data/figtree_font.css  the Figtree @font-face rule (SIL Open Font License 1.1), so the page makes no network request
@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.2'
+VERSION = 'v2.0.3'
 RELEASED = '2026-12-29'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -1266,9 +1266,10 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     Changelog: Clear bar hidden unless a connection is outlined; week jumps land clear of sticky bars; tour pauses while the page is hidden; tour controls above the text; named constants; C25b and C26b added (34 lectures); evidence rows cite what each lecture says.
+     From: v2.0.2
+     Changelog: links follow the 29 Dec 2026 cascade after Doug's C25b hand-in ruling; no content change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.1.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.2.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
