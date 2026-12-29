@@ -1,0 +1,51 @@
+look start : computed-style differences 2 BODY
+   approved block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|2306.36px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|864.359px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+BODY>MAIN:0
+   approved block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|2306.36px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|864.359px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal | visible text DIFFERS
+look help : computed-style differences 2 BODY
+   approved block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|2889.36px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|1447.36px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+BODY>MAIN:0
+   approved block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|2889.36px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|1447.36px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal | visible text DIFFERS
+look six_formula_steps : computed-style differences 2 BODY
+   approved block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|3129.95px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|1687.95px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+BODY>MAIN:0
+   approved block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|3129.95px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|1687.95px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal | visible text DIFFERS
+look solve_node : computed-style differences 2 BODY
+   approved block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|2373.38px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|931.375px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+BODY>MAIN:0
+   approved block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|2373.38px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|931.375px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal | visible text same
+look solve_arrows : computed-style differences 2 BODY
+   approved block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|2373.38px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|931.375px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+BODY>MAIN:0
+   approved block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|2373.38px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|931.375px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal | visible text same
+look solve_mesh_steps : computed-style differences 2 BODY
+   approved block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|3052.38px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgb(243, 245, 248)|rgb(17, 20, 24)|0px|1366px|1610.38px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+BODY>MAIN:0
+   approved block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|3052.38px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(17, 20, 24)|rgba(0, 0, 0, 0)|rgb(17, 20, 24)|0px|1320px|1610.38px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal | visible text same
+look dark : computed-style differences 2 BODY
+   approved block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(238, 241, 244)|rgb(10, 12, 16)|rgb(238, 241, 244)|0px|1366px|2306.36px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|0px|0px|0px|0px|0px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(238, 241, 244)|rgb(10, 12, 16)|rgb(238, 241, 244)|0px|1366px|864.359px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+BODY>MAIN:0
+   approved block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(238, 241, 244)|rgba(0, 0, 0, 0)|rgb(238, 241, 244)|0px|1320px|2306.36px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal
+   shipped  block|static|0px|23px|0px|23px|14px|16px|Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif|17px|400|normal|rgb(238, 241, 244)|rgba(0, 0, 0, 0)|rgb(238, 241, 244)|0px|1320px|864.359px|none|rgb(0, 0, 0)|none|1|visible|25.5px|start|normal | visible text DIFFERS
+layout 1366 light calc: nothing clipped | solve 10x10: nothing clipped | console 0  | CSP reports 0 
+layout 1366 dark calc: nothing clipped | solve 10x10: nothing clipped | console 0  | CSP reports 0 
+layout zoom125 light calc: nothing clipped | solve 10x10: nothing clipped | console 0  | CSP reports 0 
+layout zoom125 dark calc: nothing clipped | solve 10x10: nothing clipped | console 0  | CSP reports 0 
+layout phone390 light calc: nothing clipped | solve 10x10: nothing clipped | console 0  | CSP reports 0 
+layout phone390 dark calc: nothing clipped | solve 10x10: nothing clipped | console 0  | CSP reports 0 
+motion add: moves, idle frames 0; sub: moves, idle frames 0; mul: moves, idle frames 0; div: moves, idle frames 0; par: moves, idle frames 0; form: moves, idle frames 0; conj: moves, idle frames 0; recip: moves, idle frames 0; abs: moves, idle frames 0; arg: moves, idle frames 0; pow: moves, idle frames 0; roots: moves, idle frames 0 | play again frames yes then idle 0 | console 0
+keyboard tab→ tab-solve true | cells Enter→ c1-0 Down→ c2-0 Up→ c1-0 | circuit part Enter→ "2∠0° A, current source into node 1: it is I1, positive because the current enter" | console 0
+font-family of body Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif
