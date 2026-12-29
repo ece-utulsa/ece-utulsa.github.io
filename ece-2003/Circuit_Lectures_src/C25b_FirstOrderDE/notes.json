@@ -1,0 +1,67 @@
+{
+ "slides": [
+  [
+   "Draw an exponential that dies away. Now draw its slope underneath. It has the same shape, only multiplied by a number. Only an exponential does that.",
+   "In September 1739 Leonhard Euler wrote to Johann Bernoulli. He had found a general way to solve a whole family of differential equations.",
+   "In 1743 he printed it. Put an exponential into the equation, and every derivative becomes a multiplication. What is left is ordinary algebra.",
+   "The last lecture used the answer. Here we find it, one step at a time, and we show that there is no other. The steps work for one capacitor or one inductor, with resistors and constant sources."
+  ],
+  [
+   "Here is a 12 volt source, a resistor and a capacitor. Call the source voltage V A. Go around the loop. The source voltage is R times i, plus the capacitor's voltage.",
+   "The current is C times d v by d t. Put that in, and only the capacitor's voltage is left. R C is 0.2 seconds, and the source is 12 volts.",
+   "Now an inductor. Go around the loop again: R times i, plus L times d i by d t. Divide every term by R. L over R is 0.2 seconds, and 12 volts over 4 ohms is 3 amperes.",
+   "Put the two side by side. They are the same equation. Call the unknown x. The time constant multiplies its slope, and the final value, where x settles after a long time, stands on the right.",
+   "First order, because there is only a first derivative. Linear, because x and its slope are never squared or multiplied together. The coefficients are constant. And the source on the right makes it nonhomogeneous. With zero on the right it is homogeneous."
+  ],
+  [
+   "The source on the right is what makes this hard. So split the problem in two.",
+   "First turn the source off. The right side is zero. The solution is called the homogeneous solution. Slide 3 finds it.",
+   "Then turn the source on, and find any one function that works. One is enough. It is called the particular solution. Slide 4 finds it.",
+   "Add the two, and put the sum into the equation. The source-off part gives zero. The source-on part gives the final value. So the sum is a solution. That works because the equation is linear. Here x starts at 4 volts: a switch connects the charged capacitor to the source at t equals zero.",
+   "Take any other solution and subtract the particular one. What is left solves the equation with the source off. Slide 3 finds every solution of that equation, and on its stage 6 it shows there is no other kind. Then we have them all. Engineers call the two parts the natural response and the forced response."
+  ],
+  [
+   "There is no source here, but the capacitor is already charged. Go around the loop clockwise: R times i, plus the capacitor's voltage, is zero. The red arrow is only our reference direction. The current comes out negative, because the capacitor is discharging. Now put in C times d v by d t for the current. The slope is always minus the voltage, divided by R C. The orange arrows show that slope at each voltage.",
+   "Which function has a slope that is a fixed number times itself? The exponential. So guess K times e to the s t. K sets the size, and s sets the speed. We don't know either one yet. Here are three guesses. All have K equal to 8 volts, and only s is different.",
+   "Test the guess. Its derivative is s times K times e to the s t. Put both into the equation. The lower plot shows what the left side comes to for each guess. It has to be zero, and for two of the three it is not.",
+   "Take out what is common to both terms. If K were zero there would be no voltage at all, and that tells us nothing about s. The exponential is never zero. So the bracket must be zero. This is called the characteristic equation. A problem in calculus has become a problem in algebra.",
+   "Solve it. s is minus 1 over R C. Here that is minus 5 per second, so the time constant is 0.2 seconds. The left side is now zero at every instant, and the curve follows the arrows all the way down. At t equals zero the exponential is 1, so with no source K is just the starting voltage.",
+   "Were we lucky with the guess? Do it again with no guess. Put everything with v on one side and everything with t on the other, and integrate both sides. The logarithm of the voltage is a straight line. Undo the logarithm. The constant that was added becomes a factor in front, and that factor is K. The same exponential comes back, so there is no other kind of answer. Only K can change.",
+   "The inductor goes the same way. KVL gives L times d i by d t, plus R times i, equals zero. Divide by R. The same guess gives s equal to minus R over L, so the time constant is L over R. With no source, K is the starting current. Before t equals zero a 12 volt source sat in the loop, so the current was 12 volts over 4 ohms: 3 amperes. At t equals zero a switch swaps the source for a wire, without opening the loop. An inductor's current cannot jump, so it starts at 3 amperes. With a source K is something else, and slide 5 finds it."
+  ],
+  [
+   "The source is constant. So try a constant, and call it v p, the particular solution for this capacitor. In general we write x p. The slope of a constant is zero. The switch is drawn as it is before t equals zero. Its arrow shows that it closes at t equals zero.",
+   "Put it into the equation. The slope term is gone, and v p must be 12 volts. That is the particular solution.",
+   "The circuit agrees. The switch closes at t equals zero, and the capacitor starts at the 4 volts it held. After a long time the voltage stops changing, so no current flows. The capacitor is an open circuit, and it has the whole 12 volts. The source forces this value.",
+   "For the inductor the particular solution i p is 12 volts over 4 ohms: 3 amperes. The inductor's voltage is zero, so it is a short circuit."
+  ],
+  [
+   "Add the two parts. Every value of K gives a solution, and they all end at 12 volts. Which one is ours? The one with the right start. Our switch closes at t equals zero, and the capacitor held 4 volts.",
+   "So it starts at 4 volts. Call that V nought. At t equals zero the exponential is 1. So 4 is K plus 12.",
+   "K is minus 8 volts. The minus sign says that the voltage starts 8 volts below its final value. One time constant later, at 0.2 seconds, the exponential is e to the minus 1, so the voltage is 12 minus 8 times 0.368: 9.06 volts.",
+   "A common mistake is to set K equal to the starting voltage. Then the total starts at 16 volts, not 4. The starting value belongs to the whole answer, never to the natural part alone.",
+   "The inductor goes the same way. Before t equals zero an extra 8 ohms sat in the loop, so the current was 12 volts over 12 ohms: 1 ampere. At t equals zero a switch shorts the 8 ohms. An inductor's current cannot jump, so it starts at 1 ampere. Then 1 is K plus 3, and K is minus 2 amperes."
+  ],
+  [
+   "Here is the answer again. The switch closes at t equals zero with 4 volts on the capacitor. It is one curve. But we can cut it into two parts in two different ways.",
+   "The first way is the one we used. The natural part dies away. The forced part stays. This split tells you the form of each part.",
+   "Now ask a different question. What does the start do alone? Turn the source off. The 4 volts die away. This is the zero-input response.",
+   "What does the source do alone? Start with an empty capacitor. It charges to 12 volts. This is the zero-state response.",
+   "Add them, and it is the same curve. Use natural and forced to find the answer. Use zero-input and zero-state to see what caused it."
+  ],
+  [
+   "An earlier circuit left 1 ampere flowing upward in the inductor, against our arrow, so the inductor's current is minus 1. Before t equals zero the switch is closed. It shorts the source, so the voltage is zero, and that current keeps circulating through the switch. The switch carries the other 4 amperes. At t equals zero the switch opens, and the source current goes into the resistor and the inductor. For t greater than zero, KCL at the top node says 3 is the resistor's current plus the inductor's.",
+   "The resistor and the inductor share one voltage. It is L times d i by d t. Divide it by 20 ohms, and you have the resistor's current. L over R is 0.025 seconds.",
+   "Turn the source off. A current source that is off is an open circuit. Guess the exponential. The characteristic equation gives s equal to minus 40 per second.",
+   "Now the particular solution. Try a constant: 3 amperes. After a long time the inductor is a short circuit and takes all of the source current.",
+   "Use the start in the total. Minus 1 is K plus 3, so K is minus 4 amperes. The current starts at minus 1, passes zero after 7.2 milliseconds, and ends at 3.",
+   "Always put the answer back. The slope of the current is 160 times the exponential. Times 0.025 seconds, that is 4 times the exponential, and it cancels the minus 4 times the exponential in the current. The left side is 3 amperes, as it should be. Just after t equals zero the voltage jumps from zero to 80 volts, so the resistor carries 4 amperes. 4 minus 1 is 3."
+  ]
+ ],
+ "spoken": {
+  "s8_2": "The resistor and the inductor share one voltage. It is L times d i by d t. Divide it by 20 ohms, and you have the resistor's current. L over R is 0 point 0 2 5 seconds.",
+  "s8_5": "Use the start in the total. Minus 1 is K plus 3, so K is minus 4 amperes. The current starts at minus 1, passes zero after 7 point 2 milliseconds, and ends at 3.",
+  "s8_6": "Always put the answer back. The slope of the current is 160 times the exponential. Times 0 point 0 2 5 seconds, that is 4 times the exponential, and it cancels the minus 4 times the exponential in the current. The left side is 3 amperes, as it should be. Just after t equals zero the voltage jumps from zero to 80 volts, so the resistor carries 4 amperes. 4 minus 1 is 3.",
+  "s6_3": "K is minus 8 volts. The minus sign says that the voltage starts 8 volts below its final value. One time constant later, at 0.2 seconds, the exponential is e to the minus 1, so the voltage is 12 minus 8 times 0 point 3 6 8: 9 point 0 6 volts."
+ }
+}
