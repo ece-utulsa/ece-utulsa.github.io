@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-89grNEZa7AUkU/fGUIwGhv4Tzy21WBKpQqPr117Eqh0='; style-src 'sha256-BkzosXEJzDnMhhk2A6jBmZCUo0l/YZPhb7ICMjPW6uo='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvmmtUiRHjBt3wSjahWTjmzSfY+wqh5B+qaYJB5WP9k='; style-src 'sha256-BkzosXEJzDnMhhk2A6jBmZCUo0l/YZPhb7ICMjPW6uo='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -260,18 +260,17 @@ a.lec:hover,a.lec:focus-visible{background:#e8eef6}
   <div class="hero-inner">
     <p class="eyebrow">University of Tulsa · ECE 2003 Circuit Analysis</p>
     <h1>Circuit Analysis <em>Tools &amp; Animations</em></h1>
-    <p class="lede">Narrated animations and interactive simulators for circuit analysis. Nothing to install — pick one and it opens in this browser. RF material is on the <a href="../ece-4123/">RF index</a>.</p>
+    <p class="lede">Narrated lectures and an interactive lab for circuit analysis. Nothing to install — pick one and it opens in this browser. RF material is on the <a href="../ece-4123/">RF index</a>.</p>
   </div>
   <canvas class="hero-wave" id="wave" aria-hidden="true"></canvas>
 </header>
 
 <div class="controls">
   <div class="controls-inner">
-    <input id="search" type="search" placeholder="Filter by name, topic, or tag…" aria-label="Filter tools and animations">
+    <input id="search" type="search" placeholder="Filter by name, topic, or tag…" aria-label="Filter lectures and tools">
     <div class="chips" role="group" aria-label="Filter by type">
       <button class="chip" data-kind="all" aria-pressed="true">All</button>
       <button class="chip" data-kind="lecture" aria-pressed="false">Lectures</button>
-      <button class="chip" data-kind="animation" aria-pressed="false">Animations</button>
       <button class="chip" data-kind="tool" aria-pressed="false">Tools</button>
     </div>
     <span class="readout" id="readout"></span>
@@ -290,7 +289,7 @@ a.lec:hover,a.lec:focus-visible{background:#e8eef6}
 <section class="series" id="series" aria-labelledby="seriesTitle">
   <div class="series-panel">
     <h2 id="seriesTitle">ECE 2003 Circuit Analysis Lectures</h2>
-    <p class="series-lede">Interactive, narrated lectures, one for each topic on the course schedule, grouped by week. Each lecture ends with an exit check and links to the related animations. Lectures not yet released are marked “coming”.</p>
+    <p class="series-lede">Interactive, narrated lectures, one for each topic on the course schedule, grouped by week. Each lecture ends with an exit check. Lectures not yet released are marked “coming”.</p>
     <div id="seriesWeeks"></div>
   </div>
 </section>
@@ -485,128 +484,12 @@ const TOOLS = [
     title:"Node-Voltage Analysis in the s-Domain", kind:"lecture", group:"Circuit Analysis Lectures — Week 15",
     blurb:"Node voltages in s: the initial conditions, the parallel models, KCL at each node, solving and inverting, and the jump an impulse puts on a capacitor; then an op-amp in s as a first-order active low-pass, and the whole series in one method, with when to choose mesh or node. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.0.",
     tags:["node-voltage analysis","s-domain","impulse","op-amp","low-pass"] },
-  /* --- analysis methods -------------------------------------------- */
-  { file:"Nodal Analysis - Part 1.html",
-    title:"Nodal Analysis — Part 1", kind:"animation", group:"Analysis Methods",
-    blurb:"Choosing a reference node and writing the node equations.",
-    tags:["nodal"] },
-
-  { file:"Nodal Analysis - Part 2.html",
-    title:"Nodal Analysis — Part 2", kind:"animation", group:"Analysis Methods",
-    blurb:"Supernodes and dependent sources.",
-    tags:["nodal","supernode"] },
-
-  { file:"Mesh Analysis - Part 1.html",
-    title:"Mesh Analysis — Part 1", kind:"animation", group:"Analysis Methods",
-    blurb:"Assigning mesh currents and writing the loop equations.",
-    tags:["mesh"] },
-
-  { file:"Mesh Analysis - Part 2.html",
-    title:"Mesh Analysis — Part 2", kind:"animation", group:"Analysis Methods",
-    blurb:"Current sources shared between meshes.",
-    tags:["mesh","supermesh"] },
-
-  { file:"Mesh Analysis - Part 3.html",
-    title:"Mesh Analysis — Part 3", kind:"animation", group:"Analysis Methods",
-    blurb:"Worked cases pulling the method together.",
-    tags:["mesh"] },
-
-  { file:"Superposition Fall2026.html",
-    title:"Superposition", kind:"animation", group:"Analysis Methods",
-    blurb:"One source at a time, then add the contributions back up.",
-    tags:["superposition"] },
-
-  { file:"Thevenin and Norton Fall2026.html",
-    title:"Thévenin and Norton", kind:"animation", group:"Analysis Methods",
-    blurb:"Reducing any two-terminal network to a source and one impedance.",
-    tags:["Thévenin","Norton"] },
-
-  { file:"Maximum Power Fall2026.html",
-    title:"Maximum Power Transfer", kind:"animation", group:"Analysis Methods",
-    blurb:"Why the load matched to the Thévenin resistance draws the most power.",
-    tags:["max power"] },
-
   /* --- operational amplifiers -------------------------------------- */
   { file:"Op-Amp_Circuit_Lab_v4.0.0.html",
     title:"Op-Amp Circuit Lab", kind:"tool", group:"Operational Amplifiers",
     blurb:"Goes with C20. Nine op-amp circuits drawn as in C20, with live values, KCL at v_n one equation per line, and power delivered and absorbed. A scope with V/div and a transfer plot, an ideal or one-pole real op-amp (741, TL071) with what Real mode adds, ten experiments with predictions and a worksheet to export. v4.0.0.",
     tags:["op-amp","virtual ground","inverting","integrator","Schmitt"], download:true },
 
-  /* --- transients --------------------------------------------------- */
-  { file:"RC-RL Time Constant and Corner Frequency Fall2026.html",
-    title:"RC/RL Time Constant and Corner Frequency", kind:"animation", group:"Transients",
-    blurb:"τ in the time domain and the same information as a corner frequency.",
-    tags:["τ","fc"] },
-
-  { file:"Source-Free RLC.html",
-    title:"Source-Free RLC", kind:"animation", group:"Transients",
-    blurb:"Overdamped, critically damped, and underdamped natural response.",
-    tags:["RLC","damping"] },
-
-  { file:"Step Response Response RLC Fall2026.html",
-    title:"RLC Step Response", kind:"animation", group:"Transients",
-    blurb:"Natural plus forced response when a step is applied.",
-    tags:["RLC","step"] },
-
-  /* --- complex power ------------------------------------------------ */
-  { file:"Complex Power - RMS and Effective Values.html",
-    title:"RMS and Effective Values", kind:"animation", group:"Complex Power",
-    blurb:"Why RMS is the value that makes AC power come out right.",
-    tags:["RMS"] },
-
-  { file:"Complex Power and the Power Triangle Fall2026.html",
-    title:"Complex Power and the Power Triangle", kind:"animation", group:"Complex Power",
-    blurb:"Real, reactive, and apparent power as one complex quantity.",
-    tags:["P","Q","S"] },
-
-  { file:"Complex Power - Power Factor and Combining Loads Fall2026.html",
-    title:"Power Factor and Combining Loads", kind:"animation", group:"Complex Power",
-    blurb:"Adding loads in complex power terms and what it does to power factor.",
-    tags:["pf","loads"] },
-
-  { file:"Complex Power - Power Factor Correction Fall2026.html",
-    title:"Power Factor Correction", kind:"animation", group:"Complex Power",
-    blurb:"Sizing the capacitor that pulls power factor back toward unity.",
-    tags:["pf correction"] },
-
-  /* --- Laplace and the s-domain ------------------------------------- */
-
-  { file:"Partial Fraction Exp Properness Fall2026.html",
-    title:"Partial Fractions — Properness", kind:"animation", group:"Laplace & the s-Domain",
-    blurb:"Checking degree before expanding, and what to do when it fails.",
-    tags:["PFE","properness"] },
-
-  /* --- calculators and plotters ------------------------------------- */
-  { file:"../ece-4123/Circuit_Math_Toolkit.html",
-    title:"Circuit Math Toolkit", kind:"tool", group:"Calculators & Plotters",
-    blurb:"Complex arithmetic in rectangular and polar form.",
-    tags:["complex","polar"] },
-
-  { file:"Function Plotter.html",
-    title:"Function Plotter", kind:"tool", group:"Calculators & Plotters",
-    blurb:"General-purpose plotting for course functions.",
-    tags:["plot"] },
-
-  { file:"Fourier Tool.html",
-    title:"Fourier Tool", kind:"tool", group:"Calculators & Plotters",
-    blurb:"Harmonic content of periodic waveforms.",
-    tags:["Fourier","harmonics"] },
-
-  { file:"Laplace_Transform_Inverse_Transform_Tool.html",
-    title:"Laplace Transform Tool", kind:"tool", group:"Calculators & Plotters",
-    blurb:"Forward and inverse transforms with the working shown.",
-    tags:["Laplace","inverse"] },
-
-  /* --- component and machine labs ----------------------------------- */
-  { file:"Capacitor Simulation.html",
-    title:"Capacitor Simulation", kind:"tool", group:"Component & Machine Labs",
-    blurb:"Charge, voltage, and stored energy as the circuit runs.",
-    tags:["C","energy"] },
-
-  { file:"Inductor Simulation.html",
-    title:"Inductor Simulation", kind:"tool", group:"Component & Machine Labs",
-    blurb:"Current, flux, and induced voltage in an inductor.",
-    tags:["L","flux"] },
 ];
 
 /* ==================================================================
@@ -716,13 +599,11 @@ const GROUP_ORDER = [
   "Circuit Analysis Lectures — Week 8",
   "Circuit Analysis Lectures — Week 10",
   "Circuit Analysis Lectures — Week 11",
-  "Analysis Methods",
+  "Circuit Analysis Lectures — Week 12",
+  "Circuit Analysis Lectures — Week 13",
+  "Circuit Analysis Lectures — Week 14",
+  "Circuit Analysis Lectures — Week 15",
   "Operational Amplifiers",
-  "Transients",
-  "Complex Power",
-  "Laplace & the s-Domain",
-  "Calculators & Plotters",
-  "Component & Machine Labs",
 ];
 
 /* ================================ render ================================ */
@@ -800,10 +681,9 @@ function render(){
   }
 
   const lectures = TOOLS.filter(t => t.kind === "lecture").length;
-  const anims = TOOLS.filter(t => t.kind === "animation").length;
   const tools = TOOLS.filter(t => t.kind === "tool").length;
   readoutEl.textContent =
-    `${items.length}/${TOOLS.length} shown · ${lectures} lectures · ${anims} animations · ${tools} tools`;
+    `${items.length}/${TOOLS.length} shown · ${lectures} lectures · ${tools} ${tools === 1 ? "tool" : "tools"}`;
 }
 
 searchEl.addEventListener("input", render);
