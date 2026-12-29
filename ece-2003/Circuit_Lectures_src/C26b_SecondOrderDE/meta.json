@@ -1,0 +1,116 @@
+{
+ "id": "C26b",
+ "title": "Solving the Second-Order Differential Equation",
+ "id_in_title": false,
+ "stem": "C26b_Solving_the_Second_Order_Differential_Equation",
+ "week": 12,
+ "version": "v1.0.0",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-29",
+ "voice": "en-GB-RyanNeural",
+ "respell": [
+  [
+   "(?-i:the s t)",
+   "the ess tee"
+  ],
+  [
+   "d v by d t",
+   "dee vee by dee tee"
+  ],
+  [
+   "d i by d t",
+   "dee eye by dee tee"
+  ],
+  [
+   "(?-i:At t equals)",
+   "At tee equals"
+  ],
+  [
+   "(?-i:at t equals)",
+   "at tee equals"
+  ],
+  [
+   "(?-i:is t times)",
+   "is tee times"
+  ],
+  [
+   "(?-i:R times i)",
+   "R times eye"
+  ],
+  [
+   "(?-i:L C)",
+   "ell see"
+  ],
+  [
+   "(?-i:2 R C)",
+   "2 are see"
+  ],
+  [
+   "omega d",
+   "omega dee"
+  ],
+  [
+   "(?-i:e to the)",
+   "ee to the"
+  ],
+  [
+   "nepers",
+   "naypers"
+  ],
+  [
+   "neper",
+   "nayper"
+  ],
+  [
+   "(?-i:A 1)",
+   "A one"
+  ],
+  [
+   "(?-i:A 2)",
+   "A two"
+  ],
+  [
+   "(?<!['’])(?-i:t)",
+   "tee"
+  ],
+  [
+   "(?<!['’])(?-i:s)",
+   "ess"
+  ],
+  [
+   "(?<!['’])(?-i:u)",
+   "you"
+  ],
+  [
+   "(?<!['’])(?-i:x)",
+   "ex"
+  ],
+  [
+   "(?<!['’])(?-i:k)",
+   "kay"
+  ],
+  [
+   "(?<!['’])(?-i:j)",
+   "jay"
+  ],
+  [
+   "(?<!['’])(?-i:v)",
+   "vee"
+  ]
+ ],
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C26b), built to the plan Doug approved on 28 Dec 2026 (\"1 yes\"), with slide 4 matched to the approved mockup 2: a predict question, an opening (Euler 1743), seven staged slides (guess and substitute; two roots, α the neper frequency and ω0; three cases on the complex plane; equal roots, where the t comes from; complex roots, where the cosine comes from; two starting values in all three cases; a worked critically damped problem with a source, 12 − (9 + 14,000t)e^(−2000t) V), the summary with a one-line look ahead to Laplace and a checked four-question exit ticket, the Move the roots lab and four experiments with a worksheet saved in the browser and exported as a file. Voice en-GB-RyanNeural. Shell v05 and core v2, built as C26 Second-Order RLC Circuits v1.0.1."
+ ],
+ "model": [
+  "One R, one L and one C in one loop; linear; ideal constant source; ideal two-position switch at t = 0 that moves instantly from a short to the source, so the loop is never open and the inductor current carries on; the starting values V0 and I0 are given (the loop was still ringing from an earlier event). The current enters the + terminal of the capacitor. Curves are to scale; the motion is slowed.",
+  "L = 10 mH and C = 25 µF throughout (ω0 = 2000 rad/s); R is 100, 50, 40, 30, 24 or 8 Ω. Start, unless a slide says otherwise: v_C(0) = 3 V, i(0) = 0.15 A. Slide 7: 12 V source, 40 Ω, v_C(0) = 3 V, i(0) = 0.1 A. Lab: L = 10 mH, R 4–100 Ω, C 5–50 µF, V_S 0–12 V, V_0 −12 to 12 V, I_0 −0.2 to 0.2 A, t 0–5 ms.",
+  "Display: schematic circuits; every curve is to scale. The moving parts share one clock, slowed, and repeat every seven seconds. Every value is computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C26b_SecondOrderDE/c26bso.css"
+ ],
+ "toc": true
+}
