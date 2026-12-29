@@ -37,18 +37,19 @@ import argparse, base64, hashlib, json, math, os, re
 
 # ═══ VERSION AND SOURCES ═══
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "v4.0.4"
+VERSION = "v4.0.5"
 RELEASED = "2026-12-29"
-FROM = "v4.0.3 (2026-12-29)"
-CHANGELOG = ("v4.0.4 follows Doug's ruling of 2026-12-29 (\"1. drop\": drop the paused recalculation) and the Code "
-             "Quality findings on v4.0.3: CQ-OA43-001 (the paused recompute is removed; a value changed while paused is "
-             "held, shown in warning colour on its slider, named in the note under the run buttons and in marks by the "
-             "readouts, and applied when Run resumes the run; nothing shown claims a result that was not computed), 002 "
-             "(a source with fewer than 100 scope samples per period is named in a warning above the scope, as coarse or, "
-             "below 2, aliased, and the window boxes taken from those samples are marked not exact), 003 (moot with the "
-             "recompute gone: Run with held values redraws the model line), 004 (the experiment cards' setups, tags and "
-             "Experiment 10's numbers are written from lab.js EXPS, the one place they are typed). Settings files stay "
-             "format 5.")
+FROM = "v4.0.4 (2026-12-29)"
+CHANGELOG = ("v4.0.5 answers the Code Quality findings on v4.0.4: CQ-OA44-001 (where the output depends on its past, "
+             "the Real model, a capacitor or the Schmitt trigger, the engine step is at most 1/200 of the fastest source's "
+             "period, capped at 24 million steps per window with a warning above the scope and under the status line when "
+             "the cap is reached; the false claims that the readouts are exact and that the step does not depend on the "
+             "sampling are removed), 002 (4 samples per period or fewer is named as cannot draw / may be false, and the "
+             "status box and status line are marked not exact whenever a source is undersampled), 003 (the samples-per-period "
+             "comparison is tolerant: a ratio of 4 gives 100), 004 (the setup-derived numbers in the experiments' answers "
+             "are worked out from lab.js EXPS, and the build stops where an answer's words would no longer hold). A change "
+             "that restarts the run while paused and applies held values now says so in the note under the run buttons. "
+             "Settings files stay format 5.")
 REL_NAME = "Op-Amp_Circuit_Lab_%s.html" % VERSION
 TEST_NAME = "Op-Amp_Circuit_Lab_%s_testbuild.html" % VERSION
 BASE_CSS = open(os.path.join(HERE, "c15_base.css"), encoding="utf-8").read()
@@ -89,7 +90,10 @@ ZERO_REL = float(js_const("ZERO_REL"))                    # relative floor below
 LS_KEY, WS_KEY = js_const("LS_KEY").strip("'"), js_const("WS_KEY").strip("'")   # this tool's own storage keys
 SCOPE_SAMPLES = int(js_const("SCOPE_SAMPLES"))            # samples across the scope window
 MIN_SPP = int(js_const("MIN_SAMPLES_PER_PERIOD"))         # scope samples per period below which a source is flagged
-NYQUIST_SAMPLES = int(js_const("NYQUIST_SAMPLES"))        # below this many samples per period a source is aliased
+ALIAS_SAMPLES = int(js_const("ALIAS_SAMPLES"))            # at or below this many samples per period a source is aliased
+SRC_STEPS = int(js_const("SRC_STEPS_PER_PERIOD"))         # engine steps per period of the fastest source (history-dependent outputs)
+MAX_SRC_STEPS = float(js_const("MAX_SRC_STEPS_PER_WINDOW"))   # cap on those steps per scope window
+assert (ALIAS_SAMPLES, SRC_STEPS, MAX_SRC_STEPS) == (4, 200, 2.4e7), "the v4.0.5 changelog names these values"
 def js_object(text):
     """A lab.js object literal of numbers, quoted strings, objects and unquoted keys, as a Python dict."""
     t = re.sub(r"([{,]\s*)(\w+):", r'\1"\2":', text)    # quote the keys
@@ -554,7 +558,7 @@ def sec_lab():
             '<div id="xsbody"></div></div>\n')
     out += '<div class="labgrid">\n<div>\n'
     out += '<div class="chips" id="circs" role="group" aria-label="Circuit"><span class="w">Circuit:</span>%s</div>\n' % chips
-    out += '<div class="fig">\n' + "".join(schematic(cid) for cid, _, _ in CIRCS) + '<p class="stline" id="stline" aria-live="off"></p><p class="sr" id="stlive" role="status"></p><p class="ctlnote q-w" id="heldlab" hidden></p></div>\n'
+    out += '<div class="fig">\n' + "".join(schematic(cid) for cid, _, _ in CIRCS) + '<p class="stline" id="stline" aria-live="off"></p><p class="sr" id="stlive" role="status"></p><p class="ctlnote q-w" id="heldlab" hidden></p><p class="ctlnote q-w" id="steplab" hidden></p></div>\n'
     out += ('<div class="key"><span class="k k-blue">voltage</span><span class="k k-pur">current</span><span class="k k-in">power</span>'
             '<span class="k k-lin">linear (status)</span><span class="k k-out">clipped or limited: warning</span></div>\n'
             '<p class="ts2">i<sub>o</sub>: the current out of the op-amp’s output pin; i<sub>L</sub>: down through R<sub>L</sub>.</p>\n')
@@ -596,13 +600,13 @@ BEYOND_TAG = '<a class="beyondtag" href="#real">Beyond C20: uses Real mode</a>'
 EXP_TEXT = [
     (1, "Inverting", "Gain is a resistor ratio",
      "R<sub>in</sub> = {Rin}, R<sub>f</sub> = {Rf}, a {vs_amp} {vs_wave} at {vs_f}, {mode}, ±{vcc}. Predict the range of v<sub>o</sub>. Then raise R<sub>f</sub>: at what R<sub>f</sub> does the output reach the rails?",
-     "Gain −2: v<sub>o</sub> runs from −2 V to 2 V, upside down. The output reaches ±15 V when the gain is −15, at R<sub>f</sub> = 150 kΩ; above that the tops flatten on the dashed rails, the status line turns orange (clipped) and the measured gain falls below the ideal one."),
+     "Gain −{e1_g}: v<sub>o</sub> runs from −{e1_vo} to {e1_vo}, upside down. The output reaches ±{vcc} when the gain is −{e1_gc}, at R<sub>f</sub> = {e1_Rfc}; above that the tops flatten on the dashed rails, the status line turns orange (clipped) and the measured gain falls below the ideal one."),
     (2, "Inverting · Real {part}", "Gain-bandwidth product",
      "Gain −{Rf_Rin} (R<sub>in</sub> = {Rin}, R<sub>f</sub> = {Rf}), a {vs_amp} {vs_wave} at {vs_f}, {mode}, ±{vcc}. Predict f<sub>−3dB</sub> and the peak of v<sub>o</sub>.",
-     "β = 10/110, so f<sub>−3dB</sub> = (1 + Aβ)·GBW/A = 90.9 kHz. At 50 kHz the gain is 10/√(1 + (50/90.9)²) = 8.76, so v<sub>o</sub> peaks near 0.438 V, not 0.5 V, and the measured gain reads −8.8 against the ideal −10.0. At 90 kHz it falls to about 0.355 V (close to 0.707 × 0.5 V). Pick the TL071 ({TL071_gbw}): f<sub>−3dB</sub> = 273 kHz and the 50 kHz peak recovers to about 0.492 V."),
+     "β = {e2_b}, so f<sub>−3dB</sub> = (1 + Aβ)·GBW/A = {e2_f3}. At {vs_f} the gain is {e2_g0}/√(1 + ({e2_fr})²) = {e2_gf}, so v<sub>o</sub> peaks near {e2_pk}, not {e2_pk0}, and the measured gain reads −{e2_gm} against the ideal −{e2_gi}. At {e2_fn} it falls to about {e2_pkn} (close to 0.707 × {e2_pk0}). Pick the TL071 ({TL071_gbw}): f<sub>−3dB</sub> = {e2_f3t} and the {vs_f} peak recovers to about {e2_pkt}."),
     (3, "Follower · Real {part}", "Slew-rate limiting",
-     "A ±{vs_amp} {vs_wave} at {vs_f} into the follower, {mode} (SR = {SR}), ±{vcc}. Predict how long each edge takes. Then try a 10 V sine at 20 kHz.",
-     "Each 20 V edge is a straight ramp of 20 V ÷ {SR} = 40 µs, and the status says slew-limited. The sine’s steepest slope is 2π × 20 kHz × 10 V = 1.26 V/µs, more than SR, so v<sub>o</sub> becomes a triangle of only about 6.2 V peak (SR/4f = 6.25 V). The OPA2134 ({OPA2134_sr}) follows both cleanly."),
+     "A ±{vs_amp} {vs_wave} at {vs_f} into the follower, {mode} (SR = {SR}), ±{vcc}. Predict how long each edge takes. Then try a {e3_sa} sine at {e3_sf}.",
+     "Each {e3_edge} edge is a straight ramp of {e3_edge} ÷ {SR} = {e3_t}, and the status says slew-limited. The sine’s steepest slope is 2π × {e3_sf} × {e3_sa} = {e3_slope}, more than SR, so v<sub>o</sub> becomes a triangle of only about SR/4f = {e3_tri} peak. The OPA2134 ({OPA2134_sr}) follows both cleanly."),
     (4, "Non-inverting · {part}", "Where does v<sub>n</sub> sit?",
      "C20 slide 4’s circuit and values: R<sub>1</sub> = {R1}, R<sub>2</sub> = {R2}, R<sub>in</sub> = {Rin}, R<sub>f</sub> = {Rf}, with v<sub>s</sub> a {vs_amp} {vs_wave} at {vs_f} instead of {vs_amp} DC, {mode}, ±{vcc}. Tick “show v<sub>p</sub> and v<sub>n</sub>” above the scope. Predict the v<sub>n</sub> trace.",
      "The divider gives v<sub>p</sub> = ⅔ v<sub>s</sub>, a 2 V peak, and v<sub>o</sub> = 3 v<sub>p</sub> runs from −6 V to 6 V. The dashed v<sub>n</sub> trace (dashes with a background-coloured edge) lies on the wider v<sub>p</sub> trace, not on v<sub>s</sub>, although v<sub>n</sub> is wired only to the R<sub>in</sub>–R<sub>f</sub> divider: that is negative feedback. The Load also picks the 741 for Real mode: switch to Real and tick “show v<sub>p</sub> − v<sub>n</sub>”. It is about 6 mV near each zero crossing of v<sub>o</sub>, where v<sub>o</sub> changes fastest (2π × 1 kHz × 6 V ÷ (2π × 1 MHz) = 6 mV, from the 741’s 1 MHz GBW), and only tens of µV near a peak (6 V ÷ 2 × 10<sup>5</sup> = 30 µV)."),
@@ -623,11 +627,11 @@ EXP_TEXT = [
      "The loop gain Aβ then falls to 1 at about {fx100} kHz, close to the R<sub>s</sub>C corner at 15.9 kHz, where the capacitor’s phase is not yet all gone: a phase margin of about {pm100}°, enough for one overshoot. "
      "With R<sub>s</sub> = 1 kΩ the crossover is about {fx1k} kHz, far above its 1.59 kHz corner, and the phase margin is about {pm1k}°: no overshoot. Switch back to the ideal model and the overshoot disappears at both values of R<sub>s</sub>, because the ideal op-amp has no bandwidth limit."),
     (9, "Schmitt trigger", "Hysteresis",
-     "R<sub>1</sub> = {R1}, R<sub>2</sub> = {R2}, V<sub>ref</sub> = {vr_amp}, {vs_an} {vs_amp} {vs_wave} at {vs_f}, {mode}, ±{vcc}. Predict where v<sub>o</sub> switches. Then set V<sub>ref</sub> = 3 V.",
-     "V<sub>T±</sub> = ±15 V × 10/30 = ±5 V: v<sub>o</sub> drops to −15 V as v<sub>s</sub> rises through 5 V and returns to +15 V as it falls through −5 V. The transfer plot draws the loop. With V<sub>ref</sub> = 3 V the thresholds move to 3 × 20/30 ± 5 = 7 V and −3 V."),
+     "R<sub>1</sub> = {R1}, R<sub>2</sub> = {R2}, V<sub>ref</sub> = {vr_amp}, {vs_an} {vs_amp} {vs_wave} at {vs_f}, {mode}, ±{vcc}. Predict where v<sub>o</sub> switches. Then set V<sub>ref</sub> = {e9_vref}.",
+     "V<sub>T±</sub> = ±{vcc} × {e9_r} = ±{e9_vt}: v<sub>o</sub> drops to −{vcc} as v<sub>s</sub> rises through {e9_vt} and returns to +{vcc} as it falls through −{e9_vt}. The transfer plot draws the loop. With V<sub>ref</sub> = {e9_vref} the thresholds move to {e9_vref} × {e9_rr} ± {e9_vt} = {e9_hi} and {e9_lo}."),
     (10, "Comparator · Real {part}", "A {part} is a slow comparator",
-     "V<sub>ref</sub> = {vr_amp}, a {vs_amp} {vs_wave} at {vs_f}, {mode}, ±{vcc}. Predict the edge time. Then raise f to 20 kHz.",
-     "The Real swing is ±({vcc_v} − {hr}) V = ±{vsat10} V, so each edge slews {edge10} V at {SR}: {tedge10} µs. At 5 kHz a half-period is 100 µs, so v<sub>o</sub> reaches both rails. At 20 kHz a half-period is only 25 µs: v<sub>o</sub> swings about {swing} V peak to peak, a little under SR × 25 µs = 12.5 V, a triangle that never settles at a rail. "
+     "V<sub>ref</sub> = {vr_amp}, a {vs_amp} {vs_wave} at {vs_f}, {mode}, ±{vcc}. Predict the edge time. Then raise f to {e10_f2}.",
+     "The Real swing is ±({vcc_v} − {hr}) V = ±{vsat10} V, so each edge slews {edge10} V at {SR}: {tedge10} µs. At {vs_f} a half-period is {e10_h1}, so v<sub>o</sub> reaches both rails. At {e10_f2} a half-period is only {e10_h2}: v<sub>o</sub> swings about {swing} V peak to peak, a little under SR × {e10_h2} = {e10_sw}, a triangle that never settles at a rail. "
      "Read the swing, not the level: the triangle stays where the output happened to be when it started, and the v<sub>o</sub> box says so. Comparator chips (LM311, LM339) are built for this speed."),
 ]
 BEYOND_EXPS = {2, 3, 8, 10}
@@ -636,6 +640,54 @@ WAVE_WORD = {"sine": "sine", "square": "square", "tri": "triangle"}   # a source
 def vtext(v):
     """A voltage as the cards write it (0 V when it is zero)."""
     return si(v, "V") if v else "0 V"
+# The changes the experiment cards suggest after the Load (setup text and answer both use these)
+EXP3_SINE_AMP = 10.0     # V, Experiment 3's follow-up sine peak
+EXP3_SINE_F = 20e3       # Hz, its frequency
+EXP9_VREF = 3.0          # V, Experiment 9's follow-up V_ref
+EXP10_F2 = 20e3          # Hz, Experiment 10's follow-up frequency
+HZ_PER_KHZ = 1e3         # Experiment 2's frequency ratio is written in kHz
+MINUS = "\u2212"         # the page's minus sign
+signed = lambda txt: txt.replace("-", MINUS, 1) if txt.startswith("-") else txt   # a negative value with the page's minus sign
+F_MANTISSAS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9]   # lab.js F_LIST per decade (checked against lab.js below)
+assert "[1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9]" in js_const("F_LIST", r"(\(\(\) => \{.*?\}\)\(\))"), "lab.js F_LIST is no longer the list build.py assumes"
+F_STOPS = sorted({float("%.3g" % (m * 10 ** d)) for d in range(6) for m in F_MANTISSAS} | {1e6})   # Hz, the frequency slider's stops
+def see_fields(n, e):
+    """The numbers Experiment n's "what you should see" text is written from, worked out from EXPS[n], PRESETS and the
+    suggested follow-up changes above, so the answers follow any edit to a setup. The build stops (assert) where the
+    text's words would no longer be true: a rail reached, a sine faster than SR, an edge shorter than a half-period."""
+    if n not in (1, 2, 3, 9, 10): return {}
+    p, vs, vcc = e["p"], e["s"]["vs"], e["vcc"]
+    oa = PRESETS[e.get("oa", DEF_PART)]
+    kohm = lambda r: "%g" % (r / OHM_PER_KOHM)
+    if n == 1:
+        g = p["Rf"] / p["Rin"]; gc = vcc / vs["amp"]
+        assert g * vs["amp"] < vcc, "Experiment 1 is written as linear at its setup"
+        return {"e1_g": "%g" % g, "e1_vo": si(g * vs["amp"], "V"), "e1_gc": "%g" % gc, "e1_Rfc": si(gc * p["Rin"], "Ω")}
+    if n == 2:
+        A, beta, g0 = oa["aol"], p["Rin"] / (p["Rin"] + p["Rf"]), p["Rf"] / p["Rin"]
+        f3 = (1 + A * beta) * oa["gbw"] / A
+        gf = g0 / math.sqrt(1 + (vs["f"] / f3) ** 2)
+        fn = max(x for x in F_STOPS if x <= f3)                      # the slider stop just below f−3dB
+        tl = PRESETS["TL071"]; f3t = (1 + tl["aol"] * beta) * tl["gbw"] / tl["aol"]
+        assert vs["f"] < f3 < f3t, "Experiment 2 is written with its frequency below f−3dB"
+        return {"e2_b": "%s/%s" % (kohm(p["Rin"]), kohm(p["Rin"] + p["Rf"])), "e2_f3": si(f3, "Hz"), "e2_g0": "%g" % g0,
+                "e2_fr": "%.3g/%.3g" % (vs["f"] / HZ_PER_KHZ, f3 / HZ_PER_KHZ), "e2_gf": "%.3g" % gf, "e2_pk": si(vs["amp"] * gf, "V"),
+                "e2_pk0": si(vs["amp"] * g0, "V"), "e2_gm": "%.1f" % gf, "e2_gi": "%.1f" % g0, "e2_fn": si(fn, "Hz"),
+                "e2_pkn": si(vs["amp"] * g0 / math.sqrt(1 + (fn / f3) ** 2), "V"), "e2_f3t": si(f3t, "Hz"),
+                "e2_pkt": si(vs["amp"] * g0 / math.sqrt(1 + (vs["f"] / f3t) ** 2), "V")}
+    if n == 3:
+        sr = oa["sr"]; edge = 2 * vs["amp"]; slope = 2 * math.pi * EXP3_SINE_F * EXP3_SINE_AMP
+        assert edge < 2 * vcc and slope > sr and 1 / (4 * vs["f"]) > edge / sr, "Experiment 3's text no longer holds for its setup"
+        return {"e3_edge": si(edge, "V"), "e3_t": si(edge / sr, "s"), "e3_sf": si(EXP3_SINE_F, "Hz"), "e3_sa": si(EXP3_SINE_AMP, "V"),
+                "e3_slope": "%.3g V/µs" % (slope / VS_PER_VUS), "e3_tri": si(sr / (4 * EXP3_SINE_F), "V")}
+    if n == 9:
+        r1, r2 = p["R1"], p["R2"]; vt = vcc * r2 / (r1 + r2); mid = EXP9_VREF * r1 / (r1 + r2)
+        assert vs["amp"] > vt + abs(mid), "Experiment 9's source must cross both thresholds"
+        return {"e9_r": "%s/%s" % (kohm(r2), kohm(r1 + r2)), "e9_rr": "%s/%s" % (kohm(r1), kohm(r1 + r2)), "e9_vt": si(vt, "V"),
+                "e9_vref": si(EXP9_VREF, "V"), "e9_hi": signed(si(mid + vt, "V")), "e9_lo": signed(si(mid - vt, "V"))}
+    sr = oa["sr"]; tedge = 2 * (vcc - VSAT_HEADROOM) / sr; h1, h2 = 1 / (2 * vs["f"]), 1 / (2 * EXP10_F2)   # n == 10
+    assert h1 > tedge > h2, "Experiment 10 is written with the rails reached at its setup and not at the follow-up frequency"
+    return {"e10_h1": si(h1, "s"), "e10_f2": si(EXP10_F2, "Hz"), "e10_h2": si(h2, "s"), "e10_sw": si(sr * h2, "V")}
 def exp_fields(n):
     """The values Experiment n's card is written from, all from lab.js EXPS[n] and PRESETS: each part value by its
     key ({Rin}, {C}), each source's peak, frequency, offset and waveform ({vs_amp}, {vs_f}, {vs_off}, {vs_wave},
@@ -655,6 +707,7 @@ def exp_fields(n):
     if e["circ"] == "diff": assert p["R2"] / p["R1"] == p["R4"] / p["R3"], "Experiment %d is written as balanced" % n
     if "Rin" in p and "C" in p: out["RinC"] = si(p["Rin"] * p["C"], "s")
     for k, v in PRESETS.items(): out.update({k + "_gbw": si(v["gbw"], "Hz"), k + "_sr": "%g V/µs" % (v["sr"] / VS_PER_VUS)})
+    out.update(see_fields(n, e))
     return out
 def sec_experiments(nums):
     """The experiments section: the worksheet fields and the ten cards (setup, prediction box, Load, what you should see)."""
@@ -845,10 +898,15 @@ def model_box():
             'restarts the run (a frequency, C, the op-amp’s values, a waveform, the circuit, model or part) applies every held value first; Reset, '
             'loading an experiment and importing drop them.</p>'
             '<p><b>Sampling</b>: the scope keeps %d samples of its window, which spans %s periods of the slowest source. A faster source with fewer than %d '
-            'samples per period is named in a warning above the scope: its shape is coarse, and below %d samples per period it cannot be drawn at all '
-            '(what shows may be a false, slower wave). The window boxes come from those samples, so they are then marked not exact. The readouts in the '
-            'figure are worked out at the moment shown, not from samples, and the engine’s time step does not depend on the sampling.</p><p>The engine' % (
-            SCOPE_SAMPLES, NUMBER_WORDS[CYCLES], MIN_SPP, NYQUIST_SAMPLES) +' steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
+            'samples per period is named in a warning above the scope: its shape is coarse, and at %d samples per period or fewer it cannot be drawn '
+            '(what shows may be a false wave, or nothing). The window boxes and the status’s “%% of the window” come from those samples, so they are then marked not exact. '
+            'The readouts in the figure are the engine’s values at the latest step, not taken from the samples.</p>'
+            '<p><b>Time step</b>: the engine steps at most half a sample interval. Where the output depends on its past (Real mode, a capacitor, the Schmitt '
+            'trigger), the step is also at most 1/%d of the fastest source’s period, so no peak or threshold crossing is stepped over; the scroll slows '
+            'when a frame cannot take that many steps, and says so. That bound is capped at %s million steps per window: past the cap a warning above the scope '
+            'and under the status line says that v<sub>o</sub>, the readouts, the status and the boxes can be wrong. In the ideal model with no feedback or negative '
+            'feedback, v<sub>o</sub> is worked out at each step from the sources alone, so the step does not change it.</p><p>The engine' % (
+            SCOPE_SAMPLES, NUMBER_WORDS[CYCLES], MIN_SPP, ALIAS_SAMPLES, SRC_STEPS, "%g" % (MAX_SRC_STEPS / 1e6)) +' steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
             'Schematics are not to scale.</p></div>\n')
 
 # Numbers in the experiment text marked {key}: computed by tests/check_opamp.py (section C) from an independent RK4

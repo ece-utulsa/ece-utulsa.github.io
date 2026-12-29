@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Op-Amp Circuit Lab v4.0.4 — application script
+   Op-Amp Circuit Lab v4.0.5 — application script
    TABLE OF CONTENTS
      §0  Constants (numerical, control lists, presets)
      §1  Formatting (3 significant figures, SI prefixes, U+2212 minus)
@@ -46,6 +46,7 @@ const GAIN_DECIMALS = 1;               // ruling PD-07: gain shown to one decima
 const SIG_FIGS = 3;                    // C20: readouts to three significant figures
 const FULL_FIGS = 6;                   // significant figures for a refused value in an import message
 const PERCENT = 100;
+const MILLION = 1e6;
 const DEC = 10;                        // decimal base for significant figures and powers of ten
 const MS_PER_S = 1000;                 // ms per s (frame timestamps are in ms)
 const LOG_EPS = 1e-9;                  // guard so log10 of an exact power of ten does not round down
@@ -53,7 +54,9 @@ const REL_TOL = 1e-9;                  // relative tolerance: two values this cl
 const STEP_TOL = 1e-6;                 // a value is on a slider step when value/step is within this of a whole number
 const SERIES_X = 1e-6;                 // dt/τ below this: the capacitor step uses the series ph2 ≈ x/2 (no cancellation)
 const MIN_SAMPLES_PER_PERIOD = 100;    // scope samples per period a source needs: a sine's peak then falls at most 1 − cos(π/100) = 0.05 % between samples
-const NYQUIST_SAMPLES = 2;             // below 2 samples per period a source cannot be drawn at all (aliasing)
+const ALIAS_SAMPLES = 4;               // at 4 samples per period or fewer a source cannot be drawn: at 2 a sine can be sampled at its zeros and vanish, and near 2 to 4 it shows as a false wave (aliasing)
+const SRC_STEPS_PER_PERIOD = 200;      // where the output depends on its past (Real model, a capacitor, the Schmitt trigger): dt ≤ 1/200 of the fastest source's period, so no peak or threshold crossing is stepped over
+const MAX_SRC_STEPS_PER_WINDOW = 2.4e7;   // ... that bound is capped at 24 million steps per scope window (20 000 per sample; the scroll then runs up to about 7 times slower at 1×); past the cap the page says the results can be wrong
 const HALF_PERIOD = 0.5;               // phase (in turns) at which a square wave flips and a triangle peaks
 const TRI_SLOPE = 4;                   // triangle 1 − 4·|phase − ½|: unit peak, slope 4 per turn
 const SMALL_UNIT_FLOOR = 0.1;          // V, A, W are shown down to 0.1 of a unit before the next prefix (C20 style)
@@ -428,13 +431,33 @@ function record() {
   sim.n = Math.min(sim.n + 1, SCOPE_SAMPLES);
 }
 /* the step size for the present circuit and model: half a sample interval, at most 1/(20π·GBW) in Real mode and
-   τ/20 with a capacitor */
+   τ/20 with a capacitor, and at most srcStep() where the output depends on its past */
 function stepSize() {
   const Tw = windowT(), p = cs().p;
-  let dt = Tw / SCOPE_SAMPLES / 2;
+  let dt = Math.min(Tw / SCOPE_SAMPLES / 2, srcStep());
   if (S.mode === 'real') dt = Math.min(dt, 1 / (REAL_DT_DIV * S.oa.gbw));
   if (CUR.cap) { const x = inputs(sim.t); dt = Math.min(dt, CUR.lin(p, x, 0).cap.tau / CAP_DT_DIV, CUR.capIdeal(p, x).tau / CAP_DT_DIV); }
   return dt;
+}
+/* the fastest AC source: { name, f } (f = 0 when every source is DC) */
+function fastestSrc() {
+  const c = cs(); let out = { name: '', f: 0 };
+  for (const k of CUR.srcs) if (c.s[k].wave !== 'dc' && c.s[k].f > out.f) out = { name: TRACE_NAME[k], f: c.s[k].f };
+  return out;
+}
+/* the output depends on its past (the Real model's v_o, a capacitor's v_C, the Schmitt trigger's rail); elsewhere
+   the ideal output is worked out at each instant from the sources, whatever the step */
+const historyDep = () => S.mode === 'real' || !!CUR.cap || CUR.kind === 'pos';
+/* the step that resolves the fastest source, 1/SRC_STEPS_PER_PERIOD of its period, never below the per-window cap
+   (Infinity when no source is AC or the output has no past) */
+function srcStep() {
+  const f = fastestSrc().f;
+  return f && historyDep() ? Math.max(1 / (f * SRC_STEPS_PER_PERIOD), windowT() / MAX_SRC_STEPS_PER_WINDOW) : Infinity;
+}
+/* the cap stops the step from resolving the fastest source (and no other bound does it instead): results can be wrong */
+function stepTooLong() {
+  const f = fastestSrc().f;
+  return !!f && historyDep() && stepSize() * f * SRC_STEPS_PER_PERIOD > 1 + REL_TOL;
 }
 /* advance simulated time by simT seconds, recording samples at the scope rate; returns the step used. With
    maxSteps set and more steps needed, the step size is KEPT and less simulated time is covered: the scroll
@@ -516,9 +539,14 @@ const HELD = new Map();                // slider id → slider, for values chang
 function applyHeld() {
   if (!HELD.size) return false;
   const held = [...HELD.values()]; HELD.clear();
-  for (const inp of held) { readCtl(inp); showCtl(inp); }
+  for (const inp of held) {
+    readCtl(inp); showCtl(inp);
+    const [o, k] = target(inp.dataset.path);
+    heldApplied.push(ctlName(inp) + ' = ' + FMTS[inp.dataset.kind](o[k]));
+  }
   return true;
 }
+const heldApplied = [];   // the values held while paused that a restarting change has just applied, as 'name = value' (commit says so)
 
 /* ═══ §4 MEASUREMENTS ═══ */
 let M = {};
@@ -798,6 +826,7 @@ function renderNumbers() {
   const st = status(), why = gainNote(), g = measuredGain();
   const stParts = [statusPart(st)];
   if (why) stParts.push(' · ', val('gnote', why + ': measured gain ' + fG(g) + ', ideal ' + fG(CUR.gain(p)), 'w'));
+  if (fastSources().length) stParts.push(' · ', val('stfast', 'the window percentages come from too few samples: not exact (see the scope)', 'w'));
   renderLine($('stline'), stParts, false);
   const key = st[0].split(/[\d−]/)[0] + '|' + why;   // the state without its changing numbers
   if (key !== lastStateKey) { lastStateKey = key; $('stlive').textContent = $('stline').textContent.replace(/\u200b/g, ''); }
@@ -849,7 +878,8 @@ function renderBoxes(st, why, g) {
   }
   set('bx-pl', [val('pLavg', fW(zf(M.pLavg, Z.p)), fast.length ? 'w' : 'p')]);
   noteIn('bxs-pl', coarse || 'v_o²/R_L over the window', !!coarse);
-  set('bx-st', [statusPart(st)]);
+  set('bx-st', [coarse ? val('status', st[0], 'w') : statusPart(st)]);   // from too few samples: warning colour, not green
+  noteIn('bxs-st', coarse ? 'now; its “% of the window” ' + coarse : 'now', !!coarse);
   renderAlias(fast);
 }
 /* sources too fast for the scope's 1200 samples of this window (the window follows the slowest source): each with
@@ -858,20 +888,25 @@ function fastSources() {
   const c = cs(), Ts = windowT() / SCOPE_SAMPLES, out = [];
   for (const k of CUR.srcs) {
     const s = c.s[k], spp = 1 / (s.f * Ts);
-    if (s.wave !== 'dc' && spp < MIN_SAMPLES_PER_PERIOD) out.push({ k, name: TRACE_NAME[k], f: s.f, spp });
+    if (s.wave !== 'dc' && spp < MIN_SAMPLES_PER_PERIOD * (1 - REL_TOL)) out.push({ k, name: TRACE_NAME[k], f: s.f, spp });   // tolerant: a ratio of exactly 4 gives 100
   }
   return out;
 }
 let lastAlias = null;
-/* the warning above the scope when a source is too fast for the window's samples (rewritten only when it changes) */
+/* the warnings above the scope and under the status line: a source too fast for the window's samples, and the
+   engine step capped short of the fastest source (rewritten only when they change) */
 function renderAlias(fast) {
-  const txt = fast.length ? fast.map(x => x.name + ' (' + fHz(x.f) + ') has ' + (x.spp < NYQUIST_SAMPLES
-    ? 'fewer than ' + NYQUIST_SAMPLES + ' samples per period on this ' + fs(windowT()) + ' window: the scope cannot draw it, and what shows may be a false, slower wave (aliasing).'
-    : 'only ' + Math.floor(x.spp) + ' samples per period on this ' + fs(windowT()) + ' window: its shape on the scope is coarse.')).join(' ') +
-    ' The window boxes are taken from these ' + SCOPE_SAMPLES + ' samples, so they can miss the peaks and are not exact (warning colour); the readouts in the schematic are exact values at the moment shown. ' +
+  const Tw = windowT(), sampled = fast.length ? fast.map(x => x.name + ' (' + fHz(x.f) + ') has ' + (x.spp <= ALIAS_SAMPLES * (1 + REL_TOL)
+    ? (x.spp < ALIAS_SAMPLES * (1 - REL_TOL) ? 'fewer than ' : '') + ALIAS_SAMPLES + ' samples per period on this ' + fs(Tw) + ' window: the scope cannot draw it, and what shows may be a false wave, or nothing (aliasing).'
+    : 'only ' + Math.floor(x.spp * (1 + REL_TOL)) + ' samples per period on this ' + fs(Tw) + ' window: its shape on the scope is coarse.')).join(' ') +
+    ' The window boxes and the status’s “% of the window” are taken from these ' + SCOPE_SAMPLES + ' samples, so they can miss the peaks and are not exact (warning colour); the readouts in the schematic are the engine’s values at the moment shown, not taken from these samples. ' +
     'The window spans ' + CYCLES + ' periods of the slowest source: bring the frequencies closer together (within a factor of ' + Math.floor(SCOPE_SAMPLES / CYCLES / MIN_SAMPLES_PER_PERIOD) + ') to see every source.' : '';
+  const fx = fastestSrc(), capped = stepTooLong(), engine = capped ? fx.name + ' (' + fHz(fx.f) + ') is too fast for the engine on this window: its step, ' + fs(stepSize()) + ', is longer than 1/' + SRC_STEPS_PER_PERIOD +
+    ' of ' + fx.name + '’s period (the engine takes at most ' + MAX_SRC_STEPS_PER_WINDOW / MILLION + ' million steps per window), and this circuit’s output depends on its past, so peaks and threshold crossings can be stepped over: v_o, every readout, the status and the boxes can be wrong.' : '';
+  const txt = [engine, sampled].filter(Boolean).join(' ');
   if (txt === lastAlias) return;
   lastAlias = txt; noteIn('alias', txt, true); $('alias').hidden = !txt;
+  noteIn('steplab', capped ? 'Not reliable: ' + fx.name + ' is too fast for the engine step on this window (see the warning above the scope).' : '', true); $('steplab').hidden = !capped;
 }
 /* model line under the controls: the model in force for this circuit, with live values */
 function renderModel() {
@@ -1206,6 +1241,10 @@ function commit(reset, sync) {
   if (sync) syncControls(); else renderModel();
   numsDirty = true; drawDirty = true;
   save();
+  const n = heldApplied.length, applied = n ? 'The run restarted from the start, and the ' + (n === 1 ? 'value' : 'values') + ' held while paused ' + (n === 1 ? 'was' : 'were') + ' applied with this change: ' + heldApplied.join(', ') + '.' : '';
+  heldApplied.length = 0;
+  if (applied) ctlNote(applied, true);   // after the reset, which ends the old note
+  return applied;
 }
 /* switch circuit */
 function setCircuit(id) { applyHeld(); S.circ = id; CUR = CIRC[id]; commit(true, true); }
@@ -1216,6 +1255,7 @@ function toggleRun() {
   S.running = !S.running; showRun();
   if (S.running) {
     if (applyHeld()) {                  // the state now, solved again with the values in force, is the first sample of the new stretch
+      heldApplied.length = 0;           // Run resumes: the held-value note already said what Run applies
       if (sim.last.t === sim.t) { sim.head = (sim.head - 1 + SCOPE_SAMPLES) % SCOPE_SAMPLES; sim.n--; }   // a sample at this very moment is replaced
       CUR.RL = cs().RL; solveAt(cs().p, sim.t, sim.vc, sim.vo); record(); sim.acc = 0;
       sim.t0 = sim.t; sim.tMeas = sim.t + settleTime(); renderModel();
@@ -1237,8 +1277,8 @@ function setWave(sel) {
   } else if (s.wave !== 'dc' && sel.value === 'dc') {
     msg = nm + ': the DC level is set to the old peak, ' + fV(s.amp) + (s.off ? '; the offset ' + fV(s.off) + ' is not used for DC.' : '.'); warn = !!s.off;
   }
-  s.wave = sel.value; commit(true, true);
-  if (msg) ctlNote(msg, warn);   // after the reset, which ends the old note
+  s.wave = sel.value; const applied = commit(true, true);
+  if (msg) ctlNote(msg + (applied ? ' ' + applied : ''), warn || !!applied);   // after the reset, which ends the old note
 }
 /* Reset: the present circuit back to its defaults, said in words */
 function resetCircuit() {
@@ -1496,7 +1536,8 @@ function importFile(ev) {
 /* what sets the small time step when the scroll has to slow down */
 function slowCause() {
   const p = cs().p, x = inputs(sim.t), dReal = S.mode === 'real' ? 1 / (REAL_DT_DIV * S.oa.gbw) : Infinity;
-  const tau = CUR.cap ? Math.min(CUR.lin(p, x, 0).cap.tau, CUR.capIdeal(p, x).tau) : Infinity;
+  const tau = CUR.cap ? Math.min(CUR.lin(p, x, 0).cap.tau, CUR.capIdeal(p, x).tau) : Infinity, dSrc = srcStep(), fx = fastestSrc();
+  if (dSrc < dReal && dSrc < tau / CAP_DT_DIV) return 'the fast source ' + fx.name + ' at ' + fHz(fx.f) + ', which needs steps of about ' + fs(dSrc) + ' (1/' + SRC_STEPS_PER_PERIOD + ' of its period)';
   if (tau / CAP_DT_DIV < dReal) return 'the short time constant ' + (S.circ === 'int' ? '(R_in‖R_f)C' : 'R_{s}C') + ' = ' + fs(tau) + ', against a ' + fs(windowT()) + ' window';
   return 'the Real op-amp’s GBW = ' + fHz(S.oa.gbw) + ', which needs steps of about ' + fs(dReal);
 }

@@ -1,6 +1,6 @@
 # Op-Amp Circuit Lab — source
 
-Source of `ece-2003/Op-Amp_Circuit_Lab_v4.0.4.html` (ECE 2003, goes with C20 Op-Amp Circuits).
+Source of `ece-2003/Op-Amp_Circuit_Lab_v4.0.5.html` (ECE 2003, goes with C20 Op-Amp Circuits).
 Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
 
 | File | What it is |
@@ -9,14 +9,14 @@ Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
 | `lab.js` | The application script (circuit models, engine, display, controls, save and import). |
 | `c15_base.css` | Base style sheet (house look of the circuit lectures; light `.L` and dark `.D` colours). |
 | `figtree_fontface.css` | The Figtree font, embedded as data URLs (no network calls). |
-| `tests/` | Developer checks (not acceptance): `check_opamp.py` (independent recomputation of every displayed number, the experiment numbers, imports, Real-mode limits) and `check_paused.py` (every control changed while paused: held until Run, then applied), with their Playwright drivers `drive.js` and `paused.js`. |
+| `tests/` | Developer checks (not acceptance): `check_opamp.py` (independent recomputation of every displayed number, the experiment numbers, imports, Real-mode limits) `check_paused.py` (every control changed while paused: held until Run, then applied) and `check_engine.py` (the engine step against a fine-step reference: Schmitt trigger, comparator, Real slewing), with their Playwright drivers `drive.js` and `paused.js`. |
 
 ## Build
 
     python3 build.py              # writes both files beside build.py
     python3 build.py --out DIR    # writes them into DIR
 
-Outputs: `Op-Amp_Circuit_Lab_v4.0.4.html` (the release) and `Op-Amp_Circuit_Lab_v4.0.4_testbuild.html`
+Outputs: `Op-Amp_Circuit_Lab_v4.0.5.html` (the release) and `Op-Amp_Circuit_Lab_v4.0.5_testbuild.html`
 (the release plus the `window.OPAMP_TEST` hook, `TEST_BUILD = true`; never shipped). The release must rebuild
 byte for byte from this folder (CLAUDE.md §4); only the Python standard library is needed.
 
@@ -25,6 +25,7 @@ byte for byte from this folder (CLAUDE.md §4); only the Python standard library
     python3 build.py                                  # the checks use the test build written beside build.py
     NODE_PATH=<folder holding playwright> python3 tests/check_opamp.py
     NODE_PATH=<folder holding playwright> python3 tests/check_paused.py
+    NODE_PATH=<folder holding playwright> python3 tests/check_engine.py
 
 They need Node.js with Playwright and Chromium; set `OPAMP_BUILD_DIR` to check a build written elsewhere.
 Their scratch files go to a temporary folder, not into this one.
@@ -37,11 +38,13 @@ Their scratch files go to a temporary folder, not into this one.
 - Everything the page text shares with the script (V/div stops, speeds, presets, the default part, the resistor
   range, the voltage step, the window rules, the scope's sampling limits, the round-off floor, the storage keys,
   the subscript drop, the worksheet box size, the ten experiment setups `EXPS`): `lab.js` §0 and §7; `build.py`
-  reads them (section "VALUES READ FROM lab.js"), writes the experiment cards' setups from `EXPS` and computes the
-  worked numbers in the Real-mode cards from them.
+  reads them (section "VALUES READ FROM lab.js"), writes the experiment cards' setups from `EXPS`, works out the
+  setup-derived numbers in their answers (`see_fields`; the build stops where an answer's words would no longer hold)
+  and computes the worked numbers in the Real-mode cards from them.
 - Values changed while paused: held until Run (`HELD`, `applyHeld`, `heldNote` in `lab.js` §3 and §6; ruling of
   29 December 2026, no paused recalculation).
-- Undersampled sources: `MIN_SAMPLES_PER_PERIOD`, `NYQUIST_SAMPLES` in `lab.js` §0; `fastSources`, `renderAlias` (§5).
+- Undersampled sources: `MIN_SAMPLES_PER_PERIOD`, `ALIAS_SAMPLES` in `lab.js` §0; `fastSources`, `renderAlias` (§5).
+- Engine step: `stepSize`, `srcStep`, `stepTooLong` (§3) with `SRC_STEPS_PER_PERIOD`, `MAX_SRC_STEPS_PER_WINDOW` (§0).
 - Schematic geometry: `build.py` section CONSTANTS (named sizes and offsets) and one coordinate table per circuit
   (`G_INV` … `G_SCH`, section CIRCUITS).
 - The Real model's output headroom: `VSAT_HEADROOM` in `lab.js`; `build.py` reads it for the page text.

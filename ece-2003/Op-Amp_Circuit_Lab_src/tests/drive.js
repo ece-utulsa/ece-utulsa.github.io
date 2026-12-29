@@ -21,7 +21,7 @@ const fs = require('fs');
       if (j.edit) { const d = T.snapshot(); for (const [path, v] of j.edit) { const ks = path.split('.'); let o = d; for (const k of ks.slice(0, -1)) o = o[k]; o[ks[ks.length - 1]] = v; } why = T.load(d); }
       if (j.frames) { const f = why ? null : T.frames(j.frames, j.rdt); let ref = null; if (f) { T.reset(); ref = T.runTo(f.t); } res.push({ why, frames: f, ref, r: null, state: JSON.parse(JSON.stringify(T.snapshot())), shown: [] }); continue; }
       const r = T.run(j.w || 4);
-      res.push({ why, state: JSON.parse(JSON.stringify(T.snapshot())), r: JSON.parse(JSON.stringify(r)), shown: T.shown(), alias: document.getElementById('alias').hidden ? '' : document.getElementById('alias').textContent, voWarn: !!document.querySelector('#bx-vo .q-w'), vo: j.trace ? T.trace('vo') : null, vsT: j.trace ? T.trace(j.trace) : null, tb: j.trace ? T.times() : null });
+      res.push({ why, state: JSON.parse(JSON.stringify(T.snapshot())), r: JSON.parse(JSON.stringify(r)), shown: T.shown(), alias: document.getElementById('alias').hidden ? '' : document.getElementById('alias').textContent, voWarn: !!document.querySelector('#bx-vo .q-w'), stWarn: !!document.querySelector('#bx-st .q-w') && document.getElementById('bxs-st').classList.contains('q-w'), stFast: !!document.querySelector('#stline [data-q=stfast]'), stepWarn: !!document.getElementById('steplab') && !document.getElementById('steplab').hidden, vo: j.trace ? T.trace('vo') : null, vsT: j.trace ? T.trace(j.trace) : null, tb: j.trace ? T.times() : null });
     }
     return res;
   }, jobs);

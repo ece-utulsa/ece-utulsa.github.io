@@ -32,6 +32,10 @@ LAB_JS = open(os.path.join(SRC, "lab.js"), encoding="utf-8").read()
 SCOPE_SAMPLES = int(re.search(r"^const SCOPE_SAMPLES = (\d+);", LAB_JS, re.M).group(1))   # samples in the scope window
 CYCLES = int(re.search(r"^const CYCLES = (\d+);", LAB_JS, re.M).group(1))                 # periods of the slowest source in the window
 MIN_SPP = int(re.search(r"^const MIN_SAMPLES_PER_PERIOD = (\d+);", LAB_JS, re.M).group(1))   # samples per period below which a source is flagged
+ALIAS_SPP = int(re.search(r"^const ALIAS_SAMPLES = (\d+);", LAB_JS, re.M).group(1))           # at or below this, "cannot draw"
+SRC_STEPS = int(re.search(r"^const SRC_STEPS_PER_PERIOD = (\d+);", LAB_JS, re.M).group(1))      # engine steps per period of the fastest source
+MAX_SRC_STEPS = float(re.search(r"^const MAX_SRC_STEPS_PER_WINDOW = ([0-9.e]+);", LAB_JS, re.M).group(1))   # their cap per window
+TOL = 1e-9               # relative tolerance on a samples-per-period or step ratio
 NODE_ENV = dict(os.environ)
 WORK = tempfile.mkdtemp(prefix="opamp-check-")             # job and result files (outside the source folder)
 FAILS, PASSES = [], [0]
@@ -218,12 +222,28 @@ def check_one(circ, mode, res, tag):
         # v_o window range is in warning colour, exactly when one is (the window spans CYCLES periods of the slowest source)
         if "alias" in res:
             acs = [s_["f"] for k_, s_ in cfg["s"].items() if k_ in SRCS[circ] and s_["wave"] != "dc"]
-            fast = [f_ for f_ in acs if SCOPE_SAMPLES * min(acs) / (CYCLES * f_) < MIN_SPP]
-            ok(bool(res["alias"]) == bool(fast) and res["voWarn"] == bool(fast), "undersampling warning %r (v_o range warning colour %s) with sources %r: %s" % (res["alias"][:60], res["voWarn"], acs, tag))
+            spp = [SCOPE_SAMPLES * min(acs) / (CYCLES * f_) for f_ in acs]
+            fast = [q for q in spp if q < MIN_SPP * (1 - TOL)]
+            # CQ-OA44-001: the step cap (history-dependent outputs only; capacitor circuits have a further τ/20 bound, not modelled here)
+            hist = mode == "real" or circ in ("int", "dif", "sch")
+            Tw = CYCLES / min(acs) if acs else None
+            capped = None
+            if acs and circ not in ("int", "dif"):
+                dt = min(Tw / SCOPE_SAMPLES / 2, max(1 / (max(acs) * SRC_STEPS), Tw / MAX_SRC_STEPS) if hist else math.inf)
+                if mode == "real": dt = min(dt, 1 / (20 * math.pi * res["state"]["oa"]["gbw"]))
+                capped = hist and dt * max(acs) * SRC_STEPS > 1 + TOL
+            elif not acs: capped = False
+            if capped is not None: ok(res["stepWarn"] == capped and (("too fast for the engine" in res["alias"]) == capped), "engine step warning %s, want %s, sources %r: %s" % (res["stepWarn"], capped, acs, tag))
+            ok(bool(res["alias"]) == bool(fast or res["stepWarn"]) and res["voWarn"] == bool(fast) and res["stWarn"] == bool(fast) and res["stFast"] == bool(fast),
+               "undersampling warning %r (v_o range %s, status box %s, status line %s) with sources %r: %s" % (res["alias"][:60], res["voWarn"], res["stWarn"], res["stFast"], acs, tag))
+            # CQ-OA44-002/003: at or below ALIAS_SPP "cannot draw"; otherwise the whole number of samples, tolerant of rounding
+            for q in fast:
+                if q <= ALIAS_SPP * (1 + TOL): ok("the scope cannot draw it" in res["alias"], "spp %.6g not called aliased: %s" % (q, tag))
+                else: ok(("only %d samples per period" % math.floor(q * (1 + TOL))) in res["alias"], "spp %.6g: %r: %s" % (q, res["alias"][:120], tag))
             n_vals += 1
         # every displayed number
         for q, s in res["shown"]:
-            if q in ("status", "gnote", "gnoteb", "swing"): continue
+            if q in ("status", "gnote", "gnoteb", "swing", "stfast"): continue
             if q in ("gain", "gainb", "gp"):
                 G = {"inv": -p.get("Rf", 1) / p.get("Rin", 1), "ninv": p.get("R2", 1) / (p.get("R1", 0) + p.get("R2", 1)) * (1 + p.get("Rf", 0) / p.get("Rin", 1)), "buf": 1.0}[circ]
                 if q == "gp": G = 1 + p["Rf"] / p["Rin"]
@@ -585,9 +605,27 @@ def imports():
         ok("-" not in re.sub(r"[A-Za-z]-[A-Za-z]", "", s) and not re.search(r"\b0 (\S+ )?to 0\b", s) and "undefined" not in s and "NaN" not in s, "message wording: %r" % s)
     print("D. import: refusals →", w[1:])
 
+# ═══ E. the experiments' answers on the page (CQ-OA44-004: written from EXPS by the build) ═══
+ANSWERS = {   # worked by hand from each setup (Section C checks the engine against the same values)
+    1: ["Gain −2: vo runs from −2 V to 2 V", "reaches ±15 V when the gain is −15, at Rf = 150 kΩ"],
+    2: ["β = 10/110", "= 90.9 kHz", "At 50 kHz the gain is 10/√(1 + (50/90.9)²) = 8.76", "peaks near 0.438 V, not 0.5 V", "reads −8.8 against the ideal −10.0",
+        "At 90 kHz it falls to about 0.355 V (close to 0.707 × 0.5 V)", "f−3dB = 273 kHz and the 50 kHz peak recovers to about 0.492 V"],
+    3: ["Each 20 V edge is a straight ramp of 20 V ÷ 0.5 V/µs = 40 µs", "2π × 20 kHz × 10 V = 1.26 V/µs", "SR/4f = 6.25 V", "Then try a 10 V sine at 20 kHz"],
+    9: ["VT± = ±15 V × 10/30 = ±5 V", "drops to −15 V as vs rises through 5 V and returns to +15 V as it falls through −5 V", "3 V × 20/30 ± 5 V = 7 V and −3 V", "Then set Vref = 3 V"],
+    10: ["At 5 kHz a half-period is 100 µs", "At 20 kHz a half-period is only 25 µs", "SR × 25 µs = 12.5 V", "Then raise f to 20 kHz"]}
+def answers():
+    page = open(TEST, encoding="utf-8").read()
+    for n, want in ANSWERS.items():
+        m = re.search(r'<div class="xp" data-n="%d">(.*?)(?=<div class="xp"|</div>\n</div>)' % n, page, re.S)
+        ok(m is not None, "Experiment %d card not found" % n)
+        if not m: continue
+        txt = re.sub(r"<[^>]+>", "", m.group(1)).replace("&amp;", "&")
+        for w in want: ok(w in txt, "Experiment %d text lacks %r" % (n, w))
+    print("E. experiment answers on the page checked")
+
 if __name__ == "__main__":
     N = int(sys.argv[1]) if len(sys.argv) > 1 else 450
-    sweep(N); dynamics(); startup_and_scroll(); imports(); limits()
+    sweep(N); dynamics(); startup_and_scroll(); imports(); limits(); answers()
     if NUMS:
         built = eval(re.search(r"^EXP_NUMBERS = (\{.*?\})$", open(BUILD, encoding="utf-8").read(), re.M).group(1))
         for k, v in NUMS.items(): ok(built.get(k) == v, "experiment number %s: page %r, independent %r" % (k, built.get(k), v))
