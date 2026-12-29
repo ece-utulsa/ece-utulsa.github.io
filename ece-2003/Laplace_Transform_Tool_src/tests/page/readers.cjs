@@ -1,0 +1,16 @@
+// The two readers' findings, kept as checks
+const P = require('./page.cjs'), { D } = P; let bad = 0; P.click('tab-inv'); P.click(D.querySelector('[data-mode=check]'));
+const chk = (F, f, want) => { P.type('inv', F); P.type('mine', f); const v = P.text('verdict').replace(/\n/g, ' ; '), ok = want === 'R' ? /^Right/.test(v) : want === 'N' ? /^Not yet/.test(v) : v.includes(want); if (!ok) bad++; console.log(ok ? 'ok ' : 'BAD', F, '|', f, '=>', v || P.text('mineRead')); };
+const RL = '10^4/(s^2+2000s+10^8)';
+chk('(s+4)/(s+1)^2', 'e^-t + 4te^-t', 'N'); chk('(s+4)/(s+1)^2', 'e^(-t) + 4te^(-t)', 'te^(−t) term: wrong'); chk('(s+4)/(s+1)^2', '4e^(-t)', 'yours'.length ? 'no te^(−t) term' : ''); chk('(s+4)/(s+1)^2', '4e^(-t)+3te^(-t)', 'te^(−t) term: right'); chk('(s+4)/(s+1)^2', 'e^(-t)+3te^(-t)+t^2e^(-t)', 'does not belong');
+chk('(3s+7)/(s(s+1)(s+4))', '7/4 - 4/3e^(-t) - 5/12e^(-4t)', 'R'); chk('(3s+7)/(s(s+1)(s+4))', '1.75 - 1.3e^(-t) - 0.417e^(-4t)', 'three figures');
+chk('10/(s^2+4s+13)', '10e^(-2t)sin(3t)', 'the sin part is wrong'); chk('10/(s^2+4s+13)', '3.33e^(-2t)cos(3t-90°)', 'R'); chk('10/(s^2+4s+13)', '3.33e^(-2t)cos(3t-90)', 'N'); console.log('   ', P.text('mineRead'));
+chk(RL, '1.005e^(-1000t)sin(10000t)', '√'); chk(RL, '1.005e^(-1000t)sin(9950t)', 'R'); chk('100000/(s^2+200s+1000000)', '100.5e^(-100t)sin(1000t)', '√'); chk('1/(s^2+4)', '0.5sin(2.02t)', 'N'); chk('(s+1.02)/(s^2+2s+5)', 'e^(-t)cos(2t)', 'N'); chk('(s+1.02)/(s^2+2s+5)', 'e^(-t)cos(2t)-0.01e^(-t)sin(2t)', 'N'); chk('1/(s^2-4)', '0.5sin(2t)', 't = 0.'); chk('(s+3)/(s^2+2s+5)', 'sqrt(2)e^(-t)cos(2t-45°)', 'R'); chk('e^(-2s)/(s(s+1))', '(1-e^(-(t-2)))u(t-2)', 'R'); chk('(s+4)/(s^2+2s+5)', '1.8e^(-t)cos(2t-56°)', 'R'); chk('1/(s^2-1)', 'sinh(t)', 'R'); chk('(s+4)/(s+1)^2', 'e^t+3te^t', 'N'); chk('(3s+1)/(s+2)^3', '3te^(-2t)-5t^2e^(-2t)', 't^2e^(−2t) term'); chk('s/((s^2+2s+5)^2)', 'e^(-t)(0.25t sin(2t)+0.125t cos(2t))', 'N'); chk('10/s', '10', 'R');
+P.click(D.querySelector('[data-mode=show]'));
+const has = (tab, x, where, re) => { P.click('tab-' + tab); P.openSteps(tab); P.type(tab, x); const t = P.text(tab + where), ok = re.test(t); if (!ok) bad++; console.log(ok ? 'ok ' : 'BAD', tab, x, re.source, ok ? '' : t.slice(0, 700)); };
+has('inv', '(1-e^(-s))/s^2', 'Out', /f\(∞\) = 1 ✓/); has('inv', '(1-e^(-s))^2/s^2', 'Out', /f\(∞\) = 0 ✓/); has('inv', '(1+e^(-pi s))/(s^2+1)', 'Out', /f\(∞\) = 0 ✓/);
+has('fwd', 'u(t)-u(t-2)', 'Out', /all s/); has('fwd', 't(u(t)-u(t-1))', 'Out', /all s/); has('fwd', 'e^t(u(t)-u(t-1))', 'Out', /all s/); has('fwd', '20cos(1000t-90°)u(t)', 'Out', /\(20,000\)\/\(s\^2/); has('fwd', '5cos(4t+30)', 'Read', /30°/); has('fwd', '10mA', 'Read', /own slider/); has('fwd', 'u(t)', 'Steps', /↔ \(1\)\/\(s\)pair 2: u\(t\) ↔ \(1\)\/\(s\)\n/);
+has('inv', '3s+7/(s(s+1)(s+4))', 'Read', /Use \(3s \+ 7\)\/\(s\(s/); has('inv', '10/s^2+4s+13', 'Read', /Use \(10\)\/\(s\^2 \+ 4s \+ 13/); has('inv', '2s+3/s^2+5s+6', 'Read', /Use \(2s/);
+has('fac', 's^4+4', 'Steps', /\(s\^2 \+ 2\)\^2 − \(2s\)\^2/); has('fac', 's^4+16', 'Steps', /difference of two/); has('fac', 's^4+s^2+1', 'Steps', /− \(s\)\^2/); has('fac', 's^4+5s^2+4', 'Steps', /quadratic in x/);
+has('fwd', 't^2 sin(2t)', 'Steps', /twice/);
+console.log(bad, 'bad', P.errs[0] || ''); process.exit(0);

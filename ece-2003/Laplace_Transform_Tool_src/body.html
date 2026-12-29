@@ -1,0 +1,109 @@
+<main>
+<header>
+ <div><h1>Laplace Transform Tool <span class="badge">v2.0.0</span></h1>
+ <p class="sub">From f(t) to F(s) and back, with the working</p></div>
+ <div class="right">
+  <button id="helpBtn" aria-expanded="false" aria-controls="help">Help</button>
+  <button id="darkBtn" aria-pressed="false">Dark view</button>
+ </div>
+</header>
+<section id="help" hidden><div class="helpgrid">
+ <div><h2>What you can type</h2><ul>
+  <li>Math as you write it: 2s, (s+1)(s+2), s^2 or s², 1/2, 1e-3, e^(-2t). sin(4t) and sin 4t both work.</li>
+  <li>Put everything below a line in brackets: 1/(s(s+2)).</li>
+  <li>u(t) is the unit step. A delay is u(t - 2), or e^(-2s) in F(s). δ(t) is an impulse; delta(t) works too.</li>
+  <li>pi for π, w or omega for ω, sqrt( ) for a square root. Angles in sin and cos are radians; add ° for degrees, as in cos(4t + 30°).</li>
+  <li>Any other letter, such as a or ω, gets a slider. Type sizes as powers of ten: 10 mA is 10e-3.</li></ul></div>
+ <div><h2>Words and symbols</h2><ul>
+  <li><b>↔</b> joins a function of time and its transform.</li>
+  <li><b>Pole</b>: a value of s where the bottom of F(s) is 0. Drawn as ×.</li>
+  <li><b>Proper</b>: the top’s degree is less than the bottom’s.</li>
+  <li><b>Partial fractions</b>: F(s) split into one simple fraction for each pole.</li>
+  <li><b>Cover-up</b>: hide a pole’s factor, put the pole’s value into what is left, and you have its coefficient.</li>
+  <li><b>α and β</b>: a complex pair at s = −α ± jβ gives a wave at β rad/s that dies out as e<sup>−αt</sup>.</li>
+  <li><b>Δ</b>: for s² + bs + c, Δ = b² − 4c. Negative means a complex pair.</li>
+  <li><b>Residue</b>: the coefficient over s − s₁ when s₁ is a complex pole.</li>
+  <li><b>Np/s</b>: nepers per second, the unit of σ and α. <b>rad/s</b>: the unit of ω and β.</li>
+  <li><b>ω₀ and β</b>: with damping the wave swings at β = √(ω₀² − α²), below ω₀.</li>
+  <li><b>Region of convergence</b>: the values of s for which the transform integral has a value.</li>
+  <li><b>C25, C26</b>: the Circuits lectures those examples come from.</li>
+  <li><b>0⁻ and 0⁺</b>: just before and just after t = 0.</li></ul></div>
+ <div><h2>Model and assumptions</h2><ul>
+  <li>One-sided transform from 0⁻, so an impulse at t = 0 counts. Every f(t) is 0 before t = 0, with or without u(t) typed.</li>
+  <li>F(s) is a ratio of polynomials with real coefficients, times a delay if there is one. Up to 12 poles.</li>
+  <li>Fractions are worked exactly. Roots that are not fractions, π and square roots are decimals, good to about 12 figures.</li>
+  <li>The final value theorem and the region of convergence are judged on the whole F(s), so a pulse that ends counts as ended.</li>
+  <li>Numbers show three significant figures, or the exact value when it is short. A frequency of 1,000 or more shows to the nearest whole number.</li></ul></div>
+</div></section>
+<div class="tabs" role="tablist" aria-label="Tool">
+ <button role="tab" id="tab-fwd" aria-controls="view-fwd" aria-selected="true">Transform</button>
+ <button role="tab" id="tab-inv" aria-controls="view-inv" aria-selected="false" tabindex="-1">Inverse</button>
+ <button role="tab" id="tab-fac" aria-controls="view-fac" aria-selected="false" tabindex="-1">Factoring</button>
+ <button role="tab" id="tab-ref" aria-controls="view-ref" aria-selected="false" tabindex="-1">Reference</button>
+</div>
+
+<section id="view-fwd" role="tabpanel" aria-labelledby="tab-fwd">
+ <div class="two">
+  <div>
+   <div class="entry"><label for="fwd" id="fwdName"></label><input id="fwd" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="fwdRead"><span class="bar"><button id="fwdClear">Clear</button><button id="fwdUndo" class="quiet" hidden>Undo</button></span><div class="read" id="fwdRead" aria-live="polite"></div></div>
+   <div class="lab">Put in a function</div>
+   <div class="pick" id="fwdFns" role="group" aria-label="Functions"></div>
+   <div class="pick" id="fwdOps" role="group" aria-label="Operators"></div>
+   <div><div class="lab">Circuit examples</div><div class="pick" id="fwdCirc" role="group" aria-label="Circuit examples"></div></div>
+   <div id="fwdSliders"></div>
+   <div id="fwdOut" aria-live="polite"></div>
+   <details id="fwdStepsBox"><summary>Show the steps</summary><div id="fwdSteps"></div></details>
+  </div>
+  <div>
+   <div class="fig"><svg id="fwdPlot" viewBox="0 0 640 380" role="img" aria-label="Plot of f(t)"></svg><p class="cap" id="fwdCap"></p></div>
+  </div>
+ </div>
+</section>
+
+<section id="view-inv" role="tabpanel" aria-labelledby="tab-inv" hidden>
+ <div class="two">
+  <div>
+   <div class="entry"><label for="inv" id="invName"></label><input id="inv" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="invRead"><span class="bar"><button id="invClear">Clear</button><button id="invUndo" class="quiet" hidden>Undo</button></span><div class="read" id="invRead" aria-live="polite"></div></div>
+   <div class="lab">Examples</div>
+   <div class="pick" id="invEx" role="group" aria-label="Examples"></div>
+   <div><div class="lab">Circuit examples</div><div class="pick" id="invCirc" role="group" aria-label="Circuit examples"></div></div>
+   <div id="invSliders"></div>
+   <div class="bar mt14"><div class="seg" id="mode" role="group" aria-label="What to do"><button data-mode="show" aria-pressed="true">Show the answer</button><button data-mode="check" aria-pressed="false">Check my answer</button></div></div>
+   <div id="mineBox" hidden>
+    <div class="entry mt12"><label for="mine">Your <span id="mineName"></span></label><input id="mine" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="such as 4e^(-2t) + 3" aria-describedby="mineRead"><div class="read" id="mineRead" aria-live="polite"></div></div>
+    <div id="verdict" aria-live="polite"></div>
+   </div>
+   <div id="invOut" aria-live="polite"></div>
+   <details id="invStepsBox"><summary>Show the steps</summary><div id="invSteps"></div></details>
+  </div>
+  <div>
+   <div class="fig"><svg id="invPlot" viewBox="0 0 640 272" role="img" aria-label="Plot of f(t)"></svg><div class="legend" id="invLegend"></div></div>
+   <div class="fig"><svg id="invPlane" class="live" viewBox="0 0 640 236" role="group" aria-label="Poles on the s-plane"></svg>
+    <div class="bar"><p class="cap" id="planeCap"></p><button id="putBack" hidden>Put the poles back</button></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="view-fac" role="tabpanel" aria-labelledby="tab-fac" hidden>
+ <div class="two">
+  <div>
+   <div class="entry"><label for="fac" id="facName"></label><input id="fac" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="facRead"><span class="bar"><button id="facClear">Clear</button><button id="facUndo" class="quiet" hidden>Undo</button></span><div class="read" id="facRead" aria-live="polite"></div></div>
+   <div class="lab">Examples</div>
+   <div class="pick" id="facEx" role="group" aria-label="Examples"></div>
+   <div id="facSliders"></div>
+   <div id="facOut" aria-live="polite"></div>
+   <details id="facStepsBox"><summary>Show the steps</summary><div id="facSteps"></div></details>
+  </div>
+  <div>
+   <div class="fig"><svg id="facPlane" viewBox="0 0 640 380" role="img" aria-label="Roots on the s-plane"></svg><p class="cap" id="facCap"></p></div>
+  </div>
+ </div>
+</section>
+
+<section id="view-ref" role="tabpanel" aria-labelledby="tab-ref" hidden>
+ <div class="seg" id="refSeg" role="group" aria-label="Table"><button data-ref="pairs" aria-pressed="true">Transform pairs</button><button data-ref="props" aria-pressed="false">Properties</button></div>
+ <div class="scroll" id="ref-pairs"><table class="ref"><thead><tr><th>Pair</th><th>f(t), t ≥ 0</th><th>F(s)</th><th>Region of convergence</th></tr></thead><tbody id="pairs"></tbody></table></div>
+ <div class="scroll" id="ref-props" hidden><table class="ref"><thead><tr><th>Property</th><th>In time</th><th>In s</th></tr></thead><tbody id="props"></tbody></table></div>
+</section>
+
+</main>
