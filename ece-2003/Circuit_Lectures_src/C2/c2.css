@@ -78,11 +78,10 @@ math{font-size:1.12em}math[display=block]{margin:4px 0}
 .pill{stroke-width:2}.pill.p-in{fill:var(--t-in);stroke:var(--c-in)}.pill.p-out{fill:var(--t-out);stroke:var(--c-out)}
 .pill.p-blue{fill:var(--t-blue);stroke:var(--c-blue)}.pill.p-gray{fill:var(--t-gray);stroke:var(--c-gray)}
 .s-in,.s-out,.s-pur{fill:none}
-.axis{stroke:var(--ink2);stroke-width:1.6}
 .bgr{fill:var(--bg)}.term{fill:var(--bg);stroke:var(--wire);stroke-width:2.4}
 .short{fill:none;stroke:var(--c-in);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
 .lever{stroke:var(--wire);stroke-width:3.5;stroke-linecap:round}
-.nodering{fill:var(--t-blue);fill-opacity:.55;stroke:var(--c-blue);stroke-width:2.4;stroke-dasharray:7 5}
+.nodering{fill:var(--t-gray);fill-opacity:.55;stroke:var(--c-gray);stroke-width:2.4;stroke-dasharray:7 5}
 .wavep{fill:none;stroke:var(--c-pur);stroke-width:3.5}
 .okz{fill:var(--t-in);stroke:var(--c-in);stroke-width:2}
 .wctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}

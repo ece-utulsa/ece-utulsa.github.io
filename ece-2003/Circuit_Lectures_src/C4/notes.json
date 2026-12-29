@@ -8,37 +8,37 @@
   ],
   [
    "Every element gets two references before we solve anything. Current is a through variable: an arrow along the wire. Voltage is an across variable: a plus and a minus at the two terminals.",
-   "If the current arrow enters the plus terminal, p equals v times i, and p is the power the element absorbs. Here v is 6 volts and i is 2 amperes: 12 watts absorbed.",
-   "If the arrow enters the minus terminal, p equals minus v times i. Flip the arrow and the same numbers give minus 12 watts.",
+   "If the current arrow enters the plus terminal, p equals v times i, and p is the power the element absorbs. Read v and i beside the element: the line under the rule multiplies them out.",
+   "If the arrow enters the minus terminal, p equals minus v times i. Flip the arrow and the same v and i give a power of the same size with the opposite sign.",
    "Read the sign. Positive p: the element absorbs power. Negative p: it delivers power. Try the sliders.",
-   "Flip the arrow and change the sign of i: that is the same physical current, drawn the other way. The power comes out the same, 12 watts absorbed. The rule does not care which way you guessed.",
+   "Flip the arrow and change the sign of i: that is the same physical current, drawn the other way. The power comes out the same, still absorbed. The rule does not care which way you guessed.",
    "For a resistor, draw the plus where the current arrow enters. Then p is v times i, which is i squared R: always positive. A resistor only absorbs."
   ],
   [
    "Put references on all five elements: the source and the four resistors. The current arrows are the ones from the KCL lecture.",
    "The source's arrow enters its minus terminal, so p equals minus v times i: minus 12 times 3, minus 36 watts absorbed. That is 36 watts delivered. From here on we state a source's power as the power it delivers.",
-   "R1's arrow enters its plus terminal: 6 volts times 3 amperes, plus 18 watts. It absorbs.",
-   "In the same way R2 absorbs 12 watts, R3 4 watts and R4 2 watts.",
+   "R_{1}'s arrow enters its plus terminal: 6 volts times 3 amperes, plus 18 watts. It absorbs.",
+   "In the same way R_{2} absorbs 12 watts, R_{3} 4 watts and R_{4} 2 watts.",
    "Now balance the books. The source delivers 36 watts. The resistors absorb 18 plus 12 plus 4 plus 2, which is 36 watts. Power delivered equals power absorbed. On the passive sign convention the same fact reads: the powers, with their signs, add to zero.",
    "That makes a built-in check. Count the source's 36 watts as absorbed by mistake, and 72 watts are absorbed while nothing delivers. When delivered and absorbed do not match, a sign is wrong somewhere."
   ],
   [
-   "Draw R2's current arrow upward, the wrong way. The charge still flows down, so when you solve, i2 comes out as minus 2 amperes.",
-   "Keep the plus at the top. The arrow now enters the minus terminal, so p equals minus v times i: minus 6 times minus 2, plus 12 watts. R2 absorbs 12 watts, as before.",
+   "Draw R_{2}'s current arrow upward, the wrong way. The charge still flows down, so when you solve, i_{2} comes out as minus 2 amperes.",
+   "Keep the plus at the top. The arrow now enters the minus terminal, so p equals minus v times i: minus 6 times minus 2, plus 12 watts. R_{2} absorbs 12 watts, as before.",
    "Flip the polarity marks as well. Now v is minus 6 volts and the arrow enters the plus terminal: minus 6 times minus 2, plus 12 watts again.",
    "Whatever references you pick, the power comes out right, as long as you apply the rule. Choose references once, and let the signs do the work."
   ],
   [
-   "Take out R4 and put in a 2 volt battery, plus at the top. R4 had exactly 2 volts across it, so nothing else in the circuit changes.",
+   "Take out R_{4} and put in a 2 volt battery, plus at the top. R_{4} had exactly 2 volts across it, so nothing else in the circuit changes.",
    "The currents are the same: 3, 2 and 1 amperes. The 1 ampere flows down into the battery's plus terminal.",
    "The arrow enters plus, so p equals v times i: 2 times 1, plus 2 watts. The battery absorbs power. A source that absorbs power is being charged, as a phone battery is on its charger. It acts as a load, so we state its power as absorbed.",
    "Raise the battery to 8 volts. The branch current reverses to minus 0.154 amperes, so 0.154 amperes flows up and out of the battery's plus terminal. The battery delivers 8 times 0.154: 1.23 watts.",
    "Between the two is a changeover at 7.2 volts, where the branch carries no current and the battery neither absorbs nor delivers. In every case the power delivered still equals the power absorbed."
   ],
   [
-   "Replace R4 with a 15 volt battery and keep every reference as drawn. The readings are frozen on the schematic. Start with the 12 volt source: 1.5 amperes leaves its plus terminal, so it delivers 12 times 1.5: 18 watts.",
-   "R1 has 3 volts and 1.5 amperes: plus 4.5 watts. R2 has 9 volts and 3 amperes: plus 27 watts.",
-   "R3's arrow enters plus, but both its readings are negative: minus 6 volts and minus 1.5 amperes. Their product is plus 9 watts. R3 absorbs, as every resistor must.",
+   "Replace R_{4} with a 15 volt battery and keep every reference as drawn. The readings are frozen on the schematic. Start with the 12 volt source: 1.5 amperes leaves its plus terminal, so it delivers 12 times 1.5: 18 watts.",
+   "R_{1} has 3 volts and 1.5 amperes: plus 4.5 watts. R_{2} has 9 volts and 3 amperes: plus 27 watts.",
+   "R_{3}'s arrow enters plus, but both its readings are negative: minus 6 volts and minus 1.5 amperes. Their product is plus 9 watts. R_{3} absorbs, as every resistor must.",
    "The battery's arrow enters plus, but its current is minus 1.5 amperes, so 1.5 amperes leaves its plus terminal. The battery delivers 15 times 1.5: 22.5 watts.",
    "Balance the books: the sources deliver 18 plus 22.5, which is 40.5 watts, and the resistors absorb 4.5 plus 27 plus 9, also 40.5 watts. The balance checks.",
    "Both sources deliver here, and the battery supplies more power than the 12 volt source."

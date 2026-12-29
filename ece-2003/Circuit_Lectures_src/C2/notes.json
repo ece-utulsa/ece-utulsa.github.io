@@ -4,7 +4,7 @@
    "Ohm in 1827 and Kirchhoff in 1845 drew circuits as boxes with two ends, joined by wires. They worked only with voltage and current, and their laws worked.",
    "In 1865 James Clerk Maxwell joined electricity and magnetism into one set of equations. Electric and magnetic fields fill all of space and change from point to point. Every circuit obeys those equations.",
    "So why do Ohm's and Kirchhoff's laws work? When a circuit is small compared with the wavelength of its signals, the fields stay inside the elements. Maxwell's equations then reduce to KCL and KVL.",
-   "By 1969 circuit theory had set this out as the lumped circuit model. It is the first big idea of this course: no Maxwell equations are needed to solve circuits."
+   "Circuit theory calls this the lumped circuit model. It is the first big idea of this course: no Maxwell equations are needed to solve circuits."
   ],
   [
    "A lumped element is a box with two terminals. Whatever current enters one terminal leaves by the other at every instant. Nothing builds up inside.",
@@ -24,25 +24,25 @@
   ],
   [
    "An open circuit is a break: infinite resistance. No current flows through it, whatever the voltage across it. Its power is zero.",
-   "Replace R4 with an open. Now R3 and R4 carry no current, and the source drives R1 and R2 alone: 12 volts over 5 ohms is 2.4 amperes.",
-   "What voltage is across the open? R3 carries no current, so it drops no voltage, and the open sees all of node A: 2.4 amperes times 3 ohms, 7.2 volts. No current does not mean no voltage.",
+   "Replace R_{4} with an open. Now R_{3} and R_{4} carry no current, and the source drives R_{1} and R_{2} alone: 12 volts over 5 ohms is 2.4 amperes.",
+   "What voltage is across the open? R_{3} carries no current, so it drops no voltage, and the open sees all of node A: 2.4 amperes times 3 ohms, 7.2 volts. No current does not mean no voltage.",
    "A short circuit is a perfect wire: zero resistance. The voltage across it is zero, whatever current it carries. Its power is zero too.",
-   "Put a short across R2. Node A falls to zero volts, so R2, R3 and R4 carry nothing. All the current takes the short: 12 volts over 2 ohms, 6 amperes.",
-   "R1 now absorbs 6 squared times 2, 72 watts: four times its normal 18. That is why a short is dangerous, and why a fuse or breaker is there to open the circuit."
+   "Put a short across R_{2}. Node A falls to zero volts, so R_{2}, R_{3} and R_{4} carry nothing. All the current takes the short: 12 volts over 2 ohms, 6 amperes.",
+   "R_{1} now absorbs 6 squared times 2, 72 watts: four times its normal 18. That is why a short is dangerous, and why a fuse or breaker is there to open the circuit."
   ],
   [
-   "Put a switch S in the R3 branch. An ideal closed switch is a short circuit: no voltage across it.",
-   "With S closed, the circuit is the one from the KCL lecture: 3 amperes from the source, 2 through R2 and 1 through R3 and R4.",
-   "Open S. An ideal open switch is an open circuit: no current. The R3 branch goes dark. The source current falls to 2.4 amperes, and R2's current rises to 2.4.",
-   "Node A is at 7.2 volts. The far side of the switch connects to ground through R3 and R4, which carry nothing, so it is at zero. The open switch has 7.2 volts across it.",
+   "Put a switch S in the R_{3} branch. An ideal closed switch is a short circuit: no voltage across it.",
+   "With S closed, the circuit is the one from the KCL lecture: 3 amperes from the source, 2 through R_{2} and 1 through R_{3} and R_{4}.",
+   "Open S. An ideal open switch is an open circuit: no current. The R_{3} branch goes dark. The source current falls to 2.4 amperes, and R_{2}'s current rises to 2.4.",
+   "Node A is at 7.2 volts. The far side of the switch connects to ground through R_{3} and R_{4}, which carry nothing, so it is at zero. The open switch has 7.2 volts across it.",
    "On a schematic, an arrow and t equals 0 mark the instant the switch moves. Open or closed, an ideal switch absorbs no power."
   ],
   [
-   "Open the switch and find every voltage, current and power. With S open, R3 and R4 carry nothing, so R1 and R2 are in series: 5 ohms in all.",
-   "The source current is 12 volts over 5 ohms, 2.4 amperes, and it flows through R1 and R2.",
-   "R1 has 2 ohms times 2.4 amperes, 4.8 volts. R2 has 3 times 2.4, 7.2 volts. Together they make the 12 volts of the source.",
+   "Open the switch and find every voltage, current and power. With S open, R_{3} and R_{4} carry nothing, so R_{1} and R_{2} are in series: 5 ohms in all.",
+   "The source current is 12 volts over 5 ohms, 2.4 amperes, and it flows through R_{1} and R_{2}.",
+   "R_{1} has 2 ohms times 2.4 amperes, 4.8 volts. R_{2} has 3 times 2.4, 7.2 volts. Together they make the 12 volts of the source.",
    "Across the open switch: node A is at 7.2 volts and the far side at zero, so 7.2 volts, though no current flows.",
-   "Power: R1 absorbs 4.8 times 2.4, 11.52 watts. R2 absorbs 7.2 times 2.4, 17.28 watts. The switch, R3 and R4 absorb nothing.",
+   "Power: R_{1} absorbs 4.8 times 2.4, 11.52 watts. R_{2} absorbs 7.2 times 2.4, 17.28 watts. The switch, R_{3} and R_{4} absorb nothing.",
    "The source delivers 12 times 2.4, 28.8 watts: exactly 11.52 plus 17.28. The balance holds."
   ]
  ]

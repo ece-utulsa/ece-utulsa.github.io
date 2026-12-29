@@ -20,6 +20,10 @@ Shell v0.6 ("shell": "v06", C3a and C3b from v3.6.0) is read from shell/v06/; fo
 of each section (Code Quality CQ-C3A-023, CQ-C3B-017), the startLecture() call sits in its own delimited section, and
 LECTURE_VERSION/BRANCH_NOTES/BRANCH_CLIPS are written only when notes.json has branches (CQ-C3B-008). Earlier shells
 build exactly as before.
+Shell v0.7 ("shell": "v07", C1, C2 and C4–C14 from the Weeks 1–4 fix pass of 29 Dec 2026) is read from shell/v07/; the
+script also gets LECTURE_ID, LECTURE_TITLE, LECTURE_VERSION (meta.json id, title, version) and WORKSHEET_KEY (the one
+localStorage key the lecture writes, ece2003-<id>-worksheet, written out so it can be found in the file) on every build,
+for the shell's worksheet (key, file name, export heading); BRANCH_NOTES/BRANCH_CLIPS only when notes.json has branches.
 --verify rebuilds every lecture in memory and compares it byte for byte with the shipped file (nothing is written).
 Output: ../Circuit_Lectures/Week_<NN>/<stem>_<version>.html (week from meta.json). --draft (layout work only, never shipped) builds with missing clips left empty. The build is deterministic: the same inputs give the same bytes. The CSP hashes are
 recomputed from the final style and script text on every build and printed. A missing clip stops the build.
@@ -32,7 +36,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LECTURES = ['C1', 'C2', 'C4', 'C3a', 'C3b', 'C5_Phasors', 'C6_Impedance', 'C7_Elements', 'C8_Series', 'C9_Parallel', 'C10_WyeDelta', 'C11_VoltageDivision', 'C12_CurrentDivision', 'C13_Superposition', 'C14_SourceTransformation', 'C15_TheveninNorton', 'C16_TheveninNortonHarder', 'C17_NodeVoltage', 'C18_MeshCurrent', 'C20_OpAmp', 'C21_ComplexPower', 'C22_MaxPower', 'C23_PowerFactor', 'C24_MaxPowerAC', 'C25_FirstOrder', 'C25b_FirstOrderDE', 'C26_SecondOrder', 'C26b_SecondOrderDE', 'C27_Laplace', 'C28_InverseLaplace', 'C29_SElements', 'C30_SAnalysis', 'C31_SMesh', 'C32_SNode']   # C3 v1.0.0 and Week 2 C5, C6, C7 v1.0.0 retired 28 Dec 2026 (Doug: "Retire the old Week 1 and Week 2 files too"); Week 2 v2.x order: C5 Phasors, C6 Impedance, C7 R, L and C (22 Dec 2026); Week 3: C8 Series, C9 Parallel, C10 Wye–Delta, C11 Voltage Division, C12 Current Division (22 Dec 2026); Week 4: C13 Linearity and Superposition, C14 Source Transformation (23 Dec 2026); Week 5: C15 Thévenin and Norton (23 Dec 2026); Week 7: C18 Mesh-Current Analysis; Week 8: C20 Op-Amp Circuits (25 Dec 2026); Week 10: C21 Effective Values and Complex Power (25 Dec 2026), C22 Maximum Power Transfer (25 Dec 2026); Week 11: C23 Power Factor (23 Dec 2026), C24 Maximum Power Transfer in AC Circuits (25 Dec 2026); Week 12: C25 First-Order RC and RL Circuits (25 Dec 2026), C26 Second-Order RLC Circuits (25 Dec 2026); Week 13: C27 The Laplace Transform and Its Table, C28 Inverse Laplace by Partial Fractions; Week 14: C29 Circuit Elements in the s-Domain, C30 s-Domain Circuit Analysis; Week 15: C31 Mesh Analysis in the s-Domain, C32 Node-Voltage Analysis in the s-Domain (26 Dec 2026); Week 12 additions: C25b, C26b (29 Dec 2026)
+LECTURES = ['C1', 'C2', 'C4', 'C3a', 'C3b', 'C5_Phasors', 'C6_Elements', 'C7_Impedance', 'C8_Series', 'C9_Parallel', 'C10_WyeDelta', 'C11_VoltageDivision', 'C12_CurrentDivision', 'C13_Superposition', 'C14_SourceTransformation', 'C15_TheveninNorton', 'C16_TheveninNortonHarder', 'C17_NodeVoltage', 'C18_MeshCurrent', 'C20_OpAmp', 'C21_ComplexPower', 'C22_MaxPower', 'C23_PowerFactor', 'C24_MaxPowerAC', 'C25_FirstOrder', 'C25b_FirstOrderDE', 'C26_SecondOrder', 'C26b_SecondOrderDE', 'C27_Laplace', 'C28_InverseLaplace', 'C29_SElements', 'C30_SAnalysis', 'C31_SMesh', 'C32_SNode']   # C3 v1.0.0 and Week 2 C5, C6, C7 v1.0.0 retired 28 Dec 2026 (Doug: "Retire the old Week 1 and Week 2 files too"); Week 2 v2.x order: C5 Phasors, C6 R, L and C, C7 Impedance (D2 renumber 29 Dec 2026; was C6 Impedance, C7 R, L and C from 22 Dec 2026); Week 3: C8 Series, C9 Parallel, C10 Wye–Delta, C11 Voltage Division, C12 Current Division (22 Dec 2026); Week 4: C13 Linearity and Superposition, C14 Source Transformation (23 Dec 2026); Week 5: C15 Thévenin and Norton (23 Dec 2026); Week 7: C18 Mesh-Current Analysis; Week 8: C20 Op-Amp Circuits (25 Dec 2026); Week 10: C21 Effective Values and Complex Power (25 Dec 2026), C22 Maximum Power Transfer (25 Dec 2026); Week 11: C23 Power Factor (23 Dec 2026), C24 Maximum Power Transfer in AC Circuits (25 Dec 2026); Week 12: C25 First-Order RC and RL Circuits (25 Dec 2026), C26 Second-Order RLC Circuits (25 Dec 2026); Week 13: C27 The Laplace Transform and Its Table, C28 Inverse Laplace by Partial Fractions; Week 14: C29 Circuit Elements in the s-Domain, C30 s-Domain Circuit Analysis; Week 15: C31 Mesh Analysis in the s-Domain, C32 Node-Voltage Analysis in the s-Domain (26 Dec 2026); Week 12 additions: C25b, C26b (29 Dec 2026)
 SERIES_DIR = 'Circuit_Lectures'                 # shipped lectures live in ece-2003/Circuit_Lectures/
 WEEK_DIR = 'Week_%02d'                           # one sub-folder per course week, e.g. Week_01
 SHELL_RE = re.compile(r"const SHELL_VERSION = '([0-9.]+)'")
@@ -97,9 +101,15 @@ def build(lec, write=True):
     mod_note = ''.join(', %s module v%s' % (m.split('/')[-1], MODULE_RE.search(t).group(2))
                        for m, t in zip(meta.get('modules', []), mods))
     v06 = meta.get('shell', '') >= 'v06'                  # shell v0.6 on: module TOC, delimited start, branch data only if used
+    v07 = meta.get('shell', '') >= 'v07'                  # shell v0.7 on: the lecture's id, title and version always written
     injected = ('const NOTES = ' + dumps(notes) + ';\nconst CLIPS = ' + dumps(clips) + ';\n'
                 + (('const LECTURE_VERSION = ' + dumps(meta['version']) + ';\nconst BRANCH_NOTES = ' + dumps(branches)
-                    + ';\nconst BRANCH_CLIPS = ' + dumps(bclips) + ';\n') if meta.get('shell') and (branches or not v06) else ''))
+                    + ';\nconst BRANCH_CLIPS = ' + dumps(bclips) + ';\n') if meta.get('shell') and (branches or not v06) and not v07 else ''))
+    if v07:                                               # the worksheet's key, file name and export heading come from these
+        injected += ('const LECTURE_ID = ' + dumps(meta['id']) + ';\nconst LECTURE_TITLE = ' + dumps(meta['title'])
+                     + ';\nconst LECTURE_VERSION = ' + dumps(meta['version'])
+                     + ';\nconst WORKSHEET_KEY = ' + dumps('ece2003-%s-worksheet' % meta['id']) + ';\n'
+                     + (('const BRANCH_NOTES = ' + dumps(branches) + ';\nconst BRANCH_CLIPS = ' + dumps(bclips) + ';\n') if branches else ''))
     body = core + '\n' + ''.join(t + '\n' for t in mods) + shell + '\n'
     start = '\nstartLecture();\n'
     if v06:

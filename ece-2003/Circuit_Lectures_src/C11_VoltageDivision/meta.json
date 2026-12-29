@@ -4,11 +4,11 @@
  "id_in_title": false,
  "stem": "C11_Voltage_Division",
  "week": 3,
- "version": "v2.0.9",
- "shell": "v05",
+ "version": "v2.1.0",
+ "shell": "v07",
  "core": "core/v2/circuit_core.js",
  "modules": [],
- "released": "2026-12-22",
+ "released": "2026-12-29",
  "voice": "en-GB-LibbyNeural",
  "respell": [
   [
@@ -49,6 +49,7 @@
   ]
  ],
  "changelog": [
+  "v2.1.0 — Weeks 1–4 fix pass (29 Dec 2026; Doug: \"Yes, start the Weeks 1–4 fix pass … I said yes to all seven decisions\"): decision D1 a Your-turn problem with Check and Hint (an RL divider: |V_L|, ∠V_L, |V_R|) in its own section before the summary; D2 links (Previous: C10 v2.1.0; Next: C12 v2.1.0); D3 the model text gives Z_C = jX_C with X_C = −1/(ωC); D4 quantity colours (SH-VIS-W34-02): on slide 4 and in the worked example every voltage is blue, told apart by line style (V_s solid, V_R dashed, V_L and V_C dotted), with keys that say so, the current red; impedances in the ink, Z_eq (a sum) and results orange. Item 22 / PPR-C11-001: the summary's phase line is scoped to this lecture's examples (\"in the RL divider the current lags by 36.87°; in the RC divider it leads by 53.13°\") and says the net reactance decides. VIS-C11-001 node b's label moved clear of the stage-2 ring; VIS-C11-002 the V_R, V_L, V_C labels above the boxes lifted clear of them. CQ-C11-001 the dots' current on slides 1 and 2 and the 3.3 V chip from SHOWN; CQ-C11-002 the unused pxV fields removed; CQ-W34-X04 comments on inner functions and handlers; X05 named constants (HALF_DIGIT, FLOAT_SLACK, EXACT, ANGLE_DP) and checkModel's exit and experiment inputs from SHOWN, the exit answers against data-ans; SH-PPR-002 captions carry the screen's symbols (spoken words unchanged through notes.json spoken); item 13 arrows 6 px; SH-SEC-006 released date. Experiment 4 renamed \"Find R₂\". Shell v07 (Phase A).",
   "v2.0.9 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
   "v2.0.8 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",
   "v2.0.7 — links only (23 Dec 2026, with C16 Thévenin and Norton: Harder Cases v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.16, C2 v2.0.15, C3a v3.6.2, C3b v3.6.2, C4 v2.0.14, C5 v2.0.13, C6 v2.0.13, C7 v2.0.12, C8 v2.0.10, C9 v2.0.9, C10 v2.0.8, C11 v2.0.7, C12 v2.0.6, C13 v1.0.5, C14 v1.0.3, C15 v1.0.1, C16 v1.0.0). Narration unchanged. No teaching content changed.",
@@ -62,8 +63,8 @@
  ],
  "model": [
   "Ideal, linear, lumped elements and an ideal source; the divider output unloaded (nothing connected across it, so it draws no current). Predict: 1 kΩ and 3 kΩ across 8 V (2 V and 6 V). Slide 1: R1 = 4 Ω and R2 = 2 Ω across v_s = 12 V (i = 2 A, v1 = 8 V, v2 = 4 V). Slide 2: 2, 4 and 6 Ω across 24 V (R_eq = 12 Ω, i = 2 A, 4, 8 and 12 V, v2/v1 = 2). Slide 3: 10 kΩ and 10 kΩ from 5 V (2.5 V); R1 = 1.7 kΩ and R2 = 3.3 kΩ from 5 V (ratio 0.66, 3.3 V, 1 mA); a potentiometer at α = 0.3 from 5 V (1.5 V). Slide 4 (sinusoidal steady state at one ω): Z_R = 4 Ω, Z_L = j3 Ω, V_s = 10∠0° V: Z_eq = 5∠36.87° Ω, V_R = 8∠−36.87° V = 6.4 − j4.8 V, V_L = 6∠53.13° V = 3.6 + j4.8 V, I = 2∠−36.87° A; 3 Ω, j8 Ω and −j4 Ω: Z_eq = 3 + j4 = 5∠53.13° Ω, |V_L| = 16 V. Worked example: Z_R = 6 Ω, Z_C = −j8 Ω, V_s = 20∠0° V: Z_eq = 10∠−53.13° Ω, V_R = 12∠53.13° V = 7.2 + j9.6 V, V_C = 16∠−36.87° V = 12.8 − j9.6 V, I = 2∠53.13° A. Lab: source 0–24 V in 1 V steps, R1 to R3 1–20 Ω in 1 Ω steps; R_eq = ΣR_k, i = v_s/R_eq, v_k = R_k v_s/R_eq.",
-  "Signs: passive sign convention (+ where the current enters each resistor); KCL at node b: i1 − i2 = 0; KVL round the loop a, b, c: −v_s + v1 + v2 = 0. Phasors with the cosine reference, Z = V/I: Z_R = R, Z_L = jωL, Z_C = 1/(jωC); peak values; angles in degrees (shown to two decimals). Voltages in V, currents in A (mA on slide 3), resistances and impedances in Ω (kΩ on slide 3).",
-  "Display: charge dots in the current's colour, at a display speed, spaced 90 px divided by the current in A, never closer than 11 px (slides 1 and 2 and the lab at their current, slide 4 at 90 px for the reference direction of I; none in the worked example). Slide 4's phasors at 20 px per V, the worked example's at 10 px per V, each tip on its value. Lab: the share bar is 410 px for the source voltage; a part 60 px wide or narrower carries no labels (the live line gives every share); readouts at two decimals below 10, one decimal from 10; i and the shares computed before rounding."
+  "Signs: passive sign convention (+ where the current enters each resistor); KCL at node b: i1 − i2 = 0; KVL round the loop a, b, c: −v_s + v1 + v2 = 0. Phasors with the cosine reference, Z = V/I: Z_R = R, Z_L = jωL, Z_C = 1/(jωC) = jX_C with the signed reactance X_C = −1/(ωC); peak values; angles in degrees (shown to two decimals). Voltages in V, currents in A (mA on slide 3), resistances and impedances in Ω (kΩ on slide 3).",
+  "Display: voltages blue, told apart by line style on slide 4 and in the worked example (V_s solid, V_R dashed, V_L and V_C dotted); the current red; impedances in the ink, Z_eq (a sum) and results orange. Charge dots in the current's colour, at a display speed, spaced 90 px divided by the current in A, never closer than 11 px (slides 1 and 2 and the lab at their current, slide 4 at 90 px for the reference direction of I; none in the worked example). Slide 4's phasors at 20 px per V, the worked example's at 10 px per V, each tip on its value. Lab: the share bar is 410 px for the source voltage; a part 60 px wide or narrower carries no labels (the live line gives every share); readouts at two decimals below 10, one decimal from 10; i and the shares computed before rounding."
  ],
  "body": "body.html",
  "styles": [

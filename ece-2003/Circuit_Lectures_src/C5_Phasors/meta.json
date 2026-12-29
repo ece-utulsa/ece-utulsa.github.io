@@ -1,42 +1,92 @@
 {
- "id": "C5",
- "title": "Complex Algebra and Phasors",
- "id_in_title": false,
- "stem": "C5_Complex_Algebra_and_Phasors",
- "week": 2,
- "version": "v2.0.15",
- "shell": "v05",
- "core": "core/v2/circuit_core.js",
- "modules": [],
- "released": "2026-12-22",
- "voice": "en-GB-RyanNeural",
- "respell": [["cosines", "cosigns"], ["cosine", "cosign"], ["cos", "cosign"], ["sines", "signs"], ["sine", "sign"], ["sin", "sign"], ["thetas?", "thayta"], ["phasors", "fayzers"], ["phasor", "fayzer"], ["dv by dt", "d v by d t"], ["di by dt", "d i by d t"], ["V m", "V sub m"]],
- "changelog": [
-  "v2.0.15 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
-  "v2.0.14 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",
-  "v2.0.13 — links only (23 Dec 2026, with C16 Thévenin and Norton: Harder Cases v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.16, C2 v2.0.15, C3a v3.6.2, C3b v3.6.2, C4 v2.0.14, C5 v2.0.13, C6 v2.0.13, C7 v2.0.12, C8 v2.0.10, C9 v2.0.9, C10 v2.0.8, C11 v2.0.7, C12 v2.0.6, C13 v1.0.5, C14 v1.0.3, C15 v1.0.1, C16 v1.0.0). Narration unchanged. No teaching content changed.",
-  "v2.0.12 — links only (23 Dec 2026, with C15 Thévenin and Norton v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.15, C2 v2.0.14, C3a v3.6.1, C3b v3.6.1, C4 v2.0.13, C5 v2.0.12, C6 v2.0.12, C7 v2.0.11, C8 v2.0.9, C9 v2.0.8, C10 v2.0.7, C11 v2.0.6, C12 v2.0.5, C13 v1.0.4, C14 v1.0.2, C15 v1.0.0). Narration unchanged. No teaching content changed.",
-  "v2.0.11 — links only (23 Dec 2026, with C3a and C3b v3.6.0): the summary's Previous/Next links point at the current files (C1 v2.0.14, C2 v2.0.13, C3a v3.6.0, C3b v3.6.0, C4 v2.0.12, C5 v2.0.11, C6 v2.0.11, C7 v2.0.10, C8 v2.0.8, C9 v2.0.7, C10 v2.0.6, C11 v2.0.5, C12 v2.0.4, C13 v1.0.3, C14 v1.0.1). Narration unchanged: it already uses the shared speech rules. No teaching content changed.",
-  "v2.0.10 — links only (23 Dec 2026, with C14 Source Transformation): the summary's Previous/Next links point at the current files (C1 v2.0.13, C2 v2.0.12, C3a v3.5.12, C3b v3.5.12, C4 v2.0.11, C5 v2.0.10, C6 v2.0.10, C7 v2.0.9, C8 v2.0.7, C9 v2.0.6, C10 v2.0.5, C11 v2.0.4, C12 v2.0.3, C13 v1.0.2). Narration unchanged: it already uses the shared speech rules. No teaching content changed.",
-  "v2.0.9 — narration re-recorded (23 Dec 2026, Doug): every clip rendered again with the shared speech rules in render_clips.py — \"voltage\"/\"voltages\" spoken \"voltidge\"/\"voltidges\", and the current symbols i₁, i₂ (also written i 1, i sub 1, i one) spoken \"eye one\", \"eye two\", with prime and double prime. The summary's Previous/Next links point at the current files (C1 v2.0.12, C2 v2.0.11, C3a v3.5.11, C3b v3.5.11, C4 v2.0.10, C5 v2.0.9, C6 v2.0.9, C7 v2.0.8, C8 v2.0.6, C9 v2.0.5, C10 v2.0.4, C11 v2.0.3, C12 v2.0.2, C13 v1.0.1). No on-screen content changed.",
-  "v2.0.8 — links only (23 Dec 2026, with C12 Current Division v2.0.1 linking on to the new lecture C13 Linearity and Superposition v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.11, C2 v2.0.10, C3a v3.5.10, C3b v3.5.10, C4 v2.0.9, C5 v2.0.8, C6 v2.0.8, C7 v2.0.7, C8 v2.0.5, C9 v2.0.4, C10 v2.0.3, C11 v2.0.2, C12 v2.0.1). No teaching content changed.",
-  "v2.0.7 — links only (22 Dec 2026, with C11 Voltage Division v2.0.1 linking on to the new lecture C12 Current Division v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.10, C2 v2.0.9, C3a v3.5.9, C3b v3.5.9, C4 v2.0.8, C5 v2.0.7, C6 v2.0.7, C7 v2.0.6, C8 v2.0.4, C9 v2.0.3, C10 v2.0.2, C11 v2.0.1). No teaching content changed.",
-  "v2.0.6 — links only (22 Dec 2026, with C10 Wye–Delta Transformations v2.0.1 linking on to the new lecture C11 Voltage Division v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.9, C2 v2.0.8, C3a v3.5.8, C3b v3.5.8, C4 v2.0.7, C5 v2.0.6, C6 v2.0.6, C7 v2.0.5, C8 v2.0.3, C9 v2.0.2, C10 v2.0.1). No teaching content changed.",
-  "v2.0.5 — links only (22 Dec 2026, with C9 Circuit Elements in Parallel v2.0.1 linking on to the new lecture C10 Wye–Delta Transformations v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.8, C2 v2.0.7, C3a v3.5.7, C3b v3.5.7, C4 v2.0.6, C5 v2.0.5, C6 v2.0.5, C7 v2.0.4, C8 v2.0.2, C9 v2.0.1). No teaching content changed.",
-  "v2.0.4 — links only (22 Dec 2026, with C8 Circuit Elements in Series v2.0.1 linking on to the new lecture C9 Circuit Elements in Parallel v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.7, C2 v2.0.6, C3a v3.5.6, C3b v3.5.6, C4 v2.0.5, C5 v2.0.4, C6 v2.0.4, C7 v2.0.3, C8 v2.0.1). No teaching content changed.",
-  "v2.0.3 — links only (22 Dec 2026, with C7 R, L and C v2.0.2 linking on to the new Week 3 lecture C8 Circuit Elements in Series v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.6, C2 v2.0.5, C3a v3.5.5, C3b v3.5.5, C4 v2.0.4, C5 v2.0.3, C6 v2.0.3, C7 v2.0.2). No teaching content changed.",
-  "v2.0.2 — waves run with time to the right (22 Dec 2026, Doug: \"Fix wording and waves\"): slide 3's cosine now starts at the arrow's present angle and goes on to later times (it was drawn with earlier times further right, under its \"time →\" label), and the lab's waves slide left as time passes (they moved right). Links updated to C4 v2.0.3 and C6 v2.0.2. No text or narration changed.",
-  "v2.0.1 — links only (22 Dec 2026, Doug's Week 2 order C5 Phasors, C6 Impedance and Admittance, C7 Resistors, Capacitors and Inductors): the summary's Next link now opens Impedance and Admittance C6 v2.0.1, then the circuit elements (C7 v2.0.0), in place of the superseded C7_Resistors_Capacitors_and_Inductors v1.0.0, and the Previous link opens C4 v2.0.2. Narration: spoken-only respelling V m → \"V sub m\" (clips s4_4 and s4_5 re-recorded). No screen text changed.",
-  "v2.0.0 — rebuilt to match the C5 page \"Complex Algebra and Phasors: slide mockups\" (22 Dec 2026, Week 2 briefing of 22 Dec 2026; the first Week 2 lecture, numbered C5 from this version): an opening (how AC circuits became algebra, 1748 to 1893), five staged slides (a complex number in rectangular, polar and exponential form with x and y sliders; complex algebra on A = 4 + j3 and B = 1 − j2: add, subtract, multiply, divide, × j and the conjugate; Euler's identity, the turning arrow, its cosine shadow and the phasor, with d/dt → jω; KCL at node A with phasors, I₁ = 7.62∠−13.67° A, checked in time with a moving cursor; a worked example adding two voltages and dividing by 5∠45°), the summary with a checked four-question exit ticket, the phasor calculator lab (A and B by magnitude and angle, + − × ÷, the phasors on a plane and as waves) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration (en-GB-RyanNeural), one clip per stage. Shell v05 and core v2, built as C4 v2.0.0. Supersedes C6 Complex Algebra and Phasors v1.0.0."
- ],
- "model": [
-  "Sinusoidal steady state at one frequency ω: every voltage and current is a sinusoid at that ω. Cosine reference: v(t) = Vm cos(ωt + φ) has the phasor V = Vm∠φ, the real part of Vm e^(jφ) e^(jωt). Angles in degrees, measured anticlockwise from the positive real axis; the angle of a complex number is atan2(y, x), from −180° to 180°; the angle of 0 is undefined and is said to be so on screen. Peak values (not rms).",
-  "Slide 4 (KCL at node A): i2 = 5 cos ωt A and i3 = 3 cos(ωt − 36.87°) A leave node A, so i1 = i2 + i3; I1 = 7.4 − j1.8 = 7.62∠−13.67° A. The currents are given; the lag of i3 comes from the inductor in its branch (the circuit elements lecture). Worked example: V1 = 10∠30° V, V2 = 5∠−60° V, V = 11.160 + j0.670 = 11.18∠3.43° V (3.435°, from the exact sum; the rounded parts would give 3.44°), I = V ÷ 5∠45° = 2.24∠−41.57° A.",
-  "Figures: turning arrows are slowed down for display (1.2 rad/s on screen; time axes are not to scale). Lab: magnitudes 0–10 in steps of 0.5, angles −180° to 180° in steps of 5°; a result too long for the plane is drawn shortened along its true angle, and a wave too tall for the panel is drawn at the panel's limit, both said on screen; no result wave is drawn for A × B or A ÷ B."
- ],
- "body": "body.html",
- "styles": [
-  "C5_Phasors/c5.css"
- ],
- "toc": true
+  "id": "C5",
+  "title": "Complex Algebra and Phasors",
+  "id_in_title": false,
+  "stem": "C5_Complex_Algebra_and_Phasors",
+  "week": 2,
+  "version": "v2.1.0",
+  "shell": "v07",
+  "core": "core/v2/circuit_core.js",
+  "modules": [],
+  "released": "2026-12-29",
+  "voice": "en-GB-RyanNeural",
+  "respell": [
+    [
+      "cosines",
+      "cosigns"
+    ],
+    [
+      "cosine",
+      "cosign"
+    ],
+    [
+      "cos",
+      "cosign"
+    ],
+    [
+      "sines",
+      "signs"
+    ],
+    [
+      "sine",
+      "sign"
+    ],
+    [
+      "sin",
+      "sign"
+    ],
+    [
+      "thetas?",
+      "thayta"
+    ],
+    [
+      "phasors",
+      "fayzers"
+    ],
+    [
+      "phasor",
+      "fayzer"
+    ],
+    [
+      "dv by dt",
+      "d v by d t"
+    ],
+    [
+      "di by dt",
+      "d i by d t"
+    ],
+    [
+      "V m",
+      "V sub m"
+    ]
+  ],
+  "changelog": [
+    "v2.1.0 — Weeks 1–4 fix pass (29 Dec 2026; Doug: \"Yes, start the Weeks 1–4 fix pass\", all seven decisions of the Director gate summary of 29 Dec 2026 approved, and \"In C5, also show in two short steps why d/dt becomes jω\"). Slide 3 has two new stages: step 1, d/dt Re{V e^{jωt}} = Re{jωV e^{jωt}} because d/dt e^{jωt} = jω e^{jωt}, with the derivative arrow turning 90° ahead (new clip s4_6); step 2, differentiating in time is multiplying the phasor by jω, shown frozen at t = 0 (clip s4_7). Item 17 / PPR-C5-001: \"this polar form is the one we will call a phasor\" removed (clip s2_3 re-recorded) and slide 1's \"polar (phasor)\" label now \"polar\"; slide 3 says a phasor may be written in any of the three forms. VIS-C5-001 (item 17): the lab's arrows labelled A, B and A ∘ B, with a key; the result is drawn under A and B. CQ-C5-001 (item 17): a frame redraws only what moves and is near the screen; slide 3's fixed keep-clear parts made once. CQ-C5-002: label-placement numbers named. CQ-C5-004: no local cx shadowing the core's. PPR-C5-002: θ = tan⁻¹(y/x), plus 180° when x < 0, on slide 1, the summary and the model (clip s2_5 re-recorded). PPR-C5-003 / VIS-C5-003: exponents drawn as superscripts with their unit (rad); chips Exponential and Euler. PPR-C5-004: i₃ lags i₂ by 36.87° (clip s5_1 re-recorded). PPR-C5-005: slide 1 says second and third quadrants. PPR-C5-006: exit question 4 is |6∠0° + 4∠−60°| = 8.72. D2: Next link to C6 R, L and C v2.1.0, Previous to C4 v2.1.0; the model names the R, L and C lecture as next. D4 / PPR-W12-X02: slide 4's currents all red (I₂ solid, I₃ dashed, I₁ heavy), the worked example's voltages all blue, with keys; VIS-C5-005: slide 4's waves labelled on the plot. VIS-C5-002 and VIS-W2-X01, X02: axes with arrowheads, labels kept off the axes and the grid (.lbl-halo). PPR-W12-X01 / item 15: \"What we determined\" list. D1: Your-turn problem (10∠30° + 10∠−90° = 10∠−30° V). SH-SEC-006: released date updated. Also: the summary's \"What we determined\" list is shown (the shell hides .sum items until a player reveals them; the lecture CSS now shows ul.sum as well as ol.sum); slide 4's first row says i₃ lags i₂ by 36.87° (the R, L and C lecture, next, shows why); slide 1's converting row breaks before x = r cos θ; the imaginary-axis name moved clear of the arrowhead.",
+    "v2.0.15 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
+    "v2.0.14 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",
+    "v2.0.13 — links only (23 Dec 2026, with C16 Thévenin and Norton: Harder Cases v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.16, C2 v2.0.15, C3a v3.6.2, C3b v3.6.2, C4 v2.0.14, C5 v2.0.13, C6 v2.0.13, C7 v2.0.12, C8 v2.0.10, C9 v2.0.9, C10 v2.0.8, C11 v2.0.7, C12 v2.0.6, C13 v1.0.5, C14 v1.0.3, C15 v1.0.1, C16 v1.0.0). Narration unchanged. No teaching content changed.",
+    "v2.0.12 — links only (23 Dec 2026, with C15 Thévenin and Norton v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.15, C2 v2.0.14, C3a v3.6.1, C3b v3.6.1, C4 v2.0.13, C5 v2.0.12, C6 v2.0.12, C7 v2.0.11, C8 v2.0.9, C9 v2.0.8, C10 v2.0.7, C11 v2.0.6, C12 v2.0.5, C13 v1.0.4, C14 v1.0.2, C15 v1.0.0). Narration unchanged. No teaching content changed.",
+    "v2.0.11 — links only (23 Dec 2026, with C3a and C3b v3.6.0): the summary's Previous/Next links point at the current files (C1 v2.0.14, C2 v2.0.13, C3a v3.6.0, C3b v3.6.0, C4 v2.0.12, C5 v2.0.11, C6 v2.0.11, C7 v2.0.10, C8 v2.0.8, C9 v2.0.7, C10 v2.0.6, C11 v2.0.5, C12 v2.0.4, C13 v1.0.3, C14 v1.0.1). Narration unchanged: it already uses the shared speech rules. No teaching content changed.",
+    "v2.0.10 — links only (23 Dec 2026, with C14 Source Transformation): the summary's Previous/Next links point at the current files (C1 v2.0.13, C2 v2.0.12, C3a v3.5.12, C3b v3.5.12, C4 v2.0.11, C5 v2.0.10, C6 v2.0.10, C7 v2.0.9, C8 v2.0.7, C9 v2.0.6, C10 v2.0.5, C11 v2.0.4, C12 v2.0.3, C13 v1.0.2). Narration unchanged: it already uses the shared speech rules. No teaching content changed.",
+    "v2.0.9 — narration re-recorded (23 Dec 2026, Doug): every clip rendered again with the shared speech rules in render_clips.py — \"voltage\"/\"voltages\" spoken \"voltidge\"/\"voltidges\", and the current symbols i₁, i₂ (also written i 1, i sub 1, i one) spoken \"eye one\", \"eye two\", with prime and double prime. The summary's Previous/Next links point at the current files (C1 v2.0.12, C2 v2.0.11, C3a v3.5.11, C3b v3.5.11, C4 v2.0.10, C5 v2.0.9, C6 v2.0.9, C7 v2.0.8, C8 v2.0.6, C9 v2.0.5, C10 v2.0.4, C11 v2.0.3, C12 v2.0.2, C13 v1.0.1). No on-screen content changed.",
+    "v2.0.8 — links only (23 Dec 2026, with C12 Current Division v2.0.1 linking on to the new lecture C13 Linearity and Superposition v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.11, C2 v2.0.10, C3a v3.5.10, C3b v3.5.10, C4 v2.0.9, C5 v2.0.8, C6 v2.0.8, C7 v2.0.7, C8 v2.0.5, C9 v2.0.4, C10 v2.0.3, C11 v2.0.2, C12 v2.0.1). No teaching content changed.",
+    "v2.0.7 — links only (22 Dec 2026, with C11 Voltage Division v2.0.1 linking on to the new lecture C12 Current Division v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.10, C2 v2.0.9, C3a v3.5.9, C3b v3.5.9, C4 v2.0.8, C5 v2.0.7, C6 v2.0.7, C7 v2.0.6, C8 v2.0.4, C9 v2.0.3, C10 v2.0.2, C11 v2.0.1). No teaching content changed.",
+    "v2.0.6 — links only (22 Dec 2026, with C10 Wye–Delta Transformations v2.0.1 linking on to the new lecture C11 Voltage Division v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.9, C2 v2.0.8, C3a v3.5.8, C3b v3.5.8, C4 v2.0.7, C5 v2.0.6, C6 v2.0.6, C7 v2.0.5, C8 v2.0.3, C9 v2.0.2, C10 v2.0.1). No teaching content changed.",
+    "v2.0.5 — links only (22 Dec 2026, with C9 Circuit Elements in Parallel v2.0.1 linking on to the new lecture C10 Wye–Delta Transformations v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.8, C2 v2.0.7, C3a v3.5.7, C3b v3.5.7, C4 v2.0.6, C5 v2.0.5, C6 v2.0.5, C7 v2.0.4, C8 v2.0.2, C9 v2.0.1). No teaching content changed.",
+    "v2.0.4 — links only (22 Dec 2026, with C8 Circuit Elements in Series v2.0.1 linking on to the new lecture C9 Circuit Elements in Parallel v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.7, C2 v2.0.6, C3a v3.5.6, C3b v3.5.6, C4 v2.0.5, C5 v2.0.4, C6 v2.0.4, C7 v2.0.3, C8 v2.0.1). No teaching content changed.",
+    "v2.0.3 — links only (22 Dec 2026, with C7 R, L and C v2.0.2 linking on to the new Week 3 lecture C8 Circuit Elements in Series v2.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.6, C2 v2.0.5, C3a v3.5.5, C3b v3.5.5, C4 v2.0.4, C5 v2.0.3, C6 v2.0.3, C7 v2.0.2). No teaching content changed.",
+    "v2.0.2 — waves run with time to the right (22 Dec 2026, Doug: \"Fix wording and waves\"): slide 3's cosine now starts at the arrow's present angle and goes on to later times (it was drawn with earlier times further right, under its \"time →\" label), and the lab's waves slide left as time passes (they moved right). Links updated to C4 v2.0.3 and C6 v2.0.2. No text or narration changed.",
+    "v2.0.1 — links only (22 Dec 2026, Doug's Week 2 order C5 Phasors, C6 Impedance and Admittance, C7 Resistors, Capacitors and Inductors): the summary's Next link now opens Impedance and Admittance C6 v2.0.1, then the circuit elements (C7 v2.0.0), in place of the superseded C7_Resistors_Capacitors_and_Inductors v1.0.0, and the Previous link opens C4 v2.0.2. Narration: spoken-only respelling V m → \"V sub m\" (clips s4_4 and s4_5 re-recorded). No screen text changed.",
+    "v2.0.0 — rebuilt to match the C5 page \"Complex Algebra and Phasors: slide mockups\" (22 Dec 2026, Week 2 briefing of 22 Dec 2026; the first Week 2 lecture, numbered C5 from this version): an opening (how AC circuits became algebra, 1748 to 1893), five staged slides (a complex number in rectangular, polar and exponential form with x and y sliders; complex algebra on A = 4 + j3 and B = 1 − j2: add, subtract, multiply, divide, × j and the conjugate; Euler's identity, the turning arrow, its cosine shadow and the phasor, with d/dt → jω; KCL at node A with phasors, I₁ = 7.62∠−13.67° A, checked in time with a moving cursor; a worked example adding two voltages and dividing by 5∠45°), the summary with a checked four-question exit ticket, the phasor calculator lab (A and B by magnitude and angle, + − × ÷, the phasors on a plane and as waves) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration (en-GB-RyanNeural), one clip per stage. Shell v05 and core v2, built as C4 v2.0.0. Supersedes C6 Complex Algebra and Phasors v1.0.0."
+  ],
+  "model": [
+    "Sinusoidal steady state at one frequency ω: every voltage and current is a sinusoid at that ω. Cosine reference: v(t) = Vm cos(ωt + φ) has the phasor V = Vm∠φ, the real part of Vm e^(jφ) e^(jωt). Angles in degrees, measured anticlockwise from the positive real axis; the angle of a complex number is θ = tan⁻¹(y/x), plus 180° when x < 0 (the page computes atan2(y, x)), from −180° to 180°; the angle of 0 is undefined and is said to be so on screen. Peak values (not rms).",
+    "Slide 4 (KCL at node A): i2 = 5 cos ωt A and i3 = 3 cos(ωt − 36.87°) A leave node A, so i1 = i2 + i3; I1 = 7.4 − j1.8 = 7.62∠−13.67° A. The currents are given; the lag of i3 comes from the inductor in its branch (the R, L and C lecture, next). Worked example: V1 = 10∠30° V, V2 = 5∠−60° V, V = 11.160 + j0.670 = 11.18∠3.43° V (3.435°, from the exact sum; the rounded parts would give 3.44°), I = V ÷ 5∠45° = 2.24∠−41.57° A.",
+    "Figures: turning arrows are slowed down for display (1.2 rad/s on screen; time axes are not to scale). Lab: magnitudes 0–10 in steps of 0.5, angles −180° to 180° in steps of 5°; a result too long for the plane is drawn shortened along its true angle, and a wave too tall for the panel is drawn at the panel's limit, both said on screen; no result wave is drawn for A × B or A ÷ B. A frame redraws only the figures that move and are near the screen; still stages are drawn once. Colours: voltages blue, currents red (D4); the lab's A and B are any two complex numbers (blue and red) and the result orange, drawn under them."
+  ],
+  "body": "body.html",
+  "styles": [
+    "C5_Phasors/c5.css"
+  ],
+  "toc": true
 }

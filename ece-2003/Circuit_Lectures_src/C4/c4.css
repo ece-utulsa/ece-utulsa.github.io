@@ -1,4 +1,4 @@
-/* C4 THE PASSIVE SIGN CONVENTION AND POWER BALANCE v2.0.0 STYLES (C4/c4.css), on top of shell v05's styles.
+/* C4 THE PASSIVE SIGN CONVENTION AND POWER BALANCE v2.1.0 STYLES (C4/c4.css), on top of shell v07's styles.
    The look of the C4 page "The Passive Sign Convention and Power Balance: slide mockups" (artifact 4zHj9k1NVRDJJ2WjauYZMh,
    SHA-256 739a71dc…a7031), styled as C1 v2 and C2 v2: its light (.L) and dark (.D) colours as light-dark() pairs, the grey
    page with white section cards, the tinted title band, slide tabs in their slide's colour, side-panel rows with a coloured
@@ -77,12 +77,11 @@ math{font-size:1.12em}math[display=block]{margin:4px 0}
 .sc.c-pur{fill:var(--t-pur);stroke:var(--c-pur)}.sc.c-gray{fill:var(--t-gray);stroke:var(--c-gray)}
 .pill{stroke-width:2}.pill.p-in{fill:var(--t-in);stroke:var(--c-in)}.pill.p-out{fill:var(--t-out);stroke:var(--c-out)}
 .pill.p-blue{fill:var(--t-blue);stroke:var(--c-blue)}.pill.p-gray{fill:var(--t-gray);stroke:var(--c-gray)}
+.pill.p-ink{fill:var(--bg);stroke:var(--ink2)}   /* a reading with no colour meaning (0 W: neither absorbs nor delivers) */
 .s-in,.s-out,.s-pur{fill:none}
-.axis{stroke:var(--ink2);stroke-width:1.6}
 .bgr{fill:var(--bg)}.term{fill:var(--bg);stroke:var(--wire);stroke-width:2.4}
 .tw{font-size:16px;font-weight:700;fill:var(--bg)}
-.tw2{fill:light-dark(var(--ink),var(--bg))}   /* the "R2" label on the lighter bar: dark text in both views (contrast ≥ 4.5:1) */
-.b1{fill:var(--c-out)}.b2{fill:var(--c-out);opacity:.8}.b3{fill:var(--c-out);opacity:.6}.b4{fill:var(--c-out);opacity:.4}
+.bseg{fill:var(--c-out);stroke:var(--bg);stroke-width:2}   /* absorbed bar: solid segments split by a gap (SH-VIS-004) */
 .away{display:none}
 .wctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
 label.sl2{display:flex;gap:8px;align-items:center;font-weight:600}label.sl2 input{width:220px;accent-color:var(--acc)}

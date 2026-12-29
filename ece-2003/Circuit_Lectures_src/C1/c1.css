@@ -15,7 +15,7 @@
 --c-in:light-dark(#097a54,#3cc796);--c-out:light-dark(#ac5300,#f5a04a);--c-pur:light-dark(#5a4fd0,#aba5f5);
 --c-blue:light-dark(#1a64bd,#73b2f5);--c-gray:light-dark(#5d6873,#a5afb9);
 --t-in:light-dark(#e3f5ec,#10302a);--t-out:light-dark(#fdeedd,#3a2612);--t-pur:light-dark(#eeedfd,#25224a);
---t-blue:light-dark(#e7efff,#162a48);--t-gray:light-dark(#eef1f4,#1c232c);--cond:light-dark(#f6e7d8,#2e2419);--ion:light-dark(#c9cfd6,#4a535e)}
+--t-blue:light-dark(#e7efff,#162a48);--t-gray:light-dark(#eef1f4,#1c232c);--cond:light-dark(#f6e7d8,#2e2419);--ion:light-dark(#c9cfd6,#39414b)}
 
 /* ── page, header, tabs, sections ── */
 body{background:var(--page);font-size:17px}
@@ -72,24 +72,21 @@ math{font-size:1.12em}math[display=block]{margin:4px 0}
 
 /* ── figure parts ── */
 .tw{font-size:16px;font-weight:700;fill:var(--bg)}
-.tk{font-size:16px;font-weight:700;fill:#111418}
-.eflow{stroke-width:3.5;fill:none}
+.eflow{fill:none}
 .sc{stroke-width:2}.sc.c-in{fill:var(--t-in);stroke:var(--c-in)}.sc.c-blue{fill:var(--t-blue);stroke:var(--c-blue)}.sc.c-out{fill:var(--t-out);stroke:var(--c-out)}
 .sc.c-pur{fill:var(--t-pur);stroke:var(--c-pur)}.sc.c-gray{fill:var(--t-gray);stroke:var(--c-gray)}
 .pill{stroke-width:2}.pill.p-in{fill:var(--t-in);stroke:var(--c-in)}.pill.p-out{fill:var(--t-out);stroke:var(--c-out)}
 .pill.p-blue{fill:var(--t-blue);stroke:var(--c-blue)}.pill.p-gray{fill:var(--t-gray);stroke:var(--c-gray)}
 .s-in,.s-out,.s-pur{fill:none}
 .cond{fill:var(--cond);stroke:var(--c-out);stroke-width:2}
-.ion circle{fill:var(--ion)}.ion text{font-size:14px;font-weight:700;fill:var(--ink)}
+.ion circle{fill:var(--ion)}.ion text{font-size:15px;font-weight:700;fill:var(--ink)}
 .plane{stroke:var(--c-blue);stroke-width:3;stroke-dasharray:8 6}
 .readout{fill:var(--t-blue);stroke:var(--c-blue);stroke-width:1.5}
-.axis{stroke:var(--ink2);stroke-width:1.6}
-.qline{fill:none;stroke:var(--c-in);stroke-width:3.5}.qline.wline{stroke:var(--c-out)}
-.stairp{fill:none;stroke:var(--c-blue);stroke-width:3.5;stroke-linejoin:round}
+.qline{fill:none;stroke:var(--c-blue);stroke-width:3.5}.qline.wline{stroke:var(--c-out)}
+.stairp{fill:none;stroke:var(--c-gray);stroke-width:3.5;stroke-linejoin:round}
 .walker{stroke:var(--bg);stroke-width:2}
-.meter{fill:var(--bg);stroke:var(--c-in);stroke-width:2.6}
-.b1{fill:var(--c-out)}.b2{fill:var(--c-out);opacity:.8}.b3{fill:var(--c-out);opacity:.6}.b4{fill:var(--c-out);opacity:.4}
-[data-theme=dark] .b2{opacity:.85}[data-theme=dark] .b3{opacity:.7}[data-theme=dark] .b4{opacity:.45}
+.meter{fill:var(--bg);stroke:var(--c-blue);stroke-width:2.6}
+.bseg{fill:var(--c-out);stroke:var(--bg);stroke-width:2}   /* absorbed bar: solid segments split by a gap (SH-VIS-004) */
 
 /* ── tables, worked example, summary, exit ticket ── */
 table.pt{border-collapse:collapse;width:100%;font-size:15px;margin-top:4px}.pt th,.pt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}

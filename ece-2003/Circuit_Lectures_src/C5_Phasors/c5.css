@@ -3,7 +3,7 @@
    its light (.L) and dark (.D) colours as light-dark() pairs, the grey page with white section cards, the tinted title
    band, slide tabs in their slide's colour, side-panel rows with a coloured edge, staged parts (.st) that appear at their
    stage, and the figure parts (complex planes, grid lines, axes, the unit circle, waves, projections). Figure colours are
-   the page's final bright set (light: blue #0038ff, red #e00012, green #00a43c, orange #ff6a00; dark: #4d94ff, #ff3d3d,
+   the page's final bright set (light: blue #0038ff, red #e00012, green #00a43c, orange from the shell's --fig-orange (#e65c00, decision D5; was #ff6a00); dark: #4d94ff, #ff3d3d,
    #1fe05a, #ffa31a), solid and heavy. Text in green, orange or red uses a darker shade of the same hue in the light view
    (--x-in, --x-out, --x-pur) and a lighter red in the dark view, because the bright figure colours are below 4.5:1 as
    text. Class names follow the page except where the shell already uses a name for something else: side-panel rows use
@@ -18,7 +18,7 @@
 --bg:light-dark(#ffffff,#0e1116);--page:light-dark(#f3f5f8,#0a0c10);--panel:light-dark(#f1f6ff,#151c28);--line:light-dark(#cfd8e3,#2c3644);
 --ink:light-dark(#111418,#eef1f4);--ink2:light-dark(#2b3440,#d0d7de);--wire:light-dark(#1b1f24,#dfe4ea);
 --acc:light-dark(#0038ff,#4d94ff);--accbg:light-dark(#e3eeff,#18284a);--band:light-dark(#e8f0fe,#13213a);
---c-in:light-dark(#00a43c,#1fe05a);--c-out:light-dark(#ff6a00,#ffa31a);--c-pur:light-dark(#e00012,#ff3d3d);
+--c-in:light-dark(#00a43c,#1fe05a);--c-out:var(--fig-orange);--c-pur:light-dark(#e00012,#ff3d3d);
 --c-blue:light-dark(#0038ff,#4d94ff);--c-gray:light-dark(#5d6873,#a5afb9);
 --x-in:light-dark(#007a2d,#1fe05a);--x-out:light-dark(#ac5300,#ffa31a);--x-pur:light-dark(#c4000f,#ff6b6b);
 --t-in:light-dark(#e3f5ec,#10302a);--t-out:light-dark(#fdeedd,#3a2612);--t-pur:light-dark(#ecebfd,#25224a);
@@ -102,7 +102,7 @@ table.pt{border-collapse:collapse;width:100%;font-size:15px;margin-top:4px}.pt t
 ol.check{list-style:none;padding:0;margin:0}ol.check li{background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:7px 10px;margin-bottom:6px;animation:in .5s}
 .tick{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--x-in);color:var(--bg);font-weight:700;margin-right:8px;font-size:13px}
 .sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
-ol.sum li{margin-bottom:6px;opacity:1;transform:none}   /* no summary player here: the shell hides .sum items until one shows them */
+ol.sum li,ul.sum li{margin-bottom:6px;opacity:1;transform:none}   /* no summary player here: the shell hides .sum items until one shows them */
 .exit{margin-top:14px}.exit li{margin-bottom:10px}
 .exit input{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:9px;width:6em;padding:4px 6px}
 .exit .ok{color:var(--x-in);font-weight:700}.exit .no{color:var(--x-out);font-weight:700}
@@ -120,3 +120,13 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
 .warn2{color:var(--x-out);font-weight:600}
 @media(max-width:820px){.grid,.labgrid{grid-template-columns:1fr}header h1{font-size:25px}}
 .ml8{margin-left:8px}
+
+/* Item 13 / VIS-W2-X01 (v2.1.0): axes carry an arrowhead at their positive end (marker mk-ax) and keep the axis width,
+   not the 6 px of an arrow. */
+svg line.axis[marker-end]{stroke-width:var(--fig-axis-w)}
+/* v2.1.0: neutral (ink) figure lines and their key swatch, for parts that are no quantity of D4 (voltage blue, current
+   red, power green). */
+.s-ink{fill:none;stroke:var(--ink)}.k-gray::before{background:var(--ink)}
+/* v2.1.0 (item 12, VIS-C7-005): subscripts stay at least 13 CSS px at 1366 px wide: HTML subscripts 13 px, SVG
+   subscript tspans 15 user units (about 13 px in a 680-unit figure drawn about 600 px wide). */
+main sub,main sup{font-size:13px}.fig svg tspan[font-size]{font-size:15px}

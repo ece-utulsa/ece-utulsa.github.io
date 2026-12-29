@@ -33,7 +33,7 @@
    "Now 3 ohms and 6 ohms are in parallel: 18 over 9, 2 ohms.",
    "Transform back. 6 amperes in parallel with 2 ohms becomes 12 volts in series with 2 ohms. That 2 ohms is in series with the next 2 ohms: 4 ohms.",
    "Transform once more. 12 volts with 4 ohms becomes 3 amperes in parallel with 4 ohms. It sits in parallel with the 3 ampere source, so the two add: 6 amperes.",
-   "By current division, the load current is 6 times 4 over 8: 3 amperes, and node b is at 12 volts. KCL at node b in the first circuit checks it."
+   "By current division, the load current is 6 times 4 over 8: 3 amperes, and node b is at 12 volts. To check it in the first circuit, use KCL at node a with node b at 12 volts: node a is at 12 volts too. Then KCL at node b balances: no current in the 2 ohms, and the 3 amperes of the source flow into the 4 ohm load."
   ],
   [
    "The transform works the same way with phasors. Here a 10 volt source at zero degrees is in series with Z equals 3 plus j 4 ohms, which is 5 ohms at 53.13 degrees.",
@@ -41,5 +41,8 @@
    "The same Z goes in parallel. As an admittance, Y is one over Z: 0.12 minus j 0.16 mhos.",
    "Dependent sources transform the same way. A dependent voltage source of 2 times the controlling current, with 5 ohms, becomes 0.4 times that current, in parallel with 5 ohms. Keep the element that carries the controlling current out of the transform."
   ]
- ]
+ ],
+ "spoken": {
+  "s5_6": "By current division, the load current is 6 times 4 over 8: 3 amperes, and node b is at 12 volts. To check it in the first circuit, use KCL at node ay with node b at 12 volts: node ay is at 12 volts too. Then KCL at node b balances: no current in the 2 ohms, and the 3 amperes of the source flow into the 4 ohm load."
+ }
 }
