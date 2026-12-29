@@ -81,6 +81,7 @@ Changes by ID:
 - DEFECT-C6-001 (Critical): the lab's susceptance sign is taken from the printed value, so −5 m℧ < B < 0 no longer prints "+ −"; swept in the page test (about 700 settings) and in tests/independent_check_c7_impedance.py (every 1 Ω setting).
 - DEFECT-C6-004: this spec copy brought up to date (Structure 3 and 7 as built).
 - D3: X = −1/(ωC) in the summary. D4: slide 3 I₁ red, V_s blue; worked example admittance arrows Y₁ green, Y₂ orange, Y ink, currents red; keys.
+- D4 on slides 1, 2, 4 and the lab (integration): Z and Y in the ink, Z solid and Y dashed; R and X projections, the L, C and R points and a second element grey; θ, the polar form and the lab's combination orange; slide 4's |I₃| red (solid with the coil, dashed with the capacitor); the capacitor not red; keys and the lab note updated.
 - Item 18: key equations one per line (Y = 1/Z added); Z = 0 shows "angle undefined" on slide 1 and in the lab; "1/(4 Ω) = 250 m℧"; slide 3 Z_A = Z₂Z₃/(Z₂ + Z₃) with Z₂ = R₂ = 3 Ω (clip s4_3).
 - PPR-C6-005: slide 4's last stage holds ω at 1000 rad/s (no swing). PPR-C6-008: exit 3 is G of 3 + j4 Ω (120 m℧), exit 4 is |(5 + j12) + (7 − j12)| (12 Ω). CQ-C6-001: exit and experiment values as named constants checked by checkModel.
 - Lab planes name their axes (R, Ω / jX; G / jB). "Freeze dots" renamed "Freeze motion".

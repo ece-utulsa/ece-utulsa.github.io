@@ -128,3 +128,7 @@ svg line.axis[marker-end]{stroke-width:var(--fig-axis-w)}
 main sub,main sup{font-size:13px}.fig svg tspan[font-size]{font-size:15px}
 /* v2.1.0 D4: slide 3 impedance and admittance pills neutral, so red and blue mean current and voltage there */
 .pill.p-ink{fill:var(--panel);stroke:var(--ink)}
+/* Integration, Weeks 1–4 fix pass (D4 on slides 1, 2, 4 and the lab): impedances and admittances in the ink, told apart
+   by line style (Z solid, Y dashed); a second element grey (.s-gray, key swatch .k-mid); computed results orange;
+   currents red; voltages blue; the capacitor is not red. */
+.s-gray{fill:none;stroke:var(--c-gray)}.k-mid::before{background:var(--c-gray)}

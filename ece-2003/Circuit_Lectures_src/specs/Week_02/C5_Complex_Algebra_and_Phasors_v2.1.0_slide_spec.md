@@ -62,6 +62,7 @@ Changes by ID (lecture content changes are limited to the approved decisions and
 - Item 17 / PPR-C5-001: the label "polar (phasor)" becomes "polar"; the phasor row says "A phasor may be written in any of the three forms". Clip s2_3 loses its last sentence.
 - PPR-C5-002: converting uses θ = tan⁻¹(y/x), add 180° when x < 0 (the textbook form), in the slide, summary and clip s2_5.
 - Item 17 / VIS-C5: lab labels A, B and the result placed clear of the arrows, with a lab key; no per-frame redraw of still figures (drawn only while near the screen and moving).
+- D4 in the lab (integration): A and B are any two complex numbers, no quantity of D4, so both are in the ink, A solid and B dashed (arrows and waves); the result orange. Slide 2 keeps A blue and B red, because B's head-to-tail copy there is the dashed line.
 - D4: slide 4 currents red (I₃ dashed, I₁ heavy), worked example voltages blue (V₂ dashed, V heavy), with keys; axes with arrowheads (fig-axis).
 - PPR-C5-006: exit question 4 is 6∠0° + 4∠−60° (8.72), not the slide-4 sum.
 - CQ-C5-004 and named constants (S3 stages, superscript offsets, label radii); CQ-C5-003 (duplicate complex helpers) kept, flagged.
