@@ -13,7 +13,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KVTRiE057draFazA3tY7sT9GqftqIzhLfAjBEHhKAo4='; style-src 'sha256-t3qADr3SNjecf6bahDUWkbWH6lUp4jO7Mko/PVwwv8k='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rK7S0z7a1bmDFMACJcN3LdP/aXW2qYMWDUs0725BN48='; style-src 'sha256-t3qADr3SNjecf6bahDUWkbWH6lUp4jO7Mko/PVwwv8k='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="v2.0.0">
 <title>Solving the First-Order Differential Equation v2.0.0</title>
@@ -152,7 +152,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const HTML_TAGS = new Set(['b', 'button', 'div', 'em', 'h2', 'h3', 'i', 'img', 'input', 'label', 'li', 'p', 'small', 'span', 'sub', 'sup']);
 const SVG_TAGS = new Set(['svg', 'g', 'text', 'tspan', 'line', 'circle', 'path', 'rect']);
 const VOID_TAGS = new Set(['img', 'input']);
-const ATTRS = new Set(['alt', 'aria-expanded', 'aria-label', 'aria-live', 'autocomplete', 'class', 'cx', 'cy', 'd', 'data-c', 'data-f',
+const ATTRS = new Set(['alt', 'aria-expanded', 'aria-hidden', 'aria-label', 'aria-live', 'autocomplete', 'class', 'cx', 'cy', 'd', 'data-c', 'data-f',
   'data-k', 'data-s', 'dy', 'fill', 'font-family', 'font-size', 'font-weight', 'for', 'height', 'hidden', 'id', 'inputmode',
   'opacity', 'placeholder', 'r', 'role', 'size', 'stroke', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin',
   'stroke-width', 'text-anchor', 'viewBox', 'width', 'x', 'x1', 'x2', 'xmlns', 'y', 'y1', 'y2']);
@@ -314,7 +314,7 @@ const PAL={light:{ink:'#101418',grid:'#c9d0d8',bg:'#fff',blue:'#0a3dff',or:'#ff6
 function graph(s,W,H,th,live){
  const c=PAL[th],fs=Math.max(14,Math.min(21,W/(s.tl>.5?50:38))),L=fs*3.1,R=W-20,T=fs*1.5,B=H-fs*2.1,X=t=>L+(R-L)*t/2.6,Y=v=>B-(B-T)*(v+2.5)/7.75,E=Math.exp,w=Math.max(4.5,Math.min(7,W/130)),sm=W<460;
  let o='';const n=v=>v.toFixed(1),a=k=>`opacity="${Math.max(0,Math.min(1,k)).toFixed(3)}"`;
- const tx=(x,y,str,{z=1,f=c.ink,an='start',op=1,wt=700,halo=1}={})=>{if(op<=.01)return'';const q=fs*z,sub=str.replace(/([\^_])\{([^}]*)\}/g,(m,k,v)=>`<tspan dy="${n(k==='^'?-q*.36:q*.2)}" font-size="${n(q*.72)}">${v}</tspan><tspan dy="${n(k==='^'?q*.36:-q*.2)}" font-size="${n(q)}">\u200b</tspan>`),t=`x="${n(x)}" y="${n(y)}" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="${n(q)}" font-weight="${wt}" text-anchor="${an}"`;return `<g ${a(op)}>${halo?`<text ${t} stroke="${c.bg}" stroke-width="7" stroke-linejoin="round" fill="${c.bg}">${sub}</text>`:''}<text ${t} fill="${f}">${sub}</text></g>`};
+ const tx=(x,y,str,{z=1,f=c.ink,an='start',op=1,wt=700,halo=1}={})=>{if(op<=.01)return'';const q=fs*z,sub=str.replace(/([\^_])\{([^}]*)\}/g,(m,k,v)=>`<tspan dy="${n(k==='^'?-q*.36:q*.2)}" font-size="${n(q*.72)}">${v}</tspan><tspan dy="${n(k==='^'?q*.36:-q*.2)}" font-size="${n(q)}">\u200b</tspan>`),t=`x="${n(x)}" y="${n(y)}" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="${n(q)}" font-weight="${wt}" text-anchor="${an}"`;return `<g ${a(op)}>${halo?`<text ${t} stroke="${c.bg}" stroke-width="7" stroke-linejoin="round" fill="${c.bg}" aria-hidden="true">${sub}</text>`:''}<text ${t} fill="${f}">${sub}</text></g>`};
  const ln=(x1,y1,x2,y2,f,k,op=1,d='')=>op>.01?`<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${f}" stroke-width="${k}" stroke-linecap="${d?'butt':'round'}" ${d?`stroke-dasharray="${d}"`:''} ${a(op)}/>`:'';
  const dt=(x,y,r,f,op=1)=>op>.01?`<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${f}" ${a(op)}/>`:'';
  const cv=(f,t1,col,k,op=1)=>{if(op<=.01||t1<=.004)return'';let d='';for(let j=0;j<=90;j++){const t=t1*j/90;d+=(j?'L':'M')+n(X(t))+' '+n(Y(f(t)))}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${n(k)}" stroke-linecap="round" stroke-linejoin="round" ${a(op)}/>`};
@@ -407,7 +407,7 @@ const num=(v,d=2)=>{const a=Math.abs(v).toFixed(d).replace(/\.?0+$/,'');return (
 /* ---------- the same graph paper, for any time constant T, final value F and start A ---------- */
 function plot(s,W,H,th){
  const c=PAL[th],fs=Math.max(s.small?12:14,Math.min(21,W/38)),L=fs*3.1,R=W-20,T=fs*1.5,B=H-fs*2.1,X=q=>L+(R-L)*q/2.6,Y=v=>B-(B-T)*(v+2.5)/7.75,w=Math.max(4,Math.min(7,W/130)),n=v=>v.toFixed(1),a=k=>`opacity="${Math.max(0,Math.min(1,k)).toFixed(3)}"`;
- const tx=(px,y,str,{z=1,f=c.ink,an='start',op=1,wt=700,halo=1}={})=>{if(op<=.01)return'';const q=fs*z,sub=str.replace(/([\^_])\{([^}]*)\}/g,(m,k,v)=>`<tspan dy="${n(k==='^'?-q*.36:q*.2)}" font-size="${n(q*.72)}">${v}</tspan><tspan dy="${n(k==='^'?q*.36:-q*.2)}" font-size="${n(q)}">\u200b</tspan>`),at=`x="${n(px)}" y="${n(y)}" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="${n(q)}" font-weight="${wt}" text-anchor="${an}"`;return `<g ${a(op)}>${halo?`<text ${at} stroke="${c.bg}" stroke-width="7" stroke-linejoin="round" fill="${c.bg}">${sub}</text>`:''}<text ${at} fill="${f}">${sub}</text></g>`};
+ const tx=(px,y,str,{z=1,f=c.ink,an='start',op=1,wt=700,halo=1}={})=>{if(op<=.01)return'';const q=fs*z,sub=str.replace(/([\^_])\{([^}]*)\}/g,(m,k,v)=>`<tspan dy="${n(k==='^'?-q*.36:q*.2)}" font-size="${n(q*.72)}">${v}</tspan><tspan dy="${n(k==='^'?q*.36:-q*.2)}" font-size="${n(q)}">\u200b</tspan>`),at=`x="${n(px)}" y="${n(y)}" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="${n(q)}" font-weight="${wt}" text-anchor="${an}"`;return `<g ${a(op)}>${halo?`<text ${at} stroke="${c.bg}" stroke-width="7" stroke-linejoin="round" fill="${c.bg}" aria-hidden="true">${sub}</text>`:''}<text ${at} fill="${f}">${sub}</text></g>`};
  const ln=(x1,y1,x2,y2,f,k,op=1,d='')=>op>.01?`<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${f}" stroke-width="${k}" stroke-linecap="${d?'butt':'round'}" ${d?`stroke-dasharray="${d}"`:''} ${a(op)}/>`:'';
  const dot=(px,y,q,f,op=1)=>op>.01?`<circle cx="${n(px)}" cy="${n(y)}" r="${n(q)}" fill="${f}" ${a(op)}/>`:'';
  const cv=(f,q,col,k,op=1)=>{if(op<=.01||q<=.004)return'';let d='';for(let j=0;j<=140;j++){const u=q*j/140;d+=(j?'L':'M')+n(X(u))+' '+n(Y(f(u)))}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${n(k)}" stroke-linecap="round" stroke-linejoin="round" ${a(op)}/>`};

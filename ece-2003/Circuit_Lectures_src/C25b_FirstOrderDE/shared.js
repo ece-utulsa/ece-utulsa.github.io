@@ -7,7 +7,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const HTML_TAGS = new Set(['b', 'button', 'div', 'em', 'h2', 'h3', 'i', 'img', 'input', 'label', 'li', 'p', 'small', 'span', 'sub', 'sup']);
 const SVG_TAGS = new Set(['svg', 'g', 'text', 'tspan', 'line', 'circle', 'path', 'rect']);
 const VOID_TAGS = new Set(['img', 'input']);
-const ATTRS = new Set(['alt', 'aria-expanded', 'aria-label', 'aria-live', 'autocomplete', 'class', 'cx', 'cy', 'd', 'data-c', 'data-f',
+const ATTRS = new Set(['alt', 'aria-expanded', 'aria-hidden', 'aria-label', 'aria-live', 'autocomplete', 'class', 'cx', 'cy', 'd', 'data-c', 'data-f',
   'data-k', 'data-s', 'dy', 'fill', 'font-family', 'font-size', 'font-weight', 'for', 'height', 'hidden', 'id', 'inputmode',
   'opacity', 'placeholder', 'r', 'role', 'size', 'stroke', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin',
   'stroke-width', 'text-anchor', 'viewBox', 'width', 'x', 'x1', 'x2', 'xmlns', 'y', 'y1', 'y2']);
