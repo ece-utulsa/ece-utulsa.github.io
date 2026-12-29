@@ -1,0 +1,64 @@
+id	part	shown on the page	spoken line
+L01	History	The method in this lesson comes from Euler.	The method in this lesson comes from Oiler.
+L02	History	Before him, in 1691, Leibniz solved some equations by separating the variables and integrating.	Before him, in 16 91, Leibniz solved some equations by separating the variables and integrating.
+L03	History	Euler learned from Bernoulli in Basel, and he wanted one way for a whole family of equations.	Oiler learned from Bernoulli in Basel, and he wanted one way for a whole family of equations.
+L04	History	In 1731, in a letter, he used e for the number 2.718, and we still do.	In 17 31, in a letter, he used the letter ee for the number 2.718, and we still do.
+L05	History	In 1739 he wrote to Bernoulli with his idea: put an exponential into the equation.	In 17 39 he wrote to Bernoulli with his idea. Put an exponential into the equation.
+L06	History	The derivative of an exponential is itself, times a number, so calculus turns into algebra.	The derivative of an exponential is itself, times a number, so calculus turns into algebra.
+L07	History	It was in print by 1743, and we still solve circuits this way.	It was in print by 17 43, and we still solve circuits this way.
+L08	The question	This is a first-order differential equation.	This is a first order differential equation.
+L09	The question	When x stops changing, its derivative is zero, and x equals the right side: the final value.	When ex stops changing, its derivative is zero, and ex equals the right side, the final value.
+L10	The question	The number in front of the derivative, with x standing alone, is the time constant.	The number in front of the derivative, with ex standing alone, is the time constant.
+L11	The question	If x has a number in front, first divide every term by it.	If ex has a number in front, first divide every term by it.
+L12	The question	The time constant is a time: seconds, times x per second, gives the units of x.	The time constant is a time. Seconds, times ex per second, gives the units of ex.
+L13	The question	It sets how quickly x changes: a small one is quick, and a large one is slow.	It sets how quickly ex changes. A small one is quick, and a large one is slow.
+L14	The question	We know where x starts, and we want x at every time after that.	We know where ex starts, and we want ex at every time after that.
+L15	The question	We build x from two parts: a particular part that fits the right side, and a homogeneous part that lets us match the start.	We build ex from two parts. A particular part that fits the right side, and a homogeneous part that lets us match the start.
+L16	The question	On the left side, the particular part gives the final value, and the homogeneous part gives zero.	On the left side, the particular part gives the final value, and the homogeneous part gives zero.
+L17	The question	The derivative of a sum is the sum of the derivatives, so the two add, and together they give the final value.	The derivative of a sum is the sum of the derivatives, so the two add, and together they give the final value.
+L18	Homogeneous part	First the homogeneous part: with zero on the right, only xh and its own derivative are left.	First, the homogeneous part. With zero on the right, only ex aitch and its own derivative are left.
+L19	Homogeneous part	Move xh across: the derivative has the opposite sign, so xh always heads back to zero.	Move ex aitch across. The derivative has the opposite sign, so ex aitch always heads back to zero.
+L20	Homogeneous part	And the speed follows the size: at half the size, it falls half as fast. That is a decaying exponential.	And the speed follows the size. At half the size, it falls half as fast. That is a decaying exponential.
+L21	Homogeneous part	So try K times e to the st, and find the numbers K and s.	So try kay, times ee to the ess tee, and find the numbers kay and ess.
+L22	Homogeneous part	Its derivative is itself, times s.	Its derivative is itself, times ess.
+L23	Homogeneous part	Put both into the equation.	Put both into the equation.
+L24	Homogeneous part	Kest is in both terms, so take it out.	Kay, ee to the ess tee is in both terms, so take it out.
+L25	Homogeneous part	The exponential is never zero, and K = 0 gives only zero, so the bracket is zero: the characteristic equation.	The exponential is never zero, and kay equal to zero gives only zero, so the bracket is zero. This is the characteristic equation.
+L26	Homogeneous part	So s is negative 1 over the time constant.	So ess is negative 1 over the time constant.
+L27	Homogeneous part	That gives the homogeneous part, and it dies away.	That gives the homogeneous part, and it dies away.
+L28	Homogeneous part	After one time constant, 37 percent of it is left; after two, 14 percent; after five, less than 1.	After one time constant, 37 percent of it is left. After two, 14 percent. After five, less than 1.
+L29	Homogeneous part	K can be any number, so this is a whole family of curves, and every one dies to zero.	Kay can be any number, so this is a whole family of curves, and every one dies to zero.
+L30	Particular part	Now the particular part: bring back the right side.	Now the particular part. Bring back the right side.
+L31	Particular part	The right side is a constant, so try a constant, A.	The right side is a constant, so try a constant, A.
+L32	Particular part	The derivative of a constant is zero.	The derivative of a constant is zero.
+L33	Particular part	So A has to be the final value.	So A has to be the final value.
+L34	Particular part	Add the two parts, and every curve slides up onto the final value.	Add the two parts, and every curve slides up onto the final value.
+L35	The start	All of these curves solve the equation, but only one has our start.	All of these curves solve the equation, but only one has our start.
+L36	The start	At time zero, the exponential is 1.	At time zero, the exponential is 1.
+L37	The start	So x(0) is the final value plus K.	So ex of zero is the final value, plus kay.
+L38	The start	That makes K the start minus the final value: the gap between them.	That makes kay the start, minus the final value, the gap between them.
+L39	The start	Put K in, and this is the general solution: any time constant, any final value, any start.	Put kay in, and this is the general solution. Any time constant, any final value, any start.
+L40	The start	It ends at the final value, the exponential starts as the gap, and the time constant sets how fast the gap closes.	It ends at the final value, the exponential starts as the gap, and the time constant sets how fast the gap closes.
+L41	Example	Now an example: a time constant of 0.5 seconds, a final value of 3, and a start of 1.	Now an example. A time constant of 0.5 seconds, a final value of 3, and a start of 1.
+L42	Example	s is negative 1 over 0.5, which is negative 2.	Ess is negative 1 over 0.5, which is negative 2.
+L43	Example	K is 1 minus 3, which here is negative 2 as well.	Kay is 1 minus 3, which here is negative 2 as well.
+L44	Example	So x is 3, minus 2e−2t.	So ex is 3, minus 2, ee to the negative 2 tee.
+L45	Example	To check it, take the derivative: 4e−2t.	To check it, take the derivative. 4, ee to the negative 2 tee.
+L46	Example	Put it back: the exponentials cancel, and 3 is left, the right side.	Put it back. The exponentials cancel, and 3 is left, the right side.
+L47	Example	After one time constant, 37 percent of the gap is left, so x has covered 63 percent and is 2.26.	After one time constant, 37 percent of the gap is left, so ex has covered 63 percent, and is 2.26.
+E01	Example 2	A second example: 2 dx/dt plus 8x equals 12, and x starts at 3.5.	A second example. 2, dee ex by dee tee, plus 8 ex, equals 12, and ex starts at 3.5.
+E02	Example 2	x has an 8 in front, so divide every term by 8.	Ex has an 8 in front, so divide every term by 8.
+E03	Example 2	Now the time constant is 0.25 seconds, and the final value is 1.5, below the start.	Now the time constant is 0.25 seconds, and the final value is 1.5, below the start.
+E04	Example 2	s is negative 1 over 0.25, which is negative 4.	Ess is negative 1 over 0.25, which is negative 4.
+E05	Example 2	K is 3.5 minus 1.5, which is 2: positive, because x starts above its final value.	Kay is 3.5 minus 1.5, which is 2. Positive, because ex starts above its final value.
+E06	Example 2	So x is 1.5 plus 2e−4t, and it falls.	So ex is 1.5, plus 2, ee to the negative 4 tee, and it falls.
+E07	Example 2	To check it, take the derivative: −8e−4t.	To check it, take the derivative. Negative 8, ee to the negative 4 tee.
+E08	Example 2	Put both into the divided equation: the exponentials cancel, and 1.5 is left, its right side.	Put both into the divided equation. The exponentials cancel, and 1.5 is left, its right side.
+E09	Example 2	After one time constant, 37 percent of the gap is left, so x is 2.24.	After one time constant, 37 percent of the gap is left, so ex is 2.24.
+S01	Summary	First make x stand alone. Then the number in front of the derivative is the time constant, and the right side is the final value.	First make ex stand alone. Then the number in front of the derivative is the time constant, and the right side is the final value.
+S02	Summary	The solution has two parts: homogeneous and particular.	The solution has two parts, homogeneous and particular.
+S03	Summary	With zero on the right side, an exponential fits, and the characteristic equation gives s.	With zero on the right side, an exponential fits, and the characteristic equation gives ess.
+S04	Summary	With a constant on the right side, the particular part is the final value.	With a constant on the right side, the particular part is the final value.
+S05	Summary	The start gives K: the start minus the final value.	The start gives kay, the start minus the final value.
+S06	Summary	With a positive time constant, the gap shrinks to 37 percent in each time constant, so x settles at the final value.	With a positive time constant, the gap shrinks to 37 percent in each time constant, so ex settles at the final value.
+S07	Summary	Another way is to separate the variables: put x on one side and t on the other, and integrate. It gives the same answer.	Another way is to separate the variables. Put ex on one side and tee on the other, and integrate. It gives the same answer.

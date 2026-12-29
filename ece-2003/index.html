@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8JaSrTl8qrT7keGVf7HdYBJZiWOc/TiYIeDvTBikMrg='; style-src 'sha256-BkzosXEJzDnMhhk2A6jBmZCUo0l/YZPhb7ICMjPW6uo='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dqkdYFKahX3s3Y5jLid4ngHIGeEzZ3NftHpH5hIppo0='; style-src 'sha256-BkzosXEJzDnMhhk2A6jBmZCUo0l/YZPhb7ICMjPW6uo='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -278,7 +278,7 @@ a.lec:hover,a.lec:focus-visible{background:#e8eef6}
 </div>
 
 <section class="roadmap-start" aria-labelledby="roadmapTitle">
-  <a class="roadmap-link" href="Circuits_Roadmap_v2.0.3.html">
+  <a class="roadmap-link" href="Circuits_Roadmap_v2.0.4.html">
     <span class="roadmap-kicker">Start here</span>
     <span class="roadmap-title" id="roadmapTitle">The Circuits Roadmap</span>
     <span class="roadmap-text">All 34 lectures on one page: the six phases, how each phase builds on the earlier ones, and where Week 1 begins. Open it before C1.</span>
@@ -320,9 +320,9 @@ a.lec:hover,a.lec:focus-visible{background:#e8eef6}
    ================================================================== */
 const TOOLS = [
   /* --- orientation ------------------------------------------------ */
-  { file:"Circuits_Roadmap_v2.0.3.html",
+  { file:"Circuits_Roadmap_v2.0.4.html",
     title:"The Circuits Roadmap", kind:"animation", group:"Getting Oriented",
-    blurb:"Start here. All 34 lectures in six phases on one map, with a drawing from each phase, the ten connections between phases, a 16-week timeline and a text tour. v2.0.3.",
+    blurb:"Start here. All 34 lectures in six phases on one map, with a drawing from each phase, the ten connections between phases, a 16-week timeline and a text tour. v2.0.4.",
     tags:["overview","start here","roadmap"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 1 (files in Circuit_Lectures/Week_01/) --- */
@@ -449,47 +449,47 @@ const TOOLS = [
 
 
   /* --- ECE 2003 Circuit Analysis Lectures, Week 12 (files in Circuit_Lectures/Week_12/) --- */
-  { file:"Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.2.html",
+  { file:"Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.3.html",
     title:"First-Order RC and RL Circuits", kind:"lecture", group:"Circuit Analysis Lectures — Week 12",
-    blurb:"From Henry’s spark of 1832 and Faraday’s slow undersea cables of 1853: what a circuit with one capacitor or one inductor does after a switch moves. Why v_C and i_L cannot jump, the differential equation from KVL and its exponential solution, what the time constant tells you, and why a bigger resistor slows an RC circuit but speeds up an RL one. Then a DC source, forced plus natural, one answer for four circuits, the process in four steps, and two worked problems: 18 V to 12 V in a capacitor and 2 A to 3 A in an inductor. Narrated stages with the voice on, a lab that sets the start, the end and the speed, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.2.",
+    blurb:"From Henry’s spark of 1832 and Faraday’s slow undersea cables of 1853: what a circuit with one capacitor or one inductor does after a switch moves. Why v_C and i_L cannot jump, the differential equation from KVL and its exponential solution, what the time constant tells you, and why a bigger resistor slows an RC circuit but speeds up an RL one. Then a DC source, forced plus natural, one answer for four circuits, the process in four steps, and two worked problems: 18 V to 12 V in a capacitor and 2 A to 3 A in an inductor. Narrated stages with the voice on, a lab that sets the start, the end and the speed, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.3.",
     tags:["first-order circuits","time constant","RC","RL","transient"] },
-  { file:"Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v1.0.1.html",
+  { file:"Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.0.0.html",
     title:"Solving the First-Order Differential Equation", kind:"lecture", group:"Circuit Analysis Lectures — Week 12",
-    blurb:"From Euler in 1739 and 1743: the method behind every answer in C25. Name the equation, then solve it in a plan you can repeat: the homogeneous solution, seen on a slope field and found by separating the variables; the particular solution; the constant K found from the total, with the common trap; natural and forced, zero-input and zero-state; and a worked parallel RL problem. Narrated stages with the voice on, a lab that builds the solution one part at a time, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.1.",
-    tags:["first-order differential equation","homogeneous solution","particular solution","separation of variables","transient"] },
-  { file:"Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.3.html",
+    blurb:"From Euler in 1739 and 1743: how to solve a first-order differential equation. A narrated graph with one equation above it, one picture per sentence: the time constant and the final value read from the equation, the homogeneous part from an exponential and its characteristic equation, the particular part from the right side, K from the start, the general solution, and a worked example. Then a second example, 2 dx/dt + 8x = 12, a graph you drive with the time constant, the final value and the start, three practice problems with a worksheet you save and upload in Harvey, and a summary of what was determined with the key equations. Recorded narration with a voice switch and a light/dark switch. v2.0.0.",
+    tags:["first-order differential equation","time constant","homogeneous solution","particular solution","separation of variables"] },
+  { file:"Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.4.html",
     title:"Second-Order RLC Circuits", kind:"lecture", group:"Circuit Analysis Lectures — Week 12",
-    blurb:"From Savary’s needles of 1827 and Thomson’s theory of 1853 to Feddersen’s photographs of a spark: what a circuit with an inductor and a capacitor does after a switch moves. Two stores of energy, the second-order equation from KVL, and two numbers, α and ω₀, that tell you the shape: overdamped, critically damped or ringing. Then the two constants from the starting value and slope, the parallel circuit by duality, a DC source, why a 10 V supply can put 16 V on a capacitor, the process in five steps, and two worked problems, one that rings and one that does not. Narrated stages with the voice on, a lab where you make a circuit ring and then stop it, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.3.",
+    blurb:"From Savary’s needles of 1827 and Thomson’s theory of 1853 to Feddersen’s photographs of a spark: what a circuit with an inductor and a capacitor does after a switch moves. Two stores of energy, the second-order equation from KVL, and two numbers, α and ω₀, that tell you the shape: overdamped, critically damped or ringing. Then the two constants from the starting value and slope, the parallel circuit by duality, a DC source, why a 10 V supply can put 16 V on a capacitor, the process in five steps, and two worked problems, one that rings and one that does not. Narrated stages with the voice on, a lab where you make a circuit ring and then stop it, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.4.",
     tags:["second-order circuits","RLC","damping","ringing","transient"] },
-  { file:"Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v1.0.1.html",
+  { file:"Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v1.0.2.html",
     title:"Solving the Second-Order Differential Equation", kind:"lecture", group:"Circuit Analysis Lectures — Week 12",
-    blurb:"From Euler in 1743: the method behind every answer in C26. Guess an exponential and substitute; two roots, from α, the neper frequency, and ω₀; the three cases on the complex plane; equal roots, where the t comes from; complex roots, where the cosine comes from; two starting values in all three cases; and a worked critically damped problem with a source, 12 − (9 + 14,000t)e^(−2000t) V. Ends with a look ahead to Laplace. Narrated stages with the voice on, a lab where you move the roots, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.1.",
+    blurb:"From Euler in 1743: the method behind every answer in C26. Guess an exponential and substitute; two roots, from α, the neper frequency, and ω₀; the three cases on the complex plane; equal roots, where the t comes from; complex roots, where the cosine comes from; two starting values in all three cases; and a worked critically damped problem with a source, 12 − (9 + 14,000t)e^(−2000t) V. Ends with a look ahead to Laplace. Narrated stages with the voice on, a lab where you move the roots, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.2.",
     tags:["second-order differential equation","characteristic equation","neper frequency","complex roots","critically damped"] },
 
   /* --- ECE 2003 Circuit Analysis Lectures, Weeks 13–15 (files in Circuit_Lectures/Week_13/ to Week_15/) --- */
-  { file:"Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.2.html",
+  { file:"Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.3.html",
     title:"The Laplace Transform and Its Table", kind:"lecture", group:"Circuit Analysis Lectures — Week 13",
-    blurb:"Why a circuit with stored energy needs a transform, and what it does: the definition and what s means, three transforms worked from the definition, the table of pairs a circuit student needs, linearity and the frequency and time shifts, the derivative and integral rules with the starting value built in, poles and zeros, and an RC response transformed into an algebra problem. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.2.",
+    blurb:"Why a circuit with stored energy needs a transform, and what it does: the definition and what s means, three transforms worked from the definition, the table of pairs a circuit student needs, linearity and the frequency and time shifts, the derivative and integral rules with the starting value built in, poles and zeros, and an RC response transformed into an algebra problem. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.3.",
     tags:["Laplace transform","s-domain","transform table","poles","zeros"] },
-  { file:"Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.2.html",
+  { file:"Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.3.html",
     title:"Inverse Laplace by Partial Fractions", kind:"lecture", group:"Circuit Analysis Lectures — Week 13",
-    blurb:"From F(s) back to f(t): factor the denominator and find the poles, then one term per pole. Simple poles by the cover-up method, repeated poles with one term per power, complex poles by completing the square, and checks of the answer from its starting and final values, ending on the RLC current from C26. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.2.",
+    blurb:"From F(s) back to f(t): factor the denominator and find the poles, then one term per pole. Simple poles by the cover-up method, repeated poles with one term per power, complex poles by completing the square, and checks of the answer from its starting and final values, ending on the RLC current from C26. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.3.",
     tags:["inverse Laplace","partial fractions","poles","cover-up method","complex poles"] },
-  { file:"Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.2.html",
+  { file:"Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.3.html",
     title:"Circuit Elements in the s-Domain", kind:"lecture", group:"Circuit Analysis Lectures — Week 14",
-    blurb:"Why a circuit’s differential equation becomes algebra: the derivative property and why it starts at 0⁻, the capacitor and the inductor in s with their initial conditions as series or parallel sources, impedance and admittance in s, the initial- and final-value theorems, and a worked RC circuit solved in s and checked. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.2.",
+    blurb:"Why a circuit’s differential equation becomes algebra: the derivative property and why it starts at 0⁻, the capacitor and the inductor in s with their initial conditions as series or parallel sources, impedance and admittance in s, the initial- and final-value theorems, and a worked RC circuit solved in s and checked. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.3.",
     tags:["s-domain","initial conditions","impedance","admittance","initial-value theorem"] },
-  { file:"Circuit_Lectures/Week_14/C30_s_Domain_Circuit_Analysis_v1.0.2.html",
+  { file:"Circuit_Lectures/Week_14/C30_s_Domain_Circuit_Analysis_v1.0.3.html",
     title:"s-Domain Circuit Analysis", kind:"lecture", group:"Circuit Analysis Lectures — Week 14",
-    blurb:"One method for circuits with stored energy, in four steps: transform the circuit, solve with algebra, invert by partial fractions and check the answer, worked on an RL circuit; then a capacitor with its parallel model and a node equation, and how the same method gives the DC, the AC and the full response. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.2.",
+    blurb:"One method for circuits with stored energy, in four steps: transform the circuit, solve with algebra, invert by partial fractions and check the answer, worked on an RL circuit; then a capacitor with its parallel model and a node equation, and how the same method gives the DC, the AC and the full response. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.3.",
     tags:["s-domain analysis","transient","partial fractions","RL","RC"] },
-  { file:"Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v1.0.2.html",
+  { file:"Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v1.0.3.html",
     title:"Mesh Analysis in the s-Domain", kind:"lecture", group:"Circuit Analysis Lectures — Week 15",
-    blurb:"Mesh analysis, now in s: transform the circuit, KVL round each mesh, the matrix form and Cramer’s rule, poles and partial fractions with a complex pair, back to time with checks at 0⁺ and ∞, and stored energy entering a mesh as a series source. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.2.",
+    blurb:"Mesh analysis, now in s: transform the circuit, KVL round each mesh, the matrix form and Cramer’s rule, poles and partial fractions with a complex pair, back to time with checks at 0⁺ and ∞, and stored energy entering a mesh as a series source. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.3.",
     tags:["mesh analysis","s-domain","Cramer’s rule","complex poles","initial conditions"] },
-  { file:"Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.2.html",
+  { file:"Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.3.html",
     title:"Node-Voltage Analysis in the s-Domain", kind:"lecture", group:"Circuit Analysis Lectures — Week 15",
-    blurb:"Node voltages in s: the initial conditions, the parallel models, KCL at each node, solving and inverting, and the jump an impulse puts on a capacitor; then an op-amp in s as a first-order active low-pass, and the whole series in one method, with when to choose mesh or node. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.2.",
+    blurb:"Node voltages in s: the initial conditions, the parallel models, KCL at each node, solving and inverting, and the jump an impulse puts on a capacitor; then an op-amp in s as a first-order active low-pass, and the whole series in one method, with when to choose mesh or node. Narrated stages with the voice on, a live lab, experiments with a worksheet to export, a checked exit ticket and a light/dark switch. v1.0.3.",
     tags:["node-voltage analysis","s-domain","impulse","op-amp","low-pass"] },
   /* --- operational amplifiers -------------------------------------- */
   { file:"Op-Amp_Circuit_Lab_v4.0.0.html",
@@ -542,19 +542,19 @@ const SERIES = [
     { id: "C23", title: "Power Factor and Its Correction", file: "Circuit_Lectures/Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html", note: "Complex Power (continued)" },
     { id: "C24", title: "Maximum Power Transfer in AC Circuits", file: "Circuit_Lectures/Week_11/C24_Maximum_Power_Transfer_in_AC_Circuits_v1.0.0.html", note: "Maximum Power (continued)" } ] },
   { wk: 12, topic: "First-Order Circuits · RLC Circuits", items: [
-    { id: "C25", title: "First-Order RC and RL Circuits", file: "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.2.html", note: "First-Order Circuits" },
-    { id: "C25b", title: "Solving the First-Order Differential Equation", file: "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v1.0.1.html", note: "First-order equation" },
-    { id: "C26", title: "Second-Order RLC Circuits", file: "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.3.html", note: "RLC Circuits" },
-    { id: "C26b", title: "Solving the Second-Order Differential Equation", file: "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v1.0.1.html", note: "Second-order equation" } ] },
+    { id: "C25", title: "First-Order RC and RL Circuits", file: "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.3.html", note: "First-Order Circuits" },
+    { id: "C25b", title: "Solving the First-Order Differential Equation", file: "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.0.0.html", note: "First-order equation" },
+    { id: "C26", title: "Second-Order RLC Circuits", file: "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.4.html", note: "RLC Circuits" },
+    { id: "C26b", title: "Solving the Second-Order Differential Equation", file: "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v1.0.2.html", note: "Second-order equation" } ] },
   { wk: 13, topic: "Laplace / Inverse Laplace", items: [
-    { id: "C27", title: "The Laplace Transform and Its Table", file: "Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.2.html", note: "Laplace" },
-    { id: "C28", title: "Inverse Laplace by Partial Fractions", file: "Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.2.html", note: "Inverse Laplace" } ] },
+    { id: "C27", title: "The Laplace Transform and Its Table", file: "Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.3.html", note: "Laplace" },
+    { id: "C28", title: "Inverse Laplace by Partial Fractions", file: "Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.3.html", note: "Inverse Laplace" } ] },
   { wk: 14, topic: "s-Domain Elements", items: [
-    { id: "C29", title: "Circuit Elements in the s-Domain", file: "Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.2.html", note: "s-domain elements" },
-    { id: "C30", title: "s-Domain Circuit Analysis", file: "Circuit_Lectures/Week_14/C30_s_Domain_Circuit_Analysis_v1.0.2.html", note: "s-domain analysis" } ] },
+    { id: "C29", title: "Circuit Elements in the s-Domain", file: "Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.3.html", note: "s-domain elements" },
+    { id: "C30", title: "s-Domain Circuit Analysis", file: "Circuit_Lectures/Week_14/C30_s_Domain_Circuit_Analysis_v1.0.3.html", note: "s-domain analysis" } ] },
   { wk: 15, topic: "Circuit Analysis in the s-Domain", items: [
-    { id: "C31", title: "Mesh Analysis in the s-Domain", file: "Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v1.0.2.html", note: "Mesh analysis in s" },
-    { id: "C32", title: "Node-Voltage Analysis in the s-Domain", file: "Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.2.html", note: "Node analysis in s" } ] },
+    { id: "C31", title: "Mesh Analysis in the s-Domain", file: "Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v1.0.3.html", note: "Mesh analysis in s" },
+    { id: "C32", title: "Node-Voltage Analysis in the s-Domain", file: "Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.3.html", note: "Node analysis in s" } ] },
   { wk: 16, topic: "Last day", items: [], none: "Last day of class: no new lecture." }
 ];
 
