@@ -67,6 +67,17 @@ const fs = require('fs');
   await setSlider('ctl-inv-RL', String(+rl + 4)); const rlOut = await p.textContent('#ctl-inv-RL-o');
   await setSlider('ctl-inv-vs-f', String(+(await p.$eval('#ctl-inv-vs-f', e => e.value)) + 1));
   await record('reset-type', 'inv', 'ideal', 'R_L held, then f', { out: rlOut });
+  /* CQ-OA45-003: the note that the restart applied R_L stays through a later input event (a slider moved and back
+     while paused, and another restarting change), ends with Run; after a circuit change it names the old circuit */
+  const vcc0 = await p.$eval('#ctl-inv-vcc', e => e.value);
+  await setSlider('ctl-inv-vcc', String(+vcc0 - 2)); await setSlider('ctl-inv-vcc', vcc0);
+  await record('applied-kept', 'inv', 'ideal', 'R_L applied, then V_CC moved and back');
+  await setSlider('ctl-inv-vs-f', String(+(await p.$eval('#ctl-inv-vs-f', e => e.value)) + 1));
+  await record('applied-kept', 'inv', 'ideal', 'R_L applied, then f again');
+  await p.click('#runbtn'); await pause(); await record('applied-ended', 'inv', 'ideal', 'R_L applied, then Run');
+  await setSlider('ctl-inv-RL', String(+rl + 6)); await p.click('#circs button[data-c="ninv"]');
+  await record('applied-circ', 'ninv', 'ideal', 'R_L held on inv, then circuit switched');
+  await p.click('#circs button[data-c="inv"]'); await pause();
   await pause(); await setSlider('ctl-inv-RL', String(+rl + 8));
   await p.click('#resetbtn'); await record('dropped', 'inv', 'ideal', 'R_L held, then Reset');
   await pause(); await setSlider('ctl-inv-RL', String(+rl + 8));

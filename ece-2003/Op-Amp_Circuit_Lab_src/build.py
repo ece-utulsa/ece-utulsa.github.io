@@ -37,19 +37,24 @@ import argparse, base64, hashlib, json, math, os, re
 
 # ═══ VERSION AND SOURCES ═══
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "v4.0.5"
+VERSION = "v4.0.6"
 RELEASED = "2026-12-29"
-FROM = "v4.0.4 (2026-12-29)"
-CHANGELOG = ("v4.0.5 answers the Code Quality findings on v4.0.4: CQ-OA44-001 (where the output depends on its past, "
-             "the Real model, a capacitor or the Schmitt trigger, the engine step is at most 1/200 of the fastest source's "
-             "period, capped at 24 million steps per window with a warning above the scope and under the status line when "
-             "the cap is reached; the false claims that the readouts are exact and that the step does not depend on the "
-             "sampling are removed), 002 (4 samples per period or fewer is named as cannot draw / may be false, and the "
-             "status box and status line are marked not exact whenever a source is undersampled), 003 (the samples-per-period "
-             "comparison is tolerant: a ratio of 4 gives 100), 004 (the setup-derived numbers in the experiments' answers "
-             "are worked out from lab.js EXPS, and the build stops where an answer's words would no longer hold). A change "
-             "that restarts the run while paused and applies held values now says so in the note under the run buttons. "
-             "Settings files stay format 5.")
+FROM = "v4.0.5 (2026-12-29)"
+CHANGELOG = ("v4.0.6 answers the Visual gate (NO-GO) and Code Quality findings on v4.0.5. VIS-OA45-001 (Critical: the "
+             "Follower's v_s label lost its minus sign at the figure edge; every circuit's frame is widened so the widest "
+             "string each value label can show fits inside the figure with margin, the + rail label sits above its stub, "
+             "the v_o marks, two arrow labels, the difference amplifier's v_p and the non-inverting R_in label are moved "
+             "clear, and the readout column is wider; tests/labels.js checks every label at its widest), 002 (the selected "
+             "circuit chip is filled), 003 (V_ref is drawn in long dashes, also in the legend), 004 (grid lines at least "
+             "3:1 in both themes), 005 (prediction boxes get the focus ring), 006 (warnings above the scope: a lead sentence, "
+             "then a short list), 007 (the status note names what is shown: a percentage or \"linear\"), 008 (a held value's "
+             "slider turns warning colour too), 009 (when the engine step cannot follow a source the schematic readouts turn "
+             "warning colour under \"readouts (now): not reliable\"), 010 (\"0.5 V/µs\" never breaks). CQ-OA45-001 (every "
+             "step the page states is the step in force, with the bound that sets it), 002 (the time-step text states its "
+             "limit), 003 (the note about values applied by a restart stays until Run, Reset, a load or another note, and "
+             "names the circuit they belonged to), 004 (build.py reads the frequency list and MILLION from lab.js; the "
+             "experiment constants sit in the constants block). Cybersecurity's display note: an imported file's name is "
+             "shown as plain text. Settings files stay format 5.")
 REL_NAME = "Op-Amp_Circuit_Lab_%s.html" % VERSION
 TEST_NAME = "Op-Amp_Circuit_Lab_%s_testbuild.html" % VERSION
 BASE_CSS = open(os.path.join(HERE, "c15_base.css"), encoding="utf-8").read()
@@ -93,7 +98,8 @@ MIN_SPP = int(js_const("MIN_SAMPLES_PER_PERIOD"))         # scope samples per pe
 ALIAS_SAMPLES = int(js_const("ALIAS_SAMPLES"))            # at or below this many samples per period a source is aliased
 SRC_STEPS = int(js_const("SRC_STEPS_PER_PERIOD"))         # engine steps per period of the fastest source (history-dependent outputs)
 MAX_SRC_STEPS = float(js_const("MAX_SRC_STEPS_PER_WINDOW"))   # cap on those steps per scope window
-assert (ALIAS_SAMPLES, SRC_STEPS, MAX_SRC_STEPS) == (4, 200, 2.4e7), "the v4.0.5 changelog names these values"
+STEP_MISS = (math.pi / SRC_STEPS) ** 2 / 2               # a sine peak above a threshold for less than one step (1/SRC_STEPS of a period) passes it by less than this fraction of the peak
+assert (ALIAS_SAMPLES, SRC_STEPS, MAX_SRC_STEPS) == (4, 200, 2.4e7), "the changelog names these values"
 def js_object(text):
     """A lab.js object literal of numbers, quoted strings, objects and unquoted keys, as a Python dict."""
     t = re.sub(r"([{,]\s*)(\w+):", r'\1"\2":', text)    # quote the keys
@@ -106,8 +112,28 @@ assert EXP2_PART in PRESETS and {"Rin", "Rf", "amp", "f"} <= set(EXP2)
 SMALL_UNIT_FLOOR = float(js_const("SMALL_UNIT_FLOOR"))    # a unit is shown down to this fraction before the next prefix
 MS_PER_S = 1e3           # ms per s
 NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}   # small counts written as words
+MILLION = float(js_const("MILLION"))                      # one million (lab.js's constant)
+PERCENT = float(js_const("PERCENT"))                      # per cent
+def f_stops():
+    """The frequency slider's stops (Hz), read from lab.js's F_LIST builder: its decades, its mantissas, its figures and
+    the stop it adds at the top (the build stops if the builder no longer has that form)."""
+    src = js_const("F_LIST", r"(\(\(\) => \{.*?\}\)\(\))")
+    m = re.search(r"for \(let d = (-?\d+); d < (\d+); d\+\+\) for \(const m of \[([^\]]*)\]\) out\.push\(\+\(m \* Math\.pow\(10, d\)\)\.toPrecision\((\d+)\)\);", src)
+    top = re.search(r"out\.push\(([0-9.e]+)\);", src)
+    assert m and top, "lab.js F_LIST is no longer the builder build.py reads"
+    fig = int(m.group(4))
+    return sorted({float("%.*g" % (fig, mt * 10 ** d)) for d in range(int(m.group(1)), int(m.group(2))) for mt in map(float, m.group(3).split(","))} | {float(top.group(1))})
+F_STOPS = f_stops()                                       # Hz, the frequency slider's stops
 
 # ═══ CONSTANTS ═══
+# Experiment cards: the changes they suggest after the Load (setup text and answer both use these), and units
+EXP3_SINE_AMP = 10.0     # V, Experiment 3's follow-up sine peak
+EXP3_SINE_F = 20e3       # Hz, its frequency
+EXP9_VREF = 3.0          # V, Experiment 9's follow-up V_ref
+EXP10_F2 = 20e3          # Hz, Experiment 10's follow-up frequency
+HZ_PER_KHZ = 1e3         # Experiment 2's frequency ratio is written in kHz
+MINUS = "\u2212"         # the page's minus sign
+NBSP, WJ = "\u00a0", "\u2060"   # no-break space (number to unit) and word joiner (inside V/µs): a unit never breaks across lines
 # Schematic geometry and figure layout (SVG user units; native coordinates as in C20).
 # Every length below is in SVG user units of a circuit's native frame (x to the right, y down), before schematic()
 # scales the circuit into the figure; font sizes are set by the CSS classes, not here.
@@ -124,8 +150,9 @@ OA_PIN_DIV = 4           # the input pins sit OA_H / OA_PIN_DIV above (−) and 
 OA_PIN = OA_H / OA_PIN_DIV
 OA_SIGN_DX, OA_SIGN_DY = 15, 8   # − and + marks: right of the left edge, below the pin line
 RAIL_L = 20              # rail stub length
-RAIL_LBL_DX = 7          # rail labels: right of the stub
-RAIL_LBL_DY_TOP, RAIL_LBL_DY_BOT = 7, 15   # + rail label baseline below the top stub end; − rail label below the bottom end
+RAIL_LBL_DX = 7          # − rail label: right of the bottom stub
+RAIL_LBL_GAP_TOP = 5     # + rail label: centred on the top stub, its baseline this far above the stub end
+RAIL_LBL_DY_BOT = 15     # − rail label baseline below the bottom stub end
 GND_STUB = 14            # ground: stub down from the connection point
 GND_BARS = ((16, 0), (10, 6), (4, 12))     # ground bars: (half-width, drop below the stub end)
 GND_BODY_PAD = 1         # the ground's body box reaches this far beyond the first and last bar
@@ -146,7 +173,7 @@ CAP_MARK_BELOW, CAP_MARK_ABOVE = 10, 2     # mark baselines: below the plates (l
 # output stage (from the op-amp tip to the load)
 OUT_DROP = 17            # the output wire turns down this far to the top of R_L
 RL_LEN = 72              # load resistor length
-VO_MARK_DX = 18          # + and − of v_o: this far left of R_L
+VO_MARK_DX = 21          # + and − of v_o: this far left of R_L (clear of its zigzag)
 VO_LBL_DX = 24           # the v_o name: this far left of R_L (right-aligned)
 VO_PLUS_DY, VO_LBL_DY, VO_MINUS_DY = 36, 60, 84   # + mark, v_o name and − mark baselines below the output wire
 IL_DX, IL_DY, IL_LEN = 10, 16, 34          # i_L arrow: right of the take-off dot, above the output wire, length
@@ -155,7 +182,7 @@ IO_X0, IO_X1, IO_DY = 4, 26, 24            # i_o arrow: from and to (right of th
 IO_LBL_DX, IO_LBL_DY = 38, 31              # i_o label: right of the tip (plus ARR_GAP), below the output wire
 # figure
 FIG_W = 760              # figure width; the circuit fills 0 … CKT_W, the readout column starts at SEP_X
-CKT_W, SEP_X, RO_X = 498, 508, 520
+CKT_W, SEP_X, RO_X = 480, 490, 502
 RO_Y0, RO_DY = 34, 30    # readout column: header baseline and line pitch
 RO_HEAD_DY = 8           # the 'readouts (now)' header sits this far above RO_Y0
 RO_FIRST_DY = 22         # first readout line below RO_Y0
@@ -201,7 +228,7 @@ def opamp(x0, y, cid, W=OA_W, Hh=OA_H):
     s = '<polygon points="%s" class="oa"/>' % " ".join("%g,%g" % p for p in pts)
     s += txt(x0 + OA_SIGN_DX, pn[1] + OA_SIGN_DY, "−", "tsym fink", "middle") + txt(x0 + OA_SIGN_DX, pp[1] + OA_SIGN_DY, "+", "tsym fink", "middle")
     s += '<path d="M%g,%g V%g M%g,%g V%g" class="rail"/>' % (xm, y - q, y - q - RAIL_L, xm, y + q, y + q + RAIL_L)
-    lab = ('<text x="%g" y="%g" class="tc fink" id="lv-%s-vccp">+15 V</text>' % (xm + RAIL_LBL_DX, y - q - RAIL_L + RAIL_LBL_DY_TOP, cid) +
+    lab = ('<text x="%g" y="%g" class="tc fink" text-anchor="middle" id="lv-%s-vccp">+15 V</text>' % (xm, y - q - RAIL_L - RAIL_LBL_GAP_TOP, cid) +
            '<text x="%g" y="%g" class="tc fink" id="lv-%s-vccn">−15 V</text>' % (xm + RAIL_LBL_DX, y + q + RAIL_L + RAIL_LBL_DY_BOT, cid))
     return _el(s, [pn, pp, (x0 + W, y)], "t," + ",".join("%g,%g" % p for p in pts)) + lab
 def ground(x, y):
@@ -218,7 +245,8 @@ def vsrc(cx, cy, name, vid, side="l"):
     return el + txt(xl, cy + SRC_NAME_DY, name, "tc f-blue", an) + '<text x="%g" y="%g" class="tc f-blue" text-anchor="%s" id="%s">0 V</text>' % (xl, cy + SRC_VAL_DY, an, vid)
 def resistor(x1, y1, x2, y2, name, vid, side=None, loff=0):
     """Zigzag resistor (six peaks), horizontal or vertical; 'name = value' (horizontal, side 'a'/'b') or name over value
-    (vertical, side 'r'/'l'), clear of the zigzag by GAP_LBL; the value is a live tspan."""
+    (vertical, side 'r'/'l'), clear of the zigzag by GAP_LBL; the value is a live tspan. loff moves a vertical
+    resistor's label further out, and a horizontal resistor's label along the resistor (negative: to the left)."""
     seg = float(ZZ_SEGS)
     if y1 == y2:
         L = x2 - x1
@@ -231,7 +259,7 @@ def resistor(x1, y1, x2, y2, name, vid, side=None, loff=0):
     s = _el('<polyline points="%s" class="wire"/>' % " ".join("%.1f,%.1f" % p for p in pts), [(x1, y1), (x2, y2)], body)
     vt = '<tspan id="%s">…</tspan>' % vid
     if y1 == y2:
-        xc = (x1 + x2) / 2.0
+        xc = (x1 + x2) / 2.0 + loff
         y = y1 - ZZ_AMP - GAP_LBL if side in (None, "a") else y1 + ZZ_AMP + GAP_LBL + LBL_BELOW_DY
         return s + '<text x="%g" y="%g" class="tc fink" text-anchor="middle">%s = %s</text>' % (xc, y, T(name), vt)
     yc = (y1 + y2) / 2.0
@@ -321,10 +349,11 @@ G_NINV = dict(src=(70, 320), oa=(300, 173), out_x=420, load_x=480,
               p_x=275,                   # column from the divider row up to the + input
               r2_x=210, r2_y1=320,       # R_2 from the divider row down to its ground
               gnd_n_x=130, rin=(150, 230), n_x=255,   # R_in from its ground to n (on the n row), n junction
+              rin_loff=-24,              # R_in's label: moved left, clear of the n column at its widest (100 MΩ)
               fb_y=64, rf=(290, 370),
               labels=[(282, 140, "v_n", N_BLUE, "middle"), (268, 230, "v_p", N_BLUE, "end")],
               arrows=[(118, 270, 158, 270, "i_1", 110, 277, "end"), (180, 288, 180, 322, "i_1", 166, 316, "end"),
-                      (212, 178, 168, 178, "i", 154, 185, "end"), (352, 92, 308, 92, "i", 294, 99, "end")])
+                      (212, 178, 168, 178, "i", 161, 185, "end"), (352, 92, 308, 92, "i", 294, 99, "end")])
 def c_ninv():
     """C20 slide 4: v_s into + through the R_1–R_2 divider; R_in from n to ground, R_f from the output to n."""
     G, c = G_NINV, "ninv"
@@ -332,7 +361,7 @@ def c_ninv():
     s = vsrc(sx, sy, "v_s", "lv-ninv-vs") + ground(sx, sy + R_SRC) + wire(svgpath(("M", sx, sy - R_SRC), ("V", pr), ("H", G["r1"][0])))
     s += resistor(G["r1"][0], pr, G["r1"][1], pr, "R_1", "lv-ninv-R1", "a") + wire(svgpath(("M", G["r1"][1], pr), ("H", G["p_x"]), ("V", py), ("H", ox)))
     s += resistor(G["r2_x"], pr, G["r2_x"], G["r2_y1"], "R_2", "lv-ninv-R2", "r") + ground(G["r2_x"], G["r2_y1"]) + dot(G["r2_x"], pr)
-    s += (ground(G["gnd_n_x"], ny) + wire(svgpath(("M", G["gnd_n_x"], ny), ("H", G["rin"][0]))) + resistor(G["rin"][0], ny, G["rin"][1], ny, "R_in", "lv-ninv-Rin", "a")
+    s += (ground(G["gnd_n_x"], ny) + wire(svgpath(("M", G["gnd_n_x"], ny), ("H", G["rin"][0]))) + resistor(G["rin"][0], ny, G["rin"][1], ny, "R_in", "lv-ninv-Rin", "a", G["rin_loff"])
           + wire(svgpath(("M", G["rin"][1], ny), ("H", ox))) + dot(G["n_x"], ny))
     s += wire(svgpath(("M", G["n_x"], ny), ("V", G["fb_y"]), ("H", G["rf"][0]))) + resistor(G["rf"][0], G["fb_y"], G["rf"][1], G["fb_y"], "R_f", "lv-ninv-Rf", "a")
     s += wire(svgpath(("M", G["rf"][1], G["fb_y"]), ("H", G["out_x"]), ("V", oy)))
@@ -380,7 +409,7 @@ G_DIFF = dict(oa=(310, 173), out_x=430, load_x=490,
               src_a=(60, 230), r1=(130, 210), n_x=250,          # v_a, R_1 ends on the n row, n junction
               src_b=(130, 300), p_row=240, r3=(160, 240), p_x=275, r4_y1=330,   # v_b, the R_3–R_4 row, column up to +, R_4 bottom
               fb_y=64, r2=(270, 350),
-              labels=[(280, 140, "v_n", N_BLUE, "middle"), (300, 230, "v_p", N_BLUE, "middle")],
+              labels=[(280, 140, "v_n", N_BLUE, "middle"), (294, 232, "v_p", N_BLUE, "middle")],
               arrows=[(148, 180, 192, 180, "i_1", 140, 187, "end"), (288, 92, 332, 92, "i_2", 346, 99, "start"), (178, 271, 222, 271, "i_3", 170, 278, "end")])
 def c_diff():
     """C20 slide 5: v_a through R_1 into n with R_2 to the output; v_b through the R_3–R_4 divider into +."""
@@ -466,8 +495,7 @@ CIRCS = [("inv", "Inverting", c_inv), ("ninv", "Non-inverting", c_ninv), ("buf",
 NAMES = {"inv": "Inverting amplifier", "ninv": "Non-inverting amplifier", "buf": "Voltage follower", "sum": "Summing amplifier",
          "diff": "Difference amplifier", "int": "Integrator", "dif": "Differentiator", "cmp": "Comparator", "sch": "Schmitt trigger (inverting)"}
 # each circuit's native frame (x0, y0, x1, y1), in its own units: the part of the drawing scaled into 0 … CKT_W
-BOX = {"inv": (-90, 30, 530, 300), "ninv": (-60, 20, 600, 375), "buf": (30, 60, 530, 320), "sum": (-50, 10, 600, 420), "diff": (-70, 30, 605, 360),
-       "int": (-90, -16, 530, 380), "dif": (-95, 30, 590, 300), "cmp": (-50, 50, 530, 360), "sch": (-80, 110, 545, 445)}
+BOX = {"inv": (-98, 30, 530, 300), "ninv": (-77, 20, 600, 375), "buf": (-7, 60, 530, 320), "sum": (-67, 5, 600, 420), "diff": (-87, 30, 605, 360), "int": (-98, -16, 530, 380), "dif": (-117, 30, 590, 300), "cmp": (-66, 50, 530, 360), "sch": (-97, 110, 545, 445)}
 
 def schematic(cid):
     """One circuit in its own <svg>: the circuit scaled into 0 … CKT_W, the dashed separator, the readout column
@@ -479,7 +507,7 @@ def schematic(cid):
     tr = "translate(%g,%g) scale(%.4f)" % (-x0 * sc, FIG_TOP - y0 * sc, sc)
     s = '<g class="ckt" transform="%s">%s</g>' % (tr, body)
     s += '<line x1="%d" y1="%d" x2="%d" y2="%d" class="sep"/>' % (SEP_X, SEP_TOP, SEP_X, h - SEP_BOT)
-    s += txt(RO_X, RO_Y0 - RO_HEAD_DY, "readouts (now)", "tl fink")
+    s += txt(RO_X, RO_Y0 - RO_HEAD_DY, "readouts (now)", "tl fink rohead")
     for k in range(RO_LINES):
         s += '<text x="%d" y="%d" class="tl ro fink"></text>' % (RO_X, RO_Y0 + RO_FIRST_DY + k * RO_DY)
     s += txt(CAP_X, h - CAP_DY, cap, "ts")
@@ -578,13 +606,13 @@ def sec_scope():
             + "".join('<option value="%g">%s</option>' % v for v in VDIV) + '</select></label>'
             '<label class="inl"><input type="checkbox" id="shownp"><span>show v<sub>p</sub> and v<sub>n</sub> (v<sub>n</sub> dashed)</span></label>'
             '<label class="inl" id="vdwrap"><input type="checkbox" id="showvd"><span>show v<sub>p</sub> − v<sub>n</sub> (right axis)</span></label></div>\n')
-    out += '<p class="ctlnote q-w" id="alias" hidden></p>\n<div class="scopegrid">\n'
+    out += '<div class="ctlnote q-w alias" id="alias" role="note" hidden></div>\n<div class="scopegrid">\n'
     out += ('<div><div class="fig"><canvas id="scopecv" role="img" aria-label="Rolling oscilloscope: the sources and v sub o against time, with the rails dashed"></canvas>'
             '<div class="legend" id="legend"></div></div>'
             '<p class="ts2">Rolling display of the last ' + NUMBER_WORDS[CYCLES] + ' periods of the slowest source (' + ("%g ms" % (DC_WINDOW_T * MS_PER_S)) + ' when every source is DC), scrolled slower than real time so it can be read. '
             'Dashed orange: the rails the model uses; when they are off the chosen scale the plot says so. Wider traces are drawn first, so traces that lie on each other show as nested stripes; a dashed trace gets a background-coloured edge so it stays visible on top of another. v<sub>o</sub> is a second blue, deeper than v<sub>s</sub> in the light theme and paler in the dark one, and thinner than v<sub>s</sub>. '
-            '<span id="slow" class="q-w" hidden>This circuit needs more steps than one frame allows, because of <span id="slowwhy"></span>, so the scroll runs about <span id="slowf">1</span>× slower than the speed setting. '
-            'The time step is kept, so every value is as accurate as at full speed.</span></p></div>\n')
+            '<span id="slow" class="q-w" hidden>This circuit needs more steps than one frame allows (its step is <span id="slowwhy"></span>), so the scroll runs about <span id="slowf">1</span>× slower than the speed setting. '
+            'Slowing the scroll keeps the step, so it changes no value.</span></p></div>\n')
     out += ('<div id="xywrap"><div class="fig"><canvas id="xy" role="img" aria-label="Transfer plot: v sub o against the input, with the model transfer curve dashed"></canvas></div>'
             '<p class="ts2">v<sub>o</sub> against v<sub>s</sub>. Dashed grey: the model’s DC transfer curve '
             '(the gain line clipped at the rails, or the comparator and Schmitt steps); solid, in v<sub>o</sub>’s blue from the scope: the run; the dot is the point now.</p></div>\n</div>\n')
@@ -640,17 +668,7 @@ WAVE_WORD = {"sine": "sine", "square": "square", "tri": "triangle"}   # a source
 def vtext(v):
     """A voltage as the cards write it (0 V when it is zero)."""
     return si(v, "V") if v else "0 V"
-# The changes the experiment cards suggest after the Load (setup text and answer both use these)
-EXP3_SINE_AMP = 10.0     # V, Experiment 3's follow-up sine peak
-EXP3_SINE_F = 20e3       # Hz, its frequency
-EXP9_VREF = 3.0          # V, Experiment 9's follow-up V_ref
-EXP10_F2 = 20e3          # Hz, Experiment 10's follow-up frequency
-HZ_PER_KHZ = 1e3         # Experiment 2's frequency ratio is written in kHz
-MINUS = "\u2212"         # the page's minus sign
 signed = lambda txt: txt.replace("-", MINUS, 1) if txt.startswith("-") else txt   # a negative value with the page's minus sign
-F_MANTISSAS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9]   # lab.js F_LIST per decade (checked against lab.js below)
-assert "[1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9]" in js_const("F_LIST", r"(\(\(\) => \{.*?\}\)\(\))"), "lab.js F_LIST is no longer the list build.py assumes"
-F_STOPS = sorted({float("%.3g" % (m * 10 ** d)) for d in range(6) for m in F_MANTISSAS} | {1e6})   # Hz, the frequency slider's stops
 def see_fields(n, e):
     """The numbers Experiment n's "what you should see" text is written from, worked out from EXPS[n], PRESETS and the
     suggested follow-up changes above, so the answers follow any edit to a setup. The build stops (assert) where the
@@ -679,7 +697,7 @@ def see_fields(n, e):
         sr = oa["sr"]; edge = 2 * vs["amp"]; slope = 2 * math.pi * EXP3_SINE_F * EXP3_SINE_AMP
         assert edge < 2 * vcc and slope > sr and 1 / (4 * vs["f"]) > edge / sr, "Experiment 3's text no longer holds for its setup"
         return {"e3_edge": si(edge, "V"), "e3_t": si(edge / sr, "s"), "e3_sf": si(EXP3_SINE_F, "Hz"), "e3_sa": si(EXP3_SINE_AMP, "V"),
-                "e3_slope": "%.3g V/µs" % (slope / VS_PER_VUS), "e3_tri": si(sr / (4 * EXP3_SINE_F), "V")}
+                "e3_slope": "%.3g" % (slope / VS_PER_VUS) + NBSP + "V/" + WJ + "µs", "e3_tri": si(sr / (4 * EXP3_SINE_F), "V")}
     if n == 9:
         r1, r2 = p["R1"], p["R2"]; vt = vcc * r2 / (r1 + r2); mid = EXP9_VREF * r1 / (r1 + r2)
         assert vs["amp"] > vt + abs(mid), "Experiment 9's source must cross both thresholds"
@@ -697,7 +715,7 @@ def exp_fields(n):
     e = EXPS[n]; part = e.get("oa", DEF_PART); p = e["p"]
     mode = "Real " + part if e["mode"] == "real" else "ideal"
     out = {"vcc": si(e["vcc"], "V"), "vcc_v": "%g" % e["vcc"], "part": part, "mode": mode, "Mode": mode[0].upper() + mode[1:],
-           "SR": "%g V/µs" % (PRESETS[part]["sr"] / VS_PER_VUS)}
+           "SR": "%g" % (PRESETS[part]["sr"] / VS_PER_VUS) + NBSP + "V/" + WJ + "µs"}
     for k, v in p.items(): out[k] = si(v, "F" if k == "C" else "Ω")
     for k, src in e["s"].items():
         out.update({k + "_amp": vtext(src["amp"]), k + "_f": si(src["f"], "Hz"), k + "_off": vtext(src["off"]), k + "_wave": WAVE_WORD.get(src["wave"], "DC")})
@@ -706,7 +724,7 @@ def exp_fields(n):
     if "R2" in p and "R1" in p: out["R2_R1"] = "%g" % (p["R2"] / p["R1"])
     if e["circ"] == "diff": assert p["R2"] / p["R1"] == p["R4"] / p["R3"], "Experiment %d is written as balanced" % n
     if "Rin" in p and "C" in p: out["RinC"] = si(p["Rin"] * p["C"], "s")
-    for k, v in PRESETS.items(): out.update({k + "_gbw": si(v["gbw"], "Hz"), k + "_sr": "%g V/µs" % (v["sr"] / VS_PER_VUS)})
+    for k, v in PRESETS.items(): out.update({k + "_gbw": si(v["gbw"], "Hz"), k + "_sr": "%g" % (v["sr"] / VS_PER_VUS) + NBSP + "V/" + WJ + "µs"})
     out.update(see_fields(n, e))
     return out
 def sec_experiments(nums):
@@ -827,13 +845,17 @@ fieldset.mode label{display:flex;gap:6px;align-items:center}
 #xy{width:100%;height:300px;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin-top:6px;color:var(--ink2)}
 .lg::before{content:"";display:inline-block;width:18px;height:3px;margin-right:5px;vertical-align:4px;background:var(--c-blue)}
-.lg-vb::before,.lg-vp::before{background:var(--tr2)}.lg-vc::before,.lg-vr::before{background:var(--tr3)}.lg-vn::before{background:none;border-top:3px dashed var(--tr4);height:0}
+.lg-vb::before,.lg-vp::before{background:var(--tr2)}.lg-vc::before{background:var(--tr3)}.lg-vr::before{background:repeating-linear-gradient(90deg,var(--tr3) 0 8px,transparent 8px 11px)}.lg-vn::before{background:none;border-top:3px dashed var(--tr4);height:0}
 .lg-vo::before{background:var(--c-vo)}.lg-rail::before{background:none;border-top:2px dashed var(--c-out);height:0}
 .lg-vs::before,.lg-va::before{height:6px;vertical-align:2px}
 .lg-vd::before{background:none;border-top:3px dotted var(--tr3);height:0}
 .stline{margin:4px 0 0;padding:5px 10px;font-size:17px;font-weight:600;border-left:5px solid var(--c-in);background:var(--panel);overflow-wrap:anywhere}
 .stline.warn{border-left-color:var(--c-out);background:var(--t-out)}.stline.info{border-left-color:var(--ink2)}
 .ctlnote{min-height:0;margin:0 0 6px;font-size:15px;font-weight:600}
+.alias p{margin:0}.alias ul{margin:2px 0 0;padding-left:20px;font-weight:500}
+#circs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+label.sl input.held{accent-color:var(--c-out)}
+.sch.unrel .ro,.sch.unrel .ro tspan{fill:var(--c-out)}.sch.unrel .rohead{fill:var(--c-out);font-weight:700}
 .beyond{border-left:4px solid var(--acc);padding-left:8px}
 .beyondtag{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid var(--acc);border-radius:8px;font-size:13px;font-weight:700;color:var(--acc)}
 .xstrip{scroll-margin-top:72px;background:var(--panel);border:2px solid var(--acc);border-radius:12px;padding:8px 12px;margin-bottom:12px}
@@ -893,20 +915,21 @@ def model_box():
             'the boxes under the scope cover the window after the start-up.</p>'
             '<p><b>A change while paused</b> is held, not worked out: the run is not recalculated (ruling of 29 December 2026). Everything shown, the '
             'schematic values, readouts, boxes, scope and this model line, stays the run computed with the values in force, so nothing claims a result that '
-            'was not computed. The held value shows on its slider in warning colour, and the note under the run buttons and a mark by the readouts and by the '
+            'was not computed. The held value and its slider show in warning colour, and the note under the run buttons and a mark by the readouts and by the '
             'boxes name it. Run applies it and the run goes on from where it paused; the boxes then cover only the time after that moment. A change that '
-            'restarts the run (a frequency, C, the op-amp’s values, a waveform, the circuit, model or part) applies every held value first; Reset, '
-            'loading an experiment and importing drop them.</p>'
+            'restarts the run (a frequency, C, the op-amp’s values, a waveform, the circuit, model or part) applies every held value first and the note '
+            'under the run buttons says so until Run, Reset, a load or another note; Reset, loading an experiment and importing drop them.</p>'
             '<p><b>Sampling</b>: the scope keeps %d samples of its window, which spans %s periods of the slowest source. A faster source with fewer than %d '
             'samples per period is named in a warning above the scope: its shape is coarse, and at %d samples per period or fewer it cannot be drawn '
-            '(what shows may be a false wave, or nothing). The window boxes and the status’s “%% of the window” come from those samples, so they are then marked not exact. '
-            'The readouts in the figure are the engine’s values at the latest step, not taken from the samples.</p>'
+            '(what shows may be a false wave, or nothing). The window boxes, and a status that rests on the window (a percentage of it, or “linear”), come from those samples, so they are then marked not exact. '
+            'The readouts in the figure are the state at the latest recorded sample, not read from the drawn trace.</p>'
             '<p><b>Time step</b>: the engine steps at most half a sample interval. Where the output depends on its past (Real mode, a capacitor, the Schmitt '
-            'trigger), the step is also at most 1/%d of the fastest source’s period, so no peak or threshold crossing is stepped over; the scroll slows '
-            'when a frame cannot take that many steps, and says so. That bound is capped at %s million steps per window: past the cap a warning above the scope '
-            'and under the status line says that v<sub>o</sub>, the readouts, the status and the boxes can be wrong. In the ideal model with no feedback or negative '
-            'feedback, v<sub>o</sub> is worked out at each step from the sources alone, so the step does not change it.</p><p>The engine' % (
-            SCOPE_SAMPLES, NUMBER_WORDS[CYCLES], MIN_SPP, ALIAS_SAMPLES, SRC_STEPS, "%g" % (MAX_SRC_STEPS / 1e6)) +' steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
+            'trigger), the step is also at most 1/%d of the fastest source’s period, so a sine is followed unless it passes a threshold by less than about '
+            '%.1g %% of its peak (then the crossing can be missed). The scroll slows when a frame cannot take that many steps, and the note under the scope gives the step '
+            'and what sets it. That bound is capped at %s million steps per window. When the step in force is then longer than 1/%d of the fastest period, '
+            'a warning above the scope gives the step and what sets it, and the warning, a note under the status line and the readouts’ heading say that v<sub>o</sub>, the readouts, the status and the boxes can be wrong. '
+            'In the ideal model with no feedback or negative feedback, v<sub>o</sub> is worked out at each step from the sources alone, so the step does not change it.</p><p>The engine' % (
+            SCOPE_SAMPLES, NUMBER_WORDS[CYCLES], MIN_SPP, ALIAS_SAMPLES, SRC_STEPS, STEP_MISS * PERCENT, "%g" % (MAX_SRC_STEPS / MILLION), SRC_STEPS) +' steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
             'Schematics are not to scale.</p></div>\n')
 
 # Numbers in the experiment text marked {key}: computed by tests/check_opamp.py (section C) from an independent RK4
@@ -946,6 +969,7 @@ def page(mode):
     top += ('<nav aria-label="Sections">\n<a href="#lab" class="t2">Lab</a>\n<a href="#scope" class="t4">Scope</a>\n'
             '<a href="#real" class="t3">Real mode</a>\n<a href="#experiments" class="t1">Experiments</a>\n<a href="#saving" class="t0">Saving</a></nav>\n')
     body = sec_lab() + sec_scope() + sec_real() + sec_experiments(EXP_NUMBERS) + sec_io()
+    top, body = (re.sub(r"(\d) V/µs", lambda m: m.group(1) + NBSP + "V/" + WJ + "µs", t) for t in (top, body))   # every remaining "0.5 V/µs" in the text: kept on one line
     foot = ('<footer class="ts2 vfoot"><span id="ver">%s · released %s · author Claude Code · owner Douglas Jussaume, University of Tulsa ECE</span></footer>\n' % (VERSION, RELEASED))
     return head + DEFS + top + body + foot + "</main>\n<script>" + js + "</script>\n</body></html>\n"
 

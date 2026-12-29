@@ -58,7 +58,7 @@ PREF = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "µ": 1e-6, "m": 1e-3, "": 1.0, "k": 
 RATE = {"V/µs": 1e6, "V/ms": 1e3}
 def parse(s):
     """'−0.366 mA' → -3.66e-4; '−5.0' → -5.0; returns (value, unit) or (None, s)."""
-    s = s.replace("\u2212", "-").replace("±", "").replace("\u2060", "").strip()
+    s = s.replace("\u2212", "-").replace("±", "").replace("\u2060", "").replace("\u00a0", " ").strip()
     m = re.match(r"^(-?\d+(?:\.\d+)?)\s*(V/µs|V/ms)$", s)
     if m: return float(m.group(1)) * RATE[m.group(2)], "V/s"
     m = re.match(r"^(-?\d+(?:\.\d+)?)\s*([fpnµmkMG]?)(V/s|V|A|W|Ω|F|Hz|s)?$", s)
@@ -234,7 +234,9 @@ def check_one(circ, mode, res, tag):
                 capped = hist and dt * max(acs) * SRC_STEPS > 1 + TOL
             elif not acs: capped = False
             if capped is not None: ok(res["stepWarn"] == capped and (("too fast for the engine" in res["alias"]) == capped), "engine step warning %s, want %s, sources %r: %s" % (res["stepWarn"], capped, acs, tag))
-            ok(bool(res["alias"]) == bool(fast or res["stepWarn"]) and res["voWarn"] == bool(fast) and res["stWarn"] == bool(fast) and res["stFast"] == bool(fast),
+            # VIS-OA45-007: the status is marked only when it rests on the window's samples (a percentage, or "linear")
+            wdep = bool(fast) and ("% of the window" in r["status"][0] or r["status"][1] == "ok")
+            ok(bool(res["alias"]) == bool(fast or res["stepWarn"]) and res["voWarn"] == bool(fast) and res["stWarn"] == wdep and res["stFast"] == wdep,
                "undersampling warning %r (v_o range %s, status box %s, status line %s) with sources %r: %s" % (res["alias"][:60], res["voWarn"], res["stWarn"], res["stFast"], acs, tag))
             # CQ-OA44-002/003: at or below ALIAS_SPP "cannot draw"; otherwise the whole number of samples, tolerant of rounding
             for q in fast:
@@ -578,7 +580,7 @@ def imports():
             {"set": {"circ": "inv", "mode": "ideal"}, "edit": [["version", 4]], "w": 1},
             {"set": {"circ": "inv", "mode": "ideal"}, "edit": [["speed", 2], ["running", False], ["vdiv", 0.5]], "w": 1}]
     out = drive(jobs)
-    w = [(o["why"] or "").replace("\u2060", "") for o in out]
+    w = [(o["why"] or "").replace("\u2060", "").replace("\u00a0", " ") for o in out]
     ok(out[0]["why"] is None, "defaults refused")
     ok("R_f = 5 GΩ is not one of the slider values (100 Ω to 100 MΩ)" in w[1], "bad R_f: %r" % w[1])
     for k in range(1, 15):   # jobs 15 on load a valid state first, then refuse an edit
@@ -619,7 +621,7 @@ def answers():
         m = re.search(r'<div class="xp" data-n="%d">(.*?)(?=<div class="xp"|</div>\n</div>)' % n, page, re.S)
         ok(m is not None, "Experiment %d card not found" % n)
         if not m: continue
-        txt = re.sub(r"<[^>]+>", "", m.group(1)).replace("&amp;", "&")
+        txt = re.sub(r"<[^>]+>", "", m.group(1)).replace("&amp;", "&").replace("\u00a0", " ").replace("\u2060", "")
         for w in want: ok(w in txt, "Experiment %d text lacks %r" % (n, w))
     print("E. experiment answers on the page checked")
 

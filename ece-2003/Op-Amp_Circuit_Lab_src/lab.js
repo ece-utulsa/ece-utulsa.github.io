@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Op-Amp Circuit Lab v4.0.5 — application script
+   Op-Amp Circuit Lab v4.0.6 — application script
    TABLE OF CONTENTS
      §0  Constants (numerical, control lists, presets)
      §1  Formatting (3 significant figures, SI prefixes, U+2212 minus)
@@ -55,7 +55,7 @@ const STEP_TOL = 1e-6;                 // a value is on a slider step when value
 const SERIES_X = 1e-6;                 // dt/τ below this: the capacitor step uses the series ph2 ≈ x/2 (no cancellation)
 const MIN_SAMPLES_PER_PERIOD = 100;    // scope samples per period a source needs: a sine's peak then falls at most 1 − cos(π/100) = 0.05 % between samples
 const ALIAS_SAMPLES = 4;               // at 4 samples per period or fewer a source cannot be drawn: at 2 a sine can be sampled at its zeros and vanish, and near 2 to 4 it shows as a false wave (aliasing)
-const SRC_STEPS_PER_PERIOD = 200;      // where the output depends on its past (Real model, a capacitor, the Schmitt trigger): dt ≤ 1/200 of the fastest source's period, so no peak or threshold crossing is stepped over
+const SRC_STEPS_PER_PERIOD = 200;      // where the output depends on its past (Real model, a capacitor, the Schmitt trigger): dt ≤ 1/200 of the fastest source's period; a sine peak that passes a threshold by less than (π/200)²/2 ≈ 0.01 % of the peak can still fall between two steps
 const MAX_SRC_STEPS_PER_WINDOW = 2.4e7;   // ... that bound is capped at 24 million steps per scope window (20 000 per sample; the scroll then runs up to about 7 times slower at 1×); past the cap the page says the results can be wrong
 const HALF_PERIOD = 0.5;               // phase (in turns) at which a square wave flips and a triangle peaks
 const TRI_SLOPE = 4;                   // triangle 1 − 4·|phase − ½|: unit peak, slope 4 per turn
@@ -167,10 +167,11 @@ function fmt(v, unit, n) {
 const fV = (v, n) => fmt(v, 'V', n), fA = (v, n) => fmt(v, 'A', n), fW = v => fmt(v, 'W'), fHz = (v, n) => fmt(v, 'Hz', n), fs = v => fmt(v, 's');
 const fR = (v, n) => fmt(v, 'Ω', n), fC = (v, n) => fmt(v, 'F', n);   // ohms, farads
 const WJ = '\u2060';                  // word joiner: keeps 'V/µs' on one line
+const NBSP = '\u00a0';                // no-break space: keeps a number with its unit
 /* slew rate (V/s in) in V/µs, as datasheets and C20 write it */
-const fSR = (v, n) => num(sig(v / V_PER_US, n || SIG_FIGS)) + ' V/' + WJ + 'µs';
+const fSR = (v, n) => num(sig(v / V_PER_US, n || SIG_FIGS)) + NBSP + 'V/' + WJ + 'µs';
 /* a rate of change in V/µs, V/ms or V/s, whichever gives 0.1 … 1000 */
-function fRate(v) { const a = Math.abs(v); if (a < EPS_ZERO) return '0 V/' + WJ + 's'; if (a >= RATE_US_MIN) return num(sig(v / V_PER_US, SIG_FIGS)) + ' V/' + WJ + 'µs'; if (a >= RATE_MS_MIN) return num(sig(v / V_PER_MS, SIG_FIGS)) + ' V/' + WJ + 'ms'; return fmt(v, 'V/' + WJ + 's'); }
+function fRate(v) { const a = Math.abs(v); if (a < EPS_ZERO) return '0' + NBSP + 'V/' + WJ + 's'; if (a >= RATE_US_MIN) return num(sig(v / V_PER_US, SIG_FIGS)) + NBSP + 'V/' + WJ + 'µs'; if (a >= RATE_MS_MIN) return num(sig(v / V_PER_MS, SIG_FIGS)) + NBSP + 'V/' + WJ + 'ms'; return fmt(v, 'V/' + WJ + 's'); }
 /* open-loop gain as C20 writes it: 2 × 10⁵ */
 function fAol(v, n) { const e = Math.floor(Math.log10(v) + LOG_EPS), m = sig(v / Math.pow(DEC, e), n || SIG_FIGS); return (m === 1 ? '' : m + ' × ') + '10' + String(e).split('').map(ch => SUP[ch]).join(''); }
 /* gain to one decimal (PD-07), with U+2212 */
@@ -431,13 +432,24 @@ function record() {
   sim.n = Math.min(sim.n + 1, SCOPE_SAMPLES);
 }
 /* the step size for the present circuit and model: half a sample interval, at most 1/(20π·GBW) in Real mode and
-   τ/20 with a capacitor, and at most srcStep() where the output depends on its past */
-function stepSize() {
-  const Tw = windowT(), p = cs().p;
-  let dt = Math.min(Tw / SCOPE_SAMPLES / 2, srcStep());
-  if (S.mode === 'real') dt = Math.min(dt, 1 / (REAL_DT_DIV * S.oa.gbw));
-  if (CUR.cap) { const x = inputs(sim.t); dt = Math.min(dt, CUR.lin(p, x, 0).cap.tau / CAP_DT_DIV, CUR.capIdeal(p, x).tau / CAP_DT_DIV); }
-  return dt;
+   τ/20 with a capacitor, and, where the output depends on its past, at most 1/SRC_STEPS_PER_PERIOD of the fastest
+   source's period but never below the per-window cap (stepBound) */
+function stepSize() { return stepBound().dt; }
+/* the engine step and, in words, the bound that sets it: { dt, why } */
+function stepBound() {
+  const Tw = windowT(), p = cs().p, fx = fastestSrc();
+  const b = [[Tw / SCOPE_SAMPLES / 2, 'half a scope sample interval']];
+  if (fx.f && historyDep()) {
+    const fine = 1 / (fx.f * SRC_STEPS_PER_PERIOD), cap = Tw / MAX_SRC_STEPS_PER_WINDOW;
+    b.push(fine >= cap ? [fine, '1/' + SRC_STEPS_PER_PERIOD + ' of ' + fx.name + '’s period'] : [cap, 'the cap of ' + MAX_SRC_STEPS_PER_WINDOW / MILLION + ' million steps per window']);
+  }
+  if (S.mode === 'real') b.push([1 / (REAL_DT_DIV * S.oa.gbw), 'the Real op-amp’s GBW = ' + fHz(S.oa.gbw)]);
+  if (CUR.cap) {
+    const x = inputs(sim.t), tau = Math.min(CUR.lin(p, x, 0).cap.tau, CUR.capIdeal(p, x).tau);
+    b.push([tau / CAP_DT_DIV, 'the time constant ' + (S.circ === 'int' ? '(R_in‖R_f)C' : 'R_{s}C') + ' = ' + fs(tau) + ' (a step of τ/' + CAP_DT_DIV + ')']);
+  }
+  let m = b[0]; for (const q of b) if (q[0] < m[0]) m = q;
+  return { dt: m[0], why: m[1] };
 }
 /* the fastest AC source: { name, f } (f = 0 when every source is DC) */
 function fastestSrc() {
@@ -448,12 +460,6 @@ function fastestSrc() {
 /* the output depends on its past (the Real model's v_o, a capacitor's v_C, the Schmitt trigger's rail); elsewhere
    the ideal output is worked out at each instant from the sources, whatever the step */
 const historyDep = () => S.mode === 'real' || !!CUR.cap || CUR.kind === 'pos';
-/* the step that resolves the fastest source, 1/SRC_STEPS_PER_PERIOD of its period, never below the per-window cap
-   (Infinity when no source is AC or the output has no past) */
-function srcStep() {
-  const f = fastestSrc().f;
-  return f && historyDep() ? Math.max(1 / (f * SRC_STEPS_PER_PERIOD), windowT() / MAX_SRC_STEPS_PER_WINDOW) : Infinity;
-}
 /* the cap stops the step from resolving the fastest source (and no other bound does it instead): results can be wrong */
 function stepTooLong() {
   const f = fastestSrc().f;
@@ -544,9 +550,12 @@ function applyHeld() {
     const [o, k] = target(inp.dataset.path);
     heldApplied.push(ctlName(inp) + ' = ' + FMTS[inp.dataset.kind](o[k]));
   }
+  heldFrom = CUR.name;
   return true;
 }
 const heldApplied = [];   // the values held while paused that a restarting change has just applied, as 'name = value' (commit says so)
+let heldFrom = '';        // the circuit those values belonged to
+let appliedNote = '';     // the note saying so: kept through later changes until Run, Reset, a load or another note
 
 /* ═══ §4 MEASUREMENTS ═══ */
 let M = {};
@@ -822,11 +831,13 @@ function renderNumbers() {
   const rp = $('lv-' + id + '-vccp'), rn = $('lv-' + id + '-vccn');
   if (rp) rp.textContent = '+' + fRail(c.vcc); if (rn) rn.textContent = '−' + fRail(c.vcc);
   const { ro, eq } = lines(P);
+  markReadouts(svgRoot);
   svgRoot.querySelectorAll('.ro').forEach((e, k) => renderLine(e, ro[k] || [], true));
   const st = status(), why = gainNote(), g = measuredGain();
   const stParts = [statusPart(st)];
   if (why) stParts.push(' · ', val('gnote', why + ': measured gain ' + fG(g) + ', ideal ' + fG(CUR.gain(p)), 'w'));
-  if (fastSources().length) stParts.push(' · ', val('stfast', 'the window percentages come from too few samples: not exact (see the scope)', 'w'));
+  const wd = winDep(st);
+  if (wd) stParts.push(' · ', val('stfast', wd, 'w'));
   renderLine($('stline'), stParts, false);
   const key = st[0].split(/[\d−]/)[0] + '|' + why;   // the state without its changing numbers
   if (key !== lastStateKey) { lastStateKey = key; $('stlive').textContent = $('stline').textContent.replace(/\u200b/g, ''); }
@@ -837,6 +848,14 @@ function renderNumbers() {
   for (const l of eq) renderLine(host.appendChild(document.createElement('div')), l, false);
   host.classList.toggle('clip', st[1] === 'warn');
   renderBoxes(st, why, g);
+}
+/* when a source is undersampled and the status rests on the window's samples (a percentage of the window, or
+   "linear", which says no limit acted in the window): words naming what is shown and why it is not exact; else '' */
+function winDep(st) {
+  if (!fastSources().length) return '';
+  if (/% of the window/.test(st[0])) return 'this percentage comes from too few samples: not exact (see the scope)';
+  if (st[1] === 'ok') return '“linear” is judged from too few samples: v_o may reach a limit between them (see the scope)';
+  return '';
 }
 /* the status as a value part, coloured by its class */
 const statusPart = st => val('status', st[0], st[1] === 'warn' ? 'w' : st[1] === 'ok' ? 'g' : '');
@@ -878,8 +897,9 @@ function renderBoxes(st, why, g) {
   }
   set('bx-pl', [val('pLavg', fW(zf(M.pLavg, Z.p)), fast.length ? 'w' : 'p')]);
   noteIn('bxs-pl', coarse || 'v_o²/R_L over the window', !!coarse);
-  set('bx-st', [coarse ? val('status', st[0], 'w') : statusPart(st)]);   // from too few samples: warning colour, not green
-  noteIn('bxs-st', coarse ? 'now; its “% of the window” ' + coarse : 'now', !!coarse);
+  const wd = winDep(st);
+  set('bx-st', [wd ? val('status', st[0], 'w') : statusPart(st)]);   // resting on too few samples: warning colour, not green
+  noteIn('bxs-st', wd ? 'now; ' + (st[1] === 'ok' ? '“linear”' : 'the percentage') + ' ' + coarse : 'now', !!wd);
   renderAlias(fast);
 }
 /* sources too fast for the scope's 1200 samples of this window (the window follows the slowest source): each with
@@ -893,20 +913,46 @@ function fastSources() {
   return out;
 }
 let lastAlias = null;
-/* the warnings above the scope and under the status line: a source too fast for the window's samples, and the
-   engine step capped short of the fastest source (rewritten only when they change) */
+/* a number of steps in words: '24 million', '1200' */
+const stepsWords = n => n >= MILLION ? num(sig(n / MILLION, SIG_FIGS)) + ' million' : String(Math.round(n));
+/* the warnings above the scope and under the status line: a lead sentence (what is wrong, what to do), then a short
+   list of details; a source too fast for the window's samples, and the engine step longer than 1/SRC_STEPS_PER_PERIOD
+   of the fastest source's period where the output depends on its past (rewritten only when they change) */
 function renderAlias(fast) {
-  const Tw = windowT(), sampled = fast.length ? fast.map(x => x.name + ' (' + fHz(x.f) + ') has ' + (x.spp <= ALIAS_SAMPLES * (1 + REL_TOL)
-    ? (x.spp < ALIAS_SAMPLES * (1 - REL_TOL) ? 'fewer than ' : '') + ALIAS_SAMPLES + ' samples per period on this ' + fs(Tw) + ' window: the scope cannot draw it, and what shows may be a false wave, or nothing (aliasing).'
-    : 'only ' + Math.floor(x.spp * (1 + REL_TOL)) + ' samples per period on this ' + fs(Tw) + ' window: its shape on the scope is coarse.')).join(' ') +
-    ' The window boxes and the status’s “% of the window” are taken from these ' + SCOPE_SAMPLES + ' samples, so they can miss the peaks and are not exact (warning colour); the readouts in the schematic are the engine’s values at the moment shown, not taken from these samples. ' +
-    'The window spans ' + CYCLES + ' periods of the slowest source: bring the frequencies closer together (within a factor of ' + Math.floor(SCOPE_SAMPLES / CYCLES / MIN_SAMPLES_PER_PERIOD) + ') to see every source.' : '';
-  const fx = fastestSrc(), capped = stepTooLong(), engine = capped ? fx.name + ' (' + fHz(fx.f) + ') is too fast for the engine on this window: its step, ' + fs(stepSize()) + ', is longer than 1/' + SRC_STEPS_PER_PERIOD +
-    ' of ' + fx.name + '’s period (the engine takes at most ' + MAX_SRC_STEPS_PER_WINDOW / MILLION + ' million steps per window), and this circuit’s output depends on its past, so peaks and threshold crossings can be stepped over: v_o, every readout, the status and the boxes can be wrong.' : '';
-  const txt = [engine, sampled].filter(Boolean).join(' ');
-  if (txt === lastAlias) return;
-  lastAlias = txt; noteIn('alias', txt, true); $('alias').hidden = !txt;
+  const Tw = windowT(), fx = fastestSrc(), capped = stepTooLong(), factor = Math.floor(SCOPE_SAMPLES / CYCLES / MIN_SAMPLES_PER_PERIOD);
+  const aliased = fast.filter(x => x.spp <= ALIAS_SAMPLES * (1 + REL_TOL)), names = l => l.map(x => x.name + ' (' + fHz(x.f) + ')').join(' and ');
+  const bring = ' Bring the frequencies within a factor of ' + factor + ' of each other to see every source.';
+  let lead = '';
+  if (capped) lead = 'Not reliable: ' + fx.name + ' (' + fHz(fx.f) + ') is too fast for the engine on this ' + fs(Tw) + ' window, so v_o, the readouts, the status and the boxes can be wrong. Bring the frequencies closer together.';
+  else if (aliased.length) lead = 'The scope cannot draw ' + names(aliased) + ' on this ' + fs(Tw) + ' window: what shows may be a false wave, or nothing.' + bring;
+  else if (fast.length) lead = names(fast) + (fast.length > 1 ? ' are' : ' is') + ' drawn coarsely on this ' + fs(Tw) + ' window.' + bring;
+  const items = [];
+  if (capped) {
+    const b = stepBound();
+    items.push('The engine step here is ' + fs(b.dt) + ' (about ' + stepsWords(Tw / b.dt) + ' steps per window), set by ' + b.why + '. Following ' + fx.name + ' needs ' + fs(1 / (fx.f * SRC_STEPS_PER_PERIOD)) +
+      ' (1/' + SRC_STEPS_PER_PERIOD + ' of its period), and this circuit’s output depends on its past, so a peak or threshold crossing can be missed.');
+  }
+  for (const x of fast) items.push(x.name + ' has ' + (x.spp <= ALIAS_SAMPLES * (1 + REL_TOL) ? (x.spp < ALIAS_SAMPLES * (1 - REL_TOL) ? 'fewer than ' : '') + ALIAS_SAMPLES + ' samples per period: the scope cannot draw it (aliasing).'
+    : 'only ' + Math.floor(x.spp * (1 + REL_TOL)) + ' samples per period: its shape is coarse.'));
+  if (fast.length) items.push('The window spans ' + CYCLES + ' periods of the slowest source and keeps ' + SCOPE_SAMPLES + ' samples. The window boxes come from those samples, so they are not exact (warning colour).' +
+    (capped ? '' : ' The schematic readouts are the state at the latest sample, not read from the drawn trace.'));
+  const key = lead + '|' + items.join('|');
+  if (key === lastAlias) return;
+  lastAlias = key;
+  const host = $('alias'); clearChildren(host); host.hidden = !lead;
+  if (lead) {
+    appendSubText(host.appendChild(document.createElement('p')), lead, false);
+    const ul = host.appendChild(document.createElement('ul'));
+    for (const t of items) appendSubText(ul.appendChild(document.createElement('li')), t, false);
+  }
   noteIn('steplab', capped ? 'Not reliable: ' + fx.name + ' is too fast for the engine step on this window (see the warning above the scope).' : '', true); $('steplab').hidden = !capped;
+}
+/* mark the schematic readouts when the engine step cannot follow the fastest source (warning colour and words) */
+function markReadouts(svgRoot) {
+  const bad = stepTooLong();
+  document.querySelectorAll('svg.sch').forEach(e => e.classList.toggle('unrel', bad && e === svgRoot));
+  const head = svgRoot.querySelector('.rohead'), txt = bad ? 'readouts (now): not reliable' : 'readouts (now)';
+  if (head.textContent !== txt) head.textContent = txt;
 }
 /* model line under the controls: the model in force for this circuit, with live values */
 function renderModel() {
@@ -939,12 +985,12 @@ const FONT_TICK = '600 ' + FONT_PX + 'px ' + FONT_FAMILY, FONT_RAIL = '700 ' + F
 const XY = { PAD: 58, DIV: 8, DOT: 5, WIDEN: 20, TALLEN: 16, LIFT: 22, TICKGAP: 4, XTITLE_DY: 22, YTITLE_X: 12, AXIS_W: 1.5, DASH: [5, 5], CURVE_W: 1.6 };
 const TRACE_COLS = { vs: '--c-blue', va: '--c-blue', vb: '--tr2', vc: '--tr3', vr: '--tr3', vo: '--c-vo', vn: '--tr4', vp: '--tr2', vd: '--tr3' };   // orange is kept for rails and warnings
 const TRACE_W = { vs: 6, va: 6, vb: 4.5, vc: 3.5, vr: 3.5, vp: 3.2, vn: 2, vo: 2.6, vd: 2 };   // px: wider traces drawn first, so overlaps show as nested stripes
-const TRACE_DASH = { vn: [5, 4], vd: [2, 3] };
+const TRACE_DASH = { vn: [5, 4], vd: [2, 3], vr: [12, 5] };   // px: v_n dashed, v_p − v_n dotted, V_ref long dashes (V_ref and v_p differ by more than hue)
 const TRACE_NAME = { vs: 'v_s', va: 'v_a', vb: 'v_b', vc: 'v_c', vr: 'V_ref', vo: 'v_o', vn: 'v_n', vp: 'v_p', vd: 'v_p − v_n' };
 /* per-frame constants, cached: theme colours (refreshed on a theme change), canvas sizes (on a resize),
    and values memoised on their inputs (tick labels, the model transfer curve, the trace list, the legend) */
 const COL = {};
-const COL_VARS = ['--bg', '--ink', '--ink2', '--line', '--c-out', '--c-vo', '--c-blue', '--tr2', '--tr3', '--tr4'];
+const COL_VARS = ['--bg', '--ink', '--ink2', '--grid', '--c-out', '--c-vo', '--c-blue', '--tr2', '--tr3', '--tr4'];
 const CV = {};                         // canvas id → { g, w, h } in CSS px, cleared when the canvas is resized
 const MEMO = {};
 const VIEW = { showNP: false, showVD: false, xyShown: true };   // display options, read from their controls on change
@@ -971,7 +1017,7 @@ function absMax(keys) { let m = 0; for (const k of keys) { const b = sim.buf[k];
 const fullScale = (m, steps) => HALF_DIV * (steps.find(d => HALF_DIV * d >= m * SC.MARGIN) || steps[steps.length - 1]);
 /* the grid lines of a plot area: nx × ny divisions */
 function drawGrid(g, x0, y0, pw, ph, nx, ny) {
-  g.strokeStyle = COL['--line']; g.lineWidth = 1; g.beginPath();
+  g.strokeStyle = COL['--grid']; g.lineWidth = 1; g.beginPath();
   for (let k = 0; k <= nx; k++) { const x = x0 + pw * k / nx; g.moveTo(x, y0); g.lineTo(x, y0 + ph); }
   for (let k = 0; k <= ny; k++) { const y = y0 + ph * k / ny; g.moveTo(x0, y); g.lineTo(x0 + pw, y); }
   g.stroke();
@@ -1078,7 +1124,7 @@ function renderLegend(Yd) {
   const host = $('legend'); clearChildren(host);
   /* one chip with class lg-k and its text */
   const chip = (k, txt) => { const s = host.appendChild(document.createElement('span')); s.className = 'lg lg-' + k; appendSubText(s, txt, false); };
-  for (const k of tr) chip(k, TRACE_NAME[k] + (k === 'vn' ? ' (dashed)' : ''));
+  for (const k of tr) chip(k, TRACE_NAME[k] + (k === 'vn' ? ' (dashed)' : k === 'vr' ? ' (long dashes)' : ''));
   if (Yd) chip('vd', 'v_p − v_n (dotted, right axis: ' + vdTxt + '/div)');
   chip('rail', 'rails, as the model sets them (dashed)');
 }
@@ -1147,6 +1193,7 @@ function target(path) {
 function showOut(inp, v, held) {
   const s = FMTS[inp.dataset.kind](v), out = $(inp.id + '-o');
   if (out) { out.textContent = s; out.classList.toggle('q-w', held); }
+  inp.classList.toggle('held', held);
   inp.setAttribute('aria-valuetext', s.replace('−', 'minus ') + (held ? ', applies when you press Run' : ''));
 }
 /* show a control at its value in force */
@@ -1188,8 +1235,11 @@ function setRanges() {
    action on it, so it ends whenever that run is replaced (resetSim: Reset, a reset-type change, circuit, model or
    part, experiment load, import, restore), when Run resumes the run, and when a value changes while running. A
    value changed while paused writes the held-value note (heldNote) and its two marks by the readouts; endNote ends
-   them with the held values. A message about a new run is written after the reset that starts it. */
-function ctlNote(msg, warn) { noteIn('ctlnote', msg, warn); }
+   them with the held values. A message about a new run is written after the reset that starts it. The note that a
+   restart applied held values (appliedNote) outlives those endings: it is written again after them, and ends only
+   with Run, Reset, a load or import, or another note written here (the held-value note covers it while a value is
+   held, and it shows again if that value is moved back). */
+function ctlNote(msg, warn) { if (msg && msg !== appliedNote) appliedNote = ''; noteIn('ctlnote', msg, warn); }
 /* end the control note, the held-value marks and any value still held */
 function endNote() {
   HELD.clear(); ctlNote('');
@@ -1198,14 +1248,14 @@ function endNote() {
 const HELD_MARKS = ['heldlab', 'heldbox'];   // the marks by the schematic readouts and by the window boxes
 /* the held-value note and marks: what is held, and that everything shown is the run before the change */
 function heldNote() {
-  if (!HELD.size) { endNote(); return; }
+  if (!HELD.size) { endNote(); if (appliedNote) ctlNote(appliedNote, true); return; }
   const now = [], next = [];
   for (const inp of HELD.values()) {
     const [o, k] = target(inp.dataset.path), nm = ctlName(inp), f = FMTS[inp.dataset.kind];
     now.push(nm + ' = ' + f(o[k])); next.push(nm + ' = ' + f(ctlValue(inp)));
   }
   const one = HELD.size === 1;
-  ctlNote('Paused: ' + next.join(', ') + (one ? ' applies' : ' apply') + ' when you press Run; the run then goes on from where it paused. Until then the schematic, readouts, boxes and scope show the run before the change, with ' + now.join(', ') + '.', true);
+  noteIn('ctlnote', 'Paused: ' + next.join(', ') + (one ? ' applies' : ' apply') + ' when you press Run; the run then goes on from where it paused. Until then the schematic, readouts, boxes and scope show the run before the change, with ' + now.join(', ') + '.', true);
   for (const id of HELD_MARKS) { noteIn(id, 'Shown: the run before the change (' + now.join(', ') + '). ' + next.join(', ') + ' from Run.', true); $(id).hidden = false; }
 }
 /* the Run / Pause labels say what a press does (no aria-pressed) */
@@ -1241,10 +1291,12 @@ function commit(reset, sync) {
   if (sync) syncControls(); else renderModel();
   numsDirty = true; drawDirty = true;
   save();
-  const n = heldApplied.length, applied = n ? 'The run restarted from the start, and the ' + (n === 1 ? 'value' : 'values') + ' held while paused ' + (n === 1 ? 'was' : 'were') + ' applied with this change: ' + heldApplied.join(', ') + '.' : '';
+  const n = heldApplied.length, other = heldFrom !== CUR.name;
+  if (n) appliedNote = 'The ' + (n === 1 ? 'value' : 'values') + ' held while paused' + (other ? ' on the ' + heldFrom : '') + ' ' + (n === 1 ? 'was' : 'were') + ' applied when the run restarted' +
+    (other ? ', before the switch to the ' + CUR.name : '') + ': ' + heldApplied.join(', ') + '.';
   heldApplied.length = 0;
-  if (applied) ctlNote(applied, true);   // after the reset, which ends the old note
-  return applied;
+  if (reset && appliedNote) ctlNote(appliedNote, true);   // after the reset, which ends the old note; kept until Run, Reset, a load or another note
+  return n > 0;
 }
 /* switch circuit */
 function setCircuit(id) { applyHeld(); S.circ = id; CUR = CIRC[id]; commit(true, true); }
@@ -1254,6 +1306,7 @@ function setCircuit(id) { applyHeld(); S.circ = id; CUR = CIRC[id]; commit(true,
 function toggleRun() {
   S.running = !S.running; showRun();
   if (S.running) {
+    appliedNote = '';                   // Run ends the note about values applied by a restart
     if (applyHeld()) {                  // the state now, solved again with the values in force, is the first sample of the new stretch
       heldApplied.length = 0;           // Run resumes: the held-value note already said what Run applies
       if (sim.last.t === sim.t) { sim.head = (sim.head - 1 + SCOPE_SAMPLES) % SCOPE_SAMPLES; sim.n--; }   // a sample at this very moment is replaced
@@ -1277,12 +1330,12 @@ function setWave(sel) {
   } else if (s.wave !== 'dc' && sel.value === 'dc') {
     msg = nm + ': the DC level is set to the old peak, ' + fV(s.amp) + (s.off ? '; the offset ' + fV(s.off) + ' is not used for DC.' : '.'); warn = !!s.off;
   }
-  s.wave = sel.value; const applied = commit(true, true);
-  if (msg) ctlNote(msg + (applied ? ' ' + applied : ''), warn || !!applied);   // after the reset, which ends the old note
+  s.wave = sel.value; const fresh = commit(true, true);
+  if (msg) { const t = msg + (fresh ? ' ' + appliedNote : ''); ctlNote(t, warn || fresh); if (fresh) appliedNote = t; }   // after the reset, which ends the old note; this note replaces an earlier applied note, and keeps a fresh one
 }
 /* Reset: the present circuit back to its defaults, said in words */
 function resetCircuit() {
-  endNote();                            // values held while paused are dropped, not applied
+  appliedNote = ''; endNote();          // values held while paused are dropped, not applied
   S.c[S.circ] = copy(DEF[S.circ]); S.mode = 'ideal'; S.oa = Object.assign({ preset: DEF_PART }, PRESETS[DEF_PART]);
   commit(true, true);
   ctlNote(CUR.name + ' reset to its default values' + (DEF_NOTE[S.circ] || '') + ', the ideal model and the ' + DEF_PART + ' part; the run restarted.');
@@ -1485,6 +1538,7 @@ function validate(d) {
 const snapshot = () => ({ kind: FILE_KIND, version: FILE_VERSION, circ: S.circ, mode: S.mode, speed: S.speed, running: S.running, vdiv: S.vdiv, oa: copy(S.oa), c: copy(S.c) });
 /* apply a validated state: one reset and one sync */
 function applyState(st) {
+  appliedNote = '';
   S.circ = st.circ; S.mode = st.mode; S.speed = st.speed; S.running = st.running; S.vdiv = st.vdiv; S.oa = st.oa; S.c = st.c; CUR = CIRC[S.circ];
   resetSim(); syncControls(); holdForReducedMotion();
 }
@@ -1499,6 +1553,8 @@ function holdForReducedMotion() {
 }
 /* say what happened to a restore or import, in words */
 function note(msg, warn) { noteIn('ionote', msg, warn); }
+/* the note under the settings buttons with a file name in it: the name as plain text (no subscripts) */
+function noteFile(pre, name, post) { const e = $('ionote'); e.textContent = pre; e.appendChild(document.createTextNode(name)); appendSubText(e, post, false); e.classList.remove('q-w'); }
 let saveT = 0;
 /* debounced save to this tool's own key */
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(snapshot())); } catch (e) { note('Could not save in this browser: ' + e.name + '.', true); } }, SAVE_DEBOUNCE_MS); }
@@ -1528,18 +1584,15 @@ function importFile(ev) {
     let d; try { d = parseSafe(raw); } catch (e) { note('Import refused: the file is not valid JSON. Nothing changed.', true); return; }
     const [st, why] = validate(d);
     if (!st) { note('Import refused: ' + why + '. Nothing changed.', true); return; }
-    applyState(st); save(); note('Settings imported from ' + f.name + '.');
+    applyState(st); save(); noteFile('Settings imported from ', f.name, '.');
   }, () => note('Import refused: the file could not be read. Nothing changed.', true));
 }
 
 /* ═══ §9 INIT AND FRAME LOOP ═══ */
 /* what sets the small time step when the scroll has to slow down */
 function slowCause() {
-  const p = cs().p, x = inputs(sim.t), dReal = S.mode === 'real' ? 1 / (REAL_DT_DIV * S.oa.gbw) : Infinity;
-  const tau = CUR.cap ? Math.min(CUR.lin(p, x, 0).cap.tau, CUR.capIdeal(p, x).tau) : Infinity, dSrc = srcStep(), fx = fastestSrc();
-  if (dSrc < dReal && dSrc < tau / CAP_DT_DIV) return 'the fast source ' + fx.name + ' at ' + fHz(fx.f) + ', which needs steps of about ' + fs(dSrc) + ' (1/' + SRC_STEPS_PER_PERIOD + ' of its period)';
-  if (tau / CAP_DT_DIV < dReal) return 'the short time constant ' + (S.circ === 'int' ? '(R_in‖R_f)C' : 'R_{s}C') + ' = ' + fs(tau) + ', against a ' + fs(windowT()) + ' window';
-  return 'the Real op-amp’s GBW = ' + fHz(S.oa.gbw) + ', which needs steps of about ' + fs(dReal);
+  const b = stepBound();
+  return fs(b.dt) + ', set by ' + b.why;
 }
 /* the note under the scope when the scroll runs slower than set (shown and hidden only on a change) */
 function renderSlow() {
@@ -1593,6 +1646,7 @@ function init() {
     /* every displayed quantity: [q, text] */
     shown() { return [...document.querySelectorAll('[data-q]')].filter(e => !e.closest('[hidden]')).map(e => [e.dataset.q, e.textContent.replace(/\u200b/g, '')]); },
     lists: { R_LIST, C_LIST, F_LIST, A_LIST, GBW_LIST, SR_LIST, ILIM_LIST },
+    fmt: { fV, fR, fC, fRail, VCC_MIN, VCC_MAX, VCC_STEP },
   };
 }
 document.addEventListener('DOMContentLoaded', init);

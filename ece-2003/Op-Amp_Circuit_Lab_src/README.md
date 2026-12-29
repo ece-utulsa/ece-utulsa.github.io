@@ -1,6 +1,6 @@
 # Op-Amp Circuit Lab — source
 
-Source of `ece-2003/Op-Amp_Circuit_Lab_v4.0.5.html` (ECE 2003, goes with C20 Op-Amp Circuits).
+Source of `ece-2003/Op-Amp_Circuit_Lab_v4.0.6.html` (ECE 2003, goes with C20 Op-Amp Circuits).
 Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
 
 | File | What it is |
@@ -9,14 +9,14 @@ Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
 | `lab.js` | The application script (circuit models, engine, display, controls, save and import). |
 | `c15_base.css` | Base style sheet (house look of the circuit lectures; light `.L` and dark `.D` colours). |
 | `figtree_fontface.css` | The Figtree font, embedded as data URLs (no network calls). |
-| `tests/` | Developer checks (not acceptance): `check_opamp.py` (independent recomputation of every displayed number, the experiment numbers, imports, Real-mode limits) `check_paused.py` (every control changed while paused: held until Run, then applied) and `check_engine.py` (the engine step against a fine-step reference: Schmitt trigger, comparator, Real slewing), with their Playwright drivers `drive.js` and `paused.js`. |
+| `tests/` | Developer checks (not acceptance): `check_opamp.py` (independent recomputation of every displayed number, the experiment numbers, imports, Real-mode limits) `check_paused.py` (every control changed while paused: held until Run, then applied) `check_engine.py` (the engine step against a fine-step reference: Schmitt trigger, comparator, Real slewing) and `labels.js` (every schematic value label at its widest possible text: inside the figure, clear of other labels, elements and wires; the readout column over random states) and `steptext.js` (every engine step the page states equals the step in force, and names the bound that sets it), with their Playwright drivers `drive.js` and `paused.js`. |
 
 ## Build
 
     python3 build.py              # writes both files beside build.py
     python3 build.py --out DIR    # writes them into DIR
 
-Outputs: `Op-Amp_Circuit_Lab_v4.0.5.html` (the release) and `Op-Amp_Circuit_Lab_v4.0.5_testbuild.html`
+Outputs: `Op-Amp_Circuit_Lab_v4.0.6.html` (the release) and `Op-Amp_Circuit_Lab_v4.0.6_testbuild.html`
 (the release plus the `window.OPAMP_TEST` hook, `TEST_BUILD = true`; never shipped). The release must rebuild
 byte for byte from this folder (CLAUDE.md §4); only the Python standard library is needed.
 
@@ -26,6 +26,8 @@ byte for byte from this folder (CLAUDE.md §4); only the Python standard library
     NODE_PATH=<folder holding playwright> python3 tests/check_opamp.py
     NODE_PATH=<folder holding playwright> python3 tests/check_paused.py
     NODE_PATH=<folder holding playwright> python3 tests/check_engine.py
+    NODE_PATH=<folder holding playwright> node tests/labels.js <test build> <out.json> 1366 768 1 light
+    NODE_PATH=<folder holding playwright> node tests/steptext.js <test build> <out.json>
 
 They need Node.js with Playwright and Chromium; set `OPAMP_BUILD_DIR` to check a build written elsewhere.
 Their scratch files go to a temporary folder, not into this one.

@@ -80,6 +80,11 @@ def main(seed):
             none_held(rec, tag)
             C.ok(any(x[0] == "RL" and clean(x[1]) == clean(rec["out"]) for x in rec["labels"]), "held R_L not applied by the reset-type change: " + tag)
         elif k in ("dropped", "back", "burst-applied", "applied2"): none_held(rec, tag)
+        elif k == "applied-kept": C.ok("applied when the run restarted: RL = " in rec["note"].replace("_", ""), "applied note gone after a later input: %r: %s" % (rec["note"], tag))
+        elif k == "applied-ended": C.ok("applied when the run restarted" not in rec["note"], "applied note left after Run: %r: %s" % (rec["note"], tag))
+        elif k == "applied-circ":
+            none_held(rec, tag)
+            C.ok("held while paused on the Inverting amplifier" in rec["note"] and "before the switch to the Non-inverting amplifier" in rec["note"], "applied note does not name the circuits: %r: %s" % (rec["note"], tag))
         elif k == "export":
             C.ok(rec["exported"]["c"]["inv"]["RL"] == rec["state"]["c"]["inv"]["RL"] and "not in the file" in rec["io"], "export: %r, %r: %s" % (rec["exported"]["c"]["inv"]["RL"], rec["io"], tag))
         elif k == "two": C.ok(len(rec["held"]) == 2 and " apply when" in rec["note"], "two held values: %r: %s" % (rec["note"], tag))
