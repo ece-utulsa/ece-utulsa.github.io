@@ -1,4 +1,4 @@
-/* Developer test of C27 The Laplace Transform and Its Table v1.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C27 The Laplace Transform and Its Table v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c27_page_test.js <absolute path to the built C27 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
    network requests, no sideways scroll; every player stepped through every stage (staged parts, ringed rows, pressed chip,
@@ -19,7 +19,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const SRC = path.join(__dirname, '..');
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -342,14 +342,14 @@ const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C27_Laplace', 'notes.js
 const PLAYERS = [['op', 'opening', 4], ['s1', 'definition', 5], ['s2', 'three', 4], ['s3', 'table', 5], ['s4', 'properties', 4], ['s5', 'calculus', 5], ['s6', 'circuit', 5]];
 const N_CLIPS = 32;
 const VOICE = /en-GB-LibbyNeural, rate -4 %/;
-const FILE_RE = /Week_13[\\/]C27_The_Laplace_Transform_and_Its_Table_v1\.0\.0\.html$/;
+const FILE_RE = /Week_13[\\/]C27_The_Laplace_Transform_and_Its_Table_v1\.0\.1\.html$/;
 const LECT = {
   title: TITLE,
   model: [/^The one-sided Laplace transform: only t ≥ 0− enters the integral.*Circuits are those of C25 and C26.*passive sign convention.*three significant figures\.$/],
   sumHead: 'What we found',
   predict: '^4 V\\. sV\\(s\\) = 12 − ',
   summary: ['Why:', 'The definition:', 'Why 0−:', 'Three from the integral:', 'Poles and zeros:', 'The table:', 'Properties:', 'Start and end:', 'Circuits:'],
-  links: [['../Week_12/C26_Second_Order_RLC_Circuits_v1.0.1.html', 'C26 Second-Order RLC Circuits'], ['C28_Inverse_Laplace_by_Partial_Fractions_v1.0.0.html', 'C28 Inverse Laplace by Partial Fractions']],
+  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v1.0.0.html', 'C26b Solving the Second-Order Differential Equation'], ['C28_Inverse_Laplace_by_Partial_Fractions_v1.0.1.html', 'C28 Inverse Laplace by Partial Fractions']],
   exitRight: [0.12, 20, 6.32, 2], exitWrong: [0.2, 10, 10, 0], exitSlides: [3, 4, 4, 5],
   wsKey: 'ece2003-C27-worksheet', wsFile: 'C27_worksheet.txt', wsAnswer: 'pole at −1, 1 s; at a = 4, 0.25 s'
 };
@@ -625,7 +625,7 @@ async function narrationReal(browser) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(FILE_RE.test(FILE), 'file name version and week folder');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

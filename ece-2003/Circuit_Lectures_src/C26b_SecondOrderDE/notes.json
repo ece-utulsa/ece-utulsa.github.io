@@ -1,0 +1,67 @@
+{
+ "slides": [
+  [
+   "With one capacitor or one inductor, the guess gave one value of s, and one constant to find.",
+   "Put both in one circuit, and the equation has a second derivative. The same guess now gives a quadratic, with two roots.",
+   "What if the two roots are equal? What if they are complex? Euler's paper of 1743 deals with both.",
+   "We follow the same steps for a resistor, an inductor and a capacitor in one loop, and we finish all three cases, constants included."
+  ],
+  [
+   "This is the equation for the current from the last lecture. It came from KVL with no source. Each of its three terms has its own color. Follow the colors.",
+   "Guess an exponential: A times e to the s t. We don't know A or s yet.",
+   "Each derivative brings down one s. So the first derivative has one s in front, and the second has s squared.",
+   "Put them in. Each colored term now holds the same exponential.",
+   "Take out what is common. If A were zero there would be no current at all, and the exponential is never zero. So the bracket must be zero.",
+   "This is the characteristic equation. For 100 ohms, 10 millihenries and 25 microfarads, R over L is 10 thousand per second, and 1 over L C is 4 million per second squared."
+  ],
+  [
+   "Use the quadratic formula. It is long, and the same two groups keep coming back. So give them names.",
+   "R over 2 L is alpha, the neper frequency: 5000 nepers per second here. 1 over the square root of L C is omega zero, the resonant frequency: 2000 radians per second.",
+   "Now the formula is short. Minus alpha, plus or minus the square root of alpha squared minus omega zero squared. Here the roots are minus 417 and minus 9583.",
+   "Each root gives a solution. The equation is linear, so their sum is a solution too. It has two constants, and we have two starting values.",
+   "Check the roots in your head. They must add to minus 2 alpha, and multiply to omega zero squared, because s minus s 1, times s minus s 2, has minus their sum in the middle and their product at the end."
+  ],
+  [
+   "Mark the two roots on the complex plane. With 100 ohms, alpha is larger than omega zero. Both roots are real. The response is two decaying exponentials. The plot shows the capacitor's voltage, which has the same equation and the same roots, as stage 6 shows. It starts at 3 volts with 0.15 amperes flowing in, so it rises before it falls.",
+   "Lower the resistance, and the roots move toward each other. At 40 ohms they meet, at minus 2000. This is critically damped.",
+   "Keep going. The roots leave the real axis and become a complex pair. With 8 ohms they are minus 400, plus and minus j 1960. The response rings.",
+   "Here are the three together, from the same start: 3 volts and 0.15 amperes. Where the roots are tells you the shape.",
+   "You can write the same test for the capacitor. Compare C with 4 L over R squared. For our three resistors that is 4, 25 and 625 microfarads, and C is 25.",
+   "The capacitor's voltage has the same equation and the same roots. From here on we solve for it, because its starting slope is easy: the starting current divided by C."
+  ],
+  [
+   "This is a series loop with no source. The capacitor's voltage follows the same equation as the current. Start with 50 ohms and lower the resistance. The two roots move toward each other. At 40 ohms alpha equals omega zero, so the square root is zero, and the two roots have become one: minus alpha.",
+   "One root gives one exponential, with one constant. Choose the constant to match the 3 volts at the start. Now the slope is already decided: minus 6000 volts per second. But the current at the start is 0.15 amperes, and that makes the slope plus 6000. One constant cannot meet two conditions.",
+   "Leonhard Euler solved this in 1743. Keep the exponential, but let the constant become a function of time, u. Nothing is lost this way, because any voltage at all can be written as some u times this exponential. The equation will tell us which u. We need two derivatives, so use the product rule twice.",
+   "Put them in, and divide out the exponential, because it is never zero. Each row is one term of the equation, in order. Then add the columns. In the third row omega zero squared is alpha squared, because the two are equal here. Now the u column adds to zero, and so does the column with the first derivative of u. Only the second derivative of u is left, and it must be zero.",
+   "If the second derivative is zero, the first derivative is constant, and u is a straight line: A 1 plus A 2 times t. That is where the t comes from. The plot shows the line for our circuit, and the next step finds its two numbers. Multiply the line by the exponential, and you have the response.",
+   "Now there are two constants for two starting conditions. At t equals zero the voltage is A 1, so A 1 is 3 volts. For the slope, use the first derivative from before, at t equals zero: A 2 minus alpha times A 1. Set it equal to 6000, and A 2 is 12 thousand volts per second. The voltage first rises, because the current is still charging the capacitor. At the top the slope is zero, so C times d v by d t is zero too: the current has stopped, and then it reverses.",
+   "Look at the two parts. The first is a plain exponential. The part with t starts at zero, and it is largest at t equal to 1 over alpha. After that the exponential wins. The sum has its own peak, earlier. Can the response cross zero? The exponential is never zero, so only the straight line can be, and a line crosses zero once at most. Here the line starts at 3 volts and rises, so there is no crossing at all. It never rings."
+  ],
+  [
+   "With 8 ohms the roots are complex. Each exponential splits in two. One factor dies away. The other has j in it. What does that part do?",
+   "It turns. One arrow turns one way, and its conjugate turns the other way. Each root needs its own constant. The voltage is real, so it equals its own conjugate. Taking the conjugate swaps the two exponentials, and matching their coefficients makes the two constants conjugates, k and k star. Then the sum always stays on the real axis.",
+   "You know this from phasors, in C5 in week 2. Each turning arrow is a cosine plus or minus j times a sine.",
+   "Collect the cosines, and collect the sines. k plus its conjugate is real. k minus its conjugate is imaginary, and j times that is real too. Call the two real numbers A 1 and A 2.",
+   "No j is left. The answer is a cosine and a sine inside a decaying exponential. These are new constants. They are not the two from the overdamped case, although we use the same names.",
+   "The envelope falls to 36.8 percent in 1 over alpha, 2.5 milliseconds. One full swing takes 2 pi over omega d, 3.21 milliseconds."
+  ],
+  [
+   "Two constants need two conditions. The first is the starting value, 3 volts; we call it x zero. The second is the starting slope, x zero prime. x stands for whatever we solve for: here the capacitor's voltage. The current is 0.15 amperes, and dividing by C gives 6000 volts per second.",
+   "Take 50 ohms. The roots are minus 1000 and minus 4000. At t equals zero the two constants add to 3. Their slopes add to 6000. Two equations, two unknowns: 6 and minus 3.",
+   "Take 40 ohms. The value gives A 1 at once: 3. The slope gives A 2: 12 thousand volts per second. These are the numbers of slide 4.",
+   "Take 8 ohms. At the start the cosine is 1 and the sine is zero, so A 1 is 3 again. The slope has two parts: minus alpha times A 1, and omega d times A 2. That makes A 2 equal to 3.67 volts.",
+   "Here are the three in one table. You don't have to learn it by heart. Each row is only the value and the slope at the start.",
+   "With a constant source, add the final value, as before. Then the table uses the starting value minus the final value. The starting slope still comes from the circuit. An ideal switch moves instantly from the short to the source, so the loop is never open and the inductor current carries on. The starting values are given: the loop was still ringing from an earlier event. In a parallel circuit, drawn under the slide, solve for the inductor's current. Its slope is the starting voltage divided by L, and alpha is 1 over 2 R C."
+  ],
+  [
+   "Now a full problem. At t equals zero a switch moves our loop from a short onto a 12 volt source. The loop was still ringing from an earlier event, so at that moment it carries 0.1 amperes and the capacitor is at 3 volts. We take these as given; this is a different start from slide 6. KVL gives the same equation as before, with the source term on the right-hand side.",
+   "Turn the source off and find alpha and omega zero. Both are 2000. The roots are equal, so this is critically damped.",
+   "Find the final value. After a long time no current flows, and the capacitor has all 12 volts.",
+   "Write the total. At t equals zero, 3 is 12 plus A 1. So A 1 is minus 9 volts.",
+   "The starting slope is the current over C: 4000 volts per second. It must equal A 2 minus 2000 times A 1. So A 2 is minus 14 thousand.",
+   "Check it. It starts at 3 volts and ends at 12, and it never passes 12. The current is C times the slope of v C: 0.1 plus 700 t, times e to the minus 2000 t. The 0.1 is C times A 2 minus alpha A 1, and the 700 is minus C alpha A 2. Now KVL at the start. The resistor has 40 times 0.1: 4 volts. The current's slope at the start is 700 minus 2000 times 0.1, which is 500 amperes per second, so the inductor has 0.01 times 500: 5 volts. The capacitor has 3. Together that is 12."
+  ]
+ ],
+ "spoken": {}
+}
