@@ -181,11 +181,11 @@ def rand_cfg(circ, rng, dc_only):
     if circ == "int": p["Rf"] = rng.choice([r for r in R_LIST if 1e5 <= r <= 1e7])
     s = {}
     for k in SRCS[circ]:
-        if circ == "int": wave = rng.choice(["sine", "square", "tri"])
-        else: wave = "dc" if dc_only else rng.choice(["dc", "sine", "square", "tri"])
+        if circ == "int": wave = rng.choice(["sine", "square", "tri", "sawtooth", "pulse"])
+        else: wave = "dc" if dc_only else rng.choice(["dc", "sine", "square", "tri", "sawtooth", "pulse"])
         amp = round(rng.uniform(-10, 10) / 0.05) * 0.05 if wave == "dc" else round(rng.uniform(0, 10) / 0.05) * 0.05
         off = 0.0 if (wave == "dc" or circ == "int") else round(rng.uniform(-5, 5) / 0.05) * 0.05
-        s[k] = {"wave": wave, "amp": round(amp, 2), "f": rng.choice([f for f in F_LIST if 10 <= f <= 1e4]), "off": round(off, 2)}
+        s[k] = {"wave": wave, "amp": round(amp, 2), "f": rng.choice([f for f in F_LIST if 10 <= f <= 1e4]), "off": round(off, 2), "duty": rng.choice(range(5, 96, 5))}
     return {"vcc": rng.choice([x / 2 for x in range(6, 37)]), "RL": rng.choice([r for r in R_LIST if 1e3 <= r <= 1e5]), "p": p, "s": s}
 
 # ═══ A. random sweep ═══

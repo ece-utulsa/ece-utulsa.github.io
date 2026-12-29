@@ -24,7 +24,9 @@ VSAT_HEADROOM = float(re.search(r"^const VSAT_HEADROOM = ([0-9.]+);", open(os.pa
 def wave(s, t):
     if s["wave"] == "dc": return s["amp"]
     ph = ((s["f"] * t) % 1 + 1) % 1
-    u = math.sin(2 * math.pi * ph) if s["wave"] == "sine" else (1 if ph < 0.5 else -1) if s["wave"] == "square" else 1 - 4 * abs(ph - 0.5)
+    w = s["wave"]
+    u = (math.sin(2 * math.pi * ph) if w == "sine" else (1 if ph < 0.5 else -1) if w == "square" else 2 * ph - 1 if w == "sawtooth"
+         else (1 if ph < s.get("duty", 50) / 100 else -1) if w == "pulse" else 1 - 4 * abs(ph - 0.5))
     return s["off"] + s["amp"] * u
 
 def clean(t): return t.replace("\u2060", "").replace("\u200b", "")

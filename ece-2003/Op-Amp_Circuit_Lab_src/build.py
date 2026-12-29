@@ -37,21 +37,18 @@ import argparse, base64, hashlib, json, math, os, re
 
 # ═══ VERSION AND SOURCES ═══
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "v4.0.8"
+VERSION = "v4.1.0"
 RELEASED = "2026-12-29"
-FROM = "v4.0.7 (2026-12-29)"
-CHANGELOG = ("v4.0.8 answers the three Minor findings of the Test gate on v4.0.7. TEST-OA47-001: an entry the date box "
-             "cannot turn into a date (30 February, 31 April, 29 February in a common year, a part left blank), which the "
-             "browser reports as an empty value, is no longer saved over the earlier date: the box is marked, the note "
-             "under the worksheet says so, and Export writes the date saved before and says why. A box the student clears "
-             "completely is still saved empty, as a deliberate clear. TEST-OA47-002: keyboard focus on the section bar's "
-             "own links no longer scrolls the page, and a control that is already fully visible never moves the page; a "
-             "control hidden under the bar or off screen is still brought into view. TEST-OA47-003: stored settings are "
-             "restored value by value: a value that fails is set to its default alone and every other value is kept, so "
-             "the note is true to its words; a source's peak or level that fails and whose default does not suit the "
-             "stored waveform is reset together with the waveform, and the note names both; a bad value of a named "
-             "op-amp part takes that part's value, and a bad part name becomes \"custom\" with the values kept. The note "
-             "counts every value reset. An import is still checked whole. Settings files stay format 5.")
+FROM = "v4.0.8 (2026-12-29)"
+CHANGELOG = ("v4.1.0 answers the three Minor findings of the Test gate on v4.0.8 and adds two changes asked for by the principal. TEST-OA48-001: a saved date cleared part "
+             "by part from the keyboard is now saved empty, and the mark and note go, as soon as the last part is cleared "
+             "or the box is left (the browser sends no input event for that last part). TEST-OA48-002: an entry the date "
+             "box cannot turn into a date, typed when no date was saved, is now marked and said when the entry is "
+             "finished (the box changed or left), with the words that no date is saved. In both, clear or impossible is "
+             "decided when the entry is finished: a box emptied of every part is a clear. TEST-OA48-003: the restore "
+             "note counts every saved value that ends different from what was stored, including a waveform reset with "
+             "its peak, a part name set to \"custom\" and every value of a block set to its defaults, and a reset block "
+             "names its values (up to eight, else only the count). DEF-410: circuits open with sine sources (Doug, 2026-12-29): the inverting, non-inverting, summing and difference amplifiers open with 1 kHz sines whose peaks are C20's values, so the scope moves; the summing amplifier's v_c stays −0.2 V DC (a peak has no sign; with v_a and v_b at their peaks v_o is C20's −2.5 V); settings saved in this browser by v4.0.x whose source still holds its old untouched DC default are moved once to the sine default, with a note, and every source the student changed keeps its saved value; imports keep what they hold. DEF-411: sawtooth and pulse (duty %) sources (Doug, 2026-12-29): every waveform menu, the integrator's included, offers a sawtooth (−peak rising to +peak each period, then a jump back) and a pulse (+peak for its duty cycle, 5 % to 95 % in 5 % steps, −peak for the rest; plus the offset); the duty slider shows for a pulse only and is checked like every other value; a file without a duty cycle (any earlier version) reads as 50 %. Settings files stay format 5.")
 REL_NAME = "Op-Amp_Circuit_Lab_%s.html" % VERSION
 TEST_NAME = "Op-Amp_Circuit_Lab_%s_testbuild.html" % VERSION
 BASE_CSS = open(os.path.join(HERE, "c15_base.css"), encoding="utf-8").read()
@@ -546,16 +543,17 @@ def controls():
             kind = "C" if k == "C" else "R"
             out += slider(cid, k, "p." + k, kind, lab, reset=(kind == "C"))
         for sk, lab in SRCS[cid]:
-            waves = [("sine", "sine"), ("square", "square"), ("tri", "triangle")] if cid == "int" else [("dc", "DC"), ("sine", "sine"), ("square", "square"), ("tri", "triangle")]
+            waves = ([] if cid == "int" else [("dc", "DC")]) + [("sine", "sine"), ("square", "square"), ("tri", "triangle"), ("sawtooth", "sawtooth"), ("pulse", "pulse")]
             opts = "".join('<option value="%s">%s</option>' % w for w in waves)
             out += ('<div class="srcbox"><label class="wsel"><span class="sname">%s</span> <select data-src="%s" aria-label="%s waveform">%s</select></label>\n'
                     % (H(lab), sk, SPOKEN[lab], opts))
             if cid != "int":
                 out += '<div data-src="%s" data-wave="dc">%s</div>' % (sk, slider(cid, sk + "-lvl", "s.%s.amp" % sk, "V", "level", spoken=SPOKEN[lab] + " DC level", role="level"))
-            out += '<div data-src="%s" data-wave="ac">%s%s%s</div></div>\n' % (sk,
+            out += '<div data-src="%s" data-wave="ac">%s%s%s</div>' % (sk,
                 slider(cid, sk + "-amp", "s.%s.amp" % sk, "V", "peak", spoken=SPOKEN[lab] + " peak", role="peak"),
                 slider(cid, sk + "-f", "s.%s.f" % sk, "F", "f", reset=True, spoken=SPOKEN[lab] + " frequency"),
                 "" if cid == "int" else slider(cid, sk + "-off", "s.%s.off" % sk, "V", "offset", spoken=SPOKEN[lab] + " offset", role="offset"))
+            out += '<div data-src="%s" data-wave="pulse">%s</div></div>\n' % (sk, slider(cid, sk + "-duty", "s.%s.duty" % sk, "D", "duty", spoken=SPOKEN[lab] + " pulse duty cycle", role="duty"))
         out += slider(cid, "vcc", "c.vcc", "VCC", "V_CC", role="vcc")
         out += slider(cid, "RL", "c.RL", "R", "R_L")
         out += "</div>\n"
@@ -608,6 +606,7 @@ def sec_scope():
     out += ('<div><div class="fig"><canvas id="scopecv" role="img" aria-label="Rolling oscilloscope: the sources and v sub o against time, with the rails dashed"></canvas>'
             '<div class="legend" id="legend"></div></div>'
             '<p class="ts2">Rolling display of the last ' + NUMBER_WORDS[CYCLES] + ' periods of the slowest source (' + ("%g ms" % (DC_WINDOW_T * MS_PER_S)) + ' when every source is DC), scrolled slower than real time so it can be read. '
+            'A sawtooth rises from −peak to +peak over each period and drops back at once; a pulse sits at +peak for its duty cycle and at −peak for the rest of the period (50 % is the square wave); the offset is added to both. '
             'Dashed orange: the rails the model uses; when they are off the chosen scale the plot says so. Wider traces are drawn first, so traces that lie on each other show as nested stripes; a dashed trace gets a background-coloured edge so it stays visible on top of another. v<sub>o</sub> is a second blue, deeper than v<sub>s</sub> in the light theme and paler in the dark one, and thinner than v<sub>s</sub>. '
             '<span id="slow" class="q-w" hidden>This circuit needs more steps than one frame allows (its step is <span id="slowwhy"></span>), so the scroll runs about <span id="slowf">1</span>× slower than the speed setting. '
             'Slowing the scroll keeps the step, so it changes no value.</span></p></div>\n')
