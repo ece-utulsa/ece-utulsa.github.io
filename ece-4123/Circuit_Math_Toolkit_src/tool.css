@@ -1,0 +1,39 @@
+/* ═══ THIS TOOL ONLY ═══ operation picker, matrices, circuit drawings */
+/* were style attributes in the page: CSP allows no inline styles */
+#model{margin-top:12px}#howto{margin:2px 0 0}#solveGrid{margin-top:12px}
+#nWrap{display:inline-flex;gap:6px;align-items:center;font-weight:700}#n{width:84px}
+.angkey{min-width:46px;font-size:20px;padding:0}
+/* colours for the third number on; the shared look has blue, red and green */
+:root{--purple:light-dark(#8f00e0,#b968ff);--teal:light-dark(#008c9e,#18dbe6);--pink:light-dark(#e000a4,#ff5fd2);--purple-t:light-dark(#7a00c0,#cb93ff);--teal-t:light-dark(#00707e,#18dbe6);--pink-t:light-dark(#b30083,#ff86de)}
+.s-purple{stroke:var(--purple)}.s-teal{stroke:var(--teal)}.s-pink{stroke:var(--pink)}.f-purple{fill:var(--purple)}.f-teal{fill:var(--teal)}.f-pink{fill:var(--pink)}
+svg text.f-purple{fill:var(--purple-t)}svg text.f-teal{fill:var(--teal-t)}svg text.f-pink{fill:var(--pink-t)}
+.t-purple{color:var(--purple-t)}.t-teal{color:var(--teal-t)}.t-pink{color:var(--pink-t)}
+.key .k-purple::before{background:var(--purple)}.key .k-teal::before{background:var(--teal)}.key .k-pink::before{background:var(--pink)}
+#nums{display:grid;gap:8px 18px}#nums.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px),(min-width:901px) and (max-width:1150px){#nums.many{grid-template-columns:minmax(0,1fr)}}
+#numBar{margin-top:8px;gap:6px}#numBar .quiet{min-height:36px}
+#formWrap{margin-top:10px}#formWrap label{font-weight:700}#formWrap input{font-size:19px;margin-top:3px}#formWrap p{margin:4px 0 0}
+.oneRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.oneRow .seg{flex-wrap:nowrap}.oneRow .seg button{min-height:36px;min-width:42px;padding:2px 10px;color:var(--ink)}.oneRow .seg button[aria-pressed=true]{color:var(--bg)}
+.mrow{display:flex;gap:12px;align-items:flex-end;width:max-content}
+.mrow .op{align-self:center;font-size:26px;font-weight:700;padding-top:24px}
+.mrow>*,.size>*{flex:none}
+.mhead{font-size:15px;font-weight:700;margin-bottom:5px}
+.brk{display:grid;gap:6px;padding:6px 9px;border:solid var(--ink);border-width:0 3px;border-radius:7px}
+.brk input{min-height:42px;padding:4px 5px;text-align:center;font-size:16px}
+.brk input.hot{border-color:var(--orange);background:var(--orange-b);box-shadow:0 0 0 2px var(--orange)}
+.unk{display:grid;place-items:center;height:42px;min-width:34px;font-size:20px;font-weight:700}
+#cellRead{min-height:5.6em;margin:8px 0}
+#answers td{font-size:19px;font-weight:600;white-space:nowrap}#answers td:first-child{font-size:21px}
+.size{display:inline-flex;align-items:center;gap:7px;font-weight:600}.size button{min-width:42px;font-size:20px;padding:0}.size output{min-width:1.4em;text-align:center;font-size:20px;font-weight:700}
+.two.wide{grid-template-columns:minmax(0,1fr)}
+.elim{display:inline-grid;gap:2px 16px;border:solid var(--ink);border-width:0 2px;border-radius:5px;padding:4px 9px;margin:5px 0;font-size:15px;white-space:nowrap}
+.elim .rhs{border-left:2px solid var(--ink);padding-left:12px}
+.wire{stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.body{fill:var(--bg)}
+.el{cursor:pointer}.el .halo{stroke:transparent;stroke-width:24;fill:none;stroke-linecap:round}
+.el.hot .halo{stroke:var(--orange);opacity:.42}.el.hot text{font-weight:800}
+.el:focus-visible{outline:none}.el:focus-visible .halo{stroke:var(--acc);opacity:.45}
+#nWrap label{white-space:nowrap}
+.helpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:8px 26px}.helpgrid h2{font-size:18px;margin:2px 0 4px}.helpgrid ul{margin:0;padding-left:18px;font-size:16px}.helpgrid li{margin-bottom:4px}
+.pick button small{font-size:14px;font-weight:400}
+.saved{margin-top:12px}.saved+*{margin-top:6px}.saved button{min-height:32px}

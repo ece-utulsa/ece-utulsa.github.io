@@ -1,0 +1,135 @@
+<main>
+<header>
+ <div><h1>Fourier Tool <span class="badge">v4.0.0</span></h1>
+ <p class="sub">Build a wave from its harmonics. When you reach the Fourier transform, go on to a single pulse and your own data.</p></div>
+ <div class="right">
+  <button id="galBtn" aria-expanded="false" aria-controls="gallery">Signal gallery</button>
+  <button id="helpBtn" aria-expanded="false" aria-controls="help">Help</button>
+  <button id="darkBtn" aria-pressed="false">Dark view</button>
+ </div>
+</header>
+<section id="gallery" hidden><h2>Signal gallery</h2><p class="small">Press a signal to open it. Each card shows the signal over time in blue, and its lines or its spectrum in orange.</p><div id="cards"></div></section>
+<section id="help" hidden><div class="helpgrid">
+ <div><h2>Words</h2><ul>
+  <li><b>Periodic wave</b>: it repeats every <i class="v">T</i> seconds. Its <b>fundamental</b> is <i class="v">f</i><sub>0</sub> = 1/<i class="v">T</i>, and <i class="v">ω</i><sub>0</sub> = 2π<i class="v">f</i><sub>0</sub>.</li>
+  <li><b>Harmonic</b> <i class="v">n</i>: a sinusoid at <i class="v">n</i> times the fundamental.</li>
+  <li><b>Dc term</b> <i class="v">a</i><sub>0</sub>: the average of the wave over one period.</li>
+  <li><b>Line spectrum</b>: the amplitude of each harmonic drawn at its frequency.</li>
+  <li><b>Gibbs overshoot</b>: the peak beside a jump. It stays about 9% of the jump. More harmonics only make it narrower, so its power still goes to zero.</li>
+  <li><b>Transform</b> <i class="v">X</i>(<i class="v">f</i>): the spectrum of a signal that does not repeat. It is a curve, not lines, in volts per hertz.</li>
+  <li><b>Sinc</b>: the shape sin(<i class="v">u</i>)/<i class="v">u</i>, a tall middle with ripples that die out on both sides.</li>
+  <li><b>Record</b>: the stretch of time that is analyzed, from the first reading to the last.</li>
+  <li><b>Sampling rate</b> <i class="v">f</i><sub>s</sub>: readings per second. A sinusoid needs more than two readings a cycle. Anything above <i class="v">f</i><sub>s</sub>/2 shows at a lower, wrong frequency.</li>
+  <li><b>Window</b>: a weight that fades both ends of the record, so a cut-off end spreads less over the spectrum.</li></ul></div>
+ <div><h2>Typing an equation</h2><ul>
+  <li>Use <b>t</b> for time in seconds. Any other letter becomes a slider, up to four.</li>
+  <li>Known names: pi, e, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, exp, ln, log (the same as ln), log10, sqrt, abs, sign, floor, ceil, round, min, max, mod.</li>
+  <li>Angles are in radians. Powers use ^, as in t^2.</li>
+  <li>u(t) is the unit step. t &lt; 0.1 ? 1 : 0 means “1 while t is below 0.1, otherwise 0”.</li>
+  <li>On the periodic page, type one period, from t = 0 to t = <i class="v">T</i>. The tool repeats it. You can use T in the equation.</li></ul></div>
+ <div><h2>Model and assumptions</h2><ul>
+  <li>The built-in signals peak at 1 V. The exceptions are the AM signal and the two tones; the text under each graph gives their sizes. Phases are for cosines, as in your textbook.</li>
+  <li>The coefficients of the built-in waves come from formulas. Those of the PWM wave and of typed equations come from samples over one period.</li>
+  <li>The filter is an ideal <i class="v">R</i> and <i class="v">C</i> in steady state, with nothing connected to its output.</li>
+  <li>The transform page uses a record of 1 s. A signal still going at 1 s is cut off there.</li>
+  <li>The power view shows the average power each line would give in 1 Ω.</li></ul></div>
+</div></section>
+<div class="tabs" role="tablist" aria-label="Tool">
+ <button role="tab" id="tab-series" aria-controls="view-series" aria-selected="true">Periodic wave</button>
+ <button role="tab" id="tab-pulse" aria-controls="view-pulse" aria-selected="false">Single pulse</button>
+ <button role="tab" id="tab-data" aria-controls="view-data" aria-selected="false">Your own data</button>
+</div>
+
+<section id="view-series" role="tabpanel" aria-labelledby="tab-series">
+ <div class="two side">
+  <div>
+   <div class="lab mt0">Wave</div>
+   <div class="pick" id="waves" role="group" aria-label="Wave"></div>
+   <div id="sEq" hidden></div>
+   <div class="lab"><label for="N">Harmonics added: <output id="Nout" class="t-orange"></output></label></div>
+   <div class="slide"><button id="Ndec" aria-label="One harmonic fewer">−</button><input type="range" id="N" min="0" max="50" step="1"><button id="Ninc" aria-label="One harmonic more">+</button></div>
+   <div class="bar"><button id="build" class="main">Add them one at a time</button><select id="speed" aria-label="Speed"><option value="1200">Very slow</option><option value="600">Slow</option><option value="400" selected>Normal</option><option value="150">Fast</option></select></div>
+   <div class="answer"><div class="name" id="sumName"></div><div id="sumText" aria-live="polite"></div></div>
+   <div id="rmsBox"><div class="lab"><span id="rmsName"></span></div><div class="meter"><div id="rmsFill"></div></div><div id="rmsText" class="small"></div></div>
+   <details><summary>Coefficients and formulas</summary><div id="formulas"></div><div class="scroll"><table id="coef"></table></div></details>
+   <details><summary>More settings</summary>
+    <div><div class="lab">Lines show</div>
+     <div class="seg" id="form" role="group" aria-label="Lines show"><button data-v="one"><i class="v">A</i><sub>n</sub>, one-sided</button><button data-v="two">|<i class="v">c</i><sub>n</sub>|, two-sided</button></div></div>
+    <div class="lab">Height of the lines</div>
+    <div class="seg" id="sPow" role="group" aria-label="Height of the lines"><button data-v="mag">Amplitude</button><button data-v="pow">Power in 1 Ω</button></div>
+    <div class="lab"><label for="periods">Periods shown: <output id="perOut"></output></label></div><input type="range" id="periods" min="1" max="10" step="1">
+   </details>
+   <details><summary>Listen, copy or save</summary><div class="bar" id="sOut"></div><p class="small" id="sMsg" role="status"></p></details>
+  </div>
+  <div>
+   <div class="bar" id="picBar"><div class="seg" id="sPic" role="group" aria-label="Picture"><button data-v="wave">Wave and sum</button><button data-v="arrows">Turning arrows</button><button data-v="rc">Through an RC filter</button></div></div>
+   <div class="fig"><div id="rcRow" hidden><svg id="rcSvg" role="img" aria-label="Series resistor R from the input to the output, and capacitor C from the output to the common line"></svg><div><label for="R" class="lab"><i class="v">R</i> = <output id="Rout"></output></label><input type="range" id="R" min="0" max="100" step="1"><p class="small" id="fcText"></p></div></div>
+    <svg id="sTime" role="img" aria-label="Wave over time"></svg>
+    <div id="phRow" hidden class="slide"><button id="spin">Turn once</button><input type="range" id="phT" min="0" max="1000" step="1" aria-label="Time within the period"></div>
+    <div class="key" id="sKey"></div><p class="cap" id="sCap"></p></div>
+   <div class="fig mt12"><svg id="sSpec" tabindex="0" role="application" aria-label="Line spectrum. Left and right arrow keys move along the lines."></svg>
+    <div class="key" id="lKey"></div><p class="cap" id="lCap" aria-live="polite"></p></div>
+  </div>
+ </div>
+</section>
+
+<section id="view-pulse" role="tabpanel" aria-labelledby="tab-pulse" hidden>
+ <div class="two side">
+  <div>
+   <div class="lab mt0">Signal</div>
+   <div class="pick" id="pulses" role="group" aria-label="Signal"></div>
+   <div id="pEq" hidden></div>
+   <div class="lab"><label for="B">Keep frequencies up to: <output id="Bout" class="t-orange"></output></label></div>
+   <input type="range" id="B" min="0" max="100" step="1">
+   <div class="lab">Frequencies shown</div>
+   <div class="pick" id="zoom" role="group" aria-label="Frequencies shown"></div>
+   <div class="answer"><div class="name">Rebuilt from those frequencies</div><div id="pText" aria-live="polite"></div></div>
+   <div id="pNote"></div>
+   <details><summary>What this curve is</summary>
+    <div class="step"><b>The transform</b><div><i class="v">X</i>(<i class="v">f</i>) = ∫ <i class="v">x</i>(<i class="v">t</i>) e<sup>−j2π<i class="v">ft</i></sup> d<i class="v">t</i></div><div class="small">The integral runs over the record, the stretch of time on the upper graph. Volts times seconds is the same as volts per hertz.</div></div>
+    <div class="step"><b>And back again</b><div><i class="v">x</i>(<i class="v">t</i>) = ∫ <i class="v">X</i>(<i class="v">f</i>) e<sup>j2π<i class="v">ft</i></sup> d<i class="v">f</i></div><div class="small">Over all frequencies it gives the signal. The orange curve is this integral from −15 Hz to 15 Hz, or whatever limit you set.</div></div>
+    <div class="step"><b>From lines to a curve</b><div class="small">Repeat the pulse every <i class="v">T</i> seconds and it has a Fourier series. Its lines, |<i class="v">c</i><sub>n</sub>| times <i class="v">T</i>, lie on this curve at <i class="v">f</i> = n/<i class="v">T</i>. A longer <i class="v">T</i> brings the lines closer together. For a pulse that never repeats, only the curve is left.</div></div>
+    <div class="step"><b>With the Laplace transform</b><div class="small">Put s = j2π<i class="v">f</i>. This works when the signal is zero before <i class="v">t</i> = 0 and dies out.</div></div>
+    <div class="step"><b>Phase</b><div class="small">A signal that comes <i class="v">t</i><sub>0</sub> later has 360° × <i class="v">f</i> × <i class="v">t</i><sub>0</sub> less phase. A pulse in the middle of the record therefore has a steep phase.</div></div>
+    <div class="step"><b>Energy</b><div class="small">The energy in 1 Ω is ∫ <i class="v">x</i>² d<i class="v">t</i>. It equals the area under |<i class="v">X</i>(<i class="v">f</i>)|² over all frequencies, positive and negative.</div></div>
+   </details>
+   <details><summary>Largest peaks</summary><div class="scroll"><table id="pPeaks"></table></div></details>
+   <details><summary>Sampling, window and view</summary>
+    <div class="lab"><label for="fs">Sampling rate: <output id="fsOut"></output></label></div><input type="range" id="fs" min="100" max="5000" step="100"><p class="small">The page works from this many readings of the signal a second. Keep it well above twice the highest frequency you want to see.</p>
+    <div class="lab"><label for="pWin">Window</label></div><select id="pWin"></select><p class="small win"></p>
+    <div class="lab">Frequencies</div><div class="seg" id="pForm" role="group" aria-label="Frequencies"><button data-v="one">Positive only</button><button data-v="two">Positive and negative</button></div>
+    <div class="lab">Height of the curve</div><div class="seg" id="pPow" role="group" aria-label="Height of the curve"><button data-v="mag">|<i class="v">X</i>(<i class="v">f</i>)|</button><button data-v="pow">Energy density</button></div>
+   </details>
+   <details><summary>Listen, copy or save</summary><div class="bar" id="pOut"></div><p class="small" id="pMsg" role="status"></p></details>
+  </div>
+  <div>
+   <div class="fig"><svg id="pTime" role="img" aria-label="Signal over time"></svg><div class="key"><span class="k-blue">signal</span><span class="k-orange">rebuilt</span></div><p class="cap" id="pCap"></p></div>
+   <div class="fig mt12"><svg id="pSpec" tabindex="0" role="application" aria-label="Spectrum. Left and right arrow keys move the reading."></svg><div class="key" id="qKey"></div><p class="cap" id="qCap" aria-live="polite"></p></div>
+  </div>
+ </div>
+</section>
+
+<section id="view-data" role="tabpanel" aria-labelledby="tab-data" hidden>
+ <div class="two side">
+  <div>
+   <div class="lab mt0">Try a sample</div>
+   <div class="pick" id="samples" role="group" aria-label="Sample data"></div>
+   <div class="lab">Or open your own</div>
+   <label class="drop" id="drop"><input type="file" id="file" accept=".csv,.txt,.tsv,.xlsx,.xls" multiple>Choose a CSV or Excel file, or drop it here</label>
+   <div id="files" class="pick"></div>
+   <div class="cols"><div><label class="lab" for="tCol">Time column (s)</label><select id="tCol"></select></div><div><label class="lab" for="xCol">Value column</label><select id="xCol"></select></div></div>
+   <label class="check"><input type="checkbox" id="detrend"> Take out the dc level</label>
+   <div class="lab"><label for="dWin">Window</label></div><select id="dWin"></select><p class="small win"></p>
+   <div id="dNote"></div>
+   <details><summary>Largest lines</summary><div class="scroll"><table id="dPeaks"></table></div></details>
+   <details><summary>First rows of the data</summary><div class="scroll"><table id="dRows"></table></div></details>
+   <details><summary>Copy or save</summary><div class="bar" id="dOut"></div><p class="small" id="dMsg" role="status"></p></details>
+  </div>
+  <div>
+   <div class="fig"><svg id="dTime" role="img" aria-label="Data over time"></svg><p class="cap" id="dCap"></p></div>
+   <div class="fig mt12"><svg id="dSpec" tabindex="0" role="application" aria-label="Amplitude spectrum of the data. Left and right arrow keys move the reading."></svg><p class="cap" id="eCap" aria-live="polite"></p></div>
+  </div>
+ </div>
+</section>
+
+</main>

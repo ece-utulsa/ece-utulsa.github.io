@@ -1,0 +1,93 @@
+<main>
+<header>
+ <div><h1>Function Plotter <span class="badge">v2.0.0</span></h1>
+ <p class="sub">Circuit waveforms, any function, your lab data and 3D surfaces</p></div>
+ <div class="right">
+  <div class="seg" id="ang" role="group" aria-label="Angle unit"><button data-ang="rad" aria-pressed="true">Radians</button><button data-ang="deg" aria-pressed="false">Degrees</button></div>
+  <button id="helpBtn" aria-expanded="false" aria-controls="help">Help</button>
+  <button id="darkBtn" aria-pressed="false">Dark view</button>
+ </div>
+</header>
+<section id="help" hidden><div class="helpgrid">
+ <div><h2>Start here</h2><ol>
+  <li>Type a function of x, or of t for time. The curve draws as you type.</li>
+  <li>Any other letter becomes a slider. Curves share a slider when they use the same letter.</li>
+  <li>Press the play button beside a slider to watch it sweep.</li>
+  <li>Point at the plot to read values. Drag to move it, or choose Zoom box.</li></ol></div>
+ <div><h2>What you can type</h2><ul>
+  <li>+ − * / ^ and brackets. 2x, 3sin(x) and x(x+1) multiply.</li>
+  <li>sin cos tan sec csc cot, asin acos atan atan2, sinh cosh tanh asinh acosh atanh</li>
+  <li>exp, ln (base e), log (base 10), log(x, 2) for another base, sqrt cbrt pow</li>
+  <li>abs or |x|, ceil floor round sign mod min max, and 5! for a factorial</li>
+  <li><b>u(t)</b> is the unit step: 0 before t = 0, then 1. <b>pulse(t, a, b)</b> is 1 from a to b.</li>
+  <li>pi and e are the constants. 30° or 30deg is 30 degrees in either setting.</li>
+  <li>Type v = 10cos(377t) to name a curve v, or press its name. Names work inside other curves: with v and i on the list, type p = v*i.</li></ul></div>
+ <div><h2>Values and sliders</h2><ul>
+  <li>Type 4.7k, 10u, 220n or 1e-3, in a value box or inside a function. The prefixes are p n u m k M G: m is milli, M is mega.</li>
+  <li>The three dots beside a slider set its lowest and highest value. The three dots beside a curve set its unit and color, or remove it.</li>
+  <li>Volts, amps and watts each get their own plot, one above the other.</li>
+  <li>Angles inside sin and cos follow the Radians or Degrees setting. For a wave like cos(377t − 30°), stay in Radians: 377 is in radians per second.</li></ul></div>
+ <div><h2>Data and 3D</h2><ul>
+  <li>Data reads CSV and Excel files. It finds the heading row, even under other lines, and says how many rows it skipped. A heading like t (ms) or I (mA) sets the unit.</li>
+  <li>In 3D, drag to turn, use the wheel or buttons to zoom, and hold Shift while dragging to move.</li></ul></div>
+</div></section>
+<div class="tabs" role="tablist" aria-label="Screen">
+ <button role="tab" id="tab-plot" aria-controls="view-2d" aria-selected="true">Plot</button>
+ <button role="tab" id="tab-data" aria-controls="view-2d" aria-selected="false">Data</button>
+ <button role="tab" id="tab-3d" aria-controls="view-3d" aria-selected="false">3D surfaces</button>
+</div>
+
+<section id="view-2d" role="tabpanel" aria-labelledby="tab-plot"><div class="work">
+ <div id="side-plot">
+  <div class="bar"><label class="grow"><span class="lab0">Examples</span><select id="example"></select></label><button class="quiet" id="undo" hidden>Undo</button></div>
+  <p class="small gap8" id="exNote" hidden></p>
+  <div id="curves"></div>
+  <div class="bar"><button id="add">+ Add a curve</button><button class="quiet" id="clear">Clear all</button></div>
+  <p class="small gap8">Use t for time, u(t) for a step and 4.7k or 10u for values. Any other letter becomes a slider.</p>
+  <div id="sliders"></div>
+  <div class="lab">Horizontal axis</div>
+  <div class="axisrow"><label>from <input id="x0" autocomplete="off" spellcheck="false"></label><label>to <input id="x1" autocomplete="off" spellcheck="false"></label><span id="xunit"></span></div>
+  <p class="bad" id="xbad" role="alert"></p>
+  <details id="axesBox"><summary>Title, labels and vertical axis</summary>
+   <div class="form"><label>Title <input id="title" autocomplete="off"></label><label>Horizontal label <input id="xlabel" autocomplete="off"></label><label>Vertical label <input id="ylabel" autocomplete="off"></label></div><div id="yaxes"></div></details>
+  <details id="styleBox"><summary>Style</summary><div id="style" class="form"></div></details>
+ </div>
+ <div id="side-data" hidden>
+  <div id="drop"><b>Drop a CSV or Excel file here</b><div class="bar mid"><button id="browse">Choose a file</button><button class="quiet" id="sampleData">Use sample data</button></div><input type="file" id="file" accept=".csv,.txt,.tsv,.xlsx,.xls" multiple hidden aria-label="Data file"></div>
+  <p id="fileMsg" role="status"></p><div id="files"></div><div id="columns"></div>
+  <div id="sets"></div>
+ </div>
+ <div class="fig" id="fig">
+  <div class="bar figbar"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="fit">Fit</button>
+   <div class="seg" id="drag" role="group" aria-label="Dragging the plot"><button data-m="move" aria-pressed="true">Move</button><button data-m="box" aria-pressed="false">Zoom box</button></div>
+   <span class="spacer"></span><button id="copy">Copy picture</button><button id="save">Save picture</button><button id="print">Print</button></div>
+  <div class="bar" id="saveBar" hidden><span>Save as</span><button data-t="png">PNG</button><button data-t="svg">SVG</button><button data-t="jpeg">JPEG</button></div>
+  <p class="say" id="say" role="status"></p>
+  <svg id="plot" tabindex="0" role="img" aria-label="Plot"></svg>
+  <p class="cap" id="readout" aria-live="off"></p>
+  <div id="notes" role="status"></div>
+ </div>
+</div></section>
+
+<section id="view-3d" role="tabpanel" aria-labelledby="tab-3d" hidden><div class="work">
+ <div>
+  <label><span class="lab0">Surface</span><select id="surf"></select></label>
+  <div id="ownBox" hidden><div class="entry top10"><label for="own">z</label><input id="own" value="a*x^2 + b*sin(y)" autocomplete="off" spellcheck="false"><span></span><div class="read" id="ownRead" aria-live="polite"></div></div></div>
+  <p id="surfEq"></p><div id="sliders3"></div>
+  <div class="lab">Ranges</div>
+  <div class="axisrow"><b>x</b><label>from <input id="sx0" value="-5"></label><label>to <input id="sx1" value="5"></label></div>
+  <div class="axisrow"><b>y</b><label>from <input id="sy0" value="-5"></label><label>to <input id="sy1" value="5"></label></div>
+  <p class="bad" id="sbad" role="alert"></p>
+  <details><summary>Style</summary><div class="form">
+   <label>Colors <select id="cmap"></select></label><label>Grid lines each way <output id="resOut">50</output><input type="range" id="res" aria-label="Grid lines each way" min="20" max="100" step="10" value="50"></label>
+   <label class="chk"><input type="checkbox" id="contours"> Contour lines</label><label class="chk"><input type="checkbox" id="wire"> Wireframe</label></div></details>
+ </div>
+ <div class="fig">
+  <div class="bar figbar"><button id="z3in" aria-label="Zoom in">+</button><button id="z3out" aria-label="Zoom out">−</button><button id="fit3">Reset view</button><span class="spacer"></span><button id="copy3">Copy picture</button><button id="save3">Save picture</button></div>
+  <p class="say" id="say3" role="status"></p>
+  <canvas id="c3" tabindex="0" role="img" aria-label="3D surface. Arrow keys turn it."></canvas>
+  <div id="dot3" hidden></div>
+  <p class="cap" id="read3"></p><div id="notes3" role="status"></div>
+ </div>
+</div></section>
+</main>

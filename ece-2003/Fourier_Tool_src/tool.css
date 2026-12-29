@@ -1,0 +1,38 @@
+/* ═══ THIS TOOL ONLY ═══ side-by-side layout, sliders, plots, gallery */
+/* were style attributes in the page: CSP allows no inline styles */
+#gallery,#help{margin-top:12px}.lab.mt0{margin-top:0}.fig.mt12{margin-top:12px}
+.two.side{grid-template-columns:minmax(0,370px) minmax(0,1fr)}
+.slide{display:flex;gap:8px;align-items:center}.slide button{flex:none;min-width:44px;font-size:20px;padding:0 10px}#phRow button{font-size:16px}
+input[type=range]{accent-color:var(--acc);padding:0;border:0;min-height:38px;background:none;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--acc);vertical-align:-4px;margin-right:6px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;min-height:42px;padding:6px 8px;max-width:100%}
+#pWin,#dWin,.cols select{width:100%}
+.main{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}.main:hover{background:var(--blue-t);color:var(--bg)}
+.slide+.bar{margin-top:6px}
+.pick button{padding:5px 11px}
+.answer{font-size:17px}.answer .big{font-size:20px}
+#sumText,#pText{overflow-wrap:anywhere}#sumText{min-height:7.2em}
+#files:not(:empty){margin-top:8px}
+#sTime text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.meter{height:20px;border:2px solid var(--ink);border-radius:6px;overflow:hidden}.meter div{height:100%;background:var(--orange)}
+.two.side .cap{min-height:3em}
+.fig svg{height:auto;touch-action:pan-y}
+.fig svg:focus-visible{outline-offset:-3px}
+#coef,#pPeaks,#dPeaks,#dRows{font-size:15px;white-space:nowrap}#coef td,#coef th,#pPeaks td,#dPeaks td,#dRows td{padding:4px 12px 4px 0}
+#coef tr.out td{color:var(--ink2)}
+.trace{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.shade{fill:var(--orange-b);stroke:none}
+#rcRow:not([hidden]){display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:14px;align-items:center}
+.wire{stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.eqbox{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.eqbox .pick button{min-height:36px;font-size:15px;padding:3px 9px}
+.par{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:2px 8px;align-items:center;margin-top:8px}.par b{grid-column:1/4}.par input:not([type=range]){min-height:36px;padding:2px 6px;font-size:15px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cols .lab{display:block}
+.check{display:block;margin:12px 0 0}
+.drop{display:block;border:2px dashed var(--acc);border-radius:10px;padding:12px;text-align:center;cursor:pointer;background:var(--accbg)}.drop input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}.drop:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+#gallery h2,.helpgrid h2{font-size:18px;margin:2px 0 4px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}#cards h3{grid-column:1/-1;font-size:16px;margin:8px 0 0}
+.card{text-align:left;padding:8px;font-weight:700}.card svg{display:block;width:100%;margin-top:4px}.card svg text{font-weight:400}
+.helpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:8px 26px}.helpgrid ul{margin:0;padding-left:18px;font-size:16px}.helpgrid li{margin-bottom:4px}
+@media(max-width:900px){.two.side{grid-template-columns:minmax(0,1fr)}.two.side .cap{min-height:0}}
+@media(max-width:600px){#rcRow:not([hidden]){grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,6 @@
+/* node engine_dump.cjs runs.json: 400 random runs of engine.js, 12 instants each. Then: python3 engine_check.py runs.json */
+const E=require(require('./where.cjs')+'/src/engine.js');let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647,u=(a,b)=>a+(b-a)*r();const out=[];
+for(let n=0;n<160;n++){const kind=n%2?'L':'C',c={kind,vs:u(1,20),r:kind=='C'?u(1e3,4e3):u(2,10),k:kind=='C'?u(25e-6,150e-6):u(.2,1.2),rb:kind=='L'&&r()>.5?u(0,200):0,x0:r()>.6?u(-3,3):0,tEnd:3};c.events=[{t:0,pos:r()>.3?'A':'B'}];let t=0;for(let j=0;j<Math.floor(u(0,5));j++){t+=u(.05,.7);if(t<3)c.events.push({t,pos:c.events.at(-1).pos=='A'?'B':'A'})}
+ const R=E.switched(c);out.push({type:'sw',c,pts:[...Array(12)].map(()=>{const o=R.at(u(0,3));return{t:o.t,x:o.x,y:o.y,s:o.s,p:o.p,w:o.w,q:o.q,src:o.src,heat:o.heat}})})}
+for(let n=0;n<240;n++){const kind=n%2?'L':'C',shape=['triangle','ramp','square','pulse','sawtooth','sine'][n%6],drive=Math.floor(n/6)%2?'y':'x';const c={shape,drive,peak:u(1,20),T:u(2e-3,12e-3),k:kind=='C'?u(.5e-6,5e-6):u(5e-3,50e-3),edge:u(.05e-3,.5e-3),duty:u(.25,.75),tEnd:12e-3};const R=E.shaped(c);out.push({type:'sh',c,pts:[...Array(12)].map(()=>{const o=R.at(u(0,12e-3));return{t:o.t,x:o.x,y:o.y,s:o.s,p:o.p,w:o.w}})})}
+require('fs').writeFileSync(process.argv[2]||'engine_runs.json',JSON.stringify(out));console.log(out.length)
