@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Op-Amp Circuit Lab v4.0.3 — application script
+   Op-Amp Circuit Lab v4.0.4 — application script
    TABLE OF CONTENTS
      §0  Constants (numerical, control lists, presets)
      §1  Formatting (3 significant figures, SI prefixes, U+2212 minus)
@@ -52,10 +52,8 @@ const LOG_EPS = 1e-9;                  // guard so log10 of an exact power of te
 const REL_TOL = 1e-9;                  // relative tolerance: two values this close are the same stop or ratio
 const STEP_TOL = 1e-6;                 // a value is on a slider step when value/step is within this of a whole number
 const SERIES_X = 1e-6;                 // dt/τ below this: the capacitor step uses the series ph2 ≈ x/2 (no cancellation)
-const RECOMPUTE_SLICE_MS = 12;         // ms of engine work per animation frame for a paused recompute (keeps each task < 50 ms)
-const RECOMPUTE_CHECK = 250;           // engine steps between clock reads during a paused recompute
-const RECOMPUTE_STEPS_PER_SAMPLE = 1000;   // a paused recompute's step is at least 1/1000 of the scope's sample interval (bounds its cost)
-const RECOMPUTE_SETTLE_MS = 150;       // ms a control must be still before a recompute that did not finish at once starts again
+const MIN_SAMPLES_PER_PERIOD = 100;    // scope samples per period a source needs: a sine's peak then falls at most 1 − cos(π/100) = 0.05 % between samples
+const NYQUIST_SAMPLES = 2;             // below 2 samples per period a source cannot be drawn at all (aliasing)
 const HALF_PERIOD = 0.5;               // phase (in turns) at which a square wave flips and a triangle peaks
 const TRI_SLOPE = 4;                   // triangle 1 − 4·|phase − ½|: unit peak, slope 4 per turn
 const SMALL_UNIT_FLOOR = 0.1;          // V, A, W are shown down to 0.1 of a unit before the next prefix (C20 style)
@@ -335,12 +333,12 @@ const copy = o => JSON.parse(JSON.stringify(o));
 const S = { circ: 'inv', mode: 'ideal', oa: Object.assign({ preset: DEF_PART }, PRESETS[DEF_PART]), running: true, speed: 1, vdiv: 'auto', c: copy(DEF) };
 let CUR = CIRC.inv;
 /* an empty engine state: time t (s), output v_o and capacitor v_C (V), the scope ring (head, count n, sample-clock
-   remainder acc, traces buf, sample times tb, flags, and the exact v_o and v_C of each sample, svo and svc, from which
-   a paused change restarts), the last sample, the start t0 of this stretch of the run (0, or where a paused change
-   took effect), the start of the window measures tMeas, and the frame-cap state (capped, slowF) */
+   remainder acc, traces buf, sample times tb, flags), the last sample, the start t0 of this stretch of the run (0, or
+   where values held while paused took effect), the start of the window measures tMeas, and the frame-cap state
+   (capped, slowF) */
 const newSim = () => ({ t: 0, t0: 0, vo: 0, vc: 0, head: 0, n: 0, acc: 0, buf: {}, tb: new Float64Array(SCOPE_SAMPLES), flag: new Uint8Array(SCOPE_SAMPLES),
-  svo: new Float64Array(SCOPE_SAMPLES), svc: new Float64Array(SCOPE_SAMPLES), last: null, flagNow: FLAG_LIN, tMeas: 0, capped: false, slowF: 1 });
-let sim = newSim();                    // the displayed run (a paused recompute works on its own state until it is complete)
+  last: null, flagNow: FLAG_LIN, tMeas: 0, capped: false, slowF: 1 });
+let sim = newSim();                    // the run
 /* the settings of the present circuit */
 const cs = () => S.c[S.circ];
 /* output swing: ±V_CC ideal (C20), ±(V_CC − VSAT_HEADROOM) Real */
@@ -424,19 +422,19 @@ function record() {
   P.n.vd = P.n.vp - P.n.vn;
   sim.last = P;
   for (const k in sim.buf) sim.buf[k][sim.head] = P.n[k] == null ? 0 : P.n[k];
-  sim.tb[sim.head] = sim.t; sim.svo[sim.head] = sim.vo; sim.svc[sim.head] = sim.vc;
+  sim.tb[sim.head] = sim.t;
   sim.flag[sim.head] = sim.flagNow;
   sim.head = (sim.head + 1) % SCOPE_SAMPLES;
   sim.n = Math.min(sim.n + 1, SCOPE_SAMPLES);
 }
 /* the step size for the present circuit and model: half a sample interval, at most 1/(20π·GBW) in Real mode and
-   τ/20 with a capacitor; with minDt, never less than minDt (a paused recompute: see startRecompute) */
-function stepSize(minDt = 0) {
+   τ/20 with a capacitor */
+function stepSize() {
   const Tw = windowT(), p = cs().p;
   let dt = Tw / SCOPE_SAMPLES / 2;
   if (S.mode === 'real') dt = Math.min(dt, 1 / (REAL_DT_DIV * S.oa.gbw));
   if (CUR.cap) { const x = inputs(sim.t); dt = Math.min(dt, CUR.lin(p, x, 0).cap.tau / CAP_DT_DIV, CUR.capIdeal(p, x).tau / CAP_DT_DIV); }
-  return Math.max(dt, Math.min(minDt, Tw / SCOPE_SAMPLES / 2));
+  return dt;
 }
 /* advance simulated time by simT seconds, recording samples at the scope rate; returns the step used. With
    maxSteps set and more steps needed, the step size is KEPT and less simulated time is covered: the scroll
@@ -495,10 +493,10 @@ function solveAt(p, t, vc, voPrev) {
 }
 /* an empty trace buffer for every source and node the scope can show */
 function traceBufs() { const b = {}; for (const k of new Set(CUR.srcs.concat(['vn', 'vp', 'vo', 'vd']))) b[k] = new Float32Array(SCOPE_SAMPLES); return b; }
-/* clear time, output, capacitor and scope; start from the network's own state at t = 0 (a new run: any paused
-   recompute is dropped and the control note, which described the old run, ends) */
+/* clear time, output, capacitor and scope; start from the network's own state at t = 0 (a new run: the control
+   note, which described the old run, ends, and with it any value held while paused: see HELD) */
 function resetSim() {
-  cancelRecompute(); endNote();
+  endNote();
   sim = newSim(); sim.buf = traceBufs();
   CUR.RL = cs().RL;
   sim.tMeas = settleTime();
@@ -506,66 +504,21 @@ function resetSim() {
   record();
   numsDirty = true; drawDirty = true;
 }
-/* ── a change while paused ──
-   The present state is recomputed with the new value, over at most one scope window: from t = 0 while the window
-   is not yet full (exact: as if the value had always been set), otherwise from the oldest sample on the scope,
-   whose exact v_o and v_C were kept (as if the change had been made at the left edge of the scope).
-   Cost: its step is the running step, or 1/RECOMPUTE_STEPS_PER_SAMPLE of a sample interval where that is longer
-   (when the op-amp's own response, 1/(20π·GBW), or a capacitor's τ/20 would ask for less). The backward-Euler engine
-   is stable at any step, and a response that much faster than one sample settles within the step: the scope and
-   readouts sample nothing in between (tests/check_recompute.py compares it with the full-step run). So a recompute
-   is at most 1000 steps per sample, about 1.2 million in all, whatever the run's length or the part.
-   Lifetime: the work is split across animation frames (RECOMPUTE_SLICE_MS each) and nothing is drawn from it until it
-   is complete, so a part of a window is never shown as the whole window; the frame that completes it draws it. A
-   change tries its recompute at once (most finish within the first frame, so a drag updates frame by frame); if
-   the value moves on while one is still running, that one is dropped and the next starts once the control has
-   been still for RECOMPUTE_SETTLE_MS, so a drag never restarts a long recompute every frame. Each state has its
-   note; "recomputed" is said only in the frame that draws the result. */
-let job = null;                        // the recompute in progress (see startRecompute), or null
-let pausedEdit = false;                // a control changed while paused since the last frame
-let editAt = 0;                        // ms (frame clock): time of the latest paused change
-let waitStill = false;                 // a recompute is due once the control has been still for RECOMPUTE_SETTLE_MS
-/* drop any paused recompute, due or running (its run is replaced, or Run goes on from the run shown) */
-function cancelRecompute() { job = null; pausedEdit = false; waitStill = false; }
-/* start (or restart) the recompute of the present state from the displayed run. Its step divides the sample interval
-   exactly (m steps per sample, at most 1/minDtPerTs), so every recomputed sample lies on the scope's time grid; the
-   part of a sample interval after the last sample is stepped without a sample, to the paused moment. */
-function startRecompute(minDtPerTs = 1 / RECOMPUTE_STEPS_PER_SAMPLE) {
-  const shown = sim, j0 = (shown.head - shown.n + SCOPE_SAMPLES) % SCOPE_SAMPLES, t0 = shown.tb[j0], tEnd = shown.t;
-  sim = newSim(); sim.buf = traceBufs();
-  CUR.RL = cs().RL;
-  const p = cs().p;
-  if (t0 > 0) solveAt(p, t0, shown.svc[j0], shown.svo[j0]); else solveAt(p, 0, 0, 0);
-  sim.t0 = sim.t; sim.tMeas = sim.t0 + settleTime();
-  record();
-  const Ts = windowT() / SCOPE_SAMPLES, m = Math.ceil(Ts / stepSize(Ts * minDtPerTs) - REL_TOL), dt = Ts / m;
-  const span = Math.max(0, tEnd - sim.t), q = Math.floor(span / Ts + REL_TOL), rest = Math.max(0, span - q * Ts);
-  const rn = rest > dt * REL_TOL ? Math.ceil(rest / dt) : 0;   // steps after the last sample
-  /* m steps of dt per sample for q samples, then rn steps of rdt; j: steps into the present sample; k of n done */
-  job = { sim, p, Ts, m, dt, q, rn, rdt: rn ? rest / rn : 0, j: 0, k: 0, n: q * m + rn };
-  sim = shown;
-}
-/* run the recompute for up to budgetMs; true when it is complete (its state is then the displayed run) */
-function runRecompute(budgetMs) {
-  const tStart = performance.now(), shown = sim;
-  sim = job.sim; CUR.RL = cs().RL;
-  const qm = job.q * job.m;
-  while (job.k < job.n) {
-    for (const end = Math.min(job.n, job.k + RECOMPUTE_CHECK); job.k < end; job.k++) {
-      if (job.k < qm) { step(job.dt, job.p); if (++job.j === job.m) { job.j = 0; record(); } }
-      else step(job.rdt, job.p);
-    }
-    if (performance.now() - tStart > budgetMs) break;
-  }
-  if (job.k < job.n) { sim = shown; return false; }
-  sim.acc = job.rn * job.rdt;            // time since the last sample, as the running engine counts it
-  job = null;
+/* ── a value changed while paused (ruling 2026-12-29: no paused recalculation) ──
+   It is held, not applied: the run shown (schematic values, readouts, boxes, scope, model line) keeps the values it
+   was computed with, so nothing on screen claims a result that was not computed. The slider shows the held value
+   in warning colour and the control note and the two marks by the readouts name it (heldNote). Run applies every
+   held value and the run goes on from where it paused, its window measures restarting at that moment; a change that
+   restarts the run (frequency, C, op-amp values, waveform, circuit, model, part) applies them first; Reset, an
+   experiment load and an import drop them (endNote). */
+const HELD = new Map();                // slider id → slider, for values changed while paused and not yet applied
+/* apply the held values to the state (Run, or a change that restarts the run); true if there were any */
+function applyHeld() {
+  if (!HELD.size) return false;
+  const held = [...HELD.values()]; HELD.clear();
+  for (const inp of held) { readCtl(inp); showCtl(inp); }
   return true;
 }
-/* the note after a completed paused recompute: where the new value took effect */
-const pausedDoneNote = () => (sim.t0 > 0
-  ? 'Paused: the new value applies from the left edge of the scope, t = ' + fs(sim.t0) + ': the window was recomputed from the circuit’s state at that moment, as if the change had been made then.'
-  : 'Paused: every value shown was recomputed with the new value, from t = 0.');
 
 /* ═══ §4 MEASUREMENTS ═══ */
 let M = {};
@@ -866,16 +819,20 @@ function noteIn(id, msg, warn) { setSub(id, msg); $(id).classList.toggle('q-w', 
 function renderBoxes(st, why, g) {
   const c = cs(), p = c.p, vs = vsat(), srcK = CUR.srcs[0];
   const set = (idq, parts) => renderLine($(idq), parts, false), zv = v => fV(zf(v, Z.v));   // set: one box's line; zv: a voltage with its floor
-  const lead = sim.tMeas - sim.t0, what = sim.t0 > 0 ? 'the paused change' : 'the start-up';   // time left out of the measures, and after what
+  const lead = sim.tMeas - sim.t0, what = sim.t0 > 0 ? 'the values held while paused took effect' : 'the start-up';   // time left out of the measures, and after what
   const after = lead > 0 ? (M.settling ? 'still settling: the first ' + fs(lead) + ' after ' + what + ' are left out' : 'after ' + what + ' (first ' + fs(lead) + ' left out)')
-    : sim.t0 > 0 ? 'max to min since the paused change' : 'max to min';
-  set('bx-vs', [val('smax', zv(M.max[srcK]), 'v'), ' to ', val('smin', zv(M.min[srcK]), 'v')]);
-  setSub('bxl-vs', TRACE_NAME[srcK] + ' range in the window'); setSub('bxs-vs', after);
-  set('bx-vo', [val('vomax', zv(M.max.vo), 'v'), ' to ', val('vomin', zv(M.min.vo), 'v')]);
+    : sim.t0 > 0 ? 'max to min since the values held while paused took effect' : 'max to min';
+  const fast = fastSources(), coarse = fast.length ? 'from ' + SCOPE_SAMPLES + ' samples, too few for ' + fast.map(x => x.name).join(' and ') + ': not exact (see above the scope)' : '';
+  const srcFast = fast.some(x => x.k === srcK), vk = srcFast ? 'w' : 'v', ok = fast.length ? 'w' : 'v';   // classes: warning colour for values from too few samples
+  set('bx-vs', [val('smax', zv(M.max[srcK]), vk), ' to ', val('smin', zv(M.min[srcK]), vk)]);
+  setSub('bxl-vs', TRACE_NAME[srcK] + ' range in the window');
+  noteIn('bxs-vs', srcFast ? coarse : after, srcFast);
+  set('bx-vo', [val('vomax', zv(M.max.vo), ok), ' to ', val('vomin', zv(M.min.vo), ok)]);
   const pp = M.max.vo - M.min.vo, noRail = !atRail(M.max.vo, vs) && !atRail(M.min.vo, vs);
-  if (CUR.kind !== 'neg' && S.mode === 'real' && noRail && !M.settling && pp > EPS_SAT)
+  if (coarse) noteIn('bxs-vo', coarse, true);
+  else if (CUR.kind !== 'neg' && S.mode === 'real' && noRail && !M.settling && pp > EPS_SAT)
     renderLine($('bxs-vo'), [val('swing', 'swing ' + zv(pp) + ' peak to peak; it never reaches a rail, so its level is left over from where v_o started', 'w')], false);
-  else setSub('bxs-vo', 'rails ±' + fRail(vs) + (S.mode === 'ideal' ? ' (ideal: ±V_CC)' : ' (Real: ±(' + VSAT_TXT + '))'));
+  else noteIn('bxs-vo', 'rails ±' + fRail(vs) + (S.mode === 'ideal' ? ' (ideal: ±V_CC)' : ' (Real: ±(' + VSAT_TXT + '))'), false);
   const gb = $('bx-g').closest('.bx'); gb.hidden = CUR.kind !== 'neg';
   if (CUR.gain && CUR.srcs.length === 1) {
     const G = CUR.gain(p);
@@ -890,8 +847,31 @@ function renderBoxes(st, why, g) {
     set('bx-fc', ['—']);
     setSub('bxs-fc', S.mode === 'ideal' ? 'ideal op-amp: no limit' : CUR.kind === 'neg' ? 'not a flat-gain circuit' : CUR.kind === 'pos' ? 'positive feedback: switches between the rails' : 'no feedback (open loop)');
   }
-  set('bx-pl', [val('pLavg', fW(zf(M.pLavg, Z.p)), 'p')]);
+  set('bx-pl', [val('pLavg', fW(zf(M.pLavg, Z.p)), fast.length ? 'w' : 'p')]);
+  noteIn('bxs-pl', coarse || 'v_o²/R_L over the window', !!coarse);
   set('bx-st', [statusPart(st)]);
+  renderAlias(fast);
+}
+/* sources too fast for the scope's 1200 samples of this window (the window follows the slowest source): each with
+   its key, name, frequency and samples per period */
+function fastSources() {
+  const c = cs(), Ts = windowT() / SCOPE_SAMPLES, out = [];
+  for (const k of CUR.srcs) {
+    const s = c.s[k], spp = 1 / (s.f * Ts);
+    if (s.wave !== 'dc' && spp < MIN_SAMPLES_PER_PERIOD) out.push({ k, name: TRACE_NAME[k], f: s.f, spp });
+  }
+  return out;
+}
+let lastAlias = null;
+/* the warning above the scope when a source is too fast for the window's samples (rewritten only when it changes) */
+function renderAlias(fast) {
+  const txt = fast.length ? fast.map(x => x.name + ' (' + fHz(x.f) + ') has ' + (x.spp < NYQUIST_SAMPLES
+    ? 'fewer than ' + NYQUIST_SAMPLES + ' samples per period on this ' + fs(windowT()) + ' window: the scope cannot draw it, and what shows may be a false, slower wave (aliasing).'
+    : 'only ' + Math.floor(x.spp) + ' samples per period on this ' + fs(windowT()) + ' window: its shape on the scope is coarse.')).join(' ') +
+    ' The window boxes are taken from these ' + SCOPE_SAMPLES + ' samples, so they can miss the peaks and are not exact (warning colour); the readouts in the schematic are exact values at the moment shown. ' +
+    'The window spans ' + CYCLES + ' periods of the slowest source: bring the frequencies closer together (within a factor of ' + Math.floor(SCOPE_SAMPLES / CYCLES / MIN_SAMPLES_PER_PERIOD) + ') to see every source.' : '';
+  if (txt === lastAlias) return;
+  lastAlias = txt; noteIn('alias', txt, true); $('alias').hidden = !txt;
 }
 /* model line under the controls: the model in force for this circuit, with live values */
 function renderModel() {
@@ -1127,23 +1107,39 @@ function target(path) {
   if (scope === 'oa') return [S.oa, a];
   return [null, null];
 }
-/* show a control's value in its output element and aria-valuetext */
+/* write value v into a control's output element and aria-valuetext; a held value (changed while paused, see HELD)
+   in warning colour and said as such */
+function showOut(inp, v, held) {
+  const s = FMTS[inp.dataset.kind](v), out = $(inp.id + '-o');
+  if (out) { out.textContent = s; out.classList.toggle('q-w', held); }
+  inp.setAttribute('aria-valuetext', s.replace('−', 'minus ') + (held ? ', applies when you press Run' : ''));
+}
+/* show a control at its value in force */
 function showCtl(inp) {
   const [o, k] = target(inp.dataset.path); if (!o || o[k] == null) return;
   const kind = inp.dataset.kind, v = o[k];
   if (LISTS[kind]) inp.value = nearest(LISTS[kind], v); else inp.value = v;
-  const s = FMTS[kind](v), out = $(inp.id + '-o');
-  if (out) out.textContent = s;
-  inp.setAttribute('aria-valuetext', s.replace('−', 'minus '));
+  showOut(inp, v, false);
 }
-/* read a control into the state (V-steps rounded to the V_STEP grid) */
+/* the value a control is set to (V-steps rounded to the V_STEP grid), without applying it */
+function ctlValue(inp) {
+  const kind = inp.dataset.kind;
+  if (LISTS[kind]) return LISTS[kind][+inp.value];
+  if (kind === 'V') return +(Math.round(+inp.value / V_STEP) * V_STEP).toFixed(V_STEP_DECIMALS);
+  return +inp.value;
+}
+/* read a control into the state */
 function readCtl(inp) {
   const [o, k] = target(inp.dataset.path); if (!o) return;
-  const kind = inp.dataset.kind;
-  if (LISTS[kind]) o[k] = LISTS[kind][+inp.value];
-  else if (kind === 'V') o[k] = +(Math.round(+inp.value / V_STEP) * V_STEP).toFixed(V_STEP_DECIMALS);
-  else o[k] = +inp.value;
+  o[k] = ctlValue(inp);
   if (inp.dataset.path.startsWith('oa.')) { S.oa.preset = PRESET_CUSTOM; $('preset').value = PRESET_CUSTOM; }
+}
+/* a control's quantity in words (subscript notation), from its path */
+function ctlName(inp) {
+  const p = inp.dataset.path.split('.');
+  if (p[0] === 'p') return PNAME[p[1]];
+  if (p[0] === 's') return TRACE_NAME[p[1]] + (p[2] === 'off' ? ' offset' : cs().s[p[1]].wave === 'dc' ? ' level' : ' peak');
+  return p[1] === 'RL' ? 'R_L' : 'V_CC';
 }
 /* give every slider its min, max and step from the same constants the import validator uses (CTL_RANGE, LISTS) */
 function setRanges() {
@@ -1155,12 +1151,28 @@ function setRanges() {
 /* ── the note under the run buttons (role=status) ──
    One owner for its lifetime: ctlNote() writes it and endNote() ends it. It describes the run shown and the last
    action on it, so it ends whenever that run is replaced (resetSim: Reset, a reset-type change, circuit, model or
-   part, experiment load, import, restore), when Run resumes the run, and when a value changes while running; a
-   paused change replaces it with its recompute's own note (waiting, % done, done). A message about a new run is
-   written after the reset that starts it. */
+   part, experiment load, import, restore), when Run resumes the run, and when a value changes while running. A
+   value changed while paused writes the held-value note (heldNote) and its two marks by the readouts; endNote ends
+   them with the held values. A message about a new run is written after the reset that starts it. */
 function ctlNote(msg, warn) { noteIn('ctlnote', msg, warn); }
-/* end the control note */
-function endNote() { ctlNote(''); }
+/* end the control note, the held-value marks and any value still held */
+function endNote() {
+  HELD.clear(); ctlNote('');
+  for (const id of HELD_MARKS) $(id).hidden = true;
+}
+const HELD_MARKS = ['heldlab', 'heldbox'];   // the marks by the schematic readouts and by the window boxes
+/* the held-value note and marks: what is held, and that everything shown is the run before the change */
+function heldNote() {
+  if (!HELD.size) { endNote(); return; }
+  const now = [], next = [];
+  for (const inp of HELD.values()) {
+    const [o, k] = target(inp.dataset.path), nm = ctlName(inp), f = FMTS[inp.dataset.kind];
+    now.push(nm + ' = ' + f(o[k])); next.push(nm + ' = ' + f(ctlValue(inp)));
+  }
+  const one = HELD.size === 1;
+  ctlNote('Paused: ' + next.join(', ') + (one ? ' applies' : ' apply') + ' when you press Run; the run then goes on from where it paused. Until then the schematic, readouts, boxes and scope show the run before the change, with ' + now.join(', ') + '.', true);
+  for (const id of HELD_MARKS) { noteIn(id, 'Shown: the run before the change (' + now.join(', ') + '). ' + next.join(', ') + ' from Run.', true); $(id).hidden = false; }
+}
 /* the Run / Pause labels say what a press does (no aria-pressed) */
 function showRun() { for (const id of ['runbtn', 'runbtn2']) $(id).textContent = S.running ? '❚❚ Pause' : '▶ Run'; }
 /* show the controls that belong to the present circuit and model */
@@ -1186,25 +1198,35 @@ function syncControls() {
   $('xywrap').hidden = !xyShown;
   renderModel();
 }
-/* one action's consequences, once each: reset the run (a change while paused that keeps the run goes through
-   onSlider and the recompute instead), sync the controls (or only the model line), mark the numbers and plots for
-   redraw, save; the control note ends (resetSim ends it on a reset) */
+/* one action's consequences, once each: reset the run (applying any value held while paused first), sync the
+   controls (or only the model line), mark the numbers and plots for redraw, save; the control note ends (resetSim
+   ends it on a reset) */
 function commit(reset, sync) {
-  if (reset) resetSim(); else endNote();
+  if (reset) { applyHeld(); resetSim(); } else endNote();
   if (sync) syncControls(); else renderModel();
   numsDirty = true; drawDirty = true;
   save();
 }
 /* switch circuit */
-function setCircuit(id) { S.circ = id; CUR = CIRC[id]; commit(true, true); }
-/* run / pause (both buttons) */
+function setCircuit(id) { applyHeld(); S.circ = id; CUR = CIRC[id]; commit(true, true); }
+/* run / pause (both buttons); Run applies the values held while paused: the run goes on from where it paused (the
+   state there solved again with the new values, as at a start: v_o holds in Real mode, the network sets it in ideal
+   mode), the window measures restart at that moment (after a settling time), and the model line shows the values */
 function toggleRun() {
   S.running = !S.running; showRun();
-  if (S.running) { cancelRecompute(); endNote(); }   // Run goes on from the run shown, with the new values
+  if (S.running) {
+    if (applyHeld()) {                  // the state now, solved again with the values in force, is the first sample of the new stretch
+      if (sim.last.t === sim.t) { sim.head = (sim.head - 1 + SCOPE_SAMPLES) % SCOPE_SAMPLES; sim.n--; }   // a sample at this very moment is replaced
+      CUR.RL = cs().RL; solveAt(cs().p, sim.t, sim.vc, sim.vo); record(); sim.acc = 0;
+      sim.t0 = sim.t; sim.tMeas = sim.t + settleTime(); renderModel();
+    }
+    endNote();
+  }
   numsDirty = true; drawDirty = true; save();
 }
 /* DC ↔ AC switch of one source, said in words (a negative DC level has no sign as a peak) */
 function setWave(sel) {
+  applyHeld();                          // a waveform change restarts the run with every value the sliders show
   const s = cs().s[sel.dataset.src], k = sel.dataset.src, nm = TRACE_NAME[k];
   if (!WAVES.includes(sel.value) || (CUR.noDC && sel.value === 'dc')) { sel.value = s.wave; return; }
   let msg = '', warn = false;
@@ -1220,15 +1242,18 @@ function setWave(sel) {
 }
 /* Reset: the present circuit back to its defaults, said in words */
 function resetCircuit() {
+  endNote();                            // values held while paused are dropped, not applied
   S.c[S.circ] = copy(DEF[S.circ]); S.mode = 'ideal'; S.oa = Object.assign({ preset: DEF_PART }, PRESETS[DEF_PART]);
   commit(true, true);
   ctlNote(CUR.name + ' reset to its default values' + (DEF_NOTE[S.circ] || '') + ', the ideal model and the ' + DEF_PART + ' part; the run restarted.');
 }
-/* a slider moved: while paused (and the run kept), frame() recomputes the run shown with the new value */
+/* a slider moved: applied at once while running or when it restarts the run; while paused otherwise, held until
+   Run (back at its value in force, it is no longer held) */
 function onSlider(inp) {
-  readCtl(inp); showCtl(inp);
-  if (inp.dataset.reset === '1' || S.running) { commit(inp.dataset.reset === '1', false); return; }
-  pausedEdit = true; editAt = performance.now(); save();
+  if (inp.dataset.reset === '1' || S.running) { readCtl(inp); showCtl(inp); commit(inp.dataset.reset === '1', false); return; }
+  const [o, k] = target(inp.dataset.path), v = ctlValue(inp);
+  if (v === o[k]) { HELD.delete(inp.id); showOut(inp, v, false); } else { HELD.set(inp.id, inp); showOut(inp, v, true); }
+  heldNote();
 }
 /* wire the static controls */
 function bindControls() {
@@ -1451,7 +1476,8 @@ function restored() {
 /* write the settings file */
 function exportFile() {
   download(new Blob([JSON.stringify(snapshot(), null, 1)], { type: 'application/json' }), SETTINGS_FILE);
-  note('Settings exported as ' + SETTINGS_FILE + '.');
+  if (HELD.size) note('Settings exported as ' + SETTINGS_FILE + ': the values in force. The values held until Run are not in the file.', true);
+  else note('Settings exported as ' + SETTINGS_FILE + '.');
 }
 /* read a settings file: validated before it touches the state; a refusal names the cause */
 function importFile(ev) {
@@ -1481,26 +1507,13 @@ function renderSlow() {
   if (slow) { $('slowf').textContent = String(Math.round(sim.slowF)); setSub('slowwhy', slowCause()); }
 }
 let lastT = 0;
-/* one animation frame: a paused change (try its recompute at once; if the value moves on while one runs, wait until
-   the control is still), continue a recompute and draw it in the frame it completes, advance the engine, redraw the
-   plots that show, refresh numbers at most every NUM_REFRESH_MS (nothing is redrawn while a recompute is due or
-   incomplete: the shown run then belongs to the old value, and the note says so) */
+/* one animation frame: advance the engine while running, redraw the plots that show, refresh numbers at most every
+   NUM_REFRESH_MS */
 function frame(now) {
   const rdt = Math.min(MAX_FRAME_DT, (now - lastT) / MS_PER_S || 0); lastT = now;
-  if (pausedEdit) {
-    pausedEdit = false;
-    if (job || waitStill) { job = null; waitStill = true; } else startRecompute();
-  }
-  if (waitStill && performance.now() - editAt >= RECOMPUTE_SETTLE_MS) { waitStill = false; startRecompute(); }
-  if (job) {
-    if (runRecompute(RECOMPUTE_SLICE_MS)) { ctlNote(pausedDoneNote()); renderModel(); numsDirty = true; drawDirty = true; }
-    else ctlNote('Recomputing with the new value: ' + Math.floor(job.k / job.n * PERCENT) + ' % done. The values and plots shown are from before the change until it is complete.', true);
-  }
-  if (waitStill) ctlNote('Paused: the new value is worked out once the control is still. The values and plots shown are from before the change.', true);
   if (S.running) { advance(windowT() / SCROLL_DIV * rdt * S.speed, MAX_STEPS_PER_FRAME); drawDirty = true; if (now - lastNum > NUM_REFRESH_MS) numsDirty = true; }
-  const held = !!job || waitStill;      // the run shown is for the old value: draw nothing from the new one yet
-  if (numsDirty && !held) { renderNumbers(); renderSlow(); numsDirty = false; lastNum = now; }
-  if (drawDirty && !held) { drawScope(); if (VIEW.xyShown) drawXY(); drawDirty = false; }
+  if (numsDirty) { renderNumbers(); renderSlow(); numsDirty = false; lastNum = now; }
+  if (drawDirty) { drawScope(); if (VIEW.xyShown) drawXY(); drawDirty = false; }
   requestAnimationFrame(frame);
 }
 /* start: colours, bind, restore (validated) or defaults, one reset and one sync, draw */
@@ -1521,27 +1534,15 @@ function init() {
     /* apply a settings object through the same validation as an import; returns the refusal cause or null */
     load(d) { const [st, why] = validate(parseSafe(JSON.stringify(d))); if (st) applyState(st); return why; },
     /* run `w` scope windows of simulated time synchronously, then render every number */
-    run(w) { S.running = false; cancelRecompute(); advance(windowT() * w, 0); renderNumbers(); drawScope(); if (VIEW.xyShown) drawXY(); return this.now(); },
+    run(w) { S.running = false; advance(windowT() * w, 0); renderNumbers(); drawScope(); if (VIEW.xyShown) drawXY(); return this.now(); },
     /* the displayed state as it is now, without advancing (what every shown number comes from) */
     now() { return { t0: sim.t0, n: sim.n, t: sim.last.t, vo: sim.last.vo, vc: sim.last.vc, x: sim.last.x, vsat: vsat(), M, last: sim.last, status: status(), Tw: windowT(), flag: sim.last.flag, tMeas: sim.tMeas, gmeas: measuredGain(), gnote: gainNote(), running: S.running }; },
     /* run nf animation frames of rdt seconds with the per-frame step cap, as the page does */
-    frames(nf, rdt) { S.running = false; cancelRecompute(); const dt0 = stepSize(); let capped = false, maxDt = 0; for (let k = 0; k < nf; k++) { const dt = advance(windowT() / SCROLL_DIV * rdt * S.speed, MAX_STEPS_PER_FRAME); capped = capped || sim.capped; maxDt = Math.max(maxDt, dt || 0); } renderNumbers(); return { capped, dt0, maxDt, t: sim.t, vo: sim.vo, vc: sim.vc, slowF: sim.slowF }; },
+    frames(nf, rdt) { S.running = false; const dt0 = stepSize(); let capped = false, maxDt = 0; for (let k = 0; k < nf; k++) { const dt = advance(windowT() / SCROLL_DIV * rdt * S.speed, MAX_STEPS_PER_FRAME); capped = capped || sim.capped; maxDt = Math.max(maxDt, dt || 0); } renderNumbers(); return { capped, dt0, maxDt, t: sim.t, vo: sim.vo, vc: sim.vc, slowF: sim.slowF }; },
     /* advance to simulated time t with no cap */
-    runTo(t) { cancelRecompute(); advance(t - sim.t, 0); return { t: sim.t, vo: sim.vo, vc: sim.vc }; },
-    /* true while a paused change waits for, or is in, its recompute */
-    busy() { return pausedEdit || waitStill || !!job; },
-    /* complete the paused recompute of the present values synchronously with the step rule given (minDtPerTs: the
-       least step as a fraction of a sample interval; 0 = the running step, divided to fit the sample interval); returns the recomputed window */
-    recompute(minDtPerTs, restore) {
-      const shown = sim; cancelRecompute(); startRecompute(minDtPerTs);
-      const nSteps = job.n, t0 = performance.now(); while (!runRecompute(Infinity)); const ms = performance.now() - t0;
-      renderModel(); renderNumbers();
-      const out = { steps: nSteps, ms, vo: this.trace('vo'), times: this.times(), shown: this.shown(), t0: sim.t0, t: sim.t };
-      if (restore) sim = shown;   // back to the run shown before, for a second recompute from the same state
-      return out;
-    },
-    /* engine steps one scope window takes at the running step */
-    fullSteps() { return Math.ceil(windowT() / stepSize()); },
+    runTo(t) { advance(t - sim.t, 0); return { t: sim.t, vo: sim.vo, vc: sim.vc }; },
+    /* the values held while paused: [slider id, held value text] */
+    held() { return [...HELD.values()].map(inp => [inp.id, $(inp.id + '-o').textContent]); },
     /* restart the run from t = 0 */
     reset() { resetSim(); },
     /* the trace k in the window, oldest first */

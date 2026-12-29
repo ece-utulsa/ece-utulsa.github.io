@@ -1,4 +1,4 @@
-// Drive the v4.0.1 TEST build: read jobs (JSON) from argv[3], write results to argv[4].
+// Drive the TEST build: read jobs (JSON) from argv[3], write results to argv[4].
 // job: {exp: n} or {set: {circ, mode, oa?, cfg?}, w: windows, edit?: [[path, value]...]}
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -21,7 +21,7 @@ const fs = require('fs');
       if (j.edit) { const d = T.snapshot(); for (const [path, v] of j.edit) { const ks = path.split('.'); let o = d; for (const k of ks.slice(0, -1)) o = o[k]; o[ks[ks.length - 1]] = v; } why = T.load(d); }
       if (j.frames) { const f = why ? null : T.frames(j.frames, j.rdt); let ref = null; if (f) { T.reset(); ref = T.runTo(f.t); } res.push({ why, frames: f, ref, r: null, state: JSON.parse(JSON.stringify(T.snapshot())), shown: [] }); continue; }
       const r = T.run(j.w || 4);
-      res.push({ why, state: JSON.parse(JSON.stringify(T.snapshot())), r: JSON.parse(JSON.stringify(r)), shown: T.shown(), vo: j.trace ? T.trace('vo') : null, vsT: j.trace ? T.trace(j.trace) : null, tb: j.trace ? T.times() : null });
+      res.push({ why, state: JSON.parse(JSON.stringify(T.snapshot())), r: JSON.parse(JSON.stringify(r)), shown: T.shown(), alias: document.getElementById('alias').hidden ? '' : document.getElementById('alias').textContent, voWarn: !!document.querySelector('#bx-vo .q-w'), vo: j.trace ? T.trace('vo') : null, vsT: j.trace ? T.trace(j.trace) : null, tb: j.trace ? T.times() : null });
     }
     return res;
   }, jobs);

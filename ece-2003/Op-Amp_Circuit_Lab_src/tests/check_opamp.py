@@ -28,7 +28,10 @@ BUILD = os.path.join(SRC, "build.py")
 VERSION = re.search(r'^VERSION = "(v[0-9.]+)"', open(BUILD, encoding="utf-8").read(), re.M).group(1)
 TEST = os.path.join(os.environ.get("OPAMP_BUILD_DIR", SRC), "Op-Amp_Circuit_Lab_%s_testbuild.html" % VERSION)
 DRIVE = os.path.join(HERE, "drive.js")
-SCOPE_SAMPLES = int(re.search(r"^const SCOPE_SAMPLES = (\d+);", open(os.path.join(SRC, "lab.js"), encoding="utf-8").read(), re.M).group(1))   # samples in the scope window
+LAB_JS = open(os.path.join(SRC, "lab.js"), encoding="utf-8").read()
+SCOPE_SAMPLES = int(re.search(r"^const SCOPE_SAMPLES = (\d+);", LAB_JS, re.M).group(1))   # samples in the scope window
+CYCLES = int(re.search(r"^const CYCLES = (\d+);", LAB_JS, re.M).group(1))                 # periods of the slowest source in the window
+MIN_SPP = int(re.search(r"^const MIN_SAMPLES_PER_PERIOD = (\d+);", LAB_JS, re.M).group(1))   # samples per period below which a source is flagged
 NODE_ENV = dict(os.environ)
 WORK = tempfile.mkdtemp(prefix="opamp-check-")             # job and result files (outside the source folder)
 FAILS, PASSES = [], [0]
@@ -211,6 +214,13 @@ def check_one(circ, mode, res, tag):
         sv = max([cfg["vcc"]] + [abs(v) for k, v in n.items() if not k.startswith("p")]); si = max([cfg["vcc"] / RL] + [abs(v) for v in i.values()])
         zfl = {"V": 1e-10 * sv, "A": 1e-10 * si, "W": 1e-10 * sv * si}
         ok(abs(pw["pdel"] - pw["pabs"]) <= 1e-9 * max(abs(pw["pabs"]), sv * si * 1e-9), "power balance (independent) %g vs %g: %s" % (pw["pdel"], pw["pabs"], tag))
+        # CQ-OA43-002: a source with fewer than MIN_SPP scope samples per period is named above the scope, and the
+        # v_o window range is in warning colour, exactly when one is (the window spans CYCLES periods of the slowest source)
+        if "alias" in res:
+            acs = [s_["f"] for k_, s_ in cfg["s"].items() if k_ in SRCS[circ] and s_["wave"] != "dc"]
+            fast = [f_ for f_ in acs if SCOPE_SAMPLES * min(acs) / (CYCLES * f_) < MIN_SPP]
+            ok(bool(res["alias"]) == bool(fast) and res["voWarn"] == bool(fast), "undersampling warning %r (v_o range warning colour %s) with sources %r: %s" % (res["alias"][:60], res["voWarn"], acs, tag))
+            n_vals += 1
         # every displayed number
         for q, s in res["shown"]:
             if q in ("status", "gnote", "gnoteb", "swing"): continue

@@ -11,9 +11,10 @@ innerHTML; the script and the style sheet are pinned by SHA-256 in the CSP, reco
 lab.js holds the application script; the test build sets TEST_BUILD = true and keeps the hook block, which the
 release strips. Values the page text and the controls share with the script are read from lab.js (section
 VALUES READ FROM lab.js): the V/div stops, speeds, presets and default part, the output headroom, the resistor
-range, the voltage step, the window rules, the round-off floor, the storage keys, the schematic subscript drop and
-size, the paused-recompute rules, the worksheet box size and Experiment 2's setup. Worked numbers in the page text
-are computed here from those values. What is typed here is the page's own: layout, wording, and the example
+range, the voltage step, the window rules, the scope's sample count and sampling limits, the round-off floor, the
+storage keys, the schematic subscript drop and size, the worksheet box size and the ten experiment setups (EXPS),
+whose values the experiment cards are written from. Worked numbers in the Real-mode cards are computed here from
+those values. What is typed here is the page's own: layout, wording, and the example
 values that the worked numbers start from (named in the PAGE SECTIONS constants).
 The release must rebuild byte for byte from this folder (CLAUDE.md §4).
 
@@ -32,22 +33,22 @@ Usage: python3 build.py [--out DIR]     (default DIR: this folder)
 #   PAGE                     style sheet, model panel, experiment numbers, the page and its CSP
 #   BUILD                    command line: write the release and the test build
 # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-import argparse, base64, hashlib, math, os, re
+import argparse, base64, hashlib, json, math, os, re
 
 # ═══ VERSION AND SOURCES ═══
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "v4.0.3"
+VERSION = "v4.0.4"
 RELEASED = "2026-12-29"
-FROM = "v4.0.2 (2026-12-29)"
-CHANGELOG = ("v4.0.3 fixes the Code Quality findings on v4.0.2: CQ-OA42-001 (a paused change is drawn in the frame "
-             "its recompute completes, so a drag updates frame by frame; if the value moves on while a recompute runs, "
-             "the next starts once the control is still, with its own note, and \"recomputed\" is said only when drawn), "
-             "004 (a paused recompute takes at most 1000 steps per scope sample, about 1.2 million in all, so it is bounded "
-             "whatever the run's length; the model box says so), 002 (one owner for the note under the run buttons: it ends "
-             "on Reset, any reset-type change, experiment load, import and Run), 003 (every plotted line is cut to its "
-             "plot before it is stroked, so a trace far off a small V/div is never dashed there), 005 (the remaining "
-             "shared values are read from lab.js and the Real-mode worked numbers are computed; docstring corrected). "
-             "Settings files stay format 5.")
+FROM = "v4.0.3 (2026-12-29)"
+CHANGELOG = ("v4.0.4 follows Doug's ruling of 2026-12-29 (\"1. drop\": drop the paused recalculation) and the Code "
+             "Quality findings on v4.0.3: CQ-OA43-001 (the paused recompute is removed; a value changed while paused is "
+             "held, shown in warning colour on its slider, named in the note under the run buttons and in marks by the "
+             "readouts, and applied when Run resumes the run; nothing shown claims a result that was not computed), 002 "
+             "(a source with fewer than 100 scope samples per period is named in a warning above the scope, as coarse or, "
+             "below 2, aliased, and the window boxes taken from those samples are marked not exact), 003 (moot with the "
+             "recompute gone: Run with held values redraws the model line), 004 (the experiment cards' setups, tags and "
+             "Experiment 10's numbers are written from lab.js EXPS, the one place they are typed). Settings files stay "
+             "format 5.")
 REL_NAME = "Op-Amp_Circuit_Lab_%s.html" % VERSION
 TEST_NAME = "Op-Amp_Circuit_Lab_%s_testbuild.html" % VERSION
 BASE_CSS = open(os.path.join(HERE, "c15_base.css"), encoding="utf-8").read()
@@ -87,14 +88,19 @@ CYCLES = int(js_const("CYCLES"))                          # periods of the slowe
 ZERO_REL = float(js_const("ZERO_REL"))                    # relative floor below which a value prints as 0
 LS_KEY, WS_KEY = js_const("LS_KEY").strip("'"), js_const("WS_KEY").strip("'")   # this tool's own storage keys
 SCOPE_SAMPLES = int(js_const("SCOPE_SAMPLES"))            # samples across the scope window
-RECOMPUTE_STEPS_PER_SAMPLE = int(js_const("RECOMPUTE_STEPS_PER_SAMPLE"))   # a paused recompute's least step, per sample interval
-RECOMPUTE_SETTLE_MS = int(js_const("RECOMPUTE_SETTLE_MS"))   # ms a control must be still before an unfinished recompute restarts
-EXP2 = dict((k, float(v)) for k, v in re.findall(r"(\w+): ([0-9.e]+)", re.search(r"^  2: \{(.*)\},$", js_const("EXPS", r"\{(.*?)\n\}"), re.M).group(1)))
-EXP2_PART = re.search(r"^  2: \{.*\boa: '(\w+)'", JS_SRC, re.M).group(1)   # Experiment 2's part (the Real-mode cards use it)
+MIN_SPP = int(js_const("MIN_SAMPLES_PER_PERIOD"))         # scope samples per period below which a source is flagged
+NYQUIST_SAMPLES = int(js_const("NYQUIST_SAMPLES"))        # below this many samples per period a source is aliased
+def js_object(text):
+    """A lab.js object literal of numbers, quoted strings, objects and unquoted keys, as a Python dict."""
+    t = re.sub(r"([{,]\s*)(\w+):", r'\1"\2":', text)    # quote the keys
+    t = re.sub(r",(\s*[}\]])", r"\1", t.replace("'", '"'))   # double quotes; no trailing commas
+    return json.loads(t)
+EXPS = {int(k): v for k, v in js_object("{" + js_const("EXPS", r"\{(.*?)\n\}") + "}").items()}   # the ten experiment setups
+EXP2_PART = EXPS[2]["oa"]                                 # Experiment 2's part (the Real-mode cards use it)
+EXP2 = dict(EXPS[2]["p"], **EXPS[2]["s"]["vs"])           # its resistors, source peak (amp) and frequency (f)
 assert EXP2_PART in PRESETS and {"Rin", "Rf", "amp", "f"} <= set(EXP2)
 SMALL_UNIT_FLOOR = float(js_const("SMALL_UNIT_FLOOR"))    # a unit is shown down to this fraction before the next prefix
 MS_PER_S = 1e3           # ms per s
-MILLION = 1e6            # a million (steps)
 NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}   # small counts written as words
 
 # ═══ CONSTANTS ═══
@@ -548,7 +554,7 @@ def sec_lab():
             '<div id="xsbody"></div></div>\n')
     out += '<div class="labgrid">\n<div>\n'
     out += '<div class="chips" id="circs" role="group" aria-label="Circuit"><span class="w">Circuit:</span>%s</div>\n' % chips
-    out += '<div class="fig">\n' + "".join(schematic(cid) for cid, _, _ in CIRCS) + '<p class="stline" id="stline" aria-live="off"></p><p class="sr" id="stlive" role="status"></p></div>\n'
+    out += '<div class="fig">\n' + "".join(schematic(cid) for cid, _, _ in CIRCS) + '<p class="stline" id="stline" aria-live="off"></p><p class="sr" id="stlive" role="status"></p><p class="ctlnote q-w" id="heldlab" hidden></p></div>\n'
     out += ('<div class="key"><span class="k k-blue">voltage</span><span class="k k-pur">current</span><span class="k k-in">power</span>'
             '<span class="k k-lin">linear (status)</span><span class="k k-out">clipped or limited: warning</span></div>\n'
             '<p class="ts2">i<sub>o</sub>: the current out of the op-amp’s output pin; i<sub>L</sub>: down through R<sub>L</sub>.</p>\n')
@@ -568,7 +574,7 @@ def sec_scope():
             + "".join('<option value="%g">%s</option>' % v for v in VDIV) + '</select></label>'
             '<label class="inl"><input type="checkbox" id="shownp"><span>show v<sub>p</sub> and v<sub>n</sub> (v<sub>n</sub> dashed)</span></label>'
             '<label class="inl" id="vdwrap"><input type="checkbox" id="showvd"><span>show v<sub>p</sub> − v<sub>n</sub> (right axis)</span></label></div>\n')
-    out += '<div class="scopegrid">\n'
+    out += '<p class="ctlnote q-w" id="alias" hidden></p>\n<div class="scopegrid">\n'
     out += ('<div><div class="fig"><canvas id="scopecv" role="img" aria-label="Rolling oscilloscope: the sources and v sub o against time, with the rails dashed"></canvas>'
             '<div class="legend" id="legend"></div></div>'
             '<p class="ts2">Rolling display of the last ' + NUMBER_WORDS[CYCLES] + ' periods of the slowest source (' + ("%g ms" % (DC_WINDOW_T * MS_PER_S)) + ' when every source is DC), scrolled slower than real time so it can be read. '
@@ -578,52 +584,78 @@ def sec_scope():
     out += ('<div id="xywrap"><div class="fig"><canvas id="xy" role="img" aria-label="Transfer plot: v sub o against the input, with the model transfer curve dashed"></canvas></div>'
             '<p class="ts2">v<sub>o</sub> against v<sub>s</sub>. Dashed grey: the model’s DC transfer curve '
             '(the gain line clipped at the rails, or the comparator and Schmitt steps); solid, in v<sub>o</sub>’s blue from the scope: the run; the dot is the point now.</p></div>\n</div>\n')
-    out += '<div class="boxes">' + box("vs", "v<sub>s</sub> range in the window", "max to min") + box("vo", "v<sub>o</sub> range in the window", "")
+    out += '<p class="ctlnote q-w" id="heldbox" hidden></p><div class="boxes">' + box("vs", "v<sub>s</sub> range in the window", "max to min") + box("vo", "v<sub>o</sub> range in the window", "")
     out += box("g", "gain v<sub>o</sub>/v<sub>s</sub>", "") + box("fc", "closed-loop f<sub>−3dB</sub>", "") + box("pl", "average p absorbed by R<sub>L</sub>", "v<sub>o</sub>²/R<sub>L</sub> over the window")
     out += box("st", "status", "now") + "</div>\n</section>\n"
     return out
 
-# Experiments: setup, predict, "what you should see". Numbers marked {key} come from EXP_NUMBERS (below, next to page());
-# tests/check_opamp.py recomputes every number in this text independently.
+# Experiments: setup, predict, "what you should see". The setups are written from lab.js EXPS (exp_fields: {Rin},
+# {vs_amp}, {vcc}, {part}, {mode}, ...); numbers marked {key} in "what you should see" come from EXP_NUMBERS (below,
+# next to page()); tests/check_opamp.py recomputes every number in this text independently.
 BEYOND_TAG = '<a class="beyondtag" href="#real">Beyond C20: uses Real mode</a>'
 EXP_TEXT = [
     (1, "Inverting", "Gain is a resistor ratio",
-     "R<sub>in</sub> = 10 kΩ, R<sub>f</sub> = 20 kΩ, a 1 V sine at 1 kHz, ideal, ±15 V. Predict the range of v<sub>o</sub>. Then raise R<sub>f</sub>: at what R<sub>f</sub> does the output reach the rails?",
+     "R<sub>in</sub> = {Rin}, R<sub>f</sub> = {Rf}, a {vs_amp} {vs_wave} at {vs_f}, {mode}, ±{vcc}. Predict the range of v<sub>o</sub>. Then raise R<sub>f</sub>: at what R<sub>f</sub> does the output reach the rails?",
      "Gain −2: v<sub>o</sub> runs from −2 V to 2 V, upside down. The output reaches ±15 V when the gain is −15, at R<sub>f</sub> = 150 kΩ; above that the tops flatten on the dashed rails, the status line turns orange (clipped) and the measured gain falls below the ideal one."),
-    (2, "Inverting · Real 741", "Gain-bandwidth product",
-     "Gain −10 (R<sub>in</sub> = 10 kΩ, R<sub>f</sub> = 100 kΩ), a 50 mV sine at 50 kHz, Real 741, ±15 V. Predict f<sub>−3dB</sub> and the peak of v<sub>o</sub>.",
-     "β = 10/110, so f<sub>−3dB</sub> = (1 + Aβ)·GBW/A = 90.9 kHz. At 50 kHz the gain is 10/√(1 + (50/90.9)²) = 8.76, so v<sub>o</sub> peaks near 0.438 V, not 0.5 V, and the measured gain reads −8.8 against the ideal −10.0. At 90 kHz it falls to about 0.355 V (close to 0.707 × 0.5 V). Pick the TL071 (3 MHz): f<sub>−3dB</sub> = 273 kHz and the 50 kHz peak recovers to about 0.492 V."),
-    (3, "Follower · Real 741", "Slew-rate limiting",
-     "A ±10 V square at 5 kHz into the follower, Real 741 (SR = 0.5 V/µs), ±15 V. Predict how long each edge takes. Then try a 10 V sine at 20 kHz.",
-     "Each 20 V edge is a straight ramp of 20 V ÷ 0.5 V/µs = 40 µs, and the status says slew-limited. The sine’s steepest slope is 2π × 20 kHz × 10 V = 1.26 V/µs, more than SR, so v<sub>o</sub> becomes a triangle of only about 6.2 V peak (SR/4f = 6.25 V). The OPA2134 (20 V/µs) follows both cleanly."),
-    (4, "Non-inverting · 741", "Where does v<sub>n</sub> sit?",
-     "C20 slide 4’s circuit and values: R<sub>1</sub> = 10 kΩ, R<sub>2</sub> = 20 kΩ, R<sub>in</sub> = 5 kΩ, R<sub>f</sub> = 10 kΩ, with v<sub>s</sub> a 3 V sine at 1 kHz instead of 3 V DC, ideal, ±15 V. Tick “show v<sub>p</sub> and v<sub>n</sub>” above the scope. Predict the v<sub>n</sub> trace.",
+    (2, "Inverting · Real {part}", "Gain-bandwidth product",
+     "Gain −{Rf_Rin} (R<sub>in</sub> = {Rin}, R<sub>f</sub> = {Rf}), a {vs_amp} {vs_wave} at {vs_f}, {mode}, ±{vcc}. Predict f<sub>−3dB</sub> and the peak of v<sub>o</sub>.",
+     "β = 10/110, so f<sub>−3dB</sub> = (1 + Aβ)·GBW/A = 90.9 kHz. At 50 kHz the gain is 10/√(1 + (50/90.9)²) = 8.76, so v<sub>o</sub> peaks near 0.438 V, not 0.5 V, and the measured gain reads −8.8 against the ideal −10.0. At 90 kHz it falls to about 0.355 V (close to 0.707 × 0.5 V). Pick the TL071 ({TL071_gbw}): f<sub>−3dB</sub> = 273 kHz and the 50 kHz peak recovers to about 0.492 V."),
+    (3, "Follower · Real {part}", "Slew-rate limiting",
+     "A ±{vs_amp} {vs_wave} at {vs_f} into the follower, {mode} (SR = {SR}), ±{vcc}. Predict how long each edge takes. Then try a 10 V sine at 20 kHz.",
+     "Each 20 V edge is a straight ramp of 20 V ÷ {SR} = 40 µs, and the status says slew-limited. The sine’s steepest slope is 2π × 20 kHz × 10 V = 1.26 V/µs, more than SR, so v<sub>o</sub> becomes a triangle of only about 6.2 V peak (SR/4f = 6.25 V). The OPA2134 ({OPA2134_sr}) follows both cleanly."),
+    (4, "Non-inverting · {part}", "Where does v<sub>n</sub> sit?",
+     "C20 slide 4’s circuit and values: R<sub>1</sub> = {R1}, R<sub>2</sub> = {R2}, R<sub>in</sub> = {Rin}, R<sub>f</sub> = {Rf}, with v<sub>s</sub> a {vs_amp} {vs_wave} at {vs_f} instead of {vs_amp} DC, {mode}, ±{vcc}. Tick “show v<sub>p</sub> and v<sub>n</sub>” above the scope. Predict the v<sub>n</sub> trace.",
      "The divider gives v<sub>p</sub> = ⅔ v<sub>s</sub>, a 2 V peak, and v<sub>o</sub> = 3 v<sub>p</sub> runs from −6 V to 6 V. The dashed v<sub>n</sub> trace (dashes with a background-coloured edge) lies on the wider v<sub>p</sub> trace, not on v<sub>s</sub>, although v<sub>n</sub> is wired only to the R<sub>in</sub>–R<sub>f</sub> divider: that is negative feedback. The Load also picks the 741 for Real mode: switch to Real and tick “show v<sub>p</sub> − v<sub>n</sub>”. It is about 6 mV near each zero crossing of v<sub>o</sub>, where v<sub>o</sub> changes fastest (2π × 1 kHz × 6 V ÷ (2π × 1 MHz) = 6 mV, from the 741’s 1 MHz GBW), and only tens of µV near a peak (6 V ÷ 2 × 10<sup>5</sup> = 30 µV)."),
     (5, "Summing", "Mixing three signals",
-     "v<sub>a</sub> = 1 V sine at 1 kHz, v<sub>b</sub> = 0.5 V sine at 2 kHz, v<sub>c</sub> = 0.5 V DC, every resistor 10 kΩ, ideal, ±15 V. Predict the range of v<sub>o</sub>.",
+     "v<sub>a</sub> = {va_amp} {va_wave} at {va_f}, v<sub>b</sub> = {vb_amp} {vb_wave} at {vb_f}, v<sub>c</sub> = {vc_amp} DC, every resistor {Rf}, {mode}, ±{vcc}. Predict the range of v<sub>o</sub>.",
      "v<sub>o</sub> = −(v<sub>a</sub> + v<sub>b</sub> + v<sub>c</sub>). The two sines never peak together (the largest value of sin x + ½ sin 2x is 1.30), so v<sub>o</sub> runs from −1.80 V to 0.799 V. Set R<sub>b</sub> = 5 kΩ: only v<sub>b</sub>’s weight doubles and the range becomes −2.26 V to 1.26 V. The other inputs do not notice: n is held at 0 V."),
     (6, "Difference", "Common mode cancels",
-     "R<sub>2</sub>/R<sub>1</sub> = R<sub>4</sub>/R<sub>3</sub> = 2. v<sub>a</sub> = 1 V sine; v<sub>b</sub> = the same sine with a 0.5 V offset. Ideal, ±15 V. Predict v<sub>o</sub>.",
+     "R<sub>2</sub>/R<sub>1</sub> = R<sub>4</sub>/R<sub>3</sub> = {R2_R1} (R<sub>1</sub> = {R1}, R<sub>2</sub> = {R2}, R<sub>3</sub> = {R3}, R<sub>4</sub> = {R4}). v<sub>a</sub> = {va_amp} {va_wave} at {va_f}; v<sub>b</sub> = the same {vb_wave} with a {vb_off} offset. {Mode}, ±{vcc}. Predict v<sub>o</sub>.",
      "The shared sine cancels: v<sub>o</sub> = 2(v<sub>b</sub> − v<sub>a</sub>) = 1 V, flat. Set R<sub>4</sub> = 22 kΩ: the + path gain becomes 22/32 × 3 = 2.06, a 0.0625 V sine leaks through and v<sub>o</sub> runs from 0.969 V to 1.09 V. The equations say “not balanced”."),
     (7, "Integrator", "Square in, triangle out",
-     "R<sub>in</sub> = 10 kΩ, C = 100 nF (R<sub>in</sub>C = 1 ms), a ±1 V square at 1 kHz, leak R<sub>f</sub> = 1 MΩ, ideal, ±15 V. Predict the swing of v<sub>o</sub>.",
+     "R<sub>in</sub> = {Rin}, C = {C} (R<sub>in</sub>C = {RinC}), a ±{vs_amp} {vs_wave} at {vs_f}, leak R<sub>f</sub> = {Rf}, {mode}, ±{vcc}. Predict the swing of v<sub>o</sub>.",
      "v<sub>o</sub> ramps at 1 V/ms (1 V ÷ 1 ms) for 0.5 ms each way: a 0.5 V peak-to-peak triangle. It starts between 0 and −0.5 V (C began uncharged), and the R<sub>f</sub>C = 100 ms leak slowly centres it on 0 V. A smaller R<sub>f</sub> centres it faster."),
     (8, "Differentiator", "Triangle in, square out, and why R<sub>s</sub> is there",
-     "A ±1 V triangle at 1 kHz, C = 100 nF, R<sub>f</sub> = 10 kΩ, R<sub>s</sub> = 1 kΩ, ideal, ±15 V. Predict v<sub>o</sub>. Then set R<sub>s</sub> = 100 Ω, and then switch to Real TL071.",
+     "A ±{vs_amp} {vs_wave} at {vs_f}, C = {C}, R<sub>f</sub> = {Rf}, R<sub>s</sub> = {Rs}, {mode}, ±{vcc}. Predict v<sub>o</sub>. Then set R<sub>s</sub> = 100 Ω, and then switch to Real TL071.",
      "dv<sub>s</sub>/dt = ±4 V/ms, so v<sub>o</sub> = ∓R<sub>f</sub>C × 4 V/ms = ∓4 V, a square. With R<sub>s</sub> = 1 kΩ each corner is rounded over R<sub>s</sub>C = 0.1 ms and the flat tops reach 3.95 V (4 V × tanh 2.5). With R<sub>s</sub> = 100 Ω the corners sharpen and the tops reach 4.00 V. "
      "Real TL071 with R<sub>s</sub> = 100 Ω: after each corner v<sub>o</sub> makes one overshoot, to about {peak} V, and one dip, to about {dip} V, then settles: no sustained ringing. "
      "Why: at high frequency C is a short, so the feedback divider is R<sub>s</sub> and R<sub>f</sub>: β = R<sub>s</sub>/(R<sub>s</sub> + R<sub>f</sub>) = 1/101, a noise gain of 101. "
      "The loop gain Aβ then falls to 1 at about {fx100} kHz, close to the R<sub>s</sub>C corner at 15.9 kHz, where the capacitor’s phase is not yet all gone: a phase margin of about {pm100}°, enough for one overshoot. "
      "With R<sub>s</sub> = 1 kΩ the crossover is about {fx1k} kHz, far above its 1.59 kHz corner, and the phase margin is about {pm1k}°: no overshoot. Switch back to the ideal model and the overshoot disappears at both values of R<sub>s</sub>, because the ideal op-amp has no bandwidth limit."),
     (9, "Schmitt trigger", "Hysteresis",
-     "R<sub>1</sub> = 20 kΩ, R<sub>2</sub> = 10 kΩ, V<sub>ref</sub> = 0, an 8 V sine at 1 kHz, ideal, ±15 V. Predict where v<sub>o</sub> switches. Then set V<sub>ref</sub> = 3 V.",
+     "R<sub>1</sub> = {R1}, R<sub>2</sub> = {R2}, V<sub>ref</sub> = {vr_amp}, {vs_an} {vs_amp} {vs_wave} at {vs_f}, {mode}, ±{vcc}. Predict where v<sub>o</sub> switches. Then set V<sub>ref</sub> = 3 V.",
      "V<sub>T±</sub> = ±15 V × 10/30 = ±5 V: v<sub>o</sub> drops to −15 V as v<sub>s</sub> rises through 5 V and returns to +15 V as it falls through −5 V. The transfer plot draws the loop. With V<sub>ref</sub> = 3 V the thresholds move to 3 × 20/30 ± 5 = 7 V and −3 V."),
-    (10, "Comparator · Real 741", "A 741 is a slow comparator",
-     "V<sub>ref</sub> = 0, a 2 V sine at 5 kHz, Real 741, ±15 V. Predict the edge time. Then raise f to 20 kHz.",
-     "The Real swing is ±(15 − {hr}) V = ±{vsat10} V, so each edge slews {edge10} V at 0.5 V/µs: {tedge10} µs. At 5 kHz a half-period is 100 µs, so v<sub>o</sub> reaches both rails. At 20 kHz a half-period is only 25 µs: v<sub>o</sub> swings about {swing} V peak to peak, a little under SR × 25 µs = 12.5 V, a triangle that never settles at a rail. "
+    (10, "Comparator · Real {part}", "A {part} is a slow comparator",
+     "V<sub>ref</sub> = {vr_amp}, a {vs_amp} {vs_wave} at {vs_f}, {mode}, ±{vcc}. Predict the edge time. Then raise f to 20 kHz.",
+     "The Real swing is ±({vcc_v} − {hr}) V = ±{vsat10} V, so each edge slews {edge10} V at {SR}: {tedge10} µs. At 5 kHz a half-period is 100 µs, so v<sub>o</sub> reaches both rails. At 20 kHz a half-period is only 25 µs: v<sub>o</sub> swings about {swing} V peak to peak, a little under SR × 25 µs = 12.5 V, a triangle that never settles at a rail. "
      "Read the swing, not the level: the triangle stays where the output happened to be when it started, and the v<sub>o</sub> box says so. Comparator chips (LM311, LM339) are built for this speed."),
 ]
 BEYOND_EXPS = {2, 3, 8, 10}
+AN_NUMBER = r"8|1[18](?![0-9])"   # numbers said with a vowel first (8, 80, 11, 18, ...) take "an"
+WAVE_WORD = {"sine": "sine", "square": "square", "tri": "triangle"}   # a source's waveform as the cards write it
+def vtext(v):
+    """A voltage as the cards write it (0 V when it is zero)."""
+    return si(v, "V") if v else "0 V"
+def exp_fields(n):
+    """The values Experiment n's card is written from, all from lab.js EXPS[n] and PRESETS: each part value by its
+    key ({Rin}, {C}), each source's peak, frequency, offset and waveform ({vs_amp}, {vs_f}, {vs_off}, {vs_wave},
+    {vs_an}: its article), the supply ({vcc}, {vcc_v}), the part and model ({part}, {mode}, {Mode}, {SR}), the
+    resistor ratios and time constant the setups name ({Rf_Rin}, {R2_R1}, {RinC}) and each preset's GBW and SR
+    ({TL071_gbw}, {OPA2134_sr})."""
+    e = EXPS[n]; part = e.get("oa", DEF_PART); p = e["p"]
+    mode = "Real " + part if e["mode"] == "real" else "ideal"
+    out = {"vcc": si(e["vcc"], "V"), "vcc_v": "%g" % e["vcc"], "part": part, "mode": mode, "Mode": mode[0].upper() + mode[1:],
+           "SR": "%g V/µs" % (PRESETS[part]["sr"] / VS_PER_VUS)}
+    for k, v in p.items(): out[k] = si(v, "F" if k == "C" else "Ω")
+    for k, src in e["s"].items():
+        out.update({k + "_amp": vtext(src["amp"]), k + "_f": si(src["f"], "Hz"), k + "_off": vtext(src["off"]), k + "_wave": WAVE_WORD.get(src["wave"], "DC")})
+        out[k + "_an"] = "an" if re.match(AN_NUMBER, out[k + "_amp"]) else "a"
+    if "Rin" in p and "Rf" in p: out["Rf_Rin"] = "%g" % (p["Rf"] / p["Rin"])
+    if "R2" in p and "R1" in p: out["R2_R1"] = "%g" % (p["R2"] / p["R1"])
+    if e["circ"] == "diff": assert p["R2"] / p["R1"] == p["R4"] / p["R3"], "Experiment %d is written as balanced" % n
+    if "Rin" in p and "C" in p: out["RinC"] = si(p["Rin"] * p["C"], "s")
+    for k, v in PRESETS.items(): out.update({k + "_gbw": si(v["gbw"], "Hz"), k + "_sr": "%g V/µs" % (v["sr"] / VS_PER_VUS)})
+    return out
 def sec_experiments(nums):
     """The experiments section: the worksheet fields and the ten cards (setup, prediction box, Load, what you should see)."""
     out = '<section id="experiments">\n<p class="kicker">Experiments</p>\n<h2>Ten experiments: predict, then load and check</h2>\n'
@@ -634,7 +666,8 @@ def sec_experiments(nums):
             '<label>Date <input type="date" data-k="date" aria-label="date"></label>'
             '<button type="button" id="wsexp">Export worksheet</button></div>\n<p class="ionote" id="wsnote" role="status"></p>\n<div class="sumgrid">\n') % (NAME_MAX, SECTION_MAX)
     for n, tag, title, body, see in EXP_TEXT:
-        see = see.format(**nums)
+        fields = exp_fields(n)
+        tag, title, body, see = tag.format_map(fields), title.format_map(fields), body.format_map(fields), see.format_map(dict(fields, **nums))
         out += ('<div class="xp" data-n="%d"><p class="kicker">Experiment %d · %s</p><b>%s</b>%s<p class="xtext">%s</p>'
                 '<label class="pred">Your prediction<textarea data-k="e%d" rows="2" maxlength="%d" aria-label="your prediction for experiment %d"></textarea></label>'
                 '<button type="button" class="pri" data-exp="%d">Load the setup</button>'
@@ -758,7 +791,7 @@ fieldset.mode label{display:flex;gap:6px;align-items:center}
 .pred{display:block;font-size:15px;font-weight:600;margin-top:6px}.pred textarea{display:block;width:100%;box-sizing:border-box;margin-top:2px}
 .boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin-top:12px}
 .bx{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-.bxl{font-size:14px;font-weight:700;color:var(--ink2)}.bxv{display:block;font-size:18px;font-weight:700;margin:2px 0}.bxs{font-size:14px;color:var(--ink2)}
+.bxl{font-size:14px;font-weight:700;color:var(--ink2)}.bxv{display:block;font-size:18px;font-weight:700;margin:2px 0}.bxs{font-size:14px;color:var(--ink2)}.bxs.q-w{color:var(--c-out)}
 .xp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .xp p{margin:4px 0}.xp b{font-size:18px}.xp button{margin:6px 0}
 .filebtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:15px;background:var(--bg)}
@@ -804,22 +837,25 @@ def model_box():
             'i<sub>o</sub> is the current out of the op-amp’s output pin. Source power is the power a source delivers; element power is the power it absorbs; the two totals are shown equal.</p>'
             '<p><b>Numbers</b>: three significant figures, every value worked out before rounding; gains to one decimal. A negative value put into a formula is shown in parentheses. '
             'Values smaller than 10<sup>' + ("−%d" % -floor_log10(ZERO_REL)) + '</sup> of the circuit’s largest voltage (or current, or power) are round-off and show as 0. Readouts in the figure are the values now; '
-            'the boxes under the scope cover the window after the start-up. A change made while paused is worked out again over the window: from t = 0 '
-            'early in a run, otherwise from the circuit’s state at the left edge of the scope, as if the change had been made then (the note under the run '
-            'buttons says which). That recompute uses the running step, or 1/%d of a sample interval where that is longer, which happens only where the '
-            'op-amp’s own response or a capacitor’s time constant is far faster than one of the %d samples and has settled within the step; so it costs '
-            'at most %d steps per sample, about %.2g million in all. Against the full-step run its traces agree to within a pixel, and a readout '
-            'can differ by one in its third figure, or, for a value near zero, by less than a millionth of full scale. '
-            'Nothing from it is shown until it is complete, and it is drawn the moment it is. While a slider is still moving and a recompute is '
-            'unfinished, the next one waits until the control has been still for %d ms. The engine' % (RECOMPUTE_STEPS_PER_SAMPLE, SCOPE_SAMPLES,
-            RECOMPUTE_STEPS_PER_SAMPLE, RECOMPUTE_STEPS_PER_SAMPLE * SCOPE_SAMPLES / MILLION, RECOMPUTE_SETTLE_MS) + ' steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
+            'the boxes under the scope cover the window after the start-up.</p>'
+            '<p><b>A change while paused</b> is held, not worked out: the run is not recalculated (ruling of 29 December 2026). Everything shown, the '
+            'schematic values, readouts, boxes, scope and this model line, stays the run computed with the values in force, so nothing claims a result that '
+            'was not computed. The held value shows on its slider in warning colour, and the note under the run buttons and a mark by the readouts and by the '
+            'boxes name it. Run applies it and the run goes on from where it paused; the boxes then cover only the time after that moment. A change that '
+            'restarts the run (a frequency, C, the op-amp’s values, a waveform, the circuit, model or part) applies every held value first; Reset, '
+            'loading an experiment and importing drop them.</p>'
+            '<p><b>Sampling</b>: the scope keeps %d samples of its window, which spans %s periods of the slowest source. A faster source with fewer than %d '
+            'samples per period is named in a warning above the scope: its shape is coarse, and below %d samples per period it cannot be drawn at all '
+            '(what shows may be a false, slower wave). The window boxes come from those samples, so they are then marked not exact. The readouts in the '
+            'figure are worked out at the moment shown, not from samples, and the engine’s time step does not depend on the sampling.</p><p>The engine' % (
+            SCOPE_SAMPLES, NUMBER_WORDS[CYCLES], MIN_SPP, NYQUIST_SAMPLES) +' steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
             'Schematics are not to scale.</p></div>\n')
 
 # Numbers in the experiment text marked {key}: computed by tests/check_opamp.py (section C) from an independent RK4
 # solution of the one-pole model and checked against the lab's own run; that check fails if any of them no longer agrees.
 EXP_NUMBERS = {"peak": "4.41", "dip": "3.98", "fx100": "33", "pm100": "64.5", "fx1k": "273", "pm1k": "90", "swing": "12.3"}
-EXP10_VCC = 15                                            # V, Experiment 10's supply (±15 V)
-EXP10_SR_V_PER_US = PRESETS["741"]["sr"] / VS_PER_VUS     # Experiment 10's part: the 741's slew rate, V/µs
+EXP10_VCC = EXPS[10]["vcc"]                               # V, Experiment 10's supply (from lab.js EXPS)
+EXP10_SR_V_PER_US = PRESETS[EXPS[10]["oa"]]["sr"] / VS_PER_VUS   # Experiment 10's part's slew rate, V/µs
 EXP_NUMBERS.update(hr="%g" % VSAT_HEADROOM, vsat10="%.3g" % (EXP10_VCC - VSAT_HEADROOM), edge10="%.3g" % (2 * (EXP10_VCC - VSAT_HEADROOM)),
                    tedge10="%.3g" % (2 * (EXP10_VCC - VSAT_HEADROOM) / EXP10_SR_V_PER_US))
 
