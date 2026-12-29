@@ -1,4 +1,4 @@
-/* C25b SOLVING THE FIRST-ORDER DIFFERENTIAL EQUATION v1.0.0 (C25b_FirstOrderDE/lecture.js)
+/* C25b SOLVING THE FIRST-ORDER DIFFERENTIAL EQUATION v1.0.1 (C25b_FirstOrderDE/lecture.js)
    Doug's approved plan "Solving the Circuit Equations" (28 Dec 2026), slide 3 its approved mockup: the opening, seven staged
    slides (name the equation, the plan, the homogeneous solution, the particular solution, K from the total, two ways to split
    the answer, a worked parallel RL problem), the summary with a checked exit ticket, the build-the-solution lab and four
@@ -60,6 +60,7 @@ const WS_KEY = 'ece2003-C25b-worksheet';  /* localStorage key this lecture write
 const WS_MAX = 5000;                      /* characters: longest stored answer accepted on load */
 const DATE_RE = /^(\d{4}-\d{2}-\d{2})?$/;
 const WS_FILE = 'C25b_worksheet.txt';
+const WS_HAND_IN = 'Upload it in Harvey before the first Week 13 class.';  /* hand-in rule (Doug, 29 Dec 2026) */
 const URL_HOLD_MS = 1000;                 /* ms the exported file's address is kept before it is released */
 /* Chip names: one per stage of each player (the page's "Watch:" buttons). */
 const CHIPS_OF = {
@@ -353,8 +354,8 @@ function lab() {
 // ── END LAB ──────────────────────────────────────────────────────────────────────────────────────
 
 // ── WORKSHEET ────────────────────────────────────────────────────────────────────────────────────
-/* Name, section, date and every experiment box (data-k), kept in this browser under WS_KEY and exported as a text file to
-   hand in. Stored data is checked before it fills a box; anything that fails the check is left out and the reason shown. */
+/* Name, section, date and every experiment box (data-k), kept in this browser under WS_KEY and exported as a text file that
+   students upload in Harvey before the first Week 13 class. Stored data is checked before it fills a box; anything that fails the check is left out and the reason shown. */
 /** The worksheet boxes by field. */
 function wsBoxes() { const o = {}; document.querySelectorAll('#experiments [data-k]').forEach(function (e) { o[e.dataset.k] = e; }); return o; }
 /** Check stored worksheet text s against the boxes B: returns {data} or {why}. */
@@ -370,7 +371,7 @@ function wsParse(s, B) {
 /** The text file: the heading, then each experiment's title, table boxes and answer. */
 function wsText(B) {
   const lines = ['ECE 2003 · Solving the First-Order Differential Equation ' + LECTURE_VERSION + ' · Experiments', '',
-    'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + B.date.value, ''];
+    'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + B.date.value, 'Hand in: upload this file in Harvey before the first Week 13 class.', ''];
   document.querySelectorAll('#experiments .xp').forEach(function (x) {
     lines.push(x.querySelector('b').textContent);
     const heads = Array.prototype.map.call(x.querySelectorAll('th'), function (h) { return h.textContent; });
@@ -406,7 +407,7 @@ function worksheet() {
     const url = URL.createObjectURL(new Blob([wsText(B)], { type: 'text/plain' })), a = H('a', { href: url, download: WS_FILE });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, URL_HOLD_MS);
-    note.textContent = 'Exported to ' + WS_FILE + '.';
+    note.textContent = 'Exported to ' + WS_FILE + '. ' + WS_HAND_IN;
   };
 }
 // ── END WORKSHEET ────────────────────────────────────────────────────────────────────────────────

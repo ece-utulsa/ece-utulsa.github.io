@@ -1,4 +1,4 @@
-/* Developer test of C25b Solving the First-Order Differential Equation v1.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C25b Solving the First-Order Differential Equation v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: [DRAFT=1] node tests/c25b_page_test.js <absolute path to the built C25b html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
    network requests, no sideways scroll; every player stepped through every stage (staged parts, ringed rows, pressed chip,
@@ -20,7 +20,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const TITLE = 'Solving the First-Order Differential Equation';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C25b_FirstOrderDE', 'notes.json'), 'utf8')).slides;
@@ -365,11 +365,16 @@ async function deepChecks(page, ctx, tag) {
   });
   ok(xt[0] === '6 of 6 boxes are not right yet (ringed). Show the answers is now open.' && xt[1] === false && xt[2] === '✓ Every box is right.' && xt[3] === false
     && xt[6] === '✓ Every box is right.' && xt[10] === '✓ Every box is right.', 'experiments 1 to 3 checks ' + JSON.stringify(xt));
-  /* worksheet */
+  /* worksheet: the hand-in rule (Doug, 29 Dec 2026: upload in Harvey before the first Week 13 class; Show solution allowed) */
+  const hand = await page.evaluate(function () { return [document.getElementById('wshand').textContent, document.getElementById('wsnote').textContent, document.getElementById('experiments').textContent]; });
+  ok(hand[0] === 'Hand in: export this worksheet and upload the file in Harvey before the first Week 13 class. You may use Check my table, Show the answers, Hint and Show solution while you work.', 'worksheet hand-in line ' + hand[0]);
+  ok(hand[1] === 'Saves in this browser; Export writes the file you upload in Harvey.', 'worksheet note names Harvey ' + hand[1]);
+  ok(!/instructor|may not use|not allowed|without (using )?Show solution/i.test(hand[2]), 'nothing forbids Show solution or defers the hand-in to an instructor');
   const n = await page.evaluate(function () { const q = document.querySelectorAll('#experiments [data-k]'); q.forEach(function (e, k) { e.value = e.type === 'date' ? '2026-12-29' : 'v' + k; e.dispatchEvent(new Event('input')); }); return q.length; });
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   const file = fs.readFileSync(await dl.path(), 'utf8');
-  ok(dl.suggestedFilename() === 'C25b_worksheet.txt' && file.indexOf('Solving the First-Order Differential Equation ' + VERSION) > 0 && /Date: 2026-12-29/.test(file), 'export file name and heading');
+  ok(dl.suggestedFilename() === 'C25b_worksheet.txt' && file.indexOf('Solving the First-Order Differential Equation ' + VERSION) > 0 && /Date: 2026-12-29/.test(file) && file.indexOf('Hand in: upload this file in Harvey before the first Week 13 class.') > 0, 'export file name, heading and hand-in line');
+  ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C25b_worksheet.txt. Upload it in Harvey before the first Week 13 class.', 'export message names Harvey');
   for (let k = 0; k < n; k++) if (k !== 2) ok(new RegExp('v' + k + '(\\s|$)').test(file), 'export holds box ' + k);
   const p2 = await ctx.newPage();
   /** Load the page in p2 until it sees the stored worksheet text want (a store from another page or written just before a
@@ -532,8 +537,8 @@ async function narrationReal(browser) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
-  ok(/C25b_Solving_the_First_Order_Differential_Equation_v1\.0\.0\.html$/.test(FILE), 'file name version');
+  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/C25b_Solving_the_First_Order_Differential_Equation_v1\.0\.1\.html$/.test(FILE), 'file name version');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   if (DRAFT) warns.push('draft build: the ' + N_CLIPS + ' clips are not recorded yet; clip count, voice line and both narration runs skipped');

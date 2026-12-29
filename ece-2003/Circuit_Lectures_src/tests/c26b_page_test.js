@@ -1,4 +1,4 @@
-/* Developer test of C26b Solving the Second-Order Differential Equation v1.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C26b Solving the Second-Order Differential Equation v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c26b_page_test.js <absolute path to the built C26b html> [screenshot folder]
    Set DRAFT=1 for a --draft build (no clips): the clip count and the narration runs are then left out and said so.
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
@@ -21,7 +21,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const TITLE = 'Solving the Second-Order Differential Equation';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C26b_SecondOrderDE', 'notes.json'), 'utf8')).slides;
@@ -586,8 +586,8 @@ async function narrationReal(browser) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
-  ok(/Week_12[\\/]C26b_Solving_the_Second_Order_Differential_Equation_v1\.0\.0\.html$/.test(FILE) || DRAFT, 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/Week_12[\\/]C26b_Solving_the_Second_Order_Differential_Equation_v1\.0\.1\.html$/.test(FILE) || DRAFT, 'file name version and week folder');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   if (DRAFT) warns.push('draft build: clip count and narration runs left out'); else ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === N_CLIPS, 'forty-six embedded clips');
