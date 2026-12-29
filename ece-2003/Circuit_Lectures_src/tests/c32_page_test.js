@@ -30,7 +30,7 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C32', LEC = 'C32_SNode', WEEK = 'Week_15';
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.1.0';
 const TITLE = 'Node-Voltage Analysis in the s-Domain';
 const STEM = 'C32_Node_Voltage_Analysis_in_the_s_Domain';
 const VOICE = 'en-GB-RyanNeural';

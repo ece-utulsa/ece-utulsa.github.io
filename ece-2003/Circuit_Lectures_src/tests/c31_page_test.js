@@ -30,7 +30,7 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C31', LEC = 'C31_SMesh', WEEK = 'Week_15';
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.0.3';
 const TITLE = 'Mesh Analysis in the s-Domain';
 const STEM = 'C31_Mesh_Analysis_in_the_s_Domain';
 const VOICE = 'en-GB-LibbyNeural';

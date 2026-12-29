@@ -36,7 +36,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.0.3';
 const TITLE = 'Thévenin and Norton: Harder Cases';
 const PREV_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.4.html';   /* published with this lecture */
 const NEXT_HREF = '../Week_06/C17_Node_Voltage_Analysis_v1.0.2.html';  /* C17, published with this version */
@@ -434,7 +434,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C16_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Thévenin and Norton: Harder Cases v1\.0\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Both ways\ni = 0\.5 A both ways/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Thévenin and Norton: Harder Cases v1\.0\.3 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Both ways\ni = 0\.5 A both ways/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C16_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C16-worksheet', v); }, stored);
@@ -674,8 +674,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C16 · Thévenin and Norton: Harder Cases/.test(html) && /v1\.0\.2 — node names/.test(html), 'header comment version, owner line and the v1.0.2 changelog line');
-  ok(/C16_Thevenin_and_Norton_Harder_Cases_v1\.0\.2\.html$/.test(FILE) && /\/Week_05\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.3\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C16 · Thévenin and Norton: Harder Cases/.test(html) && /v1\.0\.2 — node names/.test(html), 'header comment version, owner line and the v1.0.2 changelog line');
+  ok(/C16_Thevenin_and_Norton_Harder_Cases_v1\.0\.3\.html$/.test(FILE) && /\/Week_05\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

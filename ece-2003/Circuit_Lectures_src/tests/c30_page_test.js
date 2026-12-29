@@ -30,7 +30,7 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C30', LEC = 'C30_SAnalysis', WEEK = 'Week_14';
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.1.0';
 const TITLE = 's-Domain Circuit Analysis';
 const STEM = 'C30_s_Domain_Circuit_Analysis';
 const VOICE = 'en-GB-RyanNeural';
