@@ -1,0 +1,40 @@
+/* ═══ THIS TOOL ONLY ═══ set math, sliders, steps, plots, reference tables */
+/* were style attributes in the page: CSP allows no inline styles */
+#help{margin-top:12px}#fwdOps{margin-top:7px}.bar.mt14{margin-top:14px}.entry.mt12{margin-top:12px}#planeCap{flex:1 1 300px}
+.m{white-space:normal}.m sup{vertical-align:.62em}.m sub{vertical-align:-.28em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}
+.nu{padding:0 .3em 1px;border-bottom:2px solid currentColor}.de{padding:1px .3em 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.nb{white-space:nowrap}
+.entry.long{grid-template-columns:auto minmax(0,1fr) auto}
+.entry label .m{font-size:23px}
+.read{min-height:2.7em;display:flex;align-items:center;flex-wrap:wrap;gap:0 8px}.read .m{font-size:19px}
+.pick button{padding:4px 11px}.pick .m{font-size:17px}.pick button.has{min-height:46px}
+.pick .lab{margin:0 4px 0 0}
+.answer .big{font-size:26px;line-height:1.35}.answer .also{font-size:18px;margin-top:4px}
+.answer.v{border-color:var(--blue);background:var(--blue-b)}.answer.i{border-color:var(--red);background:var(--red-b)}
+.checks{font-size:17px;margin-top:6px;border-top:1.5px solid var(--line);padding-top:6px}
+.sl{display:grid;grid-template-columns:34px minmax(0,1fr) 92px;gap:4px 10px;align-items:center;margin-top:6px}
+.sl b{font-size:20px}.sl input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--acc);background:none}.sl input[type=text]{min-height:38px;padding:3px 8px}
+.step{padding:0}.step>summary{list-style-position:outside;padding:7px 12px 7px 12px;color:var(--ink);font-weight:400;min-height:0}
+.step>summary b{display:block;color:var(--blue-t)}.step .line1{font-size:18px}.step .line1 .good,.step .line1 .bad{display:inline}
+.step b.good,.step b.bad{display:inline}
+.step .more{padding:4px 12px 10px;border-top:1px solid var(--line)}.step .more>div{margin-top:7px}
+.line>*{display:block}.line>.small{display:inline}.line b{color:var(--ink2);font-size:16px}.line b .m{display:inline}.line .nb{display:inline}
+.line{overflow-x:auto;overflow-y:hidden;padding-bottom:2px}.line .m{display:inline-block}.line>.m{display:block}
+.sub{margin-top:8px}.sub summary{min-height:0;padding:3px 0}
+.syn{width:auto;margin:4px 0;font-size:18px;border-collapse:collapse}.syn th,.syn td{border:0;text-align:right;padding:3px 14px;min-width:52px;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.syn th{border-right:3px solid var(--ink);font-weight:700}.syn tr.mid td{border-bottom:3px solid var(--ink)}.syn tr.sum th{border-right-color:transparent}.syn td.end{border:2.5px solid var(--ink);font-weight:700}
+.fig+.fig{margin-top:12px}.fig .cap{min-height:0}
+.lhp{fill:var(--green-b)}.rhp{fill:var(--red-b)}
+.cross{stroke:var(--ink);stroke-width:5;stroke-linecap:round;fill:none}.pole text{font-weight:700}
+.halo{fill:transparent}.ring{fill:none;stroke:var(--ink);stroke-width:3}
+.drag{cursor:grab;touch-action:none}.drag .halo{stroke:var(--orange);stroke-width:2.5;fill:var(--bg);fill-opacity:.6}.drag:hover .halo,.drag:focus-visible .halo,.drag.held .halo{stroke-width:5}.drag:focus-visible{outline:none}.drag:focus-visible .halo{stroke:var(--acc)}.drag.held{cursor:grabbing}
+svg.live{touch-action:pan-y}
+.keyline{display:inline-block;width:34px;border-top:5px solid;vertical-align:5px;margin-right:7px}.keyline.dash{border-top:4px dashed}
+.legend{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:16px;font-weight:600;margin:2px 6px}
+.k-o{border-color:var(--orange)}.k-b{border-color:var(--blue)}.k-r{border-color:var(--red)}.k-i{border-color:var(--ink)}
+.verdict{border-left:6px solid var(--ink);background:var(--panel);border-radius:9px;padding:9px 14px;margin-top:10px}.verdict.ok{border-color:var(--green);background:var(--green-b)}.verdict ul{margin:4px 0 0;padding-left:20px}
+.ref td{font-size:19px;vertical-align:middle}.ref td:first-child{font-size:16px;font-weight:600}.ref .cond{display:block;font-size:15px;color:var(--ink2);font-weight:400}
+.helpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:8px 26px}.helpgrid h2{font-size:18px;margin:2px 0 4px}.helpgrid ul{margin:0;padding-left:18px;font-size:16px}.helpgrid li{margin-bottom:4px}
+@media(max-width:600px){.entry{grid-template-columns:auto minmax(0,1fr)}.entry>button{grid-column:2;justify-self:start}.read{grid-column:1/3}}
