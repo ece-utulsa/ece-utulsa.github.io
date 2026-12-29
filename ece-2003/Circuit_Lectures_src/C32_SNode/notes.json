@@ -49,7 +49,7 @@
   [
    "Step back and look at what we have built. Every circuit in this series comes down to one matrix equation, C31’s A times x equals b. In node analysis A is Y of s, x is the node voltages and b is J, the source currents. In mesh analysis A is Z of s, x is the mesh currents and b is the source voltages. What changes from one kind of problem to the next is only the value of s.",
    "For DC, let s go to zero. The capacitor’s admittance s C goes to zero, an open circuit, and the inductor’s, one over s L, grows without end, a short. That is exactly how we found slide one’s values at zero minus, and it is C17 and C18 with resistors only.",
-   "For the AC steady state, put s equal to j omega. The admittances become j omega C and one over j omega L: the phasor admittances of C5 and C6. Phasors go in and phasors come out, with the same node equations.",
+   "For the AC steady state, put s equal to j omega. The admittances become j omega C and one over j omega L: the phasor admittances of C5 and C7. Phasors go in and phasors come out, with the same node equations.",
    "For transients, keep all of s. Stored energy goes into J as initial-condition sources, the poles of the answer give the natural response, and partial fractions take us back to time. That is C25 and C26 again, without solving a differential equation.",
    "Mesh or node? Count the unknowns: one per mesh, or one per node other than the reference, and choose the smaller set. Current sources and op-amps favour node analysis, because they give currents at a node. Voltage sources in series favour mesh analysis. Either way, a correct setup gives the same answer."
   ]

@@ -34,7 +34,7 @@ const VERSION = 'v1.0.2';
 const TITLE = 'Node-Voltage Analysis in the s-Domain';
 const STEM = 'C32_Node_Voltage_Analysis_in_the_s_Domain';
 const VOICE = 'en-GB-RyanNeural';
-const PREV_HREF = 'C31_Mesh_Analysis_in_the_s_Domain_v1.0.2.html';
+const PREV_HREF = 'C31_Mesh_Analysis_in_the_s_Domain_v1.0.3.html';
 const WS_KEY = 'ece2003-C32-worksheet', WS_FILE = 'C32_worksheet.txt';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8')).slides;
