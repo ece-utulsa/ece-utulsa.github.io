@@ -1,4 +1,4 @@
-/* Developer test of C31 Mesh Analysis in the s-Domain v1.0.0 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C31 Mesh Analysis in the s-Domain v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c31_page_test.js <absolute path to the built C31 html> [screenshot folder]
    Modelled on the C22 and C30 tests. At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console
    errors, no network requests, no sideways scroll; every player stepped through every stage (staged parts shown from
@@ -7,7 +7,7 @@
    labels, text contrast ≥ 4.5:1, no label on an arrow (shaft or head), a curve or a dashed line, and every figure line
    in the colour and width it should have (getComputedStyle). Then: the version in four places, the model text and
    button, the predict button, no Freeze dots button, the summary (nine points, key equations one per row, the Previous
-   link to C30 v1.0.0 in the Week 14 folder and the Next link to C32 v1.0.0 in this folder), the schematic topology of
+   link to C30 v1.0.2 in the Week 14 folder and the Next link to C32 v1.0.2 in this folder), the schematic topology of
    every circuit drawing (the mockup checker's section 2), every current label drawn with an arrow, the numbers the
    slides show against hand solutions written for this test (the 2 × 2 mesh equations solved in complex arithmetic at
    test points, residues by a small contour average, slide 6 by its DC circuit), the lab (defaults, slider ends with
@@ -30,12 +30,12 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C31', LEC = 'C31_SMesh', WEEK = 'Week_15';
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.2';
 const TITLE = 'Mesh Analysis in the s-Domain';
 const STEM = 'C31_Mesh_Analysis_in_the_s_Domain';
 const VOICE = 'en-GB-LibbyNeural';
-const PREV_HREF = '../Week_14/C30_s_Domain_Circuit_Analysis_v1.0.0.html';
-const NEXT_HREF = 'C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.0.html';
+const PREV_HREF = '../Week_14/C30_s_Domain_Circuit_Analysis_v1.0.2.html';
+const NEXT_HREF = 'C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.2.html';
 const WS_KEY = 'ece2003-C31-worksheet', WS_FILE = 'C31_worksheet.txt';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8')).slides;
