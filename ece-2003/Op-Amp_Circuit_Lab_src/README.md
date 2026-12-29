@@ -1,6 +1,6 @@
 # Op-Amp Circuit Lab — source
 
-Source of `ece-2003/Op-Amp_Circuit_Lab_v4.0.7.html` (ECE 2003, goes with C20 Op-Amp Circuits).
+Source of `ece-2003/Op-Amp_Circuit_Lab_v4.0.8.html` (ECE 2003, goes with C20 Op-Amp Circuits).
 Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
 
 | File | What it is |
@@ -16,7 +16,7 @@ Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
     python3 build.py              # writes both files beside build.py
     python3 build.py --out DIR    # writes them into DIR
 
-Outputs: `Op-Amp_Circuit_Lab_v4.0.7.html` (the release) and `Op-Amp_Circuit_Lab_v4.0.7_testbuild.html`
+Outputs: `Op-Amp_Circuit_Lab_v4.0.8.html` (the release) and `Op-Amp_Circuit_Lab_v4.0.8_testbuild.html`
 (the release plus the `window.OPAMP_TEST` hook, `TEST_BUILD = true`; never shipped). The release must rebuild
 byte for byte from this folder (CLAUDE.md §4); only the Python standard library is needed.
 

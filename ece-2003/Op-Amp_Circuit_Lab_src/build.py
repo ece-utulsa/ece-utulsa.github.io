@@ -37,25 +37,21 @@ import argparse, base64, hashlib, json, math, os, re
 
 # ═══ VERSION AND SOURCES ═══
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "v4.0.7"
+VERSION = "v4.0.8"
 RELEASED = "2026-12-29"
-FROM = "v4.0.6 (2026-12-29)"
-CHANGELOG = ("v4.0.7 answers the Test gate (NO-GO) and the Visual gate's Minors on v4.0.6. TEST-OA46-001 (Critical: a "
-             "worksheet date with a five-digit year made the next load discard every saved answer): the date box takes "
-             "1900 to 2099 only, a date it cannot keep is not saved and the note under the worksheet says so, and on load "
-             "each worksheet field is checked alone, so a bad field is left empty and named while every other answer is "
-             "restored. TEST-OA46-002 (Major): every settings field is type-checked before it is compared or used; an "
-             "import with an object, list, null, text or out-of-range value anywhere is refused with the field named and "
-             "nothing changed, and stored settings never stop the start-up: a bad kind or version uses the defaults, any "
-             "other bad field is set to its default alone and named. TEST-OA46-003: refusals name what was received "
-             "(\"the settings version is an object, expected the number 5\"). TEST-OA46-004: \"custom\" in the Part list "
-             "keeps the values in force and does not restart the run, and says so. TEST-OA46-005 (PED-05): the power lines "
-             "are grouped as \"Delivered to the circuit\" and \"Absorbed from the circuit\", every figure positive; a source "
-             "whose v i comes out negative is listed as absorbing, a capacitor giving back energy as delivering; computed "
-             "values unchanged. VIS-OA46-001 (Follower, Differentiator and Comparator frames refitted so R_L = 100 MΩ "
-             "clears the readout separator), VIS-OA46-002 (the scope's scale label and off-scale rail note sit on a "
-             "background plate), VIS-OA46-003 (a control that takes keyboard focus is scrolled fully into view). Settings "
-             "files stay format 5.")
+FROM = "v4.0.7 (2026-12-29)"
+CHANGELOG = ("v4.0.8 answers the three Minor findings of the Test gate on v4.0.7. TEST-OA47-001: an entry the date box "
+             "cannot turn into a date (30 February, 31 April, 29 February in a common year, a part left blank), which the "
+             "browser reports as an empty value, is no longer saved over the earlier date: the box is marked, the note "
+             "under the worksheet says so, and Export writes the date saved before and says why. A box the student clears "
+             "completely is still saved empty, as a deliberate clear. TEST-OA47-002: keyboard focus on the section bar's "
+             "own links no longer scrolls the page, and a control that is already fully visible never moves the page; a "
+             "control hidden under the bar or off screen is still brought into view. TEST-OA47-003: stored settings are "
+             "restored value by value: a value that fails is set to its default alone and every other value is kept, so "
+             "the note is true to its words; a source's peak or level that fails and whose default does not suit the "
+             "stored waveform is reset together with the waveform, and the note names both; a bad value of a named "
+             "op-amp part takes that part's value, and a bad part name becomes \"custom\" with the values kept. The note "
+             "counts every value reset. An import is still checked whole. Settings files stay format 5.")
 REL_NAME = "Op-Amp_Circuit_Lab_%s.html" % VERSION
 TEST_NAME = "Op-Amp_Circuit_Lab_%s_testbuild.html" % VERSION
 BASE_CSS = open(os.path.join(HERE, "c15_base.css"), encoding="utf-8").read()
@@ -806,7 +802,7 @@ def sec_io():
     out += ('<p>The lab saves its settings in this browser under its own key, <b>' + LS_KEY + '</b>, and the worksheet under <b>' + WS_KEY + '</b>; it touches no other key. '
             '<b>Export</b> writes the settings to a file; <b>Import</b> reads a file back. Every value is checked against its control before anything changes: '
             'a value out of range, of the wrong type or off the slider’s stops refuses the whole file, the message names the value and the reason, and the lab stays as it was. '
-            'The experiments load through the same check. The settings saved in this browser are checked the same way when the lab opens: a value that fails is set to its default alone and named in the note below, and the rest is kept; '
+            'The experiments load through the same check. The settings saved in this browser are checked the same way when the lab opens: each value that fails is set to its default alone (a bad value of a named op-amp part takes that part’s value; a source’s peak or level whose default does not suit its waveform is reset together with the waveform) and named in the note below, and every other value is kept; '
             'a saved worksheet answer that cannot be read is left empty and named, and every other answer is restored.</p>\n'
             '<div class="runrow"><button id="expbtn" type="button">Export settings</button>'
             '<label class="filebtn">Import settings <input type="file" id="impfile" accept="application/json,.json"></label></div>\n'

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Op-Amp Circuit Lab v4.0.7 — application script
+   Op-Amp Circuit Lab v4.0.8 — application script
    TABLE OF CONTENTS
      §0  Constants (numerical, control lists, presets)
      §1  Formatting (3 significant figures, SI prefixes, U+2212 minus)
@@ -1493,17 +1493,24 @@ function wsParse(raw) {
   return { data, dropped };
 }
 let wsStored = {};   // the worksheet as last read from or written to storage: a field the boxes cannot give is kept from here
-/* store every worksheet box under this tool's worksheet key; a date the box holds but that is not a valid date is not
-   written: the last valid one stays stored, and the note under the worksheet says so (never silent) */
+let wsDateBefore;    // the date saved when the date box took focus: kept if the entry made there is not a date (TEST-OA47-001)
+/* the date box holds an entry that is not a date this worksheet keeps: a full date outside the limits or not a real
+   day, or an entry the browser cannot turn into a date at all (30 February, a part left blank), which it reports as an
+   empty value with validity.badInput (TEST-OA47-001). An empty box with no such entry is a deliberate clear. */
+const dateBoxBad = box => (box.value === '' ? !!(box.validity && box.validity.badInput) : !validDate(box.value));
+/* store every worksheet box under this tool's worksheet key; a date entry that is not a valid date is not written:
+   the last valid one stays stored, the box is marked, and the note under the worksheet says so (never silent) */
 function wsSave() {
   const B = wsBoxes(), d = {};
   for (const k of WS_FIELDS) if (B[k]) d[k] = B[k].value;
-  const badDate = B.date && B.date.value !== '' && !validDate(B.date.value);
-  if (B.date) { B.date.setAttribute('aria-invalid', String(!!badDate)); B.date.classList.toggle('bad', !!badDate); }
+  const badDate = !!B.date && dateBoxBad(B.date);
+  if (B.date) { B.date.setAttribute('aria-invalid', String(badDate)); B.date.classList.toggle('bad', badDate); }
   if (badDate) {
-    if (wsStored.date !== undefined) d.date = wsStored.date; else delete d.date;
-    noteIn('wsnote', 'The date ' + plain(B.date.value) + ' is not a date this worksheet keeps (a four-digit year, ' + DATE_MIN.slice(0, 4) + ' to ' + DATE_MAX.slice(0, 4) + '), so it is not saved' +
-      (d.date ? '; the date saved before, ' + d.date + ', is kept' : '') + '. Your other answers are saved.', true);
+    const kept = wsDateBefore !== undefined ? wsDateBefore : wsStored.date;   // not a date typed on the way to this entry
+    if (kept !== undefined) d.date = kept; else delete d.date;
+    const what = B.date.value === '' ? 'The entry in the date box is not a date (a day that does not exist, such as 30 February, or a part left blank)'
+      : 'The date ' + plain(B.date.value) + ' is not a date this worksheet keeps (a four-digit year, ' + DATE_MIN.slice(0, 4) + ' to ' + DATE_MAX.slice(0, 4) + ')';
+    noteIn('wsnote', what + ', so it is not saved' + (d.date ? '; the date saved before, ' + d.date + ', is kept' : '') + '. Your other answers are saved.', true);
   } else if ($('wsnote').dataset.date === '1') noteIn('wsnote', '', false);
   $('wsnote').dataset.date = badDate ? '1' : '';
   try { localStorage.setItem(WS_KEY, JSON.stringify(d)); wsStored = d; } catch (e) { noteIn('wsnote', 'This browser would not save the answers; export them before you leave the page.', true); }
@@ -1523,11 +1530,14 @@ function worksheet() {
     } else noteIn('wsnote', 'Answers saved earlier in this browser could not be read: ' + r.why + '. The worksheet starts empty.', true);
   }
   for (const k of WS_FIELDS) if (B[k]) B[k].addEventListener('input', () => { mirrorPrediction(B[k]); wsSave(); });
+  if (B.date) B.date.addEventListener('focus', () => { wsDateBefore = wsStored.date !== undefined ? wsStored.date : ''; });   // each part typed is an input; a bad entry falls back to this
   $('wsexp').addEventListener('click', () => {
-    const txt = ['ECE 2003 · Op-Amp Circuit Lab ' + $('badge').textContent + ' · Experiments', '', 'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + B.date.value, ''];
+    const badDate = dateBoxBad(B.date), date = badDate ? (wsStored.date || '') : B.date.value;   // the box's entry is not a date: the saved date is written
+    const txt = ['ECE 2003 · Op-Amp Circuit Lab ' + $('badge').textContent + ' · Experiments', '', 'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + date, ''];
     document.querySelectorAll('#experiments .xp').forEach(card => { txt.push(card.querySelector('.kicker').textContent + ': ' + card.querySelector('b').textContent); txt.push(card.querySelector('textarea').value, ''); });
     download(new Blob([txt.join('\n')], { type: 'text/plain' }), WS_FILE);
-    noteIn('wsnote', 'Exported to ' + WS_FILE + '.', false);
+    if (badDate) noteIn('wsnote', 'Exported to ' + WS_FILE + ', but the entry in the date box is not a date, so the file gives ' + (date ? 'the date saved before, ' + date : 'no date') + '.', true);
+    else noteIn('wsnote', 'Exported to ' + WS_FILE + '.', false);
   });
 }
 
@@ -1536,7 +1546,8 @@ function worksheet() {
    every value's type is checked before it is compared or used, and it must be one of its control's stops. An import
    that fails anywhere is refused WHOLE with a message naming the first cause and what was received, with units; the
    lab is left exactly as it was (CLAUDE.md §5). Stored settings at start-up: a bad head (kind, version) uses the
-   defaults; any other field that fails is set to its default alone and named (salvage). */
+   defaults; any other value that fails is set to its default alone (or with the one value it depends on) and named,
+   and every other value is kept (salvage, TEST-OA47-003). */
 /* a plain object (not null, not an array) */
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 /* o is an object with its own key k */
@@ -1572,8 +1583,8 @@ const isWord = v => (v === undefined ? 'is missing' : 'is ' + described(v));
 const quoted = l => l.map(x => '“' + x + '”').join(', ');
 /* The field checks. Each reads one field of a parsed settings object d (types are checked before any value is
    compared or used), writes the accepted value into out, and returns null, or the cause of a refusal in words naming
-   the field and what it received. FIELD_CHECKS lists every field after kind and version; validate() needs them all,
-   salvage() (stored settings at start-up) keeps the ones that pass. */
+   the field and what it received. FIELD_CHECKS lists every field after kind and version and validate() needs them
+   all; salvage() (stored settings at start-up) checks the same values one by one and keeps the ones that pass. */
 /* missing or not a number, else null */
 const miss = (v, name) => (v === undefined ? name + ' is missing' : !isNum(v) ? name + ' ' + isWord(v) + ', expected a number' : null);
 /* the offending value at full precision (FULL_FIGS), so a near-miss such as 1001 Hz is not shown as a valid 1 kHz; a
@@ -1591,65 +1602,127 @@ function checkHead(d) {
   if (d.version !== FILE_VERSION) return 'the settings version ' + isWord(d.version) + ', expected the number ' + FILE_VERSION;
   return null;
 }
+/* the op-amp part's values: [name, slider list, formatter] by key */
+const OA_VALS = { aol: ['A', A_LIST, fAol], gbw: ['GBW', GBW_LIST, fHz], sr: ['SR', SR_LIST, fSR], ilim: ['I_lim', ILIM_LIST, fA] };
+/* the op-amp part name: a listed part or “custom”, else the cause */
+const oaNameWhy = p => (typeof p === 'string' && (own(PRESETS, p) || p === PRESET_CUSTOM) ? null : 'the op-amp part name ' + isWord(p) + ', expected one of ' + quoted(Object.keys(PRESETS).concat(PRESET_CUSTOM)));
+/* a named part's value k differs from the part's own value: the cause, else null */
+const oaMatchWhy = (p, k, v) => { const P = PRESETS[p], F = OA_VALS[k]; return Math.abs(v - P[k]) > REL_TOL * P[k] ? 'the part is named ' + p + ' but its ' + F[0] + ' is ' + F[2](v) + ' (the ' + p + ' has ' + F[2](P[k]) + ')' : null; };
 /* the op-amp part block */
 function checkOa(o, out) {
   if (!isObj(o)) return 'the op-amp part (“oa”) ' + isWord(o) + ', expected a block of part values';
-  if (typeof o.preset !== 'string' || (!own(PRESETS, o.preset) && o.preset !== PRESET_CUSTOM)) return 'the op-amp part name ' + isWord(o.preset) + ', expected one of ' + quoted(Object.keys(PRESETS).concat(PRESET_CUSTOM));
-  const e0 = inList(o.aol, A_LIST, 'A', fAol) || inList(o.gbw, GBW_LIST, 'GBW', fHz) || inList(o.sr, SR_LIST, 'SR', fSR) || inList(o.ilim, ILIM_LIST, 'I_lim', fA);
-  if (e0) return e0;
-  if (o.preset !== PRESET_CUSTOM) {
-    const P = PRESETS[o.preset], F = { aol: ['A', fAol], gbw: ['GBW', fHz], sr: ['SR', fSR], ilim: ['I_lim', fA] };
-    for (const k in F) if (Math.abs(o[k] - P[k]) > REL_TOL * P[k]) return 'the part is named ' + o.preset + ' but its ' + F[k][0] + ' is ' + F[k][1](o[k]) + ' (the ' + o.preset + ' has ' + F[k][1](P[k]) + '); name it “custom” or use the part’s values';
-  }
+  const e = oaNameWhy(o.preset); if (e) return e;
+  for (const k in OA_VALS) { const F = OA_VALS[k], e0 = inList(o[k], F[1], F[0], F[2]); if (e0) return e0; }
+  if (o.preset !== PRESET_CUSTOM) for (const k in OA_VALS) { const e1 = oaMatchWhy(o.preset, k, o[k]); if (e1) return e1 + '; name it “custom” or use the part’s values'; }
   out.oa = { preset: o.preset, aol: o.aol, gbw: o.gbw, sr: o.sr, ilim: o.ilim };
   return null;
 }
-/* one circuit's block (rails, R_L, part values, sources) */
+/* one circuit's field checks, each returning the cause in words or null (shared by import and start-up restore) */
+function circChecks(id) {
+  const C = CIRC[id], sn = k => C.name + ' ' + TRACE_NAME[k];
+  return {
+    vcc: v => range(v, VCC_MIN, VCC_MAX, C.name + ' V_CC', fV) || (onStep(v, VCC_STEP) ? null : C.name + ' V_CC = ' + fmt(v, 'V', FULL_FIGS) + ' is not on a 0.5 V step'),
+    RL: v => inList(v, R_LIST, C.name + ' R_L', fR),
+    p: (k, v) => (PKIND[k] === 'C' ? inList(v, C_LIST, C.name + ' ' + PNAME[k], fC) : inList(v, R_LIST, C.name + ' ' + PNAME[k], fR)),
+    wave: (k, v) => (typeof v !== 'string' || !WAVES.includes(v) ? sn(k) + ': the waveform ' + isWord(v) + ', expected one of ' + quoted(WAVES) : C.noDC && v === 'dc' ? 'the integrator takes no DC input' : null),
+    amp: (k, v, wave) => { const nm = sn(k) + (wave === 'dc' ? ' level' : ' peak'); return (wave === 'dc' ? range(v, -LEVEL_MAX, LEVEL_MAX, nm, fV) : range(v, 0, LEVEL_MAX, nm, fV)) || vstep(v, nm); },
+    f: (k, v) => inList(v, F_LIST, sn(k) + ' frequency', fHz),
+    off: (k, v) => (C.noDC ? (v !== 0 ? 'the integrator has no offset: its offset must be 0 V, not ' + (isNum(v) ? fV(v) : described(v)) : null) : range(v, -OFF_MAX, OFF_MAX, sn(k) + ' offset', fV) || vstep(v, sn(k) + ' offset')),
+  };
+}
+/* one circuit's block (rails, R_L, part values, sources), all of it or the first cause */
 function checkCirc(id, c, out) {
-  const C = CIRC[id];
+  const C = CIRC[id], K = circChecks(id);
   if (!isObj(c)) return 'the ' + C.name + ' settings ' + isWord(c) + ', expected a block of values';
-  const e1 = range(c.vcc, VCC_MIN, VCC_MAX, C.name + ' V_CC', fV) || (onStep(c.vcc, VCC_STEP) ? null : C.name + ' V_CC = ' + fmt(c.vcc, 'V', FULL_FIGS) + ' is not on a 0.5 V step') || inList(c.RL, R_LIST, C.name + ' R_L', fR);
+  const e1 = K.vcc(c.vcc) || K.RL(c.RL);
   if (e1) return e1;
   const o = { vcc: c.vcc, RL: c.RL, p: {}, s: {} };
   if (!isObj(c.p)) return 'the ' + C.name + ' part values ' + isWord(c.p) + ', expected a block of values';
-  for (const k of C.params) { const nm = C.name + ' ' + PNAME[k]; const e2 = PKIND[k] === 'C' ? inList(c.p[k], C_LIST, nm, fC) : inList(c.p[k], R_LIST, nm, fR); if (e2) return e2; o.p[k] = c.p[k]; }
+  for (const k of C.params) { const e2 = K.p(k, c.p[k]); if (e2) return e2; o.p[k] = c.p[k]; }
   if (!isObj(c.s)) return 'the ' + C.name + ' sources ' + isWord(c.s) + ', expected a block of sources';
   for (const k of C.srcs) {
-    const s = c.s[k], nm = C.name + ' ' + TRACE_NAME[k]; if (!isObj(s)) return nm + ' ' + isWord(s) + ', expected a block of source values';
-    if (typeof s.wave !== 'string' || !WAVES.includes(s.wave)) return nm + ': the waveform ' + isWord(s.wave) + ', expected one of ' + quoted(WAVES);
-    if (C.noDC && s.wave === 'dc') return 'the integrator takes no DC input';
-    if (C.noDC && s.off !== 0) return 'the integrator has no offset: its offset must be 0 V, not ' + (isNum(s.off) ? fV(s.off) : described(s.off));
-    const e3 = (s.wave === 'dc' ? range(s.amp, -LEVEL_MAX, LEVEL_MAX, nm + ' level', fV) : range(s.amp, 0, LEVEL_MAX, nm + ' peak', fV)) || vstep(s.amp, nm + (s.wave === 'dc' ? ' level' : ' peak')) ||
-      inList(s.f, F_LIST, nm + ' frequency', fHz) || (C.noDC ? null : range(s.off, -OFF_MAX, OFF_MAX, nm + ' offset', fV) || vstep(s.off, nm + ' offset'));
+    const s = c.s[k]; if (!isObj(s)) return C.name + ' ' + TRACE_NAME[k] + ' ' + isWord(s) + ', expected a block of source values';
+    const e3 = K.wave(k, s.wave) || (C.noDC ? K.off(k, s.off) : null) || K.amp(k, s.amp, s.wave) || K.f(k, s.f) || (C.noDC ? null : K.off(k, s.off));
     if (e3) return e3;
     o.s[k] = { wave: s.wave, amp: s.amp, f: s.f, off: s.off };
   }
   out.c[id] = o;
   return null;
 }
-/* every field after the head: [name in words, check(d, out)] */
-const FIELD_CHECKS = [
-  ['the circuit', (d, out) => (typeof d.circ === 'string' && ORDER.includes(d.circ) ? ((out.circ = d.circ), null) : 'the circuit ' + isWord(d.circ) + ', expected one of ' + quoted(ORDER))],
-  ['the model', (d, out) => (d.mode === 'ideal' || d.mode === 'real' ? ((out.mode = d.mode), null) : 'the model ' + isWord(d.mode) + ', expected “ideal” or “real”')],
-  ['the speed', (d, out) => (typeof d.speed === 'number' && SPEEDS.includes(d.speed) ? ((out.speed = d.speed), null) : 'the speed ' + isWord(d.speed) + ', expected one of the numbers ' + SPEEDS.join(', '))],
-  ['Run or Pause', (d, out) => (typeof d.running === 'boolean' ? ((out.running = d.running), null) : '“running” ' + isWord(d.running) + ', expected true or false')],
-  ['the scope V/div', (d, out) => (d.vdiv === 'auto' || (typeof d.vdiv === 'number' && VDIV_LIST.includes(d.vdiv)) ? ((out.vdiv = d.vdiv), null) : 'the scope V/div ' + isWord(d.vdiv) + ', expected “auto” or one of the numbers ' + VDIV_LIST.join(', '))],
-  ['the op-amp part', (d, out) => checkOa(d.oa, out)],
-].concat(ORDER.map(id => ['the ' + CIRC[id].name + ' settings', (d, out) => (isObj(d.c) ? checkCirc(id, d.c[id], out) : 'the circuit settings (“c”) ' + isWord(d.c) + ', expected a block per circuit')]));
+/* the single-value fields: [key, check(d, out)] */
+const SINGLE_CHECKS = [
+  ['circ', (d, out) => (typeof d.circ === 'string' && ORDER.includes(d.circ) ? ((out.circ = d.circ), null) : 'the circuit ' + isWord(d.circ) + ', expected one of ' + quoted(ORDER))],
+  ['mode', (d, out) => (d.mode === 'ideal' || d.mode === 'real' ? ((out.mode = d.mode), null) : 'the model ' + isWord(d.mode) + ', expected “ideal” or “real”')],
+  ['speed', (d, out) => (typeof d.speed === 'number' && SPEEDS.includes(d.speed) ? ((out.speed = d.speed), null) : 'the speed ' + isWord(d.speed) + ', expected one of the numbers ' + SPEEDS.join(', '))],
+  ['running', (d, out) => (typeof d.running === 'boolean' ? ((out.running = d.running), null) : '“running” ' + isWord(d.running) + ', expected true or false')],
+  ['vdiv', (d, out) => (d.vdiv === 'auto' || (typeof d.vdiv === 'number' && VDIV_LIST.includes(d.vdiv)) ? ((out.vdiv = d.vdiv), null) : 'the scope V/div ' + isWord(d.vdiv) + ', expected “auto” or one of the numbers ' + VDIV_LIST.join(', '))],
+];
+/* every field after the head, in the order an import reads them: check(d, out) */
+const FIELD_CHECKS = SINGLE_CHECKS.map(([, chk]) => chk).concat([(d, out) => checkOa(d.oa, out)],
+  ORDER.map(id => (d, out) => (isObj(d.c) ? checkCirc(id, d.c[id], out) : 'the circuit settings (“c”) ' + isWord(d.c) + ', expected a block per circuit')));
 /* check a settings object (import): every field must pass; returns [state, null] or [null, the first cause] */
 function validate(d) {
   const h = checkHead(d); if (h) return [null, h];
   const out = { c: {} };
-  for (const [, chk] of FIELD_CHECKS) { const e = chk(d, out); if (e) return [null, e]; }
+  for (const chk of FIELD_CHECKS) { const e = chk(d, out); if (e) return [null, e]; }
   return [out, null];
 }
-/* stored settings at start-up: the head must pass; then every field that passes is kept and each one that fails is
-   replaced by its default (def, a settings object of the defaults) alone. Returns [state, causes] or [null, cause]. */
+/* a default value in words for the restore note */
+const defWords = v => (typeof v === 'string' ? '“' + v + '”' : String(v));
+/* stored op-amp part, value by value (TEST-OA47-003): a bad value takes the named part's own value (for “custom”, the
+   default part's); a value that does not match its named part takes the part's value; a bad name becomes “custom”
+   and the values that pass are kept (when none passes, the default part is used).
+   Each change is pushed to R as { t: words, n: values reset }. */
+function salvageOa(o, D, R) {
+  if (!isObj(o)) { R.push({ t: 'the op-amp part (“oa”) ' + isWord(o) + ', expected a block of part values (the part set to its default, the ' + D.preset + ')', n: 1 + Object.keys(OA_VALS).length }); return copy(D); }
+  let p = o.preset; const out = {}, e = oaNameWhy(p);
+  if (e && Object.keys(OA_VALS).every(k => inList(o[k], OA_VALS[k][1], OA_VALS[k][0], OA_VALS[k][2]))) {   // no value passes either
+    R.push({ t: e + ', and no part value passes its check (the part set to its default, the ' + D.preset + ')', n: 1 + Object.keys(OA_VALS).length }); return copy(D);
+  }
+  if (e) { R.push({ t: e + ' (set to “' + PRESET_CUSTOM + '”; each part value that passes its check is kept)', n: 1 }); p = PRESET_CUSTOM; }
+  const P = p === PRESET_CUSTOM ? null : PRESETS[p];
+  for (const k in OA_VALS) {
+    const F = OA_VALS[k], e0 = inList(o[k], F[1], F[0], F[2]);
+    if (!e0) { out[k] = o[k]; continue; }
+    out[k] = P ? P[k] : D[k];
+    R.push({ t: e0 + (P ? ' (set to the ' + p + '’s value, ' + F[2](P[k]) + ')' : ' (set to its default, ' + F[2](D[k]) + ')'), n: 1 });
+  }
+  if (P) for (const k in OA_VALS) { const e1 = oaMatchWhy(p, k, out[k]); if (e1) { R.push({ t: e1 + ' (set to the ' + p + '’s value)', n: 1 }); out[k] = P[k]; } }
+  return { preset: p, aol: out.aol, gbw: out.gbw, sr: out.sr, ilim: out.ilim };
+}
+/* stored circuit block, field by field (TEST-OA47-003): each bad field takes its default alone; a source's peak or
+   level is checked against its waveform, and when the default value would not suit the stored waveform both are
+   reset and named together. Changes are pushed to R as { t, n }. */
+function salvageCirc(id, c, D, R) {
+  const C = CIRC[id], K = circChecks(id);
+  if (!isObj(c)) { R.push({ t: 'the ' + C.name + ' settings ' + isWord(c) + ', expected a block of values (the whole circuit set to its defaults)', n: 1 }); return copy(D); }
+  const keep = (why, v, dv, f) => { if (!why) return v; R.push({ t: why + ' (set to its default, ' + f(dv) + ')', n: 1 }); return dv; };
+  const o = { vcc: keep(K.vcc(c.vcc), c.vcc, D.vcc, fV), RL: keep(K.RL(c.RL), c.RL, D.RL, fR), p: {}, s: {} };
+  if (!isObj(c.p)) R.push({ t: 'the ' + C.name + ' part values ' + isWord(c.p) + ', expected a block of values (all set to their defaults)', n: C.params.length });
+  for (const k of C.params) o.p[k] = isObj(c.p) ? keep(K.p(k, c.p[k]), c.p[k], D.p[k], PKIND[k] === 'C' ? fC : fR) : D.p[k];
+  if (!isObj(c.s)) R.push({ t: 'the ' + C.name + ' sources ' + isWord(c.s) + ', expected a block of sources (all set to their defaults)', n: C.srcs.length });
+  for (const k of C.srcs) {
+    const s = isObj(c.s) ? c.s[k] : null, Ds = D.s[k], nm = C.name + ' ' + TRACE_NAME[k];
+    if (!isObj(s)) { if (isObj(c.s)) R.push({ t: nm + ' ' + isWord(s) + ', expected a block of source values (that source set to its defaults)', n: 1 }); o.s[k] = copy(Ds); continue; }
+    let wave = keep(K.wave(k, s.wave), s.wave, Ds.wave, defWords), amp = s.amp;
+    const ea = K.amp(k, s.amp, wave);
+    if (ea && !K.amp(k, Ds.amp, wave)) { amp = Ds.amp; R.push({ t: ea + ' (set to its default, ' + fV(Ds.amp) + ')', n: 1 }); }
+    else if (ea) { R.push({ t: ea + '; its default, ' + fV(Ds.amp) + ', does not suit the waveform “' + wave + '”, so the waveform and the value were both set to their defaults (“' + Ds.wave + '”, ' + fV(Ds.amp) + ')', n: 2 }); wave = Ds.wave; amp = Ds.amp; }
+    o.s[k] = { wave, amp, f: keep(K.f(k, s.f), s.f, Ds.f, fHz), off: keep(K.off(k, s.off), s.off, Ds.off, fV) };
+  }
+  return o;
+}
+/* stored settings at start-up: the head must pass; then every value that passes is kept and each one that fails is
+   replaced by its default (def, a settings object of the defaults) alone, or with the one value it depends on.
+   Returns [state, changes ({ t, n })] or [null, cause]. */
 function salvage(d, def) {
   const h = checkHead(d); if (h) return [null, h];
-  const out = { c: {} }, causes = [];
-  for (const [, chk] of FIELD_CHECKS) { const e = chk(d, out); if (e) { causes.push(e); chk(def, out); } }
-  return [out, causes];
+  const out = { c: {} }, R = [];
+  for (const [k, chk] of SINGLE_CHECKS) { const e = chk(d, out); if (e) { R.push({ t: e + ' (set to its default, ' + defWords(def[k]) + ')', n: 1 }); out[k] = def[k]; } }
+  out.oa = salvageOa(d.oa, def.oa, R);
+  if (!isObj(d.c)) { R.push({ t: 'the circuit settings (“c”) ' + isWord(d.c) + ', expected a block per circuit (every circuit set to its defaults)', n: ORDER.length }); out.c = copy(def.c); }
+  else for (const id of ORDER) out.c[id] = salvageCirc(id, d.c[id], def.c[id], R);
+  return [out, R];
 }
 /* the state as a settings object */
 const snapshot = () => ({ kind: FILE_KIND, version: FILE_VERSION, circ: S.circ, mode: S.mode, speed: S.speed, running: S.running, vdiv: S.vdiv, oa: copy(S.oa), c: copy(S.c) });
@@ -1684,8 +1757,8 @@ function restored(def) {
   try { [st, why] = salvage(d, def); } catch (e) { note('Saved settings refused: they could not be checked (' + e.name + '). The lab starts from its defaults.', true); return null; }
   if (!st) { note('Saved settings refused: ' + why + '. The lab starts from its defaults.', true); return null; }
   if (why.length) {
-    const shown = why.slice(0, WS_BAD_SHOWN).join('; ') + (why.length > WS_BAD_SHOWN ? '; and ' + (why.length - WS_BAD_SHOWN) + ' more' : '');
-    note('Saved settings restored, except ' + (why.length === 1 ? 'one value that was refused and set to its default: ' : why.length + ' values that were refused and set to their defaults: ') + shown + '.', true);
+    const n = why.reduce((a, x) => a + x.n, 0), shown = why.slice(0, WS_BAD_SHOWN).map(x => x.t).join('; ') + (why.length > WS_BAD_SHOWN ? '; and ' + (why.length - WS_BAD_SHOWN) + ' more like these' : '');
+    note('Saved settings restored, except ' + (n === 1 ? 'one value, which was refused: ' : n + ' values, which were refused: ') + shown + '. Every other saved value was kept.', true);
   } else note('Saved settings restored.');
   return st;
 }
@@ -1732,14 +1805,20 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 /* a control that takes keyboard focus is scrolled fully into view, clear of the sticky section bar (VIS-OA46-003,
-   WCAG 2.2 SC 2.4.11): only when part of it is out of view, and instantly */
+   WCAG 2.2 SC 2.4.11), instantly; nothing moves when the control is already fully visible, and the bar's own links
+   are never scrolled for (TEST-OA47-002) */
 function keepFocusInView(e) {
   const t = e.target;
   if (!(t instanceof Element) || !t.matches(':focus-visible')) return;
-  const nav = document.querySelector('nav'), top = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0, r = t.getBoundingClientRect(), m = FOCUS_MARGIN_PX;
+  const nav = document.querySelector('nav');
+  if (nav && nav.contains(t)) return;   // the bar is always on screen
+  const nb = nav ? nav.getBoundingClientRect() : null, top = nb ? Math.max(0, nb.bottom) : 0, r = t.getBoundingClientRect(), m = FOCUS_MARGIN_PX;
+  const underBar = nb !== null && r.top < nb.bottom && r.bottom > nb.top;   // some of it lies behind the bar
+  const hiddenTop = r.top < 0 || underBar, hiddenBottom = r.bottom > window.innerHeight;
+  if (!hiddenTop && !hiddenBottom) return;
   let dy = 0;
-  if (r.bottom + m > window.innerHeight) dy = r.bottom + m - window.innerHeight;
-  if (r.top - dy - m < top) dy = r.top - m - top;   // the top edge wins when the control is taller than the space
+  if (hiddenBottom) dy = r.bottom + m - window.innerHeight;
+  if (hiddenTop || r.top - dy - m < top) dy = r.top - m - top;   // the top edge wins when the control is taller than the space
   if (dy) window.scrollBy({ top: dy, left: 0, behavior: 'instant' });
 }
 /* start: colours, bind, restore (validated) or defaults, one reset and one sync, draw */
