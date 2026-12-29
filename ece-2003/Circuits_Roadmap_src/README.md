@@ -1,17 +1,17 @@
 # Circuits_Roadmap_src
 
-Source of `ece-2003/Circuits_Roadmap_v2.0.3.html` (The Circuits Roadmap, ECE 2003 Circuit Analysis).
+Source of `ece-2003/Circuits_Roadmap_v2.0.4.html` (The Circuits Roadmap, ECE 2003 Circuit Analysis).
 Author: Claude Code. The shipped page is generated; edit these files, never the HTML.
 
 ## Build
 
     python3 build.py --out <folder or file.html>
 
-With a folder, the file `Circuits_Roadmap_v2.0.3.html` is written inside it. The build reads only the files in this
+With a folder, the file `Circuits_Roadmap_v2.0.4.html` is written inside it. The build reads only the files in this
 folder (relative paths), uses no network and no randomness, and prints the size, SHA-256 and the two CSP hashes
 (script-src, style-src) of what it wrote. The same inputs give the same bytes; to check a shipped file:
 
-    python3 build.py --out /tmp/rebuild.html && cmp /tmp/rebuild.html ../Circuits_Roadmap_v2.0.3.html
+    python3 build.py --out /tmp/rebuild.html && cmp /tmp/rebuild.html ../Circuits_Roadmap_v2.0.4.html
 
 Python 3, standard library only (built and checked with Python 3.13.18).
 
@@ -20,7 +20,7 @@ Python 3, standard library only (built and checked with Python 3.13.18).
 | File | What it holds |
 |---|---|
 | `build.py` | Phases, connections and their evidence quotes, tour stages, map geometry and thumbnails, CSS, the page script, and the page assembly with its hash-based CSP. Version (`VERSION`) and release date (`RELEASED`) are at the top. |
-| `data/lectures.json` | The schedule: 16 weeks, each with its topic and lectures (id, title, file relative to `ece-2003/`). It is the `SERIES` array of `ece-2003/index.html` plus the Week 12 lectures C25b and C26b and the files of the 29 Dec 2026 links cascade (C25 v1.0.2, C25b v1.0.1, C26 v1.0.3, C26b v1.0.1, C27 to C32 v1.0.2). When a lecture file is renamed, change it here. |
+| `data/lectures.json` | The schedule: 16 weeks, each with its topic and lectures (id, title, file relative to `ece-2003/`). It is the `SERIES` array of `ece-2003/index.html` plus the Week 12 lectures C25b and C26b with the files of the Weeks 1–4 fix pass (29 Dec 2026: C1–C14 rebuilt, C6 and C7 renumbered, and the links cascade C15 to C32). When a lecture file is renamed, change it here. |
 | `data/figtree_font.css` | The Figtree `@font-face` rule (SIL Open Font License 1.1) as embedded in the C26 lecture, so the page makes no font request. |
 
 ## Rules the build enforces (assertions)

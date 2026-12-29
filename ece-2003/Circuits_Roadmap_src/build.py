@@ -2,7 +2,7 @@
 """build.py: build the Circuits Roadmap release file from this folder alone.
 
 Usage: python3 build.py --out PATH
-  PATH is a folder (the file Circuits_Roadmap_v2.0.3.html is written inside it) or a file name ending in .html.
+  PATH is a folder (the file Circuits_Roadmap_v2.0.4.html is written inside it) or a file name ending in .html.
 Reads, by paths relative to this script, never by hand:
   data/lectures.json   the lecture schedule (week, topic, id, title, file relative to ece-2003/)
   data/figtree_font.css  the Figtree @font-face rule (SIL Open Font License 1.1), so the page makes no network request
@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.3'
+VERSION = 'v2.0.4'
 RELEASED = '2026-12-29'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -102,11 +102,11 @@ TAG_S = {'C27', 'C28', 'C29', 'C30', 'C31', 'C32'}
 ARCS = [
     (1, 2, 'KCL, KVL and the passive sign convention, and impedance in seven of its eleven lectures',
      'Node analysis writes KCL at every node (C17, from C3a); mesh analysis writes KVL round every mesh (C18, from C3b). '
-     'The passive sign convention of C4 holds throughout, and C8 to C12, C14 and C16 use the impedances of C6.', [
+     'The passive sign convention of C4 holds throughout, and C8 to C12, C14 and C16 use the impedances of C7.', [
         ('C3a', 'C17', 'KCL at every node', 'C17, Model: “KCL (C3a) is written at every node and supernode”'),
         ('C3b', 'C18', 'KVL round every mesh', 'C18, Model: “KVL (C3b) and node-voltage analysis (C17) are taken as known”'),
-        ('C4', 'C10, C11, C12, C18', 'the passive sign convention', 'each lecture’s Model: “Passive sign convention throughout (C4)”'),
-        ('C6', 'C8, C9, C10, C11, C12, C14, C16', 'impedance and admittance',
+        ('C4', 'C11, C12, C18', 'the passive sign convention', 'each lecture’s Model: “Passive sign convention throughout (C4)”'),
+        ('C7', 'C8, C9, C10, C11, C12, C14, C16', 'impedance and admittance',
          'shown by content: each works with impedances; C8 and C9 add impedances in series and admittances in parallel'),
     ]),
     (2, 3, 'node voltages solve op-amp circuits',
@@ -118,9 +118,9 @@ ARCS = [
     ]),
     (1, 4, 'phasors become complex power',
      'Complex power S = VI* is written with rms phasors (C21, from C5), and the conjugate match of C24 is worked with '
-     'impedances (C6).', [
+     'impedances (C7).', [
         ('C5', 'C21', 'phasors', 'shown by content: C21 writes complex power S = VI* = P + jQ “with rms phasors”'),
-        ('C6', 'C24', 'impedance', 'shown by content: in C24, 60 V rms behind 6 + j8 Ω gives 150 W to 6 − j8 Ω, the conjugate'),
+        ('C7', 'C24', 'impedance', 'shown by content: in C24, 60 V rms behind 6 + j8 Ω gives 150 W to 6 − j8 Ω, the conjugate'),
     ]),
     (2, 4, 'the source seen as its Thévenin equivalent',
      'Both maximum-power lectures see the source as its Thévenin equivalent, found by the methods of C15 and C16.', [
@@ -128,9 +128,9 @@ ARCS = [
         ('C15, C16', 'C24', 'Thévenin equivalents', 'C24, Model: “Thévenin equivalents (C15, C16) and complex power (C21) are taken as known”'),
     ]),
     (1, 5, 'the capacitor and inductor laws, and phasors',
-     'The first-order lecture takes the capacitor and inductor laws of C7 as known. The RLC lecture works in time, and '
+     'The first-order lecture takes the capacitor and inductor laws of C6 as known. The RLC lecture works in time, and '
      'takes phasors (C5) as known to read its ringing as “a cosine and a sine as with phasors” (C26).', [
-        ('C7', 'C25', 'i = C\u00a0dv/dt, v = L\u00a0di/dt, continuity', 'C25, Model: “the capacitor and inductor laws (C7) are taken as known”'),
+        ('C6', 'C25', 'i = C\u00a0dv/dt, v = L\u00a0di/dt, continuity', 'C25, Model: “the capacitor and inductor laws (C6) are taken as known”'),
         ('C5', 'C26', 'phasors with e^{jωt}', 'shown by content: C26 does not cite C5 by number. C26, Model: “the time constant (C25), and phasors” with e^{jωt} “are taken as known”; its ringing: “a cosine and a sine as with phasors”'),
     ]),
     (2, 5, 'the Thévenin resistance',
@@ -138,11 +138,11 @@ ARCS = [
         ('C15', 'C25', 'the resistance the capacitor or inductor sees', 'C25, Model: “Thévenin resistance (C15) … taken as known”'),
     ]),
     (1, 6, 'impedance and the passive sign convention return in s',
-     'In the s-domain, setting s = jω gives the impedances of C6 (C29); the passive sign convention of C4 still holds; '
-     'and C32 treats the AC steady state as s = jω (C5, C6).', [
-        ('C6', 'C29', 's = jω gives the phasor impedances', 'C29 Summary: “s = jω gives C6’s phasor impedances”'),
+     'In the s-domain, setting s = jω gives the impedances of C7 (C29); the passive sign convention of C4 still holds; '
+     'and C32 treats the AC steady state as s = jω (C5, C7).', [
+        ('C7', 'C29', 's = jω gives the phasor impedances', 'C29 Summary: “s = jω gives C7’s phasor impedances”'),
         ('C4', 'C29', 'the passive sign convention', 'C29, Model: “passive sign convention, C4”'),
-        ('C5, C6', 'C32', 'the AC steady state as s = jω', 'C32: “AC steady state: s = jω (C5, C6)”'),
+        ('C5, C7', 'C32', 'the AC steady state as s = jω', 'C32: “AC steady state: s = jω (C5, C7)”'),
     ]),
     (2, 6, 'the same tools, now in s',
      'Impedances combine as in C8 and C9, and each pair of s-domain models is one source transformation (C14). '
@@ -181,13 +181,13 @@ INSIDE = {
         ('C1, C3a, C3b', 'C4', 'one circuit, carried through Week 1',
          'C4: “From the power lecture the source delivers 36 W”, “the arrows are the KCL lecture’s”, and its Previous line: '
          '“the KVL lecture”'),
-        ('C4', 'C5, C6', 'the Week 1 circuit, carried into Week 2',
-         'C4’s Next line (the earlier lecture): “Week 2, complex algebra and phasors, on this same circuit”; C6, Model: '
+        ('C4', 'C5, C7', 'the Week 1 circuit, carried into Week 2',
+         'C4’s Next line (the earlier lecture): “Week 2, complex algebra and phasors, on this same circuit”; C7, Model: '
          '“the Week 1 circuit with R₄ replaced by a 3 mH coil”'),
-        ('C5', 'C6, C7', 'phasors, then impedance and the elements',
-         'C6’s Previous line: “the phasors lecture”; C7, worked example: “the currents of the phasors lecture”'),
-        ('C6', 'C7', 'impedance in circuits', 'C7’s Previous line: “the impedance lecture”; C7: “The impedance lecture put them together in circuits”')],
-    2: [('C11, C12', 'C13', 'superposition by voltage and current division', 'C13: “voltage division (C11)”, “current division (C12)”'),
+        ('C5', 'C6, C7', 'phasors, then the elements and impedance',
+         'C6’s Previous line: “the phasors lecture”; C6, worked example: “the currents of the phasors lecture”; C7: “Check with the phasors lecture”'),
+        ('C6', 'C7', 'the elements, put together in circuits', 'C7’s Previous line: “the R, L and C lecture”; C6 (the earlier lecture): “The impedance lecture, next, puts them together in circuits”')],
+    2: [('C11, C12', 'C13', 'superposition by voltage division and the parallel pair', 'C13: “voltage division (C11)”, “as in C12 slide 1”'),
         ('C13, C14', 'C15', 'superposition and source transformation', 'C15, Model: “source transformation (C14) and superposition (C13)”'),
         ('C15', 'C16', 'the three circuit types', 'C16 Summary: “the three processes from C15 hold for every circuit here”'),
         ('C17', 'C18', 'node analysis known before mesh', 'C18, Model: “node-voltage analysis (C17) [is] taken as known”')],
@@ -208,7 +208,7 @@ INSIDE = {
 
 # Phrases quoted in the page's own text (Opening, Start here), checked against the lecture named.
 TEXT_QUOTES = [
-    ('C6', 'Ohm’s law, KCL and KVL work unchanged with phasors'),
+    ('C7', 'Ohm’s law, KCL and KVL work unchanged with phasors'),
     ('C26', 'a cosine and a sine as with phasors'),
     ('C27', 's = σ + jω'),
     ('C5', 'the AC version of resistance'),
@@ -711,9 +711,9 @@ def opening():
         ('r1', 'from Week 2', 'Impedance', 'Z = V/I = R + jX',
          'Impedance Z is “the AC version of resistance” (C5): R is resistance and X is reactance, the part set by '
          'inductors and capacitors. A phasor is a sinusoid written as one complex number (C5). Admittance Y = 1/Z is '
-         'its reciprocal (C6).',
+         'its reciprocal (C7).',
          'j is the imaginary unit, √−1 (“Engineers write j, because i is current”, C5). A phasor holds the sinusoid’s '
-         'size and phase. C6: “Ohm’s law, KCL and KVL work unchanged with phasors”.'),
+         'size and phase. C7: “Ohm’s law, KCL and KVL work unchanged with phasors”.'),
         ('r2', 'Weeks 3–11', 'Ten lectures also use it', 'C8–C12 · C14 · C16 · C21 · C23 · C24',
          'Impedances add in series and admittances in parallel; dividers share by impedance (C11) and by admittance (C12). '
          'Complex power S = VI* holds the real power P and the reactive power Q in one number (C21).',
@@ -1260,16 +1260,19 @@ def page():
                  'it waits while this page is out of sight. Back and Next step it by hand; after you choose a connection they '
                  'step through the connections.')
     tag_list = ('<ul class="tags"><li><span class="tag">AC</span> the lecture also works with phasors and impedance, '
-                'which you meet in Week 2 (C5, C6).</li><li><span class="tag">s</span> the lecture works in the s-domain, '
+                'which you meet in Week 2 (C5, C7).</li><li><span class="tag">s</span> the lecture works in the s-domain, '
                 'which you meet in Weeks 13–14 (C27, C29).</li></ul>')
     body = f'''<!DOCTYPE html>
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.2
-     Changelog: links follow the 29 Dec 2026 cascade after Doug's C25b hand-in ruling; no content change.
+     From: v2.0.3
+     Changelog: Weeks 1–4 fix pass (29 Dec 2026): links follow the new C1–C15 files and the cascade to C32; decision D2 renumber
+     (C6 is now Resistors, Capacitors and Inductors and C7 Impedance and Admittance): the Week 2 rows, the connections that cite
+     either lecture by number and their quotes follow the new numbers and the lectures' new text; C10 leaves the passive-sign-
+     convention row (its model no longer cites C4) and the C11, C12 → C13 row quotes C13's new words. No other content change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.2.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.3.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
