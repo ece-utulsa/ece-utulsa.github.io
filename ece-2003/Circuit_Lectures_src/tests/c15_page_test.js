@@ -661,7 +661,7 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C15 · Thévenin and Norton Equivalent Circuits/.test(html) && /v1\.0\.3 — links only/.test(html), 'header comment version, owner line and the v1.0.3 changelog line');
+  ok(/\n {2}Version: v1\.0\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C15 · Thévenin and Norton Equivalent Circuits/.test(html) && /v1\.0\.4 — links only \(Weeks 1–4 fix pass/.test(html), 'header comment version, owner line and the v1.0.4 changelog line');
   ok(/C15_Thevenin_and_Norton_v1\.0\.4\.html$/.test(FILE) && /\/Week_05\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
