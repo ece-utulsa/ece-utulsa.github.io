@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""build.py: builds the ECE 2003 Op-Amp Circuit Lab, v4.0.2, from this folder.
+"""build.py: builds the ECE 2003 Op-Amp Circuit Lab from this folder (the version is VERSION below).
 
-Two outputs from one source: the release Op-Amp_Circuit_Lab_v4.0.2.html and a separate test build
-Op-Amp_Circuit_Lab_v4.0.2_testbuild.html (the release plus the test hook; never shipped).
+Two outputs from one source: the release Op-Amp_Circuit_Lab_<VERSION>.html and a separate test build
+Op-Amp_Circuit_Lab_<VERSION>_testbuild.html (the release plus the test hook; never shipped).
 
 The page is drawn in the house look of the circuit lectures (C20 Op-Amp Circuits): Figtree, light view first with a
 dark switch, C20's schematic helpers and names (v_s, v_n, v_p, v_o, R_in, R_f, ...). It is self-contained: the
 Figtree font is embedded (figtree_fontface.css), there are no network calls, no inline style attributes, no
 innerHTML; the script and the style sheet are pinned by SHA-256 in the CSP, recomputed on every build.
 lab.js holds the application script; the test build sets TEST_BUILD = true and keeps the hook block, which the
-release strips. Values the page text and the controls share with the script (slider and V/div lists, speeds,
-presets, the output headroom, the worksheet box size) are read from lab.js, never typed here twice.
+release strips. Values the page text and the controls share with the script are read from lab.js (section
+VALUES READ FROM lab.js): the V/div stops, speeds, presets and default part, the output headroom, the resistor
+range, the voltage step, the window rules, the round-off floor, the storage keys, the schematic subscript drop and
+size, the paused-recompute rules, the worksheet box size and Experiment 2's setup. Worked numbers in the page text
+are computed here from those values. What is typed here is the page's own: layout, wording, and the example
+values that the worked numbers start from (named in the PAGE SECTIONS constants).
 The release must rebuild byte for byte from this folder (CLAUDE.md §4).
 
 Usage: python3 build.py [--out DIR]     (default DIR: this folder)
@@ -28,24 +32,22 @@ Usage: python3 build.py [--out DIR]     (default DIR: this folder)
 #   PAGE                     style sheet, model panel, experiment numbers, the page and its CSP
 #   BUILD                    command line: write the release and the test build
 # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-import argparse, base64, hashlib, os, re
+import argparse, base64, hashlib, math, os, re
 
 # ═══ VERSION AND SOURCES ═══
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "v4.0.2"
+VERSION = "v4.0.3"
 RELEASED = "2026-12-29"
-FROM = "v4.0.1 (2026-12-29)"
-CHANGELOG = ("v4.0.2 fixes the Code Quality findings on v4.0.1: CQ-OA41-001 (a paused change recomputes at most one scope "
-             "window, from t = 0 or from the state kept at the window's left edge, and is never shown part-done), 002 (the "
-             "recompute is split across frames, under 50 ms a task; a drag gives one recompute; the dashed transfer curve "
-             "is clipped to the plot, so a small scale no longer dashes a line far off it), 003 (named constants and "
-             "per-circuit coordinate tables in build.py; the scope's corner inset named), 004 (table of contents in build.py), "
-             "005 (the paused note clears on Run, on a reset and on a running change), 006 (purpose comments in build.py; "
-             "the circuit header corrected; the checks are in tests/), 007 (unused import, constant and colour variable "
-             "removed), 008 (build.py reads the lists, presets and limits from lab.js), 009 (one note helper, one V_sat "
-             "phrase, one at-rail test), and the rest of CQ-OA4-009 (comments on pct and FMTS); under reduced motion an "
-             "experiment load or an import no longer starts the scope, and the jump to the experiment strip is never "
-             "animated. Settings files stay format 5.")
+FROM = "v4.0.2 (2026-12-29)"
+CHANGELOG = ("v4.0.3 fixes the Code Quality findings on v4.0.2: CQ-OA42-001 (a paused change is drawn in the frame "
+             "its recompute completes, so a drag updates frame by frame; if the value moves on while a recompute runs, "
+             "the next starts once the control is still, with its own note, and \"recomputed\" is said only when drawn), "
+             "004 (a paused recompute takes at most 1000 steps per scope sample, about 1.2 million in all, so it is bounded "
+             "whatever the run's length; the model box says so), 002 (one owner for the note under the run buttons: it ends "
+             "on Reset, any reset-type change, experiment load, import and Run), 003 (every plotted line is cut to its "
+             "plot before it is stroked, so a trace far off a small V/div is never dashed there), 005 (the remaining "
+             "shared values are read from lab.js and the Real-mode worked numbers are computed; docstring corrected). "
+             "Settings files stay format 5.")
 REL_NAME = "Op-Amp_Circuit_Lab_%s.html" % VERSION
 TEST_NAME = "Op-Amp_Circuit_Lab_%s_testbuild.html" % VERSION
 BASE_CSS = open(os.path.join(HERE, "c15_base.css"), encoding="utf-8").read()
@@ -76,14 +78,30 @@ MV_BELOW = 0.1           # V/div stops below this are written in mV
 DECIMAL = 10.0           # the base of a power of ten
 SPEED_GLYPH = {0.25: "¼", 0.5: "½"}   # speeds written as fractions
 NAME_MAX, SECTION_MAX = 80, 40        # characters in the worksheet's name and section boxes
+SUB_DY = int(js_const("SUB_DY"))                          # SVG user units, subscript drop (lab.js's SVG text uses the same)
+SUB_FS = js_const("SUB_FS").strip("'")                    # subscript size
+R_MIN, R_MAX = float(js_const("R_MIN")), float(js_const("R_MAX"))   # Ω, the resistor sliders' ends
+V_STEP = float(js_const("V_STEP"))                        # V, the level / peak / offset step
+DC_WINDOW_T = float(js_const("DC_WINDOW_T"))              # s, the scope window when every source is DC
+CYCLES = int(js_const("CYCLES"))                          # periods of the slowest source in the window
+ZERO_REL = float(js_const("ZERO_REL"))                    # relative floor below which a value prints as 0
+LS_KEY, WS_KEY = js_const("LS_KEY").strip("'"), js_const("WS_KEY").strip("'")   # this tool's own storage keys
+SCOPE_SAMPLES = int(js_const("SCOPE_SAMPLES"))            # samples across the scope window
+RECOMPUTE_STEPS_PER_SAMPLE = int(js_const("RECOMPUTE_STEPS_PER_SAMPLE"))   # a paused recompute's least step, per sample interval
+RECOMPUTE_SETTLE_MS = int(js_const("RECOMPUTE_SETTLE_MS"))   # ms a control must be still before an unfinished recompute restarts
+EXP2 = dict((k, float(v)) for k, v in re.findall(r"(\w+): ([0-9.e]+)", re.search(r"^  2: \{(.*)\},$", js_const("EXPS", r"\{(.*?)\n\}"), re.M).group(1)))
+EXP2_PART = re.search(r"^  2: \{.*\boa: '(\w+)'", JS_SRC, re.M).group(1)   # Experiment 2's part (the Real-mode cards use it)
+assert EXP2_PART in PRESETS and {"Rin", "Rf", "amp", "f"} <= set(EXP2)
+SMALL_UNIT_FLOOR = float(js_const("SMALL_UNIT_FLOOR"))    # a unit is shown down to this fraction before the next prefix
+MS_PER_S = 1e3           # ms per s
+MILLION = 1e6            # a million (steps)
+NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}   # small counts written as words
 
 # ═══ CONSTANTS ═══
 # Schematic geometry and figure layout (SVG user units; native coordinates as in C20).
 # Every length below is in SVG user units of a circuit's native frame (x to the right, y down), before schematic()
 # scales the circuit into the figure; font sizes are set by the CSS classes, not here.
 ZW = "\u200b"            # zero-width space that closes a subscript run
-SUB_DY = 4               # subscript drop
-SUB_FS = "90%"           # subscript size (≥ 11 px at the 125 % layout)
 # parts
 R_SRC = 22               # source circle radius
 R_DOT = 5                # junction dot radius
@@ -553,7 +571,7 @@ def sec_scope():
     out += '<div class="scopegrid">\n'
     out += ('<div><div class="fig"><canvas id="scopecv" role="img" aria-label="Rolling oscilloscope: the sources and v sub o against time, with the rails dashed"></canvas>'
             '<div class="legend" id="legend"></div></div>'
-            '<p class="ts2">Rolling display of the last three periods of the slowest source (2 ms when every source is DC), scrolled slower than real time so it can be read. '
+            '<p class="ts2">Rolling display of the last ' + NUMBER_WORDS[CYCLES] + ' periods of the slowest source (' + ("%g ms" % (DC_WINDOW_T * MS_PER_S)) + ' when every source is DC), scrolled slower than real time so it can be read. '
             'Dashed orange: the rails the model uses; when they are off the chosen scale the plot says so. Wider traces are drawn first, so traces that lie on each other show as nested stripes; a dashed trace gets a background-coloured edge so it stays visible on top of another. v<sub>o</sub> is a second blue, deeper than v<sub>s</sub> in the light theme and paler in the dark one, and thinner than v<sub>s</sub>. '
             '<span id="slow" class="q-w" hidden>This circuit needs more steps than one frame allows, because of <span id="slowwhy"></span>, so the scroll runs about <span id="slowf">1</span>× slower than the speed setting. '
             'The time step is kept, so every value is as accurate as at full speed.</span></p></div>\n')
@@ -625,28 +643,61 @@ def sec_experiments(nums):
     out += "</div>\n</section>\n"
     return out
 
+# Example values the Real-mode worked numbers start from (the page's own; every other number is computed)
+EX_STEP_V = 20           # V, an output step for the slew-rate example
+EX_PEAK_V = 10           # V, a sine peak for the slew-rate example
+EX_RL = 100              # Ω, a small load for the current-limit example
+EX_DC_VO = 6             # V, a DC output for the v_p − v_n example (Experiment 4's peak)
+DB_PER_DECADE = 20       # dB per decade of a voltage ratio (20 log10)
+OHM_PER_KOHM = 1e3       # the feedback ratio is written in kΩ, as the resistor values are
+SI_PREFIXES = [(1e9, "G"), (1e6, "M"), (1e3, "k"), (1.0, ""), (1e-3, "m"), (1e-6, "µ"), (1e-9, "n")]
+def si(v, unit):
+    """A value to three significant figures with an SI prefix, as the page writes it: the largest prefix that keeps
+    the number at 1 or more, except that V, A and W go down to SMALL_UNIT_FLOOR of a prefix first, as lab.js does
+    (90.9 kHz, 100 kΩ, 40 µs; 0.438 V, 21.9 mV)."""
+    floor = SMALL_UNIT_FLOOR if unit in ("V", "A", "W") else 1
+    for f, pre in SI_PREFIXES:
+        if abs(v) / f >= floor: return "%.3g %s%s" % (v / f, pre, unit)
+    return "%.3g %s" % (v, unit)
 def sec_real():
-    """What Real mode adds beyond C20's ideal op-amp, one worked number each (741 values unless named)."""
+    """What Real mode adds beyond C20's ideal op-amp, one worked number each, computed from lab.js's preset for
+    Experiment 2's part and Experiment 2's setup."""
+    oa, e2 = PRESETS[EXP2_PART], EXP2
+    A, gbw, sr, ilim = oa["aol"], oa["gbw"], oa["sr"], oa["ilim"]
+    fp = gbw / A                                           # Hz, the open-loop pole
+    a_f = gbw / e2["f"]                                    # |A| at Experiment 2's frequency (above the pole)
+    beta = e2["Rin"] / (e2["Rin"] + e2["Rf"]); gain = e2["Rf"] / e2["Rin"]
+    f3 = (1 + A * beta) * gbw / A                          # Hz, closed-loop f−3dB
+    vo_pk = e2["amp"] * gain / math.sqrt(1 + (e2["f"] / f3) ** 2)   # V, output peak at Experiment 2's frequency
+    name, aol = EXP2_PART, aol_text(A)
     rows = [
-        ("Open-loop gain A, in dB", "A = 2 × 10<sup>5</sup> (741) is 20 log<sub>10</sub>(2 × 10<sup>5</sup>) = 106 dB. The lab shows A in one form, 2 × 10<sup>5</sup>."),
-        ("Gain-bandwidth product GBW", "Above its pole the gain falls as GBW/f: the 741’s pole is at GBW/A = 1 MHz ÷ 2 × 10<sup>5</sup> = 5 Hz, and at 50 kHz |A| ≈ 1 MHz ÷ 50 kHz = 20."),
-        ("Feedback factor β and noise gain 1/β", "β is the fraction of v<sub>o</sub> fed back to v<sub>n</sub>: β = R<sub>in</sub>/(R<sub>in</sub> + R<sub>f</sub>). For R<sub>in</sub> = 10 kΩ, R<sub>f</sub> = 100 kΩ, β = 10/110 and 1/β = 11, while the signal gain is −10."),
-        ("Closed-loop f<sub>−3dB</sub>", "f<sub>−3dB</sub> = (1 + Aβ)·GBW/A ≈ β·GBW = 1 MHz ÷ 11 = 90.9 kHz for that inverting amplifier (Experiment 2)."),
-        ("The one-pole model", "dv<sub>o</sub>/dt = ω<sub>p</sub>(A(v<sub>p</sub> − v<sub>n</sub>) − v<sub>o</sub>), ω<sub>p</sub> = 2π × 5 Hz: a gain A that rolls off at −20 dB per decade above 5 Hz."),
-        ("Slew rate SR", "|dv<sub>o</sub>/dt| ≤ 0.5 V/µs: a 20 V step takes 20 V ÷ 0.5 V/µs = 40 µs, and a 10 V-peak sine is followed only up to SR/(2π × 10 V) = 7.96 kHz."),
-        ("Output current limit I<sub>lim</sub>", "|i<sub>o</sub>| ≤ 25 mA: into R<sub>L</sub> = 100 Ω the output can reach only 25 mA × 100 Ω = 2.5 V (less when the feedback resistors also draw current)."),
-        ("Why v<sub>p</sub> − v<sub>n</sub> becomes millivolts", "In size, |v<sub>p</sub> − v<sub>n</sub>| = |v<sub>o</sub>|/|A(f)|. At DC that is 6 V ÷ 2 × 10<sup>5</sup> = 30 µV, close enough to 0. At 50 kHz |A| ≈ 20, so a 0.438 V peak output needs about 0.438 V ÷ 20 = 22 mV peak between the inputs: v<sub>n</sub> = v<sub>p</sub> is only approximate."),
+        ("Open-loop gain A, in dB", "A = %s (%s) is %d log<sub>10</sub>(%s) = %.3g dB. The lab shows A in one form, %s." % (aol, name, DB_PER_DECADE, aol, DB_PER_DECADE * math.log10(A), aol)),
+        ("Gain-bandwidth product GBW", "Above its pole the gain falls as GBW/f: the %s’s pole is at GBW/A = %s ÷ %s = %s, and at %s |A| ≈ %s ÷ %s = %.3g."
+         % (name, si(gbw, "Hz"), aol, si(fp, "Hz"), si(e2["f"], "Hz"), si(gbw, "Hz"), si(e2["f"], "Hz"), a_f)),
+        ("Feedback factor β and noise gain 1/β", "β is the fraction of v<sub>o</sub> fed back to v<sub>n</sub>: β = R<sub>in</sub>/(R<sub>in</sub> + R<sub>f</sub>). For R<sub>in</sub> = %s, R<sub>f</sub> = %s, β = %g/%g and 1/β = %.3g, while the signal gain is −%.3g."
+         % (si(e2["Rin"], "Ω"), si(e2["Rf"], "Ω"), e2["Rin"] / OHM_PER_KOHM, (e2["Rin"] + e2["Rf"]) / OHM_PER_KOHM, 1 / beta, gain)),
+        ("Closed-loop f<sub>−3dB</sub>", "f<sub>−3dB</sub> = (1 + Aβ)·GBW/A ≈ β·GBW = %s ÷ %.3g = %s for that inverting amplifier (Experiment 2)." % (si(gbw, "Hz"), 1 / beta, si(f3, "Hz"))),
+        ("The one-pole model", "dv<sub>o</sub>/dt = ω<sub>p</sub>(A(v<sub>p</sub> − v<sub>n</sub>) − v<sub>o</sub>), ω<sub>p</sub> = 2π × %s: a gain A that rolls off at −20 dB per decade above %s." % (si(fp, "Hz"), si(fp, "Hz"))),
+        ("Slew rate SR", "|dv<sub>o</sub>/dt| ≤ %g V/µs: a %g V step takes %g V ÷ %g V/µs = %s, and a %g V-peak sine is followed only up to SR/(2π × %g V) = %s."
+         % (sr / VS_PER_VUS, EX_STEP_V, EX_STEP_V, sr / VS_PER_VUS, si(EX_STEP_V / sr, "s"), EX_PEAK_V, EX_PEAK_V, si(sr / (2 * math.pi * EX_PEAK_V), "Hz"))),
+        ("Output current limit I<sub>lim</sub>", "|i<sub>o</sub>| ≤ %s: into R<sub>L</sub> = %s the output can reach only %s × %s = %s (less when the feedback resistors also draw current)."
+         % (si(ilim, "A"), si(EX_RL, "Ω"), si(ilim, "A"), si(EX_RL, "Ω"), si(ilim * EX_RL, "V"))),
+        ("Why v<sub>p</sub> − v<sub>n</sub> becomes millivolts", "In size, |v<sub>p</sub> − v<sub>n</sub>| = |v<sub>o</sub>|/|A(f)|. At DC that is %g V ÷ %s = %s, close enough to 0. At %s |A| ≈ %.3g, so a %s peak output needs about %s ÷ %.3g = %s peak between the inputs: v<sub>n</sub> = v<sub>p</sub> is only approximate."
+         % (EX_DC_VO, aol, si(EX_DC_VO / A, "V"), si(e2["f"], "Hz"), a_f, si(vo_pk, "V"), si(vo_pk, "V"), a_f, si(vo_pk / a_f, "V"))),
     ]
     out = '<section id="real">\n<p class="kicker">Real mode</p>\n<h2>What Real mode adds to C20’s ideal op-amp</h2>\n'
-    out += '<p>C20 treats the op-amp as ideal. The Real (one pole) model adds the quantities below; Experiments 2, 3, 8 and 10, which follow, use them and are marked “Beyond C20”.</p>\n<div class="sumgrid">\n'
+    out += '<p>C20 treats the op-amp as ideal. The Real (one pole) model adds the quantities below (%s values); Experiments 2, 3, 8 and 10, which follow, use them and are marked “Beyond C20”.</p>\n<div class="sumgrid">\n' % name
     out += "".join('<div class="row c-blue"><b>%s</b><small>%s</small></div>\n' % r for r in rows)
     out += "</div>\n</section>\n"
     return out
 
+EX_BAD_R = 5e9           # Ω, a refused resistor value for the example refusals
+EX_BAD_LEVEL = 0.42      # V, a refused level (off the voltage step) for the example refusals
+EX_SR_FROM = "TL071"     # the example refusal gives the default part this other part's slew rate
 def sec_io():
     """The saving section: what is saved where, Export and Import, and example refusals."""
     out = '<section id="saving">\n<p class="kicker">Saving</p>\n<h2>Save, export and import</h2>\n<div class="grid"><div class="side">\n'
-    out += ('<p>The lab saves its settings in this browser under its own key, <b>opamp-lab-v4</b>, and the worksheet under <b>opamp-lab-v4-worksheet</b>; it touches no other key. '
+    out += ('<p>The lab saves its settings in this browser under its own key, <b>' + LS_KEY + '</b>, and the worksheet under <b>' + WS_KEY + '</b>; it touches no other key. '
             '<b>Export</b> writes the settings to a file; <b>Import</b> reads a file back. Every value is checked against its control before anything changes: '
             'a value out of range, of the wrong type or off the slider’s stops refuses the whole file, the message names the value and the reason, and the lab stays as it was. '
             'The experiments load through the same check.</p>\n'
@@ -654,9 +705,10 @@ def sec_io():
             '<label class="filebtn">Import settings <input type="file" id="impfile" accept="application/json,.json"></label></div>\n'
             '<p class="ionote" id="ionote" role="status"></p>\n</div>\n')
     out += ('<div class="side"><h3>Example refusals (as the page words them)</h3><ul class="sum">'
-            '<li>Import refused: Inverting amplifier R<sub>f</sub> = 5 GΩ is not one of the slider values (100 Ω to 100 MΩ). Nothing changed.</li>'
-            '<li>Import refused: Inverting amplifier v<sub>s</sub> level = 0.42 V is not on the 0.05 V steps of its slider. Nothing changed.</li>'
-            '<li>Import refused: the part is named 741 but its SR is 13 V/µs (the 741 has 0.5 V/µs); name it “custom” or use the part’s values. Nothing changed.</li>'
+            '<li>Import refused: Inverting amplifier R<sub>f</sub> = ' + si(EX_BAD_R, "Ω") + ' is not one of the slider values (' + si(R_MIN, "Ω") + ' to ' + si(R_MAX, "Ω") + '). Nothing changed.</li>'
+            + ('<li>Import refused: Inverting amplifier v<sub>s</sub> level = %g V is not on the %g V steps of its slider. Nothing changed.</li>' % (EX_BAD_LEVEL, V_STEP))
+            + ('<li>Import refused: the part is named %s but its SR is %g V/µs (the %s has %g V/µs); name it “custom” or use the part’s values. Nothing changed.</li>'
+               % (DEF_PART, PRESETS[EX_SR_FROM]["sr"] / VS_PER_VUS, DEF_PART, PRESETS[DEF_PART]["sr"] / VS_PER_VUS)) +
             '<li>Import refused: the integrator takes no DC input. Nothing changed.</li></ul></div></div>\n')
     out += "</section>\n"
     return out
@@ -751,10 +803,16 @@ def model_box():
             '<p><b>Signs</b>: every voltage from ground. Each current is drawn with one reference arrow and shown with its sign; a negative value flows against its arrow. '
             'i<sub>o</sub> is the current out of the op-amp’s output pin. Source power is the power a source delivers; element power is the power it absorbs; the two totals are shown equal.</p>'
             '<p><b>Numbers</b>: three significant figures, every value worked out before rounding; gains to one decimal. A negative value put into a formula is shown in parentheses. '
-            'Values smaller than 10<sup>−10</sup> of the circuit’s largest voltage (or current, or power) are round-off and show as 0. Readouts in the figure are the values now; '
+            'Values smaller than 10<sup>' + ("−%d" % -floor_log10(ZERO_REL)) + '</sup> of the circuit’s largest voltage (or current, or power) are round-off and show as 0. Readouts in the figure are the values now; '
             'the boxes under the scope cover the window after the start-up. A change made while paused is worked out again over the window: from t = 0 '
             'early in a run, otherwise from the circuit’s state at the left edge of the scope, as if the change had been made then (the note under the run '
-            'buttons says which); nothing is shown until that is complete. The engine steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
+            'buttons says which). That recompute uses the running step, or 1/%d of a sample interval where that is longer, which happens only where the '
+            'op-amp’s own response or a capacitor’s time constant is far faster than one of the %d samples and has settled within the step; so it costs '
+            'at most %d steps per sample, about %.2g million in all. Against the full-step run its traces agree to within a pixel, and a readout '
+            'can differ by one in its third figure, or, for a value near zero, by less than a millionth of full scale. '
+            'Nothing from it is shown until it is complete, and it is drawn the moment it is. While a slider is still moving and a recompute is '
+            'unfinished, the next one waits until the control has been still for %d ms. The engine' % (RECOMPUTE_STEPS_PER_SAMPLE, SCOPE_SAMPLES,
+            RECOMPUTE_STEPS_PER_SAMPLE, RECOMPUTE_STEPS_PER_SAMPLE * SCOPE_SAMPLES / MILLION, RECOMPUTE_SETTLE_MS) + ' steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
             'Schematics are not to scale.</p></div>\n')
 
 # Numbers in the experiment text marked {key}: computed by tests/check_opamp.py (section C) from an independent RK4

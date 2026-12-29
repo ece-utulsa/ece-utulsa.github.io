@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Op-Amp Circuit Lab v4.0.2 — application script
+   Op-Amp Circuit Lab v4.0.3 — application script
    TABLE OF CONTENTS
      §0  Constants (numerical, control lists, presets)
      §1  Formatting (3 significant figures, SI prefixes, U+2212 minus)
@@ -52,8 +52,10 @@ const LOG_EPS = 1e-9;                  // guard so log10 of an exact power of te
 const REL_TOL = 1e-9;                  // relative tolerance: two values this close are the same stop or ratio
 const STEP_TOL = 1e-6;                 // a value is on a slider step when value/step is within this of a whole number
 const SERIES_X = 1e-6;                 // dt/τ below this: the capacitor step uses the series ph2 ≈ x/2 (no cancellation)
-const RECOMPUTE_SLICE_MS = 10;         // ms of engine work per animation frame for a paused recompute (keeps each task < 50 ms)
+const RECOMPUTE_SLICE_MS = 12;         // ms of engine work per animation frame for a paused recompute (keeps each task < 50 ms)
 const RECOMPUTE_CHECK = 250;           // engine steps between clock reads during a paused recompute
+const RECOMPUTE_STEPS_PER_SAMPLE = 1000;   // a paused recompute's step is at least 1/1000 of the scope's sample interval (bounds its cost)
+const RECOMPUTE_SETTLE_MS = 150;       // ms a control must be still before a recompute that did not finish at once starts again
 const HALF_PERIOD = 0.5;               // phase (in turns) at which a square wave flips and a triangle peaks
 const TRI_SLOPE = 4;                   // triangle 1 − 4·|phase − ½|: unit peak, slope 4 per turn
 const SMALL_UNIT_FLOOR = 0.1;          // V, A, W are shown down to 0.1 of a unit before the next prefix (C20 style)
@@ -87,12 +89,14 @@ const V_STEP = 0.05;                   // V, level / amplitude / offset step
 const V_STEP_DECIMALS = 2;             // decimals of a value on the V_STEP grid
 /* Value lists for the index sliders (every stop is a value a student can name, and neighbours differ) */
 const E24 = [1, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2, 2.2, 2.4, 2.7, 3, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
+const R_MIN = 100;                     // Ω, lowest resistor stop (the generator reads this line for the page text)
+const R_MAX = 1e8;                     // Ω, highest resistor stop (likewise)
 const R_LIST = (() => {                // Ω: E24 from 100 Ω, every whole kΩ from 1 to 100 kΩ, E24 to 1 MΩ, then 2.2–100 MΩ
   const s = new Set();
-  for (const m of E24) s.add(Math.round(m * 100));
+  for (const m of E24) s.add(Math.round(m * R_MIN));
   for (let k = 1; k <= 100; k++) s.add(k * 1000);
   for (const m of E24) s.add(Math.round(m * 1e5));
-  for (const v of [1e6, 2.2e6, 4.7e6, 1e7, 2.2e7, 4.7e7, 1e8]) s.add(v);
+  for (const v of [1e6, 2.2e6, 4.7e6, 1e7, 2.2e7, 4.7e7, R_MAX]) s.add(v);
   return [...s].sort((a, b) => a - b);
 })();
 const C_LIST = (() => {                // F: 1, 1.5, 2.2, 3.3, 4.7, 6.8 per decade, 1 nF to 10 µF
@@ -425,13 +429,14 @@ function record() {
   sim.head = (sim.head + 1) % SCOPE_SAMPLES;
   sim.n = Math.min(sim.n + 1, SCOPE_SAMPLES);
 }
-/* the step size for the present circuit and model */
-function stepSize() {
+/* the step size for the present circuit and model: half a sample interval, at most 1/(20π·GBW) in Real mode and
+   τ/20 with a capacitor; with minDt, never less than minDt (a paused recompute: see startRecompute) */
+function stepSize(minDt = 0) {
   const Tw = windowT(), p = cs().p;
   let dt = Tw / SCOPE_SAMPLES / 2;
   if (S.mode === 'real') dt = Math.min(dt, 1 / (REAL_DT_DIV * S.oa.gbw));
   if (CUR.cap) { const x = inputs(sim.t); dt = Math.min(dt, CUR.lin(p, x, 0).cap.tau / CAP_DT_DIV, CUR.capIdeal(p, x).tau / CAP_DT_DIV); }
-  return dt;
+  return Math.max(dt, Math.min(minDt, Tw / SCOPE_SAMPLES / 2));
 }
 /* advance simulated time by simT seconds, recording samples at the scope rate; returns the step used. With
    maxSteps set and more steps needed, the step size is KEPT and less simulated time is covered: the scroll
@@ -490,9 +495,10 @@ function solveAt(p, t, vc, voPrev) {
 }
 /* an empty trace buffer for every source and node the scope can show */
 function traceBufs() { const b = {}; for (const k of new Set(CUR.srcs.concat(['vn', 'vp', 'vo', 'vd']))) b[k] = new Float32Array(SCOPE_SAMPLES); return b; }
-/* clear time, output, capacitor and scope; start from the network's own state at t = 0 */
+/* clear time, output, capacitor and scope; start from the network's own state at t = 0 (a new run: any paused
+   recompute is dropped and the control note, which described the old run, ends) */
 function resetSim() {
-  job = null;
+  cancelRecompute(); endNote();
   sim = newSim(); sim.buf = traceBufs();
   CUR.RL = cs().RL;
   sim.tMeas = settleTime();
@@ -503,12 +509,28 @@ function resetSim() {
 /* ── a change while paused ──
    The present state is recomputed with the new value, over at most one scope window: from t = 0 while the window
    is not yet full (exact: as if the value had always been set), otherwise from the oldest sample on the scope,
-   whose exact v_o and v_C were kept (as if the change had been made at the left edge of the scope). The work is
-   split across animation frames (RECOMPUTE_SLICE_MS each), a drag restarts it, and nothing is drawn from it until
-   it is complete, so a part of a window is never shown as the whole window. */
-let job = null;                        // the recompute in progress: { sim, n, k, dt, p, Ts }, or null
-/* start (or restart) the recompute of the present state from the displayed run */
-function startRecompute() {
+   whose exact v_o and v_C were kept (as if the change had been made at the left edge of the scope).
+   Cost: its step is the running step, or 1/RECOMPUTE_STEPS_PER_SAMPLE of a sample interval where that is longer
+   (when the op-amp's own response, 1/(20π·GBW), or a capacitor's τ/20 would ask for less). The backward-Euler engine
+   is stable at any step, and a response that much faster than one sample settles within the step: the scope and
+   readouts sample nothing in between (tests/check_recompute.py compares it with the full-step run). So a recompute
+   is at most 1000 steps per sample, about 1.2 million in all, whatever the run's length or the part.
+   Lifetime: the work is split across animation frames (RECOMPUTE_SLICE_MS each) and nothing is drawn from it until it
+   is complete, so a part of a window is never shown as the whole window; the frame that completes it draws it. A
+   change tries its recompute at once (most finish within the first frame, so a drag updates frame by frame); if
+   the value moves on while one is still running, that one is dropped and the next starts once the control has
+   been still for RECOMPUTE_SETTLE_MS, so a drag never restarts a long recompute every frame. Each state has its
+   note; "recomputed" is said only in the frame that draws the result. */
+let job = null;                        // the recompute in progress (see startRecompute), or null
+let pausedEdit = false;                // a control changed while paused since the last frame
+let editAt = 0;                        // ms (frame clock): time of the latest paused change
+let waitStill = false;                 // a recompute is due once the control has been still for RECOMPUTE_SETTLE_MS
+/* drop any paused recompute, due or running (its run is replaced, or Run goes on from the run shown) */
+function cancelRecompute() { job = null; pausedEdit = false; waitStill = false; }
+/* start (or restart) the recompute of the present state from the displayed run. Its step divides the sample interval
+   exactly (m steps per sample, at most 1/minDtPerTs), so every recomputed sample lies on the scope's time grid; the
+   part of a sample interval after the last sample is stepped without a sample, to the paused moment. */
+function startRecompute(minDtPerTs = 1 / RECOMPUTE_STEPS_PER_SAMPLE) {
   const shown = sim, j0 = (shown.head - shown.n + SCOPE_SAMPLES) % SCOPE_SAMPLES, t0 = shown.tb[j0], tEnd = shown.t;
   sim = newSim(); sim.buf = traceBufs();
   CUR.RL = cs().RL;
@@ -516,20 +538,27 @@ function startRecompute() {
   if (t0 > 0) solveAt(p, t0, shown.svc[j0], shown.svo[j0]); else solveAt(p, 0, 0, 0);
   sim.t0 = sim.t; sim.tMeas = sim.t0 + settleTime();
   record();
-  const span = tEnd - sim.t, n = span > 0 ? Math.ceil(span / stepSize()) : 0;
-  job = { sim, n, k: 0, dt: n ? span / n : 0, p, Ts: windowT() / SCOPE_SAMPLES };
+  const Ts = windowT() / SCOPE_SAMPLES, m = Math.ceil(Ts / stepSize(Ts * minDtPerTs) - REL_TOL), dt = Ts / m;
+  const span = Math.max(0, tEnd - sim.t), q = Math.floor(span / Ts + REL_TOL), rest = Math.max(0, span - q * Ts);
+  const rn = rest > dt * REL_TOL ? Math.ceil(rest / dt) : 0;   // steps after the last sample
+  /* m steps of dt per sample for q samples, then rn steps of rdt; j: steps into the present sample; k of n done */
+  job = { sim, p, Ts, m, dt, q, rn, rdt: rn ? rest / rn : 0, j: 0, k: 0, n: q * m + rn };
   sim = shown;
 }
 /* run the recompute for up to budgetMs; true when it is complete (its state is then the displayed run) */
 function runRecompute(budgetMs) {
   const tStart = performance.now(), shown = sim;
   sim = job.sim; CUR.RL = cs().RL;
+  const qm = job.q * job.m;
   while (job.k < job.n) {
-    const m = Math.min(RECOMPUTE_CHECK, job.n - job.k);
-    steps(m, job.dt, job.p, job.Ts); job.k += m;
+    for (const end = Math.min(job.n, job.k + RECOMPUTE_CHECK); job.k < end; job.k++) {
+      if (job.k < qm) { step(job.dt, job.p); if (++job.j === job.m) { job.j = 0; record(); } }
+      else step(job.rdt, job.p);
+    }
     if (performance.now() - tStart > budgetMs) break;
   }
   if (job.k < job.n) { sim = shown; return false; }
+  sim.acc = job.rn * job.rdt;            // time since the last sample, as the running engine counts it
   job = null;
   return true;
 }
@@ -885,6 +914,7 @@ function renderModel() {
    the inset of the corner texts (scale, rails off scale) from the plot's top and right edges */
 const SC = { HALO: 2.5, LABPAD: 3, LM: 62, RM: 66, TM: 18, BM: 30, XDIV: 10, YDIV: 8, MARGIN: 1.1, DASH: [6, 5], TICK: 6,
   AXIS_W: 1.5, RAIL_W: 1.5, LABX: 4, LABGAP: 4, INSET: 2 };
+const CLIP_PAD = 10;                   // px: a plotted line is cut this far outside its plot (more than the widest stroke, 6 px + halo), so its ends look as before; the canvas clip trims the rest
 const HALF_DIV = SC.YDIV / 2;          // divisions from the centre line to the top of the scope (full scale = HALF_DIV × V/div)
 const FONT_PX = 13;                    // px, canvas label size (≥ 13 px)
 const FONT_FAMILY = 'Figtree, system-ui, sans-serif';
@@ -931,6 +961,40 @@ function drawGrid(g, x0, y0, pw, ph, nx, ny) {
   for (let k = 0; k <= ny; k++) { const y = y0 + ph * k / ny; g.moveTo(x0, y); g.lineTo(x0 + pw, y); }
   g.stroke();
 }
+/* ── lines cut to the plot ── every plotted polyline (scope traces, transfer curve, transfer run) is cut at its plot's
+   edge (plus CLIP_PAD) before it is stroked, so a trace or curve far off a small scale is never stroked or dashed
+   there: drawing costs the same at any V/div */
+const CLIP = new Float64Array(4);      // px: the cut segment x1, y1, x2, y2 written by clipSeg
+/* cut the segment (x1, y1)–(x2, y2) to the box [xa, xb] × [ya, yb] (Liang–Barsky) into CLIP; false when none of it is inside */
+function clipSeg(x1, y1, x2, y2, xa, xb, ya, yb) {
+  const dx = x2 - x1, dy = y2 - y1; let t0 = 0, t1 = 1;
+  for (const [pk, qk] of [[-dx, x1 - xa], [dx, xb - x1], [-dy, y1 - ya], [dy, yb - y1]]) {
+    if (pk === 0) { if (qk < 0) return false; continue; }   // parallel to this edge: wholly outside it, or no limit from it
+    const r = qk / pk;
+    if (pk < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+  }
+  CLIP[0] = x1 + t0 * dx; CLIP[1] = y1 + t0 * dy; CLIP[2] = x1 + t1 * dx; CLIP[3] = y1 + t1 * dy;
+  return true;
+}
+/* a path builder on g that keeps only what lies in the plot box (x, y, width, height, px) widened by CLIP_PAD:
+   start() begins a polyline, point(x, y) adds its next vertex; a segment leaving the box is cut at the edge, one
+   wholly outside is left out. Inside the box the path is the plain polyline, vertex for vertex. */
+function clippedPath(g, bx, by, bw, bh) {
+  const xa = bx - CLIP_PAD, xb = bx + bw + CLIP_PAD, ya = by - CLIP_PAD, yb = by + bh + CLIP_PAD;
+  let has = false, joined = false, xp = 0, yp = 0;   // a previous vertex exists; the path already ends at it; that vertex
+  return {
+    start() { has = false; joined = false; },
+    point(x, y) {
+      if (has) {
+        if (clipSeg(xp, yp, x, y, xa, xb, ya, yb)) {
+          if (!joined || CLIP[0] !== xp || CLIP[1] !== yp) g.moveTo(CLIP[0], CLIP[1]);
+          g.lineTo(CLIP[2], CLIP[3]); joined = CLIP[2] === x && CLIP[3] === y;
+        } else joined = false;
+      }
+      xp = x; yp = y; has = true;
+    },
+  };
+}
 /* traces on the left axis, widest first */
 function traces() {
   return memo('traces', S.circ + '|' + VIEW.showNP, () => {
@@ -973,7 +1037,7 @@ function drawScope() {
   const drawTrace = (k, F) => {
     const b = sim.buf[k]; if (!b) return;
     /* the trace's path, oldest sample first */
-    const tracePath = () => { g.beginPath(); eachSample((j, q) => { const y = Yp(b[j], F); if (q) g.lineTo(X(q), y); else g.moveTo(X(q), y); }); };
+    const tracePath = () => { g.beginPath(); const cp = clippedPath(g, L, T, pw, ph); eachSample((j, q) => cp.point(X(q), Yp(b[j], F))); };
     g.setLineDash(TRACE_DASH[k] || []);
     if (TRACE_DASH[k]) { tracePath(); g.strokeStyle = COL['--bg']; g.lineWidth = TRACE_W[k] + SC.HALO; g.stroke(); }   // a background-coloured edge keeps a dashed trace visible on a wider one
     tracePath(); g.strokeStyle = COL[TRACE_COLS[k]]; g.lineWidth = TRACE_W[k]; g.stroke(); g.setLineDash([]);
@@ -1016,17 +1080,6 @@ function transferCurve(Y, vs) {
     return [];
   });
 }
-/* the part of the segment (x1, y1)–(x2, y2) inside the square |x|, |y| ≤ Y (Liang–Barsky), or null when none is:
-   the dashed transfer curve is stroked only where it can show, so a small scale does not dash a line far off the plot */
-function clipToSquare(x1, y1, x2, y2, Y) {
-  const dx = x2 - x1, dy = y2 - y1; let t0 = 0, t1 = 1;
-  for (const [pk, qk] of [[-dx, x1 + Y], [dx, Y - x1], [-dy, y1 + Y], [dy, Y - y1]]) {
-    if (pk === 0) { if (qk < 0) return null; continue; }   // parallel to this edge: wholly outside it, or no limit from it
-    const r = qk / pk;
-    if (pk < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
-  }
-  return [x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy];
-}
 /* transfer plot v_o against the first source, with tick values and the model's DC transfer curve dashed */
 function drawXY() {
   const { g, w, h } = canvasCtx($('xy')), P = XY.PAD, pw = w - 2 * P + XY.WIDEN, ph = h - 2 * P + XY.TALLEN, k0 = CUR.srcs[0], vs = vsat();
@@ -1047,20 +1100,12 @@ function drawXY() {
   g.save(); g.translate(XY.YTITLE_X, cy); g.rotate(-Math.PI / 2); g.textBaseline = 'middle'; g.fillText('vₒ (V)', 0, 0); g.restore();
   g.save(); g.beginPath(); g.rect(x0, y0, pw, ph); g.clip();
   g.setLineDash(XY.DASH); g.strokeStyle = COL['--ink2']; g.lineWidth = XY.CURVE_W; g.beginPath();
-  for (const seg of transferCurve(Y, vs)) {
-    let joined = false;   // the path already ends at this segment's (clipped) start
-    for (let k = 1; k < seg.length; k++) {
-      const c = clipToSquare(seg[k - 1][0], seg[k - 1][1], seg[k][0], seg[k][1], Y);
-      if (!c) { joined = false; continue; }
-      if (!joined || c[0] !== seg[k - 1][0] || c[1] !== seg[k - 1][1]) g.moveTo(X2(c[0]), Y2(c[1]));
-      g.lineTo(X2(c[2]), Y2(c[3]));
-      joined = c[2] === seg[k][0] && c[3] === seg[k][1];
-    }
-  }
+  const cp = clippedPath(g, x0, y0, pw, ph);
+  for (const seg of transferCurve(Y, vs)) { cp.start(); for (const [x, y] of seg) cp.point(X2(x), Y2(y)); }
   g.stroke(); g.setLineDash([]);
   g.strokeStyle = COL['--c-vo']; g.lineWidth = TRACE_W.vo; g.beginPath();
   const bi = sim.buf[k0], bo = sim.buf.vo;
-  eachSample((j, q) => { if (q) g.lineTo(X2(bi[j]), Y2(bo[j])); else g.moveTo(X2(bi[j]), Y2(bo[j])); });
+  cp.start(); eachSample(j => cp.point(X2(bi[j]), Y2(bo[j])));
   g.stroke();
   if (sim.n) { const j = (sim.head - 1 + SCOPE_SAMPLES) % SCOPE_SAMPLES; g.fillStyle = COL['--c-vo']; g.beginPath(); g.arc(X2(bi[j]), Y2(bo[j]), XY.DOT, 0, 2 * Math.PI); g.fill(); }   // the point now
   g.restore();
@@ -1107,12 +1152,15 @@ function setRanges() {
     inp.min = String(r[0]); inp.max = String(r[1]); inp.step = String(r[2]);
   });
 }
-/* say something about the controls (role=status), in words */
-let pausedNote = false;                // the control note now shown is about a paused change (cleared when that no longer holds)
-/* the note under the run buttons; paused: it describes a paused change */
-function ctlNote(msg, warn, paused) { noteIn('ctlnote', msg, warn); pausedNote = !!paused; }
-/* clear the control note if it describes a paused change */
-function clearPausedNote() { if (pausedNote) ctlNote(''); }
+/* ── the note under the run buttons (role=status) ──
+   One owner for its lifetime: ctlNote() writes it and endNote() ends it. It describes the run shown and the last
+   action on it, so it ends whenever that run is replaced (resetSim: Reset, a reset-type change, circuit, model or
+   part, experiment load, import, restore), when Run resumes the run, and when a value changes while running; a
+   paused change replaces it with its recompute's own note (waiting, % done, done). A message about a new run is
+   written after the reset that starts it. */
+function ctlNote(msg, warn) { noteIn('ctlnote', msg, warn); }
+/* end the control note */
+function endNote() { ctlNote(''); }
 /* the Run / Pause labels say what a press does (no aria-pressed) */
 function showRun() { for (const id of ['runbtn', 'runbtn2']) $(id).textContent = S.running ? '❚❚ Pause' : '▶ Run'; }
 /* show the controls that belong to the present circuit and model */
@@ -1140,10 +1188,9 @@ function syncControls() {
 }
 /* one action's consequences, once each: reset the run (a change while paused that keeps the run goes through
    onSlider and the recompute instead), sync the controls (or only the model line), mark the numbers and plots for
-   redraw, save; a note about an earlier paused change no longer holds and is cleared */
+   redraw, save; the control note ends (resetSim ends it on a reset) */
 function commit(reset, sync) {
-  clearPausedNote();
-  if (reset) resetSim();
+  if (reset) resetSim(); else endNote();
   if (sync) syncControls(); else renderModel();
   numsDirty = true; drawDirty = true;
   save();
@@ -1153,21 +1200,23 @@ function setCircuit(id) { S.circ = id; CUR = CIRC[id]; commit(true, true); }
 /* run / pause (both buttons) */
 function toggleRun() {
   S.running = !S.running; showRun();
-  if (S.running) { job = null; pausedEdit = false; clearPausedNote(); }   // Run goes on from the run shown, with the new values
+  if (S.running) { cancelRecompute(); endNote(); }   // Run goes on from the run shown, with the new values
   numsDirty = true; drawDirty = true; save();
 }
 /* DC ↔ AC switch of one source, said in words (a negative DC level has no sign as a peak) */
 function setWave(sel) {
   const s = cs().s[sel.dataset.src], k = sel.dataset.src, nm = TRACE_NAME[k];
   if (!WAVES.includes(sel.value) || (CUR.noDC && sel.value === 'dc')) { sel.value = s.wave; return; }
+  let msg = '', warn = false;
   if (s.wave === 'dc' && sel.value !== 'dc') {
-    const lvl = s.amp; s.amp = Math.abs(lvl); s.off = 0;
-    ctlNote(lvl < 0 ? nm + ' was ' + fV(lvl) + ' DC. A peak has no sign, so the ' + (sel.value === 'tri' ? 'triangle' : sel.value) + ' has peak ' + fV(s.amp) + '; use the offset slider for a negative level under it.'
-      : nm + ': the old DC level ' + fV(lvl) + ' is now the peak.', lvl < 0);
+    const lvl = s.amp; s.amp = Math.abs(lvl); s.off = 0; warn = lvl < 0;
+    msg = lvl < 0 ? nm + ' was ' + fV(lvl) + ' DC. A peak has no sign, so the ' + (sel.value === 'tri' ? 'triangle' : sel.value) + ' has peak ' + fV(s.amp) + '; use the offset slider for a negative level under it.'
+      : nm + ': the old DC level ' + fV(lvl) + ' is now the peak.';
   } else if (s.wave !== 'dc' && sel.value === 'dc') {
-    ctlNote(nm + ': the DC level is set to the old peak, ' + fV(s.amp) + (s.off ? '; the offset ' + fV(s.off) + ' is not used for DC.' : '.'), !!s.off);
-  } else ctlNote('');
+    msg = nm + ': the DC level is set to the old peak, ' + fV(s.amp) + (s.off ? '; the offset ' + fV(s.off) + ' is not used for DC.' : '.'); warn = !!s.off;
+  }
   s.wave = sel.value; commit(true, true);
+  if (msg) ctlNote(msg, warn);   // after the reset, which ends the old note
 }
 /* Reset: the present circuit back to its defaults, said in words */
 function resetCircuit() {
@@ -1175,17 +1224,16 @@ function resetCircuit() {
   commit(true, true);
   ctlNote(CUR.name + ' reset to its default values' + (DEF_NOTE[S.circ] || '') + ', the ideal model and the ' + DEF_PART + ' part; the run restarted.');
 }
-let pausedEdit = false;                // a slider moved while paused; frame() starts one recompute for it
-/* a slider moved: while paused, the input events of a drag give one recompute (started in frame) */
+/* a slider moved: while paused (and the run kept), frame() recomputes the run shown with the new value */
 function onSlider(inp) {
   readCtl(inp); showCtl(inp);
   if (inp.dataset.reset === '1' || S.running) { commit(inp.dataset.reset === '1', false); return; }
-  pausedEdit = true;
+  pausedEdit = true; editAt = performance.now(); save();
 }
 /* wire the static controls */
 function bindControls() {
   setRanges();
-  document.querySelectorAll('#circs button').forEach(b => b.addEventListener('click', () => { ctlNote(''); setCircuit(b.dataset.c); }));
+  document.querySelectorAll('#circs button').forEach(b => b.addEventListener('click', () => setCircuit(b.dataset.c)));
   document.querySelectorAll('input[data-path]').forEach(inp => inp.addEventListener('input', () => onSlider(inp)));
   document.querySelectorAll('select[data-src]').forEach(sel => sel.addEventListener('change', () => setWave(sel)));
   document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { S.mode = r.value; commit(true, true); }));
@@ -1433,19 +1481,26 @@ function renderSlow() {
   if (slow) { $('slowf').textContent = String(Math.round(sim.slowF)); setSub('slowwhy', slowCause()); }
 }
 let lastT = 0;
-/* one animation frame: start or continue a paused recompute, advance the engine, redraw the plots that show,
-   refresh numbers at most every NUM_REFRESH_MS (nothing is redrawn while a recompute is incomplete) */
+/* one animation frame: a paused change (try its recompute at once; if the value moves on while one runs, wait until
+   the control is still), continue a recompute and draw it in the frame it completes, advance the engine, redraw the
+   plots that show, refresh numbers at most every NUM_REFRESH_MS (nothing is redrawn while a recompute is due or
+   incomplete: the shown run then belongs to the old value, and the note says so) */
 function frame(now) {
   const rdt = Math.min(MAX_FRAME_DT, (now - lastT) / MS_PER_S || 0); lastT = now;
-  if (pausedEdit) { pausedEdit = false; startRecompute(); }
-  const computing = !!job;               // a frame that does recompute work draws nothing (the next one draws the result)
-  if (job) {
-    if (runRecompute(RECOMPUTE_SLICE_MS)) { ctlNote(pausedDoneNote(), false, true); renderModel(); numsDirty = true; drawDirty = true; save(); }
-    else ctlNote('Recomputing with the new value: ' + Math.floor(job.k / job.n * PERCENT) + ' % done. The values and plots shown are from before the change until it is complete.', true, true);
+  if (pausedEdit) {
+    pausedEdit = false;
+    if (job || waitStill) { job = null; waitStill = true; } else startRecompute();
   }
+  if (waitStill && performance.now() - editAt >= RECOMPUTE_SETTLE_MS) { waitStill = false; startRecompute(); }
+  if (job) {
+    if (runRecompute(RECOMPUTE_SLICE_MS)) { ctlNote(pausedDoneNote()); renderModel(); numsDirty = true; drawDirty = true; }
+    else ctlNote('Recomputing with the new value: ' + Math.floor(job.k / job.n * PERCENT) + ' % done. The values and plots shown are from before the change until it is complete.', true);
+  }
+  if (waitStill) ctlNote('Paused: the new value is worked out once the control is still. The values and plots shown are from before the change.', true);
   if (S.running) { advance(windowT() / SCROLL_DIV * rdt * S.speed, MAX_STEPS_PER_FRAME); drawDirty = true; if (now - lastNum > NUM_REFRESH_MS) numsDirty = true; }
-  if (numsDirty && !computing) { renderNumbers(); renderSlow(); numsDirty = false; lastNum = now; }
-  if (drawDirty && !computing) { drawScope(); if (VIEW.xyShown) drawXY(); drawDirty = false; }
+  const held = !!job || waitStill;      // the run shown is for the old value: draw nothing from the new one yet
+  if (numsDirty && !held) { renderNumbers(); renderSlow(); numsDirty = false; lastNum = now; }
+  if (drawDirty && !held) { drawScope(); if (VIEW.xyShown) drawXY(); drawDirty = false; }
   requestAnimationFrame(frame);
 }
 /* start: colours, bind, restore (validated) or defaults, one reset and one sync, draw */
@@ -1466,15 +1521,27 @@ function init() {
     /* apply a settings object through the same validation as an import; returns the refusal cause or null */
     load(d) { const [st, why] = validate(parseSafe(JSON.stringify(d))); if (st) applyState(st); return why; },
     /* run `w` scope windows of simulated time synchronously, then render every number */
-    run(w) { S.running = false; job = null; advance(windowT() * w, 0); renderNumbers(); drawScope(); if (VIEW.xyShown) drawXY(); return this.now(); },
+    run(w) { S.running = false; cancelRecompute(); advance(windowT() * w, 0); renderNumbers(); drawScope(); if (VIEW.xyShown) drawXY(); return this.now(); },
     /* the displayed state as it is now, without advancing (what every shown number comes from) */
     now() { return { t0: sim.t0, n: sim.n, t: sim.last.t, vo: sim.last.vo, vc: sim.last.vc, x: sim.last.x, vsat: vsat(), M, last: sim.last, status: status(), Tw: windowT(), flag: sim.last.flag, tMeas: sim.tMeas, gmeas: measuredGain(), gnote: gainNote(), running: S.running }; },
     /* run nf animation frames of rdt seconds with the per-frame step cap, as the page does */
-    frames(nf, rdt) { S.running = false; job = null; const dt0 = stepSize(); let capped = false, maxDt = 0; for (let k = 0; k < nf; k++) { const dt = advance(windowT() / SCROLL_DIV * rdt * S.speed, MAX_STEPS_PER_FRAME); capped = capped || sim.capped; maxDt = Math.max(maxDt, dt || 0); } renderNumbers(); return { capped, dt0, maxDt, t: sim.t, vo: sim.vo, vc: sim.vc, slowF: sim.slowF }; },
+    frames(nf, rdt) { S.running = false; cancelRecompute(); const dt0 = stepSize(); let capped = false, maxDt = 0; for (let k = 0; k < nf; k++) { const dt = advance(windowT() / SCROLL_DIV * rdt * S.speed, MAX_STEPS_PER_FRAME); capped = capped || sim.capped; maxDt = Math.max(maxDt, dt || 0); } renderNumbers(); return { capped, dt0, maxDt, t: sim.t, vo: sim.vo, vc: sim.vc, slowF: sim.slowF }; },
     /* advance to simulated time t with no cap */
-    runTo(t) { job = null; advance(t - sim.t, 0); return { t: sim.t, vo: sim.vo, vc: sim.vc }; },
+    runTo(t) { cancelRecompute(); advance(t - sim.t, 0); return { t: sim.t, vo: sim.vo, vc: sim.vc }; },
     /* true while a paused change waits for, or is in, its recompute */
-    busy() { return pausedEdit || !!job; },
+    busy() { return pausedEdit || waitStill || !!job; },
+    /* complete the paused recompute of the present values synchronously with the step rule given (minDtPerTs: the
+       least step as a fraction of a sample interval; 0 = the running step, divided to fit the sample interval); returns the recomputed window */
+    recompute(minDtPerTs, restore) {
+      const shown = sim; cancelRecompute(); startRecompute(minDtPerTs);
+      const nSteps = job.n, t0 = performance.now(); while (!runRecompute(Infinity)); const ms = performance.now() - t0;
+      renderModel(); renderNumbers();
+      const out = { steps: nSteps, ms, vo: this.trace('vo'), times: this.times(), shown: this.shown(), t0: sim.t0, t: sim.t };
+      if (restore) sim = shown;   // back to the run shown before, for a second recompute from the same state
+      return out;
+    },
+    /* engine steps one scope window takes at the running step */
+    fullSteps() { return Math.ceil(windowT() / stepSize()); },
     /* restart the run from t = 0 */
     reset() { resetSim(); },
     /* the trace k in the window, oldest first */
