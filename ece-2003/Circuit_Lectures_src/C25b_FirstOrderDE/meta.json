@@ -1,0 +1,81 @@
+{
+ "id": "C25b",
+ "title": "Solving the First-Order Differential Equation",
+ "id_in_title": false,
+ "stem": "C25b_Solving_the_First_Order_Differential_Equation",
+ "week": 12,
+ "version": "v1.0.1",
+ "shell": "v05",
+ "core": "core/v2/circuit_core.js",
+ "modules": [],
+ "released": "2026-12-29",
+ "voice": "en-GB-LibbyNeural",
+ "respell": [
+  [
+   "(?-i:the s t)",
+   "the ess tee"
+  ],
+  [
+   "(?-i:s is minus)",
+   "ess is minus"
+  ],
+  [
+   "d v by d t",
+   "dee vee by dee tee"
+  ],
+  [
+   "d i by d t",
+   "dee eye by dee tee"
+  ],
+  [
+   "(?-i:At t equals)",
+   "At tee equals"
+  ],
+  [
+   "(?-i:at t equals)",
+   "at tee equals"
+  ],
+  [
+   "(?-i:and s sets)",
+   "and ess sets"
+  ],
+  [
+   "(?-i:only s is)",
+   "only ess is"
+  ],
+  [
+   "(?-i:about s\\.)",
+   "about ess."
+  ],
+  [
+   "(?-i:gives s equal)",
+   "gives ess equal"
+  ],
+  [
+   "(?-i:Call the unknown x)",
+   "Call the unknown ex"
+  ],
+  [
+   "(?-i:t equals)",
+   "tee equals"
+  ],
+  [
+   "(?-i:t greater than)",
+   "tee greater than"
+  ]
+ ],
+ "changelog": [
+  "v1.0.1 — hand-in (29 Dec 2026, Doug, answering \"where and when is the worksheet handed in, and may students use ‘Show solution’?\": \"2. yes\", then \"Yes, Harvey, Week 13\" to \"students upload it in Harvey before the first Week 13 class\"): the worksheet panel now says to export the worksheet and upload the file in Harvey before the first Week 13 class, and that Check my table, Show the answers, Hint and Show solution may be used; the worksheet note says Export writes the file you upload in Harvey; the exported file carries the same hand-in line, and the message after Export repeats it. The summary’s Previous link follows C25 First-Order RC and RL Circuits to v1.0.2 and its Next follows C26 Second-Order RLC Circuits to v1.0.3. No other teaching content changed; narration unchanged (no clip mentions the hand-in).",
+  "v1.0.0 — first release (there is no earlier C25b), built to Doug's approved plan (28 Dec 2026, \"1 yes\"; artifact 8c28c590-a727-4bca-8f43-a522dd9dcec2), slide 3 to its approved mockup: an opening (Euler 1739 and 1743), seven staged slides (name the equation; the plan; the homogeneous solution with the slope field and separation of variables; the particular solution; K from the total, with the trap; natural and forced, zero-input and zero-state; a worked parallel RL problem), the summary with a checked four-question exit ticket, the build-the-solution lab and four experiments with a worksheet saved in the browser and exported as a file. Shell v05 and core v2, built as C25 First-Order RC and RL Circuits v1.0.0."
+ ],
+ "model": [
+  "One resistor with one capacitor or one inductor, linear, ideal constant sources, an ideal switch at t = 0. Every circuit obeys T_C dx/dt + x = x_final, solved as x = K e^(st) + B with s = −1/T_C, B = x_final and K = x(0) − x_final. Slides 1 to 6: 12 V, 2 kΩ, 100 µF (T_C = 0.2 s, v_C(0) = 8 V source-free on slide 3, 4 V with the source) and 12 V, 4 Ω, 0.8 H (i_L(0) = 3 A source-free, 1 A with the source). Slide 7: 3 A source, 20 Ω and 0.5 H in parallel, i_L(0) = −1 A. Lab circuits A to D as the spec lists; s −15 to −1 per second, B −5 to 15, K −20 to 20, time 0 to 1 s.",
+  "Signs: passive sign convention; the series current enters the + terminal of the capacitor or inductor; in the parallel circuit every current points down. A negative current flows against its arrow.",
+  "Display: schematic circuits; every curve is to scale. The moving dots and markers share one clock, one time constant per second, and repeat after seven; only their relative speed is meant. Every value is computed before rounding."
+ ],
+ "body": "body.html",
+ "styles": [
+  "C25b_FirstOrderDE/c25bde.css"
+ ],
+ "toc": true
+}
