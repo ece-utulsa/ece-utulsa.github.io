@@ -1,0 +1,20 @@
+look start : style diffs (body/main height excluded) 0  | text same
+look help : style diffs (body/main height excluded) 0  | text same
+look gallery : style diffs (body/main height excluded) 0  | text same
+look details : style diffs (body/main height excluded) 0  | text same
+look arrows : style diffs (body/main height excluded) 0  | text same
+look rc : style diffs (body/main height excluded) 0  | text same
+look pulse : style diffs (body/main height excluded) 0  | text same
+look data : style diffs (body/main height excluded) 0  | text DIFFERS 17: "Choose a CSV file, or drop it here" | "Choose a CSV or Excel file, or drop it here"
+look dark : style diffs (body/main height excluded) 0  | text same
+layout 1366 light series: nothing clipped | pulse: nothing clipped | data: nothing clipped | console 0  | CSP 0 
+layout 1366 dark series: nothing clipped | pulse: nothing clipped | data: nothing clipped | console 0  | CSP 0 
+layout zoom125 light series: nothing clipped | pulse: nothing clipped | data: nothing clipped | console 0  | CSP 0 
+layout zoom125 dark series: nothing clipped | pulse: nothing clipped | data: nothing clipped | console 0  | CSP 0 
+layout phone390 light series: nothing clipped | pulse: nothing clipped | data: nothing clipped | console 0  | CSP 0 
+layout phone390 dark series: nothing clipped | pulse: nothing clipped | data: nothing clipped | console 0  | CSP 0 
+motion idle frames after build 0 after arrows 0
+keyboard series spectrum "Point at a line, or press the picture an" → "Harmonic 2, 10 Hz: zero." | pulse spectrum "Point at the curve, or press i" → "0.1 Hz: 0.1999 V/Hz, phase −18°."
+sound "Play the sound" → "Stop the sound" → after 2.9 s "Play the sound" | "You hear the sum, played at 220 Hz. 5 Hz itself is too low to hear."
+save fourier_series_time.png 46341 bytes, PNG true "Sent to your downloads." | console 0  | CSP 0
+aria tab-series:Periodic wave | tab-pulse:Single pulse | tab-data:Your own data | N:Harmonics added: 0 | periods:Periods shown: 2 | rcSvg:Series resistor R from the input to the  | R:R = 10 kΩ, with C = 1 µF | sTime:Wave over time | phT:Time within the period | sSpec:Line spectrum. Left and right arrow keys | B:Keep frequencies up to:  | fs:Sampling rate:  | pTime:Signal over time | pSpec:Spectrum. Left and right arrow keys move | dTime:Data over time | dSpec:Amplitude spectrum of the data. Left and
