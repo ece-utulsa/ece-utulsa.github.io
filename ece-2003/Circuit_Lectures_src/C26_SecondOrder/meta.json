@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C26_Second_Order_RLC_Circuits",
  "week": 12,
- "version": "v1.0.2",
+ "version": "v1.0.3",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -65,6 +65,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.3 — links (29 Dec 2026, Doug: \"2. yes\", \"Yes, Harvey, Week 13\"): the summary’s Previous link follows C25b Solving the First-Order Differential Equation to v1.0.1 (C25b v1.0.1 adds the Harvey hand-in); its Next link follows C26b Solving the Second-Order Differential Equation to v1.0.1. No teaching content changed; narration unchanged.",
   "v1.0.2 — links (29 Dec 2026, Doug: \"We alos need to finish the first and second order DE lectures and get them up on the index and git hub. They should go into the same week as the RL/RC and RLC lectures\"): the summary’s Previous now links to C25b Solving the First-Order Differential Equation (it named C25 First-Order RC and RL Circuits) and its Next to C26b Solving the Second-Order Differential Equation (it named C27 The Laplace Transform and Its Table), both in Week 12. No teaching content changed; narration unchanged.",
   "v1.0.1 — link (26 Dec 2026, Doug: \"Rebuild starting Week 14\", \"Take Weeks 13 and 15 too\", \"Demo release them when the readers finish\"): the summary's Next now links to C27 The Laplace Transform and Its Table (Week 13), which replaces the old Laplace L1 page in the series. No teaching content changed; narration unchanged.",
   "v1.0.0 — first release (there is no earlier C26), a demo release after the student-reader check (Doug, 25 Dec 2026: \"Yes, release both\"): an opening (Savary 1827, Thomson 1853, Feddersen 1859), twelve staged slides (two stores of energy; the source-free series equation; the characteristic equation, α and ω0; overdamped, critically damped and underdamped; how it rings; two constants from the value and the slope; the parallel circuit and duality; a DC source, with \"Show me the mistake\"; overshoot and the damping ratio; the process in five steps, with the fourth circuit; a worked series problem, 13.9 V at 0.55 ms; a worked parallel problem, −4.72 V at 0.46 ms), the summary with a checked four-question exit ticket, the series RLC lab and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (66), voice en-GB-RyanNeural. Shell v05 and core v2, built as C25 First-Order RC and RL Circuits v1.0.0."
