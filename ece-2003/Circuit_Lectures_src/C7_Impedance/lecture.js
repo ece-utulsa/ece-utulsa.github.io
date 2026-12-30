@@ -3,7 +3,7 @@
    2026): the opening, four teaching slides, a worked example, the summary with a checked exit ticket, the impedance
    builder lab, a Your-turn problem and four experiments with a worksheet. The page markup is C7_Impedance/body.html; this script runs each
    player and its staged parts, drives slide 1's impedance plane from its R and X sliders, sweeps slide 4's frequency,
-   solves the lab and keeps the worksheet. Built on shell v07 and core v2 (its complex-number helpers cx, cAdd, cMul,
+   solves the lab and keeps the worksheet. Built on shell v07 and core v3 (its complex-number helpers cx, cAdd, cMul,
    cDiv, cAbs), as C4 v2.0.0.
    Model: sinusoidal steady state at one frequency ω (rad/s), ideal R, L and C. Lecture circuit: R1 = 2 Ω, R2 = 3 Ω,
    R3 = 4 Ω in series with a 3 mH coil, ω = 1000 rad/s, node A at 15∠0° V. Impedances in Ω, admittances in ℧ (m℧ where
@@ -14,7 +14,6 @@
    so a value v is drawn at y = y0 − v·scale. */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const MINUS = '−';                        /* U+2212, the minus sign as the page prints it */
 const DEG = 180 / Math.PI;                /* degrees per radian */
 const CIRCUIT = { R1: 2, R2: 3, R3: 4, L: 3e-3, W: 1000, VA: 15 };   /* Ω, Ω, Ω, H, rad/s, V (node A, the phasor 15∠0°) */
 const C_S4 = 333.3e-6;                    /* F: slide 4's capacitor, as on the page; shown as "333 µF" (1/(ωC) = 3.0003 Ω at
@@ -23,8 +22,6 @@ const SHOW_ZERO = 0.005;                  /* a two-decimal readout smaller than 
 const ANGLE_UNDEFINED = 'angle undefined';   /* the page's words for ∠Z when Z = 0 (DEFECT-C6-002) */
 /* Arrows: the page's marker heads (markers mk-*, 10 units, tip at 10, refX 8, markerWidth 5 stroke widths) on a 6 px solid
    arrow line. Dynamic arrows end one stroke width short of their value, so the head's tip lands on the value. */
-const ARROW_W = 6;                        /* px: stroke width of a solid arrow (CSS svg line[marker-end]) */
-const HEAD_LEN = 5 * ARROW_W;             /* px: head length, tip to base (10 units × ARROW_W/2) */
 const HEAD_HALF = 2.5 * ARROW_W;          /* px: half the head's width at its base */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py. Ω, ℧, m℧, A, V and
    degrees as named; each is compared at the decimals the page prints. */
@@ -56,6 +53,7 @@ const Z1_LINE_PAD = 2;                    /* px: clearance kept from a projectio
 const Z1_TH_MID = 6;                      /* px: baseline below a point that centres the θ label's box on it */
 const Z1_W = 680, Z1_H = 340;             /* px: slide 1's viewBox; a label stays inside it */
 const Z1_PRESET = { R: 4, X: 3 };         /* Ω: R3 and the coil at 1000 rad/s, stages 1–5 */
+const SLIDE = { op: 0, s1: 1, s2: 2, s3: 3, s4: 4, s5: 5 };   /* notes.json index of each player's narration */
 const Z1_TRY = 5;                         /* stage index (from 0) of "Try it": the sliders keep their values */
 /* Slide 4 (px in the 680×340 viewBox). Z plane: origin, px per Ω, largest |X| drawn (Ω). Current plot: ω axis from x
    w0 at pxPerRad px per rad/s, |I₃| axis from y i0 at pxPerA px per A; the sweep cursor runs from curTop to i0 (below
@@ -89,8 +87,10 @@ const EXP_SET = {
 /* Worksheet: before the D2 renumber (29 Dec 2026) this lecture was C6 and kept its answers under ece2003-C6-worksheet,
    which is now the R, L and C lecture's key; the R, L and C lecture kept its answers under ece2003-C7-worksheet, now this
    lecture's key. A stored record with neither lecture's Your-turn key was written by a v2.0.x page; it belongs to the
-   lecture that used that key then, and is moved across (wsMigrate) before the worksheet loads. */
-const WS_SWAP = { other: 'ece2003-C6-worksheet', ownMark: 'yt-yt7-a', otherMark: 'yt-yt6-a', otherName: 'R, L and C', otherId: 'C6', keep: 'ece2003-C7-worksheet-v2.0' };
+   lecture that used that key then, and is moved across by the shell's wsMove (WS_MOVE) before the worksheet loads; the journal key, shared by both lectures,
+   holds a move until it is complete, so no record is lost if the browser refuses a write (SH67-TEST-001). */
+const WS_MOVE = { other: 'ece2003-C6-worksheet', ownMark: 'yt-yt7-a', otherMark: 'yt-yt6-a', otherName: 'R, L and C', otherId: 'C6',
+  keep: 'ece2003-C7-worksheet-v2.0', journal: 'ece2003-C6-C7-worksheet-move' };
 /* Chip names: one per stage of each player (the page's "Watch:" buttons). */
 const CHIPS = {
   op: ['Ohm', 'Impedance', 'Admittance', 'R + jX'],
@@ -102,6 +102,7 @@ const CHIPS = {
 };
 /* Your-turn problem for the shell's yourTurns() (decision D1; schema: shell/v07/shell.js, YOUR TURN). Answers in Ω and A,
    recomputed by tests/independent_check_c7_impedance.py: Y = 1/30 − j/40 ℧, |Y| = 1/24 ℧, so |Z| = 24 Ω, |I| = 5 A. */
+const YT_Z = { R: 30, X: 40, V: 120 };    /* the Your-turn problem: Ω, Ω (the coil's reactance), V (the source's size) */
 const YOUR_TURN = [{
   id: 'yt7',
   problem: ['A 30 Ω resistor and a coil of reactance X = 40 Ω are in parallel across a source of 120∠0° V.',
@@ -130,22 +131,8 @@ function sgn(x) { return x < 0 ? MINUS + String(-x) : String(Math.abs(x)); }
     from b rounded exactly as the size is printed, so "− " goes with every printed size above 0.00 and "+ " with 0.00
     (DEFECT-C6-001: the Y part was signed from ℧ but printed in m℧, so −5 m℧ < B < 0 printed "+ j"). */
 function jSign(b) { return f2(b).charAt(0) === MINUS ? MINUS + ' ' : '+ '; }
-/** Angle of z in degrees, from the real axis, counter-clockwise positive. */
-function angDeg(z) { return Math.atan2(z.im, z.re) * DEG; }
 /** Whether both parts of z are finite numbers. */
 function finite(z) { return isFinite(z.re) && isFinite(z.im); }
-/** Set a line's two ends (px). */
-function setLine(e, x1, y1, x2, y2) { e.setAttribute('x1', x1); e.setAttribute('y1', y1); e.setAttribute('x2', x2); e.setAttribute('y2', y2); }
-/** Draw vector e from (x1, y1) to (x2, y2) px. At least HEAD_LEN long: with its marker head, the line stopping ARROW_W
-    short so that the head's tip lands on (x2, y2). Shorter: no head (it would reach back past the start), and the line
-    ends on (x2, y2). Returns whether the head is drawn. */
-function arrowTo(e, x1, y1, x2, y2) {
-  if (!e.dataset.mk) e.dataset.mk = e.getAttribute('marker-end');
-  const L = Math.hypot(x2 - x1, y2 - y1), head = L >= HEAD_LEN, k = head ? (L - ARROW_W) / L : 1;
-  if (head) e.setAttribute('marker-end', e.dataset.mk); else e.removeAttribute('marker-end');
-  setLine(e, x1, y1, (x1 + (x2 - x1) * k).toFixed(1), (y1 + (y2 - y1) * k).toFixed(1));
-  return head;
-}
 /** Outline of vector e drawn from (ox, oy) to the value (x, y), px: {a, b (shaft ends), pad (half its width), tri (the
     head's corners, tip first; null without a head)}. */
 function arrowShape(e, ox, oy, x, y) {
@@ -187,19 +174,11 @@ function firstClear(e, spots, hits) {
   e.setAttribute('x', spots[0][0].toFixed(1)); e.setAttribute('y', spots[0][1].toFixed(1)); e.setAttribute('text-anchor', spots[0][2]);
   return null;
 }
-/** Put text t into element e and, if given, move it to (x, y). */
-function putText(e, t, x, y) { e.textContent = t; if (x !== undefined) { e.setAttribute('x', x); e.setAttribute('y', y); } }
 // ── END NUMBERS AND DRAWING HELPERS ──────────────────────────────────────────────────────────────
 
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-  $('preBtn').setAttribute('aria-expanded', 'false');
-}
 /** Slide 1: Z = R + jX on the impedance plane, with its projections, θ arc and readouts, from the R and X sliders. */
 function slide1() {
   const zR = $('zR'), zX = $('zX'), P = Z1P;
@@ -215,12 +194,13 @@ function slide1() {
     $('z1arc').setAttribute('d', arc ? 'M' + (P.ox + r) + ',' + P.oy + ' A' + r + ',' + r + ' 0 0,' + (th >= 0 ? 0 : 1) + ' '
       + (P.ox + r * Math.cos(t)).toFixed(1) + ',' + (P.oy - r * Math.sin(t)).toFixed(1) : '');
     z1Labels(R, X, x, y, m, t, arc);
-    putText($('fr'), 'Z = ' + sgn(R) + ' ' + (X < 0 ? MINUS : '+') + ' j' + Math.abs(X) + ' Ω');
-    putText($('fp'), m > 0 ? 'Z = ' + f2(m) + ' ∠ ' + f2(th) + '° Ω' : 'Z = 0 Ω, ' + ANGLE_UNDEFINED);
+    const zr = sgn(R) + ' ' + (X < 0 ? MINUS : '+') + ' j' + Math.abs(X) + ' Ω', zp = m > 0 ? f2(m) + ' ∠ ' + f2(th) + '° Ω' : '0 Ω, ' + ANGLE_UNDEFINED;
+    putText($('fr'), 'Z = ' + zr);
+    putText($('fp'), 'Z = ' + zp);
     putText($('fk'), X > 0 ? 'inductive: I lags V' : X < 0 ? 'capacitive: I leads V' : m > 0 ? 'resistive: in phase' : 'Z = 0: no angle to measure');
     putText($('fv'), m > 0 ? 'at 15∠0° V: I = ' + f2(CIRCUIT.VA / m) + '∠' + f2(-th) + '° A' : 'a short circuit');
     zR.setAttribute('aria-valuetext', sgn(R) + ' ohms'); zX.setAttribute('aria-valuetext', sgn(X) + ' ohms');
-    $('z1svg').setAttribute('aria-label', 'Impedance plane: Z = ' + $('fr').textContent.slice(4) + ', ' + $('fp').textContent.slice(4) + ', ' + $('fk').textContent);
+    $('z1svg').setAttribute('aria-label', 'Impedance plane: Z = ' + zr + ', ' + zp + ', ' + $('fk').textContent);
   }
   /** Place the R, θ and X labels, in that order, where they meet no line, no arrow and no other label (the page's spots
       first). The θ label is left out when no spot in the arc's wedge is clear: the readout gives θ. */
@@ -257,7 +237,7 @@ function slide1() {
     firstClear(yt, ySpots, hits);
   }
   zR.addEventListener('input', z1); zX.addEventListener('input', z1);
-  staged('s1', 1, function (s) { if (s - 1 < Z1_TRY) { zR.value = Z1_PRESET.R; zX.value = Z1_PRESET.X; } z1(); });
+  staged('s1', SLIDE.s1, function (s) { if (s - 1 < Z1_TRY) { zR.value = Z1_PRESET.R; zX.value = Z1_PRESET.X; } z1(); });
 }
 /** Slides 2, 3 and 5 (the worked example): staged parts only; every number is in the markup. */
 function plainSlide(p, k) { staged(p, k); }
@@ -288,11 +268,11 @@ function slide4() {
     const cut = Math.abs(XL) > P.xMax || (cap && Math.abs(XC) > P.xMax);
     putText($('w4clip'), cut ? 'An arrow stops at the plot edge: its |X| is over ' + P.xMax + ' Ω (see the readout).' : '');
   }
-  tickers.push({ place: function (t) {
+  tickers.push({ el: $('w4svg'), place: function (t) {
     if (last !== null && S4_W[st] === null) { T += Math.min(W.dtMax, t - last) * W.tPerS; w4(); }
     last = t;
   } });
-  staged('s4', 4, function (s) { st = s - 1; w4(); });
+  staged('s4', SLIDE.s4, function (s) { st = s - 1; w4(); });
 }
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
 
@@ -347,9 +327,6 @@ function placeLabels(items, shapes, keep, xmin, xmax) {
     placed.push(best);
   });
 }
-/** Draw one plane: branch 1, branch 2 and the combination (complex values v, in the plane's unit) from origin ox, scaled
-    so the longest finite non-zero one is LABP.len px. Ids of vectors too short for a head go into short. Returns the
-    longest length (unit) or 0 when nothing is drawn. */
 /** The lab plane's axes (plane 'Z' or 'Y') as shapes for the label overlap test: the two shafts. */
 function axisShapes(plane) {
   return LAB_AXES[plane].slice(0, 2).map(function (id) { const e = $(id), n = function (k) { return +e.getAttribute(k); };
@@ -362,6 +339,9 @@ function axisKeep(plane) {
     const e = $(id), x = +e.getAttribute('x2'), y = +e.getAttribute('y2');
     return { x: x - AXIS_TIP, y: y - AXIS_TIP, width: 2 * AXIS_TIP, height: 2 * AXIS_TIP }; }));
 }
+/** Draw one plane: branch 1, branch 2 and the combination (complex values v, in the plane's unit) from origin ox, scaled
+    so the longest finite non-zero one is LABP.len px. Ids of vectors too short for a head go into short. Returns the
+    longest length (unit) or 0 when nothing is drawn. */
 function labPlane(ids, v, ox, keep, xmin, xmax, short) {
   const len = v.map(function (z) { return finite(z) ? cAbs(z) : 0; }), big = Math.max.apply(null, len);
   const sc = big > 0 ? LABP.len / big : 0, shapes = axisShapes(ids[0].charAt(1)), items = [];
@@ -412,77 +392,40 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  const at = function (x, y, dp) { return Math.abs(x - y) <= 0.5 * Math.pow(10, -dp) + 1e-9; };
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
+  const at = shownAt, fail = modelFail;
   const C = CIRCUIT, N = SHOWN, one = cx(1, 0);
-  const pol = function (z, n, dm, da, what) { if (!at(cAbs(z), n.mag, dm) || !at(angDeg(z), n.deg, da)) fail(what); };
-  const rect = function (z, n, dp, what) { if (!at(z.re, n.re, dp) || !at(z.im, n.im, dp)) fail(what); };
   const z3 = cx(C.R3, C.W * C.L), i3 = cDiv(cx(C.VA, 0), z3), y3 = cDiv(one, z3);
-  rect(z3, N.z3, 9, 'Z3'); pol(z3, N.z3, 9, 2, 'Z3 polar'); pol(i3, N.i3, 9, 2, 'I3');
-  rect(y3, N.y3, 9, 'Y3'); pol(y3, N.y3, 9, 2, 'Y3 polar');
+  checkRect(z3, N.z3, 'Z3', 9); checkPolar(z3, N.z3, 'Z3 polar', 9, 2); checkPolar(i3, N.i3, 'I3', 9, 2);
+  checkRect(y3, N.y3, 'Y3', 9); checkPolar(y3, N.y3, 'Y3 polar', 9, 2);
   if (!at(y3.re * MS, N.mS.g3, 9) || !at(MS / C.R3, N.mS.invR3, 9) || !at(MS / C.R2, N.mS.y2, 0)) fail('slide 2 conductances');
   const yA = cAdd(cx(1 / C.R2, 0), y3), zA = cDiv(one, yA), zin = cAdd(cx(C.R1, 0), zA), i1 = cMul(cx(C.VA, 0), yA), vs = cMul(zin, i1);
-  rect(yA, N.yA, 3, 'Y_A'); rect(zA, N.zA, 3, 'Z_A'); rect(zin, N.zin, 3, 'Z_in'); pol(zin, N.zin, 2, 2, 'Z_in polar');
-  rect(i1, N.i1, 2, 'I1'); pol(i1, N.i1, 2, 2, 'I1 polar'); pol(vs, N.vs, 1, 2, 'V_s');
+  checkRect(yA, N.yA, 'Y_A', 3); checkRect(zA, N.zA, 'Z_A', 3); checkRect(zin, N.zin, 'Z_in', 3); checkPolar(zin, N.zin, 'Z_in polar', 2, 2);
+  checkRect(i1, N.i1, 'I1', 2); checkPolar(i1, N.i1, 'I1 polar', 2, 2); checkPolar(vs, N.vs, 'V_s', 1, 2);
   if (!at(C.R1 + C.R2 * C.R3 / (C.R2 + C.R3), N.zdc, 2)) fail('DC input resistance');
   const zc = cx(C.R3, -1 / (C.W * C_S4)), ic = cDiv(cx(C.VA, 0), zc);
   if (!at(C.VA / C.R3, N.s4.idc, 9) || !at(cAbs(ic), N.s4.i1000, 2) || !at(angDeg(ic) - angDeg(i3), N.s4.apart, 1) || !at(C.VA / C.R3, N.s4.ihigh, 9)) fail('slide 4');
   const W = N.worked, z1 = cx(W.z1.re, W.z1.im), z2 = cx(W.z2.re, W.z2.im), y1 = cDiv(one, z1), y2 = cDiv(one, z2), y = cAdd(y1, y2), V = cx(W.V, 0);
-  rect(z1, W.z1, 9, 'worked Z1'); pol(z1, W.z1, 9, 2, 'worked Z1 polar');
+  checkRect(z1, W.z1, 'worked Z1', 9); checkPolar(z1, W.z1, 'worked Z1 polar', 9, 2);
   if (!at(y1.re * MS, W.y1.re, 9) || !at(y1.im * MS, W.y1.im, 9) || !at(y2.im * MS, W.y2.im, 9) || !at(y.re * MS, W.y, 9) || !at(y.im, 0, 9)) fail('worked admittances');
   if (!at(1 / y.re, W.z, 1) || !at(MS / W.z1.re, W.g1wrong, 1)) fail('worked Z and the wrong 1/R');
-  pol(cMul(V, y1), W.i1, 9, 2, 'worked I1'); pol(cMul(V, y2), W.i2, 9, 2, 'worked I2'); pol(cMul(V, y), W.i, 9, 2, 'worked I');
+  checkPolar(cMul(V, y1), W.i1, 'worked I1', 9, 2); checkPolar(cMul(V, y2), W.i2, 'worked I2', 9, 2); checkPolar(cMul(V, y), W.i, 'worked I', 9, 2);
   if (W.i1.mag + W.i2.mag !== W.peaks) fail('worked peaks');
   const E = N.exit;
   const q = function (k) { return cx(EXIT_Z[k][0], EXIT_Z[k][1]); };
   if (!at(angDeg(q('q1')), E.q1, 2) || !at(MS / cAbs(q('q1')), E.q2, 9) || !at(cDiv(one, q('q3')).re * MS, E.q3, 9) || !at(cAbs(cAdd(q('q4a'), q('q4b'))), E.q4, 9)) fail('exit ticket');
-  const X = N.exp, S = EXP_SET;
-  if (!at(labSolve(S.e1).Y.re * MS, X.g1, 9) || !at(labSolve(S.e1x0).Y.re * MS, X.g1x0, 9)) fail('experiment 1');
-  if (!at(cAbs(labSolve(S.e2).Z), X.par, 9)) fail('experiment 2');
-  const e3 = labSolve(S.e3).Z;
+  const X = N.exp, ES = EXP_SET;
+  if (!at(labSolve(ES.e1).Y.re * MS, X.g1, 9) || !at(labSolve(ES.e1x0).Y.re * MS, X.g1x0, 9)) fail('experiment 1');
+  if (!at(cAbs(labSolve(ES.e2).Z), X.par, 9)) fail('experiment 2');
+  const e3 = labSolve(ES.e3).Z;
   if (!at(cAbs(e3), X.pair, 1) || !at(angDeg(e3), 0, 9)) fail('experiment 3');
-  if (!at(cAbs(labSolve(S.e4).Z), X.ser, 9) || !at(cAbs(cx(S.e4.R1, S.e4.X1)), X.ser1, 1)) fail('experiment 4');
-  const yt = YOUR_TURN[0], yp = cAdd(cx(1 / 30, 0), cDiv(one, cx(0, 40)));
-  if (!at(1 / cAbs(yp), yt.fields[0].ans, 9) || !at(120 * cAbs(yp), yt.fields[1].ans, 9)) fail('your turn');
-}
-/** Move v2.0.x worksheet records between this lecture's key and the other renumbered lecture's key (WS_SWAP): a record
-    with neither lecture's Your-turn key is a v2.0.x record of the lecture that used that key then. Never overwrites a
-    record written by a v2.1 page; a v2.0.x record whose new home already holds one is kept under WS_SWAP.keep and not
-    loaded. Returns a sentence for the note under the worksheet when anything moved, else ''. Any storage error leaves
-    the keys as they were and returns ''. */
-function wsMigrate() {
-  try {
-    const get = function (k) { const t = localStorage.getItem(k); if (t === null) return null; try { const d = JSON.parse(t); return d && typeof d === 'object' && !Array.isArray(d) ? d : 'bad'; } catch (e) { return 'bad'; } };
-    const legacy = function (d) { return d !== null && d !== 'bad' && !(WS_SWAP.ownMark in d) && !(WS_SWAP.otherMark in d); };
-    const own = get(WORKSHEET_KEY), oth = get(WS_SWAP.other), ownOld = legacy(own), othOld = legacy(oth);
-    if (!ownOld && !othOld) return '';
-    const mark = function (d, k) { const c = Object.assign({}, d); c[k] = ''; return JSON.stringify(c); };
-    const othFree = oth === null || othOld, ownFree = own === null || ownOld;
-    const out = 'Answers saved here by the older version belonged to the ' + WS_SWAP.otherName + ' lecture (now ' + WS_SWAP.otherId + ')';
-    if (ownOld && othOld) {
-      localStorage.setItem(WS_SWAP.other, mark(own, WS_SWAP.otherMark)); localStorage.setItem(WORKSHEET_KEY, mark(oth, WS_SWAP.ownMark));
-      return out + ' and were moved there; this lecture\'s older answers were moved here.';
-    }
-    if (ownOld) {
-      if (othFree) { localStorage.setItem(WS_SWAP.other, mark(own, WS_SWAP.otherMark)); localStorage.removeItem(WORKSHEET_KEY); return out + ' and were moved there.'; }
-      localStorage.setItem(WS_SWAP.keep, JSON.stringify(own)); localStorage.removeItem(WORKSHEET_KEY);
-      return out + ', which already has newer answers in this browser; they were kept aside and not loaded.';
-    }
-    if (ownFree) { localStorage.setItem(WORKSHEET_KEY, mark(oth, WS_SWAP.ownMark)); localStorage.removeItem(WS_SWAP.other); return 'This lecture\'s answers saved by the older version were moved here from the old key.'; }
-    return '';
-  } catch (e) { return ''; /* storage refused: the worksheet loads whatever is stored, as before */ }
-}
-/** The worksheet, after any move of v2.0.x records; a move is named first in the note under it. */
-function worksheetAfterMove() {
-  const moved = wsMigrate();
-  worksheet();
-  if (moved) $('wsnote').textContent = moved + ' ' + $('wsnote').textContent;
+  if (!at(cAbs(labSolve(ES.e4).Z), X.ser, 9) || !at(cAbs(cx(ES.e4.R1, ES.e4.X1)), X.ser1, 1)) fail('experiment 4');
+  const yt = YOUR_TURN[0], yp = cAdd(cDiv(one, cx(YT_Z.R, 0)), cDiv(one, cx(0, YT_Z.X)));
+  if (!at(1 / cAbs(yp), yt.fields[0].ans, 9) || !at(YT_Z.V * cAbs(yp), yt.fields[1].ans, 9)) fail('your turn');
 }
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slide1(); plainSlide('s2', 2); plainSlide('s3', 3); slide4(); plainSlide('s5', 5); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheetAfterMove();
+  initPage();
+  openingPlayer(SLIDE.op); slide1(); plainSlide('s2', SLIDE.s2); plainSlide('s3', SLIDE.s3); slide4(); plainSlide('s5', SLIDE.s5); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet(wsMove(WS_MOVE));
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

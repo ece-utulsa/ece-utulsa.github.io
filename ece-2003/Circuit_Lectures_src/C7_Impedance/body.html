@@ -113,12 +113,12 @@
 <line x1="26" y1="170" x2="260" y2="170" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <line x1="52" y1="326" x2="52" y2="14" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <text x="256" y="162" text-anchor="end" class="lbl-halo ts">R, real</text>
-<text x="60" y="30" class="lbl-halo ts">X, j</text>
+<text x="60" y="24" class="lbl-halo ts">X, j</text>
 <g class="st" data-s="5">
 <circle cx="182" cy="170" r="6" class="f-gray"/>
 <text x="178" y="192" class="lbl-halo ts f-ink">R</text>
 <circle cx="52" cy="40" r="6" class="f-gray"/>
-<text x="62" y="44" class="lbl-halo ts f-ink">L: +jωL</text>
+<text x="62" y="47" class="lbl-halo ts f-ink">L: +jωL</text>
 <circle cx="52" cy="300" r="6" class="f-gray"/>
 <text x="62" y="304" class="lbl-halo ts f-ink">C: −j/(ωC)</text>
 <text x="82" y="66" class="lbl-halo ts f-ink">inductive, X &gt; 0</text>
@@ -263,8 +263,8 @@
 <text x="670" y="128" text-anchor="middle" class="tl" font-size="15">Y₃ = 0.16 − j0.12 ℧</text></g></g>
 <g class="st" data-s="3">
 <g>
-<rect x="455" y="6" width="200" height="26" rx="13" class="pill p-in"/>
-<text x="555" y="24" text-anchor="middle" class="tl f-in" font-size="15">Z<tspan dy="4" font-size="11">A</tspan><tspan dy="-4"> = 1.914 + j0.466 Ω</tspan></text></g></g>
+<rect x="455" y="6" width="200" height="26" rx="13" class="pill p-ink"/>
+<text x="555" y="24" text-anchor="middle" class="tl f-ink" font-size="15">Z<tspan dy="4" font-size="11">A</tspan><tspan dy="-4"> = 1.914 + j0.466 Ω</tspan></text></g></g>
 <g class="st" data-s="4">
 <g>
 <rect x="110" y="290" width="210" height="26" rx="13" class="pill p-out"/>
@@ -280,8 +280,8 @@
 <line x1="640" y1="436" x2="640" y2="444" class="axis"/>
 <text x="640" y="462" text-anchor="middle" class="ts">3</text>
 <g class="st" data-s="3">
-<line x1="400.0" y1="440.0" x2="553.1" y2="402.7" class="s-in" stroke-width="4" marker-end="url(#mk-in)"/>
-<text x="529" y="388" class="tl f-in">Z<tspan dy="4" font-size="11">A</tspan><tspan dy="-4"></tspan></text></g>
+<line x1="400.0" y1="440.0" x2="553.1" y2="402.7" class="s-ink" stroke-width="4" marker-end="url(#mk-ink)"/>
+<text x="529" y="388" class="tl f-ink">Z<tspan dy="4" font-size="11">A</tspan><tspan dy="-4"></tspan></text></g>
 <g class="st" data-s="4">
 <line x1="553.1" y1="402.7" x2="713.1" y2="402.7" class="s-ink" stroke-width="3.4" stroke-dasharray="6 5" marker-end="url(#mk-ax)"/>
 <line x1="400.0" y1="440.0" x2="713.1" y2="402.7" class="s-out" stroke-width="4" marker-end="url(#mk-out)"/>
@@ -293,7 +293,7 @@
 <text x="20" y="372" class="tl f-blue">source: V<tspan dy="4" font-size="11">s</tspan><tspan dy="-4"> = </tspan>Z<tspan dy="4" font-size="11">in</tspan><tspan dy="-4"> I₁ = 30.0∠−6.89° V</tspan></text>
 <text x="20" y="400" class="ts">at DC the coil is a short: 2 + 3 ∥ 4 = 3.71 Ω</text></g></svg></div>
 <div class="key">
-<span class="k k-in">Z<sub>A</sub></span>
+<span class="k k-gray">Z<sub>A</sub></span>
 <span class="k k-out">Z<sub>in</sub></span>
 <span class="k k-gray">+ R<sub>1</sub> (dashed)</span>
 <span class="k k-pur">current I<sub>1</sub></span>
@@ -305,7 +305,7 @@
 <h3>Series adds Z, parallel adds Y</h3>
 <div class="row k-blue st" data-s="1"><b>Series: impedances add</b><small><math display="block"><mrow><mi>Z</mi><mo>=</mo><msub><mi>Z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>2</mn></msub></mrow></math>R₃ and the coil: 4 + j3 Ω. Same current, KVL adds the voltages</small></div>
 <div class="row k-gray st" data-s="2"><b>Parallel: admittances add</b><small><math display="block"><mrow><mi>Y</mi><mo>=</mo><msub><mi>Y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Y</mi><mn>2</mn></msub></mrow></math>same voltage, KCL adds the currents. At node A: 0.333 + 0.16 − j0.12 = 0.493 − j0.12 ℧</small></div>
-<div class="row k-in st" data-s="3"><b>Back to impedance</b><small><math display="block"><mrow><msub><mi>Z</mi><mi>A</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>Y</mi><mi>A</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mrow><msub><mi>Z</mi><mn>2</mn></msub><msub><mi>Z</mi><mn>3</mn></msub></mrow></mrow><mrow><mrow><msub><mi>Z</mi><mn>2</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>3</mn></msub></mrow></mrow></mfrac></mrow></math>= 1.914 + j0.466 Ω, with Z<sub>2</sub> = R<sub>2</sub> = 3 Ω</small></div>
+<div class="row k-gray st" data-s="3"><b>Back to impedance</b><small><math display="block"><mrow><msub><mi>Z</mi><mi>A</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>Y</mi><mi>A</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mrow><msub><mi>Z</mi><mn>2</mn></msub><msub><mi>Z</mi><mn>3</mn></msub></mrow></mrow><mrow><mrow><msub><mi>Z</mi><mn>2</mn></msub><mo>+</mo><msub><mi>Z</mi><mn>3</mn></msub></mrow></mrow></mfrac></mrow></math>= 1.914 + j0.466 Ω, with Z<sub>2</sub> = R<sub>2</sub> = 3 Ω</small></div>
 <div class="row k-out st" data-s="4"><b>Add R₁ in series</b><small>Z<sub>in</sub> = 3.914 + j0.466 = 3.94∠6.78° Ω: what the source sees</small></div>
 <div class="row k-pur st" data-s="5"><b>Check with the phasors lecture</b><small>I₁ = V<sub>A</sub> Y<sub>A</sub> = 15 × (0.493 − j0.12) = 7.62∠−13.67° A, the current added at node A</small></div>
 <div class="row k-blue st" data-s="6"><b>The source</b><small>V<sub>s</sub> = Z<sub>in</sub> I₁ = 30.0∠−6.89° V. The same reduction as the DC circuit, with complex numbers</small></div></div></div></section>
@@ -349,7 +349,7 @@
 <text id="w4t0" x="236" y="22" class="tl"></text>
 <text id="w4t" x="236" y="46" class="tl f-ink"></text>
 <text id="w4t2" x="236" y="70" class="tl f-gray"></text>
-<text id="w4clip" x="20" y="334" class="ts"></text></svg></div>
+<text id="w4clip" x="20" y="336" class="ts"></text></svg></div>
 <div class="key">
 <span class="k k-gray">with the coil: Z, and |I₃| solid</span>
 <span class="k k-mid">with a capacitor: Z, and |I₃| dashed</span>
@@ -393,9 +393,9 @@
 <line x1="380" y1="170" x2="666" y2="170" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <line x1="420" y1="310" x2="420" y2="52" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <text x="666" y="190" text-anchor="end" class="ts">real</text>
-<text x="426" y="66" class="ts">j</text>
+<text x="434" y="72" class="ts">j</text>
 <g class="st" data-s="2" data-to="4">
-<line x1="420.0" y1="170.0" x2="510.0" y2="290.0" class="s-in" stroke-width="4" marker-end="url(#mk-in)"/></g></g>
+<line x1="420.0" y1="170.0" x2="510.0" y2="290.0" class="s-ink" stroke-width="4" marker-end="url(#mk-ink)"/></g></g>
 <g class="st" data-s="3" data-to="4">
 <line x1="510.0" y1="290.0" x2="510.0" y2="170.0" class="s-out" stroke-width="4" stroke-dasharray="6 5" marker-end="url(#mk-out)"/></g>
 <g class="st" data-s="4" data-to="4">
@@ -411,11 +411,11 @@
 <g class="st" data-s="4" data-to="4">
 <text x="440" y="64" class="tl">admittance, m℧</text></g>
 <g class="st" data-s="2" data-to="2">
-<text x="440" y="324" class="tl f-in">Y₁ = 30 − j40 m℧</text></g>
+<text x="440" y="324" class="tl f-ink">Y₁ = 30 − j40 m℧</text></g>
 <g class="st" data-s="3" data-to="3">
-<text x="440" y="324" class="tl f-in">Y₁ = 30 − j40 m℧</text></g>
+<text x="440" y="324" class="tl f-ink">Y₁ = 30 − j40 m℧</text></g>
 <g class="st" data-s="4" data-to="4">
-<text x="440" y="324" class="tl f-in">Y₁ = 30 − j40 m℧</text></g>
+<text x="440" y="324" class="tl f-ink">Y₁ = 30 − j40 m℧</text></g>
 <g class="st" data-s="3" data-to="3">
 <text x="520" y="230" class="tl f-out">Y₂ = +j40 m℧</text></g>
 <g class="st" data-s="4" data-to="4">
@@ -430,7 +430,7 @@
 <g class="st" data-s="6">
 <text x="380" y="34" class="tl">5 + 4 = 9, yet |I| = 3 A</text></g></svg></div>
 <div class="key">
-<span class="k k-in">Y₁ (steps 2–4)</span>
+<span class="k k-gray">Y₁ (steps 2–4)</span>
 <span class="k k-out">Y₂ (steps 3–4)</span>
 <span class="k k-gray">Y = Y₁ + Y₂ (step 4)</span>
 <span class="k k-pur">currents I₁, I₂, I (step 5 on)</span></div>
@@ -546,6 +546,6 @@
 <details><summary>What you should see</summary><p>200 Ω, larger than either branch: the two susceptances nearly cancel.</p></details></div>
 <div class="xp"><b>Experiment 3: Cancel the reactance</b><p>Choose Parallel with Z₁ = 12 + j16 Ω and Z₂ = −j25 Ω, the worked example. What is Z?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
 <details><summary>What you should see</summary><p>33.3 Ω at 0°: the capacitor's susceptance cancels the coil branch's.</p></details></div>
-<div class="xp"><b>Experiment 4: Your turn</b><p>Choose Series with 10 + j20 Ω and 10 − j20 Ω. What is |Z|? Why is it not 2 × 22.4?</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<div class="xp"><b>Experiment 4: Series opposites</b><p>Choose Series with 10 + j20 Ω and 10 − j20 Ω. What is |Z|? Why is it not 2 × 22.4?</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
 <details><summary>What you should see</summary><p>20 Ω: the reactances cancel. Magnitudes do not add; the complex numbers do.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>
