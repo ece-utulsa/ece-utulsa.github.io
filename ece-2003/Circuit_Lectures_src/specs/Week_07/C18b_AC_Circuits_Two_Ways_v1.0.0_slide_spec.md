@@ -42,7 +42,13 @@ Each lower section has a Back to the lecture button; the lecture stays on the se
 - **Storage keys:** the Dark view choice is kept under `ece2003-theme` (series key); the student's work under `ece2003-c18b-work` instead of the page's `ac4`.
 - **Counter for the checker:** an off-screen "Sentence k of 83" (class `pos`), `data-p="lecture"` on the lecture, class `n` on Next. Nothing visible changes.
 - **Test lines removed:** the page's test object (TT) and `window.__u` are not shipped.
-- **Light-view orange:** `--or` is #c94700 instead of the page's #d94f00 (the shade of C16b, C25b and C26b; no text on this page uses it at present). In Aim it, the label of the third term of line B ("−V C"), drawn in the page's line orange #e05a00, is drawn in #c94700; the orange arrows and the orange path keep #e05a00.
+- **Light-view orange:** `--or` is #c94700 instead of the page's #d94f00 (the shade of C16b, C25b and C26b; no text on this page uses it at present). Orange text in the drawings (the label "−V C" of the third term of line B in Aim it) is #c94700 instead of the line orange #e05a00 (3.6:1); orange arrows and the orange path keep #e05a00.
+- **Dimmed labels:** where the page dims a node or a mesh (opacity 0.35: the other nodes while one is worked, the other mesh), its label (VA, VB, VC, I1, I2) is drawn at full strength in the page's soft grey (#5a6572 light, #aab4c0 dark) instead of at 0.35 opacity (1.87:1 light, 1.85:1 dark); the dot and the loop stay dimmed as on the page.
+- **Vo label:** it has the background halo the node labels have, because its subscript meets the lit last resistor (1.24:1 light, 1.49:1 dark without it).
+- **Dark view red step chip:** #d90012 behind the white "Step 3" (node voltage) and "Step 2" (mesh current) (5.3:1), the red the page already uses for that step's line chip; the page's #ff6464 gives 2.89:1.
+- **Dark view red names in the caption bar:** I1 and I2 in the cream caption bar are #ff8080 (5.15:1 on #3a3413); the page's #ff6464 gives 4.32:1 there.
+- **Halo text:** the background-coloured outline copies behind labels carry aria-hidden, so a screen reader reads each label once. Under each haloed label (and under the subscript of a haloed V with subscript) a small background-coloured patch inside the halo records, for lecture_check, the background the halo paints there (the checker measures text against shapes, not against text halos). The patches are covered by the halo.
+- **Your turn pictures:** the svg is a block, so the line box under it no longer overflows the 270 px picture box by 6 px (nothing visible changes).
 
 Left out on purpose (not on the page; lecture_check did not ask for them): no "Before you start" or predict question, no exit ticket beyond Your turn, no Model panel, no worksheet file.
 

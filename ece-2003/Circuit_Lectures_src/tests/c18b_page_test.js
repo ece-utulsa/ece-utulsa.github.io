@@ -24,7 +24,7 @@ const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE)
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
 const VERSION = 'v1.0.0';
 const TITLE = 'AC Circuits, Two Ways: Node Voltage and Mesh Current with Phasors';
-const PREV = 'C18_Mesh_Current_Analysis_v1.0.6.html', NEXT = '../Week_08/C20_Op_Amp_Circuits_v1.0.5.html';
+const PREV = 'C18_Mesh_Current_Analysis_v2.0.1.html', NEXT = '../Week_08/C20_Op_Amp_Circuits_v1.0.7.html';
 const SRC = path.join(__dirname, '..', 'C18b_ACTwoWays');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
 const SHOWN = ROWS.map(r => r[2]), HOLD = ROWS.map(r => +r[4]), N = ROWS.length;
@@ -169,7 +169,7 @@ async function controls(browser) {
   ok((await textOf(page, '#lpos')) === 'Sentence 15 of 83', 'ArrowLeft moves back');
   await page.click('#next'); await page.click('#next');
   ok(await page.$eval('#eq .stg', e => e.classList.contains('four') && e.textContent === 'Step 3'), 'node voltage: the Step 3 chip (the brackets) is the red one');
-  await page.locator('#parts button').nth(5).click(); await page.click('#next'); await page.click('#next'); await page.click('#next');
+  await page.locator('#parts button').nth(5).click(); for (let k = 0; k < 7; k++) await page.click('#next');   /* sentence 58: Step 2, its lines earned */
   ok(await page.$eval('#eq .stg', e => e.classList.contains('four') && e.textContent === 'Step 2'), 'mesh current: the Step 2 chip is the red one');
   ok(await page.$$eval('#d div.four .chip', e => e.length) >= 1, 'the red step\'s line beside the picture carries the red chip');
   ok(/I1/.test(await textOf(page, '#d')) && !/IA|I A/.test(await textOf(page, '#d')), 'mesh currents named I1, I2 (no IA)');
@@ -249,12 +249,12 @@ const near = (z, p) => { const m = Math.hypot(z[0], z[1]), a = Math.atan2(z[1], 
 async function setTurn(page, v) {
   await page.evaluate(v => { 'wlcr'.split('').forEach((q, j) => { const e = document.getElementById('s' + q); e.value = v[j]; e.dispatchEvent(new Event('input', { bubbles: true })); }); }, v);
 }
-const readTurn = page => page.evaluate(() => ({ out: 'wlcr'.split('').map(q => document.getElementById('o' + q).textContent), eq: [...document.querySelectorAll('#eq2 span')].map(s => s.textContent), live: document.getElementById('live').textContent, pics: ['ga', 'gb', 'gc'].map(i => document.getElementById(i).querySelectorAll('svg').length) }));
+const readTurn = page => page.evaluate(() => ({ out: 'wlcr'.split('').map(q => document.getElementById('o' + q).textContent), eq: [...document.querySelectorAll('#eq2 > span')].map(s => s.textContent), live: document.getElementById('live').textContent, pics: ['ga', 'gb', 'gc'].map(i => document.getElementById(i).querySelectorAll('svg').length) }));
 async function turnIt(browser) {
   const { ctx, page } = await open(browser);
   await page.click('#nav button[data-to="move"]'); await page.waitForTimeout(300);
   let m = await readTurn(page);
-  ok(JSON.stringify(m.out) === JSON.stringify(['1000', '10', '200', '10']) && m.eq[1] === 'VB = 31.6∠18.4° V' && m.eq[2] === 'VO = VC = 28.3∠45° V' && m.pics.every(n => n === 1), 'Turn it opens on the lecture circuit (' + m.eq.join(' | ') + ')');
+  ok(JSON.stringify(m.out) === JSON.stringify(['1000', '10', '200', '10']) && m.eq[1] === 'VB = 31.6∠18.4° V' && m.eq[2] === 'Vo = VC = 28.3∠45° V' && m.pics.every(n => n === 1), 'Turn it opens on the lecture circuit (' + m.eq.join(' | ') + ')');
   ok(/output is 28\.3 V, 45° ahead of the source/.test(m.live), 'live line for the lecture circuit: ' + m.live);
   const LIM = { w: [200, 4000, 50], l: [2, 40, 1], c: [20, 400, 10], r: [2, 60, 1] };
   for (const [j, q] of ['w', 'l', 'c', 'r'].entries()) for (const end of [0, 1]) {
@@ -335,7 +335,7 @@ async function yourTurn(browser) {
   ok(await page.$eval('#q0 .sol', e => !e.hidden && e.querySelectorAll('p').length === 9) && (await textOf(page, '#q0 [data-a=s]')) === 'Hide solution' && /VB = 22\.4∠26\.6° V/.test(await textOf(page, '#q0 .sol')), 'Q1 Show solution: nine lines');
   await page.click('#q0 [data-a=s]'); ok(await page.$eval('#q0 .sol', e => e.hidden), 'Q1 Hide solution');
   await fill('i1p', '2+j'); await fill('i1q', '2-3j'); await fill('i1am', '8.06'); await fill('i1ad', '-29.7'); await fill('i1bm', '2.24'); await fill('i1bd', '116.6'); await fill('i1om', '2.24'); await fill('i1od', '116.6'); await check(1);
-  ok((await fb(1)) === 'Look at the magnitude of VO again.', 'Q2 Vo left as I2: ' + (await fb(1)));
+  ok((await fb(1)) === 'Look at the magnitude of Vo again.', 'Q2 Vo left as I2: ' + (await fb(1)));
   await fill('i1om', '22.4'); await check(1);
   ok((await fb(1)) === 'Yes. The output is ahead of the source by 116.6°.', 'Q2 right: ' + (await fb(1)));
   await fill('i1q', '2 − j3'); await fill('i1ad', '−29.7'); await check(1); ok(/^Yes\./.test(await fb(1)), 'Q2 true minus signs accepted');
@@ -379,7 +379,7 @@ async function home(browser) {
       await page.click('#play'); await page.waitForTimeout(300);
       const at = await textOf(page, '#lpos');
       await page.click('#nav button[data-to="' + id + '"]'); await page.waitForTimeout(400);
-      const st = await page.evaluate(id => { const hd = document.querySelector('header').getBoundingClientRect(), sh = document.querySelector('#' + id + ' .sh').getBoundingClientRect(), cur = document.querySelector('#nav button[aria-current=true]'); return { bar: hd.top === 0 && hd.bottom > 0, under: sh.top < hd.bottom - 1, cur: cur && cur.dataset.to, side: document.scrollingElement.scrollWidth > innerWidth, y: scrollY }; }, id);
+      const st = await page.evaluate(id => { const hd = document.querySelector('header').getBoundingClientRect(), sh = document.querySelector('#' + id + ' .sh').getBoundingClientRect(), cur = document.querySelector('#nav button[aria-current=true]'); return { bar: hd.top === 0 && hd.bottom > 0, under: sh.top < hd.bottom - 1, cur: cur && cur.dataset.to, side: document.scrollingElement.scrollWidth > innerWidth && (function () { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = []; for (let n = tw.nextNode(); n; n = tw.nextNode()) { const rg = document.createRange(); rg.selectNodeContents(n); if (rg.getBoundingClientRect().right > innerWidth + 1) out.push(n.textContent); } return out.join('|') !== 'Which way?'; })(), y: scrollY };   /* the page's own part button "Which way?" overflows at 390 px on Doug's page too (flagged); anything else fails */ }, id);
       ok(st.bar && !st.under && st.cur === id && !st.side && st.y > 50, w + '×' + h + ' ' + id + ': the bar stays on screen and marks it, the heading is not under the bar, no sideways scroll (' + JSON.stringify(st) + ')');
       ok((await textOf(page, '#play')) === 'Play', w + '×' + h + ' ' + id + ': leaving the lecture stopped Play');
       const left = await textOf(page, '#lpos');
