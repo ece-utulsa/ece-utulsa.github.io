@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C30_s_Domain_Circuit_Analysis",
  "week": 14,
- "version": "v1.0.6",
+ "version": "v1.0.7",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -42,9 +42,26 @@
   [
    "(?-i:into a)(?=[.,;:])",
    "into ay"
+  ],
+  [
+   "(?-i:node A)",
+   "node Ay"
+  ],
+  [
+   "(?-i:Node A)",
+   "Node Ay"
+  ],
+  [
+   "(?-i:sub A)",
+   "sub Ay"
+  ],
+  [
+   "(?-i:from A)(?=[.,;:])",
+   "from Ay"
   ]
  ],
  "changelog": [
+  "v1.0.7 — small changes (30 Dec 2026, with C13 Linearity and Superposition v1.1.4, C14 Source Transformation v1.1.4 and C30 s-Domain Circuit Analysis v1.0.7, small changes; Doug: they go live once they pass their checks), briefing 2026-12-30_ClaudeCode_briefing_ECE2003-C13-C14-C30_small-changes (Doug: \"Yes to all three\"): slide 5: the source node is A, V_A(s) = 10/s; the unknown node is B (was a), V_B(s); KCL at B: V_B(s)(1/2 + s + 1/2) − V_A(s)(1/2) = 8, so V_B(s)(s + 1) = 5/s + 8 (figure, side panel, chip \"KCL at B\", model text). The answer stays 5/s + 3/(s + 1). Clips s6_1 to s6_3 (slide 5 stages 1 to 3) re-recorded; respellings \"node Ay\", \"Node Ay\", \"sub Ay\", \"from Ay\" added. Previous/Next links point at the current files (C1 v2.1.4, C2 v2.1.4, C4 v2.1.4, C3a v3.6.12, C3b v3.6.12, C5 v2.1.4, C6 v2.1.4, C7 v2.1.4, C8 v2.1.4, C9 v2.1.4, C10 v2.1.4, C11 v2.1.4, C12 v2.1.4, C13 v1.1.4, C14 v1.1.4, C15 v2.0.7, C16 v2.0.6, C16b v1.0.4, C17 v2.0.5, C18 v2.0.3, C18b v1.0.1, C20 v1.0.9, C21 v1.0.9, C22 v1.0.9; C25 v1.0.7, C25b v2.0.4, C26 v1.0.8, C26b v2.0.2, C27 v1.0.7, C28 v1.0.7, C29 v1.0.7, C30 v1.0.7, C31 v1.0.7, C32 v1.0.7).",
   "v1.0.6 — links and lecture numbers (round-2 fix round, part B, 30 Dec 2026): the D2 renumber of 29 Dec 2026 (C6 Resistors, Capacitors and Inductors; C7 Impedance and Admittance) applied again to the text merged from main, side row \"(C7)\" and s7_2 re-recorded; the links name C29 v1.0.6, C31 v1.0.6. No other teaching content changed.",
   "v1.0.5 — links (30 Dec 2026, Doug: \"send the second order to Claude Code\"): the summary’s Previous link follows C29 Circuit Elements in the s-Domain to v1.0.5; its Next link follows C31 Mesh Analysis in the s-Domain to v1.0.5. No teaching content changed; narration unchanged.",
   "v1.0.4 — links (30 Dec 2026, Doug: C25b v2.0.1, Back to the lecture): the summary’s Previous link follows C29 Circuit Elements in the s-Domain to v1.0.4; its Next link follows C31 Mesh Analysis in the s-Domain to v1.0.4. No teaching content changed; narration unchanged.",
@@ -54,8 +71,8 @@
   "v1.0.0 — first release (there is no earlier C30; it replaces the old Laplace Lecture 8, One method, three answers), to match the page \"C30 s-Domain Circuit Analysis\" slide mockups (143,612 bytes, SHA-256 b80b780a…7cf3e98), reviewed for demo release in Week 14: an opening (an RL circuit whose source steps from 6 V to 10 V with the inductor carrying 3 A: transform, solve, invert, check); slide 1, step 1, transform the circuit (10/s, 2 Ω, sL = s Ω with the source LI₀ = 3); slide 2, step 2, KVL in s, I(s) = (3s + 10)/(s(s + 2)); slide 3, step 3, partial fractions K₁ = 5, K₂ = −2, i(t) = 5 − 2e^{−2t} A; slide 4, step 4, checks (i(0⁺) = 3 A = I₀, i(∞) = 5 A, pole −2 s⁻¹, τ = 0.5 s, KVL in time); slide 5, a capacitor holding 8 V in its parallel model with KCL at node a, V(s) = 5/s + 3/(s + 1), v(t) = 5 + 3e^{−t} V; slide 6, one method (DC as s → 0, AC as s = jω: 0.981 A at −78.7°, and the full response 2.81e^{−2t} plus 0.981 cos(10t − 78.7°) A); the summary with a checked exit ticket (2.26, −1, −3, 1); the RL lab (any V_s, R, L and I₀, with live equations and plain-words warnings) and four experiments with a worksheet. Narrated in en-GB Ryan with the shared speech rules; lone letters spoken \"ess\", \"tee\", \"dee\", \"jay\", \"ee to the\", and node a spoken \"ay\". Departures from the page: the lab's current axis takes the smallest nice step whose four steps cover the curve (the page's range could leave the curve above the axis top, as at V_s = 0, I₀ = 3.5 A); slide 4's side-panel pole \"−2 s⁻¹\" written as a MathML superscript (the page's HTML superscript inside the formula fell below the line); the x-axis tick labels and axis titles of slides 3, 4 and 6 and the lab plot moved 4 units down (slide 6's figure 6 units and the lab figure 4 units taller), so the last tick label (\"3\", \"2.5\") clears the axis arrowhead; the model text's mention of the course book left out, as lecture_check bans the word; the exit ticket's marks as the shell's (\" ✓\", \" ✗ enter a number\", \" ✗ try again (slide N)\"); the browser voice replaced by recorded clips (no voice picker or \"Hear:\" button); readouts as output elements with spoken values; the worksheet's Export file and stored-answer check; and the page's mockup-only parts left out (the review note, the \"Your call\" bars, the exit ticket's answers panel)."
  ],
  "model": [
-  "Linear, time-invariant circuits for t > 0: ideal sources, resistors, inductors and capacitors. Each source is the value it holds after t = 0; what happened before t = 0 enters only through the stored values at 0⁻ (I₀ = i_L(0⁻), v_C(0⁻)), drawn as sources by C29's models. The method: 1 transform the circuit, 2 solve with algebra (KVL or KCL), 3 invert by partial fractions, 4 check (initial- and final-value theorems, KVL in time). Slides 1 to 4: 10 V for t > 0 (6 V before), R = 2 Ω, L = 1 H, I₀ = 3 A: I(s) = (3s + 10)/(s(s + 2)) = 5/s − 2/(s + 2), i(t) = 5 − 2e^{−2t} A. Slide 5: 10 V for t > 0 (16 V before), R₁ = R₂ = 2 Ω, C = 1 F, v_C(0⁻) = 8 V: V(s) = 5/s + 3/(s + 1), v(t) = 5 + 3e^{−t} V. Slide 6: 10 cos 10t V into slide 1's R and L: Z = 2 + j10 Ω, |I| = 0.981 A at −78.7°; the full I(s) = (3s² + 10s + 300)/((s² + 100)(s + 2)), transient 2.81e^{−2t} A.",
-  "Signs: I(s) and i(t) are positive clockwise, from the source's + through R and L; a negative value flows anticlockwise. Slide 5's node voltage V(s) is the capacitor voltage, + at a, measured from the ground mark; i₁ flows from the source through R₁ to a, i₂ down through R₂. Phasor amplitudes are peak values, angles relative to the source voltage. Voltages in V, currents in A, R in Ω, L in H, C in F, time in s, poles in s⁻¹; a transform is shown without a unit.",
+  "Linear, time-invariant circuits for t > 0: ideal sources, resistors, inductors and capacitors. Each source is the value it holds after t = 0; what happened before t = 0 enters only through the stored values at 0⁻ (I₀ = i_L(0⁻), v_C(0⁻)), drawn as sources by C29's models. The method: 1 transform the circuit, 2 solve with algebra (KVL or KCL), 3 invert by partial fractions, 4 check (initial- and final-value theorems, KVL in time). Slides 1 to 4: 10 V for t > 0 (6 V before), R = 2 Ω, L = 1 H, I₀ = 3 A: I(s) = (3s + 10)/(s(s + 2)) = 5/s − 2/(s + 2), i(t) = 5 − 2e^{−2t} A. Slide 5: 10 V for t > 0 (16 V before), R₁ = R₂ = 2 Ω, C = 1 F, v_C(0⁻) = 8 V: source node A, V_A(s) = 10/s; KCL at node B: V_B(s)(1/2 + s + 1/2) − V_A(s)(1/2) = 8, so V_B(s)(s + 1) = 5/s + 8, V_B(s) = 5/s + 3/(s + 1), v(t) = 5 + 3e^{−t} V. Slide 6: 10 cos 10t V into slide 1's R and L: Z = 2 + j10 Ω, |I| = 0.981 A at −78.7°; the full I(s) = (3s² + 10s + 300)/((s² + 100)(s + 2)), transient 2.81e^{−2t} A.",
+  "Signs: I(s) and i(t) are positive clockwise, from the source's + through R and L; a negative value flows anticlockwise. Slide 5's node A is the source's top (V_A(s) = 10/s) and its node voltage V_B(s) is the capacitor voltage, + at B, measured from the ground mark; i₁ flows from the source through R₁ to B, i₂ down through R₂. Phasor amplitudes are peak values, angles relative to the source voltage. Voltages in V, currents in A, R in Ω, L in H, C in F, time in s, poles in s⁻¹; a transform is shown without a unit.",
   "Display: schematic figures, not to scale; the plots drawn to scale. Lab: V_s 0 to 20 V in 0.5 V steps, R 0.5 to 10 Ω in 0.5 Ω steps, L 0.1 to 5 H in 0.1 H steps, I₀ −5 to 10 A in 0.5 A steps; the plot runs for five time constants, held between 0.5 s and 10 s; readouts to three significant figures, every value computed before rounding; plain-words warnings at I₀ = V_s/R (no transient), V_s = 0, a negative I₀, a current that changes direction, and a held plot length."
  ],
  "body": "body.html",

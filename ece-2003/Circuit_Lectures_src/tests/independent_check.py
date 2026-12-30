@@ -1322,14 +1322,14 @@ def c13_superposition():
     at('slide 1 line slope (Ω)', (280 - s1['end'][1]) / 18 / ((s1['end'][0] - 110) / 100), 4, 9); at('slide 1 12 V source line y (px)', 280 - 18 * 12, s1['srcY'], 9)
     for txt in ('resistor, 4 Ω', '1 A gives 4 V,', 'so 2 A gives 8 V', '1 + 2 A gives 12 V', 'v = 12 V for any i,'):
         onpage(txt)
-    # slide 2: 12 V through 4 Ω to node a, 2 A into node a, 12 Ω to the bottom
+    # slide 2: 12 V through 4 Ω to node A, 2 A into node A, 12 Ω to the bottom
     s2 = S['s2']
     va = node(12, 2, 4, 12)
     at('slide 2 v_a (V)', va, s2['va'], 9); at('slide 2 KCL i1 + 2 - i2 (A)', (12 - va) / 4 + 2 - va / 12, 0.0, 9)
     at('slide 2 v_a/3 (V)', va / 3, s2['third'], 9); at('slide 2 12/4 + 2 (A)', 12 / 4 + 2, s2['third'], 9)
     at('slide 2 k1 = R2/(R1 + R2)', 12 / (4 + 12), s2['k1'], 9); at('slide 2 k2 = R1 R2/(R1 + R2) (Ω)', par(4, 12), s2['k2'], 9)
     at('slide 2 part from 12 V (V)', node(12, 0, 4, 12), s2['parts'][0], 9); at('slide 2 part from 2 A (V)', node(0, 2, 4, 12), s2['parts'][1], 9)
-    for txt in ('i₁ + 2 = i₂', '0.75 = 12/(4 + 12) and 3 Ω = 4 × 12/(4 + 12)', '12 V gives 0.75 × 12 = 9 V;  2 A gives 3 × 2 = 6 V;  9 + 6 = 15 V'):
+    for txt in ('i₁ + 2 − i₂ = 0', '0.75 = 12/(4 + 12) and 3 Ω = 4 × 12/(4 + 12)', '12 V gives 0.75 × 12 = 9 V;  2 A gives 3 × 2 = 6 V;  9 + 6 = 15 V'):
         onpage(txt)
     # slide 3: one source at a time
     s3 = S['s3']
@@ -1354,7 +1354,7 @@ def c13_superposition():
         at('slide 4 power bar %d (px, 6 px per W)' % (k + 1), 6 * w, s4['bars'][k], 9)
     for txt in ('= 0.75 − 1.5 = −0.75 A', '= 15²/12 = 18.75 W', '= 6.75 + 3 = 9.75 W', '2 × 9 × 6/12 = 9 W', 'check: (12 − 15)/4 = −0.75 A'):
         onpage(txt)
-    # worked: 10 V through 2 Ω, 6 V through 4 Ω, 4 Ω from node a to the bottom
+    # worked: 10 V through 2 Ω, 6 V through 4 Ω, 4 Ω from node A to the bottom
     w = S['worked']
     wn = lambda v1, v2: (v1 / 2 + v2 / 4) / (1 / 2 + 1 / 4 + 1 / 4)
     at('worked R2 ∥ R3 (Ω)', par(4, 4), w['par23'], 9); at('worked R1 ∥ R3 (Ω, 2 dp)', par(2, 4), w['par13'], 2)
@@ -1362,11 +1362,13 @@ def c13_superposition():
     at('worked v_a′ by the nodal equation (V)', wn(10, 0), w['va1'], 9); at('worked v_a″ by the nodal equation (V)', wn(0, 6), w['va2'], 9)
     at('worked v_a (V)', wn(10, 6), w['va'], 9)
     vw = wn(10, 6)
-    for k, (what, x) in enumerate((('(v_a - 10)/2', (vw - 10) / 2), ('v_a/4', vw / 4), ('(v_a - 6)/4', (vw - 6) / 4))):
+    # KCL at A, in - out = 0 (briefing 2026-12-30): (10 - V_A)/2 + (6 - V_A)/4 - V_A/4 = 0
+    for k, (what, x) in enumerate((('(10 - V_A)/2', (10 - vw) / 2), ('(6 - V_A)/4', (6 - vw) / 4), ('-V_A/4', -vw / 4))):
         at('worked KCL term %s (A)' % what, x, w['kcl'][k], 9)
-    at('worked KCL sum (A)', (vw - 10) / 2 + vw / 4 + (vw - 6) / 4, 0.0, 9)
+    at('worked KCL sum, in - out (A)', (10 - vw) / 2 + (6 - vw) / 4 - vw / 4, 0.0, 9)
+    at('slide 2 KCL at A, in - out: (12 - V_A)/4 + 2 - V_A/12 (A)', (12 - va) / 4 + 2 - va / 12, 0.0, 9)
     at('worked 6 V doubled: its part (V)', wn(0, 12), w['doubled'], 9); at('worked 6 V doubled: v_a (V)', wn(10, 12), w['vaDoubled'], 9)
-    for txt in ('= 10 × 2/(2 + 2) = 5 V', '= 6 × 1.33/(4 + 1.33) = 1.5 V', '= −1.75 + 1.625 + 0.125 = 0 A', '= 5 + 3 = 8 V'):
+    for txt in ('= 10 × 2/(2 + 2) = 5 V', '= 6 × 1.33/(4 + 1.33) = 1.5 V', '= 1.75 − 0.125 − 1.625 = 0 A', 'check, KCL at A: (10 − 6.5)/2 + (6 − 6.5)/4 − 6.5/4', 'KCL at A: in − out = 0', 'i₁ + 2 − i₂ = 0', '= 5 + 3 = 8 V'):
         onpage(txt)
     # exit ticket
     hand = (0.75 * 8 + 3 * 1, 4 + (-1), (3 + 1) ** 2 * 2, node(24, 2, 4, 12))
@@ -1383,7 +1385,7 @@ def c13_superposition():
     at('exp 3 P2 (W)', node(0, 2, 4, 12) ** 2 / 12, e['e3']['P2'], 9); at('exp 3 P1 + P2 (W)', node(12, 0, 4, 12) ** 2 / 12 + node(0, 2, 4, 12) ** 2 / 12, e['e3']['sum'], 9)
     at('exp 4 v_a′ (V)', node(12, 0, 6, 3), e['e4']['va1'], 9); at('exp 4 6 ∥ 3 (Ω)', par(6, 3), e['e4']['par'], 9)
     at('exp 4 v_a″ (V)', node(0, 3, 6, 3), e['e4']['va2'], 9); at('exp 4 v_a (V)', node(12, 3, 6, 3), e['e4']['va'], 9)
-    for txt in ('= 12 × 3/9 = 4 V', '6 ∥ 3 = 2 Ω) = 6 V', 'v<sub>a</sub> goes from 15 V to 24 V', '18.75 W with both on, 6.75 W and 3 W separately'):
+    for txt in ('= 12 × 3/9 = 4 V', '6 ∥ 3 = 2 Ω) = 6 V', 'V<sub>A</sub> goes from 15 V to 24 V', '18.75 W with both on, 6.75 W and 3 W separately'):
         onpage(txt)
     # Your turn (decision D1): slide 2's circuit with 20 V, 5 Ω, 3 A, 20 Ω; the named mistakes: R1 on top of the divider,
     # R1 left out (the voltage source opened), R1 and R2 in series, and the sum of those wrong parts
@@ -1475,7 +1477,9 @@ def c14_sourcetransformation():
     at('worked nodal v_a (V)', va, w['va'], 9); at('worked KCL at a, 6 × (1/3 + 1/6 + 1/2) (coefficient of v_a)', 6 * (1 / 3 + 1 / 6 + 1 / 2), w['six'], 9)
     at('worked KCL at a, 6 × (18/3 + 12/2) (V)', 6 * (18 / 3 + vb / 2), w['sixVa'], 9)
     at('worked KCL at a: (va - 18)/3 + va/6 + (va - vb)/2 (A)', (va - 18) / 3 + va / 6 + (va - vb) / 2, 0.0, 9)
-    for txt in ('18/3 = 6 A', '3 Ω ∥ 6 Ω = 18/9 = 2 Ω', '6 × 2 = 12 V', '2 Ω + 2 Ω in series = 4 Ω', '3 A + 3 A = 6 A', '(12 − 12)/2 + 3 = 12/4', '= 72, v', ' = 12 V; then KCL at b'):
+    at('worked KCL at A, in - out: (18 - V_A)/3 + (12 - V_A)/2 - V_A/6 (A)', (18 - va) / 3 + (vb - va) / 2 - va / 6, 0.0, 9)
+    at('worked KCL at B, in - out: 3 - V_B/4 (A, with V_A = V_B)', 3 - vb / 4 + (va - vb) / 2, 0.0, 9)
+    for txt in ('18/3 = 6 A', '3 Ω ∥ 6 Ω = 18/9 = 2 Ω', '6 × 2 = 12 V', '2 Ω + 2 Ω in series = 4 Ω', '3 A + 3 A = 6 A', 'then KCL at B: 3 − 12/4 = 0', '= 72, V', ' = 12 V; then KCL at B'):
         onpage(txt)
     # slide 5: phasors
     f = S['s5']
@@ -3713,7 +3717,7 @@ def c30_sanalysis():
     at('slide 4 v_L(0-) (V)', e['Vold'] - e['R'] * I0, d['vLm'], 6)
     k = int(0.3 / H); at('slide 4 KVL 2i + v_L at 0.3 s (V)', e['R'] * ii[k] + e['L'] * (ii[k + 1] - ii[k - 1]) / (2 * H), e['V'], 3)
     onpage('i(t) = 5 − 2e'); onpage('(6 − 2 × 3)')
-    # slide 5: 16 V before, 10 V after, 2 ohm to node a, 2 ohm and 1 F from a down
+    # slide 5: 16 V before, 10 V after, 2 ohm from node A to node B, 2 ohm and 1 F from B down
     q = S['s5']
     kcl = lambda vs: (lambda tt, v: ((vs - v) / q['R1'] - v / q['R2']) / q['C'])
     v0 = run(kcl(q['Vold']), 0, 40); vv = wave(kcl(q['V']), v0)
@@ -3726,6 +3730,12 @@ def c30_sanalysis():
     at('slide 5 v(inf) (V)', vv[-1], q['K1'], 6); at('slide 5 tau (s)', tau(kcl(q['V']), v0, vv[-1]), q['tau'], 2)
     at('slide 5 i_C(0+) = C dv/dt (A)', q['C'] * (vv[1] - vv[0]) / H, q['iC'], 2)
     onpage('v(t) = 5 + 3e')
+    # node form (briefing 2026-12-30): V_A(s) = 10/s; KCL at B: V_B(s)(1/2 + s + 1/2) - V_A(s)(1/2) = 8
+    for s in (0.5, 1.0, 2.0, 3.0):
+        vb_s = (q['V'] / s / q['R1'] + q['Cv0']) / (1 / q['R1'] + s * q['C'] + 1 / q['R2'])
+        at('slide 5 node form at s = %g: V_B(s)(s + 1) - (5/s + 8)' % s, vb_s * (s + 1) - (5 / s + 8), 0.0, 9)
+        at('slide 5 node form at s = %g: V_B(s) - (5/s + 3/(s + 1))' % s, vb_s - (q['K1'] / s + q['K2'] / (s + 1)), 0.0, 9)
+    onpage('KCL at B:'); onpage(') = 8'); onpage('up into B')
     # slide 6: 10 cos 10t V into 2 ohm and 1 H, I0 = 3 A
     w = S['s6']; src10 = lambda tt: 10 * math.cos(w['w'] * tt); ga = rl(src10, e['R'], e['L'])
     amp, ang = ac_fit(ga, I0, w['w'], 20.0)

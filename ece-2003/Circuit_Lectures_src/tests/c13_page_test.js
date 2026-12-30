@@ -36,10 +36,10 @@ const fs = require('fs');
 const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.1.3';
+const VERSION = 'v1.1.4';
 const TITLE = 'Linearity and Superposition';
-const PREV_HREF = '../Week_03/C12_Current_Division_v2.1.3.html';   /* published with this lecture */
-const NEXT_HREF = 'C14_Source_Transformation_v1.1.3.html';         /* C14, published with this version */
+const PREV_HREF = '../Week_03/C12_Current_Division_v2.1.4.html';   /* published with this lecture */
+const NEXT_HREF = 'C14_Source_Transformation_v1.1.4.html';         /* C14, published with this version */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C13_Superposition', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -107,9 +107,9 @@ function labHand(V, I, R1, R2, onV, onI) {
   const k1 = R2 / (R1 + R2), k2 = R1 * R2 / (R1 + R2), v1 = onV ? circuit(V, 0, R1, R2).va : 0, v2 = onI ? circuit(0, I, R1, R2).va : 0, v = v1 + v2;
   const P = v * v / R2, P1 = v1 * v1 / R2, P2 = v2 * v2 / R2, sc = BAR.len / Math.max(BAR.vMin, v);
   return { k1: k1, k2: k2, v1: v1, v2: v2, v: v, P: P, P1: P1, P2: P2,
-    lv1: 'from Vₛ: ' + fx(v1) + ' V', lv2: 'from Iₛ: ' + fx(v2) + ' V', lvt: 'vₐ = ' + fx(v) + ' V', lp: 'power in R₂: ' + nd(P, 2) + ' W',
+    lv1: 'from Vₛ: ' + fx(v1) + ' V', lv2: 'from Iₛ: ' + fx(v2) + ' V', lvt: 'VA = ' + fx(v) + ' V', lp: 'power in R₂: ' + nd(P, 2) + ' W',
     lp2: onV && onI ? 'each alone: ' + nd(P1, 2) + ' + ' + nd(P2, 2) + ' = ' + nd(P1 + P2, 2) + ' W' : '',
-    line: 'k1 = ' + R2 + '/(' + R1 + ' + ' + R2 + ') = ' + nd(k1, 3) + ',  k2 = ' + R1 + ' × ' + R2 + '/(' + R1 + ' + ' + R2 + ') = ' + fx(k2) + ' Ω,  va = ' + nd(k1, 3) + ' × ' + (onV ? V : 0) + ' + ' + fx(k2) + ' × ' + (onI ? I : 0) + ' = ' + fx(v1) + ' + ' + fx(v2) + ' = ' + fx(v) + ' V',
+    line: 'k1 = ' + R2 + '/(' + R1 + ' + ' + R2 + ') = ' + nd(k1, 3) + ',  k2 = ' + R1 + ' × ' + R2 + '/(' + R1 + ' + ' + R2 + ') = ' + fx(k2) + ' Ω,  VA = ' + nd(k1, 3) + ' × ' + (onV ? V : 0) + ' + ' + fx(k2) + ' × ' + (onI ? I : 0) + ' = ' + fx(v1) + ' + ' + fx(v2) + ' = ' + fx(v) + ' V',
     bars: [{ x: BAR.x0, w: v1 * sc }, { x: BAR.x0 + v1 * sc, w: v2 * sc }] };
 }
 
@@ -291,20 +291,20 @@ async function colourChecks(page, tag, theme) {
   await goStage(page, 'op', 3);
   colours(await page.evaluate(textsRead, '#opsvg'), [['Σ i = 0', RED_TEXT], ['Σ v = 0', BLUE], ['v = v′ + v″', BLUE]], 'opening stage 4');
   await goStage(page, 's2', 1);
-  colours(await page.evaluate(textsRead, '#ls2'), [['i₁', RED_TEXT], ['i₂', RED_TEXT], ['2 A', RED_TEXT], ['va', BLUE], ['node a', ORANGE_TEXT], ['b', ORANGE_TEXT], ['i₁ + 2 = i₂', RED_TEXT]], 'slide 2 stage 2');
+  colours(await page.evaluate(textsRead, '#ls2'), [['i₁', RED_TEXT], ['i₂', RED_TEXT], ['2 A', RED_TEXT], ['VA', BLUE], ['node A', ORANGE_TEXT], ['b', ORANGE_TEXT], ['i₁ + 2 − i₂ = 0', RED_TEXT]], 'slide 2 stage 2');
   await goStage(page, 's2', 4);
-  colours(await page.evaluate(textsRead, '#ls2'), [['5 = va/3, so va = 15 V', BLUE]], 'slide 2 stage 5');
+  colours(await page.evaluate(textsRead, '#ls2'), [['5 = VA/3, so VA = 15 V', BLUE]], 'slide 2 stage 5');
   await goStage(page, 's2', 6);
   colours(await page.evaluate(textsRead, '#ls2'), [['12 V gives 0.75 × 12 = 9 V;  2 A gives 3 × 2 = 6 V;  9 + 6 = 15 V', BLUE]], 'slide 2 stage 7');
   await goStage(page, 's3', 1);
-  colours(await page.evaluate(textsRead, '#ls3'), [['va′ = 9 V', BLUE], ['Vs alone', BLUE], ['Is alone', RED_TEXT], ['2 A', RED_TEXT], ['open', ORANGE_TEXT], ['short', ORANGE_TEXT], ['a', ORANGE_TEXT]], 'slide 3 stage 2');
+  colours(await page.evaluate(textsRead, '#ls3'), [['VA′ = 9 V', BLUE], ['Vs alone', BLUE], ['Is alone', RED_TEXT], ['2 A', RED_TEXT], ['open', ORANGE_TEXT], ['short', ORANGE_TEXT], ['A', ORANGE_TEXT]], 'slide 3 stage 2');
   await goStage(page, 's3', 3);
-  colours(await page.evaluate(textsRead, '#ls3'), [['va″ = 6 V', BLUE], ['voltage across the parallel pair: va″ = Is / Yeq = 2 / 0.333', BLUE]], 'slide 3 stage 4');
+  colours(await page.evaluate(textsRead, '#ls3'), [['VA″ = 6 V', BLUE], ['voltage across the parallel pair: VA″ = Is / Yeq = 2 / 0.333', BLUE]], 'slide 3 stage 4');
   await goStage(page, 's3', 4);
-  colours(await page.evaluate(textsRead, '#ls3'), [['= 15 V', BLUE], ['va′ 9 V', PAGE], ['va″ 6 V', PAGE], ['va = 15 V, as slide 2 found', BLUE]], 'slide 3 stage 5');
+  colours(await page.evaluate(textsRead, '#ls3'), [['= 15 V', BLUE], ['VA′ 9 V', PAGE], ['VA″ 6 V', PAGE], ['VA = 15 V, as slide 2 found', BLUE]], 'slide 3 stage 5');
   ok(JSON.stringify(await page.evaluate(rectsRead, ['#ls3', 'bar-b'])) === JSON.stringify([BLUE[theme]]) && JSON.stringify(await page.evaluate(rectsRead, ['#ls3', 'bar-b2'])) === JSON.stringify([BLUE[theme]]), tag + ' slide 3: both parts of v_a full blue bars (VIS-C13-001)');
   await goStage(page, 's4', 0);
-  colours(await page.evaluate(textsRead, '#ls4'), [['Vs alone: i₁′ = 12/(4 + 12) = 0.75 A, in the arrow\'s direction', RED_TEXT], ['i₁', RED_TEXT], ['2 A', RED_TEXT], ['va', BLUE]], 'slide 4 stage 1');
+  colours(await page.evaluate(textsRead, '#ls4'), [['Vs alone: i₁′ = 12/(4 + 12) = 0.75 A, in the arrow\'s direction', RED_TEXT], ['i₁', RED_TEXT], ['2 A', RED_TEXT], ['VA', BLUE]], 'slide 4 stage 1');
   await goStage(page, 's4', 2);
   colours(await page.evaluate(textsRead, '#ls4'), [['i₁ = i₁′ + i₁″ = 0.75 − 1.5 = −0.75 A: add with signs', RED_TEXT]], 'slide 4 stage 3');
   await goStage(page, 's4', 4);
@@ -312,13 +312,13 @@ async function colourChecks(page, tag, theme) {
   ok(['bar-g', 'bar-g2', 'bar-g3'].every(function () { return true; }) && JSON.stringify(await page.evaluate(rectsRead, ['#ls4', 'bar-g'])) === JSON.stringify([GREEN_LINE[theme]])
     && JSON.stringify(await page.evaluate(rectsRead, ['#ls4', 'bar-g2'])) === JSON.stringify([GREEN_LINE[theme]]) && JSON.stringify(await page.evaluate(rectsRead, ['#ls4', 'bar-g3'])) === JSON.stringify([GREEN_LINE[theme]]), tag + ' slide 4: the power bars green');
   await goStage(page, 's4', 3);
-  colours(await page.evaluate(textsRead, '#ls4'), [['power from the total: P = va²/R₂ = 15²/12 = 18.75 W', GREEN_TEXT]], 'slide 4 stage 4');
-  for (const c of [[1, [['10 V alone (6 V shorted): R₂ ∥ R₃ = 2 Ω', BLUE], ['va′ = 10 × 2/(2 + 2) = 5 V', BLUE]]], [2, [['6 V alone (10 V shorted): R₁ ∥ R₃ = 1.33 Ω', BLUE], ['va″ = 6 × 1.33/(4 + 1.33) = 1.5 V', BLUE]]],
-    [3, [['va = va′ + va″ = 5 + 1.5', BLUE], ['va = 6.5 V', BLUE]]], [4, [['check, KCL at a: (6.5 − 10)/2 + 6.5/4 + (6.5 − 6)/4', RED_TEXT], ['= −1.75 + 1.625 + 0.125 = 0 A', RED_TEXT]]], [5, [['va = 5 + 3 = 8 V, with no new solution', BLUE], ['a', ORANGE_TEXT], ['short', ORANGE_TEXT]]]]) {
+  colours(await page.evaluate(textsRead, '#ls4'), [['power from the total: P = VA²/R₂ = 15²/12 = 18.75 W', GREEN_TEXT]], 'slide 4 stage 4');
+  for (const c of [[1, [['10 V alone (6 V shorted): R₂ ∥ R₃ = 2 Ω', BLUE], ['VA′ = 10 × 2/(2 + 2) = 5 V', BLUE]]], [2, [['6 V alone (10 V shorted): R₁ ∥ R₃ = 1.33 Ω', BLUE], ['VA″ = 6 × 1.33/(4 + 1.33) = 1.5 V', BLUE]]],
+    [3, [['VA = VA′ + VA″ = 5 + 1.5', BLUE], ['VA = 6.5 V', BLUE]]], [4, [['check, KCL at A: (10 − 6.5)/2 + (6 − 6.5)/4 − 6.5/4', RED_TEXT], ['= 1.75 − 0.125 − 1.625 = 0 A', RED_TEXT]]], [5, [['VA = 5 + 3 = 8 V, with no new solution', BLUE], ['A', ORANGE_TEXT], ['short', ORANGE_TEXT]]]]) {
     await goStage(page, 's5', c[0]);
     colours(await page.evaluate(textsRead, '#ls5'), c[1].filter(function (w) { return !(c[0] === 5 && w[0] === 'short'); }), 'worked stage ' + (c[0] + 1));
   }
-  colours(await page.evaluate(textsRead, '#lslab'), [['from Vₛ: 9.00 V', BLUE], ['from Iₛ: 6.00 V', BLUE], ['vₐ = 15.0 V', BLUE], ['power in R₂: 18.75 W', GREEN_TEXT], ['each alone: 6.75 + 3.00 = 9.75 W', GREEN_TEXT], ['2 A', RED_TEXT], ['a', ORANGE_TEXT]], 'lab');
+  colours(await page.evaluate(textsRead, '#lslab'), [['from Vₛ: 9.00 V', BLUE], ['from Iₛ: 6.00 V', BLUE], ['VA = 15.0 V', BLUE], ['power in R₂: 18.75 W', GREEN_TEXT], ['each alone: 6.75 + 3.00 = 9.75 W', GREEN_TEXT], ['2 A', RED_TEXT], ['A', ORANGE_TEXT]], 'lab');
   const lb = await page.evaluate(function () { return ['lb1', 'lb2'].map(function (id) { return getComputedStyle(document.getElementById(id)).fill; }); });
   ok(lb[0] === BLUE[theme] && lb[1] === BLUE[theme], tag + ' lab: both parts of the bar of v_a full blue (VIS-C13-001) ' + lb);
 }
@@ -327,7 +327,7 @@ async function colourChecks(page, tag, theme) {
     ticket, worksheet, chips (light, 1366). */
 async function deepChecks(page, ctx, tag, theme) {
   const model = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#model p'), function (p) { return p.textContent; }); });
-  ok(model.length === 2 && model[0] === 'Ideal, linear, lumped elements and ideal independent sources, DC steady state. Passive sign convention throughout (C4). Slide 1\'s curved line stands for any nonlinear element and is not drawn to a diode\'s scale. An element is linear when its defining relation obeys homogeneity and additivity; the straight v–i line through the origin is the resistor\'s case. Colours: voltage blue, current red, power green; slide 1\'s three v–i relations are all blue, told apart by line style (resistor solid, independent source dashed, nonlinear dotted); the two parts of va are both full blue, parted by a gap and each labelled. Charge dots show the current and are slowed for display.', 'model text (the page\'s): ' + model[0]);
+  ok(model.length === 2 && model[0] === 'Ideal, linear, lumped elements and ideal independent sources, DC steady state. Passive sign convention throughout (C4). Slide 1\'s curved line stands for any nonlinear element and is not drawn to a diode\'s scale. An element is linear when its defining relation obeys homogeneity and additivity; the straight v–i line through the origin is the resistor\'s case. Colours: voltage blue, current red, power green; slide 1\'s three v–i relations are all blue, told apart by line style (resistor solid, independent source dashed, nonlinear dotted); the two parts of VA are both full blue, parted by a gap and each labelled. Charge dots show the current and are slowed for display.', 'model text (the page\'s): ' + model[0]);
   ok(/measured from the bottom node, named b on slide 2/.test(model[1]) && /red/.test(model[1]) && /45 divided by the branch current in A/.test(model[1]) && /never closer than 11/.test(model[1]) && /0\.75 A through R₁ and R₂ \(60 apart\)/.test(model[1])
     && /1\.5 A through R₁ and the short \(30 apart\)/.test(model[1]) && /0\.5 A through R₂ \(90 apart\)/.test(model[1]) && /schematic/.test(model[1]) && /100 px per A and 18 px per V/.test(model[1]) && /16 px per V/.test(model[1]) && /6 px per W/.test(model[1])
     && /0\.333 ℧, so 2\/0\.333 is the rounded form of 6 V/.test(model[1]) && /1\.33 Ω, so 6 × 1\.33\/\(4 \+ 1\.33\) is the rounded form of 1\.5 V/.test(model[1]) && /0 to 24 V in 1 V steps/.test(model[1]) && /0 to 5 A in 0\.5 A steps/.test(model[1])
@@ -352,7 +352,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const oneEach = sum.lines.every(function (ls) { return ls.every(function (s) { return eqs(s) <= 1; }); });
   ok(sum.h3[0] === 'What we determined' && sum.n === 8 && sum.vis && oneEach, 'summary: What we determined, eight points visible, one equation per line ' + JSON.stringify([sum.h3, sum.n, sum.lines]));
   ok(sum.heads.join('|') === 'Linear elements:|Homogeneity and additivity:|Linearity theorem:|Superposition:|Turning a source off:|Signs:|Power does not superpose:|Nonlinear elements:', 'summary points in the page\'s order ' + sum.heads.join('|'));
-  ok(sum.keq.join(' ; ') === '1:va=k1Vs+k2Is|slide 2 ; 1:va=va′+va″|slide 3 ; 1:i1=i1′+i1″|slide 4 ; 1:P=va2R≠va′2R+va″2R|slide 4', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
+  ok(sum.keq.join(' ; ') === '1:VA=k1Vs+k2Is|slide 2 ; 1:VA=VA′+VA″|slide 3 ; 1:i1=i1′+i1″|slide 4 ; 1:P=VA2R≠VA′2R+VA″2R|slide 4', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
   const prevFile = path.resolve(path.dirname(FILE), PREV_HREF);
   ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the current division lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C12 v2.1.0 in the Week 3 folder ' + JSON.stringify(sum.links));
   if (!fs.existsSync(prevFile)) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C12 v2.1.0 is published with this lecture)');
@@ -367,11 +367,11 @@ async function deepChecks(page, ctx, tag, theme) {
   /* Nodes named on every figure the page marks with node dots. */
   const nodes = await page.evaluate(function () {
     return ['ls2', 'ls3', 'ls4', 'ls5', 'lslab'].map(function (id) {
-      return [id, Array.prototype.filter.call(document.querySelectorAll('#' + id + ' text'), function (e) { return /^(node )?[ab]$/.test(e.textContent.trim()); }).map(function (e) { return e.textContent.trim(); }).sort().join(','),
+      return [id, Array.prototype.filter.call(document.querySelectorAll('#' + id + ' text'), function (e) { return /^(node )?[abA]$/.test(e.textContent.trim()); }).map(function (e) { return e.textContent.trim(); }).sort().join(','),
         Array.prototype.filter.call(document.querySelectorAll('#' + id + ' circle.fink'), function (c) { return +c.getAttribute('r') === 5; }).length];
     });
   });
-  ok(JSON.stringify(nodes) === JSON.stringify([['ls2', 'b,node a', 2], ['ls3', 'a,a', 2], ['ls4', 'a', 1], ['ls5', 'a,a,a,a', 4], ['lslab', 'a', 1]]), 'nodes named and dotted on every figure ' + JSON.stringify(nodes));
+  ok(JSON.stringify(nodes) === JSON.stringify([['ls2', 'b,node A', 2], ['ls3', 'A,A', 2], ['ls4', 'A', 1], ['ls5', 'A,A,A,A', 4], ['lslab', 'A', 1]]), 'nodes named and dotted on every figure ' + JSON.stringify(nodes));
   const tx = async function (id) { return page.evaluate(function (i) { return document.getElementById(i).textContent.replace(/\u200b/g, '').replace(/\s+/g, ' '); }, id); };
   const allOn = function (p, list, what) { const miss = list.filter(function (s) { return p.indexOf(s) < 0; }); ok(!miss.length, what + ' numbers on the page, missing: ' + JSON.stringify(miss)); };
   /* Slide 1 by hand: a 4 Ω resistor on 100 px per A and 18 px per V from (110, 280). */
@@ -383,19 +383,19 @@ async function deepChecks(page, ctx, tag, theme) {
   /* Slide 2 by hand. */
   const c2 = circuit(12, 2, 4, 12);
   ok(near(c2.va, 15) && near(c2.i1 + 2, c2.i2) && near((12 - 15) / 4, c2.i1) && near(15 / 12, c2.i2) && near(15 / 3, 5) && near(12 / (4 + 12), 0.75) && near(4 * 12 / (4 + 12), 3) && near(0.75 * 12, 9) && near(3 * 2, 6) && near(9 + 6, c2.va), 'slide 2 by hand: KCL i1 + 2 = i2, v_a = 15 V, k1 = 0.75, k2 = 3 Ω, 9 V + 6 V');
-  allOn(await tx('slide-2'), ['R₁ 4 Ω', 'R₂ 12 Ω', 'i₁ + 2 = i₂', 'i₁ = (12 − va)/4', 'i₂ = va/12', '(12 − va)/4 + 2 = va/12', '3 − va/4 + 2 = va/12', '5 = va/3, so va = 15 V', 'any source values: va = 0.75 Vs + 3 Is', '0.75 = 12/(4 + 12) and 3 Ω = 4 × 12/(4 + 12): the resistors alone', '12 V gives 0.75 × 12 = 9 V; 2 A gives 3 × 2 = 6 V; 9 + 6 = 15 V'], 'slide 2');
+  allOn(await tx('slide-2'), ['R₁ 4 Ω', 'R₂ 12 Ω', 'i₁ + 2 − i₂ = 0', 'i₁ = (12 − VA)/4', 'i₂ = VA/12', '(12 − VA)/4 + 2 − VA/12 = 0', '3 − VA/4 + 2 = VA/12', '5 = VA/3, so VA = 15 V', 'any source values: VA = 0.75 Vs + 3 Is', '0.75 = 12/(4 + 12) and 3 Ω = 4 × 12/(4 + 12): the resistors alone', '12 V gives 0.75 × 12 = 9 V; 2 A gives 3 × 2 = 6 V; 9 + 6 = 15 V'], 'slide 2');
   /* Slide 3 by hand. */
   ok(near(circuit(12, 0, 4, 12).va, 12 * 12 / 16) && near(12 * 12 / 16, 9) && shows('0.333', 1 / 4 + 1 / 12, 3) && near(2 / (1 / 4 + 1 / 12), 6) && near(circuit(0, 2, 4, 12).va, 6) && near(16 * 9, 144) && near(16 * 6, 96), 'slide 3 by hand: v_a′ = 9 V (open), Y_eq = 1/3 ℧, v_a″ = 6 V (short), the bar at 16 px per V');
-  allOn(await tx('slide-3'), ['voltage division: va′ = 12 × 12/(4 + 12)', 'va′ = 9 V', 'Yeq = 1/4 + 1/12 = 0.333 ℧', 'va″ = Is / Yeq = 2 / 0.333', 'va″ = 6 V', 'va′ 9 V', 'va″ 6 V', '= 15 V', 'va = va′ + va″ = 9 + 6', 'va = 15 V, as slide 2 found'], 'slide 3');
+  allOn(await tx('slide-3'), ['voltage division: VA′ = 12 × 12/(4 + 12)', 'VA′ = 9 V', 'Yeq = 1/4 + 1/12 = 0.333 ℧', 'VA″ = Is / Yeq = 2 / 0.333', 'VA″ = 6 V', 'VA′ 9 V', 'VA″ 6 V', '= 15 V', 'VA = VA′ + VA″ = 9 + 6', 'VA = 15 V, as slide 2 found'], 'slide 3');
   /* Slide 4 by hand. */
   const a1 = circuit(12, 0, 4, 12).i1, b1 = circuit(0, 2, 4, 12).i1;
   ok(near(a1, 0.75) && near(b1, -1.5) && near(2 * 12 / 16, 1.5) && near(a1 + b1, -0.75) && near(c2.i1, -0.75) && near(15 * 15 / 12, 18.75) && near(81 / 12, 6.75) && near(36 / 12, 3) && near(6.75 + 3, 9.75) && near(2 * 9 * 6 / 12, 9) && near(9.75 + 9, 18.75)
     && near(6 * 18.75, 112.5) && near(6 * 6.75, 40.5) && near(6 * 3, 18), 'slide 4 by hand: i1′ = 0.75 A, i1″ = −1.5 A, i1 = −0.75 A; 18.75 W against 6.75 + 3 = 9.75 W; cross term 9 W; bars at 6 px per W');
-  allOn(await tx('slide-4'), ['i₁′ = 12/(4 + 12) = 0.75 A', '2 × 12/16 = 1.5 A', 'i₁″ = −1.5 A', 'i₁ = i₁′ + i₁″ = 0.75 − 1.5 = −0.75 A', 'check: (12 − 15)/4 = −0.75 A', '18.75 W, from va', 'P = va²/R₂ = 15²/12 = 18.75 W', '9²/12 + 6²/12 = 6.75 + 3 = 9.75 W', 'sum: 9.75 W', 'the cross term, 2 × 9 × 6/12 = 9 W'], 'slide 4');
+  allOn(await tx('slide-4'), ['i₁′ = 12/(4 + 12) = 0.75 A', '2 × 12/16 = 1.5 A', 'i₁″ = −1.5 A', 'i₁ = i₁′ + i₁″ = 0.75 − 1.5 = −0.75 A', 'check: (12 − 15)/4 = −0.75 A', '18.75 W, from VA', 'P = VA²/R₂ = 15²/12 = 18.75 W', '9²/12 + 6²/12 = 6.75 + 3 = 9.75 W', 'sum: 9.75 W', 'the cross term, 2 × 9 × 6/12 = 9 W'], 'slide 4');
   /* Worked example by hand: 10 V through 2 Ω, 6 V through 4 Ω, 4 Ω to the bottom (a nodal solve). */
   const wk = function (V1, V2) { return (V1 / 2 + V2 / 4) / (1 / 2 + 1 / 4 + 1 / 4); };
-  ok(near(wk(10, 0), 5) && near(wk(0, 6), 1.5) && near(wk(10, 6), 6.5) && near(4 * 4 / 8, 2) && shows('1.33', 2 * 4 / 6, 2) && near((6.5 - 10) / 2, -1.75) && near(6.5 / 4, 1.625) && near(0.5 / 4, 0.125) && near(-1.75 + 1.625 + 0.125, 0) && near(wk(0, 12), 3) && near(wk(10, 12), 8), 'worked by hand: 5 + 1.5 = 6.5 V, KCL −1.75 + 1.625 + 0.125 = 0, the 6 V doubled gives 8 V');
-  allOn(await tx('worked'), ['R₂ ∥ R₃ = 2 Ω', 'va′ = 10 × 2/(2 + 2) = 5 V', 'R₁ ∥ R₃ = 1.33 Ω', 'va″ = 6 × 1.33/(4 + 1.33) = 1.5 V', 'va = 6.5 V', '= −1.75 + 1.625 + 0.125 = 0 A', 'va = 5 + 3 = 8 V, with no new solution'], 'worked example');
+  ok(near(wk(10, 0), 5) && near(wk(0, 6), 1.5) && near(wk(10, 6), 6.5) && near(4 * 4 / 8, 2) && shows('1.33', 2 * 4 / 6, 2) && near((10 - 6.5) / 2, 1.75) && near((6 - 6.5) / 4, -0.125) && near(-6.5 / 4, -1.625) && near(1.75 - 0.125 - 1.625, 0) && near(wk(0, 12), 3) && near(wk(10, 12), 8), 'worked by hand: 5 + 1.5 = 6.5 V, KCL −1.75 + 1.625 + 0.125 = 0, the 6 V doubled gives 8 V');
+  allOn(await tx('worked'), ['R₂ ∥ R₃ = 2 Ω', 'VA′ = 10 × 2/(2 + 2) = 5 V', 'R₁ ∥ R₃ = 1.33 Ω', 'VA″ = 6 × 1.33/(4 + 1.33) = 1.5 V', 'VA = 6.5 V', '= 1.75 − 0.125 − 1.625 = 0 A', 'VA = 5 + 3 = 8 V, with no new solution'], 'worked example');
   /* Charge dots: moving with motion on, still when frozen, on the wires. */
   await goStage(page, 's3', 2);
   await seen(page, 'ls3'); const d0 = await page.evaluate(dotsRead, 'ls3'); await page.waitForTimeout(400); const d1 = await page.evaluate(dotsRead, 'ls3');
@@ -410,23 +410,23 @@ async function deepChecks(page, ctx, tag, theme) {
   /* Lab: defaults, the page's experiments, random sweep. */
   await labSet(page, 12, 2, 4, 12, true, true);
   const L0 = await labRead(page);
-  ok(L0.eq === 'k1 = 12/(4 + 12) = 0.750,  k2 = 4 × 12/(4 + 12) = 3.00 Ω,  va = 0.750 × 12 + 3.00 × 2 = 9.00 + 6.00 = 15.0 V' && L0.lv1 === 'from Vₛ: 9.00 V' && L0.lv2 === 'from Iₛ: 6.00 V' && L0.lvt === 'vₐ = 15.0 V' && L0.lp === 'power in R₂: 18.75 W' && L0.lp2 === 'each alone: 6.75 + 3.00 = 9.75 W', 'lab defaults ' + JSON.stringify(L0));
+  ok(L0.eq === 'k1 = 12/(4 + 12) = 0.750,  k2 = 4 × 12/(4 + 12) = 3.00 Ω,  VA = 0.750 × 12 + 3.00 × 2 = 9.00 + 6.00 = 15.0 V' && L0.lv1 === 'from Vₛ: 9.00 V' && L0.lv2 === 'from Iₛ: 6.00 V' && L0.lvt === 'VA = 15.0 V' && L0.lp === 'power in R₂: 18.75 W' && L0.lp2 === 'each alone: 6.75 + 3.00 = 9.75 W', 'lab defaults ' + JSON.stringify(L0));
   ok(await page.evaluate(function () { const s = function (id) { const e = document.getElementById(id); return [e.min, e.max, e.step].join(','); }; return s('Vs') === '0,24,1' && s('Is') === '0,5,0.5' && ['R1', 'R2'].every(function (id) { return s(id) === '1,20,1'; }); }), 'lab sliders: V_s 0–24 V in 1 V steps, I_s 0–5 A in 0.5 A steps, resistors 1–20 Ω in 1 Ω steps');
   /* the page's experiments */
   const ex1 = [];
   for (const sw of [[true, false], [false, true], [true, true]]) { await labCheck(page, 12, 2, 4, 12, sw[0], sw[1], tag + ' experiment 1', theme, true); ex1.push((await labRead(page)).lvt); }
-  ok(ex1.join('|') === 'vₐ = 9.00 V|vₐ = 6.00 V|vₐ = 15.0 V', 'experiment 1 in the lab: 9 V, 6 V, together 15 V ' + ex1);
+  ok(ex1.join('|') === 'VA = 9.00 V|VA = 6.00 V|VA = 15.0 V', 'experiment 1 in the lab: 9 V, 6 V, together 15 V ' + ex1);
   await labCheck(page, 24, 2, 4, 12, true, true, tag + ' experiment 2', theme, true);
   const e2 = await labRead(page);
-  ok(e2.lv1 === 'from Vₛ: 18.0 V' && e2.lv2 === 'from Iₛ: 6.00 V' && e2.lvt === 'vₐ = 24.0 V', 'experiment 2 in the lab: the V_s part doubles to 18 V, v_a 24 V ' + JSON.stringify(e2));
+  ok(e2.lv1 === 'from Vₛ: 18.0 V' && e2.lv2 === 'from Iₛ: 6.00 V' && e2.lvt === 'VA = 24.0 V', 'experiment 2 in the lab: the V_s part doubles to 18 V, v_a 24 V ' + JSON.stringify(e2));
   await labCheck(page, 12, 2, 4, 12, true, true, tag + ' experiment 3', theme, true);
   const e3 = await labRead(page);
   ok(e3.lp === 'power in R₂: 18.75 W' && e3.lp2 === 'each alone: 6.75 + 3.00 = 9.75 W', 'experiment 3 in the lab: 18.75 W, 6.75 + 3 = 9.75 W ' + JSON.stringify(e3));
   await labCheck(page, 12, 3, 6, 3, true, true, tag + ' experiment 4', theme, true);
   const e4 = await labRead(page);
-  ok(e4.lv1 === 'from Vₛ: 4.00 V' && e4.lv2 === 'from Iₛ: 6.00 V' && e4.lvt === 'vₐ = 10.0 V', 'experiment 4 in the lab: 4 V, 6 V, 10 V ' + JSON.stringify(e4));
+  ok(e4.lv1 === 'from Vₛ: 4.00 V' && e4.lv2 === 'from Iₛ: 6.00 V' && e4.lvt === 'VA = 10.0 V', 'experiment 4 in the lab: 4 V, 6 V, 10 V ' + JSON.stringify(e4));
   ok(near(circuit(12, 0, 6, 3).va, 4) && near(6 * 3 / 9, 2) && near(circuit(0, 3, 6, 3).va, 6) && near(circuit(12, 3, 6, 3).va, 10) && near(circuit(24, 0, 4, 12).va, 18), 'experiments by hand: 9, 6, 15 V; 18 V and 24 V; 18.75, 6.75 and 3 W; 4, 6 and 10 V');
-  allOn(await tx('experiments'), ['Vs alone gives 9 V and Is alone gives 6 V. Their sum, 15 V', 'Only the Vs part doubles, from 9 V to 18 V. va goes from 15 V to 24 V.', '18.75 W with both on, 6.75 W and 3 W separately. 9.75 W is not 18.75 W', 'va′ = 12 × 3/9 = 4 V; va″ = 3 × (6 ∥ 3 = 2 Ω) = 6 V; va = 10 V.'], 'experiments\' answers');
+  allOn(await tx('experiments'), ['Vs alone gives 9 V and Is alone gives 6 V. Their sum, 15 V', 'Only the Vs part doubles, from 9 V to 18 V. VA goes from 15 V to 24 V.', '18.75 W with both on, 6.75 W and 3 W separately. 9.75 W is not 18.75 W', 'VA′ = 12 × 3/9 = 4 V; VA″ = 3 × (6 ∥ 3 = 2 Ω) = 6 V; VA = 10 V.'], 'experiments\' answers');
   let seed = 29;
   const rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
   for (let n = 0; n < SWEEP_N; n++) {
@@ -488,7 +488,7 @@ async function deepChecks(page, ctx, tag, theme) {
     && /a derivative obeys homogeneity and additivity, so L and C are linear, though their v–i graph is not a line/.test(fx13.s1) && /its output is a constant times its controlling voltage or current/.test(fx13.s1), 'slide 1: linearity by homogeneity and additivity, the line the resistor\'s case (PPR-C13-001)');
   ok(/an element is linear when its defining relation obeys homogeneity and additivity; a resistor's, v = Ri, is a straight line through the origin/.test(fx13.sum), 'summary: the same definition (PPR-C13-001)');
   ok(/its two limits: it needs a linear circuit, and power does not superpose/.test(fx13.op) && !/its limit: power/.test(fx13.op) && /its two limits: it needs a linear circuit, and power does not superpose/.test(NOTES[0][3]), 'opening stage 4: both limits, on screen and in the narration (PPR-C13-002)');
-  ok(!/current division \(C12\)/.test(fx13.s3) && /voltage across the parallel pair: va″ = Is \/ Yeq/.test(fx13.s3) && /^The voltage across the parallel pair is the source current over Y_eq/.test(NOTES[3][3]), 'slide 3 stage 4: the parallel pair\'s voltage, not current division (PPR-C13-003)');
+  ok(!/current division \(C12\)/.test(fx13.s3) && /voltage across the parallel pair: VA″ = Is \/ Yeq/.test(fx13.s3) && /^The voltage across the parallel pair is the source current over Y_eq/.test(NOTES[3][3]), 'slide 3 stage 4: the parallel pair\'s voltage, not current division (PPR-C13-003)');
   ok(/defining relation obeys two rules, homogeneity and additivity/.test(NOTES[1][0]) && /a derivative obeys both rules/.test(NOTES[1][3]), 'slide 1 stages 1 and 4 narration re-recorded with the definition (item 24)');
   ok(fx13.ls1.join('|') === 'line:solid|line:12 6|polyline:3 5' && fx13.other === 0 && fx13.key1 === 'v–i relations: resistor (linear) solid, independent source dashed, nonlinear dotted homogeneity guides', 'slide 1: the three relations blue by line style, no red or green, a key that says so (D4) ' + JSON.stringify([fx13.ls1, fx13.other, fx13.key1]));
   ok(fx13.iA[1] >= fx13.tick3[3] + 2, 'slide 1: "i (A)" below the tick "3", not one string (VIS-C13-003) ' + JSON.stringify([fx13.tick3, fx13.iA]));
@@ -507,7 +507,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C13_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Linearity and Superposition v1\.1\.3 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: One at a time\nvₐ′ = 9 V, vₐ″ = 6 V, sum 15 V/.test(txt) && /Experiment 4: Predict the parts\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Linearity and Superposition v1\.1\.4 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: One at a time\nvₐ′ = 9 V, vₐ″ = 6 V, sum 15 V/.test(txt) && /Experiment 4: Predict the parts\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C13_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C13-worksheet', v); }, stored);
@@ -556,7 +556,7 @@ async function labRead(page) {
   });
 }
 const NUM = '([\\d.]+)';
-const LINE_RE = new RegExp('^k1 = (\\d+)/\\((\\d+) \\+ (\\d+)\\) = ' + NUM + ', {2}k2 = (\\d+) × (\\d+)/\\((\\d+) \\+ (\\d+)\\) = ' + NUM + ' Ω, {2}va = ' + NUM + ' × ([\\d.]+) \\+ ' + NUM + ' × ([\\d.]+) = ' + NUM + ' \\+ ' + NUM + ' = ' + NUM + ' V$');
+const LINE_RE = new RegExp('^k1 = (\\d+)/\\((\\d+) \\+ (\\d+)\\) = ' + NUM + ', {2}k2 = (\\d+) × (\\d+)/\\((\\d+) \\+ (\\d+)\\) = ' + NUM + ' Ω, {2}VA = ' + NUM + ' × ([\\d.]+) \\+ ' + NUM + ' × ([\\d.]+) = ' + NUM + ' \\+ ' + NUM + ' = ' + NUM + ' V$');
 /** Check one lab setting against the hand solution: readouts, live line, bar, the sources drawn on or off. */
 async function labCheck(page, V, I, R1, R2, onV, onI, tag, theme, audits) {
   await labSet(page, V, I, R1, R2, onV, onI);
@@ -566,9 +566,9 @@ async function labCheck(page, V, I, R1, R2, onV, onI, tag, theme, audits) {
   const fits = !!m && +m[1] === R2 && +m[2] === R1 && +m[3] === R2 && shows(m[4], h.k1, 3) && +m[5] === R1 && +m[6] === R2 && +m[7] === R1 && +m[8] === R2 && shows(m[9], h.k2) && shows(m[10], h.k1, 3)
     && +m[11] === (onV ? V : 0) && shows(m[12], h.k2) && +m[13] === (onI ? I : 0) && shows(m[14], h.v1) && shows(m[15], h.v2) && shows(m[16], h.v);
   ok(L.eq === h.line || fits, where + ': live line "' + L.eq + '" vs "' + h.line + '"');
-  ok(L.subs === '1|2|a', where + ': live line subscripts ' + L.subs);
+  ok(L.subs === '1|2|A', where + ': live line subscripts ' + L.subs);
   const val = function (s, pre, post) { return s.slice(pre.length, s.length - post.length); };
-  ok((L.lv1 === h.lv1 || shows(val(L.lv1, 'from Vₛ: ', ' V'), h.v1)) && (L.lv2 === h.lv2 || shows(val(L.lv2, 'from Iₛ: ', ' V'), h.v2)) && (L.lvt === h.lvt || shows(val(L.lvt, 'vₐ = ', ' V'), h.v)), where + ': readouts ' + [L.lv1, L.lv2, L.lvt] + ' vs ' + [h.lv1, h.lv2, h.lvt]);
+  ok((L.lv1 === h.lv1 || shows(val(L.lv1, 'from Vₛ: ', ' V'), h.v1)) && (L.lv2 === h.lv2 || shows(val(L.lv2, 'from Iₛ: ', ' V'), h.v2)) && (L.lvt === h.lvt || shows(val(L.lvt, 'VA = ', ' V'), h.v)), where + ': readouts ' + [L.lv1, L.lv2, L.lvt] + ' vs ' + [h.lv1, h.lv2, h.lvt]);
   ok(L.lp === h.lp || shows(val(L.lp, 'power in R₂: ', ' W'), h.P, 2), where + ': power "' + L.lp + '" vs "' + h.lp + '"');
   ok(L.lp2 === h.lp2 || (!!h.lp2 && /^each alone: [\d.]+ \+ [\d.]+ = [\d.]+ W$/.test(L.lp2)), where + ': one-source powers "' + L.lp2 + '" vs "' + h.lp2 + '"');
   ok(L.vsT === (onV ? V + ' V' : '') && L.isT === (onI ? I + ' A' : '') && L.on.join() === [onV, !onV, onI, !onI].join(), where + ': the sources drawn on, or short and open ' + JSON.stringify([L.vsT, L.isT, L.on]));
@@ -599,13 +599,13 @@ async function labSweep(page, V, I, R1, R2, tag, theme, audits) {
   /* by hand: the whole circuit against its one-source circuits */
   const F = circuit(V, I, R1, R2), A = circuit(V, 0, R1, R2), B = circuit(0, I, R1, R2);
   ok(['va', 'i1', 'i2', 'iV', 'vI'].every(function (q) { return near(F[q], A[q] + B[q]); }), where + ': the full solution is the sum of the one-source solutions (v_a, i1, i2, the V_s current, the I_s voltage)');
-  ok([F, A, B].every(function (c, k) { const Ik = [I, 0, I][k]; return near(c.i1 + Ik, c.i2); }), where + ': KCL at node a, in all three circuits');
+  ok([F, A, B].every(function (c, k) { const Ik = [I, 0, I][k]; return near(c.i1 + Ik, c.i2); }), where + ': KCL at node A, in all three circuits');
   ok([F, A, B].every(function (c, k) { const Vk = [V, V, 0][k]; return Math.abs(-Vk + c.i1 * R1 + c.i2 * R2) <= 1e-9 * Math.max(1, Vk) && Math.abs(c.vI - c.i2 * R2) <= 1e-9 * Math.max(1, c.vI); }), where + ': KVL round both loops (V_s, R1, R2; R2 and I_s), in all three circuits');
   const P = F.va * F.va / R2, P1 = A.va * A.va / R2, P2 = B.va * B.va / R2;
   ok(near(P - P1 - P2, 2 * A.va * B.va / R2) && (A.va * B.va === 0 || Math.abs(P - P1 - P2) > 1e-9), where + ': power not superposed: P − (P1 + P2) is the cross term 2 v1 v2/R2');
   /* on the page: the part shown with one source off is the part shown with both on; the parts add to v_a */
   const t = function (x) { return Math.abs(x) >= 10 ? 0.05 : 0.005; };
-  ok(onlyV.lvt === both.lv1.replace('from Vₛ: ', 'vₐ = ') && onlyI.lvt === both.lv2.replace('from Iₛ: ', 'vₐ = ') && onlyV.lv2 === 'from Iₛ: 0.00 V' && onlyI.lv1 === 'from Vₛ: 0.00 V', where + ': v_a with one source off is that source\'s part with both on ' + [onlyV.lvt, both.lv1, onlyI.lvt, both.lv2]);
+  ok(onlyV.lvt === both.lv1.replace('from Vₛ: ', 'VA = ') && onlyI.lvt === both.lv2.replace('from Iₛ: ', 'VA = ') && onlyV.lv2 === 'from Iₛ: 0.00 V' && onlyI.lv1 === 'from Vₛ: 0.00 V', where + ': v_a with one source off is that source\'s part with both on ' + [onlyV.lvt, both.lv1, onlyI.lvt, both.lv2]);
   ok(Math.abs(pv(both.lv1) + pv(both.lv2) - pv(both.lvt)) <= t(pv(both.lv1)) + t(pv(both.lv2)) + t(pv(both.lvt)) + 1e-9, where + ': printed parts add to the printed v_a');
   const p = pv(both.lp), ps = both.lp2.match(/^each alone: ([\d.]+) \+ ([\d.]+) = ([\d.]+) W$/);
   ok(!!ps && Math.abs(+ps[1] + +ps[2] - +ps[3]) <= 0.015 + 1e-9 && Math.abs(p - +ps[3] - 2 * pv(both.lv1) * pv(both.lv2) / R2) <= 0.01 + 2 * (t(pv(both.lv1)) * pv(both.lv2) + t(pv(both.lv2)) * pv(both.lv1)) / R2 + 1e-9,
@@ -783,8 +783,8 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.1\.3\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C13 · Linearity and Superposition/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C13_Linearity_and_Superposition_v1\.1\.3\.html$/.test(FILE) && /\/Week_04\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.1\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C13 · Linearity and Superposition/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C13_Linearity_and_Superposition_v1\.1\.4\.html$/.test(FILE) && /\/Week_04\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

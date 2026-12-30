@@ -14,7 +14,7 @@
 <div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
 </header>
 <div class="side model" id="model">
-<h3>Model and assumptions</h3><p>Ideal, linear, lumped elements and ideal independent sources, DC steady state. Passive sign convention throughout (C4). Slide 1's curved line stands for any nonlinear element and is not drawn to a diode's scale. An element is linear when its defining relation obeys homogeneity and additivity; the straight v–i line through the origin is the resistor's case. Colours: voltage blue, current red, power green; slide 1's three v–i relations are all blue, told apart by line style (resistor solid, independent source dashed, nonlinear dotted); the two parts of v<sub>a</sub> are both full blue, parted by a gap and each labelled. Charge dots show the current and are slowed for display.</p><p>v<sub>a</sub> is the voltage of node a measured from the bottom node, named b on slide 2 (the reference). Slide 3's charge dots are drawn in the current's colour, red, at a display speed (not to scale), spaced 45 divided by the branch current in A, in the circuit's drawing units, and never closer than 11: with the 12 V source alone, 0.75 A through R₁ and R₂ (60 apart); with the 2 A source alone, 1.5 A through R₁ and the short (30 apart) and 0.5 A through R₂ (90 apart), adding to 2 A on the wire they share. The other slides and the lab have no dots, as on the page. The figures are schematic: resistors and sources are drawn one size whatever their value. Slide 1's graph is drawn at 100 px per A and 18 px per V, slide 3's bar at 16 px per V and slide 4's power bars at 6 px per W. Y<sub>eq</sub> = 1/3 ℧ is shown as 0.333 ℧, so 2/0.333 is the rounded form of 6 V; R₁ ∥ R₃ = 4/3 Ω is shown as 1.33 Ω, so 6 × 1.33/(4 + 1.33) is the rounded form of 1.5 V. Lab: V<sub>s</sub> from 0 to 24 V in 1 V steps, I<sub>s</sub> from 0 to 5 A in 0.5 A steps, R₁ and R₂ from 1 to 20 Ω in 1 Ω steps; the bar is v<sub>a</sub> drawn to scale, 20 px per V up to 30 V and 600 px for the whole bar above that, the part from V<sub>s</sub>, a page-coloured gap, then the part from I<sub>s</sub>, both in full blue and each labelled when its part is at least 34 px wide. Readouts show two decimals below 10 and one decimal from 10 up, k<sub>1</sub> three decimals and the powers two decimals; each part, v<sub>a</sub> and each power are computed before rounding, so the rounded parts may not add to the rounded total in the last digit.</p></div>
+<h3>Model and assumptions</h3><p>Ideal, linear, lumped elements and ideal independent sources, DC steady state. Passive sign convention throughout (C4). Slide 1's curved line stands for any nonlinear element and is not drawn to a diode's scale. An element is linear when its defining relation obeys homogeneity and additivity; the straight v–i line through the origin is the resistor's case. Colours: voltage blue, current red, power green; slide 1's three v–i relations are all blue, told apart by line style (resistor solid, independent source dashed, nonlinear dotted); the two parts of V<sub>A</sub> are both full blue, parted by a gap and each labelled. Charge dots show the current and are slowed for display.</p><p>V<sub>A</sub> is the voltage of node A measured from the bottom node, named b on slide 2 (the reference). Slide 3's charge dots are drawn in the current's colour, red, at a display speed (not to scale), spaced 45 divided by the branch current in A, in the circuit's drawing units, and never closer than 11: with the 12 V source alone, 0.75 A through R₁ and R₂ (60 apart); with the 2 A source alone, 1.5 A through R₁ and the short (30 apart) and 0.5 A through R₂ (90 apart), adding to 2 A on the wire they share. The other slides and the lab have no dots, as on the page. The figures are schematic: resistors and sources are drawn one size whatever their value. Slide 1's graph is drawn at 100 px per A and 18 px per V, slide 3's bar at 16 px per V and slide 4's power bars at 6 px per W. Y<sub>eq</sub> = 1/3 ℧ is shown as 0.333 ℧, so 2/0.333 is the rounded form of 6 V; R₁ ∥ R₃ = 4/3 Ω is shown as 1.33 Ω, so 6 × 1.33/(4 + 1.33) is the rounded form of 1.5 V. Lab: V<sub>s</sub> from 0 to 24 V in 1 V steps, I<sub>s</sub> from 0 to 5 A in 0.5 A steps, R₁ and R₂ from 1 to 20 Ω in 1 Ω steps; the bar is V<sub>A</sub> drawn to scale, 20 px per V up to 30 V and 600 px for the whole bar above that, the part from V<sub>s</sub>, a page-coloured gap, then the part from I<sub>s</sub>, both in full blue and each labelled when its part is at least 34 px wide. Readouts show two decimals below 10 and one decimal from 10 up, k<sub>1</sub> three decimals and the powers two decimals; each part, V<sub>A</sub> and each power are computed before rounding, so the rounded parts may not add to the rounded total in the last digit.</p></div>
 <nav aria-label="Slides">
 <a href="#opening" class="t0">Opening</a>
 <a href="#slide-1" class="t1">1 Linear elements</a>
@@ -26,7 +26,7 @@
 <a href="#summary" class="t2">6 Summary</a>
 <a href="#lab" class="t6">Lab</a>
 <a href="#experiments" class="t0">Experiments</a></nav>
-<div class="side pre"><b>Before you start: predict.</b> A 12 V source alone gives 9 V at node a, and a 2 A source alone gives 6 V there. With both on, what is v<sub>a</sub>? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>15 V.</b> In a linear circuit the parts add. Slides 2 and 3 show why.</span></div>
+<div class="side pre"><b>Before you start: predict.</b> A 12 V source alone gives 9 V at node A, and a 2 A source alone gives 6 V there. With both on, what is V<sub>A</sub>? <button id="preBtn" class="ml8">Show answer</button> <span id="preAns" hidden><b>15 V.</b> In a linear circuit the parts add. Slides 2 and 3 show why.</span></div>
 <section id="opening">
 <p class="kicker">Opening</p>
 <h2>Where superposition comes from</h2>
@@ -171,7 +171,7 @@
 <div class="grid" data-p="s2">
 <div>
 <div class="fig">
-<svg viewBox="0 0 680 340" role="img" aria-label="KCL at node a in a circuit with two sources" id="ls2">
+<svg viewBox="0 0 680 340" role="img" aria-label="KCL at node A in a circuit with two sources" id="ls2">
 <path class="wire" d="M60,146 V60 H110 M230,60 H430 V146 M430,194 V280 H60 V194 M300,60 V110 M300,220 V280"/>
 <polyline class="wire" points="110.0,60 118.6,60 127.1,48 144.3,72 161.4,48 178.6,72 195.7,48 212.9,72 221.4,60 230.0,60"/>
 <polyline class="wire" points="300,110.0 300,117.9 289,125.7 311,141.4 289,157.1 311,172.9 289,188.6 311,204.3 300,212.1 300,220.0"/>
@@ -183,14 +183,14 @@
 <circle cx="300" cy="60" r="5" class="fink"/>
 <circle cx="300" cy="280" r="5" class="fink"/>
 <text x="312" y="270" class="tl f-out">b</text>
-<text x="300" y="36" class="tl f-out" text-anchor="middle">node a</text>
+<text x="300" y="36" class="tl f-out" text-anchor="middle">node A</text>
 <text x="170" y="36" class="tl" text-anchor="middle">R₁ 4 Ω</text>
 <text x="322" y="210" class="tl">R₂ 12 Ω</text>
 <text x="96" y="176" class="tl">12 V</text>
 <text x="394" y="176" class="tl f-cur" text-anchor="end">2 A</text>
 <line x1="455" y1="20" x2="455" y2="270" class="sep"/>
 <g class="st" data-s="1">
-<text x="470" y="50" class="tl f-out">find v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> at node a</text></g>
+<text x="470" y="50" class="tl f-out">find V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan> at node A</text></g>
 <g class="st" data-s="2" data-to="2">
 <circle cx="300" cy="60" r="16" class="ring-o"/></g>
 <g class="st" data-s="2">
@@ -201,19 +201,19 @@
 <text x="334" y="150" class="tl f-cur">i₂</text>
 <text x="284" y="128" class="tl f-blue" text-anchor="end">+</text>
 <text x="284" y="214" class="tl f-blue" text-anchor="end">−</text>
-<text x="282" y="172" class="tl f-blue" text-anchor="end" font-size="18">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text>
-<text x="470" y="88" class="tl f-cur">KCL at a: in = out</text>
-<text x="470" y="116" class="tl f-cur" font-size="18">i₁ + 2 = i₂</text></g>
+<text x="282" y="172" class="tl f-blue" text-anchor="end" font-size="18">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan></text>
+<text x="470" y="88" class="tl f-cur">KCL at A: in − out = 0</text>
+<text x="470" y="116" class="tl f-cur" font-size="18">i₁ + 2 − i₂ = 0</text></g>
 <g class="st" data-s="3">
-<text x="470" y="150" class="tl">i₁ = (12 − v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>)/4</text>
-<text x="470" y="178" class="tl">i₂ = v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>/12</text></g>
+<text x="470" y="150" class="tl">i₁ = (12 − V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>)/4</text>
+<text x="470" y="178" class="tl">i₂ = V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>/12</text></g>
 <g class="st" data-s="4">
-<text x="470" y="212" class="tl f-out" font-size="15">(12 − v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>)/4 + 2 = v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>/12</text></g>
+<text x="470" y="212" class="tl f-out" font-size="15">(12 − V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>)/4 + 2 − V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>/12 = 0</text></g>
 <g class="st" data-s="5">
-<text x="470" y="242" class="tl">3 − v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>/4 + 2 = v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>/12</text>
-<text x="470" y="270" class="tl f-blue" font-size="18">5 = v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>/3, so v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 15 V</text></g>
+<text x="470" y="242" class="tl">3 − V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>/4 + 2 = V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>/12</text>
+<text x="470" y="270" class="tl f-blue" font-size="18">5 = V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>/3, so V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan> = 15 V</text></g>
 <g class="st" data-s="6" data-to="6">
-<text x="14" y="312" class="tl f-out" font-size="18">any source values: v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 0.75 V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> + 3 I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="312" class="tl f-out" font-size="18">any source values: V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan> = 0.75 V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> + 3 I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
 <text x="14" y="336" class="ts">0.75 = 12/(4 + 12) and 3 Ω = 4 × 12/(4 + 12): the resistors alone</text></g>
 <g class="st" data-s="7" data-to="7">
 <text x="14" y="306" class="tl f-out">linearity theorem: each source times its own constant, added</text>
@@ -227,12 +227,12 @@
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
 <div class="side">
 <h3>The linearity theorem</h3>
-<div class="row k-gray st" data-s="1"><b>The circuit</b><small>12 V through R₁ = 4 Ω to node a; R₂ = 12 Ω from node a to the bottom; 2 A into node a</small></div>
-<div class="row k-cur st" data-s="2"><b>KCL at node a</b><small>in equals out: <math><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><mo>=</mo><msub><mi>i</mi><mn>2</mn></msub></mrow></math></small></div>
-<div class="row k-gray st" data-s="3"><b>Ohm's law</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mrow><mn>12</mn><mo>−</mo><msub><mi>v</mi><mi>a</mi></msub></mrow></mrow><mrow><mn>4</mn></mrow></mfrac></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>a</mi></msub></mrow><mrow><mn>12</mn></mrow></mfrac></mrow></math></small></div>
-<div class="row k-out st" data-s="4"><b>Substitute</b><small><math display="block"><mrow><mfrac><mrow><mrow><mn>12</mn><mo>−</mo><msub><mi>v</mi><mi>a</mi></msub></mrow></mrow><mrow><mn>4</mn></mrow></mfrac><mo>+</mo><mn>2</mn><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>a</mi></msub></mrow><mrow><mn>12</mn></mrow></mfrac></mrow></math></small></div>
-<div class="row k-blue st" data-s="5"><b>Solve</b><small><math display="block"><mrow><mn>5</mn><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>a</mi></msub></mrow><mrow><mn>3</mn></mrow></mfrac></mrow></math><math display="block"><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>=</mo><mn>15</mn><mtext> V</mtext></mrow></math></small></div>
-<div class="row k-out st" data-s="6"><b>Any source values</b><small><math display="block"><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>=</mo><mn>0.75</mn><msub><mi>V</mi><mi>s</mi></msub><mo>+</mo><mn>3</mn><msub><mi>I</mi><mi>s</mi></msub></mrow></math>the 0.75 and the 3 Ω come from the resistors alone</small></div>
+<div class="row k-gray st" data-s="1"><b>The circuit</b><small>12 V through R₁ = 4 Ω to node A; R₂ = 12 Ω from node A to the bottom; 2 A into node A</small></div>
+<div class="row k-cur st" data-s="2"><b>KCL at A</b><small>in − out = 0: <math><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><mo>−</mo><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-gray st" data-s="3"><b>Ohm's law</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mrow><mn>12</mn><mo>−</mo><msub><mi>V</mi><mi>A</mi></msub></mrow></mrow><mrow><mn>4</mn></mrow></mfrac></mrow></math><math display="block"><mrow><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mi>A</mi></msub></mrow><mrow><mn>12</mn></mrow></mfrac></mrow></math></small></div>
+<div class="row k-out st" data-s="4"><b>Substitute</b><small><math display="block"><mrow><mfrac><mrow><mrow><mn>12</mn><mo>−</mo><msub><mi>V</mi><mi>A</mi></msub></mrow></mrow><mrow><mn>4</mn></mrow></mfrac><mo>+</mo><mn>2</mn><mo>−</mo><mfrac><mrow><msub><mi>V</mi><mi>A</mi></msub></mrow><mrow><mn>12</mn></mrow></mfrac><mo>=</mo><mn>0</mn></mrow></math></small></div>
+<div class="row k-blue st" data-s="5"><b>Solve</b><small><math display="block"><mrow><mn>5</mn><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mi>A</mi></msub></mrow><mrow><mn>3</mn></mrow></mfrac></mrow></math><math display="block"><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><mn>15</mn><mtext> V</mtext></mrow></math></small></div>
+<div class="row k-out st" data-s="6"><b>Any source values</b><small><math display="block"><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><mn>0.75</mn><msub><mi>V</mi><mi>s</mi></msub><mo>+</mo><mn>3</mn><msub><mi>I</mi><mi>s</mi></msub></mrow></math>the 0.75 and the 3 Ω come from the resistors alone</small></div>
 <div class="row k-out st" data-s="7"><b>Linearity theorem</b><small>any voltage or current is each source times its own constant, added: 9 V + 6 V = 15 V</small></div></div></div></section>
 <section id="slide-3">
 <p class="kicker">Slide 3</p>
@@ -256,7 +256,7 @@
 <circle cx="320" cy="96" r="4" class="fink"/>
 <circle cx="320" cy="144" r="4" class="fink"/>
 <circle cx="200" cy="30" r="5" class="fink"/>
-<text x="208" y="22" class="tl f-out">a</text>
+<text x="208" y="22" class="tl f-out">A</text>
 <g class="flowlayer"></g>
 <text x="140" y="10" class="tl" text-anchor="middle">R₁ 4 Ω</text>
 <text x="216" y="116" class="tl">R₂ 12 Ω</text>
@@ -271,7 +271,7 @@
 <circle cx="320" cy="120" r="22" class="bgf wire"/>
 <line x1="320.0" y1="133.0" x2="320.0" y2="107.0" class="s-cur fig-arrow" stroke-width="4" marker-end="url(#mk-cur)"/>
 <circle cx="200" cy="30" r="5" class="fink"/>
-<text x="208" y="22" class="tl f-out">a</text>
+<text x="208" y="22" class="tl f-out">A</text>
 <g class="flowlayer"></g>
 <text x="140" y="10" class="tl" text-anchor="middle">R₁ 4 Ω</text>
 <text x="216" y="116" class="tl">R₂ 12 Ω</text>
@@ -281,24 +281,24 @@
 <text x="340" y="284" class="tl f-out" text-anchor="middle">turn I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> off: zero current is an open circuit</text>
 <text x="340" y="312" class="tl" text-anchor="middle">the 12 V alone drives R₁ and R₂ in series</text></g>
 <g class="st" data-s="2" data-to="2">
-<text x="340" y="284" class="tl f-blue" text-anchor="middle">voltage division: v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>′ = 12 × 12/(4 + 12)</text>
-<text x="340" y="312" class="tl f-blue" text-anchor="middle" font-size="20">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>′ = 9 V</text></g>
+<text x="340" y="284" class="tl f-blue" text-anchor="middle">voltage division: V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>′ = 12 × 12/(4 + 12)</text>
+<text x="340" y="312" class="tl f-blue" text-anchor="middle" font-size="20">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>′ = 9 V</text></g>
 <g class="st" data-s="3" data-to="3">
 <circle cx="376" cy="140" r="30" class="ring-o"/>
 <text x="340" y="284" class="tl f-out" text-anchor="middle">turn V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> off: zero voltage is a short circuit</text>
 <text x="340" y="312" class="tl" text-anchor="middle">the 2 A alone feeds R₁ and R₂ in parallel: Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 1/4 + 1/12 = 0.333 ℧</text></g>
 <g class="st" data-s="4" data-to="4">
-<text x="340" y="284" class="tl f-blue" text-anchor="middle">voltage across the parallel pair: v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>″ = I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 2 / 0.333</text>
-<text x="340" y="312" class="tl f-blue" text-anchor="middle" font-size="20">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>″ = 6 V</text></g>
+<text x="340" y="284" class="tl f-blue" text-anchor="middle">voltage across the parallel pair: V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>″ = I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 2 / 0.333</text>
+<text x="340" y="312" class="tl f-blue" text-anchor="middle" font-size="20">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>″ = 6 V</text></g>
 <g class="st" data-s="5">
 <rect x="220" y="234" width="144" height="28" class="bar-b"/>
 <rect x="364" y="234" width="96" height="28" class="bar-b2"/>
-<text x="292" y="254" class="tl tin" text-anchor="middle">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>′ 9 V</text>
-<text x="412" y="254" class="tl tin" text-anchor="middle">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>″ 6 V</text>
+<text x="292" y="254" class="tl tin" text-anchor="middle">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>′ 9 V</text>
+<text x="412" y="254" class="tl tin" text-anchor="middle">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>″ 6 V</text>
 <text x="470" y="254" class="tl f-blue">= 15 V</text></g>
 <g class="st" data-s="5" data-to="5">
-<text x="340" y="284" class="tl f-blue" text-anchor="middle">add the parts: v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>′ + v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>″ = 9 + 6</text>
-<text x="340" y="312" class="tl f-blue" text-anchor="middle" font-size="20">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 15 V, as slide 2 found</text></g>
+<text x="340" y="284" class="tl f-blue" text-anchor="middle">add the parts: V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan> = V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>′ + V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>″ = 9 + 6</text>
+<text x="340" y="312" class="tl f-blue" text-anchor="middle" font-size="20">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan> = 15 V, as slide 2 found</text></g>
 <g class="st" data-s="6" data-to="6">
 <text x="340" y="284" class="tl" text-anchor="middle">a voltage source off is a short; a current source off is an open.</text>
 <text x="340" y="312" class="tl" text-anchor="middle">dependent sources stay on: they are part of the circuit</text></g>
@@ -316,10 +316,10 @@
 <div class="side">
 <h3>One source at a time</h3>
 <div class="row k-out st" data-s="1"><b>I<sub>s</sub> off</b><small>a current source set to zero carries no current: an open circuit</small></div>
-<div class="row k-blue st" data-s="2"><b>V<sub>s</sub> alone</b><small><math display="block"><mrow><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>′</mo></mrow><mo>=</mo><mfrac><mrow><mn>12</mn></mrow><mrow><mrow><mn>4</mn><mo>+</mo><mn>12</mn></mrow></mrow></mfrac><mn>12</mn><mo>=</mo><mn>9</mn><mtext> V</mtext></mrow></math>voltage division (C11)</small></div>
+<div class="row k-blue st" data-s="2"><b>V<sub>s</sub> alone</b><small><math display="block"><mrow><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>′</mo></mrow><mo>=</mo><mfrac><mrow><mn>12</mn></mrow><mrow><mrow><mn>4</mn><mo>+</mo><mn>12</mn></mrow></mrow></mfrac><mn>12</mn><mo>=</mo><mn>9</mn><mtext> V</mtext></mrow></math>voltage division (C11)</small></div>
 <div class="row k-out st" data-s="3"><b>V<sub>s</sub> off</b><small>a voltage source set to zero has no voltage: a short circuit. R₁ and R₂ are then in parallel: Y<sub>eq</sub> = 0.333 ℧</small></div>
-<div class="row k-cur st" data-s="4"><b>I<sub>s</sub> alone</b><small><math display="block"><mrow><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>″</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>I</mi><mi>s</mi></msub></mrow><mrow><msub><mi>Y</mi><mtext>eq</mtext></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>0.333</mn></mrow></mfrac><mo>=</mo><mn>6</mn><mtext> V</mtext></mrow></math>the voltage across the parallel pair: the source current over Y<sub>eq</sub> (as in C12 slide 1)</small></div>
-<div class="row k-out st" data-s="5"><b>Add the parts</b><small><math display="block"><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>=</mo><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>′</mo></mrow><mo>+</mo><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>″</mo></mrow><mo>=</mo><mn>15</mn><mtext> V</mtext></mrow></math>the same as solving with both on</small></div>
+<div class="row k-cur st" data-s="4"><b>I<sub>s</sub> alone</b><small><math display="block"><mrow><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>″</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>I</mi><mi>s</mi></msub></mrow><mrow><msub><mi>Y</mi><mtext>eq</mtext></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mn>0.333</mn></mrow></mfrac><mo>=</mo><mn>6</mn><mtext> V</mtext></mrow></math>the voltage across the parallel pair: the source current over Y<sub>eq</sub> (as in C12 slide 1)</small></div>
+<div class="row k-out st" data-s="5"><b>Add the parts</b><small><math display="block"><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>′</mo></mrow><mo>+</mo><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>″</mo></mrow><mo>=</mo><mn>15</mn><mtext> V</mtext></mrow></math>the same as solving with both on</small></div>
 <div class="row k-gray st" data-s="6"><b>What "off" means</b><small>V source off = short; I source off = open. Dependent sources are never turned off</small></div>
 <div class="row k-gray st" data-s="7"><b>The steps</b><small>one source on, find its response, repeat for each source, add</small></div></div></div></section>
 <section id="slide-4">
@@ -340,7 +340,7 @@
 <circle cx="320" cy="120" r="22" class="bgf wire"/>
 <line x1="320.0" y1="133.0" x2="320.0" y2="107.0" class="s-cur fig-arrow" stroke-width="4" marker-end="url(#mk-cur)"/>
 <circle cx="200" cy="30" r="5" class="fink"/>
-<text x="208" y="22" class="tl f-out">a</text>
+<text x="208" y="22" class="tl f-out">A</text>
 <text x="140" y="14" class="tl" text-anchor="middle">R₁ 4 Ω</text>
 <text x="216" y="116" class="tl">R₂ 12 Ω</text>
 <text x="70" y="126" class="tl">12 V</text>
@@ -350,7 +350,7 @@
 <text x="134" y="78" class="tl f-cur">i₁</text></g>
 <text x="186" y="80" class="tl f-blue" text-anchor="end">+</text>
 <text x="186" y="168" class="tl f-blue" text-anchor="end">−</text>
-<text x="184" y="126" class="tl f-blue" text-anchor="end" font-size="18">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text></g>
+<text x="184" y="126" class="tl f-blue" text-anchor="end" font-size="18">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="1" data-to="1">
 <text x="14" y="276" class="tl f-cur">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> alone: i₁′ = 12/(4 + 12) = 0.75 A, in the arrow's direction</text></g>
 <g class="st" data-s="2" data-to="2">
@@ -362,20 +362,20 @@
 <g class="st" data-s="4" transform="translate(-20,0)">
 <text x="440" y="30" class="ts">power in R₂ (W)</text>
 <rect x="440" y="60" width="112.5" height="26" class="bar-g"/>
-<text x="558" y="79" class="ts">18.75 W, from v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan></text></g>
+<text x="558" y="79" class="ts">18.75 W, from V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="4" data-to="4">
-<text x="14" y="276" class="tl f-in">power from the total: P = v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>²/R₂ = 15²/12 = 18.75 W</text></g>
+<text x="14" y="276" class="tl f-in">power from the total: P = V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>²/R₂ = 15²/12 = 18.75 W</text></g>
 <g class="st" data-s="5" transform="translate(-20,0)">
 <rect x="440" y="110" width="40.5" height="26" class="bar-g2"/>
-<text x="486" y="129" class="ts">6.75 W, v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>′ alone</text>
+<text x="486" y="129" class="ts">6.75 W, V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>′ alone</text>
 <rect x="440" y="146" width="18.0" height="26" class="bar-g3"/>
-<text x="464" y="165" class="ts">3 W, v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>″ alone</text>
+<text x="464" y="165" class="ts">3 W, V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>″ alone</text>
 <text x="448" y="200" class="tl f-in">sum: 9.75 W</text></g>
 <g class="st" data-s="5" data-to="5">
 <text x="14" y="276" class="tl f-in">from each source alone: 9²/12 + 6²/12 = 6.75 + 3 = 9.75 W</text>
 <text x="14" y="302" class="tl f-in">not 18.75 W: powers do not superpose</text></g>
 <g class="st" data-s="6" data-to="6">
-<text x="14" y="270" class="tl">P = v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>²/R is a square: (v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>′ + v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>″)² = v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>′² + 2v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>′v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>″ + v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>″²</text>
+<text x="14" y="270" class="tl">P = V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>²/R is a square: (V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>′ + V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>″)² = V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>′² + 2V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>′V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>″ + V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>″²</text>
 <text x="14" y="296" class="tl">the cross term, 2 × 9 × 6/12 = 9 W, is missing from the sum</text>
 <text x="14" y="322" class="tl f-out">superpose the voltage or current first, then find the power</text></g><g class="st" data-s="4" transform="translate(-20,0)"><line x1="440" y1="40" x2="440" y2="250" class="axis fig-axis"/></g></svg></div>
 <div class="key">
@@ -391,9 +391,9 @@
 <div class="row k-blue st" data-s="1"><b>V<sub>s</sub> alone</b><small>i₁′ = 0.75 A, in the reference direction</small></div>
 <div class="row k-cur st" data-s="2"><b>I<sub>s</sub> alone</b><small>i₁″ = −1.5 A: against the reference direction</small></div>
 <div class="row k-out st" data-s="3"><b>Algebraic sum</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><mn>0.75</mn><mo>−</mo><mn>1.5</mn><mo>=</mo><mo>−</mo><mn>0.75</mn><mtext> A</mtext></mrow></math>each part keeps its sign</small></div>
-<div class="row k-blue st" data-s="4"><b>Power from the total</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><msup><msub><mi>v</mi><mi>a</mi></msub><mn>2</mn></msup></mrow><mrow><msub><mi>R</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mn>18.75</mn><mtext> W</mtext></mrow></math></small></div>
+<div class="row k-blue st" data-s="4"><b>Power from the total</b><small><math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><msup><msub><mi>V</mi><mi>A</mi></msub><mn>2</mn></msup></mrow><mrow><msub><mi>R</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mn>18.75</mn><mtext> W</mtext></mrow></math></small></div>
 <div class="row k-out st" data-s="5"><b>Not the sum of powers</b><small>6.75 + 3 = 9.75 W ≠ 18.75 W</small></div>
-<div class="row k-gray st" data-s="6"><b>Why</b><small>power is a square: the cross term 2v<sub>a</sub>′v<sub>a</sub>″/R is lost. Superpose v<sub>a</sub> or i, then find P</small></div></div></div></section>
+<div class="row k-gray st" data-s="6"><b>Why</b><small>power is a square: the cross term 2V<sub>A</sub>′V<sub>A</sub>″/R is lost. Superpose V<sub>A</sub> or i, then find P</small></div></div></div></section>
 <section id="worked">
 <p class="kicker">Slide 5</p>
 <h2>Worked example: two voltage sources</h2>
@@ -418,7 +418,7 @@
 <text x="470" y="138" text-anchor="middle" class="tl">−</text>
 <text x="444" y="126" class="tl" text-anchor="end">6 V</text>
 <circle cx="240" cy="40" r="5" class="fink"/>
-<text x="248" y="30" class="tl f-out">a</text>
+<text x="248" y="30" class="tl f-out">A</text>
 <text x="140" y="24" class="tl" text-anchor="middle">R₁ 2 Ω</text>
 <text x="340" y="24" class="tl" text-anchor="middle">R₂ 4 Ω</text>
 <text x="256" y="126" class="tl">R₃ 4 Ω</text></g></g>
@@ -436,7 +436,7 @@
 <line x1="470" y1="40" x2="470" y2="210" class="s-out" stroke-width="5"/>
 <text x="458" y="126" class="tl f-out" text-anchor="end">short</text>
 <circle cx="240" cy="40" r="5" class="fink"/>
-<text x="248" y="30" class="tl f-out">a</text>
+<text x="248" y="30" class="tl f-out">A</text>
 <text x="140" y="24" class="tl" text-anchor="middle">R₁ 2 Ω</text>
 <text x="340" y="24" class="tl" text-anchor="middle">R₂ 4 Ω</text>
 <text x="256" y="126" class="tl">R₃ 4 Ω</text></g></g>
@@ -455,7 +455,7 @@
 <text x="470" y="138" text-anchor="middle" class="tl">−</text>
 <text x="444" y="126" class="tl" text-anchor="end">6 V</text>
 <circle cx="240" cy="40" r="5" class="fink"/>
-<text x="248" y="30" class="tl f-out">a</text>
+<text x="248" y="30" class="tl f-out">A</text>
 <text x="140" y="24" class="tl" text-anchor="middle">R₁ 2 Ω</text>
 <text x="340" y="24" class="tl" text-anchor="middle">R₂ 4 Ω</text>
 <text x="256" y="126" class="tl">R₃ 4 Ω</text></g></g>
@@ -476,27 +476,27 @@
 <text x="470" y="138" text-anchor="middle" class="tl">−</text>
 <text x="444" y="126" class="tl" text-anchor="end">6 V</text>
 <circle cx="240" cy="40" r="5" class="fink"/>
-<text x="248" y="30" class="tl f-out">a</text>
+<text x="248" y="30" class="tl f-out">A</text>
 <text x="140" y="24" class="tl" text-anchor="middle">R₁ 2 Ω</text>
 <text x="340" y="24" class="tl" text-anchor="middle">R₂ 4 Ω</text>
 <text x="256" y="126" class="tl">R₃ 4 Ω</text></g></g>
 <g class="st" data-s="1" data-to="1">
-<text x="340" y="270" class="tl" text-anchor="middle">find v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> at node a</text></g>
+<text x="340" y="270" class="tl" text-anchor="middle">find V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan> at node A</text></g>
 <g class="st" data-s="2" data-to="2">
 <text x="340" y="262" class="tl f-blue" text-anchor="middle">10 V alone (6 V shorted): R₂ ∥ R₃ = 2 Ω</text>
-<text x="340" y="290" class="tl f-blue" text-anchor="middle" font-size="18">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>′ = 10 × 2/(2 + 2) = 5 V</text></g>
+<text x="340" y="290" class="tl f-blue" text-anchor="middle" font-size="18">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>′ = 10 × 2/(2 + 2) = 5 V</text></g>
 <g class="st" data-s="3" data-to="3">
 <text x="340" y="262" class="tl f-blue" text-anchor="middle">6 V alone (10 V shorted): R₁ ∥ R₃ = 1.33 Ω</text>
-<text x="340" y="290" class="tl f-blue" text-anchor="middle" font-size="18">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>″ = 6 × 1.33/(4 + 1.33) = 1.5 V</text></g>
+<text x="340" y="290" class="tl f-blue" text-anchor="middle" font-size="18">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>″ = 6 × 1.33/(4 + 1.33) = 1.5 V</text></g>
 <g class="st" data-s="4" data-to="4">
-<text x="340" y="262" class="tl f-blue" text-anchor="middle">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>′ + v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>″ = 5 + 1.5</text>
-<text x="340" y="290" class="tl f-blue" text-anchor="middle" font-size="20">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 6.5 V</text></g>
+<text x="340" y="262" class="tl f-blue" text-anchor="middle">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan> = V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>′ + V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>″ = 5 + 1.5</text>
+<text x="340" y="290" class="tl f-blue" text-anchor="middle" font-size="20">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan> = 6.5 V</text></g>
 <g class="st" data-s="5" data-to="5">
-<text x="340" y="262" class="tl f-cur" text-anchor="middle">check, KCL at a: (6.5 − 10)/2 + 6.5/4 + (6.5 − 6)/4</text>
-<text x="340" y="290" class="tl f-cur" text-anchor="middle" font-size="18">= −1.75 + 1.625 + 0.125 = 0 A</text></g>
+<text x="340" y="262" class="tl f-cur" text-anchor="middle">check, KCL at A: (10 − 6.5)/2 + (6 − 6.5)/4 − 6.5/4</text>
+<text x="340" y="290" class="tl f-cur" text-anchor="middle" font-size="18">= 1.75 − 0.125 − 1.625 = 0 A</text></g>
 <g class="st" data-s="6" data-to="6">
 <text x="340" y="262" class="tl" text-anchor="middle">linearity: double the 6 V source and its part doubles</text>
-<text x="340" y="290" class="tl f-blue" text-anchor="middle" font-size="18">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 5 + 3 = 8 V, with no new solution</text></g></svg></div>
+<text x="340" y="290" class="tl f-blue" text-anchor="middle" font-size="18">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan> = 5 + 3 = 8 V, with no new solution</text></g></svg></div>
 <div class="key">
 <span class="k k-blue">voltage</span>
 <span class="k k-cur">current (KCL)</span>
@@ -508,12 +508,12 @@
 <h3>Worked example: two voltage sources</h3>
 <p class="ts2">Each step fills in as it is narrated.</p>
 <ol class="check">
-<li class="st" data-s="1"><span class="tick">✓</span>Find v<sub>a</sub> at node a: 10 V through 2 Ω, 6 V through 4 Ω, 4 Ω from a to the bottom</li>
-<li class="st" data-s="2"><span class="tick">✓</span>10 V alone: R₂ ∥ R₃ = 2 Ω, v<sub>a</sub>′ = <b>5 V</b></li>
-<li class="st" data-s="3"><span class="tick">✓</span>6 V alone: R₁ ∥ R₃ = 1.33 Ω, v<sub>a</sub>″ = <b>1.5 V</b></li>
-<li class="st" data-s="4"><span class="tick">✓</span>Add: v<sub>a</sub> = 5 + 1.5 = <b>6.5 V</b></li>
-<li class="st" data-s="5"><span class="tick">✓</span>KCL check at a: −1.75 + 1.625 + 0.125 = <b>0 A</b></li>
-<li class="st" data-s="6"><span class="tick">✓</span>Double the 6 V source: v<sub>a</sub> = 5 + 3 = <b>8 V</b>, no new solution</li></ol></div></div></section>
+<li class="st" data-s="1"><span class="tick">✓</span>Find V<sub>A</sub> at node A: 10 V through 2 Ω, 6 V through 4 Ω, 4 Ω from A to the bottom</li>
+<li class="st" data-s="2"><span class="tick">✓</span>10 V alone: R₂ ∥ R₃ = 2 Ω, V<sub>A</sub>′ = <b>5 V</b></li>
+<li class="st" data-s="3"><span class="tick">✓</span>6 V alone: R₁ ∥ R₃ = 1.33 Ω, V<sub>A</sub>″ = <b>1.5 V</b></li>
+<li class="st" data-s="4"><span class="tick">✓</span>Add: V<sub>A</sub> = 5 + 1.5 = <b>6.5 V</b></li>
+<li class="st" data-s="5"><span class="tick">✓</span>KCL check at A: 1.75 − 0.125 − 1.625 = <b>0 A</b></li>
+<li class="st" data-s="6"><span class="tick">✓</span>Double the 6 V source: V<sub>A</sub> = 5 + 3 = <b>8 V</b>, no new solution</li></ol></div></div></section>
 <section id="your-turn"><p class="kicker">Your turn</p><h2>Superposition with new values</h2><div class="box yt" id="yt"></div></section>
 <section id="summary">
 <p class="kicker">Slide 6</p>
@@ -523,7 +523,7 @@
 <h3>What we determined</h3><ul class="sum">
 <li><b>Linear elements:</b> an element is linear when its defining relation obeys homogeneity and additivity; a resistor's, v = Ri, is a straight line through the origin. Inductors and capacitors (their relations use a derivative, which obeys both) and dependent sources (output a constant times the control) are linear too; independent sources are inputs, not linear elements.</li>
 <li><b>Homogeneity and additivity:</b> scale an input and the output scales; add inputs and the outputs add.</li>
-<li><b>Linearity theorem:</b> from KCL and Ohm's law, any voltage or current is a weighted sum of the independent sources, v<sub>a</sub> = k₁V<sub>s</sub> + k₂I<sub>s</sub>.</li>
+<li><b>Linearity theorem:</b> from KCL and Ohm's law, any voltage or current is a weighted sum of the independent sources, V<sub>A</sub> = k₁V<sub>s</sub> + k₂I<sub>s</sub>.</li>
 <li><b>Superposition:</b> the response with all sources on is the sum of the responses to each source acting alone.</li>
 <li><b>Turning a source off:</b> a voltage source becomes a short, a current source becomes an open; dependent sources stay on.</li>
 <li><b>Signs:</b> the parts add algebraically, each with its own sign.</li>
@@ -532,19 +532,19 @@
 <div class="side">
 <h3>Key equations</h3>
 <table class="pt keq">
-<tr><td><math><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><msub><mi>V</mi><mi>s</mi></msub><mo>+</mo><msub><mi>k</mi><mn>2</mn></msub><msub><mi>I</mi><mi>s</mi></msub></mrow></math></td><td>slide 2</td></tr>
-<tr><td><math><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>=</mo><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>′</mo></mrow><mo>+</mo><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>″</mo></mrow></mrow></math></td><td>slide 3</td></tr>
+<tr><td><math><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><msub><mi>V</mi><mi>s</mi></msub><mo>+</mo><msub><mi>k</mi><mn>2</mn></msub><msub><mi>I</mi><mi>s</mi></msub></mrow></math></td><td>slide 2</td></tr>
+<tr><td><math><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>′</mo></mrow><mo>+</mo><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>″</mo></mrow></mrow></math></td><td>slide 3</td></tr>
 <tr><td><math><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>=</mo><msub><mi>i</mi><mn>1</mn></msub><mi>′</mi><mo>+</mo><msub><mi>i</mi><mn>1</mn></msub><mi>″</mi></mrow></math></td><td>slide 4</td></tr>
-<tr><td><math><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><msup><msub><mi>v</mi><mi>a</mi></msub><mn>2</mn></msup></mrow><mrow><mi>R</mi></mrow></mfrac><mo>≠</mo><mfrac><mrow><msup><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>′</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>R</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mrow><msub><mi>v</mi><mi>a</mi></msub><mo>″</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>R</mi></mrow></mfrac></mrow></math></td><td>slide 4</td></tr></table>
-<p class="ts2">Previous: <a href="../Week_03/C12_Current_Division_v2.1.3.html">the current division lecture</a>.</p>
-<p class="ts2">Next in Week 4: <a href="C14_Source_Transformation_v1.1.3.html">source transformation</a>.</p></div></div>
+<tr><td><math><mrow><mi>P</mi><mo>=</mo><mfrac><mrow><msup><msub><mi>V</mi><mi>A</mi></msub><mn>2</mn></msup></mrow><mrow><mi>R</mi></mrow></mfrac><mo>≠</mo><mfrac><mrow><msup><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>′</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>R</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>″</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>R</mi></mrow></mfrac></mrow></math></td><td>slide 4</td></tr></table>
+<p class="ts2">Previous: <a href="../Week_03/C12_Current_Division_v2.1.4.html">the current division lecture</a>.</p>
+<p class="ts2">Next in Week 4: <a href="C14_Source_Transformation_v1.1.4.html">source transformation</a>.</p></div></div>
 <div class="side exit">
 <h3>Exit ticket</h3>
 <ol>
-<li>A circuit has v<sub>a</sub> = 0.75 V<sub>s</sub> + 3 I<sub>s</sub>. With V<sub>s</sub> = 8 V and I<sub>s</sub> = 1 A, what is v<sub>a</sub>, in V? <input data-ans="9" data-slide="2" aria-label="answer 1"></li>
+<li>A circuit has V<sub>A</sub> = 0.75 V<sub>s</sub> + 3 I<sub>s</sub>. With V<sub>s</sub> = 8 V and I<sub>s</sub> = 1 A, what is V<sub>A</sub>, in V? <input data-ans="9" data-slide="2" aria-label="answer 1"></li>
 <li>Two sources give parts of 4 V and −1 V at one node. What is the total, in V? <input data-ans="3" data-slide="4" aria-label="answer 2"></li>
 <li>A 2 Ω resistor gets 3 A from one source and 1 A from another, same direction. What power does it take, in W? <input data-ans="32" data-slide="4" aria-label="answer 3"></li>
-<li>In the slide 2 circuit, V<sub>s</sub> is doubled to 24 V and I<sub>s</sub> stays 2 A. What is v<sub>a</sub>, in V? <input data-ans="24" data-slide="2" aria-label="answer 4"></li></ol>
+<li>In the slide 2 circuit, V<sub>s</sub> is doubled to 24 V and I<sub>s</sub> stays 2 A. What is V<sub>A</sub>, in V? <input data-ans="24" data-slide="2" aria-label="answer 4"></li></ol>
 <button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
 <section id="lab">
 <p class="kicker">Lab</p>
@@ -570,15 +570,15 @@
 <polyline class="wire" points="90.0,30 97.1,30 104.3,18 118.6,42 132.9,18 147.1,42 161.4,18 175.7,42 182.9,30 190.0,30"/>
 <polyline class="wire" points="200,60.0 200,67.1 189,74.3 211,88.6 189,102.9 211,117.1 189,131.4 211,145.7 200,152.9 200,160.0"/>
 <circle cx="200" cy="30" r="5" class="fink"/>
-<text x="208" y="22" class="tl f-out">a</text>
+<text x="208" y="22" class="tl f-out">A</text>
 <text x="140" y="14" class="tl" text-anchor="middle">R₁</text>
 <text x="216" y="116" class="tl">R₂</text>
 <text id="lvsT" x="70" y="126" class="tl"></text>
 <text id="lisT" x="292" y="126" class="tl f-cur" text-anchor="end"></text></g>
-<text x="420" y="60" class="tl">v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> at node a</text>
+<text x="420" y="60" class="tl">V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan> at node A</text>
 <text id="lv1" x="420" y="92" class="tl f-blue"></text>
 <text id="lv2" x="420" y="120" class="tl f-blue"></text>
-<text id="lvt" x="420" y="152" class="tl f-blue"></text>
+<text id="lvt" x="420" y="152" class="tl f-blue">V<tspan dy="5" font-size="12">A</tspan><tspan id="lvtv" dy="-5"></tspan></text>
 <text id="lp" x="420" y="196" class="ts f-in"></text>
 <text id="lp2" x="420" y="218" class="ts f-in"></text>
 <rect id="lb1" y="272" height="30" class="bar-b"/>
@@ -586,7 +586,7 @@
 <text id="lbt1" y="293" class="tl tin" text-anchor="middle">V<tspan dy="5" font-size="12">s</tspan></text>
 <text id="lbt2" y="293" class="tl tin" text-anchor="middle">I<tspan dy="5" font-size="12">s</tspan></text>
 <line x1="40" y1="264" x2="40" y2="310" class="axis fig-axis"/>
-<text x="40" y="330" class="ts">the bar is v<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan>: the part from V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan>, a gap, then the part from I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></svg></div>
+<text x="40" y="330" class="ts">the bar is V<tspan dy="5" font-size="12">A</tspan><tspan dy="-5">​</tspan>: the part from V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan>, a gap, then the part from I<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></svg></div>
 <p class="live" id="liveeq" aria-live="polite"></p></div>
 <div class="side">
 <h3>Controls</h3>
@@ -605,12 +605,12 @@
 <label>Name <input id="wsn" data-k="name"></label>
 <label>Section <input id="wss" data-k="section"></label>
 <label>Date <input id="wsd" data-k="date" type="date"></label></div>
-<div class="xp"><b>Experiment 1: One at a time</b><p>With 12 V, 2 A, 4 Ω and 12 Ω, turn I<sub>s</sub> off and read v<sub>a</sub>. Then turn it on and V<sub>s</sub> off. Add the two readings.</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
+<div class="xp"><b>Experiment 1: One at a time</b><p>With 12 V, 2 A, 4 Ω and 12 Ω, turn I<sub>s</sub> off and read V<sub>A</sub>. Then turn it on and V<sub>s</sub> off. Add the two readings.</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
 <details><summary>What you should see</summary><p>V<sub>s</sub> alone gives 9 V and I<sub>s</sub> alone gives 6 V. Their sum, 15 V, matches the reading with both on.</p></details></div>
-<div class="xp"><b>Experiment 2: Double a source</b><p>With both on, move V<sub>s</sub> from 12 V to 24 V. Which part of v<sub>a</sub> changes, and by how much?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
-<details><summary>What you should see</summary><p>Only the V<sub>s</sub> part doubles, from 9 V to 18 V. v<sub>a</sub> goes from 15 V to 24 V.</p></details></div>
+<div class="xp"><b>Experiment 2: Double a source</b><p>With both on, move V<sub>s</sub> from 12 V to 24 V. Which part of V<sub>A</sub> changes, and by how much?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>Only the V<sub>s</sub> part doubles, from 9 V to 18 V. V<sub>A</sub> goes from 15 V to 24 V.</p></details></div>
 <div class="xp"><b>Experiment 3: Power</b><p>With 12 V, 2 A, 4 Ω and 12 Ω, read the power in R₂ with both on, then with each source alone. Do the separate powers add to the total?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
 <details><summary>What you should see</summary><p>18.75 W with both on, 6.75 W and 3 W separately. 9.75 W is not 18.75 W: power does not superpose.</p></details></div>
-<div class="xp"><b>Experiment 4: Predict the parts</b><p>Set 12 V, 3 A, R₁ = 6 Ω, R₂ = 3 Ω. Predict v<sub>a</sub>′, v<sub>a</sub>″ and v<sub>a</sub> before you check.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
-<details><summary>What you should see</summary><p>v<sub>a</sub>′ = 12 × 3/9 = 4 V; v<sub>a</sub>″ = 3 × (6 ∥ 3 = 2 Ω) = 6 V; v<sub>a</sub> = 10 V.</p></details></div>
+<div class="xp"><b>Experiment 4: Predict the parts</b><p>Set 12 V, 3 A, R₁ = 6 Ω, R₂ = 3 Ω. Predict V<sub>A</sub>′, V<sub>A</sub>″ and V<sub>A</sub> before you check.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<details><summary>What you should see</summary><p>V<sub>A</sub>′ = 12 × 3/9 = 4 V; V<sub>A</sub>″ = 3 × (6 ∥ 3 = 2 Ω) = 6 V; V<sub>A</sub> = 10 V.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>
