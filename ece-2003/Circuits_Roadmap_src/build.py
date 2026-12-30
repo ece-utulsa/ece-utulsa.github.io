@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.17'
+VERSION = 'v2.0.18'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -154,7 +154,7 @@ ARCS = [
         ('C8, C9', 'C29', 'combining impedances', 'C29: “combine as in C8 and C9”'),
         ('C14', 'C29', 'series and parallel models', 'C29 Summary: “each pair of models is one source transformation (C14)”'),
         ('C17, C18', 'C30', 'KVL and KCL as algebra', 'C30 Summary: “solve with algebra, by KVL or KCL (C17, C18)”'),
-        ('C18', 'C31', 'mesh analysis', 'C31, Opening: “C18: mesh analysis, KVL round each mesh”'),
+        ('C18', 'C31', 'mesh analysis', 'C31, Opening: “Your mesh-current steps, now in the s-domain”; slide 1: “The five steps are the ones you know.”'),
         ('C17', 'C32', 'node-voltage analysis', 'C32 Summary: “C17’s node-voltage analysis works unchanged in s”'),
     ]),
     (3, 6, 'the op-amp in s',
@@ -207,7 +207,7 @@ INSIDE = {
     6: [('C27', 'C28', 'the transform, then its inverse', 'C28: “C27 gave C25’s capacitor voltage”'),
         ('C27, C28', 'C29', 'the 0⁻ start and partial fractions', 'C29: “the definition C27 uses”, “partial fractions (C28)”'),
         ('C29', 'C30', 'the s-domain models as sources', 'C30, Model: “drawn as sources by C29’s models”'),
-        ('C29', 'C31', 'stored energy as a source', 'C31, Opening: “stored energy becomes a source”'),
+        ('C29', 'C31', 'stored energy as a source', 'C31, Opening: “stored energy adds sources”'),
         ('C29', 'C32', 'stored energy as a current source', 'C32: “stored energy enters J (C29)”'),
         ('C31', 'C32', 'one matrix form', 'C32: “Cramer’s rule, as in C31”')],
 }
@@ -1273,12 +1273,12 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.16 (published 30 Dec 2026, with C20b v1.0.0)
-     Changelog: v2.0.17: C16b v2.0.0 (the rework from Doug's page, 30 Dec 2026: solving equations with matrices) and the links-only cascade after it:
-     C16 v2.0.9, C17 v2.0.8, C15 v2.0.10, C18 v2.0.6, C14 v1.1.7, C18b v1.0.4, C13 v1.1.7, C20 v2.0.3, C12 v2.1.7, C20b v1.0.1, C11 v2.1.7, C21 v1.0.12, C10 v2.1.7, C22 v1.0.12, C9 v2.1.7, C8 v2.1.7, C7 v2.1.7, C6 v2.1.7, C5 v2.1.7, C4 v2.1.7, C3b v3.6.15, C3a v3.6.15, C2 v2.1.7, C1 v2.1.7, C16b v2.0.0. C16b's title is now "Two Equations at Once: Solving Equations with Matrices"; the Phase 2 note and the C16b → C17 connection say
-     "with a matrix" in place of "by elimination" (elimination is no longer in C16b). The C16b → C17 quote (C17's Previous line) is unchanged; 37 lectures. No other change.
+     From: v2.0.17 (published 30 Dec 2026, with C16b v2.0.0)
+     Changelog: v2.0.18: C31 v2.0.0 (the new page Doug played, 30 Dec 2026: mesh-current analysis in the s-domain) and the links-only cascade after it:
+     C25 v1.0.8, C25b v2.0.5, C26 v1.0.9, C26b v2.0.3, C27 v1.0.8, C28 v1.0.8, C29 v1.0.8, C30 v1.0.8, C32 v1.0.8, C31 v2.0.0. C31's title is now "Mesh-Current Analysis in the s-Domain";
+     the C18 → C31 and C29 → C31 quotes now come from the new C31 Opening. The C31 → C32 quote (from C32) is unchanged; 37 lectures. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.16.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.17.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
