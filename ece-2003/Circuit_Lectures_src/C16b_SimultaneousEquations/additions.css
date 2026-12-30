@@ -10,9 +10,3 @@ footer a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
 
 /* 3. The small pictures of Your turn: the svg as a block, so the line box under it does not overflow the picture (nothing visible changes). */
 .pg svg{display:block}
-
-/* 4. Orange text on the cream caption bars (Slide it, Aim it): #b84100 (4.98:1 on #fff4b8), as #c94700 gives 4.31:1 there.
-   5. The red Step 4 chip in the dark view: the dark red of the step 4 line chip (#d90012, 5.3:1 with white), as the page's
-      dark red (#ff6464) gives 2.89:1 with white. */
-:root:not([data-theme=dark]) .live .o{color:#b84100}
-:root[data-theme=dark] .stg.four{background:#d90012}
