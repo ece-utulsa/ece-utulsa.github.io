@@ -4,51 +4,82 @@
  "id_in_title": false,
  "stem": "C20_Op_Amp_Circuits",
  "week": 8,
- "version": "v1.0.6",
- "shell": "v05",
- "core": "core/v2/circuit_core.js",
- "modules": [],
- "released": "2026-12-25",
- "voice": "en-GB-RyanNeural",
- "respell": [
+ "version": "v2.0.0",
+ "released": "2026-12-30",
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): the page Doug played (30 Dec 2026, 14:27 UTC: \"Op Amp Circuits good to go\"), claude.ai artifact version 1798635200-c428, index.html 140,697 bytes, SHA-256 0c1f4b543a4ae0e9b1ef4c8c533647aba1c4d1fe345de06467c2b85548d63d5f: its markup, styles and script, with the redrawn schematics he approved. The shared lecture shell is not used because its header, player and styles would change what he played.",
+ "scripts": [
+  "C20_OpAmp/shared.js",
+  "C20_OpAmp/kit.js",
+  "C20_OpAmp/inverting.js",
+  "C20_OpAmp/circuits.js",
+  "C20_OpAmp/chapters.js",
+  "C20_OpAmp/player.js"
+ ],
+ "styles": [
+  "C20_OpAmp/style.css",
+  "C20_OpAmp/additions.css"
+ ],
+ "data_note": "one recorded clip per sentence of the six chapters (Inverting, Summing, Non-inverting, Follower, Difference, Two op-amps), in order",
+ "fonts_note_css": "the latin and greek subsets the played page loaded from Google Fonts",
+ "fonts": [
   [
-   "kilohms",
-   "kilo ohms"
+   "Inter",
+   "normal",
+   "500 700",
+   "C20_OpAmp/fonts/inter-latin.woff2",
+   "latin"
   ],
   [
-   "op-amps",
-   "op amps"
+   "Inter",
+   "normal",
+   "500 700",
+   "C20_OpAmp/fonts/inter-greek.woff2",
+   "greek"
   ],
   [
-   "op-amp",
-   "op amp"
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C20_OpAmp/fonts/stix2text-latin-500.woff2",
+   "latin"
   ],
   [
-   "741",
-   "seven forty-one"
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C20_OpAmp/fonts/stix2text-greek-500.woff2",
+   "greek"
   ],
   [
-   "(?-i:sub C C)",
-   "sub see see"
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C20_OpAmp/fonts/stix2text-latin-italic500.woff2",
+   "latin"
   ],
   [
-   "(?-i:sub a)",
-   "sub ay"
-  ],
-  [
-   "(?-i:sub b)",
-   "sub bee"
-  ],
-  [
-   "(?-i:sub c)",
-   "sub see"
-  ],
-  [
-   "(?-i:sub o)",
-   "sub oh"
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C20_OpAmp/fonts/stix2text-greek-italic500.woff2",
+   "greek"
   ]
  ],
+ "fonts_note": "The latin and greek subsets Google Fonts serves for the played page's link (Inter, STIX Two Text), the same files as C26b v2.0.0 (downloaded 30 Dec 2026 from fonts.gstatic.com); SIL Open Font License 1.1. The page's ∞, ≈, ≤, ≠ and → are in no Google subset, so the played page and the build both draw them in the browser's fallback font.",
+ "font_range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+ "font_ranges": {
+  "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+  "greek": "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+ },
+ "voice": "en-GB-RyanNeural",
+ "rate": "-5%",
+ "rate_note": "-5 %",
+ "respell": [],
+ "spoken_changes": [],
+ "toc": true,
  "changelog": [
+  "v2.0.0 — the lecture rebuilt to the page Doug played (30 Dec 2026, 14:27 UTC: \"Op Amp Circuits good to go\"; claude.ai artifact version 1798635200-c428), replacing v1.0.6, with the redrawn schematics he approved: six chapters, each solved with the same five steps, one sentence, one equation and one change in the circuit at a time (Inverting, 79 sentences: intro and history, the op-amp, feedback, the ideal op-amp and its two rules, the currents by KVL, the gain, the example 0.8 V → −4 V, the limit at 3 V in, the five steps; Summing, 36; Non-inverting, 36; Follower, 18; Difference, 40; Two op-amps, 20); Move it (inverting or non-inverting, sliders for v_s, R_in, R_f and the supplies, a draggable voltage line and output dot, The example, Equal resistors, Watch it hit the limit); Your turn, four problems with Check, Hint and Show solution; the Summary; Back to the lecture from every lower section. Recorded narration, one clip per sentence (229), voice en-GB-RyanNeural (C20's voice, and the page's own choice) at rate −5 % (the page's 0.95), from the page's spoken text. Built from the page's own layout (no shared shell), as C26b v2.0.0; site additions only below the parts or off screen: CSP, fonts embedded, footer with home link, previous and next lecture, badge and version. Light-view orange #c94700 in place of the page's #d94f00, the shade Doug chose for C25b (29 Dec 2026: \"Darken the orange\"); the page's drawings already used #c94700.",
   "v1.0.6 — links only (30 Dec 2026, with C18 v2.0.0 Mesh-Current Analysis, Doug: \"mesh current including the voice is good to go\"): Previous/Next links point at the current files (C1 v2.0.23, C2 v2.0.22, C4 v2.0.21, C3a v3.6.9, C3b v3.6.9, C5 v2.0.20, C6 v2.0.20, C7 v2.0.19, C8 v2.0.17, C9 v2.0.16, C10 v2.0.15, C11 v2.0.14, C12 v2.0.13, C13 v1.0.12, C14 v1.0.10, C15 v2.0.4, C16 v2.0.3, C16b v1.0.1, C17 v2.0.2, C20 v1.0.6, C21 v1.0.6, C22 v1.0.6; C18 v2.0.0). No teaching content changed; narration unchanged.",
   "v1.0.5 — links only (30 Dec 2026, with C16b Two Equations at Once v1.0.0, Week 6, before C17; Doug: C16b goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.0.22, C2 v2.0.21, C4 v2.0.20, C3a v3.6.8, C3b v3.6.8, C5 v2.0.19, C6 v2.0.19, C7 v2.0.18, C8 v2.0.16, C9 v2.0.15, C10 v2.0.14, C11 v2.0.13, C12 v2.0.12, C13 v1.0.11, C14 v1.0.9, C15 v2.0.3, C16 v2.0.2, C18 v1.0.6, C20 v1.0.5, C21 v1.0.5, C22 v1.0.5; C16b v1.0.0, C17 v2.0.1). No teaching content changed; narration unchanged.",
   "v1.0.4 — links only (30 Dec 2026, with C17 v2.0.0 Node-Voltage Analysis, Doug: \"Node Voltage Analysis is good to go\"): Previous/Next links point at the current files (C1 v2.0.21, C2 v2.0.20, C4 v2.0.19, C3a v3.6.7, C3b v3.6.7, C5 v2.0.18, C6 v2.0.18, C7 v2.0.17, C8 v2.0.15, C9 v2.0.14, C10 v2.0.13, C11 v2.0.12, C12 v2.0.11, C13 v1.0.10, C14 v1.0.8, C15 v2.0.2, C16 v2.0.1, C18 v1.0.5, C20 v1.0.4, C21 v1.0.4, C22 v1.0.4; C17 v2.0.0). No teaching content changed; narration unchanged.",
@@ -59,13 +90,7 @@
   "(25 Dec 2026) summary Next linked to C21 Effective Values and Complex Power v1.0.0 (../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.0.html), released with this lecture; still v1.0.0."
  ],
  "model": [
-  "Ideal op-amp, DC, linear resistors: i_n = i_p = 0, and with negative feedback and the output inside the rails v_n = v_p; the open-loop model v_o = A(v_p − v_n) with A = 2 × 10⁵ (a 741). The output clips at exactly ±V_CC, and then v_n = v_p no longer holds (i_n = 0 still does). Slide 2 (Type 1): 0.8 V through R_in = 4 kΩ, R_f = 20 kΩ, ±12 V: v_n = 0, i = 0.2 mA, v_o = −4 V, gain −5; finite gain G = −K/(1 + (1 + K)/A), K = 5: v_o = −3.99988 V, v_n = 20.0 µV; at 3 V: v_o = −12 V (clipped), v_n = 0.5 V, i = 0.625 mA. Slide 3: 1 V/30 kΩ, 0.5 V/20 kΩ, −0.2 V/12 kΩ, R_f = 60 kΩ: 33.33 + 25.00 − 16.67 = 41.67 µA, v_o = −2.5 V. Slide 4 (Type 2): 3 V, 10 kΩ and 20 kΩ divider, R_in = 5 kΩ, R_f = 10 kΩ: v_p = 2 V, i = 0.4 mA, v_o = 6 V; loading: 5 V behind 10 kΩ into 10 kΩ gives 2.5 V direct, 5 V through a follower. Slide 5 (Type 3): 1 V and 1.5 V, R_2/R_1 = R_4/R_3 = 4: v_p = 1.2 V, i_1 = −20 µA, v_o = 2 V; common mode 1 V: 0 V; R_3 = 20 kΩ, R_4 = 30 kΩ: 0.5 V and −1 V. Slide 6: 0.5 V, 10 kΩ and 30 kΩ, then 15 kΩ, 10 kΩ and 30 kΩ: v_o1 = −1.5 V, v_o2 = +1.5 V, i_2 = −100 µA, i_f2 = −50 µA; finite gain v_n1 = 7.5 µV, v_n2 = −7.5 µV.",
-  "Signs: every voltage from ground; each current along its drawn arrow, stated with its sign, and a negative value flows against its arrow; with i from n towards the output, v_o = v_n − iR_f. Voltages in V, currents in mA or µA, resistances in kΩ.",
-  "Display: schematic figures, not to scale. Lab: slide 2's amplifier, v_s −5 to 5 V in 0.1 V steps, R_in 1 to 20 kΩ, R_f 1 to 60 kΩ, V_CC 5 to 15 V in 1 V steps; readouts to three significant figures, every value computed before rounding; when the output clips, the lab says so in orange and in words."
- ],
- "body": "body.html",
- "styles": [
-  "C20_OpAmp/c20oa.css"
- ],
- "toc": true
+  "Ideal op-amp, DC, linear resistors: rule 1, i_n = i_p = 0 (R_i = ∞); rule 2, with negative feedback to the inverting terminal and the output between the supplies, v_n = v_p (A = ∞, R_o = 0). Open-loop model v_o = A(v_p − v_n), A ≈ 200 000 (a 741: R_i ≈ 2 MΩ, R_o ≈ 75 Ω); −V_CC ≤ v_o ≤ +V_CC. Five steps for every circuit: v_p; v_n = v_p; each resistor's current by KVL; KCL at node N, solve for v_o; check the supplies, and if the output is past one, set it to that limit, drop rule 2, keep rule 1 and use KCL at node N.",
+  "Inverting v_o = −(R_f/R_in) v_s (example 0.8 V, 4 kΩ, 20 kΩ, ±12 V: 0.2 mA, −4 V, gain −5; at 3 V in the output stops at −12 V and v_n = 0.5 V). Summing v_o = −(R_f/R_a v_a + R_f/R_b v_b + R_f/R_c v_c) (1 V, 0.5 V, −0.2 V on 50, 20, 10 kΩ, R_f 100 kΩ, ±15 V: 20, 25, −20 μA, −2.5 V). Non-inverting v_o = (1 + R_f/R_in) v_p; follower v_o = v_s; difference with matched resistors v_o = (R_2/R_1)(v_b − v_a); two op-amps solved one at a time (0.5 V in, −1.5 V, then 1.5 V). Move it: v_s −5 to 5 V in 0.1 V steps, R_in 1 to 20 kΩ, R_f 1 to 50 kΩ, supplies ±5 to ±18 V; when the output is at a limit, node N is found by KCL. Drawings are schematic, not to scale; the voltage-along-the-path plots are to scale in resistance and voltage."
+ ]
 }
