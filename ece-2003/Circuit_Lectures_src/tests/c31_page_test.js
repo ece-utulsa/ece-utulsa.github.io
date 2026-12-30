@@ -30,12 +30,12 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C31', LEC = 'C31_SMesh', WEEK = 'Week_15';
-const VERSION = 'v1.0.7';
+const VERSION = 'v1.0.8';
 const TITLE = 'Mesh Analysis in the s-Domain';
 const STEM = 'C31_Mesh_Analysis_in_the_s_Domain';
 const VOICE = 'en-GB-LibbyNeural';
-const PREV_HREF = '../Week_14/C30_s_Domain_Circuit_Analysis_v1.0.7.html';
-const NEXT_HREF = 'C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.7.html';
+const PREV_HREF = '../Week_14/C30_s_Domain_Circuit_Analysis_v1.0.8.html';
+const NEXT_HREF = 'C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.8.html';
 const WS_KEY = 'ece2003-C31-worksheet', WS_FILE = 'C31_worksheet.txt';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8')).slides;
