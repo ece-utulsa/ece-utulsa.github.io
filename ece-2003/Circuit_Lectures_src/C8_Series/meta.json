@@ -4,20 +4,62 @@
  "id_in_title": false,
  "stem": "C8_Circuit_Elements_in_Series",
  "week": 3,
- "version": "v2.0.18",
- "shell": "v05",
- "core": "core/v2/circuit_core.js",
+ "version": "v2.1.2",
+ "shell": "v07",
+ "core": "core/v3/circuit_core.js",
  "modules": [],
- "released": "2026-12-22",
+ "released": "2026-12-30",
  "voice": "en-GB-RyanNeural",
- "respell": [["phasors","fayzers"],["phasor","fayzer"],["(?-i:from a to b)","from ay to bee"],["(?-i:between a and b)","between ay and bee"],["(?-i:from a)","from ay"],["(?-i:toward a)","toward ay"],["(?-i:to b)","to bee"],["(?-i:V ([RLC]))","V sub \\1"],["(?-i:X ([LC]))","X sub \\1"],["(?-i:([RLCZivV])([1-5]))","\\1 \\2"]],
+ "respell": [
+  [
+   "phasors",
+   "fayzers"
+  ],
+  [
+   "phasor",
+   "fayzer"
+  ],
+  [
+   "(?-i:from a to b)",
+   "from ay to bee"
+  ],
+  [
+   "(?-i:between a and b)",
+   "between ay and bee"
+  ],
+  [
+   "(?-i:from a)",
+   "from ay"
+  ],
+  [
+   "(?-i:toward a)",
+   "toward ay"
+  ],
+  [
+   "(?-i:to b)",
+   "to bee"
+  ],
+  [
+   "(?-i:V ([RLC]))",
+   "V sub \\1"
+  ],
+  [
+   "(?-i:X ([LC]))",
+   "X sub \\1"
+  ],
+  [
+   "(?-i:([RLCZ])([1-5]))",
+   "\\1 sub \\2"
+  ],
+  [
+   "(?-i:i([1-5]))",
+   "i \\1"
+  ]
+ ],
  "changelog": [
-  "v2.0.18 — links only (30 Dec 2026, with C18b AC Circuits, Two Ways v1.0.0, Week 7, after C18, from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.0.24, C2 v2.0.23, C4 v2.0.22, C3a v3.6.10, C3b v3.6.10, C5 v2.0.21, C6 v2.0.21, C7 v2.0.20, C8 v2.0.18, C9 v2.0.17, C10 v2.0.16, C11 v2.0.15, C12 v2.0.14, C13 v1.0.13, C14 v1.0.11, C15 v2.0.5, C16 v2.0.4, C16b v1.0.2, C17 v2.0.3, C18 v2.0.1, C20 v1.0.7, C21 v1.0.7, C22 v1.0.7; C18b v1.0.0). No teaching content changed; narration unchanged.",
-  "v2.0.17 — links only (30 Dec 2026, with C18 v2.0.0 Mesh-Current Analysis, Doug: \"mesh current including the voice is good to go\"): Previous/Next links point at the current files (C1 v2.0.23, C2 v2.0.22, C4 v2.0.21, C3a v3.6.9, C3b v3.6.9, C5 v2.0.20, C6 v2.0.20, C7 v2.0.19, C8 v2.0.17, C9 v2.0.16, C10 v2.0.15, C11 v2.0.14, C12 v2.0.13, C13 v1.0.12, C14 v1.0.10, C15 v2.0.4, C16 v2.0.3, C16b v1.0.1, C17 v2.0.2, C20 v1.0.6, C21 v1.0.6, C22 v1.0.6; C18 v2.0.0). No teaching content changed; narration unchanged.",
-  "v2.0.16 — links only (30 Dec 2026, with C16b Two Equations at Once v1.0.0, Week 6, before C17; Doug: C16b goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.0.22, C2 v2.0.21, C4 v2.0.20, C3a v3.6.8, C3b v3.6.8, C5 v2.0.19, C6 v2.0.19, C7 v2.0.18, C8 v2.0.16, C9 v2.0.15, C10 v2.0.14, C11 v2.0.13, C12 v2.0.12, C13 v1.0.11, C14 v1.0.9, C15 v2.0.3, C16 v2.0.2, C18 v1.0.6, C20 v1.0.5, C21 v1.0.5, C22 v1.0.5; C16b v1.0.0, C17 v2.0.1). No teaching content changed; narration unchanged.",
-  "v2.0.15 — links only (30 Dec 2026, with C17 v2.0.0 Node-Voltage Analysis, Doug: \"Node Voltage Analysis is good to go\"): Previous/Next links point at the current files (C1 v2.0.21, C2 v2.0.20, C4 v2.0.19, C3a v3.6.7, C3b v3.6.7, C5 v2.0.18, C6 v2.0.18, C7 v2.0.17, C8 v2.0.15, C9 v2.0.14, C10 v2.0.13, C11 v2.0.12, C12 v2.0.11, C13 v1.0.10, C14 v1.0.8, C15 v2.0.2, C16 v2.0.1, C18 v1.0.5, C20 v1.0.4, C21 v1.0.4, C22 v1.0.4; C17 v2.0.0). No teaching content changed; narration unchanged.",
-  "v2.0.14 — links (30 Dec 2026, Doug: C16 Thévenin and Norton: Harder Cases v2.0.0, \"harder cases good to go\"): its links follow C7 Resistors, Capacitors and Inductors to v2.0.16 and C9 Circuit Elements in Parallel to v2.0.13 (each lecture links its neighbours by exact file name, so the chain from C1 to C22 moves on together; C16 v2.0.0 replaces v1.0.3). No teaching content changed; narration unchanged.",
-  "v2.0.13 — links only (30 Dec 2026, with C15 v2.0.0 Thévenin and Norton equivalents, Doug: \"thevenn and norton good to go\"): Previous/Next links point at the current files (C1 v2.0.19 to C14 v1.0.6 and C16 v1.0.3 to C22 v1.0.2, C15 v2.0.0). No teaching content changed; narration unchanged.",
+  "v2.1.2 — Round-3 fix round (30 Dec 2026). Shell 0.7.3 (all thirteen): Back to the lecture focuses the opening's Play button on a fresh page (SH-CQ-015), no longer claims to stop a player (SH-CQ-014), and on a slide taller than the screen lands on the player's figure, or scrolls just far enough to show Play (DEFECT-SH-T-R3-001); the shell header names its version (SH-CQ-016); the hidden progress pips are no longer made (SH-CQ-017); the kit also carries sgn(), f2(), slidesOf() and the animation clock (SH-CQ-003, SH-CQ-003m); a worksheet move's journal is checked whole before use (SEC-W02-003) and Clear my answers after a refused move removes only this lecture's answers (CQ3-C67-01; used by C6 and C7 only). C8: slide players from the shell's slidesOf() (SH-CQ-003m). No other words, numbers or narration changed. Links: the links name C7 v2.1.2, C9 v2.1.2.",
+  "v2.1.1 — Round-2 fix round (30 Dec 2026). Part A (shared, shell 0.7.1 and core v3): the lecture kit once in the shell (SH-CQ-003, CQ-W34-X03), unused code left out of the page (SH-CQ-007), off-screen figures not animated (SH-CQ-008), the nav's height measured for the scroll margin (SH-VIS-003, SH-VIS-R2-W34-001), the Your-turn message cleared on edit (SH-CQ-013, SH-T-101), the label halo drawn as one filter (VIS-C5-R2-001, VIS-C4-R2-001), caption subscripts with Greek letters (C10-101). Part B: VIS-C8-R2-001 slide 3 KVL loop arrow on the wire; VIS-C8-R2-002 / C8-102 lab bar labels only where they fit (60 px); VIS-C8-R2-003 terminals a and b on slide 4's equivalent source; CQ-C8-R2-001 the worked Z checked in rectangular form too; CQ-W34-X05 named decimals; SH-PPR-R2-001 / SH-PPR-R2-002 / SH-T-103 / C8-101 narration: voltages said in words, a subscript gets \"sub\" (R sub 1), derivation steps spoken plainly (s2_1, s2_4, s2_6, s2_7, s2_8, s3_2, s3_5, s4_3, s4_4, s4_5, s6_4 re-recorded); Doug 2026-12-30: Back to the lecture (ruling of 30 Dec 2026, \"every lecture with a lower section\"): shell 0.7.2 puts a \"Back to the lecture\" button at the top of Your turn, the summary with the exit ticket, the lab and the experiments; it stops a player playing in that part, scrolls to the lecture player last used and focuses its Play button, which keeps its stage; on narrow screens the nav is one sideways-scrolling row with Opening pinned. Links: the links name C7 v2.1.1, C9 v2.1.1.",
+  "v2.1.0 — Weeks 1–4 fix pass (29 Dec 2026; Doug: \"Yes, start the Weeks 1–4 fix pass … I said yes to all seven decisions\"): decision D1 a Your-turn problem with Check and Hint (a series RLC loop: |Z_eq|, |I|, ∠I) in its own section before the summary; D3 signed reactance X_C = −1/(ωC) (slide 3, worked example, summary, exit question 4 now gives X_C = −6 Ω; clip s6_6 re-recorded); D4 quantity colours on slide 3 and the worked example (impedances in the ink, Z_eq orange; V_R, V_L, V_C in blue told apart by line style; the current phasor I drawn in red); D2 links (Previous: C7 Impedance and Admittance v2.1.0; Next: C9 v2.1.0). PPR-C8-001 node labels on every stage of slide 1; PPR-C8-002 the third element of stage 4 connected to b and i₅ drawn as an arrow; PPR-C8-003 current sources in series match in value and direction; PPR-C8-004 L_eq in the key equations. Shell v07 (Phase A: worksheet SH-T-001/-004, exit ticket SH-T-002/-003, chips CQ-W34-X01, failed-clip line SH-T-005, captions sized after the web font SH-T-006, Clear my answers D7, orange D5). SH-PPR-002 captions carry the screen's symbols (notes.json spoken keeps the recorded words); SH-T-007/SH-VIS-W3A-004 keys with real subscripts; item 13 arrows 6 px (.fig-arrow), axes .fig-axis, grid kept off labels (.lbl-halo), fractions at display size; SH-VIS-W3A-005 capacitor signs clear of the plates; CQ-W34-X04 comments, X05 named constants and checkModel inputs from SHOWN and data-ans, X07 current colour named f-cur/--c-cur, X08 slides() in STAGED SLIDES, CQ-C8-001 unused scale fields removed; SH-SEC-006 released date. Experiment 4 renamed \"Find the resistor\".",
   "v2.0.12 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
   "v2.0.11 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",
   "v2.0.10 — links only (23 Dec 2026, with C16 Thévenin and Norton: Harder Cases v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.16, C2 v2.0.15, C3a v3.6.2, C3b v3.6.2, C4 v2.0.14, C5 v2.0.13, C6 v2.0.13, C7 v2.0.12, C8 v2.0.10, C9 v2.0.9, C10 v2.0.8, C11 v2.0.7, C12 v2.0.6, C13 v1.0.5, C14 v1.0.3, C15 v1.0.1, C16 v1.0.0). Narration unchanged. No teaching content changed.",
@@ -33,9 +75,9 @@
   "v2.0.0 — first build, to match the page \"Circuit Elements in Series: slide mockups\" (92,898 bytes, SHA-256 1aefefad…f6b70b, version 1797948839-560b; approved by Doug for demo release, 22 Dec 2026): an opening (Volta 1800, Ohm 1827, Kirchhoff 1845), four staged slides (series by KCL, the same current, voltages sum by KVL with the loop drawn, R_eq = ΣR_k; inductors and capacitors in series: L_eq = ΣL_k, 1/C_eq = Σ1/C_k with 2 and 4 mH, 6 and 3 µF; impedances in series: Z_eq = ΣZ_k tip to tail on the complex plane, 6 + j8 = 10∠53.13° Ω; sources in series: voltage sources add with signs, current sources must match), a worked series RLC loop at 1000 rad/s (Z = 10∠53.13° Ω, I = 1∠−53.13° A, V_R, V_L, V_C tip to tail, KVL, the current lags by 53.13°), the summary (What we determined) with a checked four-question exit ticket, the series-chain lab (source 0–24 V, four resistors 0–10 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (36), voice en-GB-RyanNeural. Shell v05 and core v2, built as C7 Resistors, Capacitors and Inductors v2.0.1."
  ],
  "model": [
-  "Ideal, linear, lumped elements and ideal sources. Slide 1: four resistors in series between a and b. Slide 2: L1 = 2 mH and L2 = 4 mH carrying a current rising at 1000 A/s (2 V and 4 V, L_eq = 6 mH); C1 = 6 µF and C2 = 3 µF in series across 12 V, charged from zero (q = 24 µC, 4 V and 8 V, C_eq = 2 µF). Slide 3: Z1 = 4 + j3 Ω, Z2 = −j5 Ω, Z3 = 2 + j10 Ω, Z_eq = 6 + j8 = 10∠53.13° Ω (|Z3| = 10.198 Ω, shown as 10.2). Slide 4: 9 V and 3 V sources (12 V aiding, 6 V opposing); 2 A and 2 A current sources (legal), 2 A and 3 A (no solution). Worked example: ω = 1000 rad/s, R = 6 Ω, L = 16 mH, C = 125 µF, V_s = 10∠0° V: Z = 6 + j16 − j8 = 10∠53.13° Ω, I = 1∠−53.13° A, V_R = 6∠−53.13° V, V_L = 16∠36.87° V, V_C = 8∠−143.13° V, sum 10∠0° V. Lab: source 0–24 V in 1 V steps, R1 to R4 0–10 Ω in 0.5 Ω steps; R_eq = ΣR_k, i = V/R_eq, v_k = i R_k.",
-  "Signs: passive sign convention (current enters the + terminal of each element); KVL around the loop from a through the elements to b and back across v: −v + v1 + v2 + v3 + v4 = 0. Phasors with the cosine reference, Z = V/I: Z_R = R, Z_L = jωL, Z_C = 1/(jωC) = −j/(ωC); reactances add with their signs (X_L plus, X_C minus). Angles in degrees (shown to two decimals), ω in rad/s, peak values.",
-  "Display: charge dots in the current's colour, at a display speed, spaced 90 px per A of their chain's current and no closer than 11 px; on slide 2 they stop at each capacitor plate. Slide 3's complex plane at 24 px per Ω; slide 5's phasors at 18 px per V, V_C drawn 10 px aside of V_L. Lab: the voltage bar is 460 px for the source voltage; a part narrower than 34 px is not labelled (the live line gives every voltage); readouts at two decimals below 10, one decimal from 10; every resistor at 0 Ω shorts the source and the lab says so."
+  "Ideal, linear, lumped elements and ideal sources. Slide 1: four resistors in series between a and b. Slide 2: L1 = 2 mH and L2 = 4 mH carrying a current rising at 1000 A/s (2 V and 4 V, L_eq = 6 mH); C1 = 6 µF and C2 = 3 µF in series across 12 V, charged from zero (q = 24 µC, 4 V and 8 V, C_eq = 2 µF). Slide 3: Z1 = 4 + j3 Ω, Z2 = −j5 Ω, Z3 = 2 + j10 Ω, Z_eq = 6 + j8 = 10∠53.13° Ω (|Z3| = 10.198 Ω, shown as 10.2). Slide 4: 9 V and 3 V sources (12 V aiding, 6 V opposing); 2 A and 2 A current sources pointing the same way (legal), 2 A and 3 A (no solution). Worked example: ω = 1000 rad/s, R = 6 Ω, L = 16 mH, C = 125 µF, V_s = 10∠0° V: Z = 6 + j16 − j8 = 10∠53.13° Ω, I = 1∠−53.13° A, V_R = 6∠−53.13° V, V_L = 16∠36.87° V, V_C = 8∠−143.13° V, sum 10∠0° V. Lab: source 0–24 V in 1 V steps, R1 to R4 0–10 Ω in 0.5 Ω steps; R_eq = ΣR_k, i = V/R_eq, v_k = i R_k. Your turn: ω = 1000 rad/s, R = 8 Ω, L = 10 mH, C = 250 µF, V_s = 20∠0° V: Z_eq = 8 + j6 = 10∠36.87° Ω, I = 2∠−36.87° A.",
+  "Signs: passive sign convention (current enters the + terminal of each element); KVL around the loop from a through the elements to b and back across v: −v + v1 + v2 + v3 + v4 = 0. Phasors with the cosine reference, Z = V/I: Z_R = R, Z_L = jωL, Z_C = 1/(jωC) = −j/(ωC); reactances signed and added with their signs: X_L = ωL, X_C = −1/(ωC) (decision D3). Angles in degrees (shown to two decimals), ω in rad/s, peak values.",
+  "Display: charge dots in the current's colour, at a display speed, spaced 90 px per A of their chain's current and no closer than 11 px; on slide 2 they stop at each capacitor plate. Slide 3's complex plane at 24 px per Ω, impedances in the ink and Z_eq orange; slide 5's voltage phasors at 18 px per V, all blue (V_s solid, V_R dashed, V_L dotted, V_C dash-dot), V_C drawn 10 px aside of V_L; the current I red at 60 px per A, 10 px aside of V_R (decision D4). Lab: the voltage bar is 460 px for the source voltage; a part narrower than 34 px is not labelled (the live line gives every voltage); readouts at two decimals below 10, one decimal from 10; every resistor at 0 Ω shorts the source and the lab says so."
  ],
  "body": "body.html",
  "styles": [

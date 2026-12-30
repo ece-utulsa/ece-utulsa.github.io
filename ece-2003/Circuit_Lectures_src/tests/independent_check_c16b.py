@@ -145,7 +145,7 @@ ok((3 * (2 - J) + 9 * J) / 6 == C(1, 1) and (3 * J + 9 * (2 + J)) / 6 == C(3, 2)
 # ── the strings in the built file (the spec's Key numbers and the lines above)
 path = sys.argv[1] if len(sys.argv) > 1 else BUILT
 text = open(path, encoding='utf-8').read()
-spec = open(os.path.join(HERE, '..', 'specs', 'Week_06', 'C16b_Two_Equations_at_Once_v1.0.0_slide_spec.md'), encoding='utf-8').read()
+spec = open(os.path.join(HERE, '..', 'specs', 'Week_06', 'C16b_Two_Equations_at_Once_v1.0.2_slide_spec.md'), encoding='utf-8').read()
 keys = re.findall(r'^\|\s*`([^`]+)`', spec.split('## Key numbers')[1], re.M)
 for k in keys:
     ok(k in text, 'key number `%s` in the built file' % k)

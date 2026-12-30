@@ -1,9 +1,10 @@
-/* Developer test of C4 The Passive Sign Convention and Power Balance v2.0.22 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C4 The Passive Sign Convention and Power Balance v2.1.1 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c4_page_test.js <absolute path to the built C4 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
    data-to stage, the current row ringed, its chip pressed) with no clipped box, no overlapping SVG labels and text
-   contrast ≥ 4.5:1 (SVG text is measured against the shape under it, blended with its opacity, or the page; text hidden
+   contrast ≥ 4.5:1 (SVG text is measured against the shape under it, blended with its opacity, or the page; a haloed
+   label against its halo; text hidden
    under an opaque box drawn over it, as R4's label under the battery, is left out of the overlap check); slide 1's
    readouts and arrow at each stage's preset; the dots of slides 2, 3 and 4 at each stage (slide 4 following its battery).
    Then: the version in four places, the model text, source power stated as delivered (Doug, 25 Dec 2026: no negative
@@ -13,11 +14,16 @@
    battery drawn and its slider active only with the battery, toggles' pressed state, notes, dots running backwards for a
    negative current), the energy counter and Reset (falling while the source absorbs), the experiments' numbers, the
    exit ticket, the worksheet (stored, restored, a bad store refused with its reason, Export's file), Freeze dots, the
-   chips, the predict button, the model button and the summary's Previous link. With a
+   chips, the predict button, the model button and the summary's Previous link; v2.1.0 (Weeks 1-4 fix pass): every
+   + and − reference mark clear of every pill (VIS-C4-001), keys (VIS-C4-002, PPR-W12-X02), slide 1 narration without
+   slider values (PPR-C4-001), the energy counter while frozen (SH-TEST-002), the Your-turn problem (D1), What we
+   determined (PPR-W12-X01), the solid balance bar (SH-VIS-004), 6 px arrows and heavy axes (item 13), the source marks
+   above the dots (SH-VIS-001), the lab key (SH-VIS-006) and the links. With a
    screenshot folder, saves the header, each slide at its last stage, the summary, the lab and the experiments in both
    views at 1366×768. Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
@@ -45,6 +51,7 @@ function audit(args) {
   /** Colour under SVG text t: the last filled rect or circle drawn before it whose box holds its centre, or the page. */
   const under = function (t) {
     const r = t.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, page = bgOf(t.ownerSVGElement);
+    if (t.classList.contains('lbl-halo')) return parse(getComputedStyle(t).stroke) || page;   /* a haloed label sits on its own halo */
     let hit = null;
     t.ownerSVGElement.querySelectorAll('rect, circle').forEach(function (e) {
       if (e.closest('defs') || !(e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) || !shown(e)) return;
@@ -124,6 +131,9 @@ function parseBalance(eq) {
 }
 
 /** Step one player through its stages and check each stage's view; audit at each stage. */
+/** Scroll figure id to the middle of the screen and let the page see it: a figure moves only while it is on screen (shell
+    0.7.1, SH-CQ-008), as a student sees it. */
+async function seen(page, id) { await page.evaluate(function (x) { document.getElementById(x).scrollIntoView({ block: 'center' }); }, id); await page.waitForTimeout(150); }
 async function stepPlayer(page, p, sec, n, tag) {
   for (let k = 0; k < n; k++) {
     await page.evaluate(function (a) {
@@ -187,9 +197,9 @@ async function labRead(page) {
   const browser = await chromium.launch();
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
-  ok(ver === 'v2.0.22', 'meta version ' + ver);
-  ok(/<title>The Passive Sign Convention and Power Balance v2\.0\.22<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.0\.22\n/.test(html), 'header comment version');
+  ok(ver === 'v2.1.2', 'meta version ' + ver);
+  ok(/<title>The Passive Sign Convention and Power Balance v2\.1\.2<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.1\.2\n/.test(html), 'header comment version');
   ok(!/innerHTML|window\.__|eval\(|document\.write/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   for (const theme of ['light', 'dark']) {
@@ -201,17 +211,17 @@ async function labRead(page) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-      await page.goto('file://' + FILE);
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+      await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
-      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.0.22' && document.getElementById('ver').textContent.indexOf('v2.0.22') === 0; }), tag + ': badge/footer version');
+      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.1.2' && document.getElementById('ver').textContent.indexOf('v2.1.2') === 0; }), tag + ': badge/footer version');
       if (SHOTS && vw.w === 1366) await page.screenshot({ path: SHOTS + '/' + theme + '_header.png', clip: { x: 0, y: 0, width: vw.w, height: 420 } });
       for (const pl of PLAYERS) {
         await stepPlayer(page, pl[0], pl[1], pl[2], tag);
         if (SHOTS && vw.w === 1366) { await page.evaluate(function () { document.querySelector('nav').style.position = 'static'; }); const el = await page.$('#' + pl[1]); await el.screenshot({ path: SHOTS + '/' + theme + '_' + pl[1] + '.png' }); await page.evaluate(function () { document.querySelector('nav').style.position = ''; }); }
       }
-      if (SHOTS && vw.w === 1366) { await page.evaluate(function () { document.querySelector('nav').style.position = 'static'; }); for (const id of ['summary', 'lab', 'experiments']) { const el = await page.$('#' + id); await el.screenshot({ path: SHOTS + '/' + theme + '_' + id + '.png' }); } await page.evaluate(function () { document.querySelector('nav').style.position = ''; }); }
+      if (SHOTS && vw.w === 1366) { await page.evaluate(function () { document.querySelector('nav').style.position = 'static'; }); for (const id of ['your-turn', 'summary', 'lab', 'experiments']) { const el = await page.$('#' + id); await el.screenshot({ path: SHOTS + '/' + theme + '_' + id + '.png' }); } await page.evaluate(function () { document.querySelector('nav').style.position = ''; }); }
       const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
       a.contrast.forEach(function (c) { ok(false, tag + ' page contrast: ' + c); });
       ok(!errs.length, tag + ': console errors ' + errs.join(' | '));
@@ -249,8 +259,8 @@ async function deepChecks(page, ctx, tag) {
   ok(!/Σp = 0|Σp=0/.test(sp.nav) && !/−36 \+ 18|−18 \+ 4\.5/.test(sp.all), 'no signed-sum balance as the main statement: ' + sp.nav);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden; }), 'predict button');
-  ok(await page.evaluate(function () { return document.querySelector('#summary a').getAttribute('href'); }) === 'C3b_Kirchhoffs_Voltage_Law_v3.6.10.html', 'summary Previous link to C3b v3.5.2');
-  ok(await page.evaluate(function () { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[1].getAttribute('href') === '../Week_02/C5_Complex_Algebra_and_Phasors_v2.0.21.html'; }), 'summary Next link to Week 2 Complex Algebra and Phasors v2.0.0 (v2.0.16)');
+  ok(await page.evaluate(function () { return document.querySelector('#summary a').getAttribute('href'); }) === 'C3b_Kirchhoffs_Voltage_Law_v3.6.10.html', 'summary Previous link to C3b v3.6.5');
+  ok(await page.evaluate(function () { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[1].getAttribute('href') === '../Week_02/C5_Complex_Algebra_and_Phasors_v2.1.2.html'; }), 'summary Next link to Week 2 Complex Algebra and Phasors v2.1.1');
   /* Slide 1: the sliders and the arrow flip. */
   const s1 = await page.evaluate(function () {
     const pv = document.getElementById('pvs'), pi = document.getElementById('pis'), fl = document.getElementById('pflip');
@@ -306,6 +316,7 @@ async function deepChecks(page, ctx, tag) {
     const at = function () { return page.evaluate(function () { return Array.prototype.filter.call(document.querySelectorAll('#labc-dots circle'), function (c) { return Math.abs(+c.getAttribute('cx') - 560) < 0.5 && +c.getAttribute('cy') > 70 && +c.getAttribute('cy') < 250; }).map(function (c) { return +c.getAttribute('cy'); }).sort(function (a, b) { return a - b; }); }); };
     /* Each dot moves 60 px/s; at the closest spacing (11 px) a 200 ms gap aliases, so compare each dot of the second
        sample with the nearest dot of the first, over five short gaps (about 3 px each). */
+    await seen(page, 'labc');
     await page.waitForTimeout(300);
     let up = 0, down = 0;
     for (let r = 0; r < 5; r++) {
@@ -347,7 +358,8 @@ async function deepChecks(page, ctx, tag) {
   const w1 = await page.evaluate(function () { return document.getElementById('labw').textContent; });
   ok(/^[0-2] J$/.test(w0), 'energy counter after Reset ' + w0);
   const j1 = parseFloat(w1);
-  ok(j1 >= 36 && j1 <= 36 * 1.6, 'energy counter after about 1.2 s at 36 W: ' + w1);
+  /* the readout updates on the shell clock every 250 ms (addClock), so after 1.2 s it shows at least 0.95 s of counting */
+  ok(j1 >= 36 * 0.9 && j1 <= 36 * 1.6, 'energy counter after about 1.2 s at 36 W: ' + w1);
   await labSet(page, { V: 2, bat: true, VB: 20 }); L = await labRead(page);
   await page.click('#labreset'); await page.waitForTimeout(1200);
   const w2 = await page.evaluate(function () { return document.getElementById('labw').textContent; });
@@ -362,7 +374,7 @@ async function deepChecks(page, ctx, tag) {
   });
   ok(ex[0][0] === '4 of 4 right.' && ex[0][1].every(function (m) { return m === ' ✓'; }), 'exit all right ' + JSON.stringify(ex[0]));
   ok(ex[1][0] === '3 of 4 right.' && ex[1][1][0] === ' ✓' && ex[1][1][3] === ' ✗ try again (slide 4)', 'exit 2 % tolerance, true minus and slide reference ' + JSON.stringify(ex[1]));
-  ok(ex[2][0] === '0 of 4 right.' && ex[2][1][0] === ' ✗ enter a number' && ex[2][1][1] === ' ✗ try again (slide 2)' && ex[2][1][2] === ' ✗ try again (slide 4)' && ex[2][1][3] === ' ✗ enter a number', 'exit refusals ' + JSON.stringify(ex[2]));
+  ok(ex[2][0] === '0 of 4 right.' && ex[2][1][0] === ' ✗ enter a number' && ex[2][1][1] === ' ✗ try again (slide 2)' && ex[2][1][2] === ' ✗ choose an answer' && ex[2][1][3] === ' ✗ enter a number', 'exit refusals (shell v0.7: an unanswered choice is asked for) ' + JSON.stringify(ex[2]));
   /* Worksheet: store, restore, export, bad store. */
   await page.fill('#wsn', 'Test Student'); await page.fill('#wss', '02'); await page.fill('#wsd', '2026-12-21');
   await page.fill('[data-k="e1"]', '+2 W, it absorbs');
@@ -373,13 +385,13 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C4_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · The Passive Sign Convention and Power Balance v2\.0\.22 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: A battery being charged\n\+2 W, it absorbs/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
+  ok(/^ECE 2003 · The Passive Sign Convention and Power Balance v2\.1\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: A battery being charged\n\+2 W, it absorbs/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C4_worksheet.txt.', 'export status');
   /* Restored: a fresh context that holds exactly what the page stored (as in the C1 and C2 tests). */
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C4-worksheet', v); }, stored);
   const tab = await rc.newPage();
-  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
+  await tab.goto(await pageUrl(FILE)); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
   ok(back.join('|') === 'Test Student|+2 W, it absorbs|2026-12-21|02', 'worksheet restored ' + back.join('|'));
   await rc.close();
@@ -387,13 +399,17 @@ async function deepChecks(page, ctx, tag) {
     const c2 = await ctx.browser().newContext();
     await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C4-worksheet', b); }, bad);
     const p2 = await c2.newPage();
-    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
+    await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
     const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
-    ok(/were not loaded: .+\. The worksheet starts empty\.$/.test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
+    /* shell v0.7 (item 1, Weeks 1–4 fix pass): an unreadable record is refused whole; otherwise each bad field is left out
+       and named with its cause, and the valid fields load (none here, so the name box stays empty). */
+    const wsWhole = bad === '{not json' || bad === '[1,2]';
+    ok((wsWhole ? /were not loaded: .+\. The worksheet starts empty\.$/ : /were not loaded: .+ \((not text|not a box on this page|not a date)\)\. Everything else was loaded\.$/).test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
   }
   /* Freeze dots: the dots stand still; resumed, they move. */
   const look = function () { return page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#s2c-dots circle'), function (c) { return c.getAttribute('cx') + ',' + c.getAttribute('cy'); }).join(' '); }); };
+  await seen(page, 's2c');
   await page.evaluate(function () { document.getElementById('motion').click(); });
   const f0 = await look(); await page.waitForTimeout(400); const f1 = await look();
   ok(f0 === f1 && await page.evaluate(function () { return document.getElementById('motion').getAttribute('aria-pressed'); }) === 'true', 'frozen: dots still');
@@ -404,4 +420,99 @@ async function deepChecks(page, ctx, tag) {
   const ch = await page.evaluate(function () { document.querySelectorAll('#s2-chips button')[2].click(); const b = document.querySelector('[data-p="s2"]'); return [b.querySelector('.pos').textContent, b.querySelector('.pl').textContent]; });
   ok(ch[0] === 'Stage 3 of 6' && ch[1] === '❚❚ Pause', 'chip plays its stage ' + JSON.stringify(ch));
   await page.evaluate(function () { document.querySelector('[data-p="s2"] .pl').click(); });
+  await fixPassChecks(page);
+}
+
+/** v2.1.1 checks, one per fixed defect or decision (Weeks 1-4 fix pass). */
+async function fixPassChecks(page) {
+  /* VIS-C4-001: no + or − reference mark lies under a pill, in any figure, at the stage it shows. */
+  const cov = await page.evaluate(function () {
+    const out = [];
+    ['s2c', 's3c', 's4c', 's5c', 'labc'].forEach(function (id) {
+      const svg = document.getElementById(id), box = document.querySelector('[data-p="' + id.slice(0, 2) + '"]');
+      const marks = Array.prototype.filter.call(svg.querySelectorAll('text'), function (t) { return /^[+−]$/.test(t.textContent); });
+      const pills = svg.querySelectorAll('rect.pill');
+      const n = box ? box.querySelectorAll('.chips button').length : 1;
+      for (let st = 1; st <= n; st++) {
+        if (box) box.querySelectorAll('.chips button')[st - 1].click();
+        if (box) box.querySelector('.pl').textContent.indexOf('Pause') >= 0 && box.querySelector('.pl').click();
+        marks.forEach(function (m) {
+          if (m.closest('.st.off')) return;
+          const a = m.getBBox(), am = m.getCTM();
+          pills.forEach(function (r) {
+            if (r.closest('.st.off')) return;
+            const b = r.getBBox(), gap = 2;
+            if (a.x < b.x + b.width + gap && a.x + a.width > b.x - gap && a.y < b.y + b.height + gap && a.y + a.height > b.y - gap) out.push(id + ' stage ' + st + ': "' + m.textContent + '" at ' + m.getAttribute('x') + ',' + m.getAttribute('y') + ' under pill ' + r.getAttribute('x') + ',' + r.getAttribute('y'));
+          });
+        });
+      }
+    });
+    return out;
+  });
+  ok(cov.length === 0, 'VIS-C4-001 every + and − reference mark clear of every pill: ' + JSON.stringify(cov));
+  const flip = await page.evaluate(function () {
+    const b = document.querySelector('[data-p="s3"]'); b.querySelectorAll('.chips button')[2].click(); b.querySelector('.pl').click();
+    const plus = Array.prototype.find.call(document.querySelectorAll('#s3c text'), function (t) { return t.textContent === '+' && t.getAttribute('y') === '214'; });
+    return !!plus && !plus.closest('.st.off');
+  });
+  ok(flip, 'VIS-C4-001 R2\'s flipped + shows at slide 3 stage 3');
+  /* VIS-C4-002, PPR-W12-X02: keys. Blue means current only, and slides 2-4 key the dots. */
+  const keys = await page.evaluate(function () {
+    return ['slide-1', 'slide-2', 'slide-3', 'slide-4', 'worked', 'lab'].map(function (id) {
+      return Array.prototype.map.call(document.querySelectorAll('#' + id + ' .key .k'), function (k) { return k.className.replace('k ', '') + '=' + k.textContent; });
+    });
+  });
+  const blue = [].concat.apply([], keys).filter(function (k) { return /^k-blue=/.test(k); });
+  ok(blue.length === 6 && blue.every(function (k) { return /current/.test(k); }), 'PPR-W12-X02 every blue key entry means current: ' + JSON.stringify(blue));
+  ok([1, 2, 3].every(function (n) { return keys[n].some(function (k) { return /^k-blue=.*\+ charge moving/.test(k); }); }), 'VIS-C4-002 slides 2-4 key the dots: ' + JSON.stringify(keys.slice(1, 4)));
+  ok(!keys.some(function (ks) { return ks.some(function (k) { return /;/.test(k.split('=')[1]) && /delivered|absorbed/.test(k) && /reference/.test(k); }); }), 'PPR-W12-X02 no key entry mixes a reference with a power: ' + JSON.stringify(keys));
+  ok(/\+ charge, moving/.test(keys[5].join('|')), 'SH-VIS-006 lab key: ' + keys[5].join('|'));
+  /* PPR-C4-001: slide 1's narration names no value the sliders can change. */
+  const nar = await page.evaluate(function () {
+    const b = document.querySelector('[data-p="s1"]'), out = [];
+    for (let k = 0; k < 6; k++) { b.querySelectorAll('.chips button')[k].click(); out.push(b.querySelector('.nar .txt').textContent); b.querySelector('.pl').click(); }
+    return out;
+  });
+  ok([1, 2, 4].every(function (k) { return !/\d/.test(nar[k]); }), 'PPR-C4-001 slide 1 stages 2, 3 and 5 name no number: ' + JSON.stringify([nar[1], nar[2], nar[4]]));
+  /* SH-TEST-002: the energy counter keeps counting with Freeze dots on. */
+  await page.evaluate(function () { document.getElementById('labreset').click(); document.getElementById('motion').click(); });
+  await page.waitForTimeout(1200);
+  const fz = await page.evaluate(function () { return [document.getElementById('labw').textContent, document.getElementById('motion').getAttribute('aria-pressed')]; });
+  ok(fz[1] === 'true' && parseFloat(fz[0]) >= 36, 'SH-TEST-002 energy counter counts while frozen: ' + JSON.stringify(fz));
+  await page.evaluate(function () { document.getElementById('motion').click(); });
+  /* D1: the Your-turn problem. */
+  const yt = await page.evaluate(function () {
+    const sec = document.getElementById('your-turn'), host = document.getElementById('yt');
+    const order = [document.getElementById('worked'), sec, document.getElementById('summary')].map(function (e) { return e.getBoundingClientRect().top + scrollY; });
+    const btns = Array.prototype.map.call(host.querySelectorAll('button'), function (b) { return b.textContent.trim(); });
+    const ins = host.querySelectorAll('input');
+    const check = Array.prototype.find.call(host.querySelectorAll('button'), function (b) { return /check/i.test(b.textContent); });
+    const hint = Array.prototype.find.call(host.querySelectorAll('button'), function (b) { return /hint/i.test(b.textContent); });
+    const fb = function () { return host.querySelector('.fb').textContent; };
+    const set = function (v) { v.forEach(function (x, k) { ins[k].value = x; ins[k].dispatchEvent(new Event('input', { bubbles: true })); }); check.click(); return fb(); };
+    const w1 = set(['20', '8', '-12']);
+    hint.click(); const h1 = host.querySelectorAll('.yt-hints li').length; hint.click(); const h2 = host.querySelectorAll('.yt-hints li').length;
+    const right = set(['-20', '8', '12']), right2 = set(['−20.05', '8.09', '11.95']), off = set(['-20', '8', '12.2']);
+    return { order: order, btns: btns, n: ins.length, w1: w1, h1: h1, h2: h2, right: right, right2: right2, off: off, text: host.textContent, nav: !!document.querySelector('nav a[href="#your-turn"]'), sub: host.querySelectorAll('sub').length };
+  });
+  ok(yt.order[0] < yt.order[1] && yt.order[1] < yt.order[2] && yt.nav, 'D1 Your turn between the worked example and the summary, with a nav link');
+  ok(yt.n === 3 && yt.btns.some(function (b) { return /check/i.test(b); }) && yt.btns.some(function (b) { return /hint/i.test(b); }) && !/show solution/i.test(yt.text), 'D1 three boxes, Check and Hint, no Show solution: ' + yt.btns.join('|'));
+  ok(/A's arrow enters its − terminal, so p = −v i/.test(yt.w1) && /minus times minus is plus/.test(yt.w1), 'D1 wrong answers named: ' + yt.w1);
+  ok(yt.h1 === 1 && yt.h2 === 2, 'D1 two hints, one at a time');
+  ok(/Every answer is right/.test(yt.right) && /Every answer is right/.test(yt.right2) && !/Every answer is right/.test(yt.off), 'D1 right answers accepted within ±0.1 W, 0.2 W off refused: ' + yt.right + ' / ' + yt.right2 + ' / ' + yt.off);
+  ok(/±0\.1 W/.test(yt.text) && yt.sub >= 6, 'D1 tolerance stated and subscripts shown: ' + yt.text.slice(0, 500));
+  /* PPR-W12-X01, SH-VIS-004, item 13, SH-VIS-001. */
+  const sm = await page.evaluate(function () {
+    const q = function (s) { return document.querySelector(s); };
+    return { h3: q('#summary .side h3').textContent,
+      bar: Array.prototype.map.call(document.querySelectorAll('#slide-2 svg + svg rect'), function (r) { return r.getAttribute('class') + ':' + getComputedStyle(r).opacity; }),
+      arrows: Array.prototype.map.call(document.querySelectorAll('svg line[marker-end]'), function (l) { return parseFloat(getComputedStyle(l).strokeWidth); }),
+      axes: Array.prototype.map.call(document.querySelectorAll('svg .fig-axis'), function (l) { return parseFloat(getComputedStyle(l).strokeWidth); }),
+      marks: ['s2c', 's3c', 's4c', 's5c', 'labc'].map(function (id) { const m = q('#' + id + ' .srcmarks'), d = q('#' + id + '-dots'); return !!m && (!d || !!(d.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING)); }) };
+  });
+  ok(sm.h3 === 'What we determined', 'PPR-W12-X01 summary heading ' + sm.h3);
+  ok(sm.bar.filter(function (b) { return /^bseg:1$/.test(b); }).length === 4, 'SH-VIS-004 absorbed bar in four solid segments ' + sm.bar);
+  ok(sm.arrows.length >= 15 && sm.arrows.every(function (w) { return w >= 6; }), 'item 13 every arrow 6 px: ' + sm.arrows);
+  ok(sm.axes.length === 2 && sm.axes.every(function (w) { return w >= 3; }), 'item 13 heavy axes: ' + sm.axes);
+  ok(sm.marks.every(Boolean), 'SH-VIS-001 source marks above the dots ' + sm.marks);
 }

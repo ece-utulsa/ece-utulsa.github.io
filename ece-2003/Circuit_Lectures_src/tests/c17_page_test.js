@@ -1,4 +1,4 @@
-/* Developer test of C17 Node-Voltage Analysis v2.0.3 (own page layout, the page Doug played on 30 Dec 2026, artifact
+/* Developer test of C17 Node-Voltage Analysis v2.0.2 (own page layout, the page Doug played on 30 Dec 2026, artifact
    version 1798635450-e091). Not acceptance. Adapted from tests/c15_page_test.js of C15 v2.0.0 (PR 294).
    Usage: PAGE_URL=http://host/…/C17_Node_Voltage_Analysis_v2.0.3.html node tests/c17_page_test.js <absolute path to the built
    file>; NO_REAL_CLIPS=1 leaves out the real-time run with the voice on.

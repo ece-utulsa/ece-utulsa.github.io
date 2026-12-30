@@ -1,4 +1,4 @@
-/* Developer test of C20 Op-Amp Circuits v1.0.7 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C20 Op-Amp Circuits v1.0.6 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c20_page_test.js <absolute path to the built C20 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -40,7 +40,7 @@ const { execFileSync } = require('child_process');
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const VERSION = 'v1.0.7';
 const TITLE = 'Op-Amp Circuits';
-const PREV_HREF = '../Week_07/C18b_AC_Circuits_Two_Ways_v1.0.0.html';   /* published before this lecture */
+const PREV_HREF = '../Week_07/C18_Mesh_Current_Analysis_v2.0.1.html';   /* published before this lecture */
 const NEXT_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.7.html';   /* released with this lecture */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C20_OpAmp', 'notes.json'), 'utf8')).slides;
@@ -518,7 +518,7 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3.join('|') === 'What we determined|Key equations|Exit ticket' && sum.n === 10 && sum.vis, 'summary: What we determined, ten points visible ' + JSON.stringify([sum.h3, sum.n]));
   ok(sum.heads.join('|') === 'The device:|Two ideal rules:|Open loop:|Where the power comes from:|Type 1, input at −:|Type 2, input at +:|Type 3, both inputs or two op-amps:|Difference amplifier:|Currents:|Always check the rails:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.length === 10 && sum.keq.every(function (r) { return r[0] === 1; }) && sum.keq.map(function (r) { return r[1]; }).join('|') === 'slide 1, open loop|slide 1, always|slide 1, negative feedback, inside the rails|slide 2, inverting|slide 3, summing|slide 4, non-inverting|slide 5, balanced difference|slide 2, inverting, clipped|slide 2, finite gain, + grounded|every slide: the rail check', 'summary key equations, one per row: ' + JSON.stringify(sum.keq));
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C18b AC Circuits, Two Ways' && /^Previous: C18b AC Circuits, Two Ways \(Week 7\)\./.test(sum.links[0][2]) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C21 Effective Values and Complex Power' && /Next: C21 Effective Values and Complex Power \(Week 10; Week 9 is spring break\)\.$/.test(sum.links[1][2]), 'summary Previous link to C18 v1.0.1 (Week 7) and Next link to C21 v1.0.1 (Week 10) ' + JSON.stringify(sum.links));
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C18 Mesh-Current Analysis' && /^Previous: C18 Mesh-Current Analysis \(Week 7\)\./.test(sum.links[0][2]) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C21 Effective Values and Complex Power' && /Next: C21 Effective Values and Complex Power \(Week 10; Week 9 is spring break\)\.$/.test(sum.links[1][2]), 'summary Previous link to C18 v1.0.1 (Week 7) and Next link to C21 v1.0.1 (Week 10) ' + JSON.stringify(sum.links));
   [PREV_HREF, NEXT_HREF].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'summary link resolves to a file: ' + h); });
   ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   /* Notation, units, model statement. */

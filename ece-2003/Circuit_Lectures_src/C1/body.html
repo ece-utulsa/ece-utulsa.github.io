@@ -1,12 +1,14 @@
 <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
-<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
-<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
-<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
-<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker>
+<marker id="mk-ax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker></defs></svg>
 <main>
 <header>
 <div><h1>Charge, Current, Voltage and Power</h1>
@@ -22,6 +24,7 @@
 <a href="#slide-3" class="t3">3 Power</a>
 <a href="#slide-4" class="t4">4 Energy</a>
 <a href="#worked" class="t5">5 Worked example</a>
+<a href="#your-turn" class="t1">Your turn</a>
 <a href="#summary" class="t2">6 Summary</a>
 <a href="#lab" class="t6">Lab</a>
 <a href="#experiments" class="t0">Experiments</a></nav>
@@ -68,7 +71,7 @@
 <text x="95" y="34" text-anchor="middle" class="tl">plus and minus</text>
 <circle cx="60" cy="90" r="22" class="f-in"/>
 <text x="60" y="98" text-anchor="middle" class="tw">+</text>
-<line x1="92" y1="90" x2="150" y2="90" class="s-in" stroke-width="4" marker-end="url(#mk-in)"/>
+<line x1="92" y1="90" x2="150" y2="90" class="s-in fig-arrow" marker-end="url(#mk-in)"/>
 <text x="95" y="138" text-anchor="middle" class="ts">current = motion of +</text></g></g>
 <g class="st" data-s="2">
 <g transform="translate(245,30)">
@@ -87,7 +90,7 @@
 <text x="95" y="34" text-anchor="middle" class="tl">the electron</text>
 <circle cx="128" cy="90" r="22" class="f-pur"/>
 <text x="128" y="98" text-anchor="middle" class="tw">−</text>
-<line x1="98" y1="90" x2="44" y2="90" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<line x1="98" y1="90" x2="44" y2="90" class="s-pur fig-arrow" marker-end="url(#mk-pur)"/>
 <text x="95" y="138" text-anchor="middle" class="ts">moves against the arrow</text></g></g></svg></div>
 <div class="key"></div>
 <div class="ctl"></div>
@@ -96,7 +99,7 @@
 <div class="side">
 <h3>How the four quantities got their names</h3>
 <div class="row k-in st" data-s="1"><b>1747, Franklin</b><small>calls the two kinds of charge plus and minus, and takes current as the motion of plus</small></div>
-<div class="row k-blue st" data-s="2"><b>1785 Coulomb, 1800 Volta</b><small>the force between charges is measured; Volta's pile gives the first steady source of voltage</small></div>
+<div class="row k-blue st" data-s="2"><b>1785 Coulomb, 1800 Volta</b><small>Coulomb measures the force between charges (the unit of charge is named after him); Volta's pile gives the first steady source of voltage</small></div>
 <div class="row k-out st" data-s="3"><b>1820 Ampère, 1841 Joule</b><small>current is measured by the force between wires; Joule finds the heat in a wire grows as <i>I</i>²<i>R</i>: power</small></div>
 <div class="row k-pur st" data-s="4"><b>1897, J. J. Thomson</b><small>finds the electron. In metals the carriers are negative, so they move against Franklin's arrow; the arrow is kept</small></div>
 <div class="row k-gray st" data-s="5"><b>2019, SI</b><small>the charge of one electron is fixed by definition: <i>e</i> = 1.602 176 634 × 10<sup>−19</sup> C exactly</small></div></div></div>
@@ -165,11 +168,11 @@
 <text x="630" y="155" text-anchor="middle">+</text></g>
 <g id="s1e"></g>
 <g class="st" data-s="3">
-<line x1="210" y1="34" x2="470" y2="34" class="s-in" stroke-width="5" marker-end="url(#mk-in)"/>
-<text x="340" y="20" text-anchor="middle" class="tl f-in"><tspan font-style="italic">i</tspan> reference direction</text></g>
+<line x1="210" y1="34" x2="470" y2="34" class="s-blue fig-arrow" marker-end="url(#mk-blue)"/>
+<text x="340" y="20" text-anchor="middle" class="tl f-blue"><tspan font-style="italic">i</tspan> reference direction</text></g>
 <g class="st" data-s="2">
 <g id="s1drift">
-<line x1="470" y1="208" x2="210" y2="208" class="s-pur" stroke-width="3" marker-end="url(#mk-pur)"/>
+<line x1="470" y1="208" x2="210" y2="208" class="s-pur fig-arrow" marker-end="url(#mk-pur)"/>
 <text x="340" y="230" text-anchor="middle" class="tl f-pur">electrons drift this way</text></g></g>
 <g class="st" data-s="4">
 <line x1="340" y1="62" x2="340" y2="188" class="plane"/>
@@ -179,16 +182,16 @@
 <rect x="30" y="266" width="620" height="54" rx="10" class="readout"/>
 <text id="s1q" x="340" y="300" text-anchor="middle" class="tl">Δq = 0.0 C in Δt = 0.0 s</text></g></g></svg>
 <svg viewBox="0 0 680 200" role="img" aria-label="Charge through the surface against time" id="s1plot" class="st" data-s="5">
-<line x1="70" y1="170" x2="640" y2="170" class="axis"/>
-<line x1="70" y1="170" x2="70" y2="20" class="axis"/>
+<line x1="70" y1="170" x2="640" y2="170" class="fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="70" y1="170" x2="70" y2="20" class="fig-axis" marker-end="url(#mk-ax)"/>
 <text x="640" y="192" text-anchor="end" class="ts">t (s)</text>
 <text x="60" y="30" text-anchor="end" class="ts">q (C)</text>
 <path id="s1qp" d="M70,170" class="qline"/>
-<text id="s1slope" x="380" y="60" class="tl f-in">slope = <tspan font-style="italic">i</tspan> = 3 A</text></svg></div>
+<text id="s1slope" x="380" y="60" class="tl f-blue lbl-halo">slope = <tspan font-style="italic">i</tspan> = 3 A</text></svg></div>
 <div class="key">
 <span class="k k-pur">− electron</span>
 <span class="k k-gray">+ fixed ion</span>
-<span class="k k-in">current arrow</span></div>
+<span class="k k-blue">current: arrow, surface S, count</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
@@ -196,7 +199,7 @@
 <h3>Charge and current</h3>
 <div class="row k-gray st" data-s="1"><b>Charge, <i>q</i> (coulomb, C)</b><small>comes in whole electrons: <i>e</i> = 1.602 176 634 × 10<sup>−19</sup> C. It is conserved: moved, never made or destroyed</small></div>
 <div class="row k-pur st" data-s="2"><b>A voltage makes the free electrons drift</b><small>in a metal the + ions stay put; the electrons, which are negative, move</small></div>
-<div class="row k-in st" data-s="3"><b>Reference direction</b><small>the current arrow points the way + charge would move: Franklin's choice, kept by engineers</small></div>
+<div class="row k-blue st" data-s="3"><b>Reference direction</b><small>the current arrow points the way + charge would move: Franklin's choice, kept by engineers</small></div>
 <div class="row k-blue st" data-s="4"><b>Current: the rate charge crosses a surface</b><small><math display="block"><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><mrow><mi>d</mi><mi>q</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac></mrow></math>unit: 1 A = 1 C/s</small></div>
 <div class="row k-blue st" data-s="5"><b>Charge from current</b><small><math display="block"><mrow><mi>q</mi><mo>=</mo><mo>∫</mo><mi>i</mi><mo>&#8290;</mo><mrow><mi>d</mi><mi>t</mi></mrow></mrow></math>1 A ≈ 6.2415 × 10<sup>18</sup> electrons per second</small></div>
 <div class="row k-out st" data-s="6"><b>How fast do the electrons move?</b><small>3 A in a 1 mm² copper wire: <i>v</i><sub>d</sub> = <i>i</i> / (<i>n A e</i>) ≈ 0.22 mm/s. The push travels along the wire near the speed of light; the charge crawls</small></div></div></div>
@@ -207,21 +210,21 @@
 <div class="grid" data-p="s2">
 <div>
 <div class="fig">
-<svg viewBox="0 0 680 290" role="img" aria-label="Voltage between two points, and the ways a voltage is made">
+<svg viewBox="0 0 680 290" role="img" aria-label="Voltage between two points X and Y, and the ways a voltage is made">
 <g transform="translate(40,20)">
 <rect x="0" y="0" width="250" height="250" rx="12" class="sc c-blue"/>
 <circle cx="125" cy="60" r="8" class="f-ink"/>
 <circle cx="125" cy="200" r="8" class="f-ink"/>
-<text x="145" y="66" class="tl">A</text>
-<text x="145" y="206" class="tl">B</text>
+<text x="145" y="66" class="tl">X</text>
+<text x="145" y="206" class="tl">Y</text>
 <line x1="125" y1="70" x2="125" y2="190" class="wire" stroke-dasharray="6 6"/>
-<text x="96" y="80" text-anchor="middle" class="tl f-out" font-size="22">+</text>
-<text x="96" y="196" text-anchor="middle" class="tl f-out" font-size="22">−</text>
-<text x="80" y="140" text-anchor="end" class="tl f-out"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="12">AB</tspan></text>
+<text x="96" y="80" text-anchor="middle" class="tl f-gray" font-size="22">+</text>
+<text x="96" y="196" text-anchor="middle" class="tl f-gray" font-size="22">−</text>
+<text x="80" y="140" text-anchor="end" class="tl f-gray"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="14">XY</tspan></text>
 <g class="st" data-s="2">
-<line x1="180" y1="190" x2="180" y2="72" class="s-in" stroke-width="3" marker-end="url(#mk-in)"/>
-<text x="190" y="128" class="ts f-in">rise</text>
-<line x1="222" y1="72" x2="222" y2="190" class="s-out" stroke-width="3" marker-end="url(#mk-out)"/>
+<line x1="180" y1="190" x2="180" y2="76" class="s-in fig-arrow" marker-end="url(#mk-in)"/>
+<text x="190" y="128" class="ts f-in lbl-halo">rise</text>
+<line x1="222" y1="72" x2="222" y2="186" class="s-out fig-arrow" marker-end="url(#mk-out)"/>
 <text x="196" y="232" class="ts f-out">drop</text></g></g>
 <g class="st" data-s="3">
 <g transform="translate(310,20)">
@@ -254,42 +257,43 @@
 <text x="330" y="305" text-anchor="middle" class="tl f-gray">reference node, 0 V</text>
 <g class="st" data-s="4">
 <g>
-<rect x="0" y="22" width="110" height="26" rx="13" class="pill p-blue"/>
-<text x="55" y="40" text-anchor="middle" class="tl f-blue" font-size="15">node 1: 12 V</text></g>
+<rect x="0" y="22" width="110" height="26" rx="13" class="pill p-gray"/>
+<text x="55" y="40" text-anchor="middle" class="tl f-gray" font-size="15">node 1: 12 V</text></g>
 <g>
-<rect x="380" y="22" width="90" height="26" rx="13" class="pill p-blue"/>
-<text x="425" y="40" text-anchor="middle" class="tl f-blue" font-size="15">A: 6 V</text></g>
+<rect x="380" y="22" width="90" height="26" rx="13" class="pill p-gray"/>
+<text x="425" y="40" text-anchor="middle" class="tl f-gray" font-size="15">A: 6 V</text></g>
 <g>
-<rect x="596" y="150" width="80" height="26" rx="13" class="pill p-blue"/>
-<text x="636" y="168" text-anchor="middle" class="tl f-blue" font-size="15">B: 2 V</text></g></g></svg></div>
+<rect x="596" y="150" width="80" height="26" rx="13" class="pill p-gray"/>
+<text x="636" y="168" text-anchor="middle" class="tl f-gray" font-size="15">B: 2 V</text></g></g></svg></div>
 <svg viewBox="0 0 680 220" role="img" aria-label="Energy per coulomb around the loop" id="s2stair" class="st" data-s="5">
-<line x1="60" y1="190" x2="650" y2="190" class="axis"/>
-<line x1="60" y1="190" x2="60" y2="20" class="axis"/>
+<line x1="60" y1="190" x2="650" y2="190" class="fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="60" y1="190" x2="60" y2="20" class="fig-axis" marker-end="url(#mk-ax)"/>
 <text x="52" y="38" text-anchor="end" class="ts">12 V</text>
 <text x="52" y="112" text-anchor="end" class="ts">6 V</text>
 <text x="52" y="194" text-anchor="end" class="ts">0</text>
 <path d="M60,190 L160,34 L230,34 L330,112 L420,112 L520,190 L650,190" class="stairp"/>
-<text x="172" y="80" class="tl f-in">+12 J/C</text>
-<text x="290" y="64" class="tl f-out">−6 J/C</text>
-<text x="480" y="140" class="tl f-out">−6 J/C</text>
+<text x="172" y="80" class="tl f-in lbl-halo">+12 J/C</text>
+<text x="290" y="64" class="tl f-out lbl-halo">−6 J/C</text>
+<text x="480" y="140" class="tl f-out lbl-halo">−6 J/C</text>
 <text x="110" y="214" text-anchor="middle" class="ts">source</text>
-<text x="280" y="214" text-anchor="middle" class="ts">R1</text>
-<text x="470" y="214" text-anchor="middle" class="ts">R2</text>
+<text x="280" y="214" text-anchor="middle" class="ts">R₁</text>
+<text x="470" y="214" text-anchor="middle" class="ts">R₂</text>
 <circle id="s2w" cx="60" cy="190" r="9" class="f-blue walker"/></svg></div>
 <div class="key">
 <span class="k k-in">rise, + energy</span>
 <span class="k k-out">drop, − energy</span>
-<span class="k k-blue">node voltage</span></div>
+<span class="k k-gray">voltage: node voltage, energy per coulomb</span>
+<span class="k k-blue">test charge, moving</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
 <div class="side">
 <h3>Voltage</h3>
-<div class="row k-blue st" data-s="1"><b>Voltage: energy per unit charge, between two points</b><small><math display="block"><mrow><msub><mi>v</mi><mi>AB</mi></msub><mo>=</mo><mfrac><mrow><mrow><mi>d</mi><mi>w</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>q</mi></mrow></mrow></mfrac></mrow></math>1 V = 1 J/C</small></div>
-<div class="row k-out st" data-s="2"><b>The + and − marks are a reference</b><small>A is <i>v</i><sub>AB</sub> above B: a drop from A to B, a rise from B to A. <math><mrow><msub><mi>v</mi><mi>BA</mi></msub><mo>=</mo><mo>−</mo><msub><mi>v</mi><mi>AB</mi></msub></mrow></math></small></div>
+<div class="row k-gray st" data-s="1"><b>Voltage: energy per unit charge, between two points</b><small><math display="block"><mrow><msub><mi>v</mi><mi>XY</mi></msub><mo>=</mo><mfrac><mrow><mrow><mi>d</mi><mi>w</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>q</mi></mrow></mrow></mfrac></mrow></math>1 V = 1 J/C</small></div>
+<div class="row k-out st" data-s="2"><b>The + and − marks are a reference</b><small>X is <i>v</i><sub>XY</sub> above Y: a drop from X to Y, a rise from Y to X. <math><mrow><msub><mi>v</mi><mi>YX</mi></msub><mo>=</mo><mo>−</mo><msub><mi>v</mi><mi>XY</mi></msub></mrow></math></small></div>
 <div class="row k-in st" data-s="3"><b>A source separates charge</b><small>battery, generator, solar cell, piezo crystal, thermocouple: each does work to hold + and − apart</small></div>
 <div class="row k-gray st" data-s="4"><b>Node voltages need a reference</b><small>pick one node as 0 V (the ground symbol); every other node voltage is measured from it</small></div>
-<div class="row k-in st" data-s="5"><b>Around the loop</b><small>each coulomb gains 12 J in the source and gives up 6 J in R1 and 6 J in R2. It comes back with what it started with</small></div>
+<div class="row k-in st" data-s="5"><b>Around the loop</b><small>each coulomb gains 12 J in the source and gives up 6 J in R₁ and 6 J in R₂. It comes back with what it started with</small></div>
 <div class="row k-gray st" data-s="6"><b>Two meanings of "ground"</b><small>in analysis: the reference node. In wiring: the earth connection that carries fault current away from people. This course uses the first</small></div></div></div>
 </section>
 <section id="slide-3">
@@ -302,9 +306,9 @@
 <g id="s3c-base"></g>
 <g id="s3c-dots"></g>
 <g class="st" data-s="3">
-<path d="M118,120 q30,-30 60,-40" class="s-in eflow" marker-end="url(#mk-in)"/>
-<path d="M230,80 v34" class="s-out eflow" marker-end="url(#mk-out)"/>
-<text x="244" y="108" text-anchor="start" class="tl f-out">heat</text></g>
+<path d="M118,120 q30,-30 56,-38" class="s-in eflow fig-arrow" marker-end="url(#mk-in)"/>
+<path d="M230,80 v30" class="s-out eflow fig-arrow" marker-end="url(#mk-out)"/>
+<text x="244" y="108" text-anchor="start" class="tl f-out lbl-halo">heat</text></g>
 <g class="st" data-s="4">
 <g>
 <rect x="8" y="196" width="84" height="26" rx="13" class="pill p-in"/>
@@ -326,14 +330,14 @@
 <rect x="120" y="24" width="504" height="30" rx="6" class="f-in"/>
 <text x="610" y="45" text-anchor="end" class="tw">36 W</text>
 <text x="10" y="114" class="tl f-out">absorbed</text>
-<rect x="120" y="94" width="252" height="30" class="b1"/>
-<rect x="372" y="94" width="168" height="30" class="b2"/>
-<rect x="540" y="94" width="56" height="30" class="b3"/>
-<rect x="596" y="94" width="28" height="30" class="b4"/>
-<text x="246" y="115" text-anchor="middle" class="tw">R1 18</text>
-<text x="456" y="115" text-anchor="middle" class="tk">R2 12</text>
-<text x="568" y="115" text-anchor="middle" class="tk">4</text>
-<text x="652" y="76" text-anchor="end" class="ts">R3 4 W, R4 2 W</text></svg></div>
+<rect x="120" y="94" width="252" height="30" class="bseg"/>
+<rect x="372" y="94" width="168" height="30" class="bseg"/>
+<rect x="540" y="94" width="56" height="30" class="bseg"/>
+<rect x="596" y="94" width="28" height="30" class="bseg"/>
+<text x="246" y="115" text-anchor="middle" class="tw">R₁ 18</text>
+<text x="456" y="115" text-anchor="middle" class="tw">R₂ 12</text>
+<text x="568" y="115" text-anchor="middle" class="tw">4</text>
+<text x="652" y="76" text-anchor="end" class="ts">R₃ 4 W, R₄ 2 W</text></svg></div>
 <div class="key">
 <span class="k k-in">delivered</span>
 <span class="k k-out">absorbed</span>
@@ -345,15 +349,15 @@
 <h3>Power</h3>
 <div class="row k-blue st" data-s="1"><b>Power: the rate energy is converted</b><small><math display="block"><mrow><mi>p</mi><mo>=</mo><mfrac><mrow><mrow><mi>d</mi><mi>w</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac></mrow></math>1 W = 1 J/s</small></div>
 <div class="row k-blue st" data-s="2"><b>From the two definitions</b><small><math display="block"><mrow><mi>p</mi><mo>=</mo><mfrac><mrow><mrow><mi>d</mi><mi>w</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>q</mi></mrow></mrow></mfrac><mo>·</mo><mfrac><mrow><mrow><mi>d</mi><mi>q</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>=</mo><mi>v</mi><mo>&#8290;</mo><mi>i</mi></mrow></math>1 W = 1 V × 1 A</small></div>
-<div class="row k-in st" data-s="3"><b>Delivered or absorbed</b><small>current leaves the source by its + terminal: it delivers. Current enters R1 by its + end: it absorbs. The sign rule gets its own lecture</small></div>
+<div class="row k-in st" data-s="3"><b>Delivered or absorbed</b><small>current leaves the source by its + terminal: it delivers. Current enters R₁ by its + end: it absorbs. The sign rule gets its own lecture</small></div>
 <div class="row k-out st" data-s="4"><b>Each element</b><small>
 <table class="pt">
 <tr><th></th><th><i>v</i></th><th><i>i</i></th><th><i>p</i></th></tr>
-<tr><td>source</td><td>12 V</td><td>3 A</td><td class="f-in">36 W out</td></tr>
-<tr><td>R1</td><td>6 V</td><td>3 A</td><td>18 W</td></tr>
-<tr><td>R2</td><td>6 V</td><td>2 A</td><td>12 W</td></tr>
-<tr><td>R3</td><td>4 V</td><td>1 A</td><td>4 W</td></tr>
-<tr><td>R4</td><td>2 V</td><td>1 A</td><td>2 W</td></tr></table></small></div>
+<tr><td>source</td><td>12 V</td><td>3 A</td><td class="f-in">36 W delivered</td></tr>
+<tr><td>R₁</td><td>6 V</td><td>3 A</td><td>18 W</td></tr>
+<tr><td>R₂</td><td>6 V</td><td>2 A</td><td>12 W</td></tr>
+<tr><td>R₃</td><td>4 V</td><td>1 A</td><td>4 W</td></tr>
+<tr><td>R₄</td><td>2 V</td><td>1 A</td><td>2 W</td></tr></table></small></div>
 <div class="row k-in st" data-s="5"><b>Power balance</b><small>36 W = 18 + 12 + 4 + 2 W. <math><mrow><mo>∑</mo><msub><mi>p</mi><mtext>delivered</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>p</mi><mtext>absorbed</mtext></msub></mrow></math>: energy is conserved at every instant</small></div>
 <div class="row k-gray st" data-s="6"><b>When v and i change with time</b><small><math><mrow><mi>p</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mi>v</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mi>i</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow></math> at each instant. A resistor only absorbs; capacitors and inductors store energy and give it back (later lectures)</small></div></div></div>
 </section>
@@ -373,39 +377,38 @@
 <circle cx="320" cy="60" r="17" class="meter"/>
 <text x="320" y="66" text-anchor="middle" class="tl">A</text>
 <g>
-<rect x="98" y="84" width="84" height="26" rx="13" class="pill p-in"/>
-<text x="140" y="102" text-anchor="middle" class="tl f-in" font-size="15">in: 3 A</text></g>
+<rect x="98" y="84" width="84" height="26" rx="13" class="pill p-blue"/>
+<text x="140" y="102" text-anchor="middle" class="tl f-blue" font-size="15">in: 3 A</text></g>
 <g>
-<rect x="278" y="84" width="92" height="26" rx="13" class="pill p-in"/>
-<text x="324" y="102" text-anchor="middle" class="tl f-in" font-size="15">out: 3 A</text></g></g></g>
+<rect x="278" y="84" width="92" height="26" rx="13" class="pill p-blue"/>
+<text x="324" y="102" text-anchor="middle" class="tl f-blue" font-size="15">out: 3 A</text></g></g></g>
 <g class="st" data-s="5">
 <g>
 <rect x="190" y="130" width="84" height="26" rx="13" class="pill p-out"/>
 <text x="232" y="148" text-anchor="middle" class="tl f-out" font-size="15">18 W</text></g>
 <text x="232" y="186" text-anchor="middle" class="tl f-out">rate it above 18 W</text></g></svg>
 <svg viewBox="0 0 680 220" role="img" aria-label="Energy against time for R1" id="s4plot">
-<line x1="70" y1="190" x2="640" y2="190" class="axis"/>
-<line x1="70" y1="190" x2="70" y2="20" class="axis"/>
+<line x1="70" y1="190" x2="640" y2="190" class="fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="70" y1="190" x2="70" y2="20" class="fig-axis" marker-end="url(#mk-ax)"/>
 <text x="640" y="212" text-anchor="end" class="ts">t (min)</text>
 <text x="78" y="14" class="ts">w (kJ)</text>
 <text x="640" y="182" text-anchor="end" class="ts">10</text>
 <text x="62" y="28" text-anchor="end" class="ts">10.8</text>
 <path id="s4wp" d="M70,190" class="qline wline"/>
-<text id="s4wt" x="90" y="60" class="tl f-out"><tspan font-style="italic">w</tspan> = 0.0 kJ</text></svg></div>
+<text id="s4wt" x="90" y="60" class="tl f-out lbl-halo"><tspan font-style="italic">w</tspan> = 0.0 kJ</text></svg></div>
 <div class="key">
 <span class="k k-out">energy into heat</span>
-<span class="k k-in">ammeter reading</span>
-<span class="k k-blue">+ charge, moving</span></div>
+<span class="k k-blue">current: ammeter reading, + charge moving</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
 <div class="side">
 <h3>Energy</h3>
 <div class="row k-blue st" data-s="1"><b>Energy from power</b><small><math display="block"><mrow><mi>w</mi><mo>=</mo><msubsup><mo>∫</mo><mrow><msub><mi>t</mi><mn>0</mn></msub></mrow><mi>t</mi></msubsup><mi>p</mi><mo>&#8290;</mo><mrow><mi>d</mi><mi>t</mi></mrow></mrow></math>steady power: <math><mrow><mi>w</mi><mo>=</mo><mi>P</mi><mi>t</mi></mrow></math></small></div>
-<div class="row k-out st" data-s="2"><b>R1 for 10 minutes</b><small>18 W × 600 s = 10 800 J = 10.8 kJ. The slope of <i>w</i> against <i>t</i> is the power</small></div>
+<div class="row k-out st" data-s="2"><b>R₁ for 10 minutes</b><small>18 W × 600 s = 10 800 J = 10.8 kJ. The slope of <i>w</i> against <i>t</i> is the power</small></div>
 <div class="row k-blue st" data-s="3"><b>The utility's unit</b><small>1 kWh = 1000 W × 3600 s = 3.6 MJ. The whole circuit, 36 W for 8 h: 0.288 kWh</small></div>
-<div class="row k-in st" data-s="4"><b>A resistor does not use up current</b><small>3 A goes in and 3 A comes out. What R1 uses up is energy: each coulomb leaves 6 J lower</small></div>
-<div class="row k-out st" data-s="5"><b>Power rating</b><small>R1 turns 18 W into heat. A ¼ W part would burn: choose one rated well above 18 W</small></div></div></div>
+<div class="row k-blue st" data-s="4"><b>A resistor does not use up current</b><small>3 A goes in and 3 A comes out. What R₁ uses up is energy: each coulomb leaves 6 J lower</small></div>
+<div class="row k-out st" data-s="5"><b>Power rating</b><small>R₁ turns 18 W into heat. A ¼ W part would burn: choose one rated well above 18 W</small></div></div></div>
 </section>
 <section id="worked">
 <p class="kicker">Slide 5</p>
@@ -448,18 +451,23 @@
 <p class="ts2 mt0">Readings frozen. Each step fills in as it is narrated.</p>
 <ol class="check">
 <li class="st" data-s="1"><span class="tick">✓</span>Source: <b>18 V × 4.5 A = 81 W</b>, delivered</li>
-<li class="st" data-s="2"><span class="tick">✓</span>R1: 9 V × 4.5 A = <b>40.5 W</b>; R2: 9 V × 3 A = <b>27 W</b></li>
-<li class="st" data-s="3"><span class="tick">✓</span>R3: 6 V × 1.5 A = <b>9 W</b>; R4: 3 V × 1.5 A = <b>4.5 W</b></li>
+<li class="st" data-s="2"><span class="tick">✓</span>R₁: 9 V × 4.5 A = <b>40.5 W</b>; R₂: 9 V × 3 A = <b>27 W</b></li>
+<li class="st" data-s="3"><span class="tick">✓</span>R₃: 6 V × 1.5 A = <b>9 W</b>; R₄: 3 V × 1.5 A = <b>4.5 W</b></li>
 <li class="st" data-s="4"><span class="tick">✓</span>Balance: 40.5 + 27 + 9 + 4.5 = <b>81 W</b> ✓</li>
 <li class="st" data-s="5"><span class="tick">✓</span>Voltage × 1.5 gave power × <b>2.25</b> = 1.5²: power goes as the square</li>
 <li class="st" data-s="6"><span class="tick">✓</span>One hour: 81 Wh = <b>0.081 kWh</b> = 291.6 kJ</li></ol></div></div>
+</section>
+<!-- YOUR TURN -->
+<section id="your-turn">
+<p class="kicker">Your turn</p><h2>Current, power and energy of a lamp</h2>
+<div class="box yt" id="yt"></div>
 </section>
 <section id="summary">
 <p class="kicker">Slide 6</p>
 <h2>Summary and exit ticket</h2>
 <div class="sumgrid">
 <div class="side">
-<h3>Five things to keep</h3>
+<h3>What we determined</h3>
 <ol class="sum">
 <li><b>Charge</b> comes in whole electrons, <i>e</i> = 1.602 176 634 × 10<sup>−19</sup> C, and is conserved.</li>
 <li><b>Current</b> is the rate charge crosses a surface, <math><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><mrow><mi>d</mi><mi>q</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac></mrow></math>; the arrow is the way + charge would move.</li>
@@ -474,14 +482,14 @@
 <tr><td><math><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mo>&#8290;</mo><mi>i</mi></mrow></math></td><td>slide 3</td></tr>
 <tr><td><math><mrow><mi>w</mi><mo>=</mo><mi>P</mi><mi>t</mi></mrow></math></td><td>slide 4</td></tr>
 <tr><td>1 kWh = 3.6 MJ</td><td>slide 4</td></tr></table>
-<p class="ts2">Next: <a href="C2_Lumped_Circuit_Model_v2.0.23.html">the lumped circuit model</a>, then the KCL and KVL lectures on this same circuit.</p></div></div>
+<p class="ts2">Next: <a href="C2_Lumped_Circuit_Model_v2.1.2.html">the lumped circuit model</a>, then the KCL and KVL lectures on this same circuit.</p></div></div>
 <div class="side exit">
 <h3>Exit ticket</h3>
 <ol>
 <li>0.6 C passes a point in 0.2 s. What is the current? <input data-ans="3" data-slide="1" aria-label="answer 1"> A</li>
 <li>Electrons in a wire drift to the right. Which way does the current arrow point? <select data-ans="left" data-slide="1" aria-label="answer 2"><option value="">choose</option><option value="right">right</option><option value="left">left</option></select></li>
-<li>R1 absorbs 18 W. How much energy does it convert in 10 minutes? <input data-ans="10.8" data-slide="4" aria-label="answer 3"> kJ</li>
-<li>A source delivers 36 W. Three resistors absorb 18, 12 and 4 W. What does the fourth absorb? <input data-ans="2" data-slide="3" aria-label="answer 4"> W</li></ol>
+<li>A heater absorbs 30 W. How much energy does it convert in 5 minutes? <input data-ans="9" data-slide="4" aria-label="answer 3"> kJ</li>
+<li>A source delivers 50 W. Three resistors absorb 20, 15 and 10 W. What does the fourth absorb? <input data-ans="5" data-slide="3" aria-label="answer 4"> W</li></ol>
 <button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div>
 </section>
 <section id="lab">
@@ -494,6 +502,7 @@
 <g id="labc-base"></g>
 <g id="labc-dots"></g>
 </svg></div>
+<div class="key"><span class="k k-blue">+ charge, moving the way the current arrow points: closer dots, more current (schematic, not to scale)</span></div>
 <p class="live" id="liveeq" aria-live="polite"></p>
 <p class="ts2" id="labnote"></p></div>
 <div class="side">
@@ -517,11 +526,11 @@
 <label>Date <input id="wsd" data-k="date" type="date"></label></div>
 <div class="xp"><b>Experiment 1: Double the source</b><p>Set the source to 24 V. Record each element's current and power.</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
 <details><summary>What you should see</summary><p>Every current doubles; every power goes up four times (2²). The balance still holds: 144 W in, 144 W out.</p></details></div>
-<div class="xp"><b>Experiment 2: Where does the power go?</b><p>Source back to 12 V. Make R1 10 Ω. Which element now absorbs the most power, and how much of the total?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
-<details><summary>What you should see</summary><p>R1 takes most of the source voltage, so it absorbs the most: 10 W of the 12 W the source delivers.</p></details></div>
-<div class="xp"><b>Experiment 3: Current is not used up</b><p>Watch the dots on either side of R1 as you move R1's slider. Do they ever differ?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
-<details><summary>What you should see</summary><p>No. The spacing is the same in and out at every setting: the current into R1 equals the current out.</p></details></div>
-<div class="xp"><b>Experiment 4: Your turn</b><p>Set source 9 V, R1 = 1 Ω, R2 = 4 Ω, R3 = 2 Ω, R4 = 2 Ω. Read R2's voltage and current. Work out R2's power and the energy it converts in 2 minutes, then check the power against the table.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
-<details><summary>What you should see</summary><p>R2: 6 V and 1.5 A, so 9 W. In 120 s it converts 1080 J.</p></details></div>
+<div class="xp"><b>Experiment 2: Where does the power go?</b><p>Source back to 12 V. Make R₁ 10 Ω. Which element now absorbs the most power, and how much of the total?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>R₁ takes most of the source voltage, so it absorbs the most: 10 W of the 12 W the source delivers.</p></details></div>
+<div class="xp"><b>Experiment 3: Current is not used up</b><p>Watch the dots on either side of R₁ as you move R₁'s slider. Do they ever differ?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>No. The spacing is the same in and out at every setting: the current into R₁ equals the current out.</p></details></div>
+<div class="xp"><b>Experiment 4: R₂'s power and energy</b><p>Set source 9 V, R₁ = 1 Ω, R₂ = 4 Ω, R₃ = 2 Ω, R₄ = 2 Ω. Read R₂'s voltage and current. Work out R₂'s power and the energy it converts in 2 minutes, then check the power against the table.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<details><summary>What you should see</summary><p>R₂: 6 V and 1.5 A, so 9 W. In 120 s it converts 1080 J.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div>
 </section></main>

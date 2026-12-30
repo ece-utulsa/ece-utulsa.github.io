@@ -1,4 +1,4 @@
-/* Developer test of C15 Thévenin and Norton Equivalent Circuits v2.0.5 (own page layout, the page Doug played on
+/* Developer test of C15 Thévenin and Norton Equivalent Circuits v2.0.4 (own page layout, the page Doug played on
    30 Dec 2026, artifact version 1798636468-95d7). Not acceptance.
    Usage: PAGE_URL=http://host/…/C15_Thevenin_and_Norton_v2.0.5.html node tests/c15_page_test.js <absolute path to the built
    file>; NO_REAL_CLIPS=1 leaves out the real-time run with the voice on.
@@ -88,7 +88,7 @@ async function press(page, p, cls) { await page.click('[data-p="' + p + '"] .ctl
   ok(!/unsafe-/.test(html.match(/Content-Security-Policy" content="([^"]*)"/)[1]), 'CSP without unsafe sources');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(code), 'forbidden script calls');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === 113, '113 clips embedded');
-  ok(html.includes('href="../Week_04/C14_Source_Transformation_v1.0.11.html"') && html.includes('href="C16_Thevenin_and_Norton_Harder_Cases_v2.0.4.html"') && html.includes('href="../../index.html"'), 'footer links');
+  ok(html.includes('href="../Week_04/C14_Source_Transformation_v1.1.2.html"') && html.includes('href="C16_Thevenin_and_Norton_Harder_Cases_v2.0.4.html"') && html.includes('href="../../index.html"'), 'footer links');
 
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 

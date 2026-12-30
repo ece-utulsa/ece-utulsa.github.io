@@ -1,4 +1,4 @@
-/* Developer test of C21 Effective Values and Complex Power v1.0.7 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C21 Effective Values and Complex Power v1.0.6 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c21_page_test.js <absolute path to the built C21 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their

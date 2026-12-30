@@ -4,11 +4,11 @@
  "id_in_title": false,
  "stem": "C31_Mesh_Analysis_in_the_s_Domain",
  "week": 15,
- "version": "v1.0.5",
+ "version": "v1.0.6",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
- "released": "2026-12-29",
+ "released": "2026-12-30",
  "voice": "en-GB-LibbyNeural",
  "respell": [
   [
@@ -53,6 +53,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.6 — links only (round-2 fix round, part B, 30 Dec 2026): the links name C30 v1.0.6, C32 v1.0.6. No teaching content changed; narration unchanged.",
   "v1.0.5 — links (30 Dec 2026, Doug: \"send the second order to Claude Code\"): the summary’s Previous link follows C30 s-Domain Circuit Analysis to v1.0.5; its Next link follows C32 Node-Voltage Analysis in the s-Domain to v1.0.5. No teaching content changed; narration unchanged.",
   "v1.0.4 — links (30 Dec 2026, Doug: C25b v2.0.1, Back to the lecture): the summary’s Previous link follows C30 s-Domain Circuit Analysis to v1.0.4; its Next link follows C32 Node-Voltage Analysis in the s-Domain to v1.0.4. No teaching content changed; narration unchanged.",
   "v1.0.3 — links (29 Dec 2026, Doug: \"Send to Claude Code\"): the summary’s Previous link follows C30 s-Domain Circuit Analysis to v1.0.3; its Next link follows C32 Node-Voltage Analysis in the s-Domain to v1.0.3. No teaching content changed; narration unchanged.",

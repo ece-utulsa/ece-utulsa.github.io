@@ -1,4 +1,4 @@
-/* Developer test of C16 Thévenin and Norton: Harder Cases v2.0.4 (own page layout, the page Doug played and approved on
+/* Developer test of C16 Thévenin and Norton: Harder Cases v2.0.3 (own page layout, the page Doug played and approved on
    30 Dec 2026, artifact version 1798636791-b5b0). Not acceptance.
    Usage: PAGE_URL=http://127.0.0.1:<port>/ece-2003/Circuit_Lectures/Week_05/<file> node tests/c16_page_test.js <absolute path
    to the built html>   (the page is loaded over http, one origin as on the site; NO_REAL_CLIPS=1 leaves out the real-time run)
@@ -88,7 +88,7 @@ function staticChecks() {
   ok(!/ style="/.test(html), 'no inline style attribute');
   const clips = JSON.parse(html.match(/const CLIPS = (\[.*?\]);\n/)[1]);
   ok(JSON.stringify(clips.map(function (p) { return p.length; })) === JSON.stringify(GROUPS) && clips.flat(2).length === 169, '169 clips grouped ' + GROUPS);
-  ok(/href="\.\.\/\.\.\/index\.html"/.test(html) && /href="C15_Thevenin_and_Norton_v2\.0\.4\.html"/.test(html) && /href="\.\.\/Week_06\/C16b_Two_Equations_at_Once_v1\.0\.1\.html"/.test(html), 'footer links');
+  ok(/href="\.\.\/\.\.\/index\.html"/.test(html) && /href="C15_Thevenin_and_Norton_v2\.0\.5\.html"/.test(html) && /href="\.\.\/Week_06\/C16b_Two_Equations_at_Once_v1\.0\.2\.html"/.test(html), 'footer links');
   ['C15_Thevenin_and_Norton_v2.0.5.html', '../Week_06/C16b_Two_Equations_at_Once_v1.0.2.html'].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'link resolves ' + h); });
   return clips;
 }

@@ -1,4 +1,4 @@
-/* Developer test of C16b Two Equations at Once v1.0.2 (own page layout, Doug's page "Two equations at once", version
+/* Developer test of C16b Two Equations at Once v1.0.1 (own page layout, Doug's page "Two equations at once", version
    1798632978-7ecb, 30 Dec 2026). Not acceptance.
    Usage: node tests/c16b_page_test.js <absolute path to the built C16b html>; PAGE_URL runs it over http; NO_REAL_CLIPS
    leaves out the real-time voice run.

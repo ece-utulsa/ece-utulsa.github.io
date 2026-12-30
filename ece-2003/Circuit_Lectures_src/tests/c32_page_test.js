@@ -1,4 +1,4 @@
-/* Developer test of C32 Node-Voltage Analysis in the s-Domain v1.0.5 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C32 Node-Voltage Analysis in the s-Domain v1.0.6 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c32_page_test.js <absolute path to the built C32 html> [screenshot folder]
    Modelled on the C22 and C30 tests. At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console
    errors, no network requests, no sideways scroll; every player stepped through every stage (staged parts shown from
@@ -30,11 +30,11 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C32', LEC = 'C32_SNode', WEEK = 'Week_15';
-const VERSION = 'v1.0.5';
+const VERSION = 'v1.0.6';
 const TITLE = 'Node-Voltage Analysis in the s-Domain';
 const STEM = 'C32_Node_Voltage_Analysis_in_the_s_Domain';
 const VOICE = 'en-GB-RyanNeural';
-const PREV_HREF = 'C31_Mesh_Analysis_in_the_s_Domain_v1.0.5.html';
+const PREV_HREF = 'C31_Mesh_Analysis_in_the_s_Domain_v1.0.6.html';
 const WS_KEY = 'ece2003-C32-worksheet', WS_FILE = 'C32_worksheet.txt';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8')).slides;

@@ -9,9 +9,9 @@
   [
    "A complex number has a real part and an imaginary part. The imaginary unit is the square root of minus 1. Engineers call it j, because i already means current.",
    "In rectangular form, z equals x plus j y. Here x is 4 and y is 3: four steps along the real axis, three up the imaginary axis.",
-   "In polar form, the same number is a length and an angle: z equals r at angle theta. For 4 plus j 3, r is 5 and theta is 36.87 degrees. This polar form is the one we will call a phasor.",
+   "In polar form, the same number is a length and an angle: z equals r at angle theta. For 4 plus j 3, r is 5 and theta is 36.87 degrees.",
    "In exponential form, z equals r times e to the j theta. It is the same number again, and Euler's identity is what links it to the other two.",
-   "To convert, r is the square root of x squared plus y squared, and theta comes from both x and y: use atan2, not a plain arctangent, so the angle lands in the right quadrant. Going back, x is r cos theta and y is r sin theta.",
+   "To convert, r is the square root of x squared plus y squared, and theta is the arctangent of y over x, plus 180 degrees when x is negative, so the angle lands in the right quadrant. Going back, x is r cos theta and y is r sin theta.",
    "Move x and y and watch the three forms change together. Take the point into the second and third quadrants and check the angle."
   ],
   [
@@ -26,30 +26,30 @@
    "Euler's identity says e to the j theta is cos theta plus j sin theta: a point on the circle of radius 1, at angle theta.",
    "Let the angle grow with time, theta equals omega t. The point turns around the circle at omega radians per second.",
    "Watch its shadow on the real axis. As the arrow turns, the shadow traces a cosine in time. The real part of e to the j omega t is cos omega t.",
-   "Any sinusoid works the same way. V m cos of omega t plus phi is the real part of V m e to the j phi times e to the j omega t: an arrow of length V m that starts at angle phi and turns.",
+   "Any sinusoid works the same way. V m cos of omega t plus phi is the real part of V m, times e to the j phi, times e to the j omega t: an arrow of length V m that starts at angle phi and turns.",
    "In a circuit driven at one frequency, every voltage and current turns at the same omega. So leave out the turning, e to the j omega t, and keep only the length and the starting angle. That is the phasor: V equals V m at angle phi.",
-   "And differentiating a sinusoid just multiplies its phasor by j omega: a turn 90 degrees ahead. The calculus of capacitors and inductors becomes algebra."
+   "Why j omega? Two short steps. Step one: the sinusoid is the real part of V times e to the j omega t, and the derivative of e to the j omega t is j omega times e to the j omega t. Omega and t are real, so the derivative of the real part is the real part of the derivative: the derivative of v is the real part of j omega V times e to the j omega t.",
+   "Step two: so differentiating in time is multiplying the phasor by j omega. That turns it 90 degrees ahead and scales its length by omega, so the arrow on the figure is not drawn to scale. The calculus of capacitors and inductors becomes algebra."
   ],
   [
-   "At node A of the lecture circuit, now driven by an AC source, two branch currents leave: i2 is 5 cos omega t, and i3 is 3 cos of omega t minus 36.87 degrees. i3 lags because of an inductor in its branch; the elements lecture shows why. KCL says i1 equals i2 plus i3.",
-   "Write each as a phasor: I2 is 5 at 0 degrees, I3 is 3 at minus 36.87 degrees.",
-   "To add them, go to rectangular form. I3 is 2.4 minus j 1.8. So I1 is 5 plus 2.4, minus j 1.8: 7.4 minus j 1.8 amperes. On the plane, I3's tail goes on I2's head.",
-   "Back to polar form: I1 is 7.62 amperes at minus 13.67 degrees.",
-   "Check it in time. i1 of t, 7.62 cos of omega t minus 13.67 degrees, equals i2 plus i3 at every instant. Watch the cursor.",
-   "Notice that the peak values do not add: 5 plus 3 is 8, but I1 is 7.62. KCL and KVL hold for the phasors, which carry the phase, not for the peak values alone."
+   "At node A of the lecture circuit, now driven by an AC source, two branch currents leave: i_{2} is 5 cos omega t, and i_{3} is 3 cos of omega t minus 36.87 degrees. i_{3} lags i_{2} by 36.87 degrees, because of an inductor in its branch; the R, L and C lecture, next, shows why. KCL says i_{1} equals i_{2} plus i_{3}.",
+   "Write each as a phasor: I_{2} is 5 at 0 degrees, I_{3} is 3 at minus 36.87 degrees.",
+   "To add them, go to rectangular form. I_{3} is 2.4 minus j 1.8. So I_{1} is 5 plus 2.4, minus j 1.8: 7.4 minus j 1.8 amperes. On the plane, I_{3}'s tail goes on I_{2}'s head.",
+   "Back to polar form: I_{1} is 7.62 amperes at minus 13.67 degrees.",
+   "Check it in time. i_{1} of t, 7.62 cos of omega t minus 13.67 degrees, equals i_{2} plus i_{3} at every instant. Watch the cursor.",
+   "Notice that the peak values do not add: 5 plus 3 is 8, but I_{1} is 7.62. KCL and KVL hold for the phasors, which carry the phase, not for the peak values alone."
   ],
   [
-   "Two voltages at the same frequency: v1 is 10 cos of omega t plus 30 degrees, v2 is 5 cos of omega t minus 60 degrees. Their phasors are 10 at 30 degrees and 5 at minus 60 degrees.",
-   "To add them, go to rectangular form. V1 is 8.660 plus j 5. V2 is 2.5 minus j 4.330.",
+   "Two voltages at the same frequency: v_{1} is 10 cos of omega t plus 30 degrees, v_{2} is 5 cos of omega t minus 60 degrees. Their phasors are 10 at 30 degrees and 5 at minus 60 degrees.",
+   "To add them, go to rectangular form. V_{1} is 8.660 plus j 5. V_{2} is 2.5 minus j 4.330.",
    "Add the real parts and the imaginary parts: 11.160 plus j 0.670.",
    "Back to polar form: 11.18 volts at 3.43 degrees.",
    "And back to time: v of t equals 11.18 cos of omega t plus 3.43 degrees.",
-   "Now divide by 5 at 45 degrees, the voltage-to-current ratio of an element you will meet soon. In polar form: 11.18 over 5 is 2.24, and 3.43 minus 45 is minus 41.57 degrees. The current is 2.24 amperes at minus 41.57 degrees."
+   "Now divide by 5 at 45 degrees, the voltage-to-current ratio of a branch, a resistor with a coil, that you will meet in the impedance lecture. In polar form: 11.18 over 5 is 2.24, and 3.43 minus 45 is minus 41.57 degrees. The current is 2.24 amperes at minus 41.57 degrees."
   ]
  ],
  "spoken": {
-  "s2_5": "To convert, r is the square root of x squared plus y squared, and theta comes from both x and y: use a tan 2, not a plain arctangent, so the angle lands in the right quadrant. Going back, x is r cos theta and y is r sin theta.",
-  "s5_1": "At node A of the lecture circuit, now driven by an AC source, two branch currents leave: i two is 5 cos omega t, and i three is 3 cos of omega t minus 36.87 degrees. i three lags because of an inductor in its branch; the elements lecture shows why. KCL says i one equals i two plus i three.",
+  "s5_1": "At node A of the lecture circuit, now driven by an AC source, two branch currents leave: i two is 5 cos omega t, and i three is 3 cos of omega t minus 36.87 degrees. i three lags i two by 36.87 degrees, because of an inductor in its branch; the R, L and C lecture, next, shows why. KCL says i one equals i two plus i three.",
   "s5_2": "Write each as a phasor: I two is 5 at 0 degrees, I three is 3 at minus 36.87 degrees.",
   "s5_3": "To add them, go to rectangular form. I three is 2.4 minus j 1.8. So I one is 5 plus 2.4, minus j 1.8: 7.4 minus j 1.8 amperes. On the plane, I three's tail goes on I two's head.",
   "s5_4": "Back to polar form: I one is 7.62 amperes at minus 13.67 degrees.",

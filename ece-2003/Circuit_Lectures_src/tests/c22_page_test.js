@@ -1,4 +1,4 @@
-/* Developer test of C22 Maximum Power Transfer v1.0.7 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C22 Maximum Power Transfer v1.0.6 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c22_page_test.js <absolute path to the built C22 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their

@@ -1,5 +1,5 @@
-/* Developer test of C18 Mesh-Current Analysis v2.0.1 (own page layout, the page Doug played on 30 Dec 2026, artifact
-   version 1798642748-66ba). Not acceptance. Adapted from tests/c17_page_test.js of C17 v2.0.1 (PR 296); replaces the v1 test.
+/* Developer test of C18 Mesh-Current Analysis v2.0.0 (own page layout, the page Doug played on 30 Dec 2026, artifact
+   version 1798642748-66ba). Not acceptance. Adapted from tests/c17_page_test.js of C17 v2.0.0 (PR 296); replaces the v1 test.
    Usage: PAGE_URL=http://host/…/C18_Mesh_Current_Analysis_v2.0.1.html node tests/c18_page_test.js <absolute path to the built
    file>; NO_REAL_CLIPS=1 leaves out the real-time run with the voice on.
    Checks: the shipped file (version in title, meta, header comment, badge and footer; CSP without unsafe sources; no
@@ -92,7 +92,7 @@ async function press(page, p, cls) { await page.click('[data-p="' + p + '"] .ctl
   ok(!/unsafe-/.test(html.match(/Content-Security-Policy" content="([^"]*)"/)[1]), 'CSP without unsafe sources');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(code), 'forbidden script calls');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === 224, '224 clips embedded');
-  ok(/href="\.\.\/Week_06\/C17_Node_Voltage_Analysis_v2\.0\.\d+\.html">C17 Node-Voltage Analysis</.test(html) && /href="C18b_AC_Circuits_Two_Ways_v1\.0\.\d+\.html">C18b AC Circuits, Two Ways</.test(html) && html.includes('href="../../index.html"'), 'footer links');
+  ok(/href="\.\.\/Week_06\/C17_Node_Voltage_Analysis_v2\.0\.\d+\.html">C17 Node-Voltage Analysis</.test(html) && /href="\.\.\/Week_08\/C20_Op_Amp_Circuits_v1\.0\.\d+\.html">C20 Op-Amp Circuits</.test(html) && html.includes('href="../../index.html"'), 'footer links');
 
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 

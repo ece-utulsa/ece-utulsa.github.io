@@ -1,4 +1,4 @@
-/* Developer test of C14 Source Transformation v1.0.11 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C14 Source Transformation v1.1.1 (shell v07, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c14_page_test.js <absolute path to the built C14 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -7,9 +7,10 @@
    measured against the shape under it or the page), no label on an arrow (shaft or head), a curve or a dashed line, and
    every figure line in the colour and width it should have (getComputedStyle: bright primaries or the ink, never a pale
    grey). Then: the version in four places, the model text and button, the predict button, no Freeze dots button (the
-   page has no dots), the summary (What we determined, eight points visible, one equation per line, key equations one per
-   line, the Previous link to C13 v1.0.5 in this week folder, the Next link to C15 Thévenin and Norton v1.0.0 in the Week 5
-   folder), the terminals a and b
+   page has no dots) but a Freeze motion button that stops the fades and slide-ins (CQ-C14-003), the summary (What we determined, eight points visible, one equation per line, key equations one per
+   line, the Previous link to C13 v1.1.0 in this week folder, the Next link to C15 Thévenin and Norton v1.0.4 in the Week 5
+   folder), the Your-turn problem (decision D1), the Weeks 1-4 fix pass items (VIS-C14-001 to -003, PPR-C14-001 to -003,
+   SH-VIS-W34-02), the terminals a and b
    labelled, the colours (voltages blue, currents red, powers green, terminals orange), ℧ for the admittance and no S or
    siemens unit (Siemens the company, in the opening, is allowed), "mhos" in the narration, the phase of slide 5's
    current stated, every number on slides 1 to 5 against hand solutions (the terminal lines from KVL and KCL, the end
@@ -29,14 +30,15 @@
    exact half could go either way. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.11';
+const VERSION = 'v1.1.2';
 const TITLE = 'Source Transformation';
-const PREV_HREF = 'C13_Linearity_and_Superposition_v1.0.13.html';   /* published with this lecture */
+const PREV_HREF = 'C13_Linearity_and_Superposition_v1.1.2.html';   /* published with this lecture */
 const NEXT_HREF = '../Week_05/C15_Thevenin_and_Norton_v2.0.5.html';   /* C15, published with this version */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C14_SourceTransformation', 'notes.json'), 'utf8')).slides;
@@ -50,12 +52,12 @@ const FAKE_CLIP = [2000, 9000];              /* ms: stand-in clip lengths, alter
 const PLAYERS = [['op', 'opening', 4], ['s1', 'slide-1', 5], ['s2', 'slide-2', 5], ['s3', 'slide-3', 5], ['s4', 'worked', 6], ['s5', 'slide-5', 4]];
 const N_CLIPS = 29;
 const VIEWS = [{ w: 1366, h: 768, z: '1366' }, { w: 1093, h: 614, z: '125 %' }];
-/* Figure colours as the page sets them (rgb). */
-const BRIGHT = { light: ['rgb(0, 56, 255)', 'rgb(224, 0, 18)', 'rgb(0, 164, 60)', 'rgb(255, 106, 0)'],
+/* Figure colours as the page sets them (rgb); the orange is shell v0.7's --fig-orange #e65c00 (decision D5, 29 Dec 2026). */
+const BRIGHT = { light: ['rgb(0, 56, 255)', 'rgb(224, 0, 18)', 'rgb(0, 164, 60)', 'rgb(230, 92, 0)'],
   dark: ['rgb(77, 148, 255)', 'rgb(255, 61, 61)', 'rgb(31, 224, 90)', 'rgb(255, 163, 26)'] };
 const BLUE = { light: 'rgb(0, 56, 255)', dark: 'rgb(77, 148, 255)' };
 const ORANGE_TEXT = { light: 'rgb(176, 70, 0)', dark: 'rgb(255, 163, 26)' };   /* --x-out */
-const RED_TEXT = { light: 'rgb(196, 0, 15)', dark: 'rgb(255, 107, 107)' };     /* --x-pur */
+const RED_TEXT = { light: 'rgb(196, 0, 15)', dark: 'rgb(255, 107, 107)' };     /* --x-cur */
 const GREEN_TEXT = { light: 'rgb(0, 122, 53)', dark: 'rgb(31, 224, 90)' };     /* --x-in */
 const INK = { light: 'rgb(17, 20, 24)', dark: 'rgb(238, 241, 244)' }, INK2 = { light: 'rgb(43, 52, 64)', dark: 'rgb(208, 215, 222)' };
 const WIRE = { light: 'rgb(27, 31, 36)', dark: 'rgb(223, 228, 234)' };
@@ -155,7 +157,11 @@ function audit(args) {
 
 /** Figure audit of section sel (or the whole page): labels on arrows (shaft or marker head), curves or dashed lines;
     arrow tips outside the grid or axes they start in; and the stroke colour and width every figure line gets. */
+/** A note as the caption shows it: x_ab and x_{ab} drawn as x with subscript ab (SH-PPR-002), so its text has no underscore. */
+function shownNote(t) { return t.replace(/([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9Α-Ωα-ω]+))/g, function (m, x, b, c) { return x + (b || c); }); }
 function figAudit(args) {
+  /** markerWidth of the marker an arrow ends in (4 since item 13's 6 px arrows). */
+  const markerW = function (el) { return +document.querySelector(el.getAttribute('marker-end').replace(/^url\(|\)$/g, '')).getAttribute('markerWidth'); };
   const sel = args[0], inset = args[1];
   const out = { onLine: [], outside: [], lines: [] };
   const root = sel ? document.querySelector(sel) : document;
@@ -175,7 +181,7 @@ function figAudit(args) {
       if (el.tagName === 'line' && el.hasAttribute('marker-end')) {
         const x1 = +el.getAttribute('x1'), y1 = +el.getAttribute('y1'), x2 = +el.getAttribute('x2'), y2 = +el.getAttribute('y2'), L = Math.hypot(x2 - x1, y2 - y1);
         if (!L) return;
-        const ux = (x2 - x1) / L, uy = (y2 - y1) / L, u = sw / 2;            /* marker: 10 units, tip at 10, refX 8, width 5·sw */
+        const ux = (x2 - x1) / L, uy = (y2 - y1) / L, u = sw * markerW(el) / 10;   /* marker: 10 units, tip at 10, refX 8, markerWidth units of sw */
         const tip = [x2 + 2 * u * ux, y2 + 2 * u * uy], base = [x2 - 8 * u * ux, y2 - 8 * u * uy], h = 5 * u;
         arrows.push({ el: el, a: P(el, x1, y1), b: P(el, x2, y2), tipU: tip, startU: [x1, y1], w: sw * el.getScreenCTM().a,
           tri: [P(el, tip[0], tip[1]), P(el, base[0] - uy * h, base[1] + ux * h), P(el, base[0] + uy * h, base[1] - ux * h)] });
@@ -222,9 +228,9 @@ function judgeLines(lines, theme, tag) {
   lines.forEach(function (l) {
     const sec = l[0], kind = l[1], name = l[2], col = l[3], w = l[4], op = l[5], tagN = l[6], where = tag + ' ' + sec + ' ' + kind + ' ' + name;
     seen[kind + ' ' + col + ' ' + w + (op !== 1 ? ' op ' + op : '')] = 1;
-    if (kind === 'arrow' && tagN === 'line') ok((bright.indexOf(col) >= 0 || (col === INK[theme] && /s-ink/.test(name))) && w === 5 && op === 1, where + ': ' + col + ' ' + w);
+    if (kind === 'arrow' && tagN === 'line') ok((bright.indexOf(col) >= 0 || (col === INK[theme] && /s-ink/.test(name))) && w === 6 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'arrow') ok(bright.indexOf(col) >= 0 && w >= 3 && op === 1, where + ': ' + col + ' ' + w);
-    else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 4 && op === 1, where + ': ' + col + ' ' + w);
+    else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 5 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'axis') ok(col === INK[theme] && w === 3, where + ': ' + col + ' ' + w);
     else if (kind === 'grid') ok(col === INK2[theme] && w === 1.2 && Math.abs(op - 0.55) < 1e-6, where + ': ' + col + ' ' + w + ' ' + op);
     else if (kind === 'wire') ok(col === WIRE[theme] && w === 2.4, where + ': ' + col + ' ' + w);
@@ -291,7 +297,7 @@ async function colourChecks(page, tag, theme) {
   await goStage(page, 's4', 3);
   colours(await page.evaluate(textsRead, '#ls4'), [['6 A with 2 Ω in parallel → 6 × 2 = 12 V with 2 Ω in series', BLUE]], 'worked stage 4');
   await goStage(page, 's4', 5);
-  colours(await page.evaluate(textsRead, '#ls4'), [['current division: iL = 6 × 4/(4 + 4) = 3 A', RED_TEXT], ['vb = 3 × 4 = 12 V', BLUE]], 'worked stage 6');
+  colours(await page.evaluate(textsRead, '#ls4'), [['current division: iL = 6 × 4/(4 + 4) = 3 A;', RED_TEXT], ['vb = 3 × 4 = 12 V', BLUE]], 'worked stage 6');
   await goStage(page, 's5', 0);
   colours(await page.evaluate(textsRead, '#ls5'), [['Vs = 10∠0° V in series with', BLUE]], 'slide 5 stage 1');
   await goStage(page, 's5', 1);
@@ -303,13 +309,23 @@ async function colourChecks(page, tag, theme) {
     chips (light, 1366). */
 async function deepChecks(page, ctx, tag) {
   const model = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#model p'), function (p) { return p.textContent; }); });
-  ok(model.length === 2 && model[0] === 'Ideal, linear, lumped elements; DC steady state on slides 1 to 4, sinusoidal steady state with phasors on slide 5. Terminal current i leaves terminal a; v is measured from a to b. Admittance in mhos (℧).', 'model text (the page\'s): ' + model[0]);
+  ok(model.length === 2 && model[0] === 'Ideal, linear, lumped elements; DC steady state on slides 1 to 4, sinusoidal steady state with phasors on slide 5. Terminal current i leaves terminal a; v is measured from a to b. Admittance in mhos (℧). Colours: voltage blue, current red, power green; impedances and admittances in the ink, results orange. Freeze motion stops the fades and slide-ins of staged parts (the page has no charge dots).', 'model text (the page\'s): ' + model[0]);
   ok(/schematic/.test(model[1]) && /66 px per A and 15 px per V/.test(model[1]) && /5∠53\.13° Ω with the angle rounded to two decimals/.test(model[1]) && /2∠−53\.13° A is the source current's amplitude and phase relative to the source voltage's 0°/.test(model[1])
     && /Vs from 0 to 24 V in 1 V steps, R from 1 to 20 Ω in 1 Ω steps, RL from 0\.5 to 40 Ω in 0\.5 Ω steps/.test(model[1]) && /two decimals below 10 and one decimal from 10 up/.test(model[1]) && /computed before rounding/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && document.getElementById('preBtn').getAttribute('aria-expanded') === 'true' && /^No: 1\.5 A either way\. The two forms have the same terminal line\./.test(a.textContent); }), 'predict button');
   ok(near(vForm(12, 4, 4).i, 1.5) && near(iForm(3, 4, 4).i, 1.5) && near(12 / 4, 3), 'predict by hand: 1.5 A in both forms');
-  ok(await page.evaluate(function () { return !document.getElementById('motion') && Array.prototype.every.call(document.querySelectorAll('header button'), function (b) { return !/Freeze/.test(b.textContent); }); }), 'no Freeze dots button (no charge dots on the page)');
+  ok(await page.evaluate(function () { return !document.getElementById('dots') && Array.prototype.every.call(document.querySelectorAll('header button'), function (b) { return !/Freeze dots/.test(b.textContent); }); }), 'no Freeze dots button (no charge dots on the page)');
+  /* Freeze motion (CQ-C14-003): stops the fades and slide-ins; resumes them. */
+  const fr = await page.evaluate(function () {
+    const b = document.getElementById('motion'), st = document.querySelector('#slide-1 .st'), row = document.querySelector('#slide-1 .row');
+    const before = [getComputedStyle(st).transitionDuration, getComputedStyle(row).animationName];
+    b.click();
+    const on = [getComputedStyle(st).transitionDuration, getComputedStyle(row).animationName, b.getAttribute('aria-pressed'), document.documentElement.classList.contains('frozen')];
+    b.click();
+    return [before, on, [getComputedStyle(st).transitionDuration, b.getAttribute('aria-pressed'), document.documentElement.classList.contains('frozen')], b.textContent];
+  });
+  ok(/^Freeze motion/.test(fr[3]) && fr[0][0] === '0.45s' && fr[0][1] === 'in' && fr[1][0] === '0s' && fr[1][1] === 'none' && fr[1][2] === 'true' && fr[1][3] === true && fr[2][0] === '0.45s' && fr[2][1] === 'false' && fr[2][2] === false, 'Freeze motion stops the fades and slide-ins, and resumes them ' + JSON.stringify(fr));
   /* summary */
   const sum = await page.evaluate(function () {
     const li = document.querySelectorAll('#summary ul.sum li'), a = document.querySelectorAll('#summary a'), tab = document.querySelector('#summary table.keq');
@@ -328,11 +344,11 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 8 && sum.vis && oneEach, 'summary: What we determined, eight points visible, one equation per line ' + JSON.stringify([sum.h3, sum.n, sum.lines]));
   ok(sum.heads.join('|') === 'Equivalent circuits:|Voltage form:|Current form:|The transform:|Only at the terminals:|Ideal sources:|Repeated transforms:|Phasors and dependent sources:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.join(' ; ') === '1:v=Vs−Ri|slide 1 ; 1:i=Is−vR|slide 2 ; 1:Is=VsR|slide 2 ; 1:Vs=RIs|slide 2 ; 1:Is=VsZ|slide 5 ; 1:Y=1Z|slide 5', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the linearity and superposition lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C13 v1.0.5 in this week folder ' + JSON.stringify(sum.links));
-  if (!fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF))) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C13 v1.0.5 is published with this lecture)');
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the linearity and superposition lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C13 v1.1.1 in this week folder ' + JSON.stringify(sum.links));
+  if (!fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF))) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C13 v1.1.1 is published with this lecture)');
   ok(/Next in Week 5: Thévenin and Norton equivalents\./.test(sum.text) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'Thévenin and Norton equivalents' && /^Next in Week 5: /.test(sum.links[1][2]), 'Next link to C15 Thévenin and Norton ' + JSON.stringify(sum.links[1]));
-  if (!fs.existsSync(path.resolve(path.dirname(FILE), NEXT_HREF))) warns.push('summary Next link ' + NEXT_HREF + ' does not resolve to a file yet (C15 v1.0.0 is published with this version)');
-  ok(sum.nav.length === 9 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
+  if (!fs.existsSync(path.resolve(path.dirname(FILE), NEXT_HREF))) warns.push('summary Next link ' + NEXT_HREF + ' does not resolve to a file yet (C15 v1.0.4 is published with this version)');
+  ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/[\s\u200b]+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
   const noCo = function (s) { return s.replace(/Hans Mayer at Siemens/g, ''); };   /* Siemens the company, not the unit */
@@ -352,7 +368,7 @@ async function deepChecks(page, ctx, tag) {
   const gr = await page.evaluate(function () {
     const c = function (id) { return Array.prototype.map.call(document.querySelectorAll('#' + id + ' circle.fink'), function (e) { return [+e.getAttribute('cx'), +e.getAttribute('cy'), +e.getAttribute('r')]; }).filter(function (q) { return q[2] >= 7; }).map(function (q) { return [q[0], q[1]]; }); };
     const l = function (sel) { const e = document.querySelector(sel); return [+e.getAttribute('x1'), +e.getAttribute('y1'), +e.getAttribute('x2'), +e.getAttribute('y2')]; };
-    return { c1: c('ls1'), c2: c('ls2'), l1: l('#ls1 line.s-blue'), l2b: l('#ls2 line.s-blue'), l2p: l('#ls2 line.s-pur[stroke-dasharray]') };
+    return { c1: c('ls1'), c2: c('ls2'), l1: l('#ls1 line.s-blue'), l2b: l('#ls2 line.s-blue'), l2p: l('#ls2 line.s-cur[stroke-dasharray]') };
   });
   const want = [g(0, 12), g(3, 0), g(s1.i, s1.v)], line = g(0, 12).concat(g(3, 0));
   ok(JSON.stringify(gr.c1) === JSON.stringify(want) && JSON.stringify(gr.c2) === JSON.stringify([want[2]]) && [gr.l1, gr.l2b, gr.l2p].every(function (q) { return q.every(function (x, k) { return near(x, line[k]); }); }), 'slides 1 and 2: the end points, the load point and both terminal lines at 66 px per A and 15 px per V ' + JSON.stringify(gr));
@@ -367,7 +383,7 @@ async function deepChecks(page, ctx, tag) {
   /* Worked example by hand: a nodal solve of the first circuit, then the transforms. */
   const w = worked(4), Rn = par(3, 6) + 2, In = (18 / 3) * par(3, 6) / Rn + 3;
   ok(near(w[1], 12) && near(w[0], 12) && near(w[1] / 4, 3) && near((w[0] - w[1]) / 2 + 3, w[1] / 4) && near(18 / 3, 6) && near(par(3, 6), 2) && near(6 * 2, 12) && near(Rn, 4) && near(12 / 4, 3) && near(In, 6) && near(In * 4 / (4 + 4), 3), 'worked by hand: nodal v_b = 12 V, i_L = 3 A; 6 A, 2 Ω, 12 V, 4 Ω, 3 + 3 = 6 A, 6 × 4/8 = 3 A');
-  allOn(await tx('worked'), ['18 V', '3 Ω', '6 Ω', '2 Ω', 'RL 4 Ω', '18 V with 3 Ω in series → 18/3 = 6 A with 3 Ω in parallel', '3 Ω ∥ 6 Ω = 18/9 = 2 Ω, still in parallel with 6 A', '6 A with 2 Ω in parallel → 6 × 2 = 12 V with 2 Ω in series', 'then 2 Ω + 2 Ω in series = 4 Ω', '2 + 2 = 4 Ω', '12 V with 4 Ω → 3 A with 4 Ω in parallel; 3 A + 3 A = 6 A', 'current division: iL = 6 × 4/(4 + 4) = 3 A', 'vb = 3 × 4 = 12 V', 'check, KCL at b in the first circuit: (12 − 12)/2 + 3 = 12/4 ✓'], 'worked example');
+  allOn(await tx('worked'), ['18 V', '3 Ω', '6 Ω', '2 Ω', 'RL 4 Ω', '18 V with 3 Ω in series → 18/3 = 6 A with 3 Ω in parallel', '3 Ω ∥ 6 Ω = 18/9 = 2 Ω, still in parallel with 6 A', '6 A with 2 Ω in parallel → 6 × 2 = 12 V with 2 Ω in series', 'then 2 Ω + 2 Ω in series = 4 Ω', '2 + 2 = 4 Ω', '12 V with 4 Ω → 3 A with 4 Ω in parallel; 3 A + 3 A = 6 A', 'current division: iL = 6 × 4/(4 + 4) = 3 A', 'vb = 3 × 4 = 12 V', 'check in the first circuit, KCL at a: (va − 18)/3 + va/6 + (va − 12)/2 = 0', 'so 6va = 72, va = 12 V; then KCL at b: (12 − 12)/2 + 3 = 12/4 ✓'], 'worked example');
   /* Slide 5 by hand: complex arithmetic. */
   const Z = [3, 4], Is = cx.div([10, 0], Z), Y = cx.div([1, 0], Z);
   ok(near(cx.mag(Z), 5) && Math.abs(cx.deg(Z) - 53.13) < 0.005 && near(cx.mag(Is), 2) && Math.abs(cx.deg(Is) + 53.13) < 0.005 && near(Is[0], 1.2) && near(Is[1], -1.6) && near(Y[0], 0.12) && near(Y[1], -0.16) && near(cx.mag(Y), 0.2) && near(2 / 5, 0.4), 'slide 5 by hand: Z = 5∠53.13° Ω, I_s = 2∠−53.13° A = 1.2 − j1.6 A, Y = 0.12 − j0.16 ℧ = 0.2∠−53.13° ℧, 2/5 = 0.4');
@@ -405,6 +421,53 @@ async function deepChecks(page, ctx, tag) {
   ok(ex[1][0] === '2 of 4 right.' && ex[1][1][0] === ' ✓' && ex[1][1][1] === ' ✗ try again (slide 2)' && ex[1][1][2] === ' ✗ try again (slide 4)' && ex[1][1][3] === ' ✓', 'exit 2 % tolerance, true minus and slide reference ' + JSON.stringify(ex[1]));
   ok(ex[2][0] === '0 of 4 right.' && ex[2][1].every(function (m) { return m === ' ✗ enter a number'; }), 'exit refusals ' + JSON.stringify(ex[2]));
   ok(ex[3][1].join('|') === ' ✗ try again (slide 2)| ✗ try again (slide 2)| ✗ try again (slide 4)| ✗ try again (slide 3)', 'exit slide references ' + JSON.stringify(ex[3]));
+  /* Your turn (decision D1): Check and Hint only, the stated tolerance, right answers, the likeliest mistakes named. */
+  const ytr = await page.evaluate(function (a) {
+    const h = document.getElementById(a.host), btns = Array.prototype.map.call(h.querySelectorAll('button'), function (b) { return b.textContent; });
+    const put = function (vals) { Object.keys(vals).forEach(function (k) { const el = document.getElementById(a.host + '-' + k); el.value = String(vals[k]); el.dispatchEvent(new Event('input')); });
+      h.querySelector('button.pri').click(); return [Array.prototype.map.call(h.querySelectorAll('.mark'), function (m) { return m.textContent.trim(); }).join('|'), h.querySelector('.fb').textContent]; };
+    const out = { btns: btns, tol: h.querySelector('.yt-tol').textContent, right: put(a.right), wrong: a.wrongs.map(function (w) { const v = Object.assign({}, a.right); v[w[0]] = w[1]; return put(v); }) };
+    const hb = Array.prototype.find.call(h.querySelectorAll('button'), function (b) { return /^Hint/.test(b.textContent); });
+    for (let n = 0; n < a.n; n++) hb.click();
+    out.hints = h.querySelectorAll('.yt-hints li').length + '#' + hb.disabled;
+    out.hintText = h.querySelector('.yt-hints').textContent;
+    put(Object.keys(a.right).reduce(function (o, k) { o[k] = ''; return o; }, {}));
+    return out;
+  }, { host: "yt", right: {"is": 5, "rp": 2, "il": 2}, wrongs: [["is", 180], ["rp", 9], ["il", 3], ["il", 10]], n: 2 });
+  ok(ytr.btns.length === 2 && ytr.btns[0] === 'Check' && /^Hint/.test(ytr.btns[1]) && !ytr.btns.some(function (b) { return /solution/i.test(b); }), 'Your turn: Check and Hint only, no Show solution ' + JSON.stringify(ytr.btns));
+  ok(/count as right/.test(ytr.tol), 'Your turn: tolerance stated ' + ytr.tol);
+  ok(ytr.right[0].split('|').every(function (m) { return m === '✓ right'; }), 'Your turn: right answers accepted ' + JSON.stringify(ytr.right));
+  ["V_s/R|Vs/R", "product over sum", "other branch", "Transform first"].forEach(function (re, n) { ok(new RegExp(re).test(ytr.wrong[n][1]) && /✗ not yet/.test(ytr.wrong[n][0]), 'Your turn: mistake ' + (n + 1) + ' named ' + JSON.stringify(ytr.wrong[n])); });
+  ok(ytr.hints === '2#true', 'Your turn: 2 hints, then the button stops ' + ytr.hints);
+  ok(Object.keys({"is": 5, "rp": 2, "il": 2}).every(function (k) { return ytr.hintText.indexOf(String({"is": 5, "rp": 2, "il": 2}[k])) < 0; }), 'Your turn: no hint gives an answer');
+  /* Weeks 1-4 fix pass (29 Dec 2026): the opening letters at full size (VIS-C14-001/-002), the ticks clear of the marker
+     (VIS-C14-003), the KVL loop drawn (PPR-C14-003), node a derived (PPR-C14-001, by hand above), the lab caption
+     (PPR-C14-002), slide 5's admittance in the ink (SH-VIS-W34-02), slide 4's chips from SHOWN.worked (CQ-C14-002). */
+  const fx14 = await page.evaluate(function () {
+    const sc = document.getElementById('opsvg').getBoundingClientRect().width / 680;
+    const op = Array.prototype.filter.call(document.querySelectorAll('#opsvg text'), function (t) { return /^[ab+−]$/.test(t.textContent.trim()); })
+      .map(function (t) { return [t.textContent.trim(), parseFloat(getComputedStyle(t).fontSize), t.getBoundingClientRect().height]; });
+    const caps = Array.prototype.filter.call(document.querySelectorAll('#opsvg text'), function (t) { return /one source, one resistance|current source ∥ R/.test(t.textContent); }).map(function (t) { return t.getBoundingClientRect(); });
+    const letters = Array.prototype.filter.call(document.querySelectorAll('#opsvg text'), function (t) { return /^[ab]$/.test(t.textContent.trim()); }).map(function (t) { return t.getBoundingClientRect(); });
+    const clear = letters.every(function (l) { return caps.every(function (c) { return l.bottom <= c.top + 1 || l.top >= c.bottom - 1 || l.right <= c.left || l.left >= c.right; }); });
+    const ticks = Array.prototype.filter.call(document.querySelectorAll('#ls1 text'), function (t) { return t.textContent.trim() === '12' && t.getAttribute('text-anchor') === 'end'; }).map(function (t) { return t.getBoundingClientRect(); });
+    const mk = Array.prototype.filter.call(document.querySelectorAll('#ls1 circle'), function (c) { return c.getAttribute('r') === '7'; }).map(function (c) { return c.getBoundingClientRect(); });
+    const tickClear = ticks.every(function (t) { return mk.every(function (m) { return t.right <= m.left || t.bottom <= m.top || t.top >= m.bottom; }); });
+    const loop = document.querySelector('#ls1 g.st[data-s="2"] path[marker-end]'), kvl = Array.prototype.some.call(document.querySelectorAll('#ls1 text'), function (t) { return t.textContent.trim() === 'KVL'; });
+    const cap = Array.prototype.map.call(document.querySelectorAll('#lslab text'), function (t) { return t.textContent; }).filter(function (x) { return /^load: what the load sees/.test(x); });
+    const y5 = Array.prototype.filter.call(document.querySelectorAll('#ls5 text'), function (t) { return /^Y = 1\/Z/.test(t.textContent); }).map(function (t) { return getComputedStyle(t).fill; });
+    const row5 = document.querySelector('#slide-5 .row[data-s="3"]').className;
+    const chips = Array.prototype.map.call(document.querySelectorAll('#s4-chips button'), function (b) { return b.textContent; });
+    return { sc: sc, op: op, clear: clear, tickClear: tickClear && ticks.length === 1 && mk.length >= 1, loop: !!loop && /mk-out/.test(loop.getAttribute('marker-end')), kvl: kvl, cap: cap, y5: y5, row5: row5, chips: chips };
+  });
+  ok(fx14.op.length === 6 && fx14.op.every(function (o) { return o[1] >= 14 && o[1] * fx14.sc >= 9; }), 'opening letters a, b, + and − at 14 px, at least 9 px on screen (VIS-C14-001) ' + JSON.stringify(fx14.op) + ' scale ' + fx14.sc);
+  ok(fx14.clear, 'opening letters clear of the card captions (VIS-C14-002)');
+  ok(fx14.tickClear, 'slide 1 tick "12" clear of the open-circuit marker (VIS-C14-003)');
+  ok(fx14.loop && fx14.kvl, 'slide 1 stage 2: the KVL loop drawn with its direction and label (PPR-C14-003)');
+  ok(fx14.cap.length === 1 && /which can differ \(equal only at RL = R\)\.$/.test(fx14.cap[0].replace(/\u200b/g, '')) && !/inside, different/.test(fx14.cap[0]), 'lab caption: the inside R can differ (PPR-C14-002) ' + JSON.stringify(fx14.cap));
+  ok(fx14.y5.length === 1 && fx14.y5[0] === INK.light && /k-gray/.test(fx14.row5), 'slide 5: the admittance in the ink, figure and side panel (SH-VIS-W34-02) ' + JSON.stringify([fx14.y5, fx14.row5]));
+  ok(fx14.chips.join('|') === '1 Goal|2 18 V → 6 A|3 3 ∥ 6|4 12 V, 4 Ω|5 6 A|6 iL', 'slide 4 chips built from SHOWN.worked (CQ-C14-002) ' + fx14.chips.join('|'));
+  ok(near(((12 - 18) / 3 + 12 / 6 + (12 - 12) / 2), 0) && near(6 * (18 / 3 + 12 / 2), 72) && near(6 * (1 / 3 + 1 / 6 + 1 / 2), 6), 'worked by hand: KCL at a with v_b = 12 V gives 6v_a = 72, v_a = 12 V (PPR-C14-001)');
   /* Worksheet: store, restore, export, bad stores. */
   await page.fill('#wsn', 'Test Student'); await page.fill('#wss', '03'); await page.fill('#wsd', '2026-12-23');
   await page.fill('[data-k="e1"]', 'v = 6 V, i = 1.5 A in both forms');
@@ -415,12 +478,12 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C14_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Source Transformation v1\.0\.11 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Same at the terminals\nv = 6 V, i = 1\.5 A in both forms/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Source Transformation v1\.1\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Same at the terminals\nv = 6 V, i = 1\.5 A in both forms/.test(txt) && /Experiment 4: Predict, then check\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C14_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C14-worksheet', v); }, stored);
   const tab = await rc.newPage();
-  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
+  await tab.goto(await pageUrl(FILE)); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
   ok(back.join('|') === 'Test Student|v = 6 V, i = 1.5 A in both forms|2026-12-23|03', 'worksheet restored in a fresh context ' + back.join('|'));
   await rc.close();
@@ -428,10 +491,13 @@ async function deepChecks(page, ctx, tag) {
     const c2 = await ctx.browser().newContext();
     await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C14-worksheet', b); }, bad);
     const p2 = await c2.newPage();
-    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
+    await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
     const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
-    ok(/were not loaded: .+\. The worksheet starts empty\.$/.test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
+    /* shell v0.7 (item 1, Weeks 1–4 fix pass): an unreadable record is refused whole; otherwise each bad field is left out
+       and named with its cause, and the valid fields load (none here, so the name box stays empty). */
+    const wsWhole = bad === '{not json' || bad === '[1,2]';
+    ok((wsWhole ? /were not loaded: .+\. The worksheet starts empty\.$/ : /were not loaded: .+ \((not text|not a box on this page|not a date)\)\. Everything else was loaded\.$/).test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
   }
   /* Chips: chip 3 of slide 2 goes to stage 3 and plays; the worked example's last chip prints i with subscript L. */
   const ch = await page.evaluate(function () { document.querySelectorAll('#s2-chips button')[2].click(); const b = document.querySelector('[data-p="s2"]'); return [b.querySelector('.pos').textContent, b.querySelector('.pl').textContent]; });
@@ -531,7 +597,7 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
     if (v.rowsTot) ok(v.rowsOn === k + 1, tag + ' ' + p + ' stage ' + (k + 1) + ': side rows shown ' + v.rowsOn);
     ok(v.chips.length === n && v.chips.every(function (c, j) { return c === (j === k); }), tag + ' ' + p + ' stage ' + (k + 1) + ': chip pressed ' + v.chips);
     ok(v.pos === 'Stage ' + (k + 1) + ' of ' + n, tag + ' ' + p + ' stage counter "' + v.pos + '"');
-    ok(v.txt === NOTES[pi][k], tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
+    ok(v.txt === shownNote(NOTES[pi][k]), tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
     ok(v.dots === 0, tag + ' ' + p + ': no charge dots (none on the page)');
     const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
     ok(!a.sideways, tag + ' ' + p + ' stage ' + (k + 1) + ': sideways scroll');
@@ -574,7 +640,7 @@ async function narrationFake(browser) {
   await page.clock.install();
   const errs = [];
   page.on('pageerror', function (e) { errs.push(String(e)); });
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   await page.clock.runFor(500);
   for (const pl of PLAYERS) {
     const p = pl[0], n = pl[2];
@@ -623,7 +689,7 @@ async function narrationReal(browser) {
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', function (e) { errs.push(String(e)); });
-    await page.goto('file://' + FILE);
+    await page.goto(await pageUrl(FILE));
     await page.waitForTimeout(300);
     const p = pl[0], n = pl[2];
     await page.evaluate(function (p) { window.testNarrationLog.length = 0; document.querySelector('[data-p="' + p + '"] .ctl .rs').click(); }, p);
@@ -653,8 +719,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.11\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C14 · Source Transformation/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C14_Source_Transformation_v1\.0\.11\.html$/.test(FILE) && /\/Week_04\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.1\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C14 · Source Transformation/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C14_Source_Transformation_v1\.1\.2\.html$/.test(FILE) && /\/Week_04\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -678,8 +744,8 @@ async function narrationReal(browser) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-      await page.goto('file://' + FILE);
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+      await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
       ok(await page.evaluate(function (v) { return document.getElementById('badge').textContent === v && document.getElementById('ver').textContent.indexOf(v) === 0; }, VERSION), tag + ': badge/footer version');

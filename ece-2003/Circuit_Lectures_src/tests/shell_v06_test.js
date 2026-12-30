@@ -9,6 +9,7 @@
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
+const { pageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 
 const FILE = process.argv[2];
 const VIEW = { width: 1366, height: 768 };
@@ -46,7 +47,7 @@ async function main() {
   page.on('pageerror', function (e) { errors.push(String(e)); });
   /* every clip refuses to play, so the failed-clip line can be provoked (test instrumentation, not a page switch) */
   await page.addInitScript(function () { HTMLMediaElement.prototype.play = function () { return Promise.reject(new Error('blocked by test')); }; });
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   await page.evaluate(function () { return document.fonts.ready.then(function () { return true; }); });
   await page.waitForTimeout(SETTLE_MS);
 
