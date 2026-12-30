@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C14_Source_Transformation",
  "week": 4,
- "version": "v1.1.5",
+ "version": "v1.1.6",
  "shell": "v07",
  "core": "core/v3/circuit_core.js",
  "modules": [],
@@ -29,6 +29,7 @@
   ]
  ],
  "changelog": [
+  "v1.1.6 — links only (30 Dec 2026, with C20b Op-Amp Integrator and Differentiator v1.0.0, Week 8, after C20, from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.1.6, C2 v2.1.6, C4 v2.1.6, C3a v3.6.14, C3b v3.6.14, C5 v2.1.6, C6 v2.1.6, C7 v2.1.6, C8 v2.1.6, C9 v2.1.6, C10 v2.1.6, C11 v2.1.6, C12 v2.1.6, C13 v1.1.6, C14 v1.1.6, C15 v2.0.9, C16 v2.0.8, C16b v1.0.6, C17 v2.0.7, C18 v2.0.5, C18b v1.0.3, C20 v2.0.2, C21 v1.0.11, C22 v1.0.11; C20b v1.0.0). No teaching content changed; narration unchanged.",
   "v1.1.5 — small changes (30 Dec 2026, with C13 Linearity and Superposition v1.1.5, C14 Source Transformation v1.1.5 and C30 s-Domain Circuit Analysis v1.0.7, small changes, placed after C20 Op-Amp Circuits v2.0.0; Doug: they go live once they pass their checks), briefing 2026-12-30_ClaudeCode_briefing_ECE2003-C13-C14-C30_small-changes (Doug: \"Yes to all three\"): slide 4 (worked example) only: its nodes are A and B (figure labels in every stage, V_A and V_B); the check, KCL at A: (18 − V_A)/3 + (12 − V_A)/2 − V_A/6 = 0, so 6V_A = 72, V_A = 12 V; then KCL at B: 3 − 12/4 = 0 (figure, step list, caption text, model text). Terminals a and b stay on the other slides. No clip re-recorded (the spoken words are unchanged). No answer changed. Previous/Next links point at the current files (C1 v2.1.5, C2 v2.1.5, C4 v2.1.5, C3a v3.6.13, C3b v3.6.13, C5 v2.1.5, C6 v2.1.5, C7 v2.1.5, C8 v2.1.5, C9 v2.1.5, C10 v2.1.5, C11 v2.1.5, C12 v2.1.5, C13 v1.1.5, C14 v1.1.5, C15 v2.0.8, C16 v2.0.7, C16b v1.0.5, C17 v2.0.6, C18 v2.0.4, C18b v1.0.2, C20 v2.0.1, C21 v1.0.10, C22 v1.0.10; C25 v1.0.7, C25b v2.0.4, C26 v1.0.8, C26b v2.0.2, C27 v1.0.7, C28 v1.0.7, C29 v1.0.7, C30 v1.0.7, C31 v1.0.7, C32 v1.0.7).",
   "v1.1.4 — links only (30 Dec 2026, with C20 v2.0.0 Op-Amp Circuits, Doug: \"Op Amp Circuits good to go\"): Previous/Next links point at the current files (C1 v2.1.4, C2 v2.1.4, C4 v2.1.4, C3a v3.6.12, C3b v3.6.12, C5 v2.1.4, C6 v2.1.4, C7 v2.1.4, C8 v2.1.4, C9 v2.1.4, C10 v2.1.4, C11 v2.1.4, C12 v2.1.4, C13 v1.1.4, C14 v1.1.4, C15 v2.0.7, C16 v2.0.6, C16b v1.0.4, C17 v2.0.5, C18 v2.0.3, C18b v1.0.1, C21 v1.0.9, C22 v1.0.9; C20 v2.0.0). No teaching content changed; narration unchanged.",
   "v1.1.3 — links only (30 Dec 2026, with C18b AC Circuits, Two Ways v1.0.0, Week 7, after C18, from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.1.3, C2 v2.1.3, C4 v2.1.3, C3a v3.6.11, C3b v3.6.11, C5 v2.1.3, C6 v2.1.3, C7 v2.1.3, C8 v2.1.3, C9 v2.1.3, C10 v2.1.3, C11 v2.1.3, C12 v2.1.3, C13 v1.1.3, C14 v1.1.3, C15 v2.0.6, C16 v2.0.5, C16b v1.0.3, C17 v2.0.4, C18 v2.0.2, C20 v1.0.8, C21 v1.0.8, C22 v1.0.8; C18b v1.0.0). No teaching content changed; narration unchanged.",
