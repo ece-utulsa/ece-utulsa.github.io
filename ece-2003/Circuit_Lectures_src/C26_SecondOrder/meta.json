@@ -65,7 +65,7 @@
   ]
  ],
  "changelog": [
-  "v1.0.4 — links only (Weeks 1–4 fix pass, 29 Dec 2026): the links name the new versions of C25b v1.1.0, C26b v1.0.2. No teaching content changed; narration unchanged.",
+  "v1.0.4 — links (29 Dec 2026, Doug: \"Send to Claude Code\"): the summary’s Previous link follows C25b Solving the First-Order Differential Equation to v2.0.0 (C25b v2.0.0 is the lecture Doug approved on 29 Dec 2026); its Next link follows C26b Solving the Second-Order Differential Equation to v1.0.2. No teaching content changed; narration unchanged.",
   "v1.0.3 — links (29 Dec 2026, Doug: \"2. yes\", \"Yes, Harvey, Week 13\"): the summary’s Previous link follows C25b Solving the First-Order Differential Equation to v1.0.1 (C25b v1.0.1 adds the Harvey hand-in); its Next link follows C26b Solving the Second-Order Differential Equation to v1.0.1. No teaching content changed; narration unchanged.",
   "v1.0.2 — links (29 Dec 2026, Doug: \"We alos need to finish the first and second order DE lectures and get them up on the index and git hub. They should go into the same week as the RL/RC and RLC lectures\"): the summary’s Previous now links to C25b Solving the First-Order Differential Equation (it named C25 First-Order RC and RL Circuits) and its Next to C26b Solving the Second-Order Differential Equation (it named C27 The Laplace Transform and Its Table), both in Week 12. No teaching content changed; narration unchanged.",
   "v1.0.1 — link (26 Dec 2026, Doug: \"Rebuild starting Week 14\", \"Take Weeks 13 and 15 too\", \"Demo release them when the readers finish\"): the summary's Next now links to C27 The Laplace Transform and Its Table (Week 13), which replaces the old Laplace L1 page in the series. No teaching content changed; narration unchanged.",

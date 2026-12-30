@@ -1,4 +1,4 @@
-/* Developer test of C26b Solving the Second-Order Differential Equation v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C26b Solving the Second-Order Differential Equation v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c26b_page_test.js <absolute path to the built C26b html> [screenshot folder]
    Set DRAFT=1 for a --draft build (no clips): the clip count and the narration runs are then left out and said so.
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no

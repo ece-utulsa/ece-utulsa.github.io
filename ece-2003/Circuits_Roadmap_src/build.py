@@ -194,7 +194,7 @@ INSIDE = {
     3: [],
     4: [('C21', 'C23', 'complex power and the power triangle', 'C23, Model: “Complex power and the power triangle (C21) are taken as known”'),
         ('C21', 'C24', 'complex power', 'C24, Model: “… complex power (C21) are taken as known”')],
-    5: [('C25', 'C25b', 'the RC and RL circuits, now solved step by step', 'C25b, Model: “the RC and RL circuits of C25 are taken as known”'),
+    5: [('C25', 'C25b', 'the RC and RL circuits, now solved step by step', 'C25b’s Previous line: “C25 First-Order RC and RL Circuits”'),
         ('C25', 'C26', 'DC steady state, continuity, the time constant', 'C26, Model: “DC steady state, continuity and the time constant (C25) … are taken as known”'),
         ('C26', 'C26b', 'the source-free RLC loop, now solved step by step',
          'C26b’s Previous line: “Second-Order RLC Circuits”; C26b, slide 1: “KVL around the loop with no source, from the last lecture”')],
@@ -1271,6 +1271,7 @@ def page():
      (C6 is now Resistors, Capacitors and Inductors and C7 Impedance and Admittance): the Week 2 rows, the connections that cite
      either lecture by number and their quotes follow the new numbers and the lectures' new text; C10 leaves the passive-sign-
      convention row (its model no longer cites C4) and the C11, C12 → C13 row quotes C13's new words. No other content change.
+     Also: links follow the 29 Dec 2026 cascade after C25b v2.0.0 (the lecture Doug approved, "Send to Claude Code"); the C25 to C25b evidence now quotes C25b's Previous line, as C25b v2.0.0 no longer carries the Model line it quoted; no other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
      Supersedes Circuits_Roadmap_v2.0.3.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.

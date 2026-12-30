@@ -1,4 +1,4 @@
-/* Developer test of C28 Inverse Laplace by Partial Fractions v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C28 Inverse Laplace by Partial Fractions v1.0.3 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c28_page_test.js <absolute path to the built C28 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
    network requests, no sideways scroll; every player stepped through every stage (staged parts, ringed rows, pressed chip,
@@ -349,7 +349,7 @@ const LECT = {
   sumHead: 'What we found',
   predict: '^12 V\\. Cover the factor s and set s = 0',
   summary: ['Why:', 'Proper first:', 'Factor D(s):', 'Simple poles:', 'Repeated poles:', 'Complex poles:', 'Check:', 'Circuits:'],
-  links: [['C27_The_Laplace_Transform_and_Its_Table_v1.0.3.html', 'C27 The Laplace Transform and Its Table'], ['../Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.1.0.html', 'C29 Circuit Elements in the s-Domain']],
+  links: [['C27_The_Laplace_Transform_and_Its_Table_v1.0.3.html', 'C27 The Laplace Transform and Its Table'], ['../Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.3.html', 'C29 Circuit Elements in the s-Domain']],
   exitRight: [4, 1.10, 2, 2], exitWrong: [-2, 2, 7, 0], exitSlides: [2, 3, 4, 5],
   wsKey: 'ece2003-C28-worksheet', wsFile: 'C28_worksheet.txt', wsAnswer: '−3.33, 10, −6.67; they add to 0'
 };

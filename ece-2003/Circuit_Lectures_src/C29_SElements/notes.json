@@ -31,7 +31,7 @@
    "With zero initial conditions the sources in the models vanish, and each element is a ratio: V of s equals Z of s times capital eye of s. Z of s is the impedance, in ohms. Its reciprocal, Y of s, is the admittance, in mhos; the mho is the siemens, and this series writes it as an upside-down omega. The time laws are in the row under the symbols.",
    "The impedances: R for the resistor, s L for the inductor, and one over s C for the capacitor. A derivative became s, so the inductor's impedance grows with s, and the capacitor's falls.",
    "The admittances are the reciprocals: one over R, one over s L, and s C. Use impedances when elements are in series, admittances when they are in parallel.",
-   "Put s equal to j omega and these are the impedances of C7: j omega L and one over j omega C. A 2 henry inductor at 5 radians per second is j 10 ohms. A 0.01 farad capacitor at 5 radians per second is minus j 20 ohms. Phasors are the s-domain with s held at j omega, for sinusoidal steady state only.",
+   "Put s equal to j omega and these are the impedances of C6: j omega L and one over j omega C. A 2 henry inductor at 5 radians per second is j 10 ohms. A 0.01 farad capacitor at 5 radians per second is minus j 20 ohms. Phasors are the s-domain with s held at j omega, for sinusoidal steady state only.",
    "Impedances in s combine as resistors do, from C8 and C9: add impedances in series, add admittances in parallel. The 5 ohm resistor and the half-farad capacitor of slide 6 in series make 5 plus 2 over s, which is 5 s plus 2, over s, ohms."
   ],
   [

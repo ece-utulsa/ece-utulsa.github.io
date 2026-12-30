@@ -1,4 +1,4 @@
-/* Developer test of C27 The Laplace Transform and Its Table v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C27 The Laplace Transform and Its Table v1.0.3 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c27_page_test.js <absolute path to the built C27 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
    network requests, no sideways scroll; every player stepped through every stage (staged parts, ringed rows, pressed chip,

@@ -13,6 +13,8 @@
    rendered text run (WCAG ratio ≥ 4.5:1). Text colour is composited with the opacity of the element and its ancestors
    and its fill-opacity; the background is the first opaque HTML background behind it and, for SVG text, every painted
    shape (fill or stroke) under the text's centre that comes before it in paint order (CQ-C3A-018, CQ-C3B-014).
+   One kind of SVG text is not measured: a halo copy (aria-hidden, painted in the background colour behind it, with a
+   visible twin label of the same text in the same place); see isHalo. Its label is measured.
    The report never claims a check it did not run: on any failure it prints {"fatal": …} and exits 2. */
 
 /* ==============================================================================================
@@ -48,6 +50,8 @@ const YT_PROBE = '1';                        /* value typed into every Your-turn
 function audit(args) {
   const minContrast = args[0], root = args[1] ? document.querySelector(args[1]) : document.body, pageScrolls = args[2];
   const out = { scroll: null, clipped: [], contrast: [] };
+  const HALO_TOL = 1;     /* colour levels (0–255): a halo's fill may differ from the background behind it by this much */
+  const HALO_PX = 1;      /* px: a halo's box lies within this of its label's box on every side */
   const se = document.scrollingElement;
   if (se.scrollWidth > window.innerWidth + 1 || (!pageScrolls && se.scrollHeight > window.innerHeight + 1)) out.scroll = se.scrollWidth + '×' + se.scrollHeight;
   /** Colour string → {r, g, b, a}, or null (none, gradients, url()). */
@@ -79,6 +83,23 @@ function audit(args) {
     });
     return bg;
   };
+  /** Whether SVG text run el belongs to a halo copy, the only text this audit leaves out. A halo is a copy of a label
+      painted in the background colour under the label (a wide stroke keeps lines from crossing the label). All three
+      must hold: (1) its <text> element itself carries aria-hidden="true"; (2) its fill equals, within HALO_TOL per
+      channel, the background computed behind it, so it is not readable text at all; (3) the same svg holds a visible
+      <text> without aria-hidden, with the same text, whose box is within HALO_PX of its box on every side (the label
+      it is the halo of). That twin is measured as usual. Any text failing one of the three is measured. */
+  const isHalo = function (el, fill, bg) {
+    const t = el.tagName === 'text' ? el : el.closest('text');
+    if (!t || !t.ownerSVGElement || t.getAttribute('aria-hidden') !== 'true') return false;
+    if (!fill || Math.abs(fill.r - bg.r) > HALO_TOL || Math.abs(fill.g - bg.g) > HALO_TOL || Math.abs(fill.b - bg.b) > HALO_TOL) return false;
+    const r = t.getBoundingClientRect(), txt = t.textContent;
+    return Array.prototype.some.call(t.ownerSVGElement.querySelectorAll('text'), function (o) {
+      if (o === t || o.closest('[aria-hidden="true"]') || o.textContent !== txt || !visible(o)) return false;
+      const q = o.getBoundingClientRect();
+      return Math.abs(q.left - r.left) <= HALO_PX && Math.abs(q.top - r.top) <= HALO_PX && Math.abs(q.right - r.right) <= HALO_PX && Math.abs(q.bottom - r.bottom) <= HALO_PX;
+    });
+  };
   root.querySelectorAll('*').forEach(function (el) {
     const s = getComputedStyle(el);
     if ((s.overflowY === 'hidden' || s.overflowX === 'hidden' || s.overflow === 'auto' || s.overflow === 'scroll' || s.overflowX === 'auto') && el.tagName !== 'svg' && visible(el)) {
@@ -90,6 +111,7 @@ function audit(args) {
     const fg0 = parse(isSvg ? s.fill : s.color);
     if (!fg0) return;
     const bg = isSvg && el.ownerSVGElement ? svgBg(el) : bgOf(el);
+    if (isSvg && isHalo(el, fg0, bg)) return;     /* a halo copy, not text: its label is measured instead */
     const fg = over(fg0, fg0.a * (isSvg ? Number(s.fillOpacity) : 1) * opacityChain(el, null), bg);
     const L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
     if (ratio < minContrast) out.contrast.push('"' + el.textContent.trim().slice(0, 40) + '" ' + ratio.toFixed(2) + ':1');

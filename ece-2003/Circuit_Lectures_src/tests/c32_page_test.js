@@ -1,4 +1,4 @@
-/* Developer test of C32 Node-Voltage Analysis in the s-Domain v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C32 Node-Voltage Analysis in the s-Domain v1.0.3 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c32_page_test.js <absolute path to the built C32 html> [screenshot folder]
    Modelled on the C22 and C30 tests. At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console
    errors, no network requests, no sideways scroll; every player stepped through every stage (staged parts shown from
@@ -7,7 +7,7 @@
    labels, text contrast ≥ 4.5:1, no label on an arrow (shaft or head), a curve or a dashed line (a graze of under
    0.5 px of a label's em box is a warning), and every figure line in the colour and width it should have. Then: the
    version in four places, the model text and button, the predict button, no Freeze dots button, the summary (seven
-   points, key equations one per row, the Previous link to C31 v1.0.2 in this folder and "Next: end of the series"),
+   points, key equations one per row, the Previous link to C31 v1.0.3 in this folder and "Next: end of the series"),
    the schematic topology of every circuit drawing (the mockup checker's section 2), every current label drawn with an
    arrow, the numbers the slides show against hand solutions written for this test (the circuit as a state-space
    system: v_C and i_L and their rates at 0⁺; the impulse as a narrow pulse stepped through time; the op-amp with a
@@ -24,14 +24,13 @@
    real-clip play-through is left out. */
 'use strict';
 const { chromium } = require('playwright');
-const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C32', LEC = 'C32_SNode', WEEK = 'Week_15';
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.0.3';
 const TITLE = 'Node-Voltage Analysis in the s-Domain';
 const STEM = 'C32_Node_Voltage_Analysis_in_the_s_Domain';
 const VOICE = 'en-GB-RyanNeural';
@@ -461,7 +460,7 @@ async function narrationFake(browser) {
   await page.clock.install();
   const errs = [];
   page.on('pageerror', function (e) { errs.push(String(e)); });
-  await page.goto(await pageUrl(FILE));
+  await page.goto('file://' + FILE);
   await page.clock.runFor(500);
   for (const pl of PLAYERS) {
     const p = pl[0], n = pl[2];
@@ -510,7 +509,7 @@ async function narrationReal(browser) {
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', function (e) { errs.push(String(e)); });
-    await page.goto(await pageUrl(FILE));
+    await page.goto('file://' + FILE);
     await page.waitForTimeout(300);
     const p = pl[0], n = pl[2];
     await page.evaluate(function (p) { window.testNarrationLog.length = 0; document.querySelector('[data-p="' + p + '"] .ctl .rs').click(); }, p);
@@ -770,7 +769,7 @@ async function deepChecks(page, ctx, tag) {
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (a) { localStorage.setItem(a[0], a[1]); }, [WS_KEY, stored]);
   const tab = await rc.newPage();
-  await tab.goto(await pageUrl(FILE)); await tab.waitForTimeout(300);
+  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
   ok(back.join('|') === 'Test Student|vC(0+) = 1 V, iL(0+) = 0|2026-12-26|03', 'worksheet restored in a fresh context ' + back.join('|'));
   await rc.close();
@@ -778,7 +777,7 @@ async function deepChecks(page, ctx, tag) {
     const c2 = await ctx.browser().newContext();
     await c2.addInitScript(function (a) { localStorage.setItem(a[0], a[1]); }, [WS_KEY, bad]);
     const p2 = await c2.newPage();
-    await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
+    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
     const rr = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
     ok(/were not loaded: .+\. The worksheet starts empty\.$/.test(rr[0]) && rr[1] === '', 'bad store refused ' + bad + ': ' + rr[0]);
@@ -823,8 +822,8 @@ async function deepChecks(page, ctx, tag) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
-      await page.goto(await pageUrl(FILE));
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
+      await page.goto('file://' + FILE);
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
       ok(await page.evaluate(function (v) { return document.getElementById('badge').textContent === v && document.getElementById('ver').textContent.indexOf(v) === 0; }, VERSION), tag + ': badge/footer version');
