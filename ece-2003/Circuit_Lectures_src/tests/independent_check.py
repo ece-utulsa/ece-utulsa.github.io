@@ -1514,9 +1514,9 @@ def c14_sourcetransformation():
 
 def c15_theveninnorton():
     """C15 Thévenin and Norton v1.0.0 (Week 5, C15_TheveninNorton/): the predict question, slide 3's Type 1 circuit (V_oc and
-    I_sc by a nodal solve of the whole circuit, R_Th with the sources off), slide 4's Type 2 circuit (KCL at x with the
+    I_sc by a nodal solve of the whole circuit, R_Th with the sources off), slide 4's Type 2 circuit (KCL at node 1 with the
     dependent source 0.5i_x, open and shorted, solved as a linear system), slide 5's Type 3 circuit (a 1 A test source, KCL
-    at x and KVL, solved as a linear system), slide 6's load table and power peak, the exit ticket, the lab's opening values
+    at node 1 and KVL, solved as a linear system), slide 6's load table and power peak, the exit ticket, the lab's opening values
     and the experiments, by hand, never by the lecture's JavaScript. Each value written in the lecture's SHOWN constant is
     compared at the decimals the page prints; the exit answers with the page's data-ans; and each hand value, printed the
     page's way, must appear in the page's markup."""
@@ -1538,8 +1538,8 @@ def c15_theveninnorton():
         return (r1 * a22 - a12 * r2) / det, (a11 * r2 - r1 * a21) / det
 
     def type1(v, i_s, rl):
-        """Slide 3's circuit: v (V) through 6 Ω to node x, 3 Ω from x down, i_s (A) into x, 6 Ω from x to a, rl (Ω) across a-b
-        (None for open). Nodes x and a, KCL by conductances; returns (v_x, v_a) in V."""
+        """Slide 3's circuit: v (V) through 6 Ω to node 1, 3 Ω from node 1 down, i_s (A) into node 1, 6 Ω from node 1 to a, rl (Ω) across a-b
+        (None for open). Nodes 1 and a, KCL by conductances; returns (v_1, v_a) in V."""
         g_l = 0.0 if rl is None else 1 / rl
         return solve2(1 / 6 + 1 / 3 + 1 / 6, -1 / 6, -1 / 6, 1 / 6 + g_l, v / 6 + i_s, 0.0)
 
@@ -1555,26 +1555,26 @@ def c15_theveninnorton():
     vx_s, va_s = type1(36, 2, 1e-12)
     isc = va_s / 1e-12
     r_off = par(6, 3) + 6
-    at('slide 3 open: v_x (V)', vx_o, a['vx'], 9); at('slide 3 V_oc = v_a open (V)', va_o, a['Voc'], 9)
+    at('slide 3 open: v_1 (V)', vx_o, a['v1'], 9); at('slide 3 V_oc = v_a open (V)', va_o, a['Voc'], 9)
     at('slide 3 I_sc (A)', isc, a['Isc'], 6); at('slide 3 R_Th, sources off (Ω)', r_off, a['RTh'], 9)
     at('slide 3 V_oc/I_sc (Ω)', va_o / isc, a['RTh'], 6); at('slide 3 36/6 (A)', 36 / 6, a['I1'], 9); at('slide 3 6 + 2 (A)', 36 / 6 + 2, a['Isum'], 9)
     at('slide 3 6 ∥ 3 (Ω)', par(6, 3), a['par'], 9)
     for txt in ('6 A + 2 A = 8 A', 'into 6 ∥ 3 = 2 Ω', '16/(2 + 6) = 2 A', '6 ∥ 3 + 6 = 8 Ω', '16/2 = 8 Ω'):
         onpage(txt)
-    # slide 4, Type 2: unknowns v_x and i_x. i_x = (24 - v_x)/6 -> v_x + 6 i_x = 24; KCL at x: 1.5 i_x - v_x/4 (- v_x/2 shorted) = 0
+    # slide 4, Type 2: unknowns v_1 and i_x. i_x = (24 - v_1)/6 -> v_1 + 6 i_x = 24; KCL at node 1: 1.5 i_x - v_1/4 (- v_1/2 shorted) = 0
     c = S['t2']
     vx2, ix2 = solve2(1.0, 6.0, -1 / 4, 1.5, 24.0, 0.0)
     vx2s, ix2s = solve2(1.0, 6.0, -1 / 4 - 1 / 2, 1.5, 24.0, 0.0)
-    at('slide 4 open: v_x = V_oc (V)', vx2, c['Voc'], 9); at('slide 4 shorted: v_x (V)', vx2s, c['vxs'], 9)
-    at('slide 4 I_sc = v_x/2 (A)', vx2s / 2, c['Isc'], 9); at('slide 4 R_Th = V_oc/I_sc (Ω)', vx2 / (vx2s / 2), c['RTh'], 9)
+    at('slide 4 open: v_1 = V_oc (V)', vx2, c['Voc'], 9); at('slide 4 shorted: v_1 (V)', vx2s, c['v1s'], 9)
+    at('slide 4 I_sc = v_1/2 (A)', vx2s / 2, c['Isc'], 9); at('slide 4 R_Th = V_oc/I_sc (Ω)', vx2 / (vx2s / 2), c['RTh'], 9)
     at('slide 4 wrong R_Th, dependent source off (Ω)', par(6, 4) + 2, c['wrong'], 9)
-    at('slide 4 KCL check open: i_x + 0.5 i_x - v_x/4 (A)', 1.5 * ix2 - vx2 / 4, 0.0, 9)
+    at('slide 4 KCL check open: i_x + 0.5 i_x - v_1/4 (A)', 1.5 * ix2 - vx2 / 4, 0.0, 9)
     for txt in ('not 6 ∥ 4 + 2 = 4.4 Ω', '= 12/3 = 4 Ω', '= 6/2 = 3 A'):
         onpage(txt)
-    # slide 5, Type 3: unknowns v_x and v_ab. KCL at x: v_x/4 + 0.25 v_ab = 1; KVL: v_ab - v_x = 2 × 1
+    # slide 5, Type 3: unknowns v_1 and v_ab. KCL at node 1: v_1/4 + 0.25 v_ab = 1; KVL: v_ab - v_1 = 2 × 1
     d = S['t3']
     vx3, vab3 = solve2(1 / 4, 0.25, -1.0, 1.0, 1.0, 2.0)
-    at('slide 5 v_x (V)', vx3, d['vx'], 9); at('slide 5 v_ab (V)', vab3, d['vab'], 9); at('slide 5 R_Th = v_ab/1 A (Ω)', vab3 / 1, d['RTh'], 9)
+    at('slide 5 v_1 (V)', vx3, d['v1'], 9); at('slide 5 v_ab (V)', vab3, d['vab'], 9); at('slide 5 R_Th = v_ab/1 A (Ω)', vab3 / 1, d['RTh'], 9)
     at('slide 5 wrong R_Th, dependent source ignored (Ω)', 2 + 4, d['wrong'], 9)
     for txt in ('= 3 V/1 A = 3 Ω', 'not 2 + 4 = 6 Ω', 'gain 0.25 ℧'):
         onpage(txt)
@@ -1591,7 +1591,7 @@ def c15_theveninnorton():
     # exit ticket
     hand = (10 / 2, 16 / (8 + 24), 12 / 4, par(6, 4) + 2)
     for k, (anchor, h) in enumerate(zip(('V<sub>oc</sub> = 10 V', 'drives a 24 Ω load', 'Norton current of 12 V', 'turns the dependent source off'), hand)):
-        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 6); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 6)
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 6); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)]['ans'], 6)
     # lab and experiments: the original circuit by the nodal solve, the equivalent by hand
     lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
 
@@ -1608,6 +1608,11 @@ def c15_theveninnorton():
     at('exp 4 V_Th (V)', both(24, 1, 4)[2], e['e4']['VTh'], 9); at('exp 4 i_L, original (A, 2 dp)', both(24, 1, 4)[0], e['e4']['i'], 2)
     for txt in ('(72/6 + 2) × 2 = 28 V', '10/(8 + 4) = 0.83 A', 'Both give 1 A and 8 V.'):
         onpage(txt)
+    # your turn (decision D1): 20 V through 4 Ω to node 1, 4 Ω down, 1 A in, 3 Ω to a, 7 Ω load
+    v_open = solve2(1 / 4 + 1 / 4 + 1 / 3, -1 / 3, -1 / 3, 1 / 3, 20 / 4 + 1, 0.0)[1]
+    r_yt = par(4, 4) + 3
+    your_turn(lec, t, {'vth': v_open, 'rth': r_yt, 'il': v_open / (r_yt + 7)},
+              {'vth': [20 * 4 / (4 + 4), 1 * par(4, 4)], 'rth': [4 + 4 + 3, par(4, 4), 4 + 3], 'il': [v_open / r_yt, v_open / 7]})
 
 
 def c16_theveninnortonharder():
@@ -1808,7 +1813,7 @@ def c16_theveninnortonharder():
     zq = 3 + 4j
     hand = (2 / -0.4, thevenin(s3(0.0), {'vs'})[2].real, abs(10 / zq), deg(10 / zq))
     for k, (anchor, h) in enumerate(zip(('from a 2 V test source', 'turns the dependent source off', '10∠0° V and', 'what is the angle of'), hand)):
-        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 2); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 2)
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 2); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)]['ans'], 2)
     # the lab: R_Th by the page's written formula against a test-current solve, every gain on the slider; the load both ways
     lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
     rp = 1 / (1 / 5 + 1 / 20)
@@ -1839,6 +1844,14 @@ def c16_theveninnortonharder():
     at('exp 4 V_oc at 60 V (V)', e4[2], e['e4']['Voc'], 9); at('exp 4 R_Th (Ω)', e4[3], e['e4']['RTh'], 9); at('exp 4 i_L, original (A)', e4[0], e['e4']['i'], 9)
     for txt in ('Both give 0.5 A, 3 V and 1.5 W', '= 9 Ω = 5 ∥ 20 + 2 + 3', '= 12/(6 + 4) = 1.2 A'):
         onpage(txt)
+    # your turn (decision D1): 16 V, 4 Ω to node 1, 4 Ω down (ammeter ix), CCVS 2 i_x (+ toward a), 1 Ω to a
+    y = [('V', 's', '0', 16.0, 'vs'), ('Z', 's', '1', 4.0), ('V', '1', 'm', 0.0, 'ix'), ('Z', 'm', '0', 4.0), ('H', 'n', '1', 'ix', 2.0), ('Z', 'n', 'a', 1.0)]
+    voc, isc, z = thevenin(y, {'vs'})
+    v1_y, ix_y = mna(y, ['1', 'ix'])
+    at('your turn: R_Th by a test current equals V_oc/I_sc (Ω)', z.real, (voc / isc).real, 9)
+    your_turn(lec, t, {'voc': voc.real, 'isc': isc.real, 'rth': z.real},
+              {'voc': [v1_y.real, (v1_y - 2 * ix_y).real], 'isc': [voc.real / 1.0], 'rth': [4 * 4 / (4 + 4) + 1]})
+
 
 def c17_nodevoltage():
     """C17 Node-Voltage Analysis v1.0.0 (Week 6, C17_NodeVoltage/): every circuit is entered element by element into a
@@ -2008,7 +2021,7 @@ def c17_nodevoltage():
     q3 = mna([('V', '1', '2', 5.0, 'i'), ('V', '2', '0', 3.0, 'j')])['1']
     q4 = (5 - 1) - 1
     for k, (v, anchor) in enumerate(((q1, '2 Ω, 4 Ω and 4 Ω'), (q2, 'A 12 V source'), (q3, 'A 5 V source'), (q4, 'has 5 nodes'))):
-        at('exit %d (data-ans)' % (k + 1), v, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), v, S['exit']['q%d' % (k + 1)], 9)
+        at('exit %d (data-ans)' % (k + 1), v, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), v, S['exit']['q%d' % (k + 1)]['ans'], 9)
 
     # Lab: every slider setting against the page's labSolve (run only for the comparison), and the experiments.
     lab = re.search(r'const LAB_R = (\{[^}]*\});', t).group(1)
@@ -2035,6 +2048,13 @@ def c17_nodevoltage():
     y = labx(7, 0, 4); at('exp 4 v1 (V)', y[0], x['e4']['v'][0], 2); at('exp 4 v2 (V)', y[1], x['e4']['v'][1], 2)
     for txt in ('v1 = 17.14 V and', 'v1 = 16.89 V,', 'G11 = 0.625 ℧,'):
         onpage(txt)
+    # your turn (decision D1): 9 A into node 1, 2 Ω and 4 Ω down, 6 V between the nodes with + at node 2
+    def yt(v):
+        """The Your-turn circuit with source v (V, + at node 2); 'sv' runs from node 2 through the source to node 1."""
+        return mna([('I', '0', '1', 9.0), ('R', '1', '0', 2.0), ('R', '2', '0', 4.0), ('V', '2', '1', v, 'sv')])
+    y, y_rev, y_short = yt(6.0), yt(-6.0), yt(0.0)
+    your_turn(lec, t, {'v1': y['1'], 'v2': y['2'], 'iv': -y['sv']},
+              {'v1': [y_rev['1'], y_short['1'], 9 * 2], 'v2': [y_rev['2']], 'iv': [y['sv'], y['1'] / 2]})
 
 
 def c18_meshcurrent():
@@ -2107,7 +2127,7 @@ def c18_meshcurrent():
     at('slide 7 delivered - absorbed (W)', pw['V'] + pw['D'] - pw['r4'] - pw['r10'] - pw['r2'] - pw['r8'], 0, 9)
     # exit ticket
     for k, (anchor, h) in enumerate((('share a resistor', 3 - 5), ('points against clockwise', -4), ('is lowered to 10 V', solve(a2, [10, -2])[0]), ('has four meshes', 4 - 1))):
-        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)]['ans'], 9)
     # experiments
     e2, e3, e4 = lab(35, 0, 8), lab(35, 2, 8), lab(50, 1, 2)
     at('exp 2 i_2 at k = 0 (A)', e2[1], S['exp']['e2'], 3); at('exp 2 i_3 at k = 0 (A)', e2[2], S['exp']['e2'], 3); at('exp 3 I_1 at k = 2 (A)', e3[1] - e3[0], 0, 9); at('exp 3 I_1 at k = 2, 17 V, 5 ohm (A)', lab(17, 2, 5)[1] - lab(17, 2, 5)[0], 0, 9)

@@ -1,12 +1,14 @@
-/* C16 THÉVENIN AND NORTON: HARDER CASES v1.0.2 (C16_TheveninNortonHarder/lecture.js)
+/* C16 THÉVENIN AND NORTON: HARDER CASES v1.1.0 (C16_TheveninNortonHarder/lecture.js)
    The page "Thévenin and Norton, harder cases: slide mockups" (144,886 bytes, SHA-256 12393d22…1ffade832f, version
    1798056424-4944): the opening, six teaching slides (slide 1 the three circuit types and the four dependent sources,
    slides 2 and 3 Type 2 circuits, slide 4 a Type 3 circuit with a negative Thévenin resistance, slides 5 and 6 phasor
    equivalents of Type 1 and Type 2 circuits), the summary with a checked exit ticket, the dependent-source lab and four
    experiments with a worksheet. The first release of C16 (v1.0.0). The page markup is C16_TheveninNortonHarder/body.html;
-   this script runs each player and its staged parts, solves the lab and keeps the worksheet. Built on shell v05 (its
-   players) and core v2 (its number format num and DOM helpers), as C15 Thévenin and Norton v1.0.1. The page has no
-   charge dots, so the shell's Freeze dots button is left out.
+   this script runs each player and its staged parts and solves the lab. Built on shell v07 (its players, exit ticket,
+   worksheet, Freeze motion button and Your-turn problem) and core v3 (its number format num and DOM helpers), as C15
+   Thévenin and Norton v1.1.0. The page has no charge dots: Freeze motion stops the fades and slide-ins of staged parts.
+   v1.1.0 (Weeks 5-7 fix pass, 30 Dec 2026): one Your-turn problem (decision D1), voltages blue and currents red on the
+   phasor figures with their key (D4), the darker figure orange (D5).
    Model: ideal, linear, lumped elements; slides 2 to 4 and the lab DC steady state, slides 5 and 6 sinusoidal steady
    state at ω = 1000 rad/s with peak-amplitude phasors on a cosine reference. The lab: slide 3's circuit, a DC voltage
    source V_s of 0 to 60 V through R₁ = 5 Ω to node 1, R₂ = 20 Ω from node 1 to the bottom wire, R₃ = 2 Ω from node 1 to node 2,
@@ -18,7 +20,6 @@
    current flows into terminal a. Power in a resistor is i²R, taken by it. */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const MINUS = '−';                        /* U+2212, the minus sign as the page prints it */
 /* Lab: the page's sliders as the lab opens, and the fixed resistors of slide 3's circuit. */
 const LAB_DEF = { V: 30, g: 0.25, RL: 6 };          /* V, ℧, Ω */
 const LAB_R = { R1: 5, R2: 20, R3: 2, R4: 3 };      /* Ω: source to node 1, node 1 down, node 1 to node 2, node 2 to terminal a */
@@ -39,18 +40,10 @@ const SHOWN = {
     Z: [2, 1], ZM: 2.236, ZA: 26.57, Y: [0.4, -0.2], Lth: 1e-3 },
   s6: { L: 4e-3, mu: 0.5, ZL: 4, Voc: [15, -15], VocM: 21.21, VocA: -45, V1s: [16, 8], Isc: [3, -6], IscM: 6.708, IscA: -63.43,
     Z: [3, 1], ZM: 3.162, ZA: 18.43, Y: [0.3, -0.1], wrong: [2, 2] },
-  exit: { q1: -5, q2: 9, q3: 2, q4: -53.13 },
-  exp: { e1: { i: 0.5, v: 3, P: 1.5 }, e2: { RTh: 6 }, e3: { Voc: 24, RTh: 9 }, e4: { Voc: 12, RTh: 6, i: 1.2 } }
+  exit: { q1: { v: 2, i: -0.4, ans: -5 }, q2: { ans: 9 }, q3: { V: [10, 0], Z: [3, 4], ans: 2 }, q4: { ans: -53.13 } },
+  exp: { e1: { i: 0.5, v: 3, P: 1.5 }, e2: { RTh: 6 }, e3: { Voc: 24, RTh: 9 }, e4: { V: 60, g: 0.25, RL: 4, Voc: 12, RTh: 6, i: 1.2 } }
 };
-/* Exit ticket and worksheet. */
-const EXIT_TOL = 0.02;                    /* relative tolerance of a numeric exit answer (2 %, as on the page) */
-const WS_KEY = 'ece2003-C16-worksheet';   /* localStorage key this lecture writes (the worksheet answers) */
-const WS_FIELDS = ['name', 'section', 'date', 'e1', 'e2', 'e3', 'e4'];
-const WS_MAX = 5000;                      /* characters: longest stored answer accepted on load */
-const DATE_RE = /^(\d{4}-\d{2}-\d{2})?$/;
-const WS_FILE = 'C16_worksheet.txt';
-const URL_HOLD_MS = 1000;                 /* ms the exported file's address is kept before it is released */
-const RICH_SUB_RE = /_([A-Za-z]+)/;            /* in a chip name or a lab line, _xx marks a subscript (the page's rich()) */
+const RICH_SUB_RE = /_([A-Za-z]+)/;       /* in SVG text, _xx marks a subscript (HTML text uses the shell's symKids) */
 /* Chip names: one per stage of each player (the page's "Watch:" buttons). */
 const CHIPS = {
   op: ['Steinmetz', 'Mayer', 'Transistor', 'This lecture'],
@@ -61,6 +54,23 @@ const CHIPS = {
   s5: ['Type 1 at ω', 'Step 1: V_oc', 'Step 2: I_sc', 'Step 3: Z_Th', 'Equivalents', 'V_Th = I_N Z_Th'],
   s6: ['Type 2 at ω', 'Step 1: V_oc', 'Step 2: I_sc', 'Step 3: Z_Th', 'Equivalents']
 };
+/* Your-turn problem for the shell's yourTurns() (decision D1: Check and Hint, no Show solution). Type 2, as slide 2: 16 V
+   through 4 Ω to node 1, 4 Ω from node 1 to b carrying i_x, a dependent source 2i_x (gain 2 Ω, + toward a) and 1 Ω to a.
+   Open: i_x = 2 A, v_1 = 8 V, V_oc = 8 + 4 = 12 V. Shorted: (16 − v_1)/4 = v_1/4 + 1.5v_1, v_1 = 2 V, I_sc = 3 A.
+   R_Th = 12/3 = 4 Ω. Recomputed in tests/independent_check.py. */
+const YOUR_TURN = [{
+  id: 'yt',
+  problem: ['A 16 V source feeds node 1 through 4 Ω. Another 4 Ω runs from node 1 to terminal b and carries the controlling current i_x downward. From node 1 toward terminal a come a dependent voltage source 2i_x (gain 2 Ω, + on the side of terminal a) and then 1 Ω. Name the type, then find V_oc, I_sc and R_Th.'],
+  fields: [{ k: 'voc', name: 'V_oc', ans: 12, unit: 'V', tol: 0.02 }, { k: 'isc', name: 'I_sc', ans: 3, unit: 'A', tol: 0.02 },
+    { k: 'rth', name: 'R_Th', ans: 4, unit: 'Ω', tol: 0.02 }],
+  wrong: [{ k: 'voc', val: 8, msg: 'That is the voltage at node 1. The dependent source adds 2i_x on the way to terminal a.' },
+    { k: 'voc', val: 4, msg: 'That subtracts the dependent source. Its + is on the side of terminal a, so it adds.' },
+    { k: 'isc', val: 12, msg: 'That keeps the open-circuit i_x. Shorting the terminals changes it, so solve for it again.' },
+    { k: 'rth', val: 3, msg: 'That turns the dependent source off. It stays on: use the ratio of V_oc to I_sc.' }],
+  hints: ['An independent and a dependent source: Type 2. With a and b open, no current flows in the 1 Ω, so the two 4 Ω divide the 16 V. That gives i_x, and the dependent source adds 2i_x to the voltage at node 1.',
+    'Short a and b. The current in the 1 Ω is the voltage at node 1 plus 2i_x, over 1 Ω, and i_x is the voltage at node 1 over 4 Ω. Put both into KCL at node 1.'],
+  done: 'All three right: open, i_x = 16/8 = 2 A and V_oc = 8 + 2 × 2 = 12 V; shorted, node 1 falls to 2 V, i_x = 0.5 A and I_sc = (2 + 1)/1 = 3 A; R_Th = 12/3 = 4 Ω. With the dependent source off it would be 4 ∥ 4 + 1 = 3 Ω, which is wrong.'
+}];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
@@ -71,103 +81,30 @@ function f3(x) {
   const y = +x.toPrecision(PRE_SIG), a = Math.abs(y), row = DP_FROM.find(function (r) { return a >= r[0]; }), s = String(+y.toFixed(row ? row[1] : DP_SMALL));
   return s.replace('-', MINUS);
 }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
-/** Fill element el with text t in which _xx marks a subscript (DOM nodes only). */
-function rich(el, t) {
-  const svg = el.namespaceURI === SVG_NS, kids = [];
+/** Fill SVG text element el with text t in which _xx marks a subscript (the core's svgSub and svgUp; the shell's
+    symKids does HTML text). */
+function svgText(el, t) {
+  const kids = [];
   t.split(RICH_SUB_RE).forEach(function (p, i) {
     if (!p) return;
-    if (i % 2 === 0) { kids.push(document.createTextNode(p)); return; }
-    if (!svg) { kids.push(H('sub', {}, [p])); return; }
-    const a = document.createElementNS(SVG_NS, 'tspan'), b = document.createElementNS(SVG_NS, 'tspan');
-    a.setAttribute('dy', '5'); a.setAttribute('font-size', '12'); a.textContent = p;
-    b.setAttribute('dy', '-5'); b.textContent = '\u200b';
-    kids.push(a, b);
+    if (i % 2 === 0) kids.push(document.createTextNode(p));
+    else kids.push(svgSub(p), svgUp('\u200b'));
   });
   setKids(el, kids);
 }
-/** Two resistances in parallel (Ω). */
-function par(a, b) { return a * b / (a + b); }
-/** Complex helpers on [re, im] pairs. */
-function cAdd(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
-/** Complex product. */
-function cMul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
-/** Complex quotient. */
-function cDiv(a, b) { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }
-/** Magnitude of a complex number. */
-function cAbs(a) { return Math.hypot(a[0], a[1]); }
-/** Angle of a complex number in degrees. */
-function cAng(a) { return Math.atan2(a[1], a[0]) * 180 / Math.PI; }
+/** A phasor of SHOWN, [real, imaginary], as the core's complex number. */
+function cxPair(a) { return cx(a[0], a[1]); }
 // ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
 
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Go to stage k (from 0) of the player in box and play it, through the player's own buttons. */
-function playStage(box, n, k) {
-  const back = box.querySelector('.ctl .b'), nx = box.querySelector('.ctl .n');
-  for (let j = 0; j < n; j++) back.click();
-  for (let j = 0; j < k; j++) nx.click();
-  box.querySelector('.ctl .pl').click();
-}
-/** Player p on notes k: shows the parts of each stage, rings its row, presses its chip. */
-function staged(p, k) {
-  const box = document.querySelector('[data-p="' + p + '"]'), sec = box.closest('section');
-  const parts = Array.prototype.slice.call(sec.querySelectorAll('.st[data-s]'));
-  const rows = parts.filter(function (e) { return e.classList.contains('row'); });
-  const chipBox = $(p + '-chips');
-  const chips = CHIPS[p].map(function (nm, i) {
-    const b = H('button', { type: 'button', 'data-k': i, 'aria-pressed': 'false', 'aria-label': 'Play stage ' + (i + 1) + ': ' + nm.replace(/_/g, '') });
-    rich(b, (i + 1) + ' ' + nm);
-    return b;
-  });
-  append(chipBox, chips);
-  chipBox.onclick = function (e) { const b = e.target.closest('button'); if (b) playStage(box, NOTES[k].length, +b.dataset.k); };
-  return Player(p, NOTES[k], CLIPS[k], function (st) {
-    parts.forEach(function (e) { e.classList.toggle('off', +e.dataset.s > st + 1 || (e.dataset.to !== undefined && st + 1 > +e.dataset.to)); });
-    rows.forEach(function (e) { e.classList.toggle('now', +e.dataset.s === st + 1); });
-    chips.forEach(function (b, i) { b.classList.toggle('on', i === st); b.setAttribute('aria-pressed', i === st); });
-  });
-}
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
 /** The players of slide 1 (types and sources), slides 2 to 4 (Type 2, Type 2 at two nodes, Type 3) and slides 5 and 6
     (phasors). */
 function slides() {
   ['s1', 's2', 's3', 's4', 's5', 's6'].forEach(function (p, i) { staged(p, i + 1); });
 }
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
-// ── EXIT TICKET ──────────────────────────────────────────────────────────────────────────────────
-/* Each answer box carries data-ans (a number) and data-slide (the slide that teaches it). A box that does not hold a
-   number is refused with that reason; a wrong answer names the slide to look at again. */
-/** Whether answer box el holds the right answer: 'ok', 'no' or 'nan' (not a number). */
-function judge(el) {
-  const a = +el.dataset.ans, v = el.value.trim().replace(MINUS, '-');
-  if (!NUM_RE.test(v)) return 'nan';
-  return Math.abs(parseFloat(v) - a) <= EXIT_TOL * Math.abs(a) ? 'ok' : 'no';
-}
-/** Wire the Check button of the exit ticket. */
-function exitCheck() {
-  const boxes = Array.prototype.slice.call(document.querySelectorAll('.exit [data-ans]'));
-  const marks = boxes.map(function (el) { return el.parentNode.appendChild(H('span', { 'class': 'mark', 'aria-live': 'polite' })); });
-  $('exitchk').onclick = function () {
-    let ok = 0;
-    boxes.forEach(function (el, k) {
-      const r = judge(el);
-      if (r === 'ok') ok++;
-      marks[k].className = 'mark ' + (r === 'ok' ? 'ok' : 'no');
-      marks[k].textContent = r === 'ok' ? ' ✓' : r === 'nan' ? ' ✗ enter a number' : ' ✗ try again (slide ' + el.dataset.slide + ')';
-    });
-    $('exitres').textContent = ok + ' of ' + boxes.length + ' right.';
-  };
-}
-// ── END EXIT TICKET ──────────────────────────────────────────────────────────────────────────────
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* Original circuit, KCL at nodes 1 and 2 (currents leaving each node), with G_2 = 1/(R₄ + R_L) the load branch seen from
@@ -216,8 +153,8 @@ function labDraw() {
   putText('ltV', f3(s.Voc) + ' V'); putText('ltR', f3(s.RTh) + ' Ω'); putText('ltype', s.type);
   putText('o1', f3(s.o.i)); putText('o2', f3(s.o.v)); putText('o3', f3(s.o.P));
   putText('e1', f3(s.e.i)); putText('e2', f3(s.e.v)); putText('e3', f3(s.e.P));
-  rich($('lwarn'), s.byRatio ? '' : (o.V === 0 ? 'V_oc = I_sc = 0: R_Th from a 1 A test source, not the ratio' : 'V_oc = I_sc = 0 at this gain: the ratio fails, so R_Th is from a test source'));
-  const lines = labLines(o, s).map(function (q) { const d = H('div', { 'class': q[0] }); rich(d, q[1]); return d; });
+  svgText($('lwarn'), s.byRatio ? '' : (o.V === 0 ? 'V_oc = I_sc = 0: R_Th from a 1 A test source, not the ratio' : 'V_oc = I_sc = 0 at this gain: the ratio fails, so R_Th is from a test source'));
+  const lines = labLines(o, s).map(function (q) { return H('div', { 'class': q[0] }, symKids(q[1])); });
   setKids($('liveeq'), lines);
   $('lslab').setAttribute('aria-label', 'Dependent-source lab: the slide 3 circuit with a load, and its Thévenin equivalent with the same load. ' + lines.map(function (e) { return e.textContent; }).join('; ') + '.');
 }
@@ -226,105 +163,64 @@ function lab() {
   [['Vs', 'V'], ['g', 'g'], ['RL', 'RL']].forEach(function (q) {
     const sl = $(q[0]);
     sl.value = LAB[q[1]];
+    /** A slider moved: store its value and redraw. */
     sl.addEventListener('input', function (e) { LAB[q[1]] = +e.target.value; labDraw(); });
   });
   labDraw();
 }
 // ── END LAB ──────────────────────────────────────────────────────────────────────────────────────
 
-// ── WORKSHEET ────────────────────────────────────────────────────────────────────────────────────
-/* Name, section, date and the four experiment answers, kept in this browser under WS_KEY and exported as a text file to
-   hand in. Stored data is checked before it fills a box; anything that fails the check is left out and the reason shown. */
-/** The worksheet boxes by field. */
-function wsBoxes() { const o = {}; document.querySelectorAll('#experiments [data-k]').forEach(function (e) { o[e.dataset.k] = e; }); return o; }
-/** Check stored worksheet text s: returns {data} or {why}. */
-function wsParse(s) {
-  let d;
-  try { d = JSON.parse(s); } catch (e) { return { why: 'they are not in the worksheet format' }; }
-  if (!d || typeof d !== 'object' || Array.isArray(d)) return { why: 'they are not in the worksheet format' };
-  const bad = Object.keys(d).filter(function (k) { return WS_FIELDS.indexOf(k) < 0 || typeof d[k] !== 'string' || d[k].length > WS_MAX; });
-  if (bad.length) return { why: 'a field is unknown, not text or too long (' + bad.slice(0, 3).join(', ') + ')' };
-  if (d.date !== undefined && !DATE_RE.test(d.date)) return { why: 'the date is not a date' };
-  return { data: d };
-}
-/** Load saved answers, save on every change, and wire Export. */
-function worksheet() {
-  const B = wsBoxes(), note = $('wsnote');
-  let saved = null;
-  try { saved = localStorage.getItem(WS_KEY); } catch (e) { saved = null; }
-  if (saved !== null) {
-    const r = wsParse(saved);
-    if (r.data) WS_FIELDS.forEach(function (k) { if (r.data[k] !== undefined && B[k]) B[k].value = r.data[k]; });
-    else note.textContent = 'Answers saved earlier in this browser were not loaded: ' + r.why + '. The worksheet starts empty.';
-  }
-  /** Store every box. */
-  function save() {
-    const d = {};
-    WS_FIELDS.forEach(function (k) { if (B[k]) d[k] = B[k].value; });
-    try { localStorage.setItem(WS_KEY, JSON.stringify(d)); } catch (e) { note.textContent = 'This browser would not save the answers; Export them before you leave the page.'; }
-  }
-  WS_FIELDS.forEach(function (k) { if (B[k]) B[k].addEventListener('input', save); });
-  $('wsexp').onclick = function () {
-    const heads = Array.prototype.slice.call(document.querySelectorAll('#experiments .xp > b')).map(function (b) { return b.textContent; });
-    const lines = ['ECE 2003 · Thévenin and Norton: Harder Cases ' + LECTURE_VERSION + ' · Experiments', '',
-      'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + B.date.value, ''];
-    ['e1', 'e2', 'e3', 'e4'].forEach(function (k, n) { lines.push(heads[n] || 'Experiment ' + (n + 1)); lines.push(B[k].value, ''); });
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' })), a = H('a', { href: url, download: WS_FILE });
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, URL_HOLD_MS);
-    note.textContent = 'Exported to ' + WS_FILE + '.';
-  };
-}
-// ── END WORKSHEET ────────────────────────────────────────────────────────────────────────────────
-
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  const at = function (x, y, dp) { return Math.abs(x - y) <= 0.5 * Math.pow(10, -dp) + 1e-9; };
-  const atC = function (z, w, dp) { return at(z[0], w[0], dp) && at(z[1], w[1], dp); };
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
-  const P = SHOWN.pre, Zp = cDiv(P.Voc, P.Isc);
-  if (!at(cAbs(Zp), P.Zmag, 9) || !at(cAng(Zp), P.Zang, 9) || !at(Zp[0], P.R, 2) || !at(Zp[1], P.X, 9)) fail('predict');
+  const at = shownAt, fail = modelFail;
+  /** The same for complex z and the shown pair w. */
+  const atC = function (z, w, dp) { return at(z.re, w[0], dp) && at(z.im, w[1], dp); };
+  const P = SHOWN.pre, Zp = cDiv(cxPair(P.Voc), cxPair(P.Isc));
+  if (!at(cAbs(Zp), P.Zmag, EXACT) || !at(angDeg(Zp), P.Zang, EXACT) || !at(Zp.re, P.R, 2) || !at(Zp.im, P.X, EXACT)) fail('predict');
   /* Slide 2 (CCVS r·i_x): open, i_x = V/(R₁ + R₂); shorted, KCL at node 1: (V − v_1)/R₁ = v_1/R₂ + (v_1 + r i_x)/R₃. */
   const A = SHOWN.s2, ixo = A.V / (A.R1 + A.R2), v1o = ixo * A.R2;
   const v1s = A.V / A.R1 / (1 / A.R1 + 1 / A.R2 + (1 + A.r / A.R2) / A.R3), ixs = v1s / A.R2, isc2 = (v1s + A.r * ixs) / A.R3;
-  if (!at(v1o, A.v1, 9) || !at(ixo, A.ix, 9) || !at(v1o + A.r * ixo, A.Voc, 9) || !at(v1s, A.v1s, 9) || !at(ixs, A.ixs, 9) || !at(isc2, A.Isc, 9)
-    || !at(A.Voc / A.Isc, A.RTh, 9) || !at(par(A.R1, A.R2) + A.R3, A.wrong, 9)) fail('slide 2');
+  if (!at(v1o, A.v1, EXACT) || !at(ixo, A.ix, EXACT) || !at(v1o + A.r * ixo, A.Voc, EXACT) || !at(v1s, A.v1s, EXACT) || !at(ixs, A.ixs, EXACT) || !at(isc2, A.Isc, EXACT)
+    || !at(A.Voc / A.Isc, A.RTh, EXACT) || !at(par(A.R1, A.R2) + A.R3, A.wrong, EXACT)) fail('slide 2');
   /* Slide 3: the lab circuit at 30 V and 0.25 ℧. */
   const B = SHOWN.s3, o3 = nodes(B.V, B.g, Infinity), s3 = nodes(B.V, B.g, 0), L3 = labSolve({ V: B.V, g: B.g, RL: 1 });
-  if (!at(o3.v1, B.v1, 9) || !at(o3.v2, B.v2, 9) || !at(s3.v1, B.v1s, 9) || !at(s3.v2, B.v2s, 9) || !at(s3.v2 / B.R4, B.Isc, 9) || !at(B.v2 / B.Isc, B.RTh, 9)
-    || !at(L3.RTh, B.RTh, 9) || !at(par(B.R1, B.R2) + B.R3 + B.R4, B.wrong, 9) || !at(B.g * o3.v1, B.Gopen, 9) || !at(B.g * s3.v1, B.Gshort, 9)) fail('slide 3');
+  if (!at(o3.v1, B.v1, EXACT) || !at(o3.v2, B.v2, EXACT) || !at(s3.v1, B.v1s, EXACT) || !at(s3.v2, B.v2s, EXACT) || !at(s3.v2 / B.R4, B.Isc, EXACT) || !at(B.v2 / B.Isc, B.RTh, EXACT)
+    || !at(L3.RTh, B.RTh, EXACT) || !at(par(B.R1, B.R2) + B.R3 + B.R4, B.wrong, EXACT) || !at(B.g * o3.v1, B.Gopen, EXACT) || !at(B.g * s3.v1, B.Gshort, EXACT)) fail('slide 3');
   /* Slide 4 (CCCS β·i_x up into node 1): 1 V at a; KCL at node 1: (v_t − v_1)/R₁ + β v_1/R₂ = v_1/R₂. */
   const C = SHOWN.s4, v14 = (C.vt / C.R1) / (1 / C.R1 + (1 - C.beta) / C.R2), i1 = (C.vt - v14) / C.R1, it = C.vt / C.R3 + i1;
   const pres = i1 * i1 * C.R1 + Math.pow(v14 / C.R2, 2) * C.R2 + C.vt * C.vt / C.R3, pdep = C.beta * (v14 / C.R2) * v14;
-  if (!at(C.vt / C.R3, C.i3, 9) || !at(v14, C.v1, 9) || !at(i1, C.i1, 9) || !at(it, C.it, 9) || !at(C.vt / it, C.RTh, 9)
-    || !at(par(C.R3, C.R1 + C.R2), C.wrong, 2) || !at(pdep, C.Pdep, 9) || !at(pres, C.Pres, 9) || !at(-C.vt * it, C.Pout, 9) || !at(pdep - pres, C.Pout, 9)) fail('slide 4');
+  if (!at(C.vt / C.R3, C.i3, EXACT) || !at(v14, C.v1, EXACT) || !at(i1, C.i1, EXACT) || !at(it, C.it, EXACT) || !at(C.vt / it, C.RTh, EXACT)
+    || !at(par(C.R3, C.R1 + C.R2), C.wrong, 2) || !at(pdep, C.Pdep, EXACT) || !at(pres, C.Pres, EXACT) || !at(-C.vt * it, C.Pout, EXACT) || !at(pdep - pres, C.Pout, EXACT)) fail('slide 4');
   /* Slide 5: Type 1 at ω; divider for V_oc, Thévenin seen from node 1 for I_sc, Z_Th with the source off. */
-  const D = SHOWN.s5, zc = [0, -1 / (D.w * D.C)], zl = [0, D.w * D.L], Rr = [D.R, 0];
-  const voc = cDiv(cMul([D.V, 0], zc), cAdd(Rr, zc)), zx = cDiv(cMul(Rr, zc), cAdd(Rr, zc)), zth = cAdd(zx, zl), isc = cDiv(voc, zth);
-  if (!at(zc[1], D.ZC, 9) || !at(zl[1], D.ZL, 9) || !atC(voc, D.Voc, 9) || !at(cAbs(voc), D.VocM, 2) || !at(cAng(voc), D.VocA, 9) || !atC(isc, D.Isc, 9)
-    || !at(cAbs(isc), D.IscM, 3) || !at(cAng(isc), D.IscA, 2) || !atC(zth, D.Z, 9) || !at(cAbs(zth), D.ZM, 3) || !at(cAng(zth), D.ZA, 2)
-    || !atC(cDiv([1, 0], zth), D.Y, 9) || !at(zth[1] / D.w, D.Lth, 9) || !at(cAbs(isc) * cAbs(zth), cAbs(voc), 9) || !at(cAng(isc) + cAng(zth), cAng(voc), 9)) fail('slide 5');
+  const D = SHOWN.s5, one = cx(1), zc = cx(0, -1 / (D.w * D.C)), zl = cx(0, D.w * D.L), Rr = cx(D.R);
+  const voc = cDiv(cMul(cx(D.V), zc), cAdd(Rr, zc)), zx = cDiv(cMul(Rr, zc), cAdd(Rr, zc)), zth = cAdd(zx, zl), isc = cDiv(voc, zth);
+  if (!at(zc.im, D.ZC, EXACT) || !at(zl.im, D.ZL, EXACT) || !atC(voc, D.Voc, EXACT) || !at(cAbs(voc), D.VocM, 2) || !at(angDeg(voc), D.VocA, EXACT) || !atC(isc, D.Isc, EXACT)
+    || !at(cAbs(isc), D.IscM, 3) || !at(angDeg(isc), D.IscA, 2) || !atC(zth, D.Z, EXACT) || !at(cAbs(zth), D.ZM, 3) || !at(angDeg(zth), D.ZA, 2)
+    || !atC(cDiv(one, zth), D.Y, EXACT) || !at(zth.im / D.w, D.Lth, EXACT) || !at(cAbs(isc) * cAbs(zth), cAbs(voc), EXACT) || !at(angDeg(isc) + angDeg(zth), angDeg(voc), EXACT)) fail('slide 5');
   /* Slide 6: VCVS μ·V_1; open V_oc = (1 + μ)V_1; shorted KCL at node 1: (V − V_1)/R = V_1/Z_C + (1 + μ)V_1/Z_L. */
-  const E = SHOWN.s6, zl6 = [0, D.w * E.L], k6 = [1 + E.mu, 0], voc6 = cMul(k6, voc);
-  const y1 = cAdd(cAdd(cDiv([1, 0], Rr), cDiv([1, 0], zc)), cDiv(k6, zl6)), v1s6 = cDiv([D.V / D.R, 0], y1), isc6 = cDiv(cMul(k6, v1s6), zl6), z6 = cDiv(voc6, isc6);
-  if (!at(zl6[1], E.ZL, 9) || !atC(voc6, E.Voc, 9) || !at(cAbs(voc6), E.VocM, 2) || !at(cAng(voc6), E.VocA, 9) || !atC(v1s6, E.V1s, 9) || !atC(isc6, E.Isc, 9)
-    || !at(cAbs(isc6), E.IscM, 3) || !at(cAng(isc6), E.IscA, 2) || !atC(z6, E.Z, 9) || !at(cAbs(z6), E.ZM, 3) || !at(cAng(z6), E.ZA, 2)
-    || !atC(cDiv([1, 0], z6), E.Y, 9) || !atC(cAdd(zx, zl6), E.wrong, 9)) fail('slide 6');
-  const X = SHOWN.exit, q3 = cDiv([10, 0], [3, 4]);
-  if (!at(2 / -0.4, X.q1, 9) || !at(B.wrong, X.q2, 9) || !at(cAbs(q3), X.q3, 9) || !at(cAng(q3), X.q4, 2)) fail('exit ticket');
-  const Q = SHOWN.exp, L = function (V, g, RL) { return labSolve({ V: V, g: g, RL: RL }); };
-  const e1 = L(30, 0.25, 6), e2 = L(0, 0.25, 6), e3 = L(30, 0, 6), e4 = L(60, 0.25, 4);
-  if (!at(e1.o.i, Q.e1.i, 9) || !at(e1.e.i, Q.e1.i, 9) || !at(e1.e.v, Q.e1.v, 9) || !at(e1.e.P, Q.e1.P, 9)) fail('experiment 1');
-  if (!at(e2.RTh, Q.e2.RTh, 9) || e2.byRatio || !at(e2.Voc, 0, 9)) fail('experiment 2');
-  if (!at(e3.Voc, Q.e3.Voc, 9) || !at(e3.RTh, Q.e3.RTh, 9) || !at(e3.Voc / e3.Isc, Q.e3.RTh, 9)) fail('experiment 3');
-  if (!at(e4.Voc, Q.e4.Voc, 9) || !at(e4.RTh, Q.e4.RTh, 9) || !at(e4.e.i, Q.e4.i, 9) || !at(e4.o.i, Q.e4.i, 9)) fail('experiment 4');
+  const E = SHOWN.s6, zl6 = cx(0, D.w * E.L), k6 = cx(1 + E.mu), voc6 = cMul(k6, voc);
+  const y1 = cAdd(cAdd(cDiv(one, Rr), cDiv(one, zc)), cDiv(k6, zl6)), v1s6 = cDiv(cx(D.V / D.R), y1), isc6 = cDiv(cMul(k6, v1s6), zl6), z6 = cDiv(voc6, isc6);
+  if (!at(zl6.im, E.ZL, EXACT) || !atC(voc6, E.Voc, EXACT) || !at(cAbs(voc6), E.VocM, 2) || !at(angDeg(voc6), E.VocA, EXACT) || !atC(v1s6, E.V1s, EXACT) || !atC(isc6, E.Isc, EXACT)
+    || !at(cAbs(isc6), E.IscM, 3) || !at(angDeg(isc6), E.IscA, 2) || !atC(z6, E.Z, EXACT) || !at(cAbs(z6), E.ZM, 3) || !at(angDeg(z6), E.ZA, 2)
+    || !atC(cDiv(one, z6), E.Y, EXACT) || !atC(cAdd(zx, zl6), E.wrong, EXACT)) fail('slide 6');
+  const X = SHOWN.exit, q3 = cDiv(cxPair(X.q3.V), cxPair(X.q3.Z));
+  if (!at(X.q1.v / X.q1.i, X.q1.ans, EXACT) || !at(B.wrong, X.q2.ans, EXACT) || !at(cAbs(q3), X.q3.ans, EXACT) || !at(angDeg(q3), X.q4.ans, 2)) fail('exit ticket');
+  const ans = Array.prototype.map.call(document.querySelectorAll('.exit [data-ans]'), function (el) { return +el.dataset.ans; });
+  if ([X.q1, X.q2, X.q3, X.q4].some(function (q, k) { return ans[k] !== q.ans; })) fail('exit ticket data-ans');
+  const Q = SHOWN.exp;
+  /** The lab solved for V (V), g (℧) and RL (Ω). */
+  const L = function (V, g, RL) { return labSolve({ V: V, g: g, RL: RL }); };
+  const d0 = LAB_DEF, e1 = L(d0.V, d0.g, d0.RL), e2 = L(0, d0.g, d0.RL), e3 = L(d0.V, 0, d0.RL), e4 = L(Q.e4.V, Q.e4.g, Q.e4.RL);
+  if (!at(e1.o.i, Q.e1.i, EXACT) || !at(e1.e.i, Q.e1.i, EXACT) || !at(e1.e.v, Q.e1.v, EXACT) || !at(e1.e.P, Q.e1.P, EXACT)) fail('experiment 1');
+  if (!at(e2.RTh, Q.e2.RTh, EXACT) || e2.byRatio || !at(e2.Voc, 0, EXACT)) fail('experiment 2');
+  if (!at(e3.Voc, Q.e3.Voc, EXACT) || !at(e3.RTh, Q.e3.RTh, EXACT) || !at(e3.Voc / e3.Isc, Q.e3.RTh, EXACT)) fail('experiment 3');
+  if (!at(e4.Voc, Q.e4.Voc, EXACT) || !at(e4.RTh, Q.e4.RTh, EXACT) || !at(e4.e.i, Q.e4.i, EXACT) || !at(e4.o.i, Q.e4.i, EXACT)) fail('experiment 4');
 }
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme();
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

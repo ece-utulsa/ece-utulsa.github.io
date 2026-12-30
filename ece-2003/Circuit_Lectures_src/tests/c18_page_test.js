@@ -1,10 +1,10 @@
-/* Developer test of C18 Mesh-Current Analysis v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C18 Mesh-Current Analysis v1.1.0 (shell v07 as of 0.7.1, circuit core v3). Not acceptance.
    Usage: node tests/c18_page_test.js <absolute path to the built C18 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
    network requests, no sideways scroll; every player stepped through every stage (staged parts, ringed row, pressed chip,
    the caption the stage's note word for word) with no clipped box, no SVG text outside its figure, no overlapping labels,
    text contrast ≥ 4.5:1, no label on an arrow or a line, and every figure line in its colour and width. Then: the version
-   in four places, the predict and "Show me the mistake" buttons, the charge dots (they move, Freeze dots stops them, they
+   in four places, the predict and "Show me the mistake" buttons, the charge dots (they move, Freeze motion stops them, they
    follow their path's direction), the numbers of slides 2 and 4 to 7 against hand solutions written for this test
    (Cramer's rule, KVL residuals, the power balance), the lab (slider ends, sweeps and 200 random settings against the
    closed-form solution, on the printed text), the exit ticket (−2, −4, 2, 3), experiment 4 (6, 7, 13), the worksheet
@@ -16,10 +16,10 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const { pathToFileURL } = require('url');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 
-const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.3';
+const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '';
+const VERSION = 'v1.1.0';
 const TITLE = 'Mesh-Current Analysis';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C18_MeshCurrent', 'notes.json'), 'utf8')).slides;
@@ -34,7 +34,9 @@ const PLAYERS = [['op', 'opening', 4], ['s1', 'slide-1', 5], ['s2', 'slide-2', 6
 const N_CLIPS = 45;
 const VIEWS = [{ w: 1366, h: 768, z: '1366' }, { w: 1093, h: 614, z: '125 %' }];
 /* Figure colours as the page sets them (rgb). */
-const BRIGHT = { light: ['rgb(0, 56, 255)', 'rgb(224, 0, 18)', 'rgb(0, 164, 60)', 'rgb(255, 106, 0)'],
+/** A note as the caption shows it: x_ab and x_{ab} drawn as x with subscript ab (SH-PPR-002), so its text has no underscore. */
+function shownNote(t) { return t.replace(/([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9]+))/g, function (m, x, b, c) { return x + (b || c); }); }
+const BRIGHT = { light: ['rgb(0, 56, 255)', 'rgb(224, 0, 18)', 'rgb(0, 164, 60)', 'rgb(230, 92, 0)'],
   dark: ['rgb(77, 148, 255)', 'rgb(255, 61, 61)', 'rgb(31, 224, 90)', 'rgb(255, 163, 26)'] };
 const INK = { light: 'rgb(17, 20, 24)', dark: 'rgb(238, 241, 244)' }, INK2 = { light: 'rgb(43, 52, 64)', dark: 'rgb(208, 215, 222)' };
 const WIRE = { light: 'rgb(27, 31, 36)', dark: 'rgb(223, 228, 234)' };
@@ -112,6 +114,8 @@ function audit(args) {
 /** Figure audit of section sel (or the whole page): labels on arrows (shaft or marker head), curves or dashed lines;
     arrow tips outside the grid or axes they start in; and the stroke colour and width every figure line gets. */
 function figAudit(args) {
+  /** markerWidth of the marker an arrow ends in (4 since item 13's 6 px arrows). */
+  const markerW = function (el) { return +document.querySelector(el.getAttribute('marker-end').replace(/^url\(|\)$/g, '')).getAttribute('markerWidth'); };
   const sel = args[0], inset = args[1];
   const out = { onLine: [], outside: [], lines: [] };
   const root = sel ? document.querySelector(sel) : document;
@@ -131,7 +135,7 @@ function figAudit(args) {
       if (el.tagName === 'line' && el.hasAttribute('marker-end')) {
         const x1 = +el.getAttribute('x1'), y1 = +el.getAttribute('y1'), x2 = +el.getAttribute('x2'), y2 = +el.getAttribute('y2'), L = Math.hypot(x2 - x1, y2 - y1);
         if (!L) return;
-        const ux = (x2 - x1) / L, uy = (y2 - y1) / L, u = sw / 2;            /* marker: 10 units, tip at 10, refX 8, width 5·sw */
+        const ux = (x2 - x1) / L, uy = (y2 - y1) / L, u = sw * markerW(el) / 10;   /* marker: 10 units, tip at 10, refX 8, markerWidth units of sw */
         const tip = [x2 + 2 * u * ux, y2 + 2 * u * uy], base = [x2 - 8 * u * ux, y2 - 8 * u * uy], h = 5 * u;
         arrows.push({ el: el, a: P(el, x1, y1), b: P(el, x2, y2), tipU: tip, startU: [x1, y1], w: sw * el.getScreenCTM().a,
           tri: [P(el, tip[0], tip[1]), P(el, base[0] - uy * h, base[1] + ux * h), P(el, base[0] + uy * h, base[1] - ux * h)] });
@@ -178,9 +182,9 @@ function judgeLines(lines, theme, tag) {
   lines.forEach(function (l) {
     const sec = l[0], kind = l[1], name = l[2], col = l[3], w = l[4], op = l[5], tagN = l[6], where = tag + ' ' + sec + ' ' + kind + ' ' + name;
     seen[kind + ' ' + col + ' ' + w + (op !== 1 ? ' op ' + op : '')] = 1;
-    if (kind === 'arrow' && tagN === 'line') ok((bright.indexOf(col) >= 0 || (col === INK[theme] && /s-ink/.test(name))) && w === 5 && op === 1, where + ': ' + col + ' ' + w);
+    if (kind === 'arrow' && tagN === 'line') ok((bright.indexOf(col) >= 0 || (col === INK[theme] && /s-ink/.test(name))) && w === 6 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'arrow') ok(bright.indexOf(col) >= 0 && w >= 3 && op === 1, where + ': ' + col + ' ' + w);
-    else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 4 && op === 1, where + ': ' + col + ' ' + w);
+    else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 5 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'axis') ok(col === INK[theme] && w === 3, where + ': ' + col + ' ' + w);
     else if (kind === 'grid') ok(col === INK2[theme] && w === 1.2 && Math.abs(op - 0.55) < 1e-6, where + ': ' + col + ' ' + w + ' ' + op);
     else if (kind === 'wire') ok(col === WIRE[theme] && w === 2.4, where + ': ' + col + ' ' + w);
@@ -255,12 +259,20 @@ async function deepChecks(page, ctx, tag) {
     return r;
   });
   ok(b.join() === 'true,false,true,false,true,block,none', tag + ' buttons ' + b);
-  /* dots: moving, frozen, forward along the path */
+  /* dots: moving and frozen with the figure on screen; still while it is off screen (shell 0.7.1 skips it, SH-CQ-008). Freeze
+     is pressed from script, so the page does not scroll away from the figure */
   await goStage(page, 's2', 5);
   const dots = function () { return page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#f2 .cdot'), function (c) { return c.getAttribute('cx') + ',' + c.getAttribute('cy'); }).join(' '); }); };
+  const press = function () { return page.evaluate(function () { document.getElementById('motion').click(); }); };
+  await page.evaluate(function () { window.scrollTo(0, 0); }); await page.waitForTimeout(200);
+  const o1 = await dots(); await page.waitForTimeout(200); ok(o1 === await dots(), tag + ' dots pause while their figure is off screen');
+  await page.evaluate(function () { document.getElementById('f2').scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(200);
   const d1 = await dots(); await page.waitForTimeout(200); const d2 = await dots();
-  await page.click('#motion'); const d3 = await dots(); await page.waitForTimeout(200); const d4 = await dots();
-  ok(d1 && d1 !== d2, tag + ' dots move'); ok(d3 === d4 && await page.getAttribute('#motion', 'aria-pressed') === 'true', tag + ' Freeze dots stops them'); await page.click('#motion');
+  await press(); const d3 = await dots(); await page.waitForTimeout(200); const d4 = await dots();
+  ok(d1 && d1 !== d2, tag + ' dots move'); ok(d3 === d4 && await page.getAttribute('#motion', 'aria-pressed') === 'true', tag + ' Freeze motion stops them'); await press();
+  /* chips (item A8): chip 3 of slide 2 goes to stage 3 and plays. */
+  const ch = await page.evaluate(function () { document.querySelectorAll('#s2-chips button')[2].click(); const x = document.querySelector('[data-p="s2"]'); const r = [x.querySelector('.pos').textContent, x.querySelector('.pl').textContent]; x.querySelector('.pl').click(); return r; });
+  ok(ch[0] === 'Stage 3 of 6' && /Pause/.test(ch[1]), tag + ' chip plays its stage ' + JSON.stringify(ch));
   /* exit ticket */
   const ticket = async function (v) { return page.evaluate(function (v) { const q = document.querySelectorAll('.exit [data-ans]'); v.forEach(function (x, k) { q[k].value = x; }); document.getElementById('exitchk').click(); return [document.getElementById('exitres').textContent, Array.prototype.map.call(document.querySelectorAll('.exit .mark'), function (m) { return m.textContent; }).join('|')]; }, v); };
   ok((await ticket(['-2', '−4', '2', '3']))[0] === '4 of 4 right.', 'exit ticket right');
@@ -269,7 +281,7 @@ async function deepChecks(page, ctx, tag) {
   /* experiment 4 */
   const h = labHand(50, 1, 2); ok(Math.abs(h.a - 6) + Math.abs(h.b - 7) + Math.abs(h.c - 13) < 1e-9, 'experiment 4 by hand ' + [h.a, h.b, h.c]);
   const yt = async function (v) { return page.evaluate(function (v) { v.forEach(function (x, k) { const e = document.getElementById('y' + (k + 1)); e.value = x; e.dispatchEvent(new Event('input')); }); document.getElementById('ychk').click(); return document.getElementById('yres').textContent; }, v); };
-  ok(await yt(['6', '7', '13']) === '✓ All three right.' && await yt(['6', '1', '2']) === 'Check i2 and i3 again.' && await yt(['6', '7', '2']) === 'Check i3 again.' && await yt(['', '', '']) === 'Not yet. Start from the source equation.', 'experiment 4 messages');
+  ok(await yt(['6', '7', '13']) === '✓ All three right.' && await yt(['6', '1', '2']) === 'Check i2 and i3 again.' && await yt(['6', '7', '2']) === 'Check i3 again.' && await yt(['1', '1', '1']) === 'Not yet. Start from the source equation.' && await yt(['6', '', '13']) === 'Enter a number in all three boxes first.', 'experiment 4 messages');
   const e2 = labHand(35, 0, 8), e3 = labHand(20, 2, 15);
   ok(shows(3.182, e2.b, 3) && Math.abs(e2.b - e2.c) < 1e-12 && Math.abs(e3.a - e3.b) < 1e-12, 'experiments 2 and 3 by hand');
   /* worksheet */
@@ -278,7 +290,7 @@ async function deepChecks(page, ctx, tag) {
   const file = fs.readFileSync(await dl.path(), 'utf8');
   ok(dl.suggestedFilename() === 'C18_worksheet.txt' && file.indexOf('Mesh-Current Analysis ' + VERSION) > 0 && /Date: 2026-12-23/.test(file), 'export file name and heading');
   for (let k = 0; k < n; k++) if (k !== 2) ok(new RegExp('v' + k + '(\\s|$)').test(file), 'export holds box ' + k);
-  const p2 = await ctx.newPage(); await p2.goto(URL_);
+  const p2 = await ctx.newPage(); await p2.goto(await pageUrl(FILE));
   ok(await p2.evaluate(function () { return Array.prototype.every.call(document.querySelectorAll('#experiments [data-k]'), function (e, k) { return e.value === (e.type === 'date' ? '2026-12-23' : 'v' + k); }); }), 'worksheet restored');
   for (const bad of ['{', '[1]', '{"nope":"x"}', '{"e1":3}', '{"date":"soon"}', '{"constructor":"x"}']) {
     await p2.evaluate(function (s) { localStorage.setItem('ece2003-C18-worksheet', s); }, bad); await p2.reload();
@@ -313,7 +325,7 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
     if (v.rowsTot) ok(v.rowsOn === k + 1, tag + ' ' + p + ' stage ' + (k + 1) + ': side rows shown ' + v.rowsOn);
     ok(v.chips.length === n && v.chips.every(function (c, j) { return c === (j === k); }), tag + ' ' + p + ' stage ' + (k + 1) + ': chip pressed ' + v.chips);
     ok(v.pos === 'Stage ' + (k + 1) + ' of ' + n, tag + ' ' + p + ' stage counter "' + v.pos + '"');
-    ok(v.txt === NOTES[pi][k], tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
+    ok(v.txt === shownNote(NOTES[pi][k]), tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
     const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
     ok(!a.sideways, tag + ' ' + p + ' stage ' + (k + 1) + ': sideways scroll');
     a.clipped.forEach(function (c) { ok(false, tag + ' ' + p + ' stage ' + (k + 1) + ' clipped: ' + c); });
@@ -355,7 +367,7 @@ async function narrationFake(browser) {
   await page.clock.install();
   const errs = [];
   page.on('pageerror', function (e) { errs.push(String(e)); });
-  await page.goto(URL_);
+  await page.goto(await pageUrl(FILE));
   await page.clock.runFor(500);
   for (const pl of PLAYERS) {
     const p = pl[0], n = pl[2];
@@ -404,7 +416,7 @@ async function narrationReal(browser) {
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', function (e) { errs.push(String(e)); });
-    await page.goto(URL_);
+    await page.goto(await pageUrl(FILE));
     await page.waitForTimeout(300);
     const p = pl[0], n = pl[2];
     await page.evaluate(function (p) { window.testNarrationLog.length = 0; document.querySelector('[data-p="' + p + '"] .ctl .rs').click(); }, p);
@@ -431,8 +443,8 @@ async function narrationReal(browser) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.0\.3\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
-  ok(/Week_07[\\/]C18_Mesh_Current_Analysis_v1\.0\.3\.html$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.1\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/Week_07[\\/]C18_Mesh_Current_Analysis_v1\.1\.0\.html$/.test(FILE), 'file name version and week folder');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === N_CLIPS, 'forty-five embedded clips');
@@ -447,8 +459,8 @@ async function narrationReal(browser) {
     const page = await ctx.newPage(), errs = [], net = [];
     page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
     page.on('pageerror', function (e) { errs.push(String(e)); });
-    page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-    await page.goto(URL_); await page.waitForTimeout(300);
+    page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+    await page.goto(await pageUrl(FILE)); await page.waitForTimeout(300);
     ok(await page.evaluate(function (a) { return document.documentElement.dataset.theme === a[0] && document.getElementById('badge').textContent === a[1] && document.getElementById('ver').textContent.indexOf(a[1]) === 0; }, [theme, VERSION]), tag + ': theme, badge and footer');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/' + theme + '_' + vw.w + '_header.png' });
     for (let pi = 0; pi < PLAYERS.length; pi++) {
