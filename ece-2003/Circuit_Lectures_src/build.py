@@ -20,7 +20,7 @@ Shell v0.6 ("shell": "v06", C3a and C3b from v3.6.0) is read from shell/v06/; fo
 of each section (Code Quality CQ-C3A-023, CQ-C3B-017), the startLecture() call sits in its own delimited section, and
 LECTURE_VERSION/BRANCH_NOTES/BRANCH_CLIPS are written only when notes.json has branches (CQ-C3B-008). Earlier shells
 build exactly as before.
-Own page layout (meta.json "page", C25b from v2.0.0, C26b from v2.0.0): the lecture is built from its own approved page file,
+Own page layout (meta.json "page", C25b from v2.0.0, C26b from v2.0.0, C15 from v2.0.0): the lecture is built from its own approved page file,
 not from a shell; see build_page(). The shell lectures build exactly as before.
 --verify rebuilds every lecture in memory and compares it byte for byte with the shipped file (nothing is written).
 Output: ../Circuit_Lectures/Week_<NN>/<stem>_<version>.html (week from meta.json). --draft (layout work only, never shipped) builds with missing clips left empty. The build is deterministic: the same inputs give the same bytes. The CSP hashes are
@@ -90,20 +90,33 @@ def data_uri(rel, mime):
 
 def build_page(lec, meta, write=True):
     """A lecture built from its own approved page layout (meta.json "page"; C25b from v2.0.0, Doug's page of 29 Dec 2026;
-    C26b from v2.0.0, his page of 30 Dec 2026), not from the shared shell, whose header, player and styles would change
+    C26b from v2.0.0, his page of 30 Dec 2026; C15 from v2.0.0, his page of 30 Dec 2026), not from the shared shell, whose header, player and styles would change
     what he approved. The page file holds the approved markup with the placeholders below; build.py adds the header
     comment, the CSP hashes, the embedded fonts (meta.json "fonts", before the page's styles; a font's optional 5th entry
     names its unicode range in meta.json "font_ranges", else "font_range"; meta.json "fonts_note_css" and "data_note" word
     the two generated comments), the styles (meta.json "styles", in order), the clips (one per notes.json sentence), the
     portrait (meta.json "portrait") and the scripts (meta.json "scripts", in order, in one strict-mode script with a
-    generated table of contents). No shell or circuit core is read. Other lectures never take this path."""
+    generated table of contents). No shell or circuit core is read. Other lectures never take this path.
+    With meta.json "players" (C15 from v2.0.0) notes.json's slides are the stages of the page's players and the data block
+    holds NOTES (one caption per stage), CLIPS (per stage, one clip per sentence) and meta.json "page_consts"; there is no
+    portrait, and its "scripts" may name a shared file (core/v2/circuit_core.js, read unchanged)."""
     notes = json.loads(read(lec, 'notes.json'))['slides']
     clips = [[clip(lec, 's%d_%d' % (s + 1, k + 1)) for k in range(len(seg))] for s, seg in enumerate(notes)]
     dumps = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     data_note = meta.get('data_note', 'one recorded clip per sentence (Lecture, Example 2, Summary) and the portrait of Euler')
-    data = (delim('PAGE DATA') + '\n/* Built by build.py: %s. */\n' % data_note
-            + 'const CLIPS = ' + dumps(clips) + ';\nconst PORTRAIT = ' + dumps(data_uri(meta['portrait'], 'image/jpeg')) + ';\n'
-            + delim('END PAGE DATA') + '\n')
+    if meta.get('players'):   # C15 from v2.0.0: notes.json slides are the stages of its players in order (meta "players":
+        # stages per player); a stage's caption is its sentences joined by a space, and it plays its clips in order
+        cut = [sum(meta['players'][:k]) for k in range(len(meta['players']) + 1)]
+        assert cut[-1] == len(notes), 'meta.json players does not add up to the notes.json stages'
+        group = lambda xs: [xs[cut[k]:cut[k + 1]] for k in range(len(meta['players']))]
+        data = (delim('PAGE DATA') + '\n/* Built by build.py: %s. */\n' % data_note
+                + 'const NOTES = ' + dumps(group([' '.join(seg) for seg in notes])) + ';\nconst CLIPS = ' + dumps(group(clips)) + ';\n'
+                + ''.join('const %s = %s;\n' % (k, dumps(v)) for k, v in meta['page_consts'])
+                + delim('END PAGE DATA') + '\n')
+    else:
+        data = (delim('PAGE DATA') + '\n/* Built by build.py: %s. */\n' % data_note
+                + 'const CLIPS = ' + dumps(clips) + ';\nconst PORTRAIT = ' + dumps(data_uri(meta['portrait'], 'image/jpeg')) + ';\n'
+                + delim('END PAGE DATA') + '\n')
     parts = [('build.py', data)] + [(s, read(*s.split('/'))) for s in meta['scripts']]
     body = ''.join(t for _, t in parts)
     js = "(function () {\n'use strict';\n" + toc(body, parts) + body + '})();\n'
@@ -118,7 +131,9 @@ def build_page(lec, meta, write=True):
         'Version: %s' % meta['version'],
         'Released: %s' % meta['released'],
         'Owner Claude: Claude Code (author). Owner: Douglas Jussaume, University of Tulsa ECE.',
-        'Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (%s/%s), no shared lecture shell or circuit core.' % (lec, meta['page']),
+        ('Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (%s/%s), no shared lecture shell or circuit core.' % (lec, meta['page'])
+         if not meta.get('players') else 'Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (%s/%s) and circuit core v%s '
+         '(core/v2/circuit_core.js, unchanged), no shared lecture shell.' % (lec, meta['page'], CORE_RE.search(read('core', 'v2', 'circuit_core.js')).group(1))),
     ] + ['Changelog: ' + meta['changelog'][0]] + ['Model: ' + m for m in meta['model']] + [
         'Narration: %s, rate -4 %%, one mp3 clip per sentence (mono, 24 kHz, 32 kbit/s), embedded as data.' % meta['voice'],
     ]])
@@ -141,7 +156,7 @@ def build_page(lec, meta, write=True):
 def build(lec, write=True):
     """Assemble one lecture page and write it beside the course index."""
     meta = json.loads(read(lec, 'meta.json'))
-    if meta.get('page'):                                   # the lecture's own approved page layout (C25b and C26b from v2.0.0)
+    if meta.get('page'):                                   # the lecture's own approved page layout (C25b, C26b and C15 from v2.0.0)
         return build_page(lec, meta, write)
     notes_all = json.loads(read(lec, 'notes.json'))
     notes = notes_all['slides']
