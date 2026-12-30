@@ -51,7 +51,7 @@
   ]
  ],
  "spoken": {
-  "s2_2": "Apply KVL around each loop. v1 minus v2 equals zero, and v2 minus v3 equals zero. So one voltage, v, is across every branch.",
+  "s2_2": "Apply KVL around each loop. Each branch voltage equals the next, so one and the same voltage, v, is across every branch.",
   "s2_3": "Apply KCL at node a. The source current splits: it equals i1 plus i2 plus i3.",
   "s2_4": "Ohm's law in admittances gives each branch current as its admittance times v. So the source current is v times the sum of the admittances, v times Y equivalent. Y equivalent is 1 mho, and v is 12 volts.",
   "s2_5": "Put v back in. Each branch current is its admittance over Y equivalent, times the source current. Current division is a ratio of admittances times the source current.",
@@ -59,18 +59,18 @@
   "s3_1": "In AC steady state the derivation is the same with phasors. One voltage is across both branches, and KCL gives the source as the sum of the branch currents. So I sub k is Y sub k over Y equivalent, times the source current.",
   "s3_2": "A 4 ohm resistor has an admittance of 0.25 mhos. An inductor of j 4 ohms has minus j 0.25 mhos. In parallel, admittances add: Y equivalent is 0.354 mhos at minus 45 degrees.",
   "s3_3": "The voltage is the source current over Y equivalent: 28.3 volts at 45 degrees. The resistor current is 0.25 times that: 7.07 amperes at 45 degrees, in phase with the voltage.",
-  "s4_3": "The current divides as a ratio of admittances. The meter's admittance is one over 50 ohms, 0.02 mhos. The meter current is G sub m over G sub m plus G sub s h, times the total. And by KCL, the total is the meter current plus the shunt current.",
-  "s4_4": "Solve for the shunt. G sub s h is G sub m times the total minus the meter current, over the meter current: 0.02 times 999, which is 19.98 mhos. So the shunt is 0.0501 ohms for 1 ampere full scale.",
+  "s4_3": "The current divides as a ratio of admittances. The meter's admittance is one over 50 ohms, 0.02 mhos. The meter takes its own admittance's share of the total admittance, times the total current. And by KCL, the total is the meter current plus the shunt current.",
+  "s4_4": "Solve for the shunt. Its admittance is the meter's admittance times the shunt current, divided by the meter current: 0.02 times 999, which is 19.98 mhos. So the shunt is 0.0501 ohms for 1 ampere full scale.",
   "s5_1": "A 4 ohm resistor and a capacitor of minus j 3 ohms are in parallel, fed by 10 amperes at zero degrees. Their admittances are 0.25 mhos and j 0.333 mhos. Y equivalent is 0.25 plus j 0.333: 0.417 mhos at 53.13 degrees.",
   "s5_2": "The resistor current is its admittance over Y equivalent, times the source: 0.25 times 10, over 0.417 at 53.13 degrees. That is 6 amperes at minus 53.13 degrees.",
   "s5_6": "The voltage is the source over Y equivalent: 24 volts at minus 53.13 degrees. The capacitor current leads the voltage by 90 degrees, and the source current leads it by 53.13 degrees.",
   "s6_1": "With only two elements in parallel there is a shorter form. Here a current source feeds two resistors, R1 and R2, both connected between node a and node b.",
-  "s6_2": "Apply KVL around the loop through R1 and R2. v1 minus v2 equals zero, so one voltage, v, is across both.",
+  "s6_2": "Apply KVL around the loop through R1 and R2. The two resistor voltages are equal, so one voltage, v, is across both.",
   "s6_3": "Apply KCL at node a. The source current splits: it equals i1 plus i2.",
-  "s6_4": "Ohm's law gives i1 equals v over R1, and i2 equals v over R2. So the source current is v times one over R1 plus one over R2, and v is R1 R2 over R1 plus R2, times the source current.",
-  "s6_5": "Put v back in. i1 is R2 over R1 plus R2, times the source current. And i2 is R1 over R1 plus R2, times the source current. Each branch takes the other branch's resistance on top.",
-  "s6_6": "This is slide 1's divider. With admittances G equal to one over R, i1 is G1 over G1 plus G2, times the source current. Multiply the top and bottom by R1 R2 and it becomes R2 over R1 plus R2.",
+  "s6_4": "Ohm's law gives each branch current as v divided by its resistance. So the source current is v times the sum of the two reciprocals. Turn that around: v is the source current times the two resistors in parallel, their product divided by their sum.",
+  "s6_5": "Put v back in. i1 is the source current times R2, divided by the sum of the two resistances. And i2 is the source current times R1, divided by the same sum. Each branch takes the other branch's resistance on top.",
+  "s6_6": "This is slide 1's divider. With admittances, G equal to one over R, i1 is its own conductance's share of the total conductance, times the source current. Multiply the top and bottom by the product of the two resistances, and it becomes the other branch's resistance over the sum.",
   "s6_7": "With 9 amperes, 6 ohms and 3 ohms, v is 18 volts. i1 is 3 amperes and i2 is 6 amperes. They add to 9 amperes, and the smaller resistance takes the larger current.",
-  "s6_8": "Two impedances follow the same form. I1 is Z2 over Z1 plus Z2, times the source. For slide 4, the resistor current is minus j 3 times 10, over 4 minus j 3: 6 amperes at minus 53.13 degrees, as the admittances gave."
+  "s6_8": "Two impedances follow the same form: the current in one branch is the other branch's impedance over the sum of the two, times the source. For slide 4, the resistor current is minus j 3 times 10, over 4 minus j 3: 6 amperes at minus 53.13 degrees, as the admittances gave."
  }
 }

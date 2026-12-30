@@ -49,12 +49,12 @@
   ]
  ],
  "spoken": {
-  "s3_2": "Take terminals a and b, with c open. In the delta, R a b is in parallel with R b c plus R c a. In the wye, R a and R b are in series. Set the two equal.",
-  "s3_3": "Do the same from b to c, with a open. R b plus R c equals R b c, times R c a plus R a b, over the sum of all three.",
-  "s3_4": "And from c to a, with b open. R c plus R a equals R c a, times R a b plus R b c, over the sum.",
-  "s3_5": "Add the a b and c a equations, and subtract the b c equation. The R b and R c terms cancel, leaving 2 R a equals 2 R a b R c a over the sum.",
-  "s3_6": "So R a is R a b times R c a, over the sum of all three delta resistors. R b and R c follow the same way.",
-  "s4_3": "Now divide by R c, which is R b c R c a over sigma. Everything cancels except R a b. So R a b is the sum of the products, over R c.",
+  "s3_2": "Take terminals a and b, with c open. In the delta, the side between ay and bee is in parallel with the other two sides in series. In the wye, the arms at ay and bee are in series. Set the two resistances equal.",
+  "s3_3": "Do the same from b to c, with a open. The arms at bee and see add up to the bee see side times the other two sides together, divided by the sum of all three sides.",
+  "s3_4": "And from c to a, with b open. The arms at see and ay add up to the see ay side times the other two sides together, divided by the sum of all three sides.",
+  "s3_5": "Add the a b and c a equations, and subtract the b c equation. The arms at bee and see cancel. What is left is twice the arm at ay, equal to twice the product of the two sides that meet at ay, over the sum.",
+  "s3_6": "So the wye arm at ay is the product of the two delta sides that meet at ay, divided by the sum of all three delta resistors. The arms at bee and see follow the same way.",
+  "s4_3": "Now divide by the arm at see, which is the product of the two sides that meet at see, divided by sigma. Everything cancels except the ay bee side. So the side between ay and bee is the sum of the products, divided by the arm at see.",
   "s4_4": "The other two sides follow the same way. R b c is the sum of the products over R a, and R c a is the sum over R b.",
   "s5_2": "Delta to wye: Z a equals Z a b times Z c a, over the sum of the three delta impedances. Z b and Z c follow the same way.",
   "s5_3": "Wye to delta: Z a b is the sum of the pairwise products of the wye arms, over Z c. The other two sides follow the same way.",

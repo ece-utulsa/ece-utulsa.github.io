@@ -33,7 +33,10 @@ const LAB_PATH = [[70, 154], [70, 70], [620, 70], [620, 270], [70, 270], [70, 20
    voltage split into the four resistor voltages, drawn to scale. */
 const LAB_DEF = { V: 12, R: [2, 3, 4, 3] };   /* V, Ω: as the lab opens */
 const BAR = { x0: 130, w: 460 };          /* px: left end of the bar and its length for the whole source voltage */
-const BAR_LABEL_MIN = 34;                 /* px: a part of the bar narrower than this carries no label */
+const BAR_LABEL_MIN = 60;                 /* px: a part of the bar this narrow or narrower carries no label: the widest
+                                             label, "10.0 V", is about 50 px, so labels of neighbouring parts never meet
+                                             (C8-102, VIS-C8-R2-002; as C11) */
+const MAG_DP = 1;                         /* checkModel: slide 3 prints the magnitudes |Z_k| to one decimal (Ω) */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
    decimals the page prints (the drawing scales are in the model text and checked by tests/c8_page_test.js). The exit
    ticket's answers are also checked against the page's data-ans, and each experiment's setting is the one its text
@@ -96,7 +99,7 @@ function slides() {
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* A source V (V) across R1 to R4 (Ω) in series: R_eq = ΣR_k, i = V/R_eq, v_k = i R_k. The bar under the chain is the
    source voltage, BAR.w px long, split into the four resistor voltages (all in the voltage's colour, parted by gaps); a
-   part narrower than BAR_LABEL_MIN px carries no label, and the live line gives every voltage. Every resistor at 0 Ω
+   part BAR_LABEL_MIN px wide or narrower carries no label, and the live line gives every voltage. Every resistor at 0 Ω
    shorts the source: no finite answer, and the lab says so. The dots follow i. */
 const LAB = { V: LAB_DEF.V, R: LAB_DEF.R.slice() };
 let labFlow = null;
@@ -157,15 +160,15 @@ function checkModel() {
   const zeq = zs.reduce(cAdd, cx(0, 0));
   if (!at(zeq.re, b.zeq.re, EXACT) || !at(zeq.im, b.zeq.im, EXACT)) fail('slide 3 Z_eq');
   pol(zeq, b.zeq, 'slide 3 Z_eq polar');
-  zs.forEach(function (z, k) { if (!at(cAbs(z), b.mags[k], 1)) fail('slide 3 |Z' + (k + 1) + '|'); });
+  zs.forEach(function (z, k) { if (!at(cAbs(z), b.mags[k], MAG_DP)) fail('slide 3 |Z' + (k + 1) + '|'); });
   const c = SHOWN.s4;
   if (c.v1 + c.v2 !== c.aid || c.v1 - c.v2 !== c.opp || c.i1 !== c.i2 || c.i1 === c.i2bad) fail('slide 4');
   const W = SHOWN.worked, zr = cx(W.R, 0), zl = cx(0, W.W * W.L), zc = cx(0, -1 / (W.W * W.C));
   if (!at(W.W * W.L, W.XL, EXACT) || !at(-1 / (W.W * W.C), W.XC, EXACT)) fail('worked reactances');   /* X_C = −1/(ωC) (D3) */
   const z = cAdd(cAdd(zr, zl), zc), vs = cx(W.VS, 0), i = cDiv(vs, z), v = [zr, zl, zc].map(function (e) { return cMul(e, i); });
-  pol(z, W.z, 'worked Z'); pol(i, W.i, 'worked I'); pol(v[0], W.vr, 'worked V_R'); pol(v[1], W.vl, 'worked V_L'); pol(v[2], W.vc, 'worked V_C');
+  pol(z, W.z, 'worked Z'); checkRect(z, W.z, 'worked Z rectangular'); pol(i, W.i, 'worked I'); pol(v[0], W.vr, 'worked V_R'); pol(v[1], W.vl, 'worked V_L'); pol(v[2], W.vc, 'worked V_C');
   [[v[0], W.vr], [v[1], W.vl], [v[2], W.vc]].forEach(function (p) { if (!at(p[0].re, p[1].re, EXACT) || !at(p[0].im, p[1].im, EXACT)) fail('worked rectangular'); });
-  if (!at(cAbs(cSub(v.reduce(cAdd, cx(0, 0)), vs)), 0, EXACT) || W.vr.mag + W.vl.mag + W.vc.mag !== W.peaks || !at(-Math.atan2(i.im, i.re) / DEG, W.lag, 2)) fail('worked KVL');
+  if (!at(cAbs(cSub(v.reduce(cAdd, cx(0, 0)), vs)), 0, EXACT) || W.vr.mag + W.vl.mag + W.vc.mag !== W.peaks || !at(-Math.atan2(i.im, i.re) / DEG, W.lag, ANGLE_DP)) fail('worked KVL');
   const P = SHOWN.pre;
   if (!at(P.C1 / (P.C1 + P.C2) * P.V, P.vBig, EXACT)) fail('predict');
   const E = SHOWN.exit;
@@ -177,7 +180,7 @@ function checkModel() {
   const e1a = L({ V: X.e1.V, R: X.e1.R }), e1b = L({ V: X.e1.V, R: [X.e1.R[0], X.e1.R2, X.e1.R[2], X.e1.R[3]] });
   const e2 = L(X.e2), e3 = L(X.e3), e4 = L({ V: X.e4.V, R: X.e4.R.concat([X.e4.R4]) });
   if (!at(e1a.Rq, X.e1.Req[0], EXACT) || !at(e1b.Rq, X.e1.Req[1], EXACT) || !at(e1a.i, X.e1.i[0], EXACT) || !at(e1b.i, X.e1.i[1], EXACT) || !at(e1b.v[1], X.e1.v2, EXACT) || !at(e1b.v[0], X.e1.v, EXACT)) fail('experiment 1');
-  if (!at(e2.i, X.e2.i, 2) || !at(e2.v[0], X.e2.v, EXACT) || e2.v[3] !== 0) fail('experiment 2');
+  if (!at(e2.i, X.e2.i, FX_DP.small) || !at(e2.v[0], X.e2.v, EXACT) || e2.v[3] !== 0) fail('experiment 2');
   if (!at(e3.Rq, X.e3.Req, EXACT) || !at(e3.i, X.e3.i, EXACT) || e3.v.some(function (x, k) { return !at(x, X.e3.v[k], EXACT); })) fail('experiment 3');
   if (!at(X.e4.V / X.e4.i, X.e4.Req, EXACT) || !at(X.e4.Req - sum(X.e4.R), X.e4.R4, EXACT) || !at(e4.i, X.e4.i, EXACT) || !at(e4.v[3], X.e4.v4, EXACT)) fail('experiment 4');
 }

@@ -54,16 +54,16 @@
   "s2_2": "Apply KCL at node 1. The current in, i1, minus the current out, i2, equals zero. So i1 equals i2.",
   "s2_3": "Apply KCL at node 2 and at node 3 the same way. i2 equals i3, and i3 equals i4. So i1, i2, i3 and i4 are all one current, i. Series elements carry the same current.",
   "s2_4": "Connect a third element at node 2 and the rule breaks. KCL now gives i2 equals i3 plus i5, so the current splits. R2 and R3 are no longer in series.",
-  "s2_6": "Now apply KVL around the loop from a, through the four elements to b, and back across v. Minus v, plus v1, plus v2, plus v3, plus v4, equals zero.",
-  "s2_7": "So v equals v1 plus v2 plus v3 plus v4. The total voltage across elements in series is the sum of their voltages. Voltages in series sum.",
-  "s2_8": "With Ohm's law, each voltage is i times its own resistance. So v equals i times the sum, R1 plus R2 plus R3 plus R4. The chain acts as one resistor, R equivalent, equal to the sum of the resistances. Resistances in series add.",
+  "s2_6": "Now apply KVL around the loop from a, through the four elements to b, and back across the source. Minus the total voltage, plus the voltage across each of the four elements in turn, equals zero.",
+  "s2_7": "So the total voltage equals the sum of the four element voltages. The total voltage across elements in series is the sum of their voltages.",
+  "s2_8": "With Ohm's law, each voltage is i times its own resistance. So the total voltage equals i times the sum, R1 plus R2 plus R3 plus R4. The chain acts as one resistor, R equivalent, equal to the sum of the resistances. Resistances in series add.",
   "s3_2": "Add them. 6 volts equals 6 millihenries times d i by d t. Inductances in series add, like resistances: L equivalent equals L1 plus L2.",
   "s3_5": "Add the voltages. q over C equivalent equals q over C1, plus q over C2. So one over C equivalent is the sum of the reciprocals. Here C equivalent is 2 microfarads.",
-  "s4_3": "Ohm's law in phasor form gives each voltage. V sub k equals Z sub k, times I.",
-  "s4_4": "KVL holds for phasors too. V equals V1 plus V2 plus V3, which is I times the sum Z1 plus Z2 plus Z3. So the chain acts as one impedance: Z equivalent is the sum of the impedances.",
+  "s4_3": "Ohm's law in phasor form gives each voltage. The voltage across each element is its own impedance times I.",
+  "s4_4": "KVL holds for phasors too. The total voltage is the sum of the three element voltages, which is I times the sum Z1 plus Z2 plus Z3. So the chain acts as one impedance: Z equivalent is the sum of the impedances.",
   "s4_5": "On the complex plane the impedances add tip to tail, like vectors. Z1, then Z2, then Z3 end at Z equivalent: 6 plus j 8 ohms.",
   "s4_6": "Add the parts. The resistances add to 6 ohms. The reactances add with their signs, inductive plus and capacitive minus: 3 minus 5 plus 10 is 8 ohms. So Z equivalent is 10 ohms at 53.13 degrees. The magnitudes, 5, 5 and 10.2, do not add.",
-  "s6_4": "Each voltage is its own impedance times I. V R is 6 volts at minus 53.13 degrees. V L is 16 volts at plus 36.87 degrees. V C is 8 volts at minus 143.13 degrees. Drawn tip to tail, they end at the source voltage.",
+  "s6_4": "Each voltage is its own impedance times I. The resistor's voltage is 6 volts at minus 53.13 degrees. The inductor's is 16 volts at plus 36.87 degrees. The capacitor's is 8 volts at minus 143.13 degrees. Drawn tip to tail, they end at the source voltage.",
   "s6_6": "The angle of Z sets the phase. X L is plus 16 ohms and X C is minus 8 ohms, so the net reactance is plus 8 ohms and the loop is inductive. The current lags the source voltage by 53.13 degrees."
  }
 }

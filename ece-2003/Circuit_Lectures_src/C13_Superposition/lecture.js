@@ -41,6 +41,7 @@ const LAB_DEF = { V: 12, I: 2, R1: 4, R2: 12, onV: true, onI: true };   /* V, A,
 const BAR = { x0: 40, len: 600, vMin: 30 };   /* px, px, V: the bar starts at x0 and is len px for max(vMin, v_a) */
 const K_DP = 3;                           /* decimals of k1 (the page's toFixed(3)) */
 const P_DP = 2;                           /* decimals of a power (the page's toFixed(2)) */
+const Y_DP = 3;                           /* decimals of slide 3's Y_eq, 0.333 ℧ (CQ-W34-X05) */
 const BAR_LBL_MIN = 34;                   /* px: a lab bar part this wide or wider carries its label (Vₛ or Iₛ) */
 const PAR_DP = 2;                         /* decimals of the worked example's 1.33 Ω (R1 ∥ R3) */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
@@ -81,18 +82,17 @@ const YOUR_TURN = [{
     'Each part is the node voltage with one source on; v_a is the parts added, each with its sign.'],
   done: 'All three right: v_a′ = 20 × 20/(5 + 20) = 16 V; v_a″ = 3 × (5 ∥ 20) = 3 × 4 = 12 V; v_a = 16 + 12 = 28 V. Check, KCL at a: (20 − 28)/5 + 3 = 1.4 A = 28/20.'
 }];
+/* The slide players: each player's data-p, its notes (NOTES/CLIPS index) and whether its figure has charge dots (slide 3
+   only) (CQ-W34-X05). */
+const SLIDES = [{ p: 's1', notes: 1 }, { p: 's2', notes: 2 }, { p: 's3', notes: 3, dots: true }, { p: 's4', notes: 4 }, { p: 's5', notes: 5 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** The players of slides 1 to 4 and the worked example; slide 3's dots follow its stage. */
+/** The players of slides 1 to 4 and the worked example (SLIDES); slide 3's dots follow its stage. */
 function slides() {
-  staged('s1', 1);
-  staged('s2', 2);
-  staged('s3', 3, slide3Dots());
-  staged('s4', 4);
-  staged('s5', 5);
+  SLIDES.forEach(function (sl) { staged(sl.p, sl.notes, sl.dots ? slide3Dots() : undefined); });
 }
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
 
@@ -183,11 +183,11 @@ function checkModel() {
     || !at(a.R * (a.add[0] + a.add[1]), a.add[2], EXACT) || !at(a.R * a.add[0] + a.R * a.add[1], a.add[2], EXACT)
     || !at((a.y0 - a.end[1]) / a.pxV / ((a.end[0] - a.x0) / a.pxA), a.R, EXACT) || !at(a.y0 - a.pxV * a.src, a.srcY, EXACT)) fail('slide 1');
   const b = SHOWN.s2, va2 = node(b.Vs, b.Is, b.R1, b.R2);
-  if (!at(va2, b.va, EXACT) || !at((b.Vs - va2) / b.R1 + b.Is, va2 / b.R2, EXACT) || !at(b.Vs / b.R1 + b.Is, va2 / b.R1 + va2 / b.R2, EXACT) || !at(va2 / 3, b.third, EXACT)
+  if (!at(va2, b.va, EXACT) || !at((b.Vs - va2) / b.R1 + b.Is, va2 / b.R2, EXACT) || !at(b.Vs / b.R1 + b.Is, va2 / b.R1 + va2 / b.R2, EXACT) || !at(va2 * (1 / b.R1 + 1 / b.R2), b.third, EXACT) || !at(b.Vs / b.R1 + b.Is, b.third, EXACT)
     || !at(b.R2 / (b.R1 + b.R2), b.k1, EXACT) || !at(par(b.R1, b.R2), b.k2, EXACT) || !at(b.k1 * b.Vs, b.parts[0], EXACT) || !at(b.k2 * b.Is, b.parts[1], EXACT)
     || !at(b.parts[0] + b.parts[1], b.va, EXACT)) fail('slide 2');
   const c = SHOWN.s3, yeq = 1 / S3.R1 + 1 / S3.R2;
-  if (!at(share(S3.R2, [S3.R1, S3.R2], S3.Vs), c.va1, EXACT) || !at(yeq, c.Yeq, 3) || !at(S3.Is / yeq, c.va2, EXACT) || !at(c.va1 + c.va2, c.va, EXACT)
+  if (!at(share(S3.R2, [S3.R1, S3.R2], S3.Vs), c.va1, EXACT) || !at(yeq, c.Yeq, Y_DP) || !at(S3.Is / yeq, c.va2, EXACT) || !at(c.va1 + c.va2, c.va, EXACT)
     || !at(node(S3.Vs, S3.Is, S3.R1, S3.R2), c.va, EXACT) || !at(c.pxV * c.va1, c.bars[0], EXACT) || !at(c.pxV * c.va2, c.bars[1], EXACT)
     || !at(S3.Vs / (S3.R1 + S3.R2), c.dot.vs, EXACT) || !at(share(S3.R2, [S3.R1, S3.R2], S3.Is), c.dot.r1, EXACT) || !at(share(S3.R1, [S3.R2, S3.R1], S3.Is), c.dot.r2, EXACT)
     || !at(c.dot.r1 + c.dot.r2, S3.Is, EXACT)) fail('slide 3');

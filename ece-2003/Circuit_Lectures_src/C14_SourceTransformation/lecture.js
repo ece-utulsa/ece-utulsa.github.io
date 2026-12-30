@@ -21,7 +21,7 @@
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 /* Lab: the page's sliders, as the lab opens. */
 const LAB_DEF = { V: 12, R: 4, RL: 4 };   /* V, Ω, Ω */
-const DEG = 180 / Math.PI;                /* degrees per radian */
+const ABOUT_DP = { tenth: 1, whole: 0 }; /* experiment 2's "about" powers (W): 0.3 and 0.4 to one decimal, 30 and 28 whole */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
    decimals the page prints. Graphs of slides 1 and 2: i = 0 at x0, v = 0 at y0, pxA px per A and pxV px per V. */
 const SHOWN = {
@@ -60,18 +60,16 @@ const YOUR_TURN = [{
     'Combine the two parallel resistors into one, then divide the source current between that one and the load: the load takes the other branch\'s resistance over the sum.'],
   done: 'All three right: I_s = 30/6 = 5 A; 6 ∥ 3 = 18/9 = 2 Ω; i_L = 5 × 2/(2 + 3) = 2 A. Check in the first circuit: 3 ∥ 3 = 1.5 Ω, so the source gives 30/7.5 = 4 A, v = 6 V and i_L = 6/3 = 2 A.'
 }];
+/* The slide players: each player's data-p and its notes (NOTES/CLIPS index); no charge dots here (CQ-W34-X05). */
+const SLIDES = [{ p: 's1', notes: 1 }, { p: 's2', notes: 2 }, { p: 's3', notes: 3 }, { p: 's4', notes: 4 }, { p: 's5', notes: 5 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** The players of slides 1 to 3, the worked example (slide 4) and slide 5. */
+/** The players of slides 1 to 3, the worked example (slide 4) and slide 5 (SLIDES), each with its notes. */
 function slides() {
-  staged('s1', 1);
-  staged('s2', 2);
-  staged('s3', 3);
-  staged('s4', 4);
-  staged('s5', 5);
+  SLIDES.forEach(function (sl) { staged(sl.p, sl.notes); });
 }
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
 
@@ -152,9 +150,9 @@ function checkModel() {
     || !at(share(W.Rs, [W.RL, W.Rs], W.Isum), W.iL, EXACT) || !at(vb / W.RL, W.iL, EXACT) || !at(vb, W.vb, EXACT) || !at((va - vb) / W.R3 + W.I, vb / W.RL, EXACT)
     || !at(va, W.va, EXACT) || !at((W.va - W.V) / W.R1 + W.va / W.R2 + (W.va - W.vb) / W.R3, 0, EXACT) || !at(W.six * (W.V / W.R1 + W.vb / W.R3), W.sixVa, EXACT)
     || !at(W.six * (1 / W.R1 + 1 / W.R2 + 1 / W.R3), W.six, EXACT) || !at(W.sixVa / W.six, W.va, EXACT)) fail('worked example');
-  const F = SHOWN.s5, zm = Math.hypot(F.Zr, F.Zx), za = Math.atan2(F.Zx, F.Zr) * DEG, im = F.V / zm;
-  if (!at(zm, F.Zmag, EXACT) || !at(za, F.Zang, ANGLE_DP) || !at(im, F.Imag, EXACT) || !at(-za, F.Iang, ANGLE_DP) || !at(im * Math.cos(-za / DEG), F.Ire, EXACT)
-    || !at(im * Math.sin(-za / DEG), F.Iim, EXACT) || !at(F.Zr / (zm * zm), F.Yre, EXACT) || !at(-F.Zx / (zm * zm), F.Yim, EXACT) || !at(1 / zm, F.Ymag, EXACT)
+  const F = SHOWN.s5, zm = Math.hypot(F.Zr, F.Zx), za = Math.atan2(F.Zx, F.Zr) * DEG_PER_RAD, im = F.V / zm;
+  if (!at(zm, F.Zmag, EXACT) || !at(za, F.Zang, ANGLE_DP) || !at(im, F.Imag, EXACT) || !at(-za, F.Iang, ANGLE_DP) || !at(im * Math.cos(-za / DEG_PER_RAD), F.Ire, EXACT)
+    || !at(im * Math.sin(-za / DEG_PER_RAD), F.Iim, EXACT) || !at(F.Zr / (zm * zm), F.Yre, EXACT) || !at(-F.Zx / (zm * zm), F.Yim, EXACT) || !at(1 / zm, F.Ymag, EXACT)
     || !at(F.dep[0] / F.dep[1], F.dep[2], EXACT)) fail('slide 5');
   const E = SHOWN.exit;
   if (!at(E.q1.V / E.q1.R, E.q1.ans, EXACT) || !at(E.q2.I * E.q2.R, E.q2.ans, EXACT) || !at(share(W.Rs, [E.q3.RL, W.Rs], W.Isum), E.q3.ans, EXACT) || !at(E.q4.I * E.q4.I * E.q4.R, E.q4.ans, EXACT)) fail('exit ticket');
@@ -164,7 +162,7 @@ function checkModel() {
   if (X.e1.V !== LAB_DEF.V || X.e1.R !== LAB_DEF.R || X.e1.RL !== LAB_DEF.RL) fail('experiment 1 start (the lab\'s defaults)');
   const e1 = L(X.e1.V, X.e1.R, X.e1.RL), hi = L(X.e1.V, X.e1.R, X.e2.hi.RL), lo = L(X.e1.V, X.e1.R, X.e2.lo.RL), e4 = L(X.e4.V, X.e4.R, X.e4.RL);
   if (!at(e1.v, X.e1.v, EXACT) || !at(e1.i, X.e1.i, EXACT)) fail('experiment 1');
-  if (!at(hi.PV, X.e2.hi.PV, 1) || !at(hi.PI, X.e2.hi.PI, 0) || !at(lo.PV, X.e2.lo.PV, 0) || !at(lo.PI, X.e2.lo.PI, 1)) fail('experiment 2');
+  if (!at(hi.PV, X.e2.hi.PV, ABOUT_DP.tenth) || !at(hi.PI, X.e2.hi.PI, ABOUT_DP.whole) || !at(lo.PV, X.e2.lo.PV, ABOUT_DP.whole) || !at(lo.PI, X.e2.lo.PI, ABOUT_DP.tenth)) fail('experiment 2');
   if (!at(X.e3.V / X.e3.R[0], X.e3.from, EXACT) || !at(X.e3.V / X.e3.R[1], X.e3.to, EXACT)) fail('experiment 3');
   if (!at(e4.I, X.e4.Is, EXACT) || !at(e4.i, X.e4.i, EXACT) || !at(e4.v, X.e4.v, EXACT)) fail('experiment 4');
 }

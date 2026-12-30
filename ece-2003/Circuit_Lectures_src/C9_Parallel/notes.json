@@ -58,8 +58,8 @@
   ]
  ],
  "spoken": {
-  "s2_2": "Apply KVL around the loop through R1 and R2. v1 minus v2 equals zero, so v1 equals v2.",
-  "s2_3": "Apply KVL around the next loops the same way. v2 equals v3, and v3 equals v4. So v1, v2, v3 and v4 are all one voltage, v. Parallel elements have the same voltage.",
+  "s2_2": "Apply KVL around the loop through R1 and R2. The voltage across R1 minus the voltage across R2 equals zero, so the two are equal.",
+  "s2_3": "Apply KVL around the next loops the same way. Each branch voltage equals the next. So all four branches have one and the same voltage, v. Parallel elements have the same voltage.",
   "s2_6": "So i equals i1 plus i2 plus i3 plus i4. The total current into parallel elements is the sum of their currents. Currents in parallel sum.",
   "s3_4": "Write it in general. i equals v times the sum G1 plus G2 plus G3 plus G4, which is v times G equivalent. Conductances in parallel add. Here G equivalent is one half, plus one third, plus one quarter, plus one sixth: 1.25 mhos.",
   "s3_5": "R equivalent is one over G equivalent: 0.8 ohms. That is smaller than the smallest resistor, and one 0.8 ohm resistor draws the same 15 amperes.",
@@ -71,7 +71,7 @@
   "s5_5": "On the complex plane the admittances add tip to tail, like vectors. Y1, then Y2, then Y3 end at Y equivalent: 0.6 plus j 0.8 mhos.",
   "s5_6": "Add the parts. The conductances add to 0.6 mhos. The susceptances add with their signs, capacitive plus and inductive minus: 0.3 minus 0.5 plus 1.0 is 0.8 mhos. So Y equivalent is 1 mho at 53.13 degrees. The magnitudes, 0.5, 0.5 and 1.02, do not add.",
   "s5_7": "In impedances, Z equivalent is one over Y equivalent, so one over Z equivalent is one over Z1, plus one over Z2, plus one over Z3. Impedances in parallel do not add; their reciprocals do. Here Z equivalent is 1 ohm at minus 53.13 degrees.",
-  "s5_8": "For just two impedances in parallel, Z equivalent is the product over the sum: Z1 times Z2, over Z1 plus Z2. A 4 ohm resistor and j 4 ohms give j 16 over 4 plus j 4, which is 2 plus j 2 ohms. It is the same form as for two resistors.",
+  "s5_8": "For just two impedances in parallel, Z equivalent is the product over the sum: multiply the two impedances, then divide by their sum. A 4 ohm resistor and j 4 ohms give j 16, over 4 plus j 4, which is 2 plus j 2 ohms. It is the same form as for two resistors.",
   "s7_4": "Each branch current is its own admittance times V. I R is 2 amperes, in phase with the voltage. I L is 2.5 amperes, lagging the voltage by 90 degrees. I C is 4 amperes, leading the voltage by 90 degrees. Drawn tip to tail, they end at the source current."
  }
 }

@@ -4,14 +4,15 @@
    pairs, with the page's final override block (bright primaries for figure lines: blue #0038ff, red #e00012, green
    #00a43c, orange from the shell's --fig-orange (#e65c00, decision D5; was #ff6a00) light; #4d94ff, #ff3d3d, #1fe05a, #ffa31a dark), the grey page with white section cards, the
    tinted title band, slide tabs in their slide's colour, side-panel rows with a coloured edge, staged parts (.st) that
-   appear at their stage, and the figure parts (the blue bands that mark the pair of terminals being matched, the orange
+   appear at their stage, and the figure parts (the grey bands that mark the pair of terminals being matched, the orange
    ring, the dashed separator, the impedance boxes, the lab's orange wye). Class names follow the page except where the
    shell already uses a name for something else: side-panel rows use k-* (the shell's c-* sets text colour), SVG cards use
    .sc (the shell's .card is a panel), experiment blocks use .xp (the shell's .exp is the card grid). Text: green, orange
    and red TEXT uses a deeper shade of the same hue (--x-in, --x-out, --x-cur) so it reaches 4.5:1 on white and on the
-   tinted panels; lines, arrows and markers keep the bright primaries. This page carries no voltages, currents or powers:
-   its colours mark the matched pair (blue), results and terminals (orange) and, on slide 4, resistive (green), inductive
-   (orange) and capacitive (red) impedances, as the page has them. Freeze motion (.frozen) stops the fade-in of staged parts
+   tinted panels; lines, arrows and markers keep the bright primaries. This page carries no voltages, currents or powers,
+   so it uses none of their colours (decision D4, rev 46): the matched pair is a grey band with its equations in the ink,
+   results and terminals are orange, and slide 4 draws its impedances in the ink with the resulting Y arms in orange
+   (PPR-C10-R2-001, VIS-C10-R2-001; was green, orange and red by kind, with a blue sum). Freeze motion (.frozen) stops the fade-in of staged parts
    and the slide-in of side rows (there are no charge dots on this page). Light view: dark text on light throughout. Left
    out: the page's "Mockup for your OK" note, approve bars and voice picker. */
 
@@ -24,7 +25,10 @@
 --c-blue:light-dark(#0038ff,#4d94ff);--c-gray:light-dark(#5d6873,#a5afb9);
 --x-in:light-dark(#007a35,#1fe05a);--x-out:light-dark(#b04600,#ffa31a);--x-cur:light-dark(#c4000f,#ff6b6b);
 --t-in:light-dark(#e3f5ec,#10302a);--t-out:light-dark(#fdeedd,#3a2612);--t-cur:light-dark(#ecebfd,#25224a);
---t-blue:light-dark(#e3eeff,#162a48);--t-gray:light-dark(#eef1f4,#1c232c)}
+--t-blue:light-dark(#e3eeff,#162a48);--t-gray:light-dark(#eef1f4,#1c232c);
+--hl:light-dark(#858f99,#6b737c)}   /* the band that marks the sides and arms in use, a mid grey: 3.3:1 on white and
+                   5.1:1 under the black wire (light); 3.9:1 on the dark page and 3.8:1 under the light wire (dark); was the
+                   voltage blue, 2.6:1 under the wire (VIS-C10-R2-003, PPR-C10-R2-001) */
 
 /* ── page, header, tabs, sections ── */
 
@@ -51,6 +55,7 @@ text.f-in,text .f-in{fill:var(--x-in)}text.f-out,text .f-out{fill:var(--x-out)}t
 .pill{stroke-width:2}.pill.p-in{fill:var(--t-in);stroke:var(--c-in)}.pill.p-out{fill:var(--t-out);stroke:var(--c-out)}
 .pill.p-blue{fill:var(--t-blue);stroke:var(--c-blue)}.pill.p-cur{fill:var(--t-cur);stroke:var(--c-cur)}
 .s-in,.s-out,.s-cur,.s-blue{fill:none}
+.s-hl{stroke:var(--hl);fill:none}.k-hl::before{background:var(--hl)}.k-ink::before{background:var(--ink)}
 line.gl{stroke:var(--ink2);stroke-width:1.2;opacity:.55}
 .axis{stroke:var(--ink);stroke-width:3}
 svg .fig-arrow[marker-end]{stroke-width:var(--fig-arrow-w)}

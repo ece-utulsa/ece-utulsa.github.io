@@ -58,6 +58,8 @@ const YOUR_TURN = [{
     'The arm at a terminal uses the two sides that meet at that terminal; the side that does not touch it is left out.'],
   done: 'All three right: R_a = 300/60 = 5 Ω, R_b = 200/60 = 3.33 Ω, R_c = 600/60 = 10 Ω. Check a to b, c open: 10 ∥ 50 = 8.33 Ω = 5 + 3.33 Ω.'
 }];
+/* The slide players: each player's data-p and its notes (NOTES/CLIPS index); this page has no charge dots (CQ-W34-X05). */
+const SLIDES = [{ p: 's1', notes: 1 }, { p: 's2', notes: 2 }, { p: 's3', notes: 3 }, { p: 's4', notes: 4 }, { p: 's5', notes: 5 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
@@ -74,9 +76,9 @@ function pairs(d, y) {
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** The players of slides 1 to 5. */
+/** The players of slides 1 to 5 (SLIDES), each with its notes. */
 function slides() {
-  ['s1', 's2', 's3', 's4', 's5'].forEach(function (p, k) { staged(p, k + 1); });
+  SLIDES.forEach(function (sl) { staged(sl.p, sl.notes); });
 }
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
 
@@ -142,7 +144,7 @@ function checkModel() {
   if ([E.q1, E.q2, E.q3, E.q4].some(function (q, k) { return ans[k] !== q.ans; })) fail('exit ticket data-ans');
   const X = SHOWN.exp, e1 = deltaToWye({ ab: X.e1.side, bc: X.e1.side, ca: X.e1.side }), e2 = deltaToWye(X.e2.d), e3 = deltaToWye(X.e3.d);
   if (!at(e1.a, X.e1.arm, EXACT) || !at(e1.b, X.e1.arm, EXACT) || !at(e1.c, X.e1.arm, EXACT)) fail('experiment 1');
-  if (!at(e2.a, X.e2.a, 2) || !at(e2.b, X.e2.b, 2) || !at(e2.c, X.e2.c, 2) || !(e2.c < e2.a)) fail('experiment 2');
+  if (!at(e2.a, X.e2.a, FX_DP.small) || !at(e2.b, X.e2.b, FX_DP.small) || !at(e2.c, X.e2.c, FX_DP.small) || !(e2.c < e2.a)) fail('experiment 2');
   if (!at(X.e3.d.bc + X.e3.d.ca, X.e3.rest, EXACT) || !at(par(X.e3.d.ab, X.e3.rest), X.e3.pair, EXACT) || !at(e3.a, X.e3.a, EXACT) || !at(e3.b, X.e3.b, EXACT) || !at(e3.a + e3.b, X.e3.pair, EXACT)) fail('experiment 3');
   const e4 = deltaToWye({ ab: X.e4.side, bc: X.e4.side, ca: X.e4.side });
   if (!at(wyeToDelta({ a: X.e4.arm, b: X.e4.arm, c: X.e4.arm }).ab, X.e4.side, EXACT) || !at(e4.a, X.e4.arm, EXACT)) fail('experiment 4');

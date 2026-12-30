@@ -3,7 +3,7 @@
   [
    "In 1827 Georg Ohm showed that a resistor's voltage is proportional to its current. Double one and the other doubles.",
    "In 1845 Gustav Kirchhoff stated his laws as sums of currents and sums of voltages. With proportional elements, every circuit equation is linear.",
-   "In 1853 Hermann Helmholtz, in a report on electric currents in animal tissue, stated that the effects of several sources in a network add. He credited the idea to his friend Emil du Bois-Reymond.",
+   "In 1853 Hermann Helmholtz, in a paper on how currents spread through conductors, applied to experiments on animal electricity, stated that the effects of several sources in a network add. He credited the idea to his friend Emil du Bois-Reymond.",
    "This lecture covers linear elements, the linearity theorem, superposition one source at a time, and its two limits: it needs a linear circuit, and power does not superpose."
   ],
   [
@@ -45,7 +45,7 @@
    "With the 10 volt source alone, the 6 volt source becomes a short. R_2 and R_3 are in parallel: 2 ohms. By voltage division, its part of the node voltage is 10 times 2 over 2 plus 2: 5 volts.",
    "With the 6 volt source alone, the 10 volt source becomes a short. R_1 and R_3 are in parallel: 1.33 ohms. Its part of the node voltage is 6 times 1.33 over 4 plus 1.33: 1.5 volts.",
    "Add the parts. The node voltage is 5 plus 1.5: 6.5 volts.",
-   "Check with KCL at node a. 6.5 minus 10 over 2, plus 6.5 over 4, plus 6.5 minus 6 over 4: minus 1.75 plus 1.625 plus 0.125. That is zero.",
+   "Check with KCL at node a. 6.5 minus 10, over 2, plus 6.5 over 4, plus 6.5 minus 6, over 4: minus 1.75 plus 1.625 plus 0.125. That is zero.",
    "Linearity gives more for free. Double the 6 volt source and only its part doubles, to 3 volts. The node voltage becomes 5 plus 3, 8 volts, with no new solution."
   ]
  ],

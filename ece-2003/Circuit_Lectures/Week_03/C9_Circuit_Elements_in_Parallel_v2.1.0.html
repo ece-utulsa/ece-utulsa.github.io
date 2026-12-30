@@ -14,7 +14,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QTfMAV2B4ez7koifmSBDarmjWq1TPYTwCtT0mrXgiBU='; style-src 'sha256-lKaO+TrmL44SzRrLGKypBk4ciYo0bbewQax+oMTG4FM='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nQWn5GepmTyN+7TbwQMsjdvlvMrD1pzfwO3zAAQq7sk='; style-src 'sha256-lKaO+TrmL44SzRrLGKypBk4ciYo0bbewQax+oMTG4FM='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="v2.1.0">
 <title>Circuit Elements in Parallel v2.1.0</title>
@@ -837,7 +837,8 @@ ul.sum math{math-style:normal}
 <text x="14" y="236" class="tl f-out lbl-halo">in impedances: Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 1 / Y<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan></text>
 <text x="14" y="266" class="tl f-out lbl-halo" font-size="18">1/Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 1/Z₁ + 1/Z₂ + 1/Z₃</text>
 <text x="14" y="296" class="tl f-out lbl-halo" font-size="18">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 1/(1∠53.13° ℧) = 1∠−53.13° Ω</text>
-<text x="14" y="322" class="ts lbl-halo">impedances in parallel do not add; their reciprocals do</text></g>
+<text x="14" y="318" class="ts lbl-halo">impedances in parallel do not add;</text>
+<text x="14" y="334" class="ts lbl-halo">their reciprocals do</text></g>
 <g class="st" data-s="8">
 <text x="14" y="236" class="tl f-out lbl-halo">two impedances in parallel:</text>
 <text x="14" y="268" class="tl f-out lbl-halo" font-size="20">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = Z₁Z₂ / (Z₁ + Z₂)</text>
@@ -894,11 +895,14 @@ ul.sum math{math-style:normal}
 <g class="st" data-s="3" data-to="3">
 <text x="90" y="58" text-anchor="middle" class="ts">turned around</text>
 <text x="170" y="240" text-anchor="middle" class="tl f-cur" font-size="20">i<tspan dy="5" font-size="12">a</tspan><tspan dy="-5">​</tspan> = 1 A</text>
-<line class="wire" x1="80" y1="276" x2="146" y2="276"/>
-<line class="wire" x1="194" y1="276" x2="230" y2="276"/>
-<circle cx="170" cy="276" r="24" class="bgf wire"/>
-<line x1="157.0" y1="276.0" x2="183.0" y2="276.0" class="s-cur fig-arrow" stroke-width="4" marker-end="url(#mk-cur)"/>
-<text x="170" y="322" text-anchor="middle" class="tl f-out">one 1 A source</text></g>
+<path class="wire" d="M110,272 V258 H250 M110,314 V328 H250"/>
+<circle cx="110" cy="293" r="21" class="bgf wire"/>
+<line x1="110.0" y1="305.0" x2="110.0" y2="281.0" class="s-cur fig-arrow" stroke-width="4" marker-end="url(#mk-cur)"/>
+<circle cx="250" cy="258" r="5" class="fink"/>
+<circle cx="250" cy="328" r="5" class="fink"/>
+<text x="260" y="264" class="tl">a</text>
+<text x="260" y="334" class="tl">b</text>
+<text x="142" y="299" class="tl f-out">one 1 A source</text></g>
 <g class="st" data-s="4">
 <path class="wire" d="M400,70 H620 M400,200 H620 M450,159 V200 M570,159 V200 M450,108 V111 M570,108 V111"/>
 <circle cx="450" cy="135" r="24" class="bgf wire"/>
@@ -1984,6 +1988,8 @@ function angDeg(p) { return Math.atan2(p.im, p.re) * DEG_PER_RAD; }
 function checkPolar(p, n, what, magDp, angDp) {
   if (!shownAt(cAbs(p), n.mag, magDp === undefined ? EXACT : magDp) || !shownAt(angDeg(p), n.deg, angDp === undefined ? ANGLE_DP : angDp)) modelFail(what);
 }
+/** checkModel: fail unless complex p has the shown parts n { re, im } (printed to dp decimals, default EXACT). */
+function checkRect(p, n, what, dp) { const d = dp === undefined ? EXACT : dp; if (!shownAt(p.re, n.re, d) || !shownAt(p.im, n.im, d)) modelFail(what); }
 // ── END LECTURE KIT ──────────────────────────────────────────────────────────────────────────────
 
 // ── NARRATION DATA ───────────────────────────────────────────────────────────────────────────────
@@ -2055,7 +2061,14 @@ const LAB_X = [200, 330, 460, 590];       /* px: the lab's four branches */
    the source current split into the four branch currents, drawn to scale. */
 const LAB_DEF = { V: 12, R: [2, 3, 4, 6] };   /* V, Ω: as the lab opens */
 const BAR = { x0: 130, w: 460 };          /* px: left end of the bar and its length for the whole source current */
-const BAR_LABEL_MIN = 40;                 /* px: a part of the bar this narrow or narrower carries no label (the page's) */
+const BAR_LABEL_MIN = 60;                 /* px: a part of the bar this narrow or narrower carries no label: the widest
+                                             label, "10.0 A", is about 50 px, so labels of neighbouring parts never meet
+                                             (C9-101, VIS-C9-R2-001; as C11 and C12) */
+const MAG_DP = 2;                         /* checkModel: slide 4 prints the magnitudes |Y_k| to two decimals (℧) */
+/* The lab's dot path (px of the 680-wide viewBox): from the source's + terminal at (x0, plusY) up to the top wire at topY,
+   across to the branch, down it to the bottom wire at botY and back along that wire to the − terminal at (x0, minusY)
+   (CQ-C9-R2-001). */
+const LAB_WIRE = { x0: 70, plusY: 154, topY: 60, botY: 200, minusY: 206 };
 /* The slide players: each player's data-p, its notes (NOTES/CLIPS index) and the charge-dot chain it drives (CHAINS
    index, or -1 for none). */
 const SLIDES = [{ p: 's1', notes: 1, chain: 0 }, { p: 's2', notes: 2, chain: 1 }, { p: 's3', notes: 3, chain: 2 },
@@ -2089,8 +2102,8 @@ const YOUR_TURN = [{
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
-/** The lab's dot path through branch x: + terminal (70, 154) up, across, down, back to the − terminal (70, 206). */
-function labPath(x) { return branchPath(70, 154, 60, x, 200, 206); }
+/** The lab's dot path through branch x (px): + terminal up, across, down the branch, back to the − terminal (LAB_WIRE). */
+function labPath(x) { const g = LAB_WIRE; return branchPath(g.x0, g.plusY, g.topY, x, g.botY, g.minusY); }
 // ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
 
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
@@ -2169,7 +2182,7 @@ function checkModel() {
   const c = SHOWN.s4, ys = [c.y1, c.y2, c.y3].map(function (y) { return cx(y.re, y.im); }), yeq = ys.reduce(cAdd, cx(0, 0));
   if (!at(yeq.re, c.yeq.re, EXACT) || !at(yeq.im, c.yeq.im, EXACT)) fail('slide 4 Y_eq');
   pol(yeq, c.yeq, 'slide 4 Y_eq polar');
-  ys.forEach(function (y, k) { if (!at(cAbs(y), c.mags[k], 2)) fail('slide 4 |Y' + (k + 1) + '|'); });
+  ys.forEach(function (y, k) { if (!at(cAbs(y), c.mags[k], MAG_DP)) fail('slide 4 |Y' + (k + 1) + '|'); });
   pol(cDiv(cx(1, 0), yeq), c.zeq, 'slide 4 Z_eq');
   const t = c.two, z1 = cx(t.z1.re, t.z1.im), z2 = cx(t.z2.re, t.z2.im), zp = cDiv(cMul(z1, z2), cAdd(z1, z2));
   if (!at(zp.re, t.zeq.re, EXACT) || !at(zp.im, t.zeq.im, EXACT)) fail('slide 4 two impedances');
@@ -2178,9 +2191,9 @@ function checkModel() {
   const W = SHOWN.worked, yr = cx(1 / W.R, 0), yl = cDiv(cx(1, 0), cx(0, W.W * W.L)), yc = cx(0, W.W * W.C);
   if (!at(yr.re, W.yr, EXACT) || !at(yl.im, W.yl, EXACT) || !at(yl.re, 0, EXACT) || !at(yc.im, W.yc, EXACT)) fail('worked admittances');
   const y = cAdd(cAdd(yr, yl), yc), vs = cx(W.VS, 0), i = cMul(y, vs), br = [yr, yl, yc].map(function (e) { return cMul(e, vs); });
-  pol(y, W.y, 'worked Y'); pol(i, W.i, 'worked I'); pol(br[0], W.ir, 'worked I_R'); pol(br[1], W.il, 'worked I_L'); pol(br[2], W.ic, 'worked I_C');
+  pol(y, W.y, 'worked Y'); checkRect(y, W.y, 'worked Y rectangular'); pol(i, W.i, 'worked I'); pol(br[0], W.ir, 'worked I_R'); pol(br[1], W.il, 'worked I_L'); pol(br[2], W.ic, 'worked I_C');
   const tot = br.reduce(cAdd, cx(0, 0));
-  if (!at(tot.re, W.sum.re, EXACT) || !at(tot.im, W.sum.im, EXACT) || !at(cAbs(cSub(tot, i)), 0, EXACT) || !at(W.ir.mag + W.il.mag + W.ic.mag, W.peaks, EXACT) || !at(Math.atan2(i.im, i.re) / DEG, W.lead, 2)) fail('worked KCL');
+  if (!at(tot.re, W.sum.re, EXACT) || !at(tot.im, W.sum.im, EXACT) || !at(cAbs(cSub(tot, i)), 0, EXACT) || !at(W.ir.mag + W.il.mag + W.ic.mag, W.peaks, EXACT) || !at(Math.atan2(i.im, i.re) / DEG, W.lead, ANGLE_DP)) fail('worked KCL');
   const P = SHOWN.pre;
   if (!at(P.C2 * P.V, P.qBig, EXACT) || P.C2 <= P.C1) fail('predict');
   if (!at(W.ic.mag / W.VS + (-W.il.mag / W.VS), W.bnet, EXACT) || !at(y.im, W.bnet, EXACT)) fail('worked net susceptance');

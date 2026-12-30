@@ -14,7 +14,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KKi3U2alPXszQGNGrHAIipgYYhkVoauzKKzNURC/APk='; style-src 'sha256-Djaf6pZ94U+T9EzA7biGQeSWJQkggqLUfurHmaXMuEg='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vXOiInGd1u77QoBHYJo4TbgKfbb4Z+ttfmRriplMz4c='; style-src 'sha256-Djaf6pZ94U+T9EzA7biGQeSWJQkggqLUfurHmaXMuEg='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="v2.1.0">
 <title>Voltage Division v2.1.0</title>
@@ -1037,7 +1037,7 @@ text.ts.f-out{fill:var(--x-out)}
    17. shell/v07/shell.js — LECTURE KIT
    18. build.py — NARRATION DATA
    19. C11_VoltageDivision/lecture.js — CONSTANTS
-   20. C11_VoltageDivision/lecture.js — CHARGE DOTS
+   20. C11_VoltageDivision/lecture.js — STAGED SLIDES
    21. C11_VoltageDivision/lecture.js — LAB
    22. C11_VoltageDivision/lecture.js — START
    23. build.py — PAGE START
@@ -1935,20 +1935,21 @@ const YOUR_TURN = [{
     'In polar form, dividing phasors divides the magnitudes and subtracts the angles; V_s is at 0°.'],
   done: 'All three right: Z_eq = 5 + j12 = 13∠67.38° Ω, so V_L = (12∠90°)(13)/(13∠67.38°) = 12∠22.62° V and V_R = 5∠−67.38° V. The magnitudes, 12 + 5 = 17 V, are more than the 13 V source.'
 }];
+/* The slide players: each player's data-p, its notes (NOTES/CLIPS index) and the charge-dot chain it drives (CHAINS
+   index, or -1 for none) (CQ-W34-X05). */
+const SLIDES = [{ p: 's1', notes: 1, chain: 0 }, { p: 's2', notes: 2, chain: 1 }, { p: 's3', notes: 3, chain: -1 }, { p: 's4', notes: 4, chain: 2 }, { p: 's5', notes: 5, chain: -1 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-// ── CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────────
-/* The shell's Flow moves the dots each frame while motion is on (not under reduced motion, not after Freeze dots). */
-/** The players of slides 1 to 5, each divider's dots following its slide's stage. */
+// ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
+/* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
+   stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. The shell's Flow moves
+   the dots each frame while motion is on (not under reduced motion, not after Freeze motion) (CQ-W34-X08). */
+/** The players of slides 1 to 5 (SLIDES), each divider's dots following its slide's stage. */
 function slides() {
   const show = CHAINS.map(function (c) { return figureDots(c, DOT_CLS); });
-  staged('s1', 1, show[0]);
-  staged('s2', 2, show[1]);
-  staged('s3', 3);
-  staged('s4', 4, show[2]);
-  staged('s5', 5);
+  SLIDES.forEach(function (sl) { staged(sl.p, sl.notes, sl.chain >= 0 ? show[sl.chain] : undefined); });
 }
-// ── END CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────
+// ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* A source V (V) across R1 to R3 (Ω) in series: R_eq = ΣR_k, i = V/R_eq (A), v_k = R_k V / R_eq (V). The bar under the
@@ -1993,9 +1994,9 @@ function lab() {
   $('Vs').value = LAB.V;
   /** Source slider: new voltage, redraw. */
   $('Vs').addEventListener('input', function (e) { LAB.V = +e.target.value; labDraw(); });
-  [0, 1, 2].forEach(function (k) {
+  LAB.R.forEach(function (r, k) {
     const sl = $('R' + (k + 1));
-    sl.value = LAB.R[k];
+    sl.value = r;
     /** Resistor slider k: new resistance, redraw. */
     sl.addEventListener('input', function (e) { LAB.R[k] = +e.target.value; labDraw(); });
   });

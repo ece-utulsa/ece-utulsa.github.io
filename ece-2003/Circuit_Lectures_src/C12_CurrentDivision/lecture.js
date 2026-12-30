@@ -28,7 +28,7 @@ const RSH_DP = 4;                         /* decimals of the slide 3 shunt (0.05
 const SHOWN = {
   pre: { I: 12, R: [2, 3, 6], Y: 0.5, Yeq: 1, i: 6 },
   s1: { I: 12, R: [2, 3, 6], Y: [0.5, 0.333, 0.167], Yeq: 1, v: 12, i: [6, 4, 2], ratio: 1.5 },
-  s2: { IS: 10, yr: { re: 0.25, im: 0 }, yl: { re: 0, im: -0.25 }, yeq: { mag: 0.354, deg: -45 }, v: { mag: 28.3, deg: 45 },
+  s2: { IS: 10, R: 4, XL: 4, yr: { re: 0.25, im: 0 }, yl: { re: 0, im: -0.25 }, yeq: { mag: 0.354, deg: -45 }, v: { mag: 28.3, deg: 45 },
     ir: { mag: 7.07, deg: 45, re: 5, im: 5 }, il: { mag: 7.07, deg: -45, re: 5, im: -5 }, mags: 14.1, lag: 90,
     rlc: { IS: 1, y: [{ re: 0.1, im: 0 }, { re: 0, im: -0.5 }, { re: 0, im: 0.4 }], yeq: { re: 0.1, im: -0.1, mag: 0.141, deg: -45 }, v: 7.07, il: 3.54 } },
   s3: { Rm: 50, im: 1e-3, i: 1, Gm: 0.02, k: 999, Gsh: 19.98, Rsh: 0.0501, vmV: 50, ishmA: 999, pct: 99.9, frac: 1000 },
@@ -87,27 +87,32 @@ const YOUR_TURN = [{
     'Each branch takes Y_k/Y_eq of the source: in polar form divide the magnitudes and subtract the angles; I_s is at zero degrees.'],
   done: 'All three right: Y_eq = 0.4 + j0.3 = 0.5∠36.87° ℧, so I_R = 4.8∠−36.87° A and I_C = 3.6∠53.13° A. Check: (3.84 − j2.88) + (2.16 + j2.88) = 6 A, while the magnitudes add to 8.4 A.'
 }];
+/* The lab's dot path (px of the 680-wide viewBox): from the source arrow's end at (x0, fromY) up to the top wire at topY,
+   across to the branch, down it to the bottom wire at botY and back along that wire to the source's tail at (x0, toY)
+   (CQ-C12-R2-001). */
+const LAB_WIRE = { x0: 90, fromY: 106, topY: 60, botY: 210, toY: 154 };
+/* The slide players: each player's data-p, its notes (NOTES/CLIPS index) and the charge-dot chain it drives (CHAINS
+   index, or -1 for none) (CQ-W34-X05). */
+const SLIDES = [{ p: 's1', notes: 1, chain: 0 }, { p: 's2', notes: 2, chain: 1 }, { p: 's3', notes: 3, chain: -1 }, { p: 's4', notes: 4, chain: -1 }, { p: 's5', notes: 5, chain: 2 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
 /** An admittance in the live line: Y_DP decimals (the page's f3). */
 function f3(x) { return num(x, Y_DP); }
-/** The lab's dot path through branch x: from the source's arrow end (90, 106) up, across, down, back to (90, 154). */
-function labPath(x) { return branchPath(90, 106, 60, x, 210, 154); }
+/** The lab's dot path through branch x (px): from the source's arrow end up, across, down the branch, back (LAB_WIRE). */
+function labPath(x) { const g = LAB_WIRE; return branchPath(g.x0, g.fromY, g.topY, x, g.botY, g.toY); }
 // ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
 
-// ── CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────────
-/* The shell's Flow moves the dots each frame while motion is on (not under reduced motion, not after Freeze dots). */
-/** The players of slides 1 to 5 and the worked example, each figure's dots following its slide's stage. */
+// ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
+/* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
+   stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. The shell's Flow moves
+   the dots each frame while motion is on (not under reduced motion, not after Freeze motion) (CQ-W34-X08). */
+/** The players of slides 1 to 5 and the worked example (SLIDES), each figure's dots following its slide's stage. */
 function slides() {
   const show = CHAINS.map(function (c) { return figureDots(c, DOT_CLS); });
-  staged('s1', 1, show[0]);
-  staged('s2', 2, show[1]);
-  staged('s3', 3);
-  staged('s4', 4);
-  staged('s5', 5, show[2]);
+  SLIDES.forEach(function (sl) { staged(sl.p, sl.notes, sl.chain >= 0 ? show[sl.chain] : undefined); });
 }
-// ── END CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────
+// ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* A current source I (A) feeding R1 to R3 (Ω) in parallel: Y_k = 1/R_k (℧), Y_eq = ΣY_k, v = I/Y_eq (V),
@@ -155,9 +160,9 @@ function lab() {
   $('Is').value = LAB.I;
   /** Source slider: new current, redraw. */
   $('Is').addEventListener('input', function (e) { LAB.I = +e.target.value; labDraw(); });
-  [0, 1, 2].forEach(function (k) {
+  LAB.R.forEach(function (r, k) {
     const sl = $('R' + (k + 1));
-    sl.value = LAB.R[k];
+    sl.value = r;
     /** Resistor slider k: new resistance, redraw. */
     sl.addEventListener('input', function (e) { LAB.R[k] = +e.target.value; labDraw(); });
   });
@@ -185,7 +190,7 @@ function checkModel() {
   if (y1.some(function (y, k) { return !at(y, a.Y[k], Y_DP); }) || !at(sum(y1), a.Yeq, EXACT) || !at(a.I / sum(y1), a.v, EXACT)
     || y1.some(function (y, k) { return !at(share(y, y1, a.I), a.i[k], EXACT) || !at(y * a.v, a.i[k], EXACT); }) || !at(sum(a.i), a.I, EXACT) || !at(y1[0] / y1[1], a.ratio, EXACT)) fail('slide 1');
   const b = SHOWN.s2, is2 = cx(b.IS, 0), yq2 = cAdd(z(b.yr), z(b.yl)), v2 = cDiv(is2, yq2), ir2 = cMul(z(b.yr), v2), il2 = cMul(z(b.yl), v2);
-  if (!at(z(b.yr).re, 1 / 4, EXACT) || !at(z(b.yl).im, -1 / 4, EXACT)) fail('slide 2 admittances of 4 Ω and j4 Ω');
+  if (!at(z(b.yr).re, 1 / b.R, EXACT) || !at(z(b.yl).im, -1 / b.XL, EXACT)) fail('slide 2 admittances of 4 Ω and j4 Ω');
   pol(yq2, b.yeq, 'slide 2 Y_eq'); pol(v2, b.v, 'slide 2 V'); pol(ir2, b.ir, 'slide 2 I_R'); rect(ir2, b.ir, 'slide 2 I_R parts');
   pol(il2, b.il, 'slide 2 I_L'); rect(il2, b.il, 'slide 2 I_L parts'); rect(cAdd(ir2, il2), { re: b.IS, im: 0 }, 'slide 2 KCL');
   pol(cDiv(cMul(z(b.yr), is2), yq2), b.ir, 'slide 2 I_R by division');
@@ -198,7 +203,7 @@ function checkModel() {
     || !at(c.Rm * c.im / (1 / gsh) * MILLI, c.ishmA, EXACT) || !at(c.im * MILLI + c.ishmA, c.i * MILLI, EXACT) || !at(share(c.Gm, [c.Gm, gsh], c.i), c.im, EXACT)
     || !at(PCT * (1 - c.im / c.i), c.pct, EXACT) || !at(c.i / c.im, c.frac, EXACT)) fail('slide 3');
   const W = SHOWN.worked, iw = cx(W.IS, 0), yc = cDiv(cx(1, 0), z(W.zc)), yqw = cAdd(z(W.yr), yc);
-  rect(yc, { re: 0, im: 1 / 3 }, 'worked Y_C'); if (!at(yc.im, W.yc.im, Y_DP)) fail('worked Y_C shown');
+  rect(yc, { re: 0, im: -1 / W.zc.im }, 'worked Y_C'); if (!at(yc.re, W.yc.re, EXACT) || !at(yc.im, W.yc.im, Y_DP)) fail('worked Y_C shown');
   pol(yqw, W.yeq, 'worked Y_eq');
   const irw = cDiv(cMul(z(W.yr), iw), yqw), icw = cDiv(cMul(yc, iw), yqw), vw = cDiv(iw, yqw);
   pol(irw, W.ir, 'worked I_R'); rect(irw, W.ir, 'worked I_R parts'); pol(icw, W.ic, 'worked I_C'); rect(icw, W.ic, 'worked I_C parts');
