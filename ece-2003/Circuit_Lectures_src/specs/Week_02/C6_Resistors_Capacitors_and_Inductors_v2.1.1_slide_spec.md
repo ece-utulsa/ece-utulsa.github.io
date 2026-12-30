@@ -53,7 +53,7 @@ Narration: the page's per-stage notes word for word, en-GB-LibbyNeural at −4 %
 | `data-ans="5"` | exit 3 (Ω) | 500 × 10 mH |
 | `data-ans="-10"` | exit 4 (Ω), signed (D3) | −1/(1000 × 100 µF) |
 
-| `X_C = −3 Ω` | worked: signed capacitor reactance (D3) | −1/(1000 × 333.3 µF) |
+| `X<sub>C</sub> = −3 Ω` | worked: signed capacitor reactance (D3; as the page writes it, X with subscript C) | −1/(1000 × 333.3 µF) |
 | `50 µF capacitor` | Your turn (D1) | tests/independent_check_c6_elements.py: X_C = −50 Ω, peak V = 100 V |
 | `What we determined` | summary list (item 15) | |
 | `ece2003-C6-worksheet` | worksheet key (D2) | |
