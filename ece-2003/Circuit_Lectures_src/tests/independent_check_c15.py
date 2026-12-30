@@ -24,7 +24,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
-BUILT = os.path.join(SRC, '..', 'Circuit_Lectures', 'Week_05', 'C15_Thevenin_and_Norton_v2.0.1.html')
+BUILT = os.path.join(SRC, '..', 'Circuit_Lectures', 'Week_05', 'C15_Thevenin_and_Norton_v2.0.2.html')
 TOL = 1e-9                                   # agreement of two exact computations
 HALF = 0.005                                 # a value printed to 2 decimals is right within this
 n_checks = 0
