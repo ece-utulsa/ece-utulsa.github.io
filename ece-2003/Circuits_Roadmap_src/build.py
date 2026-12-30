@@ -2,7 +2,7 @@
 """build.py: build the Circuits Roadmap release file from this folder alone.
 
 Usage: python3 build.py --out PATH
-  PATH is a folder (the file Circuits_Roadmap_v2.0.8.html is written inside it) or a file name ending in .html.
+  PATH is a folder (the file Circuits_Roadmap_v2.0.9.html is written inside it) or a file name ending in .html.
 Reads, by paths relative to this script, never by hand:
   data/lectures.json   the lecture schedule (week, topic, id, title, file relative to ece-2003/)
   data/figtree_font.css  the Figtree @font-face rule (SIL Open Font License 1.1), so the page makes no network request
@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.8'
+VERSION = 'v2.0.9'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -103,7 +103,7 @@ ARCS = [
     (1, 2, 'KCL, KVL and the passive sign convention, and impedance in seven of its eleven lectures',
      'Node analysis writes KCL at every node (C17, from C3a); mesh analysis writes KVL round every mesh (C18, from C3b). '
      'The passive sign convention of C4 holds throughout, and C8 to C12, C14 and C16 use the impedances of C6.', [
-        ('C3a', 'C17', 'KCL at every node', 'C17, Model: “KCL (C3a) is written at every node and supernode”'),
+        ('C3a', 'C17', 'KCL at every node', 'C17 Summary: “Why it works: the line is KCL, already arranged.”'),
         ('C3b', 'C18', 'KVL round every mesh', 'C18, Model: “KVL (C3b) and node-voltage analysis (C17) are taken as known”'),
         ('C4', 'C10, C11, C12, C18', 'the passive sign convention', 'each lecture’s Model: “Passive sign convention throughout (C4)”'),
         ('C6', 'C8, C9, C10, C11, C12, C14, C16', 'impedance and admittance',
@@ -382,7 +382,7 @@ def thumb2():
         '<path d="M100,18 H124 V41" class="wire"/>',
         '<circle class="el" cx="124" cy="50" r="9"/><line class="curl" x1="124" y1="44" x2="124" y2="50"/>', arrow(124, 53, 'd', 'cur'),
         '<circle class="vnode" cx="50" cy="18" r="4"/><circle class="vnode" cx="100" cy="18" r="4"/>',
-        '<text class="tsv vlt-t" x="32" y="10">v<tspan class="tsub" dy="4">1</tspan></text><text class="tsv vlt-t" x="104" y="10">v<tspan class="tsub" dy="4">2</tspan></text>',
+        '<text class="tsv vlt-t" x="32" y="10">V<tspan class="tsub" dy="4">A</tspan></text><text class="tsv vlt-t" x="104" y="10">V<tspan class="tsub" dy="4">B</tspan></text>',
     ])
 
 
@@ -461,7 +461,7 @@ def thumb6():
 
 
 THUMBS = {1: (thumb1, 'the Week 1 circuit (C1 to C4): a 12 V source, R1 on the top wire, R2 across, and R3 and R4 in series on the right'),
-          2: (thumb2, 'a two-node circuit with node voltages v₁ and v₂ (C17)'),
+          2: (thumb2, 'a two-node circuit with node voltages V_A and V_B (C17)'),
           3: (thumb3, 'the inverting amplifier (C20)'),
           4: (thumb4, 'the power triangle: P, Q and S (C21)'),
           5: (thumb5, 'C26’s step circuit: a 10 V source, a switch, R and L on the top wire and C on the right; beside it the capacitor voltage against time t, overshooting and ringing down to 10 V'),
@@ -1265,10 +1265,10 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.7
-     Changelog: links follow the 30 Dec 2026 cascade after C16 v2.0.0 (the page Doug played, "harder cases good to go"): C1 v2.0.20, C2 v2.0.19, C3a v3.6.6, C3b v3.6.6, C4 v2.0.18, C5 v2.0.17, C6 v2.0.17, C7 v2.0.16, C8 v2.0.14, C9 v2.0.13, C10 v2.0.12, C11 v2.0.11, C12 v2.0.10, C13 v1.0.9, C14 v1.0.7, C15 v2.0.1, C16 v2.0.0, C17 v1.0.3, C18 v1.0.4, C20 v1.0.3, C21 v1.0.3, C22 v1.0.3; the C15 to C16 evidence now quotes C16 v2.0.0's summary line ("the three processes from the last lecture hold for every circuit here"); no other change. Before (v2.0.7): links follow the 30 Dec 2026 cascade after C15 v2.0.0 (the page Doug played, "thevenn and norton good to go"): C1 v2.0.19, C2 v2.0.18, C3a v3.6.5, C3b v3.6.5, C4 v2.0.17, C5 v2.0.16, C6 v2.0.16, C7 v2.0.15, C8 v2.0.13, C9 v2.0.12, C10 v2.0.11, C11 v2.0.10, C12 v2.0.9, C13 v1.0.8, C14 v1.0.6, C15 v2.0.0, C16 v1.0.3, C17 v1.0.2, C18 v1.0.3, C20 v1.0.2, C21 v1.0.2, C22 v1.0.2; the C13, C14 to C15 evidence now quotes C15 v2.0.0's Model line, which no longer names C13 and C14; no other change.
+     From: v2.0.8
+     Changelog: links follow the 30 Dec 2026 cascade after C17 v2.0.0 (the page Doug played, "Node Voltage Analysis is good to go"): C1 v2.0.21, C2 v2.0.20, C3a v3.6.7, C3b v3.6.7, C4 v2.0.19, C5 v2.0.18, C6 v2.0.18, C7 v2.0.17, C8 v2.0.15, C9 v2.0.14, C10 v2.0.13, C11 v2.0.12, C12 v2.0.11, C13 v1.0.10, C14 v1.0.8, C15 v2.0.2, C16 v2.0.1, C17 v2.0.0, C18 v1.0.5, C20 v1.0.4, C21 v1.0.4, C22 v1.0.4; the C3a to C17 evidence now quotes C17's Summary ("Why it works: the line is KCL, already arranged."), as C17 v2.0.0 no longer carries the Model line it quoted, and the phase 2 thumbnail and its caption name the node voltages V_A and V_B, as C17 now does; no other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.7.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.8.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
