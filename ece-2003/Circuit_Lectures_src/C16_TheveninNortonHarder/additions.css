@@ -1,0 +1,5 @@
+/* SITE ADDITIONS (build.py appends these after the page's styles; nothing above is changed).
+   The site footer below the experiments: home link, previous and next lecture, and the build stamp. The page's own
+   footer rule (above) sets its layout; these colour its links and their keyboard focus. */
+footer a{color:var(--acc)}
+footer a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}

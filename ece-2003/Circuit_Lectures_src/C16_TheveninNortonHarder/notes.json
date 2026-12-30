@@ -1,53 +1,347 @@
 {
+ "_about": "One list of sentences per stage, every player in page order (stage_groups in meta.json: opening 4, slides 1 to 6 5, 8, 9, 6, 6, 6): the page's captions (its NOTES) cut into sentences by the page's own pieces(), one clip each, s<stage>_<sentence>.mp3. \"spoken\" holds the words the voice reads where they differ from the shown sentence: the page's own spokenText() respellings (voltage as voltidge, phasor as fayzer, mhos as mohs, i as eye, terminal a as terminal ay, cosine 1000 t as co-sign 1000 t).",
  "slides": [
   [
-   "In 1893, at the electrical congress in Chicago, Charles Steinmetz showed that AC circuits can be solved with complex numbers. Resistance becomes impedance, so the Thévenin and Norton equivalents carry over to phasors.",
-   "In 1926 Hans Mayer, in his paper on the equivalent circuit of the amplifier tube, drew the tube as a current source set by its grid voltage, in parallel with a resistance. A source set by a voltage elsewhere in the circuit is a dependent source.",
-   "In 1947 the transistor was invented at Bell Labs. Transistor circuits are modelled the same way, with dependent sources, so their equivalents need the Type 2 and Type 3 processes.",
+   "In 1893, at the electrical congress in Chicago, Charles Steinmetz showed that AC circuits can be solved with complex numbers.",
+   "Resistance becomes impedance, so the Thévenin and Norton equivalents carry over to phasors."
+  ],
+  [
+   "In 1926 Hans Mayer, in his paper on the equivalent circuit of the amplifier tube, drew the tube as a current source set by its grid voltage, in parallel with a resistance.",
+   "A source set by a voltage elsewhere in the circuit is a dependent source."
+  ],
+  [
+   "In 1947 the transistor was invented at Bell Labs.",
+   "Transistor circuits are modelled the same way, with dependent sources, so their equivalents need the Type 2 and Type 3 processes."
+  ],
+  [
    "This lecture works harder dependent-source circuits, including one with a negative Thévenin resistance, and then finds both equivalents in phasor form."
   ],
   [
-   "C15 named three types of circuit, each with its own process. Type 1 has independent sources only. Step 1, the open-circuit voltage. Step 2, the short-circuit current. Step 3, the Thévenin resistance with the sources off, checked against the ratio of the first two.",
-   "Type 2 has independent and dependent sources. Steps 1 and 2 are the same, and step 3 is the ratio. The dependent sources stay on, and their controlling variables must be solved again in each step.",
-   "Type 3 has dependent sources only. The open-circuit voltage and the short-circuit current are both zero. Step 1, apply a test source. Step 2, find the response. Step 3, divide the test voltage by the test current.",
-   "A dependent source is set by a voltage or a current elsewhere in the circuit, and there are four kinds. A voltage source set by a voltage has a gain with no unit. Set by a current, its gain is in ohms. A current source set by a voltage has its gain in mhos. Set by a current, no unit. This lecture uses all four.",
-   "In sinusoidal steady state the same three processes hold with phasors. The open-circuit voltage and the short-circuit current become phasors, and the Thévenin resistance becomes a complex impedance, the ratio of the two."
+   "The last lecture named three types of circuit, each with its own process.",
+   "Type 1 has independent sources only.",
+   "Step 1, the open-circuit voltage.",
+   "Step 2, the short-circuit current.",
+   "Step 3, the Thévenin resistance with the sources off, checked against the ratio of the first two."
   ],
   [
-   "An 18 volt source feeds node 1 through 3 ohms, and 6 ohms runs from node 1 to the bottom, carrying the controlling current. A dependent voltage source, 6 ohms times that current, sits in series with 4 ohms on the way to terminal a. Independent and dependent sources: Type 2.",
-   "Step 1, the open-circuit voltage. With the terminals open, no current flows in the 4 ohms or the dependent source. The 3 and 6 ohms divide the 18 volts, so node 1 is at 12 volts and the controlling current is 2 amperes. The dependent source adds 6 times 2, 12 volts, so the open-circuit voltage is 24 volts.",
-   "Step 2, the short-circuit current. Short the terminals. Now current flows through the dependent source and the 4 ohms, and the controlling current changes. The short-circuit current is the voltage at node 1 plus 6 times the controlling current, over 4, which is half the voltage at node 1. KCL at node 1 gives 6 volts at node 1, a controlling current of 1 ampere, and a short-circuit current of 3 amperes.",
-   "Step 3, the Thévenin resistance, is the ratio: 24 volts over 3 amperes, 8 ohms. Turning the dependent source off would give 3 in parallel with 6, plus 4: 6 ohms, which is wrong.",
-   "So the Thévenin equivalent is 24 volts in series with 8 ohms, and the Norton equivalent is 3 amperes in parallel with 8 ohms. The controlling current fell from 2 amperes to 1 when the terminals were shorted. Always solve for it again."
+   "Type 2 has independent and dependent sources.",
+   "Steps 1 and 2 are the same, and step 3 is the ratio.",
+   "If both come out zero, use a test source.",
+   "The dependent sources stay on, and their controlling variables must be solved again in each step."
   ],
   [
-   "A 30 volt source feeds node 1 through 5 ohms, with 20 ohms from node 1 to the bottom. 2 ohms joins node 1 to node 2, where a dependent current source draws a quarter of the voltage at node 1, a gain of 0.25 mhos. Then 3 ohms leads to terminal a. Independent and dependent sources: Type 2.",
-   "Step 1, the open-circuit voltage. No current flows in the 3 ohms, so the open-circuit voltage is the voltage at node 2. KCL at node 2: the current in the 2 ohms equals the dependent current, so node 2 sits at half the voltage at node 1. KCL at node 1 then gives 12 volts at node 1 and 6 volts at node 2. The open-circuit voltage is 6 volts.",
-   "Step 2, the short-circuit current. Short the terminals. Now the 3 ohms carries current, so nodes 1 and 2 are both unknown. Write KCL at each node. At node 1, the current in from the source equals the currents out through the 20 ohms and the 2 ohms. At node 2, the current in through the 2 ohms equals the dependent current plus the current in the 3 ohms. Solving the two, node 1 is at 10 volts and node 2 at 3 volts, so the short-circuit current is 3 over 3, 1 ampere.",
-   "Step 3, the Thévenin resistance, is 6 volts over 1 ampere, 6 ohms. Turning the dependent source off would give 5 in parallel with 20, plus 2, plus 3: 9 ohms, which is wrong.",
-   "So the Thévenin equivalent is 6 volts with 6 ohms, and the Norton equivalent is 1 ampere with 6 ohms. The dependent source draws 3 amperes with the terminals open, and 2.5 amperes with them shorted."
+   "Type 3 has dependent sources only.",
+   "The open-circuit voltage and the short-circuit current are both zero.",
+   "Step 1, apply a test source.",
+   "Step 2, find the response.",
+   "Step 3, divide the test voltage by the test current."
   ],
   [
-   "No independent source here. 2 ohms joins terminal a to node 1, 8 ohms runs from node 1 to the bottom carrying the controlling current, and a dependent current source pushes 3 times that current up into node 1. 4 ohms runs from a to the bottom. Type 3: the open-circuit voltage and the short-circuit current are both zero.",
-   "Step 1: apply a test source. This time it is a 1 volt source across the terminals, and we find the current it drives into terminal a. The 4 ohms takes a quarter of an ampere.",
-   "Step 2: find the response. KCL at node 1: the current in from a through the 2 ohms, plus 3 times the controlling current, equals the controlling current. That puts node 1 at 2 volts, above terminal a, so minus half an ampere flows from a to node 1. The test current is a quarter minus a half: minus a quarter of an ampere.",
-   "Step 3: the Thévenin resistance is 1 volt over minus a quarter of an ampere: minus 4 ohms. Ignoring the dependent source would give 4 in parallel with 10, about 2.86 ohms, which is wrong.",
-   "What does minus 4 ohms mean? Current flows out of terminal a into the plus end of the 1 volt source, so the circuit delivers a quarter of a watt instead of absorbing it. The dependent source supplies 1.5 watts and the resistors absorb 1.25 watts. No network of resistors alone can do this. The dependent source models an amplifier, whose own supply provides the energy."
+   "A dependent source is set by a voltage or a current elsewhere in the circuit, and there are four kinds.",
+   "A voltage source set by a voltage has a gain with no unit.",
+   "Set by a current, its gain is in ohms.",
+   "A current source set by a voltage has its gain in mhos.",
+   "Set by a current, no unit.",
+   "This lecture uses all four."
   ],
   [
-   "Now a sinusoidal source, 20 cosine 1000 t volts, so its phasor is 20 at 0 degrees. It feeds node 1 through 4 ohms. A 250 microfarad capacitor runs from node 1 to the bottom, and a 3 millihenry coil leads to terminal a. At 1000 radians per second the capacitor is minus j 4 ohms and the coil is j 3 ohms. Independent sources only: Type 1, with phasors.",
-   "Step 1, the open-circuit voltage. With the terminals open no current flows in the coil, so the open-circuit voltage is the voltage at node 1. The 4 ohms and the capacitor divide the source: 20 times minus j 4, over 4 minus j 4, which is 10 minus j 10 volts, or 14.14 volts at minus 45 degrees.",
-   "Step 2, the short-circuit current. Seen from node 1, the source, the 4 ohms and the capacitor make 10 minus j 10 volts behind 2 minus j 2 ohms. Shorting the terminals adds the coil, so the short-circuit current is 10 minus j 10, over 2 plus j 1. That is 2 minus j 6 amperes, or 6.325 amperes at minus 71.57 degrees: it lags the source by 71.57 degrees.",
-   "Step 3, the Thévenin impedance. Turn the source off. 4 ohms in parallel with minus j 4 ohms is 2 minus j 2 ohms, and the coil adds j 3: 2 plus j 1 ohms, which is 2.236 ohms at 26.57 degrees. It checks with the ratio of the open-circuit voltage to the short-circuit current.",
-   "So the Thévenin equivalent is 14.14 volts at minus 45 degrees, in series with 2 plus j 1 ohms: 2 ohms and a 1 millihenry coil. The Norton equivalent is 6.325 amperes at minus 71.57 degrees, in parallel with the same impedance, an admittance of 0.4 minus j 0.2 mhos.",
-   "The two are linked: the Thévenin voltage is the Norton current times the Thévenin impedance. Multiply the magnitudes: 6.325 times 2.236 is 14.14. Add the angles: minus 71.57 plus 26.57 is minus 45 degrees. The Norton current lags the Thévenin voltage by 26.57 degrees, the angle of the impedance, because the impedance is inductive."
+   "In sinusoidal steady state the same three processes hold with phasors.",
+   "The open-circuit voltage and the short-circuit current become phasors, and the Thévenin resistance becomes a complex impedance, the ratio of the two."
   ],
   [
-   "The same source, 4 ohms and capacitor as slide 5, at 1000 radians per second. Now a dependent voltage source, half the voltage at node 1, sits in series with a 4 millihenry coil, j 4 ohms, on the way to terminal a. Its gain has no unit. Independent and dependent sources: Type 2, with phasors.",
-   "Step 1, the open-circuit voltage. With the terminals open no current flows in the coil or the dependent source. Node 1 is at 10 minus j 10 volts, as on slide 5, and the dependent source adds half of that. The open-circuit voltage is one and a half times the voltage at node 1: 15 minus j 15 volts, or 21.21 volts at minus 45 degrees.",
-   "Step 2, the short-circuit current. Short the terminals. The short-circuit current is one and a half times the voltage at node 1, over j 4. KCL at node 1: the current in through the 4 ohms equals the current in the capacitor plus the short-circuit current. That puts node 1 at 16 plus j 8 volts, so the short-circuit current is 3 minus j 6 amperes, or 6.708 amperes at minus 63.43 degrees.",
-   "Step 3, the Thévenin impedance, is the ratio: 15 minus j 15, over 3 minus j 6, which is 3 plus j 1 ohms, or 3.162 ohms at 18.43 degrees. Turning the dependent source off would give 2 plus j 2 ohms, which is wrong.",
-   "So the Thévenin equivalent is 21.21 volts at minus 45 degrees, in series with 3 plus j 1 ohms, and the Norton equivalent is 6.708 amperes at minus 63.43 degrees, in parallel with 3 plus j 1 ohms. Check: 6.708 times 3.162 is 21.21, and minus 63.43 plus 18.43 is minus 45 degrees. The Norton current lags the Thévenin voltage by 18.43 degrees."
+   "18 volts in series with 3 ohms.",
+   "Across the middle are 6 ohms, carrying the controlling current, i x.",
+   "Then a dependent voltage source, 6 ohms times i x, sits in series with 4 ohms on the way to terminal a.",
+   "Independent and dependent sources: Type 2."
+  ],
+  [
+   "Step 1, the open-circuit voltage.",
+   "With the terminals open, no current flows in the 4 ohms, so i x flows in the 3 ohms too.",
+   "KVL around the left loop: minus 18, plus 3 i x, plus 6 i x, equals zero.",
+   "i x is 2 amperes."
+  ],
+  [
+   "KVL around the right loop.",
+   "Up the 6 ohms is minus 6 i x.",
+   "Through the dependent source, from minus to plus, is another minus 6 i x.",
+   "Those two, plus the open-circuit voltage, equal zero.",
+   "The open-circuit voltage is 12 times 2, 24 volts."
+  ],
+  [
+   "Step 2, the short-circuit current.",
+   "Short the terminals.",
+   "The circuit has changed, so i x takes a new value.",
+   "Now the 3 ohms carries its own current, i 1.",
+   "KCL at the top of the 6 ohms: i 1, minus i x, minus the short-circuit current, equals zero."
+  ],
+  [
+   "KVL around the right loop.",
+   "Minus 6 i x, minus 6 i x, plus 4 times the short-circuit current, equals zero.",
+   "The short-circuit current is 3 times i x.",
+   "So KCL makes i 1 equal to 4 times i x."
+  ],
+  [
+   "KVL around the left loop.",
+   "Minus 18, plus 3 times i 1, plus 6 i x, equals zero.",
+   "3 times i 1 is 12 i x, so 18 i x is 18.",
+   "i x is 1 ampere, and the short-circuit current is 3 amperes."
+  ],
+  [
+   "Step 3, the Thévenin resistance, is the ratio: 24 volts over 3 amperes, 8 ohms.",
+   "Turning the dependent source off would give 3 in parallel with 6, plus 4: 6 ohms.",
+   "That is wrong, because i x still flows and still sets the source."
+  ],
+  [
+   "So the Thévenin equivalent is 24 volts in series with 8 ohms, and the Norton equivalent is 3 amperes in parallel with 8 ohms.",
+   "The controlling current fell from 2 amperes to 1 when the terminals were shorted.",
+   "Always solve for it again."
+  ],
+  [
+   "30 volts in series with 5 ohms.",
+   "The 20 ohms across the middle has the controlling voltage, v 1.",
+   "2 ohms leads to a dependent current source that draws 0.25 times v 1, a gain of 0.25 mhos.",
+   "Then 3 ohms leads to terminal a.",
+   "The 20 ohms carries a current i, so v 1 is 20 i, and the dependent current is 5 i."
+  ],
+  [
+   "Step 1, the open-circuit voltage.",
+   "With the terminals open, no current flows in the 3 ohms.",
+   "KCL at the top of the dependent source: i 2 comes in and 5 i goes out, so i 2 is 5 i.",
+   "KCL at the top of the 20 ohms: i 1 comes in, and i and i 2 go out, so i 1 is 6 i.",
+   "Every current is now in terms of i."
+  ],
+  [
+   "KVL around the left loop.",
+   "Minus 30, plus 5 times 6 i, plus 20 i, equals zero.",
+   "50 i is 30, so i is 0.6 amperes, and v 1 is 12 volts."
+  ],
+  [
+   "KVL around the right loop: up the 20 ohms, across the 2 and the 3 ohms, and down the open terminals.",
+   "Minus 20 i, plus 2 times 5 i, plus the open-circuit voltage, equals zero.",
+   "The open-circuit voltage is 10 i, 6 volts."
+  ],
+  [
+   "Step 2, the short-circuit current.",
+   "Short the terminals, and i takes a new value.",
+   "Now the 3 ohms carries the short-circuit current.",
+   "KCL at the top of the dependent source: i 2, minus 5 i, minus the short-circuit current, equals zero.",
+   "KCL at the top of the 20 ohms is as before."
+  ],
+  [
+   "KVL around the right loop.",
+   "Minus 20 i, plus 2 times i 2, plus 3 times the short-circuit current, equals zero.",
+   "Put in i 2 from KCL.",
+   "5 times the short-circuit current is 10 i, so the short-circuit current is 2 i.",
+   "Then i 2 is 7 i, and i 1 is 8 i."
+  ],
+  [
+   "KVL around the left loop.",
+   "Minus 30, plus 5 times 8 i, plus 20 i, equals zero.",
+   "60 i is 30, so i is 0.5 amperes, v 1 is 10 volts, and the short-circuit current is 1 ampere."
+  ],
+  [
+   "Step 3, the Thévenin resistance, is 6 volts over 1 ampere, 6 ohms.",
+   "Turning the dependent source off would give 5 in parallel with 20, plus 2, plus 3: 9 ohms, which is wrong."
+  ],
+  [
+   "So the Thévenin equivalent is 6 volts with 6 ohms, and the Norton equivalent is 1 ampere with 6 ohms.",
+   "The dependent source draws 3 amperes with the terminals open, and 2.5 amperes with them shorted."
+  ],
+  [
+   "No independent source here.",
+   "4 ohms sits across the terminals.",
+   "2 ohms leads in from terminal a to 8 ohms, carrying the controlling current, i x, and to a dependent current source that pushes 3 i x up.",
+   "Type 3: the open-circuit voltage and the short-circuit current are both zero."
+  ],
+  [
+   "Step 1: apply a test source.",
+   "This time it is a 1 volt source across the terminals, and we find the current it drives into terminal a.",
+   "The 4 ohms takes a quarter of an ampere."
+  ],
+  [
+   "Step 2: find the response.",
+   "KCL at the top of the 8 ohms: i 1 comes in through the 2 ohms, 3 i x comes in from the dependent source, and i x goes out.",
+   "i 1, plus 3 i x, minus i x, equals zero.",
+   "So i 1 is minus 2 i x."
+  ],
+  [
+   "KVL, up through the test source, across the 2 ohms and down the 8 ohms.",
+   "Minus 1, plus 2 times i 1, plus 8 i x, equals zero.",
+   "2 times i 1 is minus 4 i x, so 4 i x is 1.",
+   "i x is a quarter of an ampere, and i 1 is minus half an ampere.",
+   "KCL at terminal a: the test current equals i 3 plus i 1, which is 0.25 minus 0.5.",
+   "That is negative: minus 0.25 amperes."
+  ],
+  [
+   "Step 3: the Thévenin resistance is 1 volt over minus a quarter of an ampere: minus 4 ohms.",
+   "Ignoring the dependent source would give 4 in parallel with 10, about 2.86 ohms, which is wrong."
+  ],
+  [
+   "What does minus 4 ohms mean?",
+   "Current flows out of terminal a into the plus end of the 1 volt source, so the circuit delivers a quarter of a watt instead of absorbing it.",
+   "The dependent source supplies 1.5 watts and the resistors absorb 1.25 watts.",
+   "No network of resistors alone can do this.",
+   "The dependent source models an amplifier, whose own supply provides the energy."
+  ],
+  [
+   "Now a sinusoidal source, 20 cosine 1000 t volts, so its phasor is 20 at 0 degrees.",
+   "It is in series with 4 ohms.",
+   "A 250 microfarad capacitor sits across the middle, and a 3 millihenry coil leads to terminal a.",
+   "At 1000 radians per second the capacitor is minus j 4 ohms and the coil is j 3 ohms.",
+   "Independent sources only: Type 1, with phasors."
+  ],
+  [
+   "Step 1, the open-circuit voltage.",
+   "With the terminals open no current flows in the coil, so the open-circuit voltage is the voltage across the capacitor.",
+   "Voltage division: 20 at 0 degrees, times minus j 4, over 4 minus j 4.",
+   "The calculator gives 14.14 volts at minus 45 degrees."
+  ],
+  [
+   "Step 2, the short-circuit current.",
+   "The source, the 4 ohms and the capacitor act as 14.14 volts at minus 45 degrees, in series with 4 ohms in parallel with minus j 4, which is 2 minus j 2 ohms.",
+   "Shorting the terminals adds the coil.",
+   "So the short-circuit current is 14.14 at minus 45 degrees, over 2 plus j 1: 6.325 amperes at minus 71.57 degrees.",
+   "It lags the source by 71.57 degrees."
+  ],
+  [
+   "Step 3, the Thévenin impedance.",
+   "Turn the source off.",
+   "4 ohms in parallel with minus j 4 ohms is 2 minus j 2 ohms, and the coil adds j 3: 2 plus j 1 ohms, which is 2.236 ohms at 26.57 degrees.",
+   "It checks with the ratio of the open-circuit voltage to the short-circuit current."
+  ],
+  [
+   "So the Thévenin equivalent is 14.14 volts at minus 45 degrees, in series with 2 plus j 1 ohms: 2 ohms and a 1 millihenry coil, at this frequency.",
+   "The Norton equivalent is 6.325 amperes at minus 71.57 degrees, in parallel with the same impedance, an admittance of 0.4 minus j 0.2 mhos."
+  ],
+  [
+   "The two are linked: the Thévenin voltage is the Norton current times the Thévenin impedance.",
+   "Multiply the magnitudes: 6.325 times 2.236 is 14.14.",
+   "Add the angles: minus 71.57 plus 26.57 is minus 45 degrees.",
+   "The Norton current lags the Thévenin voltage by 26.57 degrees, the angle of the impedance, because the impedance is inductive."
+  ],
+  [
+   "The same source, 4 ohms and capacitor as slide 5, at 1000 radians per second.",
+   "V 1 is the voltage across the capacitor.",
+   "A dependent voltage source, half of V 1, sits in series with a 4 millihenry coil, j 4 ohms, on the way to terminal a.",
+   "Its gain has no unit.",
+   "Independent and dependent sources: Type 2, with phasors."
+  ],
+  [
+   "Step 1, the open-circuit voltage.",
+   "With the terminals open no current flows in the coil, so V 1 is 14.14 volts at minus 45 degrees, as on slide 5.",
+   "KVL around the right loop: minus V 1, minus half of V 1, plus the open-circuit voltage, equals zero.",
+   "The open-circuit voltage is one and a half times V 1: 21.21 volts at minus 45 degrees."
+  ],
+  [
+   "Step 2, the short-circuit current.",
+   "Short the terminals, and V 1 changes.",
+   "KVL around the right loop: minus one and a half V 1, plus j 4 times the short-circuit current, equals zero.",
+   "V 1 is minus j 4 times the capacitor current, so the short-circuit current is minus one and a half times the capacitor current.",
+   "I 1 is the current from the source.",
+   "By KCL it equals the capacitor current plus the short-circuit current, so it equals minus one half times the capacitor current."
+  ],
+  [
+   "KVL around the left loop: minus 20 at 0 degrees, plus 4 times I 1, minus j 4 times the capacitor current, equals zero.",
+   "4 times I 1 is minus 2 times the capacitor current.",
+   "So the capacitor current is 20 at 0 degrees, over minus 2 minus j 4.",
+   "The calculator gives 4.472 amperes at 116.57 degrees.",
+   "Times minus one and a half, the short-circuit current is 6.708 amperes at minus 63.43 degrees.",
+   "The minus sign turns the angle by 180 degrees."
+  ],
+  [
+   "Step 3, the Thévenin impedance, is the ratio: 21.21 at minus 45 degrees, over 6.708 at minus 63.43 degrees.",
+   "That is 3.162 ohms at 18.43 degrees, or 3 plus j 1 ohms.",
+   "Turning the dependent source off would give 2 plus j 2 ohms, which is wrong."
+  ],
+  [
+   "So the Thévenin equivalent is 21.21 volts at minus 45 degrees, in series with 3 plus j 1 ohms, and the Norton equivalent is 6.708 amperes at minus 63.43 degrees, in parallel with 3 plus j 1 ohms.",
+   "Check: 6.708 times 3.162 is 21.21, and minus 63.43 plus 18.43 is minus 45 degrees.",
+   "The Norton current lags the Thévenin voltage by 18.43 degrees."
   ]
- ]
+ ],
+ "spoken": {
+  "s1_2": "Resistance becomes impedance, so the Thévenin and Norton equivalents carry over to fayzers.",
+  "s2_1": "In 1926 Hans Mayer, in his paper on the equivalent circuit of the amplifier tube, drew the tube as a current source set by its grid voltidge, in parallel with a resistance.",
+  "s2_2": "A source set by a voltidge elsewhere in the circuit is a dependent source.",
+  "s4_1": "This lecture works harder dependent-source circuits, including one with a negative Thévenin resistance, and then finds both equivalents in fayzer form.",
+  "s5_3": "Step 1, the open-circuit voltidge.",
+  "s7_2": "The open-circuit voltidge and the short-circuit current are both zero.",
+  "s7_5": "Step 3, divide the test voltidge by the test current.",
+  "s8_1": "A dependent source is set by a voltidge or a current elsewhere in the circuit, and there are four kinds.",
+  "s8_2": "A voltidge source set by a voltidge has a gain with no unit.",
+  "s8_4": "A current source set by a voltidge has its gain in mohs.",
+  "s9_1": "In sinusoidal steady state the same three processes hold with fayzers.",
+  "s9_2": "The open-circuit voltidge and the short-circuit current become fayzers, and the Thévenin resistance becomes a complex impedance, the ratio of the two.",
+  "s10_2": "Across the middle are 6 ohms, carrying the controlling current, eye x.",
+  "s10_3": "Then a dependent voltidge source, 6 ohms times eye x, sits in series with 4 ohms on the way to terminal ay.",
+  "s11_1": "Step 1, the open-circuit voltidge.",
+  "s11_2": "With the terminals open, no current flows in the 4 ohms, so eye x flows in the 3 ohms too.",
+  "s11_3": "KVL around the left loop: minus 18, plus 3 eye x, plus 6 eye x, equals zero.",
+  "s11_4": "eye x is 2 amperes.",
+  "s12_2": "Up the 6 ohms is minus 6 eye x.",
+  "s12_3": "Through the dependent source, from minus to plus, is another minus 6 eye x.",
+  "s12_4": "Those two, plus the open-circuit voltidge, equal zero.",
+  "s12_5": "The open-circuit voltidge is 12 times 2, 24 volts.",
+  "s13_3": "The circuit has changed, so eye x takes a new value.",
+  "s13_4": "Now the 3 ohms carries its own current, eye 1.",
+  "s13_5": "KCL at the top of the 6 ohms: eye 1, minus eye x, minus the short-circuit current, equals zero.",
+  "s14_2": "Minus 6 eye x, minus 6 eye x, plus 4 times the short-circuit current, equals zero.",
+  "s14_3": "The short-circuit current is 3 times eye x.",
+  "s14_4": "So KCL makes eye 1 equal to 4 times eye x.",
+  "s15_2": "Minus 18, plus 3 times eye 1, plus 6 eye x, equals zero.",
+  "s15_3": "3 times eye 1 is 12 eye x, so 18 eye x is 18.",
+  "s15_4": "eye x is 1 ampere, and the short-circuit current is 3 amperes.",
+  "s16_3": "That is wrong, because eye x still flows and still sets the source.",
+  "s18_2": "The 20 ohms across the middle has the controlling voltidge, v 1.",
+  "s18_3": "2 ohms leads to a dependent current source that draws 0.25 times v 1, a gain of 0.25 mohs.",
+  "s18_4": "Then 3 ohms leads to terminal ay.",
+  "s18_5": "The 20 ohms carries a current eye, so v 1 is 20 eye, and the dependent current is 5 eye.",
+  "s19_1": "Step 1, the open-circuit voltidge.",
+  "s19_3": "KCL at the top of the dependent source: eye 2 comes in and 5 eye goes out, so eye 2 is 5 eye.",
+  "s19_4": "KCL at the top of the 20 ohms: eye 1 comes in, and eye and eye 2 go out, so eye 1 is 6 eye.",
+  "s19_5": "Every current is now in terms of eye.",
+  "s20_2": "Minus 30, plus 5 times 6 eye, plus 20 eye, equals zero.",
+  "s20_3": "50 eye is 30, so eye is 0.6 amperes, and v 1 is 12 volts.",
+  "s21_2": "Minus 20 eye, plus 2 times 5 eye, plus the open-circuit voltidge, equals zero.",
+  "s21_3": "The open-circuit voltidge is 10 eye, 6 volts.",
+  "s22_2": "Short the terminals, and eye takes a new value.",
+  "s22_4": "KCL at the top of the dependent source: eye 2, minus 5 eye, minus the short-circuit current, equals zero.",
+  "s23_2": "Minus 20 eye, plus 2 times eye 2, plus 3 times the short-circuit current, equals zero.",
+  "s23_3": "Put in eye 2 from KCL.",
+  "s23_4": "5 times the short-circuit current is 10 eye, so the short-circuit current is 2 eye.",
+  "s23_5": "Then eye 2 is 7 eye, and eye 1 is 8 eye.",
+  "s24_2": "Minus 30, plus 5 times 8 eye, plus 20 eye, equals zero.",
+  "s24_3": "60 eye is 30, so eye is 0.5 amperes, v 1 is 10 volts, and the short-circuit current is 1 ampere.",
+  "s27_3": "2 ohms leads in from terminal ay to 8 ohms, carrying the controlling current, eye x, and to a dependent current source that pushes 3 eye x up.",
+  "s27_4": "Type 3: the open-circuit voltidge and the short-circuit current are both zero.",
+  "s28_2": "This time it is a 1 volt source across the terminals, and we find the current it drives into terminal ay.",
+  "s29_2": "KCL at the top of the 8 ohms: eye 1 comes in through the 2 ohms, 3 eye x comes in from the dependent source, and eye x goes out.",
+  "s29_3": "eye 1, plus 3 eye x, minus eye x, equals zero.",
+  "s29_4": "So eye 1 is minus 2 eye x.",
+  "s30_2": "Minus 1, plus 2 times eye 1, plus 8 eye x, equals zero.",
+  "s30_3": "2 times eye 1 is minus 4 eye x, so 4 eye x is 1.",
+  "s30_4": "eye x is a quarter of an ampere, and eye 1 is minus half an ampere.",
+  "s30_5": "KCL at terminal ay: the test current equals eye 3 plus eye 1, which is 0.25 minus 0.5.",
+  "s32_2": "Current flows out of terminal ay into the plus end of the 1 volt source, so the circuit delivers a quarter of a watt instead of absorbing it.",
+  "s33_1": "Now a sinusoidal source, 20 co-sign 1000 t volts, so its fayzer is 20 at 0 degrees.",
+  "s33_3": "A 250 microfarad capacitor sits across the middle, and a 3 millihenry coil leads to terminal ay.",
+  "s33_5": "Independent sources only: Type 1, with fayzers.",
+  "s34_1": "Step 1, the open-circuit voltidge.",
+  "s34_2": "With the terminals open no current flows in the coil, so the open-circuit voltidge is the voltidge across the capacitor.",
+  "s34_3": "voltidge division: 20 at 0 degrees, times minus j 4, over 4 minus j 4.",
+  "s36_4": "It checks with the ratio of the open-circuit voltidge to the short-circuit current.",
+  "s37_2": "The Norton equivalent is 6.325 amperes at minus 71.57 degrees, in parallel with the same impedance, an admittance of 0.4 minus j 0.2 mohs.",
+  "s38_1": "The two are linked: the Thévenin voltidge is the Norton current times the Thévenin impedance.",
+  "s38_4": "The Norton current lags the Thévenin voltidge by 26.57 degrees, the angle of the impedance, because the impedance is inductive.",
+  "s39_2": "V 1 is the voltidge across the capacitor.",
+  "s39_3": "A dependent voltidge source, half of V 1, sits in series with a 4 millihenry coil, j 4 ohms, on the way to terminal ay.",
+  "s39_5": "Independent and dependent sources: Type 2, with fayzers.",
+  "s40_1": "Step 1, the open-circuit voltidge.",
+  "s40_3": "KVL around the right loop: minus V 1, minus half of V 1, plus the open-circuit voltidge, equals zero.",
+  "s40_4": "The open-circuit voltidge is one and a half times V 1: 21.21 volts at minus 45 degrees.",
+  "s41_5": "eye 1 is the current from the source.",
+  "s42_1": "KVL around the left loop: minus 20 at 0 degrees, plus 4 times eye 1, minus j 4 times the capacitor current, equals zero.",
+  "s42_2": "4 times eye 1 is minus 2 times the capacitor current.",
+  "s44_3": "The Norton current lags the Thévenin voltidge by 18.43 degrees."
+ }
 }

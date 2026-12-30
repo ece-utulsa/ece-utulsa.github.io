@@ -20,8 +20,8 @@ Shell v0.6 ("shell": "v06", C3a and C3b from v3.6.0) is read from shell/v06/; fo
 of each section (Code Quality CQ-C3A-023, CQ-C3B-017), the startLecture() call sits in its own delimited section, and
 LECTURE_VERSION/BRANCH_NOTES/BRANCH_CLIPS are written only when notes.json has branches (CQ-C3B-008). Earlier shells
 build exactly as before.
-Own page layout (meta.json "page", C25b from v2.0.0, C26b from v2.0.0): the lecture is built from its own approved page file,
-not from a shell; see build_page(). The shell lectures build exactly as before.
+Own page layout (meta.json "page", C25b from v2.0.0, C26b from v2.0.0, C16 from v2.0.0): the lecture is built from its own
+approved page file, not from a shell; see build_page(). The shell lectures build exactly as before.
 --verify rebuilds every lecture in memory and compares it byte for byte with the shipped file (nothing is written).
 Output: ../Circuit_Lectures/Week_<NN>/<stem>_<version>.html (week from meta.json). --draft (layout work only, never shipped) builds with missing clips left empty. The build is deterministic: the same inputs give the same bytes. The CSP hashes are
 recomputed from the final style and script text on every build and printed. A missing clip stops the build.
@@ -96,14 +96,30 @@ def build_page(lec, meta, write=True):
     names its unicode range in meta.json "font_ranges", else "font_range"; meta.json "fonts_note_css" and "data_note" word
     the two generated comments), the styles (meta.json "styles", in order), the clips (one per notes.json sentence), the
     portrait (meta.json "portrait") and the scripts (meta.json "scripts", in order, in one strict-mode script with a
-    generated table of contents). No shell or circuit core is read. Other lectures never take this path."""
+    generated table of contents). No shell or circuit core is read. Other lectures never take this path.
+    A page whose players speak several sentences per stage (C16 from v2.0.0) sets meta.json "stage_groups", the number of
+    stages of each player in order: notes.json "slides" then holds one list of sentences per stage, all players in a row,
+    and the script gets NOTES (each stage's caption: its sentences joined by spaces) and CLIPS, both grouped by player
+    (CLIPS[player][stage] = that stage's clips, one per sentence, in order). meta.json "page_consts" also writes
+    LECTURE_ID, LECTURE_TITLE, LECTURE_VERSION and WORKSHEET_KEY (meta.json "worksheet_key"); "portrait" is optional."""
     notes = json.loads(read(lec, 'notes.json'))['slides']
     clips = [[clip(lec, 's%d_%d' % (s + 1, k + 1)) for k in range(len(seg))] for s, seg in enumerate(notes)]
     dumps = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     data_note = meta.get('data_note', 'one recorded clip per sentence (Lecture, Example 2, Summary) and the portrait of Euler')
-    data = (delim('PAGE DATA') + '\n/* Built by build.py: %s. */\n' % data_note
-            + 'const CLIPS = ' + dumps(clips) + ';\nconst PORTRAIT = ' + dumps(data_uri(meta['portrait'], 'image/jpeg')) + ';\n'
-            + delim('END PAGE DATA') + '\n')
+    consts, nclips = '', sum(len(c) for c in clips)
+    groups = meta.get('stage_groups')
+    if groups:                                             # stages grouped by player (C16 from v2.0.0)
+        assert sum(groups) == len(notes), 'stage_groups does not add up to the stages in notes.json'
+        cut = lambda seq: [seq[sum(groups[:g]):sum(groups[:g + 1])] for g in range(len(groups))]
+        consts += 'const NOTES = ' + dumps(cut([' '.join(seg) for seg in notes])) + ';\n'
+        clips = cut(clips)
+    consts += 'const CLIPS = ' + dumps(clips) + ';\n'
+    if meta.get('portrait'):
+        consts += 'const PORTRAIT = ' + dumps(data_uri(meta['portrait'], 'image/jpeg')) + ';\n'
+    if meta.get('page_consts'):                            # the shell's lecture names (C16 from v2.0.0)
+        consts += ''.join('const %s = %s;\n' % (k, dumps(v)) for k, v in [('LECTURE_ID', meta['id']), ('LECTURE_TITLE', meta['title']),
+                                                                         ('LECTURE_VERSION', meta['version']), ('WORKSHEET_KEY', meta['worksheet_key'])])
+    data = delim('PAGE DATA') + '\n/* Built by build.py: %s. */\n' % data_note + consts + delim('END PAGE DATA') + '\n'
     parts = [('build.py', data)] + [(s, read(*s.split('/'))) for s in meta['scripts']]
     body = ''.join(t for _, t in parts)
     js = "(function () {\n'use strict';\n" + toc(body, parts) + body + '})();\n'
@@ -135,13 +151,13 @@ def build_page(lec, meta, write=True):
     with open(out, 'wb') as f:
         f.write(data)
     print('wrote %s: %d bytes, sha256 %s' % (os.path.basename(out), len(data), hashlib.sha256(data).hexdigest()))
-    print("  clips %d · script-src 'sha256-%s' · style-src 'sha256-%s'" % (sum(len(c) for c in clips), sha256_b64(js), sha256_b64(css)))
+    print("  clips %d · script-src 'sha256-%s' · style-src 'sha256-%s'" % (nclips, sha256_b64(js), sha256_b64(css)))
 
 
 def build(lec, write=True):
     """Assemble one lecture page and write it beside the course index."""
     meta = json.loads(read(lec, 'meta.json'))
-    if meta.get('page'):                                   # the lecture's own approved page layout (C25b and C26b from v2.0.0)
+    if meta.get('page'):                                   # the lecture's own approved page layout (C25b and C26b from v2.0.0, C16 from v2.0.0)
         return build_page(lec, meta, write)
     notes_all = json.loads(read(lec, 'notes.json'))
     notes = notes_all['slides']
