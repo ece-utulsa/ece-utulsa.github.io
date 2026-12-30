@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.17'
+VERSION = 'v2.0.18'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -128,7 +128,7 @@ ARCS = [
     ]),
     (2, 4, 'the source seen as its Thévenin equivalent',
      'Both maximum-power lectures see the source as its Thévenin equivalent, found by the methods of C15 and C16.', [
-        ('C15, C16', 'C22', 'V_{Th} and R_{Th} by the circuit’s type', 'C22 Summary: find V_{Th} and R_{Th} “by the circuit’s type (C15, C16)”'),
+        ('C15, C16', 'C22', 'V_{Th} and R_{Th} by the circuit’s type', 'C22 Summary: find V_{Th} and R_{Th} “by the circuit’s type”'),
         ('C15, C16', 'C24', 'Thévenin equivalents', 'C24, Model: “Thévenin equivalents (C15, C16) and complex power (C21) are taken as known”'),
     ]),
     (1, 5, 'the capacitor and inductor laws, and phasors',
@@ -1273,12 +1273,13 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.16 (published 30 Dec 2026, with C20b v1.0.0)
-     Changelog: v2.0.17: C16b v2.0.0 (the rework from Doug's page, 30 Dec 2026: solving equations with matrices) and the links-only cascade after it:
-     C16 v2.0.9, C17 v2.0.8, C15 v2.0.10, C18 v2.0.6, C14 v1.1.7, C18b v1.0.4, C13 v1.1.7, C20 v2.0.3, C12 v2.1.7, C20b v1.0.1, C11 v2.1.7, C21 v1.0.12, C10 v2.1.7, C22 v1.0.12, C9 v2.1.7, C8 v2.1.7, C7 v2.1.7, C6 v2.1.7, C5 v2.1.7, C4 v2.1.7, C3b v3.6.15, C3a v3.6.15, C2 v2.1.7, C1 v2.1.7, C16b v2.0.0. C16b's title is now "Two Equations at Once: Solving Equations with Matrices"; the Phase 2 note and the C16b → C17 connection say
-     "with a matrix" in place of "by elimination" (elimination is no longer in C16b). The C16b → C17 quote (C17's Previous line) is unchanged; 37 lectures. No other change.
+     From: v2.0.17 (published 30 Dec 2026, with C16b v2.0.0)
+     Changelog: v2.0.18: C22 Maximum Power Transfer v2.0.0 (Week 10, same place; Doug's page of 30 Dec 2026, "maximum power good
+     to go") replaces v1.0.12. Its Summary no longer names C15 and C16, so the C15, C16 → C22 row quotes it as "by the circuit’s
+     type" (the connection is unchanged). Links follow the links-only cascade with it: C1 v2.1.8, C2 v2.1.8, C4 v2.1.8, C3a v3.6.16, C3b v3.6.16, C5 v2.1.8, C6 v2.1.8, C7 v2.1.8, C8 v2.1.8, C9 v2.1.8, C10 v2.1.8, C11 v2.1.8, C12 v2.1.8, C13 v1.1.8, C14 v1.1.8, C15 v2.0.11, C16 v2.0.10, C16b v2.0.1, C17 v2.0.9, C18 v2.0.7, C18b v1.0.5, C20 v2.0.4, C20b v1.0.2, C21 v1.0.13, C22 v2.0.0.
+     No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.16.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.17.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">

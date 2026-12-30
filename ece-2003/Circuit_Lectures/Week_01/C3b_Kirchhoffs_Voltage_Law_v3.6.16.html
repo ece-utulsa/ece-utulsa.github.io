@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <!--
   C3b · Kirchhoff's Voltage Law (KVL) (ECE 2003 Circuit Analysis Lectures)
-  Version: v3.6.15
+  Version: v3.6.16
   Released: 2026-12-23
   Owner Claude: Claude Code (author). Owner: Douglas Jussaume, University of Tulsa ECE.
   Built from ece-2003/Circuit_Lectures_src/ with build.py: lecture shell v0.6.0, circuit core v0.2.0, ladder.js module v0.2.0.
-  Changelog: v3.6.15 — links only (30 Dec 2026, with C16b Two Equations at Once: Solving Equations with Matrices v2.0.0, the rework from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.1.7, C2 v2.1.7, C4 v2.1.7, C3a v3.6.15, C3b v3.6.15, C5 v2.1.7, C6 v2.1.7, C7 v2.1.7, C8 v2.1.7, C9 v2.1.7, C10 v2.1.7, C11 v2.1.7, C12 v2.1.7, C13 v1.1.7, C14 v1.1.7, C15 v2.0.10, C16 v2.0.9, C17 v2.0.8, C18 v2.0.6, C18b v1.0.4, C20 v2.0.3, C20b v1.0.1, C21 v1.0.12, C22 v1.0.12; C16b v2.0.0). No teaching content changed; narration unchanged.
+  Changelog: v3.6.16 — links only (30 Dec 2026, with C22 Maximum Power Transfer v2.0.0, Week 10, same place, from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.1.8, C2 v2.1.8, C4 v2.1.8, C3a v3.6.16, C3b v3.6.16, C5 v2.1.8, C6 v2.1.8, C7 v2.1.8, C8 v2.1.8, C9 v2.1.8, C10 v2.1.8, C11 v2.1.8, C12 v2.1.8, C13 v1.1.8, C14 v1.1.8, C15 v2.0.11, C16 v2.0.10, C16b v2.0.1, C17 v2.0.9, C18 v2.0.7, C18b v1.0.5, C20 v2.0.4, C20b v1.0.2, C21 v1.0.13; C22 v2.0.0). No teaching content changed; narration unchanged.
   Model: circuit: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω (the C3a circuit), solved by the circuit core through core/v2/ladder.js solveLadder: currents 3, 2, 1, 1 A; element voltages 6, 6, 4, 2 V; node voltages 12, 6, 2 V against the reference node.
   Model: KVL sign rule: walking the loop, entering an element at its + mark write +v, at its − mark −v; a term with a positive value is a drop, a negative one a rise.
   Model: slide 1 loop: rises 9 V and 3 V, drops 7 V and 5 V (illustration values); the test charge's potential along the walk is 0, 9, 2, 5, 0 V.
@@ -18,8 +18,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8FEZRg5zVYVSEKBBImRvWX55/K8su6AguVnvE91yJss='; style-src 'sha256-wmG6ujylXS/PwTJBi5ickLYCHJGGAgUubSEOWmFaA3o='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="version" content="v3.6.15">
-<title>Kirchhoff's Voltage Law (KVL) v3.6.15</title>
+<meta name="version" content="v3.6.16">
+<title>Kirchhoff's Voltage Law (KVL) v3.6.16</title>
 <style>/* PAGE SHELL v0.6 STYLES (shell/v06/shell.css): shell v05's styles with the v3.6.0 fix-pass changes listed under 0.6.0
    at the end (shell v05 itself is unchanged). From v05: shell v04's styles with the v3.5.0 fix-pass changes listed under 0.5.0 at
    the end. Shell v04 itself is unchanged. From v04:
@@ -262,7 +262,7 @@ button.rs{border-color:var(--ink2);color:var(--ink)}
 <main>
 <header>
 <div><h1>Kirchhoff's Voltage Law (KVL)</h1>
-<p class="sub">ECE 2003 Circuit Analysis · Week 1 · <span class="badge" id="badge">v3.6.15</span></p></div>
+<p class="sub">ECE 2003 Circuit Analysis · Week 1 · <span class="badge" id="badge">v3.6.16</span></p></div>
 <div class="hbtns"><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
 </header>
 
@@ -428,7 +428,7 @@ button.rs{border-color:var(--ink2);color:var(--ink)}
 <div class="q" data-why="Slide 1: KVL rests on conservation of energy, with each node at one potential at each instant (the lumped model).">4. KVL rests on
 <span class="opts"><button>conservation of charge</button><button data-ok>conservation of energy</button><button>Ohm's law at each resistor</button></span></div>
 </div></div>
-<p class="navline">Previous: <a href="C3a_Kirchhoffs_Current_Law_v3.6.15.html">the KCL lecture</a>. Next: <a href="C4_Passive_Sign_Convention_and_Power_Balance_v2.1.7.html">the passive sign convention and power balance</a>, on this same circuit.</p>
+<p class="navline">Previous: <a href="C3a_Kirchhoffs_Current_Law_v3.6.16.html">the KCL lecture</a>. Next: <a href="C4_Passive_Sign_Convention_and_Power_Balance_v2.1.8.html">the passive sign convention and power balance</a>, on this same circuit.</p>
 </section>
 
 <!-- LAB -->
@@ -466,7 +466,7 @@ button.rs{border-color:var(--ink2);color:var(--ink)}
 </section>
 
 
-<footer><span>ECE 2003 Circuit Analysis Lectures</span><span id="ver">v3.6.15 · shell v0.6.0 · core v0.2.0</span></footer>
+<footer><span>ECE 2003 Circuit Analysis Lectures</span><span id="ver">v3.6.16 · shell v0.6.0 · core v0.2.0</span></footer>
 <script>(function () {
 'use strict';
 /* =================================================================================================

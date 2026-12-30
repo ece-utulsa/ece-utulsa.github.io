@@ -27,7 +27,7 @@ const { pathToFileURL } = require('url');
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = URL_.startsWith('file:') ? 'file://' : new URL(URL_).origin + '/';
 const VERSION = 'v2.0.0', TITLE = 'Maximum Power Transfer';
-const PREV_HREF = 'C21_Effective_Values_and_Complex_Power_v1.0.12.html', NEXT_HREF = '../Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html';
+const PREV_HREF = 'C21_Effective_Values_and_Complex_Power_v1.0.13.html', NEXT_HREF = '../Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html';
 const SRC = path.join(__dirname, '..', 'C22_MaxPower');
 const META = JSON.parse(fs.readFileSync(path.join(SRC, 'meta.json'), 'utf8'));
 const NOTE_SLIDES = JSON.parse(fs.readFileSync(path.join(SRC, 'notes.json'), 'utf8')).slides;
