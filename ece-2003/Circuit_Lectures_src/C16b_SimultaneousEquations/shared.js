@@ -7,17 +7,17 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const HTML_TAGS = new Set(['b', 'br', 'button', 'div', 'h2', 'i', 'input', 'p', 'small', 'span', 'sub', 'sup']);
 const SVG_TAGS = new Set(['svg', 'g', 'text', 'tspan', 'line', 'circle', 'path', 'rect', 'clipPath']);
 const VOID_TAGS = new Set(['br', 'input']);
-const ATTRS = new Set(['aria-hidden', 'aria-label', 'aria-live', 'autocomplete', 'class', 'clip-path', 'cx', 'cy', 'd', 'data-a', 'data-k', 'data-q', 'data-w',
+const ATTRS = new Set(['aria-hidden', 'aria-label', 'aria-live', 'aria-pressed', 'autocomplete', 'class', 'clip-path', 'cx', 'cy', 'd', 'data-a', 'data-c', 'data-g', 'data-k', 'data-q', 'data-w',
   'dy', 'fill', 'font-family', 'font-size', 'font-style', 'font-weight', 'height', 'hidden', 'id', 'inputmode', 'opacity', 'r',
   'role', 'rx', 'stroke', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'stroke-width', 'text-anchor', 'viewBox',
   'width', 'x', 'x1', 'x2', 'xmlns', 'y', 'y1', 'y2']);
-const ENTITIES = { ensp: '\u2002' };   // the only character reference the page writes
+const ENTITIES = { ensp: '\u2002', '#160': '\u00a0' };   // the only character references the page writes
 const TOKEN_RE = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-zA-Z][-a-zA-Z0-9]*(?:="[^"]*")?)*)\s*(\/?)>|([^<]+)/g;
 const ATTR_RE = /([a-zA-Z][-a-zA-Z0-9]*)(?:="([^"]*)")?/g;
 
 /** Text with the few character references the page writes (&ensp; and friends) turned into characters. */
 function unref(s) {
-  return s.replace(/&(\w+);/g, function (m, e) {
+  return s.replace(/&(#?\w+);/g, function (m, e) {
     if (!(e in ENTITIES)) throw new Error('mk: unknown character reference ' + m);
     return ENTITIES[e];
   });
