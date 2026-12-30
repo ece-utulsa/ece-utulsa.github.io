@@ -89,7 +89,7 @@ function staticChecks() {
   const clips = JSON.parse(html.match(/const CLIPS = (\[.*?\]);\n/)[1]);
   ok(JSON.stringify(clips.map(function (p) { return p.length; })) === JSON.stringify(GROUPS) && clips.flat(2).length === 169, '169 clips grouped ' + GROUPS);
   ok(/href="\.\.\/\.\.\/index\.html"/.test(html) && /href="C15_Thevenin_and_Norton_v2\.0\.2\.html"/.test(html) && /href="\.\.\/Week_06\/C16b_Two_Equations_at_Once_v1\.0\.0\.html"/.test(html), 'footer links');
-  ['C15_Thevenin_and_Norton_v2.0.2.html', '../Week_06/C16b_Two_Equations_at_Once_v1.0.0.html'].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'link resolves ' + h); });
+  ['C15_Thevenin_and_Norton_v2.0.3.html', '../Week_06/C16b_Two_Equations_at_Once_v1.0.0.html'].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'link resolves ' + h); });
   return clips;
 }
 

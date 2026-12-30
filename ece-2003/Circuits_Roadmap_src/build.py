@@ -1268,7 +1268,7 @@ def page():
      Version: {VERSION}
      Released: {RELEASED}
      From: v2.0.9
-     Changelog: the new C16b Two Equations at Once v1.0.0 (Week 6, before C17; Doug's page of 30 Dec 2026) joins Phase 2, with its evidence row to C17 (C17's Previous line); links follow C16 v2.0.2 and C17 v2.0.1 (links only); Phase 2 now has twelve lectures; 35 lectures; no other change.
+     Changelog: the new C16b Two Equations at Once v1.0.0 (Week 6, before C17; Doug's page of 30 Dec 2026) joins Phase 2, with its evidence row to C17 (C17's Previous line); links follow the links-only cascade with it: C1 v2.0.22, C2 v2.0.21, C3a v3.6.8, C3b v3.6.8, C4 v2.0.20, C5 v2.0.19, C6 v2.0.19, C7 v2.0.18, C8 v2.0.16, C9 v2.0.15, C10 v2.0.14, C11 v2.0.13, C12 v2.0.12, C13 v1.0.11, C14 v1.0.9, C15 v2.0.3, C16 v2.0.2, C17 v2.0.1, C18 v1.0.6, C20 v1.0.5, C21 v1.0.5, C22 v1.0.5; Phase 2 now has twelve lectures; 35 lectures; no other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
      Supersedes Circuits_Roadmap_v2.0.9.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
