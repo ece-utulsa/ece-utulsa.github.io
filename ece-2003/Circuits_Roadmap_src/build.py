@@ -2,7 +2,7 @@
 """build.py: build the Circuits Roadmap release file from this folder alone.
 
 Usage: python3 build.py --out PATH
-  PATH is a folder (the file Circuits_Roadmap_v2.0.5.html is written inside it) or a file name ending in .html.
+  PATH is a folder (the file Circuits_Roadmap_v2.0.7.html is written inside it) or a file name ending in .html.
 Reads, by paths relative to this script, never by hand:
   data/lectures.json   the lecture schedule (week, topic, id, title, file relative to ece-2003/)
   data/figtree_font.css  the Figtree @font-face rule (SIL Open Font License 1.1), so the page makes no network request
@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.5'
+VERSION = 'v2.0.7'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -164,8 +164,7 @@ ARCS = [
         ('C25, C26', 'C27', 'switched RC, RL and RLC circuits', 'C27, Model: “Circuits are those of C25 and C26”'),
         ('C26b', 'C27', 'the characteristic quadratic; its roots become poles',
          'C27’s Previous line: “C26b Solving the Second-Order Differential Equation”; C27: “poles at −a ± jω: C26’s '
-         'underdamped response”; C26b’s summary (the earlier lecture): “the same quadratic comes back as the denominator of a '
-         'Laplace transform, and its roots get a new name: poles”'),
+         'underdamped response”; C26b, Lecture (the earlier lecture): “It is a quadratic, so it has two roots.”'),
         ('C26', 'C28', 'the RLC current, inverted and checked', 'C28 Summary: “the inverse of C26’s I(s) is C26’s current”'),
         ('C25', 'C30', 'a switched inductor solved in time first', 'C30, Opening: “in time (C25)”'),
         ('C25, C26', 'C32', 'first- and second-order circuits, now in s', 'C32 Summary: “C25 and C26 without a differential equation”'),
@@ -197,7 +196,7 @@ INSIDE = {
     5: [('C25', 'C25b', 'the RC and RL circuits, now solved step by step', 'C25b’s Previous line: “C25 First-Order RC and RL Circuits”'),
         ('C25', 'C26', 'DC steady state, continuity, the time constant', 'C26, Model: “DC steady state, continuity and the time constant (C25) … are taken as known”'),
         ('C26', 'C26b', 'the source-free RLC loop, now solved step by step',
-         'C26b’s Previous line: “Second-Order RLC Circuits”; C26b, slide 1: “KVL around the loop with no source, from the last lecture”')],
+         'C26b’s Previous line: “C26 Second-Order RLC Circuits”')],
     6: [('C27', 'C28', 'the transform, then its inverse', 'C28: “C27 gave C25’s capacitor voltage”'),
         ('C27, C28', 'C29', 'the 0⁻ start and partial fractions', 'C29: “the definition C27 uses”, “partial fractions (C28)”'),
         ('C29', 'C30', 'the s-domain models as sources', 'C30, Model: “drawn as sources by C29’s models”'),
@@ -1266,12 +1265,13 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.4
-     Changelog: round-2 fix round, part B (30 Dec 2026): links follow the new files of C1–C18, C20–C22 and C25–C32 (C1, C2 and C4–C14
-     patch versions, the links cascade, and C25b v2.0.1); the C25 → C6 and C32 → C5, C7 quotes match the lectures again (the D2 renumber
-     re-applied to the text merged from main). No other content change.
+     From: v2.0.6
+     Changelog: round-2 fix round (30 Dec 2026, Weeks 1–4 fix pass): links follow the new files of C1–C18 and C20–C22 (C1, C2 and C4–C14
+     patch versions and the links cascade) and of C25–C32 after C26b v2.0.0 (C25 v1.0.6, C25b v2.0.3, C26 v1.0.7, C26b v2.0.1, C27–C32
+     v1.0.6); the D2 renumber (C6 Resistors, Capacitors and Inductors; C7 Impedance and Admittance) applied again to the rows and quotes
+     merged from main, so the C25 → C6 and C29, C32 → C7 quotes match the lectures. No other content change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.4.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.6.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">

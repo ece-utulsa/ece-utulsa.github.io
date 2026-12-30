@@ -1,227 +1,231 @@
 #!/usr/bin/env python3
-"""Independent recomputation of the key numbers of C26b Solving the Second-Order Differential Equation v1.0.0 (C-4).
-
-Developer check, not acceptance. Every number is found by stepping the circuit itself through time (fourth-order
-Runge-Kutta on KVL for the series loop: L di/dt = V_S - R i - v_C, C dv_C/dt = i) and reading the run: roots from the
-decay of the run, ringing from the time between its peaks, constants from the run's value and slope. No closed-form
-response, root formula or damping formula is used for an answer. Each result is compared with the number the page prints
-(the SHOWN table of C26b_SecondOrderDE/lecture.js, read from the file) at the decimals it prints.
+"""Independent recomputation of the numbers of C26b Solving the Second-Order Differential Equation v2.0.0
+(Week 12, C26b_SecondOrderDE/, the page Doug approved on 30 Dec 2026, r2), Interactive Lecture Standard C-4.
 
 Usage: python3 tests/independent_check_c26b.py
+Every equation is stepped through time from its own right side as two first-order equations (fourth-order Runge-Kutta,
+written here), so neither the exponential solution nor the characteristic equation the lecture teaches is used to find a
+number. Measured on the stepped curves: the lecture example's peak and its time, its swing period (giving omega d), the
+fall of successive peaks (giving alpha), the final value; the critical middle number by bisection on overshoot; the slow
+decay rate of the 11 case. Each is compared, at the decimals the page prints, with the text in lesson.js and rest.js (the
+scripts the build ships). Every worked solution and practice answer the page writes is compared with the stepped curve at
+several times, and the values the page's Check button accepts are evaluated from rest.js's own expressions.
+Last, Your graph: every setting its four sliders allow (97 × 5 × 13 × 13 = 81,965) is stepped (vectorised RK4, to 40 s), and the
+page's own solve() (run in node from rest.js) and its written solution say() (parsed back into a function) are compared
+with the stepped curve at t = 0.5, 1, 2 and 4 s; the case name is checked against the stepped motion (a crossing of the
+final value in either direction after the first, i.e. swinging, only when alpha < omega zero).
+Exit status 0 when every number agrees.
 """
 import json
 import math
 import os
 import re
+import subprocess
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-JS = os.path.join(HERE, '..', 'C26b_SecondOrderDE', 'lecture.js')
-L, C = 0.01, 25e-6                       # H, F: the lecture's circuit
-fails = []
-checks = 0
+import numpy as np
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEC = 'C26b_SecondOrderDE'
+H = 1e-3                            # s, Runge-Kutta step for single curves
+ROWS = []
 
 
-def run(R, V0, I0, VS=0.0, T=5e-3, n=50000, Lh=L, Cf=C):
-    """Step the series loop for T seconds in n steps; returns (h, [v], [i])."""
-    h = T / n
-    v, i = V0, I0
-    vs, iz = [v], [i]
+def text(name):
+    """Text of a file in the lecture folder."""
+    return open(os.path.join(HERE, LEC, name), encoding='utf-8').read()
 
-    def f(v, i):
-        return i / Cf, (VS - R * i - v) / Lh
+
+LESSON, REST = text('lesson.js'), text('rest.js')
+
+
+def step(a2, a1, a0, f, x0, v0, t1, h=H):
+    """Times and x of a2 x'' + a1 x' + a0 x = f from x(0) = x0, x'(0) = v0 to t1 (RK4 on (x, v))."""
+    acc = lambda x, v: (f - a1 * v - a0 * x) / a2
+    n = int(round(t1 / h)); x, v = x0, v0; xs = [x]
     for _ in range(n):
-        a1, b1 = f(v, i)
-        a2, b2 = f(v + h / 2 * a1, i + h / 2 * b1)
-        a3, b3 = f(v + h / 2 * a2, i + h / 2 * b2)
-        a4, b4 = f(v + h * a3, i + h * b3)
-        v += h * (a1 + 2 * a2 + 2 * a3 + a4) / 6
-        i += h * (b1 + 2 * b2 + 2 * b3 + b4) / 6
-        vs.append(v)
-        iz.append(i)
-    return h, vs, iz
+        k1x, k1v = v, acc(x, v)
+        k2x, k2v = v + h / 2 * k1v, acc(x + h / 2 * k1x, v + h / 2 * k1v)
+        k3x, k3v = v + h / 2 * k2v, acc(x + h / 2 * k2x, v + h / 2 * k2v)
+        k4x, k4v = v + h * k3v, acc(x + h * k3x, v + h * k3v)
+        x += h / 6 * (k1x + 2 * k2x + 2 * k3x + k4x); v += h / 6 * (k1v + 2 * k2v + 2 * k3v + k4v); xs.append(x)
+    return np.arange(n + 1) * h, np.array(xs)
 
 
-def peaks(x):
-    """Indices of the local maxima of x after the start."""
-    return [k for k in range(1, len(x) - 1) if x[k] > x[k - 1] and x[k] >= x[k + 1]]
+def at(what, got, want, dp, where=None):
+    """Record one comparison at dp decimals (and that the shown text is in the file, if where is given)."""
+    okv = round(got, dp) == round(want, dp)
+    okt = where is None or where in LESSON + REST
+    ROWS.append((what, '%.*f' % (dp, got), '%.*f' % (dp, want), okv and okt, '' if okt else 'text "%s" not found' % where))
 
 
-def refine(x, k, h):
-    """Time of the peak near index k, by a parabola through three samples."""
-    a, b, c = x[k - 1], x[k], x[k + 1]
-    return (k + 0.5 * (a - c) / (a - 2 * b + c)) * h
+def flag(what, cond, note=''):
+    """Record one yes/no check."""
+    ROWS.append((what, '', '', bool(cond), note))
 
 
-def two_exp(h, x, xf=0.0):
-    """Split a run that is a sum of two decaying exponentials: slow rate from its late decay, its constant by taking it
-    back to t = 0, then the fast rate and constant from what is left early on. Returns (s1, A1, s2, A2)."""
-    n = len(x) - 1
-    k1, k2 = int(0.7 * n), int(0.9 * n)
-    s1 = math.log((x[k2] - xf) / (x[k1] - xf)) / ((k2 - k1) * h)
-    A1 = (x[k2] - xf) * math.exp(-s1 * k2 * h)
-    rest = [x[k] - xf - A1 * math.exp(s1 * k * h) for k in range(n + 1)]
-    j1, j2 = 1, max(2, int(round(1e-4 / h)))
-    s2 = math.log(rest[j2] / rest[j1]) / ((j2 - j1) * h)
-    return s1, A1, s2, rest[0]
+# ── Lecture example: x'' + 2x' + 10x = 30, x(0) = 1, x'(0) = 0 ──
+t, x = step(1, 2, 10, 30, 1, 0, 12)
+k = int(np.argmax(x[: int(3 / H)]))
+at('Lecture: peak value', x[k], 3.70, 2, '3.70 at t = π/3')
+at('Lecture: time of the peak (π/3)', t[k], math.pi / 3, 2)
+at('Lecture: final value (30/10)', x[-1], 3, 2)
+peaks = [i for i in range(1, len(x) - 1) if x[i] > x[i - 1] and x[i] >= x[i + 1] and x[i] > 3]
+T = t[peaks[1]] - t[peaks[0]]
+at('Lecture: omega d from the stepped period, 2π/T', 2 * math.pi / T, 3, 2, '−1 ± ')
+at('Lecture: alpha from the fall of successive peaks', math.log((x[peaks[0]] - 3) / (x[peaks[1]] - 3)) / T, 1, 2)
+x0p = (x[1] - x[0]) / H
+at('Lecture: B1 = x(0) − 3 (stepped x(0) − final)', x[0] - x[-1], -2, 2, '1 − 3 = −2')
+# B2 from the stepped curve: fit x − 3 = e^(−t)(B1 cos 3t + B2 sin 3t) at t = π/6 (cos 3t = 0)
+tq, xq = step(1, 2, 10, 30, 1, 0, math.pi / 6, math.pi / 6 / 2000)
+at('Lecture: B2 from the stepped curve at t = π/6 (where cos 3t = 0)', (xq[-1] - x[-1]) / math.exp(-tq[-1]), -2 / 3, 2, '−2/3')
+# the 11 case: no swing, slow rate −1
+t2, x2 = step(1, 11, 10, 30, 1, 0, 12)
+flag('Lecture: with 11 in the middle x never passes 3 (stepped)', x2.max() <= 3 + 1e-9)
+i1, i2 = int(6 / H), int(8 / H)
+at('Lecture: slow root of the 11 case (late log slope)', (math.log(3 - x2[i2]) - math.log(3 - x2[i1])) / (t2[i2] - t2[i1]), -1, 2, '−1 and −10')
+# fast root: the stepped start slope is 0, so K1 s1 + K2 s2 = 0 with K1 + K2 = −2; K1 from the late tail
+K1 = (x2[i1] - 3) / math.exp(-t2[i1]); K2 = -2 - K1
+at('Lecture: fast root of the 11 case from x′(0) = 0', -K1 * (-1) / K2, -10, 2)
+# critical: smallest middle number with no overshoot (bisection on the stepped curve)
+lo, hi = 5.0, 7.0                   # the gap z = x − 3 obeys z'' + b z' + 10 z = 0; any change of its sign is a swing
+for _ in range(14):
+    b = (lo + hi) / 2
+    _, zb = step(1, b, 10, 0, -2, 0, 60, 5e-3)
+    lo, hi = (b, hi) if np.any(zb[1:] > 0) else (lo, b)
+at('Lecture: critical middle number (bisection: smallest b whose stepped gap never changes sign)', (lo + hi) / 2, 2 * math.sqrt(10), 2, '6.32')
+
+# ── worked examples and practice: the stepped curve against the solution the page writes ──
+E = math.exp
+CASES = [
+    ('Example 2: x = 2 + 4e^−t − e^−4t', (2, 10, 8, 16, 5, 0), lambda u: 2 + 4 * E(-u) - E(-4 * u), '${x} = 2 + 4${E1} − ${E4}'),
+    ('Example 3: x = 3 − (2 + 3t)e^−2t', (1, 4, 4, 12, 1, 1), lambda u: 3 - (2 + 3 * u) * E(-2 * u), '3 − (2 + 3${t}) ${E2}'),
+    ('Practice 1: x = 3 − 4e^−2t + 2e^−4t', (1, 6, 8, 24, 1, 0), lambda u: 3 - 4 * E(-2 * u) + 2 * E(-4 * u), '${x} = 3 − 4${E2} + 2${E4}'),
+    ('Practice 2: x = 1 + (3 + 9t)e^−3t', (2, 12, 18, 18, 4, 0), lambda u: 1 + (3 + 9 * u) * E(-3 * u), '${x} = 1 + (3 + 9${t}) ${ex(\'−3\'+t)}'),
+    ('Practice 3: x = 2 + e^−2t(−2 cos 4t + sin 4t)', (1, 4, 20, 40, 0, 8), lambda u: 2 + E(-2 * u) * (-2 * math.cos(4 * u) + math.sin(4 * u)), '${x} = 2 + ${E2} (−2 cos 4${t} + sin 4${t})'),
+]
+for name, (a2, a1, a0, f, x0, v0), sol, src in CASES:
+    tt, xx = step(a2, a1, a0, f, x0, v0, 4)
+    err = max(abs(xx[int(round(u / H))] - sol(u)) for u in (0.25, 0.5, 1, 2, 4))
+    flag(name + ' (stepped, largest difference %.1e)' % err, err < 1e-6 and src in REST, '' if src in REST else 'solution text not found')
+    if name.startswith('Practice'):
+        want = {'1': 1.80, '2': 2.67, '3': 2.64}[name[9]]
+        at(name[:10] + ': x(0.5) stepped', xx[int(0.5 / H)], want, 2, '= %.2f' % want)
+_, xe2 = step(2, 10, 8, 16, 5, 0, 8)
+flag('Example 2: falls to 2 and never swings (stepped: decreasing, above 2)', np.all(np.diff(xe2) <= 1e-12) and xe2.min() > 2)
+_, xe3 = step(1, 4, 4, 12, 1, 1, 8)
+flag('Example 3: rises to 3 and never passes it (stepped)', np.all(np.diff(xe3) >= -1e-12) and xe3.max() < 3)
+at('Practice 3 question: 4 changed to 2√20 is critical', 2 * math.sqrt(20), 8.94, 2)
+# the values the Check button accepts: rest.js's own expressions for alpha, omega0², final, roots, constants, x(0.5)
+qs = REST[REST.index('const Q=['):REST.index("mk($('qs')")]
+def fcalls(src):
+    """(label, value expression) of every F(shown, label, value, hint) field in the practice list."""
+    out, k = [], 0
+    while True:
+        k = src.find('F(', k)
+        if k < 0: return out
+        if k and (src[k - 1].isalnum() or src[k - 1] in '_$'): k += 2; continue
+        depth, arg, args, quote, m = 0, '', [], None, k + 2
+        while True:
+            ch = src[m]
+            if quote:
+                if ch == quote and src[m - 1] != '\\': quote = None
+            elif ch in '\'"`': quote = ch
+            elif ch in '([{': depth += 1
+            elif ch in ')]}':
+                if depth == 0: args.append(arg); break
+                depth -= 1
+            elif ch == ',' and depth == 0: args.append(arg); arg = ''; m += 1; continue
+            arg += ch; m += 1
+        out.append((args[1].strip().strip("'"), args[2].strip())); k = m
 
 
-def ring(h, x, xf=0.0):
-    """A ringing run: (alpha, omega_d, period) from two successive peaks of x - xf."""
-    y = [u - xf for u in x]
-    p = peaks(y)
-    t1, t2 = refine(y, p[0], h), refine(y, p[1], h)
-    T = t2 - t1
-    return math.log(y[p[0]] / y[p[1]]) / T, 2 * math.pi / T, T
+vals = fcalls(qs)
+base = re.findall(r'base\(([^)]*)\)', qs)
+WANT = [dict(alpha=3, w2=8, f=3, case=0, s1=-2, s2=-4, K1=-4, K2=2, x=1.80),
+        dict(alpha=3, w2=9, f=1, case=1, s=-3, K1=3, K2=9, x=2.67),
+        dict(alpha=2, w2=20, f=2, case=2, wd=4, B1=-2, B2=1, x=2.64)]
+for j, (bs, w) in enumerate(zip(base, WANT)):
+    a, w2, fv, c = [float(z) for z in bs.split(',')[:4]]
+    flag('Practice %d: Check accepts alpha %g, omega0² %g, final %g, case %d' % (j + 1, a, w2, fv, c), (a, w2, fv, c) == (w['alpha'], w['w2'], w['f'], w['case']))
+pyexpr = lambda s: eval(s.replace('Math.exp', 'math.exp').replace('Math.cos', 'math.cos').replace('Math.sin', 'math.sin').replace('Math.sqrt', 'math.sqrt'), {'math': math})
+got = [(lab, pyexpr(v)) for lab, v in vals]
+wantlist = [('s1', -2), ('s2', -4), ('K1', -4), ('K2', 2), ('x(0.5)', 1.80), ('s, twice', -3), ('K1', 3), ('K2', 9), ('x(0.5)', 2.67), ('omega d', 4), ('B1', -2), ('B2', 1), ('x(0.5)', 2.64)]
+flag('Practice: %d Check values read from rest.js' % len(got), len(got) == len(wantlist), str([g[0] for g in got]))
+for (lab, g), (wl, wv) in zip(got, wantlist):
+    at('Practice Check value ' + lab, g, wv, 2)
+
+# ── Your graph: every slider setting, page solve() and say() against the stepped curve ──
+AL = np.round(np.arange(0.2, 5.0001, 0.05), 2); W0 = np.arange(2, 4.0001, 0.5); X0 = np.arange(-1, 5.0001, 0.5); V0 = np.arange(-3, 3.0001, 0.5)
+G = np.array(np.meshgrid(AL, W0, X0, V0, indexing='ij')).reshape(4, -1)
+a, w0, xa, va = G
+TS = [0.5, 1, 2, 4]
+h = 2e-3; xs, vs = xa - 3, va.copy(); out = {}; cross = np.zeros(a.size, int); prev = xs.copy()
+acc = lambda z, v: -2 * a * v - w0 * w0 * z      # the gap z = x − 3 (final value 3 for every setting)
+for n in range(1, int(round(40 / h)) + 1):
+    k1x, k1v = vs, acc(xs, vs)
+    k2x, k2v = vs + h / 2 * k1v, acc(xs + h / 2 * k1x, vs + h / 2 * k1v)
+    k3x, k3v = vs + h / 2 * k2v, acc(xs + h / 2 * k2x, vs + h / 2 * k2v)
+    k4x, k4v = vs + h * k3v, acc(xs + h * k3x, vs + h * k3v)
+    xs = xs + h / 6 * (k1x + 2 * k2x + 2 * k3x + k4x); vs = vs + h / 6 * (k1v + 2 * k2v + 2 * k3v + k4v)
+    cross += ((xs != 0) & (prev != 0) & (np.sign(xs) != np.sign(prev))).astype(int); prev = np.where(xs != 0, xs, prev)
+    for T in TS:
+        if n == int(round(T / h)): out[T] = xs + 3
+L = REST.split('\n')
+line = lambda start: next(l for l in L if l.startswith(start))
+js = REST[REST.index('const solve='):REST.index('/* ---------- the same graph paper')]
+js += '\n' + REST[REST.index("const term="):REST.index('function plane(')]
+num = REST[REST.index('const num='):]; num = num[:num.index('};') + 2]
+prelude = line('const i=s=>') + "\nconst x=i('x'),t=i('t');\nconst ex=h=>i('e')+`<sup>${h}</sup>`;\n" + num + '\n'
+assert REST.count("const ex=h=>i('e')+`<sup>${h}</sup>`") == 1
+node = prelude + js + """
+const GRID=JSON.parse(require('fs').readFileSync(0,'utf8'));const TS=%s;const out=[];
+for(let n=0;n<GRID[0].length;n++){const a=GRID[0][n],w0=GRID[1][n],A=GRID[2][n],V=GRID[3][n],z=solve(a,w0*w0,A-3,V);out.push([z.c,TS.map(u=>3+z.h(u)),say(a,w0,A,V),z.s,z.w||0])}
+process.stdout.write(JSON.stringify(out));""" % json.dumps(TS)
+r = subprocess.run(['node', '-e', node], input=json.dumps(G.tolist()), capture_output=True, text=True)
+assert r.returncode == 0, r.stderr[-800:]
+P = json.loads(r.stdout)
 
 
-def need(what, got, shown, dp):
-    """Compare a recomputed value with the printed one at its decimals."""
-    global checks
-    checks += 1
-    ok = abs(got - shown) <= 0.5 * 10 ** (-dp) + 1e-9
-    print('%-4s %-58s recomputed %-14.6g shown %-10g' % ('ok' if ok else 'FAIL', what, got, shown))
-    if not ok:
-        fails.append(what)
+def say_fn(h):
+    """The page's written solution x = ... turned back into a Python function of t."""
+    s = re.sub(r'</?i>', '', h).replace('−', '-').split('=', 1)[1]
+    s = re.sub(r'e<sup>([^<]*)</sup>', lambda m: ' E(' + m.group(1) + ')', s)
+    s = re.sub(r'(cos|sin) ([0-9.]*)t', lambda m: ' %s(%st)' % (m.group(1)[0].upper(), m.group(2)), s)
+    s = re.sub(r'([0-9.t)])\s*(?=[(tECS])', r'\1*', s)
+    return (lambda u: eval(s, {'E': math.exp, 'C': math.cos, 'S': math.sin, 't': u})), s
 
 
-def shown_table():
-    """The numbers of lecture.js's SHOWN table as a flat dict 'group.key' or 'group.key[i]' (nested lists flattened)."""
-    s = open(JS, encoding='utf-8').read()
-    a = s.index('const SHOWN = ') + len('const SHOWN = ')
-    obj = json.loads(re.sub(r'(\w+): ', r'"\1": ', s[a:s.index('};', a) + 1]))
-    out = {}
+bad_solve = bad_say = bad_case = bad_root = 0; worst_say = 0; ex_bad = []
+for n, (c, hv, sv, roots, wd) in enumerate(P):
+    av, wv = a[n], w0[n]
+    want = 'kc' if abs(av - wv) < 1e-9 else ('ko' if av > wv else 'ku')
+    if c != want: bad_case += 1
+    if (cross[n] > 1) != (c == 'ku') and not (abs(xa[n] - 3) < 1e-9 and abs(va[n]) < 1e-9):
+        bad_case += 1
+    if max(abs(hv[k] - out[T][n]) for k, T in enumerate(TS)) > 1e-6: bad_solve += 1
+    rr = np.roots([1, 2 * av, wv * wv])
+    pr = sorted([complex(-av, wd), complex(-av, -wd)] if c == 'ku' else [complex(roots[0]), complex(roots[1])], key=lambda z: (z.real, z.imag))
+    if max(abs(p - q) for p, q in zip(pr, sorted(rr, key=lambda z: (z.real, z.imag)))) > 1e-4 * max(1, abs(rr).max()): bad_root += 1
+    try:
+        fn, expr = say_fn(sv)
+        d = max(abs(fn(T) - out[T][n]) for T in TS)
+    except Exception as e:
+        d, expr = 99, str(e)
+    worst_say = max(worst_say, d)
+    if d > 0.05:
+        bad_say += 1
+        if len(ex_bad) < 3: ex_bad.append((av, wv, xa[n], va[n], sv, expr, d))
+N = len(P)
+flag('Your graph: %d settings, page solve() equals the stepped curve at t = 0.5, 1, 2, 4 s (1e-6)' % N, bad_solve == 0, '%d differ' % bad_solve)
+flag('Your graph: %d settings, case name matches alpha vs omega zero, and the stepped gap to 3 changes sign more than once in 40 s only when underdamped' % N, bad_case == 0, '%d differ' % bad_case)
+flag('Your graph: %d settings, the drawn roots equal the roots of s² + 2αs + ω0²' % N, bad_root == 0, '%d differ' % bad_root)
+flag('Your graph: %d settings, the written solution (two-decimal coefficients) within 0.05 of the stepped curve; worst %.3f' % (N, worst_say), bad_say == 0, '%d differ, e.g. %s' % (bad_say, ex_bad))
+flag('Your graph: alpha = omega zero is reached exactly by the slider (2, 2.5, 3, 3.5, 4 all on the 0.05 grid)', all(np.any(np.isclose(AL, w)) for w in W0))
 
-    def flat(x):
-        return [z for y in x for z in flat(y)] if isinstance(x, list) else [x]
-    for g, d in obj.items():
-        for k, val in d.items():
-            if isinstance(val, list):
-                for n, x in enumerate(flat(val)):
-                    out['%s.%s[%d]' % (g, k, n)] = float(x)
-            else:
-                out['%s.%s' % (g, k)] = float(val)
-    return out
-
-
-def bend(R, Lh=L, Cf=C, V0=3.0):
-    """Sign test for critical damping: u(t) = v e^{Rt/2L} of the source-free run from V0, 0 A is straight only at the
-    edge; it bends down (a cosine) below it and up (a cosh) above it. Returns the bend over the first 1/alpha."""
-    a = R / (2 * Lh)
-    T = 2 / a
-    h, v, _ = run(R, V0, 0, T=T, n=4000, Lh=Lh, Cf=Cf)
-    u = [v[k] * math.exp(a * k * h) for k in range(len(v))]
-    return u[4000] - 2 * u[2000] + u[0]
-
-
-def edge(lo, hi, Lh=L, Cf=C):
-    """Bisection on the bend of u(t): the resistance of critical damping."""
-    for _ in range(50):
-        mid = (lo + hi) / 2
-        if bend(mid, Lh, Cf) < 0:
-            lo = mid
-        else:
-            hi = mid
-    return (lo + hi) / 2
-
-
-def main():
-    S = shown_table()
-    # slide 2 and 3: 100 Ω from 3 V and 0.15 A
-    h, v, i = run(100, 3, 0.15, T=10e-3, n=100000)
-    s1, A1, s2, A2 = two_exp(h, v)
-    need('slide 2: slow root, 100 Ω (1/s)', s1, S['s2.s1'], 0)
-    need('slide 2: fast root, 100 Ω (1/s)', s2, S['s2.s2'], 0)
-    need('slide 2: each root from -alpha (1/s)', (s1 - s2) / 2, S['s2.half'], 0)
-    need('slide 2: alpha = -(s1 + s2)/2 (Np/s)', -(s1 + s2) / 2, S['s2.a'], 0)
-    need('slide 2: omega0 = sqrt(s1 s2) (rad/s)', math.sqrt(s1 * s2), S['s2.w0'], 0)
-    need('slide 1: R/L = -(s1 + s2) (1/s)', -(s1 + s2), S['s1.RL'], 0)
-    need('slide 1: 1/LC = s1 s2 (1/s^2)', s1 * s2, S['s1.LC'], -3)
-    need('slide 3: A1 of the 100 Ω curve (V)', A1, S['s3.A1'], 3)
-    need('slide 3: A2 of the 100 Ω curve (V)', A2, S['s3.A2'], 3)
-    need('slide 3: starting slope I0/C (V/s), from the run', (v[1] - v[0]) / h, S['s3.slope'], -1)
-    # slide 3 and 5: 8 Ω
-    h, v, i = run(8, 3, 0.15, T=10e-3, n=100000)
-    a8, wd8, T8 = ring(h, v)
-    need('slide 3: alpha at 8 Ω, from the peaks (Np/s)', a8, S['s3.a8'], 0)
-    need('slide 3: omega_d at 8 Ω, from the peaks (rad/s)', wd8, S['s3.w8'], -1)
-    need('slide 5: T = time between peaks (ms)', T8 * 1e3, S['s5.T'], 2)
-    need('slide 5: 1/alpha (ms)', 1e3 / a8, S['s5.invA'], 2)
-    kq = int(round(T8 / 4 / h))
-    A2u = (v[kq] * math.exp(a8 * kq * h) - 3 * math.cos(wd8 * kq * h)) / math.sin(wd8 * kq * h)
-    need('slide 5 and 6: A2 at 8 Ω (V)', A2u, S['s5.A2'], 3)
-    need('slide 5: A1 at 8 Ω = the starting value (V)', v[0], S['s5.A1'], 6)
-    need('slide 5: envelope height sqrt(A1^2 + A2^2) (V)', math.hypot(v[0], A2u), S['s5.env'], 2)
-    need('slide 5: envelope left after 1/alpha (%)', 100 * math.exp(-1), S['s5.pct'], 1)
-    # critical damping: the R at which u(t) = v e^{alpha t} of the run is straight, by bisection on its bend
-    hi = edge(30.0, 50.0)
-    need('slide 3: R for critical damping (Ω), by bisection on the run', hi, S['s3.Rc'], 6)
-    # slide 4: 40 Ω
-    h, v, i = run(40, 3, 0.15, T=5e-3, n=50000)
-    p = max(range(len(v)), key=lambda k: v[k])
-    need('slide 4: peak of v_C (V)', v[p], S['s4.peak'], 2)
-    need('slide 4: time of the peak (ms)', refine(v, p, h) * 1e3, S['s4.tp'], 2)
-    a40 = 40 / (2 * L)
-    u = [v[k] * math.exp(a40 * k * h) for k in range(len(v))]      # the straight line u(t)
-    slope = (u[20000] - u[10000]) / (10000 * h)
-    need('slide 4 and 6: A2 = slope of u(t) (V/s)', slope, S['s4.A2'], 0)
-    need('slide 4: u(t) is straight: its bend over 2 ms (V)', u[20000] - 2 * u[10000] + u[0], 0, 6)
-    need('slide 4: 1/alpha (ms)', 1e3 / a40, S['s4.invA'], 2)
-    part = max(slope * k * h * math.exp(-a40 * k * h) for k in range(len(v)))
-    need('slide 4: peak of the part with t (V)', part, S['s4.part'], 2)
-    need('slide 4: slope of one exponential, -alpha x 3 V (V/s)', -3 * a40, -S['s4.slope'], 0)
-    # slide 6: 50 Ω, and 40 Ω with the 12 V source
-    h, v, i = run(50, 3, 0.15, T=10e-3, n=100000)
-    s1, A1, s2, A2 = two_exp(h, v)
-    need('slide 6: A1 at 50 Ω (V)', A1, S['s6.o[0]'], 3)
-    need('slide 6: A2 at 50 Ω (V)', A2, S['s6.o[1]'], 3)
-    h, v, i = run(40, 3, 0.15, VS=12, T=5e-3, n=50000)
-    need('slide 6: final value of the run with 12 V (V)', v[-1], 12, 2)
-    need('slide 6: x0 - x_final at 40 Ω with 12 V (V)', v[0] - v[-1], S['s6.dc'], 2)
-    u = [(v[k] - 12) * math.exp(a40 * k * h) for k in range(len(v))]
-    need('slide 6: A2 with the source (V/s)', (u[20000] - u[10000]) / (10000 * h), S['s6.dcA2'], 0)
-    # slide 7: 12 V, 40 Ω, 3 V and 0.1 A
-    h, v, i = run(40, 3, 0.1, VS=12, T=6e-3, n=60000)
-    u = [(v[k] - 12) * math.exp(a40 * k * h) for k in range(len(v))]
-    need('slide 7: A1 (V)', u[0], S['s7.A1'], 6)
-    need('slide 7: A2 (V/s)', (u[20000] - u[10000]) / (10000 * h), S['s7.A2'], 0)
-    need('slide 7: starting slope (V/s)', (v[1] - v[0]) / h, S['s7.slope'], -1)
-    p = max(range(len(i)), key=lambda k: i[k])
-    need('slide 7: current peak (A)', i[p], S['s7.ipk'], 3)
-    need('slide 7: time of the current peak (ms)', refine(i, p, h) * 1e3, S['s7.tpk'], 3)
-    need('slide 7: v_R at t = 0 (V)', 40 * i[0], S['s7.vR'], 6)
-    need('slide 7: v_L = L di/dt at t = 0 (V)', L * (-3 * i[0] + 4 * i[1] - i[2]) / (2 * h), S['s7.vL'], 3)
-    need('slide 7: i(0) of the run (A)', i[0], S['s7.i0'], 6)
-    need('slide 7: di/dt(0) of the run (A/s)', (-3 * i[0] + 4 * i[1] - i[2]) / (2 * h), S['s7.di0'], 0)
-    ui = [i[k] * math.exp(a40 * k * h) for k in range(len(i))]      # i e^{2000t} = 0.1 + 700t: a straight line
-    need('slide 7: slope of i e^(2000t), the 700 (A/s)', (ui[20000] - ui[10000]) / (10000 * h), S['s7.k700'], 0)
-    need('slide 7: never passes 12 V (highest v, V)', max(v), 12, 2)
-    # exit ticket: L = 50 mH, C = 20 µF
-    Lx, Cx = 0.05, 20e-6
-    need('exit 1: alpha = R/2L at 28 Ω (Np/s)', 28 / (2 * Lx), S['exit.q1'], 0)
-    hi = edge(50.0, 150.0, Lx, Cx)
-    need('exit 2: R for critical damping (Ω), by bisection on the run', hi, S['exit.q2'], 6)
-    h, v, i = run(100, 5, 0, T=5e-3, n=50000, Lh=Lx, Cf=Cx)
-    u = [v[k] * math.exp(1000 * k * h) for k in range(len(v))]
-    need('exit 3: A2 = slope of u(t) (V/s)', (u[20000] - u[10000]) / (10000 * h), S['exit.q3'], 0)
-    h, v, i = run(28, 1, 0, T=30e-3, n=60000, Lh=Lx, Cf=Cx)
-    need('exit 4: omega_d at 28 Ω, from the peaks (rad/s)', ring(h, v)[1], S['exit.q4'], 0)
-    # experiment 4 (experiments 1 to 3 print no numbers: their answers are found in the lab)
-    h, v, i = run(50, 1, 0.075, VS=10, T=10e-3, n=100000)
-    s1, A1, s2, A2 = two_exp(h, v, 10)
-    need('experiment 4: s1 (1/s)', s1, S['exp.e4[0]'], 0)
-    need('experiment 4: s2 (1/s)', s2, S['exp.e4[1]'], 0)
-    need('experiment 4: A1 (V)', A1, S['exp.e4[2]'], 3)
-    need('experiment 4: A2 (V)', A2, S['exp.e4[3]'], 3)
-    need('experiment 4: v_C(1 ms) (V)', v[10000], S['exp.e4[4]'], 3)
-    # lab: the largest root and the largest imaginary part the sliders reach (axes sized to them)
-    h, v, i = run(100, 3, 0.15, T=10e-3, n=200000, Cf=50e-6)
-    big = two_exp(h, v)[2]
-    need('lab: largest root, R = 100 Ω, C = 50 µF (1/s), inside -10,000', big, -9796, 0)
-    h, v, i = run(4, 3, 0.15, T=10e-3, n=200000, Cf=5e-6)
-    need('lab: largest imaginary part, R = 4 Ω, C = 5 µF (rad/s), inside 5000', ring(h, v)[1], 4468, 0)
-    print('%s: %d of %d checks agree' % ('PASSED' if not fails else 'FAILED', checks - len(fails), checks))
-    sys.exit(1 if fails else 0)
-
-
-main()
+fails = 0
+for what, got, want, okk, note in ROWS:
+    fails += not okk
+    print('%-4s %-100s %10s %10s %s' % ('ok' if okk else 'FAIL', what, got, want, note))
+print('%d numbers, %d disagree' % (len(ROWS), fails))
+sys.exit(1 if fails else 0)

@@ -1,4 +1,4 @@
-# C25b · Solving the First-Order Differential Equation: slide spec v2.0.0 (repo copy for lecture_check)
+# C25b · Solving the First-Order Differential Equation: slide spec v2.0.1 (repo copy for lecture_check)
 
 > v2.0.0 (29 Dec 2026): a new page replaces v1.0.1. Doug approved it in the differential-equation lectures task: 29 Dec, 7:50 AM CT, "Yes, build the rest"; 7:51 AM CT, "that was a perfect lecture - this is our standard for the DE lectures" (about the graph lecture, now the Lecture part); 8:07 AM CT, "Send to Claude Code". That covers the build and a draft PR, not a merge or publishing.
 
@@ -6,7 +6,7 @@
 
 **Status:** draft. Narration: 63 clips, en-GB-LibbyNeural, from the spoken column of narration_lines.tsv. No person has listened to them yet.
 
-**Placement:** Week 12, after C25 and before C26, the same index entry as v1.0.1. Source folder `C25b_FirstOrderDE/`, with its own page layout (`page.html`), not the shared lecture shell or circuit core. Built file `Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.0.1.html`.
+**Placement:** Week 12, after C25 and before C26, the same index entry as v2.0.0. Source folder `C25b_FirstOrderDE/`, with its own page layout (`page.html`), not the shared lecture shell or circuit core. Built file `Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.0.1.html`.
 
 ## Structure (one scrolling page, five parts in this order)
 
@@ -71,6 +71,9 @@ New page, approved by Doug (words above). Replaces v1.0.1 in Week 12. C25, C26, 
 ## Colour change after the draft
 Doug, 29 Dec 2026: "Darken the orange". The light-view orange is #c94700 (4.79:1 on white) instead of the approved #d94f00 (4.14:1), to meet the 4.5:1 text rule. Nothing else changed.
 
-
-## v2.0.1
-v2.0.1 — links only (round-2 fix round, part B, 30 Dec 2026): the links name C25 v1.0.4, C26 v1.0.5. No teaching content changed; narration unchanged.
+## v2.0.1 (30 Dec 2026): Back to the lecture
+Doug, 30 Dec 2026, 6:11 AM CT: "there is no way to get back to the lecture main body". The change is the one Doug's team made in the approved source (`00 Team/Queue/2026-12-30_ECE2003-C25b-C26b_back-to-lecture.zip`, C25b_change/: index.diff.txt and rest.diff.txt), applied to the v2.0.0 source line for line; the build's site additions, the darkened orange and the CSP are kept.
+- A "Back to the lecture" button in every lower part: at the right end of the control row in Example 2 and the Summary, in the yellow bar under Your graph, and beside the Practice heading.
+- It stops whatever is playing in that part, goes to the top and leaves the lecture on the step the student left; Play then goes on from there.
+- The top bar stays on screen at every width; on narrow screens only the row of part buttons stays, with "Lecture" pinned at its left.
+- No words, equations, numbers, curves or narration lines changed; no clip was recorded again. C25 v1.0.4, C26 v1.0.5, the Roadmap v2.0.5 and the index follow the new file name.
