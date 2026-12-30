@@ -65,7 +65,7 @@ function labHand(V, R) {
   const line = okk ? 'Req = ' + R.join(' + ') + ' = ' + fx(Rq) + ' Ω,  i = ' + V + ' / ' + fx(Rq) + ' = ' + fx(i) + ' A,  ' + v.map(fx).join(' + ') + ' = ' + fx(sum) + ' V'
     : 'Every resistor at 0 Ω shorts the source: no finite answer.';
   let x = 130;
-  const bars = v.map(function (vk) { const w = okk && V > 0 ? 460 * vk / V : 0, b = { x: x, w: w, label: w > 34 ? fx(vk) + ' V' : '' }; x += w; return b; });
+  const bars = v.map(function (vk) { const w = okk && V > 0 ? 460 * vk / V : 0, b = { x: x, w: w, label: w > 60 ? fx(vk) + ' V' : '' }; x += w; return b; });
   const dots = okk && i > 1e-6 ? Math.round(1448 / Math.max(11, 90 / i)) : 0;   /* the lab's dot path: 84 + 550 + 200 + 550 + 64 px */
   return { Rq: Rq, i: i, v: v, sum: sum, line: line, bars: bars, li: okk ? 'i = ' + fx(i) + ' A through every resistor' : 'all four at 0 Ω: a short across the source', dots: dots, ok: okk };
 }
@@ -523,7 +523,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const model = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#model p'), function (p) { return p.textContent; }); });
   ok(model.length === 2 && /^Ideal, linear, lumped elements and ideal sources\. Passive sign convention throughout \(C4\)\./.test(model[0]) && /Charge dots show the current and are slowed for display\.$/.test(model[0]), 'model text (the page\'s): ' + model[0]);
   ok(/red/.test(model[1]) && /90 px per ampere/.test(model[1]) && /11 px/.test(model[1]) && /no charge crosses the dielectric/.test(model[1]) && /24 px per Ω/.test(model[1]) && /18 px per V/.test(model[1]) && /10 px aside/.test(model[1])
-    && /10\.198 Ω is shown as 10\.2 Ω/.test(model[1]) && /460 px/.test(model[1]) && /34 px/.test(model[1]) && /two decimals below 10/.test(model[1]) && /shorted/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
+    && /10\.198 Ω is shown as 10\.2 Ω/.test(model[1]) && /460 px/.test(model[1]) && /60 px/.test(model[1]) && /two decimals below 10/.test(model[1]) && /shorted/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && document.getElementById('preBtn').getAttribute('aria-expanded') === 'true' && /The 3 µF one, 8 V\./.test(a.textContent); }), 'predict button');
   /* summary: What we determined, ten visible points, key equations one per line, links */

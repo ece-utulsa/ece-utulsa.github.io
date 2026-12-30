@@ -76,7 +76,7 @@ function labHand(V, R) {
   const ik = R.map(function (r) { return V / r; }), i = V * Gq, sum = ik[0] + ik[1] + ik[2] + ik[3];
   const line = 'Geq = ' + R.map(function (r) { return '1/' + r; }).join(' + ') + ' = ' + fx(Gq) + ' ℧,  i = ' + V + ' × ' + fx(Gq) + ' = ' + fx(i) + ' A,  ' + ik.map(fx).join(' + ') + ' = ' + fx(sum) + ' A';
   let x = 130;
-  const bars = ik.map(function (c) { const w = i > 0 ? 460 * c / i : 0, b = { x: x, w: w, label: w > 40 ? fx(c) + ' A' : '' }; x += w; return b; });
+  const bars = ik.map(function (c) { const w = i > 0 ? 460 * c / i : 0, b = { x: x, w: w, label: w > 60 ? fx(c) + ' A' : '' }; x += w; return b; });
   const dots = [200, 330, 460, 590].map(function (bx, k) { return dotCount(2 * (bx - 70) + 240, ik[k] / DOT_A); });   /* 94 + (x − 70) + 140 + (x − 70) + 6 px */
   return { Gq: Gq, ik: ik, i: i, sum: sum, line: line, bars: bars, li: 'v = ' + V + ' V across every resistor; i = ' + fx(i) + ' A', dots: dots[0] + dots[1] + dots[2] + dots[3] };
 }
@@ -561,7 +561,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const model = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#model p'), function (p) { return p.textContent; }); });
   ok(model.length === 2 && /^Ideal, linear, lumped elements and ideal sources, except where slide 5 gives each voltage source 0\.1 Ω inside\. Passive sign convention throughout \(C4\)\./.test(model[0]) && /Charge dots show the current and are slowed for display\.$/.test(model[0]), 'model text (the page\'s, slide 5 for the internal resistance): ' + model[0]);
   ok(/red/.test(model[1]) && /11 px/.test(model[1]) && /90 px apart/.test(model[1]) && /270 px divided by the branch current/.test(model[1]) && /no dot runs through a capacitor/.test(model[1]) && /240 px per ℧/.test(model[1]) && /50 px per A/.test(model[1]) && /8 px aside/.test(model[1])
-    && /1\.0198 ℧ is shown as 1\.02 ℧/.test(model[1]) && /460 px/.test(model[1]) && /40 px/.test(model[1]) && /two decimals below 10/.test(model[1]) && /computed before rounding/.test(model[1]) && /At 0 V no current flows/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
+    && /1\.0198 ℧ is shown as 1\.02 ℧/.test(model[1]) && /460 px/.test(model[1]) && /60 px/.test(model[1]) && /two decimals below 10/.test(model[1]) && /computed before rounding/.test(model[1]) && /At 0 V no current flows/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && document.getElementById('preBtn').getAttribute('aria-expanded') === 'true' && /The 4 µF one, 48 µC\./.test(a.textContent); }), 'predict button');
   ok(2 * 12 === 24 && 4 * 12 === 48, 'predict by hand: q = Cv, 24 and 48 µC');

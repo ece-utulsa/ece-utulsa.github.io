@@ -46,10 +46,8 @@ const VIEWS = [{ w: 1366, h: 768, z: '1366' }, { w: 1093, h: 614, z: '125 %' }];
 /* Figure colours as the page sets them (rgb); the orange is shell v0.7's --fig-orange #e65c00 (decision D5, 29 Dec 2026). */
 const BRIGHT = { light: ['rgb(0, 56, 255)', 'rgb(224, 0, 18)', 'rgb(0, 164, 60)', 'rgb(230, 92, 0)'],
   dark: ['rgb(77, 148, 255)', 'rgb(255, 61, 61)', 'rgb(31, 224, 90)', 'rgb(255, 163, 26)'] };
-const BLUE = { light: 'rgb(0, 56, 255)', dark: 'rgb(77, 148, 255)' };
+const HL = { light: 'rgb(133, 143, 153)', dark: 'rgb(107, 115, 124)' };   /* v2.1.1 PPR-C10-R2-001: the lit bands' grey (--hl), not voltage blue */
 const ORANGE_TEXT = { light: 'rgb(176, 70, 0)', dark: 'rgb(255, 163, 26)' };   /* --x-out */
-const GREEN_TEXT = { light: 'rgb(0, 122, 53)', dark: 'rgb(31, 224, 90)' };     /* --x-in */
-const RED_TEXT = { light: 'rgb(196, 0, 15)', dark: 'rgb(255, 107, 107)' };     /* --x-cur */
 const INK = { light: 'rgb(17, 20, 24)', dark: 'rgb(238, 241, 244)' }, INK2 = { light: 'rgb(43, 52, 64)', dark: 'rgb(208, 215, 222)' };
 const WIRE = { light: 'rgb(27, 31, 36)', dark: 'rgb(223, 228, 234)' };
 const fails = [];
@@ -214,6 +212,7 @@ function judgeLines(lines, theme, tag) {
     else if (kind === 'grid') ok(col === INK2[theme] && w === 1.2 && Math.abs(op - 0.55) < 1e-6, where + ': ' + col + ' ' + w + ' ' + op);
     else if (kind === 'wire') ok(col === WIRE[theme] && w === 2.4, where + ': ' + col + ' ' + w);
     else if (/\bsep\b/.test(name)) ok(col === INK[theme] && w === 1.6, where + ': ' + col + ' ' + w);
+    else if (/\bs-hl\b/.test(name)) ok(col === HL[theme] && w === 10 && op === 1, where + ': ' + col + ' ' + w);   /* v2.1.1: lit bands grey, 10 px */
     else ok((bright.indexOf(col) >= 0 || col === INK[theme]) && w >= 2.4 && op === 1, where + ': ' + col + ' ' + w);
   });
   return Object.keys(seen).sort();
@@ -501,14 +500,17 @@ async function colourChecks(page, tag, theme) {
   for (const c of [['s2', 1, 'wd2', 3], ['s2', 2, 'wd2', 3], ['s2', 3, 'wd2', 3], ['s5', 1, 'wd5', 2], ['s5', 4, 'wd5', 3]]) {
     await goStage(page, c[0], c[1]);
     const b = await page.evaluate(function (id) {
-      return Array.prototype.filter.call(document.querySelectorAll('#' + id + ' polyline.s-blue'), function (e) { return !e.closest('.off'); }).map(function (e) { return [getComputedStyle(e).stroke, getComputedStyle(e).strokeWidth]; });
+      return Array.prototype.filter.call(document.querySelectorAll('#' + id + ' polyline.s-hl'), function (e) { return !e.closest('.off'); }).map(function (e) { return [getComputedStyle(e).stroke, getComputedStyle(e).strokeWidth]; });
     }, c[2]);
-    ok(b.length === c[3] && b.every(function (q) { return q[0] === BLUE[theme] && q[1] === '10px'; }), tag + ' ' + c[0] + ' stage ' + (c[1] + 1) + ': the matched pair marked by ' + c[3] + ' blue bands ' + JSON.stringify(b));
+    ok(b.length === c[3] && b.every(function (q) { return q[0] === HL[theme] && q[1] === '10px'; }), tag + ' ' + c[0] + ' stage ' + (c[1] + 1) + ': the matched pair marked by ' + c[3] + ' grey bands ' + JSON.stringify(b));
   }
   await goStage(page, 's4', 4);
   const t4 = await page.evaluate(textsRead, '#wd4');
-  const want = [['j10 Ω', ORANGE_TEXT], ['−j10 Ω', RED_TEXT], ['10 Ω', GREEN_TEXT]];
-  want.forEach(function (w) { const hits = t4.filter(function (q) { return q[0] === w[0]; }); ok(hits.length === 2 && hits.every(function (q) { return q[1] === w[1][theme]; }), tag + ' slide 4: "' + w[0] + '" twice in its colour ' + JSON.stringify(hits)); });
+  /* v2.1.1 PPR-C10-R2-001 / VIS-C10-R2-001: each impedance once in the ink (the Δ side) and once orange (the Y arm, a result). */
+  ['j10 Ω', '−j10 Ω', '10 Ω'].forEach(function (v) {
+    const hits = t4.filter(function (q) { return q[0] === v; }).map(function (q) { return q[1]; }).sort();
+    ok(hits.length === 2 && hits.indexOf(INK[theme]) >= 0 && hits.indexOf(ORANGE_TEXT[theme]) >= 0, tag + ' slide 4: "' + v + '" once in the ink and once orange ' + JSON.stringify(hits));
+  });
 }
 
 /** Model and buttons, summary, figures and numbers against hand solutions, Freeze, the lab sweep, exit ticket,

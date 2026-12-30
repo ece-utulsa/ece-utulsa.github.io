@@ -216,6 +216,7 @@ function judgeLines(lines, theme, tag) {
     const sec = l[0], kind = l[1], name = l[2], col = l[3], w = l[4], op = l[5], where = tag + ' ' + sec + ' ' + kind + ' ' + name;
     seen[kind + ' ' + col + ' ' + w + (op !== 1 ? ' op ' + op : '')] = 1;
     if (kind === 'arrow' && /\bfl\b/.test(name)) ok(col === INK[theme] && w === 2.6 && op === 1, where + ': ' + col + ' ' + w);   /* v2.1.1 PPR-C7-001: field arrows in the ink, not current red */
+    else if (kind === 'arrow' && /^(r1|p[0-2])[VI]$/.test(name)) ok(bright.indexOf(col) >= 0 && w === 3 && op === 1, where + ': ' + col + ' ' + w);   /* v2.1.1 VIS-C6-R2-002: phasor-circle arrows 3 px, heads 15 px */
     else if (kind === 'arrow') ok(bright.indexOf(col) >= 0 && w === 6 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 4 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'axis') ok(col === INK[theme] && w === 3, where + ': ' + col + ' ' + w);
