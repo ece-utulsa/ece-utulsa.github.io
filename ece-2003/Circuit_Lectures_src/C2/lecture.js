@@ -3,7 +3,7 @@
    21 Dec 2026, briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C2_v2.0.0.md): the opening, four teaching slides, a worked
    example, the summary with a checked exit ticket, the lab and four experiments with a worksheet. The page markup is
    C2/body.html; this script runs each player and its staged parts, draws the circuit and its charge dots, moves the wave
-   of slide 2, solves the lab and keeps the worksheet. Built on shell v07 and core/v2 (circuit core, ladder), as C1 v2.
+   of slide 2, solves the lab and keeps the worksheet. Built on shell v07 and core/v3 (circuit core, ladder), as C1 v2.
    Model: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω (the KCL and KVL lectures' circuit), with an
    ideal switch S on the top wire of the R3 branch, an ideal short that can be put across R2 and an ideal open in place
    of R4. Every case is solved by the circuit core (its SW, SHORT and OPEN elements): voltages in V, currents in A, powers
@@ -24,6 +24,8 @@ const EDGE_L = 120, EDGE_R = 560;         /* px: a scale label nearer the ends t
 const ZONE_MIN_W = 4;                     /* px: narrowest the lumped zone is drawn */
 const DMARK_Y = 188;                      /* px: the circuit-size marker's tip */
 const WAVE = { x0: 40, y0: 80, amp: 34, steps: 120, dx: 5, radPerS: 3.6 };   /* px; the wave's phase speed in rad/s (schematic) */
+const WAVE_CAP = 'one cycle, drawn to its own length (schematic)';   /* the wave's caption above DC */
+const WAVE_DC_CAP = 'DC: a constant value, no cycle and no wave';   /* the caption at DC (DEFECT-C2-001) */
 const S2_PRESET = [[60, 0.1], [60, 0.1], [60, 0.1], [1e9, 0.1], [0, 0.1], [1e9, 0.1]];   /* per stage: Hz (0 = DC), circuit size m */
 const SIZE_NAME = { 0.01: 'chip 1 cm', 0.1: 'board 10 cm', 10: 'room 10 m', 100000: 'line 100 km' };
 const F_UNITS = [[1e9, 'GHz', 'gigahertz'], [1e6, 'MHz', 'megahertz'], [1e3, 'kHz', 'kilohertz'], [1, 'Hz', 'hertz']];
@@ -55,8 +57,6 @@ const SHORT_D = 'M420,80 H382 V240 H420', SHORT_LAB = [376, 166];
 const OPEN4 = { cover: [545, 182, 34, 66], a: [560, 185], b: [560, 245], r: 5 };
 /* Lab. */
 const LAB_DEF = { V: 12 };                /* V: the source as the lab opens (switch closed, R2 and R4 in place) */
-const CENTS = 100;                        /* per W: the balance line rounds powers to 0.01 W */
-const KJ = 1000;                          /* J: the energy counter changes to kJ at this */
 const LAB_FMT_0DP = 100, LAB_FMT_1DP = 10;   /* lab values: at or above 100 shown with no decimals, at or above 10 with one, else two */
 const LOG_BASE = 10;                      /* the frequency slider is log10(f / Hz) */
 const TWO_PI = 2 * Math.PI;               /* rad in one cycle of the drawn wave */
@@ -102,10 +102,7 @@ function mountBase(p, V) {
     svgT(SRC_MARK.plus[0], SRC_MARK.plus[1], ['+'], 'tl lbl-halo', 'middle'), svgT(SRC_MARK.minus[0], SRC_MARK.minus[1], ['−'], 'tl lbl-halo', 'middle')]));
 }
 /** Blue charge dots of i_s, i2, i3 and the short's current (A, from solve) in the group p-dots; returns the four flows. */
-function addFlows(p, c) {
-  const L = $(p + '-dots');
-  return [c.s, c[2], c[3], c.sh].map(function (i, k) { return Flow(L, FLOW_PTS[k], i, DOT_STYLE.colour, 'f-blue'); });
-}
+function addFlows(p, c) { return flowsOn($(p + '-dots'), FLOW_PTS, [c.s, c[2], c[3], c.sh], 'f-blue'); }
 /** Netlist of the circuit at source V (V) in case k ({sw: closed?, short2, open4}); S and the R3 branch are left out
     when they have no path to the reference node (S and R4 both open), since nothing then sets their voltage. */
 function c2Net(V, k) {
@@ -155,12 +152,6 @@ function openG() {
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the timeline player and the predict question. */
-function opening() {
-  staged('op', SLIDE.op);
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-  $('preBtn').setAttribute('aria-expanded', 'false');
-}
 /** Slide 1: the lumped element, the ideal wire, and the lecture circuit with its nodes circled. */
 function slide1() {
   mountBase('s1c', LADDER.VS);
@@ -178,11 +169,14 @@ function scaleX(m) { return SCALE.x0 + SCALE.perDecade * (Math.log10(m) - SCALE.
 function slide2() {
   const lf = $('logf'), wave = $('wave'), sizeBtns = Array.prototype.slice.call(document.querySelectorAll('.sizeb button'));
   let F = S2_PRESET[0][0], d = S2_PRESET[0][1];
-  /** Draw the wave at phase ph (rad). */
+  /** Draw the wave at phase ph (rad); at DC a constant: a flat line, no cycle and nothing travelling (DEFECT-C2-001). */
   function drawWave(ph) {
+    const amp = F === 0 ? 0 : WAVE.amp;
     let s = 'M' + WAVE.x0 + ',' + WAVE.y0;
-    for (let k = 0; k <= WAVE.steps; k++) s += ' L' + (WAVE.x0 + k * WAVE.dx) + ',' + (WAVE.y0 - WAVE.amp * Math.sin(TWO_PI * k / WAVE.steps - ph)).toFixed(1);
-    wave.setAttribute('d', s);
+    for (let k = 0; k <= WAVE.steps; k++) s += ' L' + (WAVE.x0 + k * WAVE.dx) + ',' + (WAVE.y0 - amp * Math.sin(TWO_PI * k / WAVE.steps - ph)).toFixed(1);
+    putText('wavecap', F === 0 ? WAVE_DC_CAP : WAVE_CAP);
+    $('lamarrow').setAttribute('visibility', F === 0 ? 'hidden' : 'visible');   /* no cycle at DC, so no arrow spanning one */
+    if (wave.getAttribute('d') !== s) wave.setAttribute('d', s);
   }
   /** Redraw everything that depends on the frequency F and the size d. */
   function upd() {
@@ -207,14 +201,14 @@ function slide2() {
     v.setAttribute('class', 'tl ' + (ok ? 'f-in' : 'f-out'));
     sizeBtns.forEach(function (b) { const on = +b.dataset.d === d; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
-  lf.addEventListener('input', function () { const x = +lf.value; F = x === 0 ? 0 : Math.pow(LOG_BASE, x); upd(); });
+  lf.addEventListener('input', function () { const x = +lf.value; F = x === 0 ? 0 : Math.pow(LOG_BASE, x); upd(); if (F === 0 || !motionOn) drawWave(0); });
   sizeBtns.forEach(function (b) { b.onclick = function () { d = +b.dataset.d; upd(); }; });
-  tickers.push({ place: function (t) { drawWave(t * WAVE.radPerS); }, motion: function () { if (!motionOn) drawWave(0); } });
+  tickers.push({ el: $('s2w'), place: function (t) { if (F > 0) drawWave(t * WAVE.radPerS); }, motion: function () { if (!motionOn) drawWave(0); } });
   drawWave(0);
   staged('s2', SLIDE.s2, function (s) {
     F = S2_PRESET[s - 1][0]; d = S2_PRESET[s - 1][1];
     lf.value = F === 0 ? 0 : Math.log10(F);
-    upd();
+    upd(); if (F === 0 || !motionOn) drawWave(0);
   });
 }
 /** A slide whose dots follow its stage's case (slides 3 and 4). */
@@ -232,7 +226,7 @@ function slide5() {
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 const LAB = { V: LAB_DEF.V, sw: NORMAL.sw, short2: NORMAL.short2, open4: NORMAL.open4 };
-const labE = { W: 0, t: 0, P: 0 };        /* energy counter: J delivered since Reset, time of the last count (ms), source power (W) */
+let labW = null;                          /* the energy counter (the shell's EnergyCounter): J the source delivered since Reset */
 let LF = null;
 /** A lab value with unit u at 3 significant places, as the page shows them; null is "not set". */
 function labFmt(x, u) {
@@ -240,20 +234,6 @@ function labFmt(x, u) {
   x = Math.round(x * SNAP) / SNAP; const a = Math.abs(x);
   return (a >= LAB_FMT_0DP ? x.toFixed(0) : a >= LAB_FMT_1DP ? x.toFixed(1) : x.toFixed(2)) + ' ' + u;
 }
-/** Absorbed powers p (W) rounded to 0.01 W so that they add up to the delivered power ps rounded to 0.01 W (largest
-    remainders take the leftover hundredths). Returns cents. */
-function balancedCents(p, ps) {
-  const want = Math.round(ps * CENTS), raw = p.map(function (x) { return x * CENTS; });
-  const out = raw.map(Math.floor);
-  let left = want - out.reduce(function (s, x) { return s + x; }, 0);
-  const order = raw.map(function (x, k) { return k; }).sort(function (a, b) { return (raw[b] - out[b]) - (raw[a] - out[a]); });
-  for (let j = 0; left > 0 && j < order.length; j++, left--) out[order[j]]++;
-  return out;
-}
-/** Add the energy delivered since the last count at the power then in force. */
-function labCount() { const now = performance.now(); labE.W += labE.P * (now - labE.t) / MS_PER_S; labE.t = now; }
-/** Show the energy counter. */
-function labShowW() { labCount(); $('labw').textContent = labE.W >= KJ ? (labE.W / KJ).toFixed(2) + ' kJ' : labE.W.toFixed(0) + ' J'; }
 /** Solve the lab circuit and redraw its overlays, labels, dots, table, balance line and notes. */
 function labDraw() {
   const e = solveC2(LAB.V, LAB);
@@ -274,7 +254,7 @@ function labDraw() {
       return H('tr', {}, [H('td', {}, symKids(r[0])), H('td', e.v[id] === null ? { 'class': 'warn2' } : {}, [labFmt(e.v[id], 'V')]), H('td', {}, [labFmt(e.i[id], 'A')]),
         H('td', n ? {} : { 'class': 'f-in' }, [labFmt(e.p[id], 'W') + (n ? '' : ' delivered')])]);
     })]);
-  const ab = ['1', '2', '3', '4'], cents = balancedCents(ab.map(function (k) { return e.p[k]; }), e.p.s), tot = cents.reduce(function (s, x) { return s + x; }, 0);
+  const ab = ['1', '2', '3', '4'], cents = balancedCents(ab.map(function (k) { return e.p[k]; }), e.p.s), tot = sum(cents);
   setKids($('liveeq'), symKids('Power balance: delivered ' + (Math.round(e.p.s * CENTS) / CENTS).toFixed(2) + ' W = '
     + cents.map(function (x) { return (x / CENTS).toFixed(2); }).join(' + ') + ' = ' + (tot / CENTS).toFixed(2) + ' W absorbed by R_1 to R_4 (switch and short: 0 W)'));
   const note = ['Powers in the balance line are rounded to 0.01 W so that they add up as shown.'];
@@ -283,13 +263,13 @@ function labDraw() {
   if (LAB.V === 0) note.push(' At 0 V no current flows, so no dots move.');
   else if (LF.some(function (f, k) { return !f.dots.length && [c.s, c[2], c[3], c.sh][k] > DOT_I_MIN; })) note.push(' A branch with too little current for one dot on its path shows none: read its current in the table.');
   setKids($('labnote'), note.map(symKids));
-  labCount(); labE.P = e.p.s; labShowW();
+  labW.setP(e.p.s);
 }
 /** Build the lab: circuit, dots, source slider, toggles, energy counter. */
 function lab() {
   mountBase('labc', LAB_DEF.V);
   LF = addFlows('labc', flowI(solveC2(LAB.V, LAB)));
-  labE.t = performance.now();
+  labW = EnergyCounter('labw');          /* counts with Freeze and reduced motion too (SH-TEST-002) */
   $('Vs').addEventListener('input', function (ev) { LAB.V = +ev.target.value; labDraw(); });
   document.querySelectorAll('.tog button').forEach(function (b) {
     b.onclick = function () {
@@ -298,8 +278,8 @@ function lab() {
       labDraw();
     };
   });
-  $('labreset').onclick = function () { labCount(); labE.W = 0; labShowW(); };
-  addClock(labShowW);                     /* the counter runs with Freeze dots and reduced motion too (SH-TEST-002) */
+  /** Reset: the energy counter back to 0 J. */
+  $('labreset').onclick = function () { labW.reset(); };
   labDraw();
 }
 // ── END LAB ──────────────────────────────────────────────────────────────────────────────────────
@@ -307,8 +287,7 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the circuit core or the physics. */
 function checkModel() {
-  const near = function (a, b, tol) { return Math.abs(a - b) <= tol; };
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
+  const near = shownNear, fail = modelFail;
   const V = LADDER.VS, n = solveC2(V, NORMAL), o = solveC2(V, S3_CASE[1]), s = solveC2(V, S3_CASE[4]), w = solveC2(V, S4_CASE[2]);
   const h = solveC2(SHOWN.at18.V, S4_CASE[2]), N = SHOWN;
   if (!near(n.i.s, N.normal.is, ZERO_I) || !near(n.i['2'], N.normal.i2, ZERO_I) || !near(n.i['3'], N.normal.i3, ZERO_I) || !near(n.p['1'], N.normal.p1, ZERO_V)) fail('normal circuit');
@@ -324,8 +303,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slide1(); slide2(); caseSlide('s3', SLIDE.s3, S3_CASE); caseSlide('s4', SLIDE.s4, S4_CASE); slide5(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(SLIDE.op); slide1(); slide2(); caseSlide('s3', SLIDE.s3, S3_CASE); caseSlide('s4', SLIDE.s4, S4_CASE); slide5(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

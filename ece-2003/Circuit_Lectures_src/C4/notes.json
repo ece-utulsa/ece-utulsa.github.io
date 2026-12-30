@@ -11,7 +11,7 @@
    "If the current arrow enters the plus terminal, p equals v times i, and p is the power the element absorbs. Read v and i beside the element: the line under the rule multiplies them out.",
    "If the arrow enters the minus terminal, p equals minus v times i. Flip the arrow and the same v and i give a power of the same size with the opposite sign.",
    "Read the sign. Positive p: the element absorbs power. Negative p: it delivers power. Try the sliders.",
-   "Flip the arrow and change the sign of i: that is the same physical current, drawn the other way. The power comes out the same, still absorbed. The rule does not care which way you guessed.",
+   "Flip the arrow and change the sign of i: that is the same physical current, drawn the other way. You get the same power as before. The rule does not care which way you guessed.",
    "For a resistor, draw the plus where the current arrow enters. Then p is v times i, which is i squared R: always positive. A resistor only absorbs."
   ],
   [

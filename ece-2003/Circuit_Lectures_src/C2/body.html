@@ -154,9 +154,9 @@
 <svg viewBox="0 0 680 330" role="img" aria-label="A wave, its wavelength, and the circuit size against a tenth of the wavelength" id="s2w">
 <path id="wave" d="M40,80" class="wavep"/>
 <line x1="40" y1="80" x2="640" y2="80" class="fig-axis"/>
-<line x1="46" y1="146" x2="634" y2="146" class="s-pur fig-arrow" marker-end="url(#mk-pur)" marker-start="url(#mk-pur)"/>
+<line id="lamarrow" x1="46" y1="146" x2="634" y2="146" class="s-pur fig-arrow" marker-end="url(#mk-pur)" marker-start="url(#mk-pur)"/>
 <text id="lamtxt" x="340" y="136" text-anchor="middle" class="tl f-pur lbl-halo">λ = 5000 km at 60 Hz</text>
-<text x="640" y="170" text-anchor="end" class="ts">one cycle, drawn to its own length (schematic)</text>
+<text id="wavecap" x="640" y="170" text-anchor="end" class="ts">one cycle, drawn to its own length (schematic)</text>
 <line x1="60" y1="190" x2="620" y2="190" class="fig-axis"/>
 <line x1="60" y1="190" x2="60" y2="198" class="fig-axis"/>
 <text x="60" y="216" text-anchor="middle" class="ts">1 mm</text>
@@ -244,8 +244,7 @@
 <rect x="545" y="182" width="34" height="66" class="bgr"/>
 <circle cx="560" cy="185" r="5" class="term"/>
 <circle cx="560" cy="245" r="5" class="term"/>
-<rect x="574" y="204" width="104" height="26" class="bgr"/>
-<text x="578" y="222" class="tl f-out">open</text></g>
+<text x="548" y="222" text-anchor="end" class="tl f-out">open</text></g>
 <g class="st" data-s="2" data-to="3">
 <g>
 <rect x="8" y="196" width="92" height="26" rx="13" class="pill p-blue"/>
@@ -461,6 +460,6 @@
 <details><summary>What you should see</summary><p>7.2 V across S. With R4 also open, the far side of S has no path to ground, so its voltage is no longer set by the circuit.</p></details></div>
 <div class="xp"><b>Experiment 3: A short</b><p>Close S and short R2. Record the source current and R1's power.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
 <details><summary>What you should see</summary><p>6 A from the source; R1 absorbs 72 W, four times the normal 18 W.</p></details></div>
-<div class="xp"><b>Experiment 4: Your turn</b><p>Set the source to 18 V and open S. Find the source current, the voltage across S and the power the source delivers.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<div class="xp"><b>Experiment 4: The open switch at 18 V</b><p>Set the source to 18 V and open S. Find the source current, the voltage across S and the power the source delivers.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
 <details><summary>What you should see</summary><p>3.6 A; 10.8 V across S; 64.8 W.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>

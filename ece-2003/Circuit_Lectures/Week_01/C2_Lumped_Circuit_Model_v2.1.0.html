@@ -4,7 +4,7 @@
   Version: v2.1.0
   Released: 2026-12-29
   Owner Claude: Claude Code (author). Owner: Douglas Jussaume, University of Tulsa ECE.
-  Built from ece-2003/Circuit_Lectures_src/ with build.py: lecture shell v0.7.0, circuit core v0.2.0, ladder.js module v0.2.0.
+  Built from ece-2003/Circuit_Lectures_src/ with build.py: lecture shell v0.7.1, circuit core v0.3.0, ladder.js module v0.3.0.
   Changelog: v2.1.0 — Weeks 1-4 fix pass (29 Dec 2026; Doug approved the fix pass and decisions D1-D7, 29 Dec 2026): CQ-C2-001 named constants (lab format thresholds, log base, 2π, the board limit's tolerance, notes index of each player); SH-TEST-002 (item 8) the lab energy counter runs on the shell clock (addClock); PPR-W12-X01 / SH-TEST-005(a) (item 15) the summary list is headed What we determined; D1 / SH-TEST-005(b) a Your-turn problem (an open switch, a short and a wavelength) with Check and Hint before the summary; PPR-C2-001 the opening no longer dates the lumped circuit model to 1969 (unsourced): marker "this course", panel and narration reworded (clip s1_4 re-recorded); PPR-C2-002 λ marked on the size scale, moving with the frequency, and the wave's double arrow labelled as one cycle drawn to its own length; PPR-C2-003 R1's 72 W pill on R1, not on the short; VIS-C2-001 the 7.2 V across S sits under the switch with + and − at its terminals (slide 4 and worked example); VIS-C2-002 the element box is wider than its label; PPR-W12-X02 slide 1: current blue (as the dots), nodes and element voltage grey; the short's label green as the short; PPR-C1-004 consistency: the lab table's source power reads delivered; SH-VIS-001 the source's + and − marks drawn above the charge dots; SH-VIS-005 / item 13 6 px arrows, heavy axes (the wave's zero line solid), haloed labels; SH-VIS-006 the lab has a key for its dots; item 12 resistor names with subscripts in chips, captions, the lab table and messages; SH-SEC-006 Released date. Links: Previous C1 v2.1.0, Next C3a v3.6.5.
   Model: Ideal source and wires, ideal opens, shorts and switches; resistors obey Ohm's law; DC steady state; lumped-circuit model. Circuit: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω, with switch S on the top wire of the R3 branch, solved by the circuit core (R, SW, SHORT and OPEN elements). Normal: 3, 2, 1 A. R4 open (or S open): 2.4 A in R1 and R2, node A 7.2 V, 7.2 V across the open. R2 shorted: 6 A, 12 V across R1, 72 W in R1. S open: 4.8 V and 7.2 V, 11.52 + 17.28 = 28.8 W; at 18 V 3.6 A, 10.8 V across S, 64.8 W.
   Model: Signs: the source current up through the source, out of its + terminal (delivers p = v i); each resistor's current enters its + end (absorbs p = v i); the switch's voltage is node A minus its far side; node voltages from the reference node.
@@ -15,7 +15,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z9ndTzUv+C9Og64O2W7+sXLOLIMs8et6UTGYii9N+TI='; style-src 'sha256-1E/LLbODXM3daArbkGGw4vgqjNLIudZHS+4BROpDRvg='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+n+RH3s4HuQcdi1ZhBh5dJS4WiSFR/eL9atoQWvMVOs='; style-src 'sha256-kacICx3H/n3swqD7Xz2u1oCI2OnOkQr1Nzl8Vr5fNEE='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="v2.1.0">
 <title>The Lumped Circuit Model v2.1.0</title>
@@ -143,7 +143,7 @@ button.rs{border-color:var(--c-pur);color:var(--c-pur);font-weight:700}
 .vo input{accent-color:var(--c-in)}
 .bgf,.wire.bgf{fill:var(--bg)}
 /* 0.4.2 (C3b v3.4.0, Doug's approved change page of 17 Dec 2026): a subscript in the narration text, as v_{R2} */
-.nar .txt sub{font-size:.72em}
+.nar .txt sub{font-size:.8em}
 /* 0.5.0 (C3a and C3b v3.5.0 fix pass, 21 Dec 2026). Contrast (Visual gate): a row set aside keeps full-strength text in
    the secondary ink (6.6:1 light, 7.2:1 dark) and says so with a tag, in place of opacity .35 (1.6-3.0:1); current dots
    are solid (.f-dot, 5.6:1 light) in place of grey at opacity .55 (2.29:1); glow bands are drawn at opacity .75 (.45 in
@@ -168,11 +168,10 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math}
    Narration box: the live caption and a hidden copy of every caption share one grid cell, so the box is as tall as the
    longest caption in the font on screen, on every load (VIS-C3A-020, VIS-C3B-012). */
 .nar{display:grid}.nar>.nar-live,.nar>.nar-size{grid-area:1/1}
-.nar-size{visibility:hidden}.nar .stxt sub{font-size:.72em}
+.nar-size{visibility:hidden}.nar .stxt sub{font-size:.8em}
 /* Section tabs: tighter tabs fit one row at 1366 px; narrower windows and 125 % zoom wrap to a second row instead of
    hiding tabs past the edge (VIS-C3A-018, VIS-C3B-011). A jump then clears the taller bar. */
 nav{flex-wrap:wrap;gap:2px 4px}nav a{padding:8px 10px}
-@media(max-width:1250px){section{scroll-margin-top:110px}}
 /* Header toggles say their state in words (VIS-C3A-019). */
 .tstate{font-weight:600}
 /* Freeze dots stops the side-panel row and summary slide-in as well as the OS setting (CQ-C3B-018). */
@@ -191,11 +190,14 @@ nav{flex-wrap:wrap;gap:2px 4px}nav a{padding:8px 10px}
    3.04:1 or better on every light tint the lectures use (#ff6a00 was 2.87:1 on white); the dark view keeps #ffa31a (9.5:1
    on the dark page). Figure defaults for
    arrows (about 6 px) and heavy axes in the ink, as one place to take them from (.fig-arrow, .fig-axis), and a halo that
-   keeps grid lines off SVG labels (.lbl-halo: a stroke in the page colour painted under the glyphs). */
-:root{--fig-orange:light-dark(#e65c00,#ffa31a);--fig-arrow-w:6px;--fig-axis-w:3px;--fig-halo-w:4px}
+   keeps grid lines off SVG labels (.lbl-halo: the page colour under the whole label). */
+:root{--fig-orange:light-dark(#e65c00,#ffa31a);--fig-arrow-w:6px;--fig-axis-w:3px}
 .fig-arrow{stroke-width:var(--fig-arrow-w)}
 .fig-axis{stroke:var(--ink);stroke-width:var(--fig-axis-w)}
-.lbl-halo{paint-order:stroke;stroke:var(--bg);stroke-width:var(--fig-halo-w);stroke-linejoin:round}
+/* The halo is drawn by one filter for the whole label (#lbl-halo, made by the shell: the label's shape grown by
+   HALO_R px and filled with the page colour, under the label), so a raised or lowered part (e^jθ, i_1) never paints its
+   halo over the glyph before it, as a per-glyph stroke did (VIS-C5-R2-001, VIS-C4-R2-001). */
+.lbl-halo{filter:url(#lbl-halo)}
 /* Focus ring on every answer box, text areas and choices included. */
 textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* Key equations: fractions at display size, so 1/C_eq and dq/dt read at the size of the rest of the line. */
@@ -208,9 +210,94 @@ table.keq math{math-style:normal}
 /* Section tabs (SH-VIS-003): from 1100 px down the pills are tighter, so the nine tabs stay on one row at 1024 px; below
    1000 px (1024 px at 125 % zoom) they wrap, and a jump then clears the two-row bar. */
 @media(max-width:1100px){:root nav a{padding-left:6px;padding-right:6px}}
-@media(max-width:1000px){:root section{scroll-margin-top:110px}}
 /* Freeze also stops the lectures' row and check-list slide-in (their CSS animates them with animation:in; item 11). */
 .frozen .row,.frozen ol.check li,.frozen .sum li{animation:none}
+
+/* ── Lecture page look (shell 0.7.1, SH-CQ-003): the rules every one of the thirteen lecture stylesheets carried word for
+   word, moved here once, in their order; each lecture's own stylesheet (after this one) keeps its colours and its own
+   parts. A section jumped to from the sticky nav stops below it however many rows the nav wraps to: its scroll margin
+   is the nav's height plus a gap, measured by the shell (--navh, SH-VIS-003). ── */
+body{background:var(--page);font-size:17px}
+main{padding:16px 16px 60px}
+header{background:var(--band);border-bottom:0;border-left:8px solid var(--acc);border-radius:10px;padding:12px 14px;margin:0}
+header h1{font-size:32px;line-height:1.1}
+.sub{font-size:15px;margin-top:4px}
+.badge{background:var(--acc);color:var(--bg);border-radius:6px;padding:1px 7px;font-weight:700}
+.hbtns{gap:6px}
+button{font-size:15px;min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
+button.pri{color:var(--bg)}
+nav{background:var(--page);border-bottom:0;flex-wrap:wrap;margin:10px 0 14px;padding:6px 0}
+nav a{font-size:14px;padding:5px 10px;border:2px solid;border-radius:999px}
+nav a.t0{border-color:var(--c-gray);background:var(--t-gray)}
+nav a.t1{border-color:var(--c-in);background:var(--t-in)}
+nav a.t2,nav a.t5{border-color:var(--c-blue);background:var(--t-blue)}
+nav a.t4{border-color:var(--c-out);background:var(--t-out)}
+nav a.t6{border-color:var(--c-in);background:var(--t-in)}
+section{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 22px;scroll-margin-top:var(--navh,60px)}
+.kicker{font-size:14px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+section h2{font-size:26px;margin:2px 0 10px;padding-left:10px;border-left:6px solid var(--acc)}
+.side{background:var(--panel);border-radius:12px;padding:10px 12px}
+.side h3{margin:0 0 8px;font-size:19px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.side.pre{margin:0 0 16px}
+.model{display:none;margin-top:10px}
+.model.open{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+.fig{background:linear-gradient(var(--t-blue),var(--bg) 40%);border-radius:12px;padding:8px}
+.nar{margin-top:10px;background:var(--t-blue);border-top:0;border-left:5px solid var(--acc);border-radius:8px;padding:10px 12px;font-size:16.5px;min-height:4.6em}
+.nar .cue{color:var(--bg);font-size:14px;min-width:1.7em;height:1.7em;line-height:1.7em}
+.ctl{margin-top:10px}
+.ctl .pos{font-size:15px}
+.pips{display:none}
+.chips{margin:8px 0 0;align-items:center}
+.chips span.w{font-size:14px;font-weight:700;color:var(--ink2)}
+.chips button{min-height:32px;padding:3px 10px;font-size:14px;border-radius:999px}
+.chips button.on{background:var(--accbg);border-color:var(--acc);font-weight:700}
+.key{gap:12px;margin-top:8px;font-size:14px;color:var(--ink2)}
+.k::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.k-in::before{background:var(--c-in)}
+.k-out::before{background:var(--c-out)}
+.k-blue::before{background:var(--c-blue)}
+.st{transition:opacity .45s}
+.st.off{opacity:0;pointer-events:none}
+div.st.off,ol li.st.off,.row.st.off{display:none}
+.row{opacity:1;transform:none;border-left:5px solid;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:16px;animation:in .5s}
+.row small{font-size:15px}
+.row math{font-size:1.12em}
+.row.now{box-shadow:0 0 0 2px var(--acc)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.row.k-blue{border-color:var(--c-blue);background:var(--t-blue)}
+.row.k-gray{border-color:var(--c-gray);background:var(--t-gray)}
+.row.k-out{border-color:var(--c-out);background:var(--t-out)}
+.row.k-in{border-color:var(--c-in);background:var(--t-in)}
+math{font-size:1.12em}
+math[display=block]{margin:4px 0}
+.sc{stroke-width:2}
+.sc.c-in{fill:var(--t-in);stroke:var(--c-in)}
+.sc.c-blue{fill:var(--t-blue);stroke:var(--c-blue)}
+.sc.c-gray{fill:var(--t-gray);stroke:var(--c-gray)}
+table.pt{border-collapse:collapse;width:100%;font-size:15px;margin-top:4px}
+.pt th,.pt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.ts2{font-size:15px;color:var(--ink2)}
+ol.check{list-style:none;padding:0;margin:0}
+ol.check li{background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:7px 10px;margin-bottom:6px;animation:in .5s}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.exit{margin-top:14px}
+.exit li{margin-bottom:10px}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+label.sl{display:grid;grid-template-columns:3.5em 4.5em 1fr;align-items:center;gap:6px;font-weight:600;margin:0 0 4px;font-size:17px}
+label.sl output{text-align:left}
+label.sl input{accent-color:var(--acc)}
+.live{font-size:17px;background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:8px 12px}
+.ws{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.ws input,.xp textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:9px;padding:4px 6px}
+.xp{border-top:1px solid var(--line);padding:8px 0}
+.xp p{margin:4px 0}
+.xp textarea{width:100%;padding:6px}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
+@media(max-width:820px){.grid,.labgrid{grid-template-columns:1fr}header h1{font-size:25px}}
+.ml8{margin-left:8px}
+svg.defs-only{position:absolute;width:0;height:0;overflow:hidden}
+#lbl-halo feFlood{flood-color:var(--bg)}
 
 /* C2 THE LUMPED CIRCUIT MODEL v2.0.1 STYLES (C2/c2.css), on top of shell v05's styles.
    The look of Doug's approved page "The Lumped Circuit Model: slide mockups" (artifact GwzoDP68HAUcLkCxMoXwnt,
@@ -234,61 +321,28 @@ table.keq math{math-style:normal}
 --t-blue:light-dark(#e7efff,#162a48);--t-gray:light-dark(#eef1f4,#1c232c);--cond:light-dark(#f6e7d8,#2e2419);--ion:light-dark(#c9cfd6,#4a535e)}
 
 /* ── page, header, tabs, sections ── */
-body{background:var(--page);font-size:17px}
-main{padding:16px 16px 60px}
-header{background:var(--band);border-bottom:0;border-left:8px solid var(--acc);border-radius:10px;padding:12px 14px;margin:0}
-header h1{font-size:32px;line-height:1.1}
-.sub{font-size:15px;margin-top:4px}
-.badge{background:var(--acc);color:var(--bg);border-radius:6px;padding:1px 7px;font-weight:700}
-.hbtns{gap:6px}
-button{font-size:15px;min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
-button.pri{color:var(--bg)}
-nav{background:var(--page);border-bottom:0;flex-wrap:wrap;margin:10px 0 14px;padding:6px 0}
-nav a{font-size:14px;padding:5px 10px;border:2px solid;border-radius:999px}
-nav a.t0{border-color:var(--c-gray);background:var(--t-gray)}nav a.t1{border-color:var(--c-in);background:var(--t-in)}
-nav a.t2,nav a.t5{border-color:var(--c-blue);background:var(--t-blue)}nav a.t3{border-color:var(--c-pur);background:var(--t-pur)}
-nav a.t4{border-color:var(--c-out);background:var(--t-out)}nav a.t6{border-color:var(--c-in);background:var(--t-in)}
-section{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 22px;scroll-margin-top:60px}
-.kicker{font-size:14px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
-section h2{font-size:26px;margin:2px 0 10px;padding-left:10px;border-left:6px solid var(--acc)}
-.side{background:var(--panel);border-radius:12px;padding:10px 12px}
-.side h3{margin:0 0 8px;font-size:19px;padding-bottom:4px;border-bottom:2px solid var(--line)}
-.side.pre{margin:0 0 16px}
-.model{display:none;margin-top:10px}.model.open{display:block}
+
+nav a.t3{border-color:var(--c-pur);background:var(--t-pur)}
+
 .mt0{margin-top:0}
 
 /* ── slide layout and player (the shell's player parts, styled as on the page) ── */
-.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
-.fig{background:linear-gradient(var(--t-blue),var(--bg) 40%);border-radius:12px;padding:8px}
+
 .fig>svg+svg,.fig>svg+div,.fig>div+svg{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
-.nar{margin-top:10px;background:var(--t-blue);border-top:0;border-left:5px solid var(--acc);border-radius:8px;padding:10px 12px;font-size:16.5px;min-height:4.6em}
-.nar .cue{color:var(--bg);font-size:14px;min-width:1.7em;height:1.7em;line-height:1.7em}
-.ctl{margin-top:10px}.ctl .pos{font-size:15px}.ctl label.vo{font-size:15px}
-.pips{display:none}
-.chips{margin:8px 0 0;align-items:center}.chips span.w{font-size:14px;font-weight:700;color:var(--ink2)}
-.chips button{min-height:32px;padding:3px 10px;font-size:14px;border-radius:999px}
-.chips button.on{background:var(--accbg);border-color:var(--acc);font-weight:700}
-.key{gap:12px;margin-top:8px;font-size:14px;color:var(--ink2)}
-.k::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.k-in::before{background:var(--c-in)}.k-out::before{background:var(--c-out)}.k-pur::before{background:var(--c-pur)}.k-blue::before{background:var(--c-blue)}.k-gray::before{background:var(--c-gray)}
+
+.ctl label.vo{font-size:15px}
+
+.k-pur::before{background:var(--c-pur)}.k-gray::before{background:var(--c-gray)}
 
 /* ── staged parts: shown from their stage on; the current row ringed ── */
-.st{transition:opacity .45s}.st.off{opacity:0;pointer-events:none}
-div.st.off,ol li.st.off,.row.st.off{display:none}
+
 svg.st.off{display:none}
-.row{opacity:1;transform:none;border-left:5px solid;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:16px;animation:in .5s}
-.row small{font-size:15px}
-.row math{font-size:1.12em}
-.row.now{box-shadow:0 0 0 2px var(--acc)}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
-.row.k-blue{border-color:var(--c-blue);background:var(--t-blue)}.row.k-gray{border-color:var(--c-gray);background:var(--t-gray)}
-.row.k-out{border-color:var(--c-out);background:var(--t-out)}.row.k-in{border-color:var(--c-in);background:var(--t-in)}
+
 .row.k-pur{border-color:var(--c-pur);background:var(--t-pur)}
-math{font-size:1.12em}math[display=block]{margin:4px 0}
 
 /* ── figure parts ── */
-.sc{stroke-width:2}.sc.c-in{fill:var(--t-in);stroke:var(--c-in)}.sc.c-blue{fill:var(--t-blue);stroke:var(--c-blue)}.sc.c-out{fill:var(--t-out);stroke:var(--c-out)}
-.sc.c-pur{fill:var(--t-pur);stroke:var(--c-pur)}.sc.c-gray{fill:var(--t-gray);stroke:var(--c-gray)}
+.sc.c-out{fill:var(--t-out);stroke:var(--c-out)}
+.sc.c-pur{fill:var(--t-pur);stroke:var(--c-pur)}
 .pill{stroke-width:2}.pill.p-in{fill:var(--t-in);stroke:var(--c-in)}.pill.p-out{fill:var(--t-out);stroke:var(--c-out)}
 .pill.p-blue{fill:var(--t-blue);stroke:var(--c-blue)}.pill.p-gray{fill:var(--t-gray);stroke:var(--c-gray)}
 .s-in,.s-out,.s-pur{fill:none}
@@ -306,31 +360,21 @@ label.sl2 output{font-weight:700}
 .tog{display:flex;gap:6px;align-items:center;margin:6px 0}.tog span{width:5.5em;font-weight:600}.tog button{min-height:34px;padding:3px 12px}
 
 /* ── tables, worked example, summary, exit ticket ── */
-table.pt{border-collapse:collapse;width:100%;font-size:15px;margin-top:4px}.pt th,.pt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+
 .pt td.f-in{color:var(--c-in);font-weight:700}
-.ts2{font-size:15px;color:var(--ink2)}
-ol.check{list-style:none;padding:0;margin:0}ol.check li{background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:7px 10px;margin-bottom:6px;animation:in .5s}
+
 .tick{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c-in);color:var(--bg);font-weight:700;margin-right:8px;font-size:13px}
-.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+
 ol.sum li{margin-bottom:6px;opacity:1;transform:none}   /* no summary player here: the shell hides .sum items until one shows them (fixed 22 Dec 2026) */
-.exit{margin-top:14px}.exit li{margin-bottom:10px}
+
 .exit input,.exit select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:9px;width:6em;padding:4px 6px}
 .exit select{width:auto}
 .exit .ok{color:var(--c-in);font-weight:700}.exit .no{color:var(--c-out);font-weight:700}
 
 /* ── lab and worksheet ── */
-.labgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
-label.sl{display:grid;grid-template-columns:3.5em 4.5em 1fr;align-items:center;gap:6px;font-weight:600;margin:0 0 4px;font-size:17px}
-label.sl output{text-align:left}
-label.sl input{accent-color:var(--acc)}
-.live{font-size:17px;background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:8px 12px}
-.ws{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
-.ws input,.xp textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:9px;padding:4px 6px}
-.xp{border-top:1px solid var(--line);padding:8px 0}.xp p{margin:4px 0}.xp textarea{width:100%;padding:6px}
-details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
+
 .warn2{color:var(--c-out);font-weight:600}
-@media(max-width:820px){.grid,.labgrid{grid-template-columns:1fr}header h1{font-size:25px}}
-.ml8{margin-left:8px}
+
 </style>
 </head>
 <body>
@@ -490,9 +534,9 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
 <svg viewBox="0 0 680 330" role="img" aria-label="A wave, its wavelength, and the circuit size against a tenth of the wavelength" id="s2w">
 <path id="wave" d="M40,80" class="wavep"/>
 <line x1="40" y1="80" x2="640" y2="80" class="fig-axis"/>
-<line x1="46" y1="146" x2="634" y2="146" class="s-pur fig-arrow" marker-end="url(#mk-pur)" marker-start="url(#mk-pur)"/>
+<line id="lamarrow" x1="46" y1="146" x2="634" y2="146" class="s-pur fig-arrow" marker-end="url(#mk-pur)" marker-start="url(#mk-pur)"/>
 <text id="lamtxt" x="340" y="136" text-anchor="middle" class="tl f-pur lbl-halo">λ = 5000 km at 60 Hz</text>
-<text x="640" y="170" text-anchor="end" class="ts">one cycle, drawn to its own length (schematic)</text>
+<text id="wavecap" x="640" y="170" text-anchor="end" class="ts">one cycle, drawn to its own length (schematic)</text>
 <line x1="60" y1="190" x2="620" y2="190" class="fig-axis"/>
 <line x1="60" y1="190" x2="60" y2="198" class="fig-axis"/>
 <text x="60" y="216" text-anchor="middle" class="ts">1 mm</text>
@@ -580,8 +624,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
 <rect x="545" y="182" width="34" height="66" class="bgr"/>
 <circle cx="560" cy="185" r="5" class="term"/>
 <circle cx="560" cy="245" r="5" class="term"/>
-<rect x="574" y="204" width="104" height="26" class="bgr"/>
-<text x="578" y="222" class="tl f-out">open</text></g>
+<text x="548" y="222" text-anchor="end" class="tl f-out">open</text></g>
 <g class="st" data-s="2" data-to="3">
 <g>
 <rect x="8" y="196" width="92" height="26" rx="13" class="pill p-blue"/>
@@ -797,66 +840,68 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
 <details><summary>What you should see</summary><p>7.2 V across S. With R4 also open, the far side of S has no path to ground, so its voltage is no longer set by the circuit.</p></details></div>
 <div class="xp"><b>Experiment 3: A short</b><p>Close S and short R2. Record the source current and R1's power.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
 <details><summary>What you should see</summary><p>6 A from the source; R1 absorbs 72 W, four times the normal 18 W.</p></details></div>
-<div class="xp"><b>Experiment 4: Your turn</b><p>Set the source to 18 V and open S. Find the source current, the voltage across S and the power the source delivers.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<div class="xp"><b>Experiment 4: The open switch at 18 V</b><p>Set the source to 18 V and open S. Find the source current, the voltage across S and the power the source delivers.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
 <details><summary>What you should see</summary><p>3.6 A; 10.8 V across S; 64.8 W.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>
 
-<footer><span>ECE 2003 Circuit Analysis Lectures</span><span id="ver">v2.1.0 · shell v0.7.0 · core v0.2.0</span></footer>
+<footer><span>ECE 2003 Circuit Analysis Lectures</span><span id="ver">v2.1.0 · shell v0.7.1 · core v0.3.0</span></footer>
 <script>(function () {
 'use strict';
 /* =================================================================================================
    TABLE OF CONTENTS (generated by build.py from the section delimiters)
-   1. core/v2/circuit_core.js — CONSTANTS
-   2. core/v2/circuit_core.js — COMPLEX ARITHMETIC
-   3. core/v2/circuit_core.js — NETLIST VALIDATION
-   4. core/v2/circuit_core.js — MNA SOLVER
-   5. core/v2/circuit_core.js — NUMBER FORMAT
-   6. core/v2/circuit_core.js — DOM BUILDERS
-   7. core/v2/circuit_core.js — SCHEMATIC SYMBOLS
-   8. core/v2/ladder.js — CONSTANTS
-   9. core/v2/ladder.js — MODEL
-   10. core/v2/ladder.js — DRAWING
-   11. shell/v07/shell.js — CONSTANTS
-   12. shell/v07/shell.js — THEME AND MOTION
-   13. shell/v07/shell.js — FRAME LOOP
-   14. shell/v07/shell.js — GEOMETRY
-   15. shell/v07/shell.js — CHARGE DOTS
-   16. shell/v07/shell.js — NARRATION AUDIO
-   17. shell/v07/shell.js — SYMBOLS AND SUBSCRIPTS
-   18. shell/v07/shell.js — STAGED PLAYER
-   19. shell/v07/shell.js — STAGED SLIDES
-   20. shell/v07/shell.js — EXIT TICKET
-   21. shell/v07/shell.js — YOUR TURN
-   22. shell/v07/shell.js — WORKSHEET
-   23. build.py — NARRATION DATA
-   24. C2/lecture.js — CONSTANTS
-   25. C2/lecture.js — CIRCUIT
-   26. C2/lecture.js — STAGED SLIDES
-   27. C2/lecture.js — LAB
-   28. C2/lecture.js — START
-   29. build.py — PAGE START
+   1. core/v3/circuit_core.js — CONSTANTS
+   2. core/v3/circuit_core.js — COMPLEX ARITHMETIC
+   3. core/v3/circuit_core.js — NETLIST VALIDATION
+   4. core/v3/circuit_core.js — MNA SOLVER
+   5. core/v3/circuit_core.js — DOM BUILDERS
+   6. core/v3/circuit_core.js — SCHEMATIC SYMBOLS
+   7. core/v3/ladder.js — CONSTANTS
+   8. core/v3/ladder.js — DRAWING
+   9. shell/v07/shell.js — CONSTANTS
+   10. shell/v07/shell.js — THEME AND MOTION
+   11. shell/v07/shell.js — FRAME LOOP
+   12. shell/v07/shell.js — GEOMETRY
+   13. shell/v07/shell.js — CHARGE DOTS
+   14. shell/v07/shell.js — NARRATION AUDIO
+   15. shell/v07/shell.js — SYMBOLS AND SUBSCRIPTS
+   16. shell/v07/shell.js — STAGED PLAYER
+   17. shell/v07/shell.js — STAGED SLIDES
+   18. shell/v07/shell.js — EXIT TICKET
+   19. shell/v07/shell.js — YOUR TURN
+   20. shell/v07/shell.js — WORKSHEET
+   21. shell/v07/shell.js — LECTURE KIT
+   22. build.py — NARRATION DATA
+   23. C2/lecture.js — CONSTANTS
+   24. C2/lecture.js — CIRCUIT
+   25. C2/lecture.js — STAGED SLIDES
+   26. C2/lecture.js — LAB
+   27. C2/lecture.js — START
+   28. build.py — PAGE START
    ============================================================================================== */
-/* CIRCUIT CORE v0.2 (core/v2/circuit_core.js)
-   ECE 2003 Circuit Analysis Lectures, shared core for shell v05 lectures (C3a and C3b from v3.5.0). Copied from
-   core/circuit_core.js v0.1.0, which stays as it is so that the released C1-C7 pages rebuild byte for byte. Kept: the
-   complex arithmetic, netlist validation and MNA solver. Added: the DOM builders and number format (one copy, moved
-   here from the shell and the KCL kit) and the schematic symbol helpers the lectures draw with.
+/* CIRCUIT CORE v0.3 (core/v3/circuit_core.js)
+   ECE 2003 Circuit Analysis Lectures, shared core for the shell v07 lectures (C1, C2 and C4 to C14, from the Weeks 1–4
+   round-2 fix round of 30 Dec 2026). Copied from core/v2/circuit_core.js v0.2.0, which stays as it is so that the pages
+   built on it (C3a, C3b, C15 to C32) rebuild byte for byte. Changed from v0.2: every number in the solver, the formats
+   and the symbol helpers is a named constant (SH-CQ-004); the unit list names mhos, the course's unit of admittance
+   (SH-PPR-001); the volt and ampere formats and the HTML symbol helpers, used by none of these lectures, are left out
+   (SH-CQ-007). build.py also leaves out of each page whatever part of this core that page does not use.
    Sign conventions (used by every lecture in the series):
      - Every two-terminal element has terminals a and b. Its voltage is v = V(a) - V(b) (a is the + terminal).
      - Its current i is the current entering terminal a, through the element, out of terminal b.
      - So v and i follow the passive sign convention, and p = v*i is the power the element ABSORBS.
      - Voltage source 'V': a is the + terminal. Current source 'I': value J flows through the source from a to b.
-   Units: volts, amperes, ohms, siemens, henries, farads, rad/s; drawing in viewBox px.
+   Units: volts, amperes, ohms, mhos, henries, farads, rad/s; drawing in viewBox px. Phasors are peak values, so the
+   complex power of an element is S = ½ V I* (VA).
    Contents: CONSTANTS · COMPLEX ARITHMETIC · NETLIST VALIDATION · MNA SOLVER · NUMBER FORMAT · DOM BUILDERS · SCHEMATIC SYMBOLS */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const CORE_VERSION = '0.2.0';
 const GROUND = '0';                       /* name of the reference node (0 V) */
 const PIVOT_TOL = 1e-12;                  /* relative pivot size below which the MNA matrix is called singular */
-const ZERO_V = 0.005;                     /* V: smaller magnitudes show as 0 (half the last shown digit at 2 decimals) */
-const ZERO_I = 0.005;                     /* A: smaller magnitudes show as 0.00 */
+const ZERO_V = 0.005;                     /* V: below this a voltage counts as 0 (half the last digit at 2 decimals) */
+const ZERO_I = 0.005;                     /* A: below this a current counts as 0 (half the last digit at 2 decimals) */
+const PEAK_POWER = 0.5;                   /* S = ½ V I*: complex power from peak phasors (VA) */
+const CENTRE = 2;                         /* halves a leftover length to centre a part in it */
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
 const SYM_ZIG_STEP = 15;                  /* px along the resistor between zigzag peaks (long resistor) */
 const SYM_ZIG_AMP = 11;                   /* px: zigzag peak offset from the wire (long resistor) */
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
@@ -950,7 +995,7 @@ function solveMNA(net, w) {
   const rows = net.elements.filter(function (e) {
     return e.type === 'V' || e.type === 'SHORT' || (e.type === 'SW' && e.closed) || (e.type === 'L' && w === 0);
   });
-  const N = nodes.length, M = rows.length, n = N + M;
+  const N = nodes.length, nB = rows.length, n = N + nB;
   const A = [], z = [];
   for (let r = 0; r < n; r++) { A.push([]); for (let c = 0; c < n; c++) A[r].push(cx(0)); z.push(cx(0)); }
   const idx = function (node) { return node === GROUND ? -1 : nodes.indexOf(node); };
@@ -983,7 +1028,7 @@ function solveMNA(net, w) {
     else if (e.type === 'I') i = typeof e.value === 'number' ? cx(e.value) : e.value;
     else if (e.type === 'OPEN' || (e.type === 'SW' && !e.closed)) i = cx(0);
     else i = cMul(admittance(e, w), v);
-    out.el[e.id] = { v: v, i: i, S: w === 0 ? cx(v.re * i.re) : cx(0.5 * cMul(v, cConj(i)).re, 0.5 * cMul(v, cConj(i)).im) };
+    out.el[e.id] = { v: v, i: i, S: w === 0 ? cx(v.re * i.re) : cx(PEAK_POWER * cMul(v, cConj(i)).re, PEAK_POWER * cMul(v, cConj(i)).im) };
   });
   return out;
 }
@@ -1000,14 +1045,6 @@ function solveDC(net) {
   };
 }
 // ── END MNA SOLVER ───────────────────────────────────────────────────────────────────────────────
-// ── NUMBER FORMAT ────────────────────────────────────────────────────────────────────────────────
-/** Number with dec decimals, true minus sign, no "−0". */
-function num(x, dec) { let s = x.toFixed(dec); if (/^-0\.?0*$/.test(s)) s = s.slice(1); return s.replace('-', '−'); }
-/** Volts: whole numbers bare, anything else to 2 decimals; below ZERO_V shows as 0 (no "−0"). */
-function fmtV(x) { const v = Math.abs(x) < ZERO_V ? 0 : x; return num(v, Number.isInteger(+v.toFixed(2)) ? 0 : 2); }
-/** Amperes to 2 decimals; below ZERO_I shows as 0.00 (no "−0.00"). */
-function fmtA(x) { return num(Math.abs(x) < ZERO_I ? 0 : x, 2); }
-// ── END NUMBER FORMAT ────────────────────────────────────────────────────────────────────────────
 // ── DOM BUILDERS ─────────────────────────────────────────────────────────────────────────────────
 /** Element by id. */
 const $ = function (id) { return document.getElementById(id); };
@@ -1031,8 +1068,6 @@ function append(e, kids) {
 function H(tag, attrs, kids) { return mk(null, tag, attrs, kids); }
 /** SVG element. */
 function S(tag, attrs, kids) { return mk(SVG_NS, tag, attrs, kids); }
-/** MathML element. */
-function M(tag, attrs, kids) { return mk(MATHML_NS, tag, attrs, kids); }
 /** Replace every child of e. */
 function setKids(e, kids) { while (e.firstChild) e.removeChild(e.firstChild); return append(e, kids); }
 // ── END DOM BUILDERS ─────────────────────────────────────────────────────────────────────────────
@@ -1042,7 +1077,7 @@ function setKids(e, kids) { while (e.firstChild) e.removeChild(e.firstChild); re
     o.half0 px from the start (default: centred in the body). */
 function zigzagPts(x1, y1, x2, y2, o) {
   const step = o.step || SYM_ZIG_STEP, amp = o.amp || SYM_ZIG_AMP, horiz = y1 === y2, dir = Math.sign(horiz ? x2 - x1 : y2 - y1);
-  const len = Math.abs(horiz ? x2 - x1 : y2 - y1), body = len - o.lead, half0 = o.half0 === undefined ? (body - (o.peaks - 1) * step) / 2 : o.half0;
+  const len = Math.abs(horiz ? x2 - x1 : y2 - y1), body = len - o.lead, half0 = o.half0 === undefined ? (body - (o.peaks - 1) * step) / CENTRE : o.half0;
   const at = function (d, off) { return horiz ? [x1 + dir * d, y1 + off] : [x1 + off, y1 + dir * d]; };
   const pts = [at(0, 0)];
   for (let k = 0; k < o.peaks; k++) pts.push(at(half0 + k * step, (k % 2 ? 1 : -1) * amp));
@@ -1058,17 +1093,14 @@ function svgSub(s) { return S('tspan', { dy: SUB_DY, 'font-size': SUB_SIZE }, [s
 function svgUp(s, id) { return S('tspan', { dy: -SUB_DY, id: id || null }, [s]); }
 /** SVG symbol x with subscript k, then optional text on the baseline: italic x unless upright is set. */
 function svgSym(x, k, after, id, upright) { return [upright ? x : S('tspan', { 'font-style': 'italic' }, [x]), svgSub(k), svgUp(after || '', id)]; }
-/** HTML italic x with subscript k. */
-function hSym(x, k) { return [H('i', {}, [x]), H('sub', {}, [String(k)])]; }
-/** HTML upright R with subscript k. */
-function hR(k) { return ['R', H('sub', {}, [String(k)])]; }
 // ── END SCHEMATIC SYMBOLS ────────────────────────────────────────────────────────────────────────
 
-/* LADDER CIRCUIT v0.2 (core/v2/ladder.js)
-   The one circuit of the KCL and KVL lectures (C3a and C3b from v3.5.0): source v_s with R1 in series, then R2 in
-   parallel with (R3 in series with R4). Its model (solved with the circuit core) and its drawing, in one copy for both
-   lectures. Replaces, for shell v05 lectures, the used part of core/kcl_kit.js v0.1.0 (which stays as it is for the
-   released pages); the kit's unused schematic view, KCL builder and closed-surface helpers are not carried.
+/* LADDER CIRCUIT v0.3 (core/v3/ladder.js)
+   The one circuit of the KCL and KVL lectures, also drawn by C1, C2 and C4: source v_s with R1 in series, then R2 in
+   parallel with (R3 in series with R4). Its model (solved with the circuit core) and its drawing, in one copy. Copied for
+   the shell v07 lectures from core/v2/ladder.js v0.2.0 (which stays as it is so that C3a and C3b rebuild byte for byte),
+   with the resistor numbers named once (LADDER_R_KEYS, SH-CQ-004) and the view, dot paths, description and mount helper,
+   used by none of these lectures, left out (SH-CQ-007).
    Nodes: '1' (source + and R1), 'A' (R1, R2, R3), 'B' (R3, R4), 'R' (reference, the core's GROUND '0').
    Sign conventions: the source current i_s is taken up through the source (out of its + terminal); i1 from node 1 to
    node A; i2 from A down to the reference; i3 from A to B; i4 from B down to the reference. Units: V, A, Ω; drawing in
@@ -1076,9 +1108,8 @@ function hR(k) { return ['R', H('sub', {}, [String(k)])]; }
    Contents: CONSTANTS · MODEL · DRAWING */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const LADDER_VERSION = '0.2.0';
 const LADDER = { VS: 12, R1: 2, R2: 3, R3: 4, R4: 2 };   /* V, Ω: currents i_s = i1 = 3 A, i2 = 2 A, i3 = i4 = 1 A */
-const LADDER_VIEW = '0 0 680 310';                        /* the circuit viewBox */
+const LADDER_R_KEYS = [1, 2, 3, 4];                       /* the resistors' numbers: R1 to R4 */
 /* Wires (one path), the resistor zigzags [x1, y1, x2, y2, zigzag options] and the source circle [cx, cy, r]. */
 const LADDER_WIRE = 'M100,60 V134 M100,186 V260 M100,60 H170 M290,60 H560 M420,60 V100 M420,220 V260 M560,60 V80 M560,140 V185 M560,245 V260 M100,260 H560';
 const ZIG_LONG = { peaks: 7, lead: 10 }, ZIG_SHORT = { peaks: 5, lead: 6, step: 10, amp: 9, half0: 6 };   /* px, see zigzagPts */
@@ -1087,46 +1118,22 @@ const LADDER_SRC = [100, 160, 26];
 const LADDER_RLAB = { 1: [230, 34, 'middle'], 2: [442, 150, 'start'], 3: [580, 114, 'start'], 4: [580, 222, 'start'] };   /* R labels [x, y, anchor] */
 const LADDER_JUNCTIONS = [[420, 60], [420, 260]];
 const JUNCTION_R = 4.5;                                   /* px, junction dot radius */
-/* Dot paths of i1, i2 and i3 (i1 runs through the source and R1; i2 and i3 return along the bottom wire). */
-const LADDER_PATH = { s1: [[100, 260], [100, 60], [340, 60]], a2: [[340, 60], [420, 60], [420, 260], [100, 260]],
-  a3: [[340, 60], [560, 60], [560, 260], [100, 260]] };
-const LADDER_ARIA = 'Circuit: a 12 V source; R1 2 ohm from node 1 to node A; R2 3 ohm from node A to the reference node; R3 4 ohm from node A to node B; R4 2 ohm from node B to the reference node';
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-// ── MODEL ────────────────────────────────────────────────────────────────────────────────────────
-/** Netlist for the circuit core (element a → b is the reference arrow, except the source: a = +). */
-function ladderNet(p) {
-  return { elements: [
-    { id: 's', type: 'V', a: '1', b: GROUND, value: p.VS },
-    { id: '1', type: 'R', a: '1', b: 'A', value: p.R1 },
-    { id: '2', type: 'R', a: 'A', b: GROUND, value: p.R2 },
-    { id: '3', type: 'R', a: 'A', b: 'B', value: p.R3 },
-    { id: '4', type: 'R', a: 'B', b: GROUND, value: p.R4 }
-  ] };
-}
-/** Solve for source V (V) and R1..R4 (Ω): node voltages V (R, 1, A, B) and branch currents i along the arrows above (A). */
-function solveLadder(o) {
-  const s = solveDC(ladderNet({ VS: o.V, R1: o.R1, R2: o.R2, R3: o.R3, R4: o.R4 }));
-  return { V: { R: 0, 1: s.V('1'), A: s.V('A'), B: s.V('B') },
-    i: { s: -s.i('s'), 1: s.i('1'), 2: s.i('2'), 3: s.i('3'), 4: s.i('4') } };   /* source: the core gives + → − inside */
-}
-// ── END MODEL ────────────────────────────────────────────────────────────────────────────────────
 
 // ── DRAWING ──────────────────────────────────────────────────────────────────────────────────────
 /** The parts both lectures share, ids prefixed p: wires, resistors, source circle (filled, so wires do not show through),
     junction dots, and the R labels with their values R.R1..R.R4 (Ω) in tspans p-r1..p-r4. */
 function ladderBody(p, R) {
   return [S('g', { 'class': 'wire' }, [S('path', { d: LADDER_WIRE }),
-    [1, 2, 3, 4].map(function (k) { const r = LADDER_RES[k]; return S('polyline', { points: zigzagPts(r[0], r[1], r[2], r[3], r[4]) }); }),
+    LADDER_R_KEYS.map(function (k) { const r = LADDER_RES[k]; return S('polyline', { points: zigzagPts(r[0], r[1], r[2], r[3], r[4]) }); }),
     S('circle', { cx: LADDER_SRC[0], cy: LADDER_SRC[1], r: LADDER_SRC[2], 'class': 'bgf' })]),
     LADDER_JUNCTIONS.map(function (q) { return S('circle', { cx: q[0], cy: q[1], r: JUNCTION_R, 'class': 'f-ink' }); }),
-    [1, 2, 3, 4].map(function (k) { const l = LADDER_RLAB[k]; return svgT(l[0], l[1], svgSym('R', String(k), ' = ' + R['R' + k] + ' Ω', p + '-r' + k, true), 'tl', l[2]); })];
+    LADDER_R_KEYS.map(function (k) { const l = LADDER_RLAB[k]; return svgT(l[0], l[1], svgSym('R', String(k), ' = ' + R['R' + k] + ' Ω', p + '-r' + k, true), 'tl', l[2]); })];
 }
-/** Put a circuit SVG built by draw(p, o) into the element id host. */
-function mountCircuit(host, draw, p, o) { setKids($(host), [draw(p, o)]); }
 // ── END DRAWING ──────────────────────────────────────────────────────────────────────────────────
 
-/* PAGE SHELL v0.7 (shell/v07/shell.js)
+/* PAGE SHELL v0.7.1 (shell/v07/shell.js)
    The scrolling-page player of the ECE 2003 Circuit Analysis lectures C1, C2 and C4 to C14 (Weeks 1 to 4), from the
    Weeks 1–4 fix pass (Director gate summary of 29 Dec 2026, items 1 and 3–13, and Doug's decisions D1, D5 and D7 of the
    same day). Shells v05 and v06 stay as they are, so the pages built from them rebuild byte for byte. 0.7.0 is shell
@@ -1149,11 +1156,22 @@ function mountCircuit(host, draw, p, o) { setKids($(host), [draw(p, o)]); }
      Your-turn problem (SH-PPR-002, SH-T-007);
    - the Your-turn problem with Check and Hint and no Show solution (D1), set up from lecture data (YOUR_TURN), its
      answers kept in the worksheet.
-   Uses from core/v2/circuit_core.js: $, H, S, append, setKids. The build supplies NOTES, CLIPS, LECTURE_ID,
+   0.7.1 (round-2 fix round, 30 Dec 2026) adds:
+   - the lecture kit: the helpers and page-start code the thirteen lectures each carried (fx, putText, setLine, arrowTo,
+     sum, par, share, branchPath, figureDots, flowsOn, EnergyCounter, balancedCents, openingPlayer, initPage and the
+     checkModel comparisons), once, here; build.py leaves out of each page every helper it does not use (SH-CQ-003,
+     SH-CQ-007), and the page look the lecture stylesheets shared moved to shell.css;
+   - the frame loop skips a figure that is off screen and runs the clocks from a timer when nothing moves (SH-CQ-008);
+   - the sticky nav's height is measured, so a section jumped to stops below it with its kicker whole (SH-VIS-003);
+   - Your turn: an edited answer clears the old Check message at once (SH-CQ-013, SH-T-101);
+   - worksheet move: a renumbered lecture's stored answers are moved under a journal, so a refused write never loses a
+     record and the student is told; "Clear my answers" also removes the set-aside older record (SH67-TEST-001,
+     SH67-TEST-002, CQ2-C67-01);
+   - subscripts may be Greek letters (Z_Δ).
+   Uses from core/v3/circuit_core.js: $, H, S, append, setKids, Flow. The build supplies NOTES, CLIPS, LECTURE_ID,
    LECTURE_TITLE, LECTURE_VERSION and WORKSHEET_KEY; the lecture supplies CHIPS (stage chip names by player) and startLecture(). */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const SHELL_VERSION = '0.7.0';
 const THEME_KEY = 'ece2003-theme';        /* localStorage key shared by the ECE 2003 lectures: "light" or "dark" */
 const STAGE_MS = 7500;                    /* ms a stage stays up while playing (longer if its clip is still speaking) */
 const DOT_SPEED = 60;                     /* px/s along the wire, current dots (schematic, not to scale) */
@@ -1178,8 +1196,16 @@ const YT_RETRY = 'Not yet. Check your working, or press Hint.';   /* Your turn: 
 const YT_DONE = 'Every answer is right.';   /* Your turn: default message when every answer is right */
 const NUM_RE = /^[+\-−]?(\d+(\.\d*)?|\.\d+)$/;   /* a plain decimal number, true minus allowed */
 const MINUS_RE = /−/g;                    /* every true minus (U+2212), read as "-" */
-const SYM_RE = /([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9]+))/g;   /* x_{ab} or x_ab: italic x with subscript ab */
+const SYM_RE = /([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9Α-Ωα-ω]+))/g;   /* x_{ab} or x_ab: italic x with subscript ab (Latin or Greek
+                                          letters and digits, so Z_Δ shows as Z with subscript Δ) */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HALO_R = 2;                        /* px: how far a figure label's halo reaches round its glyphs (keeps grid lines off it) */
+const NAV_GAP = 8;                        /* px left between the sticky nav and a section jumped to (its kicker stays whole) */
+/* Lecture kit (helpers the lectures share; build.py leaves out of each page those it does not use). */
+const MINUS = '−';                        /* U+2212, the minus sign as the pages print it */
+const CENTS = 100;                        /* per W: a balance line rounds powers to 0.01 W */
+const KJ = 1000;                          /* J: an energy counter changes to kJ at this */
+const KJ_DP = 2;                          /* decimals of an energy counter in kJ */
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── THEME AND MOTION ─────────────────────────────────────────────────────────────────────────────
@@ -1226,31 +1252,65 @@ function initMotion() {
 // ── END THEME AND MOTION ─────────────────────────────────────────────────────────────────────────
 
 // ── FRAME LOOP ───────────────────────────────────────────────────────────────────────────────────
-/* One requestAnimationFrame loop. Tickers (objects with place(t s, ms) and optionally motion()) move while motion is on;
-   clocks (functions of the frame time in ms) run every CLOCK_MS whether or not motion is on, for readouts that count
-   time. The loop stops when nothing needs it and starts again when Freeze is released, a ticker or a clock is added. */
-let rafId = 0, lastT = 0, lastClock = -Infinity;   /* pending frame request; s, time of the last moving frame; ms, last clock run */
+/* One requestAnimationFrame loop. Tickers (objects with place(t s, ms), optionally motion(), and optionally el, the figure
+   they draw in) move while motion is on; a ticker whose figure is off screen is skipped until it scrolls back into view
+   (SH-CQ-008). Clocks (functions of the time in ms) run every CLOCK_MS whether or not motion is on, for readouts that
+   count time: from the frame loop while something moves, else from a plain CLOCK_MS timer, so a frozen page asks for no
+   frames at all. The loop stops when nothing needs it and starts again when Freeze is released, a ticker or a clock is
+   added, or a figure with a ticker scrolls into view. */
+let rafId = 0, clockTimer = 0, lastT = 0, lastClock = -Infinity;   /* frame request, clock timer; s, time of the last moving frame; ms, last clock run */
 const tickers = [];                       /* everything with place(t) is moved each frame while motion is on */
 const clocks = [];                        /* functions run every CLOCK_MS, motion or not */
-/** Add tickers (the lectures call tickers.push): the loop starts if it was idle. */
-tickers.push = function () { const n = Array.prototype.push.apply(tickers, arguments); ensureLoop(); return n; };
-/** Whether the loop has work: something to move (motion on) or a clock. */
-function loopWanted() { return (motionOn && tickers.length > 0) || clocks.length > 0; }
-/** Request the next frame if the loop has work and none is pending. */
-function ensureLoop() { if (!rafId && loopWanted()) rafId = requestAnimationFrame(frame); }
+const onScreen = new WeakMap();           /* figure → whether it is on screen (figures watched by watchScreen) */
+let screenWatch = null;                   /* the IntersectionObserver of the watched figures, made on first use */
+/** Add tickers (the lectures call tickers.push): their figures are watched and the loop starts if it was idle. */
+tickers.push = function () {
+  const n = Array.prototype.push.apply(tickers, arguments);
+  Array.prototype.forEach.call(arguments, function (k) { if (k.el) watchScreen(k.el); });
+  ensureLoop();
+  return n;
+};
+/** Watch whether figure el is on screen (counted as on screen until the browser first reports). */
+function watchScreen(el) {
+  if (onScreen.has(el) || !window.IntersectionObserver) return;
+  onScreen.set(el, true);
+  if (!screenWatch) {
+    /** A watched figure came into view or left it. */
+    screenWatch = new IntersectionObserver(function (list) {
+      list.forEach(function (e) { onScreen.set(e.target, e.isIntersecting); });
+      ensureLoop();
+    });
+  }
+  screenWatch.observe(el);
+}
+/** Whether ticker k has its figure on screen (true when it names none). */
+function tickerShown(k) { return !k.el || onScreen.get(k.el) !== false; }
+/** Whether the frame loop has work: something on screen to move, with motion on. */
+function framesWanted() { return motionOn && tickers.some(tickerShown); }
+/** Request the next frame if something moves, else keep the clocks running on a timer. */
+function ensureLoop() {
+  if (framesWanted()) { if (!rafId) rafId = requestAnimationFrame(frame); }
+  else if (clocks.length && !clockTimer) clockTimer = setTimeout(clockTick, CLOCK_MS);
+}
 /** Add a clock hook fn(ms): it runs every CLOCK_MS while the page is visible, frozen or not (SH-TEST-002). */
 function addClock(fn) { clocks.push(fn); ensureLoop(); }
-/** One animation frame: move every ticker (motion on), run the clocks when due, ask for the next frame if needed. */
+/** Run the clocks if CLOCK_MS has passed since they last ran, or now if forced (ms: the time now). */
+function runClocks(ms, force) {
+  if (!clocks.length || (!force && ms - lastClock < CLOCK_MS)) return;
+  lastClock = ms;
+  for (let k = 0; k < clocks.length; k++) clocks[k](ms);
+}
+/** The clock timer: run the clocks (a timer can fire a little early, so it does not wait for a whole CLOCK_MS), then go
+    on with frames or the timer. */
+function clockTick() { clockTimer = 0; runClocks(performance.now(), true); ensureLoop(); }
+/** One animation frame: move every ticker on screen (motion on), run the clocks when due, ask for the next frame if needed. */
 function frame(ms) {
   rafId = 0;
   if (motionOn) {
     lastT = ms / MS_PER_S;
-    for (let k = 0; k < tickers.length; k++) tickers[k].place(lastT, ms);
+    for (let k = 0; k < tickers.length; k++) if (tickerShown(tickers[k])) tickers[k].place(lastT, ms);
   }
-  if (clocks.length && ms - lastClock >= CLOCK_MS) {
-    lastClock = ms;
-    for (let k = 0; k < clocks.length; k++) clocks[k](ms);
-  }
+  runClocks(ms);
   ensureLoop();
 }
 // ── END FRAME LOOP ───────────────────────────────────────────────────────────────────────────────
@@ -1271,8 +1331,6 @@ function ptAt(P, d) {
   }
   return p[p.length - 1];
 }
-/** SVG path data of a polyline. */
-function pathD(p) { return 'M' + p.map(function (q) { return q[0] + ',' + q[1]; }).join(' L'); }
 // ── END GEOMETRY ─────────────────────────────────────────────────────────────────────────────────
 
 // ── CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────────
@@ -1280,7 +1338,7 @@ function pathD(p) { return 'M' + p.map(function (q) { return q[0] + ',' + q[1]; 
     class ('f-blue', 'f-pur', …). */
 function Flow(layer, pts, I, style, cls) {
   const st = style || DOT_STYLE.colour;
-  const f = { P: prepPath(pts), dots: [], gap: 0, ph: (tickers.length * DOT_PHASE_STEP) % DOT_PHASE_MAX, on: true };
+  const f = { P: prepPath(pts), dots: [], gap: 0, ph: (tickers.length * DOT_PHASE_STEP) % DOT_PHASE_MAX, on: true, el: layer.ownerSVGElement || layer };
   /** Set the current (A): the number of dots, and their spacing (px), follow it. */
   f.set = function (i) {
     const want = i > DOT_I_MIN ? Math.round(f.P.L / Math.max(st.gapMin, st.gapPerA / i)) : 0;
@@ -1564,7 +1622,8 @@ function exitCheck() {
      retry    optional default message for a wrong value that is not a known one
      done     optional text shown when every answer is right (default YT_DONE)
    The tolerance is stated under the problem. Entries are trimmed, at most ANSWER_MAX_LEN characters and plain decimals;
-   any other entry is refused with the reason and nothing is marked. Editing an answer clears its mark. The answers are
+   any other entry is refused with the reason and nothing is marked. Editing an answer clears its mark and the feedback
+   (a verdict always belongs to the answers on screen). The answers are
    kept in the worksheet (keys yt-<id>-<k>) and exported with it. */
 const ytBoxes = [];                       /* Your-turn answer boxes for the worksheet: {key, el, label, max, unit} */
 /** Throw if Your-turn problem spec is malformed (caught at load, like each lecture's checkModel). */
@@ -1599,8 +1658,8 @@ function yourTurn(spec) {
     ins[f.k] = H('input', { type: 'text', inputmode: 'decimal', id: id, autocomplete: 'off', maxlength: ANSWER_MAX_LEN });
     marks[f.k] = H('span', { 'class': 'mark', 'aria-live': 'polite' });
     ytBoxes.push({ key: YT_PREFIX + spec.id + '-' + f.k, el: ins[f.k], label: 'Your turn: ' + symPlain(f.name), max: ANSWER_MAX_LEN, unit: f.unit });
-    /** An edited answer: its old mark no longer applies. */
-    ins[f.k].addEventListener('input', function () { marks[f.k].className = 'mark'; marks[f.k].textContent = ''; });
+    /** An edited answer: its old mark and the feedback under the problem no longer apply (SH-CQ-013, SH-T-101). */
+    ins[f.k].addEventListener('input', function () { marks[f.k].className = 'mark'; marks[f.k].textContent = ''; setKids(fb, []); });
     return H('div', { 'class': 'yt-row' }, [H('label', { 'for': id }, symKids(f.name).concat([' ='])), ins[f.k], H('span', { 'class': 'unit' }, [f.unit]), marks[f.k]]);
   });
   const check = H('button', { 'class': 'pri', type: 'button' }, ['Check']);
@@ -1649,7 +1708,8 @@ function yourTurns(list) { (list || []).forEach(yourTurn); }
 // ── WORKSHEET ────────────────────────────────────────────────────────────────────────────────────
 /* Markup: in #experiments, boxes with data-k (name, section, date, e1 … eN; each experiment .xp starts with its <b>
    heading), the Export button #wsexp and the note #wsnote. The answers, and the Your-turn answers, are kept in this
-   browser under WORKSHEET_KEY (ece2003-<id>-worksheet, this lecture's only key) and exported as a text file to hand in.
+   browser under WORKSHEET_KEY (ece2003-<id>-worksheet) and exported as a text file to hand in. A lecture that was
+   renumbered (C6 and C7, decision D2) also makes a move (see WORKSHEET MOVE): its keys are the only other ones it touches.
    Every box is bounded (WS_MAX characters; Your-turn boxes ANSWER_MAX_LEN), on write and on load. A stored record is
    checked field by field: each valid field is loaded, each bad one is left out and named with its cause, so one bad
    field never empties the sheet. "Clear my answers" removes this lecture's stored answers after a confirm. */
@@ -1678,13 +1738,16 @@ function wsParse(s, B) {
   });
   return { data: data, bad: bad };
 }
-/** Load saved answers, save on every change, and wire Export and Clear my answers. */
-function worksheet() {
+/** Load saved answers, save on every change, and wire Export and Clear my answers. A renumbered lecture passes the
+    result of its move, wsMove(WS_MOVE), made just before: if the browser refused the move, nothing is loaded or saved on
+    this visit (so no stored record is overwritten) and the note says so. */
+function worksheet(moved) {
   const B = wsBoxes(), note = $('wsnote'), key = WORKSHEET_KEY, file = LECTURE_ID + '_worksheet.txt';
+  const mv = moved || { ok: true, said: '', keys: [], other: '' };
   let kept = {};                          /* the record as last loaded or stored */
   B.forEach(function (b) { if (b.el.tagName !== 'SELECT') b.el.setAttribute('maxlength', b.max); });
   let saved = null;
-  try { saved = localStorage.getItem(key); } catch (e) { saved = null; }
+  try { saved = mv.ok ? localStorage.getItem(key) : null; } catch (e) { saved = null; }
   if (saved !== null) {
     const r = wsParse(saved, B);
     if (r.why) note.textContent = 'Answers saved earlier in this browser were not loaded: ' + r.why + '. The worksheet starts empty.';
@@ -1694,8 +1757,11 @@ function worksheet() {
       if (r.bad.length) note.textContent = 'Some answers saved earlier in this browser were not loaded: ' + r.bad.join('; ') + '. Everything else was loaded.';
     }
   }
-  /** Store every box; a box over its limit keeps its last stored value and the note says so. */
+  if (mv.said) note.textContent = mv.said + (note.textContent ? ' ' + note.textContent : '');
+  /** Store every box; a box over its limit keeps its last stored value and the note says so. Not while an older record
+      could not be moved (its key may still hold it). */
   function save() {
+    if (!mv.ok) return;
     const d = {}, over = [];
     B.forEach(function (b) {
       if (b.el.value.length <= b.max) d[b.key] = b.el.value;
@@ -1720,11 +1786,16 @@ function worksheet() {
   };
   const clr = H('button', { type: 'button', id: 'wsclr' }, ['Clear my answers']);
   $('wsexp').after(' ', clr);
-  /** Clear my answers (D7): after a confirm, remove this lecture's stored answers and empty its boxes; the page goes on
-      working and saves again on the next change. */
+  /** Clear my answers (D7): after a confirm, remove this lecture's stored answers (with a move, also its older answers
+      kept aside and any unfinished move: SEC-W02-001) and empty its boxes; the page goes on working and saves again on
+      the next change. */
   clr.onclick = function () {
-    if (!window.confirm('Remove your answers to this lecture from this browser? Export them first if you need them.')) return;
-    try { localStorage.removeItem(key); } catch (e) { note.textContent = 'This browser would not clear the stored answers.'; return; }
+    const also = !mv.keys.length ? '' : mv.ok ? ', including older answers kept aside from an earlier version'
+      : ', including the older answers of this lecture and the ' + mv.other + ' lecture that could not be moved';
+    if (!window.confirm('Remove your answers to this lecture from this browser' + also + '? Export them first if you need them.')) return;
+    try { [key].concat(mv.keys).forEach(function (k) { localStorage.removeItem(k); }); }
+    catch (e) { note.textContent = 'This browser would not clear the stored answers.'; return; }
+    mv.ok = true;
     kept = {};
     B.forEach(function (b) { b.el.value = ''; });
     document.querySelectorAll('.yt .mark').forEach(function (m) { m.className = 'mark'; m.textContent = ''; });
@@ -1733,6 +1804,89 @@ function worksheet() {
   };
 }
 // ── END WORKSHEET ────────────────────────────────────────────────────────────────────────────────
+
+
+// ── LECTURE KIT ──────────────────────────────────────────────────────────────────────────────────
+/* Helpers the lectures share (SH-CQ-003): page start, the opening's predict question, text and line setters, the
+   readout format, sums and divider shares, parallel-branch dot paths, the labs' energy counter and power balance, and
+   the checks every lecture's checkModel() makes. A page carries only the ones it uses (build.py's dead-code pass). */
+/** Element x, or the element whose id is x. */
+function elOf(x) { return typeof x === 'string' ? $(x) : x; }
+/** Keep a section jumped to from the sticky nav clear of it, however many rows the nav wraps to (SH-VIS-003): the
+    sections' scroll margin follows the nav's height (CSS var --navh, px). */
+function trackNav() {
+  const nav = document.querySelector('nav');
+  if (!nav) return;
+  /** Store the nav's height for the sections' scroll margin. */
+  const fit = function () { document.documentElement.style.setProperty('--navh', (nav.offsetHeight + NAV_GAP) + 'px'); };
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(nav);
+  fit();
+}
+/** Make the label-halo filter (#lbl-halo, used by the CSS class .lbl-halo): the label's outline grown by HALO_R px,
+    filled with the page colour (it follows the theme), drawn under the label. */
+function haloFilter() {
+  const f = S('filter', { id: 'lbl-halo', x: '-50%', y: '-50%', width: '200%', height: '200%', 'color-interpolation-filters': 'sRGB' }, [
+    S('feMorphology', { 'in': 'SourceAlpha', operator: 'dilate', radius: HALO_R, result: 'grown' }),
+    S('feFlood', { result: 'page' }),                  /* its colour, the page's, from shell.css */
+    S('feComposite', { 'in': 'page', in2: 'grown', operator: 'in', result: 'halo' }),
+    S('feMerge', {}, [S('feMergeNode', { 'in': 'halo' }), S('feMergeNode', { 'in': 'SourceGraphic' })])]);
+  document.body.appendChild(S('svg', { width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false', 'class': 'defs-only' }, [S('defs', {}, [f])]));
+}
+/** Start the page: theme, motion, the nav's scroll margin, the label halo and the Model and assumptions button. */
+function initPage() {
+  initTheme(); initMotion(); trackNav(); haloFilter();
+  /** Model and assumptions: open or close the panel. */
+  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
+}
+/** The opening: its staged player on notes k (extra as for staged) and the predict question's Show answer button
+    (#preBtn reveals #preAns). Returns the player. */
+function openingPlayer(k, extra) {
+  const pl = staged('op', k, extra);
+  $('preBtn').setAttribute('aria-expanded', 'false');
+  /** Show answer: reveal the predict answer. */
+  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
+  return pl;
+}
+/** Put text t into element (or id) e only when it changes; with x and y (px) also move it there. */
+function putText(e, t, x, y) {
+  const el = elOf(e);
+  if (el.textContent !== t) el.textContent = t;
+  if (x !== undefined) { el.setAttribute('x', x); el.setAttribute('y', y); }
+}
+/** Sum of an array of numbers. */
+function sum(a) { return a.reduce(function (s, x) { return s + x; }, 0); }
+/** Flows of the currents I (A) along the paths P in the group layer, class cls (one per current). */
+function flowsOn(layer, P, I, cls) { return I.map(function (i, k) { return Flow(layer, P[k], i, DOT_STYLE.colour, cls); }); }
+/** An energy counter shown in element id: the joules delivered since Reset at the power set with setP (W), counted from
+    the clock (performance.now) every CLOCK_MS, under Freeze and reduced motion too (SH-TEST-002). */
+function EnergyCounter(id) {
+  const c = { W: 0, t: performance.now(), P: 0 };   /* J since Reset, ms of the last count, W now */
+  /** Add the energy delivered since the last count at the power then in force. */
+  c.count = function () { const now = performance.now(); c.W += c.P * (now - c.t) / MS_PER_S; c.t = now; };   /* W × ms / (ms per s) = J */
+  /** Show the counter (kJ from KJ joules up), true minus. */
+  c.show = function () { c.count(); $(id).textContent = (Math.abs(c.W) >= KJ ? (c.W / KJ).toFixed(KJ_DP) + ' kJ' : c.W.toFixed(0) + ' J').replace('-', MINUS); };
+  /** A new power P (W) from now on. */
+  c.setP = function (P) { c.count(); c.P = P; c.show(); };
+  /** Reset to 0 J. */
+  c.reset = function () { c.count(); c.W = 0; c.show(); };
+  addClock(c.show);
+  return c;
+}
+/** Absorbed powers p (W) rounded to 0.01 W so that they add up to the delivered power ps rounded to 0.01 W (largest
+    remainders take the leftover hundredths). Returns cents. */
+function balancedCents(p, ps) {
+  const want = Math.round(ps * CENTS), raw = p.map(function (x) { return x * CENTS; });
+  const out = raw.map(Math.floor);
+  let left = want - sum(out);
+  const order = raw.map(function (x, k) { return k; }).sort(function (a, b) { return (raw[b] - out[b]) - (raw[a] - out[a]); });
+  for (let j = 0; left > 0 && j < order.length; j++, left--) out[order[j]]++;
+  return out;
+}
+/** checkModel: whether a and b agree within tol (same unit). */
+function shownNear(a, b, tol) { return Math.abs(a - b) <= tol; }
+/** checkModel: stop the page, naming what disagrees. */
+function modelFail(what) { throw new Error(what + ' disagrees with the model'); }
+// ── END LECTURE KIT ──────────────────────────────────────────────────────────────────────────────
 
 // ── NARRATION DATA ───────────────────────────────────────────────────────────────────────────────
 const NOTES = [["Ohm in 1827 and Kirchhoff in 1845 drew circuits as boxes with two ends, joined by wires. They worked only with voltage and current, and their laws worked.","In 1865 James Clerk Maxwell joined electricity and magnetism into one set of equations. Electric and magnetic fields fill all of space and change from point to point. Every circuit obeys those equations.","So why do Ohm's and Kirchhoff's laws work? When a circuit is small compared with the wavelength of its signals, the fields stay inside the elements. Maxwell's equations then reduce to KCL and KVL.","Circuit theory calls this the lumped circuit model. It is the first big idea of this course: no Maxwell equations are needed to solve circuits."],["A lumped element is a box with two terminals. Whatever current enters one terminal leaves by the other at every instant. Nothing builds up inside.","The voltage between its two terminals has one value. A meter across the terminals reads it.","The wires are ideal: zero resistance, so no voltage along them, and they store no charge.","So all the wire joined together is at one voltage, however it is drawn. That whole piece of wire is one node. Circle each node: it shows where the elements connect, and where KCL applies.","Circle the nodes of the lecture circuit. There are four: node 1, node A, node B and the reference node. There are five branches: the source and the four resistors.","With every element lumped and every wire ideal, KCL holds at every node and KVL around every loop. That is all the next two lectures need."],["A change of voltage does not reach the far end of a wire at once. It travels as a wave at close to the speed of light, 3 times ten to the 8 metres per second.","The distance the wave covers in one cycle is the wavelength: lambda equals c over f. At 60 hertz it is 5000 kilometres. At 1 megahertz, 300 metres. At 1 gigahertz, 30 centimetres.","The rule of thumb: treat a circuit as lumped while its size is less than a tenth of the wavelength. Then every part of it sees the same signal at the same instant.","A 10 centimetre circuit board stays lumped up to about 300 megahertz. At 1 gigahertz a tenth of the wavelength is 3 centimetres, and the board is too big. Move the slider and try the sizes.","At DC the frequency is zero and the wavelength is infinite. At DC every circuit is lumped, which is why the first lectures can use KCL and KVL on any circuit.","Past the rule, voltage and current change along each wire, and KCL and KVL no longer hold as written. That is a distributed circuit, and it belongs to later courses."],["An open circuit is a break: infinite resistance. No current flows through it, whatever the voltage across it. Its power is zero.","Replace R_{4} with an open. Now R_{3} and R_{4} carry no current, and the source drives R_{1} and R_{2} alone: 12 volts over 5 ohms is 2.4 amperes.","What voltage is across the open? R_{3} carries no current, so it drops no voltage, and the open sees all of node A: 2.4 amperes times 3 ohms, 7.2 volts. No current does not mean no voltage.","A short circuit is a perfect wire: zero resistance. The voltage across it is zero, whatever current it carries. Its power is zero too.","Put a short across R_{2}. Node A falls to zero volts, so R_{2}, R_{3} and R_{4} carry nothing. All the current takes the short: 12 volts over 2 ohms, 6 amperes.","R_{1} now absorbs 6 squared times 2, 72 watts: four times its normal 18. That is why a short is dangerous, and why a fuse or breaker is there to open the circuit."],["Put a switch S in the R_{3} branch. An ideal closed switch is a short circuit: no voltage across it.","With S closed, the circuit is the one from the KCL lecture: 3 amperes from the source, 2 through R_{2} and 1 through R_{3} and R_{4}.","Open S. An ideal open switch is an open circuit: no current. The R_{3} branch goes dark. The source current falls to 2.4 amperes, and R_{2}'s current rises to 2.4.","Node A is at 7.2 volts. The far side of the switch connects to ground through R_{3} and R_{4}, which carry nothing, so it is at zero. The open switch has 7.2 volts across it.","On a schematic, an arrow and t equals 0 mark the instant the switch moves. Open or closed, an ideal switch absorbs no power."],["Open the switch and find every voltage, current and power. With S open, R_{3} and R_{4} carry nothing, so R_{1} and R_{2} are in series: 5 ohms in all.","The source current is 12 volts over 5 ohms, 2.4 amperes, and it flows through R_{1} and R_{2}.","R_{1} has 2 ohms times 2.4 amperes, 4.8 volts. R_{2} has 3 times 2.4, 7.2 volts. Together they make the 12 volts of the source.","Across the open switch: node A is at 7.2 volts and the far side at zero, so 7.2 volts, though no current flows.","Power: R_{1} absorbs 4.8 times 2.4, 11.52 watts. R_{2} absorbs 7.2 times 2.4, 17.28 watts. The switch, R_{3} and R_{4} absorb nothing.","The source delivers 12 times 2.4, 28.8 watts: exactly 11.52 plus 17.28. The balance holds."]];
@@ -1747,7 +1901,7 @@ const WORKSHEET_KEY = "ece2003-C2-worksheet";
    21 Dec 2026, briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C2_v2.0.0.md): the opening, four teaching slides, a worked
    example, the summary with a checked exit ticket, the lab and four experiments with a worksheet. The page markup is
    C2/body.html; this script runs each player and its staged parts, draws the circuit and its charge dots, moves the wave
-   of slide 2, solves the lab and keeps the worksheet. Built on shell v07 and core/v2 (circuit core, ladder), as C1 v2.
+   of slide 2, solves the lab and keeps the worksheet. Built on shell v07 and core/v3 (circuit core, ladder), as C1 v2.
    Model: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω (the KCL and KVL lectures' circuit), with an
    ideal switch S on the top wire of the R3 branch, an ideal short that can be put across R2 and an ideal open in place
    of R4. Every case is solved by the circuit core (its SW, SHORT and OPEN elements): voltages in V, currents in A, powers
@@ -1768,6 +1922,8 @@ const EDGE_L = 120, EDGE_R = 560;         /* px: a scale label nearer the ends t
 const ZONE_MIN_W = 4;                     /* px: narrowest the lumped zone is drawn */
 const DMARK_Y = 188;                      /* px: the circuit-size marker's tip */
 const WAVE = { x0: 40, y0: 80, amp: 34, steps: 120, dx: 5, radPerS: 3.6 };   /* px; the wave's phase speed in rad/s (schematic) */
+const WAVE_CAP = 'one cycle, drawn to its own length (schematic)';   /* the wave's caption above DC */
+const WAVE_DC_CAP = 'DC: a constant value, no cycle and no wave';   /* the caption at DC (DEFECT-C2-001) */
 const S2_PRESET = [[60, 0.1], [60, 0.1], [60, 0.1], [1e9, 0.1], [0, 0.1], [1e9, 0.1]];   /* per stage: Hz (0 = DC), circuit size m */
 const SIZE_NAME = { 0.01: 'chip 1 cm', 0.1: 'board 10 cm', 10: 'room 10 m', 100000: 'line 100 km' };
 const F_UNITS = [[1e9, 'GHz', 'gigahertz'], [1e6, 'MHz', 'megahertz'], [1e3, 'kHz', 'kilohertz'], [1, 'Hz', 'hertz']];
@@ -1799,8 +1955,6 @@ const SHORT_D = 'M420,80 H382 V240 H420', SHORT_LAB = [376, 166];
 const OPEN4 = { cover: [545, 182, 34, 66], a: [560, 185], b: [560, 245], r: 5 };
 /* Lab. */
 const LAB_DEF = { V: 12 };                /* V: the source as the lab opens (switch closed, R2 and R4 in place) */
-const CENTS = 100;                        /* per W: the balance line rounds powers to 0.01 W */
-const KJ = 1000;                          /* J: the energy counter changes to kJ at this */
 const LAB_FMT_0DP = 100, LAB_FMT_1DP = 10;   /* lab values: at or above 100 shown with no decimals, at or above 10 with one, else two */
 const LOG_BASE = 10;                      /* the frequency slider is log10(f / Hz) */
 const TWO_PI = 2 * Math.PI;               /* rad in one cycle of the drawn wave */
@@ -1846,10 +2000,7 @@ function mountBase(p, V) {
     svgT(SRC_MARK.plus[0], SRC_MARK.plus[1], ['+'], 'tl lbl-halo', 'middle'), svgT(SRC_MARK.minus[0], SRC_MARK.minus[1], ['−'], 'tl lbl-halo', 'middle')]));
 }
 /** Blue charge dots of i_s, i2, i3 and the short's current (A, from solve) in the group p-dots; returns the four flows. */
-function addFlows(p, c) {
-  const L = $(p + '-dots');
-  return [c.s, c[2], c[3], c.sh].map(function (i, k) { return Flow(L, FLOW_PTS[k], i, DOT_STYLE.colour, 'f-blue'); });
-}
+function addFlows(p, c) { return flowsOn($(p + '-dots'), FLOW_PTS, [c.s, c[2], c[3], c.sh], 'f-blue'); }
 /** Netlist of the circuit at source V (V) in case k ({sw: closed?, short2, open4}); S and the R3 branch are left out
     when they have no path to the reference node (S and R4 both open), since nothing then sets their voltage. */
 function c2Net(V, k) {
@@ -1899,12 +2050,6 @@ function openG() {
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the timeline player and the predict question. */
-function opening() {
-  staged('op', SLIDE.op);
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-  $('preBtn').setAttribute('aria-expanded', 'false');
-}
 /** Slide 1: the lumped element, the ideal wire, and the lecture circuit with its nodes circled. */
 function slide1() {
   mountBase('s1c', LADDER.VS);
@@ -1922,11 +2067,14 @@ function scaleX(m) { return SCALE.x0 + SCALE.perDecade * (Math.log10(m) - SCALE.
 function slide2() {
   const lf = $('logf'), wave = $('wave'), sizeBtns = Array.prototype.slice.call(document.querySelectorAll('.sizeb button'));
   let F = S2_PRESET[0][0], d = S2_PRESET[0][1];
-  /** Draw the wave at phase ph (rad). */
+  /** Draw the wave at phase ph (rad); at DC a constant: a flat line, no cycle and nothing travelling (DEFECT-C2-001). */
   function drawWave(ph) {
+    const amp = F === 0 ? 0 : WAVE.amp;
     let s = 'M' + WAVE.x0 + ',' + WAVE.y0;
-    for (let k = 0; k <= WAVE.steps; k++) s += ' L' + (WAVE.x0 + k * WAVE.dx) + ',' + (WAVE.y0 - WAVE.amp * Math.sin(TWO_PI * k / WAVE.steps - ph)).toFixed(1);
-    wave.setAttribute('d', s);
+    for (let k = 0; k <= WAVE.steps; k++) s += ' L' + (WAVE.x0 + k * WAVE.dx) + ',' + (WAVE.y0 - amp * Math.sin(TWO_PI * k / WAVE.steps - ph)).toFixed(1);
+    putText('wavecap', F === 0 ? WAVE_DC_CAP : WAVE_CAP);
+    $('lamarrow').setAttribute('visibility', F === 0 ? 'hidden' : 'visible');   /* no cycle at DC, so no arrow spanning one */
+    if (wave.getAttribute('d') !== s) wave.setAttribute('d', s);
   }
   /** Redraw everything that depends on the frequency F and the size d. */
   function upd() {
@@ -1951,14 +2099,14 @@ function slide2() {
     v.setAttribute('class', 'tl ' + (ok ? 'f-in' : 'f-out'));
     sizeBtns.forEach(function (b) { const on = +b.dataset.d === d; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
-  lf.addEventListener('input', function () { const x = +lf.value; F = x === 0 ? 0 : Math.pow(LOG_BASE, x); upd(); });
+  lf.addEventListener('input', function () { const x = +lf.value; F = x === 0 ? 0 : Math.pow(LOG_BASE, x); upd(); if (F === 0 || !motionOn) drawWave(0); });
   sizeBtns.forEach(function (b) { b.onclick = function () { d = +b.dataset.d; upd(); }; });
-  tickers.push({ place: function (t) { drawWave(t * WAVE.radPerS); }, motion: function () { if (!motionOn) drawWave(0); } });
+  tickers.push({ el: $('s2w'), place: function (t) { if (F > 0) drawWave(t * WAVE.radPerS); }, motion: function () { if (!motionOn) drawWave(0); } });
   drawWave(0);
   staged('s2', SLIDE.s2, function (s) {
     F = S2_PRESET[s - 1][0]; d = S2_PRESET[s - 1][1];
     lf.value = F === 0 ? 0 : Math.log10(F);
-    upd();
+    upd(); if (F === 0 || !motionOn) drawWave(0);
   });
 }
 /** A slide whose dots follow its stage's case (slides 3 and 4). */
@@ -1976,7 +2124,7 @@ function slide5() {
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 const LAB = { V: LAB_DEF.V, sw: NORMAL.sw, short2: NORMAL.short2, open4: NORMAL.open4 };
-const labE = { W: 0, t: 0, P: 0 };        /* energy counter: J delivered since Reset, time of the last count (ms), source power (W) */
+let labW = null;                          /* the energy counter (the shell's EnergyCounter): J the source delivered since Reset */
 let LF = null;
 /** A lab value with unit u at 3 significant places, as the page shows them; null is "not set". */
 function labFmt(x, u) {
@@ -1984,20 +2132,6 @@ function labFmt(x, u) {
   x = Math.round(x * SNAP) / SNAP; const a = Math.abs(x);
   return (a >= LAB_FMT_0DP ? x.toFixed(0) : a >= LAB_FMT_1DP ? x.toFixed(1) : x.toFixed(2)) + ' ' + u;
 }
-/** Absorbed powers p (W) rounded to 0.01 W so that they add up to the delivered power ps rounded to 0.01 W (largest
-    remainders take the leftover hundredths). Returns cents. */
-function balancedCents(p, ps) {
-  const want = Math.round(ps * CENTS), raw = p.map(function (x) { return x * CENTS; });
-  const out = raw.map(Math.floor);
-  let left = want - out.reduce(function (s, x) { return s + x; }, 0);
-  const order = raw.map(function (x, k) { return k; }).sort(function (a, b) { return (raw[b] - out[b]) - (raw[a] - out[a]); });
-  for (let j = 0; left > 0 && j < order.length; j++, left--) out[order[j]]++;
-  return out;
-}
-/** Add the energy delivered since the last count at the power then in force. */
-function labCount() { const now = performance.now(); labE.W += labE.P * (now - labE.t) / MS_PER_S; labE.t = now; }
-/** Show the energy counter. */
-function labShowW() { labCount(); $('labw').textContent = labE.W >= KJ ? (labE.W / KJ).toFixed(2) + ' kJ' : labE.W.toFixed(0) + ' J'; }
 /** Solve the lab circuit and redraw its overlays, labels, dots, table, balance line and notes. */
 function labDraw() {
   const e = solveC2(LAB.V, LAB);
@@ -2018,7 +2152,7 @@ function labDraw() {
       return H('tr', {}, [H('td', {}, symKids(r[0])), H('td', e.v[id] === null ? { 'class': 'warn2' } : {}, [labFmt(e.v[id], 'V')]), H('td', {}, [labFmt(e.i[id], 'A')]),
         H('td', n ? {} : { 'class': 'f-in' }, [labFmt(e.p[id], 'W') + (n ? '' : ' delivered')])]);
     })]);
-  const ab = ['1', '2', '3', '4'], cents = balancedCents(ab.map(function (k) { return e.p[k]; }), e.p.s), tot = cents.reduce(function (s, x) { return s + x; }, 0);
+  const ab = ['1', '2', '3', '4'], cents = balancedCents(ab.map(function (k) { return e.p[k]; }), e.p.s), tot = sum(cents);
   setKids($('liveeq'), symKids('Power balance: delivered ' + (Math.round(e.p.s * CENTS) / CENTS).toFixed(2) + ' W = '
     + cents.map(function (x) { return (x / CENTS).toFixed(2); }).join(' + ') + ' = ' + (tot / CENTS).toFixed(2) + ' W absorbed by R_1 to R_4 (switch and short: 0 W)'));
   const note = ['Powers in the balance line are rounded to 0.01 W so that they add up as shown.'];
@@ -2027,13 +2161,13 @@ function labDraw() {
   if (LAB.V === 0) note.push(' At 0 V no current flows, so no dots move.');
   else if (LF.some(function (f, k) { return !f.dots.length && [c.s, c[2], c[3], c.sh][k] > DOT_I_MIN; })) note.push(' A branch with too little current for one dot on its path shows none: read its current in the table.');
   setKids($('labnote'), note.map(symKids));
-  labCount(); labE.P = e.p.s; labShowW();
+  labW.setP(e.p.s);
 }
 /** Build the lab: circuit, dots, source slider, toggles, energy counter. */
 function lab() {
   mountBase('labc', LAB_DEF.V);
   LF = addFlows('labc', flowI(solveC2(LAB.V, LAB)));
-  labE.t = performance.now();
+  labW = EnergyCounter('labw');          /* counts with Freeze and reduced motion too (SH-TEST-002) */
   $('Vs').addEventListener('input', function (ev) { LAB.V = +ev.target.value; labDraw(); });
   document.querySelectorAll('.tog button').forEach(function (b) {
     b.onclick = function () {
@@ -2042,8 +2176,8 @@ function lab() {
       labDraw();
     };
   });
-  $('labreset').onclick = function () { labCount(); labE.W = 0; labShowW(); };
-  addClock(labShowW);                     /* the counter runs with Freeze dots and reduced motion too (SH-TEST-002) */
+  /** Reset: the energy counter back to 0 J. */
+  $('labreset').onclick = function () { labW.reset(); };
   labDraw();
 }
 // ── END LAB ──────────────────────────────────────────────────────────────────────────────────────
@@ -2051,8 +2185,7 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the circuit core or the physics. */
 function checkModel() {
-  const near = function (a, b, tol) { return Math.abs(a - b) <= tol; };
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
+  const near = shownNear, fail = modelFail;
   const V = LADDER.VS, n = solveC2(V, NORMAL), o = solveC2(V, S3_CASE[1]), s = solveC2(V, S3_CASE[4]), w = solveC2(V, S4_CASE[2]);
   const h = solveC2(SHOWN.at18.V, S4_CASE[2]), N = SHOWN;
   if (!near(n.i.s, N.normal.is, ZERO_I) || !near(n.i['2'], N.normal.i2, ZERO_I) || !near(n.i['3'], N.normal.i3, ZERO_I) || !near(n.p['1'], N.normal.p1, ZERO_V)) fail('normal circuit');
@@ -2068,9 +2201,8 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slide1(); slide2(); caseSlide('s3', SLIDE.s3, S3_CASE); caseSlide('s4', SLIDE.s4, S4_CASE); slide5(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(SLIDE.op); slide1(); slide2(); caseSlide('s3', SLIDE.s3, S3_CASE); caseSlide('s4', SLIDE.s4, S4_CASE); slide5(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────
 
