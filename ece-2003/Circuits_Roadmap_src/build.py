@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.18'
+VERSION = 'v2.0.19'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -128,7 +128,7 @@ ARCS = [
     ]),
     (2, 4, 'the source seen as its Thévenin equivalent',
      'Both maximum-power lectures see the source as its Thévenin equivalent, found by the methods of C15 and C16.', [
-        ('C15, C16', 'C22', 'V_{Th} and R_{Th} by the circuit’s type', 'C22 Summary: find V_{Th} and R_{Th} “by the circuit’s type (C15, C16)”'),
+        ('C15, C16', 'C22', 'V_{Th} and R_{Th} by the circuit’s type', 'C22 Summary: find V_{Th} and R_{Th} “by the circuit’s type”'),
         ('C15, C16', 'C24', 'Thévenin equivalents', 'C24, Model: “Thévenin equivalents (C15, C16) and complex power (C21) are taken as known”'),
     ]),
     (1, 5, 'the capacitor and inductor laws, and phasors',
@@ -1273,12 +1273,12 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.17 (published 30 Dec 2026, with C16b v2.0.0)
-     Changelog: v2.0.18: C31 v2.0.0 (the new page Doug played, 30 Dec 2026: mesh-current analysis in the s-domain) and the links-only cascade after it:
+     From: v2.0.18 (published 30 Dec 2026, with C22 v2.0.0)
+     Changelog: v2.0.19: C31 v2.0.0 (the new page Doug played, 30 Dec 2026: mesh-current analysis in the s-domain) and the links-only cascade after it:
      C25 v1.0.8, C25b v2.0.5, C26 v1.0.9, C26b v2.0.3, C27 v1.0.8, C28 v1.0.8, C29 v1.0.8, C30 v1.0.8, C32 v1.0.8, C31 v2.0.0. C31's title is now "Mesh-Current Analysis in the s-Domain";
      the C18 → C31 and C29 → C31 quotes now come from the new C31 Opening. The C31 → C32 quote (from C32) is unchanged; 37 lectures. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.17.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.18.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
