@@ -130,4 +130,4 @@ v1.0.3 — links only (round-2 fix round, part B, 30 Dec 2026): the links name C
 
 
 ## v1.0.4
-v1.0.4 — links only (round-3 fix round, 30 Dec 2026): the links name C16 v1.0.5, C18 v1.0.5. No teaching content changed; narration unchanged.
+v1.0.4 — links only (round-3 fix round, 30 Dec 2026): the links name C16 v2.0.1, C18 v1.0.5. No teaching content changed; narration unchanged.

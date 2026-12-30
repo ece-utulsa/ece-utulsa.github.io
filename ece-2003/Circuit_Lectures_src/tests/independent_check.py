@@ -1612,7 +1612,8 @@ def c15_theveninnorton():
 
 
 def c16_theveninnortonharder():
-    """C16 Thévenin and Norton: Harder Cases v1.0.0 (Week 5, C16_TheveninNortonHarder/): every circuit is entered element by
+    """Not run since C16 v2.0.0 (own page layout, no body.html): tests/independent_check_c16.py checks C16 now.
+    C16 Thévenin and Norton: Harder Cases v1.0.0 (Week 5, C16_TheveninNortonHarder/): every circuit is entered element by
     element into a small complex modified-nodal-analysis solver written here (resistors and impedances, independent
     sources, the four dependent sources, a 0 V ammeter for each controlling current) and solved by Gaussian elimination,
     never by the lecture's JavaScript or the page's formulas: V_oc with a-b open, I_sc through a 0 V short, Z_Th by a 1 A
@@ -4071,7 +4072,7 @@ def c32_snode():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
+    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c17_nodevoltage, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

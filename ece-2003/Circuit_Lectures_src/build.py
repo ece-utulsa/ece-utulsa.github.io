@@ -25,7 +25,7 @@ script also gets LECTURE_ID, LECTURE_TITLE, LECTURE_VERSION (meta.json id, title
 lecture's own localStorage key, ece2003-<id>-worksheet, written out so it can be found in the file; C6 and C7 also use the
 two keys of their worksheet move, named in their WS_MOVE) on every build,
 for the shell's worksheet (key, file name, export heading); BRANCH_NOTES/BRANCH_CLIPS only when notes.json has branches.
-Own page layout (meta.json "page", C25b from v2.0.0, C26b from v2.0.0, C15 from v2.0.0): the lecture is built from its own approved page file,
+Own page layout (meta.json "page", C25b from v2.0.0, C26b from v2.0.0, C15 and C16 from v2.0.0): the lecture is built from its own approved page file,
 not from a shell; see build_page(). The shell lectures build exactly as before.
 --verify rebuilds every lecture in memory and compares it byte for byte with the shipped file (nothing is written).
 Shell v0.7.1 (30 Dec 2026): with "shell" v07 the assembled script goes through a dead-code pass (prune_dead): top-level
@@ -248,7 +248,9 @@ def build_page(lec, meta, write=True):
     generated table of contents). No shell or circuit core is read. Other lectures never take this path.
     With meta.json "players" (C15 from v2.0.0) notes.json's slides are the stages of the page's players and the data block
     holds NOTES (one caption per stage), CLIPS (per stage, one clip per sentence) and meta.json "page_consts"; there is no
-    portrait, and its "scripts" may name a shared file (core/v2/circuit_core.js, read unchanged)."""
+    portrait, and its "scripts" may name a shared file (core/v2/circuit_core.js, read unchanged). C16 from v2.0.0 takes the
+    same path with the page's own circuit core among its scripts; the header comment names the shared core only when a
+    script under core/ is read."""
     notes = json.loads(read(lec, 'notes.json'))['slides']
     clips = [[clip(lec, 's%d_%d' % (s + 1, k + 1)) for k in range(len(seg))] for s, seg in enumerate(notes)]
     dumps = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
@@ -281,7 +283,7 @@ def build_page(lec, meta, write=True):
         'Released: %s' % meta['released'],
         'Owner Claude: Claude Code (author). Owner: Douglas Jussaume, University of Tulsa ECE.',
         ('Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (%s/%s), no shared lecture shell or circuit core.' % (lec, meta['page'])
-         if not meta.get('players') else 'Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (%s/%s) and circuit core v%s '
+         if not any(x.startswith('core/') for x in meta['scripts']) else 'Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (%s/%s) and circuit core v%s '
          '(core/v2/circuit_core.js, unchanged), no shared lecture shell.' % (lec, meta['page'], CORE_RE.search(read('core', 'v2', 'circuit_core.js')).group(1))),
     ] + ['Changelog: ' + meta['changelog'][0]] + ['Model: ' + m for m in meta['model']] + [
         'Narration: %s, rate -4 %%, one mp3 clip per sentence (mono, 24 kHz, 32 kbit/s), embedded as data.' % meta['voice'],
@@ -305,7 +307,7 @@ def build_page(lec, meta, write=True):
 def build(lec, write=True):
     """Assemble one lecture page and write it beside the course index."""
     meta = json.loads(read(lec, 'meta.json'))
-    if meta.get('page'):                                   # the lecture's own approved page layout (C25b, C26b and C15 from v2.0.0)
+    if meta.get('page'):                                   # the lecture's own approved page layout (C25b, C26b, C15 and C16 from v2.0.0)
         return build_page(lec, meta, write)
     notes_all = json.loads(read(lec, 'notes.json'))
     notes = notes_all['slides']

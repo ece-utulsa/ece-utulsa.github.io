@@ -2,7 +2,7 @@
 """build.py: build the Circuits Roadmap release file from this folder alone.
 
 Usage: python3 build.py --out PATH
-  PATH is a folder (the file Circuits_Roadmap_v2.0.8.html is written inside it) or a file name ending in .html.
+  PATH is a folder (the file Circuits_Roadmap_v2.0.9.html is written inside it) or a file name ending in .html.
 Reads, by paths relative to this script, never by hand:
   data/lectures.json   the lecture schedule (week, topic, id, title, file relative to ece-2003/)
   data/figtree_font.css  the Figtree @font-face rule (SIL Open Font License 1.1), so the page makes no network request
@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.8'
+VERSION = 'v2.0.9'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -188,7 +188,7 @@ INSIDE = {
         ('C6', 'C7', 'the elements, put together in circuits', 'C7’s Previous line: “the R, L and C lecture”; C6 (the earlier lecture): “The impedance lecture, next, puts them together in circuits”')],
     2: [('C11, C12', 'C13', 'superposition by voltage division and the parallel pair', 'C13: “voltage division (C11)”, “as in C12 slide 1”'),
         ('C13, C14', 'C15', 'superposition and source transformation', 'C15, Model: “Derivations use source transformation, superposition”'),
-        ('C15', 'C16', 'the three circuit types', 'C16 Summary: “the three processes from C15 hold for every circuit here”'),
+        ('C15', 'C16', 'the three circuit types', 'C16 Summary: “the three processes from the last lecture hold for every circuit here”'),
         ('C17', 'C18', 'node analysis known before mesh', 'C18, Model: “node-voltage analysis (C17) [is] taken as known”')],
     3: [],
     4: [('C21', 'C23', 'complex power and the power triangle', 'C23, Model: “Complex power and the power triangle (C21) are taken as known”'),
@@ -1265,15 +1265,15 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.7 (published 30 Dec 2026, with C15 v2.0.0)
-     Changelog: v2.0.8 (Weeks 1–4 fix pass, round 3, merged with main's v2.0.7): links follow the new files of C1, C2 and C4–C14
-     (v2.1.2 / v1.1.2), of the links cascade C3a, C3b v3.6.7, C15 v2.0.1, C16 v1.0.5, C17 v1.0.4, C18 v1.0.5, C20–C22 v1.0.4, and of
+     From: v2.0.8 (published 30 Dec 2026, with C16 v2.0.0)
+     Changelog: v2.0.9 (Weeks 1–4 fix pass, round 3, merged with main's v2.0.8): links follow the new files of C1, C2 and C4–C14
+     (v2.1.2 / v1.1.2), of the links cascade C3a, C3b v3.6.7, C15 v2.0.2, C16 v2.0.1, C17 v1.0.4, C18 v1.0.5, C20–C22 v1.0.4, and of
      C25–C32 as in the round-2 fix round (C25 v1.0.6, C25b v2.0.3, C26 v1.0.7, C26b v2.0.1, C27–C32 v1.0.6); the D2 renumber (C6
-     Resistors, Capacitors and Inductors; C7 Impedance and Admittance) in the rows and quotes; main's C13, C14 → C15 quote for C15
-     v2.0.0 kept. No other content change.
-     Main's v2.0.7: links follow the 30 Dec 2026 cascade after C15 v2.0.0 (the page Doug played, "thevenn and norton good to go"): C1 v2.0.19, C2 v2.0.18, C3a v3.6.5, C3b v3.6.5, C4 v2.0.17, C5 v2.0.16, C6 v2.0.16, C7 v2.0.15, C8 v2.0.13, C9 v2.0.12, C10 v2.0.11, C11 v2.0.10, C12 v2.0.9, C13 v1.0.8, C14 v1.0.6, C15 v2.0.0, C16 v1.0.3, C17 v1.0.2, C18 v1.0.3, C20 v1.0.2, C21 v1.0.2, C22 v1.0.2; the C13, C14 to C15 evidence now quotes C15 v2.0.0's Model line, which no longer names C13 and C14; no other change.
+     Resistors, Capacitors and Inductors; C7 Impedance and Admittance) in the rows and quotes; main's C13, C14 → C15 and C15 → C16
+     quotes for C15 and C16 v2.0.x kept. No other content change.
+     Main's v2.0.8: links follow the 30 Dec 2026 cascade after C16 v2.0.0 (the page Doug played, "harder cases good to go"): C1 v2.0.20, C2 v2.0.19, C3a v3.6.6, C3b v3.6.6, C4 v2.0.18, C5 v2.0.17, C6 v2.0.17, C7 v2.0.16, C8 v2.0.14, C9 v2.0.13, C10 v2.0.12, C11 v2.0.11, C12 v2.0.10, C13 v1.0.9, C14 v1.0.7, C15 v2.0.1, C16 v2.0.0, C17 v1.0.3, C18 v1.0.4, C20 v1.0.3, C21 v1.0.3, C22 v1.0.3; the C15 to C16 evidence now quotes C16 v2.0.0's summary line ("the three processes from the last lecture hold for every circuit here"); no other change. Before (v2.0.7): links follow the 30 Dec 2026 cascade after C15 v2.0.0 (the page Doug played, "thevenn and norton good to go"): C1 v2.0.19, C2 v2.0.18, C3a v3.6.5, C3b v3.6.5, C4 v2.0.17, C5 v2.0.16, C6 v2.0.16, C7 v2.0.15, C8 v2.0.13, C9 v2.0.12, C10 v2.0.11, C11 v2.0.10, C12 v2.0.9, C13 v1.0.8, C14 v1.0.6, C15 v2.0.0, C16 v1.0.3, C17 v1.0.2, C18 v1.0.3, C20 v1.0.2, C21 v1.0.2, C22 v1.0.2; the C13, C14 to C15 evidence now quotes C15 v2.0.0's Model line, which no longer names C13 and C14; no other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.7.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.8.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
