@@ -1,55 +1,319 @@
 {
  "slides": [
   [
-   "Here is a circuit with two meshes. On the left, a source of four e to the minus two t volts switches on at time zero and dies away. On the right, a source of two e to the minus t volts does the same, with its minus terminal at the top. Mesh one holds a one third farad capacitor, the ten ohm resistor is shared, and mesh two holds a four henry inductor. Before time zero nothing is stored. We want both mesh currents, eye one of t and eye two of t, each taken clockwise.",
-   "We already have the tools. C18 solved circuits like this by mesh analysis: Kirchhoff’s voltage law round each mesh, with clockwise mesh currents. C29 turned every element into an impedance of s, and any stored energy into a source. Put them together and the calculus disappears: in s, the mesh equations are just algebra.",
-   "The recipe. Step zero: the initial conditions, from the circuit before time zero. Then transform the circuit, write Kirchhoff’s voltage law round each mesh, stack the equations as A times x equals b, and solve with Cramer’s rule. Find the poles and the partial fractions, from C28. Go back to time, and check the answer at time zero plus and as time grows without end.",
-   "Slides one to five take this circuit through every step. Slide six adds what this circuit lacks: energy stored before time zero, which enters the mesh equations as a series source."
+   "This circuit has two meshes.",
+   "A source on each side switches on at time 0 and then dies away.",
+   "A capacitor, a resistor and an inductor sit between them."
   ],
   [
-   "The circuit in time. Eye one circulates clockwise round mesh one, through the left source and the capacitor. Eye two circulates clockwise round mesh two, through the inductor and the right source. The shared resistor carries eye one minus eye two, downward.",
-   "Step zero is always the initial conditions. Both sources are zero before time zero, so nothing can be stored: v sub C at zero minus is zero, and eye sub L at zero minus is zero. With nothing stored, C29’s models need no initial-condition sources.",
-   "Now transform the sources, from C27’s table. Four e to the minus two t, times u of t, becomes four over s plus two. Two e to the minus t, times u of t, becomes two over s plus one.",
-   "Then the elements, from C29. The capacitor becomes one over s C: with C equal to one third, that is three over s. The inductor becomes s L, four s. The resistor stays ten. In these figures impedances are in ohms.",
-   "Here is the s-domain circuit. It is the same picture, and Kirchhoff’s voltage law works on it the same way. The only change is that every element is now an impedance, and every current a transform: I one of s and I two of s."
+   "We want the two mesh currents after 0, i_1 and i_2.",
+   "Both are clockwise."
   ],
   [
-   "The rule is C18’s. Go round each mesh in the direction of its current, add up the voltage drops, and set the sum to zero. A drop across an impedance is the impedance times the current through it. A source we pass from minus to plus is a rise, so it goes in with a minus sign.",
-   "Mesh one, clockwise from the bottom left. We go up through the left source, from minus to plus: a rise, so minus four over s plus two. Across the capacitor, three over s, times I one. Down through the shared resistor the current is I one minus I two, so the drop is ten times I one minus I two. The sum is zero.",
-   "Collect the terms and move the source to the right. Three over s plus ten, times I one, minus ten I two, equals four over s plus two. The bracket is every impedance round mesh one; the minus ten is the shared resistor.",
-   "Mesh two, clockwise from the bottom left. Up through the shared resistor the current is I two minus I one: ten times I two minus I one. Across the inductor, four s times I two. Then down through the right source, which has its minus terminal at the top: we pass it from minus to plus, a rise, so minus two over s plus one.",
-   "Collected: minus ten I one, plus four s plus ten, times I two, equals two over s plus one. Two equations in two unknowns, with no derivatives and no integrals."
+   "The plan has three parts.",
+   "Find the values just before 0.",
+   "Go to the s-domain and use the five mesh-current steps.",
+   "Then come back to time."
   ],
   [
-   "Stack the two equations. The matrix A holds the impedances: on the diagonal, the total impedance round each mesh; off the diagonal, minus the shared resistor. The column x holds the unknowns, I one and I two. The column b holds the sources. So A times x equals b.",
-   "Cramer’s rule solves a two by two system. Delta is the determinant: a one one times a two two, minus a one two times a two one. Delta one is the same determinant with column one replaced by b; delta two has column two replaced. Then I one is delta one over delta, and I two is delta two over delta.",
-   "Delta first. Three over s plus ten, times four s plus ten, minus ten times ten. Multiply out and put it over s: delta is forty s squared plus twelve s plus thirty, all over s.",
-   "Delta one puts the sources in column one. Four over s plus two, times four s plus ten, minus minus ten times two over s plus one. Over a common denominator that is sixteen s squared plus seventy six s plus eighty, over s plus one times s plus two.",
-   "So I one is delta one over delta. Delta one has no s in its denominator, but delta does, so dividing by delta brings that s up to the top. I one is s times sixteen s squared plus seventy six s plus eighty, over s plus one, times s plus two, times forty s squared plus twelve s plus thirty.",
-   "Delta two puts the sources in column two: three over s plus ten, times two over s plus one, plus ten times four over s plus two. Over a common denominator that is sixty s squared plus eighty six s plus twelve, over s times s plus one times s plus two. This time there is an s below, and delta has an s below too, so they cancel when we divide. That is why I two has no s on top: I two is sixty s squared plus eighty six s plus twelve, over the same three factors as I one."
+   "The five steps are the ones you know.",
+   "Two things change.",
+   "R becomes Z, and stored energy adds voltage sources.",
+   "This circuit starts with nothing stored.",
+   "Slides 6 and 7 work one that has stored energy."
   ],
   [
-   "Every term in I one and I two comes from a pole, so find the poles. The denominator is s plus one, times s plus two, times forty s squared plus twelve s plus thirty. The first two factors come from the sources: simple poles at minus one and minus two.",
-   "The quadratic factor came from delta, so it belongs to the circuit itself: the resistor, the inductor and the capacitor. Complete the square. Take out forty: s squared plus 0.3 s plus 0.75. Half of 0.3 is 0.15, so this is s plus 0.15, squared, plus 0.75 minus 0.15 squared, which is 0.7275. Its square root, 0.853, is omega. The roots are a complex pair, minus 0.15 plus or minus j 0.853. They sit close to the imaginary axis, so this part rings slowly and dies away slowly.",
-   "Now write the form we will invert, from C28, with omega equal to 0.853. One term over s plus one, one over s plus two, and for the complex pair, A one times s plus 0.15, plus B one times omega, over s plus 0.15 squared plus omega squared. Written this way, each piece is one line of the table.",
-   "The simple poles give their coefficients by the cover-up rule from C28. K one is s plus one times I one, at s equal to minus one: minus ten twenty-ninths, minus 0.345 amperes. K two, at s equal to minus two, is minus eight eighty-thirds, minus 0.0964.",
-   "The complex pair has a cover-up too. Multiply I one by the quadratic, s plus 0.15 squared plus omega squared, and set s to the pole, minus 0.15 plus j omega. The other terms vanish, and what is left is j omega A one plus omega B one. The number we get is 0.1686 plus j 0.7175. Match the imaginary parts: A one is 0.7175 over 0.853, which is 0.841. Match the real parts: B one is 0.1686 over 0.853, which is 0.198.",
-   "I two has the same denominator, so the same form. Call its residues K three and K four: minus seven twenty-ninths, minus 0.241, at minus one, and minus forty eighty-thirds, minus 0.482, at minus two. The complex cover-up gives 0.4033 plus j 0.6169, so A two is 0.723 and B two is 0.473."
+   "Start just before 0.",
+   "Both sources are 0 then, so the capacitor has no voltage and the inductor has no current.",
+   "Nothing is stored, so there are no extra sources to add."
   ],
   [
-   "Each piece now matches one line of the table, from C27 and C28. K over s plus a gives K e to the minus a t. The damped pair gives e to the minus alpha t, times A cos omega t plus B sin omega t. These hold for t greater than zero.",
-   "So eye one of t is e to the minus 0.15 t, times 0.841 cos 0.853 t plus 0.198 sin 0.853 t, minus 0.345 e to the minus t, minus 0.0964 e to the minus two t, in amperes. On the plot, the solid red curve, it is zero before time zero, jumps to 0.4 amperes and rings down.",
-   "Eye two of t has the same four terms: e to the minus 0.15 t, times 0.723 cos 0.853 t plus 0.473 sin 0.853 t, minus 0.241 e to the minus t, minus 0.482 e to the minus two t. It is the dashed dark red curve, and it starts at zero.",
-   "Always check. The initial value theorem from C27 says eye one at zero plus is the limit of s times I one as s grows without end: sixteen over forty, 0.4 amperes. Our answer at t equal to zero gives 0.841 minus 0.345 minus 0.0964: 0.400, it agrees. For eye two the theorem gives zero, and 0.723 minus 0.241 minus 0.482 is zero too. The circuit agrees: an empty capacitor acts as a short and an inductor with no current as an open, so four volts across ten ohms drives 0.4 amperes.",
-   "As time grows, the final value theorem gives zero for both, from the limit of s times I as s goes to zero. The theorem is valid here because every pole has a negative real part. It makes sense: both sources die out, and the capacitor blocks any steady current."
+   "Now transform each part.",
+   "The left source, 4 e to the minus 2 t, becomes 4 over the quantity s plus 2."
   ],
   [
-   "Now a circuit that holds energy at time zero. The source is twelve volts for all time before zero, and twenty four volts after. R one, R two and R three are each two ohms, and a one henry inductor runs down the right side. Find both mesh currents for t greater than zero.",
-   "First the initial conditions. Before zero everything is steady and DC, so the inductor is a short. R three plus the short is two ohms, in parallel with R two: one ohm. Add R one: three ohms. Twelve volts over three ohms is four amperes; that is the current in R one, so eye one at zero minus is four amperes. It splits evenly, so eye two at zero minus, which is the inductor’s current, is two amperes, flowing down through the inductor.",
-   "Transform with C29’s series model for the inductor: s L, here just s, in series with a source L times eye sub L at zero minus. That is one times two: two. The source’s own plus terminal is where eye sub L at zero minus leaves the inductor, at the bottom. The inset shows the capacitor’s model for comparison: one over s C in series with v sub C at zero minus over s, its plus on the side of the capacitor’s plus plate. The source v sub s steps from twelve volts to twenty four at time zero. The transform covers only t greater than zero, so it becomes twenty four over s; the twelve volt history is carried by eye sub L at zero minus.",
-   "Kirchhoff’s voltage law, as before. Mesh one: four I one minus two I two equals twenty four over s. Mesh two: minus two I one, plus s plus four, times I two, equals two. That two is the inductor’s initial-condition source: going clockwise down the right side we pass it from minus to plus, so it moves to the right side as plus two. Stored energy sits in b, the source column, like any other source; the matrix A does not change.",
-   "Solve by Cramer’s rule. Delta is four times s plus four, minus four: four times s plus three. One pole, at minus three, from the circuit. Delta one puts b in column one: twenty four over s, times s plus four, plus four, which is twenty eight s plus ninety six, over s. Delta two puts b in column two: four times two, plus forty eight over s, which is eight s plus forty eight, over s. Divide by delta: I one is seven s plus twenty four over s times s plus three. Cover up s for the first coefficient: twenty four over three, eight. Cover up s plus three at minus three: three over minus three, minus one. So I one is eight over s minus one over s plus three. In the same way I two is four over s minus two over s plus three.",
-   "Back to time. Eye one is eight minus e to the minus three t amperes, and eye two is four minus two e to the minus three t. Check. Eye two at zero plus is two amperes, the inductor’s current at zero minus: it cannot jump, and without the initial-condition source we would have got zero, which is wrong. Eye one jumps from its zero minus value, four amperes, to seven, which a resistor’s current may do. As time grows, twenty four volts across three ohms gives eight amperes, splitting into four and four."
+   "The right source, 2 e to the minus t, becomes 2 over the quantity s plus 1.",
+   "Its minus end stays at the top."
+  ],
+  [
+   "The capacitor's impedance is 1 over s C.",
+   "With one third of a farad, that is 3 over s."
+  ],
+  [
+   "The inductor's impedance is s L.",
+   "With 4 henries, that is 4 s."
+  ],
+  [
+   "The resistor stays 10 ohms.",
+   "There are only voltage sources here, so this is a type 1 circuit: one line for each mesh."
+  ],
+  [
+   "Step 1, identify the mesh currents: I_1 and I_2, both clockwise."
+  ],
+  [
+   "Step 2, write the line for each mesh.",
+   "It is the line you know, with Z in place of R."
+  ],
+  [
+   "Mesh 1 first.",
+   "The capacitor and the 10 ohms are in it.",
+   "So the line starts with I_1 times the sum of 3 over s and 10."
+  ],
+  [
+   "Its neighbor is mesh 2, through the 10 ohms.",
+   "So subtract I_2 times 10."
+  ],
+  [
+   "Now the source.",
+   "Going clockwise you meet its minus end first.",
+   "So write minus 4 over the quantity s plus 2, and the line equals 0."
+  ],
+  [
+   "Mesh 2.",
+   "The 10 ohms and the inductor are in it.",
+   "So the line starts with I_2 times the sum of 10 and 4 s."
+  ],
+  [
+   "Its neighbor is mesh 1, through the 10 ohms.",
+   "So subtract I_1 times 10."
+  ],
+  [
+   "On the right side clockwise is down, and this source has its minus end at the top.",
+   "You meet minus first again.",
+   "So write minus 2 over the quantity s plus 1."
+  ],
+  [
+   "Step 3, rewrite.",
+   "Mesh 1 has 3 over s, so multiply its whole line by s.",
+   "That clears the fraction.",
+   "Then move the source to the right side."
+  ],
+  [
+   "Mesh 2 has no 1 over s.",
+   "Put the currents in order and move its source to the right side."
+  ],
+  [
+   "Step 4, write the matrix format.",
+   "One row for each mesh."
+  ],
+  [
+   "Step 5, solve.",
+   "These entries hold s, and many calculators take only numbers.",
+   "So use the inverse of a two by two matrix, as in node voltage."
+  ],
+  [
+   "First, the determinant.",
+   "Multiply the main diagonal, then subtract the product of the other two.",
+   "The result is 40 s squared plus 12 s plus 30."
+  ],
+  [
+   "Next, the inverse.",
+   "Swap the two entries on the main diagonal."
+  ],
+  [
+   "Change the signs of the other two.",
+   "Then divide by the determinant."
+  ],
+  [
+   "Multiply the top row by the right side.",
+   "That gives two fractions."
+  ],
+  [
+   "Put them over a common denominator and divide by the determinant.",
+   "This is I_1."
+  ],
+  [
+   "Do the same with the bottom row.",
+   "This is I_2.",
+   "It has the same three factors on the bottom."
+  ],
+  [
+   "To get back to time, break I_1 into pieces from the table.",
+   "Start with the bottom.",
+   "The poles are where it is 0.",
+   "Two factors come from the sources, with poles at minus 1 and minus 2."
+  ],
+  [
+   "The quadratic comes from the circuit itself.",
+   "Take out the 40 and complete the square.",
+   "The poles are a pair, at minus 0.15, plus and minus j 0.853."
+  ],
+  [
+   "Now write the form.",
+   "One term for each real pole, and one for the pair.",
+   "The pair's top is written with the same s plus 0.15, so it matches the table."
+  ],
+  [
+   "Four numbers to find.",
+   "The real poles are easy: cover up the factor and put in the pole.",
+   "K_1 is minus 0.345 and K_2 is minus 0.0964."
+  ],
+  [
+   "For the pair, use two easy values of s.",
+   "First, multiply both sides by s and let s grow without end.",
+   "The left side goes to 16 over 40, and the right side to K_1 plus K_2 plus A_1.",
+   "B_1 drops out, because it has no s beside it.",
+   "So A_1 is 0.841."
+  ],
+  [
+   "Second, put s equal to 0.",
+   "I_1 has an s on top, so the left side is 0.",
+   "The only unknown left is B_1, and it is 0.198."
+  ],
+  [
+   "I_2 has the same bottom, so it has the same form.",
+   "The same four steps give its own K_1 and K_2, minus 0.241 and minus 0.482.",
+   "Then its A_1 and B_1 are 0.723 and 0.473."
+  ],
+  [
+   "Now back to time.",
+   "Each piece is one line of the table.",
+   "The real poles give plain exponentials.",
+   "The pair gives e to the minus 0.15 t, times a cosine and a sine."
+  ],
+  [
+   "Put in the four numbers and this is i_1, in amperes, for t greater than 0.",
+   "It jumps to 0.4 amperes, then it rings and dies away."
+  ],
+  [
+   "i_2 has the same four pieces with its own numbers.",
+   "It starts at 0, because it is the inductor's current, and that can't jump."
+  ],
+  [
+   "Check the start against the circuit.",
+   "Just after 0 the empty capacitor acts as a short, and the inductor acts as an open.",
+   "The open cuts off the right source.",
+   "That leaves 4 volts across 10 ohms: 0.4 amperes.",
+   "The formula at t equal to 0 gives 0.4 as well."
+  ],
+  [
+   "Check the end.",
+   "Both sources die out, and the resistor uses up the stored energy.",
+   "So both currents go to 0, and every term in the formulas does too."
+  ],
+  [
+   "Here is a second circuit.",
+   "Its source holds 12 volts for all time before 0, then steps to 24.",
+   "So the inductor already carries current at 0."
+  ],
+  [
+   "Just before 0 this is a DC circuit, and the inductor is a short.",
+   "The source sees 2 ohms plus 1 ohm, so it gives 4 amperes.",
+   "That splits in half, so 2 amperes flows down through the inductor."
+  ],
+  [
+   "Now the s-domain circuit, for time after 0.",
+   "The source is 24 over s."
+  ],
+  [
+   "The inductor's impedance is s L.",
+   "With 1 henry, that is s."
+  ],
+  [
+   "Its stored current becomes a voltage source in series with it: L times i_L at 0 minus.",
+   "That is 1 times 2, which is 2."
+  ],
+  [
+   "Its plus end is where the current leaves the inductor.",
+   "The current was flowing down, so plus is at the bottom.",
+   "In mesh current we use the series model, because the line adds up voltages."
+  ],
+  [
+   "Mesh 1.",
+   "Its impedances are 2 and 2, it shares 2 with mesh 2, and you meet the minus end of the source first."
+  ],
+  [
+   "Mesh 2 holds the shared 2, the other 2 and the inductor's s.",
+   "Its neighbor is mesh 1, through the shared 2."
+  ],
+  [
+   "The stored-current source is in mesh 2.",
+   "Going down the right side you meet its minus end first.",
+   "So write minus 2."
+  ],
+  [
+   "Rewrite, and put it in matrix format.",
+   "The 2 from the stored current sits on the right side with the sources.",
+   "Then take the inverse as before.",
+   "The determinant is 4 s plus 12."
+  ],
+  [
+   "The top row gives I_1: 7 s plus 24, over s times the quantity s plus 3.",
+   "Cover up each factor in turn.",
+   "That is 8 over s, minus 1 over the quantity s plus 3."
+  ],
+  [
+   "The bottom row gives I_2, the same way: 4 over s, minus 2 over the quantity s plus 3."
+  ],
+  [
+   "Back to time, in amperes, for t greater than 0.",
+   "Check the start.",
+   "i_2 begins at 4 minus 2, which is 2 amperes.",
+   "That is what the inductor carried before 0, so it didn't jump."
+  ],
+  [
+   "Check the end.",
+   "The inductor is a short again, and 24 volts over 3 ohms is 8 amperes.",
+   "Half of that is 4.",
+   "Both match."
   ]
- ]
+ ],
+ "spoken": {
+  "s2_1": "We want the two mesh currents after 0, eye 1 and eye 2.",
+  "s3_3": "Go to the ess domain and use the five mesh-current steps.",
+  "s4_3": "R becomes Z, and stored energy adds voltidge sources.",
+  "s5_2": "Both sources are 0 then, so the capacitor has no voltidge and the inductor has no current.",
+  "s6_2": "The left source, 4 ee to the minus 2 tee, becomes 4 over the quantity ess plus 2.",
+  "s7_1": "The right source, 2 ee to the minus tee, becomes 2 over the quantity ess plus 1.",
+  "s8_1": "The capacitor's impedance is 1 over ess C.",
+  "s8_2": "With one third of a farad, that is 3 over ess.",
+  "s9_1": "The inductor's impedance is ess L.",
+  "s9_2": "With 4 henries, that is 4 ess.",
+  "s10_2": "There are only voltidge sources here, so this is a type 1 circuit: one line for each mesh.",
+  "s11_1": "Step 1, identify the mesh currents: eye 1 and eye 2, both clockwise.",
+  "s13_3": "So the line starts with eye 1 times the sum of 3 over ess and 10.",
+  "s14_2": "So subtract eye 2 times 10.",
+  "s15_3": "So write minus 4 over the quantity ess plus 2, and the line equals 0.",
+  "s16_3": "So the line starts with eye 2 times the sum of 10 and 4 ess.",
+  "s17_2": "So subtract eye 1 times 10.",
+  "s18_3": "So write minus 2 over the quantity ess plus 1.",
+  "s19_2": "Mesh 1 has 3 over ess, so multiply its whole line by ess.",
+  "s20_1": "Mesh 2 has no 1 over ess.",
+  "s22_2": "These entries hold ess, and many calculators take only numbers.",
+  "s22_3": "So use the inverse of a two by two matrix, as in node voltidge.",
+  "s23_3": "The result is 40 ess squared plus 12 ess plus 30.",
+  "s27_2": "This is eye 1.",
+  "s28_2": "This is eye 2.",
+  "s29_1": "To get back to time, break eye 1 into pieces from the table.",
+  "s31_3": "The pair's top is written with the same ess plus 0.15, so it matches the table.",
+  "s32_3": "K 1 is minus 0.345 and K 2 is minus 0.0964.",
+  "s33_1": "For the pair, use two easy values of ess.",
+  "s33_2": "First, multiply both sides by ess and let ess grow without end.",
+  "s33_3": "The left side goes to 16 over 40, and the right side to K 1 plus K 2 plus ay 1.",
+  "s33_4": "B 1 drops out, because it has no ess beside it.",
+  "s33_5": "So ay 1 is 0.841.",
+  "s34_1": "Second, put ess equal to 0.",
+  "s34_2": "eye 1 has an ess on top, so the left side is 0.",
+  "s34_3": "The only unknown left is B 1, and it is 0.198.",
+  "s35_1": "eye 2 has the same bottom, so it has the same form.",
+  "s35_2": "The same four steps give its own K 1 and K 2, minus 0.241 and minus 0.482.",
+  "s35_3": "Then its ay 1 and B 1 are 0.723 and 0.473.",
+  "s36_4": "The pair gives ee to the minus 0.15 tee, times a cosine and a sine.",
+  "s37_1": "Put in the four numbers and this is eye 1, in amperes, for tee greater than 0.",
+  "s38_1": "eye 2 has the same four pieces with its own numbers.",
+  "s39_5": "The formula at tee equal to 0 gives 0.4 as well.",
+  "s43_1": "Now the ess domain circuit, for time after 0.",
+  "s43_2": "The source is 24 over ess.",
+  "s44_1": "The inductor's impedance is ess L.",
+  "s44_2": "With 1 henry, that is ess.",
+  "s45_1": "Its stored current becomes a voltidge source in series with it: L times eye L at 0 minus.",
+  "s46_3": "In mesh current we use the series model, because the line adds up voltidges.",
+  "s48_1": "Mesh 2 holds the shared 2, the other 2 and the inductor's ess.",
+  "s50_4": "The determinant is 4 ess plus 12.",
+  "s51_1": "The top row gives eye 1: 7 ess plus 24, over ess times the quantity ess plus 3.",
+  "s51_3": "That is 8 over ess, minus 1 over the quantity ess plus 3.",
+  "s52_1": "The bottom row gives eye 2, the same way: 4 over ess, minus 2 over the quantity ess plus 3.",
+  "s53_1": "Back to time, in amperes, for tee greater than 0.",
+  "s53_3": "eye 2 begins at 4 minus 2, which is 2 amperes."
+ }
 }
