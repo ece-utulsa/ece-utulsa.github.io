@@ -1,4 +1,4 @@
-/* Developer test of C22 Maximum Power Transfer v1.0.4 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C22 Maximum Power Transfer v1.0.5 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c22_page_test.js <absolute path to the built C22 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -39,9 +39,9 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.4';
+const VERSION = 'v1.0.5';
 const TITLE = 'Maximum Power Transfer';
-const PREV_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.4.html';   /* released with this lecture */
+const PREV_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.5.html';   /* released with this lecture */
 const NEXT_HREF = '../Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C22_MaxPower', 'notes.json'), 'utf8')).slides;
@@ -550,7 +550,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C22_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Maximum Power Transfer v1\.0\.4 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Three times the match\npmax = 12 W, 9 W at 9 Ω and 1 Ω/.test(txt) && /Experiment 4: Beat 50 %\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Maximum Power Transfer v1\.0\.5 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Three times the match\npmax = 12 W, 9 W at 9 Ω and 1 Ω/.test(txt) && /Experiment 4: Beat 50 %\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C22_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C22-worksheet', v); }, stored);
@@ -836,8 +836,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C22 · Maximum Power Transfer/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C22_Maximum_Power_Transfer_v1\.0\.4\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.5\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C22 · Maximum Power Transfer/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C22_Maximum_Power_Transfer_v1\.0\.5\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

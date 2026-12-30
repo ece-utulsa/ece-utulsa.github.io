@@ -1,0 +1,56 @@
+{
+ "id": "C16b",
+ "title": "Two Equations at Once: Simultaneous Equations and Matrices",
+ "id_in_title": false,
+ "stem": "C16b_Two_Equations_at_Once",
+ "week": 6,
+ "version": "v1.0.0",
+ "released": "2026-12-30",
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): Doug's page \"Two equations at once: simultaneous equations and matrices\" (claude.ai artifact CXAwH6HWUtRkezMm5tkKVe, version 1798632978-7ecb, 92,659 bytes, SHA-256 50d4eb2fa995bba6f6fcbb907f6c6bf29a8d2056a3f30f0f190286288610d916; briefing 2026-12-30_ClaudeCode_briefing_ECE2003-C16b-C27b_v1.0.0.md and its update1), with the top bar that stays on screen and a Back to the lecture button in each lower section, as on the page. The shared lecture shell is not used because its header, player and styles would change what he played.",
+ "scripts": [
+  "C16b_SimultaneousEquations/shared.js",
+  "C16b_SimultaneousEquations/lesson.js"
+ ],
+ "styles": [
+  "C16b_SimultaneousEquations/style.css",
+  "C16b_SimultaneousEquations/additions.css"
+ ],
+ "data_note": "one recorded clip per sentence of the Lecture (148)",
+ "fonts_note_css": "the latin subsets the page loaded from Google Fonts",
+ "fonts": [
+  [
+   "Inter",
+   "normal",
+   "500 700",
+   "C16b_SimultaneousEquations/fonts/inter-latin.woff2"
+  ],
+  [
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C16b_SimultaneousEquations/fonts/stix2text-latin-500.woff2"
+  ],
+  [
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C16b_SimultaneousEquations/fonts/stix2text-latin-italic500.woff2"
+  ]
+ ],
+ "fonts_note": "The latin subsets Google Fonts serves for the page's link (Inter v21 variable, STIX Two Text v18), byte for byte the files of C25b v2.0.0 and C26b v2.0.0; SIL Open Font License 1.1. The page's superscript minus (U+207B) is in no Google latin subset, so the page and the build both draw it in the browser's fallback font.",
+ "font_range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+ "voice": "en-GB-LibbyNeural",
+ "rate": "-15%",
+ "rate_note": "-15 % (the page's speech rate 0.85)",
+ "respell": [],
+ "spoken_changes": [],
+ "toc": true,
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C16b), built to Doug's page \"Two equations at once\" (version 1798632978-7ecb, 30 Dec 2026; briefing of 30 Dec 2026 and its update 1, Doug's words server-copied): the Lecture, 148 sentences in eleven parts played in three sittings (Two lines: History, Lines, Elimination; The matrix: Matrix, Inverse, Example 1 to 3; Complex numbers: Example 4, Summary) and an extra part (Why it works), Play stopping after each sitting; the 2 by 2 inverse in eight numbered steps; Slide it (six sliders, the lines and the crossing draggable, four presets and Turn them parallel); Aim it (complex arrows aimed by hand, three pairs, Use the inverse); Your turn (three problems with Check, Hint, Show solution and Clear my answers, kept in this browser). Recorded narration, one clip per sentence, voice en-GB-LibbyNeural at rate −15 % (the page's 0.85), from the page's spoken text; the hold after each sentence is the page's (1.4 s plus the sentence's extra hold). Site additions: CSP, fonts embedded, footer with home link, previous and next lecture, badge and version, an off-screen sentence counter; light-view orange #c94700 in place of the page's #d94f00, the shade of C25b and C26b."
+ ],
+ "model": [
+  "Model: two linear equations in two unknowns, a x + b y = e and c x + d y = f, written A X = K with A = [a b; c d], X = [x; y], K = [e; f]; determinant ad − bc; if it is not zero, A⁻¹ = (1/(ad − bc)) [d −b; −c a] and X = A⁻¹ K (x = (de − bf)/(ad − bc), y = (−ce + af)/(ad − bc)); if it is zero, the lines are parallel (no solution) or the same line (every point). Complex coefficients follow the same rules with j² = −1. Lecture: 3x + y = 9, x + 2y = 8 gives x = 2, y = 3 (determinant 5; with K = 4, 3: x = y = 1); Example 2: 4x − y = 10, −2x + 3y = 0 gives x = 3, y = 2 (determinant 10); Example 3: x + 2y = 8, 2x + 4y = 10 has determinant 0 (parallel; with 16, the same line); Example 4: (1 + j2)x − jy = 6, −jx + (1 + j)y = 0 gives determinant j3, x = 2 − j2, y = 2. Your turn: 5x − 2y = 16, −2x + 4y = 0 (determinant 16, x = 4, y = 2); 2x − 3y = 6, −4x + 6y = 9 (determinant 0, parallel); (2 + j)x − jy = 3, −jx + (2 − j)y = 9 (determinant 6, x = 1 + j, y = 3 + j2).",
+  "Display: every line and arrow is drawn from its equation, to scale on the axes shown (Lecture lines: x and y from −1.4 to 10.4; Slide it: x from −10.4 to 10.4, y from −6.4 to 6.4, coefficients −5 to 5 and known numbers −20 to 20 in whole steps; Aim it: x and y dragged on a grid of 0.5 from −4.5 to 4.5). A crossing outside the axes is shown by an arrow with its coordinates. Values are rounded only when shown (two decimals)."
+ ]
+}
