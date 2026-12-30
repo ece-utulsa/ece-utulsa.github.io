@@ -1,14 +1,14 @@
 # C22 · Maximum Power Transfer: slide spec v2.0.0 (repo copy for lecture_check)
 
-> v2.0.0 (30 Dec 2026): a new page replaces v1.0.11. Doug played it and wrote, 30 Dec 2026, 14:23 UTC, in another chat (server-copied words): "maximum power good to go". Briefing `00 Team/Queue/2026-12-30_ClaudeCode_briefing_ECE2003-C15-C16-C22_v2.0.0.md`. Doug ruled in the session that it goes live as a demo release once it passes its checks; the Director merges after verifying.
+> v2.0.0 (30 Dec 2026): a new page replaces v1.0.12. Doug played it and wrote, 30 Dec 2026, 14:23 UTC, in another chat (server-copied words): "maximum power good to go". Briefing `00 Team/Queue/2026-12-30_ClaudeCode_briefing_ECE2003-C15-C16-C22_v2.0.0.md`. Doug ruled in the session that it goes live as a demo release once it passes its checks; the Director merges after verifying.
 
 **Design standard:** the page itself, claude.ai artifact "Maximum power transfer" (https://claude.ai/artifact/84kDpK6Z4HnVUph3cJrkpv), version 1798637007-dc2a, index.html 266,534 bytes, SHA-256 0493e6cead331c062a5968866ac183633217cf3414c049427654414c5b1bbd0d (recorded when the build started; the page calls itself "v1.1.0 mockup"). The build matches it word for word and picture for picture, except for the items under "Differences from the page". Where this file and the page differ, the page governs.
 
-**What the page changes from v1.0.11:** the worked examples of slides 3 to 5 (Type 1, the efficiency of the original circuit, Type 2 and its test source) are solved by node voltages: node A is the source node (V_A = V_s), node B's line is written straight from the circuit (its own voltage times the sum of 1/R on it, minus V_A times the shared 1/R, equals the source current into it), grounds are drawn, and the figures, side rows, narration and exit question 3 say "node A", "node B" and "ground" for v1's "x" and "the bottom". Lecture numbers (C15, C16, C24) are left out of the text and narration. "Back to the lecture" buttons on the Lab and Experiments and a Lecture tab first in the section links take the student back to the slide last played. Everything else (the opening, slides 1, 2 and 6, the summary, the exit ticket answers, the lab and the experiments) is v1.0.11's.
+**What the page changes from v1.0.12:** the worked examples of slides 3 to 5 (Type 1, the efficiency of the original circuit, Type 2 and its test source) are solved by node voltages: node A is the source node (V_A = V_s), node B's line is written straight from the circuit (its own voltage times the sum of 1/R on it, minus V_A times the shared 1/R, equals the source current into it), grounds are drawn, and the figures, side rows, narration and exit question 3 say "node A", "node B" and "ground" for v1's "x" and "the bottom". Lecture numbers (C15, C16, C24) are left out of the text and narration. "Back to the lecture" buttons on the Lab and Experiments and a Lecture tab first in the section links take the student back to the slide last played. Everything else (the opening, slides 1, 2 and 6, the summary, the exit ticket answers, the lab and the experiments) is v1.0.12’s.
 
 **Status:** demo release on Doug's word once the checks pass. Narration: 165 clips, en-GB-RyanNeural (the page's own voice choice, and v1's), rate −8 % (the page's 0.92), one per sentence of the page's spoken text. No person has listened to them yet.
 
-**Placement:** Week 10, the same place and index entry as v1.0.11. Source folder `C22_MaxPower/`, with its own page layout (`page.html`), the page's own copy of its page shell v0.5 (`shell.js`) and the shared circuit core v0.2.0 (`core/v2/circuit_core.js`, unchanged). Built file `Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v2.0.0.html`.
+**Placement:** Week 10, the same place and index entry as v1.0.12. Source folder `C22_MaxPower/`, with its own page layout (`page.html`), the page's own copy of its page shell v0.5 (`shell.js`) and the shared circuit core v0.2.0 (`core/v2/circuit_core.js`, unchanged). Built file `Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v2.0.0.html`.
 
 ## Structure (one scrolling page, as on the page)
 
@@ -26,8 +26,8 @@
 6. **Slide 5, Worked example, Type 2: a dependent source** (6 stages): 24 V at node A; R₁ = 12 Ω node A to node B carrying i₁ toward B; R₂ = 4 Ω node B to ground; 2i₁ into node B; R₃ = 2 Ω node B to terminal a. Step 1 (i₁ = (V_A − V_B)/12; V_B(1/12 + 1/4) − V_A(1/12) = 2i₁; 0.5V_B − 0.25V_A = 0; V_B = 12 V, i₁ = 1 A); Step 2 (V_B = 6 V, i₁ = 1.5 A, I_sc = 3 A); Step 3 R_Th = 4 Ω; the test source (V_A = 0, V_B = 2 V, v_T = 4 V, i₁ = −0.167 A against its arrow); the load 4 Ω, p_max = 9 W.
 7. **Slide 6, Worked example: a fixed load, an adjustable source** (5 stages).
 8. **Summary and exit ticket** (no player): ten points, key equations one per row, Previous and Next as plain words (the footer carries the links), four questions with Check, 2 % tolerance (9 W; 10 W; 5 W; 17.1 %). Question 3 now reads "A 20 V source is at node A. 4 Ω runs from node A to node B, another 4 Ω from node B to ground, which is terminal b, and 3 Ω from node B to terminal a."
-9. **Lab** (as v1.0.11), with Back to the lecture.
-10. **Four experiments to hand in** (as v1.0.11), with Back to the lecture; worksheet key `ece2003-C22-worksheet` (v1's, the same boxes), Export writes C22_worksheet.txt.
+9. **Lab** (as v1.0.12), with Back to the lecture.
+10. **Four experiments to hand in** (as v1.0.12), with Back to the lecture; worksheet key `ece2003-C22-worksheet` (v1's, the same boxes), Export writes C22_worksheet.txt.
 
 **Footer:** home link, Previous C21 Effective Values and Complex Power, Next C23 Power Factor and Its Correction, version line.
 
@@ -109,4 +109,4 @@ Every value below was recomputed by `tests/independent_check_c22.py` and appears
 
 ## v2.0.0 (30 Dec 2026)
 
-New page, played by Doug (words above). Replaces v1.0.11 in Week 10. The lectures that link along the chain (C1 to C21), the Roadmap and the index follow the new file names in their links only.
+New page, played by Doug (words above). Replaces v1.0.12 in Week 10. The lectures that link along the chain (C1 to C21), the Roadmap and the index follow the new file names in their links only.

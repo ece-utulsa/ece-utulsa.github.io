@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C2_Lumped_Circuit_Model",
  "week": 1,
- "version": "v2.1.6",
+ "version": "v2.1.7",
  "shell": "v07",
  "core": "core/v3/circuit_core.js",
  "modules": [
@@ -12,6 +12,7 @@
  ],
  "released": "2026-12-30",
  "changelog": [
+  "v2.1.7 — links only (30 Dec 2026, with C16b Two Equations at Once: Solving Equations with Matrices v2.0.0, the rework from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.1.7, C2 v2.1.7, C4 v2.1.7, C3a v3.6.15, C3b v3.6.15, C5 v2.1.7, C6 v2.1.7, C7 v2.1.7, C8 v2.1.7, C9 v2.1.7, C10 v2.1.7, C11 v2.1.7, C12 v2.1.7, C13 v1.1.7, C14 v1.1.7, C15 v2.0.10, C16 v2.0.9, C17 v2.0.8, C18 v2.0.6, C18b v1.0.4, C20 v2.0.3, C20b v1.0.1, C21 v1.0.12, C22 v1.0.12; C16b v2.0.0). No teaching content changed; narration unchanged.",
   "v2.1.6 — links only (30 Dec 2026, with C20b Op-Amp Integrator and Differentiator v1.0.0, Week 8, after C20, from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.1.6, C2 v2.1.6, C4 v2.1.6, C3a v3.6.14, C3b v3.6.14, C5 v2.1.6, C6 v2.1.6, C7 v2.1.6, C8 v2.1.6, C9 v2.1.6, C10 v2.1.6, C11 v2.1.6, C12 v2.1.6, C13 v1.1.6, C14 v1.1.6, C15 v2.0.9, C16 v2.0.8, C16b v1.0.6, C17 v2.0.7, C18 v2.0.5, C18b v1.0.3, C20 v2.0.2, C21 v1.0.11, C22 v1.0.11; C20b v1.0.0). No teaching content changed; narration unchanged.",
   "v2.1.5 — links only (30 Dec 2026, with C13 Linearity and Superposition v1.1.5, C14 Source Transformation v1.1.5 and C30 s-Domain Circuit Analysis v1.0.7, small changes, placed after C20 Op-Amp Circuits v2.0.0; Doug: they go live once they pass their checks): Previous/Next links point at the current files (C1 v2.1.5, C2 v2.1.5, C4 v2.1.5, C3a v3.6.13, C3b v3.6.13, C5 v2.1.5, C6 v2.1.5, C7 v2.1.5, C8 v2.1.5, C9 v2.1.5, C10 v2.1.5, C11 v2.1.5, C12 v2.1.5, C13 v1.1.5, C14 v1.1.5, C15 v2.0.8, C16 v2.0.7, C16b v1.0.5, C17 v2.0.6, C18 v2.0.4, C18b v1.0.2, C20 v2.0.1, C21 v1.0.10, C22 v1.0.10; C25 v1.0.7, C25b v2.0.4, C26 v1.0.8, C26b v2.0.2, C27 v1.0.7, C28 v1.0.7, C29 v1.0.7, C30 v1.0.7, C31 v1.0.7, C32 v1.0.7). No teaching content changed; narration unchanged.",
   "v2.1.4 — links only (30 Dec 2026, with C20 v2.0.0 Op-Amp Circuits, Doug: \"Op Amp Circuits good to go\"): Previous/Next links point at the current files (C1 v2.1.4, C2 v2.1.4, C4 v2.1.4, C3a v3.6.12, C3b v3.6.12, C5 v2.1.4, C6 v2.1.4, C7 v2.1.4, C8 v2.1.4, C9 v2.1.4, C10 v2.1.4, C11 v2.1.4, C12 v2.1.4, C13 v1.1.4, C14 v1.1.4, C15 v2.0.7, C16 v2.0.6, C16b v1.0.4, C17 v2.0.5, C18 v2.0.3, C18b v1.0.1, C21 v1.0.9, C22 v1.0.9; C20 v2.0.0). No teaching content changed; narration unchanged.",

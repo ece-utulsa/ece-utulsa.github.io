@@ -16,7 +16,7 @@ import sys
 from fractions import Fraction as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUILT = os.path.join(HERE, '..', '..', 'Circuit_Lectures', 'Week_07', 'C18b_AC_Circuits_Two_Ways_v1.0.3.html')
+BUILT = os.path.join(HERE, '..', '..', 'Circuit_Lectures', 'Week_07', 'C18b_AC_Circuits_Two_Ways_v1.0.4.html')
 bad = 0
 count = 0
 

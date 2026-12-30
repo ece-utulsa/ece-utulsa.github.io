@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.16'
+VERSION = 'v2.0.17'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -78,7 +78,7 @@ MORE = {   # the "More" text of each phase row: which lectures also use impedanc
     1: 'Impedance and phasors start here: C5, C6 and C7.',
     2: 'Eight of these thirteen lectures also work with impedances (C8–C12, C14, C16, C18b). Superposition (C13), '
        'Thévenin and Norton Equivalent Circuits (C15), node-voltage (C17) and mesh-current analysis (C18) use resistors only. '
-       'C16b, before C17, solves two equations at once, by elimination and by the inverse of a matrix, with real and complex numbers. '
+       'C16b, before C17, solves two or three equations at once with a matrix, X = A⁻¹K, by hand and on a calculator, with real and complex numbers. '
        'C18b, after C18, solves one AC circuit twice with phasors, by node voltage and by mesh current.',
     3: 'C20 works with resistors only. C20b, after C20, puts a capacitor in place of one resistor: the integrator and the '
        'differentiator, in time and then with phasors and the impedance of the capacitor. The op-amp returns in the s-domain in C32.',
@@ -193,7 +193,7 @@ INSIDE = {
     2: [('C11, C12', 'C13', 'superposition by voltage division and the parallel pair', 'C13: “voltage division (C11)”, “as in C12 slide 1”'),
         ('C13, C14', 'C15', 'superposition and source transformation', 'C15, Model: “Derivations use source transformation, superposition”'),
         ('C15', 'C16', 'the three circuit types', 'C16 Summary: “the three processes from the last lecture hold for every circuit here”'),
-        ('C16b', 'C17', 'two equations at once, solved by elimination or by the inverse', 'C17’s Previous line: “C16b Two Equations at Once”'),
+        ('C16b', 'C17', 'two or three equations at once, solved with a matrix and its inverse', 'C17’s Previous line: “C16b Two Equations at Once”'),
         ('C17', 'C18', 'node analysis known before mesh', 'C18, Opening: “That is the node-voltage method you already know.”'),
         ('C17, C18', 'C18b', 'node voltage and mesh current, now with phasors', 'C18b: “the two methods you know from DC, node voltage and mesh current, work for AC without any change”')],
     3: [('C20', 'C20b', 'the inverting circuit and its five steps', 'C20b, opening: “This is the inverting op amp circuit. Two resistors set its gain.”; '
@@ -1273,14 +1273,12 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.15 (published 30 Dec 2026, with C13, C14 and C30)
-     Changelog: v2.0.16: the new C20b Op-Amp Integrator and Differentiator v1.0.0 (Week 8, after C20; Doug's page of 30 Dec 2026,
-     "Good to go on the op amp integrator and differentiator") joins Phase 3, with its row from C20 and the AC tag (it works with
-     phasors and the impedance of the capacitor); links follow the links-only cascade with it: C1 v2.1.6, C2 v2.1.6, C4 v2.1.6, C3a v3.6.14, C3b v3.6.14, C5 v2.1.6, C6 v2.1.6, C7 v2.1.6, C8 v2.1.6, C9 v2.1.6, C10 v2.1.6, C11 v2.1.6, C12 v2.1.6, C13 v1.1.6, C14 v1.1.6, C15 v2.0.9, C16 v2.0.8, C16b v1.0.6, C17 v2.0.7, C18 v2.0.5, C18b v1.0.3, C20 v2.0.2, C21 v1.0.11, C22 v1.0.11;
-     Phase 3 has two lectures; twelve lectures in Weeks 3–11 use impedance; 37 lectures (the tour's opening count, which still said
-     35, now says 37). No other change.
+     From: v2.0.16 (published 30 Dec 2026, with C20b v1.0.0)
+     Changelog: v2.0.17: C16b v2.0.0 (the rework from Doug's page, 30 Dec 2026: solving equations with matrices) and the links-only cascade after it:
+     C16 v2.0.9, C17 v2.0.8, C15 v2.0.10, C18 v2.0.6, C14 v1.1.7, C18b v1.0.4, C13 v1.1.7, C20 v2.0.3, C12 v2.1.7, C20b v1.0.1, C11 v2.1.7, C21 v1.0.12, C10 v2.1.7, C22 v1.0.12, C9 v2.1.7, C8 v2.1.7, C7 v2.1.7, C6 v2.1.7, C5 v2.1.7, C4 v2.1.7, C3b v3.6.15, C3a v3.6.15, C2 v2.1.7, C1 v2.1.7, C16b v2.0.0. C16b's title is now "Two Equations at Once: Solving Equations with Matrices"; the Phase 2 note and the C16b → C17 connection say
+     "with a matrix" in place of "by elimination" (elimination is no longer in C16b). The C16b → C17 quote (C17's Previous line) is unchanged; 37 lectures. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.15.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.16.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
