@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <!--
-  Op-Amp Circuit Lab v4.0.8
+  Op-Amp Circuit Lab v4.1.1
   ECE 2003 Circuit Analysis, University of Tulsa ECE. Goes with C20 Op-Amp Circuits.
-  Version: v4.0.8
-  Released: 2026-12-29
+  Version: v4.1.1
+  Released: 2026-12-30
   Author: Claude Code. Owner: Douglas Jussaume, University of Tulsa ECE.
-  From: v4.0.7 (2026-12-29); built from Op-Amp_Circuit_Lab_src/ with build.py.
-  Changelog: v4.0.8 answers the three Minor findings of the Test gate on v4.0.7. TEST-OA47-001: an entry the date box cannot turn into a date (30 February, 31 April, 29 February in a common year, a part left blank), which the browser reports as an empty value, is no longer saved over the earlier date: the box is marked, the note under the worksheet says so, and Export writes the date saved before and says why. A box the student clears completely is still saved empty, as a deliberate clear. TEST-OA47-002: keyboard focus on the section bar's own links no longer scrolls the page, and a control that is already fully visible never moves the page; a control hidden under the bar or off screen is still brought into view. TEST-OA47-003: stored settings are restored value by value: a value that fails is set to its default alone and every other value is kept, so the note is true to its words; a source's peak or level that fails and whose default does not suit the stored waveform is reset together with the waveform, and the note names both; a bad value of a named op-amp part takes that part's value, and a bad part name becomes "custom" with the values kept. The note counts every value reset. An import is still checked whole. Settings files stay format 5.
-  CSP script hash: sha256-yiwvS+zQ87YVl2c9mCepahopWxZPcAYqXlrVP0e/ElM=
+  From: v4.1.0 (2026-12-29); built from Op-Amp_Circuit_Lab_src/ with build.py.
+  Changelog: v4.1.1 answers the Critical finding of the Test gate on v4.1.0 and the six Minor findings of the Code Quality gate on it. TEST-OA410-001: the engine now ends a step at every jump and corner of a square, pulse, sawtooth or triangle source, with the source's value just before and just after each one, so a jump is never taken as a ramp across a step and no error builds up in the integrator, the differentiator's capacitor or the Real op-amp, whatever the frame timing (checked over ten simulated minutes against the exact solution and Test's oracle). CQ-OA410-001: for the same reason a sawtooth, pulse, square or triangle that passes a Schmitt or comparator threshold at its peak switches it, however little it passes; the model panel says so. CQ-OA410-002: the window boxes also take the values just before and just after every such jump and corner, so a sawtooth's or pulse's extremes are exact. CQ-OA410-003: when the restore resets values and also moves untouched DC sources to the sine default, the note names the moved sources and excepts them from "every other saved value was kept". CQ-OA410-004: a damaged block that leaves every value as stored (the part block of a circuit with no parts) is no longer reported as "0 values reset". CQ-OA410-005: the waveform menus and the experiment text take the waveform names from lab.js, and the build stops on a waveform it has no name for. CQ-OA410-006: the duplicate per-cent constant is gone and the restore-note names and the migration values are in the constants block.
+  CSP script hash: sha256-kj+CFAKZ4rmSDSiqRT/cfan2i6haUONVaD0NY9chaNA=
   CSP style hash:  sha256-1Jw1UDuWRJkxdebC5RMJ7nIK7XUzCKArw24G75A+S0A=
 -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yiwvS+zQ87YVl2c9mCepahopWxZPcAYqXlrVP0e/ElM='; style-src 'sha256-1Jw1UDuWRJkxdebC5RMJ7nIK7XUzCKArw24G75A+S0A='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
-<meta name="version" content="v4.0.8">
-<title>Op-Amp Circuit Lab v4.0.8</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kj+CFAKZ4rmSDSiqRT/cfan2i6haUONVaD0NY9chaNA='; style-src 'sha256-1Jw1UDuWRJkxdebC5RMJ7nIK7XUzCKArw24G75A+S0A='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="version" content="v4.1.1">
+<title>Op-Amp Circuit Lab v4.1.1</title>
 <style>@font-face{font-family:Figtree;font-style:normal;font-weight:300 900;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAE68ABQAAAAAnJQAAE5KAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoI0G6hGHIY4P0hWQVKFZAZgP1NUQVSBHCcqAIUEL2oRCAr5BN8eC4QUADDgIgE2AiQDiCQEIAWHQgeIaAwHG0CMB2Ruzj+i9Gb12Xunc3hhwo2h9zgYGdxnFNJpPSqa/f9/TG6MoT2g2X9gpAglMo1quFjbo3Y3vLua3qiN5u7gXYeNmV0Hh0HYYxGWsrICCUaXbQcyilFkrKowNteGqyLIQK7Y5SA4KLFTTmMcfNlhKjB3OnPjZ/W9r+FnEi98XGRkRUFX99sH+lCCofinZEqmZMoLHnTG9R8OzxVvega4k6MRcsITj3P1Zn6SpmmqmGyxrohxJsqeen6xE1HO1VhYJT/w2+x9WkriQ0uVfEAMEBliIRZiFHONte2UVVuX5VXtct0XrltX4fJc6FSooFUtsvqG95OPkiiMwPEbhdFohBHoJaoffuuZd5eFDYCRKcikvsNSXxFS+ZQlhdAUxiDUSbvD09z+WT/AmIQSOZZ5t4ttt9t2q2RrxihxkhZoAwYqVgJ2gwFGYvzqGPzO+mCSgVofBGWO/HoUu3deshw017eV32SVbFVOYsaaUTxMQszQhw2DD6OV8yFn9X/a+/ef3i1/bkIq95CasOJCXTITyKw42/Jc4Df8Vl2mfzf/O8Frck3bJ+Ksif3tl0mgz0S20ytWp4pZIWgESYgohJAgYe+L++XdLYWkL/CpA2BLbsJOGLpa29AaqUKXEkiNLp5e3JG3vQO2wcbVQv6vpta1vjr9JGXImjzP9HIHtNsaVAbuiXb5BHwjfPdSVSut6rLGbdpIsp3IdkAOtmQnT3ZI1lA77CxlsuQB4grMvI6Hetge9ALQDRjfffZwuBFcDqfl4f+XObtvb6r81FlFk6tyIhwIhdAYM8ynTR6ld9W6R3MiUaIpThxFxRqEhv/nOZnu4gQHYp0X/USj4kAgTTj/aW3VnX288sEnId7KxIjZxyTEpYpFEvHEWrx4qRyUk7TM6ns3JohDKM1p/Q9ZsxqQ0M8t1rOch5HGCCGGaRxCwBSpZb1/P4v9fv8zu4Lac5WMU0hGSt7X54Vgdl0eytx7m1IE8dznq02tO4Kh4IVdzuT3wFENwf93naICQhUehBpyCC1MECZJhjCbA8JcWRDWkQthA0UQNlMLYVcNELpMhXCwGRCOMgvCMRZC+MYVCEOGGJZZzrDaCCOIIuKKiyAI4CO4DFlmudVGCHAwPDAJ0A6ohAcUQYmdhyG5j7nzOAEC9+Ae2wgnkAJB1hiWl+rqqqYb7U63Z1wqyoqq6SGeQAgqKCqllzFYHIFUgWK4RmcwBqsLEAx08gJK205CsvsuQMAYQbi1P+uPgLnka1sAEwcgjp096ryun00B12JyIH7a9VAPKNfo0hveGTjuO1eXfFQ8cviCevdInHNuLToRVO76L+edNQz35GXYJXj6230Fdg2Cs2haHFhtijvrLryC8xk6B+04n/nK7Z8ZFWGciQ6cNj9kN2g+ZT4A2wr7i4M/ZM6ZA/jJ+BALEvLiU4rN+OP4cbyD1KHsdabS1MP4U6Z/TTv5a9b5mN7QE4zfhQvjQizIQi8uBXcx/CB8nIObYBp6CN2ALrBjbH83tFGeS0x923stbDqskczYAow8O1e2FPEjMeQPl+A5sydR5Q3ArLfU2cXpp/FftB929wXA7Mz77Q7Bfb7J+5KWTWxu9UPdLhXmX9vtj58yfzj9bqex1cksmpnEGKZvSrGcUr/5Ddln1bo3uyDuH6tTp3N/0NfexLJ6nAK7IuQz7KEf+kb1ktadfDzVU5CGK+fHdz8udQe1NqX84w2fnN+/kid/QL9f+esS8Py6FGnfNJWL0y8I6jnYpKBv/QfDWCLZvH18arMuHzNu1PygPtCImpulU79hPpkuXy5OCPu072uO0oPr11bQhVU9CR4ak1Etd8N4JDhEOMawJS1ca98/DzT3F5WsUHVXwqQDn9c6Ht/rRJ5l5wlaXXrmKpuFjHhW5hm3p1Oj822mKJ5yRsGj5bOIxXPL/mCEalvbEIHqG5Zn+U+xPyme4jHvzdSdaDb10bD+CD3ReE7rgdICMiOPV7B3umZXJMr7R2dfy6QdXqKUxsdnnMijM6rXbfeNR4eMHVJsHU51R09dspVjnqo7G51FbI/7GuqVEYqJmdujySJKrcXE1BPDGR9OESjYOHYloYURQeB0XMKikqqy/oRg+sG4s8R7gY1jQUyIxr6avHgDmRz+HLRtcMOpJ1heCyb7i8A7TjJ3FB95v5VhbaAcN5afKwN+hefCST4c5KL5/DMvLnvEuzKxFDX1z0340MzoKL/IBvJcPjF4vGwrXpnXpnjoodun4dWxzbq+IP5EkrKLf7KUtk4GfEgLi1j58GvtaOltO6eEG0JJk/ndNkZUpnBgS+Ui4uYjWe2ndIKvJd7ouWZjNME0L+0y0zxpgAlvAfA/I31LqWTjFo5ZHHTKAnfPA6Hz38eO/x1RbPf+wNe5CEeaBc/RPZF+XukfUCHwUCHwWCHwYiHwciHwakt5w+HygdNnlOxMcWngWt3DM1VyO/D38azF9y+ozlohszskSY0goPyvCQh7ywZMBMgf+bmOffbNiWOJHWQVSbQGvXK9czf/7NzWrX0t6OhbuG9dI/J8eXfCnYrgq7cIbiE46JDTzrjghtuohnNjlwy+F6++qtLoDHe9xO+5PD4sEIrEEh1Z88sdGhmbeO+bXwiy2fDrkRBcPeDY92nKtBmz5swj51+2A7x6u2gMhMURiCQyhUqjM5jjFkiW2Zx0vfTgwwKhSJxJQprdkpmUKrVGz2SB0PRX+AA1b4Hwy+ldHYLMUf3VD8A/1nE7wO3lrtAYCIsjEElkCpVGZzC5PD4sEIrE0tpg4xzoRjPhxCMVNAbC4ghEEplCpdEZzHFrWM9nc9L10oMPC4QicSYJaXZLZlKq1Bq9Uy2IZh9DI+MyGXb+GTvDml3tojEQFkcgksgUKo3OYHJ5fFggFIml4y1wHX1DI+OTNxGPP3BH7AwigV3QGAiLIxBJZAqVRmcwxy2gA2xOusbjw4IMEYkzSUizWzKTUqXW6HXmG2eccca15KT7V4DKtyADERPOXy4AOR/qjDNYxZHoypQqtUbPpEO4zBcvG84NHUFjICyOQCSRKVQanTE0W5oJ61CFk66XHnxYIBSJM0lIs1syk1Kl1uiNt0ACfUMj41OTQfQwIBFIMKA8h1qYMJ8xZ1cMjYyXAlIRCLHGoLJ7HImuTKlSa/RMngTq3gJhk3q4HXjdKKUZlqXRzK97GnQZoBkdqZ+GRsYtg6bO8zVAgio0BsLiCEQSmUKl0RnMsFY6bE64KwMeHxYIReJMEtLslsykVKk1eh+zMqu1RLa1MI1C8KNKR4blAECLG+7zRTtjeGsXNAbC4ghEEplCpdEZzEvPgBxQaklPfFggFImlnaEGDBgw0PmGqHi6xULMsueQzvznQnmaArxlbQj69b7y02a+MrP2WqExEBZHIJLIFCqNzmByeXxYIBSJpRsAjUBCldxbOGo6+Co34vRTwPbMdUTv7xx0wQ1rXnL9soAF2BWwG2B/QBfgEMChgMMAhwOOABwPEEyQeR6hgaZ/odFoNBqNRqPRaDQajUYbNKLRaDQajTY83LUAAAD4aKoRqnmoJf0t2M3+uixxiEMd5nBHOL79u7uCsMipBAEZBAABWgE5CEPCVMgD8Xmz6/91mnSUFwuPRF7ji3CW0F30aApl333woNA99KLqoc7XWzbBg0KbBxqdnpQfXLqLR4Ik/uOjd/xm2iSnfD8R3g2Cvb7nFcx+XJQ5RLaNh6H+SYkzGL+SQj3Kn/XzBgIvXG/wvxo0BWS/ybhHTWsOoMCzKykpJSQHTFdDipA0ywNyd4R8TrW0rtrz5cykzwV/W+9Hv7A4n50G0VMKN6Ayn7sXqxSh30eAB4tujwcoJVQMQgHCJDHPFA+d52vCh8apC6ErLAXpf6MmXstP+cQxKqHCBpplNz/JG1Dw4tCNcDQJIYWEgLcDIgJejdBMYStnSfm5qWoNyc3bkZlwNRKeHvAMxOZH4PghYZS+4rDSztLO/V3o3OU6t8jzSY86w02aKmK5ZdAJ/lMrW6hWJpWk71ZCxwEqJeetOjFU8kfjbfgkj4pHJ7vvMQjk2Vl6SwoVtkpgwhW/gcl5U3jmyaaRjMpamCSyk1u74ueiiGFmRIAS6f61SKKUXrYLxigj5OSIrDaKg97PZ9yWG2VKLYqCMFfamhHuO1eVNpU3l0izWFqopYhnJmeRiCVrUhMhiiMOjwhbPH0VGk15JtFWvXguowwjq1QoU4Uyb7KS0VKQwVEkEERkFhSFSs4wi6vBYBmf7w2dkAcdULTi60oJiRX07R/mObQ4fKSCyKwjSQ3wnm/JoOfhk0eHhkoEOoPeVp6lHE7Nb3Cz+WsCSs6SIsyX1VXL1R0LPk70AST+AJS9p8tW/zrtnB63kiMEELj4nDiaRNASw/KCHFebLaPd6SHOlaNr0Q3Tx+agPL7gh2d5u+BLSuksDpcvEIokcghGUFxLGimz1WZ3+IOhcKQikayq+dfwzkjLrLZ59ej11aXrd7SQGRH09FUDNkrbZFf2Unly6AjsBzgQ+ZVo3iGwG6P1rdl4ozDv6wFcAEAGdTugCI/4EooGULbXDnfM76QlAP6tuCDBZzluz8wpW1CtRtoMed1gihWVc4E6nT9XQhnM9s7o9s6ceO/CUbRWnk6vGVapASlZp/1nDACB4PbrfVte2KGI5NO4E6W6mdtMn45WEwqDVyogaYigh368zaNAoB6DyVIttlxUJlMrW/cu7NJBjGP84ptifbG52FosFecV1y7e0UJvOa9lc2tGa1UcQ5oiG5cfrZSTS0NgzMTXxdpiY+y5f1b/ATYBALHcjgHsyMKRy0cuG9Y6eofHZgHgm+evPHrlxSu/utK3d773N70rev4rxvK9gABzAFu7pB8g50teCOnrHZ+ud1jvlG2u+d/HTvvXf7a6bbXdVtlujbUeuK/PRmcgBKRIk6USD5+AlIycgpJaPIyFlU3CBOF1pdlnh/2eeD4IC6YLIXfygGJBJaqba42ZMsw2mjyZH/ehFjPZbP/Pa75uPfZ67E4bXHHDVTf1Oh/gMwsc88jFkPjSQ39ZFhz/+cTmkLnVQsf97jd/2ISE4uDjkiBJSAUWNg4JIRExJq30NLSMdO4ySGaXKImL2Wu8RvHIlC5DFp+iCc/tVylTroLfOOFJT1bfwj3hDBHTTDdXExlv0uAIPzA9HHkQAuS6CpXIBD0ImcmSOvYCBPHZB0lSAnauRKYkBBmcn5YM9OtMVnIPeCIyHweYYqgiFHrMqkqK4p7nEAUgqIWf6QyQvQZU/QEcBV0FgKKYOCHsq5C0CeXwFjQc6xh5sjbkKZ8d6gtJKhG67q/6qu/QuBocucNSSoQVtVJqiAxizCvqpZlRgBJJTKNmdzvCiWFaygQ69PJQklDt0MJU8+YuDgxjMQ2OUZAKjbwOkDsaJUcvnPIg1LpmcJPKAjrTxXBkqYBNasGIzjVOVLfqFgUNzGdNqSlAcgkicgULMiQMZ2Q1bCg792WUx9o7FQXLAYa+w1McTcNpaPvOefRSWpiBLnu84dOiUx/ud/p22yLD4igIcfnats5OohwYpiSJldKyINXjtLv7rLs4ujBYPAZBJs3Y7rCJoDA0jlNTrZsss5O+/LNx23f380nMYYwa2JE9CkrTD3TGfucVENUNpTwmD5nznGizHnM6MKlZSdRd6lEf+L38Lpp/tEDVRhwbWAUdbXt/5JQLZ95miyABlMm7IWAyLKTQZxFB8/N5+hOrfOk/JTEzPSn9Pv5S//+6V7pmxZmZhn34JKL4Mfe1auU56hUYZc2vMfvSnhFNtojwN4JVkz4Z2/hP0tCnffTGrOhCTBCJu56GbSLAZtBIZmAp6HHh/O1zlOTllKyIGA7Yn2vLSb+6cT0UFivJmDAaSvYdw9AwjzgEVG8MawTYGvKqZBv6zXljABA1ylTyjmTNjpSI9fJkxe/4RUX/fvwMjGewYdot6RYcIt5dUPpbdS3XFRtRul0OuFO3qbA8ewCj0iWcKHubDoqNdtH+5kFoOYJkK6vUleoozWQsufA9mTUulLq7w2KaKBg5gnY/dOSPAIc04TbtjdgQxyh60N37fBu6uKcL2kNUIxJlL2Kb2fYNUDxIE8WoLaRfBxMGLPiULzvbm1ekgToF6xQnqSQcRIQG1QH8hn34bD6ctQqcUlw8EhAWoetn24CHtetVtfTU8Mmz9yinNc9VOmy5dT5rx2PULDnjwoPrlp4DAas4E4jSvMOX/tbc7MGlTuXqLyrvMWpxK1bcPtwRr/N8mEywVd4sqKaspigQAO5xC17MqDu2VhhMp4DrxilcnaenFm98lmOw+WpOaMosrE1vD1xdN1/zh7+uO2ye+8JCIAGSIYrrXbS+Bkf0bnzmUlN9zcWVfjjpRdna2KNvfY5UfzoziGFIihukpVQXkCOzxUrD3f2MjIWxiX7zqG7ZRaAmGRPiYopNS7epq/3Qz2b8Fi2aqa9nL9nToU+378KGx+g+MepuePUBTBG76MjRCDjbcHIBDrtbifDDqemiGsLojHRGHLIG/Yy+0DuLvb5DK8im6aIc6VuFjdbsp7nie9F1KnkGigXJFkO20GrP6wT7zKxlZ/vOhiZpxg1iq2Iq8msKOj0vNSufeuO6jU3nzboFTKn3xzIEQEn9YZt7Mr/ofdnce7PU3nLWCqcqK9KcviaVho/h8wQy+t4HKK5xOvm+ZgmGQ9gUpBgMCGYAJpSWynDYIET9KsWLtC2CW58ER4SGj822tHNPb6QMXQRvxnFKjb5Ja/mNqXIzHqYOlLyXVaefNZFk8RoS0faWbQ2zkGaq2edc7DB5gMTDKUG24OMldFfFOoaoyRaORVm5DWjkXKfFuzazYHiU6ss6AtCLkvLdMveoTMnIdQlmLdoZv2w4YdLsbGK2raEmCN21h5Zvd5u3OSm9OMbETTPJM/Xg71LjnFnLzJbX9RPrVt0RqYliZsKY393JW368NN1zu9MWuRDcCqdxq6/JaDXWw7cu25a0e7M2kDP2Zua3R6TWSYkDEYVaL4x4ZIsF28lML9tNpXpK/rqR093T2SHG13RXGv7vJphWTd/1Cf4eJI7O5vdeKYlTchyj8uRGuodTs85I1ofHumpO5ZowHNFgg0339Dndpda2UfoyNxqwQJRojIlmim/bKGup/QcuJiVvVd87Q0n5JlLuaREJ12KqTTqr3Jb8bZ0sVnCKM3c1di+6BrImpvdF8HrJv/FHP/+FsV3GlIkhM1VIU6N8oLx1Pu55wCbJo72WebhfP1yfTfkX7VP0EuJS8Glbjfrdgy8d2g0mEzrQbWUMZiG+A1GqvS/LqNcxRFfjr47YLnznHNL2Z3IsBHthvGTCWIIuY/LeGNOp2aTbdChIGWKNv8FCs6TWAc633TPhrV/No2nIIycnPt/TgEYE2WxThfNuuGmXht2lPra5J/uHnuvzSCtklD11IrvQoxY0O8eCc03Ev55rlPm+QhiRsRiDML+HIPpP/v7d8hO4z3HlzWHDQnVJVdX+INR2PaGtS/+whn6zSVnjLePNM0I7fi50mfq0tNWsU+CcrtY0KL+6dWJLmeVlRhEJ+ZLVWSjiETfvZ2Ww2Wjxe/YHk09FDao7VCrvsphTzuspx2KMNmF0hTNuWwiocyr/oA7olE6n2+EOJD2VCsvouvBaVYrXNXzIRJaex/oXNb6fXWm8NtUQHIczFmM+EsXY48vqHCFbDIRrgSAlEzEhzIp1k7PbIwBMYmmL2DKNUROGerLxjogi/poajED3GhwJD/d1xjqyPl3c6RHCZ31B4NLgAPWLWLiu3icODHUoE4bk0AQx6FsnZpzg2BfSea+O830o2RwiJWdhl/Iq5iEa1Ij0+9htS6AxcHGfBUMYe1VBalZufOUhem1H+B7ikU7dzRZku1c3WO2FdWB2rOFIrR4JOoNZH968uILs7c6Woh8UTApX7OMHhMS3nZ8WEsmn3pOZVZnKyJlFcl/iJ8476nnnjiRr+FbMp2FXYtEIIG/thBYVbx3w6PeCrVBQmTOwb61uVnPUtZP2UemgAmuXYzf/uXkL6bZ3g7TiIXJUDKE3zKfTnJHXE8z9ZVG3z20rX9IG0ga2PUR9/2AoluFDN79ZuOKN45w/D0FBePh1UzVf6cNgsWswhPhRTO6r5BvPoectHj1OJsyB7dh5gtLjGj/p2A6WpVfviAX2p1Ll+7fHqrAWXtTeQVitRJQhcc13GLvDEeOqhQ63NMqxmhzEloi3VQjCwy8mNoa8/dPqgtvGcGIDshGKC0xu9nQcB444fZlCG4FLi2LoB9pCM2uGN5tQYYNfN1LPu6VLUakafJueOhCL7Z8+I+DoLaWcXhbSHB3rNSsDhYLgCoe9OxIipuegpVVNNJnPYt9hIVf3WgeoGSagoxDhs/aj9g0+fJ+Kqy4Zn1lCa6NNnns6Zd1k2rTVWRZcKNnzbXwprdj1mPXabS8hFrGsDEm5+RHxBcL26SBXHggP4+VWv1OE4ksdOQFCn6k22+lDX1Sw4P8FRJEXLP5/oXur7Zq/nJgaygOYq9HAgdQMT9ui1dXbY/79qZT/wNZoEnG1OwxQwsbueQR/mmEe1ft/p04fWNgWWdEGhNVDrpqhiYczJzmG28GGhvKD22LV8XV+14E5c4Jrjz+K2GdRuu6aGrJ7DmWXvNO4OhLhcSx0erhN+fN/nayFVElCK0uGYPR8mvE8ZgtSpkjQtB1Ug2Fi/nbRE254vNwJZjS2vo6OAV7OLVkWTsxXWOMfDruwY10k6uaIXPlPNTVfaWz+g16vhU51f4YrVDG10VNLZJ/mU0eKKic+uVoWPsohmGyST0a8pu1Ak46Fcv7uPTU4sZoyx2opVBUnrRnU5LedArFRXtFWP8tYLcINmw4HqnDKGjCpYT3USNGm57Q0aJTK0AwleNh5A30K/aQTEpPsc0lyjn2EGMFk0YgcxQKODJufKbt+Tjspcun+fe6i8iWLgIQ5RD45Z3DVs4bAR68Pea+GB8LEufD13ss7Q75T7vNukPa79yJc+ALreZY94iQOPCt6TgRIjL8vsb3g16RNlmUAO/qC6Tm0kH7KgdvpoSq32VrlCW0Z49K5DMI7yqDeoZvC0QeV/Bne8fBYY52NF5AYWGU2VcFa8ycSESEHnReeDCbyvfOkEgPTGByXUGhrk+0LQi/cqKhlGL6430cKanY3hqFZqdV8cxOpmeNwqOc0kJSpyiBvd20ZW1FT70HdqoYixgNP8WdKh5hN6dkioYMtMQEoHQlDz4+OIMN42fMPAULWksgchx2Z60UOpcKlEMbVakEcnQqJVcE947DYogCq9ENgdTOZGjWvYymvRAl5FaLY5yHFMZ8CgnyQ2/ZOkxFMTK9OnWt3IHN2TiIR6EYZPoyMjtyIQPckFteAj4psUoVLIYjv3KIw7qp8hEm1+S2+8TElON6p41dmPfqmRrCeYK+SrFI25nY517s0khQEeQ4siYxakGqO0uPxMbXoWgJO4A6j1UQbeuzdyU1nJaT4TnjnNfD0y0JbJrTFMziWmFim8HBFYRN8PaJEyFodMttmQ1prCRKJyK8H8ftBYmYjLHnKuMIojnEjFnkTKRdEMFwY/dOkYBjPXu0RwmhIJKsFvqk4KGOVk0U8k6u+YhRw/YL/wvE5PrE+fc6uJ9za9gPx1BhX0RHvTiTNnpTjcrvRBlivbRFtQ1z99Efn5jvPiR3Hx3oCp3O/H8PA9otqtKnezJNi5SqeyY2h3qpm0FqEgzJ6+W6mlqqvGJXRoqfvWOMRqkBXarS4Suoj3DgXZcXgz/ZNPw+WOk/FI8POMZEWa5Jt+Y0qO/Bjuz0r80eWucuKz985UnYjQvu6MOkwDe//6L5rUM/+KRb8goeeS/AUsMBdJDdrc0A/EE8ps8831irgKy18DiPuGE9ONhv4xog9xjfkTLhR+dv7MuUz3Clp44/TDAJLmVBIOEtBwZOIIhCT4HhUIi9XqcX+gQASwFG5u5JvlGASi0eHEm7KJDKNNdiK3+JiTotG47JhT4L/ITjMenUYDvfhfXvgPWrOO9zxdRVdZ1QAgIREsjrLjdMXcU3cruLVHhG4/NLPmounLpzSxlJw8djPeE/f2r4ut2vNLnx299Rrent6Qdol3PHH5o6bnbvNR3+8OMqy9sV1x0HVy53FjqQVuobYlfs+4jQXTlw8of1lLVGqCcgUSDcKr5aiazQwuLOe0AuPPyvI/fk6n/Qlrk5noQ6sf0K5ly/Yq6znB42y7M8LGLtZPy1Sm8GlbqGBzaJEIhYVOwV6f9DY9tCzBzk5QiHH8CRSAU+6qz1m2J9KeXx2urJSJ4LHHPLucFiwOPHgPyfwUW2rm8dBM099MB8fBjhKb36Hv6f9QNKYy6ogmUKhvnRwHTHh6ihrXIjoq+RQSCWHKhfvmH2Ob2KnUEBOF9vyU4zfnyLbOLZwQCeH9bWlhjQkLd6qxUphslRYWNyXOWCuNWTz8LhY6ZEpUDv1wBjVa9B4rRzMHCSlule0j7enbR+U/vB/ACXpbG+2VXz4/voavsReEbPZozErx1ka7i9saERlWT8/q8+i62tVaC1JYjX1KmBMt1TCqsSUhcY4a62xIiFG5bUlCxt+s4kYzS2Xn7hybHGjxWqo34xqAmitSI9IbVyeTSrlWQX7pF3BmrTJqIGiyo4OdARNdABZurlZogmgGmP8yGeQF1LB5dViQlclVpWroNz67EhJrEG1gSaJGfHUOTTaUOKBPPTvedzvW5EyagzqYXXQZjTQUsPpDIFxI9YEuKdovfxkUi/TyK5WmSkL8UTIuYIuZAHyVmONSs3dUbpX7jZ9IH34NfbqwAci7TB4TJPaIV6S0PEqbZBUZoWioiN4ScFTYjRMmbCwWISAifqPBnRP7XLDB3eIVJmz6usz9DwwiXw1c+rUSgfi/Cq7cEUZfXnd3zNarrF0diPECGNW+KveoS+kn32iAutoCr3g2brzUwuYx0qmLh3FmCyaJHMWvs5hBb4NvSScLE4U5VaXZpN3jYcJWiHrZGkJ45YtVwiCPW8Nc6s+psv8XLgnvsSgOwiGaHktL74RmDKQw/qWyXyPme05tTD7g0+R9wOavI+6fnBlFaosFkTjcYCrNISECqKwIsvf/wKn+Cc7XvhOBoxVjE4+fOlNLvdlIQdz235lfMtkfscYcT+MbwE29dbcj4emJ1NIkbQN3KGZvFoF7DWYJG2AFel9RCnYrOKSHA4np6R4Cvsu/UJB0QCdPlBUcCGHsKqlMquWIKxamdSmBl/Tij/qoAuezVChuiJffoPL+VjE9qRDdXBBBJZn+ftvFb7C/J7B+I45RjGY/3H8g6GCA0BiQubxzM8VCGZBD03Gh2DWTs4AWu/ufs2vN5ZPKHpurTf/Jl4VP1dk0+ck2++qC4MXBKaIW68tdxtkNuHtzYl1pJVIyuEIhsrDMcWd+cV3s3ZmPbeCUixMBgIlu6unPQ1MHir9/Ur+1ZP5+Sev0HyYen8E8J74mgV1yx4wx0zrahjcK+T2I7+7R9wHAendfmcOqG0cUqDr8pGwLHxvJAu2PdwJmOibrNeSk8u0IOwz3LdFAmw8IkAAA2FRZK9yIhtEV6vfsa3j7wkE+buj13eI920b+X0+L7/ftkFIgNZqQkRYN2SW11ewWzd+T3xjXVdjBQO1OI4WwLwMzuE0ODChWfulFK3cRktGjXk2quDOYMKX2gnNATjtsIFB5i55VipCq9pWCXRenalg9ZyM0UnJw5XonTXurZ35w5OqIlQVXnPoKtwxqK5e1o2aaWYUnK3+vaUbbLMsH1ptDjZeZXB56h8TaX5lwt73cIj3kKmvx4HnEoSU77QB4suxH2pOrmDUK3XH9AsW6o/V1emPLliQPNbFd+lbF6iP1jlFbT4DRFtluRZXYu/sODLDSCHT42josbjiephckLsks6y8MK4OKzYnGrpQV2gjmmpAN4fD6BZ42YiFuInM4utbmnN9hYa47ykdrsK41yB3CAUupULg4WcTIExEI0K5VykuM11hW+V3wtJi/iYhq5ZV7Lk9d93fUu9Hk1tWWghvIZ9LUmyB2Mbk60Vsrl6PpiyypV+8yoHtBlwVYxkoRhIlKjyb1nnBx0+jIViW1BKyZAhC0fMlcRpBkwUvra+iOAqwMOotZfbfO5ctkWnwnuMw3+P3N9r1qDnuDsko+r217E88PL44yWV+Huq3Z3i9Em08WPmPzES/vI62bPZWhup7FvNdwe56iRQqbKW/nHnxFT1PqtgH9NmDHRkenxD0ptk64eoquNNmo1VdnZgt37WqOlBVVWrfD/lk4hCKyl32yiBpUK565L/3aKMCNjo0asoJl2z9Zmvno0gIFqamANRV4YhjVS4QWOmIViQsmC5AdQZOcs1mbhJWcSuBE6ZZyaqVKpibxCKYpU1AUFJLQJViaolaSWih5HuYYWbUCTq5BX9fbpytVM9QNuxAsx9lT3krVwmCK9c8q9Ee1Hc/XLmfPKghfNoZXYgB6ZoBBm4xLqoZDPR8CNxGR6S+CxWdKSk+UVR4orjkDKh++yf0J6rjl9HLCOIuSmDssGN4avLjjMukYcws4Jn5PB5l4Qk0zeNTo8U3L93u5dVR1HLXU+LpUnGdWMSPc+l0yxUTNc1s+lDaO7dX9+XyTLINMKeYKll7bs/5I+gm3CG1TOLFiEnf7/JxuYTY31BRrwlxm9atEAWVasKqVkg3fkVMrMiuqVVJJK6EpHbRLGwWmJvuXhAznuHcrPkxlyTKM9t17r9UBMVg4HGHAjdbsarCrmEa2SrqX3e2xRsRbpqgOKU42XV+7wI7WpD9ct4JF+Y6hkgDIQmCBMTSEPElZragqMWGHRvBRvqwSUEUaNji+0tMeSNuwv3wlsKv8NUi9+itPbmFPCj7cChbSyHXfBu5/e8dpFfBnPHIQtuBBo9nmtcWsOo83rb8xtf2XKZsTONs9ACNLcgGZP3I7WsBn6c0T3SQFmutfSR49cvsAcePILeRW4j8tvyf03cgO0AHD6lHVMlepBdUfJPjGHlv/q8T815PQvTHZfRSt/Ldkoz8N9yw/K0xoGf2PkrfRy3YRZH9FBiV7kk2g9ZFo91RYbbXrGANDePHR9NEI2OiO/BfqPlhyPnzUM8koYHLsoglLHM0hYFqlohZltJ7XLVYrOZyHKc32mFO7IFwsLuCWWu+zT33rzx/BOlBPvj93Cz/GMwSD73gR7KVtp7czf/IH/cDQPSD3pRjBgA2d0cgU92xuLx9MfhI/TlF6R9Llywc5W9bZBwt/6jnSMB+ldhS0svC6buEwtV0nLXGXALelufMnTs1oJxcXc7Uul1vFyabw2Rx2MCP5TNnKMdngCw4e35vfu6vJ1RMzBhNh6V/Y3hP+lH5YsZlwPt9ES3ju5yC1IoCw7NHxzyXx1xW3dHasjt7sB70s9tNjVFwJUAAErziD/6iVlMPPvlz/n3yl5Q++RB7HmqHKTe0wCO6iKKxQ8PHjMUKxiINgp+D8beyL+MzILUD1KhyTHhD1UNHL9V4RbW+rVYG7zIBu5mAS0zAZE0dM4jG3fO0+RwUZ3AH5/lRzkvjDB0uwy5yJGojzxlYHRs8oQHoxRe48rJjWKrIi3Wbrf2IN0EfGHw9YF/GRw1rKg6MxrbkN2P8iwEpscFTGjDwTWj801jSw+MBmtg82YSWFwODxAYPb6jBB6EWvxFzXgx8wfz50StZNCxLxklru7TXSkezdE6U13X/RjPgEgBnI78+mm/NL/xOv/f4g/5Y60+wGTLA6/0b5uhU/MFov0YMSHBVngYeO/aarOH3nOgNzJQU64c/cZV3dT2CVTUGu0ntMZLWDFmU2flNBIc7YDoS9zwE90yR1ieSJ6zpe2ogbk73vAd/uxy6v4q1WLmj04t8eMTgdzgccf8/jh8BGPX10M2VzsbR3+ELW07g8X9pud03j3PHUX4FgGFAAHrmqf/mdEbYMHk78rt9Ju337RMGMhxti5Fkw+1Bv+R5cVN+r++Q4sYoZt9woQPZ3eBOdLW+GWFDjVJoqjelDSOtFvpr6hSbwbZsu7iP3dzx3BupTuqlgg5lOMQhMxT4ABfX4G02gDS3nwHJGR6Qkx9iu/0Wl6TpCiqo+XtY08f/lvfJ3f12SHPWDVhg1VsnJO+Tu3FUpcZX9iQB9pCxblmRdj9QKOPWUGOsxqayBcR2hYC28MDmhux39axoRsthgJeyFA/I3JaxmvRDfcrhs/AK9CsVisgtZNpYxoP3wJ5m/LZ/a2PlYoi69g8sC3UvhTC5Uo/e2jKrdD7y7PPfmGwqGK7laQGSZOfU3Z4pAchZsDnTMpXQPOX8bmc3PofqZ0HuudJD7J3dzHUDXeRId0B6dQ5bIVU3rHj7wI8srdaCrp15i/7PYXy1f5EQQFDQMcUA6AQA5OlYOWXIV6bWAkvtd9yDMKW55Dz5K2l87/ZNS1vbti53awQNtWXYvAuuZrP31X7e8m3YmfVSZ6bjtvjP4mfhvzA/mc+an1kEhKOEywk3ED5FqCA0E1qdM87Djm3FEYUEiQeIU8QriJvW+zYGjZCcpMWkA7YTtgu267b7dqo4ijyO3ECOkOeSWxNPJV5KvJX4237H/tiBk1SpF+UblCrKZMp0ynxKh3/ef8p/yX/LjzleOF3Ws4t/4Chz4pAQoSjFKCmSJ7vJydInj8kbEhRctEZrb21a622zrdIaMGMSulDGQ3gS7+L/OIMlbCKEBLLAQUFAE1GlatrVpB5t0gE9q7iNmcpKzNpD9rS9Yu/aJ3bK5s1jXvNa3ii3+7GbPNN38F4/6QuecCEsLGV1lpylZ9lZLlZmClOdcF7P+zkdT7zJhS/EBnthy9hWdho7p4GG+mf5c3D+b9VJL9xrro2bxh33n77vVU7QTAqoIcxMvuBdTrNOEmKjPAnPyZu2zr0wzxIrrjZd8C/42RbZ5DTn2eaDfugJz7mi0XvDQLeNBHxqAeHqXw/29rjoT/N/Oah61wO/+GsNmw3HaQ34tABynYPFkf3CQBdMa36f6jDkfZ4qouJul8xL5GL/HvuK2GvEdvxVqGN+Jo1ogoTp8x2y+mHpDnQw6mjgcn7izVV/QUkHz7wr43f/GbZfApuunAskkb+E9hjS4akqUZSYNk7LJVsnPfr+Fe1Of2Hh6Xe73NfFSTDW9vSlWTOPw+HzGDMr30jFb8Bl0fUKUwh/nEAIvPk2u86SdONUb0Kj0y27LyZ7B/Lr4LVAMqxEZ/+Y0qpYQLWn7f4/Hzyz7OUnoPk/BlSzp3cPF3mNUuqMEiBnIq2o4r0sWO11MUQimmSN1hClbz0hE55zaU+CTKVQwLpB9KS2m1ET03lw3/Pau7olkFNIUwwRhLnVvkJbZ7Rb8F22f2XZi4+nX/x4RS8X9Ftzb1rTW5qDCMU2Jbzjuw0a218y9C3lwP8MkrxNhDRp8rG32GGHHXYi5d5lvRYGbHnwygbssGuIQMvoT7T7y8vHUE5zeDQa/xnXwhxiBDyXJDsmsekSUomoVa/M/A8WoCIbDeU0RdKNotkufNl64tKzWXbEV4d7ms16EnwmI26PF/mfXiBJPM2Ac3AHQHrqhlR58W70c5CytJlfJD/hfOZy04hUnzE6961lrZb13SCkZxv/EIhBLvYdwGX9OeD6km1Pa98OFtbU3Sd2/+8y5MrTNC5ZaEqyPzRXCQ1UfEqlpRk5XWUpaaNX8a5fnUFFzR7BMx2/Jp2Ghj2M34/S7p2MKNGN/FQMJ6mW+S21JTlKkqCjN8MLneZwAwSt7hh7vJMmz5uCz7U2kQE7npUEHbfDVWNQBUrkCL9XcXk4dPKBe/jGYA0AsSPrAlMtiDL47BM4TYgBHJPE3UKZoZWIVSBOlP4E+R1j41prHfhpRCzI37cjJ53dn47t8RUeiJHAIlVR8JOVr12iX+l9/5/rK25vjCwz8KFVPQmQ4u2fzQCcgRAjJGBBgBAZajUpIb3dcPC0rq5YK2pNw2y3F8eyVc9lRVkEpF4mBgAVAZLgnTEC534/78wRtealSUMOBBBt+pd9LvxUF5Jb2yLHNZoDiFSA/cMZuIteakeqBVJrbJDt+Ug6OkcSOwPdUOdPouRcfX3AeTKn1ZIsfuEoEdSniSQpIXqQj51yaYHT6wOXTF6XuPLslUPJPeuWZ3D7Dc3C1PdPxE68+sYUdGvDcrhUA9u/rtIz1mNT2UEP5Vsl+IexThNHWypTiXiBwwbffPJjYJeBEJVxNXJ/aS8bVyQYP57xMmc3FLAkwo81KkVQpK2v3r+ZoOreTPiXlwCNx/7T1hToUb1dhGkZMhr10afrg7fCp6EJyJouUPc2KdYCj6lNiJYDQZSPnKiP8qBemh6JVKbHfnd+WBe99/+evRDtFX0R31OT5gtzU7bsoEaPrQv+Xc4J4nSFMlAM3gytfgkIWbc1TeN4LgHHfv4MAsCqSl7iSx9z9xyNyTOptt3cYCd/M1o9stwtGq/2XziaFlJSpWDI71+NGC0roFpRRxxpNDwFPILbJnA23Y9lNdSFR8U9j29FYkWWU60Co68mMfcNdrRZ6ddhaoOCi2+7O6IFXCfO7Qkl9qyJ+biP+Mhykd1GjcvkEaJvaVycocryb+iIRsIAL6wTTYwGbX4De+1sq9b+XGgaMK2C6eBaiwa540+Fbk6S9SWOSwyhZP/9pD8afqqp+PdaXw5xh0B+6AyDLrfVP18Mg7GHN+zq44NsyMxfnQOWqz/i7r6r5GzjRkDvVhyyTu67vbFjSPQZxSJLw2CnTBz+NKxjuM1dQiZ6YWPkZJv9HyBbmiygWH7CEIl3ii5tGE7o9Lpf+UNzM1RVICKa35800FYnwUSQFsgfrDMan+ywl/Vl0PdFT9Pud8/DpvNHHeWEClBQ3okAdAJiCFhrMmPrJBtOy3QDbwbkBlNfpWoEJAbMbLxJsYo+zFZRdanVLVCDgtlhDjwXgbwNQXCngouWur1koTTeAo6+Fk5/ltGiIHV0jL1RId0r5XBEMVTp/qsPmK4iSMhA1NG/Evk90BupmvJPELgAY3Y4CwirEQi/LzjlK1GqpS5gsLRQArnr2SnVEE9FW9S5HeZWfwswnfV/7os5rs64ORKuLkxixaQSgo38rnyh6+IHpYqUtXBNlkeibSOZhmOyhlpRSKcnTalCJU3FsAku3CrjKEanzMoVLYnSxcLrL20tITxTdU3M/GOrKd6mtsKQDeIyHgvALYWJcZe6jn64EAU6AoQrCuLFi/BlQTkfxMvlsXSIjMIYC0uYZrawDQ/FmfRDkQTZoYrcwusFTYVaHwmM8wvbjvnGUejgPvb7jyrgLhbzYXRiGCNhDsfvZ90IfPy1TUxUPxPz7eUf+KsQlg1/2qC8FjzxO3Y0H6hwLpw91AdzGiFxtLF4IR4v0y4C54hY1Tglm50shcipYiEGYPuHUwtoTHX9CjK3VofhBM5hSpa/axgTIWxLK6kqv7ag3G1LTrLZkpLp23P0BYI2KS/CSFtBe0CobYDI1r2XlX4uO0qFvKhYArQKo37VU1VIVhA2j/kypDy/YlrHAZotA6S38CC9sPRRaD4uAtWcGcdRmSpjDLoPzQ4gHOXb6CgiSiTdSwSZXVvcfmPS36tb+YGnwQvJfiEoqfpgA4cZ1AOfWYujA5JrSdTQUXGZBZFDi/lPRu/NfYhFn6BAOcsjmzPGzKFqrnbX8Wzmox8/XPaun165jimOGRfQojxqxzA0RYy8nBkvWthT37wtBnPrVOxjw3W4bfoFVUxuLOLtQGc851aueD5cqnd6WomTWaIspzpgSlcuped0djw7dpNlZjvrv3LkTulwUHmUvG62Na324V81atcSVevFXq+e1EAiE2waNPzQL3EKCHtnQLo93aXyKnJXIO3XvdCVY5vbbPX1FlzNd16j5RJ+tfWDLcoiL5gIU5l1Ar0nhX4DgjJW+qG8b6L2CkJ/E0guqMsl1CRxE2iqnAxUm5jkC5llMFAIMIugl2+Hh6oaGlXuvHn3x5nlALzUrY6muDGjAUmppB10SvxD2S2ZHijcW4XAPHm3aLyJnFfJJa8JPWAJzZg+o8YCClYz0tXa/Q319XXQlBlJhkPoldFzEd4S2WQVzPGY7t/mhnT40twn6DZXMutCc80FLFeTX/4powLpmamYxbJRjep+e+33GPJYGQrTXZoF5LL304sfPP5ksq/T5FAR8Bljcs0v1C/HA1UulIrLWCnXGIWnJzjEpjjya+crta/IgEIaRnyKqcQe/WcdU4iaClHB1jOoQtP5Jino+v0AQGf9/SA1l9OVsCqKriuM1jFw9mgs7P+JviTSQiJLPXdToNJtBcFIJfBem03dHJmGBc426SAxERSrcyQ2YWN79YFR/RewgUSU/o74cejFP2e1POgcvwaYZy0wxoLbMHLlyRnEiLgJcAL+ZGnh+t3qmsri0sLC4qLsQFZ29iFTCTPPUozOqtywIjV0oyBhZUillkq+GBe4btuUNZID2xJlpVUFo7yOeLN5vbWHNdNWHnJeQz8lrK4GQsT5GSf97JmEOo7riPF/ftdYf/xQs+F0+9Xi40s+QKJ6D4LOStvK+w7aODWhlk1Q9dLpEBFx9HyzQiPzotRe4/Vx0cgrDeN90RW6YhVUYyDm8V4dcCSZ9qQHC699tzKY5tHn2NzlIdLeAm03ZJYrUZq5W0dQw388OFQihBwBgvLOgfZPn1zPdese256Nm5Jp9VgnjtVVfUljQ2NQD0pWOyOHdp3Oc0Fle7Y7RbkSej+ZGZd7ZsaJrDG1ob6qqmEhsR1bh53T/c8ulmZ8rlwj7yQczyUvI11p4lLVqKk1KwVnhBAQciLhVVqW1VnQWAQYphaJOCS3HXvVtuuTPPCgje1gSBqpShlXxXBLK/jX4T3DN/1CLpdmkSThxMRnbY1nP5cuhYvvQl1Jo2hZqPNsg0xxMCmp1hpocuw2zIyJlRQgYnZssNk9bs5HLzP7FZZJ7ZSrtQ2p9dT6GZbERXtSJJZIzk127NBQgyYUELxdZPB8kxs3LVysUX5vhsMRj0eiIIPd7qLjO4oWtVV6BohFpn+5XlkRXNom4rD5XLrZqmyEkq+L/oeuVmUIF3mrcWPH+cGWq9PqFC01GZRfjjcYPI3PNBuMYk+mFFKZNZtNfrru3n6kv7FThMea0SQR9LbcrTTGEv1WzZfHUMsFN6f8u+oJ0YM1IZ6xvL4N06dFsBduqWqiz7ATSxhbGENosMC6af9f46+mnh9NAr+1nKzsA+Nquw0PeWDWzE/7mI13TYe2FbZbJ/3doBMyqEWRCMBLj4wBcpqMN3kvAr7OuE/aKjSp5nugkDQ6ueUBs31cMMeXmoAxGv9N7/93JvTSxbu6F2ZZ1mcGItMi9nmPr6K2dbLGmobYuH6ymoMjdNb/IudMACGI4G0A15zRmc41MG01asn7DazfwcpDsevo+6Uyb/BMUflAUCG1kYUe8ILKZTKD8e4CooKixWIVMG3Ul6hmknBBq3LSJZ69PT8C8CNAZJWJo5lFVcGwUQgtSgUIYzi/rQgRpU5oY6pXDba7DMy4/Zy3fSTQnhL4qZ85xoRAgjBCmsSrSJvpwFnSmNFK9uveDMVn9xxtnpC5W2+GdjCCYGm8eKcbUBY541lex1VvjmgKPXUDFVZzjWltWvu5SDTtxg5Kk2siM58r+ogqKb8cw3Zas2A9f7Ccr830EhCx6Ljfm1dTy6I0Kmjgg4+hfXN+GympcEcOh/vWvXstlY2NZqE6F6Y1IuS2Y98pSJah988yijiUGOXTJ666JY2IzuErO/JV1saXWVKhJKcm2rapEYOU2SOxt9dNqDuzyCcw6c1zRBPqi1xw9ps788brzzw1z7ioPF1Zo6gKrcZbKGaTPrQfWbpKd5GNr8UVpfccopytB+F7jfPcdLCwTWxmo4XfZHIG42+Ye7SObZ4T1X0iX252Rq7DqIZYyoJYa0fZ8c7kYCOyKawbk7A3FiRg2rXzR+kOkSphCfeyEsK2qdAK07x4q5S0cJxK+0zt9mVMnlRYkKTXqpTQSGNNRSt/alZIU1xOyJ4TB0pmbdXCcikcpVxqBPw68CJV+kqLEnWhmSBGYPzuhVqaHF7AEmFZ1RaOH0UD//a5Db/8wV4R74V9EYhnEXTlXBhsBoK8DW0tHJkuE7FOshjiyBT4H/4Wd1Eild7JFeiOKVNo1WqRSMoefvmKzoHxuZLldxwtLla8cimm4ikjUgFamSUOwcXcnqKxpIcfPrQpAexrq28mURgTbVhuj5FuBUMT4tXCK2d37qQ43e2Vg8QJuWviXGgmuuSE/LZr3gJKNjnKE3mJNMEqiEId4TvuUq/yTsZQxqXuddud3jWPn8rUjYRsLJXArGdO/TC5SqJWgDIzkVZAvoK7LfUcgjGxqJlga1/IdfLjhtY3tTk6lZziHyCadpMyIBdkx55bGUSQAS73lln9XE75cw7s/bDzof1C4UaOKpC0jI21PNbSWOkpVgCufw8YaXja49SMqRGZLJFPOWSJHg/8DInYn1PwMXuKONlUAF3k9mMEBSQodl1QNDax919v0grT945/L6BFRwD3pLZP1MfKpbUxigaGbQR6XeQ/HEQMH8RCqlCRiI4eL5omtvBehTYhoLckOweahi22sQE2Ed/jdSeteJnS6YBhW/kahcZsoZgTIuajJl9mZQfacUYs4WVbjGIATa8kA6BRNJ2oGfQoHw+VxRlN2VjP1SGybFqy8KgfHRm5Ck3UsKInXdYhQQ+KmGrTAWLtRezEBJcdqpDcKOWRHqVpht4BT5KKyxPhryni9xUalsfdlCRINW6cwzWTn23ll7siuYjMHZEDGTvyhqA3N0TXboHbN1Ao7PAaVYy8XIyouJeecMUdF15lrESXuQSlWQGtiU2FEIMha0cpu6QSQxIUCUXOl5aqEkv/6Otm4wrlTYJHsi66BVTmx3tg8H+5WQKviXTdSDY7UFyCRaUSsGKHoEheLabUOgGjOwcY1lptWapS9RONJ6JBZBsRgUYRgRABWzcJSS5wtkzFNsNAeHuD4LvxwP/KOGcXHBaZP/kC7IOR214hSmlqbjzdy7Ajz/E2hU8rDEm+8T2mZjdB2uslRkymWC2KQL/qHr5kSMZGpbWwUMqyXem9Cq4XTmbjm+QO2cSXIVDlOeshno3wOHQ+hzJsy+u4a4ij9AkxNTI5ynpVVgyfxh2hBoatiFZNFCWqZJqSE170bm+1VSAPGfUEtF4LOkMnozgFqRuqjguf/f0r7RMBFSiXFhnPDijrA7mnMgZCBYZBepT3z9OL6IM7GJDl0pOFz03Za/U1inxQYVXOW1TF0zC72KmM4o2YN4D7o7jYCn6L8SA3ngfJpTJX1V6pSg1OFyXoUIwoRx2ByFYC0GKj7505u5l/FeQ3Z9+DYEtXyQzOKnGpEc2gy+WH6IlU2noq5rhVPLLXpsJka5459SMPomMw4vnoLU2cDruXtxOWRk7eQ8FQkL8d+p6PXYtN0f2G/FUNoGK4WDgAyGCHYsTtqWeNqTh8u5AukQdMa7652jdgyt3tuQ+sZW67iBwU20p5+aGHmxRyg9pAWV95R+PrrNA6fYECAVJUIAEWFGPAZ+kmIpV+EPO8BE//X0wwLu5LGqOUhHg4yltVgWloDThVng0F7ZT6ehhXVlBoZqqh7astcUxLnIGWSAYjZpFbEeE5v5gDLNZ+pZJHLLJRYaglmfHcERcbT8an9Rn3e/EXW3PvY8bcVt5OQLlE/QQwLTfc6OSKi6EN0YSKlILpLrgOHINj88tcm7JkBiySsUhtrihYfrerstqoJRY1wgSirr2kLxYyzA0twGLh+x/TuQsX2Ww8bHtMwITchCQdvW4/zPzficMyoIegj73F0W8lxgHRdpsf3JR81Q3L7KgTRDkk1qwKQ409jWIYGUfbZSZUDYF8+QKQTsGl3eChkZ+zUYAzKKmyphPXXBpb/Wb+RllPuCNdYinHUMEvVonAcwFZkIhIuQ3+ccj3Oi+ES0B5gXFlrQOxIBzXYcixCL07nrNSE5k5LRMdkli1T5Ybk6FgsPSNe5dnwDkYPyIYBAdsrAyOiEhZOg8IyKMQjN6LI5RaT22QPVepWOywyqBGr/bP7p1zWdqBP4/yNs654KpNOvZ9y3DarfLQvpY7FpwLrvna8AtyDUhviWw/KQNeAD875c1VKeDlDZjc38r7HMTdYrN3TV+DLHgB/AeqWRE5uQuTyS9B69LRoSaw+5Teb4C/nHhvySLYIw97YeR7aYK9ATB8bhtU22NFx4ydq7KgWvpXzx2c3e0wrtp7AYhukXvwk4y0ZZwXnjOVpJZkwHNgV7S79nEPdRPmD6P8T17o0PWQsGcx6kXiiOdFdWf4lbKLyv3JJiB4FZh5NwuadhxDFhxJgEATVp7WHXCGQgEmIYIhR+88rRjhmMR0FTfPuDteIftQOZ/SbRPxeEkKPimse1b78TYBj0gZi+VyMV5HE93sNBze3vIfGDdnIgkh5NQYpJWlezf3uFEJsiY2mxoOruUBc3RWVo4PZX6vwsp9Ev9wN0gHwFCrjUVxvkpQu7OxLCUxqNIypUkCkzTRsHqpd2m3HxHZBhElZWowxrgyKzRcA45Bkun0bakGCoixNXgzlTVXoKsXC+BhOTQLYYRgOtpjuPWv76TUIs1qHl0aJJrPeE9uWEnW/YljsLTfgK/XtZ6DIOngdAhw5D5IXQfIVldZXGmRFzp1bCBE3BeptMC+GeQvxcBq4eLvAqtnt7Y1NPjJx1RP+s+sOilc3faGEfS5H/w7JRVqOc3jaXEgHFk9vckCBn7wzX4FdT6+tGle7N19NBLP4K/9tp4ku1A5TC1Gh5EAXfbuKJeE2kjnSElWchGOEmSuST80Ql5MvZz1JHqjKo1UJmD2+F+8lND7WRIV7EyoupAuYC+laVeBZE6WEj5eC8r20jnqEHV5v4PetbO4qISXSRaW8RLJsPSjF80ydLVK079ZtcrZvrRzGaF7RXWJlmY9nqV7PMOTGc8pvI3XsmRDlxAPSBgNcARus3lGGxA9bHmYEjC0suNy3DYgOFYHrgse//714hwD0F5000piAVVASh8DCx5/4kc3RASsdilfYEH7gpTCf22jpMYrKR0QE6IlYHBYVQSNkmxqRk+7Ms3zEFnT+Dj0mqyZ9nvOKDR4yEOYch8jSFasa3Vdk0ZaisiSBKalG5IoMBTdGEGsaWhNtdmUBYFj7zmSbCIqKaGa0/WDcZSqOgcCHE61GXLXo1ITDQuhhcpuh0Qmdz7sABnd+Hn2eWEkOGeu4PsgHb2R5Odn4ATLWrhKk0kZrdxj4DNjKUyEiCNiKcclfwPAX4l52EVaGAa6zcrkojYcktDWnC8C6WeuLV4fZV2fesz70FgbE7tLhnnTdOpbcyZGoif59A9unmaT0ZXG1oxS7xkZfW0Wpt84Mldx8565UGM7dm/FGMDvkQ5XOx/ux7Yu/H8X4WIdFx6huEEBcNtsDUc/vZDz/7809Dn6HCYKp1YZ1Tj5vSLp0ObT1ES0WCyREZI8w7XIV7fktAbZULWxV/Fxw7bF7e2DUrgPxyOQoPgMadWVFUnigUwknSnxvMqhSfk1mYW/rjFEOlQ6qVzGIXSgIRdK8uPb8gYZuhlRU2aorv5le0Rrctc0YajQKKOONaD+LhzyPlenNcsdQaE9e+R5KbWy9tW/THablLMikcgEX4qcRwFD9eKhqoVQGEJ+vN6kEvoiVkSBOsXrPfizHE6sZV1d3am01OsFAYsGtrGopflBxd2ezyq7+BGdF2KfSeIX/Mb607QPjs6rjHdIjxxSndDhInRwwaD+KeigTdKA5HhdQWsEFlqcUut1dyq3n5pbbyTtb86c6uh7f8u1A1JAHfSB8nO9fwOgIUJ/8vKzYHxB+EsQM4S78jQB/vc4+Td7sUHXx18CKEvkVg5Lrx2U3XT/tR/9o8hGEKZYxE+mqDTdz4+P51NrNX7vTCY+yjGf3qzKIrm2uqk30KWl6cSDACAByGBBMUwrfdmQIAjN439HXBi/xksNgDLvz2vh+DXai25Bepp9NOv7WLL/Lkd7k17ITjtZf9XsG3fMDQF6/waU9APmJNkoPQAa6jGjvB087Kaem3ai0pGyBnt4O7OmpDg0utCfV/hcGUj0TymAbXzP13w9sW+9x294TD+XwfrIyWewdOkNZ0JIvGoaimXHMmuVMpNKfI5cFH2yfMPIYF5ySP1mMOgAyp4nkLCoIWrOy/tUOev3y58x48/mv1/I1PJsEGUStZotjqsvedvMmYB6ECACNRgiQYAS6ruJ+UDwSPhSnsdlsbuyAhifjwXq6wPIsNTo2NiPMxnRbzSy0zsKCKQ3VasZt2vgHg00A3qKdJslS/cgBa+3AAkmnO9NehcPGOcO6j8oYj69DIoseufLS9qde+ix82duuKxAmxE8c13b14xPh3nN6iR4cwqUzaEXFIzGIuXHOf2ebrVMLvQ8s2s4uojHXIeztUyXacmBLrpYF7xmXd1XDse4QVIqCzTtXit3+VyJLu9QX7srTpt0i3F0fLbDg35u5uILO3U3fTD0uYHznNWMv8wEoT3ZzmY3NFODtqG8A5bVGWKa4owQceb7CUDQ0fEdENtBY3jnmzmJ5Apgt4GXf1T+2kxjmBpNkbv7RAS1IUFVLYaCUKhAjdGSmKIrzAqGgun08v8eUhuhWSmFmqr8lUJ5QxUKUR6b2jfcjXXUXkgeWUSQpnZaPsZQSfYvFZ2ifBK55+rljqCWrUh1UrVYiIs2z7BHpUJlNOK24xRrG7318zJJGGkpkBVkEkE6lCm06us16uxTLjEh1u97DbE3GjsgHRpdohvb4HsfDfEp8m839Rs8lx32JufJUShXtcVJWqbwDP5eWabAwet15pCSGFYeZ5JZMPcy430EHyhQuv8eOH/uTHT/l/DmFwBf/FLWA/DDiZl225a3uis8HwE8FACBb+ZhOUeuBLOegXckX8KS1BeE24W6DJjvD6Z7CvcoO1uWzvsTNm+JMAEJi66jxw2hELRuIMaDFCc0pR9PoxsLFwmuPJn01AlMyzKYGAZ2ZtbVVQ8uRiFM/kI3cVSKqi8KheqfqOahoG4ib/zK6mHPMyYGVsvB6lNQCQx8UPRo5B1pJBMVmhS4xEcoRrbAvGxCzXcnixOHGSQaOa7AicAq2K2mp5UFMxUkuM40FwjCQe6IZCrICRYfz2sEWhN3qMkgga4KygtTroz+l2nJI09zXRcn8dcyqierRFYb82DdIhtbObA2cDNezkxlDNAFfmiAJKiBAITAY3enizriPSiFvExkzZt5ZhpLmlyVUvK8xbReeEU0zo3CNZrlhK3WPsXbDWJ5t3R7wDPszsDc4/PExHrZoxG+8dxPWw5BDdk8T7g4PXydiSrwxY6InQHEN7SUuzrgbAzkEWjKuTHRnsXcIbdwYdB/sPDWaoxkV78ppTAtrlAFVUhaYCP3ulRC7e3lkrl53XLkQ02HrSCyHMQeHHsvR1Q+rGLBOjj6NrSp7KUS6BJqQAXMTc1LoRm6Uu/ye7eXzV2JoN17LTLTukooXADin0jY+YTvZWAaHAVMfnd+Y3cYCBHZAVUq2JMjqhMAbxFIXx8EJMk2SOyLjBByw2br41mv4CSBW3IpY1KS/w4rGXkgbJiSTqcjZq7Ik8GTg+EMsyKelEeV3P4EQnGcfsCTcjrhgU6dhFM0uxUOCfksnKbRznCGnJXhLEUfhHMo9IXzhJrDBRy14QoqrnAlKlPCVcT4rJpyMPIaVGBLLV4zQbM8M00wVZNJfJo05D2nq1MHkykwwTFlXVncnGMuwyaQtbRrCOcqFjd4R0iUL1PnNTGIwR6RolAE4WPM8lpWuQiUYuWzzMBLqCKENba1hWuyxD4yYgYXK2tJnXWa1StrLlKUaI7NmJilsMXpGrSUq2KVeWi6GUS2UMHOwjY47evoNAHFAnKOqJK+wCsVmVLBs+CyecVEjmrUtWUUygXqKsqyoGRaTE58UuHmDLOQ4C3At6xgQKW5QZOw6ywTWUxyJmYVonP+FGFTEILmcw+bx6qedhjhSF5QfCW7D7MkgXb7g+NlE60wyUof0dIJ07vLoM4+BxxkZBLP7JDDjjgKC/5bQt3+enbHHNfgpI+tslqiB5Ikf7OozCmn9brPSOWSxu2+UbI1BWxye92v+VEOnxa57vGLYFE77RvQu50102xzQuAoRSGK8U2mPrxzlZpngYXm+8kia5R5qFyFSm+rUm2xVm2WqBEyWq0+W43xne9xv9WV/o2i/jeWkIYsviQlkJSEkpaMZCUXO07c0HjxEyRMlDhJ0uKSJU+RMlXqNLbrt9RQtOnSw8uYjNhiaSKzDIHrqfzsH29i4FGQHlPxWNZaJxONkF2N5+H1r/+st8FGm/zpLzvtQiSgTQynesO73vGeDuPc0WkHskzwuq5gmPztsUcoKMl9aqkJMmJBkcnZSsheYkkll5IjZ6m5fCDL+8657LwLepL2dVLkN+EgXOgXHYpaQdQytUh2bmclzh490OY4LUvL6wJpzZz75duK2mi2LMKX+naYW/H5htbJaM79dI3Ehs7gaM9eZ0QreiGBNudCwp5Fp+DkW+TLUHNemogEvl8qJ6WZSq8QKVR9oeqniBRd8vEogSYCRYdKoZlCIdBJh6pDodDM58rTxG5GeWnMcjdE7eMeHK7tJYUbuqEFPgEcenRii3T0wpyuQZncn720tLj6HI4H85qmHPYrkjTxQndbl6kNBq6THdjIh7jM/fVm3G9NIC+l1oZzQWTbyYJ5zErL0vqRHnCVsg8QpwmPbg/SNlHWUotv4ssVuggAAAA=) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -143,12 +143,12 @@ label.sl input.held{accent-color:var(--c-out)}
 <main>
 <div class="hdr">
 <div><h1>Op-Amp Circuit Lab</h1>
-<p class="sub">ECE 2003 Circuit Analysis · goes with C20 Op-Amp Circuits · <span class="badge" id="badge">v4.0.8</span></p></div>
+<p class="sub">ECE 2003 Circuit Analysis · goes with C20 Op-Amp Circuits · <span class="badge" id="badge">v4.1.1</span></p></div>
 <div class="hb">
 <button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button>
 <button id="theme" aria-pressed="false">Dark view</button></div></div>
 <div class="side model" id="model">
-<h3>Model and assumptions</h3><p><b>Ideal</b> (as C20): i<sub>n</sub> = i<sub>p</sub> = 0. With negative feedback and the output inside the rails, v<sub>n</sub> = v<sub>p</sub>; the output clips at exactly ±V<sub>CC</sub>, and then v<sub>n</sub> is worked out from the resistors, not from v<sub>n</sub> = v<sub>p</sub>. With no feedback (comparator) v<sub>o</sub> = ±V<sub>CC</sub> by the sign of v<sub>p</sub> − v<sub>n</sub>; with positive feedback (Schmitt trigger) v<sub>o</sub> sits at ±V<sub>CC</sub> and flips at V<sub>T+</sub> and V<sub>T−</sub>.</p><p><b>Real (one pole)</b>: dv<sub>o</sub>/dt = ω<sub>p</sub>(A(v<sub>p</sub> − v<sub>n</sub>) − v<sub>o</sub>) with ω<sub>p</sub> = 2π·GBW/A, |dv<sub>o</sub>/dt| ≤ SR, |v<sub>o</sub>| ≤ V<sub>CC</sub> − 1.2 V, and |i<sub>o</sub>| ≤ I<sub>lim</sub> on the total output current (load and feedback). The current limit is applied first, then SR, then the rails, so v<sub>o</sub> never leaves the rails. When the network forces more than I<sub>lim</sub> through the output while a rail (or SR) holds v<sub>o</sub>, the model cannot meet both: it keeps the rail, and the status line says the case is outside the model. Presets are representative datasheet values (carried from v3.1.1): 741 A = 2 × 10<sup>5</sup>, 1 MHz, 0.5 V/⁠µs, 25 mA; LM358 10<sup>5</sup>, 1 MHz, 0.3 V/⁠µs, 40 mA; TL071 2 × 10<sup>5</sup>, 3 MHz, 13 V/⁠µs, 40 mA; OPA2134 10<sup>6</sup>, 8 MHz, 20 V/⁠µs, 40 mA.</p><p><b>Signs</b>: every voltage from ground. Each current is drawn with one reference arrow and shown with its sign; a negative value flows against its arrow. i<sub>o</sub> is the current out of the op-amp’s output pin. Power is listed in two groups, <i>Delivered to the circuit</i> and <i>Absorbed from the circuit</i>, every figure positive (PED-05): a source delivers, unless the analysis shows it (or the op-amp output) absorbing power, and then it is listed with the absorbed power; a capacitor giving back stored energy is listed with the delivered. The two totals are shown equal.</p><p><b>Numbers</b>: three significant figures, every value worked out before rounding; gains to one decimal. A negative value put into a formula is shown in parentheses. Values smaller than 10<sup>−10</sup> of the circuit’s largest voltage (or current, or power) are round-off and show as 0. Readouts in the figure are the values now; the boxes under the scope cover the window after the start-up.</p><p><b>A change while paused</b> is held, not worked out: the run is not recalculated (ruling of 29 December 2026). Everything shown, the schematic values, readouts, boxes, scope and this model line, stays the run computed with the values in force, so nothing claims a result that was not computed. The held value and its slider show in warning colour, and the note under the run buttons and a mark by the readouts and by the boxes name it. Run applies it and the run goes on from where it paused; the boxes then cover only the time after that moment. A change that restarts the run (a frequency, C, the op-amp’s values, a waveform, the circuit, model or part) applies every held value first and the note under the run buttons says so until Run, Reset, a load or another note; Reset, loading an experiment and importing drop them.</p><p><b>Sampling</b>: the scope keeps 1200 samples of its window, which spans three periods of the slowest source. A faster source with fewer than 100 samples per period is named in a warning above the scope: its shape is coarse, and at 4 samples per period or fewer it cannot be drawn (what shows may be a false wave, or nothing). The window boxes, and a status that rests on the window (a percentage of it, or “linear”), come from those samples, so they are then marked not exact. The readouts in the figure are the state at the latest recorded sample, not read from the drawn trace.</p><p><b>Time step</b>: the engine steps at most half a sample interval. Where the output depends on its past (Real mode, a capacitor, the Schmitt trigger), the step is also at most 1/200 of the fastest source’s period, so a sine is followed unless it passes a threshold by less than about 0.01 % of its peak (then the crossing can be missed). The scroll slows when a frame cannot take that many steps, and the note under the scope gives the step and what sets it. That bound is capped at 24 million steps per window. When the step in force is then longer than 1/200 of the fastest period, a warning above the scope gives the step and what sets it, and the warning, a note under the status line and the readouts’ heading say that v<sub>o</sub>, the readouts, the status and the boxes can be wrong. In the ideal model with no feedback or negative feedback, v<sub>o</sub> is worked out at each step from the sources alone, so the step does not change it.</p><p>The engine steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. Schematics are not to scale.</p></div>
+<h3>Model and assumptions</h3><p><b>Ideal</b> (as C20): i<sub>n</sub> = i<sub>p</sub> = 0. With negative feedback and the output inside the rails, v<sub>n</sub> = v<sub>p</sub>; the output clips at exactly ±V<sub>CC</sub>, and then v<sub>n</sub> is worked out from the resistors, not from v<sub>n</sub> = v<sub>p</sub>. With no feedback (comparator) v<sub>o</sub> = ±V<sub>CC</sub> by the sign of v<sub>p</sub> − v<sub>n</sub>; with positive feedback (Schmitt trigger) v<sub>o</sub> sits at ±V<sub>CC</sub> and flips at V<sub>T+</sub> and V<sub>T−</sub>.</p><p><b>Real (one pole)</b>: dv<sub>o</sub>/dt = ω<sub>p</sub>(A(v<sub>p</sub> − v<sub>n</sub>) − v<sub>o</sub>) with ω<sub>p</sub> = 2π·GBW/A, |dv<sub>o</sub>/dt| ≤ SR, |v<sub>o</sub>| ≤ V<sub>CC</sub> − 1.2 V, and |i<sub>o</sub>| ≤ I<sub>lim</sub> on the total output current (load and feedback). The current limit is applied first, then SR, then the rails, so v<sub>o</sub> never leaves the rails. When the network forces more than I<sub>lim</sub> through the output while a rail (or SR) holds v<sub>o</sub>, the model cannot meet both: it keeps the rail, and the status line says the case is outside the model. Presets are representative datasheet values (carried from v3.1.1): 741 A = 2 × 10<sup>5</sup>, 1 MHz, 0.5 V/⁠µs, 25 mA; LM358 10<sup>5</sup>, 1 MHz, 0.3 V/⁠µs, 40 mA; TL071 2 × 10<sup>5</sup>, 3 MHz, 13 V/⁠µs, 40 mA; OPA2134 10<sup>6</sup>, 8 MHz, 20 V/⁠µs, 40 mA.</p><p><b>Signs</b>: every voltage from ground. Each current is drawn with one reference arrow and shown with its sign; a negative value flows against its arrow. i<sub>o</sub> is the current out of the op-amp’s output pin. Power is listed in two groups, <i>Delivered to the circuit</i> and <i>Absorbed from the circuit</i>, every figure positive (PED-05): a source delivers, unless the analysis shows it (or the op-amp output) absorbing power, and then it is listed with the absorbed power; a capacitor giving back stored energy is listed with the delivered. The two totals are shown equal.</p><p><b>Numbers</b>: three significant figures, every value worked out before rounding; gains to one decimal. A negative value put into a formula is shown in parentheses. Values smaller than 10<sup>−10</sup> of the circuit’s largest voltage (or current, or power) are round-off and show as 0. Readouts in the figure are the values now; the boxes under the scope cover the window after the start-up.</p><p><b>A change while paused</b> is held, not worked out: the run is not recalculated (ruling of 29 December 2026). Everything shown, the schematic values, readouts, boxes, scope and this model line, stays the run computed with the values in force, so nothing claims a result that was not computed. The held value and its slider show in warning colour, and the note under the run buttons and a mark by the readouts and by the boxes name it. Run applies it and the run goes on from where it paused; the boxes then cover only the time after that moment. A change that restarts the run (a frequency, C, the op-amp’s values, a waveform, the circuit, model or part) applies every held value first and the note under the run buttons says so until Run, Reset, a load or another note; Reset, loading an experiment and importing drop them.</p><p><b>Sampling</b>: the scope keeps 1200 samples of its window, which spans three periods of the slowest source. A faster source with fewer than 100 samples per period is named in a warning above the scope: its shape is coarse, and at 4 samples per period or fewer it cannot be drawn (what shows may be a false wave, or nothing). The window boxes, and a status that rests on the window (a percentage of it, or “linear”), come from those samples, so they are then marked not exact. The readouts in the figure are the state at the latest recorded sample, not read from the drawn trace.</p><p><b>Time step</b>: the engine steps at most half a sample interval. Where the output depends on its past (Real mode, a capacitor, the Schmitt trigger), the step is also at most 1/200 of the fastest source’s period, so a sine is followed unless it passes a threshold by less than about 0.01 % of its peak (then the crossing can be missed). A square, pulse, sawtooth or triangle has its peaks at its jumps and corners, and a step always ends at each of them, so a threshold its peak passes is crossed, however little. The scroll slows when a frame cannot take that many steps, and the note under the scope gives the step and what sets it. That bound is capped at 24 million steps per window. When the step in force is then longer than 1/200 of the fastest period, a warning above the scope gives the step and what sets it, and the warning, a note under the status line and the readouts’ heading say that v<sub>o</sub>, the readouts, the status and the boxes can be wrong. In the ideal model with no feedback or negative feedback, v<sub>o</sub> is worked out at each step from the sources alone, so the step does not change it.</p><p>The engine ends a step at every jump and corner of a square, pulse, sawtooth or triangle source and takes the source just before and just after each one, so a step never spans a jump: the capacitor is stepped with the input taken as a ramp across each step, exact for these shapes and with no step-size lag for a ramp, and no error builds up however the frames fall. The window boxes also take every trace just before and just after each jump and corner, so those extremes are exact. Schematics are not to scale.</p></div>
 <nav aria-label="Sections">
 <a href="#lab" class="t2">Lab</a>
 <a href="#scope" class="t4">Scope</a>
@@ -197,11 +197,12 @@ label.sl input.held{accent-color:var(--c-out)}
 <div data-for="inv">
 <label class="sl" for="ctl-inv-Rin"><span>R<sub>in</sub></span><output id="ctl-inv-Rin-o" for="ctl-inv-Rin">…</output><input type="range" id="ctl-inv-Rin" data-path="p.Rin" data-kind="R" aria-label="R in"></label>
 <label class="sl" for="ctl-inv-Rf"><span>R<sub>f</sub></span><output id="ctl-inv-Rf-o" for="ctl-inv-Rf">…</output><input type="range" id="ctl-inv-Rf" data-path="p.Rf" data-kind="R" aria-label="R f"></label>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vs" data-wave="dc"><label class="sl" for="ctl-inv-vs-lvl"><span>level</span><output id="ctl-inv-vs-lvl-o" for="ctl-inv-vs-lvl">…</output><input type="range" id="ctl-inv-vs-lvl" data-path="s.vs.amp" data-kind="V" data-role="level" aria-label="v s DC level"></label>
 </div><div data-src="vs" data-wave="ac"><label class="sl" for="ctl-inv-vs-amp"><span>peak</span><output id="ctl-inv-vs-amp-o" for="ctl-inv-vs-amp">…</output><input type="range" id="ctl-inv-vs-amp" data-path="s.vs.amp" data-kind="V" data-role="peak" aria-label="v s peak"></label>
 <label class="sl" for="ctl-inv-vs-f"><span>f</span><output id="ctl-inv-vs-f-o" for="ctl-inv-vs-f">…</output><input type="range" id="ctl-inv-vs-f" data-path="s.vs.f" data-kind="F" data-reset="1" aria-label="v s frequency"></label>
 <label class="sl" for="ctl-inv-vs-off"><span>offset</span><output id="ctl-inv-vs-off-o" for="ctl-inv-vs-off">…</output><input type="range" id="ctl-inv-vs-off" data-path="s.vs.off" data-kind="V" data-role="offset" aria-label="v s offset"></label>
+</div><div data-src="vs" data-wave="pulse"><label class="sl" for="ctl-inv-vs-duty"><span>duty</span><output id="ctl-inv-vs-duty-o" for="ctl-inv-vs-duty">…</output><input type="range" id="ctl-inv-vs-duty" data-path="s.vs.duty" data-kind="D" data-role="duty" aria-label="v s pulse duty cycle"></label>
 </div></div>
 <label class="sl" for="ctl-inv-vcc"><span>V<sub>CC</sub></span><output id="ctl-inv-vcc-o" for="ctl-inv-vcc">…</output><input type="range" id="ctl-inv-vcc" data-path="c.vcc" data-kind="VCC" data-role="vcc" aria-label="V C C"></label>
 <label class="sl" for="ctl-inv-RL"><span>R<sub>L</sub></span><output id="ctl-inv-RL-o" for="ctl-inv-RL">…</output><input type="range" id="ctl-inv-RL" data-path="c.RL" data-kind="R" aria-label="R L"></label>
@@ -211,21 +212,23 @@ label.sl input.held{accent-color:var(--c-out)}
 <label class="sl" for="ctl-ninv-R2"><span>R<sub>2</sub></span><output id="ctl-ninv-R2-o" for="ctl-ninv-R2">…</output><input type="range" id="ctl-ninv-R2" data-path="p.R2" data-kind="R" aria-label="R 2"></label>
 <label class="sl" for="ctl-ninv-Rin"><span>R<sub>in</sub></span><output id="ctl-ninv-Rin-o" for="ctl-ninv-Rin">…</output><input type="range" id="ctl-ninv-Rin" data-path="p.Rin" data-kind="R" aria-label="R in"></label>
 <label class="sl" for="ctl-ninv-Rf"><span>R<sub>f</sub></span><output id="ctl-ninv-Rf-o" for="ctl-ninv-Rf">…</output><input type="range" id="ctl-ninv-Rf" data-path="p.Rf" data-kind="R" aria-label="R f"></label>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vs" data-wave="dc"><label class="sl" for="ctl-ninv-vs-lvl"><span>level</span><output id="ctl-ninv-vs-lvl-o" for="ctl-ninv-vs-lvl">…</output><input type="range" id="ctl-ninv-vs-lvl" data-path="s.vs.amp" data-kind="V" data-role="level" aria-label="v s DC level"></label>
 </div><div data-src="vs" data-wave="ac"><label class="sl" for="ctl-ninv-vs-amp"><span>peak</span><output id="ctl-ninv-vs-amp-o" for="ctl-ninv-vs-amp">…</output><input type="range" id="ctl-ninv-vs-amp" data-path="s.vs.amp" data-kind="V" data-role="peak" aria-label="v s peak"></label>
 <label class="sl" for="ctl-ninv-vs-f"><span>f</span><output id="ctl-ninv-vs-f-o" for="ctl-ninv-vs-f">…</output><input type="range" id="ctl-ninv-vs-f" data-path="s.vs.f" data-kind="F" data-reset="1" aria-label="v s frequency"></label>
 <label class="sl" for="ctl-ninv-vs-off"><span>offset</span><output id="ctl-ninv-vs-off-o" for="ctl-ninv-vs-off">…</output><input type="range" id="ctl-ninv-vs-off" data-path="s.vs.off" data-kind="V" data-role="offset" aria-label="v s offset"></label>
+</div><div data-src="vs" data-wave="pulse"><label class="sl" for="ctl-ninv-vs-duty"><span>duty</span><output id="ctl-ninv-vs-duty-o" for="ctl-ninv-vs-duty">…</output><input type="range" id="ctl-ninv-vs-duty" data-path="s.vs.duty" data-kind="D" data-role="duty" aria-label="v s pulse duty cycle"></label>
 </div></div>
 <label class="sl" for="ctl-ninv-vcc"><span>V<sub>CC</sub></span><output id="ctl-ninv-vcc-o" for="ctl-ninv-vcc">…</output><input type="range" id="ctl-ninv-vcc" data-path="c.vcc" data-kind="VCC" data-role="vcc" aria-label="V C C"></label>
 <label class="sl" for="ctl-ninv-RL"><span>R<sub>L</sub></span><output id="ctl-ninv-RL-o" for="ctl-ninv-RL">…</output><input type="range" id="ctl-ninv-RL" data-path="c.RL" data-kind="R" aria-label="R L"></label>
 </div>
 <div data-for="buf" hidden>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vs" data-wave="dc"><label class="sl" for="ctl-buf-vs-lvl"><span>level</span><output id="ctl-buf-vs-lvl-o" for="ctl-buf-vs-lvl">…</output><input type="range" id="ctl-buf-vs-lvl" data-path="s.vs.amp" data-kind="V" data-role="level" aria-label="v s DC level"></label>
 </div><div data-src="vs" data-wave="ac"><label class="sl" for="ctl-buf-vs-amp"><span>peak</span><output id="ctl-buf-vs-amp-o" for="ctl-buf-vs-amp">…</output><input type="range" id="ctl-buf-vs-amp" data-path="s.vs.amp" data-kind="V" data-role="peak" aria-label="v s peak"></label>
 <label class="sl" for="ctl-buf-vs-f"><span>f</span><output id="ctl-buf-vs-f-o" for="ctl-buf-vs-f">…</output><input type="range" id="ctl-buf-vs-f" data-path="s.vs.f" data-kind="F" data-reset="1" aria-label="v s frequency"></label>
 <label class="sl" for="ctl-buf-vs-off"><span>offset</span><output id="ctl-buf-vs-off-o" for="ctl-buf-vs-off">…</output><input type="range" id="ctl-buf-vs-off" data-path="s.vs.off" data-kind="V" data-role="offset" aria-label="v s offset"></label>
+</div><div data-src="vs" data-wave="pulse"><label class="sl" for="ctl-buf-vs-duty"><span>duty</span><output id="ctl-buf-vs-duty-o" for="ctl-buf-vs-duty">…</output><input type="range" id="ctl-buf-vs-duty" data-path="s.vs.duty" data-kind="D" data-role="duty" aria-label="v s pulse duty cycle"></label>
 </div></div>
 <label class="sl" for="ctl-buf-vcc"><span>V<sub>CC</sub></span><output id="ctl-buf-vcc-o" for="ctl-buf-vcc">…</output><input type="range" id="ctl-buf-vcc" data-path="c.vcc" data-kind="VCC" data-role="vcc" aria-label="V C C"></label>
 <label class="sl" for="ctl-buf-RL"><span>R<sub>L</sub></span><output id="ctl-buf-RL-o" for="ctl-buf-RL">…</output><input type="range" id="ctl-buf-RL" data-path="c.RL" data-kind="R" aria-label="R L"></label>
@@ -235,23 +238,26 @@ label.sl input.held{accent-color:var(--c-out)}
 <label class="sl" for="ctl-sum-Rb"><span>R<sub>b</sub></span><output id="ctl-sum-Rb-o" for="ctl-sum-Rb">…</output><input type="range" id="ctl-sum-Rb" data-path="p.Rb" data-kind="R" aria-label="R b"></label>
 <label class="sl" for="ctl-sum-Rc"><span>R<sub>c</sub></span><output id="ctl-sum-Rc-o" for="ctl-sum-Rc">…</output><input type="range" id="ctl-sum-Rc" data-path="p.Rc" data-kind="R" aria-label="R c"></label>
 <label class="sl" for="ctl-sum-Rf"><span>R<sub>f</sub></span><output id="ctl-sum-Rf-o" for="ctl-sum-Rf">…</output><input type="range" id="ctl-sum-Rf" data-path="p.Rf" data-kind="R" aria-label="R f"></label>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>a</sub></span> <select data-src="va" aria-label="v a waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>a</sub></span> <select data-src="va" aria-label="v a waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="va" data-wave="dc"><label class="sl" for="ctl-sum-va-lvl"><span>level</span><output id="ctl-sum-va-lvl-o" for="ctl-sum-va-lvl">…</output><input type="range" id="ctl-sum-va-lvl" data-path="s.va.amp" data-kind="V" data-role="level" aria-label="v a DC level"></label>
 </div><div data-src="va" data-wave="ac"><label class="sl" for="ctl-sum-va-amp"><span>peak</span><output id="ctl-sum-va-amp-o" for="ctl-sum-va-amp">…</output><input type="range" id="ctl-sum-va-amp" data-path="s.va.amp" data-kind="V" data-role="peak" aria-label="v a peak"></label>
 <label class="sl" for="ctl-sum-va-f"><span>f</span><output id="ctl-sum-va-f-o" for="ctl-sum-va-f">…</output><input type="range" id="ctl-sum-va-f" data-path="s.va.f" data-kind="F" data-reset="1" aria-label="v a frequency"></label>
 <label class="sl" for="ctl-sum-va-off"><span>offset</span><output id="ctl-sum-va-off-o" for="ctl-sum-va-off">…</output><input type="range" id="ctl-sum-va-off" data-path="s.va.off" data-kind="V" data-role="offset" aria-label="v a offset"></label>
+</div><div data-src="va" data-wave="pulse"><label class="sl" for="ctl-sum-va-duty"><span>duty</span><output id="ctl-sum-va-duty-o" for="ctl-sum-va-duty">…</output><input type="range" id="ctl-sum-va-duty" data-path="s.va.duty" data-kind="D" data-role="duty" aria-label="v a pulse duty cycle"></label>
 </div></div>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>b</sub></span> <select data-src="vb" aria-label="v b waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>b</sub></span> <select data-src="vb" aria-label="v b waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vb" data-wave="dc"><label class="sl" for="ctl-sum-vb-lvl"><span>level</span><output id="ctl-sum-vb-lvl-o" for="ctl-sum-vb-lvl">…</output><input type="range" id="ctl-sum-vb-lvl" data-path="s.vb.amp" data-kind="V" data-role="level" aria-label="v b DC level"></label>
 </div><div data-src="vb" data-wave="ac"><label class="sl" for="ctl-sum-vb-amp"><span>peak</span><output id="ctl-sum-vb-amp-o" for="ctl-sum-vb-amp">…</output><input type="range" id="ctl-sum-vb-amp" data-path="s.vb.amp" data-kind="V" data-role="peak" aria-label="v b peak"></label>
 <label class="sl" for="ctl-sum-vb-f"><span>f</span><output id="ctl-sum-vb-f-o" for="ctl-sum-vb-f">…</output><input type="range" id="ctl-sum-vb-f" data-path="s.vb.f" data-kind="F" data-reset="1" aria-label="v b frequency"></label>
 <label class="sl" for="ctl-sum-vb-off"><span>offset</span><output id="ctl-sum-vb-off-o" for="ctl-sum-vb-off">…</output><input type="range" id="ctl-sum-vb-off" data-path="s.vb.off" data-kind="V" data-role="offset" aria-label="v b offset"></label>
+</div><div data-src="vb" data-wave="pulse"><label class="sl" for="ctl-sum-vb-duty"><span>duty</span><output id="ctl-sum-vb-duty-o" for="ctl-sum-vb-duty">…</output><input type="range" id="ctl-sum-vb-duty" data-path="s.vb.duty" data-kind="D" data-role="duty" aria-label="v b pulse duty cycle"></label>
 </div></div>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>c</sub></span> <select data-src="vc" aria-label="v c waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>c</sub></span> <select data-src="vc" aria-label="v c waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vc" data-wave="dc"><label class="sl" for="ctl-sum-vc-lvl"><span>level</span><output id="ctl-sum-vc-lvl-o" for="ctl-sum-vc-lvl">…</output><input type="range" id="ctl-sum-vc-lvl" data-path="s.vc.amp" data-kind="V" data-role="level" aria-label="v c DC level"></label>
 </div><div data-src="vc" data-wave="ac"><label class="sl" for="ctl-sum-vc-amp"><span>peak</span><output id="ctl-sum-vc-amp-o" for="ctl-sum-vc-amp">…</output><input type="range" id="ctl-sum-vc-amp" data-path="s.vc.amp" data-kind="V" data-role="peak" aria-label="v c peak"></label>
 <label class="sl" for="ctl-sum-vc-f"><span>f</span><output id="ctl-sum-vc-f-o" for="ctl-sum-vc-f">…</output><input type="range" id="ctl-sum-vc-f" data-path="s.vc.f" data-kind="F" data-reset="1" aria-label="v c frequency"></label>
 <label class="sl" for="ctl-sum-vc-off"><span>offset</span><output id="ctl-sum-vc-off-o" for="ctl-sum-vc-off">…</output><input type="range" id="ctl-sum-vc-off" data-path="s.vc.off" data-kind="V" data-role="offset" aria-label="v c offset"></label>
+</div><div data-src="vc" data-wave="pulse"><label class="sl" for="ctl-sum-vc-duty"><span>duty</span><output id="ctl-sum-vc-duty-o" for="ctl-sum-vc-duty">…</output><input type="range" id="ctl-sum-vc-duty" data-path="s.vc.duty" data-kind="D" data-role="duty" aria-label="v c pulse duty cycle"></label>
 </div></div>
 <label class="sl" for="ctl-sum-vcc"><span>V<sub>CC</sub></span><output id="ctl-sum-vcc-o" for="ctl-sum-vcc">…</output><input type="range" id="ctl-sum-vcc" data-path="c.vcc" data-kind="VCC" data-role="vcc" aria-label="V C C"></label>
 <label class="sl" for="ctl-sum-RL"><span>R<sub>L</sub></span><output id="ctl-sum-RL-o" for="ctl-sum-RL">…</output><input type="range" id="ctl-sum-RL" data-path="c.RL" data-kind="R" aria-label="R L"></label>
@@ -261,17 +267,19 @@ label.sl input.held{accent-color:var(--c-out)}
 <label class="sl" for="ctl-diff-R2"><span>R<sub>2</sub></span><output id="ctl-diff-R2-o" for="ctl-diff-R2">…</output><input type="range" id="ctl-diff-R2" data-path="p.R2" data-kind="R" aria-label="R 2"></label>
 <label class="sl" for="ctl-diff-R3"><span>R<sub>3</sub></span><output id="ctl-diff-R3-o" for="ctl-diff-R3">…</output><input type="range" id="ctl-diff-R3" data-path="p.R3" data-kind="R" aria-label="R 3"></label>
 <label class="sl" for="ctl-diff-R4"><span>R<sub>4</sub></span><output id="ctl-diff-R4-o" for="ctl-diff-R4">…</output><input type="range" id="ctl-diff-R4" data-path="p.R4" data-kind="R" aria-label="R 4"></label>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>a</sub></span> <select data-src="va" aria-label="v a waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>a</sub></span> <select data-src="va" aria-label="v a waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="va" data-wave="dc"><label class="sl" for="ctl-diff-va-lvl"><span>level</span><output id="ctl-diff-va-lvl-o" for="ctl-diff-va-lvl">…</output><input type="range" id="ctl-diff-va-lvl" data-path="s.va.amp" data-kind="V" data-role="level" aria-label="v a DC level"></label>
 </div><div data-src="va" data-wave="ac"><label class="sl" for="ctl-diff-va-amp"><span>peak</span><output id="ctl-diff-va-amp-o" for="ctl-diff-va-amp">…</output><input type="range" id="ctl-diff-va-amp" data-path="s.va.amp" data-kind="V" data-role="peak" aria-label="v a peak"></label>
 <label class="sl" for="ctl-diff-va-f"><span>f</span><output id="ctl-diff-va-f-o" for="ctl-diff-va-f">…</output><input type="range" id="ctl-diff-va-f" data-path="s.va.f" data-kind="F" data-reset="1" aria-label="v a frequency"></label>
 <label class="sl" for="ctl-diff-va-off"><span>offset</span><output id="ctl-diff-va-off-o" for="ctl-diff-va-off">…</output><input type="range" id="ctl-diff-va-off" data-path="s.va.off" data-kind="V" data-role="offset" aria-label="v a offset"></label>
+</div><div data-src="va" data-wave="pulse"><label class="sl" for="ctl-diff-va-duty"><span>duty</span><output id="ctl-diff-va-duty-o" for="ctl-diff-va-duty">…</output><input type="range" id="ctl-diff-va-duty" data-path="s.va.duty" data-kind="D" data-role="duty" aria-label="v a pulse duty cycle"></label>
 </div></div>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>b</sub></span> <select data-src="vb" aria-label="v b waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>b</sub></span> <select data-src="vb" aria-label="v b waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vb" data-wave="dc"><label class="sl" for="ctl-diff-vb-lvl"><span>level</span><output id="ctl-diff-vb-lvl-o" for="ctl-diff-vb-lvl">…</output><input type="range" id="ctl-diff-vb-lvl" data-path="s.vb.amp" data-kind="V" data-role="level" aria-label="v b DC level"></label>
 </div><div data-src="vb" data-wave="ac"><label class="sl" for="ctl-diff-vb-amp"><span>peak</span><output id="ctl-diff-vb-amp-o" for="ctl-diff-vb-amp">…</output><input type="range" id="ctl-diff-vb-amp" data-path="s.vb.amp" data-kind="V" data-role="peak" aria-label="v b peak"></label>
 <label class="sl" for="ctl-diff-vb-f"><span>f</span><output id="ctl-diff-vb-f-o" for="ctl-diff-vb-f">…</output><input type="range" id="ctl-diff-vb-f" data-path="s.vb.f" data-kind="F" data-reset="1" aria-label="v b frequency"></label>
 <label class="sl" for="ctl-diff-vb-off"><span>offset</span><output id="ctl-diff-vb-off-o" for="ctl-diff-vb-off">…</output><input type="range" id="ctl-diff-vb-off" data-path="s.vb.off" data-kind="V" data-role="offset" aria-label="v b offset"></label>
+</div><div data-src="vb" data-wave="pulse"><label class="sl" for="ctl-diff-vb-duty"><span>duty</span><output id="ctl-diff-vb-duty-o" for="ctl-diff-vb-duty">…</output><input type="range" id="ctl-diff-vb-duty" data-path="s.vb.duty" data-kind="D" data-role="duty" aria-label="v b pulse duty cycle"></label>
 </div></div>
 <label class="sl" for="ctl-diff-vcc"><span>V<sub>CC</sub></span><output id="ctl-diff-vcc-o" for="ctl-diff-vcc">…</output><input type="range" id="ctl-diff-vcc" data-path="c.vcc" data-kind="VCC" data-role="vcc" aria-label="V C C"></label>
 <label class="sl" for="ctl-diff-RL"><span>R<sub>L</sub></span><output id="ctl-diff-RL-o" for="ctl-diff-RL">…</output><input type="range" id="ctl-diff-RL" data-path="c.RL" data-kind="R" aria-label="R L"></label>
@@ -280,9 +288,10 @@ label.sl input.held{accent-color:var(--c-out)}
 <label class="sl" for="ctl-int-Rin"><span>R<sub>in</sub></span><output id="ctl-int-Rin-o" for="ctl-int-Rin">…</output><input type="range" id="ctl-int-Rin" data-path="p.Rin" data-kind="R" aria-label="R in"></label>
 <label class="sl" for="ctl-int-C"><span>C</span><output id="ctl-int-C-o" for="ctl-int-C">…</output><input type="range" id="ctl-int-C" data-path="p.C" data-kind="C" data-reset="1" aria-label="C"></label>
 <label class="sl" for="ctl-int-Rf"><span>R<sub>f</sub> (leak)</span><output id="ctl-int-Rf-o" for="ctl-int-Rf">…</output><input type="range" id="ctl-int-Rf" data-path="p.Rf" data-kind="R" aria-label="R f, the leak resistor"></label>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vs" data-wave="ac"><label class="sl" for="ctl-int-vs-amp"><span>peak</span><output id="ctl-int-vs-amp-o" for="ctl-int-vs-amp">…</output><input type="range" id="ctl-int-vs-amp" data-path="s.vs.amp" data-kind="V" data-role="peak" aria-label="v s peak"></label>
 <label class="sl" for="ctl-int-vs-f"><span>f</span><output id="ctl-int-vs-f-o" for="ctl-int-vs-f">…</output><input type="range" id="ctl-int-vs-f" data-path="s.vs.f" data-kind="F" data-reset="1" aria-label="v s frequency"></label>
+</div><div data-src="vs" data-wave="pulse"><label class="sl" for="ctl-int-vs-duty"><span>duty</span><output id="ctl-int-vs-duty-o" for="ctl-int-vs-duty">…</output><input type="range" id="ctl-int-vs-duty" data-path="s.vs.duty" data-kind="D" data-role="duty" aria-label="v s pulse duty cycle"></label>
 </div></div>
 <label class="sl" for="ctl-int-vcc"><span>V<sub>CC</sub></span><output id="ctl-int-vcc-o" for="ctl-int-vcc">…</output><input type="range" id="ctl-int-vcc" data-path="c.vcc" data-kind="VCC" data-role="vcc" aria-label="V C C"></label>
 <label class="sl" for="ctl-int-RL"><span>R<sub>L</sub></span><output id="ctl-int-RL-o" for="ctl-int-RL">…</output><input type="range" id="ctl-int-RL" data-path="c.RL" data-kind="R" aria-label="R L"></label>
@@ -291,27 +300,30 @@ label.sl input.held{accent-color:var(--c-out)}
 <label class="sl" for="ctl-dif-Rs"><span>R<sub>s</sub></span><output id="ctl-dif-Rs-o" for="ctl-dif-Rs">…</output><input type="range" id="ctl-dif-Rs" data-path="p.Rs" data-kind="R" aria-label="R s"></label>
 <label class="sl" for="ctl-dif-C"><span>C</span><output id="ctl-dif-C-o" for="ctl-dif-C">…</output><input type="range" id="ctl-dif-C" data-path="p.C" data-kind="C" data-reset="1" aria-label="C"></label>
 <label class="sl" for="ctl-dif-Rf"><span>R<sub>f</sub></span><output id="ctl-dif-Rf-o" for="ctl-dif-Rf">…</output><input type="range" id="ctl-dif-Rf" data-path="p.Rf" data-kind="R" aria-label="R f"></label>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vs" data-wave="dc"><label class="sl" for="ctl-dif-vs-lvl"><span>level</span><output id="ctl-dif-vs-lvl-o" for="ctl-dif-vs-lvl">…</output><input type="range" id="ctl-dif-vs-lvl" data-path="s.vs.amp" data-kind="V" data-role="level" aria-label="v s DC level"></label>
 </div><div data-src="vs" data-wave="ac"><label class="sl" for="ctl-dif-vs-amp"><span>peak</span><output id="ctl-dif-vs-amp-o" for="ctl-dif-vs-amp">…</output><input type="range" id="ctl-dif-vs-amp" data-path="s.vs.amp" data-kind="V" data-role="peak" aria-label="v s peak"></label>
 <label class="sl" for="ctl-dif-vs-f"><span>f</span><output id="ctl-dif-vs-f-o" for="ctl-dif-vs-f">…</output><input type="range" id="ctl-dif-vs-f" data-path="s.vs.f" data-kind="F" data-reset="1" aria-label="v s frequency"></label>
 <label class="sl" for="ctl-dif-vs-off"><span>offset</span><output id="ctl-dif-vs-off-o" for="ctl-dif-vs-off">…</output><input type="range" id="ctl-dif-vs-off" data-path="s.vs.off" data-kind="V" data-role="offset" aria-label="v s offset"></label>
+</div><div data-src="vs" data-wave="pulse"><label class="sl" for="ctl-dif-vs-duty"><span>duty</span><output id="ctl-dif-vs-duty-o" for="ctl-dif-vs-duty">…</output><input type="range" id="ctl-dif-vs-duty" data-path="s.vs.duty" data-kind="D" data-role="duty" aria-label="v s pulse duty cycle"></label>
 </div></div>
 <label class="sl" for="ctl-dif-vcc"><span>V<sub>CC</sub></span><output id="ctl-dif-vcc-o" for="ctl-dif-vcc">…</output><input type="range" id="ctl-dif-vcc" data-path="c.vcc" data-kind="VCC" data-role="vcc" aria-label="V C C"></label>
 <label class="sl" for="ctl-dif-RL"><span>R<sub>L</sub></span><output id="ctl-dif-RL-o" for="ctl-dif-RL">…</output><input type="range" id="ctl-dif-RL" data-path="c.RL" data-kind="R" aria-label="R L"></label>
 </div>
 <div data-for="cmp" hidden>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vs" data-wave="dc"><label class="sl" for="ctl-cmp-vs-lvl"><span>level</span><output id="ctl-cmp-vs-lvl-o" for="ctl-cmp-vs-lvl">…</output><input type="range" id="ctl-cmp-vs-lvl" data-path="s.vs.amp" data-kind="V" data-role="level" aria-label="v s DC level"></label>
 </div><div data-src="vs" data-wave="ac"><label class="sl" for="ctl-cmp-vs-amp"><span>peak</span><output id="ctl-cmp-vs-amp-o" for="ctl-cmp-vs-amp">…</output><input type="range" id="ctl-cmp-vs-amp" data-path="s.vs.amp" data-kind="V" data-role="peak" aria-label="v s peak"></label>
 <label class="sl" for="ctl-cmp-vs-f"><span>f</span><output id="ctl-cmp-vs-f-o" for="ctl-cmp-vs-f">…</output><input type="range" id="ctl-cmp-vs-f" data-path="s.vs.f" data-kind="F" data-reset="1" aria-label="v s frequency"></label>
 <label class="sl" for="ctl-cmp-vs-off"><span>offset</span><output id="ctl-cmp-vs-off-o" for="ctl-cmp-vs-off">…</output><input type="range" id="ctl-cmp-vs-off" data-path="s.vs.off" data-kind="V" data-role="offset" aria-label="v s offset"></label>
+</div><div data-src="vs" data-wave="pulse"><label class="sl" for="ctl-cmp-vs-duty"><span>duty</span><output id="ctl-cmp-vs-duty-o" for="ctl-cmp-vs-duty">…</output><input type="range" id="ctl-cmp-vs-duty" data-path="s.vs.duty" data-kind="D" data-role="duty" aria-label="v s pulse duty cycle"></label>
 </div></div>
-<div class="srcbox"><label class="wsel"><span class="sname">V<sub>ref</sub></span> <select data-src="vr" aria-label="V ref waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">V<sub>ref</sub></span> <select data-src="vr" aria-label="V ref waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vr" data-wave="dc"><label class="sl" for="ctl-cmp-vr-lvl"><span>level</span><output id="ctl-cmp-vr-lvl-o" for="ctl-cmp-vr-lvl">…</output><input type="range" id="ctl-cmp-vr-lvl" data-path="s.vr.amp" data-kind="V" data-role="level" aria-label="V ref DC level"></label>
 </div><div data-src="vr" data-wave="ac"><label class="sl" for="ctl-cmp-vr-amp"><span>peak</span><output id="ctl-cmp-vr-amp-o" for="ctl-cmp-vr-amp">…</output><input type="range" id="ctl-cmp-vr-amp" data-path="s.vr.amp" data-kind="V" data-role="peak" aria-label="V ref peak"></label>
 <label class="sl" for="ctl-cmp-vr-f"><span>f</span><output id="ctl-cmp-vr-f-o" for="ctl-cmp-vr-f">…</output><input type="range" id="ctl-cmp-vr-f" data-path="s.vr.f" data-kind="F" data-reset="1" aria-label="V ref frequency"></label>
 <label class="sl" for="ctl-cmp-vr-off"><span>offset</span><output id="ctl-cmp-vr-off-o" for="ctl-cmp-vr-off">…</output><input type="range" id="ctl-cmp-vr-off" data-path="s.vr.off" data-kind="V" data-role="offset" aria-label="V ref offset"></label>
+</div><div data-src="vr" data-wave="pulse"><label class="sl" for="ctl-cmp-vr-duty"><span>duty</span><output id="ctl-cmp-vr-duty-o" for="ctl-cmp-vr-duty">…</output><input type="range" id="ctl-cmp-vr-duty" data-path="s.vr.duty" data-kind="D" data-role="duty" aria-label="V ref pulse duty cycle"></label>
 </div></div>
 <label class="sl" for="ctl-cmp-vcc"><span>V<sub>CC</sub></span><output id="ctl-cmp-vcc-o" for="ctl-cmp-vcc">…</output><input type="range" id="ctl-cmp-vcc" data-path="c.vcc" data-kind="VCC" data-role="vcc" aria-label="V C C"></label>
 <label class="sl" for="ctl-cmp-RL"><span>R<sub>L</sub></span><output id="ctl-cmp-RL-o" for="ctl-cmp-RL">…</output><input type="range" id="ctl-cmp-RL" data-path="c.RL" data-kind="R" aria-label="R L"></label>
@@ -319,17 +331,19 @@ label.sl input.held{accent-color:var(--c-out)}
 <div data-for="sch" hidden>
 <label class="sl" for="ctl-sch-R1"><span>R<sub>1</sub></span><output id="ctl-sch-R1-o" for="ctl-sch-R1">…</output><input type="range" id="ctl-sch-R1" data-path="p.R1" data-kind="R" aria-label="R 1"></label>
 <label class="sl" for="ctl-sch-R2"><span>R<sub>2</sub></span><output id="ctl-sch-R2-o" for="ctl-sch-R2">…</output><input type="range" id="ctl-sch-R2" data-path="p.R2" data-kind="R" aria-label="R 2"></label>
-<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">v<sub>s</sub></span> <select data-src="vs" aria-label="v s waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vs" data-wave="dc"><label class="sl" for="ctl-sch-vs-lvl"><span>level</span><output id="ctl-sch-vs-lvl-o" for="ctl-sch-vs-lvl">…</output><input type="range" id="ctl-sch-vs-lvl" data-path="s.vs.amp" data-kind="V" data-role="level" aria-label="v s DC level"></label>
 </div><div data-src="vs" data-wave="ac"><label class="sl" for="ctl-sch-vs-amp"><span>peak</span><output id="ctl-sch-vs-amp-o" for="ctl-sch-vs-amp">…</output><input type="range" id="ctl-sch-vs-amp" data-path="s.vs.amp" data-kind="V" data-role="peak" aria-label="v s peak"></label>
 <label class="sl" for="ctl-sch-vs-f"><span>f</span><output id="ctl-sch-vs-f-o" for="ctl-sch-vs-f">…</output><input type="range" id="ctl-sch-vs-f" data-path="s.vs.f" data-kind="F" data-reset="1" aria-label="v s frequency"></label>
 <label class="sl" for="ctl-sch-vs-off"><span>offset</span><output id="ctl-sch-vs-off-o" for="ctl-sch-vs-off">…</output><input type="range" id="ctl-sch-vs-off" data-path="s.vs.off" data-kind="V" data-role="offset" aria-label="v s offset"></label>
+</div><div data-src="vs" data-wave="pulse"><label class="sl" for="ctl-sch-vs-duty"><span>duty</span><output id="ctl-sch-vs-duty-o" for="ctl-sch-vs-duty">…</output><input type="range" id="ctl-sch-vs-duty" data-path="s.vs.duty" data-kind="D" data-role="duty" aria-label="v s pulse duty cycle"></label>
 </div></div>
-<div class="srcbox"><label class="wsel"><span class="sname">V<sub>ref</sub></span> <select data-src="vr" aria-label="V ref waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option></select></label>
+<div class="srcbox"><label class="wsel"><span class="sname">V<sub>ref</sub></span> <select data-src="vr" aria-label="V ref waveform"><option value="dc">DC</option><option value="sine">sine</option><option value="square">square</option><option value="tri">triangle</option><option value="sawtooth">sawtooth</option><option value="pulse">pulse</option></select></label>
 <div data-src="vr" data-wave="dc"><label class="sl" for="ctl-sch-vr-lvl"><span>level</span><output id="ctl-sch-vr-lvl-o" for="ctl-sch-vr-lvl">…</output><input type="range" id="ctl-sch-vr-lvl" data-path="s.vr.amp" data-kind="V" data-role="level" aria-label="V ref DC level"></label>
 </div><div data-src="vr" data-wave="ac"><label class="sl" for="ctl-sch-vr-amp"><span>peak</span><output id="ctl-sch-vr-amp-o" for="ctl-sch-vr-amp">…</output><input type="range" id="ctl-sch-vr-amp" data-path="s.vr.amp" data-kind="V" data-role="peak" aria-label="V ref peak"></label>
 <label class="sl" for="ctl-sch-vr-f"><span>f</span><output id="ctl-sch-vr-f-o" for="ctl-sch-vr-f">…</output><input type="range" id="ctl-sch-vr-f" data-path="s.vr.f" data-kind="F" data-reset="1" aria-label="V ref frequency"></label>
 <label class="sl" for="ctl-sch-vr-off"><span>offset</span><output id="ctl-sch-vr-off-o" for="ctl-sch-vr-off">…</output><input type="range" id="ctl-sch-vr-off" data-path="s.vr.off" data-kind="V" data-role="offset" aria-label="V ref offset"></label>
+</div><div data-src="vr" data-wave="pulse"><label class="sl" for="ctl-sch-vr-duty"><span>duty</span><output id="ctl-sch-vr-duty-o" for="ctl-sch-vr-duty">…</output><input type="range" id="ctl-sch-vr-duty" data-path="s.vr.duty" data-kind="D" data-role="duty" aria-label="V ref pulse duty cycle"></label>
 </div></div>
 <label class="sl" for="ctl-sch-vcc"><span>V<sub>CC</sub></span><output id="ctl-sch-vcc-o" for="ctl-sch-vcc">…</output><input type="range" id="ctl-sch-vcc" data-path="c.vcc" data-kind="VCC" data-role="vcc" aria-label="V C C"></label>
 <label class="sl" for="ctl-sch-RL"><span>R<sub>L</sub></span><output id="ctl-sch-RL-o" for="ctl-sch-RL">…</output><input type="range" id="ctl-sch-RL" data-path="c.RL" data-kind="R" aria-label="R L"></label>
@@ -351,7 +365,7 @@ label.sl input.held{accent-color:var(--c-out)}
 <div class="runrow"><button id="runbtn2" class="pri">❚❚ Pause</button><label class="inl">V/div <select id="vdiv" aria-label="scope volts per division"><option value="auto">auto</option><option value="0.001">1 mV</option><option value="0.002">2 mV</option><option value="0.005">5 mV</option><option value="0.01">10 mV</option><option value="0.02">20 mV</option><option value="0.05">50 mV</option><option value="0.1">0.1 V</option><option value="0.2">0.2 V</option><option value="0.5">0.5 V</option><option value="1">1 V</option><option value="2">2 V</option><option value="5">5 V</option></select></label><label class="inl"><input type="checkbox" id="shownp"><span>show v<sub>p</sub> and v<sub>n</sub> (v<sub>n</sub> dashed)</span></label><label class="inl" id="vdwrap"><input type="checkbox" id="showvd"><span>show v<sub>p</sub> − v<sub>n</sub> (right axis)</span></label></div>
 <div class="ctlnote q-w alias" id="alias" role="note" hidden></div>
 <div class="scopegrid">
-<div><div class="fig"><canvas id="scopecv" role="img" aria-label="Rolling oscilloscope: the sources and v sub o against time, with the rails dashed"></canvas><div class="legend" id="legend"></div></div><p class="ts2">Rolling display of the last three periods of the slowest source (2 ms when every source is DC), scrolled slower than real time so it can be read. Dashed orange: the rails the model uses; when they are off the chosen scale the plot says so. Wider traces are drawn first, so traces that lie on each other show as nested stripes; a dashed trace gets a background-coloured edge so it stays visible on top of another. v<sub>o</sub> is a second blue, deeper than v<sub>s</sub> in the light theme and paler in the dark one, and thinner than v<sub>s</sub>. <span id="slow" class="q-w" hidden>This circuit needs more steps than one frame allows (its step is <span id="slowwhy"></span>), so the scroll runs about <span id="slowf">1</span>× slower than the speed setting. Slowing the scroll keeps the step, so it changes no value.</span></p></div>
+<div><div class="fig"><canvas id="scopecv" role="img" aria-label="Rolling oscilloscope: the sources and v sub o against time, with the rails dashed"></canvas><div class="legend" id="legend"></div></div><p class="ts2">Rolling display of the last three periods of the slowest source (2 ms when every source is DC), scrolled slower than real time so it can be read. A sawtooth rises from −peak to +peak over each period and drops back at once; a pulse sits at +peak for its duty cycle and at −peak for the rest of the period (50 % is the square wave); the offset is added to both. Dashed orange: the rails the model uses; when they are off the chosen scale the plot says so. Wider traces are drawn first, so traces that lie on each other show as nested stripes; a dashed trace gets a background-coloured edge so it stays visible on top of another. v<sub>o</sub> is a second blue, deeper than v<sub>s</sub> in the light theme and paler in the dark one, and thinner than v<sub>s</sub>. <span id="slow" class="q-w" hidden>This circuit needs more steps than one frame allows (its step is <span id="slowwhy"></span>), so the scroll runs about <span id="slowf">1</span>× slower than the speed setting. Slowing the scroll keeps the step, so it changes no value.</span></p></div>
 <div id="xywrap"><div class="fig"><canvas id="xy" role="img" aria-label="Transfer plot: v sub o against the input, with the model transfer curve dashed"></canvas></div><p class="ts2">v<sub>o</sub> against v<sub>s</sub>. Dashed grey: the model’s DC transfer curve (the gain line clipped at the rails, or the comparator and Schmitt steps); solid, in v<sub>o</sub>’s blue from the scope: the run; the dot is the point now.</p></div>
 </div>
 <p class="ctlnote q-w" id="heldbox" hidden></p><div class="boxes"><div class="bx"><div class="bxl" id="bxl-vs">v<sub>s</sub> range in the window</div><output class="bxv" id="bx-vs">—</output><div class="bxs" id="bxs-vs">max to min</div></div><div class="bx"><div class="bxl" id="bxl-vo">v<sub>o</sub> range in the window</div><output class="bxv" id="bx-vo">—</output><div class="bxs" id="bxs-vo"></div></div><div class="bx"><div class="bxl" id="bxl-g">gain v<sub>o</sub>/v<sub>s</sub></div><output class="bxv" id="bx-g">—</output><div class="bxs" id="bxs-g"></div></div><div class="bx"><div class="bxl" id="bxl-fc">closed-loop f<sub>−3dB</sub></div><output class="bxv" id="bx-fc">—</output><div class="bxs" id="bxs-fc"></div></div><div class="bx"><div class="bxl" id="bxl-pl">average p absorbed by R<sub>L</sub></div><output class="bxv" id="bx-pl">—</output><div class="bxs" id="bxs-pl">v<sub>o</sub>²/R<sub>L</sub> over the window</div></div><div class="bx"><div class="bxl" id="bxl-st">status</div><output class="bxv" id="bx-st">—</output><div class="bxs" id="bxs-st">now</div></div></div>
@@ -400,10 +414,10 @@ label.sl input.held{accent-color:var(--c-out)}
 </div>
 <div class="side"><h3>Example refusals (as the page words them)</h3><ul class="sum"><li>Import refused: Inverting amplifier R<sub>f</sub> = 5 GΩ is not one of the slider values (100 Ω to 100 MΩ). Nothing changed.</li><li>Import refused: Inverting amplifier v<sub>s</sub> level = 0.42 V is not on the 0.05 V steps of its slider. Nothing changed.</li><li>Import refused: the part is named 741 but its SR is 13 V/⁠µs (the 741 has 0.5 V/⁠µs); name it “custom” or use the part’s values. Nothing changed.</li><li>Import refused: the integrator takes no DC input. Nothing changed.</li></ul></div></div>
 </section>
-<footer class="ts2 vfoot"><span id="ver">v4.0.8 · released 2026-12-29 · author Claude Code · owner Douglas Jussaume, University of Tulsa ECE</span></footer>
+<footer class="ts2 vfoot"><span id="ver">v4.1.1 · released 2026-12-30 · author Claude Code · owner Douglas Jussaume, University of Tulsa ECE</span></footer>
 </main>
 <script>/* ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Op-Amp Circuit Lab v4.0.8 — application script
+   Op-Amp Circuit Lab v4.1.1 — application script
    TABLE OF CONTENTS
      §0  Constants (numerical, control lists, presets)
      §1  Formatting (3 significant figures, SI prefixes, U+2212 minus)
@@ -456,11 +470,13 @@ const LOG_EPS = 1e-9;                  // guard so log10 of an exact power of te
 const REL_TOL = 1e-9;                  // relative tolerance: two values this close are the same stop or ratio
 const STEP_TOL = 1e-6;                 // a value is on a slider step when value/step is within this of a whole number
 const SERIES_X = 1e-6;                 // dt/τ below this: the capacitor step uses the series ph2 ≈ x/2 (no cancellation)
-const MIN_SAMPLES_PER_PERIOD = 100;    // scope samples per period a source needs: a sine's peak then falls at most 1 − cos(π/100) = 0.05 % between samples
+const MIN_SAMPLES_PER_PERIOD = 100;    // scope samples per period a source needs: a sine's peak then falls at most 1 − cos(π/100) = 0.05 % between samples (the window boxes also take every jump and corner of a square, pulse, sawtooth or triangle, so those extremes are exact)
 const ALIAS_SAMPLES = 4;               // at 4 samples per period or fewer a source cannot be drawn: at 2 a sine can be sampled at its zeros and vanish, and near 2 to 4 it shows as a false wave (aliasing)
-const SRC_STEPS_PER_PERIOD = 200;      // where the output depends on its past (Real model, a capacitor, the Schmitt trigger): dt ≤ 1/200 of the fastest source's period; a sine peak that passes a threshold by less than (π/200)²/2 ≈ 0.01 % of the peak can still fall between two steps
+const SRC_STEPS_PER_PERIOD = 200;      // where the output depends on its past (Real model, a capacitor, the Schmitt trigger): dt ≤ 1/200 of the fastest source's period; a sine peak that passes a threshold by less than (π/200)²/2 ≈ 0.01 % of the peak can still fall between two steps (a square, pulse, sawtooth or triangle peaks at a jump or corner, where a step always ends)
+const SNAP_REL = 1e-13;                // a source phase f·t (turns) within 1e-13 × max(1, |f·t|) of a jump or corner is on it: about 450 times the rounding of f·t, far below any engine step (f·dt ≥ 1e-10 turns)
 const MAX_SRC_STEPS_PER_WINDOW = 2.4e7;   // ... that bound is capped at 24 million steps per scope window (20 000 per sample; the scroll then runs up to about 7 times slower at 1×); past the cap the page says the results can be wrong
 const HALF_PERIOD = 0.5;               // phase (in turns) at which a square wave flips and a triangle peaks
+const SAW_SLOPE = 2;                   // sawtooth 2·phase − 1: −1 at the start of each period rising to +1, then a jump back
 const TRI_SLOPE = 4;                   // triangle 1 − 4·|phase − ½|: unit peak, slope 4 per turn
 const SMALL_UNIT_FLOOR = 0.1;          // V, A, W are shown down to 0.1 of a unit before the next prefix (C20 style)
 const V_PER_US = 1e6;                  // (V/s) per (V/µs)
@@ -486,8 +502,17 @@ const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;   // a worksheet date as the date box writes it (YYYY-MM-DD, four-digit year)
 const DATE_MIN = '1900-01-01', DATE_MAX = '2099-12-31';   // the date box's limits (min/max attributes; the generator reads this line)
 const FOCUS_MARGIN_PX = 8;              // px kept between a focused control and the window edge (or the sticky section bar)
+const NOTE_NAMES_MAX = 8;            // a reset block's values are named in the restore note up to this many, else only counted
+/* the names of single stored values in the restore note, by settings key: a source's fields, the op-amp part's, the top-level ones */
+const SRC_FIELD = { wave: 'waveform', f: 'frequency', off: 'offset', duty: 'duty cycle' }, OA_FIELD = { preset: 'part name', aol: 'A', gbw: 'GBW', sr: 'SR', ilim: 'I_lim' };
+const SINGLE_NAME = { circ: 'circuit', mode: 'model', speed: 'speed', running: 'Run or Pause', vdiv: 'scope V/div' };
+/* DEF-410 migration: the sources v4.0.x opened as DC, with their stored levels, frequency and offset */
+const OLD_DC_DEF = { inv: { vs: 0.8 }, ninv: { vs: 3 }, sum: { va: 1, vb: 0.5 }, diff: { va: 1, vb: 1.5 } };   // V, the v4.0.x DC levels
+const OLD_DC_F = 1e3, OLD_DC_OFF = 0;                                                                             // Hz, V: those sources' stored f and offset
 const SHOWN_TEXT_MAX = 24;             // characters of a received text value quoted in a refusal message
 const PLAIN = '\u2063';                // invisible separator: text between two of these is shown as typed (no subscripts)
+/* pulse duty cycle (DEF-411): the share of each period at +peak, in %; the rest of the period is at −peak */
+const DUTY_MIN = 5, DUTY_MAX = 95, DUTY_STEP = 5, DUTY_DEF = 50;   // %; 50 % is the square wave
 /* Control ranges (shared by the sliders and the validated import: CTL_RANGE below sets every slider's
    min, max and step at start-up, so the markup carries none) */
 const VCC_MIN = 3, VCC_MAX = 18, VCC_STEP = 0.5;        // V
@@ -539,10 +564,12 @@ const CTL_RANGE = {
   peak: [0, LEVEL_MAX, V_STEP],             // V, AC peak
   offset: [-OFF_MAX, OFF_MAX, V_STEP],      // V, AC offset
   vcc: [VCC_MIN, VCC_MAX, VCC_STEP],        // V, supply magnitude
+  duty: [DUTY_MIN, DUTY_MAX, DUTY_STEP],    // %, pulse duty cycle (DEF-411)
 };
 const PRESET_CUSTOM = 'custom';
 const DEF_PART = '741';                // part restored by Reset (and the first part offered)
-const WAVES = ['dc', 'sine', 'square', 'tri'];
+const WAVES = ['dc', 'sine', 'square', 'tri', 'sawtooth', 'pulse'];
+const WAVE_WORDS = { dc: 'DC', sine: 'sine', square: 'square', tri: 'triangle', sawtooth: 'sawtooth', pulse: 'pulse' };   // as the page writes them
 const SPEEDS = [0.25, 0.5, 1, 2];
 /* per-sample engine flags, one bit per limit that acted in the step (several can act at once) */
 const FLAG_LIN = 0;                    // no limit acted
@@ -725,30 +752,35 @@ const PNAME = { Rin: 'R_in', Rf: 'R_f', Ra: 'R_a', Rb: 'R_b', Rc: 'R_c', R1: 'R_
 const PKIND = { Rin: 'R', Rf: 'R', Ra: 'R', Rb: 'R', Rc: 'R', R1: 'R', R2: 'R', R3: 'R', R4: 'R', Rs: 'R', C: 'C' };
 /* circuit defaults: C20's values where C20 has the circuit (inverting = slide 2, non-inverting = slide 4, difference = slide 5) */
 const DEF = {
-  inv:  { vcc: 12, RL: 10e3, p: { Rin: 4e3, Rf: 20e3 }, s: { vs: { wave: 'dc', amp: 0.8, f: 1e3, off: 0 } } },
-  ninv: { vcc: 15, RL: 10e3, p: { R1: 10e3, R2: 20e3, Rin: 5e3, Rf: 10e3 }, s: { vs: { wave: 'dc', amp: 3, f: 1e3, off: 0 } } },
+  inv:  { vcc: 12, RL: 10e3, p: { Rin: 4e3, Rf: 20e3 }, s: { vs: { wave: 'sine', amp: 0.8, f: 1e3, off: 0 } } },
+  ninv: { vcc: 15, RL: 10e3, p: { R1: 10e3, R2: 20e3, Rin: 5e3, Rf: 10e3 }, s: { vs: { wave: 'sine', amp: 3, f: 1e3, off: 0 } } },
   buf:  { vcc: 15, RL: 10e3, p: {}, s: { vs: { wave: 'sine', amp: 2, f: 1e3, off: 0 } } },
   sum:  { vcc: 15, RL: 10e3, p: { Ra: 30e3, Rb: 20e3, Rc: 12e3, Rf: 60e3 },
-    s: { va: { wave: 'dc', amp: 1, f: 1e3, off: 0 }, vb: { wave: 'dc', amp: 0.5, f: 1e3, off: 0 }, vc: { wave: 'dc', amp: -0.2, f: 1e3, off: 0 } } },
+    s: { va: { wave: 'sine', amp: 1, f: 1e3, off: 0 }, vb: { wave: 'sine', amp: 0.5, f: 1e3, off: 0 }, vc: { wave: 'dc', amp: -0.2, f: 1e3, off: 0 } } },
   diff: { vcc: 15, RL: 10e3, p: { R1: 10e3, R2: 40e3, R3: 10e3, R4: 40e3 },
-    s: { va: { wave: 'dc', amp: 1, f: 1e3, off: 0 }, vb: { wave: 'dc', amp: 1.5, f: 1e3, off: 0 } } },
+    s: { va: { wave: 'sine', amp: 1, f: 1e3, off: 0 }, vb: { wave: 'sine', amp: 1.5, f: 1e3, off: 0 } } },
   int:  { vcc: 15, RL: 10e3, p: { Rin: 10e3, C: 100e-9, Rf: 1e6 }, s: { vs: { wave: 'square', amp: 1, f: 1e3, off: 0 } } },
   dif:  { vcc: 15, RL: 10e3, p: { Rs: 1e3, C: 100e-9, Rf: 10e3 }, s: { vs: { wave: 'tri', amp: 1, f: 1e3, off: 0 } } },
   cmp:  { vcc: 15, RL: 10e3, p: {}, s: { vs: { wave: 'sine', amp: 2, f: 1e3, off: 0 }, vr: { wave: 'dc', amp: 0.5, f: 1e3, off: 0 } } },
   sch:  { vcc: 15, RL: 10e3, p: { R1: 20e3, R2: 10e3 }, s: { vs: { wave: 'sine', amp: 8, f: 1e3, off: 0 }, vr: { wave: 'dc', amp: 0, f: 1e3, off: 0 } } },
 };
-const DEF_NOTE = { inv: ' (C20 slide 2: 0.8 V, 4 kΩ, 20 kΩ, ±12 V)', ninv: ' (C20 slide 4: 3 V, 10 kΩ, 20 kΩ, 5 kΩ, 10 kΩ)', diff: ' (C20 slide 5: 1 V, 1.5 V, 10 kΩ, 40 kΩ)' };
+for (const id in DEF) for (const k in DEF[id].s) DEF[id].s[k].duty = DUTY_DEF;   // every source carries a duty cycle, used by the pulse
+/* DEF-410: the four C20 circuits open with 1 kHz sines whose peaks are C20's values, so the scope moves; the summing
+   amplifier keeps v_c = −0.2 V DC, since a peak has no sign: with v_a and v_b at their peaks, v_o is C20's −2.5 V */
+const DEF_NOTE = { inv: ' (C20 slide 2’s values: v_s a 1 kHz sine of peak 0.8 V, 4 kΩ, 20 kΩ, ±12 V)', ninv: ' (C20 slide 4’s values: v_s a 1 kHz sine of peak 3 V, 10 kΩ, 20 kΩ, 5 kΩ, 10 kΩ)',
+  sum: ' (C20’s values: v_a and v_b 1 kHz sines of peak 1 V and 0.5 V, v_c = −0.2 V DC)', diff: ' (C20 slide 5’s values: v_a and v_b 1 kHz sines of peak 1 V and 1.5 V, 10 kΩ, 40 kΩ)' };
 
 /* ═══ §3 STATE AND ENGINE ═══ */
 const copy = o => JSON.parse(JSON.stringify(o));
 const S = { circ: 'inv', mode: 'ideal', oa: Object.assign({ preset: DEF_PART }, PRESETS[DEF_PART]), running: true, speed: 1, vdiv: 'auto', c: copy(DEF) };
 let CUR = CIRC.inv;
 /* an empty engine state: time t (s), output v_o and capacitor v_C (V), the scope ring (head, count n, sample-clock
-   remainder acc, traces buf, sample times tb, flags), the last sample, the start t0 of this stretch of the run (0, or
+   remainder acc, traces buf, sample times tb, flags; per sample, the largest and smallest value of each trace at the
+   jumps and corners since the sample before, xmax and xmin (NaN: none), gathered in pmax, pmin while pany), the last sample, the start t0 of this stretch of the run (0, or
    where values held while paused took effect), the start of the window measures tMeas, and the frame-cap state
    (capped, slowF) */
 const newSim = () => ({ t: 0, t0: 0, vo: 0, vc: 0, head: 0, n: 0, acc: 0, buf: {}, tb: new Float64Array(SCOPE_SAMPLES), flag: new Uint8Array(SCOPE_SAMPLES),
-  last: null, flagNow: FLAG_LIN, tMeas: 0, capped: false, slowF: 1 });
+  last: null, flagNow: FLAG_LIN, tMeas: 0, capped: false, slowF: 1, xmax: {}, xmin: {}, pmax: {}, pmin: {}, pany: false });
 let sim = newSim();                    // the run
 /* the settings of the present circuit */
 const cs = () => S.c[S.circ];
@@ -756,31 +788,56 @@ const cs = () => S.c[S.circ];
 const vsat = () => (S.mode === 'ideal' ? cs().vcc : cs().vcc - VSAT_HEADROOM);
 /* v_o at a rail: |v| ≥ V_sat − EPS_SAT */
 const atRail = (v, vs) => Math.abs(v) >= vs - EPS_SAT;
-/* source value at time t: DC level, or offset + amplitude × unit waveform */
-function wave(s, t) {
+/* source value at time t: DC level, or offset + amplitude × unit waveform. side −1 or +1: the value just before or
+   just after t, a phase within SNAP_REL of a jump or corner being taken as on it (the engine ends a step at every
+   jump, so each step sees one smooth piece of the source); side 0 or absent: the value at t (display) */
+function wave(s, t, side) {
   if (s.wave === 'dc') return s.amp;
-  const ph = ((s.f * t) % 1 + 1) % 1;
-  const u = s.wave === 'sine' ? Math.sin(TAU * ph) : s.wave === 'square' ? (ph < HALF_PERIOD ? 1 : -1) : 1 - TRI_SLOPE * Math.abs(ph - HALF_PERIOD);
+  const ft = s.f * t, d = innerBreak(s);
+  let ph = ft - Math.floor(ft);
+  if (side) {
+    const tol = snapTol(ft);
+    if (ph < tol || ph > 1 - tol) ph = side < 0 ? 1 : 0;   // at the start of a period: the end of the last one, or the start of this one
+    else if (d > 0 && Math.abs(ph - d) < tol) ph = d;
+  }
+  const high = side < 0 ? ph <= d : ph < d;   // square, pulse: in the +peak part (before d, or up to it from the left)
+  const u = s.wave === 'sine' ? Math.sin(TAU * ph) : s.wave === 'square' || s.wave === 'pulse' ? (high ? 1 : -1)
+    : s.wave === 'sawtooth' ? SAW_SLOPE * ph - 1 : 1 - TRI_SLOPE * Math.abs(ph - HALF_PERIOD);
   return s.off + s.amp * u;
 }
-/* all source values at t */
-function inputs(t) { const x = {}, c = cs(); for (const k of CUR.srcs) x[k] = wave(c.s[k], t); return x; }
+/* the phase tolerance (turns) of SNAP_REL at the phase f·t = ft */
+const snapTol = ft => SNAP_REL * Math.max(1, Math.abs(ft));
+/* a source's breakpoint inside each period (turns): the flip of a square or pulse, the top corner of a triangle; −1
+   when there is none (DC, sine, sawtooth). Square, pulse, sawtooth and triangle also break at the start of each period. */
+function innerBreak(s) { return s.wave === 'square' || s.wave === 'tri' ? HALF_PERIOD : s.wave === 'pulse' ? s.duty / PERCENT : -1; }
+/* the source breaks at the start of each period (a jump or a corner) */
+const breaksAtStart = s => s.wave === 'square' || s.wave === 'tri' || s.wave === 'pulse' || s.wave === 'sawtooth';
+/* the first breakpoint of source s after t (more than its tolerance after t), s */
+function nextBreak(s, t) {
+  const ft = s.f * t, n = Math.floor(ft), ph = ft - n, tol = snapTol(ft), d = innerBreak(s);
+  const q = d > ph + tol ? d : 1 > ph + tol ? 1 : d > 0 ? 1 + d : 2;   // phase of that breakpoint, counted from the start of this period
+  return (n + q) / s.f;
+}
+/* all source values at t (side as in wave; with a list J, only the sources in J take the side, the others side 0) */
+function inputs(t, side, J) { const x = {}, c = cs(); for (const k of CUR.srcs) { const s = c.s[k]; x[k] = wave(s, t, J && !J.includes(s) ? 0 : side); } return x; }
 /* scope window: CYCLES periods of the slowest AC source, or 2 ms when all are DC */
 function windowT() {
   let fmin = Infinity; const c = cs();
   for (const k of CUR.srcs) if (c.s[k].wave !== 'dc') fmin = Math.min(fmin, c.s[k].f);
   return isFinite(fmin) ? CYCLES / fmin : DC_WINDOW_T;
 }
-/* capacitor step with the input varying linearly over the step (exact for a ramp): v_C' = c0 + c1·v_o' */
+/* capacitor step with the input varying linearly over the step: v_C' = c0 + c1·v_o'. Exact for a constant or a ramp,
+   so for a square, pulse, sawtooth or triangle source (a step never spans one of their jumps or corners: jumpSteps) */
 function capStep(capS, capE, vc, dt) {
   const x = dt / capE.tau, ph1 = -Math.expm1(-x), ph2 = x < SERIES_X ? x / 2 : 1 - ph1 / x;
   return { c0: vc + ph1 * (capS.u0 - vc) + ph2 * (capE.u0 - capS.u0), c1: ph1 * capE.u1 };
 }
 /* total current out of the op-amp output for a candidate v_o (affine in v_o) */
 function outCurrent(p, x, vo, vc) { return CUR.post(p, x, vo, vc).i.io; }
-/* one step of dt: inputs at the start and end of the step, ideal or one-pole Real op-amp, capacitor state */
-function step(dt, p) {
-  const x0 = inputs(sim.t), x1 = inputs(sim.t + dt), vs = vsat(), vc = sim.vc;
+/* one step from ta to tb: inputs just after ta and just before tb (for the sources in J; the others at ta and tb),
+   ideal or one-pole Real op-amp, capacitor state */
+function step(p, ta, tb, J) {
+  const dt = tb - ta, x0 = inputs(ta, 1, J), x1 = inputs(tb, -1, J), vs = vsat(), vc = sim.vc;
   const L = CUR.lin(p, x1, vc), a = L.vp0 - L.vm0, beta = L.dvm - L.dvp, g = L.g || 0;
   let vo, io = 0, flag = FLAG_LIN, cc = null;
   if (S.mode === 'ideal') {
@@ -822,7 +879,44 @@ function step(dt, p) {
   }
   if (atRail(vo, vs)) flag |= FLAG_SAT;
   if (cc) sim.vc = cc.c0 + cc.c1 * vo;
-  sim.vo = vo; sim.t += dt; sim.flagNow = flag;
+  sim.vo = vo; sim.t = tb; sim.flagNow = flag;
+}
+/* one engine step of dt, ended early at each jump or corner of the sources in J (jumpy): each part sees one smooth
+   piece of every source, so a jump never becomes a ramp and no error builds up (TEST-OA410-001); at each such
+   instant the values just before and just after it go into the window extremes (atBreak) */
+function jumpSteps(p, dt, J) {
+  const t1 = sim.t + dt;
+  for (;;) {
+    let tb = t1, brk = false;
+    for (const s of J) {
+      const c = nextBreak(s, sim.t);
+      if (c <= t1 + snapTol(s.f * t1) / s.f) { brk = true; tb = Math.min(tb, c >= t1 - snapTol(s.f * t1) / s.f ? t1 : c); }   // a breakpoint within tolerance of t1 is at t1
+    }
+    step(p, sim.t, tb, J);
+    if (brk) atBreak(p, J);
+    if (tb === t1) return;
+  }
+}
+/* the sources whose jumps and corners the engine steps to: square, pulse, sawtooth and triangle with at most one
+   period per step (a faster one is already named as too fast for the window, and its extremes marked not exact) */
+function jumpy(dt) { const c = cs(), J = []; for (const k of CUR.srcs) { const s = c.s[k]; if (breaksAtStart(s) && s.f * dt <= 1) J.push(s); } return J; }
+/* at a jump or corner (sim.t): the state just before it (the step that ended there) and just after it (sources
+   after the jump, v_o as the model has it at that instant: instantVo) go into the extremes of the next sample;
+   v_o is then the model's value for the sources at sim.t as wave() gives them there (side 0), so a sample taken at
+   this instant shows sources and v_o that belong together (postNow) */
+function atBreak(p, J) {
+  const t = sim.t, vol = sim.vo, xr = inputs(t, 1, J);
+  foldExtremes(p, inputs(t, -1, J), vol); foldExtremes(p, xr, instantVo(p, xr, sim.vc, vol));
+  sim.vo = instantVo(p, inputs(t), sim.vc, vol);
+}
+/* fold the node values for sources x and output vo (capacitor at sim.vc) into the extremes waiting for the next sample */
+function foldExtremes(p, x, vo) {
+  const P = CUR.post(p, x, vo, sim.vc), n = P.n;
+  if (!sim.pany) { for (const k in sim.buf) { sim.pmax[k] = -Infinity; sim.pmin[k] = Infinity; } sim.pany = true; }
+  for (const k in sim.buf) {
+    const v = k === 'vd' ? n.vp - n.vn : n[k] == null ? 0 : n[k];
+    if (v > sim.pmax[k]) sim.pmax[k] = v; if (v < sim.pmin[k]) sim.pmin[k] = v;
+  }
 }
 /* node voltages and currents of the present state */
 function postNow() { CUR.RL = cs().RL; const p = cs().p, x = inputs(sim.t); return Object.assign({ x }, CUR.post(p, x, sim.vo, sim.vc)); }
@@ -832,7 +926,11 @@ function record() {
   P.vo = sim.vo; P.vc = sim.vc; P.t = sim.t; P.flag = sim.flagNow;   // the state this sample (and every displayed value) comes from
   P.n.vd = P.n.vp - P.n.vn;
   sim.last = P;
-  for (const k in sim.buf) sim.buf[k][sim.head] = P.n[k] == null ? 0 : P.n[k];
+  for (const k in sim.buf) {
+    sim.buf[k][sim.head] = P.n[k] == null ? 0 : P.n[k];
+    sim.xmax[k][sim.head] = sim.pany ? sim.pmax[k] : NaN; sim.xmin[k][sim.head] = sim.pany ? sim.pmin[k] : NaN;   // jumps and corners since the last sample
+  }
+  sim.pany = false;
   sim.tb[sim.head] = sim.t;
   sim.flag[sim.head] = sim.flagNow;
   sim.head = (sim.head + 1) % SCOPE_SAMPLES;
@@ -888,8 +986,9 @@ function advance(simT, maxSteps) {
 }
 /* n engine steps of dt, recording a scope sample every Ts of simulated time */
 function steps(n, dt, p, Ts) {
+  const J = jumpy(dt);
   for (let k = 0; k < n; k++) {
-    step(dt, p);
+    jumpSteps(p, dt, J);
     sim.acc += dt;
     while (sim.acc >= Ts) { record(); sim.acc -= Ts; }
   }
@@ -912,14 +1011,10 @@ function settleTime() {
    only SR then holds). At t = 0: C uncharged (vc = 0) and voPrev = 0. */
 function solveAt(p, t, vc, voPrev) {
   sim.t = t; sim.vc = vc;
-  const x = inputs(t), vs = vsat(), L = CUR.lin(p, x, vc), a = L.vp0 - L.vm0, beta = L.dvm - L.dvp;
-  let flag = FLAG_LIN, vo;
-  if (S.mode === 'ideal') {
-    if (beta > EPS_BETA) vo = clamp(a / beta, -vs, vs);
-    else { const d = a - beta * voPrev; vo = d > 0 ? vs : d < 0 ? -vs : voPrev; }
-  } else {
-    const A = S.oa.aol, wp = TAU * S.oa.gbw / A;   // dominant pole ω_p, rad/s
-    vo = clamp(voPrev, -vs, vs);
+  const x = inputs(t), vs = vsat(), vo = instantVo(p, x, vc, voPrev);
+  let flag = FLAG_LIN;
+  if (S.mode === 'real') {
+    const L = CUR.lin(p, x, vc), a = L.vp0 - L.vm0, beta = L.dvm - L.dvp, A = S.oa.aol, wp = TAU * S.oa.gbw / A;   // dominant pole ω_p, rad/s
     if (Math.abs(wp * (A * (a - beta * vo) - vo)) > S.oa.sr) flag |= FLAG_SLEW;
     if (Math.abs(outCurrent(p, x, vo, vc)) > S.oa.ilim) flag |= FLAG_OVER | FLAG_SLEW;
   }
@@ -927,13 +1022,20 @@ function solveAt(p, t, vc, voPrev) {
   if (atRail(vo, vs)) flag |= FLAG_SAT;
   sim.flagNow = flag;
 }
+/* v_o at an instant, solved without a time step (as solveAt), for sources x, capacitor vc, output last at voPrev */
+function instantVo(p, x, vc, voPrev) {
+  const vs = vsat(), L = CUR.lin(p, x, vc), a = L.vp0 - L.vm0, beta = L.dvm - L.dvp;
+  if (S.mode === 'real') return clamp(voPrev, -vs, vs);   // the Real output cannot jump
+  if (beta > EPS_BETA) return clamp(a / beta, -vs, vs);
+  const d = a - beta * voPrev; return d > 0 ? vs : d < 0 ? -vs : voPrev;   // no negative feedback: the sign of v_p − v_n, voPrev on a tie
+}
 /* an empty trace buffer for every source and node the scope can show */
 function traceBufs() { const b = {}; for (const k of new Set(CUR.srcs.concat(['vn', 'vp', 'vo', 'vd']))) b[k] = new Float32Array(SCOPE_SAMPLES); return b; }
 /* clear time, output, capacitor and scope; start from the network's own state at t = 0 (a new run: the control
    note, which described the old run, ends, and with it any value held while paused: see HELD) */
 function resetSim() {
   endNote();
-  sim = newSim(); sim.buf = traceBufs();
+  sim = newSim(); sim.buf = traceBufs(); sim.xmax = traceBufs(); sim.xmin = traceBufs();
   CUR.RL = cs().RL;
   sim.tMeas = settleTime();
   solveAt(cs().p, 0, 0, 0);
@@ -966,8 +1068,8 @@ let appliedNote = '';     // the note saying so: kept through later changes unti
 
 /* ═══ §4 MEASUREMENTS ═══ */
 let M = {};
-/* max / min of each trace, average load power, limit fractions and the v_s–v_o correlation, over the samples
-   in the window recorded after the start-up (sim.tMeas) */
+/* max / min of each trace (its samples and the values at the sources' jumps and corners between them), average load
+   power, limit fractions and the v_s–v_o correlation, over the samples in the window recorded after the start-up (sim.tMeas) */
 function measure() {
   const out = { max: {}, min: {}, sat: 0, slew: 0, ilim: 0, over: 0, pLavg: 0, n: 0, settling: false, corr: 0 }, RL = cs().RL, k0 = CUR.srcs[0];
   for (const k in sim.buf) { out.max[k] = -Infinity; out.min[k] = Infinity; }
@@ -975,7 +1077,11 @@ function measure() {
   eachSample(j => {
     if (sim.tb[j] < sim.tMeas) return;
     out.n++;
-    for (const k in sim.buf) { const v = sim.buf[k][j]; if (v > out.max[k]) out.max[k] = v; if (v < out.min[k]) out.min[k] = v; }
+    for (const k in sim.buf) {
+      const v = sim.buf[k][j], hi = sim.xmax[k][j], lo = sim.xmin[k][j];   // the sample, and the jumps and corners before it (NaN compares false)
+      if (v > out.max[k]) out.max[k] = v; if (v < out.min[k]) out.min[k] = v;
+      if (hi > out.max[k]) out.max[k] = hi; if (lo < out.min[k]) out.min[k] = lo;
+    }
     const f = sim.flag[j]; if (f & FLAG_SAT) out.sat++; if (f & FLAG_SLEW) out.slew++; if (f & FLAG_ILIM) out.ilim++; if (f & FLAG_OVER) out.over++;
     const vo = sim.buf.vo[j], vi = sim.buf[k0][j]; ps += vo * vo / RL; sx += vi; sy += vo; sxy += vi * vo;
   });
@@ -1316,7 +1422,9 @@ function renderBoxes(st, why, g) {
   } else { set('bx-g', ['—']); setSub('bxs-g', 'no single gain: ' + (CUR.cap ? 'v_o depends on the rate of change' : 'one gain per input')); }
   if (S.mode === 'real' && CUR.kind === 'neg' && !CUR.cap) {
     const b = CUR.beta(p);
-    set('bx-fc', [val('fc', fHz(fc3(b)))]); setSub('bxs-fc', '(1 + Aβ)·GBW/A, β = ' + num(sig(b, SIG_FIGS)) + ', noise gain 1/β = ' + num(sig(1 / b, SIG_FIGS)));
+    const edgy = CUR.srcs.map(k => cs().s[k].wave).find(w => w !== 'sine' && w !== 'dc');   // f−3dB is a sine-wave figure (DEF-411)
+    set('bx-fc', [val('fc', fHz(fc3(b)))]); setSub('bxs-fc', '(1 + Aβ)·GBW/A, β = ' + num(sig(b, SIG_FIGS)) + ', noise gain 1/β = ' + num(sig(1 / b, SIG_FIGS)) +
+      (edgy ? '; a figure for sine waves: the ' + WAVE_WORDS[edgy] + '’s harmonics above it are cut down' : ''));
   } else {
     set('bx-fc', ['—']);
     setSub('bxs-fc', S.mode === 'ideal' ? 'ideal op-amp: no limit' : CUR.kind === 'neg' ? 'not a flat-gain circuit' : CUR.kind === 'pos' ? 'positive feedback: switches between the rails' : 'no feedback (open loop)');
@@ -1606,7 +1714,8 @@ let numsDirty = true, drawDirty = true, lastNum = 0, lastStateKey = '';
 const nearest = (list, v) => { let b = 0; for (let k = 1; k < list.length; k++) if (Math.abs(Math.log(list[k] / v)) < Math.abs(Math.log(list[b] / v))) b = k; return b; };
 const LISTS = { R: R_LIST, C: C_LIST, F: F_LIST, A: A_LIST, GBW: GBW_LIST, SR: SR_LIST, ILIM: ILIM_LIST };
 /* the formatter of each control kind (as data-kind); VCC: a supply shown as ±V */
-const FMTS = { R: fR, C: fC, F: fHz, A: fAol, GBW: fHz, SR: fSR, ILIM: fA, V: fV, VCC: v => '±' + fRail(v) };
+const fPct = v => String(v) + '\u2009%';   // a duty cycle, e.g. 50 %
+const FMTS = { R: fR, C: fC, F: fHz, A: fAol, GBW: fHz, SR: fSR, ILIM: fA, V: fV, VCC: v => '±' + fRail(v), D: fPct };
 /* the value a control edits, as [object, key] for the present circuit */
 function target(path) {
   const [scope, a, b] = path.split('.'), c = cs();
@@ -1657,7 +1766,7 @@ function onPreset() {
 function ctlName(inp) {
   const p = inp.dataset.path.split('.');
   if (p[0] === 'p') return PNAME[p[1]];
-  if (p[0] === 's') return TRACE_NAME[p[1]] + (p[2] === 'off' ? ' offset' : cs().s[p[1]].wave === 'dc' ? ' level' : ' peak');
+  if (p[0] === 's') return TRACE_NAME[p[1]] + (p[2] === 'off' ? ' offset' : p[2] === 'duty' ? ' duty cycle' : cs().s[p[1]].wave === 'dc' ? ' level' : ' peak');
   return p[1] === 'RL' ? 'R_L' : 'V_CC';
 }
 /* give every slider its min, max and step from the same constants the import validator uses (CTL_RANGE, LISTS) */
@@ -1702,7 +1811,8 @@ function syncControls() {
   document.querySelectorAll('[data-for]').forEach(e => { e.hidden = !e.dataset.for.split(' ').includes(S.circ); });
   document.querySelectorAll('[data-wave]').forEach(e => {
     const s = cs().s[e.dataset.src]; if (!s) return;
-    e.hidden = !e.dataset.wave.split(' ').includes(s.wave === 'dc' ? 'dc' : 'ac');
+    const tags = s.wave === 'dc' ? ['dc'] : s.wave === 'pulse' ? ['ac', 'pulse'] : ['ac'];   // the duty slider shows for a pulse only
+    e.hidden = !e.dataset.wave.split(' ').some(t => tags.includes(t));
   });
   document.querySelectorAll('select[data-src]').forEach(e => { const s = cs().s[e.dataset.src]; if (s) e.value = s.wave; });
   $('realbox').hidden = S.mode !== 'real';
@@ -1762,7 +1872,7 @@ function setWave(sel) {
   let msg = '', warn = false;
   if (s.wave === 'dc' && sel.value !== 'dc') {
     const lvl = s.amp; s.amp = Math.abs(lvl); s.off = 0; warn = lvl < 0;
-    msg = lvl < 0 ? nm + ' was ' + fV(lvl) + ' DC. A peak has no sign, so the ' + (sel.value === 'tri' ? 'triangle' : sel.value) + ' has peak ' + fV(s.amp) + '; use the offset slider for a negative level under it.'
+    msg = lvl < 0 ? nm + ' was ' + fV(lvl) + ' DC. A peak has no sign, so the ' + WAVE_WORDS[sel.value] + ' has peak ' + fV(s.amp) + '; use the offset slider for a negative level under it.'
       : nm + ': the old DC level ' + fV(lvl) + ' is now the peak.';
   } else if (s.wave !== 'dc' && sel.value === 'dc') {
     msg = nm + ': the DC level is set to the old peak, ' + fV(s.amp) + (s.off ? '; the offset ' + fV(s.off) + ' is not used for DC.' : '.'); warn = !!s.off;
@@ -1913,7 +2023,7 @@ function wsSave() {
     if (kept !== undefined) d.date = kept; else delete d.date;
     const what = B.date.value === '' ? 'The entry in the date box is not a date (a day that does not exist, such as 30 February, or a part left blank)'
       : 'The date ' + plain(B.date.value) + ' is not a date this worksheet keeps (a four-digit year, ' + DATE_MIN.slice(0, 4) + ' to ' + DATE_MAX.slice(0, 4) + ')';
-    noteIn('wsnote', what + ', so it is not saved' + (d.date ? '; the date saved before, ' + d.date + ', is kept' : '') + '. Your other answers are saved.', true);
+    noteIn('wsnote', what + ', so it is not saved' + (d.date ? '; the date saved before, ' + d.date + ', is kept' : '; no date is saved for this worksheet') + '. Your other answers are saved.', true);
   } else if ($('wsnote').dataset.date === '1') noteIn('wsnote', '', false);
   $('wsnote').dataset.date = badDate ? '1' : '';
   try { localStorage.setItem(WS_KEY, JSON.stringify(d)); wsStored = d; } catch (e) { noteIn('wsnote', 'This browser would not save the answers; export them before you leave the page.', true); }
@@ -1933,7 +2043,17 @@ function worksheet() {
     } else noteIn('wsnote', 'Answers saved earlier in this browser could not be read: ' + r.why + '. The worksheet starts empty.', true);
   }
   for (const k of WS_FIELDS) if (B[k]) B[k].addEventListener('input', () => { mirrorPrediction(B[k]); wsSave(); });
-  if (B.date) B.date.addEventListener('focus', () => { wsDateBefore = wsStored.date !== undefined ? wsStored.date : ''; });   // each part typed is an input; a bad entry falls back to this
+  if (B.date) {
+    B.date.addEventListener('focus', () => { wsDateBefore = wsStored.date !== undefined ? wsStored.date : ''; });   // each part typed is an input; a bad entry falls back to this
+    /* TEST-OA48-001, 002: the browser sends no input event when the box's value stays empty (the last part cleared, or
+       an impossible date typed into an empty box), so the box is looked at again when the entry is finished (change,
+       leaving the box): an entry it cannot turn into a date is marked and said, a box emptied of every part is a clear
+       and is saved empty. A clear is also saved after the key that empties the last part. */
+    const recheck = () => { if (B.date.value === '' && !dateBoxBad(B.date) && (wsStored.date || $('wsnote').dataset.date === '1')) wsSave(); };
+    B.date.addEventListener('change', wsSave);
+    B.date.addEventListener('blur', wsSave);
+    B.date.addEventListener('keyup', recheck);
+  }
   $('wsexp').addEventListener('click', () => {
     const badDate = dateBoxBad(B.date), date = badDate ? (wsStored.date || '') : B.date.value;   // the box's entry is not a date: the saved date is written
     const txt = ['ECE 2003 · Op-Amp Circuit Lab ' + $('badge').textContent + ' · Experiments', '', 'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + date, ''];
@@ -2030,6 +2150,8 @@ function circChecks(id) {
     wave: (k, v) => (typeof v !== 'string' || !WAVES.includes(v) ? sn(k) + ': the waveform ' + isWord(v) + ', expected one of ' + quoted(WAVES) : C.noDC && v === 'dc' ? 'the integrator takes no DC input' : null),
     amp: (k, v, wave) => { const nm = sn(k) + (wave === 'dc' ? ' level' : ' peak'); return (wave === 'dc' ? range(v, -LEVEL_MAX, LEVEL_MAX, nm, fV) : range(v, 0, LEVEL_MAX, nm, fV)) || vstep(v, nm); },
     f: (k, v) => inList(v, F_LIST, sn(k) + ' frequency', fHz),
+    /* absent in files written before v4.1.0, which then read as 50 % */
+    duty: (k, v) => (v === undefined ? null : range(v, DUTY_MIN, DUTY_MAX, sn(k) + ' duty cycle', fPct) || (onStep(v, DUTY_STEP) ? null : sn(k) + ' duty cycle = ' + String(v) + ' % is not on the ' + DUTY_STEP + ' % steps of its slider')),
     off: (k, v) => (C.noDC ? (v !== 0 ? 'the integrator has no offset: its offset must be 0 V, not ' + (isNum(v) ? fV(v) : described(v)) : null) : range(v, -OFF_MAX, OFF_MAX, sn(k) + ' offset', fV) || vstep(v, sn(k) + ' offset')),
   };
 }
@@ -2045,9 +2167,9 @@ function checkCirc(id, c, out) {
   if (!isObj(c.s)) return 'the ' + C.name + ' sources ' + isWord(c.s) + ', expected a block of sources';
   for (const k of C.srcs) {
     const s = c.s[k]; if (!isObj(s)) return C.name + ' ' + TRACE_NAME[k] + ' ' + isWord(s) + ', expected a block of source values';
-    const e3 = K.wave(k, s.wave) || (C.noDC ? K.off(k, s.off) : null) || K.amp(k, s.amp, s.wave) || K.f(k, s.f) || (C.noDC ? null : K.off(k, s.off));
+    const e3 = K.wave(k, s.wave) || (C.noDC ? K.off(k, s.off) : null) || K.amp(k, s.amp, s.wave) || K.f(k, s.f) || (C.noDC ? null : K.off(k, s.off)) || K.duty(k, s.duty);
     if (e3) return e3;
-    o.s[k] = { wave: s.wave, amp: s.amp, f: s.f, off: s.off };
+    o.s[k] = { wave: s.wave, amp: s.amp, f: s.f, off: s.off, duty: s.duty === undefined ? DUTY_DEF : s.duty };
   }
   out.c[id] = o;
   return null;
@@ -2072,60 +2194,87 @@ function validate(d) {
 }
 /* a default value in words for the restore note */
 const defWords = v => (typeof v === 'string' ? '“' + v + '”' : String(v));
+/* the value at a dotted settings path, or undefined where the path does not lead through blocks */
+const atPath = (o, path) => path.split('.').reduce((t, q) => (isObj(t) ? t[q] : undefined), o);
+/* the paths of every single value under path in o (path itself when o holds a single value there) */
+const leafPaths = (o, path) => { const v = atPath(o, path); return isObj(v) ? Object.keys(v).flatMap(k => leafPaths(o, path + '.' + k)) : [path]; };
+/* a single value's name for the restore note, from its settings path (inCirc: the note already names the circuit) */
+function leafName(path, out, inCirc) {
+  const k = path.split('.');
+  if (k[0] === 'oa') return OA_FIELD[k[1]] || k[1];
+  if (k[0] !== 'c') return SINGLE_NAME[k[0]] || k[0];
+  const C = CIRC[k[1]], pre = C && !inCirc ? C.name + ' ' : '';
+  if (k[2] === 'vcc') return pre + 'V_CC';
+  if (k[2] === 'RL') return pre + 'R_L';
+  if (k[2] === 'p') return pre + (PNAME[k[3]] || k[3]);
+  const src = pre + (TRACE_NAME[k[3]] || k[3]) + ' ';
+  return src + (k[4] === 'amp' ? (atPath(out, path.replace(/amp$/, 'wave')) === 'dc' ? 'level' : 'peak') : SRC_FIELD[k[4]] || k[4]);
+}
+/* TEST-OA48-003: a change's count is every single value under its paths that ends different from what was stored,
+   companions included; a change that reset a block names them (up to NOTE_NAMES_MAX, else only the count) */
+function counted(x, d, out) {
+  const stored = lp => { const v = atPath(d, lp); return v === undefined && /\.duty$/.test(lp) ? DUTY_DEF : v; };   // no duty cycle stored reads as 50 % (files before v4.1.0)
+  const changed = x.at.flatMap(p => leafPaths(out, p)).filter(lp => stored(lp) !== atPath(out, lp));
+  x.n = changed.length;
+  if (x.at.length === 1 && isObj(atPath(out, x.at[0])))
+    x.t += ' — ' + (x.n === 1 ? 'one value' : x.n + ' values') + (x.n && x.n <= NOTE_NAMES_MAX ? ': ' + changed.map(lp => leafName(lp, out, /^c\./.test(x.at[0]))).join(', ') : '');
+}
 /* stored op-amp part, value by value (TEST-OA47-003): a bad value takes the named part's own value (for “custom”, the
    default part's); a value that does not match its named part takes the part's value; a bad name becomes “custom”
    and the values that pass are kept (when none passes, the default part is used).
-   Each change is pushed to R as { t: words, n: values reset }. */
+   Each change is pushed to R as { t: words, at: [the settings paths it resets] }. */
 function salvageOa(o, D, R) {
-  if (!isObj(o)) { R.push({ t: 'the op-amp part (“oa”) ' + isWord(o) + ', expected a block of part values (the part set to its default, the ' + D.preset + ')', n: 1 + Object.keys(OA_VALS).length }); return copy(D); }
+  if (!isObj(o)) { R.push({ t: 'the op-amp part (“oa”) ' + isWord(o) + ', expected a block of part values (the part set to its default, the ' + D.preset + ')', at: ['oa'] }); return copy(D); }
   let p = o.preset; const out = {}, e = oaNameWhy(p);
   if (e && Object.keys(OA_VALS).every(k => inList(o[k], OA_VALS[k][1], OA_VALS[k][0], OA_VALS[k][2]))) {   // no value passes either
-    R.push({ t: e + ', and no part value passes its check (the part set to its default, the ' + D.preset + ')', n: 1 + Object.keys(OA_VALS).length }); return copy(D);
+    R.push({ t: e + ', and no part value passes its check (the part set to its default, the ' + D.preset + ')', at: ['oa'] }); return copy(D);
   }
-  if (e) { R.push({ t: e + ' (set to “' + PRESET_CUSTOM + '”; each part value that passes its check is kept)', n: 1 }); p = PRESET_CUSTOM; }
+  if (e) { R.push({ t: e + ' (set to “' + PRESET_CUSTOM + '”; each part value that passes its check is kept)', at: ['oa.preset'] }); p = PRESET_CUSTOM; }
   const P = p === PRESET_CUSTOM ? null : PRESETS[p];
   for (const k in OA_VALS) {
     const F = OA_VALS[k], e0 = inList(o[k], F[1], F[0], F[2]);
     if (!e0) { out[k] = o[k]; continue; }
     out[k] = P ? P[k] : D[k];
-    R.push({ t: e0 + (P ? ' (set to the ' + p + '’s value, ' + F[2](P[k]) + ')' : ' (set to its default, ' + F[2](D[k]) + ')'), n: 1 });
+    R.push({ t: e0 + (P ? ' (set to the ' + p + '’s value, ' + F[2](P[k]) + ')' : ' (set to its default, ' + F[2](D[k]) + ')'), at: ['oa.' + k] });
   }
-  if (P) for (const k in OA_VALS) { const e1 = oaMatchWhy(p, k, out[k]); if (e1) { R.push({ t: e1 + ' (set to the ' + p + '’s value)', n: 1 }); out[k] = P[k]; } }
+  if (P) for (const k in OA_VALS) { const e1 = oaMatchWhy(p, k, out[k]); if (e1) { R.push({ t: e1 + ' (set to the ' + p + '’s value)', at: ['oa.' + k] }); out[k] = P[k]; } }
   return { preset: p, aol: out.aol, gbw: out.gbw, sr: out.sr, ilim: out.ilim };
 }
 /* stored circuit block, field by field (TEST-OA47-003): each bad field takes its default alone; a source's peak or
    level is checked against its waveform, and when the default value would not suit the stored waveform both are
-   reset and named together. Changes are pushed to R as { t, n }. */
+   reset and named together. Changes are pushed to R as { t, at }. */
 function salvageCirc(id, c, D, R) {
-  const C = CIRC[id], K = circChecks(id);
-  if (!isObj(c)) { R.push({ t: 'the ' + C.name + ' settings ' + isWord(c) + ', expected a block of values (the whole circuit set to its defaults)', n: 1 }); return copy(D); }
-  const keep = (why, v, dv, f) => { if (!why) return v; R.push({ t: why + ' (set to its default, ' + f(dv) + ')', n: 1 }); return dv; };
-  const o = { vcc: keep(K.vcc(c.vcc), c.vcc, D.vcc, fV), RL: keep(K.RL(c.RL), c.RL, D.RL, fR), p: {}, s: {} };
-  if (!isObj(c.p)) R.push({ t: 'the ' + C.name + ' part values ' + isWord(c.p) + ', expected a block of values (all set to their defaults)', n: C.params.length });
-  for (const k of C.params) o.p[k] = isObj(c.p) ? keep(K.p(k, c.p[k]), c.p[k], D.p[k], PKIND[k] === 'C' ? fC : fR) : D.p[k];
-  if (!isObj(c.s)) R.push({ t: 'the ' + C.name + ' sources ' + isWord(c.s) + ', expected a block of sources (all set to their defaults)', n: C.srcs.length });
+  const C = CIRC[id], K = circChecks(id), cp = 'c.' + id;   // cp: the block's path in the settings
+  if (!isObj(c)) { R.push({ t: 'the ' + C.name + ' settings ' + isWord(c) + ', expected a block of values (the whole circuit set to its defaults)', at: [cp] }); return copy(D); }
+  const keep = (why, v, dv, f, path) => { if (!why) return v; R.push({ t: why + ' (set to its default, ' + f(dv) + ')', at: [path] }); return dv; };
+  const o = { vcc: keep(K.vcc(c.vcc), c.vcc, D.vcc, fV, cp + '.vcc'), RL: keep(K.RL(c.RL), c.RL, D.RL, fR, cp + '.RL'), p: {}, s: {} };
+  if (!isObj(c.p)) R.push({ t: 'the ' + C.name + ' part values ' + isWord(c.p) + ', expected a block of values (all set to their defaults)', at: [cp + '.p'] });
+  for (const k of C.params) o.p[k] = isObj(c.p) ? keep(K.p(k, c.p[k]), c.p[k], D.p[k], PKIND[k] === 'C' ? fC : fR, cp + '.p.' + k) : D.p[k];
+  if (!isObj(c.s)) R.push({ t: 'the ' + C.name + ' sources ' + isWord(c.s) + ', expected a block of sources (all set to their defaults)', at: [cp + '.s'] });
   for (const k of C.srcs) {
-    const s = isObj(c.s) ? c.s[k] : null, Ds = D.s[k], nm = C.name + ' ' + TRACE_NAME[k];
-    if (!isObj(s)) { if (isObj(c.s)) R.push({ t: nm + ' ' + isWord(s) + ', expected a block of source values (that source set to its defaults)', n: 1 }); o.s[k] = copy(Ds); continue; }
-    let wave = keep(K.wave(k, s.wave), s.wave, Ds.wave, defWords), amp = s.amp;
+    const s = isObj(c.s) ? c.s[k] : null, Ds = D.s[k], nm = C.name + ' ' + TRACE_NAME[k], sp = cp + '.s.' + k;
+    if (!isObj(s)) { if (isObj(c.s)) R.push({ t: nm + ' ' + isWord(s) + ', expected a block of source values (that source set to its defaults)', at: [sp] }); o.s[k] = copy(Ds); continue; }
+    let wave = keep(K.wave(k, s.wave), s.wave, Ds.wave, defWords, sp + '.wave'), amp = s.amp;
     const ea = K.amp(k, s.amp, wave);
-    if (ea && !K.amp(k, Ds.amp, wave)) { amp = Ds.amp; R.push({ t: ea + ' (set to its default, ' + fV(Ds.amp) + ')', n: 1 }); }
-    else if (ea) { R.push({ t: ea + '; its default, ' + fV(Ds.amp) + ', does not suit the waveform “' + wave + '”, so the waveform and the value were both set to their defaults (“' + Ds.wave + '”, ' + fV(Ds.amp) + ')', n: 2 }); wave = Ds.wave; amp = Ds.amp; }
-    o.s[k] = { wave, amp, f: keep(K.f(k, s.f), s.f, Ds.f, fHz), off: keep(K.off(k, s.off), s.off, Ds.off, fV) };
+    if (ea && !K.amp(k, Ds.amp, wave)) { amp = Ds.amp; R.push({ t: ea + ' (set to its default, ' + fV(Ds.amp) + ')', at: [sp + '.amp'] }); }
+    else if (ea) { R.push({ t: ea + '; its default, ' + fV(Ds.amp) + ', does not suit the waveform “' + wave + '”, so the waveform and the value were both set to their defaults (“' + Ds.wave + '”, ' + fV(Ds.amp) + ')', at: [sp + '.wave', sp + '.amp'] }); wave = Ds.wave; amp = Ds.amp; }
+    o.s[k] = { wave, amp, f: keep(K.f(k, s.f), s.f, Ds.f, fHz, sp + '.f'), off: keep(K.off(k, s.off), s.off, Ds.off, fV, sp + '.off'),
+      duty: keep(K.duty(k, s.duty), s.duty === undefined ? DUTY_DEF : s.duty, Ds.duty, fPct, sp + '.duty') };
   }
   return o;
 }
 /* stored settings at start-up: the head must pass; then every value that passes is kept and each one that fails is
    replaced by its default (def, a settings object of the defaults) alone, or with the one value it depends on.
-   Returns [state, changes ({ t, n })] or [null, cause]. */
+   Returns [state, changes ({ t, at, n }, each with n ≥ 1 values reset)] or [null, cause]. */
 function salvage(d, def) {
   const h = checkHead(d); if (h) return [null, h];
   const out = { c: {} }, R = [];
-  for (const [k, chk] of SINGLE_CHECKS) { const e = chk(d, out); if (e) { R.push({ t: e + ' (set to its default, ' + defWords(def[k]) + ')', n: 1 }); out[k] = def[k]; } }
+  for (const [k, chk] of SINGLE_CHECKS) { const e = chk(d, out); if (e) { R.push({ t: e + ' (set to its default, ' + defWords(def[k]) + ')', at: [k] }); out[k] = def[k]; } }
   out.oa = salvageOa(d.oa, def.oa, R);
-  if (!isObj(d.c)) { R.push({ t: 'the circuit settings (“c”) ' + isWord(d.c) + ', expected a block per circuit (every circuit set to its defaults)', n: ORDER.length }); out.c = copy(def.c); }
+  if (!isObj(d.c)) { R.push({ t: 'the circuit settings (“c”) ' + isWord(d.c) + ', expected a block per circuit (every circuit set to its defaults)', at: ['c'] }); out.c = copy(def.c); }
   else for (const id of ORDER) out.c[id] = salvageCirc(id, d.c[id], def.c[id], R);
-  return [out, R];
+  for (const x of R) counted(x, d, out);
+  return [out, R.filter(x => x.n > 0)];   // CQ-OA410-004: a change that left every value as stored (a part block of a circuit with no parts) is not a reset
 }
 /* the state as a settings object */
 const snapshot = () => ({ kind: FILE_KIND, version: FILE_VERSION, circ: S.circ, mode: S.mode, speed: S.speed, running: S.running, vdiv: S.vdiv, oa: copy(S.oa), c: copy(S.c) });
@@ -2149,6 +2298,22 @@ function note(msg, warn) { noteIn('ionote', msg, warn); }
 let saveT = 0;
 /* debounced save to this tool's own key */
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(snapshot())); } catch (e) { note('Could not save in this browser: ' + e.name + '.', true); } }, SAVE_DEBOUNCE_MS); }
+/* DEF-410 migration, saved settings only (not import, not the worksheet): settings stored before v4.1.0 carry no duty
+   cycle on any source. A source of these circuits that still holds its old untouched DC default (level, frequency and
+   offset as v4.0.x opened it) is moved to the new sine default; a source the student changed keeps its saved value.
+   Not counted as a reset. Returns the moved sources in words. */
+function migrateDcDefaults(d, st) {
+  const out = [];
+  if (!isObj(d.c) || ORDER.some(id => isObj(d.c[id]) && isObj(d.c[id].s) && Object.keys(d.c[id].s).some(k => own(d.c[id].s[k], 'duty')))) return out;
+  for (const id in OLD_DC_DEF) for (const k in OLD_DC_DEF[id]) {
+    const s = atPath(d, 'c.' + id + '.s.' + k), now = st.c[id].s[k];
+    if (!isObj(s) || s.wave !== 'dc' || s.amp !== OLD_DC_DEF[id][k] || s.f !== OLD_DC_F || s.off !== OLD_DC_OFF) continue;
+    if (now.wave !== 'dc' || now.amp !== s.amp) continue;   // kept as stored by salvage, nothing reset
+    st.c[id].s[k] = copy(DEF[id].s[k]);
+    out.push(CIRC[id].name + ' ' + TRACE_NAME[k]);
+  }
+  return out;
+}
 /* the validated saved settings from this tool's key, or null with the reason said in words; a field that fails its
    check is replaced by its default alone (salvage), and the note names it; start-up never stops on what is stored */
 function restored(def) {
@@ -2159,10 +2324,14 @@ function restored(def) {
   let st, why;
   try { [st, why] = salvage(d, def); } catch (e) { note('Saved settings refused: they could not be checked (' + e.name + '). The lab starts from its defaults.', true); return null; }
   if (!st) { note('Saved settings refused: ' + why + '. The lab starts from its defaults.', true); return null; }
-  if (why.length) {
+  const moved = migrateDcDefaults(d, st), back = ' Choose DC in the waveform menu to go back.';
+  if (why.length) {   // CQ-OA410-003: the moved sources are named before "every other saved value was kept", and excepted from it
     const n = why.reduce((a, x) => a + x.n, 0), shown = why.slice(0, WS_BAD_SHOWN).map(x => x.t).join('; ') + (why.length > WS_BAD_SHOWN ? '; and ' + (why.length - WS_BAD_SHOWN) + ' more like these' : '');
-    note('Saved settings restored, except ' + (n === 1 ? 'one value, which was refused: ' : n + ' values, which were refused: ') + shown + '. Every other saved value was kept.', true);
-  } else note('Saved settings restored.');
+    note('Saved settings restored, except ' + (n === 1 ? 'one value, which was reset: ' : n + ' values, which were reset: ') + shown + '.' +
+      (moved.length ? ' The lab also now opens these circuits with a 1 kHz sine, so these sources, which held their old DC defaults, were moved to it: ' + moved.join(', ') + '.' + back +
+        ' Every other saved value was kept.' : ' Every other saved value was kept.'), true);
+  } else note('Saved settings restored.' + (moved.length ? ' The lab now opens these circuits with a 1 kHz sine (' + moved.join(', ') + '); your own settings were kept.' + back : ''));
+  if (moved.length) save();   // stored again with a duty cycle, so the move happens once
   return st;
 }
 /* write the settings file */

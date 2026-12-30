@@ -181,11 +181,11 @@ def rand_cfg(circ, rng, dc_only):
     if circ == "int": p["Rf"] = rng.choice([r for r in R_LIST if 1e5 <= r <= 1e7])
     s = {}
     for k in SRCS[circ]:
-        if circ == "int": wave = rng.choice(["sine", "square", "tri"])
-        else: wave = "dc" if dc_only else rng.choice(["dc", "sine", "square", "tri"])
+        if circ == "int": wave = rng.choice(["sine", "square", "tri", "sawtooth", "pulse"])
+        else: wave = "dc" if dc_only else rng.choice(["dc", "sine", "square", "tri", "sawtooth", "pulse"])
         amp = round(rng.uniform(-10, 10) / 0.05) * 0.05 if wave == "dc" else round(rng.uniform(0, 10) / 0.05) * 0.05
         off = 0.0 if (wave == "dc" or circ == "int") else round(rng.uniform(-5, 5) / 0.05) * 0.05
-        s[k] = {"wave": wave, "amp": round(amp, 2), "f": rng.choice([f for f in F_LIST if 10 <= f <= 1e4]), "off": round(off, 2)}
+        s[k] = {"wave": wave, "amp": round(amp, 2), "f": rng.choice([f for f in F_LIST if 10 <= f <= 1e4]), "off": round(off, 2), "duty": rng.choice(range(5, 96, 5))}
     return {"vcc": rng.choice([x / 2 for x in range(6, 37)]), "RL": rng.choice([r for r in R_LIST if 1e3 <= r <= 1e5]), "p": p, "s": s}
 
 # ═══ A. random sweep ═══
@@ -434,7 +434,16 @@ def dynamics():
     ok(abs(float("%.3g" % lo6) - 0.969) < 1e-9 and abs(float("%.3g" % hi6) - 1.09) < 1e-9, "Exp 6 text")
     # Exp 7: integrator square: p-p ≈ A/(R_in C)/(2f) = 0.5 V; steady state with leak: V* = A(R_f/R_in) tanh(T/(4 R_f C))
     pp = M("e7")["max"]["vo"] - M("e7")["min"]["vo"]; T = 1e-3; Vst = 1 * (1e6 / 1e4) * math.tanh(T / (4 * 1e6 * 1e-7))
-    ok(abs(pp - 2 * Vst) < 0.003, "Exp 7 p-p %.4f vs 2V* = %.4f" % (pp, 2 * Vst))
+    ok(abs(pp - 2 * Vst) < 0.008, "Exp 7 p-p %.4f vs 2V* = %.4f (steady state; the window still drifts towards 0)" % (pp, 2 * Vst))
+    # v4.1.1: the window box now has the exact corners, so compare with the exact transient over the same window: from
+    # v_C = 0, each half period v_C relaxes to ±A·R_f/R_in with time constant R_f C; v_o = −v_C; window = last 3 ms of 18 ms
+    tau7, vinf, vc, t, hi, lo = 1e6 * 1e-7, 1e6 / 1e4, 0.0, 0.0, -1e9, 1e9
+    for half in range(36):
+        u = vinf if half % 2 == 0 else -vinf
+        if t >= 15e-3 - 1e-12: hi, lo = max(hi, -vc), min(lo, -vc)
+        vc = u + (vc - u) * math.exp(-0.5e-3 / tau7); t += 0.5e-3
+        if t >= 15e-3 - 1e-12: hi, lo = max(hi, -vc), min(lo, -vc)
+    ok(abs(M("e7")["max"]["vo"] - hi) < 1e-4 and abs(M("e7")["min"]["vo"] - lo) < 1e-4, "Exp 7 window %.5f…%.5f vs exact %.5f…%.5f" % (M("e7")["min"]["vo"], M("e7")["max"]["vo"], lo, hi))
     mid0 = (M("e7")["max"]["vo"] + M("e7")["min"]["vo"]) / 2; mid1 = (M("e7a")["max"]["vo"] + M("e7a")["min"]["vo"]) / 2
     ok(-0.5 <= mid0 <= 0 and abs(mid1) < abs(mid0) and abs(mid1) < 0.02, "Exp 7 centring: %.3f → %.3f" % (mid0, mid1))
     # Exp 8: ideal plateau R_f C·4Af·tanh(T/(4 R_s C)); R_s = 100 Ω → 4.00 V
