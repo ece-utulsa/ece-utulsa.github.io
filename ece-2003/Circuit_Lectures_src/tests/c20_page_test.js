@@ -1,4 +1,4 @@
-/* Developer test of C20 Op-Amp Circuits v1.0.5 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C20 Op-Amp Circuits v1.0.6 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c20_page_test.js <absolute path to the built C20 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -38,10 +38,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.5';
+const VERSION = 'v1.0.6';
 const TITLE = 'Op-Amp Circuits';
-const PREV_HREF = '../Week_07/C18_Mesh_Current_Analysis_v1.0.6.html';   /* published before this lecture */
-const NEXT_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.5.html';   /* released with this lecture */
+const PREV_HREF = '../Week_07/C18_Mesh_Current_Analysis_v2.0.0.html';   /* published before this lecture */
+const NEXT_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.6.html';   /* released with this lecture */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C20_OpAmp', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
@@ -623,7 +623,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C20_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Op-Amp Circuits v1\.0\.5 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Find the edge\nedge 1\.67 V, vn = 0\.0286 V/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Op-Amp Circuits v1\.0\.6 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Find the edge\nedge 1\.67 V, vn = 0\.0286 V/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C20_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C20-worksheet', v); }, stored);
@@ -863,8 +863,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.5\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C20 · Op-Amp Circuits/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C20_Op_Amp_Circuits_v1\.0\.5\.html$/.test(FILE) && /\/Week_08\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.6\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C20 · Op-Amp Circuits/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C20_Op_Amp_Circuits_v1\.0\.6\.html$/.test(FILE) && /\/Week_08\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

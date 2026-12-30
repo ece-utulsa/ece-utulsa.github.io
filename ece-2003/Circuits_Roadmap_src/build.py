@@ -2,7 +2,7 @@
 """build.py: build the Circuits Roadmap release file from this folder alone.
 
 Usage: python3 build.py --out PATH
-  PATH is a folder (the file Circuits_Roadmap_v2.0.9.html is written inside it) or a file name ending in .html.
+  PATH is a folder (the file Circuits_Roadmap_v2.0.11.html is written inside it) or a file name ending in .html.
 Reads, by paths relative to this script, never by hand:
   data/lectures.json   the lecture schedule (week, topic, id, title, file relative to ece-2003/)
   data/figtree_font.css  the Figtree @font-face rule (SIL Open Font License 1.1), so the page makes no network request
@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.10'
+VERSION = 'v2.0.11'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -105,8 +105,8 @@ ARCS = [
      'Node analysis writes KCL at every node (C17, from C3a); mesh analysis writes KVL round every mesh (C18, from C3b). '
      'The passive sign convention of C4 holds throughout, and C8 to C12, C14 and C16 use the impedances of C6.', [
         ('C3a', 'C17', 'KCL at every node', 'C17 Summary: “Why it works: the line is KCL, already arranged.”'),
-        ('C3b', 'C18', 'KVL round every mesh', 'C18, Model: “KVL (C3b) and node-voltage analysis (C17) are taken as known”'),
-        ('C4', 'C10, C11, C12, C18', 'the passive sign convention', 'each lecture’s Model: “Passive sign convention throughout (C4)”'),
+        ('C3b', 'C18', 'KVL round every mesh', 'C18, slide 2: “It is Kirchhoff\'s voltage law, already arranged.”'),
+        ('C4', 'C10, C11, C12', 'the passive sign convention', 'each lecture’s Model: “Passive sign convention throughout (C4)”'),
         ('C6', 'C8, C9, C10, C11, C12, C14, C16', 'impedance and admittance',
          'shown by content: each works with impedances; C8 and C9 add impedances in series and admittances in parallel'),
     ]),
@@ -191,7 +191,7 @@ INSIDE = {
         ('C13, C14', 'C15', 'superposition and source transformation', 'C15, Model: “Derivations use source transformation, superposition”'),
         ('C15', 'C16', 'the three circuit types', 'C16 Summary: “the three processes from the last lecture hold for every circuit here”'),
         ('C16b', 'C17', 'two equations at once, solved by elimination or by the inverse', 'C17’s Previous line: “C16b Two Equations at Once”'),
-        ('C17', 'C18', 'node analysis known before mesh', 'C18, Model: “node-voltage analysis (C17) [is] taken as known”')],
+        ('C17', 'C18', 'node analysis known before mesh', 'C18, Opening: “That is the node-voltage method you already know.”')],
     3: [],
     4: [('C21', 'C23', 'complex power and the power triangle', 'C23, Model: “Complex power and the power triangle (C21) are taken as known”'),
         ('C21', 'C24', 'complex power', 'C24, Model: “… complex power (C21) are taken as known”')],
@@ -1267,10 +1267,10 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.9
-     Changelog: the new C16b Two Equations at Once v1.0.0 (Week 6, before C17; Doug's page of 30 Dec 2026) joins Phase 2, with its evidence row to C17 (C17's Previous line); links follow the links-only cascade with it: C1 v2.0.22, C2 v2.0.21, C3a v3.6.8, C3b v3.6.8, C4 v2.0.20, C5 v2.0.19, C6 v2.0.19, C7 v2.0.18, C8 v2.0.16, C9 v2.0.15, C10 v2.0.14, C11 v2.0.13, C12 v2.0.12, C13 v1.0.11, C14 v1.0.9, C15 v2.0.3, C16 v2.0.2, C17 v2.0.1, C18 v1.0.6, C20 v1.0.5, C21 v1.0.5, C22 v1.0.5; Phase 2 now has twelve lectures; 35 lectures; no other change.
+     From: v2.0.10
+     Changelog: links follow the 30 Dec 2026 cascade after C18 v2.0.0 (the page Doug played, "mesh current including the voice is good to go"): C1 v2.0.23, C2 v2.0.22, C4 v2.0.21, C3a v3.6.9, C3b v3.6.9, C5 v2.0.20, C6 v2.0.20, C7 v2.0.19, C8 v2.0.17, C9 v2.0.16, C10 v2.0.15, C11 v2.0.14, C12 v2.0.13, C13 v1.0.12, C14 v1.0.10, C15 v2.0.4, C16 v2.0.3, C16b v1.0.1, C17 v2.0.2, C20 v1.0.6, C21 v1.0.6, C22 v1.0.6, C18 v2.0.0; the C3b to C18 evidence now quotes C18's slide 2 ("It is Kirchhoff's voltage law, already arranged.") and the C17 to C18 evidence its Opening ("That is the node-voltage method you already know."), as C18 v2.0.0 no longer carries the Model lines quoted before; C18 leaves the C4 passive-sign-convention row, whose quote its Model no longer has; no other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.9.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.10.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">

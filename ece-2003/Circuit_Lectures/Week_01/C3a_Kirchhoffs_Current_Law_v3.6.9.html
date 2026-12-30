@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <!--
   C3a · Kirchhoff's Current Law (KCL) (ECE 2003 Circuit Analysis Lectures)
-  Version: v3.6.8
+  Version: v3.6.9
   Released: 2026-12-23
   Owner Claude: Claude Code (author). Owner: Douglas Jussaume, University of Tulsa ECE.
   Built from ece-2003/Circuit_Lectures_src/ with build.py: lecture shell v0.6.0, circuit core v0.2.0, ladder.js module v0.2.0.
-  Changelog: v3.6.8 — links only (30 Dec 2026, with C16b Two Equations at Once v1.0.0, Week 6, before C17; Doug: C16b goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.0.22, C2 v2.0.21, C4 v2.0.20, C3a v3.6.8, C3b v3.6.8, C5 v2.0.19, C6 v2.0.19, C7 v2.0.18, C8 v2.0.16, C9 v2.0.15, C10 v2.0.14, C11 v2.0.13, C12 v2.0.12, C13 v1.0.11, C14 v1.0.9, C15 v2.0.3, C16 v2.0.2, C18 v1.0.6, C20 v1.0.5, C21 v1.0.5, C22 v1.0.5; C16b v1.0.0, C17 v2.0.1). No teaching content changed; narration unchanged.
+  Changelog: v3.6.9 — links only (30 Dec 2026, with C18 v2.0.0 Mesh-Current Analysis, Doug: "mesh current including the voice is good to go"): Previous/Next links point at the current files (C1 v2.0.23, C2 v2.0.22, C4 v2.0.21, C3a v3.6.9, C3b v3.6.9, C5 v2.0.20, C6 v2.0.20, C7 v2.0.19, C8 v2.0.17, C9 v2.0.16, C10 v2.0.15, C11 v2.0.14, C12 v2.0.13, C13 v1.0.12, C14 v1.0.10, C15 v2.0.4, C16 v2.0.3, C16b v1.0.1, C17 v2.0.2, C20 v1.0.6, C21 v1.0.6, C22 v1.0.6; C18 v2.0.0). No teaching content changed; narration unchanged.
   Model: circuit: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω, solved by the circuit core through core/v2/ladder.js solveLadder: currents i_s = i1 = 3 A, i2 = 2 A, i3 = i4 = 1 A; node A 6 V, node B 2 V against the reference node.
   Model: signs: arrows as drawn (i_s up through the source, i1 left to right, i2, i3, i4 downward); KCL entering +, leaving −.
   Model: slide 1 node currents 3, 2, 4 and 1 A are illustrative. What-if stage: branch 3 at 3 A gives 1 A extra; 1 µs gives 1 µC; junction as a conducting sphere of radius 1 cm (order of magnitude), C = 4π ε0 r ≈ 1.11 pF, shown to one significant figure as ≈ 1 pF, so v = q/C ≈ 1 MV; shown slowed down; after "Not possible" the circuit is back in balance and the 1 µs state is shown as what would happen.
@@ -18,8 +18,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p2UKCCuph6Q1G0KcI9jzaPuS/9xZ3yWQgIMwYHvaGcg='; style-src 'sha256-rurSC8obQBbcdQJambd4pJ0Hc118+f+9EbkMkS9aZ6w='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="version" content="v3.6.8">
-<title>Kirchhoff's Current Law (KCL) v3.6.8</title>
+<meta name="version" content="v3.6.9">
+<title>Kirchhoff's Current Law (KCL) v3.6.9</title>
 <style>/* PAGE SHELL v0.6 STYLES (shell/v06/shell.css): shell v05's styles with the v3.6.0 fix-pass changes listed under 0.6.0
    at the end (shell v05 itself is unchanged). From v05: shell v04's styles with the v3.5.0 fix-pass changes listed under 0.5.0 at
    the end. Shell v04 itself is unchanged. From v04:
@@ -277,7 +277,7 @@ button.pri,.nar .cue{color:var(--bg)}
 <main>
 <header>
 <div><h1>Kirchhoff's Current Law (KCL)</h1>
-<p class="sub">ECE 2003 Circuit Analysis · Week 1 · <span class="badge" id="badge">v3.6.8</span></p></div>
+<p class="sub">ECE 2003 Circuit Analysis · Week 1 · <span class="badge" id="badge">v3.6.9</span></p></div>
 <div class="hbtns"><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
 </header>
 
@@ -456,7 +456,7 @@ button.pri,.nar .cue{color:var(--bg)}
 <div class="q" data-why="Slide 1: KCL rests on conservation of charge and on the lumped model, in which a node stores no charge.">5. KCL rests on
 <span class="opts"><button data-ok>conservation of charge, with nodes storing no charge</button><button>Ohm's law at each resistor</button><button>conservation of energy</button></span></div>
 </div></div>
-<p class="navline">Previous: <a href="C2_Lumped_Circuit_Model_v2.0.21.html">the lumped circuit model</a>. Next: <a href="C3b_Kirchhoffs_Voltage_Law_v3.6.8.html">the KVL lecture</a>, on this same circuit.</p>
+<p class="navline">Previous: <a href="C2_Lumped_Circuit_Model_v2.0.22.html">the lumped circuit model</a>. Next: <a href="C3b_Kirchhoffs_Voltage_Law_v3.6.9.html">the KVL lecture</a>, on this same circuit.</p>
 </section>
 
 <!-- LAB -->
@@ -492,7 +492,7 @@ button.pri,.nar .cue{color:var(--bg)}
 </section>
 </main>
 
-<footer><span>ECE 2003 Circuit Analysis Lectures</span><span id="ver">v3.6.8 · shell v0.6.0 · core v0.2.0</span></footer>
+<footer><span>ECE 2003 Circuit Analysis Lectures</span><span id="ver">v3.6.9 · shell v0.6.0 · core v0.2.0</span></footer>
 <script>(function () {
 'use strict';
 /* =================================================================================================
