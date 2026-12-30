@@ -1,4 +1,4 @@
-/* Developer test of C9 Circuit Elements in Parallel v2.0.16 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C9 Circuit Elements in Parallel v2.1.1 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c9_page_test.js <absolute path to the built C9 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -9,7 +9,7 @@
    from their figure's stage, as many as each branch current asks for, never in the capacitor half of slide 3, moving,
    and still when frozen. Then: the version in four places, the model text and button, the predict button, the summary
    (What we determined, thirteen points visible, at most one equation each, key equations one per line, the Previous link
-   to C8 v2.0.11 in the same week folder, the next topic named without a link), units (℧ and mhos, never S or siemens), no
+   to C8 v2.1.0 in the same week folder, the next topic named without a link), units (℧ and mhos, never S or siemens), no
    current divider, the phase stated for every current, the colour rule on the figures (v labels blue, i labels red, the
    lab's current bar red, the worked example's source current red), the KVL loops drawn on slides 1, 4 and 5, nodes a and
    b, slide 4's complex plane (240 px per ℧, tip to tail, Y_eq = 0.6 + j0.8) and the worked example's phasors (50 px per
@@ -26,13 +26,15 @@
    tolerance where a rounding at an exact half could go either way. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v2.0.16';
+const TIP_TOL = 0.25;                         /* px: an arrow tip lands on its value within this (markerWidth 4 heads end 0.2 px short at 6 px) */
+const VERSION = 'v2.1.2';
 const TITLE = 'Circuit Elements in Parallel';
-const PREV_HREF = 'C8_Circuit_Elements_in_Series_v2.0.17.html';   /* same week folder; published with this lecture */
+const PREV_HREF = 'C8_Circuit_Elements_in_Series_v2.1.2.html';   /* same week folder; published with this lecture */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C9_Parallel', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -43,12 +45,12 @@ const STAGE_MS = 7500;                       /* ms: the shell's stage time */
 const FAKE_CLIP = [2000, 9000];              /* ms: stand-in clip lengths, alternating (shorter and longer than a stage) */
 const PLAYERS = [['op', 'opening', 4], ['s1', 'slide-1', 6], ['s2', 'slide-2', 6], ['s3', 'slide-3', 6], ['s4', 'slide-4', 8], ['s5', 'slide-5', 6], ['s6', 'worked', 6]];
 const VIEWS = [{ w: 1366, h: 768, z: '1366' }, { w: 1093, h: 614, z: '125 %' }];
-/* Figure colours as the page sets them (rgb). */
-const BRIGHT = { light: ['rgb(0, 56, 255)', 'rgb(224, 0, 18)', 'rgb(0, 164, 60)', 'rgb(255, 106, 0)'],
+/* Figure colours as the page sets them (rgb); the orange is shell v0.7's --fig-orange #e65c00 (decision D5, 29 Dec 2026). */
+const BRIGHT = { light: ['rgb(0, 56, 255)', 'rgb(224, 0, 18)', 'rgb(0, 164, 60)', 'rgb(230, 92, 0)'],
   dark: ['rgb(77, 148, 255)', 'rgb(255, 61, 61)', 'rgb(31, 224, 90)', 'rgb(255, 163, 26)'] };
 const BLUE = { light: 'rgb(0, 56, 255)', dark: 'rgb(77, 148, 255)' }, RED_LINE = { light: 'rgb(224, 0, 18)', dark: 'rgb(255, 61, 61)' };
 const BLUE_TEXT = BLUE;                                                        /* --c-blue: blue text uses the line shade */
-const RED_TEXT = { light: 'rgb(196, 0, 15)', dark: 'rgb(255, 107, 107)' };   /* --x-pur: the red text shade */
+const RED_TEXT = { light: 'rgb(196, 0, 15)', dark: 'rgb(255, 107, 107)' };   /* --x-cur: the red text shade */
 const INK = { light: 'rgb(17, 20, 24)', dark: 'rgb(238, 241, 244)' }, INK2 = { light: 'rgb(43, 52, 64)', dark: 'rgb(208, 215, 222)' };
 const WIRE = { light: 'rgb(27, 31, 36)', dark: 'rgb(223, 228, 234)' };
 const DOT = { gapMin: 11, gapPerA: 90 };     /* the shell's DOT_STYLE.colour spacing: max(gapMin, gapPerA / I) px */
@@ -74,7 +76,7 @@ function labHand(V, R) {
   const ik = R.map(function (r) { return V / r; }), i = V * Gq, sum = ik[0] + ik[1] + ik[2] + ik[3];
   const line = 'Geq = ' + R.map(function (r) { return '1/' + r; }).join(' + ') + ' = ' + fx(Gq) + ' ℧,  i = ' + V + ' × ' + fx(Gq) + ' = ' + fx(i) + ' A,  ' + ik.map(fx).join(' + ') + ' = ' + fx(sum) + ' A';
   let x = 130;
-  const bars = ik.map(function (c) { const w = i > 0 ? 460 * c / i : 0, b = { x: x, w: w, label: w > 40 ? fx(c) + ' A' : '' }; x += w; return b; });
+  const bars = ik.map(function (c) { const w = i > 0 ? 460 * c / i : 0, b = { x: x, w: w, label: w > 60 ? fx(c) + ' A' : '' }; x += w; return b; });
   const dots = [200, 330, 460, 590].map(function (bx, k) { return dotCount(2 * (bx - 70) + 240, ik[k] / DOT_A); });   /* 94 + (x − 70) + 140 + (x − 70) + 6 px */
   return { Gq: Gq, ik: ik, i: i, sum: sum, line: line, bars: bars, li: 'v = ' + V + ' V across every resistor; i = ' + fx(i) + ' A', dots: dots[0] + dots[1] + dots[2] + dots[3] };
 }
@@ -139,7 +141,11 @@ function audit(args) {
 
 /** Figure audit of section sel (or the whole page): labels on arrows (shaft or marker head), curves or dashed lines;
     arrow tips outside the grid or axes they start in; and the stroke colour and width every figure line gets. */
+/** A note as the caption shows it: x_ab and x_{ab} drawn as x with subscript ab (SH-PPR-002), so its text has no underscore. */
+function shownNote(t) { return t.replace(/([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9Α-Ωα-ω]+))/g, function (m, x, b, c) { return x + (b || c); }); }
 function figAudit(args) {
+  /** markerWidth of the marker an arrow ends in (4 since item 13's 6 px arrows). */
+  const markerW = function (el) { return +document.querySelector(el.getAttribute('marker-end').replace(/^url\(|\)$/g, '')).getAttribute('markerWidth'); };
   const sel = args[0], inset = args[1];
   const out = { onLine: [], outside: [], lines: [] };
   const root = sel ? document.querySelector(sel) : document;
@@ -159,7 +165,7 @@ function figAudit(args) {
       if (el.tagName === 'line' && el.hasAttribute('marker-end')) {
         const x1 = +el.getAttribute('x1'), y1 = +el.getAttribute('y1'), x2 = +el.getAttribute('x2'), y2 = +el.getAttribute('y2'), L = Math.hypot(x2 - x1, y2 - y1);
         if (!L) return;
-        const ux = (x2 - x1) / L, uy = (y2 - y1) / L, u = sw / 2;            /* marker: 10 units, tip at 10, refX 8, width 5·sw */
+        const ux = (x2 - x1) / L, uy = (y2 - y1) / L, u = sw * markerW(el) / 10;   /* marker: 10 units, tip at 10, refX 8, markerWidth units of sw */
         const tip = [x2 + 2 * u * ux, y2 + 2 * u * uy], base = [x2 - 8 * u * ux, y2 - 8 * u * uy], h = 5 * u;
         arrows.push({ el: el, a: P(el, x1, y1), b: P(el, x2, y2), tipU: tip, startU: [x1, y1], w: sw * el.getScreenCTM().a,
           tri: [P(el, tip[0], tip[1]), P(el, base[0] - uy * h, base[1] + ux * h), P(el, base[0] + uy * h, base[1] - ux * h)] });
@@ -206,9 +212,9 @@ function judgeLines(lines, theme, tag) {
   lines.forEach(function (l) {
     const sec = l[0], kind = l[1], name = l[2], col = l[3], w = l[4], op = l[5], tagN = l[6], where = tag + ' ' + sec + ' ' + kind + ' ' + name;
     seen[kind + ' ' + col + ' ' + w + (op !== 1 ? ' op ' + op : '')] = 1;
-    if (kind === 'arrow' && tagN === 'line') ok((bright.indexOf(col) >= 0 || (col === INK[theme] && /s-ink/.test(name))) && w === 5 && op === 1, where + ': ' + col + ' ' + w);
+    if (kind === 'arrow' && tagN === 'line') ok((bright.indexOf(col) >= 0 || (col === INK[theme] && /s-ink/.test(name))) && w === 6 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'arrow') ok(bright.indexOf(col) >= 0 && w >= 3 && op === 1, where + ': ' + col + ' ' + w);
-    else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 4 && op === 1, where + ': ' + col + ' ' + w);
+    else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 5 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'axis') ok(col === INK[theme] && w === 3, where + ': ' + col + ' ' + w);
     else if (kind === 'grid') ok(col === INK2[theme] && w === 1.2 && Math.abs(op - 0.55) < 1e-6, where + ': ' + col + ' ' + w + ' ' + op);
     else if (kind === 'wire') ok(col === WIRE[theme] && w === 2.4, where + ': ' + col + ' ' + w);
@@ -218,6 +224,9 @@ function judgeLines(lines, theme, tag) {
   return Object.keys(seen).sort();
 }
 
+/** Scroll figure id to the middle of the screen and let the page see it: a figure moves only while it is on screen (shell
+    0.7.1, SH-CQ-008), as a student sees it. */
+async function seen(page, id) { await page.evaluate(function (x) { document.getElementById(x).scrollIntoView({ block: 'center' }); }, id); await page.waitForTimeout(150); }
 /** The charge dots of a figure: [cx, cy, shown, fill] for each. */
 function dotsRead(id) {
   return Array.prototype.map.call(document.querySelectorAll('#' + id + ' .flowlayer circle'), function (c) {
@@ -251,7 +260,7 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
     if (v.rowsTot) ok(v.rowsOn === k + 1, tag + ' ' + p + ' stage ' + (k + 1) + ': side rows shown ' + v.rowsOn);
     ok(v.chips.length === n && v.chips.every(function (c, j) { return c === (j === k); }), tag + ' ' + p + ' stage ' + (k + 1) + ': chip pressed ' + v.chips);
     ok(v.pos === 'Stage ' + (k + 1) + ' of ' + n, tag + ' ' + p + ' stage counter "' + v.pos + '"');
-    ok(v.txt === NOTES[pi][k], tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
+    ok(v.txt === shownNote(NOTES[pi][k]), tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
     const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
     ok(!a.sideways, tag + ' ' + p + ' stage ' + (k + 1) + ': sideways scroll');
     a.clipped.forEach(function (c) { ok(false, tag + ' ' + p + ' stage ' + (k + 1) + ' clipped: ' + c); });
@@ -357,7 +366,7 @@ async function narrationFake(browser) {
   await page.clock.install();
   const errs = [];
   page.on('pageerror', function (e) { errs.push(String(e)); });
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   await page.clock.runFor(500);
   for (const pl of PLAYERS) {
     const p = pl[0], n = pl[2];
@@ -406,7 +415,7 @@ async function narrationReal(browser) {
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', function (e) { errs.push(String(e)); });
-    await page.goto('file://' + FILE);
+    await page.goto(await pageUrl(FILE));
     await page.waitForTimeout(300);
     const p = pl[0], n = pl[2];
     await page.evaluate(function (p) { window.testNarrationLog.length = 0; document.querySelector('[data-p="' + p + '"] .ctl .rs').click(); }, p);
@@ -435,8 +444,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v2\.0\.16\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C9 · Circuit Elements in Parallel/.test(html), 'header comment version and owner line');
-  ok(/C9_Circuit_Elements_in_Parallel_v2\.0\.16\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v2\.1\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C9 · Circuit Elements in Parallel/.test(html), 'header comment version and owner line');
+  ok(/C9_Circuit_Elements_in_Parallel_v2\.1\.2\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -454,8 +463,8 @@ async function narrationReal(browser) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-      await page.goto('file://' + FILE);
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+      await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
       ok(await page.evaluate(function (v) { return document.getElementById('badge').textContent === v && document.getElementById('ver').textContent.indexOf(v) === 0; }, VERSION), tag + ': badge/footer version');
@@ -524,14 +533,15 @@ async function goStage(page, p, k) {
 function arrowsRead(sel) {
   return Array.prototype.map.call(document.querySelectorAll(sel), function (e) {
     const x1 = +e.getAttribute('x1'), y1 = +e.getAttribute('y1'), x2 = +e.getAttribute('x2'), y2 = +e.getAttribute('y2'), L = Math.hypot(x2 - x1, y2 - y1), w = parseFloat(getComputedStyle(e).strokeWidth);
-    return [x1, y1, x2, y2, x2 + (x2 - x1) / L * w, y2 + (y2 - y1) / L * w, e.getAttribute('class'), getComputedStyle(e).stroke];
+    const mw = +document.querySelector(e.getAttribute('marker-end').replace(/^url\(|\)$/g, '')).getAttribute('markerWidth'), t = 2 * mw / 10 * w;
+    return [x1, y1, x2, y2, x2 + (x2 - x1) / L * t, y2 + (y2 - y1) / L * t, e.getAttribute('class'), getComputedStyle(e).stroke];
   });
 }
 /** The worked example's colours and the KVL loops in one more theme (dark, 1366). */
 async function colourChecks(page, tag, theme) {
   await goStage(page, 's6', 5);
   const wa = await page.evaluate(arrowsRead, '#wksvg g[data-s="4"] line, #wksvg g[data-s="5"] line');
-  ok(wa.length === 4 && wa[0][7] === BRIGHT[theme][2] && wa[1][7] === BRIGHT[theme][3] && wa[2][7] === INK[theme] && wa[3][7] === RED_LINE[theme], tag + ': worked phasor colours I_R green, I_L orange, I_C ink, I red ' + JSON.stringify(wa.map(function (a) { return a[7]; })));
+  ok(wa.length === 4 && wa.every(function (a) { return a[7] === RED_LINE[theme]; }), tag + ': worked phasor colours (D4): I, I_R, I_L, I_C all current red ' + JSON.stringify(wa.map(function (a) { return a[7]; })));
   for (const c of [['s1', 1, '#par1 g[data-s="2"][data-to="2"]'], ['s1', 2, '#par1 g[data-s="3"][data-to="3"]'], ['s4', 1, '#pary g[data-s="2"][data-to="2"]'], ['s5', 3, '#par4 g[data-s="4"][data-to="5"]'], ['s5', 4, '#par4 g[data-s="4"][data-to="5"]']]) {
     await goStage(page, c[0], c[1]);
     const lp = await page.evaluate(function (sel) {
@@ -551,7 +561,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const model = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#model p'), function (p) { return p.textContent; }); });
   ok(model.length === 2 && /^Ideal, linear, lumped elements and ideal sources, except where slide 5 gives each voltage source 0\.1 Ω inside\. Passive sign convention throughout \(C4\)\./.test(model[0]) && /Charge dots show the current and are slowed for display\.$/.test(model[0]), 'model text (the page\'s, slide 5 for the internal resistance): ' + model[0]);
   ok(/red/.test(model[1]) && /11 px/.test(model[1]) && /90 px apart/.test(model[1]) && /270 px divided by the branch current/.test(model[1]) && /no dot runs through a capacitor/.test(model[1]) && /240 px per ℧/.test(model[1]) && /50 px per A/.test(model[1]) && /8 px aside/.test(model[1])
-    && /1\.0198 ℧ is shown as 1\.02 ℧/.test(model[1]) && /460 px/.test(model[1]) && /40 px/.test(model[1]) && /two decimals below 10/.test(model[1]) && /computed before rounding/.test(model[1]) && /At 0 V no current flows/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
+    && /1\.0198 ℧ is shown as 1\.02 ℧/.test(model[1]) && /460 px/.test(model[1]) && /60 px/.test(model[1]) && /two decimals below 10/.test(model[1]) && /computed before rounding/.test(model[1]) && /At 0 V no current flows/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && document.getElementById('preBtn').getAttribute('aria-expanded') === 'true' && /The 4 µF one, 48 µC\./.test(a.textContent); }), 'predict button');
   ok(2 * 12 === 24 && 4 * 12 === 48, 'predict by hand: q = Cv, 24 and 48 µC');
@@ -572,10 +582,10 @@ async function deepChecks(page, ctx, tag, theme) {
   ok(sum.keq.join(' ; ') === '1:i=i1+i2+…|slide 1 ; 1:Geq=G1+G2+…|slide 2 ; 1:1Leq=1L1+1L2|slide 3 ; 1:Ceq=C1+C2|slide 3 ; 1:Yeq=∑Yk|slides 4, 6 ; 1:1Zeq=∑1Zk|slide 4 ; 1:Zeq=Z1Z2Z1+Z2|slide 4', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
   ok(sum.cmp.join(' ; ') === '|Series|Parallel ; shared|same current|same voltage ; adds|voltages|currents ; equivalent|Z, R, L add|Y, G, C add', 'series and parallel table ' + sum.cmp.join(' ; '));
   const prevFile = path.resolve(path.dirname(FILE), PREV_HREF);
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the series lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C8 v2.0.11 in this week folder ' + JSON.stringify(sum.links));
-  if (!fs.existsSync(prevFile)) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C8 v2.0.11 is published with this lecture)');
-  ok(/Next in Week 3: wye–delta transformation\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C10_Wye_Delta_Transformations_v2.0.15.html' && l[1] === 'wye–delta transformation'; }), 'Next link to C10 Wye–Delta Transformations');
-  ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the series lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C8 v2.1.1 in this week folder ' + JSON.stringify(sum.links));
+  if (!fs.existsSync(prevFile)) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C8 v2.1.1 is published with this lecture)');
+  ok(/Next in Week 3: wye–delta transformation\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C10_Wye_Delta_Transformations_v2.1.2.html' && l[1] === 'wye–delta transformation'; }), 'Next link to C10 Wye–Delta Transformations');
+  ok(sum.nav.length === 11 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/\s+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
   /* Phase stated for every current that has one: I_R in phase, I_L lags, I_C leads, I leads (capacitive circuit). */
@@ -605,11 +615,11 @@ async function deepChecks(page, ctx, tag, theme) {
   let at = o4.slice();
   yh.forEach(function (y, k) {
     const want = [at[0] + 240 * y[0], at[1] - 240 * y[1]];
-    ok(Math.abs(ya[k][0] - at[0]) < 0.05 && Math.abs(ya[k][1] - at[1]) < 0.05 && Math.abs(ya[k][4] - want[0]) < 0.15 && Math.abs(ya[k][5] - want[1]) < 0.15, 'slide 4: Y' + (k + 1) + ' from ' + at + ' to ' + want + ', drawn ' + ya[k].slice(0, 6).map(function (x) { return x.toFixed(1); }));
+    ok(Math.abs(ya[k][0] - at[0]) < 0.05 && Math.abs(ya[k][1] - at[1]) < 0.05 && Math.abs(ya[k][4] - want[0]) < TIP_TOL && Math.abs(ya[k][5] - want[1]) < TIP_TOL, 'slide 4: Y' + (k + 1) + ' from ' + at + ' to ' + want + ', drawn ' + ya[k].slice(0, 6).map(function (x) { return x.toFixed(1); }));
     at = want;
   });
   const yeq = C.add(C.add(yh[0], yh[1]), yh[2]);
-  ok(Math.abs(yeq[0] - 0.6) < 1e-12 && Math.abs(yeq[1] - 0.8) < 1e-12 && Math.abs(ya[3][4] - (400 + 240 * 0.6)) < 0.15 && Math.abs(ya[3][5] - (256 - 240 * 0.8)) < 0.15 && Math.abs(ya[3][4] - at[0]) < 0.15 && /s-blue/.test(ya[3][6]), 'slide 4: Y_eq = 0.6 + j0.8 ends at the last tip ' + ya[3].slice(4, 6));
+  ok(Math.abs(yeq[0] - 0.6) < 1e-12 && Math.abs(yeq[1] - 0.8) < 1e-12 && Math.abs(ya[3][4] - (400 + 240 * 0.6)) < TIP_TOL && Math.abs(ya[3][5] - (256 - 240 * 0.8)) < TIP_TOL && Math.abs(ya[3][4] - at[0]) < TIP_TOL && /s-out/.test(ya[3][6]) && ya.slice(0, 3).every(function (y) { return /s-ink/.test(y[6]); }), 'slide 4 (D4): Y1–Y3 in the ink, Y_eq orange; Y_eq = 0.6 + j0.8 ends at the last tip ' + ya[3].slice(4, 6));
   const zeq = C.div([1, 0], yeq), zz = C.div(C.mul([4, 0], [0, 4]), C.add([4, 0], [0, 4]));
   ok(Math.abs(C.abs(yeq) - 1) < 1e-12 && Math.abs(C.deg(yeq) - 53.13) < 0.005 && Math.abs(C.abs(yh[2]) - 1.02) < 0.005 && Math.abs(C.abs(zeq) - 1) < 1e-12 && Math.abs(C.deg(zeq) + 53.13) < 0.005 && Math.abs(zz[0] - 2) < 1e-12 && Math.abs(zz[1] - 2) < 1e-12, 'slide 4 by hand: 1∠53.13° ℧, |Y3| 1.02, Z_eq 1∠−53.13° Ω, 4 ∥ j4 = 2 + j2 Ω');
   const t4 = await page.evaluate(function () { return document.getElementById('slide-4').textContent.replace(/\s+/g, ' '); });
@@ -626,9 +636,9 @@ async function deepChecks(page, ctx, tag, theme) {
   const off = [8, 0];
   [[IR, [400, 190], [0, 0]], [IL, [400 + 50 * IR[0], 190 - 50 * IR[1]], [0, 0]], [IC, [400 + 50 * (IR[0] + IL[0]), 190 - 50 * (IR[1] + IL[1])], off], [I, [400, 190], [0, 0]]].forEach(function (q, k) {
     const s = [q[1][0] + q[2][0], q[1][1] + q[2][1]], e = [s[0] + 50 * q[0][0], s[1] - 50 * q[0][1]], d = wa[k];
-    ok(Math.abs(d[0] - s[0]) < 0.06 && Math.abs(d[1] - s[1]) < 0.06 && Math.abs(d[4] - e[0]) < 0.15 && Math.abs(d[5] - e[1]) < 0.15, 'worked: phasor ' + ['I_R', 'I_L', 'I_C', 'I'][k] + ' from ' + s.map(function (x) { return x.toFixed(1); }) + ' to ' + e.map(function (x) { return x.toFixed(1); }) + ', drawn ' + d.slice(0, 6).map(function (x) { return x.toFixed(1); }));
+    ok(Math.abs(d[0] - s[0]) < 0.06 && Math.abs(d[1] - s[1]) < 0.06 && Math.abs(d[4] - e[0]) < TIP_TOL && Math.abs(d[5] - e[1]) < TIP_TOL, 'worked: phasor ' + ['I_R', 'I_L', 'I_C', 'I'][k] + ' from ' + s.map(function (x) { return x.toFixed(1); }) + ' to ' + e.map(function (x) { return x.toFixed(1); }) + ', drawn ' + d.slice(0, 6).map(function (x) { return x.toFixed(1); }));
   });
-  ok(wa[0][7] === BRIGHT[theme][2] && wa[1][7] === BRIGHT[theme][3] && wa[2][7] === INK[theme] && wa[3][7] === RED_LINE[theme], 'worked: I_R green, I_L orange, I_C ink, the source current I red ' + JSON.stringify(wa.map(function (a) { return a[7]; })));
+  ok(wa.every(function (a) { return a[7] === RED_LINE[theme]; }) && new Set(wa.slice(0, 3).map(function (a) { return a[6]; })).size === 1, 'worked (D4): I_R, I_L, I_C and the source current I all red ' + JSON.stringify(wa.map(function (a) { return a[7]; })));
   ok(Math.abs(Math.hypot(off[0], off[1]) - 8) < 1e-12 && Math.abs(off[0] * IC[0] / C.abs(IC) + off[1] * IC[1] / C.abs(IC)) < 1e-9, 'worked: I_C drawn 8 px aside, square to its direction');
   const wk = await page.evaluate(function () { return document.querySelector('#worked').textContent.replace(/\s+/g, ' '); });
   ok(['0.2 ℧', '−j0.25 ℧', 'j0.4 ℧', '0.2 + j0.15 = 0.25∠36.87° ℧', '2.5∠36.87° A', '2∠0°', '2.5∠−90°', '4∠90° A', '2 − j2.5 + j4 = 2 + j1.5 A', '2 + 2.5 + 4 = 8.5', 'leads V by 36.87°'].every(function (s) { return wk.indexOf(s) >= 0; }), 'worked example numbers on the page');
@@ -636,7 +646,7 @@ async function deepChecks(page, ctx, tag, theme) {
   ok(ilab.length === 2 && ilab.every(function (q) { return q[1] === RED_TEXT[theme]; }), 'worked: the source current\'s labels in red ' + JSON.stringify(ilab));
   /* Charge dots: moving with motion on, still when frozen; slide 3's dots only in the inductor half. */
   await goStage(page, 's3', 0);
-  const d0 = await page.evaluate(dotsRead, 'par3'); await page.waitForTimeout(400); const d1 = await page.evaluate(dotsRead, 'par3');
+  await seen(page, 'par3'); const d0 = await page.evaluate(dotsRead, 'par3'); await page.waitForTimeout(400); const d1 = await page.evaluate(dotsRead, 'par3');
   ok(JSON.stringify(d0) !== JSON.stringify(d1), 'slide 3: the dots move');
   let inCap = 0;
   for (let i = 0; i < 20; i++) { (await page.evaluate(dotsRead, 'par3')).forEach(function (q) { if (q[0] > 340) inCap++; }); await page.waitForTimeout(60); }
@@ -649,7 +659,7 @@ async function deepChecks(page, ctx, tag, theme) {
   ok(JSON.stringify(f0) === JSON.stringify(f1) && await page.evaluate(function () { return document.getElementById('motion').getAttribute('aria-pressed') === 'true' && document.documentElement.classList.contains('frozen'); }), 'Freeze dots: the dots stand still');
   ok(f0.every(function (q) { return (Math.abs(q[0] - 60) < 0.06 || Math.abs(q[1] - 70) < 0.06 || Math.abs(q[1] - 260) < 0.06 || [180, 320, 460, 600].some(function (x) { return Math.abs(q[0] - x) < 0.06; })); }), 'slide 2: the dots ride the wires');
   await page.evaluate(function () { document.getElementById('motion').click(); });
-  const m0 = await page.evaluate(dotsRead, 'parr'); await page.waitForTimeout(400); const m1 = await page.evaluate(dotsRead, 'parr');
+  await seen(page, 'parr'); const m0 = await page.evaluate(dotsRead, 'parr'); await page.waitForTimeout(400); const m1 = await page.evaluate(dotsRead, 'parr');
   ok(JSON.stringify(m0) !== JSON.stringify(m1) && await page.evaluate(function () { return document.getElementById('motion').getAttribute('aria-pressed') === 'false'; }), 'resumed: the dots move');
   /* Lab: defaults, the page's experiments, random sweep (frozen, so the dots hold still). */
   await page.evaluate(function () { document.getElementById('motion').click(); });
@@ -666,7 +676,7 @@ async function deepChecks(page, ctx, tag, theme) {
   for (let n = 0; n < SWEEP_N; n++) await labCheck(page, Math.floor(rnd() * 25), [0, 1, 2, 3].map(function () { return 1 + Math.floor(rnd() * 23) / 2; }), tag + ' sweep', theme, n % 20 === 0);
   await labSet(page, 12, [2, 3, 4, 6]);
   await page.evaluate(function () { document.getElementById('motion').click(); });
-  const lx0 = await page.evaluate(dotsRead, 'labpar'); await page.waitForTimeout(300);
+  await seen(page, 'labpar'); const lx0 = await page.evaluate(dotsRead, 'labpar'); await page.waitForTimeout(300);
   ok(JSON.stringify(lx0) !== JSON.stringify(await page.evaluate(dotsRead, 'labpar')) && lx0.every(function (q) { return q[3] === RED_LINE[theme]; }), 'lab: the red dots move');
   /* Exit ticket. */
   const ex = await page.evaluate(function () {
@@ -680,6 +690,38 @@ async function deepChecks(page, ctx, tag, theme) {
   ok(ex[1][0] === '3 of 4 right.' && ex[1][1][0] === ' ✓' && ex[1][1][1] === ' ✓' && ex[1][1][2] === ' ✗ try again (slide 5)' && ex[1][1][3] === ' ✓', 'exit 2 % tolerance, true minus and slide reference ' + JSON.stringify(ex[1]));
   ok(ex[2][0] === '0 of 4 right.' && ex[2][1].every(function (m) { return m === ' ✗ enter a number'; }), 'exit refusals ' + JSON.stringify(ex[2]));
   ok(ex[3][1].join('|') === ' ✗ try again (slide 2)| ✗ try again (slide 3)| ✗ try again (slide 5)| ✗ try again (slide 4)', 'exit slide references ' + JSON.stringify(ex[3]));
+  /* Your turn (decision D1): Check and Hint only, the stated tolerance, right answers, the likeliest mistakes named. */
+  const ytr = await page.evaluate(function (a) {
+    const h = document.getElementById(a.host), btns = Array.prototype.map.call(h.querySelectorAll('button'), function (b) { return b.textContent; });
+    const put = function (vals) { Object.keys(vals).forEach(function (k) { const el = document.getElementById(a.host + '-' + k); el.value = String(vals[k]); el.dispatchEvent(new Event('input')); });
+      h.querySelector('button.pri').click(); return [Array.prototype.map.call(h.querySelectorAll('.mark'), function (m) { return m.textContent.trim(); }).join('|'), h.querySelector('.fb').textContent]; };
+    const out = { btns: btns, tol: h.querySelector('.yt-tol').textContent, right: put(a.right), wrong: a.wrongs.map(function (w) { const v = Object.assign({}, a.right); v[w[0]] = w[1]; return put(v); }) };
+    const hb = Array.prototype.find.call(h.querySelectorAll('button'), function (b) { return /^Hint/.test(b.textContent); });
+    for (let n = 0; n < a.n; n++) hb.click();
+    out.hints = h.querySelectorAll('.yt-hints li').length + '#' + hb.disabled;
+    out.hintText = h.querySelector('.yt-hints').textContent;
+    put(Object.keys(a.right).reduce(function (o, k) { o[k] = ''; return o; }, {}));
+    return out;
+  }, { host: "yt", right: {"y": 0.5, "i": 5, "a": -36.87}, wrongs: [["y", 1.1], ["y", 0.806], ["a", 36.87]], n: 2 });
+  ok(ytr.btns.length === 2 && ytr.btns[0] === 'Check' && /^Hint/.test(ytr.btns[1]) && !ytr.btns.some(function (b) { return /solution/i.test(b); }), 'Your turn: Check and Hint only, no Show solution ' + JSON.stringify(ytr.btns));
+  ok(/count as right/.test(ytr.tol), 'Your turn: tolerance stated ' + ytr.tol);
+  ok(ytr.right[0].split('|').every(function (m) { return m === '✓ right'; }), 'Your turn: right answers accepted ' + JSON.stringify(ytr.right));
+  ["added the magnitudes", "minus sign", "lags V"].forEach(function (re, n) { ok(new RegExp(re).test(ytr.wrong[n][1]) && /✗ not yet/.test(ytr.wrong[n][0]), 'Your turn: mistake ' + (n + 1) + ' named ' + JSON.stringify(ytr.wrong[n])); });
+  ok(ytr.hints === '2#true', 'Your turn: 2 hints, then the button stops ' + ytr.hints);
+  ok(Object.keys({"y": 0.5, "i": 5, "a": -36.87}).every(function (k) { return ytr.hintText.indexOf(String({"y": 0.5, "i": 5, "a": -36.87}[k])) < 0; }), 'Your turn: no hint gives an answer');
+  /* Weeks 1–4 fix pass defects: D3 signed susceptance (summary, exit 4, worked stage 6), voltage sources match in polarity
+     (PPR note under PPR-C8-003), the model text's dot rule on shared wires (VIS-C9-001), the lab readout not in current red
+     (SH-VIS-W3A-002), plate signs clear of the plates (SH-VIS-W3A-005). */
+  const fx9 = await page.evaluate(function () {
+    const t = function (sel) { return document.querySelector(sel).textContent.replace(/\s+/g, ' '); };
+    const plates = Array.prototype.filter.call(document.querySelectorAll('#par3 text'), function (e) { return /^[+−] [+−]$/.test(e.textContent.trim()); }).map(function (e) { return +e.getAttribute('y'); });
+    return { sum: t('#summary'), exit: t('.exit'), wk: t('#worked'), s5: t('#slide-5'), model: t('#model'), li: getComputedStyle(document.getElementById('li')).fill, plates: plates };
+  });
+  ok(/BL = −1\/\(ωL\) negative/.test(fx9.sum) && /BL = −0\.2 ℧/.test(fx9.exit) && /BL = −1\/\(ωL\) = −0\.25 ℧/.test(fx9.wk) && /B = 0\.15 ℧ > 0/.test(fx9.wk), 'signed susceptance B_L = −1/(ωL) in summary, exit 4 and worked example (D3)');
+  ok(/same value and polarity/.test(fx9.sum) && /in value and polarity/.test(fx9.s5), 'ideal voltage sources in parallel: same value and polarity');
+  ok(/may sit close together or overlap/.test(fx9.model), 'model text says dots of branches on a shared wire may overlap (VIS-C9-001)');
+  ok(fx9.li === INK[theme], 'lab readout in the ink, not current red (SH-VIS-W3A-002) ' + fx9.li);
+  ok(fx9.plates.length === 8 && fx9.plates.every(function (y) { return y <= 100 || y >= 153; }), 'slide 3 plate signs clear of the plates at 112/128 (SH-VIS-W3A-005) ' + fx9.plates);
   /* Worksheet: store, restore, export, bad stores. */
   await page.fill('#wsn', 'Test Student'); await page.fill('#wss', '03'); await page.fill('#wsd', '2026-12-22');
   await page.fill('[data-k="e1"]', 'i₄ rises to 3 A; i rises to 6 A');
@@ -690,12 +732,12 @@ async function deepChecks(page, ctx, tag, theme) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C9_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Circuit Elements in Parallel v2\.0\.16 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Change one branch\ni₄ rises to 3 A; i rises to 6 A/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Circuit Elements in Parallel v2\.1\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Change one branch\ni₄ rises to 3 A; i rises to 6 A/.test(txt) && /Experiment 4: Find the resistor\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C9_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C9-worksheet', v); }, stored);
   const tab = await rc.newPage();
-  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
+  await tab.goto(await pageUrl(FILE)); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
   ok(back.join('|') === 'Test Student|i₄ rises to 3 A; i rises to 6 A|2026-12-22|03', 'worksheet restored in a fresh context ' + back.join('|'));
   await rc.close();
@@ -703,10 +745,13 @@ async function deepChecks(page, ctx, tag, theme) {
     const c2 = await ctx.browser().newContext();
     await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C9-worksheet', b); }, bad);
     const p2 = await c2.newPage();
-    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
+    await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
     const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
-    ok(/were not loaded: .+\. The worksheet starts empty\.$/.test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
+    /* shell v0.7 (item 1, Weeks 1–4 fix pass): an unreadable record is refused whole; otherwise each bad field is left out
+       and named with its cause, and the valid fields load (none here, so the name box stays empty). */
+    const wsWhole = bad === '{not json' || bad === '[1,2]';
+    ok((wsWhole ? /were not loaded: .+\. The worksheet starts empty\.$/ : /were not loaded: .+ \((not text|not a box on this page|not a date)\)\. Everything else was loaded\.$/).test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
   }
   /* Chips: chip 3 of slide 4 goes to stage 3 and plays. */
   const ch = await page.evaluate(function () { document.querySelectorAll('#s4-chips button')[2].click(); const b = document.querySelector('[data-p="s4"]'); return [b.querySelector('.pos').textContent, b.querySelector('.pl').textContent]; });

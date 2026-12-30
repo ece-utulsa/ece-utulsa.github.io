@@ -58,6 +58,23 @@ def check(lec, what, got, want):
     ROWS.append((lec, what, got, want, ok))
 
 
+def your_turn(lec, text, hand, hand_wrong=None):
+    """Decision D1: compare the lecture's YOUR_TURN answers (read from lecture.js) with hand values {k: value}, and each
+    listed wrong value with the hand-computed mistake it names ({k: [values]}); a wrong value must not count as right."""
+    m = re.search(r'const YOUR_TURN = (\[.*?\n\}\]);', text, re.S)
+    Y = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + m.group(1) + '))']))[0]
+    for f in Y['fields']:
+        tol = f.get('tol', Y.get('tol'))
+        ROWS.append((lec, 'your turn %s (within ±%g %s)' % (f['name'], tol, f['unit']), hand[f['k']], f['ans'], abs(hand[f['k']] - f['ans']) <= tol / 2))
+    for k, vals in (hand_wrong or {}).items():
+        tol = next(f.get('tol', Y.get('tol')) for f in Y['fields'] if f['k'] == k)
+        written = [w['val'] for w in Y.get('wrong', []) if w['k'] == k]
+        for v in vals:
+            hit = [w for w in written if abs(w - v) <= tol]
+            ROWS.append((lec, 'your turn wrong %s = %.4g listed, outside the tolerance' % (k, v), v, hit[0] if hit else float('nan'), bool(hit) and abs(v - hand[k]) > tol))
+    ROWS.append((lec, 'your turn: 2 hints, no Show solution', len(Y.get('hints', [])), 2, len(Y.get('hints', [])) == 2 and 'solution' not in Y))
+
+
 ABS_ZERO = 1e-9                      # absolute agreement for values that are exactly zero
 
 
@@ -128,8 +145,8 @@ def c1():
     check('C1', 'worked: 1 h (kJ), page 291.6', 81 * 3600 / 1000, 291.6)
     check('C1', 'exit 1: 0.6 C / 0.2 s (A)', 0.6 / 0.2, float(exit_ans(b, '0.6 C passes')))
     ROWS.append(('C1', 'exit 2: electrons drift right, arrow left', 0, 0, exit_ans(b, 'drift to the right') == 'left'))
-    check('C1', 'exit 3: 18 W × 600 s (kJ)', 18 * 600 / 1000, float(exit_ans(b, 'R1 absorbs 18 W')))
-    check('C1', 'exit 4: 36 − 18 − 12 − 4 (W)', 36 - 18 - 12 - 4, float(exit_ans(b, 'delivers 36 W')))
+    check('C1', 'exit 3 (v2.1.0, PPR-C1-005): 30 W × 300 s (kJ)', 30 * 300 / 1000, float(exit_ans(b, 'heater absorbs 30 W')))
+    check('C1', 'exit 4 (v2.1.0, PPR-C1-005): 50 − 20 − 15 − 10 (W)', 50 - 20 - 15 - 10, float(exit_ans(b, 'delivers 50 W')))
     e1 = ladder_hand(24, lab['R1'], lab['R2'], lab['R3'], lab['R4'])
     check('C1', 'experiment 1: 24 V delivers (W), page 144', 24 * e1['s'], 144)
     e2 = ladder_hand(12, 10, lab['R2'], lab['R3'], lab['R4'])
@@ -185,7 +202,7 @@ def c2():
     check('C2', 'experiment 4: source power (W), page 64.8', 18 * i18, 64.8)
     check('C2', 'exit 1: λ at 50 MHz (m), page answer 6 (2 %)', lam(50e6), float(exit_ans(b, '50 MHz')))
     ROWS.append(('C2', 'exit 2: an open always has zero current: true', 0, 0, exit_ans(b, 'zero current through it') == 'true'))
-    check('C2', 'exit 3: R2 shorted, source current (A)', ish, float(exit_ans(b, 'short is put across R2')))
+    check('C2', 'exit 3: R2 shorted, source current (A)', ish, float(exit_ans(b, 'short is put across R₂')))
     ROWS.append(('C2', 'exit 4: 10 cm board at 1 GHz: no', 0, 0, exit_ans(b, '10 cm board lumped at 1 GHz') == 'no'))
     net = lambda sw, sh, op: ("(function(){const e=[{id:'s',type:'V',a:'1',b:GROUND,value:%s},{id:'1',type:'R',a:'1',b:'A',value:2},"
         "{id:'2',type:'R',a:'A',b:GROUND,value:3},{id:'S',type:'SW',a:'A',b:'C',closed:%s},{id:'3',type:'R',a:'C',b:'B',value:4}];"
@@ -282,10 +299,10 @@ def c4():
     for g, want, what in ((1, wd['s'], 'source'), (2, wd['4'], 'battery'), (3, wd['s'], 'sum: source'), (4, wd['4'], 'sum: battery'), (5, wd['s'] + wd['4'], 'total'),
                           (6, w['p']['1'], 'R1'), (7, w['p']['2'], 'R2'), (8, w['p']['3'], 'R3')):
         check('C4', 'worked 15 V as written: %s (W)' % what, want, float(m.group(g)))
-    m = re.search(r'The 12 V source delivers ([0-9.]+) W and the battery ([0-9.]+) W: ([0-9.]+) W delivered\. R1, R2 and R3 absorb ([0-9.]+) \+ ([0-9.]+) \+ ([0-9.]+) = ([0-9.]+) W', b)
+    m = re.search(r'The 12 V source delivers ([0-9.]+) W and the battery ([0-9.]+) W: ([0-9.]+) W delivered\. R₁, R₂ and R₃ absorb ([0-9.]+) \+ ([0-9.]+) \+ ([0-9.]+) = ([0-9.]+) W', b)
     for g, want, what in ((1, wd['s'], 'source'), (2, wd['4'], 'battery'), (3, wd['s'] + wd['4'], 'delivered'), (4, w['p']['1'], 'R1'), (5, w['p']['2'], 'R2'), (6, w['p']['3'], 'R3'), (7, wabs, 'absorbed')):
         check('C4', 'Experiment 3 as written: %s (W)' % what, want, float(m.group(g)))
-    y, Y = bat(11, 4), shown['yourTurn']
+    y, Y = bat(11, 4), shown['exp4']
     check('C4', 'Your turn 11 V, 4 V: vA (V)', y['vA'], Y['vA'])
     check('C4', 'Your turn: i3 (A)', y['i3'], Y['i3'])
     check('C4', 'Your turn: battery absorbs (W)', y['pB'], Y['pB'])
@@ -317,11 +334,11 @@ def deg(z):
 
 
 def c6_impedance():
-    """C6 Impedance and Admittance v2.0.1 (Week 2, C6_Impedance/): the lecture circuit's Z3, Y3, the G ≠ 1/R trap, the
+    """C7 Impedance and Admittance v2.1.0 (Week 2, C7_Impedance/; C6 until the D2 renumber of 29 Dec 2026): the lecture circuit's Z3, Y3, the G ≠ 1/R trap, the
     series and parallel reduction to Z_in, I1 and V_s, the DC check, slide 4's coil and capacitor currents, the worked
     example, the exit ticket and the experiments, by hand with Python complex numbers. Each value written in the lecture's
     SHOWN constant is compared at the decimals the page prints (half a unit of its last digit)."""
-    lec = 'C6_Impedance'
+    lec = 'C7_Impedance'
     t, b = src(lec), body(lec)
     node = lambda name, pat: json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(pat, t, re.S).group(1) + '))']))
     S = node('SHOWN', r'const SHOWN = (\{.*?\n\});')
@@ -385,7 +402,7 @@ def c6_impedance():
     at('worked KCL I1 + I2 = I (A)', abs(v / z1 + v / z2 - v * y), 0, 9)
     E = S['exit']
     for q, got, anchor in (('q1', deg(6 - 8j), 'What is θ'), ('q2', 1e3 / abs(6 - 8j), 'what is |Y|'),
-                           ('q3', (1 / (12 + 16j)).real * 1e3, 'What is G'), ('q4', abs((10 + 20j) + (10 - 20j)), 'in series: what is |Z|')):
+                           ('q3', (1 / (3 + 4j)).real * 1e3, 'What is G'), ('q4', abs((5 + 12j) + (7 - 12j)), 'in series: what is |Z|')):   # v2.1.0 PPR-C6-008
         at('exit %s, SHOWN' % q, got, E[q], 2)
         at('exit %s, markup data-ans' % q, got, float(exit_ans(b, anchor)), 2)
     X = S['exp']
@@ -557,7 +574,7 @@ def c3b():
 def c5_phasors():
     """C5 Complex Algebra and Phasors v2.0.0 (Week 2): every key number by hand with Python complex numbers (cmath)."""
     LEC = 'C5_Phasors'
-    ANCHORS = ('magnitude of 3 + j4', '(2∠30°)(3∠15°)', 'phasor of 10 cos(ωt − 20°)', 'magnitude of 5∠0° + 3∠−36.87°')   # exit questions
+    ANCHORS = ('magnitude of 3 + j4', '(2∠30°)(3∠15°)', 'phasor of 10 cos(ωt − 20°)', 'magnitude of 6∠0° + 4∠−60°')   # exit questions (v2.1.0 PPR-C5-006: q4)
     pol = lambda m, d: cmath.rect(m, math.radians(d))   # m∠d° as a complex number
     deg = lambda z: math.degrees(cmath.phase(z))         # angle of z in degrees
     chk = lambda what, got, want, d=2: check0(LEC, what, round(got, d), want)   # compare got, rounded as written, with want
@@ -601,8 +618,8 @@ def c5_phasors():
     chk('worked: |V| (V)', abs(V), W['V'][0]); chk('worked: ∠V (°), exact %.4f' % deg(V), deg(V), W['V'][1])
     chk('worked: |I| (A)', abs(I), W['I'][0]); chk('worked: ∠I (°), exact %.4f' % deg(I), deg(I), W['I'][1])
 
-    # exit ticket: |3 + j4|, ∠(2∠30° × 3∠15°), cos(ωt − 20°) phase, |5∠0° + 3∠−36.87°|
-    q = (abs(3 + 4j), deg(pol(2, 30) * pol(3, 15)), -20.0, abs(pol(5, 0) + pol(3, -36.87)))
+    # exit ticket: |3 + j4|, ∠(2∠30° × 3∠15°), cos(ωt − 20°) phase, |6∠0° + 4∠−60°| (v2.1.0)
+    q = (abs(3 + 4j), deg(pol(2, 30) * pol(3, 15)), -20.0, abs(pol(6, 0) + pol(4, -60)))
     for k, val in enumerate(q):
         name = 'q%d' % (k + 1)
         chk('exit %s (SHOWN)' % name, val, S['exit'][name])
@@ -622,12 +639,12 @@ def c5_phasors():
 
 
 def c7_elements():
-    """C7 Resistors, Capacitors and Inductors v2.0.0 (Week 2, C7_Elements/): slide 1's resistor, slide 2's capacitor ramp,
+    """C6 Resistors, Capacitors and Inductors v2.1.0 (Week 2, C6_Elements/; C7 until the D2 renumber of 29 Dec 2026): slide 1's resistor, slide 2's capacitor ramp,
     slide 3's inductor ramp, the worked example (R4 as a 3 mH coil, then a 333.3 µF capacitor), the exit ticket and the
     experiments, by hand (Python complex numbers), never by the lecture's JavaScript. Each value written in the lecture's
     SHOWN constant is compared at the decimals the page prints; the exit answers with the page's data-ans; and each
     hand value, printed the page's way, must appear in the page's text."""
-    lec = 'C7_Elements'
+    lec = 'C6_Elements'
     t, b = src(lec), body(lec)
     S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
 
@@ -667,12 +684,13 @@ def c7_elements():
     at('worked KVL |V_R3 + V_L − V_A|', abs(vr + vl - va), 0.0, 9); at('worked peaks 12 + 9', abs(vr) + abs(vl), S['worked']['peaks'], 9)
     cw = 1 / (1000.0 * 3.0)                                           # F: the capacitor with X_C = 3 Ω at 1000 rad/s
     at('worked C for X_C = 3 Ω (µF, shown to 0 dp)', cw * 1e6, S['worked']['C_uF'], 0)
+    at('worked X_C = −1/(ωC), signed (Ω, D3)', -1 / (1000.0 * cw), S['worked']['XC'], 9)
     i3c = va / (r3 - 1j / (1000.0 * cw))
     at('worked |I3| with C', abs(i3c), S['worked']['i3c']['mag'], 9); at('worked ∠I3 with C (°)', deg(i3c), S['worked']['i3c']['deg'], 2)
     for txt in ('5∠36.87° Ω', '3∠−36.87° A', '5∠0° A', '12∠−36.87° V', '9∠53.13° V', '(9.6 − j7.2) + (5.4 + j7.2)', '3∠+36.87° A', '333 µF'):
         onpage(txt, txt)
     # exit ticket
-    hand = (2e-6 * 1000 * 1e3, 0.5 * 5e-3 * 4 ** 2 * 1e3, 500 * 10e-3, 1 / (1000 * 100e-6))
+    hand = (2e-6 * 1000 * 1e3, 0.5 * 5e-3 * 4 ** 2 * 1e3, 500 * 10e-3, -1 / (1000 * 100e-6))   # q4: X_C signed (D3, v2.1.0)
     for k, (anchor, h) in enumerate(zip(('A 2 µF capacitor', 'a 5 mH inductor', 'of 10 mH at', 'of 100 µF at'), hand)):
         at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
     # experiments: 10∠0° V across one element
@@ -686,7 +704,7 @@ def c7_elements():
 
 
 def c8_series():
-    """C8 Circuit Elements in Series v2.0.0 (Week 3, C8_Series/): slide 2's inductors and capacitors, slide 3's impedances,
+    """C8 Circuit Elements in Series v2.1.0 (Week 3, C8_Series/): slide 2's inductors and capacitors, slide 3's impedances,
     slide 4's sources, the worked series RLC loop, the predict question, the exit ticket and the experiments, by hand
     (Python complex numbers), never by the lecture's JavaScript. Each value written in the lecture's SHOWN constant is
     compared at the decimals the page prints; the exit answers with the page's data-ans; and each hand value, printed the
@@ -738,7 +756,7 @@ def c8_series():
     # worked example: 6 Ω, 16 mH, 125 µF at 1000 rad/s, V_s = 10∠0° V
     w, r, l, c, vs = 1000.0, 6.0, 16e-3, 125e-6, 10.0
     zr, zl, zc = r, 1j * w * l, 1 / (1j * w * c)
-    at('worked X_L = ωL (Ω)', w * l, S['worked']['XL'], 9); at('worked X_C = 1/(ωC) (Ω)', 1 / (w * c), S['worked']['XC'], 9)
+    at('worked X_L = ωL (Ω)', w * l, S['worked']['XL'], 9); at('worked X_C = −1/(ωC) (Ω, signed: D3)', -1 / (w * c), S['worked']['XC'], 9)
     z = zr + zl + zc; i = vs / z
     vr, vl, vc = zr * i, zl * i, zc * i
     for nm, x, k in (('Z', z, 'z'), ('I', i, 'i'), ('V_R', vr, 'vr'), ('V_L', vl, 'vl'), ('V_C', vc, 'vc')):
@@ -756,7 +774,12 @@ def c8_series():
     # exit ticket
     hand = (2 + 3 + 5, 1 / (1 / 6 + 1 / 3), 9 - 3, abs(3 + 1j * (10 - 6)))
     for k, (anchor, h) in enumerate(zip(('2 Ω, 3 Ω and 5 Ω', '6 µF and 3 µF in series:', 'A 9 V and a 3 V', 'R = 3 Ω, X<sub>L</sub>'), hand)):
-        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)]['ans'], 9)
+    onpage('exit 4 X_C written signed (D3)', 'X<sub>C</sub> = −6 Ω')
+    # Your turn (D1): series R = 8 Ω, L = 10 mH, C = 250 µF at 1000 rad/s, V_s = 20∠0° V
+    yz = 8 + 1j * 1000 * 10e-3 + 1 / (1j * 1000 * 250e-6); yi = 20 / yz
+    your_turn(lec, t, {'z': abs(yz), 'i': abs(yi), 'a': deg(yi)},
+              {'z': [8 + 10 + 4, abs(8 + 1j * (10 + 4))], 'i': [20 / (8 + 10 + 4)], 'a': [-deg(yi)]})
     # experiments: a source across four resistors in series
 
     def chain(vv, rr):
@@ -782,7 +805,7 @@ def c8_series():
 
 
 def c9_parallel():
-    """C9 Circuit Elements in Parallel v2.0.0 (Week 3, C9_Parallel/): slide 2's resistors, slide 3's inductors and
+    """C9 Circuit Elements in Parallel v2.1.0 (Week 3, C9_Parallel/): slide 2's resistors, slide 3's inductors and
     capacitors, slide 4's admittances and impedances, slide 5's sources, the worked parallel RLC circuit, the predict
     question, the exit ticket, the lab's opening values and the experiments, by hand (Python complex numbers), never by
     the lecture's JavaScript. Each value written in the lecture's SHOWN constant is compared at the decimals the page
@@ -880,7 +903,13 @@ def c9_parallel():
     # exit ticket
     hand = (par(3, 6), 2 + 4, 3 - 2, abs(0.3 + 1j * (0.6 - 0.2)))
     for k, (anchor, h) in enumerate(zip(('3 Ω and 6 Ω in parallel', '2 µF and 4 µF in parallel', 'A 2 A and a 3 A', 'G = 0.3 ℧'), hand)):
-        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)]['ans'], 9)
+    onpage('B<sub>L</sub> = −0.2 ℧')                                     # exit 4 susceptance written signed (D3)
+    at('worked net susceptance B = ωC − 1/(ωL) (℧, D3)', y.imag, S['worked']['bnet'], 9); onpage('B = 0.15 ℧ &gt; 0')
+    # Your turn (D1): parallel R = 2.5 Ω, L = 2 mH, C = 200 µF at 1000 rad/s, V = 10∠0° V
+    yy = 1 / 2.5 + 1 / (1j * 1000 * 2e-3) + 1j * 1000 * 200e-6; yi = yy * 10
+    your_turn(lec, t, {'y': abs(yy), 'i': abs(yi), 'a': deg(yi)},
+              {'y': [0.4 + 0.5 + 0.2, abs(0.4 + 1j * (0.5 + 0.2))], 'i': [10 * (0.4 + 0.5 + 0.2)], 'a': [-deg(yi)]})
     # lab and experiments: a source across four resistors in parallel
 
     def bank(vv, rr):
@@ -909,7 +938,7 @@ def c9_parallel():
 
 
 def c10_wyedelta():
-    """C10 Wye–Delta Transformations v2.0.0 (Week 3, C10_WyeDelta/): the predict question, slide 2's and slide 3's
+    """C10 Wye–Delta Transformations v2.1.0 (Week 3, C10_WyeDelta/): the predict question, slide 2's and slide 3's
     balanced cases, slide 4's impedance example and balanced impedances, the worked conversion, its pair check and its
     return to Δ, the exit ticket, the lab's opening values and the experiments, by hand (Python complex numbers), never
     by the lecture's JavaScript. Each value written in the lecture's SHOWN constant is compared at the decimals the page
@@ -979,7 +1008,7 @@ def c10_wyedelta():
     # exit ticket
     hand = (30 / 3, 3 * 4, d2y(20, 30, 50)[0], y2d(2, 2, 4)[0])
     for k, (anchor, h) in enumerate(zip(('has 30 Ω sides', 'has 4 Ω arms', 'R<sub>ca</sub> = 50 Ω', 'R<sub>c</sub> = 4 Ω'), hand)):
-        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)]['ans'], 9)
     # lab and experiments
     e = S['exp']
     lab = [const(t, n) for n in ('ab', 'bc', 'ca')]
@@ -993,10 +1022,14 @@ def c10_wyedelta():
     at('exp 4 side for 5 Ω arms (Ω)', y2d(5, 5, 5)[0], e['e4']['side'], 9); at('exp 4 back to arms (Ω)', d2y(15, 15, 15)[0], e['e4']['arm'], 9)
     for txt in ('10 Ω each', '= 8.33 Ω and R<sub>c</sub> = 0.83 Ω', '30 in parallel with 150 = 25 Ω', '15 + 10 = 25 Ω', '3 × 5 = 15 Ω'):
         onpage(txt)
+    # Your turn (decision D1): a Δ of 10, 20, 30 Ω; the named mistakes take the wrong pair of sides or skip the division
+    ya = d2y(10, 20, 30)
+    your_turn(lec, t, {'a': ya[0], 'b': ya[1], 'c': ya[2]}, {'a': [10 * 20 / 60, 10 * 30], 'c': [10 * 30 / 60, 20 * 30]})
+    at('your turn check a–b: 10 ∥ 50 = R_a + R_b (Ω, 2 dp)', pair(10, 20, 30), ya[0] + ya[1], 2)
 
 
 def c11_voltagedivision():
-    """C11 Voltage Division v2.0.0 (Week 3, C11_VoltageDivision/): the predict question, slide 1's two-resistor divider,
+    """C11 Voltage Division v2.1.0 (Week 3, C11_VoltageDivision/): the predict question, slide 1's two-resistor divider,
     slide 2's three-resistor shares and ratio, slide 3's design values and potentiometer, slide 4's impedance divider
     (its shares, their tip-to-tail sum, the magnitudes, the current and the RLC case), the worked RC example, the exit
     ticket, the lab's opening values and the experiments, by hand (Python complex numbers), never by the lecture's
@@ -1086,7 +1119,7 @@ def c11_voltagedivision():
     # exit ticket
     hand = (shares([1, 3], 12)[1], shares([5, 10, 15], 30)[1], 2 * (5 - 2) / 2, abs(8j / (6 + 8j) * 10))
     for k, (anchor, h) in enumerate(zip(('across the 3 Ω, in V?', 'across the 10 Ω, in V?', 'What is R₁, in kΩ?', '|, in V?'), hand)):
-        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)]['ans'], 9)
     # lab and experiments
     lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
     lv = shares(lab['R'], lab['V'])
@@ -1105,10 +1138,14 @@ def c11_voltagedivision():
     at('exp 4 R2 for half of 12 V with R1 = R3 = 5 Ω (Ω)', 5 + 5, e['e4']['R2'], 9); at('exp 4 check: v2 (V)', shares([5, 10, 5], 12)[1], 6, 9)
     for txt in ('4 V each', '18 V gives 3, 6 and 9 V'):
         onpage(txt)
+    # Your turn (decision D1): 13∠0° V across 5 Ω and j12 Ω; the named mistakes add the magnitudes or misplace the angle
+    zy = 5 + 12j
+    yl, yr = 12j / zy * 13, 5 / zy * 13
+    your_turn(lec, t, {'m': abs(yl), 'a': deg(yl), 'r': abs(yr)}, {'m': [12 * 13 / 17], 'a': [deg(zy), 90.0], 'r': [5 * 13 / 17]})
 
 
 def c12_currentdivision():
-    """C12 Current Division v2.0.0 (Week 3, C12_CurrentDivision/): the predict question, slide 1's three-branch divider
+    """C12 Current Division v2.1.0 (Week 3, C12_CurrentDivision/): the predict question, slide 1's three-branch divider
     (admittances, Y_eq, v, the shares, KCL and the ratio), slide 2's admittance divider with phasors (Y_eq, V, I_R, I_L,
     their tip-to-tail sum, the magnitudes, the lag and the RLC case where a branch carries more than the source), slide 3's
     meter shunt, the worked RC example, slide 5's two-element form and its impedance check, the exit ticket, the lab's
@@ -1219,7 +1256,7 @@ def c12_currentdivision():
     # exit ticket
     hand = (shares([1 / 4, 1 / 12], 12)[0], shares([2, 3, 5], 20)[1], 1 / ((1 / 100) * (101 - 1) / 1), abs(4j / (3 + 4j) * 10))
     for k, (anchor, h) in enumerate(zip(('What is the current in the 4 Ω, in A?', 'in the 3 ℧ branch, in A?', 'makes it read 101 mA full scale?', '|, in A?'), hand)):
-        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)]['ans'], 9)
     # lab and experiments
     lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
     li = shares([1 / r for r in lab['R']], lab['I'])
@@ -1238,10 +1275,14 @@ def c12_currentdivision():
     at('exp 4 R2 = 1/(Y1 + Y3) for half of 12 A (Ω)', 1 / (1 / 6 + 1 / 6), e['e4']['R2'], 9); at('exp 4 check: i2 (A)', shares([1 / 6, 1 / 3, 1 / 6], 12)[1], 6, 9)
     for txt in ('4 A each', 'i₂ = 0.2/0.4 × 12 = 6 A', '12 A gives 6, 3 and 3 A', 'R₂ = 3 Ω'):
         onpage(txt)
+    # Your turn (decision D1): 6∠0° A into 0.4 ℧ and j0.3 ℧; the named mistakes add the magnitudes or misplace the angle
+    yq = 0.4 + 0.3j
+    ytr, ytc = 0.4 / yq * 6, 0.3j / yq * 6
+    your_turn(lec, t, {'r': abs(ytr), 'c': abs(ytc), 'a': deg(ytc)}, {'r': [0.4 * 6 / 0.7], 'c': [0.3 * 6 / 0.7], 'a': [90.0, deg(yq)]})
 
 
 def c13_superposition():
-    """C13 Linearity and Superposition v1.0.0 (Week 4, C13_Superposition/): the predict question, slide 1's 4 Ω v-i line
+    """C13 Linearity and Superposition v1.1.0 (Week 4, C13_Superposition/): the predict question, slide 1's 4 Ω v-i line
     (homogeneity, additivity, the graph's scale, the source line), slide 2's nodal solution and linearity constants, slide
     3's one-source parts (an open, then a short, Y_eq), slide 4's signed currents, the powers and the cross term, the worked
     example with two voltage sources and its KCL check, the exit ticket, the lab's opening values and the experiments, by
@@ -1330,7 +1371,7 @@ def c13_superposition():
     # exit ticket
     hand = (0.75 * 8 + 3 * 1, 4 + (-1), (3 + 1) ** 2 * 2, node(24, 2, 4, 12))
     for k, (anchor, h) in enumerate(zip(('With V<sub>s</sub> = 8 V and I<sub>s</sub> = 1 A', 'Two sources give parts of 4 V and −1 V', 'A 2 Ω resistor gets 3 A', 'V<sub>s</sub> is doubled to 24 V'), hand)):
-        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 9)
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 9); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)]['ans'], 9)
     # lab and experiments
     lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
     at('lab opens: part from V_s (V)', node(lab['V'], 0, lab['R1'], lab['R2']), 9, 9); at('lab opens: part from I_s (V)', node(0, lab['I'], lab['R1'], lab['R2']), 6, 9)
@@ -1344,16 +1385,21 @@ def c13_superposition():
     at('exp 4 v_a″ (V)', node(0, 3, 6, 3), e['e4']['va2'], 9); at('exp 4 v_a (V)', node(12, 3, 6, 3), e['e4']['va'], 9)
     for txt in ('= 12 × 3/9 = 4 V', '6 ∥ 3 = 2 Ω) = 6 V', 'v<sub>a</sub> goes from 15 V to 24 V', '18.75 W with both on, 6.75 W and 3 W separately'):
         onpage(txt)
+    # Your turn (decision D1): slide 2's circuit with 20 V, 5 Ω, 3 A, 20 Ω; the named mistakes: R1 on top of the divider,
+    # R1 left out (the voltage source opened), R1 and R2 in series, and the sum of those wrong parts
+    your_turn(lec, t, {'p1': node(20, 0, 5, 20), 'p2': node(0, 3, 5, 20), 'va': node(20, 3, 5, 20)},
+              {'p1': [20 * 5 / 25], 'p2': [3 * 20, 3 * 25], 'va': [20 * 5 / 25 + 3 * 20]})
 
 
 def c14_sourcetransformation():
-    """C14 Source Transformation v1.0.0 (Week 4, C14_SourceTransformation/): the predict question, slide 1's voltage form
+    """C14 Source Transformation v1.1.0 (Week 4, C14_SourceTransformation/): the predict question, slide 1's voltage form
     (KVL terminal line, open and short end points, the 4 Ω load point and the graph's scale), slide 2's current form (KCL,
     the same line when V_s = R I_s, the check with 4 Ω), slide 3's power inside R open and shorted, the worked example (a
     nodal solve of the first circuit, then each transform), slide 5's phasor transform and admittance (complex arithmetic
     here), the exit ticket, the lab's opening values and the experiments, by hand, never by the lecture's JavaScript. Each
     value written in the lecture's SHOWN constant is compared at the decimals the page prints; the exit answers with the
-    page's data-ans; and each hand value, printed the page's way, must appear in the page's markup."""
+    page's data-ans; the Your-turn problem (30 V with 6 Ω, then 3 Ω and R_L = 3 Ω across the terminals) by a direct solve
+    of the untransformed circuit; and each hand value, printed the page's way, must appear in the page's markup."""
     lec = 'C14_SourceTransformation'
     t, b = src(lec), body(lec)
     S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
@@ -1426,7 +1472,10 @@ def c14_sourcetransformation():
     at('worked 18/3 (A)', 18 / 3, w['I1'], 9); at('worked 3 ∥ 6 (Ω)', par(3, 6), w['par'], 9); at('worked 6 × 2 (V)', 6 * par(3, 6), w['V2'], 9)
     at('worked 2 + 2 (Ω)', par(3, 6) + 2, w['Rs'], 9); at('worked 12/4 (A)', 6 * par(3, 6) / (par(3, 6) + 2), w['I2'], 9)
     at('worked 3 + 3 (A)', 6 * par(3, 6) / (par(3, 6) + 2) + 3, w['Isum'], 9); at('worked 6 × 4/(4 + 4) (A)', 6 * 4 / (4 + 4), w['iL'], 9)
-    for txt in ('18/3 = 6 A', '3 Ω ∥ 6 Ω = 18/9 = 2 Ω', '6 × 2 = 12 V', '2 Ω + 2 Ω in series = 4 Ω', '3 A + 3 A = 6 A', '(12 − 12)/2 + 3 = 12/4'):
+    at('worked nodal v_a (V)', va, w['va'], 9); at('worked KCL at a, 6 × (1/3 + 1/6 + 1/2) (coefficient of v_a)', 6 * (1 / 3 + 1 / 6 + 1 / 2), w['six'], 9)
+    at('worked KCL at a, 6 × (18/3 + 12/2) (V)', 6 * (18 / 3 + vb / 2), w['sixVa'], 9)
+    at('worked KCL at a: (va - 18)/3 + va/6 + (va - vb)/2 (A)', (va - 18) / 3 + va / 6 + (va - vb) / 2, 0.0, 9)
+    for txt in ('18/3 = 6 A', '3 Ω ∥ 6 Ω = 18/9 = 2 Ω', '6 × 2 = 12 V', '2 Ω + 2 Ω in series = 4 Ω', '3 A + 3 A = 6 A', '(12 − 12)/2 + 3 = 12/4', '= 72, v', ' = 12 V; then KCL at b'):
         onpage(txt)
     # slide 5: phasors
     f = S['s5']
@@ -1442,7 +1491,7 @@ def c14_sourcetransformation():
     # exit ticket
     hand = (20 / 5, 3 * 6, worked(12)[1] / 12, iform(3, 6, 1e15)[2])
     for k, (anchor, h) in enumerate(zip(('20 V in series with 5 Ω', '3 A in parallel with 6 Ω is transformed', 'is changed to 12 Ω', 'terminals open'), hand)):
-        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 6); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)], 6)
+        at('exit %d (data-ans)' % (k + 1), h, float(exit_ans(b, anchor)), 6); at('exit %d (SHOWN)' % (k + 1), h, S['exit']['q%d' % (k + 1)]['ans'], 6)
     # lab and experiments
     lab = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const LAB_DEF = (\{[^}]*\});', t).group(1) + '))']))
     li, lv, lp = vform(lab['V'], lab['R'], lab['RL'])
@@ -1455,10 +1504,17 @@ def c14_sourcetransformation():
     at('exp 4 I_s (A)', 20 / 5, e['e4']['Is'], 9); at('exp 4 i (A)', iform(4, 5, 20)[0], e['e4']['i'], 9); at('exp 4 v (V)', vform(20, 5, 20)[1], e['e4']['v'], 9)
     for txt in ('Both forms give 6 V and 1.5 A at the load.', 'drops from 3 A to 2 A', '= 4 A; i = 20/25 = 0.8 A; v = 0.8 × 20 = 16 V'):
         onpage(txt)
+    # Your turn: solved without the transform: 3 ∥ 3 at the terminals, then the series loop
+    load = par(3, 3)
+    i_src = 30 / (6 + load)
+    v_ab = i_src * load
+    your_turn(lec, t, {'is': 30 / 6, 'rp': par(6, 3), 'il': v_ab / 3}, {'is': [30 * 6], 'rp': [6 + 3], 'il': [5 * 3 / (2 + 3), 30 / 3]})
+    at('your turn: transformed i_L = 5 × 2/(2 + 3) equals the direct v_ab/3 (A)', 5 * par(6, 3) / (par(6, 3) + 3), v_ab / 3, 9)
 
 
 def c15_theveninnorton():
-    """C15 Thévenin and Norton v1.0.0 (Week 5, C15_TheveninNorton/): the predict question, slide 3's Type 1 circuit (V_oc and
+    """Not run since C15 v2.0.0 (own page layout, no body.html): tests/independent_check_c15.py checks C15 now.
+    C15 Thévenin and Norton v1.0.0 (Week 5, C15_TheveninNorton/): the predict question, slide 3's Type 1 circuit (V_oc and
     I_sc by a nodal solve of the whole circuit, R_Th with the sources off), slide 4's Type 2 circuit (KCL at x with the
     dependent source 0.5i_x, open and shorted, solved as a linear system), slide 5's Type 3 circuit (a 1 A test source, KCL
     at x and KVL, solved as a linear system), slide 6's load table and power peak, the exit ticket, the lab's opening values
@@ -1556,7 +1612,8 @@ def c15_theveninnorton():
 
 
 def c16_theveninnortonharder():
-    """C16 Thévenin and Norton: Harder Cases v1.0.0 (Week 5, C16_TheveninNortonHarder/): every circuit is entered element by
+    """Not run since C16 v2.0.0 (own page layout, no body.html): tests/independent_check_c16.py checks C16 now.
+    C16 Thévenin and Norton: Harder Cases v1.0.0 (Week 5, C16_TheveninNortonHarder/): every circuit is entered element by
     element into a small complex modified-nodal-analysis solver written here (resistors and impedances, independent
     sources, the four dependent sources, a 0 V ammeter for each controlling current) and solved by Gaussian elimination,
     never by the lecture's JavaScript or the page's formulas: V_oc with a-b open, I_sc through a 0 V short, Z_Th by a 1 A
@@ -1786,7 +1843,8 @@ def c16_theveninnortonharder():
         onpage(txt)
 
 def c17_nodevoltage():
-    """C17 Node-Voltage Analysis v1.0.0 (Week 6, C17_NodeVoltage/): every circuit is entered element by element into a
+    """Not run since C17 v2.0.0 (own page layout, no body.html): tests/independent_check_c17.py checks C17 now.
+    C17 Node-Voltage Analysis v1.0.0 (Week 6, C17_NodeVoltage/): every circuit is entered element by element into a
     small real modified-nodal-analysis solver written here (resistors, independent current and voltage sources, a VCCS and
     a VCVS) and solved by Gaussian elimination with partial pivoting, never by the lecture's JavaScript: slides 3 to 7,
     slide 7's power balance (each resistor's v²/R and each source's delivered power), the G matrices by inspection, the
@@ -1983,7 +2041,8 @@ def c17_nodevoltage():
 
 
 def c18_meshcurrent():
-    """C18 Mesh-Current Analysis v1.0.1 (Week 7, C18_MeshCurrent/): slides 2 and 4 to 7, the exit ticket, the lab's opening
+    """Not run since C18 v2.0.0 (own page layout, no body.html): tests/independent_check_c18.py checks C18 now.
+    C18 Mesh-Current Analysis v1.0.1 (Week 7, C18_MeshCurrent/): slides 2 and 4 to 7, the exit ticket, the lab's opening
     values and the experiments, by exact fractions (Cramer's rule on equations written here from each circuit), never by
     the lecture's JavaScript. Each value in the lecture's SHOWN constant is compared at the decimals the page prints, the
     exit answers with the page's data-ans, and each hand value, printed the page's way, must appear in the markup."""
@@ -4015,7 +4074,7 @@ def c32_snode():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
+    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

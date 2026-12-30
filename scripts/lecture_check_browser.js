@@ -5,7 +5,8 @@
      check buttons have been pressed;
    - scrolling page (no #nav[data-slides]; shell v0.4 on): the whole page is audited as loaded, each staged player
      ([data-p]) is stepped through every stage with its Next button and audited at each stage, then the page's check
-     controls are pressed (predict answer, Your-turn Check and Show solution, exit-ticket choices, experiment results)
+     controls are pressed (predict answer, Your-turn Check, Show solution and Hint, exit-ticket choices, the checked exit
+     ticket filled and its #exitchk pressed, every stage chip pressed and the players then paused, experiment results)
      and the whole page is audited again.
    Each audit, in the light and the dark view at 1366×768: console and page errors and network requests (whole run),
    sideways scroll (and, for a slide deck, any page scroll), clipped or overflowing boxes, and the contrast of every
@@ -122,12 +123,20 @@ function audit(args) {
 // ── IN-PAGE ACTIONS ──────────────────────────────────────────────────────────────────────────────
 /** Press every check control of a scrolling page in the page itself (no scrolling or pointer needed). Returns counts. */
 function pressChecks(probe) {
-  const n = { predict: 0, yourTurn: 0, ticket: 0, results: 0 };
+  const n = { predict: 0, yourTurn: 0, hint: 0, ticket: 0, results: 0, exit: 0, chips: 0 };
   /** Click every element matching sel; count them under key. */
   const press = function (sel, key) { document.querySelectorAll(sel).forEach(function (b) { b.click(); n[key]++; }); };
   press('#preBtn', 'predict');
   document.querySelectorAll('.yt input').forEach(function (i) { i.value = probe; });
   document.querySelectorAll('.yt button').forEach(function (b) { if (/^(Check|Show solution)$/.test(b.textContent.trim())) { b.click(); n.yourTurn++; } });
+  document.querySelectorAll('.yt button').forEach(function (b) { if (/^Hint/.test(b.textContent.trim()) && !b.disabled) { b.click(); n.hint++; } });
+  /* Exit ticket of a scrolling page: every box filled (a number box with the probe, a choice with its first option), then Check. */
+  document.querySelectorAll('.exit input[data-ans]').forEach(function (i) { i.value = probe; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  document.querySelectorAll('.exit select[data-ans]').forEach(function (s) { const o = Array.prototype.find.call(s.options, function (x) { return x.value; }); if (o) { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); } });
+  press('#exitchk', 'exit');
+  /* Stage chips: each one pressed (it plays its stage), then every player paused so no clip runs on. */
+  press('.chips button', 'chips');
+  document.querySelectorAll('[data-p] .ctl button.pl').forEach(function (b) { if (/Pause/.test(b.textContent)) b.click(); });
   press('.q .opts button:first-child', 'ticket');
   press('button[data-ans]', 'results');
   return n;

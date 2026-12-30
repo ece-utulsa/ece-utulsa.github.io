@@ -8,6 +8,7 @@
 <marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker>
 <marker id="mk-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="fink"/></marker><marker id="mk-ax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="fink"/></marker></defs></svg>
 <main>
 <header>
@@ -16,7 +17,7 @@
 <div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze motion</button><button id="theme" aria-pressed="false">Dark view</button></div>
 </header>
 <div class="side model" id="model">
-<h3>Model and assumptions</h3><p>Sinusoidal steady state at one frequency ω; every voltage and current is a sinusoid at that ω. Angles in degrees; atan2 for the angle of a complex number. Slide 4's currents are given; the lag of i₃ comes from the inductor in its branch (the circuit elements lecture). Turning arrows are slowed down for display.</p></div>
+<h3>Model and assumptions</h3><p>Sinusoidal steady state at one frequency ω; every voltage and current is a sinusoid at that ω. Angles in degrees; on paper θ = tan⁻¹(y/x), plus 180° when x &lt; 0 (the page computes it with atan2). Slide 4's currents are given; the lag of i₃ comes from the inductor in its branch (the R, L and C lecture, next). Turning arrows are slowed down for display.</p></div>
 <nav aria-label="Slides">
 <a href="#opening" class="t0">Opening</a>
 <a href="#slide-1" class="t1">1 Three forms</a>
@@ -24,6 +25,7 @@
 <a href="#slide-3" class="t3">3 The phasor</a>
 <a href="#slide-4" class="t4">4 KCL with phasors</a>
 <a href="#worked" class="t5">5 Worked example</a>
+<a href="#your-turn" class="t0">Your turn</a>
 <a href="#summary" class="t2">6 Summary</a>
 <a href="#lab" class="t6">Lab</a>
 <a href="#experiments" class="t0">Experiments</a></nav>
@@ -38,29 +40,29 @@
 <line x1="40" y1="240" x2="640" y2="240" class="wire"/>
 <g class="st" data-s="1">
 <circle cx="80" cy="240" r="10" class="f-blue"/>
-<text x="80" y="268" text-anchor="middle" class="tl">1748</text>
-<text x="80" y="290" text-anchor="middle" class="ts">Euler</text></g>
+<text x="80" y="268" text-anchor="middle" class="lbl-halo tl">1748</text>
+<text x="80" y="290" text-anchor="middle" class="lbl-halo ts">Euler</text></g>
 <g class="st" data-s="2">
 <circle cx="220" cy="240" r="10" class="f-pur"/>
-<text x="220" y="268" text-anchor="middle" class="tl">1799</text>
-<text x="220" y="290" text-anchor="middle" class="ts">Wessel</text></g>
+<text x="220" y="268" text-anchor="middle" class="lbl-halo tl">1799</text>
+<text x="220" y="290" text-anchor="middle" class="lbl-halo ts">Wessel</text></g>
 <g class="st" data-s="3">
 <circle cx="380" cy="240" r="10" class="f-out"/>
-<text x="380" y="268" text-anchor="middle" class="tl">1886</text>
-<text x="380" y="290" text-anchor="middle" class="ts">Heaviside</text></g>
+<text x="380" y="268" text-anchor="middle" class="lbl-halo tl">1886</text>
+<text x="380" y="290" text-anchor="middle" class="lbl-halo ts">Heaviside</text></g>
 <g class="st" data-s="4">
 <circle cx="540" cy="240" r="10" class="f-in"/>
-<text x="540" y="268" text-anchor="middle" class="tl">1893</text>
-<text x="540" y="290" text-anchor="middle" class="ts">Steinmetz</text></g>
+<text x="540" y="268" text-anchor="middle" class="lbl-halo tl">1893</text>
+<text x="540" y="290" text-anchor="middle" class="lbl-halo ts">Steinmetz</text></g>
 <g class="st" data-s="1">
 <g transform="translate(30,24)">
 <rect width="190" height="170" rx="10" class="sc c-blue"/>
-<text x="95" y="30" text-anchor="middle" class="tl">Euler's identity</text>
-<text x="95" y="96" text-anchor="middle" class="tl f-blue" font-size="20">e<tspan dy="-9" font-size="13">jθ</tspan><tspan dy="9"> = cos θ + j sin θ</tspan></text></g></g>
+<text x="95" y="30" text-anchor="middle" class="lbl-halo tl">Euler's identity</text>
+<text x="95" y="96" text-anchor="middle" class="lbl-halo tl f-blue" font-size="20">e<tspan dy="-9" font-size="13">jθ</tspan><tspan dy="9"> = cos θ + j sin θ</tspan></text></g></g>
 <g class="st" data-s="2">
 <g transform="translate(245,24)">
 <rect width="190" height="170" rx="10" class="sc c-pur"/>
-<text x="95" y="30" text-anchor="middle" class="tl">a number as an arrow</text>
+<text x="95" y="30" text-anchor="middle" class="lbl-halo tl">a number as an arrow</text>
 <line x1="70" y1="48" x2="70" y2="148" class="cgrid"/>
 <line x1="90" y1="48" x2="90" y2="148" class="cgrid"/>
 <line x1="110" y1="48" x2="110" y2="148" class="cgrid"/>
@@ -72,19 +74,19 @@
 <line x1="32" y1="60" x2="168" y2="60" class="cgrid"/>
 <line x1="30" y1="140" x2="172" y2="140" class="cax arr" marker-end="url(#mk-ink)"/>
 <line x1="50" y1="152" x2="50" y2="44" class="cax arr" marker-end="url(#mk-ink)"/>
-<text x="144" y="160" text-anchor="end" class="ts fink">real</text>
-<text x="69" y="54" class="ts fink">j</text>
+<text x="144" y="160" text-anchor="end" class="lbl-halo ts fink">real</text>
+<text x="69" y="54" class="lbl-halo ts fink">j</text>
 <line x1="130" y1="140" x2="130" y2="80" class="s-out" stroke-width="2.4" stroke-dasharray="5 4"/>
 <line x1="50" y1="80" x2="130" y2="80" class="s-out" stroke-width="2.4" stroke-dasharray="5 4"/>
 <line x1="50" y1="140" x2="126" y2="83" class="s-pur arr" stroke-width="5.5" marker-end="url(#mk-pur)"/>
 <circle cx="130" cy="80" r="5" class="f-pur"/>
-<text x="136" y="74" class="tl f-pur">4 + j3</text></g></g>
+<text x="136" y="74" class="lbl-halo tl f-pur">4 + j3</text></g></g>
 <g class="st" data-s="4">
 <g transform="translate(460,24)">
 <rect width="190" height="170" rx="10" class="sc c-in"/>
-<text x="95" y="30" text-anchor="middle" class="tl">AC by algebra</text>
-<text x="95" y="86" text-anchor="middle" class="tl f-in">no differential</text>
-<text x="95" y="110" text-anchor="middle" class="tl f-in">equations</text></g></g></svg></div>
+<text x="95" y="30" text-anchor="middle" class="lbl-halo tl">AC by algebra</text>
+<text x="95" y="86" text-anchor="middle" class="lbl-halo tl f-in">no differential</text>
+<text x="95" y="110" text-anchor="middle" class="lbl-halo tl f-in">equations</text></g></g></svg></div>
 <div class="key"></div>
 <div class="ctl"></div>
 <div class="chips" id="op-chips"><span class="w">Watch:</span></div>
@@ -102,8 +104,8 @@
 <div>
 <div class="fig">
 <svg viewBox="0 0 680 340" role="img" aria-label="A complex number in the plane" id="z1svg">
-<line x1="34" y1="170" x2="346" y2="170" class="axis"/>
-<line x1="190" y1="326" x2="190" y2="14" class="axis"/>
+<line x1="34" y1="170" x2="346" y2="170" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="190" y1="326" x2="190" y2="14" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <line x1="34" y1="14" x2="34" y2="326" class="gl"/>
 <line x1="60" y1="14" x2="60" y2="326" class="gl"/>
 <line x1="86" y1="14" x2="86" y2="326" class="gl"/>
@@ -128,36 +130,36 @@
 <line x1="34" y1="274" x2="346" y2="274" class="gl"/>
 <line x1="34" y1="300" x2="346" y2="300" class="gl"/>
 <line x1="34" y1="326" x2="346" y2="326" class="gl"/>
-<text id="z1real" x="350" y="176" class="ts">real</text>
-<text id="z1imag" x="196" y="26" class="ts">imaginary, j</text>
+<text id="z1real" x="350" y="176" class="lbl-halo ts">real</text>
+<text id="z1imag" x="204" y="30" class="lbl-halo ts">imaginary, j</text>
 <g class="st" data-s="2">
 <line id="z1px" class="proj" x1="294" y1="170" x2="294" y2="92"/>
 <line id="z1py" class="proj" x1="190" y1="92" x2="294" y2="92"/>
-<text id="z1xt" x="242" y="190" class="tl f-out" text-anchor="middle">x = 4</text>
-<text id="z1yt" x="302" y="131" class="tl f-out">y = 3</text></g>
-<line id="z1v" x1="190" y1="170" x2="294" y2="92" class="s-blue arr" stroke-width="3.5" marker-end="url(#mk-blue)"/>
-<circle id="z1d" cx="294" cy="92" r="7" class="f-blue"/>
+<text id="z1xt" x="242" y="190" class="lbl-halo tl f-out" text-anchor="middle">x = 4</text>
+<text id="z1yt" x="302" y="131" class="lbl-halo tl f-out">y = 3</text></g>
+<line id="z1v" x1="190" y1="170" x2="294" y2="92" class="s-ink arr" stroke-width="3.5" marker-end="url(#mk-ink)"/>
+<circle id="z1d" cx="294" cy="92" r="7" class="f-ink"/>
 <g class="st" data-s="3">
 <path id="z1arc" class="s-in" stroke-width="2.6"/>
-<text id="z1th" class="tl f-in"></text>
-<text id="z1rt" class="tl f-blue"></text></g>
+<text id="z1th" class="lbl-halo tl f-in"></text>
+<text id="z1rt" class="lbl-halo tl f-ink"></text></g>
 <g transform="translate(380,40)">
 <rect width="285" height="250" rx="12" class="sc c-gray"/>
-<text x="16" y="40" class="tl">rectangular</text>
-<text id="fr" x="16" y="68" class="tl f-out" font-size="20">z = 4 + j3</text>
+<text x="16" y="40" class="lbl-halo tl">rectangular</text>
+<text id="fr" x="16" y="68" class="lbl-halo tl f-out" font-size="20">z = 4 + j3</text>
 <g class="st" data-s="3">
-<text x="16" y="118" class="tl">polar (phasor)</text>
-<text id="fp" x="16" y="146" class="tl f-in" font-size="20">z = 5.00 ∠ 36.87°</text></g>
+<text x="16" y="118" class="lbl-halo tl">polar</text>
+<text id="fp" x="16" y="146" class="lbl-halo tl f-in" font-size="20">z = 5.00 ∠ 36.87°</text></g>
 <g class="st" data-s="4">
-<text x="16" y="196" class="tl">exponential</text>
-<text id="fe" x="16" y="224" class="tl f-blue" font-size="20">z = 5.00 e^(j 0.64)</text></g></g></svg>
+<text x="16" y="196" class="lbl-halo tl">exponential</text>
+<text id="fe" x="16" y="224" class="lbl-halo tl f-ink" font-size="20">z = 5.00 e^(j 0.64)</text></g></g></svg>
 <div class="wctl st" data-s="6">
 <label class="sl2"><i>x</i> <input type="range" id="zx" min="-5" max="5" step="0.5" value="4" aria-label="real part x" aria-valuetext="4"></label>
 <label class="sl2"><i>y</i> <input type="range" id="zy" min="-5" max="5" step="0.5" value="3" aria-label="imaginary part y" aria-valuetext="3"></label></div></div>
 <div class="key">
 <span class="k k-out">rectangular</span>
 <span class="k k-in">polar</span>
-<span class="k k-blue">the number</span></div>
+<span class="k k-gray">the number (a complex number, not a voltage or current)</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
@@ -166,9 +168,9 @@
 <div class="row k-gray st" data-s="1"><b>The imaginary unit</b><small><math><mrow><mi>j</mi><mo>=</mo><msqrt><mrow><mo>−</mo><mn>1</mn></mrow></msqrt></mrow></math>. Engineers write <i>j</i>, because <i>i</i> is current</small></div>
 <div class="row k-out st" data-s="2"><b>Rectangular form</b><small><math display="block"><mrow><mi>z</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>j</mi><mi>y</mi></mrow></math>real part <i>x</i>, imaginary part <i>y</i></small></div>
 <div class="row k-in st" data-s="3"><b>Polar form</b><small><math display="block"><mrow><mi>z</mi><mo>=</mo><mi>r</mi><mo>∠</mo><mi>θ</mi></mrow></math>magnitude <i>r</i>, angle θ from the real axis</small></div>
-<div class="row k-blue st" data-s="4"><b>Exponential form</b><small><math display="block"><mrow><mi>z</mi><mo>=</mo><mi>r</mi><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup></mrow></math>the same number; Euler's identity links it to the others</small></div>
-<div class="row k-pur st" data-s="5"><b>Converting</b><small><math display="block"><mrow><mi>r</mi><mo>=</mo><msqrt><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></mrow></msqrt><mo>,</mo><mi>θ</mi><mo>=</mo><mtext>atan2</mtext><mrow><mo>(</mo><mi>y</mi><mo>,</mo><mi>x</mi><mo>)</mo></mrow></mrow></math><math><mrow><mi>x</mi><mo>=</mo><mi>r</mi><mi>cos</mi><mi>θ</mi><mo>,</mo><mi>y</mi><mo>=</mo><mi>r</mi><mi>sin</mi><mi>θ</mi></mrow></math>. 4 + j3 = 5∠36.87°</small></div>
-<div class="row k-gray st" data-s="6"><b>Try it</b><small>move <i>x</i> and <i>y</i>; watch the angle in the second, third and fourth quadrants</small></div></div></div></section>
+<div class="row k-gray st" data-s="4"><b>Exponential form</b><small><math display="block"><mrow><mi>z</mi><mo>=</mo><mi>r</mi><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup></mrow></math>the same number; Euler's identity links it to the others</small></div>
+<div class="row k-pur st" data-s="5"><b>Converting</b><small><math display="block"><mrow><mi>r</mi><mo>=</mo><msqrt><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></mrow></msqrt></mrow></math><math display="block"><mrow><mi>θ</mi><mo>=</mo><msup><mi>tan</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mfrac><mi>y</mi><mi>x</mi></mfrac></mrow></math>(add 180° when x &lt; 0)<br><math><mrow><mi>x</mi><mo>=</mo><mi>r</mi><mi>cos</mi><mi>θ</mi><mo>,</mo><mi>y</mi><mo>=</mo><mi>r</mi><mi>sin</mi><mi>θ</mi></mrow></math>. 4 + j3 = 5∠36.87°</small></div>
+<div class="row k-gray st" data-s="6"><b>Try it</b><small>move <i>x</i> and <i>y</i>; watch the angle in the second and third quadrants, where x &lt; 0 and tan⁻¹(y/x) needs 180° added</small></div></div></div></section>
 <section id="slide-2">
 <p class="kicker">Slide 2</p>
 <h2>Complex algebra: add in one form, multiply in the other</h2>
@@ -203,29 +205,28 @@
 <line x1="20" y1="82" x2="350" y2="82" class="gl"/>
 <line x1="20" y1="60" x2="350" y2="60" class="gl"/>
 <line x1="20" y1="38" x2="350" y2="38" class="gl"/>
-<line x1="20" y1="170" x2="350" y2="170" class="axis"/>
-<line x1="108" y1="302" x2="108" y2="38" class="axis"/>
-<text id="z2real" x="346" y="190" text-anchor="end" class="ts">real</text>
-<text id="z2j" x="116" y="54" class="ts">j</text>
-<line id="vA" class="s-blue arr" stroke-width="3.5" marker-end="url(#mk-blue)"/>
-<line id="vB" class="s-pur arr" stroke-width="3.5" marker-end="url(#mk-pur)"/>
-<line id="vBt" class="s-pur arr dsh" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#mk-pur)"/>
+<line x1="20" y1="170" x2="350" y2="170" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="108" y1="302" x2="108" y2="38" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<text id="z2real" x="346" y="190" text-anchor="end" class="lbl-halo ts">real</text>
+<text id="z2j" x="116" y="54" class="lbl-halo ts">j</text>
+<line id="vA" class="s-ink arr" stroke-width="3.5" marker-end="url(#mk-ink)"/>
+<line id="vB" class="s-ink arr dsh" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#mk-ink)"/>
+<line id="vBt" class="s-ink arr dsh" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#mk-ink)"/>
 <line id="vR" class="s-out arr" stroke-width="4" marker-end="url(#mk-out)"/>
-<text id="lA" class="tl f-blue">A</text>
-<text id="lB" class="tl f-pur">B</text>
-<text id="lR" class="tl f-out"></text>
+<text id="lA" class="lbl-halo tl f-ink">A</text>
+<text id="lB" class="lbl-halo tl f-ink">B</text>
+<text id="lR" class="lbl-halo tl f-out"></text>
 <g transform="translate(380,30)">
 <rect width="285" height="280" rx="12" class="sc c-gray"/>
-<text x="16" y="34" class="tl f-blue">A = 4 + j3 = 5∠36.87°</text>
-<text x="16" y="62" class="tl f-pur">B = 1 − j2 = 2.24∠−63.43°</text>
-<text id="op" x="16" y="110" class="tl"></text>
-<text id="r1" x="16" y="142" class="tl f-out"></text>
-<text id="r2" x="16" y="174" class="tl f-out"></text>
-<text id="r3" x="16" y="222" class="ts"></text>
-<text id="r4" x="16" y="248" class="ts"></text></g></svg></div>
+<text x="16" y="34" class="lbl-halo tl f-ink">A = 4 + j3 = 5∠36.87° (solid)</text>
+<text x="16" y="62" class="lbl-halo tl f-ink">B = 1 − j2 = 2.24∠−63.43° (dashed)</text>
+<text id="op" x="16" y="110" class="lbl-halo tl"></text>
+<text id="r1" x="16" y="142" class="lbl-halo tl f-out"></text>
+<text id="r2" x="16" y="174" class="lbl-halo tl f-out"></text>
+<text id="r3" x="16" y="222" class="lbl-halo ts"></text>
+<text id="r4" x="16" y="248" class="lbl-halo ts"></text></g></svg></div>
 <div class="key">
-<span class="k k-blue">A</span>
-<span class="k k-pur">B</span>
+<span class="k k-gray">A solid, B dashed (two complex numbers, not a voltage or current)</span>
 <span class="k k-out">result</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
@@ -236,7 +237,7 @@
 <div class="row k-out st" data-s="2"><b>Subtract the same way</b><small>(4 + j3) − (1 − j2) = 3 + j5</small></div>
 <div class="row k-in st" data-s="3"><b>Multiply in polar form</b><small>multiply the magnitudes, add the angles: 5 × 2.24 = 11.18, 36.87° − 63.43° = −26.57°. That is 10 − j5</small></div>
 <div class="row k-in st" data-s="4"><b>Divide in polar form</b><small>divide the magnitudes, subtract the angles: 2.24∠100.3° = −0.4 + j2.2</small></div>
-<div class="row k-blue st" data-s="5"><b>Multiplying by j</b><small><math><mrow><mi>j</mi><mo>=</mo><mn>1</mn><mo>∠</mo><mn>90°</mn></mrow></math>: it turns a number 90° anticlockwise. <math><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>j</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mi>j</mi></mrow></math></small></div>
+<div class="row k-gray st" data-s="5"><b>Multiplying by j</b><small><math><mrow><mi>j</mi><mo>=</mo><mn>1</mn><mo>∠</mo><mn>90°</mn></mrow></math>: it turns a number 90° anticlockwise. <math><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>j</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mi>j</mi></mrow></math></small></div>
 <div class="row k-gray st" data-s="6"><b>The conjugate</b><small><math><mrow><msup><mi>A</mi><mo>*</mo></msup><mo>=</mo><mn>4</mn><mo>−</mo><mi>j</mi><mn>3</mn></mrow></math>: same magnitude, angle negated. <math><mrow><mi>A</mi><msup><mi>A</mi><mo>*</mo></msup><mo>=</mo><msup><mrow><mo>|</mo><mi>A</mi><mo>|</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>25</mn></mrow></math></small></div></div></div></section>
 <section id="slide-3">
 <p class="kicker">Slide 3</p>
@@ -246,24 +247,26 @@
 <div class="fig">
 <svg viewBox="0 0 680 340" role="img" aria-label="A rotating phasor and the cosine it traces" id="rotsvg">
 <circle cx="150" cy="170" r="110" class="ring2"/>
-<line x1="30" y1="170" x2="660" y2="170" class="axis"/>
-<line x1="150" y1="40" x2="150" y2="300" class="axis"/>
-<line x1="290" y1="40" x2="290" y2="300" class="axis"/>
+<line x1="30" y1="170" x2="660" y2="170" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="150" y1="300" x2="150" y2="40" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="290" y1="300" x2="290" y2="40" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <text x="660" y="318" text-anchor="end" class="ts">time →</text>
+<text id="s3j" x="158" y="52" class="lbl-halo ts">j</text>
+<text id="s3re" x="284" y="190" text-anchor="end" class="lbl-halo ts">real</text>
+<text id="s3v" x="298" y="52" class="lbl-halo ts f-blue">v(t)</text>
 <line id="rv" x1="150" y1="170" class="s-blue arr" stroke-width="4" marker-end="url(#mk-blue)"/>
 <g class="st" data-s="3">
 <line id="rproj" class="dash"/>
 <path id="rwave" class="wavep2"/>
-<circle id="rdot" r="6" class="f-out"/></g>
+<circle id="rdot" r="6" class="f-blue"/></g>
 <g class="st" data-s="6">
-<line id="rder" x1="150" y1="170" class="s-in arr" stroke-width="3.5" marker-end="url(#mk-in)"/>
-<text id="rdert" class="tl f-in">jωV</text></g>
-<text id="rlab" x="20" y="30" class="tl f-blue"></text>
-<text id="rfrozen" x="20" y="326" class="tl f-out"></text></svg></div>
+<line id="rder" x1="150" y1="170" class="s-ink arr dsh" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#mk-ink)"/>
+<text id="rdert" class="tl f-ink lbl-halo">jωV</text></g>
+<text id="rlab" x="20" y="30" class="tl f-ink"></text>
+<text id="rfrozen" x="20" y="326" class="tl f-ink"></text></svg></div>
 <div class="key">
-<span class="k k-blue">turning arrow</span>
-<span class="k k-out">its real part in time</span>
-<span class="k k-in">derivative</span></div>
+<span class="k k-blue">voltage: the turning arrow V e<sup>jωt</sup> and its real part v(t) in time</span>
+<span class="k k-gray">derivative jωV e<sup>jωt</sup>, dashed (steps 1 and 2)</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s3-chips"><span class="w">Watch:</span></div>
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
@@ -271,10 +274,11 @@
 <h3>From a sinusoid to a phasor</h3>
 <div class="row k-blue st" data-s="1"><b>Euler's identity</b><small><math display="block"><mrow><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup><mo>=</mo><mi>cos</mi><mi>θ</mi><mo>+</mo><mi>j</mi><mi>sin</mi><mi>θ</mi></mrow></math>a point on the unit circle</small></div>
 <div class="row k-blue st" data-s="2"><b>Let θ = ωt</b><small>the point turns at ω radians per second</small></div>
-<div class="row k-out st" data-s="3"><b>Its real part is a cosine</b><small>the shadow on the real axis traces cos ω<i>t</i></small></div>
-<div class="row k-out st" data-s="4"><b>Any sinusoid</b><small><math display="block"><mrow><mi>v</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>V</mi><mi>m</mi></msub><mi>cos</mi><mrow><mo>(</mo><mi>ω</mi><mi>t</mi><mo>+</mo><mi>φ</mi><mo>)</mo></mrow><mo>=</mo><mtext>Re</mtext><mo>{</mo><msub><mi>V</mi><mi>m</mi></msub><msup><mi>e</mi><mrow><mi>j</mi><mi>φ</mi></mrow></msup><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi><mi>t</mi></mrow></msup><mo>}</mo></mrow></math></small></div>
-<div class="row k-in st" data-s="5"><b>The phasor</b><small>every voltage and current turns at the same ω, so leave out e<sup>jωt</sup>: <math><mrow><mi>V</mi><mo>=</mo><msub><mi>V</mi><mi>m</mi></msub><mo>∠</mo><mi>φ</mi></mrow></math></small></div>
-<div class="row k-in st" data-s="6"><b>Calculus becomes algebra</b><small><math><mrow><mfrac><mrow><mrow><mi>d</mi><mi>v</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>→</mo><mi>j</mi><mi>ω</mi><mi>V</mi></mrow></math>: differentiating multiplies by jω, a turn of 90° ahead</small></div></div></div></section>
+<div class="row k-blue st" data-s="3"><b>Its real part is a cosine</b><small>the shadow on the real axis traces cos ω<i>t</i></small></div>
+<div class="row k-blue st" data-s="4"><b>Any sinusoid</b><small><math display="block"><mrow><mi>v</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>V</mi><mi>m</mi></msub><mi>cos</mi><mrow><mo>(</mo><mi>ω</mi><mi>t</mi><mo>+</mo><mi>φ</mi><mo>)</mo></mrow><mo>=</mo><mtext>Re</mtext><mo>{</mo><msub><mi>V</mi><mi>m</mi></msub><msup><mi>e</mi><mrow><mi>j</mi><mi>φ</mi></mrow></msup><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi><mi>t</mi></mrow></msup><mo>}</mo></mrow></math></small></div>
+<div class="row k-blue st" data-s="5"><b>The phasor</b><small>every voltage and current turns at the same ω, so leave out e<sup>jωt</sup>: <math><mrow><mi>V</mi><mo>=</mo><msub><mi>V</mi><mi>m</mi></msub><mo>∠</mo><mi>φ</mi></mrow></math>. A phasor may be written in any of the three forms</small></div>
+<div class="row k-gray st" data-s="6"><b>Why jω, step 1</b><small>v(t) = Re{V e<sup>jωt</sup>}, and the derivative of e<sup>jωt</sup> is jω e<sup>jωt</sup>, so (ω and t are real, so the derivative of the real part is the real part of the derivative)<math display="block"><mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mtext>Re</mtext><mo>{</mo><mi>V</mi><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi><mi>t</mi></mrow></msup><mo>}</mo><mo>=</mo><mtext>Re</mtext><mo>{</mo><mi>j</mi><mi>ω</mi><mi>V</mi><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi><mi>t</mi></mrow></msup><mo>}</mo></mrow></math></small></div>
+<div class="row k-gray st" data-s="7"><b>Why jω, step 2</b><small>so differentiating in time is multiplying the phasor by jω = ω∠90°: it turns 90° ahead and its length is scaled by ω (the figure's jωV arrow is not drawn to scale):<math display="block"><mrow><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>↔</mo><mi>j</mi><mi>ω</mi><mi>V</mi></mrow></math>calculus becomes algebra</small></div></div></div></section>
 <section id="slide-4">
 <p class="kicker">Slide 4</p>
 <h2>KCL with phasors</h2>
@@ -282,39 +286,40 @@
 <div>
 <div class="fig">
 <svg viewBox="0 0 680 340" role="img" aria-label="Two branch currents added as phasors and in time" id="kclsvg">
-<line x1="40" y1="170" x2="336" y2="170" class="axis"/>
-<line x1="120" y1="90" x2="120" y2="250" class="axis"/>
+<line x1="40" y1="170" x2="336" y2="170" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="120" y1="250" x2="120" y2="90" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <text x="336" y="160" text-anchor="end" class="ts">real</text>
-<line x1="120" y1="170" x2="250" y2="170" class="s-blue arr" stroke-width="3.5" marker-end="url(#mk-blue)"/>
+<line id="kI2" x1="120" y1="170" x2="250" y2="170" class="s-pur arr" stroke-width="3.5" marker-end="url(#mk-pur)"/>
 <g class="st" data-s="2">
-<line x1="120" y1="170" x2="182.4" y2="216.8" class="s-pur arr" stroke-width="3.5" marker-end="url(#mk-pur)"/>
-<text x="236" y="150" class="tl f-blue">I₂</text>
+<line id="kI3" x1="120" y1="170" x2="182.4" y2="216.8" class="s-pur arr dsh" stroke-width="3.5" stroke-dasharray="6 5" marker-end="url(#mk-pur)"/>
+<text x="236" y="150" class="tl f-pur">I₂</text>
 <text x="128" y="232" class="tl f-pur">I₃</text></g>
 <g class="st" data-s="3">
 <line x1="250" y1="170" x2="312.4" y2="216.8" class="s-pur arr dsh" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#mk-pur)"/>
-<line x1="120" y1="170" x2="312.4" y2="216.8" class="s-out arr" stroke-width="4" marker-end="url(#mk-out)"/>
-<text x="300" y="250" class="tl f-out">I₁</text></g>
-<line x1="350" y1="170" x2="666" y2="170" class="axis"/>
-<line x1="350" y1="40" x2="350" y2="300" class="axis"/>
+<line id="kI1" x1="120" y1="170" x2="312.4" y2="216.8" class="s-pur arr" stroke-width="4" marker-end="url(#mk-pur)"/>
+<text x="300" y="250" class="tl f-pur">I₁</text></g>
+<line x1="350" y1="170" x2="666" y2="170" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="350" y1="300" x2="350" y2="40" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <text x="676" y="190" text-anchor="end" class="ts">t</text>
-<path id="w2" class="wv s-blue"/>
-<path id="w3" class="wv s-pur"/>
+<path id="w2" class="wv s-pur"/>
+<path id="w3" class="wv s-pur" stroke-dasharray="8 6"/>
+<text x="344" y="94" text-anchor="end" class="ts f-pur lbl-halo">i₂</text>
+<text x="344" y="136" text-anchor="end" class="ts f-pur lbl-halo">i₃</text>
 <g class="st" data-s="5">
-<path id="w1" class="wv s-out" stroke-width="3.5"/>
+<path id="w1" class="wv s-pur" stroke-width="6"/>
+<text x="344" y="56" text-anchor="end" class="ts f-pur lbl-halo">i₁</text>
 <line id="tcur" y1="40" y2="300" class="dash"/>
 <text id="tsum" x="356" y="30" class="ts" aria-live="off"></text></g>
 <g class="st" data-s="6">
-<text x="20" y="326" class="tl f-out">|I₁| = 7.62, not 5 + 3 = 8: the phases matter</text></g></svg></div>
+<text x="20" y="326" class="tl f-pur">|I₁| = 7.62, not 5 + 3 = 8: the phases matter</text></g></svg></div>
 <div class="key">
-<span class="k k-blue">I₂</span>
-<span class="k k-pur">I₃</span>
-<span class="k k-out">I₁ = I₂ + I₃</span></div>
+<span class="k k-pur">currents: I₂ solid, I₃ dashed, I₁ = I₂ + I₃ heavy</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
 <div class="side">
 <h3>KCL with phasors</h3>
-<div class="row k-blue st" data-s="1"><b>Two branch currents leave node A</b><small><i>i</i><sub>2</sub> = 5 cos ω<i>t</i> A; <i>i</i><sub>3</sub> = 3 cos(ω<i>t</i> − 36.87°) A, lagging (the elements lecture shows why). KCL: <i>i</i><sub>1</sub> = <i>i</i><sub>2</sub> + <i>i</i><sub>3</sub></small></div>
+<div class="row k-blue st" data-s="1"><b>Two branch currents leave node A</b><small><i>i</i><sub>2</sub> = 5 cos ω<i>t</i> A; <i>i</i><sub>3</sub> = 3 cos(ω<i>t</i> − 36.87°) A: <i>i</i><sub>3</sub> lags <i>i</i><sub>2</sub> by 36.87° (the R, L and C lecture, next, shows why). KCL: <i>i</i><sub>1</sub> = <i>i</i><sub>2</sub> + <i>i</i><sub>3</sub></small></div>
 <div class="row k-pur st" data-s="2"><b>As phasors</b><small>I₂ = 5∠0° A, I₃ = 3∠−36.87° A</small></div>
 <div class="row k-out st" data-s="3"><b>Add in rectangular form</b><small>5 + (2.4 − j1.8) = 7.4 − j1.8 A</small></div>
 <div class="row k-out st" data-s="4"><b>Back to polar</b><small>I₁ = 7.62∠−13.67° A</small></div>
@@ -351,28 +356,27 @@
 <line x1="20" y1="72" x2="358" y2="72" class="gl"/>
 <line x1="20" y1="46" x2="358" y2="46" class="gl"/>
 <line x1="20" y1="20" x2="358" y2="20" class="gl"/>
-<line x1="20" y1="176" x2="358" y2="176" class="axis"/>
-<line x1="46" y1="306" x2="46" y2="20" class="axis"/>
-<text x="354" y="196" text-anchor="end" class="ts">real</text>
-<text x="54" y="36" class="ts">j</text>
-<line x1="46.0" y1="176.0" x2="271.2" y2="46.0" class="s-blue arr" stroke-width="3.5" marker-end="url(#mk-blue)"/>
-<line x1="46.0" y1="176.0" x2="111.0" y2="288.6" class="s-pur arr" stroke-width="3.5" marker-end="url(#mk-pur)"/>
-<line x1="271.2" y1="46.0" x2="336.2" y2="158.6" class="s-pur arr dsh" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#mk-pur)"/>
-<line x1="46.0" y1="176.0" x2="336.2" y2="158.6" class="s-out arr" stroke-width="4" marker-end="url(#mk-out)"/>
-<text x="196" y="44" class="tl f-blue">V₁</text>
-<text x="66" y="276" class="tl f-pur">V₂</text>
-<text x="284" y="150" class="tl f-out">V</text>
+<line x1="20" y1="176" x2="358" y2="176" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="46" y1="306" x2="46" y2="20" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<text x="354" y="196" text-anchor="end" class="lbl-halo ts">real</text>
+<text x="54" y="36" class="lbl-halo ts">j</text>
+<line id="wV1" x1="46.0" y1="176.0" x2="271.2" y2="46.0" class="s-blue arr" stroke-width="3.5" marker-end="url(#mk-blue)"/>
+<line id="wV2" x1="46.0" y1="176.0" x2="111.0" y2="288.6" class="s-blue arr dsh" stroke-width="3.5" stroke-dasharray="6 5" marker-end="url(#mk-blue)"/>
+<line x1="271.2" y1="46.0" x2="336.2" y2="158.6" class="s-blue arr dsh" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#mk-blue)"/>
+<line id="wV" x1="46.0" y1="176.0" x2="336.2" y2="158.6" class="s-blue arr" stroke-width="4" marker-end="url(#mk-blue)"/>
+<text x="196" y="44" class="lbl-halo tl f-blue">V₁</text>
+<text x="66" y="276" class="lbl-halo tl f-blue">V₂</text>
+<text x="284" y="150" class="lbl-halo tl f-blue">V</text>
 <g transform="translate(380,30)">
 <rect width="285" height="280" rx="12" class="sc c-gray"/>
-<text x="16" y="36" class="tl">v₁ = 10 cos(ωt + 30°) V</text>
-<text x="16" y="64" class="tl">v₂ = 5 cos(ωt − 60°) V</text>
-<text x="16" y="110" class="ts">find v = v₁ + v₂, then</text>
-<text x="16" y="134" class="ts">I = V ÷ 5∠45° (an element whose</text>
-<text x="16" y="158" class="ts">voltage-to-current ratio is 5∠45°)</text></g></svg></div>
+<text x="16" y="36" class="lbl-halo tl">v₁ = 10 cos(ωt + 30°) V</text>
+<text x="16" y="64" class="lbl-halo tl">v₂ = 5 cos(ωt − 60°) V</text>
+<text x="16" y="110" class="lbl-halo ts">find v = v₁ + v₂, then</text>
+<text x="16" y="134" class="lbl-halo ts">I = V ÷ 5∠45° (a branch, a resistor</text>
+<text x="16" y="158" class="lbl-halo ts">with a coil, whose voltage-to-current</text>
+<text x="16" y="182" class="lbl-halo ts">ratio is 5∠45°: the impedance lecture)</text></g></svg></div>
 <div class="key">
-<span class="k k-blue">V₁</span>
-<span class="k k-pur">V₂</span>
-<span class="k k-out">V = V₁ + V₂</span></div>
+<span class="k k-blue">voltages: V₁ solid, V₂ dashed, V = V₁ + V₂ heavy</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
@@ -386,6 +390,10 @@
 <li class="st" data-s="4"><span class="tick">✓</span>Polar: V = <b>11.18∠3.43°</b> V</li>
 <li class="st" data-s="5"><span class="tick">✓</span>Back to time: <b>v(t) = 11.18 cos(ωt + 3.43°)</b> V</li>
 <li class="st" data-s="6"><span class="tick">✓</span>Divide in polar: I = 11.18∠3.43° ÷ 5∠45° = <b>2.24∠−41.57°</b> A</li></ol></div></div></section>
+<section id="your-turn">
+<p class="kicker">Your turn</p>
+<h2>Add two voltages as phasors</h2>
+<div class="box yt" id="yt5"></div></section>
 <section id="summary">
 <p class="kicker">Slide 6</p>
 <h2>Summary and exit ticket</h2>
@@ -393,11 +401,17 @@
 <div class="side">
 <h3>Five things to keep</h3>
 <ol class="sum">
-<li><b>One number, three forms:</b> <math><mrow><mi>x</mi><mo>+</mo><mi>j</mi><mi>y</mi><mo>=</mo><mi>r</mi><mo>∠</mo><mi>θ</mi><mo>=</mo><mi>r</mi><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup></mrow></math>; use atan2 for θ.</li>
+<li><b>One number, three forms:</b> <math><mrow><mi>x</mi><mo>+</mo><mi>j</mi><mi>y</mi><mo>=</mo><mi>r</mi><mo>∠</mo><mi>θ</mi><mo>=</mo><mi>r</mi><msup><mi>e</mi><mrow><mi>j</mi><mi>θ</mi></mrow></msup></mrow></math>; θ = tan⁻¹(y/x), plus 180° when x &lt; 0.</li>
 <li><b>Add and subtract</b> in rectangular form; <b>multiply and divide</b> in polar form.</li>
 <li><b>× j</b> turns a number 90° anticlockwise; <math><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>j</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mi>j</mi></mrow></math>.</li>
 <li><b>A phasor</b> is a sinusoid's amplitude and phase: <math><mrow><msub><mi>V</mi><mi>m</mi></msub><mi>cos</mi><mrow><mo>(</mo><mi>ω</mi><mi>t</mi><mo>+</mo><mi>φ</mi><mo>)</mo></mrow><mo>↔</mo><msub><mi>V</mi><mi>m</mi></msub><mo>∠</mo><mi>φ</mi></mrow></math>.</li>
-<li><b>KCL and KVL hold for phasors</b>; differentiating becomes multiplying by jω.</li></ol></div>
+<li><b>KCL and KVL hold for phasors</b>; differentiating becomes multiplying by jω.</li></ol>
+<h3>What we determined</h3>
+<ul class="sum">
+<li>Slide 1: 4 + j3 = 5∠36.87°.</li>
+<li>Slide 2: with A = 4 + j3 and B = 1 − j2, A + B = 5 + j1, A × B = 10 − j5 = 11.18∠−26.57°, A ÷ B = −0.4 + j2.2.</li>
+<li>Slide 4: i₂ + i₃ = 5∠0° + 3∠−36.87° = 7.62∠−13.67° A, not 8 A.</li>
+<li>Worked example: 10∠30° + 5∠−60° = 11.18∠3.43° V, and dividing by 5∠45° gives 2.24∠−41.57° A.</li></ul></div>
 <div class="side">
 <h3>Key equations</h3>
 <table class="pt keq">
@@ -405,14 +419,14 @@
 <tr><td><math><mrow><mi>r</mi><mo>=</mo><msqrt><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></mrow></msqrt></mrow></math></td><td>slide 1</td></tr>
 <tr><td><math><mrow><msub><mi>r</mi><mn>1</mn></msub><mo>∠</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>·</mo><msub><mi>r</mi><mn>2</mn></msub><mo>∠</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>=</mo><msub><mi>r</mi><mn>1</mn></msub><msub><mi>r</mi><mn>2</mn></msub><mo>∠</mo><mrow><msub><mi>θ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>θ</mi><mn>2</mn></msub></mrow></mrow></math></td><td>slide 2</td></tr>
 <tr><td><math><mrow><mfrac><mrow><mrow><mi>d</mi><mi>v</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>↔</mo><mi>j</mi><mi>ω</mi><mi>V</mi></mrow></math></td><td>slide 3</td></tr></table>
-<p class="ts2">Previous: <a href="../Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.0.21.html">the power lecture</a>. Next in Week 2: <a href="C6_Impedance_and_Admittance_v2.0.20.html">impedance and admittance</a>, then the circuit elements.</p></div></div>
+<p class="ts2">Previous: <a href="../Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.1.2.html">the passive sign convention lecture</a>. Next in Week 2: <a href="C6_Resistors_Capacitors_and_Inductors_v2.1.2.html">the R, L and C lecture</a>, then impedance and admittance.</p></div></div>
 <div class="side exit">
 <h3>Exit ticket</h3>
 <ol>
 <li>What is the magnitude of 3 + j4? <input data-ans="5" data-slide="1" aria-label="answer 1"></li>
 <li>(2∠30°)(3∠15°) = 6∠θ. What is θ in degrees? <input data-ans="45" data-slide="2" aria-label="answer 2"></li>
 <li>What is the phase angle, in degrees, of the phasor of 10 cos(ωt − 20°)? <input data-ans="-20" data-slide="3" aria-label="answer 3"></li>
-<li>What is the magnitude of 5∠0° + 3∠−36.87°? <input data-ans="7.62" data-slide="4" aria-label="answer 4"></li></ol>
+<li>What is the magnitude of 6∠0° + 4∠−60°? <input data-ans="8.72" data-slide="4" aria-label="answer 4"></li></ol>
 <button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
 <section id="lab">
 <p class="kicker">Lab</p>
@@ -421,8 +435,8 @@
 <div>
 <div class="fig">
 <svg viewBox="0 0 680 340" role="img" aria-label="Phasor calculator" id="labsvg">
-<line x1="16" y1="170" x2="324" y2="170" class="axis"/>
-<line x1="170" y1="324" x2="170" y2="16" class="axis"/>
+<line x1="16" y1="170" x2="324" y2="170" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="170" y1="324" x2="170" y2="16" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <line x1="16" y1="16" x2="16" y2="324" class="gl"/>
 <line x1="30" y1="16" x2="30" y2="324" class="gl"/>
 <line x1="44" y1="16" x2="44" y2="324" class="gl"/>
@@ -467,13 +481,23 @@
 <line x1="16" y1="296" x2="324" y2="296" class="gl"/>
 <line x1="16" y1="310" x2="324" y2="310" class="gl"/>
 <line x1="16" y1="324" x2="324" y2="324" class="gl"/>
-<line id="lA2" class="s-blue arr" stroke-width="3.5" marker-end="url(#mk-blue)"/>
-<line id="lB2" class="s-pur arr" stroke-width="3.5" marker-end="url(#mk-pur)"/>
 <line id="lR2" class="s-out arr" stroke-width="4" marker-end="url(#mk-out)"/>
-<line x1="350" y1="170" x2="666" y2="170" class="axis"/>
-<path id="lwA" class="wv s-blue"/>
-<path id="lwB" class="wv s-pur"/>
+<line id="lA2" class="s-ink arr" stroke-width="3.5" marker-end="url(#mk-ink)"/>
+<line id="lB2" class="s-ink arr dsh" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#mk-ink)"/>
+<text id="labA" class="tl f-ink lbl-halo">A</text>
+<text id="labB" class="tl f-ink lbl-halo">B</text>
+<text id="labR" class="tl f-out lbl-halo">A + B</text>
+<line x1="350" y1="170" x2="666" y2="170" class="axis fig-axis" marker-end="url(#mk-ax)"/>
+<text x="318" y="188" text-anchor="end" class="lbl-halo ts">real</text>
+<text x="178" y="30" class="lbl-halo ts">j</text>
+<text x="664" y="190" text-anchor="end" class="lbl-halo ts">t</text>
+<text x="16" y="338" class="ts">one grid square = 1</text>
+<path id="lwA" class="wv s-ink"/>
+<path id="lwB" class="wv s-ink" stroke-dasharray="7 5"/>
 <path id="lwR" class="wv s-out" stroke-width="3.5"/></svg></div>
+<div class="key">
+<span class="k k-gray">A solid, B dashed (any two complex numbers)</span>
+<span class="k k-out">the result (drawn under A and B)</span></div>
 <p class="live" id="liveeq" aria-live="polite"></p>
 <p class="ts2" id="labnote" aria-live="polite"></p></div>
 <div class="side">
@@ -503,6 +527,6 @@
 <details><summary>What you should see</summary><p>7.07∠45°: the magnitudes add like the sides of a right triangle, √(25 + 25).</p></details></div>
 <div class="xp"><b>Experiment 3: Turning by j</b><p>Set B = 1∠90° and choose A × B. What happens to A?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
 <details><summary>What you should see</summary><p>A turns 90° anticlockwise and keeps its length: multiplying by j.</p></details></div>
-<div class="xp"><b>Experiment 4: Your turn</b><p>Set A = 10∠30° and B = 5∠−60° (nearest steps) and add them. Compare with the worked example.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<div class="xp"><b>Experiment 4: Add two phasors</b><p>Set A = 10∠30° and B = 5∠−60° (nearest steps) and add them. Compare with the worked example.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
 <details><summary>What you should see</summary><p>11.18∠3.43°, the worked example's answer.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>

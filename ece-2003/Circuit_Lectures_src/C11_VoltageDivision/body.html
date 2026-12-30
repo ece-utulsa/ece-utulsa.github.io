@@ -1,11 +1,11 @@
 <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
-<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
-<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
-<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-<path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
-<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<marker id="mk-cur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-cur"/></marker>
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
 <main>
 <header>
@@ -14,7 +14,7 @@
 <div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
 </header>
 <div class="side model" id="model">
-<h3>Model and assumptions</h3><p>Ideal, linear, lumped elements and an ideal source. Passive sign convention throughout (C4). The divider output is unloaded: nothing is connected across it, so it draws no current. Slides 4 and 5 are sinusoidal steady state at one ω. Charge dots show the current and are slowed for display.</p><p>The dots are drawn in the current's colour, red, at a display speed (not to scale), spaced 90 px divided by the current in A and never closer than 11 px: slides 1 and 2 and the lab at their current (2 A: 45 px), slide 4 at 90 px, where they show the reference direction of the phasor current I. The worked example has no dots, as on the page. The figures are schematic: resistors and impedances are drawn one size whatever their value. Slide 4's phasors are drawn at 20 px per V and the worked example's at 10 px per V (2 V per grid square), each arrow's tip on its value. Angles are shown to two decimals (36.87° for 36.869…°, 53.13° for 53.130…°). Lab: the source is set from 0 to 24 V in 1 V steps and each resistor from 1 to 20 Ω in 1 Ω steps; the bar under the circuit is drawn to scale, 410 px for the source voltage, each part R<sub>k</sub>/R<sub>eq</sub> of it (at 0 V every share is 0 V and the parts keep their fractions); a part 60 px wide or narrower carries no value or fraction (the live line gives every share). Readouts show two decimals below 10 and one decimal from 10 up; i and each share are computed before rounding, so the rounded shares may not add to the rounded sum in the last digit.</p></div>
+<h3>Model and assumptions</h3><p>Ideal, linear, lumped elements and an ideal source. Passive sign convention throughout (C4). The divider output is unloaded: nothing is connected across it, so it draws no current. Slides 4 and 5 are sinusoidal steady state at one ω. Charge dots show the current and are slowed for display. Colours: voltages blue (on slide 4 and in the worked example told apart by line style: V<sub>s</sub> solid, V<sub>R</sub> dashed, V<sub>L</sub> and V<sub>C</sub> dotted), the current red, impedances in the ink, Z<sub>eq</sub> (a sum) and results orange. A capacitor's reactance is signed: Z<sub>C</sub> = jX<sub>C</sub> with X<sub>C</sub> = −1/(ωC).</p><p>The dots are drawn in the current's colour, red, at a display speed (not to scale), spaced 90 px divided by the current in A and never closer than 11 px: slides 1 and 2 and the lab at their current (2 A: 45 px), slide 4 at 90 px, where they show the reference direction of the phasor current I. The worked example has no dots, as on the page. The figures are schematic: resistors and impedances are drawn one size whatever their value. Slide 4's phasors are drawn at 20 px per V and the worked example's at 10 px per V (2 V per grid square), each arrow's tip on its value. Angles are shown to two decimals (36.87° for 36.869…°, 53.13° for 53.130…°). Lab: the source is set from 0 to 24 V in 1 V steps and each resistor from 1 to 20 Ω in 1 Ω steps; the bar under the circuit is drawn to scale, 410 px for the source voltage, each part R<sub>k</sub>/R<sub>eq</sub> of it (at 0 V every share is 0 V and the parts keep their fractions); a part 60 px wide or narrower carries no value or fraction (the live line gives every share). Readouts show two decimals below 10 and one decimal from 10 up; i and each share are computed before rounding, so the rounded shares may not add to the rounded sum in the last digit.</p></div>
 <nav aria-label="Slides">
 <a href="#opening" class="t0">Opening</a>
 <a href="#slide-1" class="t1">1 The divider</a>
@@ -22,6 +22,7 @@
 <a href="#slide-3" class="t3">3 Design, potentiometer</a>
 <a href="#slide-4" class="t4">4 Impedances</a>
 <a href="#worked" class="t5">5 Worked example</a>
+<a href="#your-turn" class="t2">Your turn</a>
 <a href="#summary" class="t2">6 Summary</a>
 <a href="#lab" class="t6">Lab</a>
 <a href="#experiments" class="t0">Experiments</a></nav>
@@ -47,7 +48,7 @@
 <text x="440" y="272" text-anchor="middle" class="tl">1845</text>
 <text x="440" y="294" text-anchor="middle" class="ts">Kirchhoff</text></g>
 <g class="st" data-s="4">
-<circle cx="600" cy="240" r="10" class="f-pur"/>
+<circle cx="600" cy="240" r="10" class="f-cur"/>
 <text x="600" y="272" text-anchor="middle" class="tl">this lecture</text>
 <text x="600" y="294" text-anchor="middle" class="ts">voltage division</text></g>
 <g class="st" data-s="1">
@@ -64,7 +65,7 @@
 <rect width="190" height="178" rx="10" class="sc c-out"/>
 <text x="95" y="26" text-anchor="middle" class="tl">a sliding contact</text>
 <polyline points="20.0,100 26.8,100 33.6,91 47.3,109 60.9,91 74.5,109 88.2,91 101.8,109 115.5,91 129.1,109 142.7,91 156.4,109 163.2,100 170.0,100" class="wire"/>
-<line x1="110.0" y1="50.0" x2="110.0" y2="86.0" class="s-out" stroke-width="4" marker-end="url(#mk-out)"/>
+<line x1="110.0" y1="50.0" x2="110.0" y2="86.0" class="s-out fig-arrow" stroke-width="4" marker-end="url(#mk-out)"/>
 <text x="95" y="146" text-anchor="middle" class="tl f-out">part of the voltage</text>
 <text x="95" y="170" text-anchor="middle" class="ts">the potentiometer</text></g></g>
 <g class="st" data-s="3">
@@ -72,7 +73,7 @@
 <rect width="190" height="178" rx="10" class="sc c-blue"/>
 <text x="95" y="26" text-anchor="middle" class="tl">the loop law</text>
 <rect x="40" y="46" width="110" height="80" rx="4" class="wire"/>
-<path d="M75,86 a20,20 0 1,1 20,20" class="s-blue" stroke-width="3" marker-end="url(#mk-blue)"/>
+<path d="M75,86 a20,20 0 1,1 20,20" class="s-blue fig-arrow" stroke-width="3" marker-end="url(#mk-blue)"/>
 <text x="95" y="152" text-anchor="middle" class="tl f-blue">shares add up</text>
 <text x="95" y="172" text-anchor="middle" class="ts">to the source</text></g></g></svg></div>
 <div class="key"></div>
@@ -84,7 +85,7 @@
 <div class="row k-in st" data-s="1"><b>1827, Ohm</b><small><i>Die galvanische Kette</i>: along a circuit of parts in a row, each part takes a drop in proportion to its resistance</small></div>
 <div class="row k-out st" data-s="2"><b>1841, Poggendorff</b><small>uses a potentiometer, a resistance with a sliding contact, to tap off part of a voltage and measure potentials without drawing current</small></div>
 <div class="row k-blue st" data-s="3"><b>1845, Kirchhoff</b><small>KCL and KVL: one current through the parts, and their voltages add up to the source</small></div>
-<div class="row k-pur st" data-s="4"><b>This lecture</b><small>the voltage divider from KCL and KVL, for two resistors, many resistors, design, the potentiometer and impedances</small></div></div></div></section>
+<div class="row k-cur st" data-s="4"><b>This lecture</b><small>the voltage divider from KCL and KVL, for two resistors, many resistors, design, the potentiometer and impedances</small></div></div></div></section>
 <section id="slide-1">
 <p class="kicker">Slide 1</p>
 <h2>The voltage divider from KCL and KVL</h2>
@@ -94,7 +95,7 @@
 <svg viewBox="0 0 680 340" role="img" aria-label="A two-resistor voltage divider" id="vd1">
 <g class="st" data-s="4" data-to="4">
 <polyline points="110,117 110,40 330,40 330,60 330,60.0 330,65.0 319,70.0 341,80.0 319,90.0 341,100.0 319,110.0 341,120.0 330,125.0 330,130.0 330,160 330,160.0 330,165.0 319,170.0 341,180.0 319,190.0 341,200.0 319,210.0 341,220.0 330,225.0 330,230.0 330,250 110,250 110,173" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
-<path d="M206,160 A20,20 0 1,1 234,160" class="s-blue" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
+<path d="M206,160 A20,20 0 1,1 234,160" class="s-blue fig-arrow" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
 <path class="wire" d="M110,121 V40 H330 V60 M330,130 V160 M330,230 V250 H110 V169 M330,145 H434 M330,250 H434"/>
 <polyline class="wire" points="330,60.0 330,65.0 319,70.0 341,80.0 319,90.0 341,100.0 319,110.0 341,120.0 330,125.0 330,130.0"/>
 <polyline class="wire" points="330,160.0 330,165.0 319,170.0 341,180.0 319,190.0 341,200.0 319,210.0 341,220.0 330,225.0 330,230.0"/>
@@ -108,7 +109,7 @@
 <circle cx="330" cy="145" r="5" class="fink"/>
 <circle cx="330" cy="250" r="5" class="fink"/>
 <text x="342" y="32" class="tl f-out">a</text>
-<text x="316" y="152" class="tl f-out" text-anchor="end">b</text>
+<text x="307" y="152" class="tl f-out" text-anchor="end">b</text>
 <text x="342" y="272" class="tl f-out">c</text>
 <text x="76" y="140" class="tl" text-anchor="end">v<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
 <text x="76" y="164" class="tl" text-anchor="end">12 V</text>
@@ -123,15 +124,15 @@
 <g class="st" data-s="2" data-to="2">
 <circle cx="330" cy="145" r="16" class="ring-o"/></g>
 <g class="st" data-s="2">
-<line x1="302.0" y1="70.0" x2="302.0" y2="120.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
-<line x1="302.0" y1="170.0" x2="302.0" y2="220.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
-<text x="287" y="114" class="tl f-pur" text-anchor="end">i₁</text>
-<text x="287" y="214" class="tl f-pur" text-anchor="end">i₂</text>
-<line x1="180.0" y1="26.0" x2="260.0" y2="26.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
-<text x="270" y="30" class="tl f-pur">i</text></g>
+<line x1="302.0" y1="70.0" x2="302.0" y2="120.0" class="s-cur fig-arrow" stroke-width="5" marker-end="url(#mk-cur)"/>
+<line x1="302.0" y1="170.0" x2="302.0" y2="220.0" class="s-cur fig-arrow" stroke-width="5" marker-end="url(#mk-cur)"/>
+<text x="287" y="114" class="tl f-cur" text-anchor="end">i₁</text>
+<text x="287" y="214" class="tl f-cur" text-anchor="end">i₂</text>
+<line x1="180.0" y1="26.0" x2="260.0" y2="26.0" class="s-cur fig-arrow" stroke-width="5" marker-end="url(#mk-cur)"/>
+<text x="270" y="30" class="tl f-cur">i</text></g>
 <g class="st" data-s="2" data-to="2">
-<text x="340" y="290" class="tl f-pur" text-anchor="middle">only R₁ and R₂ meet at node b (the open output takes no current)</text>
-<text x="340" y="318" class="tl f-pur" text-anchor="middle" font-size="18">KCL at b: i₁ − i₂ = 0, so i₁ = i₂ = i: the same current</text></g>
+<text x="340" y="290" class="tl f-cur" text-anchor="middle">only R₁ and R₂ meet at node b (the open output takes no current)</text>
+<text x="340" y="318" class="tl f-cur" text-anchor="middle" font-size="18">KCL at b: i₁ − i₂ = 0, so i₁ = i₂ = i: the same current</text></g>
 <g class="st" data-s="3">
 <text x="349" y="76" class="tl f-blue">+</text>
 <text x="349" y="134" class="tl f-blue">−</text>
@@ -145,8 +146,8 @@
 <text x="340" y="290" class="tl f-blue" text-anchor="middle">KVL around the loop a, b, c</text>
 <text x="340" y="318" class="tl f-blue" text-anchor="middle" font-size="18">−v<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> + v₁ + v₂ = 0, so v<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = v₁ + v₂</text></g>
 <g class="st" data-s="5" data-to="5">
-<text x="340" y="290" class="tl f-pur" text-anchor="middle">Ohm's law: v₁ = R₁ i and v₂ = R₂ i, so v<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = i (R₁ + R₂)</text>
-<text x="340" y="318" class="tl f-pur" text-anchor="middle" font-size="18">i = v<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / (R₁ + R₂)</text></g>
+<text x="340" y="290" class="tl f-cur" text-anchor="middle">Ohm's law: v₁ = R₁ i and v₂ = R₂ i, so v<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = i (R₁ + R₂)</text>
+<text x="340" y="318" class="tl f-cur" text-anchor="middle" font-size="18">i = v<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / (R₁ + R₂)</text></g>
 <g class="st" data-s="6" data-to="6">
 <text x="340" y="290" class="tl f-out" text-anchor="middle" font-size="18">v₁ = R₁ v<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / (R₁ + R₂)</text>
 <text x="340" y="318" class="tl f-out" text-anchor="middle" font-size="18">v₂ = v<tspan dy="5" font-size="12">out</tspan><tspan dy="-5">​</tspan> = R₂ v<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / (R₁ + R₂)</text></g>
@@ -158,7 +159,7 @@
 <text x="340" y="318" class="tl" text-anchor="middle">8 + 4 = 12 V: the larger resistor takes the larger share</text></g></svg></div>
 <div class="key">
 <span class="k k-blue">voltage</span>
-<span class="k k-pur">current</span>
+<span class="k k-cur">current</span>
 <span class="k k-out">nodes, results</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
@@ -166,10 +167,10 @@
 <div class="side">
 <h3>The divider from KCL and KVL</h3>
 <div class="row k-gray st" data-s="1"><b>The divider</b><small>R₁ and R₂ in series across v<sub>s</sub>; the output is v<sub>2</sub>, with nothing connected across it</small></div>
-<div class="row k-pur st" data-s="2"><b>KCL at node b</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>−</mo><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow></math>one current <i>i</i> through both</small></div>
+<div class="row k-cur st" data-s="2"><b>KCL at node b</b><small><math display="block"><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>−</mo><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow></math>one current <i>i</i> through both</small></div>
 <div class="row k-gray st" data-s="3"><b>Signs</b><small>+ where <i>i</i> enters each resistor (C4)</small></div>
 <div class="row k-blue st" data-s="4"><b>KVL round the loop</b><small><math display="block"><mrow><mo>−</mo><msub><mi>v</mi><mi>s</mi></msub><mo>+</mo><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow></math></small></div>
-<div class="row k-pur st" data-s="5"><b>Ohm's law</b><small><math display="block"><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>s</mi></msub></mrow><mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mrow></mfrac></mrow></math></small></div>
+<div class="row k-cur st" data-s="5"><b>Ohm's law</b><small><math display="block"><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>s</mi></msub></mrow><mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mrow></mfrac></mrow></math></small></div>
 <div class="row k-out st" data-s="6"><b>Voltage division</b><small><math display="block"><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mn>1</mn></msub></mrow><mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mrow></mfrac><msub><mi>v</mi><mi>s</mi></msub></mrow></math><math display="block"><mrow><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mn>2</mn></msub></mrow><mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mrow></mfrac><msub><mi>v</mi><mi>s</mi></msub></mrow></math></small></div>
 <div class="row k-out st" data-s="7"><b>With numbers</b><small>12 V, 4 Ω, 2 Ω: <i>i</i> = 2 A, v₁ = 8 V, v₂ = 4 V. 8 + 4 = 12 V</small></div></div></div></section>
 <section id="slide-2">
@@ -181,7 +182,7 @@
 <svg viewBox="0 0 680 340" role="img" aria-label="Three resistors in series share the source voltage" id="vd2">
 <g class="st" data-s="6" data-to="6">
 <polyline points="70,122 70,60 150.0,60 157.9,60 165.7,48 181.4,72 197.1,48 212.9,72 228.6,48 244.3,72 252.1,60 260.0,60 310.0,60 317.9,60 325.7,48 341.4,72 357.1,48 372.9,72 388.6,48 404.3,72 412.1,60 420.0,60 470.0,60 477.9,60 485.7,48 501.4,72 517.1,48 532.9,72 548.6,48 564.3,72 572.1,60 580.0,60 620,60 620,240 70,240 70,178" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
-<path d="M551,222 A15,15 0 1,1 569,222" class="s-blue" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
+<path d="M551,222 A15,15 0 1,1 569,222" class="s-blue fig-arrow" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
 <path class="wire" d="M70,126 V60 H150 M260,60 H310 M420,60 H470 M580,60 H620 V240 H70 V174"/>
 <polyline class="wire" points="150.0,60 157.9,60 165.7,48 181.4,72 197.1,48 212.9,72 228.6,48 244.3,72 252.1,60 260.0,60"/>
 <polyline class="wire" points="310.0,60 317.9,60 325.7,48 341.4,72 357.1,48 372.9,72 388.6,48 404.3,72 412.1,60 420.0,60"/>
@@ -205,10 +206,10 @@
 <g class="st" data-s="1" data-to="1">
 <text x="340" y="290" class="tl f-out" text-anchor="middle" font-size="18">series: R<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 2 + 4 + 6 = 12 Ω</text></g>
 <g class="st" data-s="2">
-<line x1="400.0" y1="240.0" x2="330.0" y2="240.0" class="s-pur" stroke-width="5" marker-end="url(#mk-pur)"/>
-<text x="365" y="220" class="tl f-pur" text-anchor="middle">i = 2 A</text></g>
+<line x1="400.0" y1="240.0" x2="330.0" y2="240.0" class="s-cur fig-arrow" stroke-width="5" marker-end="url(#mk-cur)"/>
+<text x="365" y="220" class="tl f-cur" text-anchor="middle">i = 2 A</text></g>
 <g class="st" data-s="2" data-to="2">
-<text x="340" y="290" class="tl f-pur" text-anchor="middle">KCL: one current, i = 24 / 12 = 2 A, through all three</text></g>
+<text x="340" y="290" class="tl f-cur" text-anchor="middle">KCL: one current, i = 24 / 12 = 2 A, through all three</text></g>
 <g class="st" data-s="3">
 <text x="154" y="96" class="tl f-blue">+</text>
 <text x="256" y="96" class="tl f-blue" text-anchor="end">−</text>
@@ -229,8 +230,8 @@
 <text x="293" y="153" class="tl tin" text-anchor="middle">8 V</text>
 <rect x="365.0" y="130" width="215.0" height="34" class="lbar lb2"/>
 <text x="472" y="153" class="tl tin" text-anchor="middle">12 V</text>
-<line x1="150" y1="124" x2="150" y2="170" class="axis"/>
-<line x1="580" y1="124" x2="580" y2="170" class="axis"/>
+<line x1="150" y1="124" x2="150" y2="170" class="axis fig-axis"/>
+<line x1="580" y1="124" x2="580" y2="170" class="axis fig-axis"/>
 <text x="185" y="194" class="ts" text-anchor="middle">2/12</text>
 <text x="293" y="194" class="ts" text-anchor="middle">4/12</text>
 <text x="472" y="194" class="ts" text-anchor="middle">6/12</text></g>
@@ -244,7 +245,7 @@
 <text x="340" y="314" class="tl" text-anchor="middle">the largest resistance takes the largest share</text></g></svg></div>
 <div class="key">
 <span class="k k-blue">voltage</span>
-<span class="k k-pur">current</span>
+<span class="k k-cur">current</span>
 <span class="k k-out">results</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s2-chips"><span class="w">Watch:</span></div>
@@ -252,7 +253,7 @@
 <div class="side">
 <h3>Any number in series</h3>
 <div class="row k-out st" data-s="1"><b>Equivalent</b><small><math display="block"><mrow><msub><mi>R</mi><mtext>eq</mtext></msub><mo>=</mo><mo>∑</mo><msub><mi>R</mi><mi>k</mi></msub></mrow></math>2 + 4 + 6 = 12 Ω</small></div>
-<div class="row k-pur st" data-s="2"><b>One current</b><small><math display="block"><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>s</mi></msub></mrow><mrow><msub><mi>R</mi><mtext>eq</mtext></msub></mrow></mfrac></mrow></math>24/12 = 2 A</small></div>
+<div class="row k-cur st" data-s="2"><b>One current</b><small><math display="block"><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>s</mi></msub></mrow><mrow><msub><mi>R</mi><mtext>eq</mtext></msub></mrow></mfrac></mrow></math>24/12 = 2 A</small></div>
 <div class="row k-out st" data-s="3"><b>The divider</b><small><math display="block"><mrow><msub><mi>v</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>k</mi></msub></mrow><mrow><msub><mi>R</mi><mtext>eq</mtext></msub></mrow></mfrac><msub><mi>v</mi><mi>s</mi></msub></mrow></math></small></div>
 <div class="row k-blue st" data-s="4"><b>The shares</b><small>4, 8 and 12 V: one sixth, one third and one half of 24 V</small></div>
 <div class="row k-out st" data-s="5"><b>Ratios</b><small><math display="block"><mrow><mfrac><mrow><msub><mi>v</mi><mi>j</mi></msub></mrow><mrow><msub><mi>v</mi><mi>k</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>j</mi></msub></mrow><mrow><msub><mi>R</mi><mi>k</mi></msub></mrow></mfrac></mrow></math></small></div>
@@ -300,7 +301,7 @@
 <text x="400" y="168" text-anchor="middle" class="tl">−</text>
 <circle cx="620" cy="186" r="6" class="bgf wire"/>
 <circle cx="620" cy="260" r="6" class="bgf wire"/>
-<line x1="560.0" y1="186.0" x2="536.0" y2="186.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
+<line x1="560.0" y1="186.0" x2="536.0" y2="186.0" class="s-out fig-arrow" stroke-width="5" marker-end="url(#mk-out)"/>
 <text x="430" y="156" class="tl">5 V</text>
 <text x="504" y="120" class="tl" text-anchor="end">(1 − α)R</text>
 <text x="504" y="224" class="tl" text-anchor="end">αR</text>
@@ -348,17 +349,17 @@
 <svg viewBox="0 0 680 340" role="img" aria-label="An impedance divider and its phasors" id="vd4">
 <g class="st" data-s="1" data-to="1">
 <path d="M50,82 V50 H90 M150,50 H190 M250,50 H300 V170 H50 V138" class="s-blue" stroke-width="10" stroke-linejoin="round" fill="none"/>
-<path d="M241,140 A15,15 0 1,1 259,140" class="s-blue" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
+<path d="M241,140 A15,15 0 1,1 259,140" class="s-blue fig-arrow" stroke-width="4" fill="none" marker-end="url(#mk-blue)"/></g>
 <path class="wire" d="M50,86 V50 H90 M150,50 H190 M250,50 H300 V170 H50 V134"/>
 <g class="flowlayer"></g>
 <rect x="90" y="33" width="60" height="34" rx="4" class="bgf wire"/>
 <rect x="190" y="33" width="60" height="34" rx="4" class="bgf wire"/>
 <circle cx="50" cy="110" r="24" class="bgf wire"/>
-<text x="50" y="106" text-anchor="middle" class="tl">+</text>
-<text x="50" y="128" text-anchor="middle" class="tl">−</text>
-<text x="120" y="92" class="tl" text-anchor="middle">Z<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> 4 Ω</text>
-<text x="220" y="92" class="tl" text-anchor="middle">Z<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> j3 Ω</text>
-<text x="84" y="128" class="tl">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> 10∠0° V</text>
+<text x="50" y="106" text-anchor="middle" class="tl lbl-halo">+</text>
+<text x="50" y="128" text-anchor="middle" class="tl lbl-halo">−</text>
+<text x="120" y="92" class="tl lbl-halo" text-anchor="middle">Z<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> 4 Ω</text>
+<text x="220" y="92" class="tl lbl-halo" text-anchor="middle">Z<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> j3 Ω</text>
+<text x="84" y="128" class="tl lbl-halo">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> 10∠0° V</text>
 <line x1="380" y1="70" x2="380" y2="310" class="gl"/>
 <line x1="420" y1="70" x2="420" y2="310" class="gl"/>
 <line x1="440" y1="70" x2="440" y2="310" class="gl"/>
@@ -384,53 +385,52 @@
 <line x1="380" y1="110" x2="640" y2="110" class="gl"/>
 <line x1="380" y1="90" x2="640" y2="90" class="gl"/>
 <line x1="380" y1="70" x2="640" y2="70" class="gl"/>
-<line x1="380" y1="190" x2="640" y2="190" class="axis"/>
-<line x1="400" y1="310" x2="400" y2="70" class="axis"/>
-<text x="636" y="176" text-anchor="end" class="ts">Re (V)</text>
-<text x="408" y="86" class="ts">Im (V)</text>
+<line x1="380" y1="190" x2="640" y2="190" class="axis fig-axis"/>
+<line x1="400" y1="310" x2="400" y2="70" class="axis fig-axis"/>
+<text x="636" y="176" text-anchor="end" class="ts lbl-halo">Re (V)</text>
+<text x="408" y="86" class="ts lbl-halo">Im (V)</text>
 <g class="st" data-s="1">
-<text x="120" y="26" class="tl f-in" text-anchor="middle">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text>
-<text x="220" y="26" class="tl f-out" text-anchor="middle">V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g>
+<text x="120" y="20" class="tl f-blue lbl-halo" text-anchor="middle">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text>
+<text x="220" y="20" class="tl f-blue lbl-halo" text-anchor="middle">V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="1" data-to="1">
-<text x="14" y="210" class="tl">phasor KCL: one current I</text>
-<text x="14" y="236" class="tl">phasor KVL: V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> + V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text>
-<text x="14" y="270" class="tl f-out" font-size="20">V<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">​</tspan> = Z<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">​</tspan> V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan></text></g>
+<text x="14" y="210" class="tl lbl-halo">phasor KCL: one current I</text>
+<text x="14" y="236" class="tl lbl-halo">phasor KVL: V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> = V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> + V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="270" class="tl f-out lbl-halo" font-size="20">V<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">​</tspan> = Z<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">​</tspan> V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="2" data-to="2">
-<text x="14" y="220" class="tl f-out">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 4 + j3 Ω</text>
-<text x="14" y="250" class="tl f-out">= 5∠36.87° Ω</text></g>
+<text x="14" y="220" class="tl f-out lbl-halo">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 4 + j3 Ω</text>
+<text x="14" y="250" class="tl f-out lbl-halo">= 5∠36.87° Ω</text></g>
 <g class="st" data-s="3">
-<line x1="400.0" y1="190.0" x2="524.0" y2="283.0" class="s-in" stroke-width="5" marker-end="url(#mk-in)"/>
-<text x="426" y="268" class="tl f-in">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text></g>
+<line x1="400.0" y1="190.0" x2="524.8" y2="283.6" class="s-blue fig-arrow" stroke-width="5" stroke-dasharray="12 6" marker-end="url(#mk-blue)"/>
+<text x="426" y="268" class="tl f-blue lbl-halo">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="3" data-to="3">
-<text x="14" y="220" class="tl f-in">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> = 4 × 10 / (5∠36.87°)</text>
-<text x="14" y="250" class="tl f-in" font-size="20">= 8∠−36.87° V</text></g>
+<text x="14" y="220" class="tl f-blue lbl-halo">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> = 4 × 10 / (5∠36.87°)</text>
+<text x="14" y="250" class="tl f-blue lbl-halo" font-size="20">= 8∠−36.87° V</text></g>
 <g class="st" data-s="4">
-<line x1="528.0" y1="286.0" x2="597.0" y2="194.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
-<text x="600" y="250" class="tl f-out">V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g>
+<line x1="528.0" y1="286.0" x2="597.6" y2="193.2" class="s-blue fig-arrow" stroke-width="5" stroke-dasharray="3 5" marker-end="url(#mk-blue)"/>
+<text x="600" y="250" class="tl f-blue lbl-halo">V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="4" data-to="4">
-<text x="14" y="220" class="tl f-out">V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = (3∠90°) × 10 / (5∠36.87°)</text>
-<text x="14" y="250" class="tl f-out" font-size="20">= 6∠53.13° V</text></g>
+<text x="14" y="220" class="tl f-blue lbl-halo">V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = (3∠90°) × 10 / (5∠36.87°)</text>
+<text x="14" y="250" class="tl f-blue lbl-halo" font-size="20">= 6∠53.13° V</text></g>
 <g class="st" data-s="5">
-<line x1="400.0" y1="190.0" x2="595.0" y2="190.0" class="s-blue" stroke-width="6" marker-end="url(#mk-blue)"/>
-<text x="496" y="178" class="tl f-blue">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></g>
+<line x1="400.0" y1="190.0" x2="595.0" y2="190.0" class="s-blue fig-arrow" stroke-width="6" marker-end="url(#mk-blue)"/>
+<text x="496" y="178" class="tl f-blue lbl-halo">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="5" data-to="5">
-<text x="14" y="220" class="tl f-blue">tip to tail: V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> + V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
-<text x="14" y="250" class="tl f-blue">(6.4 − j4.8) + (3.6 + j4.8) = 10 V</text></g>
+<text x="14" y="220" class="tl f-blue lbl-halo">tip to tail: V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> + V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
+<text x="14" y="250" class="tl f-blue lbl-halo">(6.4 − j4.8) + (3.6 + j4.8) = 10 V</text></g>
 <g class="st" data-s="6" data-to="6">
-<text x="14" y="210" class="tl">magnitudes: 8 + 6 = 14 ≠ 10</text>
-<text x="14" y="240" class="tl f-pur">I = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 2∠−36.87° A</text>
-<text x="14" y="266" class="tl f-pur">the current lags V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> by 36.87°</text></g>
+<text x="14" y="210" class="tl lbl-halo">magnitudes: 8 + 6 = 14 ≠ 10</text>
+<text x="14" y="240" class="tl f-cur lbl-halo">I = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> / Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 2∠−36.87° A</text>
+<text x="14" y="266" class="tl f-cur lbl-halo">the current lags V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> by 36.87°</text></g>
 <g class="st" data-s="7"></g>
 <g class="st" data-s="7" data-to="7">
-<text x="14" y="206" class="tl">R 3 Ω, Z<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> j8 Ω, Z<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> −j4 Ω:</text>
-<text x="14" y="232" class="tl">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 3 + j4 = 5∠53.13° Ω</text>
-<text x="14" y="262" class="tl f-out" font-size="18">|V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>| = 8 × 10 / 5 = 16 V > 10 V</text>
-<text x="14" y="290" class="tl">one reactance can take more than the source</text></g></svg></div>
+<text x="14" y="206" class="tl lbl-halo">R 3 Ω, Z<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> j8 Ω, Z<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> −j4 Ω:</text>
+<text x="14" y="232" class="tl lbl-halo">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 3 + j4 = 5∠53.13° Ω</text>
+<text x="14" y="262" class="tl f-blue lbl-halo" font-size="18">|V<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>| = 8 × 10 / 5 = 16 V > 10 V</text>
+<text x="14" y="290" class="tl lbl-halo">one reactance can take more than the source</text></g></svg></div>
 <div class="key">
-<span class="k k-blue">source voltage</span>
-<span class="k k-in">resistor voltage</span>
-<span class="k k-out">inductor voltage, results</span>
-<span class="k k-pur">current</span></div>
+<span class="k k-blue">voltages: V<sub>s</sub> solid, V<sub>R</sub> dashed, V<sub>L</sub> dotted</span>
+<span class="k k-cur">current I</span>
+<span class="k k-out">impedance Z<sub>eq</sub>, results</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s4-chips"><span class="w">Watch:</span></div>
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
@@ -438,11 +438,11 @@
 <h3>The impedance divider</h3>
 <div class="row k-out st" data-s="1"><b>Same derivation</b><small>phasor KCL gives one current <b>I</b>; phasor KVL and <b>V</b> = <i>Z</i><b>I</b> give <math display="block"><mrow><msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mi>k</mi></msub></mrow><mrow><msub><mi>Z</mi><mtext>eq</mtext></msub></mrow></mfrac><msub><mi>V</mi><mi>s</mi></msub></mrow></math></small></div>
 <div class="row k-out st" data-s="2"><b>Equivalent</b><small><math display="block"><mrow><msub><mi>Z</mi><mtext>eq</mtext></msub><mo>=</mo><mn>4</mn><mo>+</mo><mi>j</mi><mn>3</mn><mo>=</mo><mn>5</mn><mo>∠</mo><mn>36.87°</mn><mtext> Ω</mtext></mrow></math></small></div>
-<div class="row k-in st" data-s="3"><b>Resistor share</b><small><math display="block"><mrow><msub><mi>V</mi><mi>R</mi></msub><mo>=</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mrow><mn>5</mn><mo>∠</mo><mn>36.87°</mn></mrow></mrow></mfrac><mn>10</mn><mo>=</mo><mn>8</mn><mo>∠</mo><mn>−36.87°</mn><mtext> V</mtext></mrow></math></small></div>
-<div class="row k-out st" data-s="4"><b>Inductor share</b><small><math display="block"><mrow><msub><mi>V</mi><mi>L</mi></msub><mo>=</mo><mfrac><mrow><mrow><mi>j</mi><mn>3</mn></mrow></mrow><mrow><mrow><mn>5</mn><mo>∠</mo><mn>36.87°</mn></mrow></mrow></mfrac><mn>10</mn><mo>=</mo><mn>6</mn><mo>∠</mo><mn>53.13°</mn><mtext> V</mtext></mrow></math></small></div>
+<div class="row k-blue st" data-s="3"><b>Resistor share</b><small><math display="block"><mrow><msub><mi>V</mi><mi>R</mi></msub><mo>=</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mrow><mn>5</mn><mo>∠</mo><mn>36.87°</mn></mrow></mrow></mfrac><mn>10</mn><mo>=</mo><mn>8</mn><mo>∠</mo><mn>−36.87°</mn><mtext> V</mtext></mrow></math></small></div>
+<div class="row k-blue st" data-s="4"><b>Inductor share</b><small><math display="block"><mrow><msub><mi>V</mi><mi>L</mi></msub><mo>=</mo><mfrac><mrow><mrow><mi>j</mi><mn>3</mn></mrow></mrow><mrow><mrow><mn>5</mn><mo>∠</mo><mn>36.87°</mn></mrow></mrow></mfrac><mn>10</mn><mo>=</mo><mn>6</mn><mo>∠</mo><mn>53.13°</mn><mtext> V</mtext></mrow></math></small></div>
 <div class="row k-blue st" data-s="5"><b>KVL, tip to tail</b><small>the shares are phasors: 6.4 − j4.8 and 3.6 + j4.8 add to 10 V</small></div>
-<div class="row k-pur st" data-s="6"><b>Magnitudes do not add</b><small>8 + 6 = 14 V, not 10 V. <b>I</b> = 2∠−36.87° A: the current lags V<sub>s</sub> by 36.87°</small></div>
-<div class="row k-out st" data-s="7"><b>More than the source</b><small>with 3 Ω, j8 Ω and −j4 Ω, |Z<sub>eq</sub>| = 5 Ω and |V<sub>L</sub>| = 16 V: more than the 10 V source</small></div></div></div></section>
+<div class="row k-cur st" data-s="6"><b>Magnitudes do not add</b><small>8 + 6 = 14 V, not 10 V. <b>I</b> = 2∠−36.87° A: the current lags V<sub>s</sub> by 36.87°</small></div>
+<div class="row k-blue st" data-s="7"><b>More than the source</b><small>with 3 Ω, j8 Ω and −j4 Ω, |Z<sub>eq</sub>| = 5 Ω and |V<sub>L</sub>| = 16 V: more than the 10 V source</small></div></div></div></section>
 <section id="worked">
 <p class="kicker">Slide 5</p>
 <h2>Worked example: a resistor and capacitor divider</h2>
@@ -454,11 +454,11 @@
 <rect x="90" y="33" width="60" height="34" rx="4" class="bgf wire"/>
 <rect x="190" y="33" width="60" height="34" rx="4" class="bgf wire"/>
 <circle cx="50" cy="110" r="24" class="bgf wire"/>
-<text x="50" y="106" text-anchor="middle" class="tl">+</text>
-<text x="50" y="128" text-anchor="middle" class="tl">−</text>
-<text x="120" y="92" class="tl" text-anchor="middle">Z<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> 6 Ω</text>
-<text x="220" y="92" class="tl" text-anchor="middle">Z<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> −j8 Ω</text>
-<text x="84" y="128" class="tl">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> 20∠0° V</text>
+<text x="50" y="106" text-anchor="middle" class="tl lbl-halo">+</text>
+<text x="50" y="128" text-anchor="middle" class="tl lbl-halo">−</text>
+<text x="120" y="92" class="tl lbl-halo" text-anchor="middle">Z<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> 6 Ω</text>
+<text x="220" y="92" class="tl lbl-halo" text-anchor="middle">Z<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> −j8 Ω</text>
+<text x="84" y="128" class="tl lbl-halo">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> 20∠0° V</text>
 <line x1="380" y1="60" x2="380" y2="300" class="gl"/>
 <line x1="420" y1="60" x2="420" y2="300" class="gl"/>
 <line x1="440" y1="60" x2="440" y2="300" class="gl"/>
@@ -484,45 +484,44 @@
 <line x1="380" y1="100" x2="640" y2="100" class="gl"/>
 <line x1="380" y1="80" x2="640" y2="80" class="gl"/>
 <line x1="380" y1="60" x2="640" y2="60" class="gl"/>
-<line x1="380" y1="180" x2="640" y2="180" class="axis"/>
-<line x1="400" y1="300" x2="400" y2="60" class="axis"/>
-<text x="636" y="216" text-anchor="end" class="ts">Re (2 V/div)</text>
-<text x="408" y="76" class="ts">Im</text>
-<text x="120" y="26" class="tl f-in" text-anchor="middle">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text>
-<text x="220" y="26" class="tl f-out" text-anchor="middle">V<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan></text>
+<line x1="380" y1="180" x2="640" y2="180" class="axis fig-axis"/>
+<line x1="400" y1="300" x2="400" y2="60" class="axis fig-axis"/>
+<text x="636" y="216" text-anchor="end" class="ts lbl-halo">Re (2 V/div)</text>
+<text x="408" y="76" class="ts lbl-halo">Im</text>
+<text x="120" y="20" class="tl f-blue lbl-halo" text-anchor="middle">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text>
+<text x="220" y="20" class="tl f-blue lbl-halo" text-anchor="middle">V<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan></text>
 <g class="st" data-s="1" data-to="1">
-<text x="14" y="220" class="tl f-out">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 6 − j8 Ω</text>
-<text x="14" y="250" class="tl f-out" font-size="20">= 10∠−53.13° Ω</text></g>
+<text x="14" y="220" class="tl f-out lbl-halo">Z<tspan dy="5" font-size="12">eq</tspan><tspan dy="-5">​</tspan> = 6 − j8 Ω</text>
+<text x="14" y="250" class="tl f-out lbl-halo" font-size="20">= 10∠−53.13° Ω</text></g>
 <g class="st" data-s="2">
-<line x1="400.0" y1="180.0" x2="469.0" y2="88.0" class="s-in" stroke-width="5" marker-end="url(#mk-in)"/>
-<text x="452" y="150" class="tl f-in">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text></g>
+<line x1="400.0" y1="180.0" x2="469.6" y2="87.2" class="s-blue fig-arrow" stroke-width="5" stroke-dasharray="12 6" marker-end="url(#mk-blue)"/>
+<text x="452" y="150" class="tl f-blue lbl-halo">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="2" data-to="2">
-<text x="14" y="220" class="tl f-in">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> = 6 × 20 / (10∠−53.13°)</text>
-<text x="14" y="250" class="tl f-in" font-size="20">= 12∠53.13° V</text></g>
+<text x="14" y="220" class="tl f-blue lbl-halo">V<tspan dy="5" font-size="12">R</tspan><tspan dy="-5">​</tspan> = 6 × 20 / (10∠−53.13°)</text>
+<text x="14" y="250" class="tl f-blue lbl-halo" font-size="20">= 12∠53.13° V</text></g>
 <g class="st" data-s="3">
-<line x1="472.0" y1="84.0" x2="596.0" y2="177.0" class="s-out" stroke-width="5" marker-end="url(#mk-out)"/>
-<text x="560" y="120" class="tl f-out">V<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan></text></g>
+<line x1="472.0" y1="84.0" x2="596.8" y2="177.6" class="s-blue fig-arrow" stroke-width="5" stroke-dasharray="3 5" marker-end="url(#mk-blue)"/>
+<text x="560" y="120" class="tl f-blue lbl-halo">V<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="3" data-to="3">
-<text x="14" y="220" class="tl f-out">V<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = (8∠−90°) × 20 / (10∠−53.13°)</text>
-<text x="14" y="250" class="tl f-out" font-size="20">= 16∠−36.87° V</text></g>
+<text x="14" y="220" class="tl f-blue lbl-halo">V<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = (8∠−90°) × 20 / (10∠−53.13°)</text>
+<text x="14" y="250" class="tl f-blue lbl-halo" font-size="20">= 16∠−36.87° V</text></g>
 <g class="st" data-s="4">
-<line x1="400.0" y1="180.0" x2="595.0" y2="180.0" class="s-blue" stroke-width="6" marker-end="url(#mk-blue)"/>
-<text x="500" y="206" class="tl f-blue">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></g>
+<line x1="400.0" y1="180.0" x2="595.0" y2="180.0" class="s-blue fig-arrow" stroke-width="6" marker-end="url(#mk-blue)"/>
+<text x="500" y="206" class="tl f-blue lbl-halo">V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="4" data-to="4">
-<text x="14" y="220" class="tl f-blue">KVL: (7.2 + j9.6) + (12.8 − j9.6)</text>
-<text x="14" y="250" class="tl f-blue" font-size="20">= 20 V = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></g>
+<text x="14" y="220" class="tl f-blue lbl-halo">KVL: (7.2 + j9.6) + (12.8 − j9.6)</text>
+<text x="14" y="250" class="tl f-blue lbl-halo" font-size="20">= 20 V = V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text></g>
 <g class="st" data-s="5" data-to="5">
-<text x="14" y="220" class="tl">magnitudes: 12 + 16 = 28 V</text>
-<text x="14" y="250" class="tl">not 20 V: they do not add</text></g>
+<text x="14" y="220" class="tl lbl-halo">magnitudes: 12 + 16 = 28 V</text>
+<text x="14" y="250" class="tl lbl-halo">not 20 V: they do not add</text></g>
 <g class="st" data-s="6"></g>
 <g class="st" data-s="6" data-to="6">
-<text x="14" y="220" class="tl f-pur">I = 20 / (10∠−53.13°) = 2∠53.13° A</text>
-<text x="14" y="250" class="tl f-pur" font-size="18">the current leads V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> by 53.13°</text></g></svg></div>
+<text x="14" y="220" class="tl f-cur lbl-halo">I = 20 / (10∠−53.13°) = 2∠53.13° A</text>
+<text x="14" y="250" class="tl f-cur lbl-halo" font-size="18">the current leads V<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan> by 53.13°</text></g></svg></div>
 <div class="key">
-<span class="k k-blue">source voltage</span>
-<span class="k k-in">resistor voltage</span>
-<span class="k k-out">capacitor voltage, results</span>
-<span class="k k-pur">current</span></div>
+<span class="k k-blue">voltages: V<sub>s</sub> solid, V<sub>R</sub> dashed, V<sub>C</sub> dotted</span>
+<span class="k k-cur">current I</span>
+<span class="k k-out">impedance Z<sub>eq</sub></span></div>
 <div class="ctl"></div>
 <div class="chips" id="s5-chips"><span class="w">Watch:</span></div>
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
@@ -536,6 +535,7 @@
 <li class="st" data-s="4"><span class="tick">✓</span>KVL check: 7.2 + j9.6 + 12.8 − j9.6 = <b>20 V</b></li>
 <li class="st" data-s="5"><span class="tick">✓</span>Magnitudes: 12 + 16 = 28 V, <b>not 20 V</b></li>
 <li class="st" data-s="6"><span class="tick">✓</span><b>I</b> = 2∠53.13° A: the current <b>leads</b> V<sub>s</sub> by 53.13°</li></ol></div></div></section>
+<section id="your-turn"><p class="kicker">Your turn</p><h2>An RL divider of your own</h2><div class="box yt" id="yt"></div></section>
 <section id="summary">
 <p class="kicker">Slide 6</p>
 <h2>Summary and exit ticket</h2>
@@ -550,7 +550,7 @@
 <li><b>Design:</b> pick the ratio R₂/(R₁ + R₂); the sum sets the current.</li>
 <li><b>Potentiometer:</b> an adjustable divider, v<sub>out</sub> = α v<sub>s</sub>.</li>
 <li><b>Impedances:</b> V<sub>k</sub> = (Z<sub>k</sub>/Z<sub>eq</sub>) V<sub>s</sub>. The shares are phasors that add tip to tail; their magnitudes do not add, and one can exceed the source.</li>
-<li><b>Phase:</b> the current lags the source with an inductor (36.87°) and leads it with a capacitor (53.13°).</li></ul></div>
+<li><b>Phase:</b> in the RL divider the current lags by 36.87°; in the RC divider it leads by 53.13°. In general the net reactance decides: inductive, the current lags; capacitive, it leads.</li></ul></div>
 <div class="side">
 <h3>Key equations</h3>
 <table class="pt keq">
@@ -561,8 +561,8 @@
 <tr><td><math><mrow><mfrac><mrow><msub><mi>v</mi><mi>j</mi></msub></mrow><mrow><msub><mi>v</mi><mi>k</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>j</mi></msub></mrow><mrow><msub><mi>R</mi><mi>k</mi></msub></mrow></mfrac></mrow></math></td><td>slide 2</td></tr>
 <tr><td><math><mrow><msub><mi>v</mi><mtext>out</mtext></msub><mo>=</mo><mi>α</mi><msub><mi>v</mi><mi>s</mi></msub></mrow></math></td><td>slide 3</td></tr>
 <tr><td><math><mrow><msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mi>k</mi></msub></mrow><mrow><msub><mi>Z</mi><mtext>eq</mtext></msub></mrow></mfrac><msub><mi>V</mi><mi>s</mi></msub></mrow></math></td><td>slides 4, 5</td></tr></table>
-<p class="ts2">Previous: <a href="C10_Wye_Delta_Transformations_v2.0.15.html">the wye–delta lecture</a>.</p>
-<p class="ts2">Next in Week 3: <a href="C12_Current_Division_v2.0.13.html">current division</a>.</p></div></div>
+<p class="ts2">Previous: <a href="C10_Wye_Delta_Transformations_v2.1.2.html">the wye–delta lecture</a>.</p>
+<p class="ts2">Next in Week 3: <a href="C12_Current_Division_v2.1.2.html">current division</a>.</p></div></div>
 <div class="side exit">
 <h3>Exit ticket</h3>
 <ol>
@@ -600,9 +600,9 @@
 <rect id="lb2" y="134" height="34" class="lbar lb2"/>
 <text id="lt2" y="157" text-anchor="middle" class="tl tin"></text>
 <text id="lf2" y="196" text-anchor="middle" class="ts"></text>
-<line x1="150" y1="128" x2="150" y2="174" class="axis"/>
-<line x1="560" y1="128" x2="560" y2="174" class="axis"/>
-<text id="li" x="345" y="250" text-anchor="middle" class="tl f-pur"></text></svg></div>
+<line x1="150" y1="128" x2="150" y2="174" class="axis fig-axis"/>
+<line x1="560" y1="128" x2="560" y2="174" class="axis fig-axis"/>
+<text id="li" x="345" y="250" text-anchor="middle" class="tl f-cur"></text></svg></div>
 <p class="live" id="liveeq" aria-live="polite"></p></div>
 <div class="side">
 <h3>Controls</h3>
@@ -626,6 +626,6 @@
 <details><summary>What you should see</summary><p>R<sub>eq</sub> = 40 Ω. v₂ = 20/40 × 12 = 6 V, and v₁ = v₃ = 3 V. The doubled resistor takes half.</p></details></div>
 <div class="xp"><b>Experiment 3: Ratios</b><p>Set 18 V, R₁ = 3 Ω, R₂ = 6 Ω, R₃ = 9 Ω. Read v₂/v₁. Now set the source to 9 V. Does the ratio change?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
 <details><summary>What you should see</summary><p>18 V gives 3, 6 and 9 V, so v₂/v₁ = 2. At 9 V the shares halve but v₂/v₁ is still 2 = R₂/R₁.</p></details></div>
-<div class="xp"><b>Experiment 4: Your turn</b><p>Set 12 V, R₁ = 5 Ω and R₃ = 5 Ω. What R₂ gives v₂ = 6 V? Check it with the slider.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<div class="xp"><b>Experiment 4: Find R₂</b><p>Set 12 V, R₁ = 5 Ω and R₃ = 5 Ω. What R₂ gives v₂ = 6 V? Check it with the slider.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
 <details><summary>What you should see</summary><p>v₂ is half the source, so R₂ = R₁ + R₃ = 10 Ω. The bar for R₂ reads 6 V.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>
