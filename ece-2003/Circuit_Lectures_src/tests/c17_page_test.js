@@ -1,4 +1,4 @@
-/* Developer test of C17 Node-Voltage Analysis v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C17 Node-Voltage Analysis v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c17_page_test.js <absolute path to the built C17 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -8,7 +8,7 @@
    every figure line in the colour and width it should have (getComputedStyle: bright primaries or the ink, never a pale
    grey). Then: the version in four places, the model text and button, the predict button (2 A from node 1 to node 2 by
    Ohm's law), no Freeze dots button, the summary (What we determined, ten points visible, one equation per line, key
-   equations one per line, the Previous link to C16 v1.0.1 in the Week 5 folder and the Next link to C18 v1.0.1 in the
+   equations one per line, the Previous link to C16 v1.0.2 in the Week 5 folder and the Next link to C18 v1.0.2 in the
    Week 7 folder, both resolving to files), the opening's timeline left to right, the numbered node voltages v₁, v₂, v₃
    (never v_a, v_b), the colours (voltages blue, currents red, powers green, results and the supernode orange), ℧ for
    conductance and the gain and no S or siemens unit, "mhos" in the narration, slide 2's four types with their numbered
@@ -36,10 +36,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 const TITLE = 'Node-Voltage Analysis';
-const PREV_HREF = '../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.2.html';   /* published with this lecture */
-const NEXT_HREF = '../Week_07/C18_Mesh_Current_Analysis_v1.0.2.html';
+const PREV_HREF = '../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v2.0.0.html';   /* published with this lecture */
+const NEXT_HREF = '../Week_07/C18_Mesh_Current_Analysis_v1.0.3.html';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C17_NodeVoltage', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
@@ -317,7 +317,7 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 10 && sum.vis && sum.lines.every(function (s) { return (s.match(/=/g) || []).length <= 1; }), 'summary: What we determined, ten points visible, one equation per line ' + JSON.stringify([sum.h3, sum.n]));
   ok(sum.heads.join('|') === 'Node-voltage analysis:|The reference node:|The count:|Ohm’s law:|A process for each circuit type:|Type 1, current sources only:|Type 2, a voltage source to the reference:|Type 3, a voltage source between two nodes:|Type 4, dependent sources:|The check:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.length === 8 && sum.keq.every(function (r) { return r[0] === 1 && r[1] === 1; }) && sum.keq.map(function (r) { return r[2]; }).join('|') === 'slide 1|every node and supernode|slide 3|slide 3, in ℧|slide 3, in ℧|slide 4, + terminal at node k|slide 5, + terminal at node 2|slide 7', 'summary key equations, one per line: ' + JSON.stringify(sum.keq));
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C16 Thévenin and Norton: Harder Cases' && /^Previous: /.test(sum.links[0][2]) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C18 Mesh-Current Analysis' && /Next: C18/.test(sum.links[1][2]), 'summary Previous link to C16 v1.0.1 (Week 5) and Next link to C18 v1.0.1 (Week 7) ' + JSON.stringify(sum.links));
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C16 Thévenin and Norton: Harder Cases' && /^Previous: /.test(sum.links[0][2]) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C18 Mesh-Current Analysis' && /Next: C18/.test(sum.links[1][2]), 'summary Previous link to C16 v1.0.2 (Week 5) and Next link to C18 v1.0.2 (Week 7) ' + JSON.stringify(sum.links));
   [PREV_HREF, NEXT_HREF].forEach(function (h) { if (!fs.existsSync(path.resolve(path.dirname(FILE), h))) warns.push('summary link ' + h + ' does not resolve to a file'); });
   ok(sum.nav.length === 11 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/[\s\u200b]+/g, ' '); });
@@ -428,7 +428,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C17_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Node-Voltage Analysis v1\.0\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Both ways\nv1 = 16 V, v2 = 8 V/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Node-Voltage Analysis v1\.0\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Both ways\nv1 = 16 V, v2 = 8 V/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C17_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C17-worksheet', v); }, stored);
@@ -658,8 +658,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C17 · Node-Voltage Analysis/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C17_Node_Voltage_Analysis_v1\.0\.1\.html$/.test(FILE) && /\/Week_06\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C17 · Node-Voltage Analysis/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C17_Node_Voltage_Analysis_v1\.0\.2\.html$/.test(FILE) && /\/Week_06\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
