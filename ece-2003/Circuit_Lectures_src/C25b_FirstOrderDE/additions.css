@@ -1,0 +1,12 @@
+
+/* SITE ADDITIONS (build.py appends these after the approved page's styles; nothing above is changed).
+   1. The two headings that carried a style attribute on the approved page (the CSP blocks style attributes): same sizes.
+   2. The sentence counter for screen readers: placed off screen, so the five parts look exactly as approved.
+   3. The site footer below the Summary: home link, previous and next lecture, version badge and build stamp. */
+#you .side>h2{font-size:17px}
+#sum .left>h2{font-size:22px;line-height:1.2}
+.pos{position:absolute;left:-9999px;top:auto}
+footer{max-width:1500px;margin:0 auto;padding:14px 22px 24px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;border-top:3px solid var(--rule);font:500 15px/1.4 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+footer a{color:var(--blue)}
+footer a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
+.badge{font-weight:700}

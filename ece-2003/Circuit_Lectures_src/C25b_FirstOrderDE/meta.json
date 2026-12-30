@@ -4,78 +4,53 @@
  "id_in_title": false,
  "stem": "C25b_Solving_the_First_Order_Differential_Equation",
  "week": 12,
- "version": "v1.0.1",
- "shell": "v05",
- "core": "core/v2/circuit_core.js",
- "modules": [],
+ "version": "v2.0.0",
  "released": "2026-12-29",
- "voice": "en-GB-LibbyNeural",
- "respell": [
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): the page Doug approved on 29 Dec 2026 (C25b_approved_page.html, 183,317 bytes, SHA-256 608692384280c691d329e7d0c8923ee1be0403ff9636912be5b7d5e543ba6ea3) with its five parts unchanged. The shared lecture shell is not used because its header, player and styles would change what he approved.",
+ "scripts": [
+  "C25b_FirstOrderDE/shared.js",
+  "C25b_FirstOrderDE/lesson.js",
+  "C25b_FirstOrderDE/rest.js"
+ ],
+ "styles": [
+  "C25b_FirstOrderDE/style.css",
+  "C25b_FirstOrderDE/additions.css"
+ ],
+ "portrait": "C25b_FirstOrderDE/euler_handmann_1753_800px.jpg",
+ "fonts": [
   [
-   "(?-i:the s t)",
-   "the ess tee"
+   "Inter",
+   "normal",
+   "500 700",
+   "C25b_FirstOrderDE/fonts/inter-latin.woff2"
   ],
   [
-   "(?-i:s is minus)",
-   "ess is minus"
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C25b_FirstOrderDE/fonts/stix2text-latin-500.woff2"
   ],
   [
-   "d v by d t",
-   "dee vee by dee tee"
-  ],
-  [
-   "d i by d t",
-   "dee eye by dee tee"
-  ],
-  [
-   "(?-i:At t equals)",
-   "At tee equals"
-  ],
-  [
-   "(?-i:at t equals)",
-   "at tee equals"
-  ],
-  [
-   "(?-i:and s sets)",
-   "and ess sets"
-  ],
-  [
-   "(?-i:only s is)",
-   "only ess is"
-  ],
-  [
-   "(?-i:about s\\.)",
-   "about ess."
-  ],
-  [
-   "(?-i:gives s equal)",
-   "gives ess equal"
-  ],
-  [
-   "(?-i:Call the unknown x)",
-   "Call the unknown ex"
-  ],
-  [
-   "(?-i:t equals)",
-   "tee equals"
-  ],
-  [
-   "(?-i:t greater than)",
-   "tee greater than"
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C25b_FirstOrderDE/fonts/stix2text-latin-italic500.woff2"
   ]
  ],
+ "fonts_note": "The latin subsets Google Fonts serves for the approved page's link (Inter v21 variable, STIX Two Text v18), downloaded 29 Dec 2026 from fonts.gstatic.com; SIL Open Font License 1.1. Same unicode range as Google's latin subset.",
+ "font_range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+ "voice": "en-GB-LibbyNeural",
+ "respell": [],
+ "spoken_changes": [],
+ "toc": true,
  "changelog": [
+  "v2.0.0 — the lecture rebuilt to the page Doug approved (29 Dec 2026, 7:50 AM CT: \"Yes, build the rest\"; 7:51 AM: \"that was a perfect lecture - this is our standard for the DE lectures\"; 8:07 AM: \"Send to Claude Code\"), replacing v1.0.1: five parts in order (Lecture, 47 sentences: History, The question, Homogeneous part, Particular part, The start, Example; Example 2, 9 sentences, 2 dx/dt + 8x = 12 with x(0) = 3.5; Your graph, three sliders; Practice, three problems with Check, Show solution and the saved worksheet students upload in Harvey before the first Week 13 class; Summary, 7 sentences), each sentence with its own picture and the equation it speaks lit. Recorded narration, one clip per sentence (63), voice en-GB-LibbyNeural, from the page's spoken lines. Built from the page's own layout (no shared shell); site additions only below the parts or off screen: CSP, fonts embedded, footer with home link, previous and next lecture, badge and version. Light-view orange darkened from #d94f00 (4.14:1 on white) to #c94700 (4.79:1) for the 4.5:1 text rule (Doug, 29 Dec 2026: \"Darken the orange\").",
   "v1.0.1 — hand-in (29 Dec 2026, Doug, answering \"where and when is the worksheet handed in, and may students use ‘Show solution’?\": \"2. yes\", then \"Yes, Harvey, Week 13\" to \"students upload it in Harvey before the first Week 13 class\"): the worksheet panel now says to export the worksheet and upload the file in Harvey before the first Week 13 class, and that Check my table, Show the answers, Hint and Show solution may be used; the worksheet note says Export writes the file you upload in Harvey; the exported file carries the same hand-in line, and the message after Export repeats it. The summary’s Previous link follows C25 First-Order RC and RL Circuits to v1.0.2 and its Next follows C26 Second-Order RLC Circuits to v1.0.3. No other teaching content changed; narration unchanged (no clip mentions the hand-in).",
   "v1.0.0 — first release (there is no earlier C25b), built to Doug's approved plan (28 Dec 2026, \"1 yes\"; artifact 8c28c590-a727-4bca-8f43-a522dd9dcec2), slide 3 to its approved mockup: an opening (Euler 1739 and 1743), seven staged slides (name the equation; the plan; the homogeneous solution with the slope field and separation of variables; the particular solution; K from the total, with the trap; natural and forced, zero-input and zero-state; a worked parallel RL problem), the summary with a checked four-question exit ticket, the build-the-solution lab and four experiments with a worksheet saved in the browser and exported as a file. Shell v05 and core v2, built as C25 First-Order RC and RL Circuits v1.0.0."
  ],
  "model": [
-  "One resistor with one capacitor or one inductor, linear, ideal constant sources, an ideal switch at t = 0. Every circuit obeys T_C dx/dt + x = x_final, solved as x = K e^(st) + B with s = −1/T_C, B = x_final and K = x(0) − x_final. Slides 1 to 6: 12 V, 2 kΩ, 100 µF (T_C = 0.2 s, v_C(0) = 8 V source-free on slide 3, 4 V with the source) and 12 V, 4 Ω, 0.8 H (i_L(0) = 3 A source-free, 1 A with the source). Slide 7: 3 A source, 20 Ω and 0.5 H in parallel, i_L(0) = −1 A. Lab circuits A to D as the spec lists; s −15 to −1 per second, B −5 to 15, K −20 to 20, time 0 to 1 s.",
-  "Signs: passive sign convention; the series current enters the + terminal of the capacitor or inductor; in the parallel circuit every current points down. A negative current flows against its arrow.",
-  "Display: schematic circuits; every curve is to scale. The moving dots and markers share one clock, one time constant per second, and repeat after seven; only their relative speed is meant. Every value is computed before rounding."
- ],
- "body": "body.html",
- "styles": [
-  "C25b_FirstOrderDE/c25bde.css"
- ],
- "toc": true
+  "Model: one first-order linear equation with a constant right side, T_C dx/dt + x = x_final (after dividing a dx/dt + b x = c by b: T_C = a/b, x_final = c/b), solved as x = x_h + x_p with x_h = K e^(st), s = −1/T_C, x_p = x_final and K = x(0) − x_final. Lecture example: T_C = 0.5 s, x_final = 3, x(0) = 1: x = 3 − 2e^(−2t), x(0.5) = 2.26. Example 2: 2 dx/dt + 8x = 12, x(0) = 3.5: x = 1.5 + 2e^(−4t), x(0.25) = 2.24. Practice: 0.2 dx/dt + x = 4, x(0) = 1 (x(0.4) = 3.59); 3 dx/dt + 6x = 6, x(0) = 4 (x(0.25) = 2.82); from the graph, T_C = 0.4 s, x_final = 3, x(0) = −1 (x(0.8) = 2.46).",
+  "Display: every curve is drawn from its equation, to scale on the axes shown (t from 0 to 2.6 s, x from −2.5 to 5.25). Your graph: T_C 0.1 to 1 s, x_final and x(0) −2 to 5 in steps of 0.5. Values are rounded only when shown (two decimals)."
+ ]
 }
