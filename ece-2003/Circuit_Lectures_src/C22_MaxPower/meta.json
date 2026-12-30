@@ -4,47 +4,66 @@
  "id_in_title": false,
  "stem": "C22_Maximum_Power_Transfer",
  "week": 10,
- "version": "v1.0.12",
- "shell": "v05",
- "core": "core/v2/circuit_core.js",
- "modules": [],
- "released": "2026-12-25",
- "voice": "en-GB-RyanNeural",
- "respell": [
+ "version": "v2.0.0",
+ "released": "2026-12-30",
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): the page Doug played on 30 Dec 2026 (\"maximum power good to go\", 14:23 UTC), claude.ai artifact version 1798637007-dc2a, index.html 266,534 bytes, SHA-256 0493e6cead331c062a5968866ac183633217cf3414c049427654414c5b1bbd0d, its markup, styles and script kept; the browser voice replaced by recorded clips. The shared lecture shell is not used: the page carries its own copy of the page shell v0.5 it was made from (C22_MaxPower/shell.js).",
+ "players": [
+  4,
+  6,
+  5,
+  5,
+  5,
+  6,
+  5
+ ],
+ "page_consts": [
   [
-   "eta",
-   "eeta"
+   "LECTURE_ID",
+   "C22"
   ],
   [
-   "(?-i:terminal a)",
-   "terminal ay"
+   "LECTURE_TITLE",
+   "Maximum Power Transfer"
   ],
   [
-   "(?-i:terminals a and b)",
-   "terminals ay and b"
+   "LECTURE_VERSION",
+   "v2.0.0"
   ],
   [
-   "(?-i:plus at a)",
-   "plus at ay"
-  ],
-  [
-   "(?-i:With a and b)",
-   "With ay and b"
-  ],
-  [
-   "(?-i:Short a to b)",
-   "Short ay to b"
-  ],
-  [
-   "(?-i:from a to b)",
-   "from ay to b"
-  ],
-  [
-   "(?-i:from a down)",
-   "from ay down"
+   "WORKSHEET_KEY",
+   "ece2003-C22-worksheet"
   ]
  ],
+ "scripts": [
+  "core/v2/circuit_core.js",
+  "C22_MaxPower/shell.js",
+  "C22_MaxPower/lecture.js"
+ ],
+ "styles": [
+  "C22_MaxPower/style.css",
+  "C22_MaxPower/additions.css"
+ ],
+ "data_note": "each stage's caption (NOTES) and its recorded clips, one per sentence (CLIPS), for the seven players (Opening, slides 1 to 6), and the lecture's name, version and worksheet key",
+ "fonts_note_css": "the Figtree latin subset the approved page embedded, byte for byte",
+ "fonts": [
+  [
+   "Figtree",
+   "normal",
+   "300 900",
+   "C22_MaxPower/fonts/figtree-latin.woff2"
+  ]
+ ],
+ "fonts_note": "Figtree (latin subset, variable weight 300-900), SIL Open Font License 1.1, copyright The Figtree Project Authors: the woff2 the played page embedded, decoded byte for byte (the same file as C15 v2.0.0's), with the page's unicode range.",
+ "font_range": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+ "voice": "en-GB-RyanNeural",
+ "rate": "-8%",
+ "rate_note": "-8 %",
+ "respell": [],
+ "spoken_changes": [],
+ "toc": true,
  "changelog": [
+  "v2.0.0 — new major version (30 Dec 2026), built from the page Doug played (\"maximum power good to go\", 14:23 UTC; version 1798637007-dc2a; he ruled it goes live as a demo release once it passes its checks): the worked examples of slides 3 to 5 solved by node voltages (node A the source node, node B's line written straight from the circuit, the grounds drawn); the lecture numbers left out of the text; Back to the lecture from the Lab and Experiments and a Lecture tab; own page layout with the page's copy of shell v0.5; 165 recorded clips (en-GB-RyanNeural, rate −8 %, the page's 0.92), one per sentence of the page's spoken text. Replaces v1.0.12 in Week 10; the worksheet key ece2003-C22-worksheet is kept (same boxes).",
   "v1.0.12 — links only (30 Dec 2026, with C16b Two Equations at Once: Solving Equations with Matrices v2.0.0, the rework from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.1.7, C2 v2.1.7, C4 v2.1.7, C3a v3.6.15, C3b v3.6.15, C5 v2.1.7, C6 v2.1.7, C7 v2.1.7, C8 v2.1.7, C9 v2.1.7, C10 v2.1.7, C11 v2.1.7, C12 v2.1.7, C13 v1.1.7, C14 v1.1.7, C15 v2.0.10, C16 v2.0.9, C17 v2.0.8, C18 v2.0.6, C18b v1.0.4, C20 v2.0.3, C20b v1.0.1, C21 v1.0.12, C22 v1.0.12; C16b v2.0.0). No teaching content changed; narration unchanged.",
   "v1.0.11 — links only (30 Dec 2026, with C20b Op-Amp Integrator and Differentiator v1.0.0, Week 8, after C20, from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.1.6, C2 v2.1.6, C4 v2.1.6, C3a v3.6.14, C3b v3.6.14, C5 v2.1.6, C6 v2.1.6, C7 v2.1.6, C8 v2.1.6, C9 v2.1.6, C10 v2.1.6, C11 v2.1.6, C12 v2.1.6, C13 v1.1.6, C14 v1.1.6, C15 v2.0.9, C16 v2.0.8, C16b v1.0.6, C17 v2.0.7, C18 v2.0.5, C18b v1.0.3, C20 v2.0.2, C21 v1.0.11, C22 v1.0.11; C20b v1.0.0). No teaching content changed; narration unchanged.",
   "v1.0.10 — links only (30 Dec 2026, with C13 Linearity and Superposition v1.1.5, C14 Source Transformation v1.1.5 and C30 s-Domain Circuit Analysis v1.0.7, small changes, placed after C20 Op-Amp Circuits v2.0.0; Doug: they go live once they pass their checks): Previous/Next links point at the current files (C1 v2.1.5, C2 v2.1.5, C4 v2.1.5, C3a v3.6.13, C3b v3.6.13, C5 v2.1.5, C6 v2.1.5, C7 v2.1.5, C8 v2.1.5, C9 v2.1.5, C10 v2.1.5, C11 v2.1.5, C12 v2.1.5, C13 v1.1.5, C14 v1.1.5, C15 v2.0.8, C16 v2.0.7, C16b v1.0.5, C17 v2.0.6, C18 v2.0.4, C18b v1.0.2, C20 v2.0.1, C21 v1.0.10, C22 v1.0.10; C25 v1.0.7, C25b v2.0.4, C26 v1.0.8, C26b v2.0.2, C27 v1.0.7, C28 v1.0.7, C29 v1.0.7, C30 v1.0.7, C31 v1.0.7, C32 v1.0.7). No teaching content changed; narration unchanged.",
@@ -60,13 +79,8 @@
   "v1.0.0 — first release (there is no earlier C22), to match the page \"C22 Maximum Power Transfer\" slide mockups (168,615 bytes, SHA-256 70fd34ce…2beae4, artifact 83d488b7-8460-4d15-bdd6-a06443bc7821), reviewed for demo release in Week 10: an opening (an amplifier and a loudspeaker: choose the load, or choose the source?); slide 1, the derivation (R_L = R_Th, p_max = V_Th²/(4R_Th) = I_N² R_Th/4, a maximum not a minimum); slide 2, the curve (12 V behind 6 Ω: 6 W at 6 Ω, equal power in pairs, a broad peak, 89 % at half or twice the match); slide 3, Type 1 (V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, 18 W); slide 4, efficiency (50 % at the match for the equivalent; the original circuit's own 23.1 %, and 100 %); slide 5, Type 2 with a dependent source (V_oc = 12 V, I_sc = 3 A, R_Th = 4 Ω by a test source, 9 W); slide 6, a fixed load (make the source resistance small; the loudspeaker); the summary with a checked exit ticket (9, 10, 5, 17.1); the maximum power lab and four experiments with a worksheet. Narrated in en-GB Ryan with the shared speech rules and \"eeta\" and terminal \"ay\". Departures from the page: one equation per line where the page put two on a line (figure lines on slides 1, 2 and 6, side rows, three summary points, the predict answer, three experiments' answers); a reference to the course book in the model text and one note reads \"the course\" (lecture_check bans the word); \"p max\" spoken \"p sub max\"; the model's second paragraph (the lab's ranges, rounding and edge cases); the lab's readout column and separator 10 units right so a four-character R_L value clears the separator; plot tick labels and axis titles 4 units lower so the last tick label clears the axis arrowhead, the lab plot 4 units taller; the i₁ labels of slides 3 and 5 4 units lower to clear their arrowheads; readouts as output elements; the Previous link to C21; the shell's exit marks; the worksheet's Export file and stored-answer check; and the page's mockup-only parts left out."
  ],
  "model": [
-  "Linear, DC, resistive load. A linear source seen from terminals a and b is its Thévenin equivalent V_Th in series with R_Th (C15); the load R_L ≥ 0 is a resistor. One loop, one current: i_L = V_Th/(R_Th + R_L), from a through R_L to b; p_L = V_Th² R_L/(R_Th + R_L)², with dp_L/dR_L = V_Th²(R_Th − R_L)/(R_Th + R_L)³, so the most power is at R_L = R_Th: p_max = V_Th²/(4R_Th) = I_N² R_Th/4. Efficiency of the equivalent η = R_L/(R_Th + R_L). Slides 1 and 2: 12 V behind 6 Ω, 6 W at 6 Ω, 5.33 W at 3 and 12 Ω, 4.5 W at 2 and 18 Ω. Slide 3 (Type 1): 30 V through 6 Ω to x, 12 Ω from x down, 1 A up into x, 4 Ω from x to a: V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, p_max = 18 W. Slide 4: 50 % at the match, 75 % at 18 Ω, 90 % at 54 Ω; slide 3's circuit with 8 Ω delivers 78 W, of which the load takes 18 W, 23.1 %; 1 V behind 1 Ω with 1 A pushed into a reaches 100 %. Slide 5 (Type 2): 24 V through 12 Ω (i₁) to x, 4 Ω from x down, 2i₁ up into x, 2 Ω from x to a: V_oc = 12 V, I_sc = 3 A, R_Th = 4 Ω (test source: v_x = 2 V, v_T = 4 V, i₁ = −0.167 A), p_max = 9 W. Slide 6: 20 V, R_s 0 to 20 Ω, a fixed 10 Ω: 10 W matched, 17.8 W at 5 Ω, 40 W at R_s = 0.",
-  "Signs: i_L flows from a through R_L to b and v_L is + at a; a drawn current arrow is the positive direction and a negative value flows against it. A resistor absorbs power; a source delivers it, and the original circuit's efficiency is p_L over the total power of the sources that deliver power (a source that absorbs power acts as a load). The dependent source 2i₁ is a current-controlled current source, gain 2, no unit. Voltages in V, currents in A, resistances in Ω, powers in W, efficiency in %.",
+  "Linear, DC, resistive load. A linear source seen from terminals a and b is its Thévenin equivalent V_Th in series with R_Th; the load R_L ≥ 0 is a resistor. One loop, one current: i_L = V_Th/(R_Th + R_L), from a through R_L to b; p_L = V_Th² R_L/(R_Th + R_L)², with dp_L/dR_L = V_Th²(R_Th − R_L)/(R_Th + R_L)³, so the most power is at R_L = R_Th: p_max = V_Th²/(4R_Th) = I_N² R_Th/4. Efficiency of the equivalent η = R_L/(R_Th + R_L). Slides 1 and 2: 12 V behind 6 Ω, 6 W at 6 Ω, 5.33 W at 3 and 12 Ω, 4.5 W at 2 and 18 Ω. Slide 3 (Type 1), by node voltages: 30 V at node A, 6 Ω from node A to node B, 12 Ω from node B to ground, 1 A into node B, 4 Ω from node B to a: V_B = 24 V = V_oc, shorted V_B = 12 V, I_sc = 3 A, R_Th = 8 Ω, p_max = 18 W. Slide 4: 50 % at the match, 75 % at 18 Ω, 90 % at 54 Ω; slide 3's circuit with 8 Ω (V_B = 18 V) delivers 78 W, of which the load takes 18 W, 23.1 %; 1 V behind 1 Ω with 1 A pushed into a reaches 100 %. Slide 5 (Type 2): 24 V at node A, 12 Ω from node A to node B (i₁ = (V_A − V_B)/12), 4 Ω from node B to ground, 2i₁ into node B, 2 Ω from node B to a: V_B = 12 V = V_oc, shorted V_B = 6 V, I_sc = 3 A, R_Th = 4 Ω (test source: V_B = 2 V, v_T = 4 V, i₁ = −0.167 A), p_max = 9 W. Slide 6: 20 V, R_s 0 to 20 Ω, a fixed 10 Ω: 10 W matched, 17.8 W at 5 Ω, 40 W at R_s = 0.",
+  "Signs: node voltages are measured from the ground node (0 V); a node's line is its own voltage times the sum of 1/R on it, minus each neighbour's voltage times the shared 1/R, equal to the source current into it. i_L flows from a through R_L to b and v_L is + at a; a drawn current arrow is the positive direction and a negative value flows against it. A resistor absorbs power; a source delivers it, and the original circuit's efficiency is p_L over the total power of the sources that deliver power (a source that absorbs power acts as a load). The dependent source 2i₁ is a current-controlled current source, gain 2, no unit. Voltages in V, currents in A, resistances in Ω, powers in W, efficiency in %.",
   "Display: schematic figures, not to scale; the power and efficiency curves drawn to scale. Lab: V_Th 1 to 24 V in 1 V steps, R_Th 0 to 20 Ω and R_L 0 to 60 Ω in 0.5 Ω steps, the curves sampled at 241 points; readouts to three significant figures, every value computed before rounding; plain-words warnings at R_L = 0, R_Th = 0 (the curve then starts at R_L = 0.5 Ω), both together (no values), R_L below R_Th/5 and above 5R_Th."
- ],
- "body": "body.html",
- "styles": [
-  "C22_MaxPower/c22mp.css"
- ],
- "toc": true
+ ]
 }
