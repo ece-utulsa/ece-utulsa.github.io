@@ -342,7 +342,7 @@ const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C28_InverseLaplace', 'n
 const PLAYERS = [['op', 'opening', 4], ['s1', 'factor', 5], ['s2', 'simple', 6], ['s3', 'repeated', 6], ['s4', 'complex', 6], ['s5', 'check', 5]];
 const N_CLIPS = 32;
 const VOICE = /en-GB-RyanNeural, rate -4 %/;
-const FILE_RE = /Week_13[\\/]C28_Inverse_Laplace_by_Partial_Fractions_v1\.0\.3\.html$/;
+const FILE_RE = /Week_13[\\/]C28_Inverse_Laplace_by_Partial_Fractions_v1\.0\.4\.html$/;
 const LECT = {
   title: TITLE,
   model: [/^F\(s\) = N\(s\)D\(s\), a ratio of polynomials with real coefficients.*D\(s\) is monic.*A factor \(s \+ p\) is a pole at s = −p\..*three significant figures\.$/],
@@ -613,7 +613,7 @@ async function narrationReal(browser) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.0\.3\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v1\.0\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(FILE_RE.test(FILE), 'file name version and week folder');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

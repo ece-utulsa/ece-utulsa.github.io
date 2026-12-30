@@ -198,8 +198,8 @@ async function labRead(page) {
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === 'v2.1.1', 'meta version ' + ver);
-  ok(/<title>The Passive Sign Convention and Power Balance v2\.1\.0<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.1\.0\n/.test(html), 'header comment version');
+  ok(/<title>The Passive Sign Convention and Power Balance v2\.1\.1<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.1\.1\n/.test(html), 'header comment version');
   ok(!/innerHTML|window\.__|eval\(|document\.write/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   for (const theme of ['light', 'dark']) {
@@ -385,7 +385,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C4_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · The Passive Sign Convention and Power Balance v2\.1\.0 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: A battery being charged\n\+2 W, it absorbs/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
+  ok(/^ECE 2003 · The Passive Sign Convention and Power Balance v2\.1\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: A battery being charged\n\+2 W, it absorbs/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C4_worksheet.txt.', 'export status');
   /* Restored: a fresh context that holds exactly what the page stored (as in the C1 and C2 tests). */
   const rc = await ctx.browser().newContext();

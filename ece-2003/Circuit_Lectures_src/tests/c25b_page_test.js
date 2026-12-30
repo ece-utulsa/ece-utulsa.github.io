@@ -101,7 +101,7 @@ function fileChecks() {
   ok(new RegExp('Week_12[\\\\/]C25b_Solving_the_First_Order_Differential_Equation_' + VERSION.replace(/\./g, '\\.') + '\\.html$').test(FILE), 'file name version and week folder');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>'), 'title');
   ok(html.includes('<meta name="version" content="' + VERSION + '">'), 'meta version');
-  ok(/\n {2}Version: v2\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v2\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(new RegExp('<span class="badge">' + VERSION + '</span>').test(html) && new RegExp('<span id="ver">' + VERSION + ' ').test(html), 'badge and footer stamp');
   const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok(/script-src 'sha256-[^']+'; style-src 'sha256-[^']+'/.test(csp) && !/unsafe|https?:/.test(csp), 'CSP: hashes only, no unsafe source, no host');

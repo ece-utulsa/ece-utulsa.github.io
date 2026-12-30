@@ -14,7 +14,7 @@
    Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
-const { pageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 
 const FILE = process.argv[2];
 const MIN_CONTRAST = 4.5;
@@ -147,7 +147,7 @@ async function walkAll(browser, view, theme) {
   const errors = [];
   page.on('console', function (m) { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', function (e) { errors.push(String(e)); });
-  page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) errors.push('network ' + r.url()); });
+  page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) errors.push('network ' + r.url()); });
   await page.goto(await pageUrl(FILE));
   if (theme === 'dark') await page.click('#theme');
   await page.click('#motion');            /* stand still so label positions are stable */
