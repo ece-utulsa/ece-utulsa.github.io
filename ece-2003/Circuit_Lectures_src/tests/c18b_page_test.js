@@ -1,4 +1,4 @@
-/* Developer test of C18b AC Circuits, Two Ways v1.0.0 (own page layout, Doug's page "AC circuits, two ways", version
+/* Developer test of C18b AC Circuits, Two Ways v1.0.1 (own page layout, Doug's page "AC circuits, two ways", version
    1798642298-6f65, 30 Dec 2026). Not acceptance.
    Usage: node tests/c18b_page_test.js <absolute path to the built C18b html>; PAGE_URL runs it over http; NO_REAL_CLIPS
    leaves out the real-time voice run.
@@ -22,9 +22,9 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 const TITLE = 'AC Circuits, Two Ways: Node Voltage and Mesh Current with Phasors';
-const PREV = 'C18_Mesh_Current_Analysis_v2.0.3.html', NEXT = '../Week_08/C20_Op_Amp_Circuits_v1.0.9.html';
+const PREV = 'C18_Mesh_Current_Analysis_v2.0.4.html', NEXT = '../Week_08/C20_Op_Amp_Circuits_v2.0.1.html';
 const SRC = path.join(__dirname, '..', 'C18b_ACTwoWays');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
 const SHOWN = ROWS.map(r => r[2]), HOLD = ROWS.map(r => +r[4]), N = ROWS.length;
@@ -93,10 +93,10 @@ const norm = s => s.replace(/\s+/g, ' ').trim();
 /* ── the shipped file ── */
 function fileChecks() {
   const html = fs.readFileSync(FILE, 'utf8'), bare = html.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
-  ok(/Week_07[\\/]C18b_AC_Circuits_Two_Ways_v1\.0\.1\.html$/.test(FILE), 'file name version and week folder');
+  ok(/Week_07[\\/]C18b_AC_Circuits_Two_Ways_v1\.0\.2\.html$/.test(FILE), 'file name version and week folder');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>'), 'title');
   ok(html.includes('<meta name="version" content="' + VERSION + '">'), 'meta version');
-  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /en-GB-LibbyNeural, rate -15 %/.test(html), 'header comment: version, owner line, voice and rate');
+  ok(/\n {2}Version: v1\.0\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /en-GB-LibbyNeural, rate -15 %/.test(html), 'header comment: version, owner line, voice and rate');
   ok(html.includes('<span class="badge">' + VERSION + '</span>') && html.includes('<span id="ver">' + VERSION + ' '), 'badge and footer stamp');
   const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok(/script-src 'sha256-[^']+'; style-src 'sha256-[^']+'/.test(csp) && !/unsafe|https?:/.test(csp), 'CSP: hashes only, no unsafe source, no host');
