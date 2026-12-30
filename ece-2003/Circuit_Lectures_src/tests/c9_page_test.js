@@ -26,6 +26,7 @@
    tolerance where a rounding at an exact half could go either way. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 const path = require('path');
 
@@ -141,7 +142,7 @@ function audit(args) {
 /** Figure audit of section sel (or the whole page): labels on arrows (shaft or marker head), curves or dashed lines;
     arrow tips outside the grid or axes they start in; and the stroke colour and width every figure line gets. */
 /** A note as the caption shows it: x_ab and x_{ab} drawn as x with subscript ab (SH-PPR-002), so its text has no underscore. */
-function shownNote(t) { return t.replace(/([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9]+))/g, function (m, x, b, c) { return x + (b || c); }); }
+function shownNote(t) { return t.replace(/([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9Α-Ωα-ω]+))/g, function (m, x, b, c) { return x + (b || c); }); }
 function figAudit(args) {
   /** markerWidth of the marker an arrow ends in (4 since item 13's 6 px arrows). */
   const markerW = function (el) { return +document.querySelector(el.getAttribute('marker-end').replace(/^url\(|\)$/g, '')).getAttribute('markerWidth'); };
@@ -223,6 +224,9 @@ function judgeLines(lines, theme, tag) {
   return Object.keys(seen).sort();
 }
 
+/** Scroll figure id to the middle of the screen and let the page see it: a figure moves only while it is on screen (shell
+    0.7.1, SH-CQ-008), as a student sees it. */
+async function seen(page, id) { await page.evaluate(function (x) { document.getElementById(x).scrollIntoView({ block: 'center' }); }, id); await page.waitForTimeout(150); }
 /** The charge dots of a figure: [cx, cy, shown, fill] for each. */
 function dotsRead(id) {
   return Array.prototype.map.call(document.querySelectorAll('#' + id + ' .flowlayer circle'), function (c) {
@@ -362,7 +366,7 @@ async function narrationFake(browser) {
   await page.clock.install();
   const errs = [];
   page.on('pageerror', function (e) { errs.push(String(e)); });
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   await page.clock.runFor(500);
   for (const pl of PLAYERS) {
     const p = pl[0], n = pl[2];
@@ -411,7 +415,7 @@ async function narrationReal(browser) {
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', function (e) { errs.push(String(e)); });
-    await page.goto('file://' + FILE);
+    await page.goto(await pageUrl(FILE));
     await page.waitForTimeout(300);
     const p = pl[0], n = pl[2];
     await page.evaluate(function (p) { window.testNarrationLog.length = 0; document.querySelector('[data-p="' + p + '"] .ctl .rs').click(); }, p);
@@ -459,8 +463,8 @@ async function narrationReal(browser) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-      await page.goto('file://' + FILE);
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+      await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
       ok(await page.evaluate(function (v) { return document.getElementById('badge').textContent === v && document.getElementById('ver').textContent.indexOf(v) === 0; }, VERSION), tag + ': badge/footer version');
@@ -642,7 +646,7 @@ async function deepChecks(page, ctx, tag, theme) {
   ok(ilab.length === 2 && ilab.every(function (q) { return q[1] === RED_TEXT[theme]; }), 'worked: the source current\'s labels in red ' + JSON.stringify(ilab));
   /* Charge dots: moving with motion on, still when frozen; slide 3's dots only in the inductor half. */
   await goStage(page, 's3', 0);
-  const d0 = await page.evaluate(dotsRead, 'par3'); await page.waitForTimeout(400); const d1 = await page.evaluate(dotsRead, 'par3');
+  await seen(page, 'par3'); const d0 = await page.evaluate(dotsRead, 'par3'); await page.waitForTimeout(400); const d1 = await page.evaluate(dotsRead, 'par3');
   ok(JSON.stringify(d0) !== JSON.stringify(d1), 'slide 3: the dots move');
   let inCap = 0;
   for (let i = 0; i < 20; i++) { (await page.evaluate(dotsRead, 'par3')).forEach(function (q) { if (q[0] > 340) inCap++; }); await page.waitForTimeout(60); }
@@ -655,7 +659,7 @@ async function deepChecks(page, ctx, tag, theme) {
   ok(JSON.stringify(f0) === JSON.stringify(f1) && await page.evaluate(function () { return document.getElementById('motion').getAttribute('aria-pressed') === 'true' && document.documentElement.classList.contains('frozen'); }), 'Freeze dots: the dots stand still');
   ok(f0.every(function (q) { return (Math.abs(q[0] - 60) < 0.06 || Math.abs(q[1] - 70) < 0.06 || Math.abs(q[1] - 260) < 0.06 || [180, 320, 460, 600].some(function (x) { return Math.abs(q[0] - x) < 0.06; })); }), 'slide 2: the dots ride the wires');
   await page.evaluate(function () { document.getElementById('motion').click(); });
-  const m0 = await page.evaluate(dotsRead, 'parr'); await page.waitForTimeout(400); const m1 = await page.evaluate(dotsRead, 'parr');
+  await seen(page, 'parr'); const m0 = await page.evaluate(dotsRead, 'parr'); await page.waitForTimeout(400); const m1 = await page.evaluate(dotsRead, 'parr');
   ok(JSON.stringify(m0) !== JSON.stringify(m1) && await page.evaluate(function () { return document.getElementById('motion').getAttribute('aria-pressed') === 'false'; }), 'resumed: the dots move');
   /* Lab: defaults, the page's experiments, random sweep (frozen, so the dots hold still). */
   await page.evaluate(function () { document.getElementById('motion').click(); });
@@ -672,7 +676,7 @@ async function deepChecks(page, ctx, tag, theme) {
   for (let n = 0; n < SWEEP_N; n++) await labCheck(page, Math.floor(rnd() * 25), [0, 1, 2, 3].map(function () { return 1 + Math.floor(rnd() * 23) / 2; }), tag + ' sweep', theme, n % 20 === 0);
   await labSet(page, 12, [2, 3, 4, 6]);
   await page.evaluate(function () { document.getElementById('motion').click(); });
-  const lx0 = await page.evaluate(dotsRead, 'labpar'); await page.waitForTimeout(300);
+  await seen(page, 'labpar'); const lx0 = await page.evaluate(dotsRead, 'labpar'); await page.waitForTimeout(300);
   ok(JSON.stringify(lx0) !== JSON.stringify(await page.evaluate(dotsRead, 'labpar')) && lx0.every(function (q) { return q[3] === RED_LINE[theme]; }), 'lab: the red dots move');
   /* Exit ticket. */
   const ex = await page.evaluate(function () {
@@ -733,7 +737,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C9-worksheet', v); }, stored);
   const tab = await rc.newPage();
-  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
+  await tab.goto(await pageUrl(FILE)); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
   ok(back.join('|') === 'Test Student|i₄ rises to 3 A; i rises to 6 A|2026-12-22|03', 'worksheet restored in a fresh context ' + back.join('|'));
   await rc.close();
@@ -741,7 +745,7 @@ async function deepChecks(page, ctx, tag, theme) {
     const c2 = await ctx.browser().newContext();
     await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C9-worksheet', b); }, bad);
     const p2 = await c2.newPage();
-    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
+    await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
     const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
     /* shell v0.7 (item 1, Weeks 1–4 fix pass): an unreadable record is refused whole; otherwise each bad field is left out

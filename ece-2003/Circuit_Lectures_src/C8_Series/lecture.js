@@ -3,7 +3,7 @@
    approved by Doug for demo release, 22 Dec 2026): the opening, four teaching slides, a worked example, the summary with
    a checked exit ticket, the series-chain lab and four experiments with a worksheet. The page markup is
    C8_Series/body.html; this script runs each player and its staged parts, moves the charge dots on the series chains,
-   solves the lab and keeps the worksheet. Built on shell v07 (its players and charge dots) and core v2 (its number format
+   solves the lab and keeps the worksheet. Built on shell v07 (its players and charge dots) and core v3 (its number format
    num and DOM helpers), first built as Week 2's R, L and C lecture v2.0.1 (then C7; C6 since decision D2, 29 Dec 2026).
    Model: ideal, linear, lumped elements and ideal sources. Slide 2: L1 = 2 mH and L2 = 4 mH with di/dt = 1000 A/s;
    C1 = 6 µF and C2 = 3 µF across 12 V, charged from zero. Slide 3 and the worked example: sinusoidal steady state at one
@@ -18,9 +18,6 @@
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const DEG = Math.PI / 180;                /* rad per degree */
 const MH = 1e-3;                          /* H per mH */
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
 /* Charge dots (the page's): one path per chain, from the stage at which they start (1 = from the first stage). The dots
    are the shell's coloured dots (r 4.6 px, a page-coloured ring), in the current's colour, spaced 90 px per A of the
    chain's current and no closer than 11 px (DOT_STYLE.colour). On slide 2 the capacitor chain is three wire runs that end
@@ -37,7 +34,6 @@ const LAB_PATH = [[70, 154], [70, 70], [620, 70], [620, 270], [70, 270], [70, 20
 const LAB_DEF = { V: 12, R: [2, 3, 4, 3] };   /* V, Ω: as the lab opens */
 const BAR = { x0: 130, w: 460 };          /* px: left end of the bar and its length for the whole source voltage */
 const BAR_LABEL_MIN = 34;                 /* px: a part of the bar narrower than this carries no label */
-const ONE_DP_FROM = 10;                   /* readouts show one decimal from this size up, two below (the page's fx) */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
    decimals the page prints (the drawing scales are in the model text and checked by tests/c8_page_test.js). The exit
    ticket's answers are also checked against the page's data-ans, and each experiment's setting is the one its text
@@ -87,40 +83,15 @@ const YOUR_TURN = [{
 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-// ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
-/** A lab readout: one decimal from ONE_DP_FROM up, two below (the page's fx), true minus. */
-function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? 1 : 2); }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
-// ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
-
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show answer: reveal the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
 /** The players of slides 1 to 5 (SLIDES), each with its notes and, where it has one, its chain's dots. */
 function slides() {
-  const show = CHAINS.map(chain);
+  const show = CHAINS.map(function (c) { return figureDots(c, DOT_CLS); });
   SLIDES.forEach(function (sl) { staged(sl.p, sl.notes, sl.chain >= 0 ? show[sl.chain] : undefined); });
 }
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
-// ── CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────────
-/* The shell's Flow moves the dots each frame while motion is on (not under reduced motion, not after Freeze dots). */
-/** The dots of one chain: a Flow per path in the figure's flow layer, shown from the chain's first stage. */
-function chain(c) {
-  const layer = $(c.svg).querySelector('.flowlayer');
-  const flows = c.paths.map(function (pts) { return Flow(layer, pts, c.I, DOT_STYLE.colour, DOT_CLS); });
-  /** Show the dots at stage s (from 1). */
-  return function (s) { flows.forEach(function (f) { f.show(s >= c.from); }); };
-}
-// ── END CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* A source V (V) across R1 to R4 (Ω) in series: R_eq = ΣR_k, i = V/R_eq, v_k = i R_k. The bar under the chain is the
@@ -177,12 +148,8 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
-  /** Check complex z against the shown polar form n (magnitude exact, angle to two decimals). */
-  const pol = function (z, n, what) { if (!at(cAbs(z), n.mag, EXACT) || !at(Math.atan2(z.im, z.re) / DEG, n.deg, 2)) fail(what); };
+  const at = shownAt, fail = modelFail;
+  const pol = checkPolar;
   const a = SHOWN.s2, q = a.C1 * a.C2 / (a.C1 + a.C2) * a.V;
   if (!at(a.L1 * MH * a.didt, a.vL1, EXACT) || !at(a.L2 * MH * a.didt, a.vL2, EXACT) || !at(a.L1 + a.L2, a.Leq, EXACT)) fail('slide 2 inductors');
   if (!at(1 / (1 / a.C1 + 1 / a.C2), a.Ceq, EXACT) || !at(q, a.q, EXACT) || !at(q / a.C1, a.vC1, EXACT) || !at(q / a.C2, a.vC2, EXACT) || !at(a.vC1 + a.vC2, a.V, EXACT)) fail('slide 2 capacitors');
@@ -201,7 +168,7 @@ function checkModel() {
   if (!at(cAbs(cSub(v.reduce(cAdd, cx(0, 0)), vs)), 0, EXACT) || W.vr.mag + W.vl.mag + W.vc.mag !== W.peaks || !at(-Math.atan2(i.im, i.re) / DEG, W.lag, 2)) fail('worked KVL');
   const P = SHOWN.pre;
   if (!at(P.C1 / (P.C1 + P.C2) * P.V, P.vBig, EXACT)) fail('predict');
-  const E = SHOWN.exit, sum = function (xs) { return xs.reduce(function (x, y) { return x + y; }, 0); };
+  const E = SHOWN.exit;
   if (!at(sum(E.q1.R), E.q1.ans, EXACT) || !at(1 / sum(E.q2.C.map(function (x) { return 1 / x; })), E.q2.ans, EXACT)
     || !at(E.q3.v[0] - E.q3.v[1], E.q3.ans, EXACT) || !at(Math.hypot(E.q4.R, E.q4.XL + E.q4.XC), E.q4.ans, EXACT)) fail('exit ticket');
   const ans = Array.prototype.map.call(document.querySelectorAll('.exit [data-ans]'), function (el) { return +el.dataset.ans; });
@@ -217,9 +184,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Model and assumptions: open or close the panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

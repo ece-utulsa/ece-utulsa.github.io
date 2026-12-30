@@ -3,7 +3,7 @@
    1797949260-ba05, approved by Doug for demo release, 22 Dec 2026): the opening, five teaching slides, a worked example,
    the summary with a checked exit ticket, the parallel-branches lab and four experiments with a worksheet. The page markup
    is C9_Parallel/body.html; this script runs each player and its staged parts, moves the charge dots through the parallel
-   branches, solves the lab and keeps the worksheet. Built on shell v07 (its players and charge dots) and core v2 (its
+   branches, solves the lab and keeps the worksheet. Built on shell v07 (its players and charge dots) and core v3 (its
    number format num, complex arithmetic and DOM helpers), as C8 Circuit Elements in Series.
    Model: ideal, linear, lumped elements and ideal sources (slide 5's real sources: 0.1 Ω inside each). Slide 3:
    L1 = 6 mH and L2 = 3 mH with a steady 6 V across them; C1 = 2 µF and C2 = 4 µF fully charged at 12 V. Slide 4 and the
@@ -20,9 +20,6 @@
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const DEG = Math.PI / 180;                /* rad per degree */
 const MH = 1e-3;                          /* H per mH */
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
    decimals the page prints (the drawing scales are in the model text and checked by tests/c9_page_test.js). The exit
    ticket's answers are also checked against the page's data-ans, and each experiment's setting is the one its text
@@ -63,7 +60,6 @@ const LAB_X = [200, 330, 460, 590];       /* px: the lab's four branches */
 const LAB_DEF = { V: 12, R: [2, 3, 4, 6] };   /* V, Ω: as the lab opens */
 const BAR = { x0: 130, w: 460 };          /* px: left end of the bar and its length for the whole source current */
 const BAR_LABEL_MIN = 40;                 /* px: a part of the bar this narrow or narrower carries no label (the page's) */
-const ONE_DP_FROM = 10;                   /* readouts show one decimal from this size up, two below (the page's fx) */
 /* The slide players: each player's data-p, its notes (NOTES/CLIPS index) and the charge-dot chain it drives (CHAINS
    index, or -1 for none). */
 const SLIDES = [{ p: 's1', notes: 1, chain: 0 }, { p: 's2', notes: 2, chain: 1 }, { p: 's3', notes: 3, chain: 2 },
@@ -97,14 +93,6 @@ const YOUR_TURN = [{
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
-/** A lab readout: one decimal from ONE_DP_FROM up, two below (the page's fx), true minus. */
-function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? 1 : 2); }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
-/** Sum of an array of numbers. */
-function sum(a) { return a.reduce(function (s, x) { return s + x; }, 0); }
-/** The dot path of one parallel branch at x: from (x0, y0) up to the top wire yt, across, down to yb and back. */
-function branchPath(x0, y0, yt, x, yb, y1) { return [[x0, y0], [x0, yt], [x, yt], [x, yb], [x0, yb], [x0, y1]]; }
 /** The lab's dot path through branch x: + terminal (70, 154) up, across, down, back to the − terminal (70, 206). */
 function labPath(x) { return branchPath(70, 154, 60, x, 200, 206); }
 // ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
@@ -112,30 +100,12 @@ function labPath(x) { return branchPath(70, 154, 60, x, 200, 206); }
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show answer: reveal the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
 /** The players of slides 1 to 6 (SLIDES), each with its notes and, where it has one, its figure's dots. */
 function slides() {
-  const show = CHAINS.map(chain);
+  const show = CHAINS.map(function (c) { return figureDots(c, DOT_CLS); });
   SLIDES.forEach(function (sl) { staged(sl.p, sl.notes, sl.chain >= 0 ? show[sl.chain] : undefined); });
 }
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
-// ── CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────────
-/* The shell's Flow moves the dots each frame while motion is on (not under reduced motion, not after Freeze dots). */
-/** The dots of one figure: a Flow per branch in the figure's flow layer, shown from the figure's first stage. */
-function chain(c) {
-  const layer = $(c.svg).querySelector('.flowlayer');
-  const flows = c.paths.map(function (pts, k) { return Flow(layer, pts, c.I[k], DOT_STYLE.colour, DOT_CLS); });
-  /** Show the dots at stage s (from 1). */
-  return function (s) { flows.forEach(function (f) { f.show(s >= c.from); }); };
-}
-// ── END CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* A source V (V) across R1 to R4 (Ω) in parallel: G_k = 1/R_k (℧), G_eq = ΣG_k, i_k = V G_k, i = V G_eq. The bar under
@@ -191,12 +161,8 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
-  /** Check complex z against the shown polar form n (magnitude exact, angle to two decimals). */
-  const pol = function (z, n, what) { if (!at(cAbs(z), n.mag, EXACT) || !at(Math.atan2(z.im, z.re) / DEG, n.deg, 2)) fail(what); };
+  const at = shownAt, fail = modelFail;
+  const pol = checkPolar;
   const a = SHOWN.s2, i2 = a.R.map(function (r) { return a.V / r; });
   if (i2.some(function (x, k) { return !at(x, a.i[k], EXACT); }) || !at(sum(i2), a.I, EXACT)) fail('slide 2 currents');
   const g = sum(a.R.map(function (r) { return 1 / r; }));
@@ -238,9 +204,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Model and assumptions: open or close the panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

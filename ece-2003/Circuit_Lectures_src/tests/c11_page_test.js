@@ -27,6 +27,7 @@
    either way. The lab computes no power (the page has none), so no power-balance identity applies. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 const path = require('path');
 
@@ -146,7 +147,7 @@ function audit(args) {
 /** Figure audit of section sel (or the whole page): labels on arrows (shaft or marker head), curves or dashed lines;
     arrow tips outside the grid or axes they start in; and the stroke colour and width every figure line gets. */
 /** A note as the caption shows it: x_ab and x_{ab} drawn as x with subscript ab (SH-PPR-002), so its text has no underscore. */
-function shownNote(t) { return t.replace(/([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9]+))/g, function (m, x, b, c) { return x + (b || c); }); }
+function shownNote(t) { return t.replace(/([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9Α-Ωα-ω]+))/g, function (m, x, b, c) { return x + (b || c); }); }
 function figAudit(args) {
   /** markerWidth of the marker an arrow ends in (4 since item 13's 6 px arrows). */
   const markerW = function (el) { return +document.querySelector(el.getAttribute('marker-end').replace(/^url\(|\)$/g, '')).getAttribute('markerWidth'); };
@@ -368,21 +369,21 @@ async function deepChecks(page, ctx, tag, theme) {
     'worked: V_R from the origin, V_C from its tip, both tips and V_s\'s on their values ' + JSON.stringify(a5));
   /* Charge dots: moving with motion on, still when frozen, on the wires. */
   await goStage(page, 's2', 1);
-  const d0 = await page.evaluate(dotsRead, 'vd2'); await page.waitForTimeout(400); const d1 = await page.evaluate(dotsRead, 'vd2');
+  await seen(page, 'vd2'); const d0 = await page.evaluate(dotsRead, 'vd2'); await page.waitForTimeout(400); const d1 = await page.evaluate(dotsRead, 'vd2');
   ok(JSON.stringify(d0) !== JSON.stringify(d1), 'slide 2: the dots move');
   await page.click('#motion');
   const f0 = await page.evaluate(dotsRead, 'vd2'); await page.waitForTimeout(500); const f1 = await page.evaluate(dotsRead, 'vd2');
   ok(JSON.stringify(f0) === JSON.stringify(f1) && await page.evaluate(function () { return document.getElementById('motion').getAttribute('aria-pressed') === 'true' && document.documentElement.classList.contains('frozen'); }), 'Freeze: the dots stand still');
   ok(f0.every(function (q) { return Math.abs(q[0] - 70) < 0.06 || Math.abs(q[0] - 620) < 0.06 || Math.abs(q[1] - 60) < 0.06 || Math.abs(q[1] - 240) < 0.06; }), 'slide 2: the dots ride the loop');
   await page.click('#motion');
-  const m0 = await page.evaluate(dotsRead, 'vd2'); await page.waitForTimeout(400); const m1 = await page.evaluate(dotsRead, 'vd2');
+  await seen(page, 'vd2'); const m0 = await page.evaluate(dotsRead, 'vd2'); await page.waitForTimeout(400); const m1 = await page.evaluate(dotsRead, 'vd2');
   ok(JSON.stringify(m0) !== JSON.stringify(m1) && await page.evaluate(function () { return document.getElementById('motion').getAttribute('aria-pressed') === 'false'; }), 'resumed: the dots move');
   /* Lab: defaults, the page's experiments, random sweep. */
   await labSet(page, 24, [2, 4, 6]);
   const L0 = await labRead(page);
   ok(L0.eq === 'Req = 2 + 4 + 6 = 12 Ω,  v1 = 2/12 × 24 = 4.00 V,  v2 = 4/12 × 24 = 8.00 V,  v3 = 6/12 × 24 = 12.0 V,  sum 24.0 V' && L0.li === 'i = 24 / 12 = 2.00 A through all three'
     && L0.bars.map(function (b) { return b.t + ' ' + b.f; }).join('|') === '4.00 V 2/12|8.00 V 4/12|12.0 V 6/12', 'lab defaults ' + L0.eq + ' / ' + L0.li);
-  const lx0 = await page.evaluate(dotsRead, 'vdlab'); await page.waitForTimeout(300);
+  await seen(page, 'vdlab'); const lx0 = await page.evaluate(dotsRead, 'vdlab'); await page.waitForTimeout(300);
   ok(lx0.length === dotCount(LAB_LEN, 2) && JSON.stringify(lx0) !== JSON.stringify(await page.evaluate(dotsRead, 'vdlab')) && lx0.every(function (q) { return q[3] === RED_LINE[theme]; }), 'lab: the red dots move, 45 px apart at 2 A');
   ok(await page.evaluate(function () { const s = function (id) { const e = document.getElementById(id); return [e.min, e.max, e.step].join(','); }; return s('Vs') === '0,24,1' && ['R1', 'R2', 'R3'].every(function (id) { return s(id) === '1,20,1'; }); }), 'lab sliders: source 0–24 V in 1 V steps, resistors 1–20 Ω in 1 Ω steps');
   for (const c of [[12, [10, 10, 10], '4.00 V|4.00 V|4.00 V'], [12, [10, 20, 10], '3.00 V|6.00 V|3.00 V'], [18, [3, 6, 9], '3.00 V|6.00 V|9.00 V'], [9, [3, 6, 9], '1.50 V|3.00 V|4.50 V'], [12, [5, 10, 5], '3.00 V|6.00 V|3.00 V']]) {
@@ -457,7 +458,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C11-worksheet', v); }, stored);
   const tab = await rc.newPage();
-  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
+  await tab.goto(await pageUrl(FILE)); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
   ok(back.join('|') === 'Test Student|v₁ = v₂ = v₃ = 4 V|2026-12-22|03', 'worksheet restored in a fresh context ' + back.join('|'));
   await rc.close();
@@ -465,7 +466,7 @@ async function deepChecks(page, ctx, tag, theme) {
     const c2 = await ctx.browser().newContext();
     await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C11-worksheet', b); }, bad);
     const p2 = await c2.newPage();
-    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
+    await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
     const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
     /* shell v0.7 (item 1, Weeks 1–4 fix pass): an unreadable record is refused whole; otherwise each bad field is left out
@@ -504,7 +505,7 @@ async function narrationFake(browser) {
   await page.clock.install();
   const errs = [];
   page.on('pageerror', function (e) { errs.push(String(e)); });
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   await page.clock.runFor(500);
   for (const pl of PLAYERS) {
     const p = pl[0], n = pl[2];
@@ -553,7 +554,7 @@ async function narrationReal(browser) {
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', function (e) { errs.push(String(e)); });
-    await page.goto('file://' + FILE);
+    await page.goto(await pageUrl(FILE));
     await page.waitForTimeout(300);
     const p = pl[0], n = pl[2];
     await page.evaluate(function (p) { window.testNarrationLog.length = 0; document.querySelector('[data-p="' + p + '"] .ctl .rs').click(); }, p);
@@ -576,6 +577,9 @@ async function narrationReal(browser) {
   return Promise.all(runs);
 }
 
+/** Scroll figure id to the middle of the screen and let the page see it: a figure moves only while it is on screen (shell
+    0.7.1, SH-CQ-008), as a student sees it. */
+async function seen(page, id) { await page.evaluate(function (x) { document.getElementById(x).scrollIntoView({ block: 'center' }); }, id); await page.waitForTimeout(150); }
 /** The charge dots of a figure: [cx, cy, shown, fill] for each. */
 function dotsRead(id) {
   return Array.prototype.map.call(document.querySelectorAll('#' + id + ' .flowlayer circle'), function (c) {
@@ -718,8 +722,8 @@ async function labCheck(page, V, R, tag, theme, audits) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-      await page.goto('file://' + FILE);
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+      await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
       ok(await page.evaluate(function (v) { return document.getElementById('badge').textContent === v && document.getElementById('ver').textContent.indexOf(v) === 0; }, VERSION), tag + ': badge/footer version');

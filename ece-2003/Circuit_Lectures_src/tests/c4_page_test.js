@@ -23,6 +23,7 @@
    views at 1366×768. Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
@@ -130,6 +131,9 @@ function parseBalance(eq) {
 }
 
 /** Step one player through its stages and check each stage's view; audit at each stage. */
+/** Scroll figure id to the middle of the screen and let the page see it: a figure moves only while it is on screen (shell
+    0.7.1, SH-CQ-008), as a student sees it. */
+async function seen(page, id) { await page.evaluate(function (x) { document.getElementById(x).scrollIntoView({ block: 'center' }); }, id); await page.waitForTimeout(150); }
 async function stepPlayer(page, p, sec, n, tag) {
   for (let k = 0; k < n; k++) {
     await page.evaluate(function (a) {
@@ -207,8 +211,8 @@ async function labRead(page) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-      await page.goto('file://' + FILE);
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+      await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
       ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.1.0' && document.getElementById('ver').textContent.indexOf('v2.1.0') === 0; }), tag + ': badge/footer version');
@@ -312,6 +316,7 @@ async function deepChecks(page, ctx, tag) {
     const at = function () { return page.evaluate(function () { return Array.prototype.filter.call(document.querySelectorAll('#labc-dots circle'), function (c) { return Math.abs(+c.getAttribute('cx') - 560) < 0.5 && +c.getAttribute('cy') > 70 && +c.getAttribute('cy') < 250; }).map(function (c) { return +c.getAttribute('cy'); }).sort(function (a, b) { return a - b; }); }); };
     /* Each dot moves 60 px/s; at the closest spacing (11 px) a 200 ms gap aliases, so compare each dot of the second
        sample with the nearest dot of the first, over five short gaps (about 3 px each). */
+    await seen(page, 'labc');
     await page.waitForTimeout(300);
     let up = 0, down = 0;
     for (let r = 0; r < 5; r++) {
@@ -386,7 +391,7 @@ async function deepChecks(page, ctx, tag) {
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C4-worksheet', v); }, stored);
   const tab = await rc.newPage();
-  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
+  await tab.goto(await pageUrl(FILE)); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
   ok(back.join('|') === 'Test Student|+2 W, it absorbs|2026-12-21|02', 'worksheet restored ' + back.join('|'));
   await rc.close();
@@ -394,7 +399,7 @@ async function deepChecks(page, ctx, tag) {
     const c2 = await ctx.browser().newContext();
     await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C4-worksheet', b); }, bad);
     const p2 = await c2.newPage();
-    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
+    await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
     const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
     /* shell v0.7 (item 1, Weeks 1–4 fix pass): an unreadable record is refused whole; otherwise each bad field is left out
@@ -404,6 +409,7 @@ async function deepChecks(page, ctx, tag) {
   }
   /* Freeze dots: the dots stand still; resumed, they move. */
   const look = function () { return page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#s2c-dots circle'), function (c) { return c.getAttribute('cx') + ',' + c.getAttribute('cy'); }).join(' '); }); };
+  await seen(page, 's2c');
   await page.evaluate(function () { document.getElementById('motion').click(); });
   const f0 = await look(); await page.waitForTimeout(400); const f1 = await look();
   ok(f0 === f1 && await page.evaluate(function () { return document.getElementById('motion').getAttribute('aria-pressed'); }) === 'true', 'frozen: dots still');

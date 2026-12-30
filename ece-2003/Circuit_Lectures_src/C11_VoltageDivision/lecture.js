@@ -3,7 +3,7 @@
    by Doug for demo release, 22 Dec 2026): the opening, four teaching slides, a worked example, the summary with a checked
    exit ticket, the divider explorer lab and four experiments with a worksheet. The page markup is
    C11_VoltageDivision/body.html; this script runs each player and its staged parts, moves the charge dots round the
-   dividers, solves the lab and keeps the worksheet. Built on shell v07 (its players and charge dots) and core v2 (its
+   dividers, solves the lab and keeps the worksheet. Built on shell v07 (its players and charge dots) and core v3 (its
    number format num, complex arithmetic and DOM helpers), as C10 Wye–Delta Transformations.
    Model: ideal, linear, lumped elements and an ideal source; the divider's output is unloaded (nothing connected across
    it, so it draws no current). Slide 4 and the worked example: sinusoidal steady state at one ω, phasors with the cosine
@@ -16,10 +16,6 @@
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const DEG = Math.PI / 180;                /* rad per degree */
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
-const ANGLE_DP = 2;                       /* angles are printed to two decimals */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
    decimals the page prints. Complex values as { re, im }; polar as { mag, deg }. */
 const SHOWN = {
@@ -44,9 +40,9 @@ const SHOWN = {
    each figure's 680-wide viewBox; from = the stage (from 1) at which the dots appear (the page's). */
 const DOT_CLS = 'f-cur';                  /* the current's colour (red) */
 const CHAINS = [
-  { svg: 'vd1', from: 2, I: SHOWN.s1.i, path: [[110, 121], [110, 40], [330, 40], [330, 250], [110, 250], [110, 169]] },
-  { svg: 'vd2', from: 2, I: SHOWN.s2.i, path: [[70, 126], [70, 60], [620, 60], [620, 240], [70, 240], [70, 174]] },
-  { svg: 'vd4', from: 1, I: 1, path: [[50, 86], [50, 50], [300, 50], [300, 170], [50, 170], [50, 134]] }
+  { svg: 'vd1', from: 2, I: SHOWN.s1.i, paths: [[[110, 121], [110, 40], [330, 40], [330, 250], [110, 250], [110, 169]]] },
+  { svg: 'vd2', from: 2, I: SHOWN.s2.i, paths: [[[70, 126], [70, 60], [620, 60], [620, 240], [70, 240], [70, 174]]] },
+  { svg: 'vd4', from: 1, I: 1, paths: [[[50, 86], [50, 50], [300, 50], [300, 170], [50, 170], [50, 134]]] }
 ];
 const LAB_PATH = [[70, 154], [70, 70], [620, 70], [620, 270], [70, 270], [70, 206]];   /* + terminal round to − terminal */
 /* Lab: a source of 0 to 24 V across R1 to R3 of 1 to 20 Ω in series (the page's sliders); the bar under the circuit is the
@@ -54,7 +50,6 @@ const LAB_PATH = [[70, 154], [70, 70], [620, 70], [620, 270], [70, 270], [70, 20
 const LAB_DEF = { V: 24, R: [2, 4, 6] };  /* V, Ω: as the lab opens */
 const BAR = { x0: 150, w: 410 };          /* px: left end of the bar and its length for the whole source voltage */
 const BAR_LABEL_MIN = 60;                 /* px: a part this wide or narrower carries no value or fraction */
-const ONE_DP_FROM = 10;                   /* readouts show one decimal from this size up, two below (the page's fx) */
 /* Chip names: one per stage of each player (the page's "Watch:" buttons). */
 const CHIPS = {
   op: ['Ohm', 'Poggendorff', 'Kirchhoff', 'Voltage division'],
@@ -82,40 +77,11 @@ const YOUR_TURN = [{
 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-// ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
-/** A lab readout: one decimal from ONE_DP_FROM up, two below (the page's fx), true minus. */
-function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? 1 : 2); }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
-/** Sum of an array of numbers. */
-function sum(a) { return a.reduce(function (s, x) { return s + x; }, 0); }
-/** Voltage division: the share (V) of R_k (Ω) in a series chain R (Ω) across v (V). */
-function share(Rk, R, v) { return Rk * v / sum(R); }
-// ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
-
-// ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
-/* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
-   stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show answer: reveal the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
-// ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
 // ── CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────────
 /* The shell's Flow moves the dots each frame while motion is on (not under reduced motion, not after Freeze dots). */
-/** The dots of one divider: a Flow along its path in the figure's flow layer, shown from the figure's first stage. */
-function chain(c) {
-  const f = Flow($(c.svg).querySelector('.flowlayer'), c.path, c.I, DOT_STYLE.colour, DOT_CLS);
-  /** Show the dots at stage s (from 1). */
-  return function (s) { f.show(s >= c.from); };
-}
 /** The players of slides 1 to 5, each divider's dots following its slide's stage. */
 function slides() {
-  const show = CHAINS.map(chain);
+  const show = CHAINS.map(function (c) { return figureDots(c, DOT_CLS); });
   staged('s1', 1, show[0]);
   staged('s2', 2, show[1]);
   staged('s3', 3);
@@ -180,16 +146,11 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
-  /** A shown { re, im } as a complex number. */
-  const z = function (o) { return cx(o.re, o.im); };
+  const at = shownAt, fail = modelFail;
+  const z = cxOf;
   /** Fail unless phasor p has the shown magnitude and angle n { mag, deg }. */
   const pol = function (p, n, what) { if (!at(cAbs(p), n.mag, EXACT) || !at(Math.atan2(p.im, p.re) / DEG, n.deg, ANGLE_DP)) fail(what); };
-  /** Fail unless phasor p has the shown parts n { re, im }. */
-  const rect = function (p, n, what) { if (!at(p.re, n.re, EXACT) || !at(p.im, n.im, EXACT)) fail(what); };
+  const rect = checkRect;
   const P = SHOWN.pre;
   if (!at(share(P.R2, [P.R1, P.R2], P.V), P.vBig, EXACT) || P.R2 <= P.R1) fail('predict');
   const a = SHOWN.s1, r1 = [a.R1, a.R2];
@@ -226,9 +187,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Model and assumptions: open or close the panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

@@ -4,7 +4,7 @@
    a checked exit ticket, the delta-to-wye converter lab and four experiments with a worksheet. The page markup is
    C10_WyeDelta/body.html; this script runs each player and its staged parts, solves the lab and keeps the worksheet.
    Built on shell v07 (its players and its Freeze motion button, which here stops the fades and slide-ins: the page has
-   no charge dots, so the shell runs no frame loop) and core v2 (its number format num, complex arithmetic and DOM
+   no charge dots, so the shell runs no frame loop) and core v3 (its number format num, complex arithmetic and DOM
    helpers), as C9 Circuit Elements in Parallel.
    Model: ideal, linear, lumped elements. Three-terminal networks that meet the rest of the circuit only at a, b and c;
    two are equivalent when every pair of terminals sees the same resistance with the third terminal open; the equivalence
@@ -18,11 +18,7 @@
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 /* Lab: the three Δ sides, each 1 to 100 Ω in 1 Ω steps (the page's sliders), and their equivalent Y. */
 const LAB_DEF = { ab: 30, bc: 60, ca: 90 };   /* Ω: as the lab opens */
-const ONE_DP_FROM = 10;                   /* Ω: readouts show one decimal from this size up, two below (the page's fx) */
 const PAIR_GAP = '     ';                 /* the page's spacing between the three pair checks */
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
    decimals the page prints. Complex values as { re, im } in Ω. The exit ticket's answers are also checked against the
    page's data-ans, and each experiment's setting is the one its text names. */
@@ -65,14 +61,8 @@ const YOUR_TURN = [{
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
-/** A lab readout: one decimal from ONE_DP_FROM up, two below (the page's fx), true minus. */
-function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? 1 : 2); }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
-/** Two resistances (Ω) in parallel. */
-function par(x, y) { return x * y / (x + y); }
 /** Δ to Y: the arms {a, b, c} (Ω) of the wye equivalent to the delta d = {ab, bc, ca} (Ω). */
-function deltaToWye(d) { const S = d.ab + d.bc + d.ca; return { a: d.ab * d.ca / S, b: d.ab * d.bc / S, c: d.bc * d.ca / S, S: S }; }
+function deltaToWye(d) { const sum3 = d.ab + d.bc + d.ca; return { a: d.ab * d.ca / sum3, b: d.ab * d.bc / sum3, c: d.bc * d.ca / sum3, S: sum3 }; }
 /** Y to Δ: the sides {ab, bc, ca} (Ω) of the delta equivalent to the wye y = {a, b, c} (Ω). */
 function wyeToDelta(y) { const P = y.a * y.b + y.b * y.c + y.c * y.a; return { ab: P / y.c, bc: P / y.a, ca: P / y.b, P: P }; }
 /** Resistance (Ω) between each pair of terminals, the third open: of the delta d and of the wye y. */
@@ -84,13 +74,6 @@ function pairs(d, y) {
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show answer: reveal the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
 /** The players of slides 1 to 5. */
 function slides() {
   ['s1', 's2', 's3', 's4', 's5'].forEach(function (p, k) { staged(p, k + 1); });
@@ -135,12 +118,8 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
-  /** A shown { re, im } as a complex number. */
-  const z = function (o) { return cx(o.re, o.im); };
+  const at = shownAt, fail = modelFail;
+  const z = cxOf;
   /** Whether complex p equals the shown { re, im } q exactly. */
   const same = function (p, q) { return at(p.re, q.re, EXACT) && at(p.im, q.im, EXACT); };
   const P = SHOWN.pre, bal = deltaToWye({ ab: P.side, bc: P.side, ca: P.side });
@@ -148,9 +127,9 @@ function checkModel() {
   if (!at(bal.a, SHOWN.s2.arm, EXACT) || !at(SHOWN.s2.side / 3, SHOWN.s2.arm, EXACT)) fail('slide 2 balanced');
   const back = wyeToDelta({ a: SHOWN.s3.arm, b: SHOWN.s3.arm, c: SHOWN.s3.arm });
   if (!at(back.ab, SHOWN.s3.side, EXACT) || !at(back.bc, SHOWN.s3.side, EXACT) || !at(back.ca, SHOWN.s3.side, EXACT)) fail('slide 3 balanced');
-  const c = SHOWN.s4, S = cAdd(cAdd(z(c.zab), z(c.zbc)), z(c.zca));
-  if (!same(S, c.sum) || !same(cDiv(cMul(z(c.zab), z(c.zca)), S), c.za) || !same(cDiv(cMul(z(c.zab), z(c.zbc)), S), c.zb)
-    || !same(cDiv(cMul(z(c.zbc), z(c.zca)), S), c.zc) || !same(cDiv(z(c.balD), cx(3, 0)), c.balY)) fail('slide 4');
+  const c = SHOWN.s4, zSum = cAdd(cAdd(z(c.zab), z(c.zbc)), z(c.zca));
+  if (!same(zSum, c.sum) || !same(cDiv(cMul(z(c.zab), z(c.zca)), zSum), c.za) || !same(cDiv(cMul(z(c.zab), z(c.zbc)), zSum), c.zb)
+    || !same(cDiv(cMul(z(c.zbc), z(c.zca)), zSum), c.zc) || !same(cDiv(z(c.balD), cx(3, 0)), c.balY)) fail('slide 4');
   const W = SHOWN.worked, wy = deltaToWye(W), wd = wyeToDelta(wy), wp = pairs(W, wy);
   if (!at(wy.S, W.sum, EXACT) || !at(wy.a, W.a, EXACT) || !at(wy.b, W.b, EXACT) || !at(wy.c, W.c, EXACT)) fail('worked Δ to Y');
   if (!at(W.bc + W.ca, W.rest, EXACT) || !at(wp.d[0], W.pairD, EXACT) || !at(wp.y[0], W.pairY, EXACT)) fail('worked pair check');
@@ -171,9 +150,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Model and assumptions: open or close the panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────
