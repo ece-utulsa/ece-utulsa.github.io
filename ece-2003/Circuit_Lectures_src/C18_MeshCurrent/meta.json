@@ -4,14 +4,67 @@
  "id_in_title": false,
  "stem": "C18_Mesh_Current_Analysis",
  "week": 7,
- "version": "v1.0.5",
- "shell": "v05",
- "core": "core/v2/circuit_core.js",
- "modules": [],
- "released": "2026-12-23",
+ "version": "v2.0.0",
+ "released": "2026-12-30",
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): the page Doug played on 30 Dec 2026 (\"mesh current including the voice is good to go\", 15:00 UTC), claude.ai artifact version 1798642748-66ba, index.html 281,228 bytes, SHA-256 93b233045eee4c16a4176cca69893ad17fdab4dfdd7b198cbb21373d4597bd3f, its markup, styles and script kept; the browser voice replaced by recorded clips. The shared lecture shell is not used: the page carries its own copy of the page shell it was made from (C18_MeshCurrent/shell.js, as C17 v2.0.0's).",
+ "players": [
+  4,
+  5,
+  8,
+  6,
+  9,
+  8,
+  8,
+  8,
+  10,
+  4
+ ],
+ "page_consts": [
+  [
+   "LECTURE_ID",
+   "C18"
+  ],
+  [
+   "LECTURE_TITLE",
+   "Mesh-Current Analysis"
+  ],
+  [
+   "LECTURE_VERSION",
+   "v2.0.0"
+  ],
+  [
+   "WORKSHEET_KEY",
+   "ece2003-C18-worksheet"
+  ]
+ ],
+ "scripts": [
+  "core/v2/circuit_core.js",
+  "C18_MeshCurrent/shell.js",
+  "C18_MeshCurrent/lecture.js"
+ ],
+ "styles": [
+  "C18_MeshCurrent/style.css",
+  "C18_MeshCurrent/additions.css"
+ ],
+ "data_note": "each stage's caption (NOTES) and its recorded clips, one per sentence (CLIPS), for the ten players (Opening, slides 1 to 9), and the lecture's name, version and worksheet key",
+ "fonts_note_css": "the Figtree latin subset the approved page embedded, byte for byte",
+ "fonts": [
+  [
+   "Figtree",
+   "normal",
+   "300 900",
+   "C18_MeshCurrent/fonts/figtree-latin.woff2"
+  ]
+ ],
+ "fonts_note": "Figtree (latin subset, variable weight 300-900), SIL Open Font License 1.1, copyright The Figtree Project Authors: the woff2 the played page embedded, decoded byte for byte (the same file as C15 and C17 v2.0.0's), with the page's unicode range.",
+ "font_range": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
  "voice": "en-GB-RyanNeural",
  "respell": [],
+ "spoken_changes": [],
+ "toc": true,
  "changelog": [
+  "v2.0.0 — the lecture rebuilt to the page Doug played (30 Dec 2026, 15:00 UTC: \"mesh current including the voice is good to go\"; claude.ai artifact version 1798642748-66ba), replacing v1.0.5: clockwise mesh currents I_1, I_2, I_3 (ruling 30 Dec 2026, 14:27; v1.x had i_1, i_2, i_3); one line for each mesh written straight from the circuit (its own current times the sum of R in the mesh, minus each neighbour's current times the shared R, then each source with the sign met first going clockwise, equals 0); a current source in one mesh sets that mesh current and keeps its own matrix row; a supermesh for a current source between two meshes; five steps every time, step 5 solved with the calculator. The opening (Kirchhoff 1845, Maxwell 1873 and the 1881 second edition); slide 1 mesh currents and element currents with KCL holding by itself; slide 2 the line; slide 3 the five steps and four types; slide 4 Type 1 (I_1 = 7 A, I_2 = 4 A, with Show me the mistake); slide 5 three meshes (0.989, 0.150, 0.157 A); slide 6 Type 2 (I_1 = 5 A, I_2 = −2 A, V_x = 34 V); slide 7 Type 3, the supermesh (2, 2.5, 3.5 A); slide 8 Type 4 checked by power (1.010, 0.841, 3.870 A; 140.55 W delivered and absorbed); slide 9 planar and non-planar circuits and which method to use; an equation bar over each circuit with the term being spoken lit in yellow; Your turn, three circuits with Check and Hint; the summary with a checked exit ticket; the supermesh lab and four experiments with the worksheet (same boxes and key as v1.x); Back to the lecture from Your turn, the summary, the lab and the experiments. Recorded narration, one clip per sentence (224), voice en-GB-RyanNeural (C18's voice, as on the page), from the page's spoken text. Built from the page's own layout (build.py build_page) with circuit core v0.2.0; site additions: CSP, version in title, meta, header comment and badge, footer with home link, previous and next lecture.",
   "v1.0.5 — links only (30 Dec 2026, with C17 v2.0.0 Node-Voltage Analysis, Doug: \"Node Voltage Analysis is good to go\"): Previous/Next links point at the current files (C1 v2.0.21, C2 v2.0.20, C4 v2.0.19, C3a v3.6.7, C3b v3.6.7, C5 v2.0.18, C6 v2.0.18, C7 v2.0.17, C8 v2.0.15, C9 v2.0.14, C10 v2.0.13, C11 v2.0.12, C12 v2.0.11, C13 v1.0.10, C14 v1.0.8, C15 v2.0.2, C16 v2.0.1, C18 v1.0.5, C20 v1.0.4, C21 v1.0.4, C22 v1.0.4; C17 v2.0.0). No teaching content changed; narration unchanged.",
   "v1.0.4 — links (30 Dec 2026, Doug: C16 Thévenin and Norton: Harder Cases v2.0.0, \"harder cases good to go\"): its links follow C17 Node-Voltage Analysis to v1.0.3 and C20 Op-Amp Circuits to v1.0.3 (each lecture links its neighbours by exact file name, so the chain from C1 to C22 moves on together; C16 v2.0.0 replaces v1.0.3). No teaching content changed; narration unchanged.",
   "v1.0.3 — links only (30 Dec 2026, with C15 v2.0.0 Thévenin and Norton equivalents, Doug: \"thevenn and norton good to go\"): Previous/Next links point at the current files (C1 v2.0.19 to C14 v1.0.6 and C16 v1.0.3 to C22 v1.0.2, C15 v2.0.0). No teaching content changed; narration unchanged.",
@@ -20,13 +73,7 @@
   "v1.0.0 — first release (there is no earlier C18), to match the approved page \"Mesh-Current Analysis: slide mockups\" (version 1798053428-afa6; Doug, 23 Dec 2026: \"good for c18 to be demo released\"): an opening (Kirchhoff 1845, Maxwell 1873 and 1881), eight staged slides (what a mesh current is; the mesh equations from KVL, 32 V and 2 V with 2, 6 and 4 Ω giving 7 A and 4 A, with \"Show me the mistake\"; three cases for sources, a process for each; case 1 by inspection, 0.989, 0.150 and 0.157 A; case 2, current sources on the outside, 5 A and −2 A; case 3, a supermesh with a dependent source, 1.010, 0.841 and 3.870 A; the matrix and a power check, 140.55 W; planar circuits and counting equations), the summary with a checked four-question exit ticket, the supermesh lab (V_s 0–60 V, k 0–4, R 1–20 Ω) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (45), voice en-GB-RyanNeural. Shell v05 and core v2, built as C14 Source Transformation v1.0.1."
  ],
  "model": [
-  "Ideal, linear, lumped elements; DC steady state; planar circuits; mesh currents clockwise. Slide 2: 32 V, 2 Ω, shared 6 Ω, 4 Ω, 2 V: 8i_1 − 6i_2 = 32, −6i_1 + 10i_2 = −2, so i_1 = 7 A, i_2 = 4 A, I_2 = 3 A. Slide 4: 6i_1 − i_2 − 5i_3 = 5, −i_1 + 16i_2 − 9i_3 = 0, −5i_1 − 9i_2 + 21i_3 = −3, so 0.989, 0.150 and 0.157 A. Slide 5: i_1 = 5 A, i_2 = −2 A, 4 Ω carries 7 A, v_x = 10 + 28 = 38 V. Slides 6 and 7: 16i_1 − 10i_2 − 2i_3 = 0, −3i_1 − i_2 + i_3 = 0, −12i_1 + 10i_2 + 10i_3 = 35, so 1.010, 0.841 and 3.870 A; delivered 29.45 + 111.11 W = absorbed 4.08 + 0.28 + 16.37 + 119.83 W = 140.55 W. Lab: 16i_1 − 10i_2 − 2i_3 = 0, i_3 − i_2 = k i_1, −12i_1 + 10i_2 + (2 + R)i_3 = V_s, V_s 0–60 V in 1 V steps, k 0–4 in steps of 0.25, R 1–20 Ω in 1 Ω steps.",
-  "Signs: passive sign convention; in a clockwise KVL sum a drop counts + and a rise counts −; a shared element drawn along i_1 carries i_1 minus its neighbor's mesh current. Voltages in V, currents in A, resistances in Ω, powers in W.",
-  "Display: schematic figures, every resistor and source one size. Moving dots show the current's direction; their speed grows as the square root of the current and is not to scale. Currents at three decimals, powers at two, every value computed before rounding."
- ],
- "body": "body.html",
- "styles": [
-  "C18_MeshCurrent/c18mc.css"
- ],
- "toc": true
+  "Ideal, linear, lumped elements, DC steady state, planar circuits. Mesh currents I_1, I_2, I_3 all clockwise; an outside element carries one mesh current, a shared element the difference (the mesh current along its arrow first). A mesh's line: its own current times the sum of R in the mesh, minus each neighbour's current times the shared R, then each source with the sign met first going clockwise, equals 0 (KVL arranged). A current source in one mesh: that mesh current equals ±I_s, its own row. A current source between two meshes: the source equation and one line around the supermesh. A dependent source: its control written in mesh currents and substituted. Slide 4: 32 V, 2 Ω, shared 6 Ω, 4 Ω, 2 V: 8I_1 − 6I_2 = 32, −6I_1 + 10I_2 = −2, I_1 = 7 A, I_2 = 4 A, 3 A in the 6 Ω. Slide 5: 6I_1 − I_2 − 5I_3 = 5, −I_1 + 16I_2 − 9I_3 = 0, −5I_1 − 9I_2 + 21I_3 = −3: 0.989, 0.150, 0.157 A. Slide 6: 38 V, 2 Ω, shared 4 Ω, 3 Ω, 2 A: I_1 = 5 A, I_2 = −2 A, 7 A in the 4 Ω, V_x = 34 V. Slide 7: 36 V, 4, 10, 2 and 8 Ω, 1 A between meshes 2 and 3: I_1 = 2 A, I_2 = 2.5 A, I_3 = 3.5 A. Slide 8: 35 V and 3I_0, I_0 = I_1: 1.010, 0.841, 3.870 A; delivered 29.45 + 111.11 = 140.55 W, absorbed 4.08 + 0.28 + 16.37 + 119.83 = 140.55 W. Your turn: 12 Ω, I_1 = 3 A, I_2 = 2 A; I_1 = 1 A, I_2 = 4 A, V_x = 28 V; I_1 = 5 A, I_2 = 2 A, I_x = 3 A.",
+  "Display: schematic figures, every resistor and source one size; slide 8's power bars to scale; moving dots not to scale. The term being spoken is lit in yellow on the circuit and in the equation bar. Lab: slide 8's circuit, V_s 0 to 60 V, k 0 to 4, R 1 to 20 Ω, the 4, 10 and 2 Ω fixed; currents to three decimals and powers to two, every value computed before rounding."
+ ]
 }
