@@ -36,15 +36,16 @@ const fails = [], notes = [];
 let checks = 0;
 /** Record one check. */
 function ok(cond, what) { checks++; if (!cond) fails.push(what); }
-/** Clip signature (length and a slice of the base64): the same in Node and in the page. */
-function sig(uri) { return uri.length + ':' + uri.slice(200, 260); }
+/** Clip signature (length and two slices of the base64, one past the mp3 header): the same in Node and in the page.
+    The header slice alone is not enough: s3_14 and s5_11 have the same length and the same first 260 characters. */
+function sig(uri) { const h = uri.length >> 1; return uri.length + ':' + uri.slice(200, 260) + ':' + uri.slice(h, h + 80); }
 const CLIP_SIG = {};
-NOTES.forEach((seg, c) => seg.forEach((t, k) => { const n = 's' + (c + 1) + '_' + (k + 1); CLIP_SIG[sig('data:audio/mpeg;base64,' + fs.readFileSync(path.join(SRC, 'clips', n + '.mp3')).toString('base64'))] = n; }));
+NOTES.forEach((seg, c) => seg.forEach((t, k) => { const n = 's' + (c + 1) + '_' + (k + 1), g = sig('data:audio/mpeg;base64,' + fs.readFileSync(path.join(SRC, 'clips', n + '.mp3')).toString('base64')); if (CLIP_SIG[g]) throw new Error('clip signature not unique: ' + n + ' ' + CLIP_SIG[g]); CLIP_SIG[g] = n; }));
 
 /* in the page, before its script: log clip plays and ends, count playing audio elements */
 const PROBE = `(() => { window.__log = []; const P = HTMLMediaElement.prototype, play = P.play;
-  P.play = function () { const s = this.src; window.__log.push(['play', s.length + ':' + s.slice(200, 260), performance.now()]);
-    if (!this.__h) { this.__h = 1; this.addEventListener('ended', () => window.__log.push(['ended', this.src.length + ':' + this.src.slice(200, 260), performance.now()])); }
+  P.play = function () { const s = this.src; const h = s.length >> 1; window.__log.push(['play', s.length + ':' + s.slice(200, 260) + ':' + s.slice(h, h + 80), performance.now()]);
+    if (!this.__h) { this.__h = 1; this.addEventListener('ended', () => { const u = this.src, h = u.length >> 1; window.__log.push(['ended', u.length + ':' + u.slice(200, 260) + ':' + u.slice(h, h + 80), performance.now()]); }); }
     window.__els = window.__els || new Set(); window.__els.add(this); return play.call(this); }; })();`;
 
 /** A fresh page (reduced motion unless motion), with errors and requests recorded. */

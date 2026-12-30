@@ -39,6 +39,10 @@
 - **No style attributes** (the CSP blocks them): the caption pieces' `style="font-size:.86em"` is the class `sm86` with the same size, and the moving charge's animation delay is set through the element's style object.
 - **Markup builder** instead of innerHTML: the page's markup text is turned into elements by a whitelisted builder (`shared.js`).
 - **Security header and a self-contained file:** Content-Security-Policy with script and style hashes; the fonts the page loaded from Google Fonts embedded (latin and greek subsets of Inter and STIX Two Text, as C26b); the claude:search meta removed.
+- **Words of dimmed parts (lecture_check 10, text 4.5:1):** where the page fades part of a circuit, its words now fade out with it (through the page's own `K.dim`, as chapter 1 already does) instead of staying faint at 1.4–1.8:1; the faded wires, resistors and op-amp shapes are unchanged. Summing, "One at a time" (sentences 32–35): the + and − of the sources that are off. Non-inverting, sentence 25 (the inverting amplifier recalled): the faded op-amp's −, +, A, ±V<sub>CC</sub>, N and 0 V. Two op-amps, sentences 2–17: the labels of the op-amp being faded (R and node names, 1, 2, 3, +, −).
+- **Halo copies of drawing labels** carry `aria-hidden="true"` (they are background-coloured outlines, not text).
+- **Storage:** the page's own key `c20v3` (step and Your-turn inputs) is kept. The live C20 v1.0.6 worksheet key `ece2003-C20-worksheet` (name, section, date, e1–e4) does not match these fields, so it is not read and not touched.
+- **Index:** the C20 card's tags gain "summing amplifier" and "voltage follower" (chapters the page has and v1.0.6 did not).
 - **Script layout:** the page's one script is built from five files in the page's order (drawing kit, chapter 1, schematic parts, chapters 2–6, player), after the site's shared.js, with a generated table of contents.
 
 Left out on purpose (lecture_check did not ask for them): no worksheet export, exit ticket or Model panel; no "Previous/Next" lines inside the Summary.
