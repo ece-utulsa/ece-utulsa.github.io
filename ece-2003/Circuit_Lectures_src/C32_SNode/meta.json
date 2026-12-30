@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C32_Node_Voltage_Analysis_in_the_s_Domain",
  "week": 15,
- "version": "v1.0.3",
+ "version": "v1.0.4",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -41,6 +41,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.4 — links (30 Dec 2026, Doug: C25b v2.0.1, Back to the lecture): the summary’s Previous link follows C31 Mesh Analysis in the s-Domain to v1.0.4. No teaching content changed; narration unchanged.",
   "v1.0.3 — links (29 Dec 2026, Doug: \"Send to Claude Code\"): the summary’s Previous link follows C31 Mesh Analysis in the s-Domain to v1.0.3. No teaching content changed; narration unchanged.",
   "v1.0.2 — links (29 Dec 2026, Doug: \"2. yes\", \"Yes, Harvey, Week 13\"): the summary’s Previous link follows C31 Mesh Analysis in the s-Domain to v1.0.2. No teaching content changed; narration unchanged.",
   "v1.0.1 — links (29 Dec 2026, Doug: \"We alos need to finish the first and second order DE lectures and get them up on the index and git hub. They should go into the same week as the RL/RC and RLC lectures\"): the summary’s Previous link follows C31 Mesh Analysis in the s-Domain to v1.0.1; its Next is unchanged (end of the series). No teaching content changed; narration unchanged.",

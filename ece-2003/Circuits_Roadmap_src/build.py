@@ -2,7 +2,7 @@
 """build.py: build the Circuits Roadmap release file from this folder alone.
 
 Usage: python3 build.py --out PATH
-  PATH is a folder (the file Circuits_Roadmap_v2.0.4.html is written inside it) or a file name ending in .html.
+  PATH is a folder (the file Circuits_Roadmap_v2.0.5.html is written inside it) or a file name ending in .html.
 Reads, by paths relative to this script, never by hand:
   data/lectures.json   the lecture schedule (week, topic, id, title, file relative to ece-2003/)
   data/figtree_font.css  the Figtree @font-face rule (SIL Open Font License 1.1), so the page makes no network request
@@ -19,8 +19,8 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.4'
-RELEASED = '2026-12-29'
+VERSION = 'v2.0.5'
+RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
 FONT_CSS = os.path.join(HERE, 'data', 'figtree_font.css')
@@ -1266,10 +1266,10 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.3
-     Changelog: links follow the 29 Dec 2026 cascade after C25b v2.0.0 (the lecture Doug approved, "Send to Claude Code"); the C25 to C25b evidence now quotes C25b's Previous line, as C25b v2.0.0 no longer carries the Model line it quoted; no other change.
+     From: v2.0.4
+     Changelog: links follow the 30 Dec 2026 cascade after C25b v2.0.1 (Back to the lecture, Doug 30 Dec 2026): C25 v1.0.4, C25b v2.0.1, C26 v1.0.5, C26b v1.0.3, C27 to C32 v1.0.4; no other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.3.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.4.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">

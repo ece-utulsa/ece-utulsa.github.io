@@ -120,12 +120,16 @@ const sheet=()=>`<!doctype html><html lang="en"><meta charset="utf-8"><title>Fir
 $('save').onclick=async()=>{const n=$('note'),name='first-order-worksheet.html',data=sheet();n.textContent='';try{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'text/html'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),SAVE_KEEP_MS);n.textContent='Look in your downloads for '+name+'. Upload it in Harvey.'}catch(e){n.textContent='The file was not saved here. Your answers are still on this page.'}};
 
 /* ---------- moving around the page ---------- */
-const SEC=['lecture','two','you','work','sum'].map($),nav=[...document.querySelectorAll('nav button')];let here='lecture',busy=false;
+const SEC=['lecture','two','you','work','sum'].map($),nav=[...document.querySelectorAll('nav button')];let here='lecture',busy=false,was=-1;
 const quiet=keep=>{if(busy)return;busy=true;if(keep!=='lecture'&&$('play').textContent==='Pause')$('play').click();players.forEach(P=>{if(P.sec.id!==keep)P.stop()});busy=false};
 nav.forEach((e,j)=>e.onclick=()=>{quiet(SEC[j].id);if(j)SEC[j].scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});else scrollTo({top:0,behavior:calm?'auto':'smooth'})});
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('main');if(s&&e.target.closest('.ctl')&&!busy)quiet(s.id)},true);
 $('voice').addEventListener('click',()=>players.forEach(P=>P.redo()));
-const where=()=>{const m=innerHeight*.45;let j=0;SEC.forEach((s,n)=>{if(s.getBoundingClientRect().top<m)j=n});here=SEC[j].id;nav.forEach((e,n)=>{e.classList.toggle('on',n===j);e.setAttribute('aria-current',n===j)})};
+/* back to the lecture: the lecture keeps its step, so Play goes on from the sentence the student left */
+const home=()=>{nav[0].onclick();$('play').focus({preventScroll:true})};document.querySelectorAll('.home').forEach(e=>e.onclick=home);
+/* when the bar takes two rows, only the row with the part buttons stays on screen, and parts stop just under it */
+const bar=()=>{const h=document.querySelector('header'),nv=nav[0].parentNode,y=nv.offsetTop>30?nv.offsetTop-6:0;h.style.top=-y+'px';const m=h.offsetHeight-y;if(m>0)SEC.forEach(s=>s.style.scrollMarginTop=m+'px')};bar();addEventListener('resize',bar);
+const where=()=>{const m=innerHeight*.45;let j=0;SEC.forEach((s,n)=>{if(s.getBoundingClientRect().top<m)j=n});here=SEC[j].id;nav.forEach((e,n)=>{e.classList.toggle('on',n===j);e.setAttribute('aria-current',n===j)});const nv=nav[0].parentNode;if(j!==was){was=j;if(nv.scrollWidth>nv.clientWidth)nv.scrollLeft=j?nav[j].offsetLeft-nav[0].offsetWidth-8:0}};
 addEventListener('scroll',where,{passive:true});addEventListener('resize',where);where();
 addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const f=e.target.matches&&e.target.matches('input,textarea');if(f||here!=='lecture')e.stopImmediatePropagation();if(!f){const P=players.find(z=>z.sec.id===here);if(P)P.to(P.k+(e.key==='ArrowRight'?1:-1))}},true);
 new MutationObserver(()=>{players.forEach(P=>P.paint());drive();small()}).observe(root,{attributes:true,attributeFilter:['data-theme']});
