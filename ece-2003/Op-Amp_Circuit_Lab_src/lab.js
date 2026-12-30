@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Op-Amp Circuit Lab v4.0.8 — application script
+   Op-Amp Circuit Lab v4.1.1 — application script
    TABLE OF CONTENTS
      §0  Constants (numerical, control lists, presets)
      §1  Formatting (3 significant figures, SI prefixes, U+2212 minus)
@@ -53,11 +53,13 @@ const LOG_EPS = 1e-9;                  // guard so log10 of an exact power of te
 const REL_TOL = 1e-9;                  // relative tolerance: two values this close are the same stop or ratio
 const STEP_TOL = 1e-6;                 // a value is on a slider step when value/step is within this of a whole number
 const SERIES_X = 1e-6;                 // dt/τ below this: the capacitor step uses the series ph2 ≈ x/2 (no cancellation)
-const MIN_SAMPLES_PER_PERIOD = 100;    // scope samples per period a source needs: a sine's peak then falls at most 1 − cos(π/100) = 0.05 % between samples
+const MIN_SAMPLES_PER_PERIOD = 100;    // scope samples per period a source needs: a sine's peak then falls at most 1 − cos(π/100) = 0.05 % between samples (the window boxes also take every jump and corner of a square, pulse, sawtooth or triangle, so those extremes are exact)
 const ALIAS_SAMPLES = 4;               // at 4 samples per period or fewer a source cannot be drawn: at 2 a sine can be sampled at its zeros and vanish, and near 2 to 4 it shows as a false wave (aliasing)
-const SRC_STEPS_PER_PERIOD = 200;      // where the output depends on its past (Real model, a capacitor, the Schmitt trigger): dt ≤ 1/200 of the fastest source's period; a sine peak that passes a threshold by less than (π/200)²/2 ≈ 0.01 % of the peak can still fall between two steps
+const SRC_STEPS_PER_PERIOD = 200;      // where the output depends on its past (Real model, a capacitor, the Schmitt trigger): dt ≤ 1/200 of the fastest source's period; a sine peak that passes a threshold by less than (π/200)²/2 ≈ 0.01 % of the peak can still fall between two steps (a square, pulse, sawtooth or triangle peaks at a jump or corner, where a step always ends)
+const SNAP_REL = 1e-13;                // a source phase f·t (turns) within 1e-13 × max(1, |f·t|) of a jump or corner is on it: about 450 times the rounding of f·t, far below any engine step (f·dt ≥ 1e-10 turns)
 const MAX_SRC_STEPS_PER_WINDOW = 2.4e7;   // ... that bound is capped at 24 million steps per scope window (20 000 per sample; the scroll then runs up to about 7 times slower at 1×); past the cap the page says the results can be wrong
 const HALF_PERIOD = 0.5;               // phase (in turns) at which a square wave flips and a triangle peaks
+const SAW_SLOPE = 2;                   // sawtooth 2·phase − 1: −1 at the start of each period rising to +1, then a jump back
 const TRI_SLOPE = 4;                   // triangle 1 − 4·|phase − ½|: unit peak, slope 4 per turn
 const SMALL_UNIT_FLOOR = 0.1;          // V, A, W are shown down to 0.1 of a unit before the next prefix (C20 style)
 const V_PER_US = 1e6;                  // (V/s) per (V/µs)
@@ -83,8 +85,17 @@ const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;   // a worksheet date as the date box writes it (YYYY-MM-DD, four-digit year)
 const DATE_MIN = '1900-01-01', DATE_MAX = '2099-12-31';   // the date box's limits (min/max attributes; the generator reads this line)
 const FOCUS_MARGIN_PX = 8;              // px kept between a focused control and the window edge (or the sticky section bar)
+const NOTE_NAMES_MAX = 8;            // a reset block's values are named in the restore note up to this many, else only counted
+/* the names of single stored values in the restore note, by settings key: a source's fields, the op-amp part's, the top-level ones */
+const SRC_FIELD = { wave: 'waveform', f: 'frequency', off: 'offset', duty: 'duty cycle' }, OA_FIELD = { preset: 'part name', aol: 'A', gbw: 'GBW', sr: 'SR', ilim: 'I_lim' };
+const SINGLE_NAME = { circ: 'circuit', mode: 'model', speed: 'speed', running: 'Run or Pause', vdiv: 'scope V/div' };
+/* DEF-410 migration: the sources v4.0.x opened as DC, with their stored levels, frequency and offset */
+const OLD_DC_DEF = { inv: { vs: 0.8 }, ninv: { vs: 3 }, sum: { va: 1, vb: 0.5 }, diff: { va: 1, vb: 1.5 } };   // V, the v4.0.x DC levels
+const OLD_DC_F = 1e3, OLD_DC_OFF = 0;                                                                             // Hz, V: those sources' stored f and offset
 const SHOWN_TEXT_MAX = 24;             // characters of a received text value quoted in a refusal message
 const PLAIN = '\u2063';                // invisible separator: text between two of these is shown as typed (no subscripts)
+/* pulse duty cycle (DEF-411): the share of each period at +peak, in %; the rest of the period is at −peak */
+const DUTY_MIN = 5, DUTY_MAX = 95, DUTY_STEP = 5, DUTY_DEF = 50;   // %; 50 % is the square wave
 /* Control ranges (shared by the sliders and the validated import: CTL_RANGE below sets every slider's
    min, max and step at start-up, so the markup carries none) */
 const VCC_MIN = 3, VCC_MAX = 18, VCC_STEP = 0.5;        // V
@@ -136,10 +147,12 @@ const CTL_RANGE = {
   peak: [0, LEVEL_MAX, V_STEP],             // V, AC peak
   offset: [-OFF_MAX, OFF_MAX, V_STEP],      // V, AC offset
   vcc: [VCC_MIN, VCC_MAX, VCC_STEP],        // V, supply magnitude
+  duty: [DUTY_MIN, DUTY_MAX, DUTY_STEP],    // %, pulse duty cycle (DEF-411)
 };
 const PRESET_CUSTOM = 'custom';
 const DEF_PART = '741';                // part restored by Reset (and the first part offered)
-const WAVES = ['dc', 'sine', 'square', 'tri'];
+const WAVES = ['dc', 'sine', 'square', 'tri', 'sawtooth', 'pulse'];
+const WAVE_WORDS = { dc: 'DC', sine: 'sine', square: 'square', tri: 'triangle', sawtooth: 'sawtooth', pulse: 'pulse' };   // as the page writes them
 const SPEEDS = [0.25, 0.5, 1, 2];
 /* per-sample engine flags, one bit per limit that acted in the step (several can act at once) */
 const FLAG_LIN = 0;                    // no limit acted
@@ -322,30 +335,35 @@ const PNAME = { Rin: 'R_in', Rf: 'R_f', Ra: 'R_a', Rb: 'R_b', Rc: 'R_c', R1: 'R_
 const PKIND = { Rin: 'R', Rf: 'R', Ra: 'R', Rb: 'R', Rc: 'R', R1: 'R', R2: 'R', R3: 'R', R4: 'R', Rs: 'R', C: 'C' };
 /* circuit defaults: C20's values where C20 has the circuit (inverting = slide 2, non-inverting = slide 4, difference = slide 5) */
 const DEF = {
-  inv:  { vcc: 12, RL: 10e3, p: { Rin: 4e3, Rf: 20e3 }, s: { vs: { wave: 'dc', amp: 0.8, f: 1e3, off: 0 } } },
-  ninv: { vcc: 15, RL: 10e3, p: { R1: 10e3, R2: 20e3, Rin: 5e3, Rf: 10e3 }, s: { vs: { wave: 'dc', amp: 3, f: 1e3, off: 0 } } },
+  inv:  { vcc: 12, RL: 10e3, p: { Rin: 4e3, Rf: 20e3 }, s: { vs: { wave: 'sine', amp: 0.8, f: 1e3, off: 0 } } },
+  ninv: { vcc: 15, RL: 10e3, p: { R1: 10e3, R2: 20e3, Rin: 5e3, Rf: 10e3 }, s: { vs: { wave: 'sine', amp: 3, f: 1e3, off: 0 } } },
   buf:  { vcc: 15, RL: 10e3, p: {}, s: { vs: { wave: 'sine', amp: 2, f: 1e3, off: 0 } } },
   sum:  { vcc: 15, RL: 10e3, p: { Ra: 30e3, Rb: 20e3, Rc: 12e3, Rf: 60e3 },
-    s: { va: { wave: 'dc', amp: 1, f: 1e3, off: 0 }, vb: { wave: 'dc', amp: 0.5, f: 1e3, off: 0 }, vc: { wave: 'dc', amp: -0.2, f: 1e3, off: 0 } } },
+    s: { va: { wave: 'sine', amp: 1, f: 1e3, off: 0 }, vb: { wave: 'sine', amp: 0.5, f: 1e3, off: 0 }, vc: { wave: 'dc', amp: -0.2, f: 1e3, off: 0 } } },
   diff: { vcc: 15, RL: 10e3, p: { R1: 10e3, R2: 40e3, R3: 10e3, R4: 40e3 },
-    s: { va: { wave: 'dc', amp: 1, f: 1e3, off: 0 }, vb: { wave: 'dc', amp: 1.5, f: 1e3, off: 0 } } },
+    s: { va: { wave: 'sine', amp: 1, f: 1e3, off: 0 }, vb: { wave: 'sine', amp: 1.5, f: 1e3, off: 0 } } },
   int:  { vcc: 15, RL: 10e3, p: { Rin: 10e3, C: 100e-9, Rf: 1e6 }, s: { vs: { wave: 'square', amp: 1, f: 1e3, off: 0 } } },
   dif:  { vcc: 15, RL: 10e3, p: { Rs: 1e3, C: 100e-9, Rf: 10e3 }, s: { vs: { wave: 'tri', amp: 1, f: 1e3, off: 0 } } },
   cmp:  { vcc: 15, RL: 10e3, p: {}, s: { vs: { wave: 'sine', amp: 2, f: 1e3, off: 0 }, vr: { wave: 'dc', amp: 0.5, f: 1e3, off: 0 } } },
   sch:  { vcc: 15, RL: 10e3, p: { R1: 20e3, R2: 10e3 }, s: { vs: { wave: 'sine', amp: 8, f: 1e3, off: 0 }, vr: { wave: 'dc', amp: 0, f: 1e3, off: 0 } } },
 };
-const DEF_NOTE = { inv: ' (C20 slide 2: 0.8 V, 4 kΩ, 20 kΩ, ±12 V)', ninv: ' (C20 slide 4: 3 V, 10 kΩ, 20 kΩ, 5 kΩ, 10 kΩ)', diff: ' (C20 slide 5: 1 V, 1.5 V, 10 kΩ, 40 kΩ)' };
+for (const id in DEF) for (const k in DEF[id].s) DEF[id].s[k].duty = DUTY_DEF;   // every source carries a duty cycle, used by the pulse
+/* DEF-410: the four C20 circuits open with 1 kHz sines whose peaks are C20's values, so the scope moves; the summing
+   amplifier keeps v_c = −0.2 V DC, since a peak has no sign: with v_a and v_b at their peaks, v_o is C20's −2.5 V */
+const DEF_NOTE = { inv: ' (C20 slide 2’s values: v_s a 1 kHz sine of peak 0.8 V, 4 kΩ, 20 kΩ, ±12 V)', ninv: ' (C20 slide 4’s values: v_s a 1 kHz sine of peak 3 V, 10 kΩ, 20 kΩ, 5 kΩ, 10 kΩ)',
+  sum: ' (C20’s values: v_a and v_b 1 kHz sines of peak 1 V and 0.5 V, v_c = −0.2 V DC)', diff: ' (C20 slide 5’s values: v_a and v_b 1 kHz sines of peak 1 V and 1.5 V, 10 kΩ, 40 kΩ)' };
 
 /* ═══ §3 STATE AND ENGINE ═══ */
 const copy = o => JSON.parse(JSON.stringify(o));
 const S = { circ: 'inv', mode: 'ideal', oa: Object.assign({ preset: DEF_PART }, PRESETS[DEF_PART]), running: true, speed: 1, vdiv: 'auto', c: copy(DEF) };
 let CUR = CIRC.inv;
 /* an empty engine state: time t (s), output v_o and capacitor v_C (V), the scope ring (head, count n, sample-clock
-   remainder acc, traces buf, sample times tb, flags), the last sample, the start t0 of this stretch of the run (0, or
+   remainder acc, traces buf, sample times tb, flags; per sample, the largest and smallest value of each trace at the
+   jumps and corners since the sample before, xmax and xmin (NaN: none), gathered in pmax, pmin while pany), the last sample, the start t0 of this stretch of the run (0, or
    where values held while paused took effect), the start of the window measures tMeas, and the frame-cap state
    (capped, slowF) */
 const newSim = () => ({ t: 0, t0: 0, vo: 0, vc: 0, head: 0, n: 0, acc: 0, buf: {}, tb: new Float64Array(SCOPE_SAMPLES), flag: new Uint8Array(SCOPE_SAMPLES),
-  last: null, flagNow: FLAG_LIN, tMeas: 0, capped: false, slowF: 1 });
+  last: null, flagNow: FLAG_LIN, tMeas: 0, capped: false, slowF: 1, xmax: {}, xmin: {}, pmax: {}, pmin: {}, pany: false });
 let sim = newSim();                    // the run
 /* the settings of the present circuit */
 const cs = () => S.c[S.circ];
@@ -353,31 +371,56 @@ const cs = () => S.c[S.circ];
 const vsat = () => (S.mode === 'ideal' ? cs().vcc : cs().vcc - VSAT_HEADROOM);
 /* v_o at a rail: |v| ≥ V_sat − EPS_SAT */
 const atRail = (v, vs) => Math.abs(v) >= vs - EPS_SAT;
-/* source value at time t: DC level, or offset + amplitude × unit waveform */
-function wave(s, t) {
+/* source value at time t: DC level, or offset + amplitude × unit waveform. side −1 or +1: the value just before or
+   just after t, a phase within SNAP_REL of a jump or corner being taken as on it (the engine ends a step at every
+   jump, so each step sees one smooth piece of the source); side 0 or absent: the value at t (display) */
+function wave(s, t, side) {
   if (s.wave === 'dc') return s.amp;
-  const ph = ((s.f * t) % 1 + 1) % 1;
-  const u = s.wave === 'sine' ? Math.sin(TAU * ph) : s.wave === 'square' ? (ph < HALF_PERIOD ? 1 : -1) : 1 - TRI_SLOPE * Math.abs(ph - HALF_PERIOD);
+  const ft = s.f * t, d = innerBreak(s);
+  let ph = ft - Math.floor(ft);
+  if (side) {
+    const tol = snapTol(ft);
+    if (ph < tol || ph > 1 - tol) ph = side < 0 ? 1 : 0;   // at the start of a period: the end of the last one, or the start of this one
+    else if (d > 0 && Math.abs(ph - d) < tol) ph = d;
+  }
+  const high = side < 0 ? ph <= d : ph < d;   // square, pulse: in the +peak part (before d, or up to it from the left)
+  const u = s.wave === 'sine' ? Math.sin(TAU * ph) : s.wave === 'square' || s.wave === 'pulse' ? (high ? 1 : -1)
+    : s.wave === 'sawtooth' ? SAW_SLOPE * ph - 1 : 1 - TRI_SLOPE * Math.abs(ph - HALF_PERIOD);
   return s.off + s.amp * u;
 }
-/* all source values at t */
-function inputs(t) { const x = {}, c = cs(); for (const k of CUR.srcs) x[k] = wave(c.s[k], t); return x; }
+/* the phase tolerance (turns) of SNAP_REL at the phase f·t = ft */
+const snapTol = ft => SNAP_REL * Math.max(1, Math.abs(ft));
+/* a source's breakpoint inside each period (turns): the flip of a square or pulse, the top corner of a triangle; −1
+   when there is none (DC, sine, sawtooth). Square, pulse, sawtooth and triangle also break at the start of each period. */
+function innerBreak(s) { return s.wave === 'square' || s.wave === 'tri' ? HALF_PERIOD : s.wave === 'pulse' ? s.duty / PERCENT : -1; }
+/* the source breaks at the start of each period (a jump or a corner) */
+const breaksAtStart = s => s.wave === 'square' || s.wave === 'tri' || s.wave === 'pulse' || s.wave === 'sawtooth';
+/* the first breakpoint of source s after t (more than its tolerance after t), s */
+function nextBreak(s, t) {
+  const ft = s.f * t, n = Math.floor(ft), ph = ft - n, tol = snapTol(ft), d = innerBreak(s);
+  const q = d > ph + tol ? d : 1 > ph + tol ? 1 : d > 0 ? 1 + d : 2;   // phase of that breakpoint, counted from the start of this period
+  return (n + q) / s.f;
+}
+/* all source values at t (side as in wave; with a list J, only the sources in J take the side, the others side 0) */
+function inputs(t, side, J) { const x = {}, c = cs(); for (const k of CUR.srcs) { const s = c.s[k]; x[k] = wave(s, t, J && !J.includes(s) ? 0 : side); } return x; }
 /* scope window: CYCLES periods of the slowest AC source, or 2 ms when all are DC */
 function windowT() {
   let fmin = Infinity; const c = cs();
   for (const k of CUR.srcs) if (c.s[k].wave !== 'dc') fmin = Math.min(fmin, c.s[k].f);
   return isFinite(fmin) ? CYCLES / fmin : DC_WINDOW_T;
 }
-/* capacitor step with the input varying linearly over the step (exact for a ramp): v_C' = c0 + c1·v_o' */
+/* capacitor step with the input varying linearly over the step: v_C' = c0 + c1·v_o'. Exact for a constant or a ramp,
+   so for a square, pulse, sawtooth or triangle source (a step never spans one of their jumps or corners: jumpSteps) */
 function capStep(capS, capE, vc, dt) {
   const x = dt / capE.tau, ph1 = -Math.expm1(-x), ph2 = x < SERIES_X ? x / 2 : 1 - ph1 / x;
   return { c0: vc + ph1 * (capS.u0 - vc) + ph2 * (capE.u0 - capS.u0), c1: ph1 * capE.u1 };
 }
 /* total current out of the op-amp output for a candidate v_o (affine in v_o) */
 function outCurrent(p, x, vo, vc) { return CUR.post(p, x, vo, vc).i.io; }
-/* one step of dt: inputs at the start and end of the step, ideal or one-pole Real op-amp, capacitor state */
-function step(dt, p) {
-  const x0 = inputs(sim.t), x1 = inputs(sim.t + dt), vs = vsat(), vc = sim.vc;
+/* one step from ta to tb: inputs just after ta and just before tb (for the sources in J; the others at ta and tb),
+   ideal or one-pole Real op-amp, capacitor state */
+function step(p, ta, tb, J) {
+  const dt = tb - ta, x0 = inputs(ta, 1, J), x1 = inputs(tb, -1, J), vs = vsat(), vc = sim.vc;
   const L = CUR.lin(p, x1, vc), a = L.vp0 - L.vm0, beta = L.dvm - L.dvp, g = L.g || 0;
   let vo, io = 0, flag = FLAG_LIN, cc = null;
   if (S.mode === 'ideal') {
@@ -419,7 +462,44 @@ function step(dt, p) {
   }
   if (atRail(vo, vs)) flag |= FLAG_SAT;
   if (cc) sim.vc = cc.c0 + cc.c1 * vo;
-  sim.vo = vo; sim.t += dt; sim.flagNow = flag;
+  sim.vo = vo; sim.t = tb; sim.flagNow = flag;
+}
+/* one engine step of dt, ended early at each jump or corner of the sources in J (jumpy): each part sees one smooth
+   piece of every source, so a jump never becomes a ramp and no error builds up (TEST-OA410-001); at each such
+   instant the values just before and just after it go into the window extremes (atBreak) */
+function jumpSteps(p, dt, J) {
+  const t1 = sim.t + dt;
+  for (;;) {
+    let tb = t1, brk = false;
+    for (const s of J) {
+      const c = nextBreak(s, sim.t);
+      if (c <= t1 + snapTol(s.f * t1) / s.f) { brk = true; tb = Math.min(tb, c >= t1 - snapTol(s.f * t1) / s.f ? t1 : c); }   // a breakpoint within tolerance of t1 is at t1
+    }
+    step(p, sim.t, tb, J);
+    if (brk) atBreak(p, J);
+    if (tb === t1) return;
+  }
+}
+/* the sources whose jumps and corners the engine steps to: square, pulse, sawtooth and triangle with at most one
+   period per step (a faster one is already named as too fast for the window, and its extremes marked not exact) */
+function jumpy(dt) { const c = cs(), J = []; for (const k of CUR.srcs) { const s = c.s[k]; if (breaksAtStart(s) && s.f * dt <= 1) J.push(s); } return J; }
+/* at a jump or corner (sim.t): the state just before it (the step that ended there) and just after it (sources
+   after the jump, v_o as the model has it at that instant: instantVo) go into the extremes of the next sample;
+   v_o is then the model's value for the sources at sim.t as wave() gives them there (side 0), so a sample taken at
+   this instant shows sources and v_o that belong together (postNow) */
+function atBreak(p, J) {
+  const t = sim.t, vol = sim.vo, xr = inputs(t, 1, J);
+  foldExtremes(p, inputs(t, -1, J), vol); foldExtremes(p, xr, instantVo(p, xr, sim.vc, vol));
+  sim.vo = instantVo(p, inputs(t), sim.vc, vol);
+}
+/* fold the node values for sources x and output vo (capacitor at sim.vc) into the extremes waiting for the next sample */
+function foldExtremes(p, x, vo) {
+  const P = CUR.post(p, x, vo, sim.vc), n = P.n;
+  if (!sim.pany) { for (const k in sim.buf) { sim.pmax[k] = -Infinity; sim.pmin[k] = Infinity; } sim.pany = true; }
+  for (const k in sim.buf) {
+    const v = k === 'vd' ? n.vp - n.vn : n[k] == null ? 0 : n[k];
+    if (v > sim.pmax[k]) sim.pmax[k] = v; if (v < sim.pmin[k]) sim.pmin[k] = v;
+  }
 }
 /* node voltages and currents of the present state */
 function postNow() { CUR.RL = cs().RL; const p = cs().p, x = inputs(sim.t); return Object.assign({ x }, CUR.post(p, x, sim.vo, sim.vc)); }
@@ -429,7 +509,11 @@ function record() {
   P.vo = sim.vo; P.vc = sim.vc; P.t = sim.t; P.flag = sim.flagNow;   // the state this sample (and every displayed value) comes from
   P.n.vd = P.n.vp - P.n.vn;
   sim.last = P;
-  for (const k in sim.buf) sim.buf[k][sim.head] = P.n[k] == null ? 0 : P.n[k];
+  for (const k in sim.buf) {
+    sim.buf[k][sim.head] = P.n[k] == null ? 0 : P.n[k];
+    sim.xmax[k][sim.head] = sim.pany ? sim.pmax[k] : NaN; sim.xmin[k][sim.head] = sim.pany ? sim.pmin[k] : NaN;   // jumps and corners since the last sample
+  }
+  sim.pany = false;
   sim.tb[sim.head] = sim.t;
   sim.flag[sim.head] = sim.flagNow;
   sim.head = (sim.head + 1) % SCOPE_SAMPLES;
@@ -485,8 +569,9 @@ function advance(simT, maxSteps) {
 }
 /* n engine steps of dt, recording a scope sample every Ts of simulated time */
 function steps(n, dt, p, Ts) {
+  const J = jumpy(dt);
   for (let k = 0; k < n; k++) {
-    step(dt, p);
+    jumpSteps(p, dt, J);
     sim.acc += dt;
     while (sim.acc >= Ts) { record(); sim.acc -= Ts; }
   }
@@ -509,14 +594,10 @@ function settleTime() {
    only SR then holds). At t = 0: C uncharged (vc = 0) and voPrev = 0. */
 function solveAt(p, t, vc, voPrev) {
   sim.t = t; sim.vc = vc;
-  const x = inputs(t), vs = vsat(), L = CUR.lin(p, x, vc), a = L.vp0 - L.vm0, beta = L.dvm - L.dvp;
-  let flag = FLAG_LIN, vo;
-  if (S.mode === 'ideal') {
-    if (beta > EPS_BETA) vo = clamp(a / beta, -vs, vs);
-    else { const d = a - beta * voPrev; vo = d > 0 ? vs : d < 0 ? -vs : voPrev; }
-  } else {
-    const A = S.oa.aol, wp = TAU * S.oa.gbw / A;   // dominant pole ω_p, rad/s
-    vo = clamp(voPrev, -vs, vs);
+  const x = inputs(t), vs = vsat(), vo = instantVo(p, x, vc, voPrev);
+  let flag = FLAG_LIN;
+  if (S.mode === 'real') {
+    const L = CUR.lin(p, x, vc), a = L.vp0 - L.vm0, beta = L.dvm - L.dvp, A = S.oa.aol, wp = TAU * S.oa.gbw / A;   // dominant pole ω_p, rad/s
     if (Math.abs(wp * (A * (a - beta * vo) - vo)) > S.oa.sr) flag |= FLAG_SLEW;
     if (Math.abs(outCurrent(p, x, vo, vc)) > S.oa.ilim) flag |= FLAG_OVER | FLAG_SLEW;
   }
@@ -524,13 +605,20 @@ function solveAt(p, t, vc, voPrev) {
   if (atRail(vo, vs)) flag |= FLAG_SAT;
   sim.flagNow = flag;
 }
+/* v_o at an instant, solved without a time step (as solveAt), for sources x, capacitor vc, output last at voPrev */
+function instantVo(p, x, vc, voPrev) {
+  const vs = vsat(), L = CUR.lin(p, x, vc), a = L.vp0 - L.vm0, beta = L.dvm - L.dvp;
+  if (S.mode === 'real') return clamp(voPrev, -vs, vs);   // the Real output cannot jump
+  if (beta > EPS_BETA) return clamp(a / beta, -vs, vs);
+  const d = a - beta * voPrev; return d > 0 ? vs : d < 0 ? -vs : voPrev;   // no negative feedback: the sign of v_p − v_n, voPrev on a tie
+}
 /* an empty trace buffer for every source and node the scope can show */
 function traceBufs() { const b = {}; for (const k of new Set(CUR.srcs.concat(['vn', 'vp', 'vo', 'vd']))) b[k] = new Float32Array(SCOPE_SAMPLES); return b; }
 /* clear time, output, capacitor and scope; start from the network's own state at t = 0 (a new run: the control
    note, which described the old run, ends, and with it any value held while paused: see HELD) */
 function resetSim() {
   endNote();
-  sim = newSim(); sim.buf = traceBufs();
+  sim = newSim(); sim.buf = traceBufs(); sim.xmax = traceBufs(); sim.xmin = traceBufs();
   CUR.RL = cs().RL;
   sim.tMeas = settleTime();
   solveAt(cs().p, 0, 0, 0);
@@ -563,8 +651,8 @@ let appliedNote = '';     // the note saying so: kept through later changes unti
 
 /* ═══ §4 MEASUREMENTS ═══ */
 let M = {};
-/* max / min of each trace, average load power, limit fractions and the v_s–v_o correlation, over the samples
-   in the window recorded after the start-up (sim.tMeas) */
+/* max / min of each trace (its samples and the values at the sources' jumps and corners between them), average load
+   power, limit fractions and the v_s–v_o correlation, over the samples in the window recorded after the start-up (sim.tMeas) */
 function measure() {
   const out = { max: {}, min: {}, sat: 0, slew: 0, ilim: 0, over: 0, pLavg: 0, n: 0, settling: false, corr: 0 }, RL = cs().RL, k0 = CUR.srcs[0];
   for (const k in sim.buf) { out.max[k] = -Infinity; out.min[k] = Infinity; }
@@ -572,7 +660,11 @@ function measure() {
   eachSample(j => {
     if (sim.tb[j] < sim.tMeas) return;
     out.n++;
-    for (const k in sim.buf) { const v = sim.buf[k][j]; if (v > out.max[k]) out.max[k] = v; if (v < out.min[k]) out.min[k] = v; }
+    for (const k in sim.buf) {
+      const v = sim.buf[k][j], hi = sim.xmax[k][j], lo = sim.xmin[k][j];   // the sample, and the jumps and corners before it (NaN compares false)
+      if (v > out.max[k]) out.max[k] = v; if (v < out.min[k]) out.min[k] = v;
+      if (hi > out.max[k]) out.max[k] = hi; if (lo < out.min[k]) out.min[k] = lo;
+    }
     const f = sim.flag[j]; if (f & FLAG_SAT) out.sat++; if (f & FLAG_SLEW) out.slew++; if (f & FLAG_ILIM) out.ilim++; if (f & FLAG_OVER) out.over++;
     const vo = sim.buf.vo[j], vi = sim.buf[k0][j]; ps += vo * vo / RL; sx += vi; sy += vo; sxy += vi * vo;
   });
@@ -913,7 +1005,9 @@ function renderBoxes(st, why, g) {
   } else { set('bx-g', ['—']); setSub('bxs-g', 'no single gain: ' + (CUR.cap ? 'v_o depends on the rate of change' : 'one gain per input')); }
   if (S.mode === 'real' && CUR.kind === 'neg' && !CUR.cap) {
     const b = CUR.beta(p);
-    set('bx-fc', [val('fc', fHz(fc3(b)))]); setSub('bxs-fc', '(1 + Aβ)·GBW/A, β = ' + num(sig(b, SIG_FIGS)) + ', noise gain 1/β = ' + num(sig(1 / b, SIG_FIGS)));
+    const edgy = CUR.srcs.map(k => cs().s[k].wave).find(w => w !== 'sine' && w !== 'dc');   // f−3dB is a sine-wave figure (DEF-411)
+    set('bx-fc', [val('fc', fHz(fc3(b)))]); setSub('bxs-fc', '(1 + Aβ)·GBW/A, β = ' + num(sig(b, SIG_FIGS)) + ', noise gain 1/β = ' + num(sig(1 / b, SIG_FIGS)) +
+      (edgy ? '; a figure for sine waves: the ' + WAVE_WORDS[edgy] + '’s harmonics above it are cut down' : ''));
   } else {
     set('bx-fc', ['—']);
     setSub('bxs-fc', S.mode === 'ideal' ? 'ideal op-amp: no limit' : CUR.kind === 'neg' ? 'not a flat-gain circuit' : CUR.kind === 'pos' ? 'positive feedback: switches between the rails' : 'no feedback (open loop)');
@@ -1203,7 +1297,8 @@ let numsDirty = true, drawDirty = true, lastNum = 0, lastStateKey = '';
 const nearest = (list, v) => { let b = 0; for (let k = 1; k < list.length; k++) if (Math.abs(Math.log(list[k] / v)) < Math.abs(Math.log(list[b] / v))) b = k; return b; };
 const LISTS = { R: R_LIST, C: C_LIST, F: F_LIST, A: A_LIST, GBW: GBW_LIST, SR: SR_LIST, ILIM: ILIM_LIST };
 /* the formatter of each control kind (as data-kind); VCC: a supply shown as ±V */
-const FMTS = { R: fR, C: fC, F: fHz, A: fAol, GBW: fHz, SR: fSR, ILIM: fA, V: fV, VCC: v => '±' + fRail(v) };
+const fPct = v => String(v) + '\u2009%';   // a duty cycle, e.g. 50 %
+const FMTS = { R: fR, C: fC, F: fHz, A: fAol, GBW: fHz, SR: fSR, ILIM: fA, V: fV, VCC: v => '±' + fRail(v), D: fPct };
 /* the value a control edits, as [object, key] for the present circuit */
 function target(path) {
   const [scope, a, b] = path.split('.'), c = cs();
@@ -1254,7 +1349,7 @@ function onPreset() {
 function ctlName(inp) {
   const p = inp.dataset.path.split('.');
   if (p[0] === 'p') return PNAME[p[1]];
-  if (p[0] === 's') return TRACE_NAME[p[1]] + (p[2] === 'off' ? ' offset' : cs().s[p[1]].wave === 'dc' ? ' level' : ' peak');
+  if (p[0] === 's') return TRACE_NAME[p[1]] + (p[2] === 'off' ? ' offset' : p[2] === 'duty' ? ' duty cycle' : cs().s[p[1]].wave === 'dc' ? ' level' : ' peak');
   return p[1] === 'RL' ? 'R_L' : 'V_CC';
 }
 /* give every slider its min, max and step from the same constants the import validator uses (CTL_RANGE, LISTS) */
@@ -1299,7 +1394,8 @@ function syncControls() {
   document.querySelectorAll('[data-for]').forEach(e => { e.hidden = !e.dataset.for.split(' ').includes(S.circ); });
   document.querySelectorAll('[data-wave]').forEach(e => {
     const s = cs().s[e.dataset.src]; if (!s) return;
-    e.hidden = !e.dataset.wave.split(' ').includes(s.wave === 'dc' ? 'dc' : 'ac');
+    const tags = s.wave === 'dc' ? ['dc'] : s.wave === 'pulse' ? ['ac', 'pulse'] : ['ac'];   // the duty slider shows for a pulse only
+    e.hidden = !e.dataset.wave.split(' ').some(t => tags.includes(t));
   });
   document.querySelectorAll('select[data-src]').forEach(e => { const s = cs().s[e.dataset.src]; if (s) e.value = s.wave; });
   $('realbox').hidden = S.mode !== 'real';
@@ -1359,7 +1455,7 @@ function setWave(sel) {
   let msg = '', warn = false;
   if (s.wave === 'dc' && sel.value !== 'dc') {
     const lvl = s.amp; s.amp = Math.abs(lvl); s.off = 0; warn = lvl < 0;
-    msg = lvl < 0 ? nm + ' was ' + fV(lvl) + ' DC. A peak has no sign, so the ' + (sel.value === 'tri' ? 'triangle' : sel.value) + ' has peak ' + fV(s.amp) + '; use the offset slider for a negative level under it.'
+    msg = lvl < 0 ? nm + ' was ' + fV(lvl) + ' DC. A peak has no sign, so the ' + WAVE_WORDS[sel.value] + ' has peak ' + fV(s.amp) + '; use the offset slider for a negative level under it.'
       : nm + ': the old DC level ' + fV(lvl) + ' is now the peak.';
   } else if (s.wave !== 'dc' && sel.value === 'dc') {
     msg = nm + ': the DC level is set to the old peak, ' + fV(s.amp) + (s.off ? '; the offset ' + fV(s.off) + ' is not used for DC.' : '.'); warn = !!s.off;
@@ -1510,7 +1606,7 @@ function wsSave() {
     if (kept !== undefined) d.date = kept; else delete d.date;
     const what = B.date.value === '' ? 'The entry in the date box is not a date (a day that does not exist, such as 30 February, or a part left blank)'
       : 'The date ' + plain(B.date.value) + ' is not a date this worksheet keeps (a four-digit year, ' + DATE_MIN.slice(0, 4) + ' to ' + DATE_MAX.slice(0, 4) + ')';
-    noteIn('wsnote', what + ', so it is not saved' + (d.date ? '; the date saved before, ' + d.date + ', is kept' : '') + '. Your other answers are saved.', true);
+    noteIn('wsnote', what + ', so it is not saved' + (d.date ? '; the date saved before, ' + d.date + ', is kept' : '; no date is saved for this worksheet') + '. Your other answers are saved.', true);
   } else if ($('wsnote').dataset.date === '1') noteIn('wsnote', '', false);
   $('wsnote').dataset.date = badDate ? '1' : '';
   try { localStorage.setItem(WS_KEY, JSON.stringify(d)); wsStored = d; } catch (e) { noteIn('wsnote', 'This browser would not save the answers; export them before you leave the page.', true); }
@@ -1530,7 +1626,17 @@ function worksheet() {
     } else noteIn('wsnote', 'Answers saved earlier in this browser could not be read: ' + r.why + '. The worksheet starts empty.', true);
   }
   for (const k of WS_FIELDS) if (B[k]) B[k].addEventListener('input', () => { mirrorPrediction(B[k]); wsSave(); });
-  if (B.date) B.date.addEventListener('focus', () => { wsDateBefore = wsStored.date !== undefined ? wsStored.date : ''; });   // each part typed is an input; a bad entry falls back to this
+  if (B.date) {
+    B.date.addEventListener('focus', () => { wsDateBefore = wsStored.date !== undefined ? wsStored.date : ''; });   // each part typed is an input; a bad entry falls back to this
+    /* TEST-OA48-001, 002: the browser sends no input event when the box's value stays empty (the last part cleared, or
+       an impossible date typed into an empty box), so the box is looked at again when the entry is finished (change,
+       leaving the box): an entry it cannot turn into a date is marked and said, a box emptied of every part is a clear
+       and is saved empty. A clear is also saved after the key that empties the last part. */
+    const recheck = () => { if (B.date.value === '' && !dateBoxBad(B.date) && (wsStored.date || $('wsnote').dataset.date === '1')) wsSave(); };
+    B.date.addEventListener('change', wsSave);
+    B.date.addEventListener('blur', wsSave);
+    B.date.addEventListener('keyup', recheck);
+  }
   $('wsexp').addEventListener('click', () => {
     const badDate = dateBoxBad(B.date), date = badDate ? (wsStored.date || '') : B.date.value;   // the box's entry is not a date: the saved date is written
     const txt = ['ECE 2003 · Op-Amp Circuit Lab ' + $('badge').textContent + ' · Experiments', '', 'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + date, ''];
@@ -1627,6 +1733,8 @@ function circChecks(id) {
     wave: (k, v) => (typeof v !== 'string' || !WAVES.includes(v) ? sn(k) + ': the waveform ' + isWord(v) + ', expected one of ' + quoted(WAVES) : C.noDC && v === 'dc' ? 'the integrator takes no DC input' : null),
     amp: (k, v, wave) => { const nm = sn(k) + (wave === 'dc' ? ' level' : ' peak'); return (wave === 'dc' ? range(v, -LEVEL_MAX, LEVEL_MAX, nm, fV) : range(v, 0, LEVEL_MAX, nm, fV)) || vstep(v, nm); },
     f: (k, v) => inList(v, F_LIST, sn(k) + ' frequency', fHz),
+    /* absent in files written before v4.1.0, which then read as 50 % */
+    duty: (k, v) => (v === undefined ? null : range(v, DUTY_MIN, DUTY_MAX, sn(k) + ' duty cycle', fPct) || (onStep(v, DUTY_STEP) ? null : sn(k) + ' duty cycle = ' + String(v) + ' % is not on the ' + DUTY_STEP + ' % steps of its slider')),
     off: (k, v) => (C.noDC ? (v !== 0 ? 'the integrator has no offset: its offset must be 0 V, not ' + (isNum(v) ? fV(v) : described(v)) : null) : range(v, -OFF_MAX, OFF_MAX, sn(k) + ' offset', fV) || vstep(v, sn(k) + ' offset')),
   };
 }
@@ -1642,9 +1750,9 @@ function checkCirc(id, c, out) {
   if (!isObj(c.s)) return 'the ' + C.name + ' sources ' + isWord(c.s) + ', expected a block of sources';
   for (const k of C.srcs) {
     const s = c.s[k]; if (!isObj(s)) return C.name + ' ' + TRACE_NAME[k] + ' ' + isWord(s) + ', expected a block of source values';
-    const e3 = K.wave(k, s.wave) || (C.noDC ? K.off(k, s.off) : null) || K.amp(k, s.amp, s.wave) || K.f(k, s.f) || (C.noDC ? null : K.off(k, s.off));
+    const e3 = K.wave(k, s.wave) || (C.noDC ? K.off(k, s.off) : null) || K.amp(k, s.amp, s.wave) || K.f(k, s.f) || (C.noDC ? null : K.off(k, s.off)) || K.duty(k, s.duty);
     if (e3) return e3;
-    o.s[k] = { wave: s.wave, amp: s.amp, f: s.f, off: s.off };
+    o.s[k] = { wave: s.wave, amp: s.amp, f: s.f, off: s.off, duty: s.duty === undefined ? DUTY_DEF : s.duty };
   }
   out.c[id] = o;
   return null;
@@ -1669,60 +1777,87 @@ function validate(d) {
 }
 /* a default value in words for the restore note */
 const defWords = v => (typeof v === 'string' ? '“' + v + '”' : String(v));
+/* the value at a dotted settings path, or undefined where the path does not lead through blocks */
+const atPath = (o, path) => path.split('.').reduce((t, q) => (isObj(t) ? t[q] : undefined), o);
+/* the paths of every single value under path in o (path itself when o holds a single value there) */
+const leafPaths = (o, path) => { const v = atPath(o, path); return isObj(v) ? Object.keys(v).flatMap(k => leafPaths(o, path + '.' + k)) : [path]; };
+/* a single value's name for the restore note, from its settings path (inCirc: the note already names the circuit) */
+function leafName(path, out, inCirc) {
+  const k = path.split('.');
+  if (k[0] === 'oa') return OA_FIELD[k[1]] || k[1];
+  if (k[0] !== 'c') return SINGLE_NAME[k[0]] || k[0];
+  const C = CIRC[k[1]], pre = C && !inCirc ? C.name + ' ' : '';
+  if (k[2] === 'vcc') return pre + 'V_CC';
+  if (k[2] === 'RL') return pre + 'R_L';
+  if (k[2] === 'p') return pre + (PNAME[k[3]] || k[3]);
+  const src = pre + (TRACE_NAME[k[3]] || k[3]) + ' ';
+  return src + (k[4] === 'amp' ? (atPath(out, path.replace(/amp$/, 'wave')) === 'dc' ? 'level' : 'peak') : SRC_FIELD[k[4]] || k[4]);
+}
+/* TEST-OA48-003: a change's count is every single value under its paths that ends different from what was stored,
+   companions included; a change that reset a block names them (up to NOTE_NAMES_MAX, else only the count) */
+function counted(x, d, out) {
+  const stored = lp => { const v = atPath(d, lp); return v === undefined && /\.duty$/.test(lp) ? DUTY_DEF : v; };   // no duty cycle stored reads as 50 % (files before v4.1.0)
+  const changed = x.at.flatMap(p => leafPaths(out, p)).filter(lp => stored(lp) !== atPath(out, lp));
+  x.n = changed.length;
+  if (x.at.length === 1 && isObj(atPath(out, x.at[0])))
+    x.t += ' — ' + (x.n === 1 ? 'one value' : x.n + ' values') + (x.n && x.n <= NOTE_NAMES_MAX ? ': ' + changed.map(lp => leafName(lp, out, /^c\./.test(x.at[0]))).join(', ') : '');
+}
 /* stored op-amp part, value by value (TEST-OA47-003): a bad value takes the named part's own value (for “custom”, the
    default part's); a value that does not match its named part takes the part's value; a bad name becomes “custom”
    and the values that pass are kept (when none passes, the default part is used).
-   Each change is pushed to R as { t: words, n: values reset }. */
+   Each change is pushed to R as { t: words, at: [the settings paths it resets] }. */
 function salvageOa(o, D, R) {
-  if (!isObj(o)) { R.push({ t: 'the op-amp part (“oa”) ' + isWord(o) + ', expected a block of part values (the part set to its default, the ' + D.preset + ')', n: 1 + Object.keys(OA_VALS).length }); return copy(D); }
+  if (!isObj(o)) { R.push({ t: 'the op-amp part (“oa”) ' + isWord(o) + ', expected a block of part values (the part set to its default, the ' + D.preset + ')', at: ['oa'] }); return copy(D); }
   let p = o.preset; const out = {}, e = oaNameWhy(p);
   if (e && Object.keys(OA_VALS).every(k => inList(o[k], OA_VALS[k][1], OA_VALS[k][0], OA_VALS[k][2]))) {   // no value passes either
-    R.push({ t: e + ', and no part value passes its check (the part set to its default, the ' + D.preset + ')', n: 1 + Object.keys(OA_VALS).length }); return copy(D);
+    R.push({ t: e + ', and no part value passes its check (the part set to its default, the ' + D.preset + ')', at: ['oa'] }); return copy(D);
   }
-  if (e) { R.push({ t: e + ' (set to “' + PRESET_CUSTOM + '”; each part value that passes its check is kept)', n: 1 }); p = PRESET_CUSTOM; }
+  if (e) { R.push({ t: e + ' (set to “' + PRESET_CUSTOM + '”; each part value that passes its check is kept)', at: ['oa.preset'] }); p = PRESET_CUSTOM; }
   const P = p === PRESET_CUSTOM ? null : PRESETS[p];
   for (const k in OA_VALS) {
     const F = OA_VALS[k], e0 = inList(o[k], F[1], F[0], F[2]);
     if (!e0) { out[k] = o[k]; continue; }
     out[k] = P ? P[k] : D[k];
-    R.push({ t: e0 + (P ? ' (set to the ' + p + '’s value, ' + F[2](P[k]) + ')' : ' (set to its default, ' + F[2](D[k]) + ')'), n: 1 });
+    R.push({ t: e0 + (P ? ' (set to the ' + p + '’s value, ' + F[2](P[k]) + ')' : ' (set to its default, ' + F[2](D[k]) + ')'), at: ['oa.' + k] });
   }
-  if (P) for (const k in OA_VALS) { const e1 = oaMatchWhy(p, k, out[k]); if (e1) { R.push({ t: e1 + ' (set to the ' + p + '’s value)', n: 1 }); out[k] = P[k]; } }
+  if (P) for (const k in OA_VALS) { const e1 = oaMatchWhy(p, k, out[k]); if (e1) { R.push({ t: e1 + ' (set to the ' + p + '’s value)', at: ['oa.' + k] }); out[k] = P[k]; } }
   return { preset: p, aol: out.aol, gbw: out.gbw, sr: out.sr, ilim: out.ilim };
 }
 /* stored circuit block, field by field (TEST-OA47-003): each bad field takes its default alone; a source's peak or
    level is checked against its waveform, and when the default value would not suit the stored waveform both are
-   reset and named together. Changes are pushed to R as { t, n }. */
+   reset and named together. Changes are pushed to R as { t, at }. */
 function salvageCirc(id, c, D, R) {
-  const C = CIRC[id], K = circChecks(id);
-  if (!isObj(c)) { R.push({ t: 'the ' + C.name + ' settings ' + isWord(c) + ', expected a block of values (the whole circuit set to its defaults)', n: 1 }); return copy(D); }
-  const keep = (why, v, dv, f) => { if (!why) return v; R.push({ t: why + ' (set to its default, ' + f(dv) + ')', n: 1 }); return dv; };
-  const o = { vcc: keep(K.vcc(c.vcc), c.vcc, D.vcc, fV), RL: keep(K.RL(c.RL), c.RL, D.RL, fR), p: {}, s: {} };
-  if (!isObj(c.p)) R.push({ t: 'the ' + C.name + ' part values ' + isWord(c.p) + ', expected a block of values (all set to their defaults)', n: C.params.length });
-  for (const k of C.params) o.p[k] = isObj(c.p) ? keep(K.p(k, c.p[k]), c.p[k], D.p[k], PKIND[k] === 'C' ? fC : fR) : D.p[k];
-  if (!isObj(c.s)) R.push({ t: 'the ' + C.name + ' sources ' + isWord(c.s) + ', expected a block of sources (all set to their defaults)', n: C.srcs.length });
+  const C = CIRC[id], K = circChecks(id), cp = 'c.' + id;   // cp: the block's path in the settings
+  if (!isObj(c)) { R.push({ t: 'the ' + C.name + ' settings ' + isWord(c) + ', expected a block of values (the whole circuit set to its defaults)', at: [cp] }); return copy(D); }
+  const keep = (why, v, dv, f, path) => { if (!why) return v; R.push({ t: why + ' (set to its default, ' + f(dv) + ')', at: [path] }); return dv; };
+  const o = { vcc: keep(K.vcc(c.vcc), c.vcc, D.vcc, fV, cp + '.vcc'), RL: keep(K.RL(c.RL), c.RL, D.RL, fR, cp + '.RL'), p: {}, s: {} };
+  if (!isObj(c.p)) R.push({ t: 'the ' + C.name + ' part values ' + isWord(c.p) + ', expected a block of values (all set to their defaults)', at: [cp + '.p'] });
+  for (const k of C.params) o.p[k] = isObj(c.p) ? keep(K.p(k, c.p[k]), c.p[k], D.p[k], PKIND[k] === 'C' ? fC : fR, cp + '.p.' + k) : D.p[k];
+  if (!isObj(c.s)) R.push({ t: 'the ' + C.name + ' sources ' + isWord(c.s) + ', expected a block of sources (all set to their defaults)', at: [cp + '.s'] });
   for (const k of C.srcs) {
-    const s = isObj(c.s) ? c.s[k] : null, Ds = D.s[k], nm = C.name + ' ' + TRACE_NAME[k];
-    if (!isObj(s)) { if (isObj(c.s)) R.push({ t: nm + ' ' + isWord(s) + ', expected a block of source values (that source set to its defaults)', n: 1 }); o.s[k] = copy(Ds); continue; }
-    let wave = keep(K.wave(k, s.wave), s.wave, Ds.wave, defWords), amp = s.amp;
+    const s = isObj(c.s) ? c.s[k] : null, Ds = D.s[k], nm = C.name + ' ' + TRACE_NAME[k], sp = cp + '.s.' + k;
+    if (!isObj(s)) { if (isObj(c.s)) R.push({ t: nm + ' ' + isWord(s) + ', expected a block of source values (that source set to its defaults)', at: [sp] }); o.s[k] = copy(Ds); continue; }
+    let wave = keep(K.wave(k, s.wave), s.wave, Ds.wave, defWords, sp + '.wave'), amp = s.amp;
     const ea = K.amp(k, s.amp, wave);
-    if (ea && !K.amp(k, Ds.amp, wave)) { amp = Ds.amp; R.push({ t: ea + ' (set to its default, ' + fV(Ds.amp) + ')', n: 1 }); }
-    else if (ea) { R.push({ t: ea + '; its default, ' + fV(Ds.amp) + ', does not suit the waveform “' + wave + '”, so the waveform and the value were both set to their defaults (“' + Ds.wave + '”, ' + fV(Ds.amp) + ')', n: 2 }); wave = Ds.wave; amp = Ds.amp; }
-    o.s[k] = { wave, amp, f: keep(K.f(k, s.f), s.f, Ds.f, fHz), off: keep(K.off(k, s.off), s.off, Ds.off, fV) };
+    if (ea && !K.amp(k, Ds.amp, wave)) { amp = Ds.amp; R.push({ t: ea + ' (set to its default, ' + fV(Ds.amp) + ')', at: [sp + '.amp'] }); }
+    else if (ea) { R.push({ t: ea + '; its default, ' + fV(Ds.amp) + ', does not suit the waveform “' + wave + '”, so the waveform and the value were both set to their defaults (“' + Ds.wave + '”, ' + fV(Ds.amp) + ')', at: [sp + '.wave', sp + '.amp'] }); wave = Ds.wave; amp = Ds.amp; }
+    o.s[k] = { wave, amp, f: keep(K.f(k, s.f), s.f, Ds.f, fHz, sp + '.f'), off: keep(K.off(k, s.off), s.off, Ds.off, fV, sp + '.off'),
+      duty: keep(K.duty(k, s.duty), s.duty === undefined ? DUTY_DEF : s.duty, Ds.duty, fPct, sp + '.duty') };
   }
   return o;
 }
 /* stored settings at start-up: the head must pass; then every value that passes is kept and each one that fails is
    replaced by its default (def, a settings object of the defaults) alone, or with the one value it depends on.
-   Returns [state, changes ({ t, n })] or [null, cause]. */
+   Returns [state, changes ({ t, at, n }, each with n ≥ 1 values reset)] or [null, cause]. */
 function salvage(d, def) {
   const h = checkHead(d); if (h) return [null, h];
   const out = { c: {} }, R = [];
-  for (const [k, chk] of SINGLE_CHECKS) { const e = chk(d, out); if (e) { R.push({ t: e + ' (set to its default, ' + defWords(def[k]) + ')', n: 1 }); out[k] = def[k]; } }
+  for (const [k, chk] of SINGLE_CHECKS) { const e = chk(d, out); if (e) { R.push({ t: e + ' (set to its default, ' + defWords(def[k]) + ')', at: [k] }); out[k] = def[k]; } }
   out.oa = salvageOa(d.oa, def.oa, R);
-  if (!isObj(d.c)) { R.push({ t: 'the circuit settings (“c”) ' + isWord(d.c) + ', expected a block per circuit (every circuit set to its defaults)', n: ORDER.length }); out.c = copy(def.c); }
+  if (!isObj(d.c)) { R.push({ t: 'the circuit settings (“c”) ' + isWord(d.c) + ', expected a block per circuit (every circuit set to its defaults)', at: ['c'] }); out.c = copy(def.c); }
   else for (const id of ORDER) out.c[id] = salvageCirc(id, d.c[id], def.c[id], R);
-  return [out, R];
+  for (const x of R) counted(x, d, out);
+  return [out, R.filter(x => x.n > 0)];   // CQ-OA410-004: a change that left every value as stored (a part block of a circuit with no parts) is not a reset
 }
 /* the state as a settings object */
 const snapshot = () => ({ kind: FILE_KIND, version: FILE_VERSION, circ: S.circ, mode: S.mode, speed: S.speed, running: S.running, vdiv: S.vdiv, oa: copy(S.oa), c: copy(S.c) });
@@ -1746,6 +1881,22 @@ function note(msg, warn) { noteIn('ionote', msg, warn); }
 let saveT = 0;
 /* debounced save to this tool's own key */
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(snapshot())); } catch (e) { note('Could not save in this browser: ' + e.name + '.', true); } }, SAVE_DEBOUNCE_MS); }
+/* DEF-410 migration, saved settings only (not import, not the worksheet): settings stored before v4.1.0 carry no duty
+   cycle on any source. A source of these circuits that still holds its old untouched DC default (level, frequency and
+   offset as v4.0.x opened it) is moved to the new sine default; a source the student changed keeps its saved value.
+   Not counted as a reset. Returns the moved sources in words. */
+function migrateDcDefaults(d, st) {
+  const out = [];
+  if (!isObj(d.c) || ORDER.some(id => isObj(d.c[id]) && isObj(d.c[id].s) && Object.keys(d.c[id].s).some(k => own(d.c[id].s[k], 'duty')))) return out;
+  for (const id in OLD_DC_DEF) for (const k in OLD_DC_DEF[id]) {
+    const s = atPath(d, 'c.' + id + '.s.' + k), now = st.c[id].s[k];
+    if (!isObj(s) || s.wave !== 'dc' || s.amp !== OLD_DC_DEF[id][k] || s.f !== OLD_DC_F || s.off !== OLD_DC_OFF) continue;
+    if (now.wave !== 'dc' || now.amp !== s.amp) continue;   // kept as stored by salvage, nothing reset
+    st.c[id].s[k] = copy(DEF[id].s[k]);
+    out.push(CIRC[id].name + ' ' + TRACE_NAME[k]);
+  }
+  return out;
+}
 /* the validated saved settings from this tool's key, or null with the reason said in words; a field that fails its
    check is replaced by its default alone (salvage), and the note names it; start-up never stops on what is stored */
 function restored(def) {
@@ -1756,10 +1907,14 @@ function restored(def) {
   let st, why;
   try { [st, why] = salvage(d, def); } catch (e) { note('Saved settings refused: they could not be checked (' + e.name + '). The lab starts from its defaults.', true); return null; }
   if (!st) { note('Saved settings refused: ' + why + '. The lab starts from its defaults.', true); return null; }
-  if (why.length) {
+  const moved = migrateDcDefaults(d, st), back = ' Choose DC in the waveform menu to go back.';
+  if (why.length) {   // CQ-OA410-003: the moved sources are named before "every other saved value was kept", and excepted from it
     const n = why.reduce((a, x) => a + x.n, 0), shown = why.slice(0, WS_BAD_SHOWN).map(x => x.t).join('; ') + (why.length > WS_BAD_SHOWN ? '; and ' + (why.length - WS_BAD_SHOWN) + ' more like these' : '');
-    note('Saved settings restored, except ' + (n === 1 ? 'one value, which was refused: ' : n + ' values, which were refused: ') + shown + '. Every other saved value was kept.', true);
-  } else note('Saved settings restored.');
+    note('Saved settings restored, except ' + (n === 1 ? 'one value, which was reset: ' : n + ' values, which were reset: ') + shown + '.' +
+      (moved.length ? ' The lab also now opens these circuits with a 1 kHz sine, so these sources, which held their old DC defaults, were moved to it: ' + moved.join(', ') + '.' + back +
+        ' Every other saved value was kept.' : ' Every other saved value was kept.'), true);
+  } else note('Saved settings restored.' + (moved.length ? ' The lab now opens these circuits with a 1 kHz sine (' + moved.join(', ') + '); your own settings were kept.' + back : ''));
+  if (moved.length) save();   // stored again with a duty cycle, so the move happens once
   return st;
 }
 /* write the settings file */
