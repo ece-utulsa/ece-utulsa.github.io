@@ -15,10 +15,10 @@
    "A curved relation is nonlinear. Doubling the current does not double the voltage. Diodes and transistors are nonlinear, and superposition does not apply to them."
   ],
   [
-   "Here is a circuit with two sources: a 12 volt source on the left and a 2 ampere source on the right. R_1, 4 ohms, connects the 12 volt source to node a. R_2, 12 ohms, runs from node a down to the bottom. We want the node voltage, the voltage at node a.",
-   "Apply KCL at node a. Two currents come in: i_1 through R_1, and 2 amperes from the current source. One current goes out: i_2, down through R_2. So i_1 plus 2 equals i_2.",
+   "Here is a circuit with two sources: a 12 volt source on the left and a 2 ampere source on the right. R_1, 4 ohms, connects the 12 volt source to node A. R_2, 12 ohms, runs from node A down to the bottom. We want the node voltage, the voltage at node A.",
+   "Apply KCL at node A: the currents in, minus the currents out, equal zero. Two currents come in: i_1 through R_1, and 2 amperes from the current source. One current goes out: i_2, down through R_2. So i_1 plus 2, minus i_2, equals 0.",
    "Now use Ohm's law. R_1 has 12 volts minus the node voltage across it, so i_1 is that difference, divided by 4 ohms. R_2 has the node voltage across it, so i_2 is the node voltage, divided by 12 ohms.",
-   "Put those into the KCL equation. 12 minus the node voltage, over 4, plus 2, equals the node voltage over 12.",
+   "Put those into the KCL equation. 12 minus the node voltage, over 4, plus 2, minus the node voltage over 12, equals 0.",
    "Solve it. 12 over 4 is 3, so 3 minus a quarter of the node voltage, plus 2, equals a twelfth of it. Collect the terms: 5 equals a third of the node voltage. So the node voltage is 15 volts.",
    "Solve the same equation with any source values, and the node voltage always comes in two parts: 0.75 times the source voltage, plus 3 ohms times the source current. The 0.75 and the 3 ohms come only from the resistors.",
    "That is the linearity theorem. In a linear circuit, every voltage and current is each source times its own constant, added up. Here the 12 volt source gives 9 volts, and the 2 ampere source gives 6 volts."
@@ -33,7 +33,7 @@
    "The steps: turn off every independent source but one. Find its response. Repeat for each source. Then add the responses."
   ],
   [
-   "Take the current i_1 through R_1, with its arrow from the source toward node a. With the voltage source alone, i_1′ is 12 over 4 plus 12: 0.75 amperes, in the arrow's direction.",
+   "Take the current i_1 through R_1, with its arrow from the source toward node A. With the voltage source alone, i_1′ is 12 over 4 plus 12: 0.75 amperes, in the arrow's direction.",
    "With the current source alone, the 2 amperes splits. 2 times 12 over 16, 1.5 amperes, flows through R_1 toward the source, against the arrow. So i_1″ is minus 1.5 amperes.",
    "Add with signs. i_1 is 0.75 minus 1.5: minus 0.75 amperes. Check: 12 minus 15, over 4, is minus 0.75 amperes. The current flows back into the 12 volt source.",
    "Now power. R_2 has the node voltage across it, 15 volts, so R_2 takes 15 squared over 12: 18.75 watts.",
@@ -41,22 +41,22 @@
    "Power is a square. The square of 9 plus 6 has a cross term, 2 times 9 times 6, over 12 ohms, worth 9 watts here, that the sum of powers leaves out. Superpose the voltage or current first, then find the power."
   ],
   [
-   "Find the node voltage at node a. A 10 volt source feeds node a through 2 ohms, a 6 volt source feeds it through 4 ohms, and 4 ohms runs from node a to the bottom.",
+   "Find the node voltage at node A. A 10 volt source feeds node A through 2 ohms, a 6 volt source feeds it through 4 ohms, and 4 ohms runs from node A to the bottom.",
    "With the 10 volt source alone, the 6 volt source becomes a short. R_2 and R_3 are in parallel: 2 ohms. By voltage division, its part of the node voltage is 10 times 2 over 2 plus 2: 5 volts.",
    "With the 6 volt source alone, the 10 volt source becomes a short. R_1 and R_3 are in parallel: 1.33 ohms. Its part of the node voltage is 6 times 1.33 over 4 plus 1.33: 1.5 volts.",
    "Add the parts. The node voltage is 5 plus 1.5: 6.5 volts.",
-   "Check with KCL at node a. 6.5 minus 10, over 2, plus 6.5 over 4, plus 6.5 minus 6, over 4: minus 1.75 plus 1.625 plus 0.125. That is zero.",
+   "Check with KCL at node A, in minus out. 10 minus 6.5, over 2, plus 6 minus 6.5, over 4, minus 6.5 over 4: 1.75 minus 0.125 minus 1.625. That is zero.",
    "Linearity gives more for free. Double the 6 volt source and only its part doubles, to 3 volts. The node voltage becomes 5 plus 3, 8 volts, with no new solution."
   ]
  ],
  "spoken": {
-  "s3_1": "Here is a circuit with two sources: a 12 volt source on the left and a 2 ampere source on the right. R1, 4 ohms, connects the 12 volt source to node a. R2, 12 ohms, runs from node a down to the bottom. We want the node voltage, the voltage at node a.",
-  "s3_2": "Apply KCL at node a. Two currents come in: i₁ through R1, and 2 amperes from the current source. One current goes out: i₂, down through R2. So i₁ plus 2 equals i₂.",
+  "s3_1": "Here is a circuit with two sources: a 12 volt source on the left and a 2 ampere source on the right. R1, 4 ohms, connects the 12 volt source to node A. R2, 12 ohms, runs from node A down to the bottom. We want the node voltage, the voltage at node A.",
+  "s3_2": "Apply KCL at node A: the currents in, minus the currents out, equal zero. Two currents come in: i₁ through R1, and 2 amperes from the current source. One current goes out: i₂, down through R2. So i₁ plus 2, minus i₂, equals 0.",
   "s3_3": "Now use Ohm's law. R1 has 12 volts minus the node voltage across it, so i₁ is that difference, divided by 4 ohms. R2 has the node voltage across it, so i₂ is the node voltage, divided by 12 ohms.",
   "s4_1": "Turn the current source off. A current source set to zero carries no current, so it becomes an open circuit. The 12 volts alone drives R1 and R2 in series.",
   "s4_3": "Now turn the voltage source off. A voltage source set to zero has no voltage, so it becomes a short circuit. The 2 amperes alone feeds R1 and R2 in parallel. Their admittances add: one quarter plus one twelfth, 0.333 mhos.",
   "s4_4": "The voltage across the parallel pair is the source current over Y equivalent: 2 over 0.333, 6 volts. That is the node voltage from this source alone.",
-  "s5_1": "Take the current i₁ through R1, with its arrow from the source toward node a. With the voltage source alone, i₁′ is 12 over 4 plus 12: 0.75 amperes, in the arrow's direction.",
+  "s5_1": "Take the current i₁ through R1, with its arrow from the source toward node A. With the voltage source alone, i₁′ is 12 over 4 plus 12: 0.75 amperes, in the arrow's direction.",
   "s5_2": "With the current source alone, the 2 amperes splits. 2 times 12 over 16, 1.5 amperes, flows through R1 toward the source, against the arrow. So i₁″ is minus 1.5 amperes.",
   "s5_3": "Add with signs. i₁ is 0.75 minus 1.5: minus 0.75 amperes. Check: 12 minus 15, over 4, is minus 0.75 amperes. The current flows back into the 12 volt source.",
   "s5_4": "Now power. R2 has the node voltage across it, 15 volts, so R2 takes 15 squared over 12: 18.75 watts.",

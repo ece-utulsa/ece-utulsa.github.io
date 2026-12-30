@@ -62,7 +62,7 @@ const CHIPS = {
   s2: ['KVL', 'Collect', 'Solve', 'Mesh or node'],
   s3: ['Partial fractions', 'Coefficients', 'Split', 'In time'],
   s4: ['Initial value', 'Final value', 'The pole', 'KVL in time'],
-  s5: ['The circuit', 'Parallel model', 'KCL at a', 'Solve, invert', 'Check'],
+  s5: ['The circuit', 'Parallel model', 'KCL at B', 'Solve, invert', 'Check'],
   s6: ['DC', 'AC', 'Full s', 'Drawn to scale', 'One method']
 };
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
@@ -335,7 +335,7 @@ function checkModel() {
     || !at(C3.K2num / -s.a, C3.K2) || !at(s.A, C3.K1) || !at(s.B, C3.K2)) fail('slide 3');
   const D = SHOWN.s4;
   if (!at(s.i(0), D.i0p) || !at(s.A, D.iinf) || !at(-s.a, D.pole) || !at(s.tau, D.tau) || !at(P.V - P.R * P.I0, D.vL0) || Math.abs(P.Vold - P.R * P.I0 - D.vLm) > 1e-12) fail('slide 4');
-  /* Slide 5: v_C(0⁻) = 16 × 2/4; KCL at a: (V − 10/s)/2 + sV − 8 + V/2 = 0, so V(s)(s + 1) = 5/s + 8. */
+  /* Slide 5: v_C(0⁻) = 16 × 2/4; node A held at V_A(s) = 10/s; KCL at B: V_B(s)(1/2 + s + 1/2) − V_A(s)(1/2) = 8, so V_B(s)(s + 1) = 5/s + 8. */
   const E = SHOWN.s5, g = 1 / E.R1 + 1 / E.R2;
   if (!at(E.Vold * E.R2 / (E.R1 + E.R2), E.v0) || !at(E.C * E.v0, E.Cv0) || !at(E.Cv0, E.num[0]) || !at(E.V / E.R1, E.num[1]) || !at(E.num[1] / (g / E.C), E.K1)
     || !at(E.v0 - E.K1, E.K2) || !at(E.C / g, E.tau) || !at(-E.K2 / E.tau * E.C, E.iC) || !at(E.V * E.R2 / (E.R1 + E.R2), E.K1)) fail('slide 5');

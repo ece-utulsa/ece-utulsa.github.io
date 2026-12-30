@@ -8,16 +8,16 @@
    as C12 Current Division v2.1.0. v1.1.0 (Weeks 1-4 fix pass, 29 Dec 2026): linearity is defined by homogeneity and
    additivity, with the straight v-i line as the resistor's case (PPR-C13-001); one Your-turn problem (decision D1).
    Model: ideal, linear, lumped elements and ideal independent sources, DC steady state. The lab: a DC voltage source V_s of
-   0 to 24 V through R1 to node a, a DC current source I_s of 0 to 5 A into node a, and R2 from node a to the bottom node,
+   0 to 24 V through R1 to node A, a DC current source I_s of 0 to 5 A into node A, and R2 from node A to the bottom node,
    R1 and R2 of 1 to 20 Ω; each source on or off. Voltages in V, currents in A, resistances in Ω, admittances in ℧ (mhos),
    powers in W.
-   Sign conventions: passive sign convention; v_a is node a's voltage measured from the bottom node, + at node a; i1 flows
-   in R1 from the voltage source toward node a, i2 down through R2, and I_s into node a; KCL at node a: i1 + I_s = i2. A
+   Sign conventions: passive sign convention; V_A is node A's voltage measured from the bottom node, + at node A; i1 flows
+   in R1 from the voltage source toward node A, i2 down through R2, and I_s into node A; KCL at node A, in − out = 0: i1 + I_s − i2 = 0. A
    voltage source turned off is a short (0 V), a current source turned off an open (0 A). Linearity theorem:
-   v_a = k1 V_s + k2 I_s with k1 = R2/(R1 + R2) and k2 = R1 R2/(R1 + R2) Ω. Power P = v_a²/R2 is not the sum of the
+   V_A = k1 V_s + k2 I_s with k1 = R2/(R1 + R2) and k2 = R1 R2/(R1 + R2) Ω. Power P = V_A²/R2 is not the sum of the
    one-source powers. Charge dots move in the direction of the current.
    Colours (decision D4): voltage blue, current red, power green; slide 1's three v-i relations are blue, told apart by
-   line style (resistor solid, independent source dashed "12 6", nonlinear dotted "3 5"); the two parts of v_a are both
+   line style (resistor solid, independent source dashed "12 6", nonlinear dotted "3 5"); the two parts of V_A are both
    full blue, parted by a page-coloured gap and each labelled. */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
@@ -38,7 +38,7 @@ const S3_PATHS = {
 const S3_FROM = { vs: 1, is: 3 };         /* the stage (from 1) at which each circuit's dots appear (the page's) */
 /* Lab: the page's sliders and switches, as the lab opens. */
 const LAB_DEF = { V: 12, I: 2, R1: 4, R2: 12, onV: true, onI: true };   /* V, A, Ω, Ω */
-const BAR = { x0: 40, len: 600, vMin: 30 };   /* px, px, V: the bar starts at x0 and is len px for max(vMin, v_a) */
+const BAR = { x0: 40, len: 600, vMin: 30 };   /* px, px, V: the bar starts at x0 and is len px for max(vMin, V_A) */
 const K_DP = 3;                           /* decimals of k1 (the page's toFixed(3)) */
 const P_DP = 2;                           /* decimals of a power (the page's toFixed(2)) */
 const Y_DP = 3;                           /* decimals of slide 3's Y_eq, 0.333 ℧ (CQ-W34-X05) */
@@ -52,7 +52,7 @@ const SHOWN = {
   s2: { Vs: 12, Is: 2, R1: 4, R2: 12, va: 15, third: 5, k1: 0.75, k2: 3, parts: [9, 6] },
   s3: { va1: 9, Yeq: 0.333, va2: 6, va: 15, pxV: 16, bars: [144, 96], dot: { vs: 0.75, r1: 1.5, r2: 0.5 } },
   s4: { i1a: 0.75, i1b: -1.5, split: 1.5, i1: -0.75, P: 18.75, P1: 6.75, P2: 3, Psum: 9.75, cross: 9, pxW: 6, bars: [112.5, 40.5, 18] },
-  worked: { V1: 10, V2: 6, R1: 2, R2: 4, R3: 4, par23: 2, par13: 1.33, va1: 5, va2: 1.5, va: 6.5, kcl: [-1.75, 1.625, 0.125], doubled: 3, vaDoubled: 8 },
+  worked: { V1: 10, V2: 6, R1: 2, R2: 4, R3: 4, par23: 2, par13: 1.33, va1: 5, va2: 1.5, va: 6.5, kcl: [1.75, -0.125, -1.625], doubled: 3, vaDoubled: 8 },
   exit: { q1: { k1: 0.75, k2: 3, Vs: 8, Is: 1, ans: 9 }, q2: { parts: [4, -1], ans: 3 }, q3: { R: 2, i: [3, 1], ans: 32 }, q4: { Vs: 24, Is: 2, ans: 24 } },
   exp: { e1: { V: 12, I: 2, R1: 4, R2: 12, va1: 9, va2: 6, va: 15 }, e2: { V: 24, va1: 18, va: 24 }, e3: { P: 18.75, P1: 6.75, P2: 3, sum: 9.75 }, e4: { V: 12, I: 3, R1: 6, R2: 3, va1: 4, par: 2, va2: 6, va: 10 } }
 };
@@ -61,26 +61,26 @@ const CHIPS = {
   op: ['Ohm', 'Kirchhoff', 'Helmholtz', 'Superposition'],
   s1: ['Linear', 'Homogeneity', 'Additivity', 'L, C, dependent', 'Sources', 'Nonlinear'],
   s2: ['Circuit', 'KCL', 'Ohm’s law', 'Substitute', 'Solve', 'Any values', 'Theorem'],
-  s3: ['I_s off', 'v_a′', 'V_s off', 'v_a″', 'Add', 'Off means', 'Steps'],   /* x_ab: drawn by the shell as italic + subscript */
+  s3: ['I_s off', 'V_A′', 'V_s off', 'V_A″', 'Add', 'Off means', 'Steps'],   /* x_ab: drawn by the shell as italic + subscript */
   s4: ['i_1′', 'i_1″', 'Sum', 'P total', 'Sum of P', 'Why'],
-  s5: ['Find v', '10 V alone', '6 V alone', 'Add', 'KCL check', 'Scale']
+  s5: ['Find V_A', '10 V alone', '6 V alone', 'Add', 'KCL check', 'Scale']
 };
 /* Your-turn problem for the shell's yourTurns() (decision D1: Check and Hint, no Show solution). Slide 2's circuit with
-   new values: V_s = 20 V through R1 = 5 Ω to node a, I_s = 3 A into node a, R2 = 20 Ω to the bottom. V_s alone:
-   v_a′ = 20 × 20/25 = 16 V; I_s alone: v_a″ = 3 × (5 ∥ 20) = 12 V; v_a = 28 V. Answers recomputed in
+   new values: V_s = 20 V through R1 = 5 Ω to node A, I_s = 3 A into node A, R2 = 20 Ω to the bottom. V_s alone:
+   V_A′ = 20 × 20/25 = 16 V; I_s alone: V_A″ = 3 × (5 ∥ 20) = 12 V; V_A = 28 V. Answers recomputed in
    tests/independent_check.py. */
 const YOUR_TURN = [{
   id: 'yt',
-  problem: ['A 20 V source feeds node a through R_1 = 5 Ω, a 3 A current source feeds node a, and R_2 = 20 Ω runs from node a to the bottom node (slide 2\'s circuit with new values). By superposition, find v_a′ (the 20 V source alone), v_a″ (the 3 A source alone) and v_a.'],
-  fields: [{ k: 'p1', name: 'v_a′', ans: 16, unit: 'V', tol: 0.05 }, { k: 'p2', name: 'v_a″', ans: 12, unit: 'V', tol: 0.05 },
-    { k: 'va', name: 'v_a', ans: 28, unit: 'V', tol: 0.05 }],
-  wrong: [{ k: 'p1', val: 4, msg: 'That is the voltage across R_1. Node a is the top of R_2, so R_2 goes on top of the divider.' },
+  problem: ['A 20 V source feeds node A through R_1 = 5 Ω, a 3 A current source feeds node A, and R_2 = 20 Ω runs from node A to the bottom node (slide 2\'s circuit with new values). By superposition, find V_A′ (the 20 V source alone), V_A″ (the 3 A source alone) and V_A.'],
+  fields: [{ k: 'p1', name: 'V_A′', ans: 16, unit: 'V', tol: 0.05 }, { k: 'p2', name: 'V_A″', ans: 12, unit: 'V', tol: 0.05 },
+    { k: 'va', name: 'V_A', ans: 28, unit: 'V', tol: 0.05 }],
+  wrong: [{ k: 'p1', val: 4, msg: 'That is the voltage across R_1. Node A is the top of R_2, so R_2 goes on top of the divider.' },
     { k: 'p2', val: 60, msg: 'That leaves R_1 out. With the voltage source off it is a short, so R_1 is in parallel with R_2.' },
     { k: 'p2', val: 75, msg: 'That puts R_1 and R_2 in series. With the voltage source shorted they are in parallel.' },
     { k: 'va', val: 64, msg: 'That adds 4 V and 60 V: check each part again, then add.' }],
   hints: ['Turn the current source off (an open): the voltage source then drives R_1 and R_2 in series. Turn the voltage source off (a short): the current source then feeds R_1 and R_2 in parallel.',
-    'Each part is the node voltage with one source on; v_a is the parts added, each with its sign.'],
-  done: 'All three right: v_a′ = 20 × 20/(5 + 20) = 16 V; v_a″ = 3 × (5 ∥ 20) = 3 × 4 = 12 V; v_a = 16 + 12 = 28 V. Check, KCL at a: (20 − 28)/5 + 3 = 1.4 A = 28/20.'
+    'Each part is the node voltage with one source on; V_A is the parts added, each with its sign.'],
+  done: 'All three right: V_A′ = 20 × 20/(5 + 20) = 16 V; V_A″ = 3 × (5 ∥ 20) = 3 × 4 = 12 V; V_A = 16 + 12 = 28 V. Check, KCL at A: (20 − 28)/5 + 3 = 1.4 A = 28/20.'
 }];
 /* The slide players: each player's data-p, its notes (NOTES/CLIPS index) and whether its figure has charge dots (slide 3
    only) (CQ-W34-X05). */
@@ -113,23 +113,23 @@ function slide3Dots() {
 // ── END CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
-/* V_s (V) through R1 to node a, I_s (A) into node a, R2 from node a to the bottom (Ω); a source turned off is a short (V_s)
+/* V_s (V) through R1 to node A, I_s (A) into node A, R2 from node A to the bottom (Ω); a source turned off is a short (V_s)
    or an open (I_s). k1 = R2/(R1 + R2), k2 = R1 R2/(R1 + R2) Ω; the part from V_s is k1 V_s, the part from I_s is k2 I_s,
-   v_a their sum (V); P = v_a²/R2 (W), and with both sources on the one-source powers and their sum (which is not P). The
-   bar is v_a, BAR.len px for max(BAR.vMin, v_a), the part from V_s then the part from I_s. */
+   V_A their sum (V); P = V_A²/R2 (W), and with both sources on the one-source powers and their sum (which is not P). The
+   bar is V_A, BAR.len px for max(BAR.vMin, V_A), the part from V_s then the part from I_s. */
 const LAB = Object.assign({}, LAB_DEF);
-/** Solve the lab: k1, k2 (Ω), the two parts and v_a (V), and the powers (W). */
+/** Solve the lab: k1, k2 (Ω), the two parts and V_A (V), and the powers (W). */
 function labSolve(o) {
   const k1 = o.R2 / (o.R1 + o.R2), k2 = par(o.R1, o.R2), v1 = o.onV ? k1 * o.V : 0, v2 = o.onI ? k2 * o.I : 0, v = v1 + v2;
   return { k1: k1, k2: k2, v1: v1, v2: v2, v: v, P: v * v / o.R2, P1: v1 * v1 / o.R2, P2: v2 * v2 / o.R2 };
 }
-/** The live line (the page's): "k1 = R2/(R1 + R2) = …,  k2 = R1 × R2/(R1 + R2) = … Ω,  va = k1 × Vs + k2 × Is = … V". */
+/** The live line (the page's): "k1 = R2/(R1 + R2) = …,  k2 = R1 × R2/(R1 + R2) = … Ω,  V_A = k1 × Vs + k2 × Is = … V". */
 function labLine(o, s) {
   return ['k', H('sub', {}, ['1']), ' = ' + o.R2 + '/(' + o.R1 + ' + ' + o.R2 + ') = ' + num(s.k1, K_DP) + ',  k', H('sub', {}, ['2']),
-    ' = ' + o.R1 + ' × ' + o.R2 + '/(' + o.R1 + ' + ' + o.R2 + ') = ' + fx(s.k2) + ' Ω,  v', H('sub', {}, ['a']),
+    ' = ' + o.R1 + ' × ' + o.R2 + '/(' + o.R1 + ' + ' + o.R2 + ') = ' + fx(s.k2) + ' Ω,  V', H('sub', {}, ['A']),
     ' = ' + num(s.k1, K_DP) + ' × ' + (o.onV ? o.V : 0) + ' + ' + fx(s.k2) + ' × ' + (o.onI ? o.I : 0) + ' = ' + fx(s.v1) + ' + ' + fx(s.v2) + ' = ' + fx(s.v) + ' V'];
 }
-/** Draw the lab: slider readouts, the sources (on, or short and open), the parts, v_a, the powers, the bar, the live line. */
+/** Draw the lab: slider readouts, the sources (on, or short and open), the parts, V_A, the powers, the bar, the live line. */
 function labDraw() {
   const o = LAB, s = labSolve(o);
   putText('vVs', o.V + ' V'); $('Vs').setAttribute('aria-valuetext', o.V + ' volts');
@@ -139,7 +139,7 @@ function labDraw() {
   $('lvsOn').classList.toggle('away', !o.onV); $('lvsOff').classList.toggle('away', o.onV);
   $('lisOn').classList.toggle('away', !o.onI); $('lisOff').classList.toggle('away', o.onI);
   putText('lvsT', o.onV ? o.V + ' V' : ''); putText('lisT', o.onI ? o.I + ' A' : '');
-  putText('lv1', 'from Vₛ: ' + fx(s.v1) + ' V'); putText('lv2', 'from Iₛ: ' + fx(s.v2) + ' V'); putText('lvt', 'vₐ = ' + fx(s.v) + ' V');
+  putText('lv1', 'from Vₛ: ' + fx(s.v1) + ' V'); putText('lv2', 'from Iₛ: ' + fx(s.v2) + ' V'); putText('lvtv', ' = ' + fx(s.v) + ' V');
   putText('lp', 'power in R₂: ' + num(s.P, P_DP) + ' W');
   putText('lp2', o.onV && o.onI ? 'each alone: ' + num(s.P1, P_DP) + ' + ' + num(s.P2, P_DP) + ' = ' + num(s.P1 + s.P2, P_DP) + ' W' : '');
   const sc = BAR.len / Math.max(BAR.vMin, s.v);
@@ -173,7 +173,7 @@ function lab() {
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
   const at = shownAt, fail = modelFail;
-  /** v_a (V) of the slide 2 circuit: V through Ra to node a, I into node a, Rb to the bottom (nodal equation solved). */
+  /** V_A (V) of the slide 2 circuit: V through Ra to node A, I into node A, Rb to the bottom (nodal equation solved). */
   const node = function (V, I, Ra, Rb) { return (V / Ra + I) / (1 / Ra + 1 / Rb); };
   const P = SHOWN.pre;
   if (!at(node(S3.Vs, 0, S3.R1, S3.R2), P.vs, EXACT) || !at(node(0, S3.Is, S3.R1, S3.R2), P.is, EXACT) || !at(P.vs + P.is, P.va, EXACT)) fail('predict');
@@ -196,11 +196,11 @@ function checkModel() {
     || !at(vt * vt / S3.R2, d.P, EXACT) || !at(c.va1 * c.va1 / S3.R2, d.P1, EXACT) || !at(c.va2 * c.va2 / S3.R2, d.P2, EXACT) || !at(d.P1 + d.P2, d.Psum, EXACT)
     || !at(2 * c.va1 * c.va2 / S3.R2, d.cross, EXACT) || !at(d.Psum + d.cross, d.P, EXACT) || d.Psum === d.P
     || [d.P, d.P1, d.P2].some(function (p, k) { return !at(d.pxW * p, d.bars[k], EXACT); })) fail('slide 4');
-  /** v_a (V) of the worked example with sources V1 and V2 (V): its nodal equation solved. */
+  /** V_A (V) of the worked example with sources V1 and V2 (V): its nodal equation solved. */
   const W = SHOWN.worked, wv = function (V1, V2) { return (V1 / W.R1 + V2 / W.R2) / (1 / W.R1 + 1 / W.R2 + 1 / W.R3); };
   const w1 = share(par(W.R2, W.R3), [W.R1, par(W.R2, W.R3)], W.V1), w2 = share(par(W.R1, W.R3), [W.R2, par(W.R1, W.R3)], W.V2), wt = wv(W.V1, W.V2);
   if (!at(par(W.R2, W.R3), W.par23, EXACT) || !at(par(W.R1, W.R3), W.par13, PAR_DP) || !at(w1, W.va1, EXACT) || !at(w2, W.va2, EXACT) || !at(w1 + w2, W.va, EXACT) || !at(wt, W.va, EXACT)
-    || !at((wt - W.V1) / W.R1, W.kcl[0], EXACT) || !at(wt / W.R3, W.kcl[1], EXACT) || !at((wt - W.V2) / W.R2, W.kcl[2], EXACT) || !at(W.kcl[0] + W.kcl[1] + W.kcl[2], 0, EXACT)
+    || !at((W.V1 - wt) / W.R1, W.kcl[0], EXACT) || !at((W.V2 - wt) / W.R2, W.kcl[1], EXACT) || !at(-wt / W.R3, W.kcl[2], EXACT) || !at(W.kcl[0] + W.kcl[1] + W.kcl[2], 0, EXACT)
     || !at(2 * w2, W.doubled, EXACT) || !at(wv(W.V1, 2 * W.V2), W.vaDoubled, EXACT)) fail('worked example');
   const E = SHOWN.exit;
   if (!at(E.q1.k1, b.k1, EXACT) || !at(E.q1.k2, b.k2, EXACT) || !at(E.q1.k1 * E.q1.Vs + E.q1.k2 * E.q1.Is, E.q1.ans, EXACT)

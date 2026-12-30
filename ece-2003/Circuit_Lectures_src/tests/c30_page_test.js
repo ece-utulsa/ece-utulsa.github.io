@@ -30,12 +30,12 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C30', LEC = 'C30_SAnalysis', WEEK = 'Week_14';
-const VERSION = 'v1.0.6';
+const VERSION = 'v1.0.7';
 const TITLE = 's-Domain Circuit Analysis';
 const STEM = 'C30_s_Domain_Circuit_Analysis';
 const VOICE = 'en-GB-RyanNeural';
-const PREV_HREF = 'C29_Circuit_Elements_in_the_s_Domain_v1.0.6.html';
-const NEXT_HREF = '../Week_15/C31_Mesh_Analysis_in_the_s_Domain_v1.0.6.html';
+const PREV_HREF = 'C29_Circuit_Elements_in_the_s_Domain_v1.0.7.html';
+const NEXT_HREF = '../Week_15/C31_Mesh_Analysis_in_the_s_Domain_v1.0.7.html';
 const WS_KEY = 'ece2003-C30-worksheet', WS_FILE = 'C30_worksheet.txt';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8')).slides;
@@ -60,11 +60,11 @@ const ORANGE = { light: BRIGHT.light[3], dark: BRIGHT.dark[3] };
 const INK = { light: 'rgb(17, 20, 24)', dark: 'rgb(238, 241, 244)' }, INK2 = { light: 'rgb(43, 52, 64)', dark: 'rgb(208, 215, 222)' };
 const WIRE = { light: 'rgb(27, 31, 36)', dark: 'rgb(223, 228, 234)' };
 const GRAY = { light: 'rgb(93, 104, 115)', dark: 'rgb(165, 175, 185)' };
-const CHIP_NAMES = '1 The question/2 In time/3 In s/4 Four steps ; 1 Transform/2 Source/3 Resistor/4 Inductor/5 One loop ; 1 KVL/2 Collect/3 Solve/4 Mesh or node ; 1 Partial fractions/2 Coefficients/3 Split/4 In time ; 1 Initial value/2 Final value/3 The pole/4 KVL in time ; 1 The circuit/2 Parallel model/3 KCL at a/4 Solve, invert/5 Check ; 1 DC/2 AC/3 Full s/4 Drawn to scale/5 One method';
+const CHIP_NAMES = '1 The question/2 In time/3 In s/4 Four steps ; 1 Transform/2 Source/3 Resistor/4 Inductor/5 One loop ; 1 KVL/2 Collect/3 Solve/4 Mesh or node ; 1 Partial fractions/2 Coefficients/3 Split/4 In time ; 1 Initial value/2 Final value/3 The pole/4 KVL in time ; 1 The circuit/2 Parallel model/3 KCL at B/4 Solve, invert/5 Check ; 1 DC/2 AC/3 Full s/4 Drawn to scale/5 One method';
 const EXIT_SLIDES = ' ✗ try again (slide 3)| ✗ try again (slide 3)| ✗ try again (slide 5)| ✗ try again (slide 6)';
 /* What the clips must say, and must not (render_clips.py's spoken text). */
-const SPOKEN = [/\bess\b/, /\btee\b/, /\bdee eye by dee tee\b/, /\bjay\b/, /\bee to the\b/, /\bnode ay\b/, /\bvoltidge\b/];
-const UNSPOKEN = [/(^|[^'\w])s($|[^\w'-])/, /\bt\b/, /\bj\b/, /\bnode a\b/, /\bvoltages?\b/i, /\be to the\b/];
+const SPOKEN = [/\bess\b/, /\btee\b/, /\bdee eye by dee tee\b/, /\bjay\b/, /\bee to the\b/, /\b[Nn]ode Ay\b/, /\bsub Ay\b/, /\bvoltidge\b/];
+const UNSPOKEN = [/(^|[^'\w])s($|[^\w'-])/, /\bt\b/, /\bj\b/, /\bnode a\b/, /\b[Nn]ode A\b/, /\bsub A\b/, /\bvoltages?\b/i, /\be to the\b/];
 /* The lab's sliders as it opens, its edges, and the slider ranges [id key, min, max, step]. */
 const LAB_DEF = { V: 10, R: 2, L: 1, I0: 3 };
 const LAB_ENDS = [{}, { I0: 5 }, { V: 0 }, { V: 0, I0: 0 }, { I0: -5 }, { I0: -2 }, { V: 20, R: 0.5, L: 5, I0: 10 }, { V: 20, R: 10, L: 0.1, I0: -5 }, { R: 0.5, L: 5 }, { R: 10, L: 0.1 }, { V: 0, I0: -5, R: 0.5, L: 5 }, LAB_DEF];
@@ -632,7 +632,7 @@ async function deepChecks(page, ctx, tag) {
   const I = function (s) { return (3 * s + 10) / (s * (s + 2)); };
   ok([0.3, 1, 2.7].every(function (s) { return near(I(s), 5 / s - 2 / (s + 2)) && near(10 / s + 3, (2 + s) * I(s)); }), 'hand: KVL 10/s + 3 = (2 + s)I(s), I(s) = 5/s − 2/(s + 2)');
   const v0 = 16 * 2 / 4, vEnd = 10 * 2 / 4, Vn = function (s) { return (8 * s + 5) / (s * (s + 1)); };
-  ok([0.3, 1, 2.7].every(function (s) { return near(Vn(s), 5 / s + 3 / (s + 1)) && near((Vn(s) - 10 / s) / 2 + s * Vn(s) - 8 + Vn(s) / 2, 0); }), 'hand: KCL at a holds for V(s) = (8s + 5)/(s(s + 1)) = 5/s + 3/(s + 1)');
+  ok([0.3, 1, 2.7].every(function (s) { return near(Vn(s), 5 / s + 3 / (s + 1)) && near(Vn(s) * (1 / 2 + s + 1 / 2) - (10 / s) * (1 / 2), 8) && near(Vn(s) * (s + 1), 5 / s + 8); }), 'hand: KCL at B, V_B(s)(1/2 + s + 1/2) − V_A(s)(1/2) = 8 with V_A(s) = 10/s, holds for V_B(s) = (8s + 5)/(s(s + 1)) = 5/s + 3/(s + 1)');
   const Z = Math.hypot(2, 10), ang = -Math.atan2(10, 2) * 180 / Math.PI, Ktr = 3 - 10 / Z * Math.cos(ang * Math.PI / 180);
   const If = function (s) { return (3 * s * s + 10 * s + 300) / ((s * s + 100) * (s + 2)); };
   ok([0.3, 1, 2.7].every(function (s) { return near(If(s), 10 * s / ((s * s + 100) * (2 + s)) + 3 / (s + 2)); }), 'hand: the full I(s) = 10s/((s² + 100)(s + 2)) + 3/(s + 2)');
