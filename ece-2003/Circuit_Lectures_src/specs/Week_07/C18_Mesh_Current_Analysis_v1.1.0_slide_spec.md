@@ -80,7 +80,7 @@ v1.0.3 — links only (Weeks 1–4 fix pass, 29 Dec 2026): the links name the ne
 ## v1.1.0 (30 Dec 2026): Weeks 5 to 7 fix pass
 Doug, 30 Dec 2026: "build the ECE 2003 Circuits fixes for Weeks 5 to 7 (C15, C16, C17, C18) … as a draft pull request only". Fix list: 2026-12-29_Circuits_fix-list_Weeks05-07.md (item letters below are its own). Teaching, order, examples and numbers are unchanged.
 
-- **A (shared repairs)** come from shell v07, unchanged: worksheet limit and field-by-field loading (A1), caption boxes sized after the fonts load (A2), one redraw per chip press (A3), copied page logic removed (A4), exit ticket tolerance stated and met exactly (A5), the narration message clears (A6), named constants (A7), a Freeze motion button (A9), real subscripts (A10), 6 px arrows with smaller heads and labels clear of them (A11).
+- **A (shared repairs)** come from shell v07 (0.7.1, with its lecture kit and core v3), unchanged: worksheet limit and field-by-field loading (A1), caption boxes sized after the fonts load (A2), one redraw per chip press (A3), copied page logic removed (A4), exit ticket tolerance stated and met exactly (A5), the narration message clears (A6), named constants (A7), a Freeze motion button (A9), real subscripts (A10), 6 px arrows with smaller heads and labels clear of them (A11).
 - **D5** figure orange #e65c00. **D7** "Clear my answers" on the worksheet.
 - The page's own Your turn (experiment 4) stays, with its Show solution, and now states its ±2 % tolerance. The export writes the table boxes and the three answers.
 - Freeze dots is now Freeze motion: it stops the dots, the fades and the slide-ins. Slide 6 and lab: "10 Ω" moved 5 px down, clear of its resistor.

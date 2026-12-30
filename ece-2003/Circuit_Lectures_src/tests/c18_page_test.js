@@ -259,12 +259,17 @@ async function deepChecks(page, ctx, tag) {
     return r;
   });
   ok(b.join() === 'true,false,true,false,true,block,none', tag + ' buttons ' + b);
-  /* dots: moving, frozen, forward along the path */
+  /* dots: moving and frozen with the figure on screen; still while it is off screen (shell 0.7.1 skips it, SH-CQ-008). Freeze
+     is pressed from script, so the page does not scroll away from the figure */
   await goStage(page, 's2', 5);
   const dots = function () { return page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#f2 .cdot'), function (c) { return c.getAttribute('cx') + ',' + c.getAttribute('cy'); }).join(' '); }); };
+  const press = function () { return page.evaluate(function () { document.getElementById('motion').click(); }); };
+  await page.evaluate(function () { window.scrollTo(0, 0); }); await page.waitForTimeout(200);
+  const o1 = await dots(); await page.waitForTimeout(200); ok(o1 === await dots(), tag + ' dots pause while their figure is off screen');
+  await page.evaluate(function () { document.getElementById('f2').scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(200);
   const d1 = await dots(); await page.waitForTimeout(200); const d2 = await dots();
-  await page.click('#motion'); const d3 = await dots(); await page.waitForTimeout(200); const d4 = await dots();
-  ok(d1 && d1 !== d2, tag + ' dots move'); ok(d3 === d4 && await page.getAttribute('#motion', 'aria-pressed') === 'true', tag + ' Freeze motion stops them'); await page.click('#motion');
+  await press(); const d3 = await dots(); await page.waitForTimeout(200); const d4 = await dots();
+  ok(d1 && d1 !== d2, tag + ' dots move'); ok(d3 === d4 && await page.getAttribute('#motion', 'aria-pressed') === 'true', tag + ' Freeze motion stops them'); await press();
   /* chips (item A8): chip 3 of slide 2 goes to stage 3 and plays. */
   const ch = await page.evaluate(function () { document.querySelectorAll('#s2-chips button')[2].click(); const x = document.querySelector('[data-p="s2"]'); const r = [x.querySelector('.pos').textContent, x.querySelector('.pl').textContent]; x.querySelector('.pl').click(); return r; });
   ok(ch[0] === 'Stage 3 of 6' && /Pause/.test(ch[1]), tag + ' chip plays its stage ' + JSON.stringify(ch));

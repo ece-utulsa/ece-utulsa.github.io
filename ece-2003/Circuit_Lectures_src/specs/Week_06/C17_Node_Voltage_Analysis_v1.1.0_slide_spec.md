@@ -127,7 +127,7 @@ v1.0.2 — links only (Weeks 1–4 fix pass, 29 Dec 2026): the links name the ne
 ## v1.1.0 (30 Dec 2026): Weeks 5 to 7 fix pass
 Doug, 30 Dec 2026: "build the ECE 2003 Circuits fixes for Weeks 5 to 7 (C15, C16, C17, C18) … as a draft pull request only". Fix list: 2026-12-29_Circuits_fix-list_Weeks05-07.md (item letters below are its own). Teaching, order, examples and numbers are unchanged.
 
-- **A (shared repairs)** come from shell v07, unchanged: worksheet limit and field-by-field loading (A1), caption boxes sized after the fonts load (A2), one redraw per chip press (A3), copied page logic removed (A4), exit ticket tolerance stated and met exactly (A5), the narration message clears (A6), named constants (A7), a Freeze motion button (A9), real subscripts (A10), 6 px arrows with smaller heads and labels clear of them (A11).
+- **A (shared repairs)** come from shell v07 (0.7.1, with its lecture kit and core v3), unchanged: worksheet limit and field-by-field loading (A1), caption boxes sized after the fonts load (A2), one redraw per chip press (A3), copied page logic removed (A4), exit ticket tolerance stated and met exactly (A5), the narration message clears (A6), named constants (A7), a Freeze motion button (A9), real subscripts (A10), 6 px arrows with smaller heads and labels clear of them (A11).
 - **D5** figure orange #e65c00. **D7** "Clear my answers" on the worksheet.
 - **D1** Your-turn problem (9 A into node 1, 2 Ω and 4 Ω down, 6 V between the nodes with + at node 2; v_1 = 10 V, v_2 = 16 V, i_V = 4 A, each ±0.02), Check and Hint only; answers and named mistakes recomputed in tests/independent_check.py. Experiment 4 renamed "Predict, then check".
 - Slides 4 and 5: i_1, i_3 and "reference, 0 V" moved clear of the arrows and the ground symbol.
