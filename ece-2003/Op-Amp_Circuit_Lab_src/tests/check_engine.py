@@ -28,7 +28,12 @@ def wave(s, t):
     """lab.js wave(): a source's value at the times t (numpy array)."""
     if s["wave"] == "dc": return np.full_like(t, s["amp"])
     ph = np.mod(s["f"] * t, 1.0)
-    u = np.sin(2 * np.pi * ph) if s["wave"] == "sine" else np.where(ph < 0.5, 1.0, -1.0) if s["wave"] == "square" else 1 - 4 * np.abs(ph - 0.5)
+    w = s["wave"]
+    if w == "sine": u = np.sin(2 * np.pi * ph)
+    elif w == "square": u = np.where(ph < 0.5, 1.0, -1.0)
+    elif w == "sawtooth": u = 2 * ph - 1                                   # −1 rising to +1, then the jump back
+    elif w == "pulse": u = np.where(ph < s.get("duty", 50) / 100, 1.0, -1.0)   # +1 for the duty cycle, −1 after
+    else: u = 1 - 4 * np.abs(ph - 0.5)
     return s["off"] + s["amp"] * u
 
 def wave1(s, t):
@@ -45,7 +50,7 @@ def schmitt_ref(cfg, ts, vsat, dt_lab):
     for t in ts:
         if not fs: out.append(None); okm.append(False); continue
         g = np.arange(max(0.0, t - look), t + h / 2, h)
-        if g[-1] > t: g[-1] = t
+        g[-1] = t                            # the last grid point is the sample instant itself (arange may stop just short of it)
         vs_, vr_ = wave(s["vs"], g), wave(s["vr"], g)
         hi, lo = vr_ * (1 - k) + vsat * k, vr_ * (1 - k) - vsat * k
         up, dn = vs_ > hi, vs_ < lo         # v_s above V_T+ → v_o at −V_sat; below V_T− → +V_sat
@@ -107,8 +112,8 @@ def cases(N, seed=20261229):
             vcc = rng.choice([5, 9, 12, 15]); vt = vcc * R2 / (R1 + R2)
             ramp = round(rng.uniform(0, 2) / 0.05) * 0.05
             amp = min(10.0, round((vt + ramp * R1 / (R1 + R2) + rng.uniform(0.2, 4)) / 0.05) * 0.05)
-            vr = src(rng.choice(["sine", "tri", "square"]), round(ramp, 2), fr) if kind == 0 else src("dc", round(ramp, 2), 1e3)
-            cfg = {"vcc": vcc, "RL": 1e4, "p": {"R1": R1, "R2": R2}, "s": {"vs": src(rng.choice(["sine", "tri"]), round(amp, 2), fs), "vr": vr}}
+            vr = src(rng.choice(["sine", "tri", "square", "sawtooth", "pulse"]), round(ramp, 2), fr) if kind == 0 else src("dc", round(ramp, 2), 1e3)
+            cfg = {"vcc": vcc, "RL": 1e4, "p": {"R1": R1, "R2": R2}, "s": {"vs": src(rng.choice(["sine", "tri", "sawtooth"]), round(amp, 2), fs), "vr": vr}}
             out.append(("sch ideal %d" % i, "sch", "ideal", cfg, oa_of("741"), 1))
         elif kind == 2:                     # ideal comparator
             fr = rng.choice([f for f in F_STOPS if f <= 100]); fs = min(F_STOPS, key=lambda f: abs(math.log(f / (fr * ratio))))
@@ -123,10 +128,14 @@ def cases(N, seed=20261229):
             elif circ == "cmp":
                 cfg = {"vcc": 15, "RL": 1e4, "p": {}, "s": {"vs": src("sine", round(rng.uniform(1, 8), 1), fmax), "vr": src("sine", round(rng.uniform(0, 1), 1), fmin)}}
             elif circ == "buf":
-                cfg = {"vcc": 15, "RL": 1e4, "p": {}, "s": {"vs": src(rng.choice(["sine", "square"]), round(rng.uniform(1, 10), 1), fmax)}}
+                cfg = {"vcc": 15, "RL": 1e4, "p": {}, "s": {"vs": src(rng.choice(["sine", "square", "sawtooth", "pulse"]), round(rng.uniform(1, 10), 1), fmax)}}
             else:
                 cfg = {"vcc": 15, "RL": 1e4, "p": {"Rin": 10e3, "Rf": rng.choice([10e3, 22e3, 47e3])}, "s": {"vs": src("sine", round(rng.uniform(0.5, 4), 1), fmax)}}
             out.append(("%s real %s %d" % (circ, part, i), circ, "real", cfg, oa_of(part), 1))
+    rd = random.Random(seed + 1)                # a pulse gets a random duty cycle on the slider's 5 % steps
+    for case in out:
+        for sk in case[3]["s"].values():
+            sk["duty"] = rd.choice(range(5, 96, 5)) if sk["wave"] == "pulse" else 50
     return out
 
 def main(N):
