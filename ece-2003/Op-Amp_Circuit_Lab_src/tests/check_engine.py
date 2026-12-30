@@ -40,13 +40,6 @@ def wave1(s, t):
     """wave() at one time, as a float."""
     return float(wave(s, np.array([t]))[0])
 
-def near_jump(s, t, w):
-    """t lies within w of a jump of the source (square, sawtooth, pulse edges): a sample there may show either side."""
-    if s["wave"] not in ("square", "sawtooth", "pulse"): return False
-    edges = {"square": (0.0, 0.5), "sawtooth": (0.0,), "pulse": (0.0, s.get("duty", 50) / 100)}[s["wave"]]
-    ph = (s["f"] * t) % 1.0
-    return any(min(abs(ph - e), 1 - abs(ph - e)) / s["f"] < w for e in edges)
-
 def schmitt_ref(cfg, ts, vsat, dt_lab):
     """Ideal inverting Schmitt: v_o at each sample time, and whether the sample is unambiguous."""
     p, s = cfg["p"], cfg["s"]; k = p["R2"] / (p["R1"] + p["R2"])
@@ -57,7 +50,7 @@ def schmitt_ref(cfg, ts, vsat, dt_lab):
     for t in ts:
         if not fs: out.append(None); okm.append(False); continue
         g = np.arange(max(0.0, t - look), t + h / 2, h)
-        if g[-1] > t: g[-1] = t
+        g[-1] = t                            # the last grid point is the sample instant itself (arange may stop just short of it)
         vs_, vr_ = wave(s["vs"], g), wave(s["vr"], g)
         hi, lo = vr_ * (1 - k) + vsat * k, vr_ * (1 - k) - vsat * k
         up, dn = vs_ > hi, vs_ < lo         # v_s above V_T+ → v_o at −V_sat; below V_T− → +V_sat
@@ -70,7 +63,6 @@ def schmitt_ref(cfg, ts, vsat, dt_lab):
         start, end = g[run], g[j]
         # ambiguous: the excursion began within AMBIG_STEPS lab steps of t, or was shorter than that (a step may miss it)
         amb = (t - start) < AMBIG_STEPS * dt_lab or (end - start) < AMBIG_STEPS * dt_lab or run == 0
-        amb = amb or near_jump(s["vs"], t, AMBIG_STEPS * dt_lab) or near_jump(s["vr"], t, AMBIG_STEPS * dt_lab)   # a sample on an edge (v4.1.0)
         out.append(v); okm.append(not amb)
     return out, okm
 

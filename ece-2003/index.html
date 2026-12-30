@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FdyBugzvL030nSHdat5jz8dhIJBShA2/bsUN0rXdw+0='; style-src 'sha256-wZxFyNRymVn4y+KeD7WP+PuYVTcXE/wZYurz/gvbKwM='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/tNcrAGrRUvPpkzi99QVHbuG6Nwo6tY1Y8Pnf3thjYI='; style-src 'sha256-wZxFyNRymVn4y+KeD7WP+PuYVTcXE/wZYurz/gvbKwM='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -276,7 +276,7 @@ a.lec:hover,a.lec:focus-visible{background:#e8eef6}
 </div>
 
 <section class="roadmap-start" aria-labelledby="roadmapTitle">
-  <a class="roadmap-link" href="Circuits_Roadmap_v2.0.3.html">
+  <a class="roadmap-link" href="Circuits_Roadmap_v2.0.4.html">
     <span class="roadmap-kicker">Start here</span>
     <span class="roadmap-title" id="roadmapTitle">The Circuits Roadmap</span>
     <span class="roadmap-text">All 34 lectures on one page: the six phases, how each phase builds on the earlier ones, and where Week 1 begins. Open it before C1.</span>
@@ -347,7 +347,7 @@ const TOOLS = [
     tags:["inductor","flux linkage","stored energy","time constant","RL"] },
 
   /* --- operational amplifiers -------------------------------------- */
-  { file:"Op-Amp_Circuit_Lab_v4.1.0.html",
+  { file:"Op-Amp_Circuit_Lab_v4.1.1.html",
     title:"Op-Amp Circuit Lab", kind:"tool", group:"Operational Amplifiers",
     blurb:"Demo release. Goes with C20. Nine op-amp circuits drawn as in C20, with live values, KCL at v_n one equation per line, and power delivered and absorbed. A scope with V/div and a transfer plot, sine, square, triangle, sawtooth and pulse sources, an ideal or one-pole real op-amp (741, TL071) with what Real mode adds, ten experiments with predictions and a worksheet to export. v4.1.0.",
     tags:["op-amp","virtual ground","inverting","integrator","Schmitt"], download:true },
@@ -397,19 +397,19 @@ const SERIES = [
     { id: "C23", title: "Power Factor and Its Correction", file: "Circuit_Lectures/Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html", note: "Complex Power (continued)", tags: ["power factor","reactive power","capacitor","power triangle","kvar"] },
     { id: "C24", title: "Maximum Power Transfer in AC Circuits", file: "Circuit_Lectures/Week_11/C24_Maximum_Power_Transfer_in_AC_Circuits_v1.0.0.html", note: "Maximum Power (continued)", tags: ["maximum power transfer","conjugate match","impedance","efficiency","rms"] } ] },
   { wk: 12, topic: "First-Order Circuits · RLC Circuits", items: [
-    { id: "C25", title: "First-Order RC and RL Circuits", file: "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.2.html", note: "First-Order Circuits", tags: ["first-order circuits","time constant","RC","RL","transient"] },
-    { id: "C25b", title: "Solving the First-Order Differential Equation", file: "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v1.0.1.html", note: "First-order equation", tags: ["first-order differential equation","homogeneous solution","particular solution","separation of variables","transient"] },
-    { id: "C26", title: "Second-Order RLC Circuits", file: "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.3.html", note: "RLC Circuits", tags: ["second-order circuits","RLC","damping","ringing","transient"] },
-    { id: "C26b", title: "Solving the Second-Order Differential Equation", file: "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v1.0.1.html", note: "Second-order equation", tags: ["second-order differential equation","characteristic equation","neper frequency","complex roots","critically damped"] } ] },
+    { id: "C25", title: "First-Order RC and RL Circuits", file: "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.3.html", note: "First-Order Circuits", tags: ["first-order circuits","time constant","RC","RL","transient"] },
+    { id: "C25b", title: "Solving the First-Order Differential Equation", file: "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.0.0.html", note: "First-order equation", tags: ["first-order differential equation","homogeneous solution","particular solution","separation of variables","transient"] },
+    { id: "C26", title: "Second-Order RLC Circuits", file: "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.4.html", note: "RLC Circuits", tags: ["second-order circuits","RLC","damping","ringing","transient"] },
+    { id: "C26b", title: "Solving the Second-Order Differential Equation", file: "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v1.0.2.html", note: "Second-order equation", tags: ["second-order differential equation","characteristic equation","neper frequency","complex roots","critically damped"] } ] },
   { wk: 13, topic: "Laplace / Inverse Laplace", items: [
-    { id: "C27", title: "The Laplace Transform and Its Table", file: "Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.2.html", note: "Laplace", tags: ["Laplace transform","s-domain","transform table","poles","zeros"] },
-    { id: "C28", title: "Inverse Laplace by Partial Fractions", file: "Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.2.html", note: "Inverse Laplace", tags: ["inverse Laplace","partial fractions","poles","cover-up method","complex poles"] } ] },
+    { id: "C27", title: "The Laplace Transform and Its Table", file: "Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.3.html", note: "Laplace", tags: ["Laplace transform","s-domain","transform table","poles","zeros"] },
+    { id: "C28", title: "Inverse Laplace by Partial Fractions", file: "Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.3.html", note: "Inverse Laplace", tags: ["inverse Laplace","partial fractions","poles","cover-up method","complex poles"] } ] },
   { wk: 14, topic: "s-Domain Elements", items: [
-    { id: "C29", title: "Circuit Elements in the s-Domain", file: "Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.2.html", note: "s-domain elements", tags: ["s-domain","initial conditions","impedance","admittance","initial-value theorem"] },
-    { id: "C30", title: "s-Domain Circuit Analysis", file: "Circuit_Lectures/Week_14/C30_s_Domain_Circuit_Analysis_v1.0.2.html", note: "s-domain analysis", tags: ["s-domain analysis","transient","partial fractions","RL","RC"] } ] },
+    { id: "C29", title: "Circuit Elements in the s-Domain", file: "Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.3.html", note: "s-domain elements", tags: ["s-domain","initial conditions","impedance","admittance","initial-value theorem"] },
+    { id: "C30", title: "s-Domain Circuit Analysis", file: "Circuit_Lectures/Week_14/C30_s_Domain_Circuit_Analysis_v1.0.3.html", note: "s-domain analysis", tags: ["s-domain analysis","transient","partial fractions","RL","RC"] } ] },
   { wk: 15, topic: "Circuit Analysis in the s-Domain", items: [
-    { id: "C31", title: "Mesh Analysis in the s-Domain", file: "Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v1.0.2.html", note: "Mesh analysis in s", tags: ["mesh analysis","s-domain","Cramer’s rule","complex poles","initial conditions"] },
-    { id: "C32", title: "Node-Voltage Analysis in the s-Domain", file: "Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.2.html", note: "Node analysis in s", tags: ["node-voltage analysis","s-domain","impulse","op-amp","low-pass"] } ] },
+    { id: "C31", title: "Mesh Analysis in the s-Domain", file: "Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v1.0.3.html", note: "Mesh analysis in s", tags: ["mesh analysis","s-domain","Cramer’s rule","complex poles","initial conditions"] },
+    { id: "C32", title: "Node-Voltage Analysis in the s-Domain", file: "Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.3.html", note: "Node analysis in s", tags: ["node-voltage analysis","s-domain","impulse","op-amp","low-pass"] } ] },
   { wk: 16, topic: "Last day", items: [], none: "Last day of class: no new lecture." }
 ];
 

@@ -37,18 +37,23 @@ import argparse, base64, hashlib, json, math, os, re
 
 # ═══ VERSION AND SOURCES ═══
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "v4.1.0"
-RELEASED = "2026-12-29"
-FROM = "v4.0.8 (2026-12-29)"
-CHANGELOG = ("v4.1.0 answers the three Minor findings of the Test gate on v4.0.8 and adds two changes asked for by the principal. TEST-OA48-001: a saved date cleared part "
-             "by part from the keyboard is now saved empty, and the mark and note go, as soon as the last part is cleared "
-             "or the box is left (the browser sends no input event for that last part). TEST-OA48-002: an entry the date "
-             "box cannot turn into a date, typed when no date was saved, is now marked and said when the entry is "
-             "finished (the box changed or left), with the words that no date is saved. In both, clear or impossible is "
-             "decided when the entry is finished: a box emptied of every part is a clear. TEST-OA48-003: the restore "
-             "note counts every saved value that ends different from what was stored, including a waveform reset with "
-             "its peak, a part name set to \"custom\" and every value of a block set to its defaults, and a reset block "
-             "names its values (up to eight, else only the count). DEF-410: circuits open with sine sources (Doug, 2026-12-29): the inverting, non-inverting, summing and difference amplifiers open with 1 kHz sines whose peaks are C20's values, so the scope moves; the summing amplifier's v_c stays −0.2 V DC (a peak has no sign; with v_a and v_b at their peaks v_o is C20's −2.5 V); settings saved in this browser by v4.0.x whose source still holds its old untouched DC default are moved once to the sine default, with a note, and every source the student changed keeps its saved value; imports keep what they hold. DEF-411: sawtooth and pulse (duty %) sources (Doug, 2026-12-29): every waveform menu, the integrator's included, offers a sawtooth (−peak rising to +peak each period, then a jump back) and a pulse (+peak for its duty cycle, 5 % to 95 % in 5 % steps, −peak for the rest; plus the offset); the duty slider shows for a pulse only and is checked like every other value; a file without a duty cycle (any earlier version) reads as 50 %. Settings files stay format 5.")
+VERSION = "v4.1.1"
+RELEASED = "2026-12-30"
+FROM = "v4.1.0 (2026-12-29)"
+CHANGELOG = ("v4.1.1 answers the Critical finding of the Test gate on v4.1.0 and the six Minor findings of the Code Quality gate on it. "
+             "TEST-OA410-001: the engine now ends a step at every jump and corner of a square, pulse, sawtooth or triangle source, "
+             "with the source's value just before and just after each one, so a jump is never taken as a ramp across a step and "
+             "no error builds up in the integrator, the differentiator's capacitor or the Real op-amp, whatever the frame timing "
+             "(checked over ten simulated minutes against the exact solution and Test's oracle). CQ-OA410-001: for the same reason a "
+             "sawtooth, pulse, square or triangle that passes a Schmitt or comparator threshold at its peak switches it, however "
+             "little it passes; the model panel says so. CQ-OA410-002: the window boxes also take the values just before and just "
+             "after every such jump and corner, so a sawtooth's or pulse's extremes are exact. CQ-OA410-003: when the restore "
+             "resets values and also moves untouched DC sources to the sine default, the note names the moved sources and "
+             "excepts them from \"every other saved value was kept\". CQ-OA410-004: a damaged block that leaves every value as "
+             "stored (the part block of a circuit with no parts) is no longer reported as \"0 values reset\". CQ-OA410-005: "
+             "the waveform menus and the experiment text take the waveform names from lab.js, and the build stops on a waveform "
+             "it has no name for. CQ-OA410-006: the duplicate per-cent constant is gone and the restore-note names and the "
+             "migration values are in the constants block.")
 REL_NAME = "Op-Amp_Circuit_Lab_%s.html" % VERSION
 TEST_NAME = "Op-Amp_Circuit_Lab_%s_testbuild.html" % VERSION
 BASE_CSS = open(os.path.join(HERE, "c15_base.css"), encoding="utf-8").read()
@@ -65,6 +70,10 @@ def js_list(name):
     """A lab.js list of numbers, `const NAME = [a, b, …];`, as floats."""
     return [float(v) for v in js_const(name, r"\[([^\]]*)\]").split(",")]
 VSAT_HEADROOM = float(js_const("VSAT_HEADROOM"))         # V, the Real model's output headroom
+WAVES = re.findall(r"'(\w+)'", js_const("WAVES", r"\[([^\]]*)\]"))   # waveform keys, in menu order
+WAVE_WORDS = dict(re.findall(r"(\w+): '([^']*)'", js_const("WAVE_WORDS", r"\{([^}]*)\}")))   # each waveform as the page writes it
+assert set(WAVES) == set(WAVE_WORDS), "lab.js WAVES and WAVE_WORDS name different waveforms"
+NO_DC_CIRCS = {"int"}                                     # circuits whose menu offers no DC (the integrator)
 HR = "%g V" % VSAT_HEADROOM
 VDIV_LIST = js_list("VDIV_LIST")                          # V/div stops of the scope
 SPEEDS = js_list("SPEEDS")                                # scroll speeds
@@ -543,7 +552,7 @@ def controls():
             kind = "C" if k == "C" else "R"
             out += slider(cid, k, "p." + k, kind, lab, reset=(kind == "C"))
         for sk, lab in SRCS[cid]:
-            waves = ([] if cid == "int" else [("dc", "DC")]) + [("sine", "sine"), ("square", "square"), ("tri", "triangle"), ("sawtooth", "sawtooth"), ("pulse", "pulse")]
+            waves = [(w, WAVE_WORDS[w]) for w in WAVES if not (w == "dc" and cid in NO_DC_CIRCS)]
             opts = "".join('<option value="%s">%s</option>' % w for w in waves)
             out += ('<div class="srcbox"><label class="wsel"><span class="sname">%s</span> <select data-src="%s" aria-label="%s waveform">%s</select></label>\n'
                     % (H(lab), sk, SPOKEN[lab], opts))
@@ -661,7 +670,10 @@ EXP_TEXT = [
 ]
 BEYOND_EXPS = {2, 3, 8, 10}
 AN_NUMBER = r"8|1[18](?![0-9])"   # numbers said with a vowel first (8, 80, 11, 18, ...) take "an"
-WAVE_WORD = {"sine": "sine", "square": "square", "tri": "triangle"}   # a source's waveform as the cards write it
+def wave_word(w):
+    """A source's waveform as the cards write it (lab.js WAVE_WORDS); the build stops on a waveform with no name."""
+    assert w in WAVE_WORDS, "lab.js WAVE_WORDS has no name for the waveform %r" % w
+    return WAVE_WORDS[w]
 def vtext(v):
     """A voltage as the cards write it (0 V when it is zero)."""
     return si(v, "V") if v else "0 V"
@@ -715,7 +727,7 @@ def exp_fields(n):
            "SR": "%g" % (PRESETS[part]["sr"] / VS_PER_VUS) + NBSP + "V/" + WJ + "µs"}
     for k, v in p.items(): out[k] = si(v, "F" if k == "C" else "Ω")
     for k, src in e["s"].items():
-        out.update({k + "_amp": vtext(src["amp"]), k + "_f": si(src["f"], "Hz"), k + "_off": vtext(src["off"]), k + "_wave": WAVE_WORD.get(src["wave"], "DC")})
+        out.update({k + "_amp": vtext(src["amp"]), k + "_f": si(src["f"], "Hz"), k + "_off": vtext(src["off"]), k + "_wave": wave_word(src["wave"])})
         out[k + "_an"] = "an" if re.match(AN_NUMBER, out[k + "_amp"]) else "a"
     if "Rin" in p and "Rf" in p: out["Rf_Rin"] = "%g" % (p["Rf"] / p["Rin"])
     if "R2" in p and "R1" in p: out["R2_R1"] = "%g" % (p["R2"] / p["R1"])
@@ -926,11 +938,14 @@ def model_box():
             'The readouts in the figure are the state at the latest recorded sample, not read from the drawn trace.</p>'
             '<p><b>Time step</b>: the engine steps at most half a sample interval. Where the output depends on its past (Real mode, a capacitor, the Schmitt '
             'trigger), the step is also at most 1/%d of the fastest source’s period, so a sine is followed unless it passes a threshold by less than about '
-            '%.1g %% of its peak (then the crossing can be missed). The scroll slows when a frame cannot take that many steps, and the note under the scope gives the step '
+            '%.1g %% of its peak (then the crossing can be missed). A square, pulse, sawtooth or triangle has its peaks at its jumps and corners, and a step always ends at each '
+            'of them, so a threshold its peak passes is crossed, however little. The scroll slows when a frame cannot take that many steps, and the note under the scope gives the step '
             'and what sets it. That bound is capped at %s million steps per window. When the step in force is then longer than 1/%d of the fastest period, '
             'a warning above the scope gives the step and what sets it, and the warning, a note under the status line and the readouts’ heading say that v<sub>o</sub>, the readouts, the status and the boxes can be wrong. '
             'In the ideal model with no feedback or negative feedback, v<sub>o</sub> is worked out at each step from the sources alone, so the step does not change it.</p><p>The engine' % (
-            SCOPE_SAMPLES, NUMBER_WORDS[CYCLES], MIN_SPP, ALIAS_SAMPLES, SRC_STEPS, STEP_MISS * PERCENT, "%g" % (MAX_SRC_STEPS / MILLION), SRC_STEPS) +' steps the capacitor with the input taken as a ramp across each step, so a ramp input has no step-size lag. '
+            SCOPE_SAMPLES, NUMBER_WORDS[CYCLES], MIN_SPP, ALIAS_SAMPLES, SRC_STEPS, STEP_MISS * PERCENT, "%g" % (MAX_SRC_STEPS / MILLION), SRC_STEPS) +' ends a step at every jump and corner of a square, pulse, sawtooth or triangle source and takes the source just before and just after each one, so a step never spans a jump: '
+            'the capacitor is stepped with the input taken as a ramp across each step, exact for these shapes and with no step-size lag for a ramp, and no error builds up however the frames fall. '
+            'The window boxes also take every trace just before and just after each jump and corner, so those extremes are exact. '
             'Schematics are not to scale.</p></div>\n')
 
 # Numbers in the experiment text marked {key}: computed by tests/check_opamp.py (section C) from an independent RK4

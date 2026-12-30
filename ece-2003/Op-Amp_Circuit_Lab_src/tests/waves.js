@@ -20,6 +20,12 @@
 //     to the sine default (scope moves, note shown once, nothing counted as reset, saved again); values the student
 //     changed are kept (level, DC with another level or frequency); mixed sources; a v4.1.0 store and an imported old
 //     file are not migrated.
+//  E. v4.1.1 Code Quality findings on v4.1.0: CQ-OA410-001 a Schmitt trigger whose threshold a sawtooth or
+//     triangle passes by 0.34 % of its peak switches in that period (and one it misses by the same amount never does),
+//     under several frame timings; CQ-OA410-002 the window boxes give a sawtooth's, pulse's and triangle's extremes
+//     exactly (sources and v_o, inverting, follower, summing with a 4 kHz source beside a 1 kHz one), in Ideal and Real;
+//     CQ-OA410-003 resets and the migration together: the note names the moved sources and excepts them from "every
+//     other saved value was kept"; CQ-OA410-004 a part block deleted from a circuit with no parts is not a reset.
 // Usage: node waves.js <test build> <out.json>     (NODE_PATH must hold playwright)
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -42,7 +48,7 @@ function volts(t) {
 (async () => {
   const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  const fails = [], res = { A: [], B: [], C: [], D: [] }; let n = 0;
+  const fails = [], res = { A: [], B: [], C: [], D: [], E: [] }; let n = 0;
   const ok = (c, what) => { n++; if (!c) fails.push(what); return !!c; };
   await p.goto('file://' + process.argv[2]); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(300);
   const DEF = await p.evaluate(() => window.OPAMP_TEST.snapshot());
@@ -235,9 +241,66 @@ function volts(t) {
     const r = await p.evaluate(() => ({ note: document.getElementById('ionote').textContent, s: window.OPAMP_TEST.snapshot().c.inv.s.vs }));
     ok(r.note === 'Settings imported from old408.json.' && r.s.wave === 'dc' && r.s.amp === 0.8, 'D import not migrated: ' + JSON.stringify(r));
   }
+  { // CQ-OA410-003: values reset and sources moved by the migration in one restore
+    const d = old(); d.c.inv.s.vs = null; const r = await restore(d), t = r.note.replace(/\u2063/g, '');
+    const mv = /The lab also now opens these circuits with a 1 kHz sine, so these sources, which held their old DC defaults, were moved to it: (.*)\. Choose DC in the waveform menu to go back\. Every other saved value was kept\.$/.exec(t);
+    ok(/^Saved settings restored, except 4 values, which were reset: /.test(t) && mv && /Non-inverting amplifier vs/.test(mv[1]) && !/Inverting amplifier vs/.test(mv[1])
+      && t.indexOf('Every other saved value was kept') > t.indexOf('were moved to it') && sineOf(r.c.ninv.s.vs, 3), 'E CQ-003 resets and migration: ' + t);
+    res.E.push(['CQ-003', t]);
+  }
+  { // CQ-OA410-004: a deleted part block of the follower and of the comparator (circuits with no parts) is not a reset
+    for (const id of ['buf', 'cmp']) {
+      const d = clone(DEF); delete d.c[id].p; const r = await restore(d), t = r.note.replace(/\u2063/g, '');
+      ok(t === 'Saved settings restored.' && !/0 values/.test(t), 'E CQ-004 ' + id + ' part block deleted: ' + t);
+      res.E.push(['CQ-004 ' + id, t]);
+    }
+    const d = clone(DEF); delete d.c.buf.p; d.c.inv.vcc = 99; const r = await restore(d), t = r.note.replace(/\u2063/g, '');   // with a real reset beside it: one value, named
+    ok(/^Saved settings restored, except one value, which was reset: /.test(t) && !/Voltage follower part values/.test(t), 'E CQ-004 beside a real reset: ' + t);
+  }
+  // ── E. CQ-OA410-001 and 002 ──
+  await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(200);
+  const setup = async (circ, mode, edit) => { const d = clone(DEF); d.circ = circ; d.mode = mode; d.running = false; edit(d.c[circ]); return p.evaluate(dd => window.OPAMP_TEST.load(dd), d); };
+  { // CQ-001: Code Quality's case. Schmitt, Ideal, 15 V, R1 20 kΩ, R2 10 kΩ, V_ref offset −0.25 V: V_T+ = −0.25·(2/3) + 15/3 = 4.8333 V
+    const VTP = -0.25 * 2 / 3 + 15 / 3;   // (no pulse: it holds its peak for its duty cycle, many steps, so there is nothing to miss)
+    for (const [w, f, duty] of [['sawtooth', 3e3, 50], ['tri', 3e3, 50], ['sawtooth', 7e3, 50], ['sawtooth', 150, 50]]) for (const over of [1.0034, 1 / 1.0034]) for (const timing of ['bulk', 'frames', 'odd']) {
+      const peak = Math.round(VTP * over / 0.05) * 0.05;   // on the 0.05 V slider grid: 4.85 V passes V_T+ by 0.34 %, 4.80 V misses it by 0.69 %
+      const why = await setup('sch', 'ideal', c => { c.vcc = 15; c.p = { R1: 20e3, R2: 10e3 }; c.s.vs = { wave: w, amp: peak, f, off: 0, duty }; c.s.vr = { wave: 'sine', amp: 0, f: 100, off: -0.25, duty: 50 }; });
+      const r = await p.evaluate(([f, timing, w]) => {
+        const T = window.OPAMP_TEST; T.reset(); const P = 1 / f, ends = [];
+        const go = t => { if (timing === 'bulk') return T.runTo(t); if (timing === 'frames') { let u = T.now().t; while (u < t - 1e-15) u = T.runTo(Math.min(t, u + P / 37)).t; return T.runTo(t); }
+          let u = T.now().t; while (u < t - 1e-15) u = T.runTo(Math.min(t, u + P * 0.0123456)).t; return T.runTo(t); };
+        const tFirst = w === 'tri' ? 0.75 * P : 1.25 * P;   // after the first peak: triangle at P/2, sawtooth just before P
+        go(tFirst); ends.push(T.now().vo);
+        go(10.5 * P); ends.push(T.now().vo);
+        return ends;
+      }, [f, timing, w]);
+      const want = over > 1 ? -15 : 15;
+      ok(!why && r[0] === want, 'E CQ-001 ' + w + ' ' + f + ' Hz peak ' + peak + ' V (V_T+ ' + VTP.toFixed(4) + ' V) ' + timing + ': v_o after the first peak ' + r[0] + ', want ' + want + (why ? ' refused ' + why : ''));
+      res.E.push(['CQ-001', w, f, peak, timing, r]);
+    }
+  }
+  { // CQ-002: window extremes exact (Code Quality's cases, and pulse and triangle), Ideal and Real
+    const cases = [
+      ['inv', c => { c.s.vs = { wave: 'sawtooth', amp: 0.8, f: 1e3, off: 0, duty: 50 }; }, { vs: [0.8, -0.8], vo: [4, -4] }],
+      ['inv', c => { c.s.vs = { wave: 'pulse', amp: 0.8, f: 1e3, off: 0.1, duty: 5 }; }, { vs: [0.9, -0.7], vo: [3.5, -4.5] }],
+      ['inv', c => { c.s.vs = { wave: 'tri', amp: 0.8, f: 1e3, off: 0, duty: 50 }; }, { vs: [0.8, -0.8], vo: [4, -4] }],
+      ['buf', c => { c.s.vs = { wave: 'sawtooth', amp: 10, f: 1e3, off: 0, duty: 50 }; }, { vs: [10, -10], vo: [10, -10] }],
+      ['sum', c => { c.s.va = { wave: 'sawtooth', amp: 1, f: 4e3, off: 0, duty: 50 }; c.s.vb = { wave: 'sine', amp: 0.5, f: 1e3, off: 0, duty: 50 }; }, { va: [1, -1] }],
+    ];
+    for (const mode of ['ideal', 'real']) for (const [circ, edit, want] of cases) {
+      const why = await setup(circ, mode, edit);
+      const M = await p.evaluate(() => { const T = window.OPAMP_TEST; T.reset(); T.run(4); return T.now().M; });
+      for (const k in want) {
+        if (mode === 'real' && k === 'vo') continue;   // the Real output cannot jump: its extremes are what it reaches (not checked here)
+        const [hi, lo] = want[k], tol = 1e-6 * Math.max(1, Math.abs(hi), Math.abs(lo));
+        ok(!why && Math.abs(M.max[k] - hi) <= tol && Math.abs(M.min[k] - lo) <= tol, 'E CQ-002 ' + circ + ' ' + mode + ' ' + k + ': ' + M.max[k] + ' to ' + M.min[k] + ', want ' + hi + ' to ' + lo + (why ? ' refused ' + why : ''));
+        res.E.push(['CQ-002', circ, mode, k, M.max[k], M.min[k]]);
+      }
+    }
+  }
   ok(!errs.length, 'page errors: ' + errs.slice(0, 5).join('; '));
   fs.writeFileSync(process.argv[3], JSON.stringify({ errs, fails, res }, null, 1));
   for (const f of fails.slice(0, 40)) console.log('FAIL ' + f);
-  console.log('waves: defaults ' + res.A.length + ' circuit-model cases, new waveforms 36 cases, duty ' + res.C.length + ', migration ' + res.D.length + ' recorded; checks ' + n + ', failed ' + fails.length);
+  console.log('waves: defaults ' + res.A.length + ' circuit-model cases, new waveforms 36 cases, duty ' + res.C.length + ', migration ' + res.D.length + ', v4.1.1 findings ' + res.E.length + ' recorded; checks ' + n + ', failed ' + fails.length);
   await b.close(); process.exitCode = fails.length ? 1 : 0;
 })();

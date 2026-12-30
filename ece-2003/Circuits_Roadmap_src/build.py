@@ -2,7 +2,7 @@
 """build.py: build the Circuits Roadmap release file from this folder alone.
 
 Usage: python3 build.py --out PATH
-  PATH is a folder (the file Circuits_Roadmap_v2.0.3.html is written inside it) or a file name ending in .html.
+  PATH is a folder (the file Circuits_Roadmap_v2.0.4.html is written inside it) or a file name ending in .html.
 Reads, by paths relative to this script, never by hand:
   data/lectures.json   the lecture schedule (week, topic, id, title, file relative to ece-2003/)
   data/figtree_font.css  the Figtree @font-face rule (SIL Open Font License 1.1), so the page makes no network request
@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.3'
+VERSION = 'v2.0.4'
 RELEASED = '2026-12-29'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -194,7 +194,7 @@ INSIDE = {
     3: [],
     4: [('C21', 'C23', 'complex power and the power triangle', 'C23, Model: “Complex power and the power triangle (C21) are taken as known”'),
         ('C21', 'C24', 'complex power', 'C24, Model: “… complex power (C21) are taken as known”')],
-    5: [('C25', 'C25b', 'the RC and RL circuits, now solved step by step', 'C25b, Model: “the RC and RL circuits of C25 are taken as known”'),
+    5: [('C25', 'C25b', 'the RC and RL circuits, now solved step by step', 'C25b’s Previous line: “C25 First-Order RC and RL Circuits”'),
         ('C25', 'C26', 'DC steady state, continuity, the time constant', 'C26, Model: “DC steady state, continuity and the time constant (C25) … are taken as known”'),
         ('C26', 'C26b', 'the source-free RLC loop, now solved step by step',
          'C26b’s Previous line: “Second-Order RLC Circuits”; C26b, slide 1: “KVL around the loop with no source, from the last lecture”')],
@@ -1266,10 +1266,10 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.2
-     Changelog: links follow the 29 Dec 2026 cascade after Doug's C25b hand-in ruling; no content change.
+     From: v2.0.3
+     Changelog: links follow the 29 Dec 2026 cascade after C25b v2.0.0 (the lecture Doug approved, "Send to Claude Code"); the C25 to C25b evidence now quotes C25b's Previous line, as C25b v2.0.0 no longer carries the Model line it quoted; no other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.2.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.3.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">

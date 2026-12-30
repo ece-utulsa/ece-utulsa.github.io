@@ -1,4 +1,4 @@
-/* Developer test of C32 Node-Voltage Analysis in the s-Domain v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C32 Node-Voltage Analysis in the s-Domain v1.0.3 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c32_page_test.js <absolute path to the built C32 html> [screenshot folder]
    Modelled on the C22 and C30 tests. At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console
    errors, no network requests, no sideways scroll; every player stepped through every stage (staged parts shown from
@@ -7,7 +7,7 @@
    labels, text contrast ≥ 4.5:1, no label on an arrow (shaft or head), a curve or a dashed line (a graze of under
    0.5 px of a label's em box is a warning), and every figure line in the colour and width it should have. Then: the
    version in four places, the model text and button, the predict button, no Freeze dots button, the summary (seven
-   points, key equations one per row, the Previous link to C31 v1.0.2 in this folder and "Next: end of the series"),
+   points, key equations one per row, the Previous link to C31 v1.0.3 in this folder and "Next: end of the series"),
    the schematic topology of every circuit drawing (the mockup checker's section 2), every current label drawn with an
    arrow, the numbers the slides show against hand solutions written for this test (the circuit as a state-space
    system: v_C and i_L and their rates at 0⁺; the impulse as a narrow pulse stepped through time; the op-amp with a
@@ -30,11 +30,11 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C32', LEC = 'C32_SNode', WEEK = 'Week_15';
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.0.3';
 const TITLE = 'Node-Voltage Analysis in the s-Domain';
 const STEM = 'C32_Node_Voltage_Analysis_in_the_s_Domain';
 const VOICE = 'en-GB-RyanNeural';
-const PREV_HREF = 'C31_Mesh_Analysis_in_the_s_Domain_v1.0.2.html';
+const PREV_HREF = 'C31_Mesh_Analysis_in_the_s_Domain_v1.0.3.html';
 const WS_KEY = 'ece2003-C32-worksheet', WS_FILE = 'C32_worksheet.txt';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8')).slides;
