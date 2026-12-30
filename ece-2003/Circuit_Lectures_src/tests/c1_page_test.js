@@ -1,4 +1,4 @@
-/* Developer test of C1 Charge, Current, Voltage and Power v2.1.0 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C1 Charge, Current, Voltage and Power v2.1.1 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c1_page_test.js <absolute path to the built C1 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, the current row ringed, its
@@ -136,7 +136,7 @@ async function labRead(page) {
   const browser = await chromium.launch();
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
-  ok(ver === 'v2.1.0', 'meta version ' + ver);
+  ok(ver === 'v2.1.1', 'meta version ' + ver);
   ok(/<title>Charge, Current, Voltage and Power v2\.1\.0<\/title>/.test(html), 'title');
   ok(/\n  Version: v2\.1\.0\n/.test(html), 'header comment version');
   ok(!/innerHTML|window\.__|eval\(|document\.write/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
@@ -154,7 +154,7 @@ async function labRead(page) {
       await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
-      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.1.0' && document.getElementById('ver').textContent.indexOf('v2.1.0') === 0; }), tag + ': badge/footer version');
+      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.1.1' && document.getElementById('ver').textContent.indexOf('v2.1.1') === 0; }), tag + ': badge/footer version');
       if (SHOTS && vw.w === 1366) await page.screenshot({ path: SHOTS + '/' + theme + '_header.png', clip: { x: 0, y: 0, width: vw.w, height: 420 } });
       for (const pl of PLAYERS) {
         await stepPlayer(page, pl[0], pl[1], pl[2], tag);
@@ -287,7 +287,7 @@ async function deepChecks(page, ctx, tag) {
   await fixPassChecks(page);
 }
 
-/** v2.1.0 checks, one per fixed defect or decision (Weeks 1-4 fix pass). */
+/** v2.1.1 checks, one per fixed defect or decision (Weeks 1-4 fix pass). */
 async function fixPassChecks(page) {
   /* C1-TEST-001: sample both readouts at 10 instants while they count; the shown factors give the shown result. */
   await page.evaluate(function () {
@@ -340,7 +340,7 @@ async function fixPassChecks(page) {
   });
   ok(sm[0] === 'What we determined', 'PPR-W12-X01 summary heading ' + sm[0]);
   ok(/36 W delivered/.test(sm[1]) && !/ out/.test(sm[1]), 'PPR-C1-004 slide 3 table says delivered');
-  ok(sm[2] === 'C2_Lumped_Circuit_Model_v2.1.0.html', 'Next link ' + sm[2]);
+  ok(sm[2] === 'C2_Lumped_Circuit_Model_v2.1.1.html', 'Next link ' + sm[2]);
   ok(/X/.test(sm[3]) && /Y/.test(sm[3]) && !/AB/.test(sm[3]), 'PPR-C1-003 generic points X and Y on slide 2');
   /* SH-VIS-001: the source marks are drawn after (above) the dots in every dot figure. */
   const mk = await page.evaluate(function () {

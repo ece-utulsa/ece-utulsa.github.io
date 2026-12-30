@@ -1,4 +1,4 @@
-/* Developer test of C13 Linearity and Superposition v1.1.0 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C13 Linearity and Superposition v1.1.1 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c13_page_test.js <absolute path to the built C13 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -36,10 +36,10 @@ const fs = require('fs');
 const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.1.1';
 const TITLE = 'Linearity and Superposition';
-const PREV_HREF = '../Week_03/C12_Current_Division_v2.1.0.html';   /* published with this lecture */
-const NEXT_HREF = 'C14_Source_Transformation_v1.1.0.html';         /* C14, published with this version */
+const PREV_HREF = '../Week_03/C12_Current_Division_v2.1.1.html';   /* published with this lecture */
+const NEXT_HREF = 'C14_Source_Transformation_v1.1.1.html';         /* C14, published with this version */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C13_Superposition', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */

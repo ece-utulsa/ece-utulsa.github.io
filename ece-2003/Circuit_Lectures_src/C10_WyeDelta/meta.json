@@ -4,11 +4,11 @@
  "id_in_title": false,
  "stem": "C10_Wye_Delta_Transformations",
  "week": 3,
- "version": "v2.1.0",
+ "version": "v2.1.1",
  "shell": "v07",
  "core": "core/v3/circuit_core.js",
  "modules": [],
- "released": "2026-12-29",
+ "released": "2026-12-30",
  "voice": "en-GB-RyanNeural",
  "respell": [
   [
@@ -109,6 +109,7 @@
   ]
  ],
  "changelog": [
+  "v2.1.1 — Round-2 fix round, part B (30 Dec 2026): PPR-C10-R2-001 / VIS-C10-R2-001 slide 4 impedances in ink with the results (Y arms) orange; slides 2 and 3 working steps in ink, the lit bands grey (VIS-C10-R2-003, 3:1 in both views); VIS-C10-R2-004 / C10-102 Δ label c moved clear of the text; PPR-C10-R2-002 / VIS-C10-R2-002 / C10-101 Z_Δ caption subscript (shell); CQ-W34-X05 slide table and named decimals; SH-PPR-R2-001 narration in words (s3_2 to s3_6, s4_3 re-recorded); PPR-W34R2-J3 (Doug: keep the letters, add a line) the summary names the textbook's letters; Doug 2026-12-30: Back to the lecture (ruling of 30 Dec 2026, \"every lecture with a lower section\"): shell 0.7.2 puts a \"Back to the lecture\" button at the top of Your turn, the summary with the exit ticket, the lab and the experiments; it stops a player playing in that part, scrolls to the lecture player last used and focuses its Play button, which keeps its stage; on narrow screens the nav is one sideways-scrolling row with Opening pinned. Links: the links name C11 v2.1.1, C9 v2.1.1.",
   "v2.1.0 — Weeks 1–4 fix pass (29 Dec 2026; Doug: \"Yes, start the Weeks 1–4 fix pass … I said yes to all seven decisions\"): decision D1 a Your-turn problem with Check and Hint (a Δ of 10, 20, 30 Ω to its Y: R_a, R_b, R_c) in its own section before the summary; D2 links (Previous: C9 v2.1.0; Next: C11 v2.1.0). Item 21 / PPR-C10-001: the model text no longer claims an ideal source (the page has none) and names the networks (resistors; impedances on slide 4); PPR-C10-002: equivalence holds at the terminals a, b and c only (model text, slide 1 stage 5, slide 2 stage 1, summary); PPR-W34-J2: one line (model text and summary) names the course book's opposite labels (Δ sides R_a, R_b, R_c; Y arms R_1, R_2, R_3) and keeps this page's; C10-T-001: \"Freeze dots\" renamed \"Freeze motion\" (button, model text); the slide 5 chips R_a, R_b, R_c with real subscripts (item 12). VIS-C10-001 the opening card's caption on two lines; VIS-C10-002 slide 3's R_c label moved clear of the ring. CQ-C10-001: the page has no charge dots, so the shell runs no frame loop (the Freeze motion button still stops the fades); CQ-W34-X04 comments on inner functions and handlers, X05 named constants (HALF_DIGIT, FLOAT_SLACK, EXACT) and checkModel's exit and experiment inputs from SHOWN and the exit data-ans; SH-PPR-002 captions carry the screen's symbols (spoken words unchanged through notes.json spoken); item 13 arrows 6 px; SH-SEC-006 released date. Experiment 4 renamed \"Find the Δ\". Shell v07 (Phase A).",
   "v2.0.10 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
   "v2.0.9 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",

@@ -4,11 +4,11 @@
  "id_in_title": false,
  "stem": "C12_Current_Division",
  "week": 3,
- "version": "v2.1.0",
+ "version": "v2.1.1",
  "shell": "v07",
  "core": "core/v3/circuit_core.js",
  "modules": [],
- "released": "2026-12-29",
+ "released": "2026-12-30",
  "voice": "en-GB-RyanNeural",
  "respell": [
   [
@@ -57,6 +57,7 @@
   ]
  ],
  "changelog": [
+  "v2.1.1 — Round-2 fix round, part B (30 Dec 2026): VIS-C12-R2-001 slide 3 KVL loop follows the wires (corner at the shunt's top); VIS-C12-R2-002 slide 1 branch arrows and labels below the node ring; CQ-C12-R2-001 lab dot path from named coordinates (LAB_WIRE); CQ-C12-R2-002 the worked Y_C real part checked; CQ-W34-X05 slide table, slide 2 and worked literals from SHOWN; CQ-W34-X08 slide players in their own section; SH-PPR-R2-001 / SH-PPR-R2-002 narration (s2_2, s4_3, s4_4, s6_2, s6_4, s6_5, s6_6, s6_8 re-recorded); Doug 2026-12-30: Back to the lecture (ruling of 30 Dec 2026, \"every lecture with a lower section\"): shell 0.7.2 puts a \"Back to the lecture\" button at the top of Your turn, the summary with the exit ticket, the lab and the experiments; it stops a player playing in that part, scrolls to the lecture player last used and focuses its Play button, which keeps its stage; on narrow screens the nav is one sideways-scrolling row with Opening pinned. Links: the links name C11 v2.1.1, C13 v1.1.1.",
   "v2.1.0 — Weeks 1–4 fix pass (29 Dec 2026; Doug: \"Yes, start the Weeks 1–4 fix pass … I said yes to all seven decisions\"): decision D1 a Your-turn problem with Check and Hint (an RC current divider: |I_R|, |I_C|, ∠I_C) in its own section before the summary; D2 links (Previous: C11 v2.1.0; Next: C13 v1.1.0); D3 the model text gives Y_L = jB_L with B_L = −1/(ωL); D4 quantity colours (SH-VIS-W34-02): on slide 2 and in the worked example every current is red, told apart by line style (I_s solid, I_R dashed, I_L and I_C dotted), with keys that say so, the voltage blue, admittances in the ink, Y_eq (a sum) and results orange; the opening cards' i = v/R and G = 1/R in the ink. Item 23 / PPR-C12-001 / C12-T02 / C12-T03: the lab says under its controls (and the model text says) that the whole-per-cent shares need not add to 100 % and the three-decimal admittances need not add to the Y_eq shown; VIS-C12-001 the lab voltage readout right-aligned inside the figure, so \"v = 160.0 V\" is not clipped. VIS-C12-002 the opening card captions on two lines; VIS-C12-003 slide 2 stage 6 lines moved down, clear of the source label and of each other, and the lab bar caption moved below the bar, clear of the wire. CQ-C12-001 the dots' currents on slides 1 and 5 from SHOWN; CQ-C12-002 the unused pxA fields removed; CQ-C12-003 branchPath and labPath moved to the helpers; CQ-W34-X04 comments on inner functions and handlers; X05 named constants (HALF_DIGIT, FLOAT_SLACK, EXACT, ANGLE_DP, SIG_FIGS, MILLI, RSH_DP) and checkModel's exit and experiment inputs from SHOWN, the exit answers against data-ans; SH-PPR-002 captions carry the screen's symbols (spoken words unchanged through notes.json spoken); item 13 arrows 6 px; SH-SEC-006 released date. Experiment 4 renamed \"Find R₂\". Shell v07 (Phase A).",
   "v2.0.8 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
   "v2.0.7 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",

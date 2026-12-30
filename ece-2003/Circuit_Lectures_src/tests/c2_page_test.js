@@ -1,4 +1,4 @@
-/* Developer test of C2 The Lumped Circuit Model v2.1.0 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C2 The Lumped Circuit Model v2.1.1 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c2_page_test.js <absolute path to the built C2 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -172,7 +172,7 @@ async function labRead(page) {
   const browser = await chromium.launch();
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
-  ok(ver === 'v2.1.0', 'meta version ' + ver);
+  ok(ver === 'v2.1.1', 'meta version ' + ver);
   ok(/<title>The Lumped Circuit Model v2\.1\.0<\/title>/.test(html), 'title');
   ok(/\n  Version: v2\.1\.0\n/.test(html), 'header comment version');
   ok(!/innerHTML|window\.__|eval\(|document\.write/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
@@ -190,7 +190,7 @@ async function labRead(page) {
       await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
-      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.1.0' && document.getElementById('ver').textContent.indexOf('v2.1.0') === 0; }), tag + ': badge/footer version');
+      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.1.1' && document.getElementById('ver').textContent.indexOf('v2.1.1') === 0; }), tag + ': badge/footer version');
       if (SHOTS && vw.w === 1366) await page.screenshot({ path: SHOTS + '/' + theme + '_header.png', clip: { x: 0, y: 0, width: vw.w, height: 420 } });
       dotCounts = { s3: [], s4: [] };
       for (const pl of PLAYERS) {
@@ -353,7 +353,7 @@ async function deepChecks(page, ctx, tag) {
   await fixPassChecks(page);
 }
 
-/** v2.1.0 checks, one per fixed defect or decision (Weeks 1-4 fix pass). */
+/** v2.1.1 checks, one per fixed defect or decision (Weeks 1-4 fix pass). */
 async function fixPassChecks(page) {
   /* PPR-C2-002: λ is marked on the size scale where λ = c/f puts it (1 GHz: 0.3 m), and says when it is off the scale. */
   const lm = await page.evaluate(function () {
@@ -405,7 +405,7 @@ async function fixPassChecks(page) {
       key: q('#lab .key') ? q('#lab .key').textContent : '' };
   });
   ok(sm.h3 === 'What we determined', 'PPR-W12-X01 summary heading ' + sm.h3);
-  ok(sm.prev === 'C1_Charge_Current_Voltage_Power_v2.1.0.html' && sm.next === 'C3a_Kirchhoffs_Current_Law_v3.6.5.html', 'links ' + sm.prev + ' ' + sm.next);
+  ok(sm.prev === 'C1_Charge_Current_Voltage_Power_v2.1.1.html' && sm.next === 'C3a_Kirchhoffs_Current_Law_v3.6.6.html', 'links ' + sm.prev + ' ' + sm.next);
   ok(!/1969/.test(sm.op), 'PPR-C2-001 no 1969 in the opening');
   ok(+sm.p72 >= 170 && +sm.p72 + 84 <= 330, 'PPR-C2-003 72 W pill under R1 (x ' + sm.p72 + ')');
   ok(sm.el[0].l > sm.el[1].l + 3 && sm.el[0].r < sm.el[1].r - 3, 'VIS-C2-002 element label inside its box with clearance ' + JSON.stringify(sm.el));

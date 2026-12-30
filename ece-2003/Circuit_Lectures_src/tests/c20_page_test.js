@@ -39,10 +39,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.0.3';
 const TITLE = 'Op-Amp Circuits';
-const PREV_HREF = '../Week_07/C18_Mesh_Current_Analysis_v1.0.3.html';   /* published before this lecture */
-const NEXT_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.2.html';   /* released with this lecture */
+const PREV_HREF = '../Week_07/C18_Mesh_Current_Analysis_v1.0.4.html';   /* published before this lecture */
+const NEXT_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.3.html';   /* released with this lecture */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C20_OpAmp', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;

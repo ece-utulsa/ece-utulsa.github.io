@@ -1,4 +1,4 @@
-/* Developer test of C6 Resistors, Capacitors and Inductors v2.1.0 (C7 until the D2 renumber of 29 Dec 2026) (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C6 Resistors, Capacitors and Inductors v2.1.1 (C7 until the D2 renumber of 29 Dec 2026) (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c6e_page_test.js <absolute path to the built C6 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -25,8 +25,8 @@ const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over ht
 const fs = require('fs');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v2.1.0';
-const PREV_HREF = 'C5_Complex_Algebra_and_Phasors_v2.1.0.html';
+const VERSION = 'v2.1.1';
+const PREV_HREF = 'C5_Complex_Algebra_and_Phasors_v2.1.1.html';
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
 const LABEL_INSET = 1;                       /* px: a label box is shrunk by this before it is tested against lines */
@@ -215,14 +215,14 @@ function judgeLines(lines, theme, tag) {
   lines.forEach(function (l) {
     const sec = l[0], kind = l[1], name = l[2], col = l[3], w = l[4], op = l[5], where = tag + ' ' + sec + ' ' + kind + ' ' + name;
     seen[kind + ' ' + col + ' ' + w + (op !== 1 ? ' op ' + op : '')] = 1;
-    if (kind === 'arrow' && /\bfl\b/.test(name)) ok(col === INK[theme] && w === 2.6 && op === 1, where + ': ' + col + ' ' + w);   /* v2.1.0 PPR-C7-001: field arrows in the ink, not current red */
+    if (kind === 'arrow' && /\bfl\b/.test(name)) ok(col === INK[theme] && w === 2.6 && op === 1, where + ': ' + col + ' ' + w);   /* v2.1.1 PPR-C7-001: field arrows in the ink, not current red */
     else if (kind === 'arrow') ok(bright.indexOf(col) >= 0 && w === 6 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 4 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'axis') ok(col === INK[theme] && w === 3, where + ': ' + col + ' ' + w);
     else if (kind === 'curve') ok(bright.indexOf(col) >= 0 && w === 4.2, where + ': ' + col + ' ' + w);
     else if (kind === 'cursor') ok(col === INK[theme] && w === 2.2, where + ': ' + col + ' ' + w);
     else if (kind === 'wire') ok(col === WIRE[theme] && w === 2.4, where + ': ' + col + ' ' + w);
-    else if (/\bfline\b/.test(name)) ok(col === INK[theme] && w === 2, where + ': ' + col + ' ' + w);   /* v2.1.0 PPR-C7-005: field lines in the ink */
+    else if (/\bfline\b/.test(name)) ok(col === INK[theme] && w === 2, where + ': ' + col + ' ' + w);   /* v2.1.1 PPR-C7-005: field lines in the ink */
     else ok((bright.indexOf(col) >= 0 || col === INK[theme]) && w >= 2.4 && op === 1, where + ': ' + col + ' ' + w);
   });
   return Object.keys(seen).sort();
@@ -580,7 +580,7 @@ async function deepChecks(page, ctx, tag) {
   ok(/time to the right, so a wave that peaks further right lags/.test(model[1]) && /333\.3 µF/.test(model[1]) && /22 px per A/.test(model[1]) && /stops at the circle/.test(model[1]) && /plain line/.test(model[1]) && /Freeze motion/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && document.getElementById('preBtn').getAttribute('aria-expanded') === 'true' && /open circuit/i.test(a.textContent); }), 'predict button');
-  ok(await page.evaluate(function (h) { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[0].getAttribute('href') === h && a[0].textContent === 'the phasors lecture' && /^Previous: /.test(a[0].parentNode.textContent) && a[1].getAttribute('href') === 'C7_Impedance_and_Admittance_v2.1.0.html' && a[1].textContent === 'impedance and admittance' && /Next in Week 2: impedance and admittance\.$/.test(a[1].parentNode.textContent); }, PREV_HREF), 'summary: Previous link (C5 Phasors), Next link (C7 Impedance, D2)');
+  ok(await page.evaluate(function (h) { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[0].getAttribute('href') === h && a[0].textContent === 'the phasors lecture' && /^Previous: /.test(a[0].parentNode.textContent) && a[1].getAttribute('href') === 'C7_Impedance_and_Admittance_v2.1.1.html' && a[1].textContent === 'impedance and admittance' && /Next in Week 2: impedance and admittance\.$/.test(a[1].parentNode.textContent); }, PREV_HREF), 'summary: Previous link (C5 Phasors), Next link (C7 Impedance, D2)');
   const keq = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#summary table.keq tr'), function (r) { return r.cells[0].textContent.replace(/\s+/g, '') + '|' + r.cells[1].textContent; }); });
   ok(keq.join(' ; ') === 'q=Cv|slide 2 ; ψ=Li|slide 3 ; wC=12Cv2|slide 2 ; wL=12Li2|slide 3 ; V=ZI|slide 4 ; XL=ωL|slide 4 ; XC=−1ωC|slide 4', 'summary key equations, one per line: ' + keq.join(' ; '));
   const ph = await page.evaluate(function () { return document.body.textContent.replace(/\s+/g, ' '); });
@@ -666,7 +666,7 @@ async function deepChecks(page, ctx, tag) {
   for (let n = 0; n < SWEEP_N; n++) await labCheck(page, 'RLC'[n % 3], 1 + Math.floor(rnd() * 20), 100 + 100 * Math.floor(rnd() * 50), tag + ' sweep');
   await labSet(page, 'L', 3, 1000);
   await page.evaluate(function () { document.getElementById('motion').click(); document.getElementById('lab').scrollIntoView(); });
-  /* Lab moves with motion on (v2.1.0: only while it is near the screen). */
+  /* Lab moves with motion on (v2.1.1: only while it is near the screen). */
   const lx0 = await page.evaluate(function () { return document.getElementById('xV').getAttribute('x2'); }); await page.waitForTimeout(300);
   ok(lx0 !== await page.evaluate(function () { return document.getElementById('xV').getAttribute('x2'); }), 'lab: the phasors turn');
   /* Exit ticket. */
@@ -674,7 +674,7 @@ async function deepChecks(page, ctx, tag) {
     const ins = document.querySelectorAll('.exit [data-ans]');
     const set = function (vals) { vals.forEach(function (v, k) { ins[k].value = v; }); document.getElementById('exitchk').click();
       return [document.getElementById('exitres').textContent, Array.prototype.map.call(document.querySelectorAll('.exit .mark'), function (m) { return m.textContent; })]; };
-    return [set(['2', '40', '5', '−10']), set(['2.03', '40.7', '5.2', '10']), set(['abc', '', 'x', '1e'])];   /* v2.1.0 D3: q4 is X_C with its sign; +10 is wrong */
+    return [set(['2', '40', '5', '−10']), set(['2.03', '40.7', '5.2', '10']), set(['abc', '', 'x', '1e'])];   /* v2.1.1 D3: q4 is X_C with its sign; +10 is wrong */
   });
   ok(ex[0][0] === '4 of 4 right.' && ex[0][1].every(function (m) { return m === ' ✓'; }), 'exit all right ' + JSON.stringify(ex[0]));
   ok(ex[1][0] === '2 of 4 right.' && ex[1][1][0] === ' ✓' && ex[1][1][1] === ' ✓' && ex[1][1][2] === ' ✗ try again (slide 4)' && ex[1][1][3] === ' ✗ try again (slide 4)', 'exit 2 % tolerance, true minus and slide reference ' + JSON.stringify(ex[1]));
@@ -700,7 +700,7 @@ async function deepChecks(page, ctx, tag) {
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
   ok(back.join('|') === 'Test Student||I| halves: X_L = ωL doubles|2026-12-22|02', 'worksheet restored in a fresh context ' + back.join('|'));
   await rc.close();
-  for (const bad of ['{not json', '[1,2]', '{"name":5,"yt-yt6-a":""}', '{"hack":"x","yt-yt6-a":""}', '{"date":"yesterday","yt-yt6-a":""}']) {   /* v2.1.0: the yt-yt6-a box marks a v2.1 record (a record without it is moved as v2.0.x, tested in wk2_page_test.js) */
+  for (const bad of ['{not json', '[1,2]', '{"name":5,"yt-yt6-a":""}', '{"hack":"x","yt-yt6-a":""}', '{"date":"yesterday","yt-yt6-a":""}']) {   /* v2.1.1: the yt-yt6-a box marks a v2.1 record (a record without it is moved as v2.0.x, tested in wk2_page_test.js) */
     const c2 = await ctx.browser().newContext();
     await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C6-worksheet', b); }, bad);
     const p2 = await c2.newPage();

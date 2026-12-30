@@ -4,11 +4,11 @@
  "id_in_title": false,
  "stem": "C9_Circuit_Elements_in_Parallel",
  "week": 3,
- "version": "v2.1.0",
+ "version": "v2.1.1",
  "shell": "v07",
  "core": "core/v3/circuit_core.js",
  "modules": [],
- "released": "2026-12-29",
+ "released": "2026-12-30",
  "voice": "en-GB-LibbyNeural",
  "respell": [
   [
@@ -65,6 +65,7 @@
   ]
  ],
  "changelog": [
+  "v2.1.1 — Round-2 fix round, part B (30 Dec 2026): VIS-C9-R2-004 slide 5's equivalent 1 A source drawn upright with terminals a and b; VIS-C9-R2-003 the slide 4 line split in two, clear of the grid; VIS-C9-R2-001 / C9-101 lab bar labels only where they fit (60 px); CQ-C9-R2-001 lab dot path from named coordinates (LAB_WIRE); CQ-C9-R2-002 the worked Y checked in rectangular form; PPR-C9-R2-001 / SH-PPR-R2-001 / SH-PPR-R2-002 narration (s2_2, s2_3, s5_8 re-recorded); Doug 2026-12-30: Back to the lecture (ruling of 30 Dec 2026, \"every lecture with a lower section\"): shell 0.7.2 puts a \"Back to the lecture\" button at the top of Your turn, the summary with the exit ticket, the lab and the experiments; it stops a player playing in that part, scrolls to the lecture player last used and focuses its Play button, which keeps its stage; on narrow screens the nav is one sideways-scrolling row with Opening pinned. Links: the links name C10 v2.1.1, C8 v2.1.1.",
   "v2.1.0 — Weeks 1–4 fix pass (29 Dec 2026; Doug: \"Yes, start the Weeks 1–4 fix pass … I said yes to all seven decisions\"): decision D1 a Your-turn problem with Check and Hint (a parallel RLC circuit: |Y_eq|, |I|, ∠I) in its own section before the summary; D3 (signed reactance, carried to susceptance) B_C = ωC positive, B_L = −1/(ωL) negative in the model text, summary, worked example stage 6 and exit question 4 (B_L = −0.2 ℧, answer unchanged); clip s7_6 re-recorded; D4 quantity colours (SH-VIS-W3A-002): slide 4's admittances in the ink and Y_eq orange, the worked example's currents all red told apart by line style, admittance pills neutral, Y pill orange, the lab readout in the ink; D2 links (Previous: C8 v2.1.0; Next: C10 v2.1.0). PPR note under PPR-C8-003: ideal voltage sources in parallel match in value and polarity (slide 5 panel, summary). VIS-C9-001 the model text now says dots of branches that share a wire run along it together and may overlap there (the 11 px rule holds along each branch). SH-VIS-W3A-005 plate signs moved clear of the plates; SH-PPR-002 captions carry the screen's symbols (spoken words unchanged through notes.json spoken); SH-VIS-W3A-004 keys with real subscripts; item 13 arrows 6 px, grid kept off labels, summary fractions at display size; CQ-W34-X04 comments, X05 named constants and checkModel inputs from SHOWN and data-ans, X07 f-cur, X08 slides() in STAGED SLIDES; CQ-C9-001 slide 2's dot densities from SHOWN.s2.i; CQ-C9-002 unused scale fields removed; CQ-C9-003 branchPath and labPath moved to the helpers; SH-SEC-006 released date. Experiment 4 renamed \"Find the resistor\". Shell v07 (Phase A).",
   "v2.0.11 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. Colour contrast of the polarity marks fixed (26 Dec 2026, lecture_check 10): slide 3's capacitor charge marks \"+ + +\" and \"− − −\" were centred on each capacitor's lead wire, so the middle mark sat on the wire (2.65:1 and 2.37:1); each row is now two pairs, \"+ +\" and \"− −\", either side of the lead, in the same course colours, clear of the wire. No other teaching content changed.",
   "v2.0.10 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",

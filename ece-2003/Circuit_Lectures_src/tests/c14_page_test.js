@@ -1,4 +1,4 @@
-/* Developer test of C14 Source Transformation v1.1.0 (shell v07, circuit core 0.2.0). Not acceptance.
+/* Developer test of C14 Source Transformation v1.1.1 (shell v07, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c14_page_test.js <absolute path to the built C14 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -36,10 +36,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.1.1';
 const TITLE = 'Source Transformation';
-const PREV_HREF = 'C13_Linearity_and_Superposition_v1.1.0.html';   /* published with this lecture */
-const NEXT_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.4.html';   /* C15, published with this version */
+const PREV_HREF = 'C13_Linearity_and_Superposition_v1.1.1.html';   /* published with this lecture */
+const NEXT_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.5.html';   /* C15, published with this version */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C14_SourceTransformation', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
@@ -344,8 +344,8 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 8 && sum.vis && oneEach, 'summary: What we determined, eight points visible, one equation per line ' + JSON.stringify([sum.h3, sum.n, sum.lines]));
   ok(sum.heads.join('|') === 'Equivalent circuits:|Voltage form:|Current form:|The transform:|Only at the terminals:|Ideal sources:|Repeated transforms:|Phasors and dependent sources:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.join(' ; ') === '1:v=Vs−Ri|slide 1 ; 1:i=Is−vR|slide 2 ; 1:Is=VsR|slide 2 ; 1:Vs=RIs|slide 2 ; 1:Is=VsZ|slide 5 ; 1:Y=1Z|slide 5', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the linearity and superposition lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C13 v1.1.0 in this week folder ' + JSON.stringify(sum.links));
-  if (!fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF))) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C13 v1.1.0 is published with this lecture)');
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the linearity and superposition lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C13 v1.1.1 in this week folder ' + JSON.stringify(sum.links));
+  if (!fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF))) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C13 v1.1.1 is published with this lecture)');
   ok(/Next in Week 5: Thévenin and Norton equivalents\./.test(sum.text) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'Thévenin and Norton equivalents' && /^Next in Week 5: /.test(sum.links[1][2]), 'Next link to C15 Thévenin and Norton ' + JSON.stringify(sum.links[1]));
   if (!fs.existsSync(path.resolve(path.dirname(FILE), NEXT_HREF))) warns.push('summary Next link ' + NEXT_HREF + ' does not resolve to a file yet (C15 v1.0.4 is published with this version)');
   ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);

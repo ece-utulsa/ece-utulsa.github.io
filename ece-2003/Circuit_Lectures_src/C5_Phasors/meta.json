@@ -4,11 +4,11 @@
   "id_in_title": false,
   "stem": "C5_Complex_Algebra_and_Phasors",
   "week": 2,
-  "version": "v2.1.0",
+  "version": "v2.1.1",
   "shell": "v07",
   "core": "core/v3/circuit_core.js",
   "modules": [],
-  "released": "2026-12-29",
+  "released": "2026-12-30",
   "voice": "en-GB-RyanNeural",
   "respell": [
     [
@@ -61,6 +61,7 @@
     ]
   ],
   "changelog": [
+  "v2.1.1 — Round-2 fix round, part B (30 Dec 2026): Doug 2026-12-30: Back to the lecture (ruling of 30 Dec 2026, \"every lecture with a lower section\"): shell 0.7.2 puts a \"Back to the lecture\" button at the top of Your turn, the summary with the exit ticket, the lab and the experiments; it stops a player playing in that part, scrolls to the lecture player last used and focuses its Play button, which keeps its stage; on narrow screens the nav is one sideways-scrolling row with Opening pinned. No other words, numbers or narration changed. Links: the links name C4 v2.1.1, C6 v2.1.1.",
     "v2.1.0 — Weeks 1–4 fix pass (29 Dec 2026; Doug: \"Yes, start the Weeks 1–4 fix pass\", all seven decisions of the Director gate summary of 29 Dec 2026 approved, and \"In C5, also show in two short steps why d/dt becomes jω\"). Slide 3 has two new stages: step 1, d/dt Re{V e^{jωt}} = Re{jωV e^{jωt}} because d/dt e^{jωt} = jω e^{jωt}, with the derivative arrow turning 90° ahead (new clip s4_6); step 2, differentiating in time is multiplying the phasor by jω, shown frozen at t = 0 (clip s4_7). Item 17 / PPR-C5-001: \"this polar form is the one we will call a phasor\" removed (clip s2_3 re-recorded) and slide 1's \"polar (phasor)\" label now \"polar\"; slide 3 says a phasor may be written in any of the three forms. VIS-C5-001 (item 17): the lab's arrows labelled A, B and A ∘ B, with a key; the result is drawn under A and B. CQ-C5-001 (item 17): a frame redraws only what moves and is near the screen; slide 3's fixed keep-clear parts made once. CQ-C5-002: label-placement numbers named. CQ-C5-004: no local cx shadowing the core's. PPR-C5-002: θ = tan⁻¹(y/x), plus 180° when x < 0, on slide 1, the summary and the model (clip s2_5 re-recorded). PPR-C5-003 / VIS-C5-003: exponents drawn as superscripts with their unit (rad); chips Exponential and Euler. PPR-C5-004: i₃ lags i₂ by 36.87° (clip s5_1 re-recorded). PPR-C5-005: slide 1 says second and third quadrants. PPR-C5-006: exit question 4 is |6∠0° + 4∠−60°| = 8.72. D2: Next link to C6 R, L and C v2.1.0, Previous to C4 v2.1.0; the model names the R, L and C lecture as next. D4 / PPR-W12-X02: slide 4's currents all red (I₂ solid, I₃ dashed, I₁ heavy), the worked example's voltages all blue, with keys; VIS-C5-005: slide 4's waves labelled on the plot. VIS-C5-002 and VIS-W2-X01, X02: axes with arrowheads, labels kept off the axes and the grid (.lbl-halo). PPR-W12-X01 / item 15: \"What we determined\" list. D1: Your-turn problem (10∠30° + 10∠−90° = 10∠−30° V). SH-SEC-006: released date updated. Also: the summary's \"What we determined\" list is shown (the shell hides .sum items until a player reveals them; the lecture CSS now shows ul.sum as well as ol.sum); slide 4's first row says i₃ lags i₂ by 36.87° (the R, L and C lecture, next, shows why); slide 1's converting row breaks before x = r cos θ; the imaginary-axis name moved clear of the arrowhead. D4 in the lab (integration, Weeks 1–4 fix pass): A and B, any two complex numbers, are drawn in the ink, A solid and B dashed (arrows and waves), the result orange; the key says so.",
     "v2.0.15 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
     "v2.0.14 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",

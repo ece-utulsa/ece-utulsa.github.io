@@ -4,11 +4,11 @@
  "id_in_title": false,
  "stem": "C8_Circuit_Elements_in_Series",
  "week": 3,
- "version": "v2.1.0",
+ "version": "v2.1.1",
  "shell": "v07",
  "core": "core/v3/circuit_core.js",
  "modules": [],
- "released": "2026-12-29",
+ "released": "2026-12-30",
  "voice": "en-GB-RyanNeural",
  "respell": [
   [
@@ -57,6 +57,7 @@
   ]
  ],
  "changelog": [
+  "v2.1.1 — Round-2 fix round, part B (30 Dec 2026): VIS-C8-R2-001 slide 3 KVL loop arrow on the wire; VIS-C8-R2-002 / C8-102 lab bar labels only where they fit (60 px); VIS-C8-R2-003 terminals a and b on slide 4's equivalent source; CQ-C8-R2-001 the worked Z checked in rectangular form too; CQ-W34-X05 named decimals; SH-PPR-R2-001 / SH-PPR-R2-002 / SH-T-103 / C8-101 narration: voltages said in words, a subscript gets \"sub\" (R sub 1), derivation steps spoken plainly (s2_1, s2_4, s2_6, s2_7, s2_8, s3_2, s3_5, s4_3, s4_4, s4_5, s6_4 re-recorded); Doug 2026-12-30: Back to the lecture (ruling of 30 Dec 2026, \"every lecture with a lower section\"): shell 0.7.2 puts a \"Back to the lecture\" button at the top of Your turn, the summary with the exit ticket, the lab and the experiments; it stops a player playing in that part, scrolls to the lecture player last used and focuses its Play button, which keeps its stage; on narrow screens the nav is one sideways-scrolling row with Opening pinned. Links: the links name C7 v2.1.1, C9 v2.1.1.",
   "v2.1.0 — Weeks 1–4 fix pass (29 Dec 2026; Doug: \"Yes, start the Weeks 1–4 fix pass … I said yes to all seven decisions\"): decision D1 a Your-turn problem with Check and Hint (a series RLC loop: |Z_eq|, |I|, ∠I) in its own section before the summary; D3 signed reactance X_C = −1/(ωC) (slide 3, worked example, summary, exit question 4 now gives X_C = −6 Ω; clip s6_6 re-recorded); D4 quantity colours on slide 3 and the worked example (impedances in the ink, Z_eq orange; V_R, V_L, V_C in blue told apart by line style; the current phasor I drawn in red); D2 links (Previous: C7 Impedance and Admittance v2.1.0; Next: C9 v2.1.0). PPR-C8-001 node labels on every stage of slide 1; PPR-C8-002 the third element of stage 4 connected to b and i₅ drawn as an arrow; PPR-C8-003 current sources in series match in value and direction; PPR-C8-004 L_eq in the key equations. Shell v07 (Phase A: worksheet SH-T-001/-004, exit ticket SH-T-002/-003, chips CQ-W34-X01, failed-clip line SH-T-005, captions sized after the web font SH-T-006, Clear my answers D7, orange D5). SH-PPR-002 captions carry the screen's symbols (notes.json spoken keeps the recorded words); SH-T-007/SH-VIS-W3A-004 keys with real subscripts; item 13 arrows 6 px (.fig-arrow), axes .fig-axis, grid kept off labels (.lbl-halo), fractions at display size; SH-VIS-W3A-005 capacitor signs clear of the plates; CQ-W34-X04 comments, X05 named constants and checkModel inputs from SHOWN and data-ans, X07 current colour named f-cur/--c-cur, X08 slides() in STAGED SLIDES, CQ-C8-001 unused scale fields removed; SH-SEC-006 released date. Experiment 4 renamed \"Find the resistor\".",
   "v2.0.12 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",
   "v2.0.11 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",

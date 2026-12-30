@@ -1,4 +1,4 @@
-/* Developer test of C11 Voltage Division v2.1.0 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C11 Voltage Division v2.1.1 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c11_page_test.js <absolute path to the built C11 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -33,9 +33,9 @@ const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const TIP_TOL = 0.25;                         /* px: an arrow tip lands on its value within this (markerWidth 4 heads end 0.2 px short at 6 px) */
-const VERSION = 'v2.1.0';
+const VERSION = 'v2.1.1';
 const TITLE = 'Voltage Division';
-const PREV_HREF = 'C10_Wye_Delta_Transformations_v2.1.0.html';   /* same week folder; published with this lecture */
+const PREV_HREF = 'C10_Wye_Delta_Transformations_v2.1.1.html';   /* same week folder; published with this lecture */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C11_VoltageDivision', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -312,7 +312,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const prevFile = path.resolve(path.dirname(FILE), PREV_HREF);
   ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the wye–delta lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C10 v2.0.9 in this week folder ' + JSON.stringify(sum.links));
   if (!fs.existsSync(prevFile)) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C10 v2.0.9 is published with this lecture)');
-  ok(/Next in Week 3: current division\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C12_Current_Division_v2.1.0.html' && l[1] === 'current division'; }), 'Next link to C12 Current Division');
+  ok(/Next in Week 3: current division\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C12_Current_Division_v2.1.1.html' && l[1] === 'current division'; }), 'Next link to C12 Current Division');
   ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/[\s\u200b]+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');

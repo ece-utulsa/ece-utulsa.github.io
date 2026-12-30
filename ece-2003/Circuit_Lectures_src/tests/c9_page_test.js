@@ -1,4 +1,4 @@
-/* Developer test of C9 Circuit Elements in Parallel v2.1.0 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C9 Circuit Elements in Parallel v2.1.1 (shell 0.7.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c9_page_test.js <absolute path to the built C9 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -32,9 +32,9 @@ const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const TIP_TOL = 0.25;                         /* px: an arrow tip lands on its value within this (markerWidth 4 heads end 0.2 px short at 6 px) */
-const VERSION = 'v2.1.0';
+const VERSION = 'v2.1.1';
 const TITLE = 'Circuit Elements in Parallel';
-const PREV_HREF = 'C8_Circuit_Elements_in_Series_v2.1.0.html';   /* same week folder; published with this lecture */
+const PREV_HREF = 'C8_Circuit_Elements_in_Series_v2.1.1.html';   /* same week folder; published with this lecture */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C9_Parallel', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -582,9 +582,9 @@ async function deepChecks(page, ctx, tag, theme) {
   ok(sum.keq.join(' ; ') === '1:i=i1+i2+…|slide 1 ; 1:Geq=G1+G2+…|slide 2 ; 1:1Leq=1L1+1L2|slide 3 ; 1:Ceq=C1+C2|slide 3 ; 1:Yeq=∑Yk|slides 4, 6 ; 1:1Zeq=∑1Zk|slide 4 ; 1:Zeq=Z1Z2Z1+Z2|slide 4', 'summary key equations, one per line: ' + sum.keq.join(' ; '));
   ok(sum.cmp.join(' ; ') === '|Series|Parallel ; shared|same current|same voltage ; adds|voltages|currents ; equivalent|Z, R, L add|Y, G, C add', 'series and parallel table ' + sum.cmp.join(' ; '));
   const prevFile = path.resolve(path.dirname(FILE), PREV_HREF);
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the series lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C8 v2.1.0 in this week folder ' + JSON.stringify(sum.links));
-  if (!fs.existsSync(prevFile)) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C8 v2.1.0 is published with this lecture)');
-  ok(/Next in Week 3: wye–delta transformation\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C10_Wye_Delta_Transformations_v2.1.0.html' && l[1] === 'wye–delta transformation'; }), 'Next link to C10 Wye–Delta Transformations');
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the series lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C8 v2.1.1 in this week folder ' + JSON.stringify(sum.links));
+  if (!fs.existsSync(prevFile)) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C8 v2.1.1 is published with this lecture)');
+  ok(/Next in Week 3: wye–delta transformation\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C10_Wye_Delta_Transformations_v2.1.1.html' && l[1] === 'wye–delta transformation'; }), 'Next link to C10 Wye–Delta Transformations');
   ok(sum.nav.length === 11 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/\s+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');

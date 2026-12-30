@@ -1,4 +1,4 @@
-/* Developer test of C27 The Laplace Transform and Its Table v1.0.3 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C27 The Laplace Transform and Its Table v1.0.4 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c27_page_test.js <absolute path to the built C27 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
    network requests, no sideways scroll; every player stepped through every stage (staged parts, ringed rows, pressed chip,
@@ -19,7 +19,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.3';
+const VERSION = 'v1.0.4';
 const SRC = path.join(__dirname, '..');
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -349,7 +349,7 @@ const LECT = {
   sumHead: 'What we found',
   predict: '^4 V\\. sV\\(s\\) = 12 − ',
   summary: ['Why:', 'The definition:', 'Why 0−:', 'Three from the integral:', 'Poles and zeros:', 'The table:', 'Properties:', 'Start and end:', 'Circuits:'],
-  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v1.0.2.html', 'C26b Solving the Second-Order Differential Equation'], ['C28_Inverse_Laplace_by_Partial_Fractions_v1.0.3.html', 'C28 Inverse Laplace by Partial Fractions']],
+  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v1.0.4.html', 'C26b Solving the Second-Order Differential Equation'], ['C28_Inverse_Laplace_by_Partial_Fractions_v1.0.4.html', 'C28 Inverse Laplace by Partial Fractions']],
   exitRight: [0.12, 20, 6.32, 2], exitWrong: [0.2, 10, 10, 0], exitSlides: [3, 4, 4, 5],
   wsKey: 'ece2003-C27-worksheet', wsFile: 'C27_worksheet.txt', wsAnswer: 'pole at −1, 1 s; at a = 4, 0.25 s'
 };

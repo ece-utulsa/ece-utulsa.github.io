@@ -1,4 +1,4 @@
-/* Developer test of the Week 2 lectures v2.1.0 (Weeks 1–4 fix pass, 29 Dec 2026): C5 Complex Algebra and Phasors,
+/* Developer test of the Week 2 lectures v2.1.1 (Weeks 1–4 fix pass, 29 Dec 2026): C5 Complex Algebra and Phasors,
    C6 Resistors, Capacitors and Inductors, C7 Impedance and Admittance. Not acceptance.
    Usage: node tests/wk2_page_test.js <absolute path to the built html> <C5|C6|C7> [screenshot folder]
    Common checks, at 1366×768 and 1093×614 (125 %), light and dark: no console errors, no network requests, no sideways
@@ -19,16 +19,16 @@ const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over ht
 const fs = require('fs');
 
 const FILE = process.argv[2], LEC = process.argv[3], SHOTS = process.argv[4] || null;
-const VERSION = 'v2.1.0';
+const VERSION = 'v2.1.1';
 const MIN_TEXT = 4.5, MIN_STROKE = 3, MIN_PX = 13, LONG_MS = 50, IDLE_MS = 3000, STAGE_WAIT = 550;
 const SWEEP_N = 400;                         /* random lab settings (C7) */
 const VIEWS = [{ w: 1366, h: 768, z: '1366' }, { w: 1093, h: 614, z: '125 %' }];
 const NAMES = {
-  C4: '../Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.1.0.html',
-  C5: 'C5_Complex_Algebra_and_Phasors_v2.1.0.html',
-  C6: 'C6_Resistors_Capacitors_and_Inductors_v2.1.0.html',
-  C7: 'C7_Impedance_and_Admittance_v2.1.0.html',
-  C8: '../Week_03/C8_Circuit_Elements_in_Series_v2.1.0.html'
+  C4: '../Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.1.1.html',
+  C5: 'C5_Complex_Algebra_and_Phasors_v2.1.1.html',
+  C6: 'C6_Resistors_Capacitors_and_Inductors_v2.1.1.html',
+  C7: 'C7_Impedance_and_Admittance_v2.1.1.html',
+  C8: '../Week_03/C8_Circuit_Elements_in_Series_v2.1.1.html'
 };
 const LECS = {
   C5: { title: 'Complex Algebra and Phasors', prev: NAMES.C4, next: NAMES.C6, players: [['op', 'opening', 4], ['s1', 'slide-1', 6], ['s2', 'slide-2', 6], ['s3', 'slide-3', 7], ['s4', 'slide-4', 6], ['s5', 'worked', 6]],

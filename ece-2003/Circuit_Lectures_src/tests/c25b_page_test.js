@@ -1,4 +1,4 @@
-/* Developer test of C25b Solving the First-Order Differential Equation v2.0.0 (own page layout, the page Doug approved on
+/* Developer test of C25b Solving the First-Order Differential Equation v2.0.1 (own page layout, the page Doug approved on
    29 Dec 2026). Not acceptance.
    Usage: node tests/c25b_page_test.js <absolute path to the built C25b html> [screenshot folder]
    Checks: the shipped file (version in four places plus footer and badge, CSP with no unsafe sources, no innerHTML, eval,
@@ -22,7 +22,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v2.0.0';
+const VERSION = 'v2.0.1';
 const TITLE = 'Solving the First-Order Differential Equation';
 const SRC = path.join(__dirname, '..', 'C25b_FirstOrderDE');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
@@ -108,7 +108,7 @@ function fileChecks() {
   for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'eval(', 'new Function', 'speechSynthesis', 'window.__', 'document.write', 'fonts.googleapis', 'claude.use'])
     ok(!bare.includes(bad), 'shipped file has no ' + bad);
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === 63, '63 embedded clips');
-  ok(html.includes('href="C25_First_Order_RC_and_RL_Circuits_v1.0.3.html"') && html.includes('href="C26_Second_Order_RLC_Circuits_v1.0.4.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
+  ok(html.includes('href="C25_First_Order_RC_and_RL_Circuits_v1.0.4.html"') && html.includes('href="C26_Second_Order_RLC_Circuits_v1.0.5.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
 }
 
 /* ── voice off, fake clock: every sentence in order, timers and stillness ── */
