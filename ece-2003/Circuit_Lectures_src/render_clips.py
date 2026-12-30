@@ -11,7 +11,8 @@ as its letters, and the symbols listed in SPOKEN are read as words. notes.json m
 the words to speak for that clip in place of its screen text (C3a v3.4.0 slide 2: "R one", "i sub s", "equals").
 meta.json may name a "voice" (an edge-tts voice; default en-GB-SoniaNeural; voices alternate by lecture, Week 2 briefings
 22 Dec 2026) and "respell": [[regex, words], ...], whole-word respellings applied, case-insensitive, to every clip's spoken
-text only (Week 2: cosine → "cosign", theta → "thayta", phasor → "fayzer"). SHARED_RESPELL then applies to every
+text only (Week 2: cosine → "cosign", theta → "thayta", phasor → "fayzer"); meta.json "rate" may override the rate (C16b: "-15%",
+the speech rate 0.85 of Doug's page). SHARED_RESPELL then applies to every
 lecture's spoken text (Doug, 23 Dec 2026: "voltage" → "voltidge"; i₁, i₂ → "eye one", "eye two", with ′ and ″ read as
 "prime" and "double prime"; also once written out as "i 1", "i sub 1" or "i one", lowercase i only). Prints each clip's length and words per minute
 (standard N-6: 100-280 wpm).
@@ -89,12 +90,12 @@ def duration(path):
     return float(out.stdout.strip())
 
 
-async def render(lec, name, text, voice):
+async def render(lec, name, text, voice, rate=RATE):
     """Speak one segment in voice and store it as Cn/clips/<name>.mp3."""
     folder = os.path.join(HERE, lec, 'clips')
     os.makedirs(folder, exist_ok=True)
     raw = os.path.join(folder, name + '.raw.mp3')
-    await edge_tts.Communicate(text, voice, rate=RATE, proxy=os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')).save(raw)
+    await edge_tts.Communicate(text, voice, rate=rate, proxy=os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')).save(raw)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-ac', '1', '-ar', '24000', '-b:a', '32k', '-map_metadata', '-1',
                     '-fflags', '+bitexact', '-flags:a', '+bitexact', '-id3v2_version', '0', '-write_xing', '0', os.path.join(folder, name + '.mp3')], check=True)
     os.remove(raw)
@@ -109,10 +110,10 @@ async def main():
     folder = os.path.join(HERE, lec, 'clips')
     if not names:
         names = [n for n in todo if force or not os.path.exists(os.path.join(folder, n + '.mp3'))]
-    voice = meta_of(lec).get('voice', VOICE)
-    print('voice', voice, 'rate', RATE)
+    voice, rate = meta_of(lec).get('voice', VOICE), meta_of(lec).get('rate', RATE)
+    print('voice', voice, 'rate', rate)
     for n in names:
-        await render(lec, n, todo[n], voice)
+        await render(lec, n, todo[n], voice, rate)
         print('rendered', n)
     bad = 0
     for n, text in todo.items():

@@ -1,0 +1,149 @@
+k	part	shown	spoken	hold_ms
+1	History	About 2,000 years ago, a Chinese book, the Nine Chapters, solved three equations in three unknowns on a counting board.	About 2 thousand years ago, a Chinese book, the Nine Chapters, solved three equations in three unknowns on a counting board.	1400
+2	History	Each column of the board is one equation. It holds only the numbers, and the unknowns are not written.	Each column of the board is one equation. It holds only the numbers, and the unknowns are not written.	1400
+3	History	Take 3 times equation 2, minus 2 times equation 1, and the first number becomes zero.	Take 3 times equation 2, minus 2 times equation 1, and the first number becomes zero.	1400
+4	History	They went on like this, column by column, until one column had a single unknown left. We will do every step ourselves, with two unknowns.	They went on like this, column by column, until one column had a single unknown left. We will do every step ourselves, with two unknowns.	1400
+5	History	In 1850 a box of numbers like this was named a matrix.	In 18 50 a box of numbers like this was named a matrix.	1400
+6	History	And in 1858 Arthur Cayley gave the rules for working with the whole box at once.	And in 18 58 Arthur Cayley gave the rules for working with the whole box at once.	2600
+7	Lines	We start with two equations in two unknowns, x and y. The other six letters stand for numbers.	We start with two equations in two unknowns, ex and why. The other six letters stand for numbers.	1400
+8	Lines	Here is the first equation: 3x plus y equals 9.	Here is the first equation. 3 ex plus why equals 9.	1400
+9	Lines	If x is 0, then y must be 9. If x is 3, then y must be 0.	If ex is zero, then why must be 9. If ex is 3, then why must be zero.	1400
+10	Lines	All the points that make it true form a straight line.	All the points that make it true form a straight line.	1400
+11	Lines	The 3 and the 1 in front of x and y are the coefficients. They set the direction of the line.	The 3 and the 1 in front of ex and why are the coefficients. They set the direction of the line.	1400
+12	Lines	Change the 9 on the right side, and the line slides, but its direction stays the same.	Change the 9 on the right side, and the line slides, but its direction stays the same.	1400
+13	Lines	The second equation, x plus 2y equals 8, is a second line.	The second equation, ex plus 2 why equals 8, is a second line.	1400
+14	Lines	Slide it in, and the two lines cross.	Slide it in, and the two lines cross.	1400
+15	Lines	Only the crossing is on both lines, so only the crossing makes both equations true.	Only the crossing is on both lines, so only the crossing makes both equations true.	1400
+16	Lines	Read it from the axes: x is 2, and y is 3. That is the solution.	Read it from the axes. Ex is 2, and why is 3. That is the solution.	1400
+17	Lines	Check the first equation: 3 times 2 is 6, and 6 plus 3 is 9.	Check the first equation. 3 times 2 is 6, and 6 plus 3 is 9.	1400
+18	Lines	Check the second one: 2 plus 2 times 3 is 8. Both are true.	Check the second one. 2 plus 2 times 3 is 8. Both are true.	3600
+19	Elimination	A graph is not always at hand, and it is not exact. So find the same crossing with algebra.	A graph is not always at hand, and it is not exact. So find the same crossing with algebra.	1400
+20	Elimination	The idea is to get rid of one unknown. That is called elimination. We will get rid of y.	The idea is to get rid of one unknown. That is called elimination. We will get rid of why.	1400
+21	Elimination	The second equation has 2y, so multiply every term of the first one by 2. That gives 2y there too.	The second equation has 2 why, so multiply every term of the first one by 2. That gives 2 why there too.	1400
+22	Elimination	The line has not moved. Both sides were doubled, so the same points make it true.	The line has not moved. Both sides were doubled, so the same points make it true.	1400
+23	Elimination	Now we may subtract the second equation from this one. At the crossing both are true, so we take equal amounts from both sides.	Now we may subtract the second equation from this one. At the crossing both are true, so we take equal amounts from both sides.	1400
+24	Elimination	Term by term: 6x minus x is 5x.	Term by term. 6 ex minus ex is 5 ex.	1400
+25	Elimination	2y minus 2y is zero, so y is gone.	2 why minus 2 why is zero, so why is gone.	1400
+26	Elimination	And 18 minus 8 is 10. What is left is 5x equals 10.	And 18 minus 8 is 10. What is left is 5 ex equals 10.	1400
+27	Elimination	The new equation is a new line, and it goes through the same crossing. Watch the red line turn until y is gone. It stands straight up.	The new equation is a new line, and it goes through the same crossing. Watch the red line turn until why is gone. It stands straight up.	1400
+28	Elimination	Divide both sides by 5, and x is 2.	Divide both sides by 5, and ex is 2.	1400
+29	Elimination	Put that 2 into the second equation, in place of x.	Put that 2 into the second equation, in place of ex.	1400
+30	Elimination	Subtract 2 from both sides: 2y is 6.	Subtract 2 from both sides. 2 why is 6.	1400
+31	Elimination	Divide by 2, and y is 3. It is the same crossing that we saw on the graph.	Divide by 2, and why is 3. It is the same crossing that we saw on the graph.	1400
+32	Elimination	Remember the 5 in 5x equals 10. It will come back.	Remember the 5 in 5 ex equals 10. It will come back.	3600
+33	Matrix	Look back at that work. We only used the numbers. The letters x and y just marked the columns.	Look back at that work. We only used the numbers. The letters ex and why just marked the columns.	1400
+34	Matrix	So put the four coefficients in a box. The old board used a column for each equation. Today we use a row. This is the matrix A.	So put the four coefficients in a box. The old board used a column for each equation. Today we use a row. This is the matrix Ay.	1400
+35	Matrix	The two unknowns go in a column, called X.	The two unknowns go in a column, called capital ex.	1400
+36	Matrix	The known numbers, 9 and 8, go in a column K.	The known numbers, 9 and 8, go in a column kay.	1400
+37	Matrix	Now read it back. To multiply, go across a row of A and down the column X.	Now read it back. To multiply, go across a row of Ay, and down the column of unknowns.	1400
+38	Matrix	Row 1: 3 times x, plus 1 times y, equals 9. That is the first equation again.	Row 1. 3 times ex, plus 1 times why, equals 9. That is the first equation again.	1400
+39	Matrix	Row 2: 1 times x, plus 2 times y, equals 8. That is the second one.	Row 2. 1 times ex, plus 2 times why, equals 8. That is the second one.	1400
+40	Matrix	So the two equations are now one short equation: A X equals K.	So the two equations are now one short equation. Ay ex equals kay.	3200
+41	Inverse	How do you solve A X equals K? With plain numbers, 5x equals 10, you multiply both sides by 1 over 5.	How do you solve Ay ex equals kay? With plain numbers, 5 ex equals 10, you multiply both sides by 1 over 5.	1400
+42	Inverse	1 over 5 times 5 is 1, and x stands alone.	1 over 5 times 5 is 1, and ex stands alone.	1400
+43	Inverse	A matrix has a partner that does the same job. It is called the inverse, and it is written A with a small negative 1.	A matrix has a partner that does the same job. It is called the inverse, and it is written Ay with a small negative 1.	1400
+44	Inverse	Multiply both sides by the inverse, and X stands alone. The order matters: the inverse goes in front of K.	Multiply both sides by the inverse, and the unknowns stand alone. The order matters. The inverse goes in front of kay.	2000
+45	Inverse	For a 2 by 2 matrix there is a short recipe. Here it is in letters first. Step 1 is to write down the matrix.	For a 2 by 2 matrix there is a short recipe. Here it is in letters first. Step 1 is to write down the matrix.	1400
+46	Inverse	Multiply the two numbers on the main diagonal, a and d.	Step 2. Multiply the two numbers on the main diagonal, ay and dee.	1400
+47	Inverse	Multiply the two numbers on the other diagonal, b and c.	Step 3. Multiply the two numbers on the other diagonal, bee and see.	1400
+48	Inverse	Subtract the second product from the first. This number is called the determinant.	Step 4. Subtract the second product from the first. This number is called the determinant.	2000
+49	Inverse	Now build the inverse. Swap a and d, the two numbers on the main diagonal.	Step 5. Now build the inverse. Swap ay and dee, the two numbers on the main diagonal.	1400
+50	Inverse	Change the signs of the other two, b and c. They stay where they are.	Step 6. Change the signs of the other two, bee and see. They stay where they are.	1400
+51	Inverse	Put 1 over the determinant in front. It divides every number in the box, and we can leave that division for the end.	Step 7. Put 1 over the determinant in front. It divides every number in the box, and we can leave that division for the end.	1400
+52	Inverse	Multiply by K, the column e and f. Go across the top row: d times e, minus b times f. That gives x.	Step 8. Multiply by kay, the column ee and eff. Go across the top row. Dee times ee, minus bee times eff. That gives ex.	2000
+53	Inverse	Go across the bottom row: negative c times e, plus a times f. That gives y.	Go across the bottom row. Negative see times ee, plus ay times eff. That gives why.	3200
+54	Example 1	Example 1 is the same two equations, so we already know the answer: 2 and 3.	Example 1 is the same two equations, so we already know the answer. 2 and 3.	1400
+55	Example 1	Write the coefficients in A, and the known numbers in K.	Step 1. Write the coefficients in Ay, and the known numbers in kay.	1400
+56	Example 1	Multiply the main diagonal: 3 times 2 is 6.	Step 2. Multiply the main diagonal. 3 times 2 is 6.	1400
+57	Example 1	Multiply the other diagonal: 1 times 1 is 1.	Step 3. Multiply the other diagonal. 1 times 1 is 1.	1400
+58	Example 1	Subtract: 6 minus 1 is 5. The determinant is 5.	Step 4. Subtract. 6 minus 1 is 5. The determinant is 5.	1400
+59	Example 1	And there is the 5 from elimination, in 5x equals 10.	And there is the 5 from elimination, in 5 ex equals 10.	1400
+60	Example 1	Swap the 3 and the 2.	Step 5. Swap the 3 and the 2.	1400
+61	Example 1	Change the signs of the other two. Both 1s become negative 1.	Step 6. Change the signs of the other two. Both ones become negative 1.	1400
+62	Example 1	Put 1 over 5 in front. That is the inverse.	Step 7. Put 1 over 5 in front. That is the inverse.	2000
+63	Example 1	Now multiply the inverse by K. For x, go across the top row. 2 times 9 is 18.	Step 8. Now multiply the inverse by kay. For ex, go across the top row. 2 times 9 is 18.	1400
+64	Example 1	Negative 1 times 8 is negative 8.	Negative 1 times 8 is negative 8.	1400
+65	Example 1	18 minus 8 is 10, and 10 over 5 is 2. So x is 2.	18 minus 8 is 10, and 10 over 5 is 2. So ex is 2.	1400
+66	Example 1	For y, go across the bottom row. Negative 1 times 9 is negative 9.	For why, go across the bottom row. Negative 1 times 9 is negative 9.	1400
+67	Example 1	3 times 8 is 24.	3 times 8 is 24.	1400
+68	Example 1	Negative 9 plus 24 is 15, and 15 over 5 is 3. So y is 3.	Negative 9 plus 24 is 15, and 15 over 5 is 3. So why is 3.	1400
+69	Example 1	This is the same crossing, 2 and 3, that we had from the graph and from elimination.	This is the same crossing, 2 and 3, that we had from the graph and from elimination.	3000
+70	Example 1	Why bother with an inverse? In a circuit, K holds the sources, and K is not in the inverse.	Why bother with an inverse? In a circuit, kay holds the sources, and kay is not in the inverse.	1400
+71	Example 1	So change K to 4 and 3. The lines slide, but the inverse stays the same.	So change kay to 4 and 3. The lines slide, but the inverse stays the same.	1400
+72	Example 1	Only step 8 is done again: 8 minus 3 is 5, and 5 over 5 is 1. So x is 1.	Only step 8 is done again. 8 minus 3 is 5, and 5 over 5 is 1. So ex is 1.	1400
+73	Example 1	And negative 4 plus 9 is 5, over 5 is 1. So y is 1 too.	And negative 4 plus 9 is 5, over 5 is 1. So why is 1 too.	3600
+74	Example 2	Example 2 has minus signs: 4x minus y equals 10, and negative 2x plus 3y equals 0.	Example 2 has minus signs. 4 ex minus why equals 10, and negative 2 ex plus 3 why equals zero.	1400
+75	Example 2	Write A and K. Keep every sign with its number. Minus y means negative 1.	Step 1. Write Ay and kay. Keep every sign with its number. Minus why means negative 1.	1400
+76	Example 2	Main diagonal: 4 times 3 is 12.	Step 2. Main diagonal. 4 times 3 is 12.	1400
+77	Example 2	Other diagonal: negative 1 times negative 2 is positive 2.	Step 3. Other diagonal. Negative 1 times negative 2 is positive 2.	1400
+78	Example 2	Subtract: 12 minus 2 is 10. We always subtract, whatever the signs were.	Step 4. Subtract. 12 minus 2 is 10. We always subtract, whatever the signs were.	1400
+79	Example 2	Swap the 4 and the 3.	Step 5. Swap the 4 and the 3.	1400
+80	Example 2	Change the signs of the other two. Negative 1 becomes 1, and negative 2 becomes 2.	Step 6. Change the signs of the other two. Negative 1 becomes 1, and negative 2 becomes 2.	1400
+81	Example 2	Put 1 over 10 in front.	Step 7. Put 1 over 10 in front.	1400
+82	Example 2	Multiply by K. Top row: 3 times 10 is 30, and 1 times 0 is 0.	Step 8. Multiply by kay. Top row. 3 times 10 is 30, and 1 times zero is zero.	1400
+83	Example 2	30 over 10 is 3, so x is 3.	30 over 10 is 3, so ex is 3.	1400
+84	Example 2	Bottom row: 2 times 10 is 20, and 4 times 0 is 0.	Bottom row. 2 times 10 is 20, and 4 times zero is zero.	1400
+85	Example 2	20 over 10 is 2, so y is 2.	20 over 10 is 2, so why is 2.	1400
+86	Example 2	Check both: 12 minus 2 is 10, and negative 6 plus 6 is 0. The lines cross at 3 and 2.	Check both. 12 minus 2 is 10, and negative 6 plus 6 is zero. The lines cross at 3 and 2.	4000
+87	Example 3	Example 3: x plus 2y equals 8, and 2x plus 4y equals 10.	Example 3. Ex plus 2 why equals 8, and 2 ex plus 4 why equals 10.	1400
+88	Example 3	Write the matrix: 1, 2 in the first row, and 2, 4 in the second.	Step 1. Write the matrix. 1, 2 in the first row, and 2, 4 in the second.	1400
+89	Example 3	Main diagonal: 1 times 4 is 4.	Step 2. Main diagonal. 1 times 4 is 4.	1400
+90	Example 3	Other diagonal: 2 times 2 is also 4.	Step 3. Other diagonal. 2 times 2 is also 4.	1400
+91	Example 3	Subtract: 4 minus 4 is 0. The determinant is zero, and this is where we stop.	Step 4. Subtract. 4 minus 4 is zero. The determinant is zero, and this is where we stop.	2000
+92	Example 3	The next steps would divide by zero, which is not possible. This matrix has no inverse.	The next steps would divide by zero, which is not possible. This matrix has no inverse.	1400
+93	Example 3	The picture shows why. The two lines have the same direction, so they never cross. There is no solution.	The picture shows why. The two lines have the same direction, so they never cross. There is no solution.	1400
+94	Example 3	You can see it without a graph too. Double the first equation: 2x plus 4y is 16.	You can see it without a graph too. Double the first equation. 2 ex plus 4 why is 16.	1400
+95	Example 3	But the second equation says that 2x plus 4y is 10. Both cannot be true.	But the second equation says that 2 ex plus 4 why is 10. Both cannot be true.	1400
+96	Example 3	Now change that 10 to 16, and the second line slides until it lies on the first.	Now change that 10 to 16, and the second line slides until it lies on the first.	1400
+97	Example 3	The second equation is only the first one doubled, so every point on the line makes both true. There is no single answer.	The second equation is only the first one doubled, so every point on the line makes both true. There is no single answer.	1400
+98	Example 3	So look at the determinant first. If it is zero, there is no single answer, and the recipe stops.	So look at the determinant first. If it is zero, there is no single answer, and the recipe stops.	2000
+99	Example 3	Then multiply one equation, as we just did, to see which it is: parallel lines, or the same line.	Then multiply one equation, as we just did, to see which it is. Parallel lines, or the same line.	4000
+100	Example 4	Example 4 is the kind that an AC circuit gives. x and y can be two currents, A holds the impedances, and K holds the sources.	Example 4 is the kind that an AC circuit gives. Ex and why can be two currents, Ay holds the impedances, and kay holds the sources.	1400
+101	Example 4	We cannot draw lines for complex numbers. Instead, every product is an arrow, and the two arrows add from tip to tail.	We cannot draw lines for complex numbers. Instead, every product is an arrow, and the two arrows add from tip to tail.	1400
+102	Example 4	In each equation, the last tip must land on the known number: 6 in the first, and 0 in the second.	In each equation, the last tip must land on the known number. 6 in the first, and zero in the second.	1400
+103	Example 4	The arrows you see are only a guess: x is 2, and y is 1.	The arrows you see are only a guess. Ex is 2, and why is 1.	1400
+104	Example 4	Look where the arrows end. Equation 1 ends at 2 plus j3, not at 6. Equation 2 ends at 1 minus j, not at 0.	Look where the arrows end. Equation 1 ends at 2 plus jay 3, not at 6. Equation 2 ends at 1 minus jay, not at zero.	1400
+105	Example 4	Guessing could take all night. The same eight steps will find it.	Guessing could take all night. The same eight steps will find it.	2000
+106	Example 4	Write A and K.	Step 1. Write Ay and kay.	1400
+107	Example 4	Main diagonal: 1 plus j2, times 1 plus j. Multiply out all four products.	Step 2. Main diagonal. 1 plus jay 2, times 1 plus jay. Multiply out all four products.	1400
+108	Example 4	j squared is negative 1, so j squared times 2 is negative 2.	jay squared is negative 1, so jay squared times 2 is negative 2.	1400
+109	Example 4	1 minus 2 is negative 1, and j plus j2 is j3. So the product is negative 1 plus j3.	1 minus 2 is negative 1, and jay plus jay 2 is jay 3. So the product is negative 1 plus jay 3.	1400
+110	Example 4	Other diagonal: negative j times negative j is j squared, and that is negative 1.	Step 3. Other diagonal. Negative jay times negative jay is jay squared, and that is negative 1.	1400
+111	Example 4	Subtract: taking away negative 1 is the same as adding 1.	Step 4. Subtract. Taking away negative 1 is the same as adding 1.	1400
+112	Example 4	Negative 1 plus 1 is zero, so the determinant is j3. It is not zero, and we can go on.	Negative 1 plus 1 is zero, so the determinant is jay 3. It is not zero, and we can go on.	1400
+113	Example 4	Swap the two numbers on the main diagonal.	Step 5. Swap the two numbers on the main diagonal.	1400
+114	Example 4	Change the signs of the other two. Both negative j become plus j.	Step 6. Change the signs of the other two. Both negative jay become plus jay.	1400
+115	Example 4	Put 1 over j3 in front.	Step 7. Put 1 over jay 3 in front.	1400
+116	Example 4	Multiply by K. Top row: 1 plus j, times 6, is 6 plus j6. The 0 adds nothing.	Step 8. Multiply by kay. Top row. 1 plus jay, times 6, is 6 plus jay 6. The zero adds nothing.	1400
+117	Example 4	Now divide by j3, one part at a time.	Now divide by jay 3, one part at a time.	1400
+118	Example 4	6 over 3 is 2, so 6 over j3 is 2 over j.	6 over 3 is 2, so 6 over jay 3 is 2 over jay.	1400
+119	Example 4	In the other part, j over j is 1, and 6 over 3 is 2. So that part is 2.	In the other part, jay over jay is 1, and 6 over 3 is 2. So that part is 2.	1400
+120	Example 4	What is 1 over j? Multiply the top and the bottom by j: j over negative 1, which is negative j.	What is 1 over jay? Multiply the top and the bottom by jay. Jay over negative 1, which is negative jay.	1400
+121	Example 4	So 2 over j is negative j2, and x is 2 minus j2.	So 2 over jay is negative jay 2, and ex is 2 minus jay 2.	1400
+122	Example 4	Bottom row: j times 6 is j6, and the 0 adds nothing again.	Bottom row. Jay times 6 is jay 6, and the zero adds nothing again.	1400
+123	Example 4	j6 over j3 is 2, so y is 2.	jay 6 over jay 3 is 2, so why is 2.	1400
+124	Example 4	Now put them in, and watch both pairs of arrows land on the known numbers, 6 and 0.	Now put them in, and watch both pairs of arrows land on the known numbers, 6 and zero.	1400
+125	Example 4	Check the first equation. 1 plus j2, times 2 minus j2, has four products.	Check the first equation. 1 plus jay 2, times 2 minus jay 2, has four products.	1400
+126	Example 4	j squared is negative 1, so the last one is positive 4. That gives 6 plus j2, the tip of the first arrow.	jay squared is negative 1, so the last one is positive 4. That gives 6 plus jay 2, the tip of the first arrow.	1400
+127	Example 4	Negative j times 2 is negative j2, and the sum is 6.	Negative jay times 2 is negative jay 2, and the sum is 6.	1400
+128	Example 4	Now the second equation. Negative j times 2 is negative j2.	Now the second equation. Negative jay times 2 is negative jay 2.	1400
+129	Example 4	Negative j times negative j2 is j squared times 2, and that is negative 2. So the first arrow is negative 2 minus j2.	Negative jay times negative jay 2 is jay squared times 2, and that is negative 2. So the first arrow is negative 2 minus jay 2.	1400
+130	Example 4	1 plus j, times 2, is 2 plus j2. The two arrows are equal and opposite, and the sum is 0.	1 plus jay, times 2, is 2 plus jay 2. The two arrows are equal and opposite, and the sum is zero.	4000
+131	Summary	So here is the whole lecture. The coefficients set the directions of the lines, and the known numbers slide them.	So here is the whole lecture. The coefficients set the directions of the lines, and the known numbers slide them.	1400
+132	Summary	Two equations are one matrix equation, and the inverse solves it.	Two equations are one matrix equation, and the inverse solves it.	1400
+133	Summary	For a 2 by 2: find the determinant, swap, change the signs, and divide. If the determinant is zero, stop.	For a 2 by 2. Find the determinant, swap, change the signs, and divide. If the determinant is zero, stop.	1400
+134	Summary	With three unknowns, A is 3 by 3, and this recipe does not fit. Use elimination, as on the counting board, or let your calculator find the inverse.	With three unknowns, Ay is 3 by 3, and this recipe does not fit. Use elimination, as on the counting board, or let your calculator find the inverse.	2400
+135	Summary	Now grab the lines, and slide them yourself.	Now grab the lines, and slide them yourself.	1400
+136	Why it works	This extra part shows why the recipe works. Do the elimination once more, but in letters.	This extra part shows why the recipe works. Do the elimination once more, but in letters.	1400
+137	Why it works	Multiply the first equation by d, and the second by b.	Multiply the first equation by dee, and the second by bee.	2300
+138	Why it works	Both have the same y term, so subtract, and y is gone.	Both have the same why term, so subtract, and why is gone.	2300
+139	Why it works	Take x out in front. The number that multiplies it is the determinant.	Take ex out in front. The number that multiplies it is the determinant.	2300
+140	Why it works	Divide by it, and you have x. Look at d and negative b: they are the top row of the inverse.	Divide by it, and you have ex. Look at dee and negative bee. They are the top row of the inverse.	2300
+141	Why it works	For y, get rid of x instead: take a times the second equation, minus c times the first.	For why, get rid of ex instead. Take ay times the second equation, minus see times the first.	2300
+142	Why it works	Divide again, and you have y. Negative c and a are the bottom row.	Divide again, and you have why. Negative see and ay are the bottom row.	2300
+143	Why it works	Written as two fractions like this, it is called Cramer’s rule.	Written as two fractions like this, it is called Cramer's rule.	3200
+144	Why it works	You can also check an inverse. Take the one from Example 1, and multiply it by A, one column of A at a time. The 1 over 5 waits until the end.	You can also check an inverse. Take the one from Example 1, and multiply it by Ay, one column of Ay at a time. The 1 over 5 waits until the end.	1400
+145	Why it works	The first column is 3 and 1. Top row: 2 times 3 is 6, minus 1 is 5.	The first column is 3 and 1. Top row. 2 times 3 is 6, minus 1 is 5.	1400
+146	Why it works	Bottom row: negative 1 times 3 is negative 3, plus 3 is 0.	Bottom row. Negative 1 times 3 is negative 3, plus 3 is zero.	1400
+147	Why it works	The second column is 1 and 2. Top row: 2 minus 2 is 0. Bottom row: negative 1 plus 6 is 5.	The second column is 1 and 2. Top row. 2 minus 2 is zero. Bottom row. Negative 1 plus 6 is 5.	1400
+148	Why it works	Divide by 5, and you have 1, 0, 0, 1. This is the identity matrix. It changes nothing, just like the number 1, so the inverse is right.	Divide by 5, and you have 1, zero, zero, 1. This is the identity matrix. It changes nothing, just like the number 1, so the inverse is right.	4000
