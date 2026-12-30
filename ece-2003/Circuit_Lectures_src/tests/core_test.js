@@ -1,5 +1,5 @@
-/* Developer tests for core/circuit_core.js (not acceptance).
-   Usage: node tests/core_test.js
+/* Developer tests for core/circuit_core.js, or another core named on the command line (not acceptance).
+   Usage: node tests/core_test.js [core/v3/circuit_core.js]
    Random sweeps: random connected networks of R (or R, L, C at AC) with voltage and current sources, solved by the
    core; checks KCL at every node, KVL around every element (v = V(a) − V(b)), Ohm's law per element and power
    balance Σ p = 0 (Σ S = 0 at AC), then known hand cases and refusal cases. Exits non-zero on any failure. */
@@ -12,8 +12,11 @@ const SWEEPS = 2000;               /* random networks per mode */
 const TOL = 1e-9;                  /* relative tolerance on identities */
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'core', 'circuit_core.js'), 'utf8') +
-  '\n;this.api = {solveMNA, solveDC, CircuitError, cAbs, cSub, cAdd, cMul, cx, fmt, fmtSci, pscPower, wavelength, electrons, CORE_VERSION};', ctx);
+const CORE = process.argv[2] || 'core/circuit_core.js';   /* the core under test, from the source folder */
+const OPT = ['fmt', 'fmtSci', 'pscPower', 'wavelength', 'electrons'];   /* helpers core/v3 leaves to the lectures */
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', CORE), 'utf8') +
+  '\n;this.api = {solveMNA, solveDC, CircuitError, cAbs, cSub, cAdd, cMul, cx, CORE_VERSION};' +
+  OPT.map(function (n) { return '\nif (typeof ' + n + " === 'function') this.api." + n + ' = ' + n + ';'; }).join(''), ctx);
 const C = ctx.api;
 let fails = 0, checks = 0;
 
@@ -92,13 +95,13 @@ d = C.solveDC({ elements: [{ id: 'Vs', type: 'V', a: 'p', b: '0', value: 9 }, { 
 near(d.v('S'), 9, 'C2 open switch holds the full source voltage');
 d = C.solveDC({ elements: [{ id: 'I1', type: 'I', a: '0', b: 'n', value: 0.035 }, { id: 'I2', type: 'I', a: '0', b: 'n', value: 0.012 }, { id: 'I3', type: 'I', a: 'n', b: '0', value: 0.05 }, { id: 'R4', type: 'R', a: 'n', b: '0', value: 1 }] });
 near(d.i('R4'), -0.003, 'C3 your-turn: i4 (leaving) = −3 mA');
-near(C.pscPower(4, 2, false), -8, 'C4 exit: arrow into − terminal → −8 W absorbed');
-near(C.wavelength(50e6), 5.99584916, 'C2 exit: λ at 50 MHz');
-ok(C.wavelength(0) === Infinity, 'DC wavelength is infinite');
-ok(C.fmt(0.02, 'A') === '20.0 mA', 'fmt 20 mA: ' + C.fmt(0.02, 'A'));
-ok(C.fmt(-0.54, 'W') === '−540.0 mW', 'fmt negative: ' + C.fmt(-0.54, 'W'));
-ok(C.fmt(0, 'V') === '0.0 V', 'fmt zero');
-ok(C.fmtSci(C.electrons(6)) === '≈ 3.7 × 10¹⁹', 'fmtSci electrons in 6 C: ' + C.fmtSci(C.electrons(6)));
+if (C.pscPower) near(C.pscPower(4, 2, false), -8, 'C4 exit: arrow into − terminal → −8 W absorbed');
+if (C.wavelength) near(C.wavelength(50e6), 5.99584916, 'C2 exit: λ at 50 MHz');
+if (C.wavelength) ok(C.wavelength(0) === Infinity, 'DC wavelength is infinite');
+if (C.fmt) ok(C.fmt(0.02, 'A') === '20.0 mA', 'fmt 20 mA: ' + C.fmt(0.02, 'A'));
+if (C.fmt) ok(C.fmt(-0.54, 'W') === '−540.0 mW', 'fmt negative: ' + C.fmt(-0.54, 'W'));
+if (C.fmt) ok(C.fmt(0, 'V') === '0.0 V', 'fmt zero');
+if (C.fmtSci) ok(C.fmtSci(C.electrons(6)) === '≈ 3.7 × 10¹⁹', 'fmtSci electrons in 6 C: ' + C.fmtSci(C.electrons(6)));
 
 /* refusals: the solver names the cause and never returns numbers for a bad circuit */
 const refuses = function (net, why) { let threw = false; try { C.solveMNA(net, 0); } catch (e) { threw = e instanceof C.CircuitError; } ok(threw, 'refuses ' + why); };

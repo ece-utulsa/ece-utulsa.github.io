@@ -16,6 +16,7 @@
    Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 
 const FILE = process.argv[2];
 const MIN_CONTRAST = 4.5;
@@ -90,7 +91,7 @@ async function walkAll(browser, view, theme) {
   page.on('console', function (m) { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', function (e) { errors.push(String(e)); });
   page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) errors.push('network ' + r.url()); });
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   if (theme === 'dark') await page.click('#theme');
   await page.click('#motion');            /* stand still so label positions are stable */
   for (const p of ['op', 's1', 's2', 's3', 's4', 's5']) {
@@ -122,7 +123,7 @@ async function behaviour(browser) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', function (e) { errors.push(String(e)); });
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   const txt = function (id) { return page.textContent('#' + id); };
   const flat = async function (id) { return (await txt(id)).replace(/\s+/g, ''); };
   const cur = async function (k) { return Number((await page.$eval('#lab-l' + k, function (t) { return t.lastChild.textContent; })).replace(' = ', '').replace(' A', '').replace('−', '-')); };
@@ -306,7 +307,7 @@ async function players(browser) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', function (e) { errors.push(String(e)); });
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   const live = function () { return page.getAttribute('html', 'data-live'); };
   const plText = function (p) { return page.textContent('[data-p="' + p + '"] .pl'); };
   await page.click('[data-p="s2"] .pl'); await page.waitForTimeout(100);
@@ -321,7 +322,7 @@ async function players(browser) {
   await page.click('[data-p="s4"] .pl'); await page.waitForTimeout(100);
   ok((await page.textContent('[data-p="s4"] .pos')) === 'Stage 4 of 4' && (await plText('s4')) === '❚❚ Pause' && (await live()) === '1', 'Play at the last stage plays that stage (DEFECT-C3B-003)');
   await page.click('[data-p="s4"] .pl');
-  await page.goto('file://' + FILE + '?fail');
+  await page.goto(await pageUrl(FILE) + '?fail');
   await page.click('[data-p="s2"] .pl'); await page.waitForTimeout(200);
   const err = await page.$eval('[data-p="s2"] .clip-err', function (e) { return { hidden: e.hidden, text: e.textContent, role: e.getAttribute('role') }; });
   ok(!err.hidden && err.role === 'alert' && err.text.indexOf('The narration for stage 1 did not play.') === 0 && (await plText('s2')) === '▶ Play', 'a failed clip says so: ' + err.text);

@@ -6,6 +6,7 @@
 // so two lines of text set close together do not count as overlapping unless their glyphs do.
 // Usage: node tests/overlap_gate.js <lecture.html> [...]   Exit code 1 on any failure.
 const { chromium } = require('playwright');
+const { pageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const VIEWPORTS = [{ name: '1366x768', width: 1366, height: 768, scale: 1, noScroll: true }, { name: '125%', width: 1093, height: 614, scale: 1.25, noScroll: false }];
 const MIN_OVERLAP_PX2 = 6;        /* px², smaller intersections are anti-aliasing contact, not overlap */
 const EDGE_TOL = 1;               /* px, a label may touch the drawing edge */
@@ -69,7 +70,7 @@ function inPage(c) {
     for (const vp of VIEWPORTS) {
       const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.scale, reducedMotion: 'reduce' });
       const errs = []; page.on('pageerror', e => errs.push(String(e)));
-      await page.goto('file://' + file); await page.waitForTimeout(200);
+      await page.goto(await pageUrl(file)); await page.waitForTimeout(200);
       const seen = new Set();
       /** Check the current state and record problems under label. */
       async function check(label) {

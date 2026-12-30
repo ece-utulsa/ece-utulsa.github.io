@@ -3,7 +3,7 @@
    the opening, five teaching slides (slide 4 the worked example), the summary with a checked exit ticket, the source
    transformation lab and four experiments with a worksheet. The first release of C14 (v1.0.0). The page markup is
    C14_SourceTransformation/body.html; this script runs each player and its staged parts, solves the lab and keeps the
-   worksheet. Built on shell v07 (its players, its Freeze motion button and its Your-turn problem) and core v2 (its number
+   worksheet. Built on shell v07 (its players, its Freeze motion button and its Your-turn problem) and core v3 (its number
    format num and DOM helpers), as C13 Linearity and Superposition v1.1.0. The page has no charge dots: Freeze motion
    stops the fades and slide-ins of staged parts (CQ-C14-003), and with no dots the shell starts no frame loop.
    v1.1.0 (Weeks 1-4 fix pass, 29 Dec 2026): one Your-turn problem (decision D1); the worked example's check derives node
@@ -21,12 +21,7 @@
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 /* Lab: the page's sliders, as the lab opens. */
 const LAB_DEF = { V: 12, R: 4, RL: 4 };   /* V, Ω, Ω */
-const ONE_DP_FROM = 10;                   /* readouts show one decimal from this size up, two below (the page's fx) */
 const DEG = 180 / Math.PI;                /* degrees per radian */
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
-const ANGLE_DP = 2;                       /* decimals of a printed angle (°) */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
    decimals the page prints. Graphs of slides 1 and 2: i = 0 at x0, v = 0 at y0, pxA px per A and pxV px per V. */
 const SHOWN = {
@@ -67,27 +62,9 @@ const YOUR_TURN = [{
 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-// ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
-/** A lab readout: one decimal from ONE_DP_FROM up, two below (the page's fx), true minus. */
-function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? 1 : 2); }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
-/** Two resistances in parallel (Ω). */
-function par(a, b) { return a * b / (a + b); }
-/** The share (A) of current i (A) that takes resistance Ra of two in parallel, Ra and Rb (current division). */
-function idiv(i, Ra, Rb) { return i * Rb / (Ra + Rb); }
-// ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
-
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
 /** The players of slides 1 to 3, the worked example (slide 4) and slide 5. */
 function slides() {
   staged('s1', 1);
@@ -150,14 +127,11 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
+  const at = shownAt, fail = modelFail;
   /** The lab solved for V (V), R and RL (Ω). */
   const L = function (V, R, RL) { return labSolve({ V: V, R: R, RL: RL }); };
   const P = SHOWN.pre, pv = L(P.Vs, P.R, P.RL);
-  if (!at(P.Vs / P.R, P.Is, EXACT) || !at(pv.i, P.i, EXACT) || !at(idiv(P.Is, P.RL, P.R), P.i, EXACT)) fail('predict');
+  if (!at(P.Vs / P.R, P.Is, EXACT) || !at(pv.i, P.i, EXACT) || !at(share(P.R, [P.RL, P.R], P.Is), P.i, EXACT)) fail('predict');
   /** The drawn point (px) of (i A, v V) on slide 1's graph. */
   const a = SHOWN.s1, px = function (i, v) { return [a.x0 + a.pxA * i, a.y0 - a.pxV * v]; }, a1 = L(a.Vs, a.R, a.RL);
   const pts = [px(0, a.open), px(a.short, 0), px(a.i, a.v)], want = [a.ends[0], a.ends[1], a.load];
@@ -175,7 +149,7 @@ function checkModel() {
   const vb = ((1 / W.R1 + 1 / W.R2 + 1 / W.R3) * W.I + (W.V / W.R1) / W.R3) / det;
   const pr = par(W.R1, W.R2), V2 = W.I1 * pr, Rs = pr + W.R3, I2 = V2 / Rs;
   if (!at(W.V / W.R1, W.I1, EXACT) || !at(pr, W.par, EXACT) || !at(V2, W.V2, EXACT) || !at(Rs, W.Rs, EXACT) || !at(I2, W.I2, EXACT) || !at(I2 + W.I, W.Isum, EXACT)
-    || !at(idiv(W.Isum, W.RL, W.Rs), W.iL, EXACT) || !at(vb / W.RL, W.iL, EXACT) || !at(vb, W.vb, EXACT) || !at((va - vb) / W.R3 + W.I, vb / W.RL, EXACT)
+    || !at(share(W.Rs, [W.RL, W.Rs], W.Isum), W.iL, EXACT) || !at(vb / W.RL, W.iL, EXACT) || !at(vb, W.vb, EXACT) || !at((va - vb) / W.R3 + W.I, vb / W.RL, EXACT)
     || !at(va, W.va, EXACT) || !at((W.va - W.V) / W.R1 + W.va / W.R2 + (W.va - W.vb) / W.R3, 0, EXACT) || !at(W.six * (W.V / W.R1 + W.vb / W.R3), W.sixVa, EXACT)
     || !at(W.six * (1 / W.R1 + 1 / W.R2 + 1 / W.R3), W.six, EXACT) || !at(W.sixVa / W.six, W.va, EXACT)) fail('worked example');
   const F = SHOWN.s5, zm = Math.hypot(F.Zr, F.Zx), za = Math.atan2(F.Zx, F.Zr) * DEG, im = F.V / zm;
@@ -183,7 +157,7 @@ function checkModel() {
     || !at(im * Math.sin(-za / DEG), F.Iim, EXACT) || !at(F.Zr / (zm * zm), F.Yre, EXACT) || !at(-F.Zx / (zm * zm), F.Yim, EXACT) || !at(1 / zm, F.Ymag, EXACT)
     || !at(F.dep[0] / F.dep[1], F.dep[2], EXACT)) fail('slide 5');
   const E = SHOWN.exit;
-  if (!at(E.q1.V / E.q1.R, E.q1.ans, EXACT) || !at(E.q2.I * E.q2.R, E.q2.ans, EXACT) || !at(idiv(W.Isum, E.q3.RL, W.Rs), E.q3.ans, EXACT) || !at(E.q4.I * E.q4.I * E.q4.R, E.q4.ans, EXACT)) fail('exit ticket');
+  if (!at(E.q1.V / E.q1.R, E.q1.ans, EXACT) || !at(E.q2.I * E.q2.R, E.q2.ans, EXACT) || !at(share(W.Rs, [E.q3.RL, W.Rs], W.Isum), E.q3.ans, EXACT) || !at(E.q4.I * E.q4.I * E.q4.R, E.q4.ans, EXACT)) fail('exit ticket');
   const ans = Array.prototype.map.call(document.querySelectorAll('.exit [data-ans]'), function (el) { return +el.dataset.ans; });
   if ([E.q1, E.q2, E.q3, E.q4].some(function (q, k) { return ans[k] !== q.ans; })) fail('exit ticket data-ans');
   const X = SHOWN.exp;
@@ -197,9 +171,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Open or close the model panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

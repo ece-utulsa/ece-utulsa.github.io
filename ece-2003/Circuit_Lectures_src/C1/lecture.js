@@ -3,7 +3,7 @@
    approved 21 Dec 2026, briefing 2026-12-21_ClaudeCode_briefing_ECE2003-C1_v2.0.0.md): the opening, four teaching
    slides, a worked example, the summary with a checked exit ticket, the lab and four experiments with a worksheet. The
    page markup is C1/body.html; this script runs each player and its staged parts, draws the circuit, moves the electrons,
-   charge dots and plots, solves the lab and keeps the worksheet. Built on shell v07 and core/v2 (circuit core, ladder).
+   charge dots and plots, solves the lab and keeps the worksheet. Built on shell v07 and core/v3 (circuit core, ladder).
    Model: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω (the KCL and KVL lectures' circuit), solved by
    the circuit core through solveLadder: voltages in V, currents in A, powers in W, energy in J.
    Sign conventions: the source current is taken up through the source, out of its + terminal (it delivers p = v i); each
@@ -40,6 +40,8 @@ const EL_START_X = [40, 600], EL_START_Y = [85, 80];    /* px: starting box [lef
 const EL_THERMAL = 60;                    /* px/s: spread of the random (thermal) velocity, schematic */
 const EL_DRIFT = -70;                     /* px/s: drift to the left once the voltage is applied (stage 2 on), schematic */
 const EL_KICK = 1.2;                      /* per s: rate at which an electron takes a new random velocity */
+const EL_GAP = 2;                         /* px: clear space kept between two discs (electron or ion), so none hides another (VIS-C1-001) */
+const EL_SEP_PASSES = 4;                  /* passes of the push-apart step per frame (enough for 24 discs to settle) */
 const EL_SEED = 20261221;                 /* seed of the random positions, so the page draws the same each load */
 const S1_DRIFT_ST = 1, S1_READ_ST = 3, S1_PLOT_ST = 4;  /* player stages (from 0): drift, Δq/Δt readout, q–t plot */
 const S1_I = 3, S1_T_MAX = 8;             /* A and s: the readout's current and how long it counts */
@@ -56,8 +58,6 @@ const S4_PX = { x0: 70, y0: 190, perMin: 57, perKJ: 15.5 };   /* w–t plot: ori
 const LAB_DEF = { V: 12, R1: 2, R2: 3, R3: 4, R4: 2 };  /* V, Ω: the circuit as the lab opens */
 const LAB_IDS = { V: 'Vs', R1: 'R1', R2: 'R2', R3: 'R3', R4: 'R4' };   /* slider ids */
 const UNIT = { V: ' V', R1: ' Ω', R2: ' Ω', R3: ' Ω', R4: ' Ω' }, UNIT_WORD = { V: ' volts', R1: ' ohms', R2: ' ohms', R3: ' ohms', R4: ' ohms' };
-const CENTS = 100;                        /* per W: the balance line rounds powers to 0.01 W */
-const KJ = 1000;                          /* J: the energy counter changes to kJ at this */
 const S_PER_MIN = 60;                     /* s in one minute */
 const S_PER_H = 3600;                     /* s in one hour */
 const WORKED_H = 1;                       /* h: the worked example's run (81 W for 1 h = 81 Wh) */
@@ -111,10 +111,7 @@ function mountBase(p, V, R) {
     svgT(SRC_MARK.minus[0], SRC_MARK.minus[1], ['−'], 'tl lbl-halo', 'middle')]));
 }
 /** Blue charge dots of i_s, i2 and i3 (A) in the group p-dots; returns the three flows. */
-function addFlows(p, c) {
-  const L = $(p + '-dots');
-  return [c.s, c[2], c[3]].map(function (i, k) { return Flow(L, FLOW_PTS[k], i, DOT_STYLE.colour, 'f-blue'); });
-}
+function addFlows(p, c) { return flowsOn($(p + '-dots'), FLOW_PTS, [c.s, c[2], c[3]], 'f-blue'); }
 /** Element voltages (V), currents (A) and powers (W) of a solved circuit: source (delivered) and R1..R4 (absorbed). */
 function elements(o) {
   const s = solveLadder(o), V = s.V, i = s.i;
@@ -128,12 +125,6 @@ function elements(o) {
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear); the current stage's side-panel row is ringed
    (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the timeline player and the predict question. */
-function opening() {
-  staged('op', SLIDE.op);
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-  $('preBtn').setAttribute('aria-expanded', 'false');
-}
 /** T rounded to the readouts' step (0.1 s or 0.1 min). */
 function roundTo(T) { return Math.round(T / READ_STEP) * READ_STEP; }
 /** A small seeded random generator (mulberry32): the same electrons every load. */
@@ -162,17 +153,45 @@ function slide1() {
     const g = layer.appendChild(S('g', {}, [S('circle', { r: EL_R, 'class': 'f-pur' }), S('text', { 'text-anchor': 'middle', 'class': 'tw', 'font-size': EL_FONT, y: EL_TY }, ['−'])]));
     E.push({ g: g, x: EL_START_X[0] + rnd() * EL_START_X[1], y: EL_START_Y[0] + rnd() * EL_START_Y[1], vx: (rnd() - HALF) * EL_THERMAL, vy: (rnd() - HALF) * EL_THERMAL });
   }
-  let st = 0, t1 = 0, last = null;
+  let st = 0, t1 = 0, last = null, shownQ = null;   /* shownQ: the stage and time last drawn by drawQ */
+  const ions = Array.prototype.map.call(layer.ownerSVGElement.querySelectorAll('.ion circle'), function (c) {
+    return { x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: +c.getAttribute('r') };
+  });
+  /** Push apart any electron that overlaps another electron or a fixed ion, keeping EL_GAP px between discs (VIS-C1-001;
+      schematic: the picture shows separate particles, not a collision model). */
+  function separate() {
+    for (let pass = 0; pass < EL_SEP_PASSES; pass++) {
+      E.forEach(function (a, i) {
+        ions.forEach(function (o) { push(a, o, EL_R + o.r + EL_GAP, 1); });
+        for (let j = i + 1; j < E.length; j++) push(a, E[j], 2 * EL_R + EL_GAP, HALF);
+        a.y = Math.min(EL_Y1, Math.max(EL_Y0, a.y));
+      });
+    }
+  }
+  /** Move a (and b, when b is an electron) apart along the line joining them until they are dMin px apart; part is the
+      part of the overlap a takes (1: b is fixed). */
+  function push(a, b, dMin, part) {
+    let dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
+    if (d >= dMin) return;
+    if (d === 0) { dx = 0; dy = 1; d = 1; }
+    const k = (dMin - d) / d;
+    a.x += dx * k * part; a.y += dy * k * part;
+    if (part < 1) { b.x -= dx * k * (1 - part); b.y -= dy * k * (1 - part); }
+  }
   /** Put every electron where it is. */
   function drawE() { E.forEach(function (e) { e.g.setAttribute('transform', 'translate(' + e.x.toFixed(1) + ',' + e.y.toFixed(1) + ')'); }); }
   /** Readout and plot at T s after the stage began; the readout uses T rounded to the 0.1 s it shows, so Δq/Δt as shown
       gives i (C1-TEST-001). */
   function drawQ(T) {
     const Ts = roundTo(T);
+    const key = st + ':' + T;
+    if (key === shownQ) return;           /* capped or unchanged: nothing to redraw (CQ2-C1-01) */
+    shownQ = key;
     q.textContent = 'Δq = ' + (S1_I * Ts).toFixed(READ_DP) + ' C in Δt = ' + Ts.toFixed(READ_DP) + ' s,  so  i = Δq/Δt = ' + S1_I.toFixed(1) + ' A';
     qp.setAttribute('d', st >= S1_PLOT_ST ? plotD(S1_PX, T, S1_PX.perS, S1_I, S1_PX.perC) : 'M' + S1_PX.x0 + ',' + S1_PX.y0);
   }
   const tk = {
+    el: layer.ownerSVGElement,
     /** Frame hook: move the electrons; count the readout from the stage's start. */
     place: function (t) {
       const dt = last === null ? 0 : Math.min(DT_MAX, Math.max(0, t - last)); last = t;
@@ -183,14 +202,14 @@ function slide1() {
         if (rnd() < EL_KICK * dt) { e.vx = (rnd() - HALF) * EL_THERMAL; e.vy = (rnd() - HALF) * EL_THERMAL; }
         if (e.x < EL_X0) e.x += EL_SPAN; if (e.x > EL_X1) e.x -= EL_SPAN;
       });
-      drawE();
+      separate(); drawE();
       if (st >= S1_READ_ST) { t1 += dt; drawQ(Math.min(t1, S1_T_MAX)); }
     },
     /** Freeze dots: frozen, the readout and plot show their end; moving, they count again from the start. */
     motion: function () { last = null; t1 = 0; drawQ(motionOn ? 0 : S1_T_MAX); }
   };
   tickers.push(tk);
-  drawE();
+  separate(); drawE();
   staged('s1', SLIDE.s1, function (s) { st = s - 1; t1 = 0; drawQ(motionOn ? 0 : S1_T_MAX); });
 }
 /** Slide 2: the circuit with node voltages, and the test charge walking the energy stair. */
@@ -201,7 +220,7 @@ function slide2() {
   let st = 0;
   /** Put the test charge a fraction u (0–1) of the way along the stair. */
   function at(u) { const q = ptAt(P, u * P.L); w.setAttribute('cx', q[0].toFixed(1)); w.setAttribute('cy', q[1].toFixed(1)); }
-  tickers.push({ place: function (t) { if (st >= S2_WALK_ST) at((t % S2_WALK_S) / S2_WALK_S); }, motion: function () { if (!motionOn) at(0); } });
+  tickers.push({ el: w.ownerSVGElement, place: function (t) { if (st >= S2_WALK_ST) at((t % S2_WALK_S) / S2_WALK_S); }, motion: function () { if (!motionOn) at(0); } });
   staged('s2', SLIDE.s2, function (s) { st = s - 1; if (!motionOn || st < S2_WALK_ST) at(0); });
 }
 /** Slide 3: the circuit with its charge dots; the power bars and table are markup. */
@@ -215,15 +234,18 @@ function slide4() {
   const c = solveLadder({ V: LADDER.VS, R1: LADDER.R1, R2: LADDER.R2, R3: LADDER.R3, R4: LADDER.R4 }).i;
   mountBase('s4c', LADDER.VS, LADDER); addFlows('s4c', c);
   const wp = $('s4wp'), wt = $('s4wt'), kjPerMin = S4_P * S_PER_MIN / KJ;
-  let t4 = 0, last = null;
+  let t4 = 0, last = null, shownT = null;   /* shownT: the time (min) last drawn */
   /** The plot and its label at T minutes; the label uses T rounded to the 0.1 min it shows, so S4_P × t as shown gives w
       (C1-TEST-001). */
   function draw(T) {
+    if (T === shownT) return;             /* capped or unchanged: nothing to redraw (CQ2-C1-01) */
+    shownT = T;
     const Ts = roundTo(T);
     wp.setAttribute('d', plotD(S4_PX, T, S4_PX.perMin, kjPerMin, S4_PX.perKJ));
     setKids(wt, ['t = ' + Ts.toFixed(READ_DP) + ' min,  ', S('tspan', { 'font-style': 'italic' }, ['w']), ' = ' + S4_P + ' W × t = ' + (kjPerMin * Ts).toFixed(2) + ' kJ']);
   }
   tickers.push({
+    el: wp.ownerSVGElement,
     place: function (t) { const dt = last === null ? 0 : Math.min(DT_MAX, Math.max(0, t - last)); last = t; t4 += dt; draw(Math.min(t4 * S4_RATE, S4_T_MAX)); },
     motion: function () { last = null; t4 = 0; draw(motionOn ? 0 : S4_T_MAX); }
   });
@@ -238,24 +260,10 @@ function slide5() {
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 const LAB = Object.assign({}, LAB_DEF);
-const labE = { W: 0, t: 0, P: 0 };        /* energy counter: J delivered since Reset, time of the last count (ms), source power (W) */
+let labW = null;                          /* the energy counter (the shell's EnergyCounter): J the source delivered since Reset */
 let LF = null;
 /** A lab value with unit u at 3 significant places, as the page shows them. */
 function labFmt(x, u) { x = Math.round(x * SNAP) / SNAP; const a = Math.abs(x); return (a >= LAB_FMT_0DP ? x.toFixed(0) : a >= LAB_FMT_1DP ? x.toFixed(1) : x.toFixed(2)) + ' ' + u; }
-/** Absorbed powers p (W) rounded to 0.01 W so that they add up to the delivered power ps rounded to 0.01 W (largest
-    remainders take the leftover hundredths). Returns cents. */
-function balancedCents(p, ps) {
-  const want = Math.round(ps * CENTS), raw = p.map(function (x) { return x * CENTS; });
-  const out = raw.map(Math.floor);
-  let left = want - out.reduce(function (s, x) { return s + x; }, 0);
-  const order = raw.map(function (x, k) { return k; }).sort(function (a, b) { return (raw[b] - out[b]) - (raw[a] - out[a]); });
-  for (let j = 0; left > 0 && j < order.length; j++, left--) out[order[j]]++;
-  return out;
-}
-/** Add the energy delivered since the last count at the power then in force. */
-function labCount() { const now = performance.now(); labE.W += labE.P * (now - labE.t) / MS_PER_S;   /* W × ms / (ms per s) = J */ labE.t = now; }
-/** Show the energy counter. */
-function labShowW() { labCount(); $('labw').textContent = labE.W >= KJ ? (labE.W / KJ).toFixed(2) + ' kJ' : labE.W.toFixed(0) + ' J'; }
 /** Solve the lab circuit and redraw its labels, dots, table, balance line and notes. */
 function labDraw() {
   const e = elements(LAB), names = { s: 'source', 1: 'R_1', 2: 'R_2', 3: 'R_3', 4: 'R_4' }, K = ['s', '1', '2', '3', '4'];
@@ -273,7 +281,7 @@ function labDraw() {
       return H('tr', {}, [H('td', {}, symKids(names[k])), H('td', {}, [labFmt(e.v[k], 'V')]), H('td', {}, [labFmt(e.i[k], 'A')]),
         H('td', n ? {} : { 'class': 'f-in' }, [labFmt(e.p[k], 'W') + (n ? '' : ' delivered')])]);
     })]);
-  const c = balancedCents(K.slice(1).map(function (k) { return e.p[k]; }), e.p.s), tot = c.reduce(function (s, x) { return s + x; }, 0);
+  const c = balancedCents(K.slice(1).map(function (k) { return e.p[k]; }), e.p.s), tot = sum(c);
   $('liveeq').textContent = 'Power balance: delivered ' + (Math.round(e.p.s * CENTS) / CENTS).toFixed(2) + ' W = '
     + c.map(function (x) { return (x / CENTS).toFixed(2); }).join(' + ') + ' = ' + (tot / CENTS).toFixed(2) + ' W absorbed';
   const note = ['Powers in the balance line are rounded to 0.01 W so that they add up as shown.'];
@@ -281,16 +289,16 @@ function labDraw() {
   if (LAB.V === 0) note.push(' At 0 V no current flows, so no dots move.');
   else if (LF.some(function (f) { return !f.dots.length; })) note.push(' A branch with too little current for one dot on its path shows none: read its current in the table.');
   setKids($('labnote'), note);
-  labCount(); labE.P = e.p.s; labShowW();
+  labW.setP(e.p.s);
 }
 /** Build the lab: circuit, dots, sliders, energy counter. */
 function lab() {
   mountBase('labc', LAB_DEF.V, LAB_DEF);
   LF = addFlows('labc', solveLadder(LAB_DEF).i);
-  labE.t = performance.now();
+  labW = EnergyCounter('labw');          /* counts with Freeze and reduced motion too (SH-TEST-002) */
   Object.keys(LAB_IDS).forEach(function (k) { $(LAB_IDS[k]).addEventListener('input', function (ev) { LAB[k] = +ev.target.value; labDraw(); }); });
-  $('labreset').onclick = function () { labCount(); labE.W = 0; labShowW(); };
-  addClock(labShowW);                     /* the counter runs with Freeze dots and reduced motion too (SH-TEST-002) */
+  /** Reset: the energy counter back to 0 J. */
+  $('labreset').onclick = function () { labW.reset(); };
   labDraw();
 }
 // ── END LAB ──────────────────────────────────────────────────────────────────────────────────────
@@ -298,8 +306,7 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the circuit core or the physics. */
 function checkModel() {
-  const near = function (a, b, tol) { return Math.abs(a - b) <= tol; };
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
+  const near = shownNear, fail = modelFail;
   const e = elements(LAB_DEF), w = elements(Object.assign({}, LAB_DEF, { V: WORKED.V }));
   Object.keys(I0).forEach(function (k) { if (!near(e.i[k], I0[k], ZERO_I)) fail('default current ' + k); });
   Object.keys(V0).forEach(function (k) { if (!near(e.V[k], V0[k], ZERO_V)) fail('default node voltage ' + k); });
@@ -314,8 +321,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slide1(); slide2(); slide3(); slide4(); slide5(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(SLIDE.op); slide1(); slide2(); slide3(); slide4(); slide5(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

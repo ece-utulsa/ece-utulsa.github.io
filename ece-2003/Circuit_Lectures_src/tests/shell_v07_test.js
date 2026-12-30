@@ -1,6 +1,6 @@
 /* Developer test of PAGE SHELL v0.7 (shell/v07/shell.js), Weeks 1–4 fix pass (29 Dec 2026). Not an acceptance test.
    Usage: NODE_PATH=<playwright> node tests/shell_v07_test.js
-   It writes a TEST-ONLY page (never shipped: it lives in the system temp folder) from core/v2/circuit_core.js, shell/v07
+   It writes a TEST-ONLY page (never shipped: it lives in the system temp folder) from core/v3/circuit_core.js, shell/v07
    and a small test lecture with one staged player, stage chips, a checked exit ticket, one Your-turn problem and the
    worksheet, then checks in Chrome: worksheet bound on write and per-field load (item 1), Clear my answers (D7), exit
    tolerance edge, stated tolerance and clear-on-edit (item 6), one render per chip press (item 4), the failed-clip line
@@ -10,6 +10,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const { chromium } = require('playwright');
+const { pageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 
 /* ═══ CONSTANTS ═══ */
 const SRC = path.resolve(__dirname, '..');
@@ -62,7 +63,7 @@ startLecture();`;
 /** Write the test-only page. */
 function writePage() {
   const read = function (p) { return fs.readFileSync(path.join(SRC, p), 'utf8'); };
-  const js = "(function () {\n'use strict';\n" + read('core/v2/circuit_core.js') + '\n' + read('shell/v07/shell.js') + '\n' + LECTURE + '\n})();\n';
+  const js = "(function () {\n'use strict';\n" + read('core/v3/circuit_core.js') + '\n' + read('shell/v07/shell.js') + '\n' + LECTURE + '\n})();\n';
   fs.writeFileSync(PAGE, '<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><title>shell v07 test page</title><style>'
     + read('shell/v07/shell.css') + '</style></head><body>' + BODY + '<script>' + js + '</script></body></html>');
 }
@@ -84,7 +85,7 @@ async function open(browser, kv) {
   const errs = [];
   page.on('pageerror', function (e) { errs.push(String(e)); });
   page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
-  await page.goto('file://' + PAGE);
+  await page.goto(await pageUrl(PAGE));
   return { ctx: ctx, page: page, errs: errs };
 }
 

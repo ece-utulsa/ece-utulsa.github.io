@@ -4,7 +4,7 @@
    case, the summary with a checked exit ticket, the current divider explorer lab and four experiments with a worksheet.
    The page markup is C12_CurrentDivision/body.html; this script runs each player and its staged parts, moves the charge
    dots through the parallel branches, solves the lab and keeps the worksheet. Built on shell v07 (its players and charge
-   dots) and core v2 (its number format num, complex arithmetic and DOM helpers), as C11 Voltage Division.
+   dots) and core v3 (its number format num, complex arithmetic and DOM helpers), as C11 Voltage Division.
    Model: ideal, linear, lumped elements, an ideal current source and an ideal meter movement with fixed resistance.
    Slide 2, the worked example and slide 5's last stage: sinusoidal steady state at one ω, phasors with the cosine
    reference, peak values. The lab: a DC current source of 0 to 24 A feeding three resistors of 1 to 20 Ω in parallel.
@@ -19,10 +19,6 @@
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const DEG = Math.PI / 180;                /* rad per degree */
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
-const ANGLE_DP = 2;                       /* angles are printed to two decimals */
 const SIG_FIGS = 3;                       /* magnitudes are printed to three significant figures */
 const MILLI = 1000;                       /* mA per A, mV per V */
 const RSH_DP = 4;                         /* decimals of the slide 3 shunt (0.0501 Ω) */
@@ -64,7 +60,6 @@ const LAB_X = [250, 390, 530];            /* px: the lab's three branches */
 const LAB_DEF = { I: 12, R: [2, 3, 6] };  /* A, Ω: as the lab opens */
 const BAR = { x0: 160, w: 440 };          /* px: left end of the bar and its length for the whole source current */
 const BAR_LABEL_MIN = 60;                 /* px: a part this wide or narrower carries no value or percentage */
-const ONE_DP_FROM = 10;                   /* readouts show one decimal from this size up, two below (the page's fx) */
 const Y_DP = 3;                           /* decimals of an admittance in the live line (the page's f3) */
 const PCT = 100;                          /* per cent per unit share */
 /* Chip names: one per stage of each player (the page's "Watch:" buttons). */
@@ -95,46 +90,17 @@ const YOUR_TURN = [{
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
-/** A lab readout: one decimal from ONE_DP_FROM up, two below (the page's fx), true minus. */
-function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? 1 : 2); }
 /** An admittance in the live line: Y_DP decimals (the page's f3). */
 function f3(x) { return num(x, Y_DP); }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
-/** Sum of an array of numbers. */
-function sum(a) { return a.reduce(function (s, x) { return s + x; }, 0); }
-/** Current division: the current (A) of the branch of admittance Yk (℧) among admittances Y (℧) fed by i (A). */
-function divide(Yk, Y, i) { return Yk * i / sum(Y); }
-/** The dot path of one parallel branch at x: from (x0, y0) up to the top wire yt, across, down to yb and back to (x0, y1). */
-function branchPath(x0, y0, yt, x, yb, y1) { return [[x0, y0], [x0, yt], [x, yt], [x, yb], [x0, yb], [x0, y1]]; }
 /** The lab's dot path through branch x: from the source's arrow end (90, 106) up, across, down, back to (90, 154). */
 function labPath(x) { return branchPath(90, 106, 60, x, 210, 154); }
 // ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
 
-// ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
-/* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
-   stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show answer: reveal the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
-// ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
 // ── CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────────
 /* The shell's Flow moves the dots each frame while motion is on (not under reduced motion, not after Freeze dots). */
-/** The dots of one figure: a Flow per branch in the figure's flow layer, shown from the figure's first stage. */
-function chain(c) {
-  const layer = $(c.svg).querySelector('.flowlayer');
-  const flows = c.paths.map(function (pts, k) { return Flow(layer, pts, c.I[k], DOT_STYLE.colour, DOT_CLS); });
-  /** Show the dots at stage s (from 1). */
-  return function (s) { flows.forEach(function (f) { f.show(s >= c.from); }); };
-}
 /** The players of slides 1 to 5 and the worked example, each figure's dots following its slide's stage. */
 function slides() {
-  const show = CHAINS.map(chain);
+  const show = CHAINS.map(function (c) { return figureDots(c, DOT_CLS); });
   staged('s1', 1, show[0]);
   staged('s2', 2, show[1]);
   staged('s3', 3);
@@ -154,7 +120,7 @@ let labFlows = [];
 /** Solve the lab: the admittances (℧), Y_eq (℧), v (V), the three currents (A) and their sum (A). */
 function labSolve(o) {
   const Y = o.R.map(function (r) { return 1 / r; }), Yq = sum(Y);
-  const i = Y.map(function (y) { return divide(y, Y, o.I); });
+  const i = Y.map(function (y) { return share(y, Y, o.I); });
   return { Y: Y, Yq: Yq, v: o.I / Yq, i: i, sum: sum(i) };
 }
 /** The live line (the page's): "Y_eq = Y1 + Y2 + Y3 = … ℧,  v = … V,  i_1 = (Y1/Y_eq) × I = … A, …,  sum … A". */
@@ -202,27 +168,22 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
+  const at = shownAt, fail = modelFail;
   /** Whether x shown to SIG_FIGS significant figures is y. */
   const sig3 = function (x, y) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, Math.floor(Math.log10(Math.abs(y))) - (SIG_FIGS - 1)) + FLOAT_SLACK; };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
-  /** A shown { re, im } as a complex number. */
-  const z = function (o) { return cx(o.re, o.im); };
+  const z = cxOf;
   /** The angle of phasor p in degrees. */
   const ang = function (p) { return Math.atan2(p.im, p.re) / DEG; };
   /** Fail unless phasor p has the shown magnitude and angle n { mag, deg }. */
   const pol = function (p, n, what) { if (!sig3(cAbs(p), n.mag) || !at(ang(p), n.deg, ANGLE_DP)) fail(what); };
-  /** Fail unless phasor p has the shown parts n { re, im }. */
-  const rect = function (p, n, what) { if (!at(p.re, n.re, EXACT) || !at(p.im, n.im, EXACT)) fail(what); };
+  const rect = checkRect;
   /** Conductances (℧) of resistances R (Ω). */
   const G = function (R) { return R.map(function (r) { return 1 / r; }); };
   const P = SHOWN.pre;
-  if (!at(divide(1 / P.R[0], G(P.R), P.I), P.i, EXACT) || !at(1 / P.R[0], P.Y, EXACT) || !at(sum(G(P.R)), P.Yeq, EXACT)) fail('predict');
+  if (!at(share(1 / P.R[0], G(P.R), P.I), P.i, EXACT) || !at(1 / P.R[0], P.Y, EXACT) || !at(sum(G(P.R)), P.Yeq, EXACT)) fail('predict');
   const a = SHOWN.s1, y1 = G(a.R);
   if (y1.some(function (y, k) { return !at(y, a.Y[k], Y_DP); }) || !at(sum(y1), a.Yeq, EXACT) || !at(a.I / sum(y1), a.v, EXACT)
-    || y1.some(function (y, k) { return !at(divide(y, y1, a.I), a.i[k], EXACT) || !at(y * a.v, a.i[k], EXACT); }) || !at(sum(a.i), a.I, EXACT) || !at(y1[0] / y1[1], a.ratio, EXACT)) fail('slide 1');
+    || y1.some(function (y, k) { return !at(share(y, y1, a.I), a.i[k], EXACT) || !at(y * a.v, a.i[k], EXACT); }) || !at(sum(a.i), a.I, EXACT) || !at(y1[0] / y1[1], a.ratio, EXACT)) fail('slide 1');
   const b = SHOWN.s2, is2 = cx(b.IS, 0), yq2 = cAdd(z(b.yr), z(b.yl)), v2 = cDiv(is2, yq2), ir2 = cMul(z(b.yr), v2), il2 = cMul(z(b.yl), v2);
   if (!at(z(b.yr).re, 1 / 4, EXACT) || !at(z(b.yl).im, -1 / 4, EXACT)) fail('slide 2 admittances of 4 Ω and j4 Ω');
   pol(yq2, b.yeq, 'slide 2 Y_eq'); pol(v2, b.v, 'slide 2 V'); pol(ir2, b.ir, 'slide 2 I_R'); rect(ir2, b.ir, 'slide 2 I_R parts');
@@ -234,7 +195,7 @@ function checkModel() {
   if (!sig3(cAbs(vq), q.v) || !sig3(cAbs(cMul(z(q.y[1]), vq)), q.il) || q.il <= q.IS) fail('slide 2 RLC |I_L|');
   const c = SHOWN.s3, gsh = c.Gm * (c.i - c.im) / c.im;
   if (!at(1 / c.Rm, c.Gm, EXACT) || !at((c.i - c.im) / c.im, c.k, EXACT) || !at(gsh, c.Gsh, EXACT) || !at(1 / gsh, c.Rsh, RSH_DP) || !at(c.Rm * c.im * MILLI, c.vmV, EXACT)
-    || !at(c.Rm * c.im / (1 / gsh) * MILLI, c.ishmA, EXACT) || !at(c.im * MILLI + c.ishmA, c.i * MILLI, EXACT) || !at(divide(c.Gm, [c.Gm, gsh], c.i), c.im, EXACT)
+    || !at(c.Rm * c.im / (1 / gsh) * MILLI, c.ishmA, EXACT) || !at(c.im * MILLI + c.ishmA, c.i * MILLI, EXACT) || !at(share(c.Gm, [c.Gm, gsh], c.i), c.im, EXACT)
     || !at(PCT * (1 - c.im / c.i), c.pct, EXACT) || !at(c.i / c.im, c.frac, EXACT)) fail('slide 3');
   const W = SHOWN.worked, iw = cx(W.IS, 0), yc = cDiv(cx(1, 0), z(W.zc)), yqw = cAdd(z(W.yr), yc);
   rect(yc, { re: 0, im: 1 / 3 }, 'worked Y_C'); if (!at(yc.im, W.yc.im, Y_DP)) fail('worked Y_C shown');
@@ -245,11 +206,11 @@ function checkModel() {
   if (!at(cAbs(irw) + cAbs(icw), W.mags, EXACT) || !at(ang(icw) - ang(vw), W.leadC, EXACT) || !at(-ang(vw), W.leadS, ANGLE_DP)) fail('worked magnitudes and phase');
   const T = SHOWN.s5, Z = T.z;
   if (!at(T.I * T.R1 * T.R2 / (T.R1 + T.R2), T.v, EXACT) || !at(T.R2 * T.I / (T.R1 + T.R2), T.i1, EXACT) || !at(T.R1 * T.I / (T.R1 + T.R2), T.i2, EXACT)
-    || !at(divide(1 / T.R1, G([T.R1, T.R2]), T.I), T.i1, EXACT) || !at(T.i1 + T.i2, T.I, EXACT)) fail('slide 5');
+    || !at(share(1 / T.R1, G([T.R1, T.R2]), T.I), T.i1, EXACT) || !at(T.i1 + T.i2, T.I, EXACT)) fail('slide 5');
   const zi = cDiv(cMul(z(Z.z2), cx(Z.IS, 0)), cAdd(z(Z.z1), z(Z.z2)));
   pol(zi, Z.i1, 'slide 5 two impedances'); pol(zi, W.ir, 'slide 5 against the worked example');
   const E = SHOWN.exit;
-  if (!at(divide(1 / E.q1.R[0], G(E.q1.R), E.q1.I), E.q1.ans, EXACT) || !at(divide(E.q2.Y[E.q2.k], E.q2.Y, E.q2.I), E.q2.ans, EXACT)
+  if (!at(share(1 / E.q1.R[0], G(E.q1.R), E.q1.I), E.q1.ans, EXACT) || !at(share(E.q2.Y[E.q2.k], E.q2.Y, E.q2.I), E.q2.ans, EXACT)
     || !at(1 / (E.q3.Gm * (E.q3.i - E.q3.im) / E.q3.im), E.q3.ans, EXACT) || !at(cAbs(cDiv(cMul(cx(0, E.q4.Z[1]), cx(E.q4.IS, 0)), cx(E.q4.Z[0], E.q4.Z[1]))), E.q4.ans, EXACT)) fail('exit ticket');
   const ans = Array.prototype.map.call(document.querySelectorAll('.exit [data-ans]'), function (el) { return +el.dataset.ans; });
   if ([E.q1, E.q2, E.q3, E.q4].some(function (q, k) { return ans[k] !== q.ans; })) fail('exit ticket data-ans');
@@ -264,9 +225,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Model and assumptions: open or close the panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

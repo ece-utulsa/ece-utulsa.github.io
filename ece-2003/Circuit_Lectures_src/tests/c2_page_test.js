@@ -18,6 +18,7 @@
    views at 1366×768. Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
@@ -185,8 +186,8 @@ async function labRead(page) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-      await page.goto('file://' + FILE);
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+      await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
       ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.1.0' && document.getElementById('ver').textContent.indexOf('v2.1.0') === 0; }), tag + ': badge/footer version');
@@ -318,7 +319,7 @@ async function deepChecks(page, ctx, tag) {
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C2-worksheet', v); }, stored);
   const tab = await rc.newPage();
-  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
+  await tab.goto(await pageUrl(FILE)); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
   ok(back.join('|') === 'Test Student|source falls to 2.4 A|2026-12-21|02', 'worksheet restored ' + back.join('|'));
   await rc.close();
@@ -327,7 +328,7 @@ async function deepChecks(page, ctx, tag) {
     const c2 = await ctx.browser().newContext();
     await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C2-worksheet', b); }, bad);
     const p2 = await c2.newPage();
-    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
+    await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
     const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
     /* shell v0.7 (item 1, Weeks 1–4 fix pass): an unreadable record is refused whole; otherwise each bad field is left out
@@ -335,7 +336,9 @@ async function deepChecks(page, ctx, tag) {
     const wsWhole = bad === '{not json' || bad === '[1,2]';
     ok((wsWhole ? /were not loaded: .+\. The worksheet starts empty\.$/ : /were not loaded: .+ \((not text|not a box on this page|not a date)\)\. Everything else was loaded\.$/).test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
   }
-  /* Freeze dots: the wave and the dots stand still; resumed, they move. */
+  /* Freeze dots: the wave and the dots stand still; resumed, they move. Shell 0.7.1 moves only figures on screen
+     (SH-CQ-008), so slide 3's dots are brought into view first. */
+  await page.evaluate(function () { document.getElementById('s3c-dots').scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(150);
   const look = function () { return page.evaluate(function () { return document.getElementById('wave').getAttribute('d') + '|' + document.querySelector('#s3c-dots circle').getAttribute('cx'); }); };
   await page.evaluate(function () { document.getElementById('motion').click(); });
   const f0 = await look(); await page.waitForTimeout(400); const f1 = await look();

@@ -14,6 +14,7 @@
    experiments in both views at 1366×768. Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
@@ -149,8 +150,8 @@ async function labRead(page) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-      await page.goto('file://' + FILE);
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+      await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
       ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.1.0' && document.getElementById('ver').textContent.indexOf('v2.1.0') === 0; }), tag + ': badge/footer version');
@@ -251,7 +252,7 @@ async function deepChecks(page, ctx, tag) {
   const rc = await page.context().browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C1-worksheet', v); }, stored);
   const tab = await rc.newPage();
-  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
+  await tab.goto(await pageUrl(FILE)); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value]; });
   ok(back.join('|') === 'Test Student|every current doubles|2026-12-21', 'worksheet restored ' + back.join('|'));
   await rc.close();
@@ -260,7 +261,7 @@ async function deepChecks(page, ctx, tag) {
     const c2 = await page.context().browser().newContext();
     await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C1-worksheet', b); }, bad);
     const p2 = await c2.newPage();
-    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
+    await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
     const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
     /* shell v0.7 (item 1, Weeks 1–4 fix pass): an unreadable record is refused whole; otherwise each bad field is left out

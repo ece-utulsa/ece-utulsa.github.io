@@ -3,7 +3,7 @@
    2026-12-21_ClaudeCode_briefing_ECE2003-C4_v2.0.0.md; a demo release that Doug reviews live): the opening, four teaching
    slides, a worked example, the summary with a checked exit ticket, the lab and four experiments with a worksheet. The page
    markup is C4/body.html; this script runs each player and its staged parts, draws the circuit and its charge dots, drives
-   slide 1's element, solves the lab and keeps the worksheet. Built on shell v07 and core/v2 (circuit core, ladder), as C1
+   slide 1's element, solves the lab and keeps the worksheet. Built on shell v07 and core/v3 (circuit core, ladder), as C1
    and C2 v2.
    Model: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω (the KCL and KVL lectures' circuit); R4's
    place can hold instead an ideal battery (a constant voltage, + at the top, no internal resistance). Every case is solved
@@ -19,7 +19,6 @@
    negative one. Spacing shows the size of the current; every dot moves at one speed (schematic, not to scale). */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const MINUS = '−';                        /* U+2212, the minus sign as the page prints it */
 /* Slide 1: the element's presets per stage [v (V), i (A), arrow enters +?], and the signed power bar (px of 680×300). */
 const S1_PRESET = [[6, 2, true], [6, 2, true], [6, 2, false], [6, 2, true], [6, -2, false], [6, 2, true]];
 const PBAR = { x0: 470, pxPerW: 5, maxW: 160, minW: 2 };   /* bar starts at x0 (p = 0); 5 px per W, at most 160 px */
@@ -48,9 +47,7 @@ const BAT8_I3_TOL = 0.0005;               /* A: the 8 V branch current agrees to
 const VA_BAT = { s: 6, b: 3, d: 13 };     /* node A with the battery: vA = (6 Vs + 3 VB) / 13 for R1 2, R2 3, R3 4 Ω */
 /* Lab. */
 const LAB_DEF = { V: 12, VB: 2 };         /* V: source and battery as the lab opens (R4 in place) */
-const CENTS = 100;                        /* per W: the balance line rounds powers to 0.01 W */
 const LAB_ZERO = 0.005;                   /* V, A, W: smaller magnitudes show as 0 and neither absorb nor deliver */
-const KJ = 1000;                          /* J: the energy counter changes to kJ at this */
 const LAB_FMT_0DP = 100, LAB_FMT_1DP = 10, LAB_FMT_2DP = 1;   /* lab values: at or above 100 no decimals, 10 one, 1 two, else three */
 const SNAP = 1e9;                         /* a value is rounded to 1e-9 of its unit before it is shown, so solver round-off
                                              (9.9999999999 V) does not change the digits shown */
@@ -139,12 +136,6 @@ function batteryG(VB) {
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', SLIDE.op);
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-  $('preBtn').setAttribute('aria-expanded', 'false');
-}
 /** x as text with a true minus sign; −0 shows as 0. */
 function sgn(x) { return x < 0 ? MINUS + String(-x) : String(Math.abs(x)); }
 /** Slide 1: one element, its v and i sliders, the arrow flip, the rule, p, the signed bar and the verb. */
@@ -192,8 +183,7 @@ function slide5() {
 
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 const LAB = { V: LAB_DEF.V, bat: false, VB: LAB_DEF.VB };
-const labE = { W: 0, t: 0, P: 0 };        /* energy counter: J the source delivered since Reset, time of the last count (ms),
-                                             power the source delivers now (W; negative while it absorbs) */
+let labW = null;                          /* the energy counter (the shell's EnergyCounter): J the source delivered since Reset */
 let LF = null;
 /** A lab value x with unit u as the page shows it (3 significant places down to 0.1, 3 decimals below 1, true minus);
     below LAB_ZERO it is 0. */
@@ -206,18 +196,11 @@ function labFmt(x, u) {
     a hundredth at a time, to the powers whose rounding moved them furthest the other way. Returns cents. */
 function zeroSumCents(p) {
   const raw = p.map(function (x) { return x * CENTS; }), out = raw.map(Math.round);
-  let left = -out.reduce(function (s, x) { return s + x; }, 0);
+  let left = -sum(out);
   const dir = Math.sign(left);
   const order = raw.map(function (x, k) { return k; }).sort(function (a, b) { return dir * ((raw[b] - out[b]) - (raw[a] - out[a])); });
   for (let j = 0; left !== 0 && j < order.length; j++, left -= dir) out[order[j]] += dir;
   return out;
-}
-/** Add the energy delivered since the last count at the power then in force. */
-function labCount() { const now = performance.now(); labE.W += labE.P * (now - labE.t) / MS_PER_S; labE.t = now; }
-/** Show the energy counter. */
-function labShowW() {
-  labCount(); const a = Math.abs(labE.W);
-  $('labw').textContent = (a >= KJ ? (labE.W / KJ).toFixed(2) + ' kJ' : labE.W.toFixed(0) + ' J').replace('-', MINUS);
 }
 /** Solve the lab circuit and redraw its battery, labels, dots, table, balance line and notes. */
 function labDraw() {
@@ -260,20 +243,20 @@ function labDraw() {
   if (LF.some(function (f, k) { return !f.count() && Math.abs([c.s, c['2'], c['3']][k]) > DOT_I_MIN; })) note.push(' A branch with too little current for one dot on its path shows none: read its current in the table.');
   if ([c.s, c['2'], c['3']].some(function (x) { return x < -DOT_I_MIN; })) note.push(' Dots that run against an arrow show a negative current.');
   setKids($('labnote'), note.map(symKids));
-  labCount(); labE.P = -e.p.s; labShowW();
+  labW.setP(-e.p.s);
 }
 /** Build the lab: circuit, dots, source and battery sliders, R4 position toggle, energy counter. */
 function lab() {
   mountBase('labc', LAB_DEF.V);
   LF = addFlows('labc', flowI(solveC4(LAB.V, LAB)));
-  labE.t = performance.now();
+  labW = EnergyCounter('labw');          /* counts every 250 ms, also under Freeze and reduced motion (SH-TEST-002) */
   $('Vs').addEventListener('input', function (ev) { LAB.V = +ev.target.value; labDraw(); });
   $('VB').addEventListener('input', function (ev) { LAB.VB = +ev.target.value; labDraw(); });
   document.querySelectorAll('.tog button').forEach(function (b) {
     b.onclick = function () { LAB.bat = b.parentNode.querySelector('button') !== b; labDraw(); };
   });
-  $('labreset').onclick = function () { labCount(); labE.W = 0; labShowW(); };
-  addClock(labShowW);                     /* counts every 250 ms, also under Freeze dots and reduced motion (SH-TEST-002) */
+  /** Reset: the energy counter back to 0 J. */
+  $('labreset').onclick = function () { labW.reset(); };
   labDraw();
 }
 // ── END LAB ──────────────────────────────────────────────────────────────────────────────────────
@@ -281,8 +264,7 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the circuit core or the physics. */
 function checkModel() {
-  const near = function (a, b, tol) { return Math.abs(a - b) <= tol; };
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
+  const near = shownNear, fail = modelFail;
   const at2 = function (x, y) { return near(x, y, ZERO_I); };          /* agrees to the 2 decimals shown */
   const V = LADDER.VS, N = SHOWN, ids = ['s', '1', '2', '3', '4'];
   const sum = function (e) { return ids.reduce(function (s, id) { return s + e.p[id]; }, 0); };
@@ -316,8 +298,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slide1(); plainSlide('s2', SLIDE.s2); plainSlide('s3', SLIDE.s3); slide4(); slide5(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(SLIDE.op); slide1(); plainSlide('s2', SLIDE.s2); plainSlide('s3', SLIDE.s3); slide4(); slide5(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

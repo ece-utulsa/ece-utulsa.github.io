@@ -164,7 +164,7 @@
 <text x="290" y="140" class="tl f-blue">−</text>
 <text x="180" y="32" text-anchor="middle" class="ts">dielectric ε</text>
 <line x1="150" y1="188" x2="210" y2="188" class="dash"/>
-<text x="180" y="206" text-anchor="middle" class="ts">l</text>
+<text x="180" y="206" text-anchor="middle" class="ts">spacing d</text>
 <text x="236" y="60" class="ts">area A</text>
 <g class="st" data-s="2">
 <text x="160" y="54" text-anchor="middle" class="tl f-out cq" data-k="0">+</text>
@@ -233,7 +233,7 @@
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
 <div class="side">
 <h3>The capacitor</h3>
-<div class="row k-gray st" data-s="1"><b>Two plates and an insulator</b><small><math display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mrow><mi>ε</mi><mi>A</mi></mrow></mrow><mrow><mi>l</mi></mrow></mfrac></mrow></math>in farads, 1 F = 1 C/V. Bigger plates, closer together, a better dielectric: more C</small></div>
+<div class="row k-gray st" data-s="1"><b>Two plates and an insulator</b><small>For parallel plates, area A, spacing d:<math display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mrow><mi>ε</mi><mi>A</mi></mrow></mrow><mrow><mi>d</mi></mrow></mfrac></mrow></math>in farads, 1 F = 1 C/V. Bigger plates, closer together, a better dielectric: more C</small></div>
 <div class="row k-out st" data-s="2"><b>Charge follows voltage</b><small><math display="block"><mrow><mi>q</mi><mo>=</mo><mi>C</mi><mi>v</mi></mrow></math>+<i>q</i> on one plate, −<i>q</i> on the other. 1 µF at 10 V holds 10 µC</small></div>
 <div class="row k-pur st" data-s="3"><b>Current is the change</b><small><math display="block"><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><mrow><mi>d</mi><mi>q</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>=</mo><mi>C</mi><mfrac><mrow><mrow><mi>d</mi><mi>v</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac></mrow></math>10 V in 1 ms on 1 µF: <i>i</i> = 10 mA</small></div>
 <div class="row k-pur st" data-s="4"><b>Steady voltage, no current</b><small>d<i>v</i>/d<i>t</i> = 0, so <i>i</i> = 0. At DC a capacitor is an <b>open circuit</b>, yet it still holds its charge</small></div>
@@ -311,7 +311,7 @@
 <g class="st" data-s="1">
 <text x="115" y="22" text-anchor="middle" class="tl">Resistor</text>
 <g class="st" data-s="6">
-<text x="115" y="44" text-anchor="middle" class="tl f-in">Z = R</text></g>
+<text x="115" y="44" text-anchor="middle" class="tl">Z = R</text></g>
 <circle cx="115" cy="112" r="50" class="ring2"/>
 <line x1="59" y1="112" x2="171" y2="112" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <line id="p0V" x1="115" y1="112" class="s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
@@ -325,7 +325,7 @@
 <g class="st" data-s="2">
 <text x="340" y="22" text-anchor="middle" class="tl">Inductor</text>
 <g class="st" data-s="6">
-<text x="340" y="44" text-anchor="middle" class="tl f-in">Z = jωL</text></g>
+<text x="340" y="44" text-anchor="middle" class="tl">Z = jωL</text></g>
 <circle cx="340" cy="112" r="50" class="ring2"/>
 <line x1="284" y1="112" x2="396" y2="112" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <line id="p1V" x1="340" y1="112" class="s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
@@ -339,7 +339,7 @@
 <g class="st" data-s="3">
 <text x="565" y="22" text-anchor="middle" class="tl">Capacitor</text>
 <g class="st" data-s="6">
-<text x="565" y="44" text-anchor="middle" class="tl f-in">Z = 1/(jωC)</text></g>
+<text x="565" y="44" text-anchor="middle" class="tl">Z = 1/(jωC)</text></g>
 <circle cx="565" cy="112" r="50" class="ring2"/>
 <line x1="509" y1="112" x2="621" y2="112" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <line id="p2V" x1="565" y1="112" class="s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
@@ -351,8 +351,10 @@
 <path id="p2wp" class="wv s-in" stroke-width="3"/></g>
 <text x="565" y="326" text-anchor="middle" class="ts">I leads V by 90°</text></g>
 <g class="st" data-s="4">
-<text x="340" y="186" text-anchor="middle" class="tl f-out">X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5"> = ωL: grows with ω</tspan></text>
-<text x="565" y="186" text-anchor="middle" class="tl f-out">X<tspan dy="5" font-size="12">C</tspan><tspan dy="-5"> = −1/(ωC): its size falls with ω</tspan></text></g></svg></div>
+<text x="340" y="180" text-anchor="middle" class="tl f-out">X<tspan dy="5" font-size="12">L</tspan><tspan dy="-5"> = ωL</tspan></text>
+<text x="340" y="200" text-anchor="middle" class="ts f-out">grows with ω</text>
+<text x="565" y="180" text-anchor="middle" class="tl f-out">X<tspan dy="5" font-size="12">C</tspan><tspan dy="-5"> = −1/(ωC)</tspan></text>
+<text x="565" y="200" text-anchor="middle" class="ts f-out">its size falls with ω</text></g></svg></div>
 <div class="key">
 <span class="k k-blue">V, v</span>
 <span class="k k-pur">I, i</span>
@@ -365,7 +367,7 @@
 <div class="row k-in st" data-s="1"><b>Resistor</b><small><math><mrow><mi>V</mi><mo>=</mo><mi>R</mi><mi>I</mi></mrow></math>: in phase</small></div>
 <div class="row k-blue st" data-s="2"><b>Inductor</b><small><math><mrow><mi>L</mi><mfrac><mrow><mrow><mi>d</mi><mi>i</mi></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>→</mo><mi>j</mi><mi>ω</mi><mi>L</mi><mi>I</mi></mrow></math>: <math><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><mi>j</mi><mi>ω</mi><mi>L</mi></mrow></math>. I lags V by 90°</small></div>
 <div class="row k-pur st" data-s="3"><b>Capacitor</b><small><math><mrow><mi>I</mi><mo>=</mo><mi>j</mi><mi>ω</mi><mi>C</mi><mi>V</mi></mrow></math>: <math><mrow><msub><mi>Z</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mi>j</mi><mi>ω</mi><mi>C</mi></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mo>−</mo><mi>j</mi></mrow><mrow><mrow><mi>ω</mi><mi>C</mi></mrow></mrow></mfrac></mrow></math>. I leads V by 90°</small></div>
-<div class="row k-out st" data-s="4"><b>Reactance depends on ω</b><small><math><mrow><msub><mi>X</mi><mi>L</mi></msub><mo>=</mo><mi>ω</mi><mi>L</mi><mo>,</mo><msub><mi>X</mi><mi>C</mi></msub><mo>=</mo><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mi>ω</mi><mi>C</mi></mrow></mrow></mfrac></mrow></math>. As ω → 0: L a short, C an open, as at DC</small></div>
+<div class="row k-out st" data-s="4"><b>Reactance depends on ω</b><small>The reactance X is the imaginary part of the impedance: <math><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><mi>j</mi><msub><mi>X</mi><mi>L</mi></msub></mrow></math>, <math><mrow><msub><mi>Z</mi><mi>C</mi></msub><mo>=</mo><mi>j</mi><msub><mi>X</mi><mi>C</mi></msub></mrow></math>, with <math><mrow><msub><mi>X</mi><mi>L</mi></msub><mo>=</mo><mi>ω</mi><mi>L</mi><mo>,</mo><msub><mi>X</mi><mi>C</mi></msub><mo>=</mo><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mi>ω</mi><mi>C</mi></mrow></mrow></mfrac></mrow></math>. As ω → 0: L a short, C an open, as at DC</small></div>
 <div class="row k-out st" data-s="5"><b>No average power in L or C</b><small><i>p</i> swings at 2ω between + and −: energy in for a quarter cycle, back out the next. Average zero</small></div>
 <div class="row k-in st" data-s="6"><b>Impedance</b><small><math><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mi>V</mi></mrow><mrow><mi>I</mi></mrow></mfrac></mrow></math> for all three: Ohm's law for phasors. The impedance lecture, next, puts them together in circuits</small></div></div></div></section>
 <section id="worked">
@@ -532,6 +534,6 @@
 <details><summary>What you should see</summary><p>It falls from 25 A to 0.5 A as |X<sub>C</sub>| = 1/(ωC) grows: the capacitor heads toward an open circuit.</p></details></div>
 <div class="xp"><b>Experiment 3: Where the power goes</b><p>Compare the average power for R = 10 Ω with any L or C.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
 <details><summary>What you should see</summary><p>R takes 5 W on average; L and C take 0 W. Their power waves sit evenly above and below zero.</p></details></div>
-<div class="xp"><b>Experiment 4: Your turn</b><p>Set L = 4 mH at ω = 1000 rad/s. Which C gives the same |I|? How do the two currents differ?</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<div class="xp"><b>Experiment 4: Match the currents</b><p>Set L = 4 mH at ω = 1000 rad/s. Which C gives the same |I|? How do the two currents differ?</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
 <details><summary>What you should see</summary><p>C = 250 µF: the reactances are +4 Ω and −4 Ω, the same size, so both carry 2.5 A. The inductor's current lags by 90°, the capacitor's leads by 90°.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>

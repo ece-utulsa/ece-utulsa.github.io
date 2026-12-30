@@ -1,4 +1,4 @@
-/* Developer test of C18 Mesh-Current Analysis v1.1.0 (shell v07, circuit core 0.2.0). Not acceptance.
+/* Developer test of C18 Mesh-Current Analysis v1.1.0 (shell v07 as of 0.7.1, circuit core v3). Not acceptance.
    Usage: node tests/c18_page_test.js <absolute path to the built C18 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
    network requests, no sideways scroll; every player stepped through every stage (staged parts, ringed row, pressed chip,
@@ -16,9 +16,9 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const { pathToFileURL } = require('url');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 
-const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
+const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '';
 const VERSION = 'v1.1.0';
 const TITLE = 'Mesh-Current Analysis';
 const SRC = path.join(__dirname, '..');
@@ -285,7 +285,7 @@ async function deepChecks(page, ctx, tag) {
   const file = fs.readFileSync(await dl.path(), 'utf8');
   ok(dl.suggestedFilename() === 'C18_worksheet.txt' && file.indexOf('Mesh-Current Analysis ' + VERSION) > 0 && /Date: 2026-12-23/.test(file), 'export file name and heading');
   for (let k = 0; k < n; k++) if (k !== 2) ok(new RegExp('v' + k + '(\\s|$)').test(file), 'export holds box ' + k);
-  const p2 = await ctx.newPage(); await p2.goto(URL_);
+  const p2 = await ctx.newPage(); await p2.goto(await pageUrl(FILE));
   ok(await p2.evaluate(function () { return Array.prototype.every.call(document.querySelectorAll('#experiments [data-k]'), function (e, k) { return e.value === (e.type === 'date' ? '2026-12-23' : 'v' + k); }); }), 'worksheet restored');
   for (const bad of ['{', '[1]', '{"nope":"x"}', '{"e1":3}', '{"date":"soon"}', '{"constructor":"x"}']) {
     await p2.evaluate(function (s) { localStorage.setItem('ece2003-C18-worksheet', s); }, bad); await p2.reload();
@@ -362,7 +362,7 @@ async function narrationFake(browser) {
   await page.clock.install();
   const errs = [];
   page.on('pageerror', function (e) { errs.push(String(e)); });
-  await page.goto(URL_);
+  await page.goto(await pageUrl(FILE));
   await page.clock.runFor(500);
   for (const pl of PLAYERS) {
     const p = pl[0], n = pl[2];
@@ -411,7 +411,7 @@ async function narrationReal(browser) {
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', function (e) { errs.push(String(e)); });
-    await page.goto(URL_);
+    await page.goto(await pageUrl(FILE));
     await page.waitForTimeout(300);
     const p = pl[0], n = pl[2];
     await page.evaluate(function (p) { window.testNarrationLog.length = 0; document.querySelector('[data-p="' + p + '"] .ctl .rs').click(); }, p);
@@ -454,8 +454,8 @@ async function narrationReal(browser) {
     const page = await ctx.newPage(), errs = [], net = [];
     page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
     page.on('pageerror', function (e) { errs.push(String(e)); });
-    page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-    await page.goto(URL_); await page.waitForTimeout(300);
+    page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+    await page.goto(await pageUrl(FILE)); await page.waitForTimeout(300);
     ok(await page.evaluate(function (a) { return document.documentElement.dataset.theme === a[0] && document.getElementById('badge').textContent === a[1] && document.getElementById('ver').textContent.indexOf(a[1]) === 0; }, [theme, VERSION]), tag + ': theme, badge and footer');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/' + theme + '_' + vw.w + '_header.png' });
     for (let pi = 0; pi < PLAYERS.length; pi++) {

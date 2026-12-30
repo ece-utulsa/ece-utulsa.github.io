@@ -6,7 +6,7 @@
  "week": 4,
  "version": "v1.1.0",
  "shell": "v07",
- "core": "core/v2/circuit_core.js",
+ "core": "core/v3/circuit_core.js",
  "modules": [],
  "released": "2026-12-29",
  "voice": "en-GB-RyanNeural",

@@ -15,6 +15,7 @@
    stage in each view. Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 
 const FILE = process.argv[2], LEC = process.argv[3], SHOTS = process.argv[4] || null;
@@ -139,8 +140,8 @@ async function stepPlayer(page, p, n) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-      await page.goto('file://' + FILE);
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
+      await page.goto(await pageUrl(FILE));
       await page.waitForLoadState('load');
       const t0 = await page.evaluate(function () { return performance.now(); });
       await page.waitForTimeout(IDLE_MS);
@@ -252,7 +253,7 @@ async function migration(browser) {
     localStorage.setItem('ece2003-C7-worksheet', JSON.stringify({ name: 'S', e1: 'rlc answer' }));         /* v2.0.x C7 = R, L and C */
   });
   const page = await ctx.newPage();
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   await page.waitForTimeout(400);
   const own = LEC === 'C7' ? 'impedance answer' : 'rlc answer';
   const r = await page.evaluate(function () { return [document.querySelector('#experiments [data-k="e1"]').value, localStorage.getItem('ece2003-C6-worksheet'), localStorage.getItem('ece2003-C7-worksheet'), document.getElementById('wsnote').textContent]; });
@@ -262,11 +263,11 @@ async function migration(browser) {
   ok(/were moved there; this lecture's older answers were moved here\./.test(r[3]), LEC + ' migration: the note names the move ' + r[3]);
   await ctx.close();
   /* A second load, seeded with the moved records in a fresh context, moves nothing and changes nothing. (A reload in the
-     same context is not used: headless Chromium does not reliably keep file:// localStorage across renderer processes.) */
+     same context is not used, so the second load starts from exactly the records the first one wrote.) */
   const c2 = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   await c2.addInitScript(function (a) { localStorage.setItem('ece2003-C6-worksheet', a[0]); localStorage.setItem('ece2003-C7-worksheet', a[1]); }, [r[1], r[2]]);
   const p2 = await c2.newPage();
-  await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
+  await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
   const again = await p2.evaluate(function (a) { return [document.querySelector('#experiments [data-k="e1"]').value, document.getElementById('wsnote').textContent, localStorage.getItem('ece2003-C6-worksheet') === a[0] && localStorage.getItem('ece2003-C7-worksheet') === a[1]]; }, [r[1], r[2]]);
   ok(again[0] === own && !/moved/.test(again[1]) && again[2], LEC + ' migration: a second load moves nothing ' + JSON.stringify(again));
   await c2.close();
@@ -277,7 +278,7 @@ async function migration(browser) {
   await c3.addInitScript(function (a) {
     localStorage.setItem(a[0], JSON.stringify({ e1: 'old answer' })); const o = { e1: 'new answer' }; o[a[2]] = ''; localStorage.setItem(a[1], JSON.stringify(o)); }, [me, other, otherMark]);
   const p3 = await c3.newPage();
-  await p3.goto('file://' + FILE); await p3.waitForTimeout(400);
+  await p3.goto(await pageUrl(FILE)); await p3.waitForTimeout(400);
   const q = await p3.evaluate(function (a) { return [document.querySelector('#experiments [data-k="e1"]').value, localStorage.getItem(a[0]), localStorage.getItem(a[0] + '-v2.0'), localStorage.getItem(a[1]), document.getElementById('wsnote').textContent]; }, [me, other]);
   ok(q[0] === '' && q[1] === null && /old answer/.test(q[2]) && /new answer/.test(q[3]) && /kept aside and not loaded/.test(q[4]), LEC + ' migration edge case: kept aside, other key untouched, note ' + JSON.stringify(q));
   await c3.close();

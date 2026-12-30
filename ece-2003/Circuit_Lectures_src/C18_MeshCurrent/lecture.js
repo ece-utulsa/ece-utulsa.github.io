@@ -4,7 +4,7 @@
    worksheet. v1.0.1: mesh currents named i_1, i_2, i_3 and element
    currents I_0, I_1, … (Doug, 23 Dec 2026). The page markup is C18_MeshCurrent/body.html; this script runs each player and its
    staged parts, moves the charge dots, solves the lab and checks experiment 4. Built on shell v07 (its players, exit
-   ticket, worksheet and Freeze motion button) and core v2 (its number format num and DOM helpers), as C14 Source
+   ticket, worksheet and Freeze motion button) and core v3 (its number format num and DOM helpers), as C14 Source
    Transformation v1.1.0. Its own parts: the dots (their speed follows √current, which the shell's do not) and Export
    (the shell's writes no table boxes). v1.1.0 (Weeks 5-7 fix pass, 30 Dec 2026): the darker figure orange (decision D5).
    Model: ideal, linear, lumped elements, DC steady state, planar circuits. Voltages in V, currents in A, resistances in
@@ -14,7 +14,6 @@
    dependent source k I_0 between meshes 2 and 3, pushing up, with I_0 = i_1. */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const MINUS = '−';                        /* U+2212, the minus sign as the page prints it */
 /* Lab: the sliders as the lab opens, and the resistors that stay (Ω). */
 const LAB_DEF = { V: 35, k: 3, R: 8 };    /* V, no unit, Ω */
 const R4 = 4, R10 = 10, R2 = 2;           /* Ω: in the outside of mesh 1, shared 1–2, shared 1–3 */
@@ -35,9 +34,6 @@ const SHOWN = {
   exit: { q1: { i: [3, 5], ans: -2 }, q2: { I: 4, ans: -4 }, q3: { V: 10, ans: 2 }, q4: { meshes: 4, sources: 1, ans: 3 } },
   exp: { e2: 3.182, e3k: 2, e4: { V: 50, k: 1, R: 2, i: [6, 7, 13] } }
 };
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
 const YT_TOL = 0.02;                      /* relative tolerance of experiment 4's answers (2 %, as the exit ticket) */
 /* Chip names: one per stage of each player (the page's "Watch:" buttons). */
 const CHIPS = {
@@ -58,8 +54,6 @@ const CHIPS = {
 function fz(x, dp, zero) { return num(Math.abs(x) < zero ? 0 : x, dp); }
 /** A current (A) as the page prints it. */
 function fA(x) { return fz(x, DP_A, I_ZERO); }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
 /** HTML symbol i with subscript n. */
 function iSub(n) { return ['i', H('sub', {}, [n])]; }
 /** SVG label parts: symbol s (i a mesh current, I an element current) with subscript n, then the text after. */
@@ -90,9 +84,8 @@ function reveals(b, id, toggle) {
 }
 /** Every player, the predict question and slide 2's "Show me the mistake". */
 function slides() {
-  Object.keys(CHIPS).forEach(function (p, k) { staged(p, k); });
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  reveals($('preBtn'), 'preAns', false);
+  openingPlayer(0);
+  Object.keys(CHIPS).forEach(function (p, k) { if (p !== 'op') staged(p, k); });
   reveals($('wrongbtn'), 'wrong', true);
 }
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
@@ -105,7 +98,7 @@ function dotRun(p, k) {
   const len = p.getTotalLength(), n = Math.max(1, Math.round(len / DOT_GAP)), v = DOT_V0 + DOT_V1 * Math.sqrt(+p.dataset.i);
   const g = p.closest('.st'), dots = [];
   for (let j = 0; j < n; j++) dots.push(p.parentNode.appendChild(S('circle', { r: DOT_R, 'class': 'f-cur cdot' })));
-  const run = {};
+  const run = { el: p.ownerSVGElement };                  /* the shell skips a run whose figure is off screen */
   /** Put the dots where they are at time t (s). */
   run.place = function (t) {
     if (t > 0 && g.classList.contains('off')) return;     /* hidden dots are not moved */
@@ -239,8 +232,7 @@ function ownWorksheet() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
+  const at = shownAt;
   /** Throw if any [value, shown, decimals] of list disagrees. */
   const need = function (what, list) { list.forEach(function (q) { if (!at(q[0], q[1], q[2])) throw new Error(what + ' disagrees with the model: ' + q[0] + ', shown ' + q[1]); }); };
   const a = SHOWN.s2, x2 = solveReal(a.A, a.b), w1 = 32 / (2 + 6), w2 = -2 / (6 + 4);
@@ -263,10 +255,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme();
-  /** Open or close the model panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
+  initPage();
   slides(); chargeDots(); exitCheck(); lab(); yourTurnCheck(); worksheet(); ownWorksheet();
-  initMotion();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

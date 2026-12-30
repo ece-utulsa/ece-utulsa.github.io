@@ -6,7 +6,7 @@
   "week": 2,
   "version": "v2.1.0",
   "shell": "v07",
-  "core": "core/v2/circuit_core.js",
+  "core": "core/v3/circuit_core.js",
   "modules": [],
   "released": "2026-12-29",
   "voice": "en-GB-RyanNeural",
@@ -66,14 +66,6 @@
     [
       "di by dt",
       "d i by d t"
-    ],
-    [
-      "V A",
-      "V sub A"
-    ],
-    [
-      "Y A",
-      "Y sub A"
     ]
   ],
   "changelog": [

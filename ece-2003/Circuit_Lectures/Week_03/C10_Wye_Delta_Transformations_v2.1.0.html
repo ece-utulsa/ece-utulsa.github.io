@@ -4,7 +4,7 @@
   Version: v2.1.0
   Released: 2026-12-29
   Owner Claude: Claude Code (author). Owner: Douglas Jussaume, University of Tulsa ECE.
-  Built from ece-2003/Circuit_Lectures_src/ with build.py: lecture shell v0.7.0, circuit core v0.2.0.
+  Built from ece-2003/Circuit_Lectures_src/ with build.py: lecture shell v0.7.1, circuit core v0.3.0.
   Changelog: v2.1.0 — Weeks 1–4 fix pass (29 Dec 2026; Doug: "Yes, start the Weeks 1–4 fix pass … I said yes to all seven decisions"): decision D1 a Your-turn problem with Check and Hint (a Δ of 10, 20, 30 Ω to its Y: R_a, R_b, R_c) in its own section before the summary; D2 links (Previous: C9 v2.1.0; Next: C11 v2.1.0). Item 21 / PPR-C10-001: the model text no longer claims an ideal source (the page has none) and names the networks (resistors; impedances on slide 4); PPR-C10-002: equivalence holds at the terminals a, b and c only (model text, slide 1 stage 5, slide 2 stage 1, summary); PPR-W34-J2: one line (model text and summary) names the course book's opposite labels (Δ sides R_a, R_b, R_c; Y arms R_1, R_2, R_3) and keeps this page's; C10-T-001: "Freeze dots" renamed "Freeze motion" (button, model text); the slide 5 chips R_a, R_b, R_c with real subscripts (item 12). VIS-C10-001 the opening card's caption on two lines; VIS-C10-002 slide 3's R_c label moved clear of the ring. CQ-C10-001: the page has no charge dots, so the shell runs no frame loop (the Freeze motion button still stops the fades); CQ-W34-X04 comments on inner functions and handlers, X05 named constants (HALF_DIGIT, FLOAT_SLACK, EXACT) and checkModel's exit and experiment inputs from SHOWN and the exit data-ans; SH-PPR-002 captions carry the screen's symbols (spoken words unchanged through notes.json spoken); item 13 arrows 6 px; SH-SEC-006 released date. Experiment 4 renamed "Find the Δ". Shell v07 (Phase A).
   Model: Ideal, linear, lumped elements: networks of resistors, and on slide 4 of impedances. Three-terminal networks that meet the rest of the circuit only at a, b and c; equivalent means the same resistance (impedance) between every pair of terminals with the third open, and it holds at those terminals only (the Y's centre node n has no match in the Δ). Slide 2: R_a = R_ab R_ca/Σ, R_b = R_ab R_bc/Σ, R_c = R_bc R_ca/Σ with Σ = R_ab + R_bc + R_ca; balanced, three 30 Ω sides give 10 Ω arms. Slide 3: R_ab = (R_a R_b + R_b R_c + R_c R_a)/R_c and likewise; balanced, 10 Ω arms give 30 Ω sides. Slide 4 (sinusoidal steady state at one ω): Z_ab = j10, Z_bc = 10, Z_ca = −j10 Ω, sum 10 Ω, Z_a = 10, Z_b = j10, Z_c = −j10 Ω; 6 + j9 Ω sides give 2 + j3 Ω arms. Worked example: 12, 24 and 36 Ω (sum 72 Ω) give 6, 4 and 12 Ω; a to b, c open: 12 ∥ 60 = 10 Ω = 6 + 4; products 24 + 48 + 72 = 144 give back 12, 24 and 36 Ω. Lab: R_ab, R_bc, R_ca 1–100 Ω in 1 Ω steps (start 30, 60, 90 Ω).
   Model: Resistances and impedances in Ω, impedances as complex numbers (j the imaginary unit). Subscripts: a Δ side is named by the two terminals it joins (R_ab), a Y arm by the one terminal it reaches (R_a); the arm opposite a side is the one that does not touch it. The course book uses the opposite letters (Δ sides R_a, R_b, R_c; Y arms R_1, R_2, R_3); this lecture keeps its own. No sources, voltages or currents are drawn.
@@ -14,7 +14,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S4HQFD7Lu/2cx37z0g0nuoie8zv+Xw/fzcaG0efYX9M='; style-src 'sha256-venQTbP6acpaCMJ13jUj7Uzd6Q9Yd4ByPw6yjEMk/xM='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p106SOY8ifC/Y1PDtbGc1WXSENJtvMiuqE0nHwH8wL0='; style-src 'sha256-O9d59b1rL0Eqr1tzHxUosc8iWHXCRHOUupG6QNB0/QY='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="v2.1.0">
 <title>Wye–Delta Transformations v2.1.0</title>
@@ -142,7 +142,7 @@ button.rs{border-color:var(--c-pur);color:var(--c-pur);font-weight:700}
 .vo input{accent-color:var(--c-in)}
 .bgf,.wire.bgf{fill:var(--bg)}
 /* 0.4.2 (C3b v3.4.0, Doug's approved change page of 17 Dec 2026): a subscript in the narration text, as v_{R2} */
-.nar .txt sub{font-size:.72em}
+.nar .txt sub{font-size:.8em}
 /* 0.5.0 (C3a and C3b v3.5.0 fix pass, 21 Dec 2026). Contrast (Visual gate): a row set aside keeps full-strength text in
    the secondary ink (6.6:1 light, 7.2:1 dark) and says so with a tag, in place of opacity .35 (1.6-3.0:1); current dots
    are solid (.f-dot, 5.6:1 light) in place of grey at opacity .55 (2.29:1); glow bands are drawn at opacity .75 (.45 in
@@ -167,11 +167,10 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math}
    Narration box: the live caption and a hidden copy of every caption share one grid cell, so the box is as tall as the
    longest caption in the font on screen, on every load (VIS-C3A-020, VIS-C3B-012). */
 .nar{display:grid}.nar>.nar-live,.nar>.nar-size{grid-area:1/1}
-.nar-size{visibility:hidden}.nar .stxt sub{font-size:.72em}
+.nar-size{visibility:hidden}.nar .stxt sub{font-size:.8em}
 /* Section tabs: tighter tabs fit one row at 1366 px; narrower windows and 125 % zoom wrap to a second row instead of
    hiding tabs past the edge (VIS-C3A-018, VIS-C3B-011). A jump then clears the taller bar. */
 nav{flex-wrap:wrap;gap:2px 4px}nav a{padding:8px 10px}
-@media(max-width:1250px){section{scroll-margin-top:110px}}
 /* Header toggles say their state in words (VIS-C3A-019). */
 .tstate{font-weight:600}
 /* Freeze dots stops the side-panel row and summary slide-in as well as the OS setting (CQ-C3B-018). */
@@ -190,11 +189,14 @@ nav{flex-wrap:wrap;gap:2px 4px}nav a{padding:8px 10px}
    3.04:1 or better on every light tint the lectures use (#ff6a00 was 2.87:1 on white); the dark view keeps #ffa31a (9.5:1
    on the dark page). Figure defaults for
    arrows (about 6 px) and heavy axes in the ink, as one place to take them from (.fig-arrow, .fig-axis), and a halo that
-   keeps grid lines off SVG labels (.lbl-halo: a stroke in the page colour painted under the glyphs). */
-:root{--fig-orange:light-dark(#e65c00,#ffa31a);--fig-arrow-w:6px;--fig-axis-w:3px;--fig-halo-w:4px}
+   keeps grid lines off SVG labels (.lbl-halo: the page colour under the whole label). */
+:root{--fig-orange:light-dark(#e65c00,#ffa31a);--fig-arrow-w:6px;--fig-axis-w:3px}
 .fig-arrow{stroke-width:var(--fig-arrow-w)}
 .fig-axis{stroke:var(--ink);stroke-width:var(--fig-axis-w)}
-.lbl-halo{paint-order:stroke;stroke:var(--bg);stroke-width:var(--fig-halo-w);stroke-linejoin:round}
+/* The halo is drawn by one filter for the whole label (#lbl-halo, made by the shell: the label's shape grown by
+   HALO_R px and filled with the page colour, under the label), so a raised or lowered part (e^jθ, i_1) never paints its
+   halo over the glyph before it, as a per-glyph stroke did (VIS-C5-R2-001, VIS-C4-R2-001). */
+.lbl-halo{filter:url(#lbl-halo)}
 /* Focus ring on every answer box, text areas and choices included. */
 textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* Key equations: fractions at display size, so 1/C_eq and dq/dt read at the size of the rest of the line. */
@@ -207,9 +209,94 @@ table.keq math{math-style:normal}
 /* Section tabs (SH-VIS-003): from 1100 px down the pills are tighter, so the nine tabs stay on one row at 1024 px; below
    1000 px (1024 px at 125 % zoom) they wrap, and a jump then clears the two-row bar. */
 @media(max-width:1100px){:root nav a{padding-left:6px;padding-right:6px}}
-@media(max-width:1000px){:root section{scroll-margin-top:110px}}
 /* Freeze also stops the lectures' row and check-list slide-in (their CSS animates them with animation:in; item 11). */
 .frozen .row,.frozen ol.check li,.frozen .sum li{animation:none}
+
+/* ── Lecture page look (shell 0.7.1, SH-CQ-003): the rules every one of the thirteen lecture stylesheets carried word for
+   word, moved here once, in their order; each lecture's own stylesheet (after this one) keeps its colours and its own
+   parts. A section jumped to from the sticky nav stops below it however many rows the nav wraps to: its scroll margin
+   is the nav's height plus a gap, measured by the shell (--navh, SH-VIS-003). ── */
+body{background:var(--page);font-size:17px}
+main{padding:16px 16px 60px}
+header{background:var(--band);border-bottom:0;border-left:8px solid var(--acc);border-radius:10px;padding:12px 14px;margin:0}
+header h1{font-size:32px;line-height:1.1}
+.sub{font-size:15px;margin-top:4px}
+.badge{background:var(--acc);color:var(--bg);border-radius:6px;padding:1px 7px;font-weight:700}
+.hbtns{gap:6px}
+button{font-size:15px;min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
+button.pri{color:var(--bg)}
+nav{background:var(--page);border-bottom:0;flex-wrap:wrap;margin:10px 0 14px;padding:6px 0}
+nav a{font-size:14px;padding:5px 10px;border:2px solid;border-radius:999px}
+nav a.t0{border-color:var(--c-gray);background:var(--t-gray)}
+nav a.t1{border-color:var(--c-in);background:var(--t-in)}
+nav a.t2,nav a.t5{border-color:var(--c-blue);background:var(--t-blue)}
+nav a.t4{border-color:var(--c-out);background:var(--t-out)}
+nav a.t6{border-color:var(--c-in);background:var(--t-in)}
+section{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 22px;scroll-margin-top:var(--navh,60px)}
+.kicker{font-size:14px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+section h2{font-size:26px;margin:2px 0 10px;padding-left:10px;border-left:6px solid var(--acc)}
+.side{background:var(--panel);border-radius:12px;padding:10px 12px}
+.side h3{margin:0 0 8px;font-size:19px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.side.pre{margin:0 0 16px}
+.model{display:none;margin-top:10px}
+.model.open{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+.fig{background:linear-gradient(var(--t-blue),var(--bg) 40%);border-radius:12px;padding:8px}
+.nar{margin-top:10px;background:var(--t-blue);border-top:0;border-left:5px solid var(--acc);border-radius:8px;padding:10px 12px;font-size:16.5px;min-height:4.6em}
+.nar .cue{color:var(--bg);font-size:14px;min-width:1.7em;height:1.7em;line-height:1.7em}
+.ctl{margin-top:10px}
+.ctl .pos{font-size:15px}
+.pips{display:none}
+.chips{margin:8px 0 0;align-items:center}
+.chips span.w{font-size:14px;font-weight:700;color:var(--ink2)}
+.chips button{min-height:32px;padding:3px 10px;font-size:14px;border-radius:999px}
+.chips button.on{background:var(--accbg);border-color:var(--acc);font-weight:700}
+.key{gap:12px;margin-top:8px;font-size:14px;color:var(--ink2)}
+.k::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.k-in::before{background:var(--c-in)}
+.k-out::before{background:var(--c-out)}
+.k-blue::before{background:var(--c-blue)}
+.st{transition:opacity .45s}
+.st.off{opacity:0;pointer-events:none}
+div.st.off,ol li.st.off,.row.st.off{display:none}
+.row{opacity:1;transform:none;border-left:5px solid;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:16px;animation:in .5s}
+.row small{font-size:15px}
+.row math{font-size:1.12em}
+.row.now{box-shadow:0 0 0 2px var(--acc)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.row.k-blue{border-color:var(--c-blue);background:var(--t-blue)}
+.row.k-gray{border-color:var(--c-gray);background:var(--t-gray)}
+.row.k-out{border-color:var(--c-out);background:var(--t-out)}
+.row.k-in{border-color:var(--c-in);background:var(--t-in)}
+math{font-size:1.12em}
+math[display=block]{margin:4px 0}
+.sc{stroke-width:2}
+.sc.c-in{fill:var(--t-in);stroke:var(--c-in)}
+.sc.c-blue{fill:var(--t-blue);stroke:var(--c-blue)}
+.sc.c-gray{fill:var(--t-gray);stroke:var(--c-gray)}
+table.pt{border-collapse:collapse;width:100%;font-size:15px;margin-top:4px}
+.pt th,.pt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.ts2{font-size:15px;color:var(--ink2)}
+ol.check{list-style:none;padding:0;margin:0}
+ol.check li{background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:7px 10px;margin-bottom:6px;animation:in .5s}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.exit{margin-top:14px}
+.exit li{margin-bottom:10px}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+label.sl{display:grid;grid-template-columns:3.5em 4.5em 1fr;align-items:center;gap:6px;font-weight:600;margin:0 0 4px;font-size:17px}
+label.sl output{text-align:left}
+label.sl input{accent-color:var(--acc)}
+.live{font-size:17px;background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:8px 12px}
+.ws{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.ws input,.xp textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:9px;padding:4px 6px}
+.xp{border-top:1px solid var(--line);padding:8px 0}
+.xp p{margin:4px 0}
+.xp textarea{width:100%;padding:6px}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
+@media(max-width:820px){.grid,.labgrid{grid-template-columns:1fr}header h1{font-size:25px}}
+.ml8{margin-left:8px}
+svg.defs-only{position:absolute;width:0;height:0;overflow:hidden}
+#lbl-halo feFlood{flood-color:var(--bg)}
 
 /* C10 WYE–DELTA TRANSFORMATIONS v2.1.0 STYLES (C10_WyeDelta/c10wd.css), on top of shell v07's styles.
    The look of the page "Wye–Delta Transformations: slide mockups" (99,514 bytes, SHA-256 bfd1f431…e58def, version
@@ -240,62 +327,27 @@ table.keq math{math-style:normal}
 --t-blue:light-dark(#e3eeff,#162a48);--t-gray:light-dark(#eef1f4,#1c232c)}
 
 /* ── page, header, tabs, sections ── */
-body{background:var(--page);font-size:17px}
-main{padding:16px 16px 60px}
-header{background:var(--band);border-bottom:0;border-left:8px solid var(--acc);border-radius:10px;padding:12px 14px;margin:0}
-header h1{font-size:32px;line-height:1.1}
-.sub{font-size:15px;margin-top:4px}
-.badge{background:var(--acc);color:var(--bg);border-radius:6px;padding:1px 7px;font-weight:700}
-.hbtns{gap:6px}
-button{font-size:15px;min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
-button.pri{color:var(--bg)}
+
 button.rs{border-color:var(--c-cur);color:var(--x-cur)}
-nav{background:var(--page);border-bottom:0;flex-wrap:wrap;margin:10px 0 14px;padding:6px 0}
-nav a{font-size:14px;padding:5px 10px;border:2px solid;border-radius:999px}
-nav a.t0{border-color:var(--c-gray);background:var(--t-gray)}nav a.t1{border-color:var(--c-in);background:var(--t-in)}
-nav a.t2,nav a.t5{border-color:var(--c-blue);background:var(--t-blue)}nav a.t3{border-color:var(--c-cur);background:var(--t-cur)}
-nav a.t4{border-color:var(--c-out);background:var(--t-out)}nav a.t6{border-color:var(--c-in);background:var(--t-in)}
-section{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 22px;scroll-margin-top:60px}
-.kicker{font-size:14px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
-section h2{font-size:26px;margin:2px 0 10px;padding-left:10px;border-left:6px solid var(--acc)}
-.side{background:var(--panel);border-radius:12px;padding:10px 12px}
-.side h3{margin:0 0 8px;font-size:19px;padding-bottom:4px;border-bottom:2px solid var(--line)}
-.side.pre{margin:0 0 16px}
-.model{display:none;margin-top:10px}.model.open{display:block}
+
+nav a.t3{border-color:var(--c-cur);background:var(--t-cur)}
 
 /* ── slide layout and player (the shell's player parts, styled as on the page) ── */
-.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
-.fig{background:linear-gradient(var(--t-blue),var(--bg) 40%);border-radius:12px;padding:8px}
-.nar{margin-top:10px;background:var(--t-blue);border-top:0;border-left:5px solid var(--acc);border-radius:8px;padding:10px 12px;font-size:16.5px;min-height:4.6em}
-.nar .cue{color:var(--bg);font-size:14px;min-width:1.7em;height:1.7em;line-height:1.7em}
-.ctl{margin-top:10px}.ctl .pos{font-size:15px}.ctl label.vo{font-size:15px;color:var(--x-in)}
-.pips{display:none}
-.chips{margin:8px 0 0;align-items:center}.chips span.w{font-size:14px;font-weight:700;color:var(--ink2)}
-.chips button{min-height:32px;padding:3px 10px;font-size:14px;border-radius:999px}
-.chips button.on{background:var(--accbg);border-color:var(--acc);font-weight:700}
-.key{gap:12px;margin-top:8px;font-size:14px;color:var(--ink2)}
-.k::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.k-in::before{background:var(--c-in)}.k-out::before{background:var(--c-out)}.k-cur::before{background:var(--c-cur)}.k-blue::before{background:var(--c-blue)}
+
+.ctl label.vo{font-size:15px;color:var(--x-in)}
+
+.k-cur::before{background:var(--c-cur)}
 
 /* ── staged parts: shown from their stage on; the current row ringed ── */
-.st{transition:opacity .45s}.st.off{opacity:0;pointer-events:none}
-div.st.off,ol li.st.off,.row.st.off{display:none}
-.row{opacity:1;transform:none;border-left:5px solid;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:16px;animation:in .5s}
-.row small{font-size:15px}
-.row math{font-size:1.12em}
-.row.now{box-shadow:0 0 0 2px var(--acc)}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
-.row.k-blue{border-color:var(--c-blue);background:var(--t-blue)}.row.k-gray{border-color:var(--c-gray);background:var(--t-gray)}
-.row.k-out{border-color:var(--c-out);background:var(--t-out)}.row.k-in{border-color:var(--c-in);background:var(--t-in)}
+
 .row.k-cur{border-color:var(--c-cur);background:var(--t-cur)}
-math{font-size:1.12em}math[display=block]{margin:4px 0}
 
 /* ── figure parts: text colours, grid lines, axes, arrows, curves ── */
 text.f-in,text .f-in{fill:var(--x-in)}text.f-out,text .f-out{fill:var(--x-out)}text.f-cur,text .f-cur{fill:var(--x-cur)}
 .fink{fill:var(--ink)}
 .away{display:none}
-.sc{stroke-width:2}.sc.c-in{fill:var(--t-in);stroke:var(--c-in)}.sc.c-blue{fill:var(--t-blue);stroke:var(--c-blue)}.sc.c-out{fill:var(--t-out);stroke:var(--c-out)}
-.sc.c-gray{fill:var(--t-gray);stroke:var(--c-gray)}
+.sc.c-out{fill:var(--t-out);stroke:var(--c-out)}
+
 .pill{stroke-width:2}.pill.p-in{fill:var(--t-in);stroke:var(--c-in)}.pill.p-out{fill:var(--t-out);stroke:var(--c-out)}
 .pill.p-blue{fill:var(--t-blue);stroke:var(--c-blue)}.pill.p-cur{fill:var(--t-cur);stroke:var(--c-cur)}
 .s-in,.s-out,.s-cur,.s-blue{fill:none}
@@ -305,28 +357,13 @@ svg .fig-arrow[marker-end]{stroke-width:var(--fig-arrow-w)}
 svg .fig-arrow[marker-end][stroke-dasharray]{stroke-width:5px}
 
 /* ── tables, worked example, summary, exit ticket ── */
-table.pt{border-collapse:collapse;width:100%;font-size:15px;margin-top:4px}.pt th,.pt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
-.ts2{font-size:15px;color:var(--ink2)}
-ol.check{list-style:none;padding:0;margin:0}ol.check li{background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:7px 10px;margin-bottom:6px;animation:in .5s}
+
 .tick{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--x-in);color:var(--bg);font-weight:700;margin-right:8px;font-size:13px}
-.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+
 ol.sum li{opacity:1;transform:none;margin:0 0 6px;padding:0}
-.exit{margin-top:14px}.exit li{margin-bottom:10px}
+
 .exit input{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:9px;width:6em;padding:4px 6px}
 .exit .ok,.ok{color:var(--x-in);font-weight:700}.exit .no{color:var(--x-out);font-weight:700}
-
-/* ── lab and worksheet ── */
-.labgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
-label.sl{display:grid;grid-template-columns:3.5em 4.5em 1fr;align-items:center;gap:6px;font-weight:600;margin:0 0 4px;font-size:17px}
-label.sl output{text-align:left}
-label.sl input{accent-color:var(--acc)}
-.live{font-size:17px;background:var(--t-in);border-left:5px solid var(--c-in);border-radius:8px;padding:8px 12px}
-.ws{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
-.ws input,.xp textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:9px;padding:4px 6px}
-.xp{border-top:1px solid var(--line);padding:8px 0}.xp p{margin:4px 0}.xp textarea{width:100%;padding:6px}
-details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
-@media(max-width:820px){.grid,.labgrid{grid-template-columns:1fr}header h1{font-size:25px}}
-.ml8{margin-left:8px}
 
 /* ── this page's figure parts (the page's classes) ── */
 .sc.c-cur{fill:var(--t-cur);stroke:var(--c-cur)}
@@ -965,209 +1002,66 @@ text.ts.f-out{fill:var(--x-out)}
 <details><summary>What you should see</summary><p>R<sub>Δ</sub> = 3 × 5 = 15 Ω for each side. With 15, 15, 15 the Y arms read 5 Ω.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>
 
-<footer><span>ECE 2003 Circuit Analysis Lectures</span><span id="ver">v2.1.0 · shell v0.7.0 · core v0.2.0</span></footer>
+<footer><span>ECE 2003 Circuit Analysis Lectures</span><span id="ver">v2.1.0 · shell v0.7.1 · core v0.3.0</span></footer>
 <script>(function () {
 'use strict';
 /* =================================================================================================
    TABLE OF CONTENTS (generated by build.py from the section delimiters)
-   1. core/v2/circuit_core.js — CONSTANTS
-   2. core/v2/circuit_core.js — COMPLEX ARITHMETIC
-   3. core/v2/circuit_core.js — NETLIST VALIDATION
-   4. core/v2/circuit_core.js — MNA SOLVER
-   5. core/v2/circuit_core.js — NUMBER FORMAT
-   6. core/v2/circuit_core.js — DOM BUILDERS
-   7. core/v2/circuit_core.js — SCHEMATIC SYMBOLS
-   8. shell/v07/shell.js — CONSTANTS
-   9. shell/v07/shell.js — THEME AND MOTION
-   10. shell/v07/shell.js — FRAME LOOP
-   11. shell/v07/shell.js — GEOMETRY
-   12. shell/v07/shell.js — CHARGE DOTS
-   13. shell/v07/shell.js — NARRATION AUDIO
-   14. shell/v07/shell.js — SYMBOLS AND SUBSCRIPTS
-   15. shell/v07/shell.js — STAGED PLAYER
-   16. shell/v07/shell.js — STAGED SLIDES
-   17. shell/v07/shell.js — EXIT TICKET
-   18. shell/v07/shell.js — YOUR TURN
-   19. shell/v07/shell.js — WORKSHEET
-   20. build.py — NARRATION DATA
-   21. C10_WyeDelta/lecture.js — CONSTANTS
-   22. C10_WyeDelta/lecture.js — NUMBERS AND HELPERS
-   23. C10_WyeDelta/lecture.js — STAGED SLIDES
-   24. C10_WyeDelta/lecture.js — LAB
-   25. C10_WyeDelta/lecture.js — START
-   26. build.py — PAGE START
+   1. core/v3/circuit_core.js — CONSTANTS
+   2. core/v3/circuit_core.js — COMPLEX ARITHMETIC
+   3. core/v3/circuit_core.js — NUMBER FORMAT
+   4. core/v3/circuit_core.js — DOM BUILDERS
+   5. shell/v07/shell.js — CONSTANTS
+   6. shell/v07/shell.js — THEME AND MOTION
+   7. shell/v07/shell.js — FRAME LOOP
+   8. shell/v07/shell.js — NARRATION AUDIO
+   9. shell/v07/shell.js — SYMBOLS AND SUBSCRIPTS
+   10. shell/v07/shell.js — STAGED PLAYER
+   11. shell/v07/shell.js — STAGED SLIDES
+   12. shell/v07/shell.js — EXIT TICKET
+   13. shell/v07/shell.js — YOUR TURN
+   14. shell/v07/shell.js — WORKSHEET
+   15. shell/v07/shell.js — LECTURE KIT
+   16. build.py — NARRATION DATA
+   17. C10_WyeDelta/lecture.js — CONSTANTS
+   18. C10_WyeDelta/lecture.js — NUMBERS AND HELPERS
+   19. C10_WyeDelta/lecture.js — STAGED SLIDES
+   20. C10_WyeDelta/lecture.js — LAB
+   21. C10_WyeDelta/lecture.js — START
+   22. build.py — PAGE START
    ============================================================================================== */
-/* CIRCUIT CORE v0.2 (core/v2/circuit_core.js)
-   ECE 2003 Circuit Analysis Lectures, shared core for shell v05 lectures (C3a and C3b from v3.5.0). Copied from
-   core/circuit_core.js v0.1.0, which stays as it is so that the released C1-C7 pages rebuild byte for byte. Kept: the
-   complex arithmetic, netlist validation and MNA solver. Added: the DOM builders and number format (one copy, moved
-   here from the shell and the KCL kit) and the schematic symbol helpers the lectures draw with.
+/* CIRCUIT CORE v0.3 (core/v3/circuit_core.js)
+   ECE 2003 Circuit Analysis Lectures, shared core for the shell v07 lectures (C1, C2 and C4 to C14, from the Weeks 1–4
+   round-2 fix round of 30 Dec 2026). Copied from core/v2/circuit_core.js v0.2.0, which stays as it is so that the pages
+   built on it (C3a, C3b, C15 to C32) rebuild byte for byte. Changed from v0.2: every number in the solver, the formats
+   and the symbol helpers is a named constant (SH-CQ-004); the unit list names mhos, the course's unit of admittance
+   (SH-PPR-001); the volt and ampere formats and the HTML symbol helpers, used by none of these lectures, are left out
+   (SH-CQ-007). build.py also leaves out of each page whatever part of this core that page does not use.
    Sign conventions (used by every lecture in the series):
      - Every two-terminal element has terminals a and b. Its voltage is v = V(a) - V(b) (a is the + terminal).
      - Its current i is the current entering terminal a, through the element, out of terminal b.
      - So v and i follow the passive sign convention, and p = v*i is the power the element ABSORBS.
      - Voltage source 'V': a is the + terminal. Current source 'I': value J flows through the source from a to b.
-   Units: volts, amperes, ohms, siemens, henries, farads, rad/s; drawing in viewBox px.
+   Units: volts, amperes, ohms, mhos, henries, farads, rad/s; drawing in viewBox px. Phasors are peak values, so the
+   complex power of an element is S = ½ V I* (VA).
    Contents: CONSTANTS · COMPLEX ARITHMETIC · NETLIST VALIDATION · MNA SOLVER · NUMBER FORMAT · DOM BUILDERS · SCHEMATIC SYMBOLS */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const CORE_VERSION = '0.2.0';
-const GROUND = '0';                       /* name of the reference node (0 V) */
-const PIVOT_TOL = 1e-12;                  /* relative pivot size below which the MNA matrix is called singular */
-const ZERO_V = 0.005;                     /* V: smaller magnitudes show as 0 (half the last shown digit at 2 decimals) */
-const ZERO_I = 0.005;                     /* A: smaller magnitudes show as 0.00 */
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
-const SYM_ZIG_STEP = 15;                  /* px along the resistor between zigzag peaks (long resistor) */
-const SYM_ZIG_AMP = 11;                   /* px: zigzag peak offset from the wire (long resistor) */
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 // ── COMPLEX ARITHMETIC ───────────────────────────────────────────────────────────────────────────
 /** Make a complex number {re, im}. */
 function cx(re, im) { return { re: re, im: im || 0 }; }
 /** Sum of two complex numbers. */
 function cAdd(p, q) { return cx(p.re + q.re, p.im + q.im); }
-/** Difference p − q. */
-function cSub(p, q) { return cx(p.re - q.re, p.im - q.im); }
 /** Product p·q. */
 function cMul(p, q) { return cx(p.re * q.re - p.im * q.im, p.re * q.im + p.im * q.re); }
 /** Quotient p/q (q must not be zero). */
 function cDiv(p, q) { const d = q.re * q.re + q.im * q.im; return cx((p.re * q.re + p.im * q.im) / d, (p.im * q.re - p.re * q.im) / d); }
-/** Magnitude |p|. */
-function cAbs(p) { return Math.hypot(p.re, p.im); }
-/** Complex conjugate p*. */
-function cConj(p) { return cx(p.re, -p.im); }
 // ── END COMPLEX ARITHMETIC ───────────────────────────────────────────────────────────────────────
-// ── NETLIST VALIDATION ───────────────────────────────────────────────────────────────────────────
-/** Error raised for a netlist the solver refuses; the message names the cause in plain words. */
-class CircuitError extends Error {}
-
-/** Check one element record; throws CircuitError naming the element and the cause. */
-function checkElement(e) {
-  const kinds = ['R', 'G', 'Z', 'L', 'C', 'V', 'I', 'SHORT', 'OPEN', 'SW'];
-  if (!e || typeof e.id !== 'string' || !e.id) throw new CircuitError('an element has no name');
-  if (kinds.indexOf(e.type) < 0) throw new CircuitError(e.id + ': unknown element type "' + e.type + '"');
-  if (typeof e.a !== 'string' || typeof e.b !== 'string' || !e.a || !e.b) throw new CircuitError(e.id + ': both terminals need a node name');
-  if (e.a === e.b) throw new CircuitError(e.id + ': both terminals are on the same node');
-  const needsValue = ['R', 'G', 'L', 'C', 'V', 'I'];
-  if (needsValue.indexOf(e.type) >= 0) {
-    const v = e.value;
-    const ok = typeof v === 'number' ? isFinite(v) : (v && isFinite(v.re) && isFinite(v.im));
-    if (!ok) throw new CircuitError(e.id + ': the value is not a finite number');
-    if ((e.type === 'R' || e.type === 'L' || e.type === 'C' || e.type === 'G') && !(v > 0)) throw new CircuitError(e.id + ': the value must be greater than zero (use SHORT or OPEN for 0 or ∞)');
-  }
-  if (e.type === 'Z') {
-    if (!e.value || !isFinite(e.value.re) || !isFinite(e.value.im) || cAbs(e.value) === 0) throw new CircuitError(e.id + ': the impedance must be finite and not zero');
-  }
-}
-// ── END NETLIST VALIDATION ───────────────────────────────────────────────────────────────────────
-// ── MNA SOLVER ───────────────────────────────────────────────────────────────────────────────────
-/** Solve a complex linear system A·x = z in place by Gaussian elimination with partial pivoting. */
-function solveLinear(A, z) {
-  const n = z.length;
-  let scale = 0;
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) scale = Math.max(scale, cAbs(A[r][c]));
-  for (let k = 0; k < n; k++) {
-    let best = k;
-    for (let r = k + 1; r < n; r++) if (cAbs(A[r][k]) > cAbs(A[best][k])) best = r;
-    if (cAbs(A[best][k]) <= PIVOT_TOL * Math.max(scale, 1)) throw new CircuitError('the circuit has no unique solution: look for a node with no path to the reference, or a loop of voltage sources and shorts');
-    if (best !== k) { const t = A[k]; A[k] = A[best]; A[best] = t; const u = z[k]; z[k] = z[best]; z[best] = u; }
-    for (let r = k + 1; r < n; r++) {
-      const f = cDiv(A[r][k], A[k][k]);
-      if (f.re === 0 && f.im === 0) continue;
-      for (let c = k; c < n; c++) A[r][c] = cSub(A[r][c], cMul(f, A[k][c]));
-      z[r] = cSub(z[r], cMul(f, z[k]));
-    }
-  }
-  const x = new Array(n);
-  for (let r = n - 1; r >= 0; r--) {
-    let s = z[r];
-    for (let c = r + 1; c < n; c++) s = cSub(s, cMul(A[r][c], x[c]));
-    x[r] = cDiv(s, A[r][r]);
-  }
-  return x;
-}
-
-/** Admittance of a passive element at angular frequency w (rad/s); null for elements that MNA treats as a source row. */
-function admittance(e, w) {
-  switch (e.type) {
-    case 'R': return cx(1 / e.value);
-    case 'G': return cx(e.value);
-    case 'Z': return cDiv(cx(1), e.value);
-    case 'C': return w === 0 ? cx(0) : cx(0, w * e.value);           /* open at DC */
-    case 'L': return w === 0 ? null : cDiv(cx(1), cx(0, w * e.value)); /* short at DC → source row */
-    default: return null;
-  }
-}
-
-/** Solve the netlist at angular frequency w (0 for DC). Returns node voltages and v, i, p (or S) for every element. */
-function solveMNA(net, w) {
-  if (!net || !Array.isArray(net.elements) || !net.elements.length) throw new CircuitError('the circuit has no elements');
-  const ids = {};
-  net.elements.forEach(function (e) { checkElement(e); if (ids[e.id]) throw new CircuitError(e.id + ': two elements share this name'); ids[e.id] = 1; });
-  const nodes = [];
-  net.elements.forEach(function (e) { [e.a, e.b].forEach(function (n) { if (n !== GROUND && nodes.indexOf(n) < 0) nodes.push(n); }); });
-  if (!net.elements.some(function (e) { return e.a === GROUND || e.b === GROUND; })) throw new CircuitError('no element touches the reference node "0"');
-  /* elements that need a branch-current row: voltage sources, shorts, closed switches, inductors at DC */
-  const rows = net.elements.filter(function (e) {
-    return e.type === 'V' || e.type === 'SHORT' || (e.type === 'SW' && e.closed) || (e.type === 'L' && w === 0);
-  });
-  const N = nodes.length, M = rows.length, n = N + M;
-  const A = [], z = [];
-  for (let r = 0; r < n; r++) { A.push([]); for (let c = 0; c < n; c++) A[r].push(cx(0)); z.push(cx(0)); }
-  const idx = function (node) { return node === GROUND ? -1 : nodes.indexOf(node); };
-  const stamp = function (r, c, val) { if (r >= 0 && c >= 0) A[r][c] = cAdd(A[r][c], val); };
-  net.elements.forEach(function (e) {
-    const a = idx(e.a), b = idx(e.b);
-    const y = admittance(e, w);
-    if (y && rows.indexOf(e) < 0) {
-      stamp(a, a, y); stamp(b, b, y); stamp(a, b, cx(-y.re, -y.im)); stamp(b, a, cx(-y.re, -y.im));
-    } else if (e.type === 'I') {
-      const J = typeof e.value === 'number' ? cx(e.value) : e.value;
-      if (a >= 0) z[a] = cSub(z[a], J);
-      if (b >= 0) z[b] = cAdd(z[b], J);
-    }
-  });
-  rows.forEach(function (e, k) {
-    const a = idx(e.a), b = idx(e.b), r = N + k;
-    stamp(a, r, cx(1)); stamp(b, r, cx(-1)); stamp(r, a, cx(1)); stamp(r, b, cx(-1));
-    if (e.type === 'V') z[r] = typeof e.value === 'number' ? cx(e.value) : e.value;
-  });
-  const x = solveLinear(A, z);
-  const V = {}; V[GROUND] = cx(0);
-  nodes.forEach(function (nd, k) { V[nd] = x[k]; });
-  const out = { w: w, nodes: V, el: {} };
-  net.elements.forEach(function (e) {
-    const v = cSub(V[e.a], V[e.b]);
-    let i;
-    const k = rows.indexOf(e);
-    if (k >= 0) i = x[N + k];
-    else if (e.type === 'I') i = typeof e.value === 'number' ? cx(e.value) : e.value;
-    else if (e.type === 'OPEN' || (e.type === 'SW' && !e.closed)) i = cx(0);
-    else i = cMul(admittance(e, w), v);
-    out.el[e.id] = { v: v, i: i, S: w === 0 ? cx(v.re * i.re) : cx(0.5 * cMul(v, cConj(i)).re, 0.5 * cMul(v, cConj(i)).im) };
-  });
-  return out;
-}
-
-/** DC solve with plain numbers: {V(node), v(id), i(id), p(id)}; p is the power absorbed (W). */
-function solveDC(net) {
-  const r = solveMNA(net, 0);
-  return {
-    V: function (node) { return r.nodes[node].re; },
-    v: function (id) { return r.el[id].v.re; },
-    i: function (id) { return r.el[id].i.re; },
-    p: function (id) { return r.el[id].S.re; },
-    sumP: function () { return Object.keys(r.el).reduce(function (s, id) { return s + r.el[id].S.re; }, 0); }
-  };
-}
-// ── END MNA SOLVER ───────────────────────────────────────────────────────────────────────────────
 // ── NUMBER FORMAT ────────────────────────────────────────────────────────────────────────────────
 /** Number with dec decimals, true minus sign, no "−0". */
 function num(x, dec) { let s = x.toFixed(dec); if (/^-0\.?0*$/.test(s)) s = s.slice(1); return s.replace('-', '−'); }
-/** Volts: whole numbers bare, anything else to 2 decimals; below ZERO_V shows as 0 (no "−0"). */
-function fmtV(x) { const v = Math.abs(x) < ZERO_V ? 0 : x; return num(v, Number.isInteger(+v.toFixed(2)) ? 0 : 2); }
-/** Amperes to 2 decimals; below ZERO_I shows as 0.00 (no "−0.00"). */
-function fmtA(x) { return num(Math.abs(x) < ZERO_I ? 0 : x, 2); }
 // ── END NUMBER FORMAT ────────────────────────────────────────────────────────────────────────────
 // ── DOM BUILDERS ─────────────────────────────────────────────────────────────────────────────────
 /** Element by id. */
@@ -1192,40 +1086,11 @@ function append(e, kids) {
 function H(tag, attrs, kids) { return mk(null, tag, attrs, kids); }
 /** SVG element. */
 function S(tag, attrs, kids) { return mk(SVG_NS, tag, attrs, kids); }
-/** MathML element. */
-function M(tag, attrs, kids) { return mk(MATHML_NS, tag, attrs, kids); }
 /** Replace every child of e. */
 function setKids(e, kids) { while (e.firstChild) e.removeChild(e.firstChild); return append(e, kids); }
 // ── END DOM BUILDERS ─────────────────────────────────────────────────────────────────────────────
-// ── SCHEMATIC SYMBOLS ────────────────────────────────────────────────────────────────────────────
-/** Points of a resistor zigzag from (x1, y1) to (x2, y2) along x or y: the last o.lead px of straight wire at the far end,
-    o.peaks peaks o.step px apart alternating o.amp px either side of the wire (first to the left or up), the first peak
-    o.half0 px from the start (default: centred in the body). */
-function zigzagPts(x1, y1, x2, y2, o) {
-  const step = o.step || SYM_ZIG_STEP, amp = o.amp || SYM_ZIG_AMP, horiz = y1 === y2, dir = Math.sign(horiz ? x2 - x1 : y2 - y1);
-  const len = Math.abs(horiz ? x2 - x1 : y2 - y1), body = len - o.lead, half0 = o.half0 === undefined ? (body - (o.peaks - 1) * step) / 2 : o.half0;
-  const at = function (d, off) { return horiz ? [x1 + dir * d, y1 + off] : [x1 + off, y1 + dir * d]; };
-  const pts = [at(0, 0)];
-  for (let k = 0; k < o.peaks; k++) pts.push(at(half0 + k * step, (k % 2 ? 1 : -1) * amp));
-  pts.push(at(body, 0), at(len, 0));
-  return pts.map(function (q) { return q[0] + ',' + q[1]; }).join(' ');
-}
-/** SVG text at (x, y) with children, class (default "tl"), anchor and optional id. */
-function svgT(x, y, kids, cls, anchor, id) { return S('text', { x: x, y: y, 'class': cls || 'tl', 'text-anchor': anchor || 'start', id: id || null }, kids); }
-const SUB_DY = 5, SUB_SIZE = 13;          /* px: subscript drop and size in SVG labels */
-/** SVG subscript (drops SUB_DY px; follow it with svgUp to return to the baseline). */
-function svgSub(s) { return S('tspan', { dy: SUB_DY, 'font-size': SUB_SIZE }, [s]); }
-/** SVG text back on the baseline after a subscript. */
-function svgUp(s, id) { return S('tspan', { dy: -SUB_DY, id: id || null }, [s]); }
-/** SVG symbol x with subscript k, then optional text on the baseline: italic x unless upright is set. */
-function svgSym(x, k, after, id, upright) { return [upright ? x : S('tspan', { 'font-style': 'italic' }, [x]), svgSub(k), svgUp(after || '', id)]; }
-/** HTML italic x with subscript k. */
-function hSym(x, k) { return [H('i', {}, [x]), H('sub', {}, [String(k)])]; }
-/** HTML upright R with subscript k. */
-function hR(k) { return ['R', H('sub', {}, [String(k)])]; }
-// ── END SCHEMATIC SYMBOLS ────────────────────────────────────────────────────────────────────────
 
-/* PAGE SHELL v0.7 (shell/v07/shell.js)
+/* PAGE SHELL v0.7.1 (shell/v07/shell.js)
    The scrolling-page player of the ECE 2003 Circuit Analysis lectures C1, C2 and C4 to C14 (Weeks 1 to 4), from the
    Weeks 1–4 fix pass (Director gate summary of 29 Dec 2026, items 1 and 3–13, and Doug's decisions D1, D5 and D7 of the
    same day). Shells v05 and v06 stay as they are, so the pages built from them rebuild byte for byte. 0.7.0 is shell
@@ -1248,20 +1113,26 @@ function hR(k) { return ['R', H('sub', {}, [String(k)])]; }
      Your-turn problem (SH-PPR-002, SH-T-007);
    - the Your-turn problem with Check and Hint and no Show solution (D1), set up from lecture data (YOUR_TURN), its
      answers kept in the worksheet.
-   Uses from core/v2/circuit_core.js: $, H, S, append, setKids. The build supplies NOTES, CLIPS, LECTURE_ID,
+   0.7.1 (round-2 fix round, 30 Dec 2026) adds:
+   - the lecture kit: the helpers and page-start code the thirteen lectures each carried (fx, putText, setLine, arrowTo,
+     sum, par, share, branchPath, figureDots, flowsOn, EnergyCounter, balancedCents, openingPlayer, initPage and the
+     checkModel comparisons), once, here; build.py leaves out of each page every helper it does not use (SH-CQ-003,
+     SH-CQ-007), and the page look the lecture stylesheets shared moved to shell.css;
+   - the frame loop skips a figure that is off screen and runs the clocks from a timer when nothing moves (SH-CQ-008);
+   - the sticky nav's height is measured, so a section jumped to stops below it with its kicker whole (SH-VIS-003);
+   - Your turn: an edited answer clears the old Check message at once (SH-CQ-013, SH-T-101);
+   - worksheet move: a renumbered lecture's stored answers are moved under a journal, so a refused write never loses a
+     record and the student is told; "Clear my answers" also removes the set-aside older record (SH67-TEST-001,
+     SH67-TEST-002, CQ2-C67-01);
+   - subscripts may be Greek letters (Z_Δ).
+   Uses from core/v3/circuit_core.js: $, H, S, append, setKids, Flow. The build supplies NOTES, CLIPS, LECTURE_ID,
    LECTURE_TITLE, LECTURE_VERSION and WORKSHEET_KEY; the lecture supplies CHIPS (stage chip names by player) and startLecture(). */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const SHELL_VERSION = '0.7.0';
 const THEME_KEY = 'ece2003-theme';        /* localStorage key shared by the ECE 2003 lectures: "light" or "dark" */
 const STAGE_MS = 7500;                    /* ms a stage stays up while playing (longer if its clip is still speaking) */
-const DOT_SPEED = 60;                     /* px/s along the wire, current dots (schematic, not to scale) */
-const DOT_I_MIN = 1e-6;                   /* A: below this a branch shows no dots */
-const DOT_PHASE_STEP = 17;                /* px: start offset between successive dot streams, so they do not move in step */
-const DOT_PHASE_MAX = 40;                 /* px: largest start offset */
 /* Dot style. Spacing is max(gapMin, gapPerA / i) px: more current, denser dots. r and ring (a page-coloured edge that
    keeps touching dots apart) in px; cls null: the caller names the colour class. */
-const DOT_STYLE = { colour: { cls: null, r: 4.6, ring: 1.2, gapMin: 11, gapPerA: 90 } };
 const MS_PER_S = 1000;                    /* ms in one second (timestamps are ms, speeds are per second) */
 const CLOCK_MS = 250;                     /* ms between two runs of a clock hook (a counter shown to 1 J needs no more) */
 const ANSWER_MAX_LEN = 12;                /* characters: longest exit-ticket or Your-turn entry accepted */
@@ -1277,8 +1148,17 @@ const YT_RETRY = 'Not yet. Check your working, or press Hint.';   /* Your turn: 
 const YT_DONE = 'Every answer is right.';   /* Your turn: default message when every answer is right */
 const NUM_RE = /^[+\-−]?(\d+(\.\d*)?|\.\d+)$/;   /* a plain decimal number, true minus allowed */
 const MINUS_RE = /−/g;                    /* every true minus (U+2212), read as "-" */
-const SYM_RE = /([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9]+))/g;   /* x_{ab} or x_ab: italic x with subscript ab */
+const SYM_RE = /([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9Α-Ωα-ω]+))/g;   /* x_{ab} or x_ab: italic x with subscript ab (Latin or Greek
+                                          letters and digits, so Z_Δ shows as Z with subscript Δ) */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HALO_R = 2;                        /* px: how far a figure label's halo reaches round its glyphs (keeps grid lines off it) */
+const NAV_GAP = 8;                        /* px left between the sticky nav and a section jumped to (its kicker stays whole) */
+/* Lecture kit (helpers the lectures share; build.py leaves out of each page those it does not use). */
+const ONE_DP_FROM = 10;                   /* fx: readouts show one decimal from this size up, two below */
+const FX_DP = { big: 1, small: 2 };       /* fx: decimals at and above ONE_DP_FROM, and below it */
+const HALF_DIGIT = 0.5;                   /* checkModel: a printed value is right within half a unit of its last decimal */
+const FLOAT_SLACK = 1e-9;                 /* checkModel: binary-rounding allowance when a printed value is compared */
+const EXACT = 9;                          /* checkModel: decimals that stand for "exact" */
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── THEME AND MOTION ─────────────────────────────────────────────────────────────────────────────
@@ -1325,90 +1205,68 @@ function initMotion() {
 // ── END THEME AND MOTION ─────────────────────────────────────────────────────────────────────────
 
 // ── FRAME LOOP ───────────────────────────────────────────────────────────────────────────────────
-/* One requestAnimationFrame loop. Tickers (objects with place(t s, ms) and optionally motion()) move while motion is on;
-   clocks (functions of the frame time in ms) run every CLOCK_MS whether or not motion is on, for readouts that count
-   time. The loop stops when nothing needs it and starts again when Freeze is released, a ticker or a clock is added. */
-let rafId = 0, lastT = 0, lastClock = -Infinity;   /* pending frame request; s, time of the last moving frame; ms, last clock run */
+/* One requestAnimationFrame loop. Tickers (objects with place(t s, ms), optionally motion(), and optionally el, the figure
+   they draw in) move while motion is on; a ticker whose figure is off screen is skipped until it scrolls back into view
+   (SH-CQ-008). Clocks (functions of the time in ms) run every CLOCK_MS whether or not motion is on, for readouts that
+   count time: from the frame loop while something moves, else from a plain CLOCK_MS timer, so a frozen page asks for no
+   frames at all. The loop stops when nothing needs it and starts again when Freeze is released, a ticker or a clock is
+   added, or a figure with a ticker scrolls into view. */
+let rafId = 0, clockTimer = 0, lastT = 0, lastClock = -Infinity;   /* frame request, clock timer; s, time of the last moving frame; ms, last clock run */
 const tickers = [];                       /* everything with place(t) is moved each frame while motion is on */
 const clocks = [];                        /* functions run every CLOCK_MS, motion or not */
-/** Add tickers (the lectures call tickers.push): the loop starts if it was idle. */
-tickers.push = function () { const n = Array.prototype.push.apply(tickers, arguments); ensureLoop(); return n; };
-/** Whether the loop has work: something to move (motion on) or a clock. */
-function loopWanted() { return (motionOn && tickers.length > 0) || clocks.length > 0; }
-/** Request the next frame if the loop has work and none is pending. */
-function ensureLoop() { if (!rafId && loopWanted()) rafId = requestAnimationFrame(frame); }
-/** Add a clock hook fn(ms): it runs every CLOCK_MS while the page is visible, frozen or not (SH-TEST-002). */
-function addClock(fn) { clocks.push(fn); ensureLoop(); }
-/** One animation frame: move every ticker (motion on), run the clocks when due, ask for the next frame if needed. */
+const onScreen = new WeakMap();           /* figure → whether it is on screen (figures watched by watchScreen) */
+let screenWatch = null;                   /* the IntersectionObserver of the watched figures, made on first use */
+/** Add tickers (the lectures call tickers.push): their figures are watched and the loop starts if it was idle. */
+tickers.push = function () {
+  const n = Array.prototype.push.apply(tickers, arguments);
+  Array.prototype.forEach.call(arguments, function (k) { if (k.el) watchScreen(k.el); });
+  ensureLoop();
+  return n;
+};
+/** Watch whether figure el is on screen (counted as on screen until the browser first reports). */
+function watchScreen(el) {
+  if (onScreen.has(el) || !window.IntersectionObserver) return;
+  onScreen.set(el, true);
+  if (!screenWatch) {
+    /** A watched figure came into view or left it. */
+    screenWatch = new IntersectionObserver(function (list) {
+      list.forEach(function (e) { onScreen.set(e.target, e.isIntersecting); });
+      ensureLoop();
+    });
+  }
+  screenWatch.observe(el);
+}
+/** Whether ticker k has its figure on screen (true when it names none). */
+function tickerShown(k) { return !k.el || onScreen.get(k.el) !== false; }
+/** Whether the frame loop has work: something on screen to move, with motion on. */
+function framesWanted() { return motionOn && tickers.some(tickerShown); }
+/** Request the next frame if something moves, else keep the clocks running on a timer. */
+function ensureLoop() {
+  if (framesWanted()) { if (!rafId) rafId = requestAnimationFrame(frame); }
+  else if (clocks.length && !clockTimer) clockTimer = setTimeout(clockTick, CLOCK_MS);
+}
+/** Run the clocks if CLOCK_MS has passed since they last ran, or now if forced (ms: the time now). */
+function runClocks(ms, force) {
+  if (!clocks.length || (!force && ms - lastClock < CLOCK_MS)) return;
+  lastClock = ms;
+  for (let k = 0; k < clocks.length; k++) clocks[k](ms);
+}
+/** The clock timer: run the clocks (a timer can fire a little early, so it does not wait for a whole CLOCK_MS), then go
+    on with frames or the timer. */
+function clockTick() { clockTimer = 0; runClocks(performance.now(), true); ensureLoop(); }
+/** One animation frame: move every ticker on screen (motion on), run the clocks when due, ask for the next frame if needed. */
 function frame(ms) {
   rafId = 0;
   if (motionOn) {
     lastT = ms / MS_PER_S;
-    for (let k = 0; k < tickers.length; k++) tickers[k].place(lastT, ms);
+    for (let k = 0; k < tickers.length; k++) if (tickerShown(tickers[k])) tickers[k].place(lastT, ms);
   }
-  if (clocks.length && ms - lastClock >= CLOCK_MS) {
-    lastClock = ms;
-    for (let k = 0; k < clocks.length; k++) clocks[k](ms);
-  }
+  runClocks(ms);
   ensureLoop();
 }
 // ── END FRAME LOOP ───────────────────────────────────────────────────────────────────────────────
 
-// ── GEOMETRY ─────────────────────────────────────────────────────────────────────────────────────
-/* Polylines are lists of [x, y] in viewBox px. A prepared path also holds the distance to each vertex, computed once. */
-/** A polyline with its cumulative vertex distances (px) and length, for ptAt. */
-function prepPath(p) {
-  const cum = [0];
-  for (let k = 1; k < p.length; k++) cum.push(cum[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
-  return { pts: p, cum: cum, L: cum[cum.length - 1] };
-}
-/** Point a distance d (px) along a prepared path. */
-function ptAt(P, d) {
-  const p = P.pts, c = P.cum;
-  for (let k = 1; k < p.length; k++) {
-    if (d <= c[k]) { const f = c[k] > c[k - 1] ? (d - c[k - 1]) / (c[k] - c[k - 1]) : 0; return [p[k - 1][0] + (p[k][0] - p[k - 1][0]) * f, p[k - 1][1] + (p[k][1] - p[k - 1][1]) * f]; }
-  }
-  return p[p.length - 1];
-}
-/** SVG path data of a polyline. */
-function pathD(p) { return 'M' + p.map(function (q) { return q[0] + ',' + q[1]; }).join(' L'); }
-// ── END GEOMETRY ─────────────────────────────────────────────────────────────────────────────────
 
-// ── CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────────
-/** Dots moving along path pts in layer at a density set by the current I (A); style DOT_STYLE.colour, cls the colour
-    class ('f-blue', 'f-pur', …). */
-function Flow(layer, pts, I, style, cls) {
-  const st = style || DOT_STYLE.colour;
-  const f = { P: prepPath(pts), dots: [], gap: 0, ph: (tickers.length * DOT_PHASE_STEP) % DOT_PHASE_MAX, on: true };
-  /** Set the current (A): the number of dots, and their spacing (px), follow it. */
-  f.set = function (i) {
-    const want = i > DOT_I_MIN ? Math.round(f.P.L / Math.max(st.gapMin, st.gapPerA / i)) : 0;
-    while (f.dots.length < want) {
-      f.dots.push(layer.appendChild(S('circle', { r: st.r, 'class': cls || st.cls, stroke: st.ring ? 'var(--bg)' : null,
-        'stroke-width': st.ring || null, opacity: f.on ? 1 : 0 })));
-    }
-    while (f.dots.length > want) f.dots.pop().remove();
-    f.gap = want ? f.P.L / want : 0;
-    f.place(lastT);
-  };
-  /** Show or hide the dots; shown again, they are put where they belong now (hidden dots are not moved each frame). */
-  f.show = function (on) {
-    if (on === f.on) return;
-    f.on = on;
-    if (on) f.place(lastT);
-    f.dots.forEach(function (c) { c.setAttribute('opacity', on ? 1 : 0); });
-  };
-  /** Put the dots where they are at time t (s); nothing to do while hidden. */
-  f.place = function (t) {
-    const n = f.dots.length; if (!n || !f.on) return;
-    const off = (t * DOT_SPEED + f.ph) % f.P.L;
-    for (let k = 0; k < n; k++) { const q = ptAt(f.P, (off + k * f.gap) % f.P.L); f.dots[k].setAttribute('cx', q[0].toFixed(1)); f.dots[k].setAttribute('cy', q[1].toFixed(1)); }
-  };
-  f.set(I);
-  tickers.push(f);
-  return f;
-}
-// ── END CHARGE DOTS ──────────────────────────────────────────────────────────────────────────────
 
 // ── NARRATION AUDIO ──────────────────────────────────────────────────────────────────────────────
 /* One clip plays at a time and belongs to one player. Stopping a clip never moves any player on. */
@@ -1663,7 +1521,8 @@ function exitCheck() {
      retry    optional default message for a wrong value that is not a known one
      done     optional text shown when every answer is right (default YT_DONE)
    The tolerance is stated under the problem. Entries are trimmed, at most ANSWER_MAX_LEN characters and plain decimals;
-   any other entry is refused with the reason and nothing is marked. Editing an answer clears its mark. The answers are
+   any other entry is refused with the reason and nothing is marked. Editing an answer clears its mark and the feedback
+   (a verdict always belongs to the answers on screen). The answers are
    kept in the worksheet (keys yt-<id>-<k>) and exported with it. */
 const ytBoxes = [];                       /* Your-turn answer boxes for the worksheet: {key, el, label, max, unit} */
 /** Throw if Your-turn problem spec is malformed (caught at load, like each lecture's checkModel). */
@@ -1698,8 +1557,8 @@ function yourTurn(spec) {
     ins[f.k] = H('input', { type: 'text', inputmode: 'decimal', id: id, autocomplete: 'off', maxlength: ANSWER_MAX_LEN });
     marks[f.k] = H('span', { 'class': 'mark', 'aria-live': 'polite' });
     ytBoxes.push({ key: YT_PREFIX + spec.id + '-' + f.k, el: ins[f.k], label: 'Your turn: ' + symPlain(f.name), max: ANSWER_MAX_LEN, unit: f.unit });
-    /** An edited answer: its old mark no longer applies. */
-    ins[f.k].addEventListener('input', function () { marks[f.k].className = 'mark'; marks[f.k].textContent = ''; });
+    /** An edited answer: its old mark and the feedback under the problem no longer apply (SH-CQ-013, SH-T-101). */
+    ins[f.k].addEventListener('input', function () { marks[f.k].className = 'mark'; marks[f.k].textContent = ''; setKids(fb, []); });
     return H('div', { 'class': 'yt-row' }, [H('label', { 'for': id }, symKids(f.name).concat([' ='])), ins[f.k], H('span', { 'class': 'unit' }, [f.unit]), marks[f.k]]);
   });
   const check = H('button', { 'class': 'pri', type: 'button' }, ['Check']);
@@ -1748,7 +1607,8 @@ function yourTurns(list) { (list || []).forEach(yourTurn); }
 // ── WORKSHEET ────────────────────────────────────────────────────────────────────────────────────
 /* Markup: in #experiments, boxes with data-k (name, section, date, e1 … eN; each experiment .xp starts with its <b>
    heading), the Export button #wsexp and the note #wsnote. The answers, and the Your-turn answers, are kept in this
-   browser under WORKSHEET_KEY (ece2003-<id>-worksheet, this lecture's only key) and exported as a text file to hand in.
+   browser under WORKSHEET_KEY (ece2003-<id>-worksheet) and exported as a text file to hand in. A lecture that was
+   renumbered (C6 and C7, decision D2) also makes a move (see WORKSHEET MOVE): its keys are the only other ones it touches.
    Every box is bounded (WS_MAX characters; Your-turn boxes ANSWER_MAX_LEN), on write and on load. A stored record is
    checked field by field: each valid field is loaded, each bad one is left out and named with its cause, so one bad
    field never empties the sheet. "Clear my answers" removes this lecture's stored answers after a confirm. */
@@ -1777,13 +1637,16 @@ function wsParse(s, B) {
   });
   return { data: data, bad: bad };
 }
-/** Load saved answers, save on every change, and wire Export and Clear my answers. */
-function worksheet() {
+/** Load saved answers, save on every change, and wire Export and Clear my answers. A renumbered lecture passes the
+    result of its move, wsMove(WS_MOVE), made just before: if the browser refused the move, nothing is loaded or saved on
+    this visit (so no stored record is overwritten) and the note says so. */
+function worksheet(moved) {
   const B = wsBoxes(), note = $('wsnote'), key = WORKSHEET_KEY, file = LECTURE_ID + '_worksheet.txt';
+  const mv = moved || { ok: true, said: '', keys: [], other: '' };
   let kept = {};                          /* the record as last loaded or stored */
   B.forEach(function (b) { if (b.el.tagName !== 'SELECT') b.el.setAttribute('maxlength', b.max); });
   let saved = null;
-  try { saved = localStorage.getItem(key); } catch (e) { saved = null; }
+  try { saved = mv.ok ? localStorage.getItem(key) : null; } catch (e) { saved = null; }
   if (saved !== null) {
     const r = wsParse(saved, B);
     if (r.why) note.textContent = 'Answers saved earlier in this browser were not loaded: ' + r.why + '. The worksheet starts empty.';
@@ -1793,8 +1656,11 @@ function worksheet() {
       if (r.bad.length) note.textContent = 'Some answers saved earlier in this browser were not loaded: ' + r.bad.join('; ') + '. Everything else was loaded.';
     }
   }
-  /** Store every box; a box over its limit keeps its last stored value and the note says so. */
+  if (mv.said) note.textContent = mv.said + (note.textContent ? ' ' + note.textContent : '');
+  /** Store every box; a box over its limit keeps its last stored value and the note says so. Not while an older record
+      could not be moved (its key may still hold it). */
   function save() {
+    if (!mv.ok) return;
     const d = {}, over = [];
     B.forEach(function (b) {
       if (b.el.value.length <= b.max) d[b.key] = b.el.value;
@@ -1819,11 +1685,16 @@ function worksheet() {
   };
   const clr = H('button', { type: 'button', id: 'wsclr' }, ['Clear my answers']);
   $('wsexp').after(' ', clr);
-  /** Clear my answers (D7): after a confirm, remove this lecture's stored answers and empty its boxes; the page goes on
-      working and saves again on the next change. */
+  /** Clear my answers (D7): after a confirm, remove this lecture's stored answers (with a move, also its older answers
+      kept aside and any unfinished move: SEC-W02-001) and empty its boxes; the page goes on working and saves again on
+      the next change. */
   clr.onclick = function () {
-    if (!window.confirm('Remove your answers to this lecture from this browser? Export them first if you need them.')) return;
-    try { localStorage.removeItem(key); } catch (e) { note.textContent = 'This browser would not clear the stored answers.'; return; }
+    const also = !mv.keys.length ? '' : mv.ok ? ', including older answers kept aside from an earlier version'
+      : ', including the older answers of this lecture and the ' + mv.other + ' lecture that could not be moved';
+    if (!window.confirm('Remove your answers to this lecture from this browser' + also + '? Export them first if you need them.')) return;
+    try { [key].concat(mv.keys).forEach(function (k) { localStorage.removeItem(k); }); }
+    catch (e) { note.textContent = 'This browser would not clear the stored answers.'; return; }
+    mv.ok = true;
     kept = {};
     B.forEach(function (b) { b.el.value = ''; });
     document.querySelectorAll('.yt .mark').forEach(function (m) { m.className = 'mark'; m.textContent = ''; });
@@ -1832,6 +1703,66 @@ function worksheet() {
   };
 }
 // ── END WORKSHEET ────────────────────────────────────────────────────────────────────────────────
+
+
+// ── LECTURE KIT ──────────────────────────────────────────────────────────────────────────────────
+/* Helpers the lectures share (SH-CQ-003): page start, the opening's predict question, text and line setters, the
+   readout format, sums and divider shares, parallel-branch dot paths, the labs' energy counter and power balance, and
+   the checks every lecture's checkModel() makes. A page carries only the ones it uses (build.py's dead-code pass). */
+/** Element x, or the element whose id is x. */
+function elOf(x) { return typeof x === 'string' ? $(x) : x; }
+/** Keep a section jumped to from the sticky nav clear of it, however many rows the nav wraps to (SH-VIS-003): the
+    sections' scroll margin follows the nav's height (CSS var --navh, px). */
+function trackNav() {
+  const nav = document.querySelector('nav');
+  if (!nav) return;
+  /** Store the nav's height for the sections' scroll margin. */
+  const fit = function () { document.documentElement.style.setProperty('--navh', (nav.offsetHeight + NAV_GAP) + 'px'); };
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(nav);
+  fit();
+}
+/** Make the label-halo filter (#lbl-halo, used by the CSS class .lbl-halo): the label's outline grown by HALO_R px,
+    filled with the page colour (it follows the theme), drawn under the label. */
+function haloFilter() {
+  const f = S('filter', { id: 'lbl-halo', x: '-50%', y: '-50%', width: '200%', height: '200%', 'color-interpolation-filters': 'sRGB' }, [
+    S('feMorphology', { 'in': 'SourceAlpha', operator: 'dilate', radius: HALO_R, result: 'grown' }),
+    S('feFlood', { result: 'page' }),                  /* its colour, the page's, from shell.css */
+    S('feComposite', { 'in': 'page', in2: 'grown', operator: 'in', result: 'halo' }),
+    S('feMerge', {}, [S('feMergeNode', { 'in': 'halo' }), S('feMergeNode', { 'in': 'SourceGraphic' })])]);
+  document.body.appendChild(S('svg', { width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false', 'class': 'defs-only' }, [S('defs', {}, [f])]));
+}
+/** Start the page: theme, motion, the nav's scroll margin, the label halo and the Model and assumptions button. */
+function initPage() {
+  initTheme(); initMotion(); trackNav(); haloFilter();
+  /** Model and assumptions: open or close the panel. */
+  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
+}
+/** The opening: its staged player on notes k (extra as for staged) and the predict question's Show answer button
+    (#preBtn reveals #preAns). Returns the player. */
+function openingPlayer(k, extra) {
+  const pl = staged('op', k, extra);
+  $('preBtn').setAttribute('aria-expanded', 'false');
+  /** Show answer: reveal the predict answer. */
+  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
+  return pl;
+}
+/** Put text t into element (or id) e only when it changes; with x and y (px) also move it there. */
+function putText(e, t, x, y) {
+  const el = elOf(e);
+  if (el.textContent !== t) el.textContent = t;
+  if (x !== undefined) { el.setAttribute('x', x); el.setAttribute('y', y); }
+}
+/** A readout: FX_DP.big decimals from ONE_DP_FROM up, FX_DP.small below, true minus. */
+function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? FX_DP.big : FX_DP.small); }
+/** Two resistances (Ω) in parallel, or two admittances (℧) in series. */
+function par(a, b) { return a * b / (a + b); }
+/** checkModel: whether x printed to dp decimals is y (EXACT: equal up to binary rounding). */
+function shownAt(x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; }
+/** checkModel: stop the page, naming what disagrees. */
+function modelFail(what) { throw new Error(what + ' disagrees with the model'); }
+/** A shown { re, im } as a complex number. */
+function cxOf(o) { return cx(o.re, o.im); }
+// ── END LECTURE KIT ──────────────────────────────────────────────────────────────────────────────
 
 // ── NARRATION DATA ───────────────────────────────────────────────────────────────────────────────
 const NOTES = [["In 1845 Gustav Kirchhoff stated his current and voltage laws. Every result in this lecture comes from them, through series and parallel resistance.","In 1899 Arthur Kennelly showed that a triangle of resistors, the delta, and a three-pointed star, the wye, can be equivalent. That is the wye–delta transformation.","In 1924 Rosen extended the idea. A star of any number of arms can be replaced by a mesh that joins every pair of its ends.","This lecture covers the wye and delta networks, the two transformations, the impedance form, and a worked conversion."],["A wye network has three resistors meeting at one centre node. Their outer ends are the terminals a, b and c.","Redraw the wye with a and b on a top line and c along the bottom, and it becomes a tee. Terminals 2 and 4 are one node, c. It is the same network.","A delta network has three resistors around a triangle, one between each pair of terminals.","Redraw the delta with the c corner spread along the bottom, and it becomes a pi. Again terminals 2 and 4 are one node. It is the same network.","Each network meets the rest of the circuit at three terminals only: a, b and c.","So the wye and the tee are one network, and the delta and the pi are one network, drawn two ways."],["The two networks are equivalent if every pair of terminals sees the same resistance, with the third terminal left open.","Take terminals a and b, with c open. In the delta, R_ab is in parallel with R_bc plus R_ca. In the wye, R_a and R_b are in series. Set the two equal.","Do the same from b to c, with a open. R_b plus R_c equals R_bc, times R_ca plus R_ab, over the sum of all three.","And from c to a, with b open. R_c plus R_a equals R_ca, times R_ab plus R_bc, over the sum.","Add the ab and ca equations, and subtract the bc equation. The R_b and R_c terms cancel, leaving 2 R_a equals 2 R_ab R_ca over the sum.","So R_a is R_ab times R_ca, over the sum of all three delta resistors. R_b and R_c follow the same way.","The rule: each wye arm is the product of the two delta sides that touch its terminal, over the sum of all three. If all three delta sides are equal, each wye arm is one third of a side."],["Start from the delta to wye results. Call the sum of the three delta resistors sigma. Each wye arm is a product of two delta sides, over sigma.","Multiply the wye arms in pairs and add the three products. The result is the product of all three delta sides, over sigma.","Now divide by R_c, which is R_bc R_ca over sigma. Everything cancels except R_ab. So R_ab is the sum of the products, over R_c.","The other two sides follow the same way. R_bc is the sum of the products over R_a, and R_ca is the sum over R_b.","The rule: each delta side is the sum of the wye products, over the wye arm opposite that side, the one that does not touch it.","If all three wye arms are equal, each delta side is three times an arm. Three 10 ohm arms become three 30 ohm sides."],["Phasor KCL and KVL hold just as they do for resistors, so matching each pair of terminals works the same way for impedances. Replace every R by Z.","Delta to wye: Z_a equals Z_ab times Z_ca, over the sum of the three delta impedances. Z_b and Z_c follow the same way.","Wye to delta: Z_ab is the sum of the pairwise products of the wye arms, over Z_c. The other two sides follow the same way.","Take a delta of j 10 ohms, 10 ohms and minus j 10 ohms. Their sum is j 10 plus 10 minus j 10: just 10 ohms.","So Z_a is j 10 times minus j 10, over 10: 10 ohms. Z_b is j 10 times 10, over 10: j 10 ohms. Z_c is 10 times minus j 10, over 10: minus j 10 ohms.","When all three are equal, Z_Y is Z_Δ over 3, and Z_Δ is 3 times Z_Y. A delta of 6 plus j 9 ohm sides is a wye of 2 plus j 3 ohm arms."],["A worked conversion. The delta has R_ab of 12 ohms, R_bc of 24 ohms and R_ca of 36 ohms. Their sum is 72 ohms.","R_a touches sides ab and ca. So R_a is 12 times 36, over 72: 6 ohms.","R_b touches sides ab and bc. So R_b is 12 times 24, over 72: 4 ohms.","R_c touches sides bc and ca. So R_c is 24 times 36, over 72: 12 ohms.","Check terminals a and b, with c open. The delta gives 12 ohms in parallel with 60 ohms, which is 10 ohms. The wye gives 6 plus 4, also 10 ohms.","Now go back. The wye products sum to 24 plus 48 plus 72, which is 144. Dividing by the opposite arms, 12, 6 and 4, gives 12, 24 and 36 ohms: the delta we started with."]];
@@ -1847,7 +1778,7 @@ const WORKSHEET_KEY = "ece2003-C10-worksheet";
    a checked exit ticket, the delta-to-wye converter lab and four experiments with a worksheet. The page markup is
    C10_WyeDelta/body.html; this script runs each player and its staged parts, solves the lab and keeps the worksheet.
    Built on shell v07 (its players and its Freeze motion button, which here stops the fades and slide-ins: the page has
-   no charge dots, so the shell runs no frame loop) and core v2 (its number format num, complex arithmetic and DOM
+   no charge dots, so the shell runs no frame loop) and core v3 (its number format num, complex arithmetic and DOM
    helpers), as C9 Circuit Elements in Parallel.
    Model: ideal, linear, lumped elements. Three-terminal networks that meet the rest of the circuit only at a, b and c;
    two are equivalent when every pair of terminals sees the same resistance with the third terminal open; the equivalence
@@ -1861,11 +1792,7 @@ const WORKSHEET_KEY = "ece2003-C10-worksheet";
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 /* Lab: the three Δ sides, each 1 to 100 Ω in 1 Ω steps (the page's sliders), and their equivalent Y. */
 const LAB_DEF = { ab: 30, bc: 60, ca: 90 };   /* Ω: as the lab opens */
-const ONE_DP_FROM = 10;                   /* Ω: readouts show one decimal from this size up, two below (the page's fx) */
 const PAIR_GAP = '     ';                 /* the page's spacing between the three pair checks */
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
    decimals the page prints. Complex values as { re, im } in Ω. The exit ticket's answers are also checked against the
    page's data-ans, and each experiment's setting is the one its text names. */
@@ -1908,14 +1835,8 @@ const YOUR_TURN = [{
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
-/** A lab readout: one decimal from ONE_DP_FROM up, two below (the page's fx), true minus. */
-function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? 1 : 2); }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
-/** Two resistances (Ω) in parallel. */
-function par(x, y) { return x * y / (x + y); }
 /** Δ to Y: the arms {a, b, c} (Ω) of the wye equivalent to the delta d = {ab, bc, ca} (Ω). */
-function deltaToWye(d) { const S = d.ab + d.bc + d.ca; return { a: d.ab * d.ca / S, b: d.ab * d.bc / S, c: d.bc * d.ca / S, S: S }; }
+function deltaToWye(d) { const sum3 = d.ab + d.bc + d.ca; return { a: d.ab * d.ca / sum3, b: d.ab * d.bc / sum3, c: d.bc * d.ca / sum3, S: sum3 }; }
 /** Y to Δ: the sides {ab, bc, ca} (Ω) of the delta equivalent to the wye y = {a, b, c} (Ω). */
 function wyeToDelta(y) { const P = y.a * y.b + y.b * y.c + y.c * y.a; return { ab: P / y.c, bc: P / y.a, ca: P / y.b, P: P }; }
 /** Resistance (Ω) between each pair of terminals, the third open: of the delta d and of the wye y. */
@@ -1927,13 +1848,6 @@ function pairs(d, y) {
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show answer: reveal the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
 /** The players of slides 1 to 5. */
 function slides() {
   ['s1', 's2', 's3', 's4', 's5'].forEach(function (p, k) { staged(p, k + 1); });
@@ -1978,12 +1892,8 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
-  /** A shown { re, im } as a complex number. */
-  const z = function (o) { return cx(o.re, o.im); };
+  const at = shownAt, fail = modelFail;
+  const z = cxOf;
   /** Whether complex p equals the shown { re, im } q exactly. */
   const same = function (p, q) { return at(p.re, q.re, EXACT) && at(p.im, q.im, EXACT); };
   const P = SHOWN.pre, bal = deltaToWye({ ab: P.side, bc: P.side, ca: P.side });
@@ -1991,9 +1901,9 @@ function checkModel() {
   if (!at(bal.a, SHOWN.s2.arm, EXACT) || !at(SHOWN.s2.side / 3, SHOWN.s2.arm, EXACT)) fail('slide 2 balanced');
   const back = wyeToDelta({ a: SHOWN.s3.arm, b: SHOWN.s3.arm, c: SHOWN.s3.arm });
   if (!at(back.ab, SHOWN.s3.side, EXACT) || !at(back.bc, SHOWN.s3.side, EXACT) || !at(back.ca, SHOWN.s3.side, EXACT)) fail('slide 3 balanced');
-  const c = SHOWN.s4, S = cAdd(cAdd(z(c.zab), z(c.zbc)), z(c.zca));
-  if (!same(S, c.sum) || !same(cDiv(cMul(z(c.zab), z(c.zca)), S), c.za) || !same(cDiv(cMul(z(c.zab), z(c.zbc)), S), c.zb)
-    || !same(cDiv(cMul(z(c.zbc), z(c.zca)), S), c.zc) || !same(cDiv(z(c.balD), cx(3, 0)), c.balY)) fail('slide 4');
+  const c = SHOWN.s4, zSum = cAdd(cAdd(z(c.zab), z(c.zbc)), z(c.zca));
+  if (!same(zSum, c.sum) || !same(cDiv(cMul(z(c.zab), z(c.zca)), zSum), c.za) || !same(cDiv(cMul(z(c.zab), z(c.zbc)), zSum), c.zb)
+    || !same(cDiv(cMul(z(c.zbc), z(c.zca)), zSum), c.zc) || !same(cDiv(z(c.balD), cx(3, 0)), c.balY)) fail('slide 4');
   const W = SHOWN.worked, wy = deltaToWye(W), wd = wyeToDelta(wy), wp = pairs(W, wy);
   if (!at(wy.S, W.sum, EXACT) || !at(wy.a, W.a, EXACT) || !at(wy.b, W.b, EXACT) || !at(wy.c, W.c, EXACT)) fail('worked Δ to Y');
   if (!at(W.bc + W.ca, W.rest, EXACT) || !at(wp.d[0], W.pairD, EXACT) || !at(wp.y[0], W.pairY, EXACT)) fail('worked pair check');
@@ -2014,10 +1924,8 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Model and assumptions: open or close the panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────
 

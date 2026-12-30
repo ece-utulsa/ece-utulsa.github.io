@@ -4,7 +4,7 @@
    one worked circuit of each type, slide 6 a changing load), the summary with a checked exit ticket, the Thévenin lab and
    four experiments with a worksheet. The first release of C15 (v1.0.0). The page markup is C15_TheveninNorton/body.html;
    this script runs each player and its staged parts and solves the lab. Built on shell v07 (its players, exit ticket,
-   worksheet, Freeze motion button and Your-turn problem) and core v2 (its number format num and DOM helpers), as C14
+   worksheet, Freeze motion button and Your-turn problem) and core v3 (its number format num and DOM helpers), as C14
    Source Transformation v1.1.0. The page has no charge dots: Freeze motion stops the fades and slide-ins of staged parts.
    v1.1.0 (Weeks 5-7 fix pass, 30 Dec 2026): the middle node is node 1 and its voltage v_1 (decision D6; it was node x and
    v_x), one Your-turn problem (D1), the darker figure orange (D5).
@@ -21,7 +21,6 @@
 /* Lab: the page's sliders as the lab opens, and the fixed resistors of slide 3's circuit. */
 const LAB_DEF = { V: 36, I: 2, RL: 8 };   /* V, A, Ω */
 const LAB_R = { R1: 6, R2: 3, R3: 6 };    /* Ω: source to node 1, node 1 to the bottom wire, node 1 to terminal a */
-const ONE_DP_FROM = 10;                   /* readouts show one decimal from this size up, two below (the page's fx) */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
    decimals the page prints. Slide 6's power bars stand on y = base at pxW px per W. */
 const SHOWN = {
@@ -33,9 +32,6 @@ const SHOWN = {
   exit: { q1: { Voc: 10, Isc: 2, ans: 5 }, q2: { RL: 24, ans: 0.5 }, q3: { V: 12, R: 4, ans: 3 }, q4: { ans: 4.4 } },
   exp: { e1: { i: 1, v: 8 }, e2: { RL: 8, P: 8 }, e3: { V: 72, VTh: 28, RTh: 8 }, e4: { V: 24, I: 1, RL: 4, VTh: 10, i: 0.83 } }
 };
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
 /* Chip names: one per stage of each player (the page's "Watch:" buttons); x_ab is drawn by the shell as
    italic + subscript. */
 const CHIPS = {
@@ -69,13 +65,9 @@ const YOUR_TURN = [{
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
-/** A lab readout: one decimal from ONE_DP_FROM up, two below (the page's fx), true minus; the size is judged after rounding
-    to two decimals, so 9.999 and 10.001 both print 10.0. */
-function fx(x) { return num(x, Math.abs(+x.toFixed(2)) >= ONE_DP_FROM ? 1 : 2); }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
-/** Two resistances in parallel (Ω). */
-function par(a, b) { return a * b / (a + b); }
+/** A lab readout as the shell's fx (one decimal from ONE_DP_FROM up, two below), but with the size judged after rounding to
+    two decimals, so 9.999 and 10.001 both print 10.0. */
+function fxr(x) { return num(x, Math.abs(+x.toFixed(FX_DP.small)) >= ONE_DP_FROM ? FX_DP.big : FX_DP.small); }
 /** Load current (A) of a Thévenin source VTh (V) with RTh (Ω) into RL (Ω). */
 function loadI(VTh, RTh, RL) { return VTh / (RTh + RL); }
 // ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
@@ -83,13 +75,6 @@ function loadI(VTh, RTh, RL) { return VTh / (RTh + RL); }
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
 /** The players of slide 1 (the theorem), slide 2 (the three types), slides 3 to 5 (one of each type) and slide 6. */
 function slides() {
   staged('s1', 1);
@@ -118,9 +103,9 @@ function labLine(o, s) {
   /** A subscript element. */
   const sub = function (t) { return H('sub', {}, [t]); };
   return [
-    H('span', { 'class': 'eq' }, ['V', sub('Th'), ' = (' + o.V + '/6 + ' + o.I + ') × (6 ∥ 3) = ' + fx(s.VT) + ' V']),
+    H('span', { 'class': 'eq' }, ['V', sub('Th'), ' = (' + o.V + '/6 + ' + o.I + ') × (6 ∥ 3) = ' + fxr(s.VT) + ' V']),
     H('span', { 'class': 'eq' }, ['R', sub('Th'), ' = 2 + 6 = ' + s.RT + ' Ω']),
-    H('span', { 'class': 'eq' }, ['i', sub('L'), ' = ' + fx(s.VT) + '/(8 + ' + o.RL + ') = ' + fx(s.i2) + ' A'])
+    H('span', { 'class': 'eq' }, ['i', sub('L'), ' = ' + fxr(s.VT) + '/(8 + ' + o.RL + ') = ' + fxr(s.i2) + ' A'])
   ];
 }
 /** Draw the lab: slider readouts, the two circuits' values, the load readouts of each, the live line. */
@@ -129,10 +114,10 @@ function labDraw() {
   putText('vVs', o.V + ' V'); $('Vs').setAttribute('aria-valuetext', o.V + ' volts');
   putText('vIs', o.I + ' A'); $('Is').setAttribute('aria-valuetext', o.I + ' amperes');
   putText('vRL', o.RL + ' Ω'); $('RL').setAttribute('aria-valuetext', o.RL + ' ohms');
-  putText('loV', o.V + ' V'); putText('loI', o.I + ' A'); putText('ltV', fx(s.VT) + ' V'); putText('ltR', fx(s.RT) + ' Ω');
-  putText('li1', 'load: i = ' + fx(s.i1) + ' A'); putText('li2', 'load: i = ' + fx(s.i2) + ' A');
-  putText('lv1', 'load: v = ' + fx(s.v1) + ' V'); putText('lv2', 'load: v = ' + fx(s.v2) + ' V');
-  putText('lp1', 'load power: ' + fx(s.P1) + ' W'); putText('lp2', 'load power: ' + fx(s.P2) + ' W');
+  putText('loV', o.V + ' V'); putText('loI', o.I + ' A'); putText('ltV', fxr(s.VT) + ' V'); putText('ltR', fxr(s.RT) + ' Ω');
+  putText('li1', 'load: i = ' + fxr(s.i1) + ' A'); putText('li2', 'load: i = ' + fxr(s.i2) + ' A');
+  putText('lv1', 'load: v = ' + fxr(s.v1) + ' V'); putText('lv2', 'load: v = ' + fxr(s.v2) + ' V');
+  putText('lp1', 'load power: ' + fxr(s.P1) + ' W'); putText('lp2', 'load power: ' + fxr(s.P2) + ' W');
   const eqs = labLine(o, s);
   setKids($('liveeq'), eqs);
   $('lslab').setAttribute('aria-label', 'Thévenin lab: the original circuit and its equivalent with the same load. ' + eqs.map(function (e) { return e.textContent; }).join('; ') + '.');
@@ -152,10 +137,7 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
+  const at = shownAt, fail = modelFail;
   const P = SHOWN.pre;
   if (!at(P.Voc / P.Isc, P.RTh, EXACT) || !at(loadI(P.Voc, P.RTh, P.RL), P.i, EXACT)) fail('predict');
   /* Type 1: KCL at node 1, open (a–b open, no current in R₃) and shorted (R₃ to the bottom wire). */
@@ -195,9 +177,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Open or close the model panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

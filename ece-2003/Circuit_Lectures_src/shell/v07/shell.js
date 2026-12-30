@@ -1,4 +1,4 @@
-/* PAGE SHELL v0.7 (shell/v07/shell.js)
+/* PAGE SHELL v0.7.1 (shell/v07/shell.js)
    The scrolling-page player of the ECE 2003 Circuit Analysis lectures C1, C2 and C4 to C14 (Weeks 1 to 4), from the
    Weeks 1–4 fix pass (Director gate summary of 29 Dec 2026, items 1 and 3–13, and Doug's decisions D1, D5 and D7 of the
    same day). Shells v05 and v06 stay as they are, so the pages built from them rebuild byte for byte. 0.7.0 is shell
@@ -21,11 +21,23 @@
      Your-turn problem (SH-PPR-002, SH-T-007);
    - the Your-turn problem with Check and Hint and no Show solution (D1), set up from lecture data (YOUR_TURN), its
      answers kept in the worksheet.
-   Uses from core/v2/circuit_core.js: $, H, S, append, setKids. The build supplies NOTES, CLIPS, LECTURE_ID,
+   0.7.1 (round-2 fix round, 30 Dec 2026) adds:
+   - the lecture kit: the helpers and page-start code the thirteen lectures each carried (fx, putText, setLine, arrowTo,
+     sum, par, share, branchPath, figureDots, flowsOn, EnergyCounter, balancedCents, openingPlayer, initPage and the
+     checkModel comparisons), once, here; build.py leaves out of each page every helper it does not use (SH-CQ-003,
+     SH-CQ-007), and the page look the lecture stylesheets shared moved to shell.css;
+   - the frame loop skips a figure that is off screen and runs the clocks from a timer when nothing moves (SH-CQ-008);
+   - the sticky nav's height is measured, so a section jumped to stops below it with its kicker whole (SH-VIS-003);
+   - Your turn: an edited answer clears the old Check message at once (SH-CQ-013, SH-T-101);
+   - worksheet move: a renumbered lecture's stored answers are moved under a journal, so a refused write never loses a
+     record and the student is told; "Clear my answers" also removes the set-aside older record (SH67-TEST-001,
+     SH67-TEST-002, CQ2-C67-01);
+   - subscripts may be Greek letters (Z_Δ).
+   Uses from core/v3/circuit_core.js: $, H, S, append, setKids, Flow. The build supplies NOTES, CLIPS, LECTURE_ID,
    LECTURE_TITLE, LECTURE_VERSION and WORKSHEET_KEY; the lecture supplies CHIPS (stage chip names by player) and startLecture(). */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const SHELL_VERSION = '0.7.0';
+const SHELL_VERSION = '0.7.1';
 const THEME_KEY = 'ece2003-theme';        /* localStorage key shared by the ECE 2003 lectures: "light" or "dark" */
 const STAGE_MS = 7500;                    /* ms a stage stays up while playing (longer if its clip is still speaking) */
 const DOT_SPEED = 60;                     /* px/s along the wire, current dots (schematic, not to scale) */
@@ -50,8 +62,25 @@ const YT_RETRY = 'Not yet. Check your working, or press Hint.';   /* Your turn: 
 const YT_DONE = 'Every answer is right.';   /* Your turn: default message when every answer is right */
 const NUM_RE = /^[+\-−]?(\d+(\.\d*)?|\.\d+)$/;   /* a plain decimal number, true minus allowed */
 const MINUS_RE = /−/g;                    /* every true minus (U+2212), read as "-" */
-const SYM_RE = /([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9]+))/g;   /* x_{ab} or x_ab: italic x with subscript ab */
+const SYM_RE = /([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9Α-Ωα-ω]+))/g;   /* x_{ab} or x_ab: italic x with subscript ab (Latin or Greek
+                                          letters and digits, so Z_Δ shows as Z with subscript Δ) */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HALO_R = 2;                        /* px: how far a figure label's halo reaches round its glyphs (keeps grid lines off it) */
+const NAV_GAP = 8;                        /* px left between the sticky nav and a section jumped to (its kicker stays whole) */
+/* Lecture kit (helpers the lectures share; build.py leaves out of each page those it does not use). */
+const ONE_DP_FROM = 10;                   /* fx: readouts show one decimal from this size up, two below */
+const FX_DP = { big: 1, small: 2 };       /* fx: decimals at and above ONE_DP_FROM, and below it */
+const MINUS = '−';                        /* U+2212, the minus sign as the pages print it */
+const CENTS = 100;                        /* per W: a balance line rounds powers to 0.01 W */
+const KJ = 1000;                          /* J: an energy counter changes to kJ at this */
+const KJ_DP = 2;                          /* decimals of an energy counter in kJ */
+const ARROW_W = 6;                        /* px: stroke width of a solid arrow (CSS svg line[marker-end]) */
+const HEAD_LEN = 5 * ARROW_W;             /* px: arrowhead length, tip to base (10 marker units × ARROW_W/2) */
+const HALF_DIGIT = 0.5;                   /* checkModel: a printed value is right within half a unit of its last decimal */
+const FLOAT_SLACK = 1e-9;                 /* checkModel: binary-rounding allowance when a printed value is compared */
+const EXACT = 9;                          /* checkModel: decimals that stand for "exact" */
+const ANGLE_DP = 2;                       /* checkModel: angles are printed to two decimals (°) */
+const DEG_PER_RAD = 180 / Math.PI;        /* degrees in one radian */
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── THEME AND MOTION ─────────────────────────────────────────────────────────────────────────────
@@ -98,31 +127,65 @@ function initMotion() {
 // ── END THEME AND MOTION ─────────────────────────────────────────────────────────────────────────
 
 // ── FRAME LOOP ───────────────────────────────────────────────────────────────────────────────────
-/* One requestAnimationFrame loop. Tickers (objects with place(t s, ms) and optionally motion()) move while motion is on;
-   clocks (functions of the frame time in ms) run every CLOCK_MS whether or not motion is on, for readouts that count
-   time. The loop stops when nothing needs it and starts again when Freeze is released, a ticker or a clock is added. */
-let rafId = 0, lastT = 0, lastClock = -Infinity;   /* pending frame request; s, time of the last moving frame; ms, last clock run */
+/* One requestAnimationFrame loop. Tickers (objects with place(t s, ms), optionally motion(), and optionally el, the figure
+   they draw in) move while motion is on; a ticker whose figure is off screen is skipped until it scrolls back into view
+   (SH-CQ-008). Clocks (functions of the time in ms) run every CLOCK_MS whether or not motion is on, for readouts that
+   count time: from the frame loop while something moves, else from a plain CLOCK_MS timer, so a frozen page asks for no
+   frames at all. The loop stops when nothing needs it and starts again when Freeze is released, a ticker or a clock is
+   added, or a figure with a ticker scrolls into view. */
+let rafId = 0, clockTimer = 0, lastT = 0, lastClock = -Infinity;   /* frame request, clock timer; s, time of the last moving frame; ms, last clock run */
 const tickers = [];                       /* everything with place(t) is moved each frame while motion is on */
 const clocks = [];                        /* functions run every CLOCK_MS, motion or not */
-/** Add tickers (the lectures call tickers.push): the loop starts if it was idle. */
-tickers.push = function () { const n = Array.prototype.push.apply(tickers, arguments); ensureLoop(); return n; };
-/** Whether the loop has work: something to move (motion on) or a clock. */
-function loopWanted() { return (motionOn && tickers.length > 0) || clocks.length > 0; }
-/** Request the next frame if the loop has work and none is pending. */
-function ensureLoop() { if (!rafId && loopWanted()) rafId = requestAnimationFrame(frame); }
+const onScreen = new WeakMap();           /* figure → whether it is on screen (figures watched by watchScreen) */
+let screenWatch = null;                   /* the IntersectionObserver of the watched figures, made on first use */
+/** Add tickers (the lectures call tickers.push): their figures are watched and the loop starts if it was idle. */
+tickers.push = function () {
+  const n = Array.prototype.push.apply(tickers, arguments);
+  Array.prototype.forEach.call(arguments, function (k) { if (k.el) watchScreen(k.el); });
+  ensureLoop();
+  return n;
+};
+/** Watch whether figure el is on screen (counted as on screen until the browser first reports). */
+function watchScreen(el) {
+  if (onScreen.has(el) || !window.IntersectionObserver) return;
+  onScreen.set(el, true);
+  if (!screenWatch) {
+    /** A watched figure came into view or left it. */
+    screenWatch = new IntersectionObserver(function (list) {
+      list.forEach(function (e) { onScreen.set(e.target, e.isIntersecting); });
+      ensureLoop();
+    });
+  }
+  screenWatch.observe(el);
+}
+/** Whether ticker k has its figure on screen (true when it names none). */
+function tickerShown(k) { return !k.el || onScreen.get(k.el) !== false; }
+/** Whether the frame loop has work: something on screen to move, with motion on. */
+function framesWanted() { return motionOn && tickers.some(tickerShown); }
+/** Request the next frame if something moves, else keep the clocks running on a timer. */
+function ensureLoop() {
+  if (framesWanted()) { if (!rafId) rafId = requestAnimationFrame(frame); }
+  else if (clocks.length && !clockTimer) clockTimer = setTimeout(clockTick, CLOCK_MS);
+}
 /** Add a clock hook fn(ms): it runs every CLOCK_MS while the page is visible, frozen or not (SH-TEST-002). */
 function addClock(fn) { clocks.push(fn); ensureLoop(); }
-/** One animation frame: move every ticker (motion on), run the clocks when due, ask for the next frame if needed. */
+/** Run the clocks if CLOCK_MS has passed since they last ran, or now if forced (ms: the time now). */
+function runClocks(ms, force) {
+  if (!clocks.length || (!force && ms - lastClock < CLOCK_MS)) return;
+  lastClock = ms;
+  for (let k = 0; k < clocks.length; k++) clocks[k](ms);
+}
+/** The clock timer: run the clocks (a timer can fire a little early, so it does not wait for a whole CLOCK_MS), then go
+    on with frames or the timer. */
+function clockTick() { clockTimer = 0; runClocks(performance.now(), true); ensureLoop(); }
+/** One animation frame: move every ticker on screen (motion on), run the clocks when due, ask for the next frame if needed. */
 function frame(ms) {
   rafId = 0;
   if (motionOn) {
     lastT = ms / MS_PER_S;
-    for (let k = 0; k < tickers.length; k++) tickers[k].place(lastT, ms);
+    for (let k = 0; k < tickers.length; k++) if (tickerShown(tickers[k])) tickers[k].place(lastT, ms);
   }
-  if (clocks.length && ms - lastClock >= CLOCK_MS) {
-    lastClock = ms;
-    for (let k = 0; k < clocks.length; k++) clocks[k](ms);
-  }
+  runClocks(ms);
   ensureLoop();
 }
 // ── END FRAME LOOP ───────────────────────────────────────────────────────────────────────────────
@@ -152,7 +215,7 @@ function pathD(p) { return 'M' + p.map(function (q) { return q[0] + ',' + q[1]; 
     class ('f-blue', 'f-pur', …). */
 function Flow(layer, pts, I, style, cls) {
   const st = style || DOT_STYLE.colour;
-  const f = { P: prepPath(pts), dots: [], gap: 0, ph: (tickers.length * DOT_PHASE_STEP) % DOT_PHASE_MAX, on: true };
+  const f = { P: prepPath(pts), dots: [], gap: 0, ph: (tickers.length * DOT_PHASE_STEP) % DOT_PHASE_MAX, on: true, el: layer.ownerSVGElement || layer };
   /** Set the current (A): the number of dots, and their spacing (px), follow it. */
   f.set = function (i) {
     const want = i > DOT_I_MIN ? Math.round(f.P.L / Math.max(st.gapMin, st.gapPerA / i)) : 0;
@@ -436,7 +499,8 @@ function exitCheck() {
      retry    optional default message for a wrong value that is not a known one
      done     optional text shown when every answer is right (default YT_DONE)
    The tolerance is stated under the problem. Entries are trimmed, at most ANSWER_MAX_LEN characters and plain decimals;
-   any other entry is refused with the reason and nothing is marked. Editing an answer clears its mark. The answers are
+   any other entry is refused with the reason and nothing is marked. Editing an answer clears its mark and the feedback
+   (a verdict always belongs to the answers on screen). The answers are
    kept in the worksheet (keys yt-<id>-<k>) and exported with it. */
 const ytBoxes = [];                       /* Your-turn answer boxes for the worksheet: {key, el, label, max, unit} */
 /** Throw if Your-turn problem spec is malformed (caught at load, like each lecture's checkModel). */
@@ -471,8 +535,8 @@ function yourTurn(spec) {
     ins[f.k] = H('input', { type: 'text', inputmode: 'decimal', id: id, autocomplete: 'off', maxlength: ANSWER_MAX_LEN });
     marks[f.k] = H('span', { 'class': 'mark', 'aria-live': 'polite' });
     ytBoxes.push({ key: YT_PREFIX + spec.id + '-' + f.k, el: ins[f.k], label: 'Your turn: ' + symPlain(f.name), max: ANSWER_MAX_LEN, unit: f.unit });
-    /** An edited answer: its old mark no longer applies. */
-    ins[f.k].addEventListener('input', function () { marks[f.k].className = 'mark'; marks[f.k].textContent = ''; });
+    /** An edited answer: its old mark and the feedback under the problem no longer apply (SH-CQ-013, SH-T-101). */
+    ins[f.k].addEventListener('input', function () { marks[f.k].className = 'mark'; marks[f.k].textContent = ''; setKids(fb, []); });
     return H('div', { 'class': 'yt-row' }, [H('label', { 'for': id }, symKids(f.name).concat([' ='])), ins[f.k], H('span', { 'class': 'unit' }, [f.unit]), marks[f.k]]);
   });
   const check = H('button', { 'class': 'pri', type: 'button' }, ['Check']);
@@ -521,7 +585,8 @@ function yourTurns(list) { (list || []).forEach(yourTurn); }
 // ── WORKSHEET ────────────────────────────────────────────────────────────────────────────────────
 /* Markup: in #experiments, boxes with data-k (name, section, date, e1 … eN; each experiment .xp starts with its <b>
    heading), the Export button #wsexp and the note #wsnote. The answers, and the Your-turn answers, are kept in this
-   browser under WORKSHEET_KEY (ece2003-<id>-worksheet, this lecture's only key) and exported as a text file to hand in.
+   browser under WORKSHEET_KEY (ece2003-<id>-worksheet) and exported as a text file to hand in. A lecture that was
+   renumbered (C6 and C7, decision D2) also makes a move (see WORKSHEET MOVE): its keys are the only other ones it touches.
    Every box is bounded (WS_MAX characters; Your-turn boxes ANSWER_MAX_LEN), on write and on load. A stored record is
    checked field by field: each valid field is loaded, each bad one is left out and named with its cause, so one bad
    field never empties the sheet. "Clear my answers" removes this lecture's stored answers after a confirm. */
@@ -550,13 +615,16 @@ function wsParse(s, B) {
   });
   return { data: data, bad: bad };
 }
-/** Load saved answers, save on every change, and wire Export and Clear my answers. */
-function worksheet() {
+/** Load saved answers, save on every change, and wire Export and Clear my answers. A renumbered lecture passes the
+    result of its move, wsMove(WS_MOVE), made just before: if the browser refused the move, nothing is loaded or saved on
+    this visit (so no stored record is overwritten) and the note says so. */
+function worksheet(moved) {
   const B = wsBoxes(), note = $('wsnote'), key = WORKSHEET_KEY, file = LECTURE_ID + '_worksheet.txt';
+  const mv = moved || { ok: true, said: '', keys: [], other: '' };
   let kept = {};                          /* the record as last loaded or stored */
   B.forEach(function (b) { if (b.el.tagName !== 'SELECT') b.el.setAttribute('maxlength', b.max); });
   let saved = null;
-  try { saved = localStorage.getItem(key); } catch (e) { saved = null; }
+  try { saved = mv.ok ? localStorage.getItem(key) : null; } catch (e) { saved = null; }
   if (saved !== null) {
     const r = wsParse(saved, B);
     if (r.why) note.textContent = 'Answers saved earlier in this browser were not loaded: ' + r.why + '. The worksheet starts empty.';
@@ -566,8 +634,11 @@ function worksheet() {
       if (r.bad.length) note.textContent = 'Some answers saved earlier in this browser were not loaded: ' + r.bad.join('; ') + '. Everything else was loaded.';
     }
   }
-  /** Store every box; a box over its limit keeps its last stored value and the note says so. */
+  if (mv.said) note.textContent = mv.said + (note.textContent ? ' ' + note.textContent : '');
+  /** Store every box; a box over its limit keeps its last stored value and the note says so. Not while an older record
+      could not be moved (its key may still hold it). */
   function save() {
+    if (!mv.ok) return;
     const d = {}, over = [];
     B.forEach(function (b) {
       if (b.el.value.length <= b.max) d[b.key] = b.el.value;
@@ -592,11 +663,16 @@ function worksheet() {
   };
   const clr = H('button', { type: 'button', id: 'wsclr' }, ['Clear my answers']);
   $('wsexp').after(' ', clr);
-  /** Clear my answers (D7): after a confirm, remove this lecture's stored answers and empty its boxes; the page goes on
-      working and saves again on the next change. */
+  /** Clear my answers (D7): after a confirm, remove this lecture's stored answers (with a move, also its older answers
+      kept aside and any unfinished move: SEC-W02-001) and empty its boxes; the page goes on working and saves again on
+      the next change. */
   clr.onclick = function () {
-    if (!window.confirm('Remove your answers to this lecture from this browser? Export them first if you need them.')) return;
-    try { localStorage.removeItem(key); } catch (e) { note.textContent = 'This browser would not clear the stored answers.'; return; }
+    const also = !mv.keys.length ? '' : mv.ok ? ', including older answers kept aside from an earlier version'
+      : ', including the older answers of this lecture and the ' + mv.other + ' lecture that could not be moved';
+    if (!window.confirm('Remove your answers to this lecture from this browser' + also + '? Export them first if you need them.')) return;
+    try { [key].concat(mv.keys).forEach(function (k) { localStorage.removeItem(k); }); }
+    catch (e) { note.textContent = 'This browser would not clear the stored answers.'; return; }
+    mv.ok = true;
     kept = {};
     B.forEach(function (b) { b.el.value = ''; });
     document.querySelectorAll('.yt .mark').forEach(function (m) { m.className = 'mark'; m.textContent = ''; });
@@ -605,3 +681,205 @@ function worksheet() {
   };
 }
 // ── END WORKSHEET ────────────────────────────────────────────────────────────────────────────────
+
+// ── WORKSHEET MOVE ───────────────────────────────────────────────────────────────────────────────
+/* For two lectures that swapped numbers (C6 and C7, decision D2 of 29 Dec 2026): a record saved by the older version
+   under one lecture's key may belong to the other. A lecture's WS_MOVE names: other (the other lecture's key), ownMark
+   and otherMark (each lecture's Your-turn key, which every record saved by the new version holds), otherName and otherId
+   (the other lecture, for the note), keep (where an older record goes when its new home already holds newer answers) and
+   journal (one key both lectures share). A record with neither mark is an older record of the lecture that used that key
+   then. The move never loses a record (SH67-TEST-001, CQ2-C67-02): every write it will make is first stored, whole, in
+   the journal; only then are the keys written; the journal is removed last. If the browser refuses the journal, nothing
+   has changed; if it refuses a later write, the journal still holds every record and the move is finished on the next
+   visit to either lecture. Either way the student is told, and the worksheet neither loads nor saves on that visit. */
+/** A stored record by key: the object, null (none) or 'bad' (not a worksheet record). */
+function wsGet(k) {
+  const s = localStorage.getItem(k);
+  if (s === null) return null;
+  try { const d = JSON.parse(s); return d && typeof d === 'object' && !Array.isArray(d) ? d : 'bad'; } catch (e) { return 'bad'; }
+}
+/** Record d with the Your-turn mark key added, as stored text. */
+function wsMarked(d, k) { const c = Object.assign({}, d); c[k] = ''; return JSON.stringify(c); }
+/** The writes ({set: [[key, text]], del: [keys]}) and the note of the move m, or null when nothing needs to move. */
+function wsPlan(m) {
+  const legacy = function (d) { return d !== null && d !== 'bad' && !(m.ownMark in d) && !(m.otherMark in d); };
+  const own = wsGet(WORKSHEET_KEY), oth = wsGet(m.other), ownOld = legacy(own), othOld = legacy(oth);
+  const othFree = oth === null || othOld, ownFree = own === null || ownOld;
+  const out = 'Answers saved here by the older version belonged to the ' + m.otherName + ' lecture (now ' + m.otherId + ')';
+  if (ownOld && othOld) {
+    return { set: [[m.other, wsMarked(own, m.otherMark)], [WORKSHEET_KEY, wsMarked(oth, m.ownMark)]], del: [],
+      said: out + ' and were moved there; this lecture\'s older answers were moved here.' };
+  }
+  if (ownOld && othFree) return { set: [[m.other, wsMarked(own, m.otherMark)]], del: [WORKSHEET_KEY], said: out + ' and were moved there.' };
+  if (ownOld) {
+    return { set: [[m.keep, JSON.stringify(own)]], del: [WORKSHEET_KEY],
+      said: out + ', which already has newer answers in this browser; they were kept aside and not loaded (Clear my answers removes them).' };
+  }
+  if (othOld && ownFree) {
+    return { set: [[WORKSHEET_KEY, wsMarked(oth, m.ownMark)]], del: [m.other], said: 'This lecture\'s answers saved by the older version were moved here from the old key.' };
+  }
+  return null;
+}
+/** Make the writes of plan p (keys written, then removed). */
+function wsApply(p) {
+  p.set.forEach(function (kv) { localStorage.setItem(kv[0], kv[1]); });
+  p.del.forEach(function (k) { localStorage.removeItem(k); });
+}
+/** Finish an unfinished move, or make the move m that is needed: {ok (keys safe to load and save), said (for the note),
+    keys (the move's own keys, which Clear my answers also removes), other (the other lecture's name)}. */
+function wsMove(m) {
+  const r = wsMoveRun(m);
+  return { ok: r.ok, said: r.said, keys: [m.keep, m.journal], other: m.otherName };
+}
+/** The move itself (see wsMove): {ok, said}. */
+function wsMoveRun(m) {
+  const failed = 'This browser refused to store the answers saved by the older version in their new place, so they were left as they were';
+  let plan = null, step = 'read';
+  try {
+    const j = localStorage.getItem(m.journal);
+    if (j !== null) {
+      try { plan = JSON.parse(j); } catch (e) { plan = null; }
+      if (!plan || !Array.isArray(plan.set) || !Array.isArray(plan.del)) return { ok: false, said: failed + '. Answers you type now are not saved: use Export.' };
+      step = 'finish';
+    } else {
+      plan = wsPlan(m);
+      if (!plan) return { ok: true, said: '' };
+      step = 'journal';
+      localStorage.setItem(m.journal, JSON.stringify(plan));
+    }
+    step = 'write';
+    wsApply(plan);
+    localStorage.removeItem(m.journal);
+    return { ok: true, said: plan.said || '' };
+  } catch (e) {
+    if (step === 'read') return { ok: true, said: '' };   /* storage not readable at all: the worksheet says so when it saves */
+    return { ok: false, said: failed + (step === 'journal' ? '' : '; the move will be finished the next time you open this lecture or the ' + m.otherName + ' lecture')
+      + '. Answers you type now are not saved: use Export.' };
+  }
+}
+// ── END WORKSHEET MOVE ───────────────────────────────────────────────────────────────────────────
+
+// ── LECTURE KIT ──────────────────────────────────────────────────────────────────────────────────
+/* Helpers the lectures share (SH-CQ-003): page start, the opening's predict question, text and line setters, the
+   readout format, sums and divider shares, parallel-branch dot paths, the labs' energy counter and power balance, and
+   the checks every lecture's checkModel() makes. A page carries only the ones it uses (build.py's dead-code pass). */
+/** Element x, or the element whose id is x. */
+function elOf(x) { return typeof x === 'string' ? $(x) : x; }
+/** Keep a section jumped to from the sticky nav clear of it, however many rows the nav wraps to (SH-VIS-003): the
+    sections' scroll margin follows the nav's height (CSS var --navh, px). */
+function trackNav() {
+  const nav = document.querySelector('nav');
+  if (!nav) return;
+  /** Store the nav's height for the sections' scroll margin. */
+  const fit = function () { document.documentElement.style.setProperty('--navh', (nav.offsetHeight + NAV_GAP) + 'px'); };
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(nav);
+  fit();
+}
+/** Make the label-halo filter (#lbl-halo, used by the CSS class .lbl-halo): the label's outline grown by HALO_R px,
+    filled with the page colour (it follows the theme), drawn under the label. */
+function haloFilter() {
+  const f = S('filter', { id: 'lbl-halo', x: '-50%', y: '-50%', width: '200%', height: '200%', 'color-interpolation-filters': 'sRGB' }, [
+    S('feMorphology', { 'in': 'SourceAlpha', operator: 'dilate', radius: HALO_R, result: 'grown' }),
+    S('feFlood', { result: 'page' }),                  /* its colour, the page's, from shell.css */
+    S('feComposite', { 'in': 'page', in2: 'grown', operator: 'in', result: 'halo' }),
+    S('feMerge', {}, [S('feMergeNode', { 'in': 'halo' }), S('feMergeNode', { 'in': 'SourceGraphic' })])]);
+  document.body.appendChild(S('svg', { width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false', 'class': 'defs-only' }, [S('defs', {}, [f])]));
+}
+/** Start the page: theme, motion, the nav's scroll margin, the label halo and the Model and assumptions button. */
+function initPage() {
+  initTheme(); initMotion(); trackNav(); haloFilter();
+  /** Model and assumptions: open or close the panel. */
+  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
+}
+/** The opening: its staged player on notes k (extra as for staged) and the predict question's Show answer button
+    (#preBtn reveals #preAns). Returns the player. */
+function openingPlayer(k, extra) {
+  const pl = staged('op', k, extra);
+  $('preBtn').setAttribute('aria-expanded', 'false');
+  /** Show answer: reveal the predict answer. */
+  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
+  return pl;
+}
+/** Put text t into element (or id) e only when it changes; with x and y (px) also move it there. */
+function putText(e, t, x, y) {
+  const el = elOf(e);
+  if (el.textContent !== t) el.textContent = t;
+  if (x !== undefined) { el.setAttribute('x', x); el.setAttribute('y', y); }
+}
+/** Set the two ends (px) of line element (or id) e. */
+function setLine(e, x1, y1, x2, y2) { const el = elOf(e); el.setAttribute('x1', x1); el.setAttribute('y1', y1); el.setAttribute('x2', x2); el.setAttribute('y2', y2); }
+/** Draw vector e from (x1, y1) to (x2, y2) px. At least HEAD_LEN long: with its marker head, the line stopping ARROW_W
+    short so that the head's tip lands on (x2, y2). Shorter: no head (it would reach back past the start), and the line
+    ends on (x2, y2). Returns whether the head is drawn. */
+function arrowTo(e, x1, y1, x2, y2) {
+  if (!e.dataset.mk) e.dataset.mk = e.getAttribute('marker-end');
+  const L = Math.hypot(x2 - x1, y2 - y1), head = L >= HEAD_LEN, k = head ? (L - ARROW_W) / L : 1;
+  if (head) e.setAttribute('marker-end', e.dataset.mk); else e.removeAttribute('marker-end');
+  setLine(e, x1, y1, (x1 + (x2 - x1) * k).toFixed(1), (y1 + (y2 - y1) * k).toFixed(1));
+  return head;
+}
+/** A readout: FX_DP.big decimals from ONE_DP_FROM up, FX_DP.small below, true minus. */
+function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? FX_DP.big : FX_DP.small); }
+/** Sum of an array of numbers. */
+function sum(a) { return a.reduce(function (s, x) { return s + x; }, 0); }
+/** Two resistances (Ω) in parallel, or two admittances (℧) in series. */
+function par(a, b) { return a * b / (a + b); }
+/** Divider share: x × k / (sum of all). Voltage division: the voltage (V) across R_k of the series resistances all (Ω)
+    across x (V). Current division: the current (A) in the branch of admittance k of the admittances all (℧) fed by x
+    (A); with two resistances, the current in Ra is x × Rb / (Ra + Rb), share(Rb, [Ra, Rb], x). */
+function share(k, all, x) { return k * x / sum(all); }
+/** The dot path of one parallel branch at x: from (x0, y0) up to the top wire yt, across, down to yb and back to (x0, y1). */
+function branchPath(x0, y0, yt, x, yb, y1) { return [[x0, y0], [x0, yt], [x, yt], [x, yb], [x0, yb], [x0, y1]]; }
+/** The dots of one figure c {svg (id), paths (polylines), I (A, one for all paths or a list, one per path), from (stage,
+    from 1, the dots first show)}: a Flow per path in the figure's .flowlayer, class cls. Returns show(stage from 1). */
+function figureDots(c, cls) {
+  const layer = $(c.svg).querySelector('.flowlayer');
+  const flows = c.paths.map(function (pts, k) { return Flow(layer, pts, Array.isArray(c.I) ? c.I[k] : c.I, DOT_STYLE.colour, cls); });
+  /** Show the dots at stage s (from 1). */
+  return function (s) { flows.forEach(function (f) { f.show(s >= c.from); }); };
+}
+/** Flows of the currents I (A) along the paths P in the group layer, class cls (one per current). */
+function flowsOn(layer, P, I, cls) { return I.map(function (i, k) { return Flow(layer, P[k], i, DOT_STYLE.colour, cls); }); }
+/** An energy counter shown in element id: the joules delivered since Reset at the power set with setP (W), counted from
+    the clock (performance.now) every CLOCK_MS, under Freeze and reduced motion too (SH-TEST-002). */
+function EnergyCounter(id) {
+  const c = { W: 0, t: performance.now(), P: 0 };   /* J since Reset, ms of the last count, W now */
+  /** Add the energy delivered since the last count at the power then in force. */
+  c.count = function () { const now = performance.now(); c.W += c.P * (now - c.t) / MS_PER_S; c.t = now; };   /* W × ms / (ms per s) = J */
+  /** Show the counter (kJ from KJ joules up), true minus. */
+  c.show = function () { c.count(); $(id).textContent = (Math.abs(c.W) >= KJ ? (c.W / KJ).toFixed(KJ_DP) + ' kJ' : c.W.toFixed(0) + ' J').replace('-', MINUS); };
+  /** A new power P (W) from now on. */
+  c.setP = function (P) { c.count(); c.P = P; c.show(); };
+  /** Reset to 0 J. */
+  c.reset = function () { c.count(); c.W = 0; c.show(); };
+  addClock(c.show);
+  return c;
+}
+/** Absorbed powers p (W) rounded to 0.01 W so that they add up to the delivered power ps rounded to 0.01 W (largest
+    remainders take the leftover hundredths). Returns cents. */
+function balancedCents(p, ps) {
+  const want = Math.round(ps * CENTS), raw = p.map(function (x) { return x * CENTS; });
+  const out = raw.map(Math.floor);
+  let left = want - sum(out);
+  const order = raw.map(function (x, k) { return k; }).sort(function (a, b) { return (raw[b] - out[b]) - (raw[a] - out[a]); });
+  for (let j = 0; left > 0 && j < order.length; j++, left--) out[order[j]]++;
+  return out;
+}
+/** checkModel: whether x printed to dp decimals is y (EXACT: equal up to binary rounding). */
+function shownAt(x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; }
+/** checkModel: whether a and b agree within tol (same unit). */
+function shownNear(a, b, tol) { return Math.abs(a - b) <= tol; }
+/** checkModel: stop the page, naming what disagrees. */
+function modelFail(what) { throw new Error(what + ' disagrees with the model'); }
+/** A shown { re, im } as a complex number. */
+function cxOf(o) { return cx(o.re, o.im); }
+/** The angle of complex number p in degrees. */
+function angDeg(p) { return Math.atan2(p.im, p.re) * DEG_PER_RAD; }
+/** checkModel: fail unless complex p has the shown magnitude and angle n { mag, deg } (printed to magDp, default EXACT,
+    and angDp, default ANGLE_DP, decimals). */
+function checkPolar(p, n, what, magDp, angDp) {
+  if (!shownAt(cAbs(p), n.mag, magDp === undefined ? EXACT : magDp) || !shownAt(angDeg(p), n.deg, angDp === undefined ? ANGLE_DP : angDp)) modelFail(what);
+}
+/** checkModel: fail unless complex p has the shown parts n { re, im } (printed to dp decimals, default EXACT). */
+function checkRect(p, n, what, dp) { const d = dp === undefined ? EXACT : dp; if (!shownAt(p.re, n.re, d) || !shownAt(p.im, n.im, d)) modelFail(what); }
+// ── END LECTURE KIT ──────────────────────────────────────────────────────────────────────────────

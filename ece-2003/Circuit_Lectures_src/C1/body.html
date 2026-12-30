@@ -6,7 +6,9 @@
 <marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
 <marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto">
-<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
+<path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker>
+<marker id="mk-ax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker></defs></svg>
 <main>
 <header>
 <div><h1>Charge, Current, Voltage and Power</h1>
@@ -180,8 +182,8 @@
 <rect x="30" y="266" width="620" height="54" rx="10" class="readout"/>
 <text id="s1q" x="340" y="300" text-anchor="middle" class="tl">Δq = 0.0 C in Δt = 0.0 s</text></g></g></svg>
 <svg viewBox="0 0 680 200" role="img" aria-label="Charge through the surface against time" id="s1plot" class="st" data-s="5">
-<line x1="70" y1="170" x2="640" y2="170" class="fig-axis"/>
-<line x1="70" y1="170" x2="70" y2="20" class="fig-axis"/>
+<line x1="70" y1="170" x2="640" y2="170" class="fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="70" y1="170" x2="70" y2="20" class="fig-axis" marker-end="url(#mk-ax)"/>
 <text x="640" y="192" text-anchor="end" class="ts">t (s)</text>
 <text x="60" y="30" text-anchor="end" class="ts">q (C)</text>
 <path id="s1qp" d="M70,170" class="qline"/>
@@ -216,9 +218,9 @@
 <text x="145" y="66" class="tl">X</text>
 <text x="145" y="206" class="tl">Y</text>
 <line x1="125" y1="70" x2="125" y2="190" class="wire" stroke-dasharray="6 6"/>
-<text x="96" y="80" text-anchor="middle" class="tl f-out" font-size="22">+</text>
-<text x="96" y="196" text-anchor="middle" class="tl f-out" font-size="22">−</text>
-<text x="80" y="140" text-anchor="end" class="tl f-out"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="14">XY</tspan></text>
+<text x="96" y="80" text-anchor="middle" class="tl f-gray" font-size="22">+</text>
+<text x="96" y="196" text-anchor="middle" class="tl f-gray" font-size="22">−</text>
+<text x="80" y="140" text-anchor="end" class="tl f-gray"><tspan font-style="italic">v</tspan><tspan dy="5" font-size="14">XY</tspan></text>
 <g class="st" data-s="2">
 <line x1="180" y1="190" x2="180" y2="76" class="s-in fig-arrow" marker-end="url(#mk-in)"/>
 <text x="190" y="128" class="ts f-in lbl-halo">rise</text>
@@ -264,8 +266,8 @@
 <rect x="596" y="150" width="80" height="26" rx="13" class="pill p-gray"/>
 <text x="636" y="168" text-anchor="middle" class="tl f-gray" font-size="15">B: 2 V</text></g></g></svg></div>
 <svg viewBox="0 0 680 220" role="img" aria-label="Energy per coulomb around the loop" id="s2stair" class="st" data-s="5">
-<line x1="60" y1="190" x2="650" y2="190" class="fig-axis"/>
-<line x1="60" y1="190" x2="60" y2="20" class="fig-axis"/>
+<line x1="60" y1="190" x2="650" y2="190" class="fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="60" y1="190" x2="60" y2="20" class="fig-axis" marker-end="url(#mk-ax)"/>
 <text x="52" y="38" text-anchor="end" class="ts">12 V</text>
 <text x="52" y="112" text-anchor="end" class="ts">6 V</text>
 <text x="52" y="194" text-anchor="end" class="ts">0</text>
@@ -386,8 +388,8 @@
 <text x="232" y="148" text-anchor="middle" class="tl f-out" font-size="15">18 W</text></g>
 <text x="232" y="186" text-anchor="middle" class="tl f-out">rate it above 18 W</text></g></svg>
 <svg viewBox="0 0 680 220" role="img" aria-label="Energy against time for R1" id="s4plot">
-<line x1="70" y1="190" x2="640" y2="190" class="fig-axis"/>
-<line x1="70" y1="190" x2="70" y2="20" class="fig-axis"/>
+<line x1="70" y1="190" x2="640" y2="190" class="fig-axis" marker-end="url(#mk-ax)"/>
+<line x1="70" y1="190" x2="70" y2="20" class="fig-axis" marker-end="url(#mk-ax)"/>
 <text x="640" y="212" text-anchor="end" class="ts">t (min)</text>
 <text x="78" y="14" class="ts">w (kJ)</text>
 <text x="640" y="182" text-anchor="end" class="ts">10</text>
@@ -528,7 +530,7 @@
 <details><summary>What you should see</summary><p>R1 takes most of the source voltage, so it absorbs the most: 10 W of the 12 W the source delivers.</p></details></div>
 <div class="xp"><b>Experiment 3: Current is not used up</b><p>Watch the dots on either side of R1 as you move R1's slider. Do they ever differ?</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
 <details><summary>What you should see</summary><p>No. The spacing is the same in and out at every setting: the current into R1 equals the current out.</p></details></div>
-<div class="xp"><b>Experiment 4: Your turn</b><p>Set source 9 V, R1 = 1 Ω, R2 = 4 Ω, R3 = 2 Ω, R4 = 2 Ω. Read R2's voltage and current. Work out R2's power and the energy it converts in 2 minutes, then check the power against the table.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<div class="xp"><b>Experiment 4: R₂'s power and energy</b><p>Set source 9 V, R₁ = 1 Ω, R₂ = 4 Ω, R₃ = 2 Ω, R₄ = 2 Ω. Read R₂'s voltage and current. Work out R₂'s power and the energy it converts in 2 minutes, then check the power against the table.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
 <details><summary>What you should see</summary><p>R2: 6 V and 1.5 A, so 9 W. In 120 s it converts 1080 J.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div>
 </section></main>

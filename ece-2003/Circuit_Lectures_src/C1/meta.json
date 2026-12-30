@@ -6,9 +6,9 @@
  "week": 1,
  "version": "v2.1.0",
  "shell": "v07",
- "core": "core/v2/circuit_core.js",
+ "core": "core/v3/circuit_core.js",
  "modules": [
-  "core/v2/ladder.js"
+  "core/v3/ladder.js"
  ],
  "released": "2026-12-29",
  "changelog": [
@@ -35,7 +35,7 @@
   "v1.0.0 — new lecture (spec C1_Charge_Current_Voltage_Power_v1.0.0_slide_spec.md): 6 slides — objectives; current as charge in motion; voltage as energy per charge and the reference node; power and energy in the source-and-lamp loop with a Your-turn; exit check; summary."
  ],
  "model": [
-  "Ideal source and wires; resistors obey Ohm's law; DC steady state; lumped-circuit model. Circuit: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω, solved by the circuit core through core/v2/ladder.js solveLadder: currents 3, 2, 1, 1 A; element voltages 6, 6, 4, 2 V; node voltages 12, 6, 2 V; power 36 W delivered = 18 + 12 + 4 + 2 W absorbed.",
+  "Ideal source and wires; resistors obey Ohm's law; DC steady state; lumped-circuit model. Circuit: 12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 4 Ω in series with R4 = 2 Ω, solved by the circuit core through core/v3/ladder.js solveLadder: currents 3, 2, 1, 1 A; element voltages 6, 6, 4, 2 V; node voltages 12, 6, 2 V; power 36 W delivered = 18 + 12 + 4 + 2 W absorbed.",
   "Signs: the source current up through the source, out of its + terminal (delivers p = v i); each resistor's current enters its + end (absorbs p = v i); node voltages from the reference node.",
   "Slide 1: e = 1.602176634 × 10^-19 C (exact, SI 2019), 1/e ≈ 6.2415 × 10^18 per coulomb; drift speed i/(n A e) with n = 8.5 × 10^28 m^-3 for copper, A = 1 mm², i = 3 A: 0.22 mm/s. Electron drift drawn schematically, not to scale.",
   "Slide 4: R1 at 18 W for 10 min, 10.8 kJ; 1 kWh = 3.6 MJ; 36 W for 8 h, 0.288 kWh. Worked example at 18 V: 4.5, 3, 1.5, 1.5 A; 81 W = 40.5 + 27 + 9 + 4.5 W; 1 h, 291.6 kJ.",

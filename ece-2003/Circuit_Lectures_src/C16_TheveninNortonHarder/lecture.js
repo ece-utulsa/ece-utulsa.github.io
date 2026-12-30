@@ -5,7 +5,7 @@
    equivalents of Type 1 and Type 2 circuits), the summary with a checked exit ticket, the dependent-source lab and four
    experiments with a worksheet. The first release of C16 (v1.0.0). The page markup is C16_TheveninNortonHarder/body.html;
    this script runs each player and its staged parts and solves the lab. Built on shell v07 (its players, exit ticket,
-   worksheet, Freeze motion button and Your-turn problem) and core v2 (its number format num and DOM helpers), as C15
+   worksheet, Freeze motion button and Your-turn problem) and core v3 (its number format num and DOM helpers), as C15
    Thévenin and Norton v1.1.0. The page has no charge dots: Freeze motion stops the fades and slide-ins of staged parts.
    v1.1.0 (Weeks 5-7 fix pass, 30 Dec 2026): one Your-turn problem (decision D1), voltages blue and currents red on the
    phasor figures with their key (D4), the darker figure orange (D5).
@@ -20,7 +20,6 @@
    current flows into terminal a. Power in a resistor is i²R, taken by it. */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const MINUS = '−';                        /* U+2212, the minus sign as the page prints it */
 /* Lab: the page's sliders as the lab opens, and the fixed resistors of slide 3's circuit. */
 const LAB_DEF = { V: 30, g: 0.25, RL: 6 };          /* V, ℧, Ω */
 const LAB_R = { R1: 5, R2: 20, R3: 2, R4: 3 };      /* Ω: source to node 1, node 1 down, node 1 to node 2, node 2 to terminal a */
@@ -44,11 +43,7 @@ const SHOWN = {
   exit: { q1: { v: 2, i: -0.4, ans: -5 }, q2: { ans: 9 }, q3: { V: [10, 0], Z: [3, 4], ans: 2 }, q4: { ans: -53.13 } },
   exp: { e1: { i: 0.5, v: 3, P: 1.5 }, e2: { RTh: 6 }, e3: { Voc: 24, RTh: 9 }, e4: { V: 60, g: 0.25, RL: 4, Voc: 12, RTh: 6, i: 1.2 } }
 };
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
 const RICH_SUB_RE = /_([A-Za-z]+)/;       /* in SVG text, _xx marks a subscript (HTML text uses the shell's symKids) */
-const DEG = 180 / Math.PI;                /* degrees per radian */
 /* Chip names: one per stage of each player (the page's "Watch:" buttons). */
 const CHIPS = {
   op: ['Steinmetz', 'Mayer', 'Transistor', 'This lecture'],
@@ -86,8 +81,6 @@ function f3(x) {
   const y = +x.toPrecision(PRE_SIG), a = Math.abs(y), row = DP_FROM.find(function (r) { return a >= r[0]; }), s = String(+y.toFixed(row ? row[1] : DP_SMALL));
   return s.replace('-', MINUS);
 }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
 /** Fill SVG text element el with text t in which _xx marks a subscript (the core's svgSub and svgUp; the shell's
     symKids does HTML text). */
 function svgText(el, t) {
@@ -99,30 +92,13 @@ function svgText(el, t) {
   });
   setKids(el, kids);
 }
-/** Two resistances in parallel (Ω). */
-function par(a, b) { return a * b / (a + b); }
-/** Complex helpers on [re, im] pairs. */
-function cAdd(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
-/** Complex product. */
-function cMul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
-/** Complex quotient. */
-function cDiv(a, b) { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }
-/** Magnitude of a complex number. */
-function cAbs(a) { return Math.hypot(a[0], a[1]); }
-/** Angle of a complex number in degrees. */
-function cAng(a) { return Math.atan2(a[1], a[0]) * DEG; }
+/** A phasor of SHOWN, [real, imaginary], as the core's complex number. */
+function cxPair(a) { return cx(a[0], a[1]); }
 // ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
 
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
 /** The players of slide 1 (types and sources), slides 2 to 4 (Type 2, Type 2 at two nodes, Type 3) and slides 5 and 6
     (phasors). */
 function slides() {
@@ -197,14 +173,11 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
-  /** The same for complex z and w. */
-  const atC = function (z, w, dp) { return at(z[0], w[0], dp) && at(z[1], w[1], dp); };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
-  const P = SHOWN.pre, Zp = cDiv(P.Voc, P.Isc);
-  if (!at(cAbs(Zp), P.Zmag, EXACT) || !at(cAng(Zp), P.Zang, EXACT) || !at(Zp[0], P.R, 2) || !at(Zp[1], P.X, EXACT)) fail('predict');
+  const at = shownAt, fail = modelFail;
+  /** The same for complex z and the shown pair w. */
+  const atC = function (z, w, dp) { return at(z.re, w[0], dp) && at(z.im, w[1], dp); };
+  const P = SHOWN.pre, Zp = cDiv(cxPair(P.Voc), cxPair(P.Isc));
+  if (!at(cAbs(Zp), P.Zmag, EXACT) || !at(angDeg(Zp), P.Zang, EXACT) || !at(Zp.re, P.R, 2) || !at(Zp.im, P.X, EXACT)) fail('predict');
   /* Slide 2 (CCVS r·i_x): open, i_x = V/(R₁ + R₂); shorted, KCL at node 1: (V − v_1)/R₁ = v_1/R₂ + (v_1 + r i_x)/R₃. */
   const A = SHOWN.s2, ixo = A.V / (A.R1 + A.R2), v1o = ixo * A.R2;
   const v1s = A.V / A.R1 / (1 / A.R1 + 1 / A.R2 + (1 + A.r / A.R2) / A.R3), ixs = v1s / A.R2, isc2 = (v1s + A.r * ixs) / A.R3;
@@ -220,19 +193,19 @@ function checkModel() {
   if (!at(C.vt / C.R3, C.i3, EXACT) || !at(v14, C.v1, EXACT) || !at(i1, C.i1, EXACT) || !at(it, C.it, EXACT) || !at(C.vt / it, C.RTh, EXACT)
     || !at(par(C.R3, C.R1 + C.R2), C.wrong, 2) || !at(pdep, C.Pdep, EXACT) || !at(pres, C.Pres, EXACT) || !at(-C.vt * it, C.Pout, EXACT) || !at(pdep - pres, C.Pout, EXACT)) fail('slide 4');
   /* Slide 5: Type 1 at ω; divider for V_oc, Thévenin seen from node 1 for I_sc, Z_Th with the source off. */
-  const D = SHOWN.s5, zc = [0, -1 / (D.w * D.C)], zl = [0, D.w * D.L], Rr = [D.R, 0];
-  const voc = cDiv(cMul([D.V, 0], zc), cAdd(Rr, zc)), zx = cDiv(cMul(Rr, zc), cAdd(Rr, zc)), zth = cAdd(zx, zl), isc = cDiv(voc, zth);
-  if (!at(zc[1], D.ZC, EXACT) || !at(zl[1], D.ZL, EXACT) || !atC(voc, D.Voc, EXACT) || !at(cAbs(voc), D.VocM, 2) || !at(cAng(voc), D.VocA, EXACT) || !atC(isc, D.Isc, EXACT)
-    || !at(cAbs(isc), D.IscM, 3) || !at(cAng(isc), D.IscA, 2) || !atC(zth, D.Z, EXACT) || !at(cAbs(zth), D.ZM, 3) || !at(cAng(zth), D.ZA, 2)
-    || !atC(cDiv([1, 0], zth), D.Y, EXACT) || !at(zth[1] / D.w, D.Lth, EXACT) || !at(cAbs(isc) * cAbs(zth), cAbs(voc), EXACT) || !at(cAng(isc) + cAng(zth), cAng(voc), EXACT)) fail('slide 5');
+  const D = SHOWN.s5, one = cx(1), zc = cx(0, -1 / (D.w * D.C)), zl = cx(0, D.w * D.L), Rr = cx(D.R);
+  const voc = cDiv(cMul(cx(D.V), zc), cAdd(Rr, zc)), zx = cDiv(cMul(Rr, zc), cAdd(Rr, zc)), zth = cAdd(zx, zl), isc = cDiv(voc, zth);
+  if (!at(zc.im, D.ZC, EXACT) || !at(zl.im, D.ZL, EXACT) || !atC(voc, D.Voc, EXACT) || !at(cAbs(voc), D.VocM, 2) || !at(angDeg(voc), D.VocA, EXACT) || !atC(isc, D.Isc, EXACT)
+    || !at(cAbs(isc), D.IscM, 3) || !at(angDeg(isc), D.IscA, 2) || !atC(zth, D.Z, EXACT) || !at(cAbs(zth), D.ZM, 3) || !at(angDeg(zth), D.ZA, 2)
+    || !atC(cDiv(one, zth), D.Y, EXACT) || !at(zth.im / D.w, D.Lth, EXACT) || !at(cAbs(isc) * cAbs(zth), cAbs(voc), EXACT) || !at(angDeg(isc) + angDeg(zth), angDeg(voc), EXACT)) fail('slide 5');
   /* Slide 6: VCVS μ·V_1; open V_oc = (1 + μ)V_1; shorted KCL at node 1: (V − V_1)/R = V_1/Z_C + (1 + μ)V_1/Z_L. */
-  const E = SHOWN.s6, zl6 = [0, D.w * E.L], k6 = [1 + E.mu, 0], voc6 = cMul(k6, voc);
-  const y1 = cAdd(cAdd(cDiv([1, 0], Rr), cDiv([1, 0], zc)), cDiv(k6, zl6)), v1s6 = cDiv([D.V / D.R, 0], y1), isc6 = cDiv(cMul(k6, v1s6), zl6), z6 = cDiv(voc6, isc6);
-  if (!at(zl6[1], E.ZL, EXACT) || !atC(voc6, E.Voc, EXACT) || !at(cAbs(voc6), E.VocM, 2) || !at(cAng(voc6), E.VocA, EXACT) || !atC(v1s6, E.V1s, EXACT) || !atC(isc6, E.Isc, EXACT)
-    || !at(cAbs(isc6), E.IscM, 3) || !at(cAng(isc6), E.IscA, 2) || !atC(z6, E.Z, EXACT) || !at(cAbs(z6), E.ZM, 3) || !at(cAng(z6), E.ZA, 2)
-    || !atC(cDiv([1, 0], z6), E.Y, EXACT) || !atC(cAdd(zx, zl6), E.wrong, EXACT)) fail('slide 6');
-  const X = SHOWN.exit, q3 = cDiv(X.q3.V, X.q3.Z);
-  if (!at(X.q1.v / X.q1.i, X.q1.ans, EXACT) || !at(B.wrong, X.q2.ans, EXACT) || !at(cAbs(q3), X.q3.ans, EXACT) || !at(cAng(q3), X.q4.ans, 2)) fail('exit ticket');
+  const E = SHOWN.s6, zl6 = cx(0, D.w * E.L), k6 = cx(1 + E.mu), voc6 = cMul(k6, voc);
+  const y1 = cAdd(cAdd(cDiv(one, Rr), cDiv(one, zc)), cDiv(k6, zl6)), v1s6 = cDiv(cx(D.V / D.R), y1), isc6 = cDiv(cMul(k6, v1s6), zl6), z6 = cDiv(voc6, isc6);
+  if (!at(zl6.im, E.ZL, EXACT) || !atC(voc6, E.Voc, EXACT) || !at(cAbs(voc6), E.VocM, 2) || !at(angDeg(voc6), E.VocA, EXACT) || !atC(v1s6, E.V1s, EXACT) || !atC(isc6, E.Isc, EXACT)
+    || !at(cAbs(isc6), E.IscM, 3) || !at(angDeg(isc6), E.IscA, 2) || !atC(z6, E.Z, EXACT) || !at(cAbs(z6), E.ZM, 3) || !at(angDeg(z6), E.ZA, 2)
+    || !atC(cDiv(one, z6), E.Y, EXACT) || !atC(cAdd(zx, zl6), E.wrong, EXACT)) fail('slide 6');
+  const X = SHOWN.exit, q3 = cDiv(cxPair(X.q3.V), cxPair(X.q3.Z));
+  if (!at(X.q1.v / X.q1.i, X.q1.ans, EXACT) || !at(B.wrong, X.q2.ans, EXACT) || !at(cAbs(q3), X.q3.ans, EXACT) || !at(angDeg(q3), X.q4.ans, 2)) fail('exit ticket');
   const ans = Array.prototype.map.call(document.querySelectorAll('.exit [data-ans]'), function (el) { return +el.dataset.ans; });
   if ([X.q1, X.q2, X.q3, X.q4].some(function (q, k) { return ans[k] !== q.ans; })) fail('exit ticket data-ans');
   const Q = SHOWN.exp;
@@ -247,9 +220,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Open or close the model panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

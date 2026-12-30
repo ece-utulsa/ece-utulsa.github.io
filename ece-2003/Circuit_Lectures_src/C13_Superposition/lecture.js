@@ -4,7 +4,7 @@
    summary with a checked exit ticket, the superposition lab and four experiments with a worksheet. The first release of
    C13 (v1.0.0, Doug's file name). The page markup is C13_Superposition/body.html; this script runs each player and its
    staged parts, moves the charge dots through slide 3's two one-source circuits, solves the lab and keeps the worksheet.
-   Built on shell v07 (its players, charge dots and Your-turn problem) and core v2 (its number format num and DOM helpers),
+   Built on shell v07 (its players, charge dots and Your-turn problem) and core v3 (its number format num and DOM helpers),
    as C12 Current Division v2.1.0. v1.1.0 (Weeks 1-4 fix pass, 29 Dec 2026): linearity is defined by homogeneity and
    additivity, with the straight v-i line as the resistor's case (PPR-C13-001); one Your-turn problem (decision D1).
    Model: ideal, linear, lumped elements and ideal independent sources, DC steady state. The lab: a DC voltage source V_s of
@@ -39,13 +39,9 @@ const S3_FROM = { vs: 1, is: 3 };         /* the stage (from 1) at which each ci
 /* Lab: the page's sliders and switches, as the lab opens. */
 const LAB_DEF = { V: 12, I: 2, R1: 4, R2: 12, onV: true, onI: true };   /* V, A, Ω, Ω */
 const BAR = { x0: 40, len: 600, vMin: 30 };   /* px, px, V: the bar starts at x0 and is len px for max(vMin, v_a) */
-const ONE_DP_FROM = 10;                   /* readouts show one decimal from this size up, two below (the page's fx) */
 const K_DP = 3;                           /* decimals of k1 (the page's toFixed(3)) */
 const P_DP = 2;                           /* decimals of a power (the page's toFixed(2)) */
 const BAR_LBL_MIN = 34;                   /* px: a lab bar part this wide or wider carries its label (Vₛ or Iₛ) */
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
 const PAR_DP = 2;                         /* decimals of the worked example's 1.33 Ω (R1 ∥ R3) */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py, each at the
    decimals the page prints. */
@@ -87,28 +83,9 @@ const YOUR_TURN = [{
 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-// ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
-/** A lab readout: one decimal from ONE_DP_FROM up, two below (the page's fx), true minus. */
-function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? 1 : 2); }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
-/** Two resistances in parallel (Ω). */
-function par(a, b) { return a * b / (a + b); }
-/** The share x Rb/(Ra + Rb) of x: read with a voltage x (V), the voltage across Rb of a series divider Ra, Rb; read with a
-    current x (A), the current in Ra of two in parallel, Ra and Rb (the same formula, the divider duality). */
-function share(x, Ra, Rb) { return x * Rb / (Ra + Rb); }
-// ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
-
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
 /** The players of slides 1 to 4 and the worked example; slide 3's dots follow its stage. */
 function slides() {
   staged('s1', 1);
@@ -124,7 +101,7 @@ function slides() {
 /** Slide 3's dots: the V_s-alone loop in the left circuit, the two I_s-alone branches in the right; returns show(stage). */
 function slide3Dots() {
   const layers = $('ls3').querySelectorAll('.flowlayer');
-  const iv = S3.Vs / (S3.R1 + S3.R2), ir1 = share(S3.Is, S3.R1, S3.R2), ir2 = share(S3.Is, S3.R2, S3.R1);
+  const iv = S3.Vs / (S3.R1 + S3.R2), ir1 = share(S3.R2, [S3.R1, S3.R2], S3.Is), ir2 = share(S3.R1, [S3.R2, S3.R1], S3.Is);
   const left = [Flow(layers[0], S3_PATHS.vs, iv / DOT_A, DOT_STYLE.colour, DOT_CLS)];
   const right = [Flow(layers[1], S3_PATHS.r2, ir2 / DOT_A, DOT_STYLE.colour, DOT_CLS), Flow(layers[1], S3_PATHS.r1, ir1 / DOT_A, DOT_STYLE.colour, DOT_CLS)];
   /** Show each circuit's dots from its first stage (s from 1). */
@@ -195,10 +172,7 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
+  const at = shownAt, fail = modelFail;
   /** v_a (V) of the slide 2 circuit: V through Ra to node a, I into node a, Rb to the bottom (nodal equation solved). */
   const node = function (V, I, Ra, Rb) { return (V / Ra + I) / (1 / Ra + 1 / Rb); };
   const P = SHOWN.pre;
@@ -213,18 +187,18 @@ function checkModel() {
     || !at(b.R2 / (b.R1 + b.R2), b.k1, EXACT) || !at(par(b.R1, b.R2), b.k2, EXACT) || !at(b.k1 * b.Vs, b.parts[0], EXACT) || !at(b.k2 * b.Is, b.parts[1], EXACT)
     || !at(b.parts[0] + b.parts[1], b.va, EXACT)) fail('slide 2');
   const c = SHOWN.s3, yeq = 1 / S3.R1 + 1 / S3.R2;
-  if (!at(share(S3.Vs, S3.R1, S3.R2), c.va1, EXACT) || !at(yeq, c.Yeq, 3) || !at(S3.Is / yeq, c.va2, EXACT) || !at(c.va1 + c.va2, c.va, EXACT)
+  if (!at(share(S3.R2, [S3.R1, S3.R2], S3.Vs), c.va1, EXACT) || !at(yeq, c.Yeq, 3) || !at(S3.Is / yeq, c.va2, EXACT) || !at(c.va1 + c.va2, c.va, EXACT)
     || !at(node(S3.Vs, S3.Is, S3.R1, S3.R2), c.va, EXACT) || !at(c.pxV * c.va1, c.bars[0], EXACT) || !at(c.pxV * c.va2, c.bars[1], EXACT)
-    || !at(S3.Vs / (S3.R1 + S3.R2), c.dot.vs, EXACT) || !at(share(S3.Is, S3.R1, S3.R2), c.dot.r1, EXACT) || !at(share(S3.Is, S3.R2, S3.R1), c.dot.r2, EXACT)
+    || !at(S3.Vs / (S3.R1 + S3.R2), c.dot.vs, EXACT) || !at(share(S3.R2, [S3.R1, S3.R2], S3.Is), c.dot.r1, EXACT) || !at(share(S3.R1, [S3.R2, S3.R1], S3.Is), c.dot.r2, EXACT)
     || !at(c.dot.r1 + c.dot.r2, S3.Is, EXACT)) fail('slide 3');
-  const d = SHOWN.s4, i1b = -share(S3.Is, S3.R1, S3.R2), vt = node(S3.Vs, S3.Is, S3.R1, S3.R2);
+  const d = SHOWN.s4, i1b = -share(S3.R2, [S3.R1, S3.R2], S3.Is), vt = node(S3.Vs, S3.Is, S3.R1, S3.R2);
   if (!at(S3.Vs / (S3.R1 + S3.R2), d.i1a, EXACT) || !at(i1b, d.i1b, EXACT) || !at(-i1b, d.split, EXACT) || !at(d.i1a + d.i1b, d.i1, EXACT) || !at((S3.Vs - vt) / S3.R1, d.i1, EXACT)
     || !at(vt * vt / S3.R2, d.P, EXACT) || !at(c.va1 * c.va1 / S3.R2, d.P1, EXACT) || !at(c.va2 * c.va2 / S3.R2, d.P2, EXACT) || !at(d.P1 + d.P2, d.Psum, EXACT)
     || !at(2 * c.va1 * c.va2 / S3.R2, d.cross, EXACT) || !at(d.Psum + d.cross, d.P, EXACT) || d.Psum === d.P
     || [d.P, d.P1, d.P2].some(function (p, k) { return !at(d.pxW * p, d.bars[k], EXACT); })) fail('slide 4');
   /** v_a (V) of the worked example with sources V1 and V2 (V): its nodal equation solved. */
   const W = SHOWN.worked, wv = function (V1, V2) { return (V1 / W.R1 + V2 / W.R2) / (1 / W.R1 + 1 / W.R2 + 1 / W.R3); };
-  const w1 = share(W.V1, W.R1, par(W.R2, W.R3)), w2 = share(W.V2, W.R2, par(W.R1, W.R3)), wt = wv(W.V1, W.V2);
+  const w1 = share(par(W.R2, W.R3), [W.R1, par(W.R2, W.R3)], W.V1), w2 = share(par(W.R1, W.R3), [W.R2, par(W.R1, W.R3)], W.V2), wt = wv(W.V1, W.V2);
   if (!at(par(W.R2, W.R3), W.par23, EXACT) || !at(par(W.R1, W.R3), W.par13, PAR_DP) || !at(w1, W.va1, EXACT) || !at(w2, W.va2, EXACT) || !at(w1 + w2, W.va, EXACT) || !at(wt, W.va, EXACT)
     || !at((wt - W.V1) / W.R1, W.kcl[0], EXACT) || !at(wt / W.R3, W.kcl[1], EXACT) || !at((wt - W.V2) / W.R2, W.kcl[2], EXACT) || !at(W.kcl[0] + W.kcl[1] + W.kcl[2], 0, EXACT)
     || !at(2 * w2, W.doubled, EXACT) || !at(wv(W.V1, 2 * W.V2), W.vaDoubled, EXACT)) fail('worked example');
@@ -246,9 +220,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Open or close the model panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

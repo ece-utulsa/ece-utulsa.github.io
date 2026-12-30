@@ -14,6 +14,7 @@
    Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
+const { pageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 
 const FILE = process.argv[2];
 const MIN_CONTRAST = 4.5;
@@ -147,7 +148,7 @@ async function walkAll(browser, view, theme) {
   page.on('console', function (m) { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', function (e) { errors.push(String(e)); });
   page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) errors.push('network ' + r.url()); });
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   if (theme === 'dark') await page.click('#theme');
   await page.click('#motion');            /* stand still so label positions are stable */
   for (const p of ['op', 's1', 's2', 's3', 's4', 's5']) {
@@ -183,7 +184,7 @@ async function behaviour(browser) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', function (e) { errors.push(String(e)); });
-  await page.goto('file://' + FILE);
+  await page.goto(await pageUrl(FILE));
   const txt = function (id) { return page.textContent('#' + id); };
   /* defaults */
   ok((await txt('lab-n1')) === 'node 1 · 12 V' && (await txt('lab-nA')) === 'node A · 6 V' && (await txt('lab-nB')) === 'node B2 V', 'lab default node voltages');

@@ -5,7 +5,7 @@
    supernode, a dependent source; slide 7 a circuit of every type checked by power), the summary with a checked exit
    ticket, the node-voltage lab and four experiments with a worksheet. The first release of C17 (v1.0.0). The page markup
    is C17_NodeVoltage/body.html; this script runs each player and its staged parts and solves the lab. Built on
-   shell v07 (its players, exit ticket, worksheet, Freeze motion button and Your-turn problem) and core v2 (its linear
+   shell v07 (its players, exit ticket, worksheet, Freeze motion button and Your-turn problem) and core v3 (its linear
    solver, number format and DOM helpers), as C16 Thévenin and Norton: Harder Cases v1.1.0. The page has no charge dots:
    Freeze motion stops the fades and slide-ins of staged parts.
    v1.1.0 (Weeks 5-7 fix pass, 30 Dec 2026): one Your-turn problem (decision D1), the darker figure orange (D5).
@@ -40,9 +40,6 @@ const SHOWN = {
   exit: { q1: { R: [2, 4, 4], ans: 1 }, q2: { V: 12, ans: -12 }, q3: { v2: 3, V: 5, ans: 8 }, q4: { nodes: 5, sources: 1, ans: 3 } },
   exp: { e1: { v: [16, 8], i: [8, 2] }, e2: { v: [17.14, 11.43] }, e3: { R2: 8, G: [0.625, 0.25, -0.125], v: [16.89, 4.44] }, e4: { I1: 7, I2: 0, R2: 4, v: [12, 8] } }
 };
-const HALF_DIGIT = 0.5;                   /* a printed value is right within half a unit of its last decimal */
-const FLOAT_SLACK = 1e-9;                 /* binary-rounding allowance when a printed value is compared with the model */
-const EXACT = 9;                          /* decimals that stand for "exact" in checkModel's comparisons */
 const RICH_SUB_RE = /_([A-Za-z0-9]+)/;    /* in SVG text, _xx marks a subscript (HTML text uses the shell's symKids) */
 /* Chip names: one per stage of each player (the page's "Watch:" buttons). */
 const CHIPS = {
@@ -78,12 +75,10 @@ const YOUR_TURN = [{
 
 // ── NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────────
 /** A lab readout to dp decimals (the page's f2): 0 below SHOW_ZERO in size, true minus; cut to PRE_SIG figures first. */
-function fx(x, dp) {
+function f2(x, dp) {
   const y = Math.abs(x) < SHOW_ZERO ? 0 : +x.toPrecision(PRE_SIG);
   return num(y, dp);
 }
-/** Put text t into element id (only when it changes). */
-function putText(id, t) { const e = $(id); if (e.textContent !== t) e.textContent = t; }
 /** Fill SVG text element el with text t in which _xx marks a subscript (the core's svgSub and svgUp; the shell's
     symKids does HTML text). */
 function svgText(el, t) {
@@ -105,13 +100,6 @@ function solveReal(A, b) {
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Opening: the player and the predict question. */
-function opening() {
-  staged('op', 0);
-  $('preBtn').setAttribute('aria-expanded', 'false');
-  /** Show the predict answer. */
-  $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
-}
 /** The players of slide 1 (the idea), slide 2 (four types), slides 3 to 6 (one circuit of each type) and slide 7 (the
     power check). */
 function slides() {
@@ -138,10 +126,10 @@ function labNegatives(s) {
 }
 /** The live lines under the figure (the page's, one equation to a line), each text with _xx subscripts. */
 function labLines(o, s) {
-  return ['KCL at node 1: ' + fx(o.I1, DP_V) + ' = ' + fx(s.i1, DP_V) + ' + ' + fx(s.i2, DP_V) + ' A',
-    'KCL at node 2: ' + fx(s.i2, DP_V) + ' = ' + fx(s.i3, DP_V) + ' + ' + fx(o.I2, DP_V) + ' A',
-    'G_11 = 1/2 + 1/' + o.R2 + ' = ' + fx(s.G11, DP_G) + ' ℧',
-    'G_22 = 1/' + o.R2 + ' + 1/8 = ' + fx(s.G22, DP_G) + ' ℧'];
+  return ['KCL at node 1: ' + f2(o.I1, DP_V) + ' = ' + f2(s.i1, DP_V) + ' + ' + f2(s.i2, DP_V) + ' A',
+    'KCL at node 2: ' + f2(s.i2, DP_V) + ' = ' + f2(s.i3, DP_V) + ' + ' + f2(o.I2, DP_V) + ' A',
+    'G_11 = 1/2 + 1/' + o.R2 + ' = ' + f2(s.G11, DP_G) + ' ℧',
+    'G_22 = 1/' + o.R2 + ' + 1/8 = ' + f2(s.G22, DP_G) + ' ℧'];
 }
 /** The live matrix G v = i as a table of text cells (the page's layout: brackets as cell borders). */
 function labMatrix(o, s) {
@@ -149,9 +137,9 @@ function labMatrix(o, s) {
   const td = function (t, cls, span) { return H('td', { 'class': cls || null, rowspan: span || null }, [t]); };
   const head = H('tr', {}, [H('th', {}, ['']), H('th', { colspan: 2 }, ['G (℧)']), H('th', {}, ['']), H('th', {}, ['']), H('th', {}, ['v (V)']),
     H('th', {}, ['']), H('th', {}, ['']), H('th', {}, ['']), H('th', {}, ['i (A)']), H('th', {}, [''])]);
-  const r1 = H('tr', {}, [td('', 'br', 2), td(fx(s.G11, DP_G)), td(fx(s.G12, DP_G)), td('', 'bl', 2), td('', 'br', 2), td(fx(s.v1, DP_V), 'vv'),
-    td('', 'bl', 2), td('=', null, 2), td('', 'br', 2), td(fx(o.I1, DP_V), 'ii'), td('', 'bl', 2)]);
-  const r2 = H('tr', {}, [td(fx(s.G12, DP_G)), td(fx(s.G22, DP_G)), td(fx(s.v2, DP_V), 'vv'), td(fx(-o.I2, DP_V), 'ii')]);
+  const r1 = H('tr', {}, [td('', 'br', 2), td(f2(s.G11, DP_G)), td(f2(s.G12, DP_G)), td('', 'bl', 2), td('', 'br', 2), td(f2(s.v1, DP_V), 'vv'),
+    td('', 'bl', 2), td('=', null, 2), td('', 'br', 2), td(f2(o.I1, DP_V), 'ii'), td('', 'bl', 2)]);
+  const r2 = H('tr', {}, [td(f2(s.G12, DP_G)), td(f2(s.G22, DP_G)), td(f2(s.v2, DP_V), 'vv'), td(f2(-o.I2, DP_V), 'ii')]);
   return H('table', { 'class': 'mx', 'aria-label': 'G v = i with the values shown' }, [head, r1, r2]);
 }
 /** Draw the lab: slider readouts, the figure's values, the currents, the warning, the live lines and the matrix. */
@@ -161,8 +149,8 @@ function labDraw() {
   putText('vI2', o.I2 + ' A'); $('I2').setAttribute('aria-valuetext', o.I2 + (o.I2 === 1 ? ' ampere' : ' amperes'));
   putText('vR2', o.R2 + ' Ω'); $('R2').setAttribute('aria-valuetext', o.R2 + (o.R2 === 1 ? ' ohm' : ' ohms'));
   putText('lI1', o.I1 + ' A'); putText('lI2', o.I2 + ' A'); putText('lR2', o.R2 + ' Ω');
-  svgText($('lv1'), 'v_1 = ' + fx(s.v1, DP_V) + ' V'); svgText($('lv2'), 'v_2 = ' + fx(s.v2, DP_V) + ' V');
-  svgText($('li1'), 'i_1 = ' + fx(s.i1, DP_V) + ' A'); svgText($('li2'), 'i_2 = ' + fx(s.i2, DP_V) + ' A'); svgText($('li3'), 'i_3 = ' + fx(s.i3, DP_V) + ' A');
+  svgText($('lv1'), 'v_1 = ' + f2(s.v1, DP_V) + ' V'); svgText($('lv2'), 'v_2 = ' + f2(s.v2, DP_V) + ' V');
+  svgText($('li1'), 'i_1 = ' + f2(s.i1, DP_V) + ' A'); svgText($('li2'), 'i_2 = ' + f2(s.i2, DP_V) + ' A'); svgText($('li3'), 'i_3 = ' + f2(s.i3, DP_V) + ' A');
   svgText($('lwarn'), neg.length ? neg.join(' and ') + ' negative:' : '');
   putText('lwarn2', neg.length ? (neg.length > 1 ? 'each flows against its arrow' : 'it flows against its arrow') : '');
   const lines = labLines(o, s).map(function (t) { return H('div', {}, symKids(t)); });
@@ -186,12 +174,9 @@ function lab() {
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the decimals the page prints). */
 function checkModel() {
-  /** Whether x shown to dp decimals is y (EXACT: equal up to binary rounding). */
-  const at = function (x, y, dp) { return Math.abs(x - y) <= HALF_DIGIT * Math.pow(10, -dp) + FLOAT_SLACK; };
+  const at = shownAt, fail = modelFail;
   /** The same for every pair of two lists. */
   const all = function (xs, ys, dp) { return xs.length === ys.length && xs.every(function (x, k) { return at(x, ys[k], dp); }); };
-  /** Stop the page: what disagrees. */
-  const fail = function (what) { throw new Error(what + ' disagrees with the model'); };
   const P = SHOWN.pre;
   if (!at((P.v1 - P.v2) / P.R, P.i, EXACT)) fail('predict');
   /* Slide 3 (Type 1): G v = i by inspection; the currents by Ohm's law. */
@@ -233,9 +218,7 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme(); initMotion();
-  /** Open or close the model panel. */
-  $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  initPage();
+  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────
