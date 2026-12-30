@@ -86,16 +86,6 @@ const YOUR_TURN = [{
 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-// ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
-/* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
-   stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** The players of slides 1 to 5 (SLIDES), each with its notes and, where it has one, its chain's dots. */
-function slides() {
-  const show = CHAINS.map(function (c) { return figureDots(c, DOT_CLS); });
-  SLIDES.forEach(function (sl) { staged(sl.p, sl.notes, sl.chain >= 0 ? show[sl.chain] : undefined); });
-}
-// ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* A source V (V) across R1 to R4 (Ω) in series: R_eq = ΣR_k, i = V/R_eq, v_k = i R_k. The bar under the chain is the
    source voltage, BAR.w px long, split into the four resistor voltages (all in the voltage's colour, parted by gaps); a
@@ -188,6 +178,6 @@ function checkModel() {
 function startLecture() {
   checkModel();
   initPage();
-  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  openingPlayer(0); slidesOf(SLIDES, CHAINS, DOT_CLS); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

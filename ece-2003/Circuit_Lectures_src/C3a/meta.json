@@ -4,13 +4,14 @@
  "id_in_title": false,
  "stem": "C3a_Kirchhoffs_Current_Law",
  "week": 1,
- "version": "v3.6.6",
+ "version": "v3.6.7",
  "shell": "v06",
  "modules": [
   "core/v2/ladder.js"
  ],
  "released": "2026-12-30",
  "changelog": [
+  "v3.6.7 — links only (round-3 fix round, 30 Dec 2026): the links name C2 v2.1.2, C3b v3.6.7. No teaching content changed; narration unchanged.",
   "v3.6.6 — links only (round-2 fix round, part B, 30 Dec 2026): the links name C2 v2.1.1, C3b v3.6.6. No teaching content changed; narration unchanged.",
   "v3.6.5 — links only (Weeks 1–4 fix pass, 29 Dec 2026): the links name the new versions of C2 v2.1.0, C3b v3.6.5. No teaching content changed; narration unchanged.",
   "v3.6.4 — links only (26 Dec 2026, with C4 v2.0.16, C16 v1.0.2, C18 v1.0.2 and C21 v1.0.1): Previous/Next links point at the current files (C1 v2.0.18, C2 v2.0.17, C3a v3.6.4, C3b v3.6.4, C4 v2.0.16, C5 v2.0.15, C6 v2.0.15, C7 v2.0.14, C8 v2.0.12, C9 v2.0.11, C10 v2.0.10, C11 v2.0.9, C12 v2.0.8, C13 v1.0.7, C14 v1.0.5, C15 v1.0.3, C16 v1.0.2, C17 v1.0.1, C18 v1.0.2, C20 v1.0.1, C21 v1.0.1, C22 v1.0.1). Narration unchanged. No teaching content changed.",

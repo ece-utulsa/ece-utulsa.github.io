@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C18_Mesh_Current_Analysis",
  "week": 7,
- "version": "v1.0.4",
+ "version": "v1.0.5",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -12,6 +12,7 @@
  "voice": "en-GB-RyanNeural",
  "respell": [],
  "changelog": [
+  "v1.0.5 — links only (round-3 fix round, 30 Dec 2026): the links name C17 v1.0.4, C20 v1.0.4. No teaching content changed; narration unchanged.",
   "v1.0.4 — links only (round-2 fix round, part B, 30 Dec 2026): the links name C17 v1.0.3, C20 v1.0.3. No teaching content changed; narration unchanged.",
   "v1.0.3 — links only (Weeks 1–4 fix pass, 29 Dec 2026): the links name the new versions of C17 v1.0.2, C20 v1.0.2. No teaching content changed; narration unchanged.",
   "v1.0.2 — links (26 Dec 2026, Doug: \"Yes, add the link\"): the summary's Previous and Next are now links, to C17 Node-Voltage Analysis and C20 Op-Amp Circuits, in place of plain text. No teaching content changed; narration unchanged.",

@@ -24,7 +24,6 @@ const S1_PRESET = [[6, 2, true], [6, 2, true], [6, 2, false], [6, 2, true], [6, 
 const PBAR = { x0: 470, pxPerW: 5, maxW: 160, minW: 2 };   /* bar starts at x0 (p = 0); 5 px per W, at most 160 px */
 const P_ZERO = 1e-9;                      /* W: a slide-1 power smaller than this is 0 ("neither") */
 /* The circuit: the shell's ladder, a battery that can take R4's place, and the dot paths of i_s, i2 and i3. */
-const SRC_MARK = { plus: [100, 154], minus: [100, 176], val: [62, 166] };   /* px: source + and − marks, value label (right end) */
 const FLOW_PTS = [[[100, 260], [100, 60], [420, 60]], [[420, 60], [420, 260], [100, 260]], [[420, 60], [560, 60], [560, 260], [100, 260]]];
 const BAT = { cover: [545, 182, 34, 66], wire: 'M560,185 V206 M560,224 V245', long: [542, 206, 578, 206, 3], short: [550, 220, 570, 220, 5],
   labCover: [574, 204, 104, 26], lab: [584, 222] };      /* px: the battery drawn over R4 (as on slides 4 and 5) */
@@ -49,6 +48,7 @@ const VA_BAT = { s: 6, b: 3, d: 13 };     /* node A with the battery: vA = (6 Vs
 const LAB_DEF = { V: 12, VB: 2 };         /* V: source and battery as the lab opens (R4 in place) */
 const LAB_ZERO = 0.005;                   /* V, A, W: smaller magnitudes show as 0 and neither absorb nor deliver */
 const LAB_FMT_0DP = 100, LAB_FMT_1DP = 10, LAB_FMT_2DP = 1;   /* lab values: at or above 100 no decimals, 10 one, 1 two, else three */
+const LAB_DP = { big: 0, mid: 1, small: 2, tiny: 3 };   /* the decimals of those four ranges */
 const SNAP = 1e9;                         /* a value is rounded to 1e-9 of its unit before it is shown, so solver round-off
                                              (9.9999999999 V) does not change the digits shown */
 /* Chip names: one per stage of each player (the page's "Watch:" buttons). */
@@ -58,7 +58,7 @@ const CHIPS = {
   s2: ['References', 'The source', 'R_1', 'R_2 to R_4', 'Balance', 'The check'],
   s3: ['Arrow upward', 'Enters −', 'Flip + and −', 'Same answer'],
   s4: ['2 V battery', 'Same currents', 'It absorbs', '8 V: it delivers', 'Changeover'],
-  s5: ['The source', 'R1 and R2', 'R3', 'The battery', 'Balance', 'Who delivers']
+  s5: ['The source', 'R_1 and R_2', 'R_3', 'The battery', 'Balance', 'Who delivers']
 };
 const SLIDE = { op: 0, s1: 1, s2: 2, s3: 3, s4: 4, s5: 5 };   /* notes.json index of each player's narration */
 /* Your turn (decision D1): one problem with Check and Hint, no Show solution (schema: shell/v07/shell.js, YOUR TURN).
@@ -83,12 +83,8 @@ const YOUR_TURN = [{
 /** Draw the circuit (wires, resistors, source with marks and value V volts) into the group p-base and the source marks over the dots. */
 function mountBase(p, V) {
   const dots = $(p + '-dots');            /* the worked example has no dots: the marks then go last */
-  setKids($(p + '-base'), [ladderBody(p, LADDER), svgT(SRC_MARK.val[0], SRC_MARK.val[1], [V + ' V'], 'tl', 'end', p + '-vl')]);
-  /* the source's circle again with its + and − marks (haloed), after the dots, so the dots pass behind the source and
-     never cover its marks (SH-VIS-001) */
-  $(p).insertBefore(S('g', { 'class': 'srcmarks' }, [S('g', { 'class': 'wire' }, [S('circle', { cx: LADDER_SRC[0], cy: LADDER_SRC[1], r: LADDER_SRC[2], 'class': 'bgf' })]),
-    svgT(SRC_MARK.plus[0], SRC_MARK.plus[1], ['+'], 'tl lbl-halo', 'middle'), svgT(SRC_MARK.minus[0], SRC_MARK.minus[1], ['−'], 'tl lbl-halo', 'middle')]),
-    dots ? dots.nextSibling : null);
+  setKids($(p + '-base'), [ladderBody(p, LADDER), ladderValue(p, V)]);
+  $(p).insertBefore(ladderMarks(), dots ? dots.nextSibling : null);   /* after the dots (SH-VIS-001) */
 }
 /** Dots of a current that may be negative: two flows, one along the path and one back along it; set(i) runs the one
     that matches the sign of i (A) and empties the other. */
@@ -136,8 +132,6 @@ function batteryG(VB) {
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** x as text with a true minus sign; −0 shows as 0. */
-function sgn(x) { return x < 0 ? MINUS + String(-x) : String(Math.abs(x)); }
 /** Slide 1: one element, its v and i sliders, the arrow flip, the rule, p, the signed bar and the verb. */
 function slide1() {
   const pvs = $('pvs'), pis = $('pis'), flip = $('pflip');
@@ -190,7 +184,7 @@ let LF = null;
 function labFmt(x, u) {
   x = Math.round(x * SNAP) / SNAP; const a = Math.abs(x);
   if (a < LAB_ZERO) return '0 ' + u;
-  return (a >= LAB_FMT_0DP ? x.toFixed(0) : a >= LAB_FMT_1DP ? x.toFixed(1) : a >= LAB_FMT_2DP ? x.toFixed(2) : x.toFixed(3)).replace('-', MINUS) + ' ' + u;
+  return (a >= LAB_FMT_0DP ? x.toFixed(LAB_DP.big) : a >= LAB_FMT_1DP ? x.toFixed(LAB_DP.mid) : a >= LAB_FMT_2DP ? x.toFixed(LAB_DP.small) : x.toFixed(LAB_DP.tiny)).replace('-', MINUS) + ' ' + u;
 }
 /** Powers p (W) rounded to 0.01 W so that they add to exactly zero, as they do in the circuit: the rounding leftover goes,
     a hundredth at a time, to the powers whose rounding moved them furthest the other way. Returns cents. */
@@ -228,12 +222,12 @@ function labDraw() {
   const cents = zeroSumCents(ids.map(function (id) { return e.p[id]; }));
   /** One side of the balance: the elements whose rounded power has sign sg (−1 delivered, +1 absorbed), named. */
   const side = function (sg) {
-    const t = cents.map(function (x, n) { return x * sg > 0 ? names[n] + ' ' + (Math.abs(x) / CENTS).toFixed(2) : null; }).filter(Boolean);
+    const t = cents.map(function (x, n) { return x * sg > 0 ? names[n] + ' ' + (Math.abs(x) / CENTS).toFixed(CENTS_DP) : null; }).filter(Boolean);
     return t.length ? t.join(' + ') : '0';
   };
   const tot = cents.reduce(function (s, x) { return s + Math.max(x, 0); }, 0);
   const still = [c.s, c['2'], c['3']].every(function (x) { return Math.abs(x) < LAB_ZERO; });
-  setKids($('liveeq'), symKids(tot > 0 ? 'Power delivered = power absorbed: ' + side(-1) + ' = ' + side(1) + ' = ' + (tot / CENTS).toFixed(2) + ' W'
+  setKids($('liveeq'), symKids(tot > 0 ? 'Power delivered = power absorbed: ' + side(-1) + ' = ' + side(1) + ' = ' + (tot / CENTS).toFixed(CENTS_DP) + ' W'
     : (still ? 'No current flows' : 'Every power is below ' + LAB_ZERO + ' W') + ': nothing delivers or absorbs power (0.00 W)'));
   const note = ['Powers in the balance line are rounded to 0.01 W so that the two sides agree as shown. The energy counter counts the energy the source delivers.'];
   if (!LAB.bat) note.push(' The battery slider works when R_4\'s position holds the battery.');

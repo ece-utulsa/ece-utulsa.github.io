@@ -34,7 +34,6 @@ const L_UNITS = [[1000, 'km'], [1, 'm'], [0.01, 'cm'], [0.001, 'mm']];
 const LAMBDA_SHOWN = [[60, 5000e3], [1e6, 300], [1e9, 0.3], [50e6, 6]];   /* Hz, m as rounded on the slides */
 const BOARD_D = 0.1, BOARD_F_MAX = 300e6;                                 /* m; Hz: a 10 cm board is lumped below about 300 MHz */
 /* The circuit: the shell's ladder plus the switch S (node A to node C, the top of R3), a short across R2, an open for R4. */
-const SRC_MARK = { plus: [100, 154], minus: [100, 176], val: [62, 166] };   /* px: source + and − marks, value label (right end) */
 const FLOW_PTS = [[[100, 260], [100, 60], [420, 60]], [[420, 60], [420, 260], [100, 260]], [[420, 60], [560, 60], [560, 260], [100, 260]],
   [[420, 60], [420, 80], [382, 80], [382, 240], [420, 240], [420, 260], [100, 260]]];   /* px: dot paths of i_s, i2, i3, i_short */
 const NORMAL = { sw: true, short2: false, open4: false };   /* switch closed, R2 in place, R4 in place */
@@ -58,6 +57,7 @@ const OPEN4 = { cover: [545, 182, 34, 66], a: [560, 185], b: [560, 245], r: 5 };
 /* Lab. */
 const LAB_DEF = { V: 12 };                /* V: the source as the lab opens (switch closed, R2 and R4 in place) */
 const LAB_FMT_0DP = 100, LAB_FMT_1DP = 10;   /* lab values: at or above 100 shown with no decimals, at or above 10 with one, else two */
+const LAB_DP = { big: 0, mid: 1, small: 2 };   /* the decimals of those three ranges */
 const LOG_BASE = 10;                      /* the frequency slider is log10(f / Hz) */
 const TWO_PI = 2 * Math.PI;               /* rad in one cycle of the drawn wave */
 const BOARD_TOL = 0.01;                   /* relative: the 10 cm board's limit is "about" 300 MHz (c / 1 m = 299.8 MHz) */
@@ -97,9 +97,8 @@ const YOUR_TURN = [{
     with its + and − marks (haloed) last in the figure p, so that the charge dots pass behind the source and never cover
     its marks (SH-VIS-001). */
 function mountBase(p, V) {
-  setKids($(p + '-base'), [ladderBody(p, LADDER), svgT(SRC_MARK.val[0], SRC_MARK.val[1], [V + ' V'], 'tl', 'end', p + '-vl')]);
-  $(p).appendChild(S('g', { 'class': 'srcmarks' }, [S('g', { 'class': 'wire' }, [S('circle', { cx: LADDER_SRC[0], cy: LADDER_SRC[1], r: LADDER_SRC[2], 'class': 'bgf' })]),
-    svgT(SRC_MARK.plus[0], SRC_MARK.plus[1], ['+'], 'tl lbl-halo', 'middle'), svgT(SRC_MARK.minus[0], SRC_MARK.minus[1], ['−'], 'tl lbl-halo', 'middle')]));
+  setKids($(p + '-base'), [ladderBody(p, LADDER), ladderValue(p, V)]);
+  $(p).appendChild(ladderMarks());
 }
 /** Blue charge dots of i_s, i2, i3 and the short's current (A, from solve) in the group p-dots; returns the four flows. */
 function addFlows(p, c) { return flowsOn($(p + '-dots'), FLOW_PTS, [c.s, c[2], c[3], c.sh], 'f-blue'); }
@@ -124,8 +123,8 @@ function solveC2(V, k) {
   const out = { V: { 1: r.V('1'), A: r.V('A') }, v: {}, i: {}, p: {} };
   ['s', '1', '2', '3', '4', 'S', 'sh'].forEach(function (id) {
     if (!has(id)) { out.v[id] = id === '3' ? 0 : null; out.i[id] = 0; out.p[id] = 0; return; }
-    const sgn = id === 's' ? -1 : 1;      /* the core gives the source's current + → − inside it */
-    out.v[id] = r.v(id); out.i[id] = sgn * r.i(id); out.p[id] = out.v[id] * out.i[id];
+    const sign = id === 's' ? -1 : 1;     /* the core gives the source's current + → − inside it */
+    out.v[id] = r.v(id); out.i[id] = sign * r.i(id); out.p[id] = out.v[id] * out.i[id];
   });
   return out;
 }
@@ -215,7 +214,11 @@ function slide2() {
 function caseSlide(p, k, cases) {
   mountBase(p + 'c', LADDER.VS);
   const F = addFlows(p + 'c', flowI(solveC2(LADDER.VS, cases[0])));
-  staged(p, k, function (s) { const c = flowI(solveC2(LADDER.VS, cases[s - 1])); F[0].set(c.s); F[1].set(c[2]); F[2].set(c[3]); F[3].set(c.sh); });
+  staged(p, k, function (s) {
+    const c = flowI(solveC2(LADDER.VS, cases[s - 1]));
+    F[0].set(c.s); F[1].set(c[2]); F[2].set(c[3]); F[3].set(c.sh);
+    ladderLabelShown(p + 'c', 4, !cases[s - 1].open4);   /* no "R4 = 2 Ω" beside the open (DEFECT-C2-003) */
+  });
 }
 /** Slide 5: the worked example with the switch open; readings are markup, frozen. */
 function slide5() {
@@ -232,7 +235,7 @@ let LF = null;
 function labFmt(x, u) {
   if (x === null) return 'not set';
   x = Math.round(x * SNAP) / SNAP; const a = Math.abs(x);
-  return (a >= LAB_FMT_0DP ? x.toFixed(0) : a >= LAB_FMT_1DP ? x.toFixed(1) : x.toFixed(2)) + ' ' + u;
+  return (a >= LAB_FMT_0DP ? x.toFixed(LAB_DP.big) : a >= LAB_FMT_1DP ? x.toFixed(LAB_DP.mid) : x.toFixed(LAB_DP.small)) + ' ' + u;
 }
 /** Solve the lab circuit and redraw its overlays, labels, dots, table, balance line and notes. */
 function labDraw() {
@@ -241,6 +244,7 @@ function labDraw() {
   $('Vs').value = LAB.V; $('Vs').setAttribute('aria-valuetext', LAB.V + ' volts'); $('vVs').textContent = LAB.V + ' V';
   $('labc-vl').textContent = LAB.V + ' V';
   setKids($('labover'), [LAB.open4 ? openG() : null, LAB.short2 ? shortG() : null, switchG(LAB.sw)].filter(Boolean));
+  ladderLabelShown('labc', 4, !LAB.open4);   /* no "R4 = 2 Ω" beside the open (DEFECT-C2-003) */
   document.querySelectorAll('.tog button').forEach(function (b) {
     const on = (b.parentNode.querySelector('button') === b) === { sw: LAB.sw, r2: !LAB.short2, r4: !LAB.open4 }[b.dataset.t];
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
@@ -255,8 +259,8 @@ function labDraw() {
         H('td', n ? {} : { 'class': 'f-in' }, [labFmt(e.p[id], 'W') + (n ? '' : ' delivered')])]);
     })]);
   const ab = ['1', '2', '3', '4'], cents = balancedCents(ab.map(function (k) { return e.p[k]; }), e.p.s), tot = sum(cents);
-  setKids($('liveeq'), symKids('Power balance: delivered ' + (Math.round(e.p.s * CENTS) / CENTS).toFixed(2) + ' W = '
-    + cents.map(function (x) { return (x / CENTS).toFixed(2); }).join(' + ') + ' = ' + (tot / CENTS).toFixed(2) + ' W absorbed by R_1 to R_4 (switch and short: 0 W)'));
+  setKids($('liveeq'), symKids('Power balance: delivered ' + (Math.round(e.p.s * CENTS) / CENTS).toFixed(CENTS_DP) + ' W = '
+    + cents.map(function (x) { return (x / CENTS).toFixed(CENTS_DP); }).join(' + ') + ' = ' + (tot / CENTS).toFixed(CENTS_DP) + ' W absorbed by R_1 to R_4 (switch and short: 0 W)'));
   const note = ['Powers in the balance line are rounded to 0.01 W so that they add up as shown.'];
   if (e.v.S === null) note.push(' With S and R4 both open, the far side of S has no path to the reference node: nothing in the circuit sets the voltage across S or across R_4.');
   if (Math.max(c.s, c[2], c[3], c.sh) > DOT_SAT_A) note.push(' Above ' + DOT_SAT_A.toFixed(1) + ' A the dots are at their closest, so their spacing no longer shows more current: read the table.');

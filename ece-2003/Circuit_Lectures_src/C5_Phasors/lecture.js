@@ -62,14 +62,11 @@ const S3_STEP1 = 6, S3_STEP2 = 7;         /* slide 3's stages: why d/dt becomes 
 const S3_FROZEN = [5, 7];                 /* slide 3's stages drawn at t = 0 */
 const SUP = { dy: -8, subDy: 5, size: 15 };   /* px: a superscript's raise, a subscript's drop and their size in an SVG label */
 const AXIS_HW = 1.5;                      /* px: half an axis's width, kept clear by labels */
-const NEAR_MARGIN = '200px';              /* a section this close to the screen counts as on it (CQ-C5-001) */
 const LAB_LABEL_R = 22;                   /* px: first ring of spots tried around a lab arrow's tip for its label */
 const BEYOND = { d0: 14, d1: 40, step: 6, dy: 6 };   /* px: label spots beyond an arrow's tip (from, to, step; baseline drop) */
 const AROUND = { step: 16, r0: 10, dy: 6 };          /* px: label rings around a point (ring step, first ring, baseline drop) */
 const CURSOR_RATE = 0.15;                 /* slide 4: cursor sweeps per second of animation time */
-const DT_MAX = 0.05;                      /* s: the most animation time one frame may add (after a pause or a slow frame) */
 const HALF = 0.5;                         /* half: a stroke's half width, a midpoint, half an angle */
-const F2_DP = 2;                          /* decimals of f2 (every shown value of this page) */
 const ROUND_2DP = 100;                    /* per unit: slide 4's sum rounds each current to 0.01 A */
 const FULL_TURN = 360;                    /* degrees in a turn */
 const TWO_PI = 2 * Math.PI;               /* rad in a turn */
@@ -165,8 +162,6 @@ function zPol(m, a) { return [m * Math.cos(a * DEG), m * Math.sin(a * DEG)]; }
 // ── END COMPLEX NUMBERS ──────────────────────────────────────────────────────────────────────────
 
 // ── FIGURE HELPERS ───────────────────────────────────────────────────────────────────────────────
-/** x to 2 decimals with a true minus; below ZERO it shows as 0.00. */
-function f2(x) { return num(Math.abs(x) < ZERO ? 0 : x, F2_DP); }
 /** A slider value as typed (4, 0.5, −35), with a true minus. */
 function sv(x) { return String(x).replace('-', MINUS); }
 /** z as "a + jb" or "a − jb", both parts to 2 decimals. */
@@ -365,10 +360,8 @@ function slide4() {
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
 
 // ── ANIMATION ────────────────────────────────────────────────────────────────────────────────────
-/* One clock for every moving figure, advanced by the shell's frame loop only while motion is on (not under reduced motion,
+/* One clock for every moving figure, the shell's ANIM.t (animClock), advanced by the frame loop only while motion is on (not under reduced motion,
    not after Freeze motion); every figure is redrawn from it at each frame, stage change and slider move. */
-let animT = 0;                            /* s of animation time */
-let animLast = null;                      /* s: time of the last frame counted, null after a pause */
 /* Slide 3's fixed keep-clear parts for the moving label (CQ-C5-001: found once, not each frame): the ring, the three axes. */
 const S3_FIXED = [];
 /** Slide 3's fixed keep-clear parts, made once (the ring, the axes and their names; VIS-C5-002: the label stays off the j axis). */
@@ -385,7 +378,7 @@ let s3Label = { stage: 0, box: null };    /* the stage whose title box was last 
     derivative arrow turning 90° ahead; at stage 7 (step 2) both frozen at t = 0: the phasors V and jωV. */
 function drawS3() {
   const s = stageOf.s3, Vm = s >= S3_SINUSOID ? S3_VM : S3_EULER_VM, phi = s >= S3_SINUSOID ? S3_PHI * DEG : 0, R = P3.r * Vm;
-  const a0 = S3_FROZEN.indexOf(s) >= 0 ? phi : W_DISP * animT + phi, ang = s === 1 ? S3_THETA1 * DEG : a0;
+  const a0 = S3_FROZEN.indexOf(s) >= 0 ? phi : W_DISP * ANIM.t + phi, ang = s === 1 ? S3_THETA1 * DEG : a0;
   const x = P3.cx + R * Math.cos(ang), y = P3.cy - R * Math.sin(ang);
   setLine('rv', P3.cx, P3.cy, x.toFixed(1), y.toFixed(1));
   setRich('rlab', s === 1 ? ['e', { sup: 'jθ' }, ' = cos θ + j sin θ,  θ = 45°'] : s < S3_SINUSOID ? ['e', { sup: 'jωt' }, ': turning at ω']
@@ -413,34 +406,22 @@ function drawS3() {
 /** Slide 4 from stage 5: the time cursor and the sum it reads (i2 and i3 rounded to 0.01 A; i1 shown as their sum). */
 function drawS4() {
   if (!(stageOf.s4 >= S4_CURSOR)) return;   /* the cursor and sum show from stage 5 */
-  const u = (animT * CURSOR_RATE) % 1, x = P4.x0 + u * P4.cur, t = u * P4.cycles * TWO_PI;
+  const u = (ANIM.t * CURSOR_RATE) % 1, x = P4.x0 + u * P4.cur, t = u * P4.cycles * TWO_PI;
   const at = function (I) { return Math.round((I[0] * Math.cos(t) - I[1] * Math.sin(t)) * ROUND_2DP) / ROUND_2DP; };
   const a = at(KCL_I2), b = at(KCL_I3);
   setLine('tcur', x.toFixed(1), P4.cy0, x.toFixed(1), P4.cy1);
   putText('tsum', 'i₂ + i₃ = ' + f2(a) + ' + ' + (b < 0 ? '(' + f2(b) + ')' : f2(b)) + ' = ' + f2(a + b) + ' = i₁ (A)');
 }
-/* Which moving sections are near the screen (CQ-C5-001, item 17: a frame redraws only what moves and can be seen). */
-const NEAR = { 'slide-3': true, 'slide-4': true, lab: true };   /* until the observer reports */
 /** Whether slide 3 moves at its current stage (stages 2–4 and step 1 turn; 1, 5 and step 2 stand still). */
 function s3Moves() { const s = stageOf.s3; return s >= S3_TURN_FROM && S3_FROZEN.indexOf(s) < 0; }
 /** Redraw every moving figure once (a stage change, the font loading). */
 function drawAll() { drawS3(); drawS4(); labWaves(); }
-/** Redraw the figures that move and are near the screen. */
-function drawMoving() {
-  if (NEAR['slide-3'] && s3Moves()) drawS3();
-  if (NEAR['slide-4'] && stageOf.s4 >= S4_CURSOR) drawS4();
-  if (NEAR.lab) labWaves();
-}
-/** Hook the clock into the shell's frame loop; Freeze motion stops it where it is. Watch which sections are near the
-    screen and draw a section once as it comes near. */
+/** Hook the moving figures into the shell's animation clock (animClock): a frame redraws only the sections that move and
+    are near the screen (CQ-C5-001, item 17), and no frames are asked for while none of them is on screen (SH-CQ-008);
+    Freeze motion stops the clock where it is. */
 function animation() {
-  const draw = { 'slide-3': drawS3, 'slide-4': drawS4, lab: labWaves };
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(function (es) { es.forEach(function (e) { NEAR[e.target.id] = e.isIntersecting; if (e.isIntersecting) draw[e.target.id](); }); }, { rootMargin: NEAR_MARGIN });
-    Object.keys(draw).forEach(function (id) { io.observe($(id)); });
-  }
-  tickers.push({ place: function (t) { if (animLast !== null) animT += Math.min(DT_MAX, Math.max(0, t - animLast)); animLast = t; drawMoving(); },
-    motion: function () { animLast = null; } });
+  animClock({ 'slide-3': { draw: drawS3, moves: s3Moves }, 'slide-4': { draw: drawS4, moves: function () { return stageOf.s4 >= S4_CURSOR; } },
+    lab: { draw: labWaves } });
 }
 // ── END ANIMATION ────────────────────────────────────────────────────────────────────────────────
 
@@ -458,7 +439,7 @@ function labEnd(z) {
 function labWave(m, a) {
   const amp = Math.min(PL.wMax, m) * PL.wAmp;
   let d = '';
-  for (let k = 0; k <= PL.wn; k++) { const t = k / PL.wn * PL.periods * TWO_PI; d += (k ? 'L' : 'M') + (PL.w0 + k * PL.wdx).toFixed(1) + ',' + (PL.cy - amp * Math.cos(t + W_DISP * animT + a * DEG)).toFixed(1); }
+  for (let k = 0; k <= PL.wn; k++) { const t = k / PL.wn * PL.periods * TWO_PI; d += (k ? 'L' : 'M') + (PL.w0 + k * PL.wdx).toFixed(1) + ',' + (PL.cy - amp * Math.cos(t + W_DISP * ANIM.t + a * DEG)).toFixed(1); }
   return d;
 }
 /** The lab's waves at the animation time: A, B, and the result for + and − only. */

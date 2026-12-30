@@ -64,15 +64,6 @@ const YOUR_TURN = [{
 const SLIDES = [{ p: 's1', notes: 1 }, { p: 's2', notes: 2 }, { p: 's3', notes: 3 }, { p: 's4', notes: 4 }, { p: 's5', notes: 5 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-// ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
-/* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
-   stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** The players of slides 1 to 3, the worked example (slide 4) and slide 5 (SLIDES), each with its notes. */
-function slides() {
-  SLIDES.forEach(function (sl) { staged(sl.p, sl.notes); });
-}
-// ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* Voltage form: V_s (V) in series with R (Ω) feeding R_L (Ω). Current form: I_s = V_s/R (A) in parallel with the same R
    feeding the same R_L. At the load both give i = V_s/(R + R_L) (A) and v = i R_L (V). Inside: the voltage form's R carries
@@ -170,6 +161,6 @@ function checkModel() {
 function startLecture() {
   checkModel();
   initPage();
-  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  openingPlayer(0); slidesOf(SLIDES); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

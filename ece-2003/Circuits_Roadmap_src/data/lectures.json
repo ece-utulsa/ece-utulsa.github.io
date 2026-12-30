@@ -8,27 +8,27 @@
     {
      "id": "C1",
      "title": "Charge, Current, Voltage and Power",
-     "file": "Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_01/C1_Charge_Current_Voltage_Power_v2.1.2.html"
     },
     {
      "id": "C2",
      "title": "The Lumped Circuit Model",
-     "file": "Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_01/C2_Lumped_Circuit_Model_v2.1.2.html"
     },
     {
      "id": "C3a",
      "title": "Kirchhoff’s Current Law (KCL)",
-     "file": "Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.6.6.html"
+     "file": "Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.6.7.html"
     },
     {
      "id": "C3b",
      "title": "Kirchhoff’s Voltage Law (KVL)",
-     "file": "Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.6.6.html"
+     "file": "Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.6.7.html"
     },
     {
      "id": "C4",
      "title": "The Passive Sign Convention and Power Balance",
-     "file": "Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.1.2.html"
     }
    ]
   },
@@ -39,17 +39,17 @@
     {
      "id": "C5",
      "title": "Complex Algebra and Phasors",
-     "file": "Circuit_Lectures/Week_02/C5_Complex_Algebra_and_Phasors_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_02/C5_Complex_Algebra_and_Phasors_v2.1.2.html"
     },
     {
      "id": "C6",
      "title": "Resistors, Capacitors and Inductors",
-     "file": "Circuit_Lectures/Week_02/C6_Resistors_Capacitors_and_Inductors_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_02/C6_Resistors_Capacitors_and_Inductors_v2.1.2.html"
     },
     {
      "id": "C7",
      "title": "Impedance and Admittance",
-     "file": "Circuit_Lectures/Week_02/C7_Impedance_and_Admittance_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_02/C7_Impedance_and_Admittance_v2.1.2.html"
     }
    ]
   },
@@ -60,27 +60,27 @@
     {
      "id": "C8",
      "title": "Circuit Elements in Series",
-     "file": "Circuit_Lectures/Week_03/C8_Circuit_Elements_in_Series_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_03/C8_Circuit_Elements_in_Series_v2.1.2.html"
     },
     {
      "id": "C9",
      "title": "Circuit Elements in Parallel",
-     "file": "Circuit_Lectures/Week_03/C9_Circuit_Elements_in_Parallel_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_03/C9_Circuit_Elements_in_Parallel_v2.1.2.html"
     },
     {
      "id": "C10",
      "title": "Wye–Delta Transformations",
-     "file": "Circuit_Lectures/Week_03/C10_Wye_Delta_Transformations_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_03/C10_Wye_Delta_Transformations_v2.1.2.html"
     },
     {
      "id": "C11",
      "title": "Voltage Division",
-     "file": "Circuit_Lectures/Week_03/C11_Voltage_Division_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_03/C11_Voltage_Division_v2.1.2.html"
     },
     {
      "id": "C12",
      "title": "Current Division",
-     "file": "Circuit_Lectures/Week_03/C12_Current_Division_v2.1.1.html"
+     "file": "Circuit_Lectures/Week_03/C12_Current_Division_v2.1.2.html"
     }
    ]
   },
@@ -91,12 +91,12 @@
     {
      "id": "C13",
      "title": "Linearity and Superposition",
-     "file": "Circuit_Lectures/Week_04/C13_Linearity_and_Superposition_v1.1.1.html"
+     "file": "Circuit_Lectures/Week_04/C13_Linearity_and_Superposition_v1.1.2.html"
     },
     {
      "id": "C14",
      "title": "Source Transformation",
-     "file": "Circuit_Lectures/Week_04/C14_Source_Transformation_v1.1.1.html"
+     "file": "Circuit_Lectures/Week_04/C14_Source_Transformation_v1.1.2.html"
     }
    ]
   },
@@ -107,12 +107,12 @@
     {
      "id": "C15",
      "title": "Thévenin and Norton Equivalent Circuits",
-     "file": "Circuit_Lectures/Week_05/C15_Thevenin_and_Norton_v1.0.5.html"
+     "file": "Circuit_Lectures/Week_05/C15_Thevenin_and_Norton_v1.0.6.html"
     },
     {
      "id": "C16",
      "title": "Thévenin and Norton: Harder Cases",
-     "file": "Circuit_Lectures/Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.4.html"
+     "file": "Circuit_Lectures/Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.5.html"
     }
    ]
   },
@@ -123,7 +123,7 @@
     {
      "id": "C17",
      "title": "Node-Voltage Analysis",
-     "file": "Circuit_Lectures/Week_06/C17_Node_Voltage_Analysis_v1.0.3.html"
+     "file": "Circuit_Lectures/Week_06/C17_Node_Voltage_Analysis_v1.0.4.html"
     }
    ]
   },
@@ -134,7 +134,7 @@
     {
      "id": "C18",
      "title": "Mesh-Current Analysis",
-     "file": "Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.4.html"
+     "file": "Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.5.html"
     }
    ]
   },
@@ -145,7 +145,7 @@
     {
      "id": "C20",
      "title": "Op-Amp Circuits",
-     "file": "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v1.0.3.html"
+     "file": "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v1.0.4.html"
     }
    ]
   },
@@ -162,12 +162,12 @@
     {
      "id": "C21",
      "title": "Effective Values and Complex Power",
-     "file": "Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.3.html"
+     "file": "Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.4.html"
     },
     {
      "id": "C22",
      "title": "Maximum Power Transfer",
-     "file": "Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v1.0.3.html"
+     "file": "Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v1.0.4.html"
     }
    ]
   },

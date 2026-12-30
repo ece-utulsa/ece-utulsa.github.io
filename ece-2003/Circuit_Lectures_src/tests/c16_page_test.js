@@ -39,8 +39,8 @@ const { execFileSync } = require('child_process');
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const VERSION = 'v1.0.4';
 const TITLE = 'Thévenin and Norton: Harder Cases';
-const PREV_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.5.html';   /* published with this lecture */
-const NEXT_HREF = '../Week_06/C17_Node_Voltage_Analysis_v1.0.3.html';  /* C17, published with this version */
+const PREV_HREF = '../Week_05/C15_Thevenin_and_Norton_v1.0.6.html';   /* published with this lecture */
+const NEXT_HREF = '../Week_06/C17_Node_Voltage_Analysis_v1.0.4.html';  /* C17, published with this version */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C16_TheveninNortonHarder', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;

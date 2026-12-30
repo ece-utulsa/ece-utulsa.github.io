@@ -339,13 +339,16 @@ async function deepChecks(page, ctx, tag) {
   /* Freeze dots: the wave and the dots stand still; resumed, they move. Shell 0.7.1 moves only figures on screen
      (SH-CQ-008), so slide 3's dots are brought into view first. */
   await page.evaluate(function () { document.getElementById('s3c-dots').scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(150);
-  const look = function () { return page.evaluate(function () { return document.getElementById('wave').getAttribute('d') + '|' + document.querySelector('#s3c-dots circle').getAttribute('cx'); }); };
+  /* every dot's cx and cy (CQ3-T-01: the first dot alone can sit on a vertical wire, where its cx does not change; the
+     wave's figure is off screen here, so it is rightly still and is not used as a sign of motion) */
+  const look = function () { return page.evaluate(function () { return document.getElementById('wave').getAttribute('d') + '|' + Array.prototype.map.call(document.querySelectorAll('#s3c-dots circle'), function (c) { return c.getAttribute('cx') + ',' + c.getAttribute('cy'); }).join(' '); }); };
+  const dotsOf = function (x) { return x.split('|')[1]; };
   await page.evaluate(function () { document.getElementById('motion').click(); });
   const f0 = await look(); await page.waitForTimeout(400); const f1 = await look();
   ok(f0 === f1 && await page.evaluate(function () { return document.getElementById('motion').getAttribute('aria-pressed'); }) === 'true', 'frozen: wave and dots still');
   await page.evaluate(function () { document.getElementById('motion').click(); });
   const m0 = await look(); await page.waitForTimeout(400); const m1 = await look();
-  ok(m0 !== m1, 'moving again: wave and dots move');
+  ok(dotsOf(m0) !== dotsOf(m1), 'moving again: the dots move');
   /* Chips: chip 3 of slide 2 goes to stage 3 and plays. */
   const ch = await page.evaluate(function () { document.querySelectorAll('#s2-chips button')[2].click(); const b = document.querySelector('[data-p="s2"]'); return [b.querySelector('.pos').textContent, b.querySelector('.pl').textContent]; });
   ok(ch[0] === 'Stage 3 of 6' && ch[1] === '❚❚ Pause', 'chip plays its stage ' + JSON.stringify(ch));
@@ -405,7 +408,7 @@ async function fixPassChecks(page) {
       key: q('#lab .key') ? q('#lab .key').textContent : '' };
   });
   ok(sm.h3 === 'What we determined', 'PPR-W12-X01 summary heading ' + sm.h3);
-  ok(sm.prev === 'C1_Charge_Current_Voltage_Power_v2.1.1.html' && sm.next === 'C3a_Kirchhoffs_Current_Law_v3.6.6.html', 'links ' + sm.prev + ' ' + sm.next);
+  ok(sm.prev === 'C1_Charge_Current_Voltage_Power_v2.1.2.html' && sm.next === 'C3a_Kirchhoffs_Current_Law_v3.6.7.html', 'links ' + sm.prev + ' ' + sm.next);
   ok(!/1969/.test(sm.op), 'PPR-C2-001 no 1969 in the opening');
   ok(+sm.p72 >= 170 && +sm.p72 + 84 <= 330, 'PPR-C2-003 72 W pill under R1 (x ' + sm.p72 + ')');
   ok(sm.el[0].l > sm.el[1].l + 3 && sm.el[0].r < sm.el[1].r - 3, 'VIS-C2-002 element label inside its box with clearance ' + JSON.stringify(sm.el));

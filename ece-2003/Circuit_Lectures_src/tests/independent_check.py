@@ -202,7 +202,7 @@ def c2():
     check('C2', 'experiment 4: source power (W), page 64.8', 18 * i18, 64.8)
     check('C2', 'exit 1: λ at 50 MHz (m), page answer 6 (2 %)', lam(50e6), float(exit_ans(b, '50 MHz')))
     ROWS.append(('C2', 'exit 2: an open always has zero current: true', 0, 0, exit_ans(b, 'zero current through it') == 'true'))
-    check('C2', 'exit 3: R2 shorted, source current (A)', ish, float(exit_ans(b, 'short is put across R2')))
+    check('C2', 'exit 3: R2 shorted, source current (A)', ish, float(exit_ans(b, 'short is put across R₂')))
     ROWS.append(('C2', 'exit 4: 10 cm board at 1 GHz: no', 0, 0, exit_ans(b, '10 cm board lumped at 1 GHz') == 'no'))
     net = lambda sw, sh, op: ("(function(){const e=[{id:'s',type:'V',a:'1',b:GROUND,value:%s},{id:'1',type:'R',a:'1',b:'A',value:2},"
         "{id:'2',type:'R',a:'A',b:GROUND,value:3},{id:'S',type:'SW',a:'A',b:'C',closed:%s},{id:'3',type:'R',a:'C',b:'B',value:4}];"
@@ -299,7 +299,7 @@ def c4():
     for g, want, what in ((1, wd['s'], 'source'), (2, wd['4'], 'battery'), (3, wd['s'], 'sum: source'), (4, wd['4'], 'sum: battery'), (5, wd['s'] + wd['4'], 'total'),
                           (6, w['p']['1'], 'R1'), (7, w['p']['2'], 'R2'), (8, w['p']['3'], 'R3')):
         check('C4', 'worked 15 V as written: %s (W)' % what, want, float(m.group(g)))
-    m = re.search(r'The 12 V source delivers ([0-9.]+) W and the battery ([0-9.]+) W: ([0-9.]+) W delivered\. R1, R2 and R3 absorb ([0-9.]+) \+ ([0-9.]+) \+ ([0-9.]+) = ([0-9.]+) W', b)
+    m = re.search(r'The 12 V source delivers ([0-9.]+) W and the battery ([0-9.]+) W: ([0-9.]+) W delivered\. R₁, R₂ and R₃ absorb ([0-9.]+) \+ ([0-9.]+) \+ ([0-9.]+) = ([0-9.]+) W', b)
     for g, want, what in ((1, wd['s'], 'source'), (2, wd['4'], 'battery'), (3, wd['s'] + wd['4'], 'delivered'), (4, w['p']['1'], 'R1'), (5, w['p']['2'], 'R2'), (6, w['p']['3'], 'R3'), (7, wabs, 'absorbed')):
         check('C4', 'Experiment 3 as written: %s (W)' % what, want, float(m.group(g)))
     y, Y = bat(11, 4), shown['exp4']

@@ -46,9 +46,6 @@ section{padding:34px 0 10px;border-bottom:1px solid var(--line);scroll-margin-to
 .ctl input{width:20px;height:20px}
 .bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--acc)}
-.pips{display:flex;gap:6px;margin-top:8px}
-.pips span{flex:1;height:5px;border-radius:3px;background:var(--line);transition:background .3s}
-.pips span.on{background:var(--acc)}
 .side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;align-self:start}
 .side h3{font-size:19px;margin:0 0 10px;font-weight:700}
 .row{font-size:22px;padding:8px 8px;border-radius:10px;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s,background .3s;margin-bottom:4px}
@@ -226,7 +223,6 @@ section h2{font-size:26px;margin:2px 0 10px;padding-left:10px;border-left:6px so
 .nar .cue{color:var(--bg);font-size:14px;min-width:1.7em;height:1.7em;line-height:1.7em}
 .ctl{margin-top:10px}
 .ctl .pos{font-size:15px}
-.pips{display:none}
 .chips{margin:8px 0 0;align-items:center}
 .chips span.w{font-size:14px;font-weight:700;color:var(--ink2)}
 .chips button{min-height:32px;padding:3px 10px;font-size:14px;border-radius:999px}
@@ -284,3 +280,4 @@ svg.defs-only{position:absolute;width:0;height:0;overflow:hidden}
 button.back-lec{font-weight:600;border:2px solid var(--acc);color:var(--ink)}
 button.back-lec:focus-visible,nav a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:600px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}nav a:first-child{position:sticky;left:0;z-index:1;box-shadow:6px 0 6px -2px var(--page)}}
+/* ── Shell 0.7.3 (round-3 fix round, 30 Dec 2026): the progress-pip rules are gone with the pips (SH-CQ-017). ── */

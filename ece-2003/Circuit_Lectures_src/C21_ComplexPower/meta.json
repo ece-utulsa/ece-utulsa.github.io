@@ -4,7 +4,7 @@
   "id_in_title": false,
   "stem": "C21_Effective_Values_and_Complex_Power",
   "week": 10,
-  "version": "v1.0.3",
+  "version": "v1.0.4",
   "shell": "v05",
   "core": "core/v2/circuit_core.js",
   "modules": [],
@@ -49,6 +49,7 @@
     ]
   ],
   "changelog": [
+  "v1.0.4 — links only (round-3 fix round, 30 Dec 2026): the links name C20 v1.0.4, C22 v1.0.4. No teaching content changed; narration unchanged.",
   "v1.0.3 — links only (round-2 fix round, part B, 30 Dec 2026): the links name C20 v1.0.3, C22 v1.0.3. No teaching content changed; narration unchanged.",
   "v1.0.2 — links only (Weeks 1–4 fix pass, 29 Dec 2026): the links name the new versions of C20 v1.0.2, C22 v1.0.2. No teaching content changed; narration unchanged.",
   "v1.0.1 — source power stated as delivered (Doug's rule of 25 Dec 2026, approved 26 Dec 2026): slide 5's figure now reads 'the source delivers S = 400 + j300 VA' and 'complex power delivered = complex power absorbed: 400 + j300 = ΣS of R1, L, R2, C'. The side row 'The balance' shows the passive-sign line once ('the source's S = −(400 + j300) VA absorbed: that is 400 + j300 VA delivered'). The stage-5 narration (s6_5) was re-rendered, and the Model and assumptions sentence was reworded to match. The load's negative instantaneous power and the capacitor's −100 VAR are unchanged. Previous/Next links point at the current files. Student-reader fix (26 Dec 2026): the Model and assumptions panel gives the passive sign convention with its condition, \"with the current reference entering the + terminal\", and slide 5's figure line reads \"S = V I* absorbed (I into +)\".",

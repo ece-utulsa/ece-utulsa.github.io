@@ -103,17 +103,6 @@ function f3(x) { return num(x, Y_DP); }
 function labPath(x) { const g = LAB_WIRE; return branchPath(g.x0, g.fromY, g.topY, x, g.botY, g.toY); }
 // ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
 
-// ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
-/* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
-   stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. The shell's Flow moves
-   the dots each frame while motion is on (not under reduced motion, not after Freeze motion) (CQ-W34-X08). */
-/** The players of slides 1 to 5 and the worked example (SLIDES), each figure's dots following its slide's stage. */
-function slides() {
-  const show = CHAINS.map(function (c) { return figureDots(c, DOT_CLS); });
-  SLIDES.forEach(function (sl) { staged(sl.p, sl.notes, sl.chain >= 0 ? show[sl.chain] : undefined); });
-}
-// ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* A current source I (A) feeding R1 to R3 (Ω) in parallel: Y_k = 1/R_k (℧), Y_eq = ΣY_k, v = I/Y_eq (V),
    i_k = (Y_k/Y_eq) I (A). The bar under the circuit is the source current, BAR.w px long, split into the three branch
@@ -231,6 +220,6 @@ function checkModel() {
 function startLecture() {
   checkModel();
   initPage();
-  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  openingPlayer(0); slidesOf(SLIDES, CHAINS, DOT_CLS); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

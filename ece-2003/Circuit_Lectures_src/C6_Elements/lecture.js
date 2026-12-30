@@ -17,8 +17,6 @@
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const DEG = Math.PI / 180;                /* rad per degree */
-const SHOW_ZERO = 0.005;                  /* a two-decimal readout smaller than this in size shows as 0.00 */
-const F2_DP = 2;                          /* decimals of f2 */
 const HALF = 0.5;                         /* the ½ of ½Cv² and ½Li², and the mean of a cos² power wave */
 const MILLI = 1e3, MICRO = 1e6;           /* per unit: A → mA, H → mH, J → mJ; F → µF, C → µC, J → µJ */
 const SHOW_MIN = 0.01;                    /* a current (mA or A) or voltage at or below this counts as none on slides 2 and 3 */
@@ -34,11 +32,11 @@ const RAMP_MS = { up: 1, hold: 2, down: 3 };
 const C2_IA = { x0: 70, x1: 122, y: 84 };
 const L3_IA = { x0: 48, x1: 96, y: 32, tx: 104, ty: 34 };
 const MA_DP = 0, Q_DP = 1, V_DP = 1, I_DP = 2, PX_DP = 0;   /* decimals shown: mA, µC/µJ/mWb/mJ, V, A, px */
+const G_DP = 3, UF_DP = 0;                /* decimals shown: slide 1's conductance (S), the worked example's µF */
 const PANELS = 3;                         /* slide 4: the R, L and C panels */
 const RIGHT_ANGLE = 90;                   /* °: the angle of Z for L (+) and C (−) */
 /* Animation (display only: slowed down, not to scale). */
 const W_DISP = 1.05;                      /* rad/s: how fast the phasors turn on screen (the page: 1.1 rad per 0.016 s step × 60 Hz) */
-const DT_MAX = 0.05;                      /* s: the most animation time one frame may add (after a pause or a slow frame) */
 const WAVE_N = 120;                       /* points per drawn wave */
 const WAVE_SPAN = 4 * Math.PI;            /* rad: every wave shows two periods */
 /* Slide 1 (px in the 680×340 viewBox): phasor ring centre and arrow lengths; the wave panel from x0 to x1 about y0, px per
@@ -121,8 +119,6 @@ const WS_MOVE = { other: 'ece2003-C7-worksheet', ownMark: 'yt-yt6-a', otherMark:
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND DRAWING HELPERS ──────────────────────────────────────────────────────────────────
-/** x to two decimals with a true minus sign; a size below SHOW_ZERO shows as 0.00 (the page's f2). */
-function f2(x) { return num(Math.abs(x) < SHOW_ZERO ? 0 : x, F2_DP); }
 /** A turning arrow id from (cx, cy), length len px, at angle a rad (anticlockwise, real part to the right). */
 function turnArrow(id, cx, cy, len, a) { return arrowTo($(id), cx, cy, cx + len * Math.cos(a), cy - len * Math.sin(a)); }
 /** Path data of a wave over two periods from x0 to x1 px about y0: y = y0 − amp·fn(u), u from 0 to 4π with time to the right. */
@@ -136,17 +132,15 @@ function setD(id, d) { $(id).setAttribute('d', d); }
 // ── END NUMBERS AND DRAWING HELPERS ──────────────────────────────────────────────────────────────
 
 // ── ANIMATION ────────────────────────────────────────────────────────────────────────────────────
-/* One clock for every moving figure, advanced by the shell's frame loop only while motion is on (not under reduced motion,
+/* One clock for every moving figure, the shell's ANIM.t (animClock), advanced by the frame loop only while motion is on (not under reduced motion,
    not after Freeze motion). A frame redraws only the figures that move and are near the screen (CQ-C7-001: slide 1 from
    stage 4, slides 2 and 3 during their ramps, slide 4, and the lab's arrows and waves); a stage change, a slider move or a
    section coming into view redraws its figure once. */
-let animT = 0;                            /* s of animation time */
-let animLast = null;                      /* s: time of the last frame counted, null after a pause */
-const rampT0 = { s2: 0, s3: 0 };          /* animT at which slide 2's and slide 3's current stage began */
+const rampT0 = { s2: 0, s3: 0 };          /* ANIM.t at which slide 2's and slide 3's current stage began */
 /** Slide 1 from stage 4: V and I turning together, their waves (time to the right), and from stage 5 the power wave. */
 function drawS1() {
   if (!(stageOf.s1 >= S1_TURN)) return;
-  const a = W_DISP * animT, P = S1, I = SHOWN.s1.I, V = I * SHOWN.s1.R;
+  const a = W_DISP * ANIM.t, P = S1, I = SHOWN.s1.I, V = I * SHOWN.s1.R;
   turnArrow('r1V', P.cx, P.cy, P.lenV, a); turnArrow('r1I', P.cx, P.cy, P.lenI, a);
   setD('r1wv', wave(P.x0, P.x1, P.y0, V * P.pxV, function (u) { return Math.cos(a + u); }));
   setD('r1wi', wave(P.x0, P.x1, P.y0, I * P.pxA, function (u) { return Math.cos(a + u); }));
@@ -177,7 +171,7 @@ function rampAt(p) {
   const st = stageOf[p], end = RAMP_END[st - 1];
   if (st < ST.ramp) return 0;
   if (!motionOn) return end;
-  return Math.min(end, ((animT - rampT0[p]) * RAMP_RATE) % (end + RAMP_HOLD));
+  return Math.min(end, ((ANIM.t - rampT0[p]) * RAMP_RATE) % (end + RAMP_HOLD));
 }
 /** The dashed time cursor of a ramp graph at u ms (over the two graphs, not the gap between them). */
 function cursorD(u) { const x = (RAMP.x0 + u * RAMP.pxMs).toFixed(1); return 'M' + x + ',' + RAMP.cTop + ' V' + RAMP.cMid + ' M' + x + ',' + RAMP.cLow + ' V' + RAMP.cBot; }
@@ -226,7 +220,7 @@ function drawS3() {
 }
 /** Slide 4: in each panel V turning and I at its phase, their waves and from stage 5 the power wave. */
 function drawS4() {
-  const a = W_DISP * animT, P = S4;
+  const a = W_DISP * ANIM.t, P = S4;
   for (let k = 0; k < PANELS; k++) {
     const ph = S4_PHASE[k] * DEG, x0 = P.cx[k] - P.half, x1 = P.cx[k] + P.half;
     turnArrow('p' + k + 'V', P.cx[k], P.cy, P.lenV, a); turnArrow('p' + k + 'I', P.cx[k], P.cy, P.lenI, a + ph);
@@ -235,10 +229,8 @@ function drawS4() {
     setD('p' + k + 'wp', wave(x0, x1, P.y0, P.ampP, function (u) { return Math.cos(a + u) * Math.cos(a + ph + u); }));
   }
 }
-/* Parts redrawn each frame, found once (CQ-C7-001), and which sections are near the screen. */
+/* Parts redrawn each frame, found once (CQ-C7-001). */
 const PARTS = { cq: [], fl: [], fline: [] };
-const NEAR = { 'slide-1': true, 'slide-2': true, 'slide-3': true, 'slide-4': true, lab: true };   /* until the observer reports */
-const NEAR_MARGIN = '200px';              /* a section this close to the screen counts as on it */
 const MOVE_FROM = { s1: S1_TURN, s2: ST.ramp, s3: ST.ramp };   /* the stage from which each slide's figure moves */
 /** Find the per-frame parts once. */
 function findParts() {
@@ -248,30 +240,19 @@ function findParts() {
 }
 /** Redraw every figure once (load, Freeze motion and resume). */
 function drawAll() { drawS1(); drawS2(); drawS3(); drawS4(); labDraw(); }
-/** Redraw the figures that move at the current stage and are near the screen. */
-function drawMoving() {
-  if (NEAR['slide-1'] && stageOf.s1 >= MOVE_FROM.s1) drawS1();
-  if (NEAR['slide-2'] && stageOf.s2 >= MOVE_FROM.s2) drawS2();
-  if (NEAR['slide-3'] && stageOf.s3 >= MOVE_FROM.s3) drawS3();
-  if (NEAR['slide-4']) drawS4();
-  if (NEAR.lab) labMove();
-}
-/** Hook the clock into the shell's frame loop; Freeze motion stops it where it is (ramps then show their whole run).
-    Watch which sections are near the screen, and draw a section once as it comes near. */
+/** Hook the moving figures into the shell's animation clock (animClock): a frame redraws only the figures that move at
+    the current stage and are near the screen, and no frames are asked for while none of them is on screen (SH-CQ-008);
+    Freeze motion stops the clock where it is (ramps then show their whole run, so every figure is redrawn). */
 function animation() {
-  const draw = { 'slide-1': drawS1, 'slide-2': drawS2, 'slide-3': drawS3, 'slide-4': drawS4, lab: labDraw };
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(function (es) { es.forEach(function (e) { NEAR[e.target.id] = e.isIntersecting; if (e.isIntersecting) draw[e.target.id](); }); }, { rootMargin: NEAR_MARGIN });
-    Object.keys(draw).forEach(function (id) { io.observe($(id)); });
-  }
-  tickers.push({ place: function (t) { if (animLast !== null) animT += Math.min(DT_MAX, Math.max(0, t - animLast)); animLast = t; drawMoving(); },
-    motion: function () { animLast = null; drawAll(); } });
+  const from = function (p) { return function () { return stageOf[p] >= MOVE_FROM[p]; }; };
+  animClock({ 'slide-1': { draw: drawS1, moves: from('s1') }, 'slide-2': { draw: drawS2, moves: from('s2') },
+    'slide-3': { draw: drawS3, moves: from('s3') }, 'slide-4': { draw: drawS4 }, lab: { draw: labDraw, move: labMove } }, drawAll);
 }
 /** The players of slides 1 to 5. */
 function slides() {
   staged('s1', SLIDE.s1, drawS1);
-  staged('s2', SLIDE.s2, function () { rampT0.s2 = animT; drawS2(); });
-  staged('s3', SLIDE.s3, function () { rampT0.s3 = animT; drawS3(); });
+  staged('s2', SLIDE.s2, function () { rampT0.s2 = ANIM.t; drawS2(); });
+  staged('s3', SLIDE.s3, function () { rampT0.s3 = ANIM.t; drawS3(); });
   staged('s4', SLIDE.s4, drawS4);
   staged('s5', SLIDE.s5);
 }
@@ -297,7 +278,7 @@ function labLine(o, s) {
 /** The lab's moving parts at the current time, from the solution labDraw stored: the V and I arrows and the waves;
     returns whether I has its head. */
 function labMove() {
-  const s = labNow, P = LP, a = W_DISP * animT, ia = -s.phi * DEG;
+  const s = labNow, P = LP, a = W_DISP * ANIM.t, ia = -s.phi * DEG;
   turnArrow('xV', P.cx, P.cy, P.lenV, a);
   const head = turnArrow('xI', P.cx, P.cy, Math.min(P.maxI, s.I * P.pxA), a + ia);
   setD('xwv', wave(P.x0, P.x1, P.y0, P.ampV, function (t) { return Math.cos(a + t); }));
@@ -335,27 +316,27 @@ function lab() {
 function checkModel() {
   const at = shownAt, fail = modelFail;
   const N = SHOWN, a = N.s1;
-  if (!at(a.R * a.I, a.V, 9) || !at(1 / a.R, a.G, 3) || !at(a.I * a.I * a.R, a.P, 9) || !at(a.P / 2, a.pMean, 9) || !at(a.P / 2, a.pSwing, 9)) fail('slide 1');
+  if (!at(a.R * a.I, a.V, EXACT) || !at(1 / a.R, a.G, G_DP) || !at(a.I * a.I * a.R, a.P, EXACT) || !at(a.P / 2, a.pMean, EXACT) || !at(a.P / 2, a.pSwing, EXACT)) fail('slide 1');
   const c = N.s2;
-  if (!at(CAP.C * 1e6, c.C_uF, 9) || !at(CAP.V, c.V, 9) || !at(CAP.C * CAP.V * 1e6, c.q_uC, 9) || !at(CAP.C * CAP.V / T_RAMP * 1e3, c.i_mA, 9) || !at(0.5 * CAP.C * CAP.V * CAP.V * 1e6, c.w_uJ, 9)) fail('slide 2');
+  if (!at(CAP.C * 1e6, c.C_uF, EXACT) || !at(CAP.V, c.V, EXACT) || !at(CAP.C * CAP.V * 1e6, c.q_uC, EXACT) || !at(CAP.C * CAP.V / T_RAMP * 1e3, c.i_mA, EXACT) || !at(0.5 * CAP.C * CAP.V * CAP.V * 1e6, c.w_uJ, EXACT)) fail('slide 2');
   const l = N.s3;
-  if (!at(IND.L * 1e3, l.L_mH, 9) || !at(IND.I, l.I, 9) || !at(IND.L * IND.I * 1e3, l.psi_mWb, 9) || !at(IND.L * IND.I / T_RAMP, l.v, 9) || !at(0.5 * IND.L * IND.I * IND.I * 1e3, l.w_mJ, 9)) fail('slide 3');
+  if (!at(IND.L * 1e3, l.L_mH, EXACT) || !at(IND.I, l.I, EXACT) || !at(IND.L * IND.I * 1e3, l.psi_mWb, EXACT) || !at(IND.L * IND.I / T_RAMP, l.v, EXACT) || !at(0.5 * IND.L * IND.I * IND.I * 1e3, l.w_mJ, EXACT)) fail('slide 3');
   const W = N.worked, z3 = cx(W.R3, W.W * W.L), va = cx(W.VA, 0), i3 = cDiv(va, z3), vr = cMul(cx(W.R3, 0), i3), vl = cMul(cx(0, W.W * W.L), i3);
   const pol = checkPolar;
-  if (!at(W.W * W.L, W.X, 9)) fail('worked X_L');
+  if (!at(W.W * W.L, W.X, EXACT)) fail('worked X_L');
   pol(z3, W.z3, 'worked Z3'); pol(i3, W.i3, 'worked I3'); pol(cDiv(va, cx(W.R2, 0)), W.i2, 'worked I2'); pol(vr, W.vr3, 'worked V_R3'); pol(vl, W.vl, 'worked V_L');
-  if (!at(vr.re, W.vr3.re, 9) || !at(vr.im, W.vr3.im, 9) || !at(vl.re, W.vl.re, 9) || !at(vl.im, W.vl.im, 9) || !at(cAbs(cSub(cAdd(vr, vl), va)), 0, 9)) fail('worked KVL');
-  if (W.vr3.mag + W.vl.mag !== W.peaks || !at(W.C * 1e6, W.C_uF, 0) || !at(-1 / (W.W * W.C), W.XC, 9)) fail('worked capacitor');
+  if (!at(vr.re, W.vr3.re, EXACT) || !at(vr.im, W.vr3.im, EXACT) || !at(vl.re, W.vl.re, EXACT) || !at(vl.im, W.vl.im, EXACT) || !at(cAbs(cSub(cAdd(vr, vl), va)), 0, EXACT)) fail('worked KVL');
+  if (W.vr3.mag + W.vl.mag !== W.peaks || !at(W.C * 1e6, W.C_uF, UF_DP) || !at(-1 / (W.W * W.C), W.XC, EXACT)) fail('worked capacitor');
   pol(cDiv(va, cx(W.R3, -1 / (W.W * W.C))), W.i3c, 'worked I3 with C');
   const E = N.exit;
-  if (!at(2e-6 * 1000 * 1e3, E.q1, 9) || !at(0.5 * 5e-3 * 16 * 1e3, E.q2, 9) || !at(500 * 10e-3, E.q3, 9) || !at(-1 / (1000 * 100e-6), E.q4, 9)) fail('exit ticket');
+  if (!at(2e-6 * 1000 * 1e3, E.q1, EXACT) || !at(0.5 * 5e-3 * 16 * 1e3, E.q2, EXACT) || !at(500 * 10e-3, E.q3, EXACT) || !at(-1 / (1000 * 100e-6), E.q4, EXACT)) fail('exit ticket');
   const yt = YOUR_TURN[0], xc = -1 / (YT_C.W * YT_C.C);
-  if (!at(xc, yt.fields[0].ans, 9) || !at(Math.abs(xc) * YT_C.I, yt.fields[1].ans, 9)) fail('your turn');
+  if (!at(xc, yt.fields[0].ans, EXACT) || !at(Math.abs(xc) * YT_C.I, yt.fields[1].ans, EXACT)) fail('your turn');
   const X = N.exp, I = function (o) { return labSolve(o).I; };
-  if (!at(I({ el: 'L', val: 3, w: 1000 }), X.e1[0], 2) || !at(I({ el: 'L', val: 3, w: 2000 }), X.e1[1], 2)) fail('experiment 1');
-  if (!at(I({ el: 'C', val: 10, w: 5000 }), X.e2[0], 9) || !at(I({ el: 'C', val: 10, w: 100 }), X.e2[1], 9)) fail('experiment 2');
-  if (!at(labSolve({ el: 'R', val: 10, w: 1000 }).P, X.e3, 9)) fail('experiment 3');
-  if (!at(labSolve({ el: 'C', val: X.e4.C_uF * 1e-6 / C_STEP, w: 1000 }).Z, X.e4.X, 9) || !at(I({ el: 'L', val: 4, w: 1000 }), X.e4.I, 9)) fail('experiment 4');
+  if (!at(I({ el: 'L', val: 3, w: 1000 }), X.e1[0], I_DP) || !at(I({ el: 'L', val: 3, w: 2000 }), X.e1[1], I_DP)) fail('experiment 1');
+  if (!at(I({ el: 'C', val: 10, w: 5000 }), X.e2[0], EXACT) || !at(I({ el: 'C', val: 10, w: 100 }), X.e2[1], EXACT)) fail('experiment 2');
+  if (!at(labSolve({ el: 'R', val: 10, w: 1000 }).P, X.e3, EXACT)) fail('experiment 3');
+  if (!at(labSolve({ el: 'C', val: X.e4.C_uF * 1e-6 / C_STEP, w: 1000 }).Z, X.e4.X, EXACT) || !at(I({ el: 'L', val: 4, w: 1000 }), X.e4.I, EXACT)) fail('experiment 4');
 }
 /** Check the model, then build every part of the page. */
 function startLecture() {

@@ -1,4 +1,4 @@
-/* PAGE SHELL v0.7.1 (shell/v07/shell.js)
+/* PAGE SHELL v0.7.3 (shell/v07/shell.js)
    The scrolling-page player of the ECE 2003 Circuit Analysis lectures C1, C2 and C4 to C14 (Weeks 1 to 4), from the
    Weeks 1–4 fix pass (Director gate summary of 29 Dec 2026, items 1 and 3–13, and Doug's decisions D1, D5 and D7 of the
    same day). Shells v05 and v06 stay as they are, so the pages built from them rebuild byte for byte. 0.7.0 is shell
@@ -36,17 +36,34 @@
    0.7.2 (round-2 fix round, part B, 30 Dec 2026) adds, by Doug's ruling of 30 Dec 2026 ("every lecture with a lower
    section should have back to the lecture"):
    - a "Back to the lecture" button at the top of every lower part (each section after the opening with no lecture
-     player: Your turn, the summary with its exit ticket, the lab, the experiments and worksheet). It stops a player that
-     is playing in that part, scrolls to the lecture player the student last used (the opening if none) and moves the
-     keyboard focus to its Play button. That player keeps its stage, so Play goes on from where the student left;
+     player: Your turn, the summary with its exit ticket, the lab, the experiments and worksheet). It scrolls to the
+     lecture player the student last used (the opening if none) and moves the keyboard focus to its Play button. That
+     player keeps its stage, so Play goes on from where the student left;
    - on narrow screens the sticky nav is one row that scrolls sideways, with the Opening link pinned at its left
      (shell.css), so the nav stays on screen without covering a section's first line (the scroll margin still follows
      the nav's measured height).
+   0.7.3 (round-3 fix round, 30 Dec 2026):
+   - Back to the lecture: on a fresh page it focuses the opening's Play button, as stated (SH-CQ-015); the claim that it
+     stops a player playing in the lower part is dropped, with the branch that could never run (lower parts hold no
+     player; a player playing elsewhere goes on playing, SH-CQ-014); when the slide is taller than the screen, the page
+     lands on the player's figure instead, and if Play is still below the screen, scrolls just far enough to show it
+     (DEFECT-SH-T-R3-001);
+   - worksheet move: an unfinished move's journal is checked whole before it is applied (only this lecture's key, the
+     other lecture's key and the set-aside key, each value a bounded worksheet record); anything else refuses the whole
+     journal, names the cause and changes nothing. Its note is fixed text, never the journal's (SEC-W02-003). After a
+     refused move, "Clear my answers" removes only this lecture's answers (and the journal and set-aside record), then
+     tries the move again, so the other lecture's older answers are kept and this lecture's do not come back
+     (CQ3-C67-01);
+   - the progress pips, hidden by the style sheet since 0.7.0, are no longer made (SH-CQ-017);
+   - the kit also carries sgn() (C4, C7), f2() (C5, C6, C7), slidesOf() (the slide players of C8–C12 and C14) and the
+     animation clock of the lectures whose figures move with time (C5, C6):
+     one ticker per moving section, named by that section, so no frames are asked for while none is on screen
+     (SH-CQ-003, SH-CQ-008).
    Uses from core/v3/circuit_core.js: $, H, S, append, setKids, Flow. The build supplies NOTES, CLIPS, LECTURE_ID,
    LECTURE_TITLE, LECTURE_VERSION and WORKSHEET_KEY; the lecture supplies CHIPS (stage chip names by player) and startLecture(). */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const SHELL_VERSION = '0.7.2';
+const SHELL_VERSION = '0.7.3';
 const THEME_KEY = 'ece2003-theme';        /* localStorage key shared by the ECE 2003 lectures: "light" or "dark" */
 const STAGE_MS = 7500;                    /* ms a stage stays up while playing (longer if its clip is still speaking) */
 const DOT_SPEED = 60;                     /* px/s along the wire, current dots (schematic, not to scale) */
@@ -64,6 +81,7 @@ const EXIT_TOL = 0.02;                    /* relative tolerance of a numeric exi
 const PERCENT = 100;                      /* per unit, for stating a relative tolerance in % */
 const WS_MAX = 5000;                      /* characters: longest worksheet answer stored or loaded */
 const WS_DATE_RE = /^(\d{4}-\d{2}-\d{2})?$/;   /* a worksheet date: empty or yyyy-mm-dd (the date box's value) */
+const WS_REC_MAX = 40 * WS_MAX;           /* characters: longest stored worksheet record a move's journal may carry (40 full boxes) */
 const WS_KEY_MAX = 40;                    /* characters of an unknown stored key shown in a load note */
 const URL_HOLD_MS = 1000;                 /* ms the exported file's address is kept before it is released */
 const YT_PREFIX = 'yt-';                  /* worksheet keys of Your-turn answers: yt-<problem id>-<field key> */
@@ -76,11 +94,15 @@ const SYM_RE = /([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9Α-Ωα-ω]+))/g;   /* x_{
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HALO_R = 2;                        /* px: how far a figure label's halo reaches round its glyphs (keeps grid lines off it) */
 const NAV_GAP = 8;                        /* px left between the sticky nav and a section jumped to (its kicker stays whole) */
+const PLAY_GAP = 16;                      /* px left under a Play button that Back to the lecture brings on screen */
+const NEAR_MARGIN = '200px';              /* animation clock: a moving section this close to the screen is drawn as it comes near */
+const DT_MAX = 0.05;                      /* s: the most animation time one frame may add (after a pause or a slow frame) */
 /* Lecture kit (helpers the lectures share; build.py leaves out of each page those it does not use). */
 const ONE_DP_FROM = 10;                   /* fx: readouts show one decimal from this size up, two below */
 const FX_DP = { big: 1, small: 2 };       /* fx: decimals at and above ONE_DP_FROM, and below it */
 const MINUS = '−';                        /* U+2212, the minus sign as the pages print it */
 const CENTS = 100;                        /* per W: a balance line rounds powers to 0.01 W */
+const CENTS_DP = 2;                       /* decimals of a balance line's watts (to 0.01 W, as CENTS) */
 const KJ = 1000;                          /* J: an energy counter changes to kJ at this */
 const KJ_DP = 2;                          /* decimals of an energy counter in kJ */
 const ARROW_W = 6;                        /* px: stroke width of a solid arrow (CSS svg line[marker-end]) */
@@ -90,6 +112,8 @@ const FLOAT_SLACK = 1e-9;                 /* checkModel: binary-rounding allowan
 const EXACT = 9;                          /* checkModel: decimals that stand for "exact" */
 const ANGLE_DP = 2;                       /* checkModel: angles are printed to two decimals (°) */
 const DEG_PER_RAD = 180 / Math.PI;        /* degrees in one radian */
+const F2_DP = 2;                          /* f2: decimals of a two-decimal readout (C5, C6, C7) */
+const SHOW_ZERO = 0.005;                  /* f2: a readout smaller than this in size shows as 0.00 (half its last digit) */
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── THEME AND MOTION ─────────────────────────────────────────────────────────────────────────────
@@ -305,7 +329,7 @@ function setNarration(el, s) { setKids(el, [symKids(s)]); }
 // ── END SYMBOLS AND SUBSCRIPTS ───────────────────────────────────────────────────────────────────
 
 // ── STAGED PLAYER ────────────────────────────────────────────────────────────────────────────────
-/* Restart / Back / Play / Next, "Stage n of N", Voice on, progress bar and pips under each figure.
+/* Restart / Back / Play / Next, "Stage n of N", Voice on and a progress bar under each figure.
    Fixed caption zone: the shell moves the markup's cue and caption (.nar > .cue + .txt) into a live layer and stacks,
    in the same grid cell, one hidden copy of every caption of the player (.nar-size, aria-hidden, visibility hidden).
    The box is therefore always as tall as its longest caption in the font on screen, re-flowing by itself when the web
@@ -337,17 +361,16 @@ function Player(p, N, C, render) {
   const spk = H('input', { type: 'checkbox', role: 'switch', 'class': 'spk' });   /* Voice on: Play speaks each stage; off: read silently */
   spk.checked = true;
   append(ctl, [rs, back, pl, nx, pos, H('label', { 'class': 'vo' }, [spk, ' Voice on'])]);
-  const bar = H('i'), pips = N.map(function () { return H('span'); });
+  const bar = H('i');
   const err = H('p', { 'class': 'clip-err', role: 'alert' });
   err.hidden = true;
   clipErrors.push(err);
-  ctl.after(H('div', { 'class': 'bar' }, [bar]), H('div', { 'class': 'pips' }, pips), err);
+  ctl.after(H('div', { 'class': 'bar' }, [bar]), err);
   const me = {};
   let st = 0, timer = null, playing = false, tok = 0, voiceOff = null;
   /** Draw the current stage. */
   function show() {
     setNarration(txt, N[st]); cue.textContent = st + 1; pos.textContent = 'Stage ' + (st + 1) + ' of ' + N.length;
-    pips.forEach(function (e, k) { e.classList.toggle('on', k <= st); });
     render(st);
   }
   /** Stop playing (and this player's clip). */
@@ -676,19 +699,22 @@ function worksheet(moved) {
   $('wsexp').after(' ', clr);
   /** Clear my answers (D7): after a confirm, remove this lecture's stored answers (with a move, also its older answers
       kept aside and any unfinished move: SEC-W02-001) and empty its boxes; the page goes on working and saves again on
-      the next change. */
+      the next change. After a refused move only this lecture's records go, and the move is tried again, so the other
+      lecture's older answers are kept (CQ3-C67-01). */
   clr.onclick = function () {
     const also = !mv.keys.length ? '' : mv.ok ? ', including older answers kept aside from an earlier version'
-      : ', including the older answers of this lecture and the ' + mv.other + ' lecture that could not be moved';
+      : ', including this lecture\'s older answers that could not be moved (the ' + mv.other + ' lecture\'s older answers are kept)';
     if (!window.confirm('Remove your answers to this lecture from this browser' + also + '? Export them first if you need them.')) return;
-    try { [key].concat(mv.keys).forEach(function (k) { localStorage.removeItem(k); }); }
-    catch (e) { note.textContent = 'This browser would not clear the stored answers.'; return; }
-    mv.ok = true;
+    let left = '';
+    try {
+      if (mv.ok) [key].concat(mv.keys).forEach(function (k) { localStorage.removeItem(k); });
+      else { mv.clearOwn(); const r = mv.retry(); mv.ok = r.ok; left = r.said ? ' ' + r.said : ''; }
+    } catch (e) { note.textContent = 'This browser would not clear the stored answers.'; return; }
     kept = {};
     B.forEach(function (b) { b.el.value = ''; });
     document.querySelectorAll('.yt .mark').forEach(function (m) { m.className = 'mark'; m.textContent = ''; });
     document.querySelectorAll('.yt .fb').forEach(function (f) { setKids(f, []); });
-    note.textContent = 'Your answers to this lecture were removed from this browser.';
+    note.textContent = 'Your answers to this lecture were removed from this browser.' + left;
   };
 }
 // ── END WORKSHEET ────────────────────────────────────────────────────────────────────────────────
@@ -706,15 +732,15 @@ function worksheet(moved) {
 /** A stored record by key: the object, null (none) or 'bad' (not a worksheet record). */
 function wsGet(k) {
   const s = localStorage.getItem(k);
-  if (s === null) return null;
-  try { const d = JSON.parse(s); return d && typeof d === 'object' && !Array.isArray(d) ? d : 'bad'; } catch (e) { return 'bad'; }
+  return s === null ? null : wsParseRec(s) || 'bad';
 }
+/** Whether stored record d (from wsGet) is an older record: a record with neither lecture's Your-turn mark (move m). */
+function wsLegacy(d, m) { return d !== null && d !== 'bad' && !(m.ownMark in d) && !(m.otherMark in d); }
 /** Record d with the Your-turn mark key added, as stored text. */
 function wsMarked(d, k) { const c = Object.assign({}, d); c[k] = ''; return JSON.stringify(c); }
 /** The writes ({set: [[key, text]], del: [keys]}) and the note of the move m, or null when nothing needs to move. */
 function wsPlan(m) {
-  const legacy = function (d) { return d !== null && d !== 'bad' && !(m.ownMark in d) && !(m.otherMark in d); };
-  const own = wsGet(WORKSHEET_KEY), oth = wsGet(m.other), ownOld = legacy(own), othOld = legacy(oth);
+  const own = wsGet(WORKSHEET_KEY), oth = wsGet(m.other), ownOld = wsLegacy(own, m), othOld = wsLegacy(oth, m);
   const othFree = oth === null || othOld, ownFree = own === null || ownOld;
   const out = 'Answers saved here by the older version belonged to the ' + m.otherName + ' lecture (now ' + m.otherId + ')';
   if (ownOld && othOld) {
@@ -737,35 +763,73 @@ function wsApply(p) {
   p.del.forEach(function (k) { localStorage.removeItem(k); });
 }
 /** Finish an unfinished move, or make the move m that is needed: {ok (keys safe to load and save), said (for the note),
-    keys (the move's own keys, which Clear my answers also removes), other (the other lecture's name)}. */
+    keys (the move's own keys, which Clear my answers also removes), other (the other lecture's name), clearOwn() (after a
+    refused move: remove this lecture's records only) and retry() (make the move again: {ok, said})}. */
 function wsMove(m) {
   const r = wsMoveRun(m);
-  return { ok: r.ok, said: r.said, keys: [m.keep, m.journal], other: m.otherName };
+  return { ok: r.ok, said: r.said, keys: [m.keep, m.journal], other: m.otherName,
+    clearOwn: function () { wsClearOwn(m); }, retry: function () { return wsMoveRun(m); } };
+}
+/** After a refused move, remove this lecture's records and no other (CQ3-C67-01): the journal and the set-aside record
+    (the move's own keys), this lecture's key unless it holds the other lecture's older answers (a record with neither
+    mark), and the other lecture's key only when it holds this lecture's older answers (a record with neither mark). */
+function wsClearOwn(m) {
+  if (wsLegacy(wsGet(m.other), m)) localStorage.removeItem(m.other);
+  if (!wsLegacy(wsGet(WORKSHEET_KEY), m)) localStorage.removeItem(WORKSHEET_KEY);
+  localStorage.removeItem(m.keep);
+  localStorage.removeItem(m.journal);
+}
+/** Check the text j of an unfinished move's journal for move m before anything is applied (SEC-W02-003): {set, del} when
+    every entry is one the move itself could have written (a key that is this lecture's, the other lecture's or the
+    set-aside key; a value that is a worksheet record no longer than WS_REC_MAX characters), else {why} naming the cause. */
+function wsJournal(j, m) {
+  const own = [WORKSHEET_KEY, m.other, m.keep];
+  const ours = function (k) { return typeof k === 'string' && own.indexOf(k) >= 0; };
+  let p;
+  try { p = JSON.parse(j); } catch (e) { return { why: 'is not in the move format' }; }
+  if (!p || !Array.isArray(p.set) || !Array.isArray(p.del) || p.set.length > own.length || p.del.length > own.length) return { why: 'is not in the move format' };
+  for (let k = 0; k < p.set.length; k++) {
+    const kv = p.set[k];
+    if (!Array.isArray(kv) || kv.length !== 2 || typeof kv[1] !== 'string') return { why: 'is not in the move format' };
+    if (!ours(kv[0])) return { why: 'names a key that is not one of these two lectures\' worksheets' };
+    if (kv[1].length > WS_REC_MAX) return { why: 'holds a record longer than ' + WS_REC_MAX.toLocaleString('en-US') + ' characters' };
+    if (!wsParseRec(kv[1])) return { why: 'holds a record that is not a worksheet' };
+  }
+  if (!p.del.every(ours)) return { why: 'names a key that is not one of these two lectures\' worksheets' };
+  return { set: p.set, del: p.del };
+}
+/** Stored text s as a worksheet record (an object), or null if it is not one. */
+function wsParseRec(s) {
+  try { const d = JSON.parse(s); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; }
 }
 /** The move itself (see wsMove): {ok, said}. */
 function wsMoveRun(m) {
   const failed = 'This browser refused to store the answers saved by the older version in their new place, so they were left as they were';
+  const unsaved = ' Answers you type now are not saved: use Export.';
   let plan = null, step = 'read';
   try {
     const j = localStorage.getItem(m.journal);
     if (j !== null) {
-      try { plan = JSON.parse(j); } catch (e) { plan = null; }
-      if (!plan || !Array.isArray(plan.set) || !Array.isArray(plan.del)) return { ok: false, said: failed + '. Answers you type now are not saved: use Export.' };
+      plan = wsJournal(j, m);
+      if (plan.why) {
+        return { ok: false, said: 'The record of an unfinished move of older answers ' + plan.why + ', so it was not used and nothing was changed (Clear my answers removes it).' + unsaved };
+      }
+      plan.said = 'A move of older answers left unfinished on an earlier visit was finished.';
       step = 'finish';
     } else {
       plan = wsPlan(m);
       if (!plan) return { ok: true, said: '' };
       step = 'journal';
-      localStorage.setItem(m.journal, JSON.stringify(plan));
+      localStorage.setItem(m.journal, JSON.stringify({ set: plan.set, del: plan.del }));
     }
     step = 'write';
     wsApply(plan);
     localStorage.removeItem(m.journal);
-    return { ok: true, said: plan.said || '' };
+    return { ok: true, said: plan.said };
   } catch (e) {
     if (step === 'read') return { ok: true, said: '' };   /* storage not readable at all: the worksheet says so when it saves */
     return { ok: false, said: failed + (step === 'journal' ? '' : '; the move will be finished the next time you open this lecture or the ' + m.otherName + ' lecture')
-      + '. Answers you type now are not saved: use Export.' };
+      + '.' + unsaved };
   }
 }
 // ── END WORKSHEET MOVE ───────────────────────────────────────────────────────────────────────────
@@ -797,27 +861,35 @@ function haloFilter() {
   document.body.appendChild(S('svg', { width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false', 'class': 'defs-only' }, [S('defs', {}, [f])]));
 }
 /** Back to the lecture (Doug's ruling, 30 Dec 2026): a button at the top of every lower part, a section after the
-    opening with no lecture player. It stops a player playing in that part, scrolls to the lecture player last used
-    (the opening's if none) and puts the keyboard focus on its Play button; that player keeps its stage. */
+    opening with no lecture player. It scrolls to the lecture player last used (the opening's if none) and puts the
+    keyboard focus on its Play button; that player keeps its stage. A player that is playing goes on playing. */
 function backButtons() {
   const secs = Array.prototype.slice.call(document.querySelectorAll('main section'));
   secs.forEach(function (sec, i) {
     if (i === 0 || sec.querySelector('[data-p]')) return;
     const head = sec.querySelector('h2');
     const b = H('button', { type: 'button', 'class': 'back-lec' }, ['↑ Back to the lecture']);
-    /** Back to the lecture: stop this part's player, go to the last lecture player, focus its Play button. */
+    /** Back to the lecture: go to the last lecture player (the opening's on a fresh page) and focus its Play button. */
     b.onclick = function () {
-      if (activePlayer && sec.contains(activePlayer.box)) activePlayer.stop();
-      const to = lastLecture || { box: document.querySelector('[data-p="op"]') };
-      const target = to.box.closest('section');
-      target.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
-      const focusEl = to.playBtn || target;
-      if (!to.playBtn) target.setAttribute('tabindex', '-1');
-      focusEl.focus({ preventScroll: true });
+      const box = lastLecture ? lastLecture.box : document.querySelector('[data-p="op"]');
+      const play = lastLecture ? lastLecture.playBtn : box.querySelector('.pl');
+      window.scrollTo({ top: landingY(box.closest('section'), box, play), behavior: RM ? 'auto' : 'smooth' });
+      play.focus({ preventScroll: true });
     };
     const row = H('p', { 'class': 'back-row' }, [b]);
     if (head) head.after(row); else sec.insertBefore(row, sec.firstChild);
   });
+}
+/** Where Back to the lecture scrolls to (px from the page top): the section sec's top just below the sticky nav; if its
+    Play button play would then be below the screen, the top of the player box instead (the slide's figure); if Play is
+    still below the screen, just far enough down that Play shows PLAY_GAP px above the bottom (DEFECT-SH-T-R3-001). */
+function landingY(sec, box, play) {
+  const top = function (el) { return el.getBoundingClientRect().top + window.scrollY; };
+  const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh')) || 0;
+  const playEnd = play.getBoundingClientRect().bottom + window.scrollY + PLAY_GAP;
+  const fits = function (y) { return playEnd - y <= window.innerHeight; };
+  const ySec = top(sec) - navH, yBox = top(box) - navH;
+  return fits(ySec) ? ySec : fits(yBox) ? yBox : playEnd - window.innerHeight;
 }
 /** Start the page: theme, motion, the nav's scroll margin, the label halo, the Back to the lecture buttons and the
     Model and assumptions button. */
@@ -853,6 +925,44 @@ function arrowTo(e, x1, y1, x2, y2) {
   setLine(e, x1, y1, (x1 + (x2 - x1) * k).toFixed(1), (y1 + (y2 - y1) * k).toFixed(1));
   return head;
 }
+const ANIM = { t: 0, last: null };       /* animation clock (animClock): t, s of animation time; last, s of the last frame counted (null after a pause) */
+/** Figures that move with the animation time ANIM.t (C5, C6; SH-CQ-003). parts maps a section id to {draw, move, moves}:
+    draw() redraws the section once (when it comes within NEAR_MARGIN of the screen), move() redraws it at a frame
+    (default draw) and moves() says whether it moves at its current stage (default: always). Each section is one ticker
+    with the section as its figure, so the frame loop asks for no frames while no moving section is on screen
+    (SH-CQ-008). The clock advances once a frame, by at most DT_MAX s, and stands still while motion is frozen;
+    onFreeze(), if given, runs when Freeze is pressed or released. */
+function animClock(parts, onFreeze) {
+  const near = {};                        /* section id → within NEAR_MARGIN of the screen (true until the observer reports) */
+  /** Advance the clock to frame time t (s), once a frame however many sections call it. */
+  const advance = function (t) {
+    if (t === ANIM.last) return;
+    if (ANIM.last !== null) ANIM.t += Math.min(DT_MAX, Math.max(0, t - ANIM.last));
+    ANIM.last = t;
+  };
+  const io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { near[e.target.id] = e.isIntersecting; if (e.isIntersecting) parts[e.target.id].draw(); });
+  }, { rootMargin: NEAR_MARGIN }) : null;
+  Object.keys(parts).forEach(function (id, n) {
+    const pt = parts[id], move = pt.move || pt.draw;
+    near[id] = true;
+    if (io) io.observe($(id));
+    tickers.push({ el: $(id),
+      place: function (t) { advance(t); if (near[id] && (!pt.moves || pt.moves())) move(); },
+      motion: function () { ANIM.last = null; if (n === 0 && onFreeze) onFreeze(); } });
+  });
+}
+/** A lecture's slide players (C8–C12, C14; SH-CQ-003m): each entry {p, notes, chain} of list is a staged player on its
+    notes; chain, where it is 0 or more, is the index in chains of the figure whose charge dots follow its stage
+    (figureDots, colour class cls). The dots move each frame while motion is on. */
+function slidesOf(list, chains, cls) {
+  const show = (chains || []).map(function (c) { return figureDots(c, cls); });
+  list.forEach(function (sl) { staged(sl.p, sl.notes, sl.chain >= 0 ? show[sl.chain] : undefined); });
+}
+/** x to F2_DP decimals with a true minus sign; a size below SHOW_ZERO shows as 0.00 (C5, C6, C7). */
+function f2(x) { return num(Math.abs(x) < SHOW_ZERO ? 0 : x, F2_DP); }
+/** x as the page writes a slider value: a true minus sign, no trailing zeros; −0 shows as 0 (C4, C7). */
+function sgn(x) { return x < 0 ? MINUS + String(-x) : String(Math.abs(x)); }
 /** A readout: FX_DP.big decimals from ONE_DP_FROM up, FX_DP.small below, true minus. */
 function fx(x) { return num(x, Math.abs(x) >= ONE_DP_FROM ? FX_DP.big : FX_DP.small); }
 /** Sum of an array of numbers. */

@@ -38,8 +38,8 @@ const path = require('path');
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const VERSION = 'v1.1.1';
 const TITLE = 'Linearity and Superposition';
-const PREV_HREF = '../Week_03/C12_Current_Division_v2.1.1.html';   /* published with this lecture */
-const NEXT_HREF = 'C14_Source_Transformation_v1.1.1.html';         /* C14, published with this version */
+const PREV_HREF = '../Week_03/C12_Current_Division_v2.1.2.html';   /* published with this lecture */
+const NEXT_HREF = 'C14_Source_Transformation_v1.1.2.html';         /* C14, published with this version */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C13_Superposition', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */

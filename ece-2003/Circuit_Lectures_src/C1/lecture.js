@@ -27,10 +27,8 @@ const R1_KJ = 10.8;                       /* kJ, slide 4's energy as shown */
 const KWH_J = 3.6e6;                      /* J in one kilowatt hour */
 const CIRCUIT_KWH = 0.288;                /* kWh, 36 W for 8 h as slide 4 shows it */
 const CIRCUIT_H = 8;                      /* h, slide 4's whole-circuit run */
-const SRC_MARK = { plus: [100, 154], minus: [100, 176], val: [62, 166] };   /* px: source + and − marks, value label (right end) */
 const FLOW_PTS = [[[100, 260], [100, 60], [420, 60]], [[420, 60], [420, 260], [100, 260]], [[420, 60], [560, 60], [560, 260], [100, 260]]];   /* px: dot paths of i_s, i2, i3 */
 const DOT_SAT_A = DOT_STYLE.colour.gapPerA / DOT_STYLE.colour.gapMin;   /* A: above this the dots are at their closest (≈ 8.2 A) */
-const DT_MAX = 0.05;                      /* s: longest time step one frame may take (after a hidden tab) */
 /* Slide 1: electrons in the conductor (viewBox px of the 680×330 figure). */
 const EL_N = 24, EL_R = 8, EL_FONT = 17, EL_TY = 5.5;   /* number, disc radius px, "−" size px and baseline drop px
                                           (fewer, larger electrons than v2.0.18 so fewer overlap and the sign reads: VIS-C1-001) */
@@ -65,6 +63,7 @@ const MM_PER_M = 1000;                    /* mm in one metre (drift speed shown 
 const READ_DP = 1;                        /* decimal places of the counted time in slide 1's and slide 4's readouts */
 const READ_STEP = 0.1;                    /* s or min: the counted time is rounded to this before the product is shown (C1-TEST-001) */
 const LAB_FMT_0DP = 100, LAB_FMT_1DP = 10;   /* lab values: at or above 100 shown with no decimals, at or above 10 with one, else two */
+const LAB_DP = { big: 0, mid: 1, small: 2 };   /* the decimals of those three ranges */
 const CHECK_TOL = { kwh: 1e-9, drift: 0.005, perC: 1e-4 };   /* checkModel tolerances: kWh, mm/s, relative (electrons per C) */
 const MULBERRY = { inc: 0x6D2B79F5, s1: 15, s2: 7, m2: 61, s3: 14, span: 4294967296 };   /* mulberry32 constants (2^32 span) */
 const HALF = 0.5;                         /* centres a 0–1 random number on 0, for a velocity spread of ± half the range */
@@ -105,10 +104,8 @@ const YOUR_TURN = [{
     circle again with its + and − marks (haloed) last in the figure p, so that the charge dots pass behind the source
     and never cover its marks (SH-VIS-001). */
 function mountBase(p, V, R) {
-  setKids($(p + '-base'), [ladderBody(p, R), svgT(SRC_MARK.val[0], SRC_MARK.val[1], [V + ' V'], 'tl', 'end', p + '-vl')]);
-  $(p).appendChild(S('g', { 'class': 'srcmarks' }, [S('g', { 'class': 'wire' }, [S('circle', { cx: LADDER_SRC[0], cy: LADDER_SRC[1], r: LADDER_SRC[2], 'class': 'bgf' })]),
-    svgT(SRC_MARK.plus[0], SRC_MARK.plus[1], ['+'], 'tl lbl-halo', 'middle'),
-    svgT(SRC_MARK.minus[0], SRC_MARK.minus[1], ['−'], 'tl lbl-halo', 'middle')]));
+  setKids($(p + '-base'), [ladderBody(p, R), ladderValue(p, V)]);
+  $(p).appendChild(ladderMarks());
 }
 /** Blue charge dots of i_s, i2 and i3 (A) in the group p-dots; returns the three flows. */
 function addFlows(p, c) { return flowsOn($(p + '-dots'), FLOW_PTS, [c.s, c[2], c[3]], 'f-blue'); }
@@ -242,7 +239,7 @@ function slide4() {
     shownT = T;
     const Ts = roundTo(T);
     wp.setAttribute('d', plotD(S4_PX, T, S4_PX.perMin, kjPerMin, S4_PX.perKJ));
-    setKids(wt, ['t = ' + Ts.toFixed(READ_DP) + ' min,  ', S('tspan', { 'font-style': 'italic' }, ['w']), ' = ' + S4_P + ' W × t = ' + (kjPerMin * Ts).toFixed(2) + ' kJ']);
+    setKids(wt, ['t = ' + Ts.toFixed(READ_DP) + ' min,  ', S('tspan', { 'font-style': 'italic' }, ['w']), ' = ' + S4_P + ' W × t = ' + (kjPerMin * Ts).toFixed(KJ_DP) + ' kJ']);
   }
   tickers.push({
     el: wp.ownerSVGElement,
@@ -263,7 +260,7 @@ const LAB = Object.assign({}, LAB_DEF);
 let labW = null;                          /* the energy counter (the shell's EnergyCounter): J the source delivered since Reset */
 let LF = null;
 /** A lab value with unit u at 3 significant places, as the page shows them. */
-function labFmt(x, u) { x = Math.round(x * SNAP) / SNAP; const a = Math.abs(x); return (a >= LAB_FMT_0DP ? x.toFixed(0) : a >= LAB_FMT_1DP ? x.toFixed(1) : x.toFixed(2)) + ' ' + u; }
+function labFmt(x, u) { x = Math.round(x * SNAP) / SNAP; const a = Math.abs(x); return (a >= LAB_FMT_0DP ? x.toFixed(LAB_DP.big) : a >= LAB_FMT_1DP ? x.toFixed(LAB_DP.mid) : x.toFixed(LAB_DP.small)) + ' ' + u; }
 /** Solve the lab circuit and redraw its labels, dots, table, balance line and notes. */
 function labDraw() {
   const e = elements(LAB), names = { s: 'source', 1: 'R_1', 2: 'R_2', 3: 'R_3', 4: 'R_4' }, K = ['s', '1', '2', '3', '4'];
@@ -282,8 +279,8 @@ function labDraw() {
         H('td', n ? {} : { 'class': 'f-in' }, [labFmt(e.p[k], 'W') + (n ? '' : ' delivered')])]);
     })]);
   const c = balancedCents(K.slice(1).map(function (k) { return e.p[k]; }), e.p.s), tot = sum(c);
-  $('liveeq').textContent = 'Power balance: delivered ' + (Math.round(e.p.s * CENTS) / CENTS).toFixed(2) + ' W = '
-    + c.map(function (x) { return (x / CENTS).toFixed(2); }).join(' + ') + ' = ' + (tot / CENTS).toFixed(2) + ' W absorbed';
+  $('liveeq').textContent = 'Power balance: delivered ' + (Math.round(e.p.s * CENTS) / CENTS).toFixed(CENTS_DP) + ' W = '
+    + c.map(function (x) { return (x / CENTS).toFixed(CENTS_DP); }).join(' + ') + ' = ' + (tot / CENTS).toFixed(CENTS_DP) + ' W absorbed';
   const note = ['Powers in the balance line are rounded to 0.01 W so that they add up as shown.'];
   if (Math.max(e.i.s, e.i[2], e.i[3]) > DOT_SAT_A) note.push(' Above ' + DOT_SAT_A.toFixed(1) + ' A the dots are at their closest, so their spacing no longer shows more current: read the table.');
   if (LAB.V === 0) note.push(' At 0 V no current flows, so no dots move.');

@@ -143,7 +143,7 @@
 <div class="row k-gray st" data-s="2"><b>Its voltage is defined</b><small>the voltage between its terminals has one value, which a meter can read</small></div>
 <div class="row k-gray st" data-s="3"><b>Ideal wires</b><small>zero resistance: no voltage along a wire, and no charge stored on it</small></div>
 <div class="row k-gray st" data-s="4"><b>A node</b><small>all the wire joined together, however it is drawn, is one node. Circle each one</small></div>
-<div class="row k-gray st" data-s="5"><b>The lecture circuit</b><small>four nodes: node 1, A, B and the reference node; five branches: the source and R1 to R4</small></div>
+<div class="row k-gray st" data-s="5"><b>The lecture circuit</b><small>four nodes: node 1, A, B and the reference node; five branches: the source and R₁ to R₄</small></div>
 <div class="row k-in st" data-s="6"><b>The payoff</b><small>with every element lumped and every wire ideal, KCL holds at each node and KVL around each loop</small></div></div></div></section>
 <section id="slide-2">
 <p class="kicker">Slide 2</p>
@@ -282,11 +282,11 @@
 <div class="side">
 <h3>Open circuit and short circuit</h3>
 <div class="row k-out st" data-s="1"><b>Open circuit</b><small>infinite resistance: <math><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow></math>, the voltage across it can be anything, <math><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mi>i</mi><mo>=</mo><mn>0</mn></mrow></math></small></div>
-<div class="row k-blue st" data-s="2"><b>Open R4</b><small>no current in R3 and R4. The source now drives R1 and R2 alone: 12 V / 5 Ω = 2.4 A</small></div>
-<div class="row k-out st" data-s="3"><b>Voltage across the open</b><small>R3 carries no current, so it drops no voltage: the open sees node A, 2.4 A × 3 Ω = <b>7.2 V</b>. No current does not mean no voltage</small></div>
+<div class="row k-blue st" data-s="2"><b>Open R₄</b><small>no current in R₃ and R₄. The source now drives R₁ and R₂ alone: 12 V / 5 Ω = 2.4 A</small></div>
+<div class="row k-out st" data-s="3"><b>Voltage across the open</b><small>R₃ carries no current, so it drops no voltage: the open sees node A, 2.4 A × 3 Ω = <b>7.2 V</b>. No current does not mean no voltage</small></div>
 <div class="row k-in st" data-s="4"><b>Short circuit</b><small>zero resistance: <math><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow></math>, the current through it can be anything, <math><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math></small></div>
-<div class="row k-in st" data-s="5"><b>Short across R2</b><small>node A falls to 0 V. R2, R3 and R4 carry nothing; all of it takes the short: 12 V / 2 Ω = 6 A</small></div>
-<div class="row k-out st" data-s="6"><b>Why shorts are dangerous</b><small>R1 now absorbs 6² × 2 = 72 W, four times its normal 18 W. A fuse or breaker is there to open the circuit</small></div></div></div></section>
+<div class="row k-in st" data-s="5"><b>Short across R₂</b><small>node A falls to 0 V. R₂, R₃ and R₄ carry nothing; all of it takes the short: 12 V / 2 Ω = 6 A</small></div>
+<div class="row k-out st" data-s="6"><b>Why shorts are dangerous</b><small>R₁ now absorbs 6² × 2 = 72 W, four times its normal 18 W. A fuse or breaker is there to open the circuit</small></div></div></div></section>
 <section id="slide-4">
 <p class="kicker">Slide 4</p>
 <h2>A switch is an open or a short</h2>
@@ -334,8 +334,8 @@
 <h3>A switch is an open or a short</h3>
 <div class="row k-in st" data-s="1"><b>Closed switch</b><small>an ideal closed switch is a short: 0 V across it</small></div>
 <div class="row k-blue st" data-s="2"><b>Closed, the circuit is unchanged</b><small>3, 2, 1 A as in the KCL lecture</small></div>
-<div class="row k-out st" data-s="3"><b>Open switch</b><small>an ideal open switch is an open: 0 A. The R3 branch goes dark; the source current falls to 2.4 A and R2's rises to 2.4 A</small></div>
-<div class="row k-out st" data-s="4"><b>Voltage across the open switch</b><small>node A is at 7.2 V and the far side at 0 V (R3 and R4 carry nothing): 7.2 V across S</small></div>
+<div class="row k-out st" data-s="3"><b>Open switch</b><small>an ideal open switch is an open: 0 A. The R₃ branch goes dark; the source current falls to 2.4 A and R₂'s rises to 2.4 A</small></div>
+<div class="row k-out st" data-s="4"><b>Voltage across the open switch</b><small>node A is at 7.2 V and the far side at 0 V (R₃ and R₄ carry nothing): 7.2 V across S</small></div>
 <div class="row k-gray st" data-s="5"><b>Switching at t = 0</b><small>the arrow and <i>t</i> = 0 mark when the switch moves. An ideal switch absorbs no power, open or closed</small></div></div></div></section>
 <section id="worked">
 <p class="kicker">Slide 5</p>
@@ -378,11 +378,11 @@
 <h3>Worked example: switch S open</h3>
 <p class="ts2">Find every voltage, current and power, and check the balance.</p>
 <ol class="check">
-<li class="st" data-s="1"><span class="tick">✓</span>S open: no current in R3 or R4. R1 and R2 in series: <b>5 Ω</b></li>
-<li class="st" data-s="2"><span class="tick">✓</span>Source current 12 V / 5 Ω = <b>2.4 A</b>, in R1 and R2</li>
-<li class="st" data-s="3"><span class="tick">✓</span>R1: 2 × 2.4 = <b>4.8 V</b>; R2: 3 × 2.4 = <b>7.2 V</b>; 4.8 + 7.2 = 12 V ✓</li>
+<li class="st" data-s="1"><span class="tick">✓</span>S open: no current in R₃ or R₄. R₁ and R₂ in series: <b>5 Ω</b></li>
+<li class="st" data-s="2"><span class="tick">✓</span>Source current 12 V / 5 Ω = <b>2.4 A</b>, in R₁ and R₂</li>
+<li class="st" data-s="3"><span class="tick">✓</span>R₁: 2 × 2.4 = <b>4.8 V</b>; R₂: 3 × 2.4 = <b>7.2 V</b>; 4.8 + 7.2 = 12 V ✓</li>
 <li class="st" data-s="4"><span class="tick">✓</span>Across S: 7.2 V − 0 V = <b>7.2 V</b>, though no current flows</li>
-<li class="st" data-s="5"><span class="tick">✓</span>Power: R1 4.8 × 2.4 = <b>11.52 W</b>; R2 7.2 × 2.4 = <b>17.28 W</b>; S, R3, R4: 0 W</li>
+<li class="st" data-s="5"><span class="tick">✓</span>Power: R₁ 4.8 × 2.4 = <b>11.52 W</b>; R₂ 7.2 × 2.4 = <b>17.28 W</b>; S, R₃, R₄: 0 W</li>
 <li class="st" data-s="6"><span class="tick">✓</span>Balance: 12 × 2.4 = <b>28.8 W</b> = 11.52 + 17.28 ✓</li></ol></div></div></section>
 <!-- YOUR TURN -->
 <section id="your-turn">
@@ -409,13 +409,13 @@
 <tr><td>open: <math><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow></math></td><td>slide 3</td></tr>
 <tr><td>short: <math><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow></math></td><td>slide 3</td></tr>
 <tr><td>switch: closed = short, open = open</td><td>slide 4</td></tr></table>
-<p class="ts2">Previous: <a href="C1_Charge_Current_Voltage_Power_v2.1.1.html">charge, current, voltage and power</a>. Next: <a href="C3a_Kirchhoffs_Current_Law_v3.6.6.html">the KCL lecture</a>, on this same circuit.</p></div></div>
+<p class="ts2">Previous: <a href="C1_Charge_Current_Voltage_Power_v2.1.2.html">charge, current, voltage and power</a>. Next: <a href="C3a_Kirchhoffs_Current_Law_v3.6.7.html">the KCL lecture</a>, on this same circuit.</p></div></div>
 <div class="side exit">
 <h3>Exit ticket</h3>
 <ol>
 <li>What is the wavelength at 50 MHz? <input data-ans="6" data-slide="2" aria-label="answer 1"> m</li>
 <li>An open circuit always has zero current through it. <select data-ans="true" data-slide="3" aria-label="answer 2"><option value="">choose</option><option value="true">true</option><option value="false">false</option></select></li>
-<li>A short is put across R2 in the lecture circuit. What is the source current? <input data-ans="6" data-slide="3" aria-label="answer 3"> A</li>
+<li>A short is put across R₂ in the lecture circuit. What is the source current? <input data-ans="6" data-slide="3" aria-label="answer 3"> A</li>
 <li>Is a 10 cm board lumped at 1 GHz? <select data-ans="no" data-slide="2" aria-label="answer 4"><option value="">choose</option><option value="yes">yes</option><option value="no">no</option></select></li></ol>
 <button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
 <section id="lab">
@@ -437,10 +437,10 @@
 <div class="tog"><span>Switch S</span>
 <button type="button" data-t="sw" class="on" aria-pressed="true">closed</button>
 <button type="button" data-t="sw" aria-pressed="false">open</button></div>
-<div class="tog"><span>R2</span>
+<div class="tog"><span>R₂</span>
 <button type="button" data-t="r2" class="on" aria-pressed="true">3 Ω</button>
 <button type="button" data-t="r2" aria-pressed="false">short</button></div>
-<div class="tog"><span>R4</span>
+<div class="tog"><span>R₄</span>
 <button type="button" data-t="r4" class="on" aria-pressed="true">2 Ω</button>
 <button type="button" data-t="r4" aria-pressed="false">open</button></div>
 <table class="pt" id="labtab"></table>
@@ -455,11 +455,11 @@
 <label>Section <input id="wss" data-k="section"></label>
 <label>Date <input id="wsd" data-k="date" type="date"></label></div>
 <div class="xp"><b>Experiment 1: Open the switch</b><p>Open S. Which currents change, and by how much?</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
-<details><summary>What you should see</summary><p>The source current falls from 3 A to 2.4 A; R2's rises from 2 A to 2.4 A; R3 and R4 drop to 0.</p></details></div>
-<div class="xp"><b>Experiment 2: Voltage with no current</b><p>With S open, read the voltage across S. Then open R4 as well. What changes?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
-<details><summary>What you should see</summary><p>7.2 V across S. With R4 also open, the far side of S has no path to ground, so its voltage is no longer set by the circuit.</p></details></div>
-<div class="xp"><b>Experiment 3: A short</b><p>Close S and short R2. Record the source current and R1's power.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
-<details><summary>What you should see</summary><p>6 A from the source; R1 absorbs 72 W, four times the normal 18 W.</p></details></div>
+<details><summary>What you should see</summary><p>The source current falls from 3 A to 2.4 A; R₂'s rises from 2 A to 2.4 A; R₃ and R₄ drop to 0.</p></details></div>
+<div class="xp"><b>Experiment 2: Voltage with no current</b><p>With S open, read the voltage across S. Then open R₄ as well. What changes?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>7.2 V across S. With R₄ also open, the far side of S has no path to ground, so its voltage is no longer set by the circuit.</p></details></div>
+<div class="xp"><b>Experiment 3: A short</b><p>Close S and short R₂. Record the source current and R₁'s power.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>6 A from the source; R₁ absorbs 72 W, four times the normal 18 W.</p></details></div>
 <div class="xp"><b>Experiment 4: The open switch at 18 V</b><p>Set the source to 18 V and open S. Find the source current, the voltage across S and the power the source delivers.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
 <details><summary>What you should see</summary><p>3.6 A; 10.8 V across S; 64.8 W.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>

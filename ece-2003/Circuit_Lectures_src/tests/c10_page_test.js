@@ -31,7 +31,7 @@ const path = require('path');
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const VERSION = 'v2.1.1';
 const TITLE = 'Wye–Delta Transformations';
-const PREV_HREF = 'C9_Circuit_Elements_in_Parallel_v2.1.1.html';   /* same week folder; published with this lecture */
+const PREV_HREF = 'C9_Circuit_Elements_in_Parallel_v2.1.2.html';   /* same week folder; published with this lecture */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C10_WyeDelta', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -540,7 +540,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const prevFile = path.resolve(path.dirname(FILE), PREV_HREF);
   ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the parallel lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C9 v2.1.1 in this week folder ' + JSON.stringify(sum.links));
   if (!fs.existsSync(prevFile)) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C9 v2.1.1 is published with this lecture)');
-  ok(/Next in Week 3: voltage division\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C11_Voltage_Division_v2.1.1.html' && l[1] === 'voltage division'; }), 'Next link to C11 Voltage Division');
+  ok(/Next in Week 3: voltage division\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C11_Voltage_Division_v2.1.2.html' && l[1] === 'voltage division'; }), 'Next link to C11 Voltage Division');
   ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/\s+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');

@@ -340,7 +340,7 @@ async function fixPassChecks(page) {
   });
   ok(sm[0] === 'What we determined', 'PPR-W12-X01 summary heading ' + sm[0]);
   ok(/36 W delivered/.test(sm[1]) && !/ out/.test(sm[1]), 'PPR-C1-004 slide 3 table says delivered');
-  ok(sm[2] === 'C2_Lumped_Circuit_Model_v2.1.1.html', 'Next link ' + sm[2]);
+  ok(sm[2] === 'C2_Lumped_Circuit_Model_v2.1.2.html', 'Next link ' + sm[2]);
   ok(/X/.test(sm[3]) && /Y/.test(sm[3]) && !/AB/.test(sm[3]), 'PPR-C1-003 generic points X and Y on slide 2');
   /* SH-VIS-001: the source marks are drawn after (above) the dots in every dot figure. */
   const mk = await page.evaluate(function () {

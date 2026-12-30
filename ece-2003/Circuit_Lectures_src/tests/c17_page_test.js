@@ -39,8 +39,8 @@ const { execFileSync } = require('child_process');
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const VERSION = 'v1.0.3';
 const TITLE = 'Node-Voltage Analysis';
-const PREV_HREF = '../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.4.html';   /* published with this lecture */
-const NEXT_HREF = '../Week_07/C18_Mesh_Current_Analysis_v1.0.4.html';
+const PREV_HREF = '../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.5.html';   /* published with this lecture */
+const NEXT_HREF = '../Week_07/C18_Mesh_Current_Analysis_v1.0.5.html';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C17_NodeVoltage', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;

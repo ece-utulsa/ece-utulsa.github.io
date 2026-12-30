@@ -29,7 +29,7 @@ const path = require('path');
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const VERSION = 'v2.1.1';
 const TITLE = 'Circuit Elements in Series';
-const PREV_HREF = '../Week_02/C7_Impedance_and_Admittance_v2.1.1.html';
+const PREV_HREF = '../Week_02/C7_Impedance_and_Admittance_v2.1.2.html';
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C8_Series', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -541,7 +541,7 @@ async function deepChecks(page, ctx, tag, theme) {
   ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the Week 2 impedance lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C7 Impedance and Admittance ' + JSON.stringify(sum.links));
   /* C7 v2.1.1 is built in the same fix pass by another group: until the pass is merged it may not be in this checkout. */
   if (!fs.existsSync(path.resolve(path.dirname(FILE), PREV_HREF))) console.log('NOTE summary Previous link ' + PREV_HREF + ' does not resolve to a file in this checkout yet');
-  ok(/Next in Week 3: circuit elements in parallel\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C9_Circuit_Elements_in_Parallel_v2.1.1.html' && l[1] === 'circuit elements in parallel'; }), 'Next link to C9 Circuit Elements in Parallel');
+  ok(/Next in Week 3: circuit elements in parallel\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C9_Circuit_Elements_in_Parallel_v2.1.2.html' && l[1] === 'circuit elements in parallel'; }), 'Next link to C9 Circuit Elements in Parallel');
   ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model'), function (e) { return e.textContent; }).join(' ').replace(/\s+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');

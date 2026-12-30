@@ -18,13 +18,16 @@ const DEG = 180 / Math.PI;                /* degrees per radian */
 const CIRCUIT = { R1: 2, R2: 3, R3: 4, L: 3e-3, W: 1000, VA: 15 };   /* Ω, Ω, Ω, H, rad/s, V (node A, the phasor 15∠0°) */
 const C_S4 = 333.3e-6;                    /* F: slide 4's capacitor, as on the page; shown as "333 µF" (1/(ωC) = 3.0003 Ω at
                                              1000 rad/s, so every two-decimal readout shows 3.00) */
-const SHOW_ZERO = 0.005;                  /* a two-decimal readout smaller than this in size shows as 0.00 */
 const ANGLE_UNDEFINED = 'angle undefined';   /* the page's words for ∠Z when Z = 0 (DEFECT-C6-002) */
 /* Arrows: the page's marker heads (markers mk-*, 10 units, tip at 10, refX 8, markerWidth 5 stroke widths) on a 6 px solid
    arrow line. Dynamic arrows end one stroke width short of their value, so the head's tip lands on the value. */
 const HEAD_HALF = 2.5 * ARROW_W;          /* px: half the head's width at its base */
 /* Numbers the slides show, checked against the model in checkModel and by tests/independent_check.py. Ω, ℧, m℧, A, V and
    degrees as named; each is compared at the decimals the page prints. */
+const SHOWN_DP = { mS: 0, parts: 3, size: 2, volt: 1, tenth: 1 };   /* decimals the page prints (EXACT and ANGLE_DP from the shell
+                                          for the rest): m℧ of Y2; Y_A, Z_A and Z_in in rectangular form; |Z_in|, I1, the DC input
+                                          resistance and |I3| at 1000 rad/s; |V_s|; values shown to 0.1 (the 73.7° apart, 33.3 Ω,
+                                          83.3 m℧ and the experiment 3 and 4 sizes) */
 const SHOWN = {
   z3: { re: 4, im: 3, mag: 5, deg: 36.87 },
   i3: { mag: 3, deg: -36.87 },
@@ -102,31 +105,28 @@ const CHIPS = {
 };
 /* Your-turn problem for the shell's yourTurns() (decision D1; schema: shell/v07/shell.js, YOUR TURN). Answers in Ω and A,
    recomputed by tests/independent_check_c7_impedance.py: Y = 1/30 − j/40 ℧, |Y| = 1/24 ℧, so |Z| = 24 Ω, |I| = 5 A. */
-const YT_Z = { R: 30, X: 40, V: 120 };    /* the Your-turn problem: Ω, Ω (the coil's reactance), V (the source's size) */
+const YT_Z = { R: 30, X: 40, V: 120 };    /* the Your-turn problem: Ω, Ω (the coil's reactance), V (the source's size); the problem
+                                             text, hints and messages below take these values from here (CQ-C6-001) */
 const YOUR_TURN = [{
   id: 'yt7',
-  problem: ['A 30 Ω resistor and a coil of reactance X = 40 Ω are in parallel across a source of 120∠0° V.',
+  problem: ['A ' + YT_Z.R + ' Ω resistor and a coil of reactance X = ' + YT_Z.X + ' Ω are in parallel across a source of ' + YT_Z.V + '∠0° V.',
     'Find the size of the pair\'s impedance, |Z|, and the size of the source current, |I|.'],
   tol: 0.1,
   fields: [{ k: 'a', name: '|Z|', ans: 24, unit: 'Ω' }, { k: 'b', name: '|I|', ans: 5, unit: 'A' }],
   wrong: [
     { k: 'a', val: 70, msg: '70 Ω adds the branches as if they were in series. In parallel the admittances add.' },
-    { k: 'a', val: 50, msg: '50 Ω = |30 + j40| is the series value. In parallel, add Y = 1/30 + 1/(j40) and invert.' },
-    { k: 'a', val: 17.1, msg: '17.1 Ω is 30 × 40/(30 + 40): the product over the sum of the sizes. Use the complex values: 1/(j40) = −j/40.' },
+    { k: 'a', val: 50, msg: '50 Ω = |' + YT_Z.R + ' + j' + YT_Z.X + '| is the series value. In parallel, add Y = 1/' + YT_Z.R + ' + 1/(j' + YT_Z.X + ') and invert.' },
+    { k: 'a', val: 17.1, msg: '17.1 Ω is ' + YT_Z.R + ' × ' + YT_Z.X + '/(' + YT_Z.R + ' + ' + YT_Z.X + '): the product over the sum of the sizes. Use the complex values: 1/(j' + YT_Z.X + ') = −j/' + YT_Z.X + '.' },
     { k: 'b', val: 7, msg: '7 A adds the branch peaks, 4 A + 3 A. The currents are 90° apart: add them as phasors.' },
-    { k: 'b', val: 2.4, msg: '2.4 A is 120/50, the series value. Use the parallel |Z|.' }
+    { k: 'b', val: 2.4, msg: '2.4 A is ' + YT_Z.V + '/50, the series value. Use the parallel |Z|.' }
   ],
-  hints: ['Parallel branches share the voltage, so add admittances: Y = 1/30 + 1/(j40) = 1/30 − j/40 ℧.',
-    '|Y| = √(G² + B²). Then |Z| = 1/|Y| and |I| = 120 V × |Y|.'],
+  hints: ['Parallel branches share the voltage, so add admittances: Y = 1/' + YT_Z.R + ' + 1/(j' + YT_Z.X + ') = 1/' + YT_Z.R + ' − j/' + YT_Z.X + ' ℧.',
+    '|Y| = √(G² + B²). Then |Z| = 1/|Y| and |I| = ' + YT_Z.V + ' V × |Y|.'],
   retry: 'Not yet. Add the two admittances as complex numbers, then take the size.'
 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
 // ── NUMBERS AND DRAWING HELPERS ──────────────────────────────────────────────────────────────────
-/** x to two decimals with a true minus sign; a size below SHOW_ZERO shows as 0.00 (the page's f2). */
-function f2(x) { return (Math.abs(x) < SHOW_ZERO ? 0 : x).toFixed(2).replace('-', MINUS); }
-/** x as the page writes a slider value: a true minus sign, no trailing zeros. */
-function sgn(x) { return x < 0 ? MINUS + String(-x) : String(Math.abs(x)); }
 /** "+ " or "− " before the size of an imaginary part b, b in the unit it is printed in (Ω, or m℧ for Y). The sign is read
     from b rounded exactly as the size is printed, so "− " goes with every printed size above 0.00 and "+ " with 0.00
     (DEFECT-C6-001: the Y part was signed from ℧ but printed in m℧, so −5 m℧ < B < 0 printed "+ j"). */
@@ -395,32 +395,32 @@ function checkModel() {
   const at = shownAt, fail = modelFail;
   const C = CIRCUIT, N = SHOWN, one = cx(1, 0);
   const z3 = cx(C.R3, C.W * C.L), i3 = cDiv(cx(C.VA, 0), z3), y3 = cDiv(one, z3);
-  checkRect(z3, N.z3, 'Z3', 9); checkPolar(z3, N.z3, 'Z3 polar', 9, 2); checkPolar(i3, N.i3, 'I3', 9, 2);
-  checkRect(y3, N.y3, 'Y3', 9); checkPolar(y3, N.y3, 'Y3 polar', 9, 2);
-  if (!at(y3.re * MS, N.mS.g3, 9) || !at(MS / C.R3, N.mS.invR3, 9) || !at(MS / C.R2, N.mS.y2, 0)) fail('slide 2 conductances');
+  checkRect(z3, N.z3, 'Z3', EXACT); checkPolar(z3, N.z3, 'Z3 polar'); checkPolar(i3, N.i3, 'I3');
+  checkRect(y3, N.y3, 'Y3', EXACT); checkPolar(y3, N.y3, 'Y3 polar');
+  if (!at(y3.re * MS, N.mS.g3, EXACT) || !at(MS / C.R3, N.mS.invR3, EXACT) || !at(MS / C.R2, N.mS.y2, SHOWN_DP.mS)) fail('slide 2 conductances');
   const yA = cAdd(cx(1 / C.R2, 0), y3), zA = cDiv(one, yA), zin = cAdd(cx(C.R1, 0), zA), i1 = cMul(cx(C.VA, 0), yA), vs = cMul(zin, i1);
-  checkRect(yA, N.yA, 'Y_A', 3); checkRect(zA, N.zA, 'Z_A', 3); checkRect(zin, N.zin, 'Z_in', 3); checkPolar(zin, N.zin, 'Z_in polar', 2, 2);
-  checkRect(i1, N.i1, 'I1', 2); checkPolar(i1, N.i1, 'I1 polar', 2, 2); checkPolar(vs, N.vs, 'V_s', 1, 2);
-  if (!at(C.R1 + C.R2 * C.R3 / (C.R2 + C.R3), N.zdc, 2)) fail('DC input resistance');
+  checkRect(yA, N.yA, 'Y_A', SHOWN_DP.parts); checkRect(zA, N.zA, 'Z_A', SHOWN_DP.parts); checkRect(zin, N.zin, 'Z_in', SHOWN_DP.parts); checkPolar(zin, N.zin, 'Z_in polar', SHOWN_DP.size);
+  checkRect(i1, N.i1, 'I1', SHOWN_DP.size); checkPolar(i1, N.i1, 'I1 polar', SHOWN_DP.size); checkPolar(vs, N.vs, 'V_s', SHOWN_DP.volt);
+  if (!at(C.R1 + C.R2 * C.R3 / (C.R2 + C.R3), N.zdc, SHOWN_DP.size)) fail('DC input resistance');
   const zc = cx(C.R3, -1 / (C.W * C_S4)), ic = cDiv(cx(C.VA, 0), zc);
-  if (!at(C.VA / C.R3, N.s4.idc, 9) || !at(cAbs(ic), N.s4.i1000, 2) || !at(angDeg(ic) - angDeg(i3), N.s4.apart, 1) || !at(C.VA / C.R3, N.s4.ihigh, 9)) fail('slide 4');
+  if (!at(C.VA / C.R3, N.s4.idc, EXACT) || !at(cAbs(ic), N.s4.i1000, SHOWN_DP.size) || !at(angDeg(ic) - angDeg(i3), N.s4.apart, SHOWN_DP.tenth) || !at(C.VA / C.R3, N.s4.ihigh, EXACT)) fail('slide 4');
   const W = N.worked, z1 = cx(W.z1.re, W.z1.im), z2 = cx(W.z2.re, W.z2.im), y1 = cDiv(one, z1), y2 = cDiv(one, z2), y = cAdd(y1, y2), V = cx(W.V, 0);
-  checkRect(z1, W.z1, 'worked Z1', 9); checkPolar(z1, W.z1, 'worked Z1 polar', 9, 2);
-  if (!at(y1.re * MS, W.y1.re, 9) || !at(y1.im * MS, W.y1.im, 9) || !at(y2.im * MS, W.y2.im, 9) || !at(y.re * MS, W.y, 9) || !at(y.im, 0, 9)) fail('worked admittances');
-  if (!at(1 / y.re, W.z, 1) || !at(MS / W.z1.re, W.g1wrong, 1)) fail('worked Z and the wrong 1/R');
-  checkPolar(cMul(V, y1), W.i1, 'worked I1', 9, 2); checkPolar(cMul(V, y2), W.i2, 'worked I2', 9, 2); checkPolar(cMul(V, y), W.i, 'worked I', 9, 2);
+  checkRect(z1, W.z1, 'worked Z1', EXACT); checkPolar(z1, W.z1, 'worked Z1 polar');
+  if (!at(y1.re * MS, W.y1.re, EXACT) || !at(y1.im * MS, W.y1.im, EXACT) || !at(y2.im * MS, W.y2.im, EXACT) || !at(y.re * MS, W.y, EXACT) || !at(y.im, 0, EXACT)) fail('worked admittances');
+  if (!at(1 / y.re, W.z, SHOWN_DP.tenth) || !at(MS / W.z1.re, W.g1wrong, SHOWN_DP.tenth)) fail('worked Z and the wrong 1/R');
+  checkPolar(cMul(V, y1), W.i1, 'worked I1'); checkPolar(cMul(V, y2), W.i2, 'worked I2'); checkPolar(cMul(V, y), W.i, 'worked I');
   if (W.i1.mag + W.i2.mag !== W.peaks) fail('worked peaks');
   const E = N.exit;
   const q = function (k) { return cx(EXIT_Z[k][0], EXIT_Z[k][1]); };
-  if (!at(angDeg(q('q1')), E.q1, 2) || !at(MS / cAbs(q('q1')), E.q2, 9) || !at(cDiv(one, q('q3')).re * MS, E.q3, 9) || !at(cAbs(cAdd(q('q4a'), q('q4b'))), E.q4, 9)) fail('exit ticket');
+  if (!at(angDeg(q('q1')), E.q1, ANGLE_DP) || !at(MS / cAbs(q('q1')), E.q2, EXACT) || !at(cDiv(one, q('q3')).re * MS, E.q3, EXACT) || !at(cAbs(cAdd(q('q4a'), q('q4b'))), E.q4, EXACT)) fail('exit ticket');
   const X = N.exp, ES = EXP_SET;
-  if (!at(labSolve(ES.e1).Y.re * MS, X.g1, 9) || !at(labSolve(ES.e1x0).Y.re * MS, X.g1x0, 9)) fail('experiment 1');
-  if (!at(cAbs(labSolve(ES.e2).Z), X.par, 9)) fail('experiment 2');
+  if (!at(labSolve(ES.e1).Y.re * MS, X.g1, EXACT) || !at(labSolve(ES.e1x0).Y.re * MS, X.g1x0, EXACT)) fail('experiment 1');
+  if (!at(cAbs(labSolve(ES.e2).Z), X.par, EXACT)) fail('experiment 2');
   const e3 = labSolve(ES.e3).Z;
-  if (!at(cAbs(e3), X.pair, 1) || !at(angDeg(e3), 0, 9)) fail('experiment 3');
-  if (!at(cAbs(labSolve(ES.e4).Z), X.ser, 9) || !at(cAbs(cx(ES.e4.R1, ES.e4.X1)), X.ser1, 1)) fail('experiment 4');
+  if (!at(cAbs(e3), X.pair, SHOWN_DP.tenth) || !at(angDeg(e3), 0, EXACT)) fail('experiment 3');
+  if (!at(cAbs(labSolve(ES.e4).Z), X.ser, EXACT) || !at(cAbs(cx(ES.e4.R1, ES.e4.X1)), X.ser1, SHOWN_DP.tenth)) fail('experiment 4');
   const yt = YOUR_TURN[0], yp = cAdd(cDiv(one, cx(YT_Z.R, 0)), cDiv(one, cx(0, YT_Z.X)));
-  if (!at(1 / cAbs(yp), yt.fields[0].ans, 9) || !at(YT_Z.V * cAbs(yp), yt.fields[1].ans, 9)) fail('your turn');
+  if (!at(1 / cAbs(yp), yt.fields[0].ans, EXACT) || !at(YT_Z.V * cAbs(yp), yt.fields[1].ans, EXACT)) fail('your turn');
 }
 /** Check the model, then build every part of the page. */
 function startLecture() {

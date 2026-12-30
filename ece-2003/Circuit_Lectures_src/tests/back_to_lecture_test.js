@@ -5,6 +5,8 @@
    every lower part (each section with a Back to the lecture button) presses the button and checks: the button has its
    accessible name; the page lands on slide 1 with its first line below the sticky nav; the keyboard focus is on slide
    1's Play button; the player is still on stage 3; the nav is on screen; Enter on that button (Voice off) plays on.
+   Shell 0.7.3 (round 3) adds: from the summary, every slide player in turn has its Play button focused and on screen
+   (DEFECT-SH-T-R3-001); on a fresh page the button focuses the opening's Play button (SH-CQ-015).
    Pages are loaded over http (tests/_http.js); reduced motion is emulated so the scroll is immediate. */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -85,8 +87,36 @@ function pages() {
         ok(after.pos.startsWith(posText) && after.label.indexOf('Pause') >= 0, where + ': Play resumes from stage ' + STAGE + ' (' + after.pos + ', ' + after.label + ')');
         await page.keyboard.press('Enter');                 /* pause again, still on the same stage */
       }
+      /* Shell 0.7.3, DEFECT-SH-T-R3-001: from the summary's button, every slide player in turn: its Play button is
+         focused and on screen below the nav, and nothing above it is under the nav unless the slide is taller than the
+         screen. */
+      const players = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('main [data-p]'), function (e) { return e.dataset.p; }); });
+      for (const p of players) {
+        const sel = '[data-p="' + p + '"]';
+        await page.locator(sel + ' button.n').scrollIntoViewIfNeeded();
+        await page.click(sel + ' button.n'); await page.click(sel + ' button.b');   /* used: the last lecture player, same stage */
+        const b = page.locator('button.back-lec').last();
+        await b.scrollIntoViewIfNeeded(); await b.click(); await page.waitForTimeout(SETTLE_MS);
+        const q = await page.evaluate(function (s) {
+          const pl = document.querySelector(s + ' button.pl').getBoundingClientRect(), nav = document.querySelector('nav').getBoundingClientRect();
+          return { top: pl.top, bottom: pl.bottom, h: innerHeight, navBottom: nav.bottom, focus: document.activeElement === document.querySelector(s + ' button.pl') };
+        }, sel);
+        ok(q.focus && q.top >= q.navBottom - EDGE && q.bottom <= q.h + EDGE, name + ' ' + v.name + ' player ' + p + ': Play focused and on screen (top ' + q.top.toFixed(1) + ', bottom ' + q.bottom.toFixed(1) + ' of ' + q.h + ')');
+      }
       ok(errors.length === 0, name + ' ' + v.name + ': no page errors ' + errors.join('; '));
       await ctx.close();
+      /* Shell 0.7.3, SH-CQ-015: on a fresh page (no player used), the button focuses the opening's Play button. */
+      const fctx = await browser.newContext(Object.assign({ reducedMotion: 'reduce' }, v));
+      const fp = await fctx.newPage();
+      await fp.goto(url);
+      const fb = fp.locator('button.back-lec').first();
+      await fb.scrollIntoViewIfNeeded(); await fb.click(); await fp.waitForTimeout(SETTLE_MS);
+      const fr = await fp.evaluate(function () {
+        const pl = document.querySelector('[data-p="op"] button.pl'), r = pl.getBoundingClientRect();
+        return { focus: document.activeElement === pl, bottom: r.bottom, h: innerHeight };
+      });
+      ok(fr.focus && fr.bottom <= fr.h + EDGE, name + ' ' + v.name + ': fresh page, focus on the opening\'s Play button, on screen');
+      await fctx.close();
     }
   }
   await browser.close();

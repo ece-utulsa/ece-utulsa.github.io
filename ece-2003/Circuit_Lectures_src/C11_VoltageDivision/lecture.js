@@ -80,17 +80,6 @@ const YOUR_TURN = [{
 const SLIDES = [{ p: 's1', notes: 1, chain: 0 }, { p: 's2', notes: 2, chain: 1 }, { p: 's3', notes: 3, chain: -1 }, { p: 's4', notes: 4, chain: 2 }, { p: 's5', notes: 5, chain: -1 }];
 // ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
 
-// ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
-/* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
-   stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. The shell's Flow moves
-   the dots each frame while motion is on (not under reduced motion, not after Freeze motion) (CQ-W34-X08). */
-/** The players of slides 1 to 5 (SLIDES), each divider's dots following its slide's stage. */
-function slides() {
-  const show = CHAINS.map(function (c) { return figureDots(c, DOT_CLS); });
-  SLIDES.forEach(function (sl) { staged(sl.p, sl.notes, sl.chain >= 0 ? show[sl.chain] : undefined); });
-}
-// ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* A source V (V) across R1 to R3 (Ω) in series: R_eq = ΣR_k, i = V/R_eq (A), v_k = R_k V / R_eq (V). The bar under the
    circuit is the source voltage, BAR.w px long, split into the three shares, each R_k/R_eq of it (all in the voltage's
@@ -189,6 +178,6 @@ function checkModel() {
 function startLecture() {
   checkModel();
   initPage();
-  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  openingPlayer(0); slidesOf(SLIDES, CHAINS, DOT_CLS); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

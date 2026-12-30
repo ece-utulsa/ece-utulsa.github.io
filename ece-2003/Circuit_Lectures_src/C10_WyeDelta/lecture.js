@@ -73,15 +73,6 @@ function pairs(d, y) {
 }
 // ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
 
-// ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
-/* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
-   stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** The players of slides 1 to 5 (SLIDES), each with its notes. */
-function slides() {
-  SLIDES.forEach(function (sl) { staged(sl.p, sl.notes); });
-}
-// ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
 // ── LAB ──────────────────────────────────────────────────────────────────────────────────────────
 /* The three Δ sides (Ω) set by the sliders; the Y arms follow (Δ to Y), and the line under the figure checks each pair of
    terminals, the third open: the Δ's side in parallel with the other two in series against the sum of the two Y arms
@@ -153,6 +144,6 @@ function checkModel() {
 function startLecture() {
   checkModel();
   initPage();
-  openingPlayer(0); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
+  openingPlayer(0); slidesOf(SLIDES); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────

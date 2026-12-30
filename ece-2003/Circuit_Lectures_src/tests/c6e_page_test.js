@@ -26,7 +26,7 @@ const fs = require('fs');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const VERSION = 'v2.1.1';
-const PREV_HREF = 'C5_Complex_Algebra_and_Phasors_v2.1.1.html';
+const PREV_HREF = 'C5_Complex_Algebra_and_Phasors_v2.1.2.html';
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
 const LABEL_INSET = 1;                       /* px: a label box is shrunk by this before it is tested against lines */
@@ -581,7 +581,7 @@ async function deepChecks(page, ctx, tag) {
   ok(/time to the right, so a wave that peaks further right lags/.test(model[1]) && /333\.3 µF/.test(model[1]) && /22 px per A/.test(model[1]) && /stops at the circle/.test(model[1]) && /plain line/.test(model[1]) && /Freeze motion/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && document.getElementById('preBtn').getAttribute('aria-expanded') === 'true' && /open circuit/i.test(a.textContent); }), 'predict button');
-  ok(await page.evaluate(function (h) { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[0].getAttribute('href') === h && a[0].textContent === 'the phasors lecture' && /^Previous: /.test(a[0].parentNode.textContent) && a[1].getAttribute('href') === 'C7_Impedance_and_Admittance_v2.1.1.html' && a[1].textContent === 'impedance and admittance' && /Next in Week 2: impedance and admittance\.$/.test(a[1].parentNode.textContent); }, PREV_HREF), 'summary: Previous link (C5 Phasors), Next link (C7 Impedance, D2)');
+  ok(await page.evaluate(function (h) { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[0].getAttribute('href') === h && a[0].textContent === 'the phasors lecture' && /^Previous: /.test(a[0].parentNode.textContent) && a[1].getAttribute('href') === 'C7_Impedance_and_Admittance_v2.1.2.html' && a[1].textContent === 'impedance and admittance' && /Next in Week 2: impedance and admittance\.$/.test(a[1].parentNode.textContent); }, PREV_HREF), 'summary: Previous link (C5 Phasors), Next link (C7 Impedance, D2)');
   const keq = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#summary table.keq tr'), function (r) { return r.cells[0].textContent.replace(/\s+/g, '') + '|' + r.cells[1].textContent; }); });
   ok(keq.join(' ; ') === 'q=Cv|slide 2 ; ψ=Li|slide 3 ; wC=12Cv2|slide 2 ; wL=12Li2|slide 3 ; V=ZI|slide 4 ; XL=ωL|slide 4 ; XC=−1ωC|slide 4', 'summary key equations, one per line: ' + keq.join(' ; '));
   const ph = await page.evaluate(function () { return document.body.textContent.replace(/\s+/g, ' '); });

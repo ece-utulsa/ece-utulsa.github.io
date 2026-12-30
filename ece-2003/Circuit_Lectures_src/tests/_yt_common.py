@@ -10,7 +10,8 @@ def your_turn(lec):
     """The lecture's YOUR_TURN list, evaluated by node from its lecture.js."""
     t = open(os.path.join(HERE, '..', lec, 'lecture.js'), encoding='utf-8').read()
     m = re.search(r'const YOUR_TURN = (\[.*?\n\}\]);', t, re.S)
-    return json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + m.group(1) + '))']))
+    pre = ''.join(c + '\n' for c in re.findall(r'^const YT_\w+ = [^;\n]*;', t, re.M))   # the problem's own values (C7: YT_Z, CQ-C6-001)
+    return json.loads(subprocess.check_output(['node', '-e', pre + 'process.stdout.write(JSON.stringify(' + m.group(1) + '))']))
 
 
 def check(what, got, want, tol=1e-9):

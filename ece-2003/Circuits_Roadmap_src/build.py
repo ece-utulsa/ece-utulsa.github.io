@@ -2,7 +2,7 @@
 """build.py: build the Circuits Roadmap release file from this folder alone.
 
 Usage: python3 build.py --out PATH
-  PATH is a folder (the file Circuits_Roadmap_v2.0.7.html is written inside it) or a file name ending in .html.
+  PATH is a folder (the file Circuits_Roadmap_v2.0.8.html is written inside it) or a file name ending in .html.
 Reads, by paths relative to this script, never by hand:
   data/lectures.json   the lecture schedule (week, topic, id, title, file relative to ece-2003/)
   data/figtree_font.css  the Figtree @font-face rule (SIL Open Font License 1.1), so the page makes no network request
@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.7'
+VERSION = 'v2.0.8'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -1265,13 +1265,15 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.6
-     Changelog: round-2 fix round (30 Dec 2026, Weeks 1–4 fix pass): links follow the new files of C1–C18 and C20–C22 (C1, C2 and C4–C14
+     From: v2.0.7 (never published)
+     Changelog: v2.0.8 round-3 fix round (30 Dec 2026): links follow the new files of C1, C2 and C4–C14 (v2.1.2 / v1.1.2) and of the
+     links cascade C3a, C3b v3.6.7, C15 v1.0.6, C16 v1.0.5, C17 v1.0.4, C18 v1.0.5, C20–C22 v1.0.4. No other content change.
+     v2.0.7 round-2 fix round (30 Dec 2026, Weeks 1–4 fix pass): links follow the new files of C1–C18 and C20–C22 (C1, C2 and C4–C14
      patch versions and the links cascade) and of C25–C32 after C26b v2.0.0 (C25 v1.0.6, C25b v2.0.3, C26 v1.0.7, C26b v2.0.1, C27–C32
      v1.0.6); the D2 renumber (C6 Resistors, Capacitors and Inductors; C7 Impedance and Admittance) applied again to the rows and quotes
      merged from main, so the C25 → C6 and C29, C32 → C7 quotes match the lectures. No other content change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.6.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.6.html (published) and v2.0.7 (never published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
