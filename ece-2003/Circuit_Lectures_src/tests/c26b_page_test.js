@@ -1,648 +1,583 @@
-/* Developer test of C26b Solving the Second-Order Differential Equation v1.0.2 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
-   Usage: node tests/c26b_page_test.js <absolute path to the built C26b html> [screenshot folder]
-   Set DRAFT=1 for a --draft build (no clips): the clip count and the narration runs are then left out and said so.
-   At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
-   network requests, no sideways scroll; every player stepped through every stage (staged parts, ringed rows, pressed chip,
-   the caption the stage's note word for word) with no clipped box, no SVG text outside its figure, no overlapping labels,
-   text contrast ≥ 4.5:1, no label on an arrow or a line, and every figure line in its colour and width. Then: the version
-   in four places, the predict and model buttons, the moving parts (slide 4's charge, markers and roots, slide 5's two
-   turning arrows: equal, opposite, tip to tail, their sum on the real axis and equal to the voltage), the slides' numbers
-   and every plotted curve against the circuits stepped through time by this test (Runge-Kutta on KVL; no exponential, root
-   or damping formula used for the answer), the questions on slides 1, 2, 5 and 6, the lab (slider ends, the edge of
-   critical damping, sweeps and 200 random settings, on the printed text, the root dots, the marks and the curve), the exit
-   ticket (280, 100, 5000, 960), experiment 4 (−1000, −4000, −11 V, 2 V, 5.990 V), the worksheet (stored, restored, bad
-   stores refused, Export's file, only this lecture's localStorage key), theme. Narration (final build only): every player
-   played through with stand-in clips on a fake clock, and once more with the real clips in real time (NO_REAL_CLIPS skips).
-   ONLY=light-1366 (or another theme-width), fake or real runs that part alone. The audits are C26's (c26_page_test.js). */
+/* Developer test of C26b Solving the Second-Order Differential Equation v2.0.0 (own page layout, the page Doug approved on
+   30 Dec 2026, r2). Not acceptance.
+   Usage: node tests/c26b_page_test.js <absolute path to the built C26b html> [screenshot folder]; PAGE_URL runs it over http.
+   Checks: the shipped file (version in four places plus footer and badge, CSP with no unsafe sources, no innerHTML, eval,
+   new Function, speechSynthesis or window.__ outside the embedded data, 109 clips); no console or page errors and no network
+   request in any run; the six parts in order; every sentence of the Lecture (62), Example 2 (20), Example 3 (20) and the
+   Summary (7) in order with the voice off on a fake clock (each caption word for word against narration_lines.tsv, the
+   next sentence only after the timers and after the picture has stopped moving); Back, Next, the seven lecture part
+   buttons, the six header buttons, Pause and Play, the arrow keys; the same 109 sentences with the voice on and the real
+   clips in real time (each picture starts with its own clip, the next sentence only after the clip has ended and the
+   picture has stopped, one voice at a time; left out when NO_REAL_CLIPS is set); one voice when another part's Play or a
+   header button is used; Your graph: every slider to both ends, 300 random settings (readouts, case, roots and the
+   written solution against this test's own stepping of the equation), and Sweep alpha (alpha passes through omega zero
+   exactly, "α = ω0" and one repeated root shown there); Practice (Check, hints, Show solution, Clear my answers); the
+   worksheet (answers kept and restored, bad stored answers left out with the page unchanged, Save writes a real file whose
+   text and opened page hold the answers, typed markup stays text); the dark switch and its kept choice; only this page's
+   storage keys; Back to the lecture from every lower part at 1130×880, 1366×640 and 390×844 (lands at the top, the
+   lecture on the step it was left on, Play goes on from there; the bar stays on screen; no part's first line under it;
+   Your graph's yellow bar on one screen); at 1366×768, 1093×614 (125 %) and 390×844, light and dark: no sideways
+   scroll, text contrast ≥ 4.5:1 and text ≥ 13 px, reported for every state. */
 'use strict';
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.2';
+const FILE = process.argv[2], SHOTS = process.argv[3] || null, URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;   /* PAGE_URL: the same file over http */
+const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
+const VERSION = 'v2.0.0';
 const TITLE = 'Solving the Second-Order Differential Equation';
-const SRC = path.join(__dirname, '..');
-const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C26b_SecondOrderDE', 'notes.json'), 'utf8')).slides;
-const MIN_CONTRAST = 4.5;
-const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
-const LABEL_INSET = 1;                       /* px: a label box is shrunk by this before it is tested against lines */
-const SWEEP_N = 200;                         /* random lab settings */
-const STAGE_WAIT = 550;                      /* ms: a staged part fades in over 450 ms; audit once it has */
-const STAGE_MS = 7500;                       /* ms: the shell's stage time */
-const FAKE_CLIP = [2000, 9000];              /* ms: stand-in clip lengths, alternating (shorter and longer than a stage) */
-const PLAYERS = [['op', 'opening', 4], ['s1', 'guess', 6], ['s2', 'roots', 5], ['s3', 'cases', 6], ['s4', 'equal', 7], ['s5', 'complex', 6], ['s6', 'start', 6], ['s7', 'worked', 6]];
-const N_CLIPS = 46;
-const DRAFT = !!process.env.DRAFT;
-const VIEWS = [{ w: 1366, h: 768, z: '1366' }, { w: 1093, h: 614, z: '125 %' }];
-/* Figure colours as the page sets them (rgb). */
-const BRIGHT = { light: ['rgb(0, 56, 255)', 'rgb(224, 0, 18)', 'rgb(0, 164, 60)', 'rgb(255, 106, 0)'],
-  dark: ['rgb(77, 148, 255)', 'rgb(255, 61, 61)', 'rgb(31, 224, 90)', 'rgb(255, 163, 26)'] };
-const INK = { light: 'rgb(17, 20, 24)', dark: 'rgb(238, 241, 244)' }, INK2 = { light: 'rgb(43, 52, 64)', dark: 'rgb(208, 215, 222)' };
-const GRAY = { light: 'rgb(93, 104, 115)', dark: 'rgb(165, 175, 185)' };   /* final values and loop arrows, as on the page */
-const WIRE = { light: 'rgb(27, 31, 36)', dark: 'rgb(223, 228, 234)' };
-const fails = [], warns = [];
+const SRC = path.join(__dirname, '..', 'C26b_SecondOrderDE');
+const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
+const SHOWN = { lecture: ROWS.filter(r => r[0][0] === 'L').map(r => r[2]), two: ROWS.filter(r => r[0].startsWith('E2')).map(r => r[2]), three: ROWS.filter(r => r[0].startsWith('E3')).map(r => r[2]), sum: ROWS.filter(r => r[0][0] === 'S').map(r => r[2]) };
+const PARTS = [['lecture', 0, '#play', '#next', '#back', '#say', '#g'], ['two', 1, '#two .play', '#two .next', '#two .back', '#two .say', '#two .g'], ['three', 2, '#three .play', '#three .next', '#three .back', '#three .say', '#three .g'], ['sum', 5, '#sum .play', '#sum .next', '#sum .back', '#facts', null]];   /* id, header button, play, next, back, caption, graph */
+const LECTURE_PARTS = ['History', 'The question', 'Homogeneous', 'Three cases', 'Particular', 'The starts', 'Example'];
+const NAV = ['Lecture', 'Example 2', 'Example 3', 'Your graph', 'Practice', 'Summary'];
+const PART_FIRST = LECTURE_PARTS.map(n => ROWS.findIndex(r => r[0][0] === 'L' && r[1] === n));   /* first sentence of each lecture part */
+const KEYS = ['c26b-second-order-worksheet', 'ece2003-theme'];
+const HOME_PARTS = [['two', 1, '#two .play'], ['three', 2, '#three .play'], ['you', 3, null], ['work', 4, null], ['sum', 5, '#sum .play']];   /* parts with Back to the lecture: id, header button, its Play */
+const HOME_STEP = 4;                              /* lecture sentences stepped before leaving it */
+const MIN_CONTRAST = 4.5, MIN_PX = 13;
+const STILL_MS = 200;                             /* ms with no repaint of the graph before the next sentence: it had stopped */
+const STEP_MS = 50;                               /* ms per fake-clock step */
+const fails = [], notes = [];
 let checks = 0;
 /** Record one check. */
 function ok(cond, what) { checks++; if (!cond) fails.push(what); }
+/** Clip signature (length and a slice of the base64): the same in Node and in the page. */
+function sig(uri) { return uri.length + ':' + uri.slice(200, 260); }
+const CLIP_SIG = {};
+['lecture', 'two', 'three', 'sum'].forEach((p, s) => SHOWN[p].forEach((t, k) => {
+  const b = fs.readFileSync(path.join(SRC, 'clips', 's' + (s + 1) + '_' + (k + 1) + '.mp3'));
+  CLIP_SIG[sig('data:audio/mpeg;base64,' + b.toString('base64'))] = p + ' ' + (k + 1);
+}));
+const errors = [], requests = [];
 
-/* ── hand solutions (written for this test) ── */
-/** Step the two states [x, y] of f from s0 for time T by Runge-Kutta, n steps: the circuit itself, no formula for the answer.
-    Returns the states at any time (straight line between steps) and at step k. */
-function run(f, s0, T, n) {
-  const N = n || 5000, h = T / N, a = [s0]; let s = s0;
-  const add = function (u, k, c) { return [u[0] + c * k[0], u[1] + c * k[1]]; };
-  for (let k = 0; k < N; k++) { const p = f(s), q = f(add(s, p, h / 2)), r = f(add(s, q, h / 2)), z = f(add(s, r, h)); s = [s[0] + h * (p[0] + 2 * q[0] + 2 * r[0] + z[0]) / 6, s[1] + h * (p[1] + 2 * q[1] + 2 * r[1] + z[1]) / 6]; a.push(s); }
-  const at = function (t, j) { const x = Math.min(N, Math.max(0, t / h)), k = Math.min(N - 1, Math.floor(x)); return a[k][j] + (a[k + 1][j] - a[k][j]) * (x - k); };
-  return { v: function (t) { return at(t, 0); }, i: function (t) { return at(t, 1); }, all: a, h: h };
-}
-/** Series loop (Ω, H, F): capacitor voltage and loop current from V0, I0 with source A. KVL: L i' = A − R i − v; C v' = i. */
-function ser(R, L, C, A, V0, I0, T, n) { return run(function (s) { return [s[1] / C, (A - R * s[1] - s[0]) / L]; }, [V0, I0], T, n); }
-/** Parallel, no source: node voltage and inductor current. KCL: C v' = −v/R − i; L i' = v. */
-function par(R, L, C, V0, I0, T, n) { return run(function (s) { return [(-s[0] / R - s[1]) / C, s[0] / L]; }, [V0, I0], T, n); }
-/** Highest (sign 1) or lowest (sign −1) value of state j of a run, and its time. */
-function top(r, j, sign) { let b = [r.all[0][j], 0]; r.all.forEach(function (s, k) { if (sign * s[j] > sign * b[0]) b = [s[j], k * r.h]; }); return b; }
-/** Last time state 0 of a run is more than d from x. */
-function settled(r, x, d) { let t = 0; r.all.forEach(function (s, k) { if (Math.abs(s[0] - x) > d) t = k * r.h; }); return t; }
-/** The number in text s after label l (true minus read as a minus). */
-function after(s, l) { const m = s.replace(/−/g, '-').match(new RegExp(l + ' ?= ?(-?[0-9.]+)')); return m ? +m[1] : NaN; }
-/** Whether printed number p is x at d decimals. */
-function shows(p, x, d) { return Math.abs(p - x) <= 0.5 * Math.pow(10, -d) + 1e-9; }
-
-/* ── in-page audits (C14's) ── */
-/** Text audit: sideways scroll, clipped boxes, text contrast, overlapping visible SVG text. */
-function audit(args) {
-  const minContrast = args[0], OPX = args[1], OFR = args[2];
-  const out = { sideways: document.scrollingElement.scrollWidth > innerWidth + 1, clipped: [], contrast: [], overlap: [] };
-  const parse = function (c) { const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
-  const lum = function (c) { const f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
-  const mix = function (top, a, under) { return { r: top.r * a + under.r * (1 - a), g: top.g * a + under.g * (1 - a), b: top.b * a + under.b * (1 - a), a: 1 }; };
-  const shown = function (el) { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0 || e.getAttribute('opacity') === '0') return false; } return true; };
-  const bgOf = function (el) { for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
-  const opac = function (el) { let a = 1; for (let e = el; e && e.tagName !== 'svg'; e = e.parentElement) a *= Number(getComputedStyle(e).opacity); return a; };
-  /** Colour under SVG text t: the last filled rect or circle drawn before it whose box holds its centre, or the page. */
-  const under = function (t) {
-    const r = t.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, page = bgOf(t.ownerSVGElement);
-    let hit = null;
-    t.ownerSVGElement.querySelectorAll('rect, circle').forEach(function (e) {
-      if (e.closest('defs') || !(e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) || !shown(e)) return;
-      const f = parse(getComputedStyle(e).fill), b = e.getBoundingClientRect();
-      if (f && f.a > 0 && x > b.left && x < b.right && y > b.top && y < b.bottom) hit = e;
-    });
-    if (!hit) return page;
-    const f = parse(getComputedStyle(hit).fill);
-    return mix(f, opac(hit) * f.a, page);
-  };
-  document.querySelectorAll('body *').forEach(function (el) {
-    const s = getComputedStyle(el);
-    if ((s.overflowY === 'hidden' || s.overflowX === 'hidden' || s.overflow === 'auto') && el.tagName !== 'svg' && el.tagName !== 'NAV' && shown(el)
-      && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) out.clipped.push((el.id || el.className) + ' ' + el.scrollWidth + '×' + el.scrollHeight + ' in ' + el.clientWidth + '×' + el.clientHeight);
-    const box = el.closest('.side, .fig');
-    if (box && !(el instanceof SVGElement) && shown(el) && box.getBoundingClientRect().right + 1 < el.getBoundingClientRect().right) out.clipped.push('spills out of its panel: ' + (el.textContent || '').trim().slice(0, 40));
-    const own = Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
-    if (!own || !shown(el)) return;
-    const isSvg = el instanceof SVGElement, fg = parse(isSvg ? s.fill : s.color);
-    if (!fg) return;
-    const text = isSvg && el.tagName !== 'text' ? el.closest('text') : el;
-    const bg = isSvg ? under(text) : bgOf(el), L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
-    if (ratio < minContrast) out.contrast.push('"' + el.textContent.trim().slice(0, 30) + '" ' + ratio.toFixed(2));
-  });
-  document.querySelectorAll('svg').forEach(function (svg) {
-    const ts = Array.prototype.filter.call(svg.querySelectorAll('text'), function (t) { return t.textContent.trim() && shown(t) && !t.classList.contains('cq'); }).map(function (t) { return { t: t.textContent.trim(), r: t.getBoundingClientRect() }; });
-    for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
-      const a = ts[i].r, b = ts[j].r, w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-      if (w > OPX && h > OFR * Math.min(a.height, b.height)) out.overlap.push((svg.closest('section') || {}).id + ': "' + ts[i].t + '" / "' + ts[j].t + '"');
+/* ── in-page instruments (test only: added to the page by this test before its scripts run) ── */
+/** Log every sentence change (the part's counter), graph repaint and clip event on the page's clock. */
+function instrument() {
+  const L = window.TEST_LOG = { say: [], paint: [], audio: [], maxPlaying: 0, audios: 0 };
+  const playing = new Set(), seen = new WeakSet();
+  const P = HTMLMediaElement.prototype, play = P.play;
+  const sg = function (u) { return u.length + ':' + u.slice(200, 260); };
+  P.play = function () {
+    const a = this;
+    if (!seen.has(a)) {
+      seen.add(a); L.audios++;
+      a.addEventListener('playing', function () { playing.add(a); L.maxPlaying = Math.max(L.maxPlaying, playing.size); L.audio.push(['playing', sg(a.src), performance.now()]); });
+      a.addEventListener('pause', function () { playing.delete(a); L.audio.push(['pause', sg(a.src), performance.now()]); });
+      a.addEventListener('ended', function () { playing.delete(a); L.audio.push(['ended', sg(a.src), performance.now()]); });
     }
-  });
-  return out;
-}
-
-/** Figure audit of section sel (or the whole page): labels on arrows (shaft or marker head), curves or dashed lines;
-    arrow tips outside the grid or axes they start in; and the stroke colour and width every figure line gets. */
-function figAudit(args) {
-  const sel = args[0], inset = args[1];
-  const out = { onLine: [], outside: [], lines: [] };
-  const root = sel ? document.querySelector(sel) : document;
-  const shown = function (el) { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false; } return true; };
-  root.querySelectorAll('svg').forEach(function (svg) {
-    if (svg.classList.contains('defs')) return;
-    const sec = (svg.closest('section') || {}).id;
-    const P = function (el, x, y) { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(el.getScreenCTM()); };
-    const arrows = [], curves = [];
-    svg.querySelectorAll('line, path, polyline, ellipse').forEach(function (el) {
-      if (!shown(el)) return;
-      const s = getComputedStyle(el), cls = el.getAttribute('class') || '', sw = parseFloat(s.strokeWidth);
-      if (s.stroke === 'none') return;
-      const kind = el.hasAttribute('marker-end') ? (s.strokeDasharray !== 'none' ? 'arrow-dashed' : 'arrow') : /\bgl\b/.test(cls) ? 'grid' : /\baxis\b/.test(cls) ? 'axis'
-        : /\bwire\b/.test(cls) ? 'wire' : /\bwv\b/.test(cls) ? 'curve' : /\bdash\b/.test(cls) ? 'cursor' : s.strokeDasharray !== 'none' ? 'dashed' : 'line';
-      out.lines.push([sec, kind, (el.id || cls), s.stroke, sw, Number(s.opacity), el.tagName]);
-      if (el.tagName === 'line' && el.hasAttribute('marker-end')) {
-        const x1 = +el.getAttribute('x1'), y1 = +el.getAttribute('y1'), x2 = +el.getAttribute('x2'), y2 = +el.getAttribute('y2'), L = Math.hypot(x2 - x1, y2 - y1);
-        if (!L) return;
-        const ux = (x2 - x1) / L, uy = (y2 - y1) / L, u = sw / 2;            /* marker: 10 units, tip at 10, refX 8, width 5·sw */
-        const tip = [x2 + 2 * u * ux, y2 + 2 * u * uy], base = [x2 - 8 * u * ux, y2 - 8 * u * uy], h = 5 * u;
-        arrows.push({ el: el, a: P(el, x1, y1), b: P(el, x2, y2), tipU: tip, startU: [x1, y1], w: sw * el.getScreenCTM().a,
-          tri: [P(el, tip[0], tip[1]), P(el, base[0] - uy * h, base[1] + ux * h), P(el, base[0] + uy * h, base[1] - ux * h)] });
-      } else if (kind !== 'grid' && kind !== 'axis' && kind !== 'wire') {
-        if (el.tagName === 'path' && !(el.getAttribute('d') || '').trim()) return;
-        const n = Math.max(2, Math.ceil(el.getTotalLength() / 2)), pts = [];
-        for (let k = 0; k <= n; k++) { const q = el.getPointAtLength(el.getTotalLength() * k / n); pts.push(P(el, q.x, q.y)); }
-        curves.push({ el: el, pts: pts, w: sw * el.getScreenCTM().a });
-      }
-    });
-    const texts = Array.prototype.filter.call(svg.querySelectorAll('text'), function (t) { return t.textContent.trim() && shown(t) && t.getBoundingClientRect().width; });
-    const inR = function (r, p, pad) { return p.x >= r.left - pad && p.x <= r.right + pad && p.y >= r.top - pad && p.y <= r.bottom + pad; };
-    const segHit = function (r, a, b, pad) { const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y))); for (let k = 0; k <= n; k++) if (inR(r, { x: a.x + (b.x - a.x) * k / n, y: a.y + (b.y - a.y) * k / n }, pad)) return true; return false; };
-    texts.forEach(function (t) {
-      const b = t.getBoundingClientRect(), r = { left: b.left + inset, right: b.right - inset, top: b.top + inset, bottom: b.bottom - inset };
-      const c = { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 };
-      arrows.forEach(function (a) {
-        const T = a.tri, sd = function (p, q) { return (q.x - p.x) * (c.y - p.y) - (q.y - p.y) * (c.x - p.x); };
-        const s1 = sd(T[0], T[1]), s2 = sd(T[1], T[2]), s3 = sd(T[2], T[0]), inside = (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
-        if (inside || segHit(r, a.a, a.b, a.w / 2) || segHit(r, T[0], T[1], 0) || segHit(r, T[1], T[2], 0) || segHit(r, T[2], T[0], 0)) out.onLine.push(sec + ': "' + t.textContent.trim() + '" on arrow ' + (a.el.id || a.el.getAttribute('class')));
-      });
-      curves.forEach(function (cv) {
-        if (cv.pts.some(function (p) { return inR(r, p, cv.w / 2); })) out.onLine.push(sec + ': "' + t.textContent.trim() + '" on line ' + (cv.el.id || cv.el.getAttribute('class')));
-      });
-    });
-    /* A turning arrow (one that starts at the centre of a ring) keeps its tip inside the ring. */
-    const rings = Array.prototype.filter.call(svg.querySelectorAll('circle.ring2'), shown).map(function (c) { return [+c.getAttribute('cx'), +c.getAttribute('cy'), +c.getAttribute('r')]; });
-    arrows.forEach(function (a) {
-      const ring = rings.find(function (r) { return Math.abs(r[0] - a.startU[0]) < 0.01 && Math.abs(r[1] - a.startU[1]) < 0.01; });
-      if (!ring) return;
-      const d = Math.hypot(a.tipU[0] - ring[0], a.tipU[1] - ring[1]);
-      if (d > ring[2] + 0.5) out.outside.push(sec + ': arrow ' + (a.el.id || a.el.getAttribute('class')) + ' tip ' + d.toFixed(1) + ' px from the centre of a ring of ' + ring[2]);
-    });
-  });
-  return out;
-}
-
-/** Judge the figure lines of one audit: arrows in a bright primary (5 px lines, at least 3 px for curved arrows, 4 px
-    dashed); axes in the ink at 3 px; grid lines in the secondary ink at 1.2 px, opacity .55; wires in the wire ink at
-    2.4 px; the dashed separators in the ink at 1.6 px; every other figure line in a bright primary or the ink at 2.4 px
-    or more. */
-function judgeLines(lines, theme, tag) {
-  const bright = BRIGHT[theme], seen = {};
-  lines.forEach(function (l) {
-    const sec = l[0], kind = l[1], name = l[2], col = l[3], w = l[4], op = l[5], tagN = l[6], where = tag + ' ' + sec + ' ' + kind + ' ' + name;
-    seen[kind + ' ' + col + ' ' + w + (op !== 1 ? ' op ' + op : '')] = 1;
-    if (kind === 'arrow' && tagN === 'line') ok((bright.indexOf(col) >= 0 || (col === INK[theme] && /s-ink/.test(name))) && w === 5 && op === 1, where + ': ' + col + ' ' + w);
-    else if (kind === 'arrow') ok(bright.indexOf(col) >= 0 && w >= 3 && op === 1, where + ': ' + col + ' ' + w);
-    else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 4 && op === 1, where + ': ' + col + ' ' + w);
-    else if (kind === 'axis') ok(col === INK[theme] && (w === 3 || (w === 2.5 && /\bw2_5\b/.test(name))), where + ': ' + col + ' ' + w);   /* tick marks 2.5 px, as on the approved slide 4 */
-    else if (kind === 'grid') ok(col === INK2[theme] && w === 1.2 && Math.abs(op - 0.55) < 1e-6, where + ': ' + col + ' ' + w + ' ' + op);
-    else if (kind === 'wire') ok(col === WIRE[theme] && (w === 2.4 || (w === 5 && /\bplate\b/.test(name))), where + ': ' + col + ' ' + w);   /* capacitor plates 5 px, as on the approved slide 4 */
-    else if (/\bsep\b/.test(name)) ok(col === INK[theme] && w === 1.6, where + ': ' + col + ' ' + w);
-    else ok((bright.indexOf(col) >= 0 || col === INK[theme] || (col === GRAY[theme] && /s-gray/.test(name))) && w >= 2.4 && op === 1, where + ': ' + col + ' ' + w);
-  });
-  return Object.keys(seen).sort();
-}
-
-/** Every visible SVG text of section sel (or the page) inside its figure: the text's box within the svg's box (0.5 px). */
-function svgBounds(sel) {
-  const out = [];
-  const root = sel ? document.querySelector(sel) : document;
-  const shown = function (el) { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false; } return true; };
-  root.querySelectorAll('svg').forEach(function (svg) {
-    if (svg.classList.contains('defs')) return;
-    const b = svg.getBoundingClientRect();
-    svg.querySelectorAll('text').forEach(function (t) {
-      if (!t.textContent.trim() || !shown(t)) return;
-      const r = t.getBoundingClientRect();
-      if (r.left < b.left - 0.5 || r.right > b.right + 0.5 || r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5) out.push((svg.closest('section') || {}).id + ': "' + t.textContent.trim() + '" outside its figure by ' + Math.max(b.left - r.left, r.right - b.right, b.top - r.top, r.bottom - b.bottom).toFixed(1) + ' px');
-    });
-  });
-  return out;
-}
-/** Go to stage k (from 0) of player p without playing it. */
-async function goStage(page, p, k) {
-  await page.evaluate(function (a) { const b = document.querySelector('[data-p="' + a[0] + '"]'); for (let j = 0; j < 8; j++) b.querySelector('.ctl .b').click(); for (let j = 0; j < a[1]; j++) b.querySelector('.ctl .n').click(); }, [p, k]);
-  await page.waitForTimeout(STAGE_WAIT);
-}
-
-/* ── this page's own checks ── */
-
-/* ── this page's own checks ── */
-/** Set the lab's sliders and read every printed value, the marks and the curve. */
-async function labRead(page, set) {
-  return page.evaluate(function (a) {
-    ['sR', 'sC', 'sS', 'sV', 'sI', 'sT'].forEach(function (id, j) { const e = document.getElementById(id); e.value = a[j]; e.dispatchEvent(new Event('input')); });
-    const o = {};
-    ['vR', 'vC', 'vS', 'vV', 'vI', 'vT', 'oa', 'ow', 'ocase', 'oroots', 'oA1', 'oA2', 'ov', 'ly0', 'ly1', 'ly2', 'ly3', 'liveeq'].forEach(function (id) { o[id] = document.getElementById(id).textContent; });
-    const g = function (id, ks) { return ks.map(function (k) { return +document.getElementById(id).getAttribute(k); }); };
-    o.at = g('ldot', ['cx', 'cy']); o.r1 = g('lr1', ['cx', 'cy']); o.r2 = g('lr2', ['cx', 'cy']); o.fin = document.getElementById('lfin').getAttribute('d');
-    o.curve = document.getElementById('lcurve').getAttribute('d').slice(1).split('L').map(function (q) { return q.split(',').map(Number); });
-    o.warn = !!document.querySelector('#liveeq .warn');
-    return o;
-  }, set);
-}
-/** First number in a printed text (true minus read as a minus, commas dropped). */
-function n1(s) { const m = s.replace(/−/g, '-').replace(/,(?=\d{3})/g, '').match(/-?[0-9]+(\.[0-9]+)?/); return m ? +m[0] : NaN; }
-/** One lab setting (Ω, µF, V, V, A, ms) against the stepped circuit; the constants are read back off the stepped run. */
-async function labCheck(page, R, C, A, V, I, T, tag) {
-  const mi = function (s) { return s.replace(/−/g, '-').replace(/,(?=\d{3})/g, ''); }, t = await labRead(page, [R, C, A, V, I, T]), at = tag + ' lab ' + [R, C, A, V, I, T];
-  const L = 0.01, Cf = C * 1e-6, r = ser(R, L, Cf, A, V, I, 5e-3, 10000), a = R / (2 * L), w2 = 1 / (L * Cf), edge = a * a - w2;
-  const kind = Math.abs(edge) <= 2e-9 * w2 ? 'critically damped' : edge > 0 ? 'overdamped' : 'underdamped';
-  ok(t.vR === R + ' Ω' && t.vC === C + ' µF' && t.vS === A + ' V' && mi(t.vV) === V + ' V' && Math.abs(n1(t.vI) - I) < 5e-4 && Math.abs(n1(t.vT) - T) < 0.005, at + ' settings shown ' + [t.vR, t.vC, t.vS, t.vV, t.vI, t.vT]);
-  ok(Math.abs(n1(t.oa) - a) <= 0.5 && Math.abs(n1(t.ow) - Math.sqrt(w2)) <= 0.501 && t.ocase === kind, at + ' α, ω0, case ' + [t.oa, t.ow, t.ocase] + ' want ' + kind);
-  /* roots: each must make s² + 2αs + ω0² zero (real and imaginary parts), to the printed whole number */
-  const nums = mi(t.oroots).match(/-?\d+/g).map(Number);
-  if (kind === 'underdamped') ok(/ ± j/.test(t.oroots) && Math.abs(nums[0] + a) <= 0.5 && Math.abs(nums[1] * nums[1] + a * a - w2) <= 2 * nums[1] * 0.51 + 1, at + ' roots ' + t.oroots);
-  else if (kind === 'overdamped') ok(nums.length === 2 && nums.every(function (s) { return Math.abs(s * s + 2 * a * s + w2) <= Math.abs(2 * s + 2 * a) * 0.51 + 1; }), at + ' roots ' + t.oroots);
-  else ok(/ twice$/.test(t.oroots) && Math.abs(nums[0] + a) <= 0.5, at + ' roots ' + t.oroots);
-  /* the constants, read off the stepped run: value and slope at t = 0 of the natural part, then the case's own form */
-  const y0 = V - A, d0 = I / Cf, A1 = n1(t.oA1), A2 = n1(mi(t.oA2));
-  let A1w, A2w;
-  if (kind === 'overdamped') { const p = -a + Math.sqrt(edge), q = -a - Math.sqrt(edge); A1w = (d0 - q * y0) / (p - q); A2w = y0 - A1w; }
-  else if (kind === 'critically damped') { A1w = y0; A2w = d0 + a * y0; }
-  else { A1w = y0; A2w = (d0 + a * y0) / Math.sqrt(-edge); }
-  ok(Math.abs(A1 - A1w) <= 6e-4 && Math.abs(A2 - A2w) <= (kind === 'critically damped' ? 0.5 : 6e-4), at + ' A1, A2 ' + [t.oA1, t.oA2] + ' want ' + [A1w, A2w]);
-  ok(Math.abs(n1(t.ov) - r.v(T * 1e-3)) <= 6e-4, at + ' v at your time ' + t.ov + ' want ' + r.v(T * 1e-3));
-  /* the live equation: signs written once, no zero terms ("0 +", "+ −", "0t", "0.000e…") */
-  ok(!/[+−] [+−]|= 0(\.0+)? [+−]| 0(\.000)?(e|t| cos| sin)|\(0(\.000)? /.test(t.liveeq), at + ' live equation tidy: ' + t.liveeq);
-  let big = Math.abs(A); r.all.forEach(function (s, k) { if (k % 20 === 0) big = Math.max(big, Math.abs(s[0])); });
-  const tp = [5, 10, 20, 40].find(function (x) { return big <= x * 1.001; }) || 40, Y = function (u) { return 210 - Math.max(-tp, Math.min(tp, u)) * 170 / tp; };
-  const near = function (p, q, d) { return p.every(function (x, k) { return Math.abs(x - q[k]) < (d || 0.08); }); };
-  ok(['ly0', 'ly1', 'ly2', 'ly3'].map(function (k) { return +mi(t[k]); }).join() === [-tp, -tp / 2, tp / 2, tp].join(), at + ' axis ' + [t.ly0, t.ly3] + ' for ' + big);
-  ok(t.warn === (big > tp * 1.001), at + ' cut-off warning ' + t.warn + ' for ' + big);
-  ok(near(t.at, [400 + 52 * T, Y(r.v(T * 1e-3))]), at + ' your-time dot ' + t.at);
-  ok(t.fin === 'M400,' + Y(A).toFixed(1) + ' H660', at + ' final value line ' + t.fin);
-  ok(t.curve.length === 501 && t.curve.every(function (p, k) { return near(p, [400 + 52 * 5 * k / 500, Y(r.all[20 * k][0])]); }), at + ' curve');
-  /* root dots: each must make s² + 2αs + ω0² zero, to the 0.1 px the page prints (0.05 px is 1.7 per second) */
-  const rr = function (p) { return [(p[0] - 330) / 0.029, (180 - p[1]) / 0.029]; }, q1 = rr(t.r1), q2 = rr(t.r2);
-  const res = function (q) { const re = q[0] * q[0] - q[1] * q[1] + 2 * a * q[0] + w2, im = 2 * q[0] * q[1] + 2 * a * q[1]; return Math.hypot(re, im) <= 2.5 * Math.hypot(2 * (q[0] + a), 2 * q[1]) + 20; };
-  ok(res(q1) && res(q2) && q1[1] >= q2[1] && Math.min(q1[0], q2[0]) >= -10000, at + ' root dots ' + t.r1 + ' ' + t.r2);
-  ok(!/NaN|Infinity|undefined|[−-]0(\.0+)? /.test(JSON.stringify(t)), at + ' bad number');
-}
-/** Slides' numbers, every plotted curve, buttons, moving parts, the questions, exit ticket, experiment 4 and the worksheet. */
-async function deepChecks(page, ctx, tag) {
-  const txt = await page.evaluate(function () { const o = {}; document.querySelectorAll('section').forEach(function (s) { o[s.id] = s.textContent.replace(/[\u200b\u00a0]/g, ' ').replace(/ +/g, ' '); }); return o; });
-  const has = function (id, s) { ok(txt[id].indexOf(s) >= 0, tag + ' ' + id + ' shows "' + s + '"'); };
-  const L = 0.01, C = 25e-6, S = function (R, A, V0, I0, T) { return ser(R, L, C, A, V0, I0, T || 5e-3, 20000); };
-  const o100 = S(100, 0, 3, 0.15), c40 = S(40, 0, 3, 0.15), u8 = S(8, 0, 3, 0.15), o50 = S(50, 0, 3, 0.15), c40s = S(40, 12, 3, 0.15), w7 = S(40, 12, 3, 0.1, 3e-3, 30000);
-  /* slide 2: the roots read off the stepped 100 Ω run (late and early decay) */
-  const late = Math.log(o100.i(3e-3) / o100.i(4e-3)) / 1e-3; has('roots', 's1 = −417'); has('roots', 's2 = −9583'); ok(shows(417, late, 0), 'slide 2 slow root by hand ' + late);
-  /* slide 3: the 8 Ω ring, peak to peak */
-  const pk = []; u8.all.forEach(function (s, k) { if (k > 0 && k < u8.all.length - 1 && s[0] > u8.all[k - 1][0] && s[0] >= u8.all[k + 1][0]) pk.push(k * u8.h); });
-  const Tr = pk[1] - pk[0]; has('complex', 'T = 2π/ωd = 3.21 ms'); has('cases', '8 Ω: s = −400 ± j1960'); ok(shows(3.21, Tr * 1e3, 2) && shows(1960, 2 * Math.PI / Tr, -1), 'slide 5 period by hand ' + Tr);
-  has('complex', '1/α = 2.5 ms: 36.8 %');
-  /* slide 4: the peak of the critically damped run */
-  const p4 = top(c40, 0, 1); has('equal', '3.64 V at 0.25 ms'); ok(shows(3.64, p4[0], 2) && shows(0.25, p4[1] * 1e3, 2), 'slide 4 peak by hand ' + p4);
-  /* slide 6: constants read off the 50 Ω run: v(t) − 6e^{−1000t} + 3e^{−4000t} stays zero */
-  ok(o50.all.every(function (s, k) { const t = k * o50.h; return Math.abs(s[0] - 6 * Math.exp(-1000 * t) + 3 * Math.exp(-4000 * t)) < 1e-6; }), 'slide 6 overdamped constants 6 and −3 by hand');
-  ok(c40.all.every(function (s, k) { const t = k * c40.h; return Math.abs(s[0] - (3 + 12000 * t) * Math.exp(-2000 * t)) < 1e-6; }), 'slide 4 and 6 critical constants 3 and 12,000 by hand');
-  /* slide 7: answer, current peak, KVL at the start */
-  const i7 = top(w7, 1, 1); has('worked', '0.171 A at 0.357 ms'); has('worked', 'KVL at the start: 4 + 5 + 3 = 12 V'); has('worked', 'C(A2−αA1)=0.1 A'); has('worked', '−CαA2=700 A/s');
-  ok(shows(0.171, i7[0], 3) && shows(0.357, i7[1] * 1e3, 3) && w7.all.every(function (s, k) { const t = k * w7.h; return Math.abs(s[0] - 12 + (9 + 14000 * t) * Math.exp(-2000 * t)) < 1e-6; }) && top(w7, 0, 1)[0] <= 12, 'slide 7 by hand ' + i7);
-  ok(Math.abs(L * (w7.i(w7.h) - w7.i(0)) / w7.h - 5) < 0.01, 'slide 7: L di/dt(0) = 5 V by hand');
-  /* plotted curves: every point of each drawn curve against the stepped circuit, in the axes' own scale */
-  const cv = await page.evaluate(function () {
-    return Array.prototype.map.call(document.querySelectorAll('#f2 path.s-pur.w4, #f3 path.s-blue.w4, #fb path.s-blue.w4, #f5 path.s-blue.w4, #f6 path.s-blue.w4, #f7 path.w4'), function (p) { return [p.closest('svg').id, p.getAttribute('d')]; })
-      .filter(function (q) { return q[1] && q[1].length > 400; }).map(function (q) { return [q[0], q[1].slice(1).split(' L').map(function (r) { return r.split(',').map(Number); })]; });
-  });
-  const v3 = function (r) { return function (x) { return 312 - (r.v((x - 384) / 44000) + 3) * 32.25; }; };
-  const v4 = function (r, b, s) { return function (x) { return b - s * r.v((x - 392) / 88000); }; };
-  const want = [['f2', function (x) { return 286 - 400 * o100.i((x - 384) / 1.1e5); }], null, null,
-    ['f3', v3(o100)], ['f3', v3(c40)], ['f3', v3(u8)],
-    ['fb', v4(S(40, 0, 3, -0.15), 312, 63)], ['fb', null], ['fb', null], ['fb', v4(c40, 312, 15.5)], ['fb', v4(c40, 312, 63)], ['fb', v4(c40, 312, 63)], ['fb', function (x) { return 312 - 63 * 3 * Math.exp(-2000 * (x - 392) / 88000); }],
-    ['f5', v3(u8)], ['f5', function (x) { return 200 - 27 * u8.v((x - 70) / 110000); }],
-    ['f6', v3(o50)], ['f6', v3(c40)], ['f6', v3(u8)], ['f6', v4(c40s, 312, 20)],
-    ['f7', v4(w7, 182, 10)], ['f7', function (x) { return 312 - 500 * w7.i((x - 392) / 88000); }]];
-  ok(cv.length === want.length, tag + ' plotted curves found ' + cv.length + ' want ' + want.length + ': ' + cv.map(function (c) { return c[0]; }).join(' '));
-  cv.forEach(function (c, k) {
-    const w = want[k];
-    if (!w || !w[1]) return;
-    const off = Math.max.apply(null, c[1].map(function (q) { return Math.abs(q[1] - w[1](q[0])); }));
-    ok(c[0] === w[0] && off < 0.6 && c[1].length > 50, tag + ' curve ' + k + ' (' + c[0] + ') off by ' + off.toFixed(2) + ' px');
-  });
-  /* buttons */
-  const b = await page.evaluate(function () {
-    const g = function (id) { return document.getElementById(id); }, r = [];
-    r.push(g('preAns').hidden); g('preBtn').click(); r.push(g('preAns').hidden);
-    g('modelbtn').click(); r.push(getComputedStyle(g('model')).display); g('modelbtn').click(); r.push(getComputedStyle(g('model')).display);
-    return r;
-  });
-  ok(b.join() === 'true,false,block,none', tag + ' buttons ' + b);
-  /* slide 4's moving parts: markers on their curves, the roots on the polynomial, the charge moves, a stage restarts, Freeze stops */
-  const s4 = function () { return page.evaluate(function () { const g = function (q, ks) { return Array.prototype.map.call(document.querySelectorAll(q), function (e) { return ks.map(function (k) { return +e.getAttribute(k); }); }); };
-    return { dots: g('#fb .cdot', ['cx', 'cy']), mv: g('#fb circle.mv', ['cx', 'cy']), poles: Array.prototype.map.call(document.querySelectorAll('#fb g.pole'), function (e) { return e.getAttribute('transform'); }), R: document.getElementById('poleR').textContent }; }); };
-  await goStage(page, 's4', 0);
-  const m1 = await s4(); await page.waitForTimeout(800); const m2 = await s4();
-  ok(m1.dots.length > 5 && JSON.stringify(m1.dots) !== JSON.stringify(m2.dots), tag + ' slide 4 charge moves');
-  const Rn = n1(m2.R), px = m2.poles.map(function (p) { return (+p.match(/translate\(([-0-9.]+)/)[1] - 656) * 5000 / 264; }), aR = Rn / 0.02;
-  ok(Rn < 50 && Rn >= 40 && px.every(function (s) { return Math.abs(s * s + 2 * aR * s + 4e6) <= Math.abs(2 * s + 2 * aR) * 4 + 2e4; }), tag + ' slide 4 roots on the polynomial at ' + m2.R + ': ' + px);
-  for (const st of [[1, 'b0', 312, 63, S(40, 0, 3, -0.15)], [4, null], [5, 'b6', 312, 63, c40], [6, 'b6', 312, 63, c40]]) {
-    await goStage(page, 's4', st[0]); await page.waitForTimeout(400);
-    if (!st[1]) {
-      const mv = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#fb circle.mv'), function (e) { return e.closest('.off') ? null : [e.dataset.f, +e.getAttribute('cx'), +e.getAttribute('cy')]; }).filter(Boolean); });
-      const want3 = { b1: function (x) { const t = (x - 392) / 88000; return 112 - (3 + 12000 * t) * 1.55; }, b2: function (x) { return 212 - Math.exp(-2000 * (x - 392) / 88000) * 62; }, b3: function (x) { return 312 - c40.v((x - 392) / 88000) * 15.5; } };
-      ok(mv.length === 3 && mv.every(function (q) { return Math.abs(q[2] - want3[q[0]](q[1])) < 0.6; }), tag + ' slide 4 stage 5 markers on their curves ' + JSON.stringify(mv));
-      continue;
-    }
-    const mv = await page.evaluate(function (f) { const e = Array.prototype.filter.call(document.querySelectorAll('#fb circle.mv[data-f="' + f + '"]'), function (c) { return !c.closest('.off'); })[0]; return [+e.getAttribute('cx'), +e.getAttribute('cy')]; }, st[1]);
-    const wantY = st[1] === 'b0' ? 312 - 63 * 3 * Math.exp(-2000 * (mv[0] - 392) / 88000) : st[2] - st[3] * st[4].v((mv[0] - 392) / 88000);
-    ok(Math.abs(mv[1] - wantY) < 0.6, tag + ' slide 4 marker ' + st[1] + ' on its curve ' + mv + ' want y ' + wantY.toFixed(1));
-  }
-  /* slide 5: the two arrows equal in length, opposite in angle, tip to tail, sum on the real axis and on the curve */
-  await goStage(page, 's5', 1); await page.waitForTimeout(900);
-  const ar = await page.evaluate(function () { const g = function (id) { const e = document.getElementById(id); return ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +e.getAttribute(k); }); };
-    return { a: g('s5a'), b: g('s5b'), s: g('s5sum'), t: document.getElementById('s5t').textContent, chk: document.getElementById('s5chk').textContent, bad: document.getElementById('s5chk').classList.contains('bad'), c5: (function () { const e = document.querySelector('circle.mv[data-f="c5"]'); return [+e.getAttribute('cx'), +e.getAttribute('cy')]; })() }; });
-  const la = Math.hypot(ar.a[2] - ar.a[0], ar.a[3] - ar.a[1]), lb = Math.hypot(ar.b[2] - ar.b[0], ar.b[3] - ar.b[1]);
-  const tms = n1(ar.t), vt = u8.v(tms * 1e-3);
-  ok(Math.abs(la - lb) < 0.15 && Math.abs(ar.b[0] - ar.a[2]) < 0.01 && Math.abs(ar.b[1] - ar.a[3]) < 0.01 && Math.abs(ar.b[3] - 176) < 0.15 && Math.abs((ar.a[3] - 176) + (ar.b[3] - ar.a[3])) < 0.15, tag + ' slide 5 arrows tip to tail, equal, sum on the real axis ' + JSON.stringify(ar));
-  ok(Math.abs((ar.s[2] - 190) / 30 - vt) < 0.035 && !ar.bad && /checked/.test(ar.chk) && tms > 0, tag + ' slide 5 the sum is the voltage at ' + ar.t + ': ' + ((ar.s[2] - 190) / 30).toFixed(3) + ' want ' + vt.toFixed(3));
-  ok(Math.abs(ar.c5[1] - (312 - (u8.v((ar.c5[0] - 384) / 44000) + 3) * 32.25)) < 0.8, tag + ' slide 5 marker on its curve ' + ar.c5);
-  /* a new stage starts the motion again; Freeze stops it */
-  await goStage(page, 's4', 1); const r1 = await page.evaluate(function () { const e = Array.prototype.filter.call(document.querySelectorAll('#fb circle.mv[data-f="b0"]'), function (c) { return !c.closest('.off'); })[0]; return +e.getAttribute('cx'); });
-  await page.evaluate(function () { const b = document.querySelector('[data-p="s4"]'); b.querySelector('.ctl .b').click(); b.querySelector('.ctl .n').click(); });
-  const r2 = await page.evaluate(function () { return +document.querySelector('#fb circle.mv[data-f="b0"]').getAttribute('cx'); });
-  ok(r2 < r1 && r2 < 400, tag + ' a new stage starts the motion again ' + r1 + ' → ' + r2);
-  await page.click('#motion'); const z1 = JSON.stringify(await s4()); await page.waitForTimeout(300); const z2 = JSON.stringify(await s4());
-  ok(z1 === z2 && await page.getAttribute('#motion', 'aria-pressed') === 'true', tag + ' Freeze dots stops them'); await page.click('#motion');
-  /* slide 4's Your turn: the response drawn for each start is the stepped 40 Ω circuit; the messages */
-  const tb = async function (V0, I0) { return page.evaluate(function (a) { const g = function (id) { return document.getElementById(id); };
-    g('bV').value = a[0]; g('bV').dispatchEvent(new Event('input')); g('bI').value = a[1]; g('bI').dispatchEvent(new Event('input'));
-    return { out: g('bOut').textContent, v: g('bVv').textContent, i: g('bIv').textContent, d: g('lb2').getAttribute('d').slice(1).split('L').map(function (q) { return q.split(',').map(Number); }) }; }, [V0, I0]); };
-  for (const c of [[4, -0.5], [3, -0.15], [0, 0], [-2, 0.3], [1, 0.1]]) {
-    const r = await tb(c[0], c[1]), run4 = S(40, 0, c[0], c[1], 3e-3), A2 = Math.round(c[1] / C + 2000 * c[0]), tz = A2 ? -c[0] / A2 : -1;
-    const offB = Math.max.apply(null, r.d.map(function (q) { return Math.abs(q[1] - (122.5 - run4.v((q[0] - 400) / 264 * 3e-3) * 82.5 / 8)); }));
-    const msg = !c[0] && !A2 ? 'No energy at the start' : !A2 ? 'A2 = 0. For this one start' : tz > 0 ? 'crosses zero once, at ' + (tz * 1e3).toFixed(2) + ' ms' : 'never crosses zero';
-    ok(r.d.length === 151 && offB < 0.6 && r.out.indexOf(msg) >= 0 && r.v === c[0].toFixed(1).replace('-', '−') + ' V', tag + ' slide 4 your turn ' + c + ': off ' + offB.toFixed(2) + ' px, "' + r.out + '"');
-  }
-  /* the questions on slides 1, 2, 5 and 6 */
-  const q = await page.evaluate(function () {
-    const r = [];
-    ['s1q', 's2q'].forEach(function (id) { document.querySelector('#' + id + ' .opts button:not([data-ok])').click(); r.push(document.querySelector('#' + id + ' .fb').textContent.slice(0, 12)); document.querySelector('#' + id + ' [data-ok]').click(); r.push(document.querySelector('#' + id + ' .fb').textContent.slice(0, 8)); });
-    return r;
-  });
-  ok(q[0].indexOf('✗') === 0 && q[1].indexOf('✓') === 0 && q[2].indexOf('✗') === 0 && q[3].indexOf('✓') === 0, tag + ' slide 1 and 2 questions ' + q.join('|'));
-  const yt = async function (host, vals) { return page.evaluate(function (a) { const ins = document.querySelectorAll('#' + a[0] + ' input'); a[1].forEach(function (v, k) { ins[k].value = v; }); document.querySelector('#' + a[0] + ' button.pri').click(); return document.querySelector('#' + a[0] + ' .fb').textContent; }, [host, vals]); };
-  ok(/^Right/.test(await yt('yt5', ['6', '−8'])) && /sign/.test(await yt('yt5', ['6', '8'])) && /Enter a number/.test(await yt('yt5', ['', 'x'])), tag + ' slide 5 your turn');
-  ok(/^Right/.test(await yt('yt6', ['500'])) && /Divide/.test(await yt('yt6', ['0.05'])), tag + ' slide 6 your turn');
-  /* exit ticket: 280, 100, 5000, 960, each recomputed here by stepping L = 50 mH, C = 20 µF */
-  const xr = ser(100, 0.05, 20e-6, 0, 5, 0, 2e-3, 20000), x4 = ser(28, 0.05, 20e-6, 0, 1, 0, 20e-3, 40000);
-  const xpk = []; x4.all.forEach(function (s, k) { if (k > 0 && k < x4.all.length - 1 && s[0] > x4.all[k - 1][0] && s[0] >= x4.all[k + 1][0]) xpk.push(k * x4.h); });
-  ok(xr.all.every(function (s, k) { const t = k * xr.h; return Math.abs(s[0] - (5 + 5000 * t) * Math.exp(-1000 * t)) < 1e-6; }) && Math.abs(2 * Math.PI / (xpk[1] - xpk[0]) - 960) < 2, 'exit ticket by hand: A2 = 5000, ωd = ' + 2 * Math.PI / (xpk[1] - xpk[0]));
-  const ticket = async function (v) { return page.evaluate(function (v) { const qq = document.querySelectorAll('.exit [data-ans]'); v.forEach(function (x, k) { qq[k].value = x; }); document.getElementById('exitchk').click(); return [document.getElementById('exitres').textContent, Array.prototype.map.call(document.querySelectorAll('.exit .mark'), function (m) { return m.textContent; }).join('|')]; }, v); };
-  ok((await ticket(['280', '100', '5000', '960']))[0] === '4 of 4 right.', 'exit ticket right');
-  const w = await ticket(['560', '50', '−5000', '']);
-  ok(w[0] === '0 of 4 right.' && w[1] === ' ✗ try again (slide 2)| ✗ try again (slide 3)| ✗ try again (slide 4 and 6)| ✗ enter a number', 'exit ticket wrong ' + w);
-  /* experiment 4, recomputed by stepping */
-  const e4 = S(50, 10, 1, 0.075, 2e-3);
-  ok(shows(5.990, e4.v(1e-3), 3) && e4.all.every(function (s, k) { const t = k * e4.h; return Math.abs(s[0] - 10 + 11 * Math.exp(-1000 * t) - 2 * Math.exp(-4000 * t)) < 1e-6; }), 'experiment 4 by hand ' + e4.v(1e-3));
-  const ex = async function (v) { return page.evaluate(function (v) { v.forEach(function (x, k) { const e = document.getElementById('y' + (k + 1)); e.value = x; e.dispatchEvent(new Event('input')); }); document.getElementById('ychk').click(); return document.getElementById('yres').textContent; }, v); };
-  ok(await ex(['−1000', '-4000', '-11', '2', '5.99']) === '✓ All five right.' && await ex(['-1000', '-4000', '11', '2', '6.5']) === 'Check A₁, the voltage at 1 ms again.' && await ex(['', '', '', '', '']) === 'Not yet. Start with α and ω₀, then the roots.', 'experiment 4 messages');
-  /* the roots either way round, each A with its own root; 1 %: 6.0 V counts, 6.1 V does not */
-  const e4s = await ex(['-4000', '-1000', '2', '-11', '6.0']), e4t = await ex(['-1000', '-4000', '-11', '2', '6.1']), e4m = await ex(['-4000', '-1000', '-11', '2', '5.99']);
-  ok(e4s === '✓ All five right.' && e4t === 'Check the voltage at 1 ms again.' && e4m === 'Check s₁, s₂ again.', 'experiment 4: order and tolerance ' + [e4s, e4t, e4m]);
-  ok(txt.experiments.indexOf('1323') < 0 && txt.experiments.indexOf('1200 and 1600') < 0 && txt.experiments.indexOf('−0.2 A') < 0, tag + ' experiments 1 to 3 print no answers');
-  /* experiment 2 and 3 by hand */
-  const e2 = S(40, 0, 4, -0.2); ok(e2.all.every(function (s, k) { return Math.abs(s[0] - 4 * Math.exp(-2000 * k * e2.h)) < 1e-6; }), 'experiment 2: −0.2 A leaves one exponential, by hand');
-  has('experiments', 'Name the roots either way round'); has('experiments', 'For a double root type the same number in both boxes');
-  /* the switch: the loop is closed before t = 0 wherever a start current is used with a source */
-  has('worked', 'a different start from slide 6: 3 V and 0.1 A'); has('start', 'the loop is never open and the inductor current carries on');
-  has('lab', 'the loop is never open'); has('experiments', 'the loop is never open'); has('worked', 'still ringing from an earlier event');
-  has('experiments', 'two-position switch'); has('lab', 'two-position switch'); has('start', 'α=12RC'); ok(txt.start.indexOf('For this circuit α') < 0, tag + ' slide 6 Your turn gives no α it does not need'); has('summary', 'parallel');
-  /* every stage: the current side-panel step is on screen beside the figure when the figure's top is at the top of the view */
-  for (const pl of PLAYERS) for (let k = 0; k < pl[2]; k++) {
-    await goStage(page, pl[0], k);
-    const g = await page.evaluate(function (a) {
-      const b = document.querySelector('[data-p="' + a + '"]'), f = b.querySelector('.fig'), nav = document.querySelector('nav');
-      window.scrollTo(0, window.scrollY + f.getBoundingClientRect().top - (nav && getComputedStyle(nav).position !== 'static' ? nav.offsetHeight : 0) - 4);
-      const r = b.querySelector('.row.now').getBoundingClientRect();
-      return [r.bottom, window.innerHeight, b.querySelectorAll('.row.past:not(.open) small').length === b.querySelectorAll('.row.past').length];
-    }, pl[0]);
-    ok(g[0] <= g[1] && g[2], tag + ' ' + pl[1] + ' stage ' + (k + 1) + ': current step on screen beside the figure (bottom ' + Math.round(g[0]) + ' of ' + g[1] + ')');
-  }
-  /* worksheet */
-  const n = await page.evaluate(function () { const qq = document.querySelectorAll('#experiments [data-k]'); qq.forEach(function (e, k) { e.value = e.type === 'date' ? '2026-12-29' : 'v' + k; e.dispatchEvent(new Event('input')); }); return qq.length; });
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
-  const file = fs.readFileSync(await dl.path(), 'utf8');
-  ok(dl.suggestedFilename() === 'C26b_worksheet.txt' && file.indexOf('Solving the Second-Order Differential Equation ' + VERSION) > 0 && /Date: 2026-12-29/.test(file), 'export file name and heading');
-  for (let k = 0; k < n; k++) if (k !== 2) ok(new RegExp('v' + k + '(\\s|$)').test(file), 'export holds box ' + k);
-  /* Loading the lecture again: each load is a new page whose localStorage is set by an init script before the lecture's own
-     script runs, so the test does not depend on when Chromium passes a write from one page or process to the next. */
-  const KEY = 'ece2003-C26b-worksheet', stored = await page.evaluate(function (k) { return localStorage.getItem(k); }, KEY), e2s = [];
-  const fresh = async function (val) {
-    const q = await ctx.newPage(); q.on('pageerror', function (e) { e2s.push(String(e)); });
-    await q.addInitScript(function (a) { try { localStorage.setItem(a[0], a[1]); } catch (e) { /* none */ } }, [KEY, val]);
-    await q.goto(URL_); await q.waitForTimeout(300); return q;
+    L.audio.push(['play', sg(a.src), performance.now()]);
+    return play.call(this);
   };
-  ok(!!stored && JSON.parse(stored).name === 'v0', 'worksheet stored in this browser');
-  const q0 = await fresh(stored);
-  const rs = await q0.evaluate(function () { return [document.querySelector('[data-k="name"]').value, document.querySelector('[data-k="date"]').value, document.getElementById('wsnote').textContent]; });
-  ok(rs[0] === 'v0' && rs[1] === '2026-12-29', 'worksheet restored ' + JSON.stringify(rs)); await q0.close();
-  for (const bad of ['{', '[1]', '{"nope":"x"}', '{"e1":3}', '{"date":"soon"}', '{"constructor":"x"}']) {
-    const q = await fresh(bad);
-    const bs = await q.evaluate(function () { return [document.getElementById('wsnote').textContent, document.querySelector('[data-k="e1"]').value]; });
-    ok(/were not loaded/.test(bs[0]) && bs[1] === '', tag + ' bad store refused ' + bad + ' ' + JSON.stringify(bs)); await q.close();
-  }
-  ok(!e2s.length, 'reloaded pages: errors ' + e2s.join(' | '));
-  ok(await page.evaluate(function () { const k = []; for (let j = 0; j < localStorage.length; j++) k.push(localStorage.key(j)); return k.every(function (x) { return x === 'ece2003-C26b-worksheet' || x === 'ece2003-theme'; }); }), 'localStorage: only this lecture\'s keys');
-}
-
-/** Step one player through its stages and check each stage's view; audit at each stage. */
-async function stepPlayer(page, p, sec, n, tag, theme, pi) {
-  const kinds = {};
-  for (let k = 0; k < n; k++) {
-    await page.evaluate(function (a) {
-      const box = document.querySelector('[data-p="' + a[0] + '"]');
-      const back = box.querySelector('.ctl .b'), nx = box.querySelector('.ctl .n');
-      for (let j = 0; j < a[2]; j++) back.click();
-      for (let j = 0; j < a[1]; j++) nx.click();
-    }, [p, k, n]);
-    await page.waitForTimeout(STAGE_WAIT);
-    const v = await page.evaluate(function (a) {
-      const sec = document.getElementById(a[0]), k = a[1], box = sec.querySelector('[data-p]');
-      const bad = [];
-      sec.querySelectorAll('.st[data-s]').forEach(function (e) { if (e.classList.contains('off') !== (+e.dataset.s > k + 1 || (e.dataset.to !== undefined && k + 1 > +e.dataset.to))) bad.push('part ' + e.dataset.s); });
-      const now = Array.prototype.map.call(sec.querySelectorAll('.row.now'), function (e) { return +e.dataset.s; });
-      const rowsOn = Array.prototype.filter.call(sec.querySelectorAll('.row.st, ol.check li.st'), function (e) { return getComputedStyle(e).display !== 'none'; }).length;
-      const chips = Array.prototype.map.call(box.querySelectorAll('.chips button'), function (b) { return b.getAttribute('aria-pressed') === 'true'; });
-      return { bad: bad, now: now, rowsOn: rowsOn, rowsTot: sec.querySelectorAll('.row.st, ol.check li.st').length, rowsDue: Array.prototype.filter.call(sec.querySelectorAll('.row.st, ol.check li.st'), function (e) { return +e.dataset.s <= k + 1; }).length, rowAt: sec.querySelectorAll('.row.st[data-s="' + (k + 1) + '"]').length,
-        chips: chips, txt: box.querySelector('.txt').textContent, pos: box.querySelector('.pos').textContent };
-    }, [sec, k]);
-    ok(!v.bad.length, tag + ' ' + p + ' stage ' + (k + 1) + ': staged parts wrong ' + v.bad.join(', '));
-    ok(v.now.length === v.rowAt && v.now.every(function (x) { return x === k + 1; }), tag + ' ' + p + ' stage ' + (k + 1) + ': ringed row ' + v.now);
-    if (v.rowsTot) ok(v.rowsOn === v.rowsDue && v.rowsOn > k, tag + ' ' + p + ' stage ' + (k + 1) + ': side rows shown ' + v.rowsOn);
-    ok(v.chips.length === n && v.chips.every(function (c, j) { return c === (j === k); }), tag + ' ' + p + ' stage ' + (k + 1) + ': chip pressed ' + v.chips);
-    ok(v.pos === 'Stage ' + (k + 1) + ' of ' + n, tag + ' ' + p + ' stage counter "' + v.pos + '"');
-    ok(v.txt === NOTES[pi][k], tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
-    const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
-    ok(!a.sideways, tag + ' ' + p + ' stage ' + (k + 1) + ': sideways scroll');
-    a.clipped.forEach(function (c) { ok(false, tag + ' ' + p + ' stage ' + (k + 1) + ' clipped: ' + c); });
-    a.contrast.forEach(function (c) { ok(false, tag + ' ' + p + ' stage ' + (k + 1) + ' contrast: ' + c); });
-    a.overlap.forEach(function (c) { ok(false, tag + ' ' + p + ' stage ' + (k + 1) + ' overlap: ' + c); });
-    (await page.evaluate(svgBounds, '#' + sec)).forEach(function (c) { ok(false, tag + ' ' + p + ' stage ' + (k + 1) + ' ' + c); });
-    const f = await page.evaluate(figAudit, ['#' + sec, LABEL_INSET]);
-    f.onLine.forEach(function (c) { ok(false, tag + ' ' + p + ' stage ' + (k + 1) + ' label on a line: ' + c); });
-    judgeLines(f.lines, theme, tag + ' stage ' + (k + 1)).forEach(function (x) { kinds[sec + ' ' + x] = 1; });
-  }
-  return Object.keys(kinds);
-}
-
-/** Narration rule with stand-in clips on a fake clock: each player played through; each stage changes only after its own
-    clip's ended event and its stage time. */
-async function narrationFake(browser) {
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
-  await ctx.addInitScript(function (durs) {
-    const log = [];
-    let n = 0;
-    window.testNarrationLog = log;
-    /** Stand-in for Audio: plays for durs[n % 2] ms of the page's clock, then fires ended. */
-    function FakeAudio(src) { this.src = src; this.currentTime = 0; this.duration = NaN; this.onended = null; this.onerror = null; this.t = null; }
-    FakeAudio.prototype.play = function () {
-      const me = this, d = durs[n++ % durs.length];
-      me.duration = d / 1000; log.push({ ev: 'play', t: performance.now(), d: d, ok: /^data:audio\/mpeg;base64,/.test(me.src) && me.src.length > 1000 });
-      me.t = setTimeout(function () { me.currentTime = me.duration; log.push({ ev: 'ended', t: performance.now() }); if (me.onended) me.onended(); }, d);
-      return Promise.resolve();
-    };
-    FakeAudio.prototype.pause = function () { clearTimeout(this.t); log.push({ ev: 'pause', t: performance.now() }); };
-    window.Audio = FakeAudio;
-    document.addEventListener('DOMContentLoaded', function () {
-      document.querySelectorAll('[data-p] .pos').forEach(function (pos) {
-        new MutationObserver(function () { log.push({ ev: 'stage', p: pos.closest('[data-p]').dataset.p, s: pos.textContent, t: performance.now() }); }).observe(pos, { childList: true, characterData: true, subtree: true });
-      });
+  document.addEventListener('DOMContentLoaded', function () {
+    [['lecture', '#say', '#g'], ['two', '#two .say', '#two .g'], ['three', '#three .say', '#three .g'], ['sum', null, null]].forEach(function (p) {
+      const sec = document.getElementById(p[0]), pos = sec.querySelector('.pos');
+      new MutationObserver(function () {
+        const t = p[1] ? document.querySelector(p[1]).textContent : ((sec.querySelector('[data-f].lit') || {}).dataset || {}).f || '';
+        const last = L.say.filter(function (s) { return s[0] === p[0]; }).pop();
+        if (!last || last[1] !== pos.textContent) L.say.push([p[0], pos.textContent, t, performance.now()]);
+      }).observe(pos, { childList: true, characterData: true, subtree: true });
+      if (p[2]) new MutationObserver(function () { L.paint.push([p[0], performance.now()]); }).observe(document.querySelector(p[2]), { childList: true, subtree: true });
     });
-  }, FAKE_CLIP);
+  });
+}
+
+/** A fresh page; clock: install a paused fake clock; motion: allow movement. */
+async function open(browser, { w = 1366, h = 768, clock = false, motion = false, storage = null, dark = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: motion ? 'no-preference' : 'reduce', acceptDownloads: true });
   const page = await ctx.newPage();
-  await page.clock.install();
-  const errs = [];
-  page.on('pageerror', function (e) { errs.push(String(e)); });
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', e => errors.push(String(e)));
+  page.on('request', r => { if (!/^(file|data|blob):/.test(r.url()) && !r.url().startsWith(OWN)) requests.push(r.url()); });
+  await page.addInitScript(instrument);
+  if (storage || dark) await page.addInitScript(kv => { for (const [k, v] of kv) localStorage.setItem(k, v); }, Object.entries(Object.assign({}, storage, dark ? { 'ece2003-theme': 'dark' } : {})));
+  if (clock) await page.clock.install({ time: 0 });
   await page.goto(URL_);
-  await page.clock.runFor(500);
-  for (const pl of PLAYERS) {
-    const p = pl[0], n = pl[2];
-    await page.evaluate(function (p) { window.testNarrationLog.length = 0; document.querySelector('[data-p="' + p + '"] .ctl .rs').click(); }, p);
-    await page.clock.runFor(n * (STAGE_MS + FAKE_CLIP[1]) + 2000);
-    const log = await page.evaluate(function () { return window.testNarrationLog.slice(); });
-    const plays = log.filter(function (e) { return e.ev === 'play'; }), ends = log.filter(function (e) { return e.ev === 'ended'; });
-    const stages = log.filter(function (e) { return e.ev === 'stage' && e.p === p; });
-    const state = await page.evaluate(function (p) { const b = document.querySelector('[data-p="' + p + '"]'); return [b.querySelector('.pos').textContent, b.querySelector('.pl').textContent]; }, p);
-    ok(plays.length === n && ends.length === n && plays.every(function (e) { return e.ok; }), 'narration ' + p + ': ' + plays.length + ' clips played, ' + ends.length + ' ended (want ' + n + ', each a real embedded clip)');
-    ok(state[0] === 'Stage ' + n + ' of ' + n && state[1] === '▶ Play', 'narration ' + p + ': ends at the last stage, stopped: ' + state);
-    for (let k = 1; k < n; k++) {
-      const ch = stages.filter(function (e) { return e.s === 'Stage ' + (k + 1) + ' of ' + n; }).pop();
-      const pk = plays[k - 1], ek = ends[k - 1];
-      ok(!!ch && !!pk && !!ek && ch.t >= ek.t && ch.t >= pk.t + STAGE_MS - 50 && Math.abs(ch.t - Math.max(ek.t, pk.t + STAGE_MS)) < 50,
-        'narration ' + p + ' stage ' + k + '→' + (k + 1) + ': changed at ' + (ch && ch.t) + ', clip ' + k + ' played ' + (pk && pk.t) + ' for ' + (pk && pk.d) + ' ms, ended ' + (ek && ek.t));
-      ok(!log.some(function (e) { return e.ev === 'pause'; }), 'narration ' + p + ': no clip cut off');
-    }
+  await page.evaluate(() => document.fonts.ready);
+  if (clock) { await page.clock.pauseAt(100000); await page.clock.runFor(500); } else await page.waitForTimeout(250);
+  return { ctx, page };
+}
+const textOf = (page, sel) => page.$eval(sel, e => e.textContent);
+
+/* ── the shipped file ── */
+function fileChecks() {
+  const html = fs.readFileSync(FILE, 'utf8'), bare = html.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
+  ok(new RegExp('Week_12[\\\\/]C26b_Solving_the_Second_Order_Differential_Equation_' + VERSION.replace(/\./g, '\\.') + '\\.html$').test(FILE), 'file name version and week folder');
+  ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>'), 'title');
+  ok(html.includes('<meta name="version" content="' + VERSION + '">'), 'meta version');
+  ok(/\n {2}Version: v2\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(new RegExp('<span class="badge">' + VERSION + '</span>').test(html) && new RegExp('<span id="ver">' + VERSION + ' ').test(html), 'badge and footer stamp');
+  const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+  ok(/script-src 'sha256-[^']+'; style-src 'sha256-[^']+'/.test(csp) && !/unsafe|https?:/.test(csp), 'CSP: hashes only, no unsafe source, no host');
+  for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'eval(', 'new Function', 'speechSynthesis', 'window.__', 'document.write', 'fonts.googleapis', 'claude.use'])
+    ok(!bare.includes(bad), 'shipped file has no ' + bad);
+  ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === 109, '109 embedded clips');
+  ok(html.includes('href="C26_Second_Order_RLC_Circuits_v1.0.6.html"') && html.includes('href="../Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.5.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
+}
+
+/* ── voice off, fake clock: every sentence in order, timers and stillness ── */
+/** Check one played run of a part: counter 1..N in order, captions word for word, each change after the picture stopped. */
+function judge(part, says, paint, graph, how) {
+  const want = SHOWN[part], seq = says.filter(s => s[0] === part);
+  ok(JSON.stringify(seq.map(s => s[1])) === JSON.stringify(want.map((_, k) => 'Sentence ' + (k + 1) + ' of ' + want.length)), part + ': ' + how + ', sentences 1 to ' + want.length + ' each once, in order (' + seq.map(s => s[1].replace(/Sentence | of \d+/g, '')).join(',') + ')');
+  if (part !== 'sum') ok(JSON.stringify(seq.map(s => s[2].replace(/\s+/g, ' ').trim())) === JSON.stringify(want), part + ': ' + how + ', every caption word for word against narration_lines.tsv');
+  else ok(JSON.stringify(seq.map(s => s[2])) === JSON.stringify(['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7']), 'sum: ' + how + ', the seven key facts light one by one (' + seq.map(s => s[2]).join(',') + ')');
+  if (!graph) return;
+  let still = 0;
+  for (let k = 0; k + 1 < seq.length; k++) {
+    const a = seq[k][3], b = seq[k + 1][3], last = paint.filter(p => p[0] === part && p[1] >= a && p[1] < b).map(p => p[1]).pop();
+    if (last === undefined || b - last >= STILL_MS) still++;
+    else fails.push(part + ' (' + how + ') sentence ' + (k + 2) + ' began ' + (b - last).toFixed(0) + ' ms after the last repaint');
   }
-  ok(!errs.length, 'narration (stand-in clips): page errors ' + errs.join(' | '));
+  checks++;
+  notes.push(part + ': ' + how + ', ' + still + ' of ' + (seq.length - 1) + ' sentence changes came after the picture had stopped (≥ ' + STILL_MS + ' ms with no repaint)');
+}
+async function voiceOff(browser) {
+  const { ctx, page } = await open(browser, { clock: true, motion: true });
+  await page.click('#voice');
+  ok((await textOf(page, '#voice')) === 'Voice off' && (await textOf(page, '#two .voice')) === 'Voice off' && (await textOf(page, '#three .voice')) === 'Voice off' && (await textOf(page, '#sum .voice')) === 'Voice off' && (await page.getAttribute('#voice', 'aria-pressed')) === 'false', 'Voice off reads Voice off in every part');
+  for (const [part, nav, play, , , , graph] of PARTS) {
+    await page.locator('nav button').nth(nav).click();
+    await page.clock.runFor(1500);
+    const start = await page.evaluate(() => TEST_LOG.say.length);
+    await page.click(play);
+    let t = 0;
+    while (t < 900000 && !/Play again/.test(await textOf(page, play))) { await page.clock.runFor(STEP_MS * 10); t += STEP_MS * 10; }
+    const log = await page.evaluate(() => TEST_LOG);
+    ok(log.audio.length === 0, part + ': voice off plays no sound');
+    notes.push(part + ': voice off, played to the end in ' + (t / 1000).toFixed(1) + ' s of page time');
+    /* Play starts on the sentence showing (1), so its first counter change is sentence 2 when it was already on 1 */
+    const says = log.say.slice(start);
+    if (says.length && says[0][1] !== 'Sentence 1 of ' + SHOWN[part].length) says.unshift([part, 'Sentence 1 of ' + SHOWN[part].length, part === 'sum' ? 'f1' : SHOWN[part][0], 0]);
+    judge(part, says, log.paint, graph, 'voice off');
+  }
   await ctx.close();
 }
 
-/** Narration rule with the real clips in real time: each player in its own page, played through; every clip ends
-    (currentTime at its duration) before its stage changes. */
-async function narrationReal(browser) {
-  const runs = PLAYERS.map(async function (pl) {
-    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
-    await ctx.addInitScript(function () {
-      const log = [], A = window.Audio;
-      window.testNarrationLog = log;
-      /** The real Audio, logging play, ended and pause with the clip's position. */
-      window.Audio = function (src) {
-        const a = new A(src);
-        a.addEventListener('playing', function () { log.push({ ev: 'play', t: performance.now(), d: a.duration }); });
-        a.addEventListener('ended', function () { log.push({ ev: 'ended', t: performance.now(), at: a.currentTime, d: a.duration }); });
-        a.addEventListener('pause', function () { if (!a.ended) log.push({ ev: 'pause', t: performance.now(), at: a.currentTime, d: a.duration }); });
-        return a;
-      };
-      document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('[data-p] .pos').forEach(function (pos) {
-          new MutationObserver(function () { log.push({ ev: 'stage', p: pos.closest('[data-p]').dataset.p, s: pos.textContent, t: performance.now() }); }).observe(pos, { childList: true, characterData: true, subtree: true });
-        });
-      });
-    });
-    const page = await ctx.newPage();
-    const errs = [];
-    page.on('pageerror', function (e) { errs.push(String(e)); });
-    await page.goto(URL_);
-    await page.waitForTimeout(300);
-    const p = pl[0], n = pl[2];
-    await page.evaluate(function (p) { window.testNarrationLog.length = 0; document.querySelector('[data-p="' + p + '"] .ctl .rs').click(); }, p);
-    await page.waitForFunction(function (p) { return document.querySelector('[data-p="' + p + '"] .pl').textContent === '▶ Play'; }, p, { timeout: n * 40000, polling: 250 });
-    const log = await page.evaluate(function () { return window.testNarrationLog.slice(); });
-    const err = await page.evaluate(function (p) { const e = document.querySelector('[data-p="' + p + '"] .clip-err'); return e.hidden ? '' : e.textContent; }, p);
-    const ends = log.filter(function (e) { return e.ev === 'ended'; }), stages = log.filter(function (e) { return e.ev === 'stage' && e.p === p; });
-    ok(!err && ends.length === n && ends.every(function (e) { return Math.abs(e.at - e.d) < 0.05; }), 'real narration ' + p + ': ' + ends.length + ' of ' + n + ' clips played to their end ' + err);
-    ok(!log.some(function (e) { return e.ev === 'pause'; }), 'real narration ' + p + ': a clip was cut off ' + JSON.stringify(log.filter(function (e) { return e.ev === 'pause'; })));
-    const durs = [];
-    for (let k = 1; k < n; k++) {
-      const ch = stages.filter(function (e) { return e.s === 'Stage ' + (k + 1) + ' of ' + n; }).pop(), ek = ends[k - 1];
-      ok(!!ch && !!ek && ch.t >= ek.t, 'real narration ' + p + ' stage ' + k + '→' + (k + 1) + ': changed at ' + (ch && ch.t.toFixed(0)) + ', clip ended ' + (ek && ek.t.toFixed(0)));
-    }
-    ends.forEach(function (e) { durs.push(e.d.toFixed(1)); });
-    ok(!errs.length, 'real narration ' + p + ': page errors ' + errs.join(' | '));
-    await ctx.close();
-    return p + ' ' + durs.join(' ');
-  });
-  return Promise.all(runs);
+/* ── Back, Next, part buttons, keys, Pause ── */
+async function controls(browser) {
+  const { ctx, page } = await open(browser);
+  const NL = SHOWN.lecture.length;
+  for (let k = 1; k < NL; k++) { await page.click('#next'); ok((await textOf(page, '#say')) === SHOWN.lecture[k], 'Next to lecture sentence ' + (k + 1)); }
+  ok(await page.$eval('#next', e => e.disabled), 'Next disabled on the last sentence');
+  for (let k = NL - 2; k >= 0; k--) { await page.click('#back'); if (k % 9 === 0) ok((await textOf(page, '#say')) === SHOWN.lecture[k], 'Back to lecture sentence ' + (k + 1)); }
+  ok(await page.$eval('#back', e => e.disabled), 'Back disabled on the first sentence');
+  const pb = await page.$$('#parts button');
+  ok(pb.length === 7 && JSON.stringify(await page.$$eval('#parts button', b => b.map(x => x.textContent))) === JSON.stringify(LECTURE_PARTS), 'seven lecture part buttons');
+  for (let j = 0; j < 7; j++) {
+    await pb[j].click();
+    ok((await textOf(page, '#say')) === SHOWN.lecture[PART_FIRST[j]] && await pb[j].evaluate(e => e.classList.contains('on')), 'part button ' + LECTURE_PARTS[j] + ' opens its first sentence');
+  }
+  await page.locator('nav button').nth(0).click();
+  await page.keyboard.press('ArrowRight');
+  ok((await textOf(page, '#say')) === SHOWN.lecture[PART_FIRST[6] + 1], 'ArrowRight moves the lecture on');
+  await page.keyboard.press('ArrowLeft');
+  ok((await textOf(page, '#say')) === SHOWN.lecture[PART_FIRST[6]], 'ArrowLeft moves the lecture back');
+  ok(JSON.stringify(await page.$$eval('nav button', b => b.map(x => x.textContent))) === JSON.stringify(NAV), 'the six parts in order');
+  for (let j = 0; j < 6; j++) {
+    await page.locator('nav button').nth(j).click(); await page.waitForTimeout(150);
+    ok(await page.locator('nav button').nth(j).evaluate(e => e.classList.contains('on') && e.getAttribute('aria-current') === 'true'), 'header button ' + (j + 1) + ' scrolls to its part and marks it');
+  }
+  for (const [part, nav, , next, back, say] of PARTS.slice(1)) {
+    await page.locator('nav button').nth(nav).click();
+    const n = SHOWN[part].length;
+    for (let k = 1; k < n; k++) await page.click(next);
+    ok(await page.$eval(next, e => e.disabled), part + ': Next disabled at the end');
+    if (part !== 'sum') ok((await textOf(page, say)) === SHOWN[part][n - 1], part + ': Next reaches its last sentence');
+    else ok((await textOf(page, '#sum .pos')) === 'Sentence 7 of 7', 'Summary: Next reaches its last line');
+    await page.click(back);
+    if (part !== 'sum') ok((await textOf(page, say)) === SHOWN[part][n - 2], part + ': Back');
+  }
+  await ctx.close();
+  /* Pause and Play, voice off, fake clock */
+  const P2 = await open(browser, { clock: true });
+  const p2 = P2.page;
+  await p2.click('#voice'); await p2.click('#play');
+  await p2.clock.runFor(9000);
+  const at = await textOf(p2, '#say');
+  ok((await textOf(p2, '#play')) === 'Pause', 'Play becomes Pause while playing');
+  await p2.click('#play');
+  ok((await textOf(p2, '#play')) === 'Play', 'Pause becomes Play');
+  await p2.clock.runFor(60000);
+  ok((await textOf(p2, '#say')) === at, 'paused: the sentence stays for 60 s');
+  await p2.click('#play'); await p2.clock.runFor(100);
+  ok((await textOf(p2, '#say')) === at, 'Play resumes at the same sentence');
+  await p2.clock.runFor(30000);
+  ok(SHOWN.lecture.indexOf(await textOf(p2, '#say')) > SHOWN.lecture.indexOf(at), 'and then goes on');
+  await P2.ctx.close();
 }
 
-(async function main() {
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const html = fs.readFileSync(FILE, 'utf8');
-  ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.0\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
-  ok(/Week_12[\\/]C26b_Solving_the_Second_Order_Differential_Equation_v1\.0\.2\.html$/.test(FILE) || DRAFT, 'file name version and week folder');
-  ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
-  ok(!/ style="/.test(html), 'inline style attribute');
-  if (DRAFT) warns.push('draft build: clip count and narration runs left out'); else ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === N_CLIPS, 'forty-six embedded clips');
-  ok(/en-GB-RyanNeural, rate -4 %/.test(html), 'header names the voice');
-  ok(NOTES.map(function (n) { return n.length; }).join(',') === PLAYERS.map(function (p) { return p[2]; }).join(','), 'one note per stage');
-  const lineTable = {}, VS = VIEWS.concat([{ w: 390, h: 844, z: 'phone' }]);
-  for (const theme of ['light', 'dark']) for (const vw of VS) {
-    if (vw.z === 'phone' && theme === 'dark') continue;
-    if (ONLY && ONLY !== theme + '-' + vw.w) continue;
-    const tag = theme + ' ' + vw.z, ctx = await browser.newContext({ viewport: { width: vw.w, height: vw.h }, acceptDownloads: true });
-    await ctx.addInitScript(function (t) { try { localStorage.setItem('ece2003-theme', t); } catch (e) { /* none */ } }, theme);
-    const page = await ctx.newPage(), errs = [], net = [];
-    page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
-    page.on('pageerror', function (e) { errs.push(String(e)); });
-    page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-    await page.goto(URL_); await page.waitForTimeout(300);
-    ok(await page.evaluate(function (a) { return document.documentElement.dataset.theme === a[0] && document.getElementById('badge').textContent === a[1] && document.getElementById('ver').textContent.indexOf(a[1]) === 0; }, [theme, VERSION]), tag + ': theme, badge and footer');
-    if (SHOTS) await page.screenshot({ path: SHOTS + '/' + theme + '_' + vw.w + '_header.png' });
-    for (let pi = 0; pi < PLAYERS.length; pi++) {
-      const pl = PLAYERS[pi];
-      (await stepPlayer(page, pl[0], pl[1], pl[2], tag, theme, pi)).forEach(function (x) { if (vw.w === 1366) lineTable[theme + ' ' + x] = 1; });
-      if (SHOTS) await (await page.$('#' + pl[1])).screenshot({ path: SHOTS + '/' + theme + '_' + vw.w + '_' + pl[1] + '.png' });
+/* ── one voice at a time ── */
+async function oneVoice(browser) {
+  const { ctx, page } = await open(browser);
+  await page.click('#play'); await page.waitForTimeout(1500);
+  await page.locator('nav button').nth(1).click(); await page.waitForTimeout(200);
+  await page.click('#two .play'); await page.waitForTimeout(1500);
+  ok((await textOf(page, '#play')) !== 'Pause', 'Example 2 Play stops the Lecture');
+  await page.locator('nav button').nth(2).click(); await page.waitForTimeout(200);
+  await page.click('#three .play'); await page.waitForTimeout(1500);
+  ok((await textOf(page, '#two .play')) !== 'Pause', 'Example 3 Play stops Example 2');
+  await page.locator('nav button').nth(3).click(); await page.waitForTimeout(200);
+  await page.click('#sweep'); await page.waitForTimeout(500);
+  ok((await textOf(page, '#three .play')) !== 'Pause', 'Sweep alpha stops Example 3');
+  await page.locator('nav button').nth(5).click(); await page.waitForTimeout(200);
+  ok((await textOf(page, '#sweep')) === 'Sweep alpha', 'a header button stops the sweep');
+  await page.click('#sum .play'); await page.waitForTimeout(1500);
+  await page.locator('nav button').nth(0).click(); await page.waitForTimeout(300);
+  ok((await textOf(page, '#sum .play')) !== 'Pause', 'a header button stops the Summary');
+  const L = await page.evaluate(() => TEST_LOG);
+  ok(L.maxPlaying <= 1, 'never more than one clip playing (max ' + L.maxPlaying + ')');
+  await ctx.close();
+}
+
+/* ── back to the lecture (30 Dec 2026 addendum): from every lower part, at 1130×880, 1366×640 and 390×844 ── */
+async function backHome(browser) {
+  for (const [w, h] of [[1130, 880], [1366, 640], [390, 844]]) {
+    const vw = w + '×' + h;
+    for (const [part, navIx, play] of HOME_PARTS) {
+      const { ctx, page } = await open(browser, { w, h, clock: true });
+      await page.click('#voice');
+      for (let k = 0; k < HOME_STEP; k++) await page.click('#next');
+      const want = 'Sentence ' + (HOME_STEP + 1) + ' of ' + SHOWN.lecture.length;
+      await page.locator('nav button').nth(navIx).click(); await page.clock.runFor(400);
+      if (play) { await page.click(play); await page.clock.runFor(1500); ok((await textOf(page, play)) === 'Pause', vw + ' ' + part + ': playing before the button'); }
+      const btn = page.locator('#' + part + ' .home');
+      ok(await btn.count() === 1 && (await btn.textContent()) === 'Back to the lecture', vw + ' ' + part + ': one Back to the lecture button');
+      await btn.click(); await page.clock.runFor(600);
+      ok(await page.evaluate(() => scrollY) <= 1, vw + ' ' + part + ': the button lands at the top (scrollY ' + await page.evaluate(() => scrollY) + ')');
+      ok((await textOf(page, '#lpos')) === want, vw + ' ' + part + ': the lecture is on the step it was left on (' + await textOf(page, '#lpos') + ')');
+      if (play) ok((await textOf(page, play)) !== 'Pause', vw + ' ' + part + ': its playback stopped');
+      ok((await textOf(page, '#play')) === 'Play', vw + ' ' + part + ': the lecture waits on Play');
+      await page.click('#play'); await page.clock.runFor(200);
+      ok((await textOf(page, '#lpos')) === want, vw + ' ' + part + ': Play starts from that sentence');
+      await page.clock.runFor(20000);
+      const n = +(await textOf(page, '#lpos')).match(/Sentence (\d+)/)[1];
+      ok(n > HOME_STEP + 1, vw + ' ' + part + ': and goes on from there (now ' + n + ')');
+      await ctx.close();
     }
-    await page.evaluate(function () { ['preBtn', 'exitchk', 'ychk', 'yhint', 'ysol', 'modelbtn'].forEach(function (id) { document.getElementById(id).click(); }); document.querySelectorAll('details').forEach(function (d) { d.open = true; }); });
-    if (SHOTS) for (const id of ['summary', 'lab', 'experiments']) await (await page.$('#' + id)).screenshot({ path: SHOTS + '/' + theme + '_' + vw.w + '_' + id + '.png' });
-    const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
-    ok(!a.sideways, tag + ' sideways scroll, all open');
-    a.contrast.concat(a.clipped, a.overlap).forEach(function (c) { ok(false, tag + ' page, all open: ' + c); });
-    ok(!/mockup|your call|approve|Hear:/i.test(await page.evaluate(function () { return document.body.innerText; })), tag + ': mockup words on the page');
-    await page.reload(); await page.waitForTimeout(STAGE_WAIT + 200);
-    for (const c of [[100, 25, 0, 3, 0.15, 1], [40, 25, 0, 3, 0.15, 0.25], [8, 25, 0, 3, 0.15, 2.5], [4, 5, 12, -12, 0.2, 5], [4, 5, 0, 12, -0.2, 0], [100, 50, 12, -12, -0.2, 5], [100, 5, 0, 12, 0.2, 0.05], [4, 50, 12, 12, 0.2, 3], [40, 25, 0, 4, -0.2, 1], [50, 25, 10, 1, 0.075, 1], [24, 25, 0, 3, 0.15, 4], [30, 25, 0, 3, 0.15, 2]]) {
-      await labCheck(page, c[0], c[1], c[2], c[3], c[4], c[5], tag);
-      (await page.evaluate(svgBounds, '#lab')).forEach(function (q) { ok(false, tag + ' lab ' + c + ' ' + q); });
-      (await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC])).overlap.forEach(function (q) { ok(false, tag + ' lab ' + c + ' ' + q); });
-      (await page.evaluate(figAudit, ['#lab', LABEL_INSET])).onLine.forEach(function (q) { if (!/ltrail$/.test(q)) ok(false, tag + ' lab ' + c + ' ' + q); });   /* the roots' path is a history drawn under the haloed labels */
+    /* the bar stays on screen all the way down; no part's first line hides under it; Your graph fits */
+    const { ctx, page } = await open(browser, { w, h });
+    const navs = await page.$$eval('nav button', b => b.length);
+    for (let j = 0; j < navs; j++) {
+      await page.locator('nav button').nth(j).click(); await page.waitForTimeout(300);
+      const r = await page.evaluate(ix => {
+        const nv = document.querySelector('nav').getBoundingClientRect(), sec = document.querySelectorAll('main')[ix], first = sec.firstElementChild.getBoundingClientRect();
+        const lect = document.querySelector('nav button').getBoundingClientRect();
+        return { navTop: nv.top, navBottom: nv.bottom, firstTop: first.top, lectLeft: lect.left, lectRight: lect.right, ih: innerHeight, secBottom: sec.getBoundingClientRect().bottom, say: (sec.querySelector('.say') || sec).getBoundingClientRect().bottom, id: sec.id };
+      }, j);
+      ok(r.navTop >= -1 && r.navBottom <= r.ih, vw + ' part ' + (j + 1) + ': the part buttons are on screen');
+      ok(r.lectLeft >= -1 && r.lectRight <= w + 1, vw + ' part ' + (j + 1) + ': Lecture is visible in the bar');
+      if (j) ok(r.firstTop >= r.navBottom - 1, vw + ' ' + r.id + ': its first line is not under the bar (' + r.firstTop.toFixed(0) + ' vs ' + r.navBottom.toFixed(0) + ')');
+      if (r.id === 'you' && w > 820) ok(r.say <= r.ih + 1, vw + ': under Your graph the yellow bar is on the same screen (bottom ' + r.say.toFixed(0) + ' of ' + r.ih + ')');
     }
-    if (theme === 'light' && vw.w === 1366) {
-      for (let k = 0; k <= 100; k += 4) await labCheck(page, 40, 25, 0, 3, 0.15, 0.05 * k, tag);
-      for (let R = 4; R <= 100; R += 2) await labCheck(page, R, 25, 0, 3, 0.15, 1, tag);
-      for (let C = 5; C <= 50; C += 5) await labCheck(page, 40, C, 12, 0, 0, 1, tag);
-      for (let k = -8; k <= 8; k++) await labCheck(page, 20, 10, 6, 0, 0.025 * k, 0.5, tag);
-      const rnd = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
-      for (let j = 0; j < SWEEP_N; j++) await labCheck(page, 2 * rnd(2, 50), 5 * rnd(1, 10), rnd(0, 12), rnd(-12, 12), 0.025 * rnd(-8, 8), 0.05 * rnd(0, 100), tag + ' random');
-      await deepChecks(page, ctx, tag);
-    }
-    ok(!errs.length, tag + ': console errors ' + errs.join(' | ')); ok(!net.length, tag + ': network requests ' + net.join(' '));
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(200);
+    const bot = await page.evaluate(() => { const nv = document.querySelector('nav').getBoundingClientRect(); return nv.top >= -1 && nv.bottom <= innerHeight; });
+    ok(bot, vw + ': the part buttons stay on screen at the bottom of the page');
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'bottom_' + w + 'x' + h + '.png') });
     await ctx.close();
   }
-  if (!DRAFT && (!ONLY || ONLY === 'fake')) await narrationFake(browser);
-  const real = DRAFT || process.env.NO_REAL_CLIPS || (ONLY && ONLY !== 'real') ? ['skipped'] : await narrationReal(browser);
-  await browser.close();
-  console.log('Real clips played (s): ' + real.join(' | '));
-  if (process.env.LINES) Object.keys(lineTable).sort().forEach(function (k) { console.log('  ' + k); });
-  warns.forEach(function (w) { console.log('WARN ' + w); });
-  fails.forEach(function (f) { console.log('FAIL ' + f); });
-  console.log((fails.length ? 'FAILED ' : 'PASSED ') + (checks - fails.length) + '/' + checks + ' checks, ' + fails.length + ' failures');
+}
+
+/* ── voice on, real clips, real time ── */
+async function voiceOn(browser) {
+  const { ctx, page } = await open(browser, { motion: true });
+  for (const [part, nav, play, , , , graph] of PARTS) {
+    await page.locator('nav button').nth(nav).click(); await page.waitForTimeout(1200);
+    const s0 = await page.evaluate(() => [TEST_LOG.say.length, TEST_LOG.audio.length]);
+    const t0 = Date.now();
+    await page.click(play);
+    await page.waitForFunction(sel => /Play again/.test(document.querySelector(sel).textContent), play, { timeout: 900000, polling: 500 });
+    const L = await page.evaluate(() => TEST_LOG);
+    const audio = L.audio.slice(s0[1]), says = L.say.slice(s0[0]);
+    const plays = audio.filter(a => a[0] === 'playing'), ends = audio.filter(a => a[0] === 'ended');
+    const order = plays.map(a => CLIP_SIG[a[1]]);
+    const want = SHOWN[part].map((_, k) => part + ' ' + (k + 1));
+    ok(JSON.stringify(order) === JSON.stringify(want), part + ': voice on, the ' + want.length + ' clips in order (' + order.length + ' played)');
+    ok(ends.length === want.length, part + ': every clip played to its end (' + ends.length + ')');
+    if (says.length && says[0][1] !== 'Sentence 1 of ' + want.length) says.unshift([part, 'Sentence 1 of ' + want.length, part === 'sum' ? 'f1' : SHOWN[part][0], plays.length ? plays[0][2] : 0]);
+    judge(part, says, L.paint, graph, 'voice on');
+    const seq = says.filter(s => s[0] === part);
+    let lag = 0, early = 0;
+    for (let k = 0; k < Math.min(seq.length, plays.length); k++) {
+      if (k) lag = Math.max(lag, Math.abs(seq[k][3] - plays[k][2]));
+      if (k + 1 < seq.length && k < ends.length && seq[k + 1][3] < ends[k][2]) early++;
+    }
+    ok(lag < 250, part + ': each sentence appears with its clip (largest gap ' + lag.toFixed(0) + ' ms)');
+    ok(early === 0, part + ': no sentence starts before the previous clip ended (' + early + ')');
+    ok(L.maxPlaying <= 1 && L.audios <= 1, part + ': one audio element, one clip at a time');
+    notes.push(part + ': voice on, ' + order.length + ' clips heard by the page (not by a person) in ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s real time');
+  }
+  await ctx.close();
+}
+
+/* ── Your graph: slider ends, random settings, Sweep alpha ── */
+const FINAL = 3;                                  /* the final value Your graph keeps */
+const RK_H = 1e-3;                                /* s, this test's Runge-Kutta step */
+/** x(t) at each time in ts for x'' + 2a x' + w0² x = w0² FINAL from x(0) = A, x'(0) = V (this test's own RK4). */
+function stepped(a, w0, A, V, ts) {
+  const f = (x, v) => -2 * a * v - w0 * w0 * (x - FINAL), out = [];
+  let x = A, v = V, t = 0;
+  for (const T of ts) {
+    while (t < T - 1e-9) {
+      const k1x = v, k1v = f(x, v), k2x = v + RK_H / 2 * k1v, k2v = f(x + RK_H / 2 * k1x, v + RK_H / 2 * k1v);
+      const k3x = v + RK_H / 2 * k2v, k3v = f(x + RK_H / 2 * k2x, v + RK_H / 2 * k2v), k4x = v + RK_H * k3v, k4v = f(x + RK_H * k3x, v + RK_H * k3v);
+      x += RK_H / 6 * (k1x + 2 * k2x + 2 * k3x + k4x); v += RK_H / 6 * (k1v + 2 * k2v + 2 * k3v + k4v); t += RK_H;
+    }
+    out.push(x);
+  }
+  return out;
+}
+/** The written solution "x = ..." as shown (text of the equation box) turned into a function of t. */
+function solutionFn(txt) {
+  let e = txt.replace(/−/g, '-').replace(/\s+/g, ' ').split('=').slice(1).join('=');
+  e = e.replace(/e(-[0-9.]*)t/g, (m, k) => ' E(' + (k === '-' ? '-1' : k) + '*t)');
+  e = e.replace(/(cos|sin) ([0-9.]*)t/g, (m, f, k) => ' ' + f[0].toUpperCase() + '(' + (k || '1') + '*t)');
+  e = e.replace(/([0-9.t)])\s*(?=[(tECS])/g, '$1*');
+  if (/[^-+*(). 0-9tECS]/.test(e)) return null;
+  return t => evalExpr(e, t);
+}
+/** Value of an expression of numbers, t, + − * ( ) and E( ) C( ) S( ) (exp, cos, sin) at t: a small recursive parser. */
+function evalExpr(src, t) {
+  const tk = src.match(/[0-9.]+|[-+*()tECS]/g) || [];
+  let k = 0;
+  const FN = { E: Math.exp, C: Math.cos, S: Math.sin };
+  const atom = () => {
+    const x = tk[k++];
+    if (x === '-') return -atom();
+    if (x === '+') return atom();
+    if (x === '(') { const v = sum(); k++; return v; }
+    if (x === 't') return t;
+    if (FN[x]) { k++; const v = sum(); k++; return FN[x](v); }
+    return parseFloat(x);
+  };
+  const prod = () => { let v = atom(); while (tk[k] === '*') { k++; v *= atom(); } return v; };
+  const sum = () => { let v = prod(); while (tk[k] === '+' || tk[k] === '-') { const o = tk[k++]; v = o === '+' ? v + prod() : v - prod(); } return v; };
+  const v = sum();
+  return k === tk.length ? v : NaN;
+}
+async function yourGraph(browser) {
+  const { ctx, page } = await open(browser, { motion: true, clock: true });
+  await page.locator('nav button').nth(3).click(); await page.clock.runFor(500);
+  const num = (v, d = 2) => { const a = Math.abs(v).toFixed(d).replace(/\.?0+$/, ''); return (v < 0 && +a ? '−' : '') + a; };
+  const cf = v => num(v) === '1' ? '' : num(v);
+  const set = (vals) => page.evaluate(vs => { for (const [id, v] of vs) { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input')); } }, vals);
+  const TS = [0.5, 1, 2, 4];
+  let bad = 0;
+  /** Check what Your graph shows for one setting against this test's arithmetic and stepping. */
+  const judgeSetting = async (a, w0, A, V, tag) => {
+    const got = await page.evaluate(() => ({ o: ['oL', 'oW', 'oA', 'oV'].map(i => document.getElementById(i).textContent), ys: document.getElementById('ys').textContent.replace(/\s+/g, ' ').trim(), eq: [...document.querySelectorAll('#you .eq > span')].map(s => s.textContent.replace(/\s+/g, ' ').trim()), svg: !!document.querySelector('#you .g svg') && !!document.querySelector('#pl svg') }));
+    const d = a * a - w0 * w0, c = Math.abs(d) < 1e-9 ? 'kc' : d > 0 ? 'ko' : 'ku';
+    const rel = c === 'ko' ? 'α > ω0' : c === 'kc' ? 'α = ω0' : 'α < ω0';
+    const roots = c === 'ko' ? 's1 = ' + num(-a + Math.sqrt(d)) + ', s2 = ' + num(-a - Math.sqrt(d)) : c === 'kc' ? 's = ' + num(-a) + ', twice' : 's = ' + num(-a) + ' ± j' + cf(Math.sqrt(-d));
+    const why = [];
+    if (JSON.stringify(got.o) !== JSON.stringify([num(a), num(w0), num(A), num(V)])) why.push('readouts ' + got.o);
+    if (got.ys !== rel + ' ' + roots) why.push('case and roots "' + got.ys + '" ≠ "' + rel + ' ' + roots + '"');
+    const fn = solutionFn(got.eq[1] || ''), want = stepped(a, w0, A, V, TS);
+    const err = fn ? Math.max(...TS.map((t, k) => Math.abs(fn(t) - want[k]))) : 99;
+    if (err > 0.05) why.push('written solution "' + got.eq[1] + '" off the stepped curve by ' + err.toFixed(3));
+    if (!got.svg) why.push('no graph or root drawing');
+    if (why.length) { bad++; if (bad < 5) fails.push('Your graph ' + tag + ' α ' + a + ', ω0 ' + w0 + ', x(0) ' + A + ', x′(0) ' + V + ': ' + why.join('; ')); }
+  };
+  /* every slider to both ends, the others at their starting values */
+  const START = { rL: 1, rW: 3, rA: 1, rV: 0 }, ENDS = { rL: [0.2, 5], rW: [2, 4], rA: [-1, 5], rV: [-3, 3] };
+  for (const [id, ends] of Object.entries(ENDS)) for (const v of ends) {
+    const p = Object.assign({}, START, { [id]: v });
+    await set(Object.entries(p)); await judgeSetting(p.rL, p.rW, p.rA, p.rV, id + ' at ' + v);
+  }
+  ok(bad === 0, 'Your graph: every slider to both ends, readouts, case, roots and the written solution agree with this test (' + bad + ' differ)');
+  /* 300 random settings, alpha = omega zero among them */
+  let seed = 2612, nEq = 0; bad = 0;
+  const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  for (let j = 0; j < 300; j++) {
+    const w0 = 2 + 0.5 * rnd(5), a = j % 10 === 0 ? w0 : +(0.2 + 0.05 * rnd(97)).toFixed(2), A = -1 + 0.5 * rnd(13), V = -3 + 0.5 * rnd(13);
+    if (a === w0) nEq++;
+    await set([['rL', a], ['rW', w0], ['rA', A], ['rV', V]]); await judgeSetting(a, w0, A, V, 'random');
+  }
+  ok(bad === 0, 'Your graph: 300 random settings (' + nEq + ' with α = ω0), readouts, case, roots and the written solution against this test\'s stepping (' + bad + ' differ)');
+  /* Sweep alpha: alpha runs 0.2 to 5 and stops exactly on omega zero on the way */
+  bad = 0;
+  for (const w0 of [2, 3, 4]) {
+    await set([['rL', 1], ['rW', w0], ['rA', 1], ['rV', 0]]);
+    await page.evaluate(() => { window.TEST_SWEEP = []; new MutationObserver(() => TEST_SWEEP.push([document.getElementById('oL').textContent, document.getElementById('ys').textContent.replace(/\s+/g, ' ').trim()])).observe(document.getElementById('ys'), { childList: true, subtree: true, characterData: true }); });
+    await page.click('#sweep');
+    ok((await textOf(page, '#sweep')) === 'Stop', 'Sweep alpha (ω0 ' + w0 + '): the button reads Stop while it runs');
+    for (let t = 0; t < 12000; t += 16) await page.clock.runFor(16);
+    const sw = await page.evaluate(() => TEST_SWEEP);
+    const as = sw.map(r => +r[0].replace('−', '-'));
+    const atEq = sw.filter(r => r[0] === num(w0));
+    ok((await textOf(page, '#sweep')) === 'Sweep alpha' && as.length > 40 && Math.min(...as) <= 0.25 && as[as.length - 1] === 5 && as.every((v, k) => !k || v >= as[k - 1]), 'Sweep alpha (ω0 ' + w0 + '): α rises from ' + as[0] + ' to ' + as[as.length - 1] + ' in ' + as.length + ' steps, then the button reads Sweep alpha again');
+    ok(atEq.length >= 1 && atEq.every(r => r[1] === 'α = ω0 s = ' + num(-w0) + ', twice'), 'Sweep alpha (ω0 ' + w0 + '): passes α = ω0 exactly, shown as "' + (atEq[0] || ['', 'never'])[1] + '"');
+    const cases = sw.map(r => r[1].slice(0, 6)), firstOver = cases.indexOf('α > ω0'), lastUnder = cases.lastIndexOf('α < ω0');
+    ok(lastUnder < firstOver && cases.slice(lastUnder + 1, firstOver).length > 0 && cases.slice(lastUnder + 1, firstOver).every(c => c === 'α = ω0'), 'Sweep alpha (ω0 ' + w0 + '): underdamped, then critically damped, then overdamped, in that order');
+    await judgeSetting(5, w0, 1, 0, 'after Sweep');
+  }
+  ok(bad === 0, 'Your graph after each sweep agrees with this test (' + bad + ' differ)');
+  await ctx.close();
+}
+
+/* ── Practice and the worksheet ── */
+async function practice(browser, dir) {
+  const KEY = KEYS[0];
+  let { ctx, page } = await open(browser);
+  await page.locator('nav button').nth(4).click();
+  /* problem 1 all right (minus signs typed both ways), problem 2 one wrong (K2), problem 3 one blank (B1) */
+  const vals = { wn: 'Ada <b>Lovelace</b> & "co"', ws: '2', wd: '30 Dec',
+    a00: '3', a01: '8', a02: '3', a04: '-2', a05: '−4', a06: '-4', a07: '2', a08: '1.80', a0x: '3 − 4e^(−2t) + 2e^(−4t)',
+    a10: '3', a11: '9', a12: '1', a14: '−3', a15: '3', a16: '8', a17: '2.67', a1x: '1 + (3 + 9t)e^(−3t)',
+    a20: '2', a21: '20', a22: '2', a24: '4', a25: '', a26: '1', a27: '2.64', a2x: '2 + e^(−2t)(−2 cos 4t + sin 4t)',
+    wx: '2√20 = 8.94, so alpha equals omega zero.\nThe roots meet.' };
+  const CASE = { a03: 'overdamped', a13: 'critically damped', a23: 'underdamped' };
+  for (const [id, v] of Object.entries(vals)) await page.fill('#' + id, v);
+  for (const [id, v] of Object.entries(CASE)) await page.selectOption('#' + id, v);
+  for (const b of await page.$$('[data-c]')) await b.click();
+  const marks = await page.$$eval('em[id^=r]', e => e.map(x => x.textContent));
+  const want = [...Array(9).fill('Right'), ...Array(6).fill('Right'), 'Look again', 'Right', ...Array(5).fill('Right'), '', 'Right', 'Right'];   /* 9 + 8 + 8 boxes */
+  ok(JSON.stringify(marks) === JSON.stringify(want), 'Check marks each answer (Right, Look again, blank left blank): ' + marks.join(','));
+  const h = await page.$$eval('.hint', e => e.map(x => x.textContent));
+  ok(h[0] === 'All of them are right.' && h[1].length > 10 && !h[1].startsWith('Next: ') && h[2].startsWith('Next: '), 'hints after Check: ' + h.map(x => x.slice(0, 40)).join(' | '));
+  ok(await page.$eval('#wn', e => e.value.includes('<b>Lovelace</b>') && !e.children.length && ![...document.querySelectorAll('#work b')].some(b => b.textContent === 'Lovelace')), 'typed markup stays text in the box');
+  const sb = await page.$$('[data-s]');
+  await sb[2].click();
+  ok(!(await page.$eval('#s2', e => e.hidden)) && (await sb[2].textContent()) === 'Hide solution' && (await sb[2].getAttribute('aria-expanded')) === 'true' && (await textOf(page, '#s2')).includes('2.64'), 'Show solution opens the solution');
+  await sb[2].click();
+  ok(await page.$eval('#s2', e => e.hidden), 'Hide solution closes it');
+  const stored = JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY));
+  ok(Object.entries(Object.assign({}, vals, CASE)).every(([k, v]) => stored[k] === v), 'answers kept in the browser (the case choices too)');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
+  const out = path.join(dir, dl.suggestedFilename());
+  await dl.saveAs(out);
+  ok(dl.suggestedFilename() === 'second-order-worksheet.html', 'saved file name second-order-worksheet.html');
+  ok((await textOf(page, '#note')) === 'Look in your downloads for second-order-worksheet.html. Upload it in Harvey.', 'message after saving');
+  const saved = fs.readFileSync(out, 'utf8');
+  ok(saved.length > 500 && !/<script/i.test(saved) && saved.includes('Ada &#60;b&#62;Lovelace&#60;/b&#62; &#38; &#34;co&#34;'), 'saved file: name escaped, no script');
+  ok(['1.80', '2.67', '2.64', 'critically damped', '2√20 = 8.94, so alpha equals omega zero.<br>The roots meet.', '2 + e^(−2t)(−2 cos 4t + sin 4t)'].every(v => saved.includes(v)) && (saved.match(/>right</g) || []).length === 23 && (saved.match(/>not right</g) || []).length === 1 && (saved.match(/>blank</g) || []).length === 1, 'saved file holds every answer and its check (23 right, 1 not right, 1 blank)');
+  notes.push('saved worksheet: ' + saved.length + ' bytes at ' + out);
+  const view = await ctx.newPage();
+  view.on('pageerror', e => errors.push('saved worksheet: ' + e));
+  await view.goto(pathToFileURL(out).href);
+  const vt = await view.evaluate(() => document.body.innerText);
+  ok(vt.includes('Name: Ada <b>Lovelace</b> & "co"') && vt.includes('Section: 2') && vt.includes('The roots meet.') && vt.includes('In problem 3'), 'saved file opens in a browser and shows the answers');
+  await ctx.close();
+  /* restored on a new visit */
+  ({ ctx, page } = await open(browser, { storage: { [KEY]: JSON.stringify(stored) } }));
+  ok((await page.$eval('#a08', e => e.value)) === '1.80' && (await page.$eval('#a13', e => e.value)) === 'critically damped' && (await page.$eval('#wx', e => e.value)) === vals.wx && (await page.$eval('#wn', e => e.value)) === vals.wn, 'answers restored on the next visit');
+  /* Clear my answers asks once, then clears the boxes and the kept copy */
+  await page.locator('nav button').nth(4).click();
+  await page.click('#clear');
+  ok((await textOf(page, '#clear')) === 'Press again to clear' && (await page.$eval('#a08', e => e.value)) === '1.80', 'Clear my answers asks first and clears nothing yet');
+  await page.click('#clear');
+  const left = await page.$$eval('#work input, #work textarea, #work select', f => f.map(x => x.value).join(''));
+  const kept = JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY) || '{}');
+  ok(left === '' && Object.values(kept).every(v => v === '') && (await textOf(page, '#note')) === 'Your answers are cleared.', 'the second press clears every box and the kept copy');
+  await ctx.close();
+  /* bad stored answers: left out, the page as new */
+  for (const bad of ['{not json', '[1,2,3]', JSON.stringify({ wn: 5, a00: { x: 1 }, a01: null, zz: 'injected', a03: ['x'] }), '"a string"']) {
+    const e0 = errors.length;
+    ({ ctx, page } = await open(browser, { storage: { [KEY]: bad } }));
+    const v = await page.$$eval('#work input, #work textarea, #work select', f => f.map(x => x.value).join(''));
+    ok(v === '' && errors.length === e0 && !(await page.$('#zz')), 'bad stored worksheet ' + bad.slice(0, 30) + ': refused, boxes empty, no error');
+    await ctx.close();
+  }
+  notes.push('the approved page has no worksheet import control, so there is no import to refuse; stored answers that are not text for a known box are left out without a message (as approved)');
+}
+
+/* ── theme and storage keys ── */
+async function themeAndKeys(browser) {
+  let { ctx, page } = await open(browser);
+  ok((await page.evaluate(() => document.documentElement.dataset.theme || 'light')) === 'light', 'opens in the light view');
+  await page.click('#dark');
+  ok((await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark' && (await textOf(page, '#dark')) === 'Light view' && (await page.getAttribute('#dark', 'aria-pressed')) === 'true', 'Dark view switch');
+  const keys = await page.evaluate(() => Object.keys(localStorage));
+  ok(keys.every(k => KEYS_OK.includes(k)), 'only this page\'s keys: ' + keys.join(', '));
+  ok((await page.evaluate(() => localStorage.getItem('ece2003-theme'))) === 'dark', 'the dark choice is kept');
+  await ctx.close();
+  ({ ctx, page } = await open(browser, { dark: true }));
+  ok((await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark' && (await textOf(page, '#dark')) === 'Light view', 'a kept dark choice opens dark');
+  await ctx.close();
+}
+const KEYS_OK = KEYS;
+
+/* ── layout, contrast and text size ── */
+/** In-page audit: sideways scroll, text contrast (halo copies skipped: SVG text drawn in the background colour under a
+    label), text under MIN_PX. */
+function audit(args) {
+  const minC = args[0], minPx = args[1], out = { sideways: document.scrollingElement.scrollWidth > innerWidth + 1, contrast: [], small: [], halos: 0 };
+  const parse = c => { const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const shown = el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) return false; for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) < 0.02) return false; } return true; };
+  const bgOf = el => { for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
+  const op = el => { let a = 1; for (let e = el; e && e.nodeType === 1; e = e.parentElement) a *= Number(getComputedStyle(e).opacity); return a; };
+  document.querySelectorAll('body *').forEach(el => {
+    const own = Array.prototype.some.call(el.childNodes, n => n.nodeType === 3 && n.textContent.replace(/\u200b/g, '').trim());
+    if (!own || !shown(el)) return;
+    const s = getComputedStyle(el), isSvg = el instanceof SVGElement;
+    const txt = isSvg ? el.closest('text') : null;
+    if (txt && txt.getAttribute('stroke') && txt.getAttribute('stroke') === txt.getAttribute('fill')) { out.halos++; return; }
+    const fg = parse(isSvg ? s.fill : s.color), bg = bgOf(isSvg ? el.ownerSVGElement : el);
+    if (!fg) return;
+    const a = fg.a * op(el), c = { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a) };
+    const L1 = lum(c), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    if (ratio < minC) out.contrast.push('"' + el.textContent.trim().slice(0, 30) + '" ' + ratio.toFixed(2));
+    const px = parseFloat(s.fontSize);
+    if (px < minPx - 0.05) out.small.push('"' + el.textContent.trim().slice(0, 30) + '" ' + px.toFixed(1) + ' px');
+  });
+  return out;
+}
+async function layout(browser) {
+  const tally = {};
+  for (const [w, h, name] of [[1366, 768, '1366×768'], [1093, 614, '125 %'], [390, 844, 'phone']]) for (const dark of [false, true]) {
+    const { ctx, page } = await open(browser, { w, h, dark });
+    const view = name + (dark ? ' dark' : ' light');
+    const states = [];
+    const take = async (label) => { const a = await page.evaluate(audit, [MIN_CONTRAST, MIN_PX]); states.push([label, a]); if (SHOTS && /^(L01|L35|L62|E2_20|E3_20|Y|P|S1|S7|footer)$/.test(label)) await page.screenshot({ path: path.join(SHOTS, view.replace(/[ %×]/g, '_') + '_' + label + '.png') }); };
+    for (let k = 0; k < SHOWN.lecture.length; k++) { if (k) await page.click('#next'); await take('L' + String(k + 1).padStart(2, '0')); }
+    for (const [part, nav, tag] of [['two', 1, 'E2_'], ['three', 2, 'E3_']]) {
+      await page.locator('nav button').nth(nav).click(); await page.waitForTimeout(100);
+      for (let k = 0; k < SHOWN[part].length; k++) { if (k) { await page.click('#' + part + ' .next'); await page.locator('nav button').nth(nav).click(); } await take(tag + (k + 1)); }
+    }
+    await page.locator('nav button').nth(3).click(); await page.waitForTimeout(100); await take('Y');
+    await page.locator('nav button').nth(4).click(); await page.waitForTimeout(100);
+    for (const b of await page.$$('[data-s]')) await b.click();
+    await page.locator('nav button').nth(4).click(); await page.waitForTimeout(100); await take('P');
+    await page.locator('nav button').nth(5).click(); await page.waitForTimeout(100);
+    for (let k = 0; k < 7; k++) { if (k) { await page.click('#sum .next'); await page.locator('nav button').nth(5).click(); } await take('S' + (k + 1)); }
+    await page.evaluate(() => scrollTo(0, document.scrollingElement.scrollHeight)); await page.waitForTimeout(100); await take('footer');
+    const side = states.filter(s => s[1].sideways).map(s => s[0]);
+    ok(!side.length, view + ': no sideways scroll (' + (side.join(' ') || 'none') + ')');
+    const con = {}, small = {};
+    states.forEach(([l, a]) => { a.contrast.forEach(c => { con[c] = (con[c] || 0) + 1; }); a.small.forEach(c => { small[c] = (small[c] || 0) + 1; }); });
+    tally[view] = { states: states.length, contrast: con, small, halos: states.reduce((n, s) => n + s[1].halos, 0) };
+    await ctx.close();
+  }
+  return tally;
+}
+
+(async () => {
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'c26b-'));
+  if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  fileChecks();
+  const browser = await chromium.launch();
+  try {
+    await voiceOff(browser);
+    await controls(browser);
+    await oneVoice(browser);
+    await yourGraph(browser);
+    await practice(browser, dir);
+    await themeAndKeys(browser);
+    await backHome(browser);
+    const t = await layout(browser);
+    for (const [v, r] of Object.entries(t)) {
+      notes.push(v + ': ' + r.states + ' states; contrast below 4.5:1: ' + (Object.keys(r.contrast).length ? Object.entries(r.contrast).map(([k, n]) => k + ' ×' + n).join('; ') : 'none') + '; text under 13 px: ' + (Object.keys(r.small).length ? Object.entries(r.small).map(([k, n]) => k + ' ×' + n).join('; ') : 'none') + '; halo copies skipped ' + r.halos);
+    }
+    if (!process.env.NO_REAL_CLIPS) await voiceOn(browser); else notes.push('voice on with the real clips: left out (NO_REAL_CLIPS)');
+  } finally { await browser.close(); }
+  ok(!errors.length, 'no console or page errors (' + errors.slice(0, 5).join(' | ') + ')');
+  ok(!requests.length, 'no network requests (' + requests.slice(0, 5).join(' | ') + ')');
+  notes.forEach(n => console.log('note: ' + n));
+  fails.forEach(f => console.log('FAIL ' + f));
+  console.log((fails.length ? 'FAILED' : 'PASSED') + ': ' + checks + ' checks, ' + fails.length + ' failing (developer test, not acceptance)');
   process.exit(fails.length ? 1 : 0);
 })();

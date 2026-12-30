@@ -2,7 +2,7 @@
 """build.py: build the Circuits Roadmap release file from this folder alone.
 
 Usage: python3 build.py --out PATH
-  PATH is a folder (the file Circuits_Roadmap_v2.0.4.html is written inside it) or a file name ending in .html.
+  PATH is a folder (the file Circuits_Roadmap_v2.0.7.html is written inside it) or a file name ending in .html.
 Reads, by paths relative to this script, never by hand:
   data/lectures.json   the lecture schedule (week, topic, id, title, file relative to ece-2003/)
   data/figtree_font.css  the Figtree @font-face rule (SIL Open Font License 1.1), so the page makes no network request
@@ -19,8 +19,8 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.4'
-RELEASED = '2026-12-29'
+VERSION = 'v2.0.7'
+RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
 FONT_CSS = os.path.join(HERE, 'data', 'figtree_font.css')
@@ -164,8 +164,7 @@ ARCS = [
         ('C25, C26', 'C27', 'switched RC, RL and RLC circuits', 'C27, Model: “Circuits are those of C25 and C26”'),
         ('C26b', 'C27', 'the characteristic quadratic; its roots become poles',
          'C27’s Previous line: “C26b Solving the Second-Order Differential Equation”; C27: “poles at −a ± jω: C26’s '
-         'underdamped response”; C26b’s summary (the earlier lecture): “the same quadratic comes back as the denominator of a '
-         'Laplace transform, and its roots get a new name: poles”'),
+         'underdamped response”; C26b, Lecture (the earlier lecture): “It is a quadratic, so it has two roots.”'),
         ('C26', 'C28', 'the RLC current, inverted and checked', 'C28 Summary: “the inverse of C26’s I(s) is C26’s current”'),
         ('C25', 'C30', 'a switched inductor solved in time first', 'C30, Opening: “in time (C25)”'),
         ('C25, C26', 'C32', 'first- and second-order circuits, now in s', 'C32 Summary: “C25 and C26 without a differential equation”'),
@@ -188,7 +187,7 @@ INSIDE = {
          'C6’s Previous line: “the phasors lecture”; C7, worked example: “the currents of the phasors lecture”'),
         ('C6', 'C7', 'impedance in circuits', 'C7’s Previous line: “the impedance lecture”; C7: “The impedance lecture put them together in circuits”')],
     2: [('C11, C12', 'C13', 'superposition by voltage and current division', 'C13: “voltage division (C11)”, “current division (C12)”'),
-        ('C13, C14', 'C15', 'superposition and source transformation', 'C15, Model: “source transformation (C14) and superposition (C13)”'),
+        ('C13, C14', 'C15', 'superposition and source transformation', 'C15, Model: “Derivations use source transformation, superposition”'),
         ('C15', 'C16', 'the three circuit types', 'C16 Summary: “the three processes from C15 hold for every circuit here”'),
         ('C17', 'C18', 'node analysis known before mesh', 'C18, Model: “node-voltage analysis (C17) [is] taken as known”')],
     3: [],
@@ -197,7 +196,7 @@ INSIDE = {
     5: [('C25', 'C25b', 'the RC and RL circuits, now solved step by step', 'C25b’s Previous line: “C25 First-Order RC and RL Circuits”'),
         ('C25', 'C26', 'DC steady state, continuity, the time constant', 'C26, Model: “DC steady state, continuity and the time constant (C25) … are taken as known”'),
         ('C26', 'C26b', 'the source-free RLC loop, now solved step by step',
-         'C26b’s Previous line: “Second-Order RLC Circuits”; C26b, slide 1: “KVL around the loop with no source, from the last lecture”')],
+         'C26b’s Previous line: “C26 Second-Order RLC Circuits”')],
     6: [('C27', 'C28', 'the transform, then its inverse', 'C28: “C27 gave C25’s capacitor voltage”'),
         ('C27, C28', 'C29', 'the 0⁻ start and partial fractions', 'C29: “the definition C27 uses”, “partial fractions (C28)”'),
         ('C29', 'C30', 'the s-domain models as sources', 'C30, Model: “drawn as sources by C29’s models”'),
@@ -1266,10 +1265,10 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.3
-     Changelog: links follow the 29 Dec 2026 cascade after C25b v2.0.0 (the lecture Doug approved, "Send to Claude Code"); the C25 to C25b evidence now quotes C25b's Previous line, as C25b v2.0.0 no longer carries the Model line it quoted; no other change.
+     From: v2.0.6
+     Changelog: links follow the 30 Dec 2026 cascade after C15 v2.0.0 (the page Doug played, "thevenn and norton good to go"): C1 v2.0.19, C2 v2.0.18, C3a v3.6.5, C3b v3.6.5, C4 v2.0.17, C5 v2.0.16, C6 v2.0.16, C7 v2.0.15, C8 v2.0.13, C9 v2.0.12, C10 v2.0.11, C11 v2.0.10, C12 v2.0.9, C13 v1.0.8, C14 v1.0.6, C15 v2.0.0, C16 v1.0.3, C17 v1.0.2, C18 v1.0.3, C20 v1.0.2, C21 v1.0.2, C22 v1.0.2; the C13, C14 to C15 evidence now quotes C15 v2.0.0's Model line, which no longer names C13 and C14; no other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.3.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.6.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">

@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C25_First_Order_RC_and_RL_Circuits",
  "week": 12,
- "version": "v1.0.3",
+ "version": "v1.0.5",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -37,6 +37,8 @@
   ]
  ],
  "changelog": [
+  "v1.0.5 — links (30 Dec 2026, Doug: \"send the second order to Claude Code\"): the summary’s Next link follows C25b Solving the First-Order Differential Equation to v2.0.2. No teaching content changed; narration unchanged.",
+  "v1.0.4 — links (30 Dec 2026, Doug: C25b v2.0.1, Back to the lecture): the summary’s Next link follows C25b Solving the First-Order Differential Equation to v2.0.1 (C25b v2.0.1 adds Back to the lecture, Doug 30 Dec 2026). No teaching content changed; narration unchanged.",
   "v1.0.3 — links (29 Dec 2026, Doug: \"Send to Claude Code\"): the summary’s Next link follows C25b Solving the First-Order Differential Equation to v2.0.0 (C25b v2.0.0 is the lecture Doug approved on 29 Dec 2026). No teaching content changed; narration unchanged.",
   "v1.0.2 — links (29 Dec 2026, Doug: \"2. yes\", \"Yes, Harvey, Week 13\"): the summary’s Next link follows C25b Solving the First-Order Differential Equation to v1.0.1 (C25b v1.0.1 adds the Harvey hand-in). No teaching content changed; narration unchanged.",
   "v1.0.1 — links (29 Dec 2026, Doug: \"We alos need to finish the first and second order DE lectures and get them up on the index and git hub. They should go into the same week as the RL/RC and RLC lectures\"): the summary’s Next now links to C25b Solving the First-Order Differential Equation (Week 12), which follows C25 in the series (it named second-order RLC circuits, with no link). No teaching content changed; narration unchanged.",
