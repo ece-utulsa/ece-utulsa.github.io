@@ -1,11 +1,11 @@
 <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
-<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<marker id="mk-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-in"/></marker>
-<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<marker id="mk-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-out"/></marker>
-<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<marker id="mk-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-pur"/></marker>
-<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+<marker id="mk-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto">
 <path d="M0,0 L10,5 L0,10 z" class="f-blue"/></marker></defs></svg>
 <main>
 <header>
@@ -22,6 +22,7 @@
 <a href="#slide-3" class="t3">3 Open and short</a>
 <a href="#slide-4" class="t4">4 The switch</a>
 <a href="#worked" class="t5">5 Worked example</a>
+<a href="#your-turn" class="t1">Your turn</a>
 <a href="#summary" class="t2">6 Summary</a>
 <a href="#lab" class="t6">Lab</a>
 <a href="#experiments" class="t0">Experiments</a></nav>
@@ -48,7 +49,7 @@
 <text x="360" y="294" text-anchor="middle" class="ts">Maxwell</text></g>
 <g class="st" data-s="4">
 <circle cx="560" cy="240" r="10" class="f-gray"/>
-<text x="560" y="272" text-anchor="middle" class="tl">1969</text>
+<text x="560" y="272" text-anchor="middle" class="tl">this course</text>
 <text x="560" y="294" text-anchor="middle" class="ts">lumped model</text></g>
 <g class="st" data-s="1">
 <g transform="translate(40,24)">
@@ -82,7 +83,7 @@
 <div class="row k-in st" data-s="1"><b>1827 Ohm, 1845 Kirchhoff</b><small>treat each part as a box with two ends, joined by wires; voltage and current are all you need</small></div>
 <div class="row k-pur st" data-s="2"><b>1865, Maxwell</b><small>unites electricity and magnetism: fields fill all of space and change from point to point</small></div>
 <div class="row k-blue st" data-s="3"><b>The bridge</b><small>when a circuit is small compared with a wavelength, the fields stay inside the elements, and Maxwell's equations reduce to KCL and KVL</small></div>
-<div class="row k-gray st" data-s="4"><b>1969, the lumped circuit model</b><small>circuit theory states the lumped circuit model this course rests on: no Maxwell equations needed to solve circuits</small></div></div></div></section>
+<div class="row k-gray st" data-s="4"><b>The lumped circuit model</b><small>circuit theory calls this the lumped circuit model, and this course rests on it: no Maxwell equations needed to solve circuits</small></div></div></div></section>
 <section id="slide-1">
 <p class="kicker">Slide 1</p>
 <h2>The lumped model: elements, wires and nodes</h2>
@@ -93,20 +94,20 @@
 <g transform="translate(60,30)">
 <rect x="0" y="0" width="250" height="230" rx="12" class="sc c-blue"/>
 <line x1="125" y1="20" x2="125" y2="70" class="wire"/>
-<rect x="95" y="70" width="60" height="90" rx="6" class="wire bgf"/>
+<rect x="83" y="70" width="84" height="90" rx="6" class="wire bgf"/>
 <line x1="125" y1="160" x2="125" y2="210" class="wire"/>
 <text x="125" y="122" text-anchor="middle" class="tl">element</text>
 <circle cx="125" cy="20" r="5" class="term"/>
 <circle cx="125" cy="210" r="5" class="term"/>
 <g class="st" data-s="1">
-<line x1="105" y1="28" x2="105" y2="62" class="s-in" stroke-width="3" marker-end="url(#mk-in)"/>
-<text x="88" y="50" text-anchor="end" class="tl f-in"><tspan font-style="italic">i</tspan> in</text>
-<line x1="105" y1="168" x2="105" y2="202" class="s-in" stroke-width="3" marker-end="url(#mk-in)"/>
-<text x="88" y="192" text-anchor="end" class="tl f-in"><tspan font-style="italic">i</tspan> out</text></g>
+<line x1="70" y1="26" x2="70" y2="62" class="s-blue fig-arrow" marker-end="url(#mk-blue)"/>
+<text x="58" y="50" text-anchor="end" class="tl f-blue"><tspan font-style="italic">i</tspan> in</text>
+<line x1="70" y1="166" x2="70" y2="202" class="s-blue fig-arrow" marker-end="url(#mk-blue)"/>
+<text x="58" y="192" text-anchor="end" class="tl f-blue"><tspan font-style="italic">i</tspan> out</text></g>
 <g class="st" data-s="2">
-<text x="176" y="62" class="tl f-out" font-size="22">+</text>
-<text x="176" y="186" class="tl f-out" font-size="22">−</text>
-<text x="184" y="126" class="tl f-out"><tspan font-style="italic">v</tspan></text></g></g>
+<text x="182" y="62" class="tl f-gray" font-size="22">+</text>
+<text x="182" y="186" class="tl f-gray" font-size="22">−</text>
+<text x="190" y="126" class="tl f-gray"><tspan font-style="italic">v</tspan></text></g></g>
 <g class="st" data-s="3">
 <g transform="translate(350,30)">
 <rect x="0" y="0" width="290" height="230" rx="12" class="sc c-gray"/>
@@ -119,31 +120,30 @@
 <text x="145" y="206" text-anchor="middle" class="ts">0 Ω, no voltage, no stored charge</text>
 <g class="st" data-s="4">
 <rect x="26" y="70" width="238" height="118" rx="30" class="nodering"/>
-<text x="270" y="64" text-anchor="end" class="tl f-blue">one node</text></g></g></g></svg>
+<text x="270" y="64" text-anchor="end" class="tl f-gray">one node</text></g></g></g></svg>
 <div class="st" data-s="5">
 <svg viewBox="0 0 680 310" role="img" aria-label="The lecture circuit with its four nodes circled" id="s1c">
 <g id="s1c-base"></g>
 <g class="st" data-s="5"><ellipse cx="122" cy="84" rx="40" ry="44" class="nodering"/><ellipse cx="425" cy="60" rx="140" ry="18" class="nodering"/><ellipse cx="560" cy="162" rx="16" ry="26" class="nodering"/><ellipse cx="330" cy="260" rx="250" ry="18" class="nodering"/>
-<text x="176" y="132" text-anchor="middle" class="tl f-blue">node 1</text>
-<text x="470" y="34" text-anchor="middle" class="tl f-blue">node A</text>
-<text x="604" y="168" text-anchor="middle" class="tl f-blue">B</text>
-<text x="330" y="300" text-anchor="middle" class="tl f-blue">reference node</text></g>
+<text x="176" y="132" text-anchor="middle" class="tl f-gray lbl-halo">node 1</text>
+<text x="470" y="34" text-anchor="middle" class="tl f-gray lbl-halo">node A</text>
+<text x="604" y="168" text-anchor="middle" class="tl f-gray lbl-halo">B</text>
+<text x="330" y="300" text-anchor="middle" class="tl f-gray">reference node</text></g>
 <g class="st" data-s="6">
-<text x="250" y="204" text-anchor="middle" class="tl f-in">4 nodes, 5 branches</text></g></svg></div></div>
+<text x="250" y="204" text-anchor="middle" class="tl lbl-halo">4 nodes, 5 branches</text></g></svg></div></div>
 <div class="key">
-<span class="k k-in">current in = current out</span>
-<span class="k k-blue">node</span>
-<span class="k k-out">element voltage</span></div>
+<span class="k k-blue">current in = current out</span>
+<span class="k k-gray">node, and element voltage</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s1-chips"><span class="w">Watch:</span></div>
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
 <div class="side">
 <h3>The lumped circuit model</h3>
-<div class="row k-in st" data-s="1"><b>A lumped element has two terminals</b><small>whatever current enters one terminal leaves by the other, at every instant</small></div>
-<div class="row k-out st" data-s="2"><b>Its voltage is defined</b><small>the voltage between its terminals has one value, which a meter can read</small></div>
+<div class="row k-blue st" data-s="1"><b>A lumped element has two terminals</b><small>whatever current enters one terminal leaves by the other, at every instant</small></div>
+<div class="row k-gray st" data-s="2"><b>Its voltage is defined</b><small>the voltage between its terminals has one value, which a meter can read</small></div>
 <div class="row k-gray st" data-s="3"><b>Ideal wires</b><small>zero resistance: no voltage along a wire, and no charge stored on it</small></div>
-<div class="row k-blue st" data-s="4"><b>A node</b><small>all the wire joined together, however it is drawn, is one node. Circle each one</small></div>
-<div class="row k-blue st" data-s="5"><b>The lecture circuit</b><small>four nodes: node 1, A, B and the reference node; five branches: the source and R1 to R4</small></div>
+<div class="row k-gray st" data-s="4"><b>A node</b><small>all the wire joined together, however it is drawn, is one node. Circle each one</small></div>
+<div class="row k-gray st" data-s="5"><b>The lecture circuit</b><small>four nodes: node 1, A, B and the reference node; five branches: the source and R₁ to R₄</small></div>
 <div class="row k-in st" data-s="6"><b>The payoff</b><small>with every element lumped and every wire ideal, KCL holds at each node and KVL around each loop</small></div></div></div></section>
 <section id="slide-2">
 <p class="kicker">Slide 2</p>
@@ -153,32 +153,36 @@
 <div class="fig">
 <svg viewBox="0 0 680 330" role="img" aria-label="A wave, its wavelength, and the circuit size against a tenth of the wavelength" id="s2w">
 <path id="wave" d="M40,80" class="wavep"/>
-<line x1="40" y1="80" x2="640" y2="80" class="axis" stroke-dasharray="4 5"/>
-<line x1="40" y1="146" x2="640" y2="146" class="s-pur" stroke-width="2.4" marker-end="url(#mk-pur)" marker-start="url(#mk-pur)"/>
-<text id="lamtxt" x="340" y="136" text-anchor="middle" class="tl f-pur">λ = 5000 km at 60 Hz</text>
-<line x1="60" y1="190" x2="620" y2="190" class="axis"/>
-<line x1="60" y1="190" x2="60" y2="198" class="axis"/>
+<line x1="40" y1="80" x2="640" y2="80" class="fig-axis"/>
+<line id="lamarrow" x1="46" y1="146" x2="634" y2="146" class="s-pur fig-arrow" marker-end="url(#mk-pur)" marker-start="url(#mk-pur)"/>
+<text id="lamtxt" x="340" y="136" text-anchor="middle" class="tl f-pur lbl-halo">λ = 5000 km at 60 Hz</text>
+<text id="wavecap" x="640" y="170" text-anchor="end" class="ts">one cycle, drawn to its own length (schematic)</text>
+<line x1="60" y1="190" x2="620" y2="190" class="fig-axis"/>
+<line x1="60" y1="190" x2="60" y2="198" class="fig-axis"/>
 <text x="60" y="216" text-anchor="middle" class="ts">1 mm</text>
-<line x1="116" y1="190" x2="116" y2="198" class="axis"/>
+<line x1="116" y1="190" x2="116" y2="198" class="fig-axis"/>
 <text x="116" y="216" text-anchor="middle" class="ts"></text>
-<line x1="172" y1="190" x2="172" y2="198" class="axis"/>
+<line x1="172" y1="190" x2="172" y2="198" class="fig-axis"/>
 <text x="172" y="216" text-anchor="middle" class="ts">10 cm</text>
-<line x1="228" y1="190" x2="228" y2="198" class="axis"/>
+<line x1="228" y1="190" x2="228" y2="198" class="fig-axis"/>
 <text x="228" y="216" text-anchor="middle" class="ts"></text>
-<line x1="284" y1="190" x2="284" y2="198" class="axis"/>
+<line x1="284" y1="190" x2="284" y2="198" class="fig-axis"/>
 <text x="284" y="216" text-anchor="middle" class="ts">10 m</text>
-<line x1="340" y1="190" x2="340" y2="198" class="axis"/>
+<line x1="340" y1="190" x2="340" y2="198" class="fig-axis"/>
 <text x="340" y="216" text-anchor="middle" class="ts"></text>
-<line x1="396" y1="190" x2="396" y2="198" class="axis"/>
+<line x1="396" y1="190" x2="396" y2="198" class="fig-axis"/>
 <text x="396" y="216" text-anchor="middle" class="ts">1 km</text>
-<line x1="452" y1="190" x2="452" y2="198" class="axis"/>
+<line x1="452" y1="190" x2="452" y2="198" class="fig-axis"/>
 <text x="452" y="216" text-anchor="middle" class="ts"></text>
-<line x1="508" y1="190" x2="508" y2="198" class="axis"/>
+<line x1="508" y1="190" x2="508" y2="198" class="fig-axis"/>
 <text x="508" y="216" text-anchor="middle" class="ts">100 km</text>
-<line x1="564" y1="190" x2="564" y2="198" class="axis"/>
+<line x1="564" y1="190" x2="564" y2="198" class="fig-axis"/>
 <text x="564" y="216" text-anchor="middle" class="ts"></text>
-<line x1="620" y1="190" x2="620" y2="198" class="axis"/>
+<line x1="620" y1="190" x2="620" y2="198" class="fig-axis"/>
 <text x="620" y="216" text-anchor="middle" class="ts">10⁴ km</text>
+<g class="st" data-s="2">
+<line id="lamline" x1="603" y1="226" x2="603" y2="262" class="s-pur" stroke-width="3"/>
+<text id="lamlab" x="603" y="300" text-anchor="middle" class="tl f-pur">λ</text></g>
 <g class="st" data-s="3">
 <rect id="okzone" x="60" y="232" width="10" height="22" rx="4" class="okz"/>
 <text id="ztxt" x="66" y="248" class="tl f-in">lumped</text>
@@ -195,7 +199,7 @@
 <button type="button" data-d="10" aria-pressed="false">10 m room</button>
 <button type="button" data-d="100000" aria-pressed="false">100 km line</button></span></div></div>
 <div class="key">
-<span class="k k-pur">wavelength</span>
+<span class="k k-pur">wavelength λ: one cycle of the wave, and its place on the size scale</span>
 <span class="k k-out">λ/10</span>
 <span class="k k-blue">circuit size</span>
 <span class="k k-in">lumped zone</span></div>
@@ -240,8 +244,7 @@
 <rect x="545" y="182" width="34" height="66" class="bgr"/>
 <circle cx="560" cy="185" r="5" class="term"/>
 <circle cx="560" cy="245" r="5" class="term"/>
-<rect x="574" y="204" width="104" height="26" class="bgr"/>
-<text x="578" y="222" class="tl f-out">open</text></g>
+<text x="548" y="222" text-anchor="end" class="tl f-out">open</text></g>
 <g class="st" data-s="2" data-to="3">
 <g>
 <rect x="8" y="196" width="92" height="26" rx="13" class="pill p-blue"/>
@@ -250,7 +253,7 @@
 <rect x="330" y="120" width="64" height="26" rx="13" class="pill p-blue"/>
 <text x="362" y="138" text-anchor="middle" class="tl f-blue" font-size="15">2.4 A</text></g></g>
 <g class="st" data-s="3" data-to="3">
-<line x1="616" y1="185" x2="616" y2="245" class="s-out" stroke-width="2.4"/>
+<line x1="616" y1="185" x2="616" y2="245" class="s-out fig-arrow"/>
 <text x="626" y="196" class="tl f-out">+</text>
 <text x="626" y="250" class="tl f-out">−</text>
 <g>
@@ -258,7 +261,7 @@
 <text x="634" y="274" text-anchor="middle" class="tl f-out" font-size="15">7.2 V</text></g></g>
 <g class="st" data-s="5">
 <path d="M420,80 H382 V240 H420" class="short"/>
-<text x="376" y="166" text-anchor="end" class="tl f-out">short</text>
+<text x="376" y="166" text-anchor="end" class="tl f-in lbl-halo">short</text>
 <g>
 <rect x="8" y="196" width="92" height="26" rx="13" class="pill p-blue"/>
 <text x="54" y="214" text-anchor="middle" class="tl f-blue" font-size="15">6 A</text></g>
@@ -267,8 +270,8 @@
 <text x="190" y="102" text-anchor="middle" class="tl f-gray" font-size="15">12 V</text></g></g>
 <g class="st" data-s="6">
 <g>
-<rect x="296" y="70" width="84" height="26" rx="13" class="pill p-out"/>
-<text x="338" y="88" text-anchor="middle" class="tl f-out" font-size="15">72 W</text></g></g></svg></div>
+<rect x="236" y="84" width="84" height="26" rx="13" class="pill p-out"/>
+<text x="278" y="102" text-anchor="middle" class="tl f-out" font-size="15">72 W</text></g></g></svg></div>
 <div class="key">
 <span class="k k-blue">+ charge, moving</span>
 <span class="k k-out">open, and its voltage</span>
@@ -279,11 +282,11 @@
 <div class="side">
 <h3>Open circuit and short circuit</h3>
 <div class="row k-out st" data-s="1"><b>Open circuit</b><small>infinite resistance: <math><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow></math>, the voltage across it can be anything, <math><mrow><mi>p</mi><mo>=</mo><mi>v</mi><mi>i</mi><mo>=</mo><mn>0</mn></mrow></math></small></div>
-<div class="row k-blue st" data-s="2"><b>Open R4</b><small>no current in R3 and R4. The source now drives R1 and R2 alone: 12 V / 5 Ω = 2.4 A</small></div>
-<div class="row k-out st" data-s="3"><b>Voltage across the open</b><small>R3 carries no current, so it drops no voltage: the open sees node A, 2.4 A × 3 Ω = <b>7.2 V</b>. No current does not mean no voltage</small></div>
+<div class="row k-blue st" data-s="2"><b>Open R₄</b><small>no current in R₃ and R₄. The source now drives R₁ and R₂ alone: 12 V / 5 Ω = 2.4 A</small></div>
+<div class="row k-out st" data-s="3"><b>Voltage across the open</b><small>R₃ carries no current, so it drops no voltage: the open sees node A, 2.4 A × 3 Ω = <b>7.2 V</b>. No current does not mean no voltage</small></div>
 <div class="row k-in st" data-s="4"><b>Short circuit</b><small>zero resistance: <math><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow></math>, the current through it can be anything, <math><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math></small></div>
-<div class="row k-in st" data-s="5"><b>Short across R2</b><small>node A falls to 0 V. R2, R3 and R4 carry nothing; all of it takes the short: 12 V / 2 Ω = 6 A</small></div>
-<div class="row k-out st" data-s="6"><b>Why shorts are dangerous</b><small>R1 now absorbs 6² × 2 = 72 W, four times its normal 18 W. A fuse or breaker is there to open the circuit</small></div></div></div></section>
+<div class="row k-in st" data-s="5"><b>Short across R₂</b><small>node A falls to 0 V. R₂, R₃ and R₄ carry nothing; all of it takes the short: 12 V / 2 Ω = 6 A</small></div>
+<div class="row k-out st" data-s="6"><b>Why shorts are dangerous</b><small>R₁ now absorbs 6² × 2 = 72 W, four times its normal 18 W. A fuse or breaker is there to open the circuit</small></div></div></div></section>
 <section id="slide-4">
 <p class="kicker">Slide 4</p>
 <h2>A switch is an open or a short</h2>
@@ -313,12 +316,14 @@
 <rect x="330" y="120" width="64" height="26" rx="13" class="pill p-blue"/>
 <text x="362" y="138" text-anchor="middle" class="tl f-blue" font-size="15">2.4 A</text></g></g>
 <g class="st" data-s="4">
+<text x="458" y="92" text-anchor="middle" class="tl f-out lbl-halo" font-size="20">+</text>
+<text x="522" y="92" text-anchor="middle" class="tl f-out lbl-halo" font-size="20">−</text>
 <g>
-<rect x="522" y="68" width="76" height="26" rx="13" class="pill p-out"/>
-<text x="560" y="86" text-anchor="middle" class="tl f-out" font-size="15">7.2 V</text></g></g>
+<rect x="452" y="100" width="76" height="26" rx="13" class="pill p-out"/>
+<text x="490" y="118" text-anchor="middle" class="tl f-out" font-size="15">7.2 V</text></g></g>
 <g class="st" data-s="5">
-<path d="M452,34 a26,26 0 0 1 20,-14" class="s-out" stroke-width="2.4" marker-end="url(#mk-out)"/>
-<text x="440" y="26" text-anchor="end" class="tl f-out"><tspan font-style="italic">t</tspan> = 0</text></g></svg></div>
+<path d="M440,40 a26,26 0 0 1 22,-16" class="s-out fig-arrow" marker-end="url(#mk-out)"/>
+<text x="428" y="26" text-anchor="end" class="tl f-out"><tspan font-style="italic">t</tspan> = 0</text></g></svg></div>
 <div class="key">
 <span class="k k-blue">+ charge, moving</span>
 <span class="k k-out">open switch voltage</span></div>
@@ -329,8 +334,8 @@
 <h3>A switch is an open or a short</h3>
 <div class="row k-in st" data-s="1"><b>Closed switch</b><small>an ideal closed switch is a short: 0 V across it</small></div>
 <div class="row k-blue st" data-s="2"><b>Closed, the circuit is unchanged</b><small>3, 2, 1 A as in the KCL lecture</small></div>
-<div class="row k-out st" data-s="3"><b>Open switch</b><small>an ideal open switch is an open: 0 A. The R3 branch goes dark; the source current falls to 2.4 A and R2's rises to 2.4 A</small></div>
-<div class="row k-out st" data-s="4"><b>Voltage across the open switch</b><small>node A is at 7.2 V and the far side at 0 V (R3 and R4 carry nothing): 7.2 V across S</small></div>
+<div class="row k-out st" data-s="3"><b>Open switch</b><small>an ideal open switch is an open: 0 A. The R₃ branch goes dark; the source current falls to 2.4 A and R₂'s rises to 2.4 A</small></div>
+<div class="row k-out st" data-s="4"><b>Voltage across the open switch</b><small>node A is at 7.2 V and the far side at 0 V (R₃ and R₄ carry nothing): 7.2 V across S</small></div>
 <div class="row k-gray st" data-s="5"><b>Switching at t = 0</b><small>the arrow and <i>t</i> = 0 mark when the switch moves. An ideal switch absorbs no power, open or closed</small></div></div></div></section>
 <section id="worked">
 <p class="kicker">Slide 5</p>
@@ -357,9 +362,11 @@
 <g>
 <rect x="330" y="160" width="64" height="26" rx="13" class="pill p-blue"/>
 <text x="362" y="178" text-anchor="middle" class="tl f-blue" font-size="15">2.4 A</text></g>
+<text x="458" y="92" text-anchor="middle" class="tl f-out lbl-halo" font-size="20">+</text>
+<text x="522" y="92" text-anchor="middle" class="tl f-out lbl-halo" font-size="20">−</text>
 <g>
-<rect x="522" y="68" width="76" height="26" rx="13" class="pill p-out"/>
-<text x="560" y="86" text-anchor="middle" class="tl f-out" font-size="15">7.2 V</text></g></svg></div>
+<rect x="452" y="100" width="76" height="26" rx="13" class="pill p-out"/>
+<text x="490" y="118" text-anchor="middle" class="tl f-out" font-size="15">7.2 V</text></g></svg></div>
 <div class="key">
 <span class="k k-blue">current</span>
 <span class="k k-gray">voltage</span>
@@ -371,18 +378,23 @@
 <h3>Worked example: switch S open</h3>
 <p class="ts2">Find every voltage, current and power, and check the balance.</p>
 <ol class="check">
-<li class="st" data-s="1"><span class="tick">✓</span>S open: no current in R3 or R4. R1 and R2 in series: <b>5 Ω</b></li>
-<li class="st" data-s="2"><span class="tick">✓</span>Source current 12 V / 5 Ω = <b>2.4 A</b>, in R1 and R2</li>
-<li class="st" data-s="3"><span class="tick">✓</span>R1: 2 × 2.4 = <b>4.8 V</b>; R2: 3 × 2.4 = <b>7.2 V</b>; 4.8 + 7.2 = 12 V ✓</li>
+<li class="st" data-s="1"><span class="tick">✓</span>S open: no current in R₃ or R₄. R₁ and R₂ in series: <b>5 Ω</b></li>
+<li class="st" data-s="2"><span class="tick">✓</span>Source current 12 V / 5 Ω = <b>2.4 A</b>, in R₁ and R₂</li>
+<li class="st" data-s="3"><span class="tick">✓</span>R₁: 2 × 2.4 = <b>4.8 V</b>; R₂: 3 × 2.4 = <b>7.2 V</b>; 4.8 + 7.2 = 12 V ✓</li>
 <li class="st" data-s="4"><span class="tick">✓</span>Across S: 7.2 V − 0 V = <b>7.2 V</b>, though no current flows</li>
-<li class="st" data-s="5"><span class="tick">✓</span>Power: R1 4.8 × 2.4 = <b>11.52 W</b>; R2 7.2 × 2.4 = <b>17.28 W</b>; S, R3, R4: 0 W</li>
+<li class="st" data-s="5"><span class="tick">✓</span>Power: R₁ 4.8 × 2.4 = <b>11.52 W</b>; R₂ 7.2 × 2.4 = <b>17.28 W</b>; S, R₃, R₄: 0 W</li>
 <li class="st" data-s="6"><span class="tick">✓</span>Balance: 12 × 2.4 = <b>28.8 W</b> = 11.52 + 17.28 ✓</li></ol></div></div></section>
+<!-- YOUR TURN -->
+<section id="your-turn">
+<p class="kicker">Your turn</p><h2>An open switch, a short and a wavelength</h2>
+<div class="box yt" id="yt"></div>
+</section>
 <section id="summary">
 <p class="kicker">Slide 6</p>
 <h2>Summary and exit ticket</h2>
 <div class="sumgrid">
 <div class="side">
-<h3>Five things to keep</h3>
+<h3>What we determined</h3>
 <ol class="sum">
 <li><b>Lumped element:</b> two terminals; current in equals current out; one voltage between the terminals.</li>
 <li><b>Ideal wires</b> have no voltage and store no charge, so all joined wire is one <b>node</b>.</li>
@@ -397,13 +409,13 @@
 <tr><td>open: <math><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow></math></td><td>slide 3</td></tr>
 <tr><td>short: <math><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow></math></td><td>slide 3</td></tr>
 <tr><td>switch: closed = short, open = open</td><td>slide 4</td></tr></table>
-<p class="ts2">Previous: <a href="C1_Charge_Current_Voltage_Power_v2.0.23.html">charge, current, voltage and power</a>. Next: <a href="C3a_Kirchhoffs_Current_Law_v3.6.9.html">the KCL lecture</a>, on this same circuit.</p></div></div>
+<p class="ts2">Previous: <a href="C1_Charge_Current_Voltage_Power_v2.1.4.html">charge, current, voltage and power</a>. Next: <a href="C3a_Kirchhoffs_Current_Law_v3.6.12.html">the KCL lecture</a>, on this same circuit.</p></div></div>
 <div class="side exit">
 <h3>Exit ticket</h3>
 <ol>
 <li>What is the wavelength at 50 MHz? <input data-ans="6" data-slide="2" aria-label="answer 1"> m</li>
 <li>An open circuit always has zero current through it. <select data-ans="true" data-slide="3" aria-label="answer 2"><option value="">choose</option><option value="true">true</option><option value="false">false</option></select></li>
-<li>A short is put across R2 in the lecture circuit. What is the source current? <input data-ans="6" data-slide="3" aria-label="answer 3"> A</li>
+<li>A short is put across R₂ in the lecture circuit. What is the source current? <input data-ans="6" data-slide="3" aria-label="answer 3"> A</li>
 <li>Is a 10 cm board lumped at 1 GHz? <select data-ans="no" data-slide="2" aria-label="answer 4"><option value="">choose</option><option value="yes">yes</option><option value="no">no</option></select></li></ol>
 <button class="pri" id="exitchk">Check my answers</button> <span id="exitres" class="ts2" aria-live="polite"></span></div></section>
 <section id="lab">
@@ -416,6 +428,7 @@
 <g id="labc-base"></g>
 <g id="labc-dots"></g>
 <g id="labover"></g></svg></div>
+<div class="key"><span class="k k-blue">+ charge, moving the way the current arrow points: closer dots, more current (schematic, not to scale)</span></div>
 <p class="live" id="liveeq" aria-live="polite"></p>
 <p class="ts2" id="labnote"></p></div>
 <div class="side">
@@ -424,10 +437,10 @@
 <div class="tog"><span>Switch S</span>
 <button type="button" data-t="sw" class="on" aria-pressed="true">closed</button>
 <button type="button" data-t="sw" aria-pressed="false">open</button></div>
-<div class="tog"><span>R2</span>
+<div class="tog"><span>R₂</span>
 <button type="button" data-t="r2" class="on" aria-pressed="true">3 Ω</button>
 <button type="button" data-t="r2" aria-pressed="false">short</button></div>
-<div class="tog"><span>R4</span>
+<div class="tog"><span>R₄</span>
 <button type="button" data-t="r4" class="on" aria-pressed="true">2 Ω</button>
 <button type="button" data-t="r4" aria-pressed="false">open</button></div>
 <table class="pt" id="labtab"></table>
@@ -442,11 +455,11 @@
 <label>Section <input id="wss" data-k="section"></label>
 <label>Date <input id="wsd" data-k="date" type="date"></label></div>
 <div class="xp"><b>Experiment 1: Open the switch</b><p>Open S. Which currents change, and by how much?</p><textarea data-k="e1" rows="2" aria-label="your answer to experiment 1"></textarea>
-<details><summary>What you should see</summary><p>The source current falls from 3 A to 2.4 A; R2's rises from 2 A to 2.4 A; R3 and R4 drop to 0.</p></details></div>
-<div class="xp"><b>Experiment 2: Voltage with no current</b><p>With S open, read the voltage across S. Then open R4 as well. What changes?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
-<details><summary>What you should see</summary><p>7.2 V across S. With R4 also open, the far side of S has no path to ground, so its voltage is no longer set by the circuit.</p></details></div>
-<div class="xp"><b>Experiment 3: A short</b><p>Close S and short R2. Record the source current and R1's power.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
-<details><summary>What you should see</summary><p>6 A from the source; R1 absorbs 72 W, four times the normal 18 W.</p></details></div>
-<div class="xp"><b>Experiment 4: Your turn</b><p>Set the source to 18 V and open S. Find the source current, the voltage across S and the power the source delivers.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
+<details><summary>What you should see</summary><p>The source current falls from 3 A to 2.4 A; R₂'s rises from 2 A to 2.4 A; R₃ and R₄ drop to 0.</p></details></div>
+<div class="xp"><b>Experiment 2: Voltage with no current</b><p>With S open, read the voltage across S. Then open R₄ as well. What changes?</p><textarea data-k="e2" rows="2" aria-label="your answer to experiment 2"></textarea>
+<details><summary>What you should see</summary><p>7.2 V across S. With R₄ also open, the far side of S has no path to ground, so its voltage is no longer set by the circuit.</p></details></div>
+<div class="xp"><b>Experiment 3: A short</b><p>Close S and short R₂. Record the source current and R₁'s power.</p><textarea data-k="e3" rows="2" aria-label="your answer to experiment 3"></textarea>
+<details><summary>What you should see</summary><p>6 A from the source; R₁ absorbs 72 W, four times the normal 18 W.</p></details></div>
+<div class="xp"><b>Experiment 4: The open switch at 18 V</b><p>Set the source to 18 V and open S. Find the source current, the voltage across S and the power the source delivers.</p><textarea data-k="e4" rows="2" aria-label="your answer to experiment 4"></textarea>
 <details><summary>What you should see</summary><p>3.6 A; 10.8 V across S; 64.8 W.</p></details></div>
 <button class="pri" id="wsexp">Export worksheet</button> <span class="ts2" id="wsnote" aria-live="polite">Saves in this browser; Export writes the file you hand in.</span></div></section></main>

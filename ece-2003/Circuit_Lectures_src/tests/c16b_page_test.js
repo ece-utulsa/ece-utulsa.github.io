@@ -25,7 +25,7 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.4';
 const TITLE = 'Two Equations at Once: Simultaneous Equations and Matrices';
 const SRC = path.join(__dirname, '..', 'C16b_SimultaneousEquations');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
@@ -95,18 +95,18 @@ const norm = s => s.replace(/\s+/g, ' ').trim();
 /* ── the shipped file ── */
 function fileChecks() {
   const html = fs.readFileSync(FILE, 'utf8'), bare = html.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
-  ok(/Week_06[\\/]C16b_Two_Equations_at_Once_v1\.0\.1\.html$/.test(FILE), 'file name version and week folder');
+  ok(/Week_06[\\/]C16b_Two_Equations_at_Once_v1\.0\.4\.html$/.test(FILE), 'file name version and week folder');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>'), 'title');
   ok(html.includes('<meta name="version" content="' + VERSION + '">'), 'meta version');
-  ok(/\n {2}Version: v1\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /en-GB-LibbyNeural, rate -15 %/.test(html), 'header comment: version, owner line, voice and rate');
+  ok(/\n {2}Version: v1\.0\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /en-GB-LibbyNeural, rate -15 %/.test(html), 'header comment: version, owner line, voice and rate');
   ok(html.includes('<span class="badge">' + VERSION + '</span>') && html.includes('<span id="ver">' + VERSION + ' '), 'badge and footer stamp');
   const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok(/script-src 'sha256-[^']+'; style-src 'sha256-[^']+'/.test(csp) && !/unsafe|https?:/.test(csp), 'CSP: hashes only, no unsafe source, no host');
   for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'eval(', 'new Function', 'speechSynthesis', 'window.__', 'document.write', 'fonts.googleapis', 'TT={'])
     ok(!bare.includes(bad), 'shipped file has no ' + bad);
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === N, N + ' embedded clips');
-  ok(html.includes('href="../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v2.0.3.html"') && html.includes('href="C17_Node_Voltage_Analysis_v2.0.2.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
-  for (const f of ['../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v2.0.3.html', 'C17_Node_Voltage_Analysis_v2.0.2.html', '../../index.html'])
+  ok(html.includes('href="../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v2.0.6.html"') && html.includes('href="C17_Node_Voltage_Analysis_v2.0.5.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
+  for (const f of ['../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v2.0.6.html', 'C17_Node_Voltage_Analysis_v2.0.5.html', '../../index.html'])
     ok(fs.existsSync(path.resolve(path.dirname(FILE), f)), 'footer link resolves: ' + f);
 }
 

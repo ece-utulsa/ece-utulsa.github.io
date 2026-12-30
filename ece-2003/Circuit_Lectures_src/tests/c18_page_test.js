@@ -1,6 +1,6 @@
 /* Developer test of C18 Mesh-Current Analysis v2.0.0 (own page layout, the page Doug played on 30 Dec 2026, artifact
    version 1798642748-66ba). Not acceptance. Adapted from tests/c17_page_test.js of C17 v2.0.0 (PR 296); replaces the v1 test.
-   Usage: PAGE_URL=http://host/…/C18_Mesh_Current_Analysis_v2.0.0.html node tests/c18_page_test.js <absolute path to the built
+   Usage: PAGE_URL=http://host/…/C18_Mesh_Current_Analysis_v2.0.3.html node tests/c18_page_test.js <absolute path to the built
    file>; NO_REAL_CLIPS=1 leaves out the real-time run with the voice on.
    Checks: the shipped file (version in title, meta, header comment, badge and footer; CSP without unsafe sources; no
    innerHTML, eval, new Function, speechSynthesis, document.write or window.__ outside the data; 224 clips; captions equal
@@ -24,7 +24,7 @@ const path = require('path');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL;
 const OWN = new URL(URL_).origin + '/';
-const VERSION = 'v2.0.0', TITLE = 'Mesh-Current Analysis';
+const VERSION = 'v2.0.3', TITLE = 'Mesh-Current Analysis';
 const SRC = path.join(__dirname, '..', 'C18_MeshCurrent');
 const META = JSON.parse(fs.readFileSync(path.join(SRC, 'meta.json'), 'utf8'));
 const NOTE_SLIDES = JSON.parse(fs.readFileSync(path.join(SRC, 'notes.json'), 'utf8')).slides;
@@ -87,12 +87,12 @@ async function press(page, p, cls) { await page.click('[data-p="' + p + '"] .ctl
   const html = fs.readFileSync(FILE, 'utf8');
   const code = html.slice(html.indexOf('<script>')).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>') && html.includes('<meta name="version" content="' + VERSION + '">'), 'title and meta version');
-  ok(/\n {2}Version: v2\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v2\.0\.3\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(html.includes('<span class="badge" id="badge">' + VERSION + '</span>') && html.includes('<span id="ver">' + VERSION + ' · '), 'badge and footer stamp');
   ok(!/unsafe-/.test(html.match(/Content-Security-Policy" content="([^"]*)"/)[1]), 'CSP without unsafe sources');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(code), 'forbidden script calls');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === 224, '224 clips embedded');
-  ok(/href="\.\.\/Week_06\/C17_Node_Voltage_Analysis_v2\.0\.\d+\.html">C17 Node-Voltage Analysis</.test(html) && /href="\.\.\/Week_08\/C20_Op_Amp_Circuits_v1\.0\.\d+\.html">C20 Op-Amp Circuits</.test(html) && html.includes('href="../../index.html"'), 'footer links');
+  ok(/href="\.\.\/Week_06\/C17_Node_Voltage_Analysis_v2\.0\.\d+\.html">C17 Node-Voltage Analysis</.test(html) && /href="C18b_AC_Circuits_Two_Ways_v1\.0\.\d+\.html">C18b AC Circuits, Two Ways</.test(html) && html.includes('href="../../index.html"'), 'footer links');
 
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 

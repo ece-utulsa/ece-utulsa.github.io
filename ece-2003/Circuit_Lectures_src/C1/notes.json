@@ -2,7 +2,7 @@
  "slides": [
   [
    "Before there was a circuit theory there were four quantities to pin down: charge, current, voltage and power. In 1747 Benjamin Franklin named the two kinds of charge plus and minus, and took current to be the motion of plus.",
-   "In 1785 Charles Coulomb measured the force between charges, which gives us the unit of charge, the coulomb. In 1800 Alessandro Volta stacked zinc and copper discs into a pile: the first source that held a steady voltage.",
+   "In 1785 Charles Coulomb measured the force between charges; the unit of charge, the coulomb, is named after him. In 1800 Alessandro Volta stacked zinc and copper discs into a pile: the first source that held a steady voltage.",
    "In 1820 André-Marie Ampère measured current by the force between two wires that carry it. In 1841 James Joule showed that the heat in a wire grows as the current squared times the resistance. That rate of heating is power.",
    "In 1897 J. J. Thomson found the electron. In a metal the moving charges are electrons, which are negative, so they move the opposite way to Franklin's arrow. Engineers kept the arrow. You will see both on the next slide.",
    "Since 2019 the charge of one electron is fixed by definition, and the ampere is defined from it. Every unit in this lecture now rests on that one number."
@@ -16,32 +16,32 @@
    "How fast do the electrons go? For 3 amperes in a 1 square millimetre copper wire, the drift speed is about 0.22 millimetres per second. The push travels along the wire near the speed of light, so a lamp lights at once; the charge itself crawls."
   ],
   [
-   "Voltage is the energy per unit charge between two points. The voltage from A to B is d w by d q: the energy a charge gives up, per coulomb, in going from A to B. One volt is one joule per coulomb.",
-   "The plus and minus marks are a reference. With plus at A, A is v A B volts above B. Going from A to B is a drop; from B to A is a rise. v B A is minus v A B.",
+   "Voltage is the energy per unit charge between two points. The voltage from X to Y is d w by d q: the energy a charge gives up, per coulomb, in going from X to Y. One volt is one joule per coulomb.",
+   "The plus and minus marks are a reference. With plus at X, X is above Y by the voltage from X to Y. Going from X to Y is a drop; from Y to X is a rise. The voltage from Y to X is minus the voltage from X to Y.",
    "A source makes a voltage by doing work to hold positive and negative charge apart: a chemical reaction in a battery, a magnet and a moving wire in a generator, light in a solar cell, stress in a piezo crystal, or two metals at different temperatures.",
    "This is the circuit for the KCL and KVL lectures. Pick one node as the reference, zero volts, and mark it with the ground symbol. Then node 1 is 12 volts, node A is 6 volts and node B is 2 volts.",
-   "Follow one coulomb around the loop through R2. It gains 12 joules in the source, gives up 6 joules in R1 and 6 more in R2, and arrives back where it started with the energy it began with.",
+   "Follow one coulomb around the loop through R_{2}. It gains 12 joules in the source, gives up 6 joules in R_{1} and 6 more in R_{2}, and arrives back where it started with the energy it began with.",
    "Ground has two meanings. In circuit analysis it is the reference node you chose. In building wiring it is the earth connection that carries fault current away from people. This course uses the first."
   ],
   [
    "Power is the rate at which energy is converted: p equals d w by d t. One watt is one joule per second.",
    "Write d w by d t as d w by d q times d q by d t. The first factor is the voltage, the second is the current. So p equals v times i. One watt is one volt times one ampere.",
-   "In the source, current leaves by the plus terminal: the source delivers energy to the circuit. In R1, current enters by the plus end: R1 absorbs energy and turns it into heat. The sign rule for this gets its own lecture.",
-   "Multiply each element's voltage by its current. The source delivers 12 volts times 3 amperes, 36 watts. R1 absorbs 18 watts, R2 12, R3 4 and R4 2.",
+   "In the source, current leaves by the plus terminal: the source delivers energy to the circuit. In R_{1}, current enters by the plus end: R_{1} absorbs energy and turns it into heat. The sign rule for this gets its own lecture.",
+   "Multiply each element's voltage by its current. The source delivers 12 volts times 3 amperes, 36 watts. R_{1} absorbs 18 watts, R_{2} 12, R_{3} 4 and R_{4} 2.",
    "Add them up. 18 plus 12 plus 4 plus 2 is 36 watts: exactly what the source delivers. Power delivered equals power absorbed. That is conservation of energy, and it holds at every instant.",
    "When the voltage and current change with time, p of t equals v of t times i of t at each instant. A resistor only ever absorbs. Capacitors and inductors store energy and give it back; they come later in the course."
   ],
   [
    "Energy is the integral of power over time. When the power is steady, the energy is just the power times the time.",
-   "R1 absorbs 18 watts. In 10 minutes, 600 seconds, that is 10 800 joules, 10.8 kilojoules. On the plot the energy rises in a straight line, and its slope is the power.",
+   "R_{1} absorbs 18 watts. In 10 minutes, 600 seconds, that is 10 800 joules, 10.8 kilojoules. On the plot the energy rises in a straight line, and its slope is the power.",
    "The electric company bills in kilowatt hours. One kilowatt hour is 1000 watts for 3600 seconds, 3.6 megajoules. The whole circuit, 36 watts for 8 hours, uses 0.288 kilowatt hours.",
-   "A common mistake: the resistor uses up current, so less comes out than goes in. Put an ammeter on each side of R1. Both read 3 amperes. Charge is conserved. What R1 uses up is energy: each coulomb leaves it 6 joules lower.",
+   "A common mistake: the resistor uses up current, so less comes out than goes in. Put an ammeter on each side of R_{1}. Both read 3 amperes. Charge is conserved. What R_{1} uses up is energy: each coulomb leaves it 6 joules lower.",
    "That energy becomes heat, 18 watts of it. A quarter-watt resistor would burn. An engineer picks a part rated well above 18 watts."
   ],
   [
    "Here is the same circuit with the source raised to 18 volts. The meter readings are frozen on the schematic. Start with the source: 18 volts times 4.5 amperes is 81 watts, delivered.",
-   "R1 has 9 volts across it and 4.5 amperes through it: 40.5 watts. R2 has 9 volts and 3 amperes: 27 watts.",
-   "R3 has 6 volts and 1.5 amperes: 9 watts. R4 has 3 volts and 1.5 amperes: 4.5 watts.",
+   "R_{1} has 9 volts across it and 4.5 amperes through it: 40.5 watts. R_{2} has 9 volts and 3 amperes: 27 watts.",
+   "R_{3} has 6 volts and 1.5 amperes: 9 watts. R_{4} has 3 volts and 1.5 amperes: 4.5 watts.",
    "Check the balance. 40.5 plus 27 plus 9 plus 4.5 is 81 watts, the same as the source delivers.",
    "Compare with 12 volts. The voltage went up by 1.5 times, but every power went up 2.25 times, which is 1.5 squared. Every current went up 1.5 times too, and power is voltage times current.",
    "Run it for one hour: 81 watt hours, 0.081 kilowatt hours, or 291.6 kilojoules."

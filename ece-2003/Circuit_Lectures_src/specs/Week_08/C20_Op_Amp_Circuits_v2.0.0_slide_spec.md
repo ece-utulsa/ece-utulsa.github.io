@@ -32,7 +32,7 @@
 
 - **Recorded clips:** the page speaks with the browser's voice (speechSynthesis, preferring a "Ryan" voice, rate 0.95). The build plays 229 recorded clips (en-GB-RyanNeural, rate −5 %), one per sentence of the same spoken text, through one audio element. The page's voice picker and its test line (`window.__u`) are not shipped. The timing between sentences is the page's.
 - **Version:** "v2.0.0" in the `<title>` ("Op-Amp Circuits v2.0.0"; the page's was "Op-Amp Circuits"), `<meta name="version">`, the header comment with its owner line, the footer badge and the footer stamp.
-- **Footer:** a home link; Previous, C18 Mesh-Current Analysis; Next, C21 Effective Values and Complex Power; Week 8 · C20 and the badge; the version line. The page has no footer.
+- **Footer:** a home link; Previous, C18b AC Circuits, Two Ways; Next, C21 Effective Values and Complex Power; Week 8 · C20 and the badge; the version line. The page has no footer.
 - **Light-view orange:** #c94700 in place of the page's #d94f00 for the stylesheet's orange (the page's drawings already use #c94700), the shade Doug chose for C25b ("Darken the orange", 29 Dec 2026).
 - **Theme kept:** the page's Dark switch also stores the choice under `ece2003-theme`, the key every ECE 2003 lecture shares.
 - **Off-screen sentence counter** ("Sentence k of 229"), `data-p` on the lecture and class `n` on Next, for screen readers and lecture_check's walker. Nothing visible changes.

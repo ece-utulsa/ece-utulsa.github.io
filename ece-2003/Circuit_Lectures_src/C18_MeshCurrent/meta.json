@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C18_Mesh_Current_Analysis",
  "week": 7,
- "version": "v2.0.0",
+ "version": "v2.0.3",
  "released": "2026-12-30",
  "page": "page.html",
  "page_note": "Own page layout (build.py build_page): the page Doug played on 30 Dec 2026 (\"mesh current including the voice is good to go\", 15:00 UTC), claude.ai artifact version 1798642748-66ba, index.html 281,228 bytes, SHA-256 93b233045eee4c16a4176cca69893ad17fdab4dfdd7b198cbb21373d4597bd3f, its markup, styles and script kept; the browser voice replaced by recorded clips. The shared lecture shell is not used: the page carries its own copy of the page shell it was made from (C18_MeshCurrent/shell.js, as C17 v2.0.0's).",
@@ -31,7 +31,7 @@
   ],
   [
    "LECTURE_VERSION",
-   "v2.0.0"
+   "v2.0.3"
   ],
   [
    "WORKSHEET_KEY",
@@ -64,6 +64,9 @@
  "spoken_changes": [],
  "toc": true,
  "changelog": [
+  "v2.0.3 — links only (30 Dec 2026, with C20 v2.0.0 Op-Amp Circuits, Doug: \"Op Amp Circuits good to go\"): Previous/Next links point at the current files (C1 v2.1.4, C2 v2.1.4, C4 v2.1.4, C3a v3.6.12, C3b v3.6.12, C5 v2.1.4, C6 v2.1.4, C7 v2.1.4, C8 v2.1.4, C9 v2.1.4, C10 v2.1.4, C11 v2.1.4, C12 v2.1.4, C13 v1.1.4, C14 v1.1.4, C15 v2.0.7, C16 v2.0.6, C16b v1.0.4, C17 v2.0.5, C18 v2.0.3, C18b v1.0.1, C21 v1.0.9, C22 v1.0.9; C20 v2.0.0). No teaching content changed; narration unchanged.",
+  "v2.0.2 — links only (30 Dec 2026, with C18b AC Circuits, Two Ways v1.0.0, Week 7, after C18, from Doug's page; Doug: it goes live once it passes its checks): the Next link (footer) points at the new C18b AC Circuits, Two Ways v1.0.0 (Week 7, after C18) in place of C20 Op-Amp Circuits. Previous/Next links point at the current files (C1 v2.1.3, C2 v2.1.3, C4 v2.1.3, C3a v3.6.11, C3b v3.6.11, C5 v2.1.3, C6 v2.1.3, C7 v2.1.3, C8 v2.1.3, C9 v2.1.3, C10 v2.1.3, C11 v2.1.3, C12 v2.1.3, C13 v1.1.3, C14 v1.1.3, C15 v2.0.6, C16 v2.0.5, C16b v1.0.3, C17 v2.0.4, C18 v2.0.2, C20 v1.0.8, C21 v1.0.8, C22 v1.0.8; C18b v1.0.0). No teaching content changed; narration unchanged.",
+  "v2.0.1 — links only (Weeks 1–4 fix pass, round 3, 30 Dec 2026, on merging main's v2.0.0 into PR 290): its links follow the round-3 files of its neighbours. No teaching content changed; narration unchanged.",
   "v2.0.0 — the lecture rebuilt to the page Doug played (30 Dec 2026, 15:00 UTC: \"mesh current including the voice is good to go\"; claude.ai artifact version 1798642748-66ba), replacing v1.0.6: clockwise mesh currents I_1, I_2, I_3 (ruling 30 Dec 2026, 14:27; v1.x had i_1, i_2, i_3); one line for each mesh written straight from the circuit (its own current times the sum of R in the mesh, minus each neighbour's current times the shared R, then each source with the sign met first going clockwise, equals 0); a current source in one mesh sets that mesh current and keeps its own matrix row; a supermesh for a current source between two meshes; five steps every time, step 5 solved with the calculator. The opening (Kirchhoff 1845, Maxwell 1873 and the 1881 second edition); slide 1 mesh currents and element currents with KCL holding by itself; slide 2 the line; slide 3 the five steps and four types; slide 4 Type 1 (I_1 = 7 A, I_2 = 4 A, with Show me the mistake); slide 5 three meshes (0.989, 0.150, 0.157 A); slide 6 Type 2 (I_1 = 5 A, I_2 = −2 A, V_x = 34 V); slide 7 Type 3, the supermesh (2, 2.5, 3.5 A); slide 8 Type 4 checked by power (1.010, 0.841, 3.870 A; 140.55 W delivered and absorbed); slide 9 planar and non-planar circuits and which method to use; an equation bar over each circuit with the term being spoken lit in yellow; Your turn, three circuits with Check and Hint; the summary with a checked exit ticket; the supermesh lab and four experiments with the worksheet (same boxes and key as v1.x); Back to the lecture from Your turn, the summary, the lab and the experiments. Recorded narration, one clip per sentence (224), voice en-GB-RyanNeural (C18's voice, as on the page), from the page's spoken text. Built from the page's own layout (build.py build_page) with circuit core v0.2.0; site additions: CSP, version in title, meta, header comment and badge, footer with home link, previous and next lecture; two colours changed for 4.5:1 text contrast (the dark-view yellow of the lit terms #846900, as C17; the spots behind the red mesh-current labels #ffdb29 light and #3d3100 dark).",
   "v1.0.6 — links only (30 Dec 2026, with C16b Two Equations at Once v1.0.0, Week 6, before C17; Doug: C16b goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.0.22, C2 v2.0.21, C4 v2.0.20, C3a v3.6.8, C3b v3.6.8, C5 v2.0.19, C6 v2.0.19, C7 v2.0.18, C8 v2.0.16, C9 v2.0.15, C10 v2.0.14, C11 v2.0.13, C12 v2.0.12, C13 v1.0.11, C14 v1.0.9, C15 v2.0.3, C16 v2.0.2, C18 v1.0.6, C20 v1.0.5, C21 v1.0.5, C22 v1.0.5; C16b v1.0.0, C17 v2.0.1). No teaching content changed; narration unchanged.",
   "v1.0.5 — links only (30 Dec 2026, with C17 v2.0.0 Node-Voltage Analysis, Doug: \"Node Voltage Analysis is good to go\"): Previous/Next links point at the current files (C1 v2.0.21, C2 v2.0.20, C4 v2.0.19, C3a v3.6.7, C3b v3.6.7, C5 v2.0.18, C6 v2.0.18, C7 v2.0.17, C8 v2.0.15, C9 v2.0.14, C10 v2.0.13, C11 v2.0.12, C12 v2.0.11, C13 v1.0.10, C14 v1.0.8, C15 v2.0.2, C16 v2.0.1, C18 v1.0.5, C20 v1.0.4, C21 v1.0.4, C22 v1.0.4; C17 v2.0.0). No teaching content changed; narration unchanged.",

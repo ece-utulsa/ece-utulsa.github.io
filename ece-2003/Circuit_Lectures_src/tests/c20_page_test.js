@@ -79,7 +79,7 @@ const tap = (page, sel) => page.$eval(sel, e => e.click());
   for (const bad of ['innerHTML', 'outerHTML', 'eval(', 'new Function', 'speechSynthesis', 'window.__', 'document.write', 'style="', 'fonts.googleapis']) ok(!text.includes(bad), 'banned in file: ' + bad);
   const shipped = (html.match(/data:audio\/mpeg;base64,[A-Za-z0-9+/=]+/g) || []);
   ok(shipped.length === TOTAL && shipped.every(u => CLIP_SIG[sig(u)]), 'the 229 clips are the rendered files');
-  ok(/Previous: <a href="\.\.\/Week_07\/C18_[^"]+">C18 Mesh-Current Analysis<\/a> · Next: <a href="\.\.\/Week_10\/C21_[^"]+">C21 Effective Values and Complex Power<\/a>/.test(text), 'footer previous and next');
+  ok(/Previous: <a href="\.\.\/Week_07\/C18b_[^"]+">C18b AC Circuits, Two Ways<\/a> · Next: <a href="\.\.\/Week_10\/C21_[^"]+">C21 Effective Values and Complex Power<\/a>/.test(text), 'footer previous and next');
 
   const browser = await chromium.launch();
 
