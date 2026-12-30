@@ -357,7 +357,8 @@ async function rowsShown(page, sec) { return page.evaluate(s => Array.prototype.
       const vis = await page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5; }, sel);
       ok(vis, w + '×' + h + ' ' + sel + ' fully on screen');
       if (sel === '#backnav') ok((await page.getAttribute('#backnav', 'href')) === '#' + sec, w + '×' + h + ' the Lecture tab names the slide last played');
-      await page.click(sel); await page.waitForTimeout(500);
+      await page.click(sel);
+      for (let k = 0, y = -1; k < 40; k++) { await page.waitForTimeout(150); const y2 = await page.evaluate(() => scrollY); if (y2 === y) break; y = y2; }   /* the page scrolls smoothly: wait until it stops */
       const top = await page.evaluate(s => document.getElementById(s).getBoundingClientRect().top, sec);
       ok(top > -2 && top < 140, w + '×' + h + ' ' + sel + ' lands on #' + sec + ' (top ' + Math.round(top) + ')');
       ok((await state(page, id)).pos === 'Stage 3 of ' + COUNTS[PLAYERS.findIndex(q => q[0] === id)], w + '×' + h + ' ' + sel + ': the slide still on stage 3');
