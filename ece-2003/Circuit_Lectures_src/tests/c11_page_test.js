@@ -453,7 +453,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C11_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Voltage Division v2\.1\.1 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Equal resistors\nv₁ = v₂ = v₃ = 4 V/.test(txt) && /Experiment 4: Find R₂\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Voltage Division v2\.1\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Equal resistors\nv₁ = v₂ = v₃ = 4 V/.test(txt) && /Experiment 4: Find R₂\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C11_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C11-worksheet', v); }, stored);
@@ -702,8 +702,8 @@ async function labCheck(page, V, R, tag, theme, audits) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v2\.1\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C11 · Voltage Division/.test(html), 'header comment version and owner line');
-  ok(/C11_Voltage_Division_v2\.1\.1\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v2\.1\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C11 · Voltage Division/.test(html), 'header comment version and owner line');
+  ok(/C11_Voltage_Division_v2\.1\.2\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

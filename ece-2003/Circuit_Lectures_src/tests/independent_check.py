@@ -1513,7 +1513,8 @@ def c14_sourcetransformation():
 
 
 def c15_theveninnorton():
-    """C15 Thévenin and Norton v1.0.0 (Week 5, C15_TheveninNorton/): the predict question, slide 3's Type 1 circuit (V_oc and
+    """Not run since C15 v2.0.0 (own page layout, no body.html): tests/independent_check_c15.py checks C15 now.
+    C15 Thévenin and Norton v1.0.0 (Week 5, C15_TheveninNorton/): the predict question, slide 3's Type 1 circuit (V_oc and
     I_sc by a nodal solve of the whole circuit, R_Th with the sources off), slide 4's Type 2 circuit (KCL at x with the
     dependent source 0.5i_x, open and shorted, solved as a linear system), slide 5's Type 3 circuit (a 1 A test source, KCL
     at x and KVL, solved as a linear system), slide 6's load table and power peak, the exit ticket, the lab's opening values
@@ -4070,7 +4071,7 @@ def c32_snode():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c15_theveninnorton, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
+    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c16_theveninnortonharder, c17_nodevoltage, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
