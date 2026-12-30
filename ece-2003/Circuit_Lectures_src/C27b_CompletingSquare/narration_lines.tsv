@@ -1,0 +1,98 @@
+k	part	shown	spoken	hold_ms
+1	History	Completing the square is more than 3,700 years old.	Completing the square is more than 3 thousand 7 hundred years old.	1400
+2	History	A clay tablet from Babylonia gives a square plus its own side, and the total is three quarters.	A clay tablet from Babylonia gives a square, plus its own side, and the total is three quarters.	1400
+3	History	The scribe draws the side as a strip 1 wide, cuts it in half, and moves one half below the square.	The scribe draws the side as a strip 1 wide, cuts it in half, and moves one half below the square.	1400
+4	History	Then he fills in the corner, one quarter, on both sides. It is one larger square, and its area is 1.	Then he fills in the corner, one quarter, on both sides. It is one larger square, and its area is 1.	1400
+5	History	Around 820, in Baghdad, al-Khwarizmi wrote the book that gave algebra its name.	Around 8 20, in Baghdad, al Kwarizmi wrote the book that gave algebra its name.	1400
+6	History	He used the same picture for x squared plus 10x equals 39. Half of 10 is 5.	He used the same picture for ex squared, plus 10 ex, equals 39. Half of 10 is 5.	1400
+7	History	5 squared, 25, fills the corner, on both sides of the equation.	5 squared, 25, fills the corner, on both sides of the equation.	2600
+8	Two jobs	Today, completing the square does two different jobs.	Today, completing the square does two different jobs.	1400
+9	Two jobs	In the first job, the quadratic is not set equal to zero. We only change its form, so its value must stay the same.	In the first job, the quadratic is not set equal to zero. We only change its form, so its value must stay the same.	1400
+10	Two jobs	In the second job, the quadratic equals zero. It is an equation, and we solve it for s.	In the second job, the quadratic equals zero. It is an equation, and we solve it for ess.	1400
+11	Two jobs	We will do the first job from start to finish, and then the second.	We will do the first job from start to finish, and then the second.	2600
+12	The square	Both jobs start with the same picture. The square is s squared.	Both jobs start with the same picture. The square is ess squared.	1400
+13	The square	The strip is bs: it is b wide and s tall.	The strip is bee ess. It is bee wide, and ess tall.	1400
+14	The square	Cut the strip in half, and move one half below the square.	Cut the strip in half, and move one half below the square.	1400
+15	The square	It is almost a larger square. Only one corner is missing.	It is almost a larger square. Only one corner is missing.	1400
+16	The square	The corner is b over 2 on each side, so its area is b over 2, squared.	The corner is bee over 2 on each side. So its area is bee over 2, squared.	1400
+17	The square	Fill in the corner, and you have one square, with s in only one place.	Fill in the corner, and you have one square, with ess in only one place.	1400
+18	The square	The steps you will see now are this picture, with numbers.	The steps you will see now are this picture, with numbers.	2900
+19	Example 1	Example 1: s squared plus 6s plus 13. It is not set equal to zero.	Example 1. Ess squared, plus 6 ess, plus 13. It is not set equal to zero.	1400
+20	Example 1	Set the last number, 13, aside. Work only on s squared plus 6s.	Step 1. Set the last number, 13, aside. Work only on ess squared, plus 6 ess.	1400
+21	Example 1	Take half of the middle number. Half of 6 is 3.	Step 2. Take half of the middle number. Half of 6 is 3.	1400
+22	Example 1	In the picture, that cuts the strip into two strips, each 3 wide.	In the picture, that cuts the strip into two strips, each 3 wide.	1400
+23	Example 1	Square that 3. 3 squared is 9, and 9 is the size of the missing corner.	Step 3. Square that 3. 3 squared is 9, and 9 is the size of the missing corner.	1400
+24	Example 1	Add 9, to fill the corner.	Step 4. Add 9, to fill the corner.	1400
+25	Example 1	But adding 9 changes the value. So take 9 away again, and the value stays the same.	But adding 9 changes the value. So take 9 away again, and the value stays the same.	2000
+26	Example 1	In the picture, 9 of the 13 tiles move into the corner. Nothing comes in from outside.	In the picture, 9 of the 13 tiles move into the corner. Nothing comes in from outside.	1400
+27	Example 1	s squared plus 6s plus 9 is now one square: s plus 3, all squared.	Step 5. Ess squared, plus 6 ess, plus 9, is now one square. Ess plus 3, all squared.	1400
+28	Example 1	Combine the two numbers that are left. Negative 9 plus 13 is 4.	Step 6. Combine the two numbers that are left. Negative 9, plus 13, is 4.	1400
+29	Example 1	4 is 2 squared, so this is a sum of two squares: the shifted-square form.	4 is 2 squared, so this is a sum of two squares. The shifted square form.	1400
+30	Example 1	Check it by multiplying out: s plus 3, squared, gives s squared plus 6s plus 9.	Check it by multiplying out. Ess plus 3, squared, gives ess squared, plus 6 ess, plus 9.	1400
+31	Example 1	9 plus 4 gives the 13 back. The form is new, and the value is the same.	9 plus 4 gives the 13 back. The form is new, and the value is the same.	4000
+32	Example 2	Example 2 has a number in front: 2s squared plus 12s plus 26. It is still not set equal to zero.	Example 2 has a number in front. 2 ess squared, plus 12 ess, plus 26. It is still not set equal to zero.	1400
+33	Example 2	We cannot divide by 2, because that would change the value.	We cannot divide by 2, because that would change the value.	1400
+34	Example 2	Set the 26 aside, and take the 2 out of the other two terms. 12 divided by 2 is 6.	Step 1. Set the 26 aside, and take the 2 out of the other two terms. 12 divided by 2 is 6.	1400
+35	Example 2	So the picture is two equal copies of s squared plus 6s.	So the picture is two equal copies, of ess squared plus 6 ess.	1400
+36	Example 2	Take half of the middle number inside the bracket. Half of 6 is 3.	Step 2. Take half of the middle number inside the bracket. Half of 6 is 3.	1400
+37	Example 2	Square it: 3 squared is 9. Each copy needs a corner of 9.	Step 3. Square it. 3 squared is 9. Each copy needs a corner of 9.	1400
+38	Example 2	Add 9, and take 9 away, both inside the bracket.	Step 4. Add 9, and take 9 away. Both inside the bracket.	2000
+39	Example 2	The first three terms in the bracket are one square, s plus 3, all squared.	Step 5. The first three terms in the bracket are one square. Ess plus 3, all squared.	1400
+40	Example 2	Bring the negative 9 out of the bracket. It is multiplied by the 2 in front: 2 times negative 9 is negative 18.	Step 6. Bring the negative 9 out of the bracket. It is multiplied by the 2 in front. 2 times negative 9 is negative 18.	1400
+41	Example 2	In the picture, 18 of the 26 tiles go into the two corners.	In the picture, 18 of the 26 tiles go into the two corners.	1400
+42	Example 2	Negative 18 plus 26 is 8.	Negative 18, plus 26, is 8.	1400
+43	Example 2	8 is 2 times 4, so the 2 can come out in front of both parts.	8 is 2 times 4. So the 2 can come out in front of both parts.	1400
+44	Example 2	And 4 is 2 squared, so inside the bracket there are two squares.	And 4 is 2 squared. So inside the bracket, there are two squares.	1400
+45	Example 2	Check the last number: 2 times 9 is 18, and 18 plus 8 gives the 26 back.	Check the last number. 2 times 9 is 18. And 18 plus 8 gives the 26 back.	2900
+46	Example 2	Here is the common mistake: take 9 away only once, and one corner is not paid for.	Here is the common mistake. Take 9 away only once, and one corner is not paid for.	1400
+47	Example 2	The check catches it: 2 times 9 plus 17 is 35, not 26.	The check catches it. 2 times 9, plus 17, is 35, not 26.	4000
+48	Example 3	Now the second job. Example 3: s squared plus 6s plus 5 equals zero.	Now the second job. Example 3. Ess squared, plus 6 ess, plus 5, equals zero.	1400
+49	Example 3	It is an equation now. We want the values of s that make it true, and whatever we do, we do to both sides.	It is an equation now. We want the values of ess that make it true. And whatever we do, we do to both sides.	1400
+50	Example 3	Set the last number aside: subtract 5 from both sides, and it moves to the right as negative 5.	Step 1. Set the last number aside. Subtract 5 from both sides, and it moves to the right, as negative 5.	1400
+51	Example 3	Take half of the middle number. Half of 6 is 3.	Step 2. Take half of the middle number. Half of 6 is 3.	1400
+52	Example 3	Square it: 3 squared is 9. The corner is the same size as in example 1.	Step 3. Square it. 3 squared is 9. The corner is the same size as in example 1.	1400
+53	Example 3	This is the step that is different. Add 9 to both sides, and take nothing away.	Step 4. This is the step that is different. Add 9 to both sides, and take nothing away.	2600
+54	Example 3	The left side is one square: s plus 3, all squared.	Step 5. The left side is one square. Ess plus 3, all squared.	1400
+55	Example 3	Combine the numbers on the right. Negative 5 plus 9 is 4.	Step 6. Combine the numbers on the right. Negative 5, plus 9, is 4.	1400
+56	Example 3	An equation has two more steps. Take the square root of both sides, and the square on the left is gone.	An equation has two more steps. Step 7. Take the square root of both sides, and the square on the left is gone.	1400
+57	Example 3	The square root of 4 is 2, but negative 2 squared is also 4. So keep both signs: plus and minus 2.	The square root of 4 is 2. But negative 2, squared, is also 4. So keep both signs, plus and minus 2.	2000
+58	Example 3	That gives two answers. First, with plus 2: subtract 3 from both sides, and s is negative 1.	Step 8. That gives two answers. First, with plus 2. Subtract 3 from both sides, and ess is negative 1.	1400
+59	Example 3	Then with negative 2: subtract 3 again, and s is negative 5.	Then with negative 2. Subtract 3 again, and ess is negative 5.	1400
+60	Example 3	Put negative 1 back to check: 1 minus 6 plus 5 is zero.	Put negative 1 back to check. 1, minus 6, plus 5, is zero.	1400
+61	Example 3	And negative 5: 25 minus 30 plus 5 is zero. Both are right.	And negative 5. 25, minus 30, plus 5, is zero. Both are right.	4000
+62	Example 4	Example 4 takes the quadratic from example 1, and sets it equal to zero.	Example 4 takes the quadratic from example 1, and sets it equal to zero.	1400
+63	Example 4	Set the 13 aside: it moves to the right side as negative 13.	Step 1. Set the 13 aside. It moves to the right side, as negative 13.	1400
+64	Example 4	Half of 6 is 3.	Step 2. Half of 6 is 3.	1400
+65	Example 4	3 squared is 9.	Step 3. 3 squared is 9.	1400
+66	Example 4	This quadratic is set equal to zero, so add 9 to both sides.	Step 4. This quadratic is set equal to zero, so add 9 to both sides.	1400
+67	Example 4	The left side is s plus 3, all squared.	Step 5. The left side is ess plus 3, all squared.	1400
+68	Example 4	Negative 13 plus 9 is negative 4.	Step 6. Negative 13, plus 9, is negative 4.	1400
+69	Example 4	Take the square root of both sides. But no real number squared is negative 4.	Step 7. Take the square root of both sides. But no real number squared is negative 4.	1400
+70	Example 4	Negative 4 is 4 times negative 1. The root of 4 is 2, and the root of negative 1 is j, so we get j2.	Negative 4 is 4 times negative 1. The root of 4 is 2, and the root of negative 1 is jay. So we get jay 2.	2000
+71	Example 4	Subtract 3, and the two roots are negative 3 plus j2, and negative 3 minus j2.	Step 8. Subtract 3, and the two roots are negative 3 plus jay 2, and negative 3 minus jay 2.	1400
+72	Example 4	Look at the 3 and the 2. They are the same two numbers that we found in example 1.	Look at the 3 and the 2. They are the same two numbers that we found in example 1.	1400
+73	Example 4	One more thing about example 4: the same equation can arrive with a number in front.	One more thing about example 4. The same equation can arrive with a number in front.	1400
+74	Example 4	Then divide every term by it before step 1. Zero over 2 is still zero, so nothing else changes.	Then divide every term by it, before step 1. Zero over 2 is still zero, so nothing else changes.	4000
+75	Formula	Now do the second job with letters: a, b and c.	Now do the second job with letters. Ay, bee, and see.	1400
+76	Formula	There is a number in front, so first divide every term by a.	There is a number in front. So first, divide every term by ay.	1400
+77	Formula	Set the last number aside: c over a moves to the right side.	Step 1. Set the last number aside. See over ay moves to the right side.	1400
+78	Formula	Half of b over a is b over 2a.	Step 2. Half of bee over ay, is bee over 2 ay.	1400
+79	Formula	Square it: b squared over 4a squared.	Step 3. Square it. Bee squared, over 4 ay squared.	1400
+80	Formula	Add it to both sides.	Step 4. Add it to both sides.	1400
+81	Formula	The left side is one square: s plus b over 2a, all squared.	Step 5. The left side is one square. Ess, plus bee over 2 ay, all squared.	1400
+82	Formula	To combine the right side, both parts need the same denominator, 4a squared.	Step 6. To combine the right side, both parts need the same denominator, 4 ay squared.	1400
+83	Formula	So multiply the top and the bottom of c over a by 4a. That gives 4ac over 4a squared.	So multiply the top and the bottom of see over ay by 4 ay. That gives 4 ay see, over 4 ay squared.	2000
+84	Formula	Now there is one denominator. The top, b squared minus 4ac, is called the discriminant.	Now there is one denominator. The top, bee squared, minus 4 ay see, is called the discriminant.	1400
+85	Formula	Take the square root of both sides. For a fraction, take the root of the top and the root of the bottom.	Step 7. Take the square root of both sides. For a fraction, take the root of the top, and the root of the bottom.	1400
+86	Formula	The root of 4a squared is 2a.	The root of 4 ay squared is 2 ay.	1400
+87	Formula	Subtract b over 2a from both sides, and s stands alone.	Step 8. Subtract bee over 2 ay from both sides, and ess stands alone.	1400
+88	Formula	Both parts are over 2a, so write them as one fraction. That is the quadratic formula.	Both parts are over 2 ay, so write them as one fraction. That is the quadratic formula.	2600
+89	Formula	The sign of the discriminant decides the roots. Positive gives two real roots.	The sign of the discriminant decides the roots. Positive gives two real roots.	1400
+90	Formula	Zero means that plus and minus nothing are the same, so there is one root, twice.	Zero means that plus and minus nothing are the same. So there is one root, twice.	1400
+91	Formula	Negative gives a complex pair, as in example 4.	Negative gives a complex pair, as in example 4.	3400
+92	Summary	So first ask: is the quadratic set equal to zero?	So first ask. Is the quadratic set equal to zero?	1400
+93	Summary	With a number in front: if it is not zero, keep the number in front. If it equals zero, divide it away.	With a number in front. If it is not zero, keep the number in front. If it equals zero, divide it away.	1400
+94	Summary	At step 4: if it is not zero, add the corner and take it away. If it equals zero, add the corner to both sides.	At step 4. If it is not zero, add the corner, and take it away. If it equals zero, add the corner to both sides.	2000
+95	Summary	Not zero ends as a square plus a number. You need that form when a denominator has no real roots.	Not zero ends as a square plus a number. You need that form when a denominator has no real roots.	1400
+96	Summary	Equals zero ends as the roots.	Equals zero ends as the roots.	2600
+97	Summary	Now move the sliders, and then try the three problems yourself.	Now move the sliders, and then try the three problems yourself.	1400
