@@ -1,62 +1,392 @@
 {
  "slides": [
   [
-   "In 1845 Gustav Kirchhoff, still a student, stated his current law: the currents meeting at a node sum to zero. Node-voltage analysis is that law, applied at every node and written in voltages.",
-   "In 1873 James Clerk Maxwell, in his Treatise on Electricity and Magnetism, wrote the equations of a network of conductors in terms of the potentials at its junctions, one equation for each junction.",
-   "In 1975 Ho, Ruehli and Brennan published the modified nodal approach, which handles voltage sources as well. Circuit simulators such as SPICE solve circuits this way.",
-   "This lecture builds the method from KCL and Ohm's law, sorts circuits into four types with a process for each, and checks an answer by power."
+   "In 1845 Gustav Kirchhoff, still a student, stated his current law: the currents meeting at a node sum to zero.",
+   "Node-voltage analysis is built on that law."
   ],
   [
-   "A node is a point where two or more elements meet. This circuit has three: the top left, the top right, and the whole bottom wire, which counts as one node.",
-   "First, choose one node as the reference and call it zero volts. The bottom wire is the usual choice, because it touches the most elements. The ground symbol marks it.",
-   "Every other node gets a node voltage, measured from the reference: the voltage at node 1 and the voltage at node 2. The voltage across any element is the difference of the node voltages at its two ends.",
-   "Ohm's law then gives every resistor current in node voltages. Current flows from the higher node voltage to the lower, so the current in the 4 ohms is the voltage at node 1 minus the voltage at node 2, over 4 ohms. A resistor to the reference carries its node voltage over its resistance.",
-   "Then write KCL at each node except the reference. With n nodes that gives n minus 1 equations, one for each unknown node voltage. Finally, solve them together. Here that is two equations for two unknowns."
+   "In 1873 James Clerk Maxwell, in his Treatise on Electricity and Magnetism, wrote the equations of a network of conductors in terms of the potentials at its junctions, one equation for each junction."
   ],
   [
-   "The process depends on the type of circuit, but every type starts the same way: choose the reference node and label the node voltages. Type 1 has current sources only. Step 1, write KCL at each non-reference node. Step 2, write each resistor current with Ohm's law. Step 3, solve. The equations can also be written by inspection, as G times v equals i.",
-   "Type 2 has a voltage source with one end on the reference. Step 1, the source fixes that node voltage outright. Step 2, skip KCL there and write it at the other nodes. Step 3, solve.",
-   "Type 3 has a voltage source between two nodes, neither of them the reference. Its current is unknown, so step 1 is to draw a closed surface, a supernode, around the source and both its nodes. Step 2, write KCL for the supernode, and the source equation, which sets the difference of the two node voltages. Step 3, solve.",
-   "Type 4 has dependent sources. Step 1, treat each one as an independent source and write the equations as for types 1 to 3. Step 2, write the quantity that controls it in node voltages. Step 3, substitute and solve. A dependent source is never turned off.",
-   "So first choose the reference and label the node voltages, then name the type and follow its process. A circuit can hold more than one type at once. Slides 3 to 6 work one circuit of each type."
+   "In 1975 Ho, Ruehli and Brennan published the modified nodal approach, which handles voltage sources as well.",
+   "Circuit simulators such as SPICE solve circuits this way."
   ],
   [
-   "Type 1: current sources only. A 10 ampere source feeds node 1, 2 ohms runs from node 1 to the reference, 4 ohms joins node 1 to node 2, 8 ohms runs from node 2 to the reference, and a 1 ampere source draws current out of node 2.",
-   "Step 1, KCL at each node, with the current entering equal to the currents leaving. At node 1, 10 amperes enters, and eye one and eye two leave. At node 2, eye two enters, and eye three and the 1 ampere source leave.",
-   "Step 2, Ohm's law. Eye one is the voltage at node 1 over 2 ohms. Eye two is the voltage at node 1 minus the voltage at node 2, over 4 ohms. Eye three is the voltage at node 2 over 8 ohms.",
-   "Step 3, collect the terms and solve. Node 1 is at 16 volts and node 2 at 8 volts. Then eye one is 8 amperes, eye two is 2 amperes and eye three is 1 ampere. At node 1, 10 equals 8 plus 2.",
-   "The same equations can be written by inspection, as G times v equals i. Each diagonal entry is the sum of the conductances at that node: 0.75 mhos at node 1, and 0.375 mhos at node 2. Each off-diagonal entry is minus the conductance joining the two nodes, minus 0.25 mhos. The right side holds the source current into each node: 10 amperes, and minus 1 ampere, because that source draws current out."
+   "This lecture gives you one line to write for each node, six steps that never change, and four types of circuit to use them on.",
+   "Then it checks an answer by power."
   ],
   [
-   "Type 2: a voltage source tied to the reference. A 30 volt source has its plus terminal at node 1 and its minus terminal on the reference. 2 ohms joins node 1 to node 2, 5 ohms runs from node 2 down, 8 ohms joins node 2 to node 3, 4 ohms runs from node 3 down, and a 2 ampere source feeds node 3.",
-   "Step 1, the source fixes node 1. Its plus terminal is there, so the voltage at node 1 is 30 volts. Had the plus terminal been on the reference, it would be minus 30 volts. Only two node voltages are left to find.",
-   "Step 2, skip node 1 and write KCL at node 2. Eye one enters through the 2 ohms, and eye two and eye three leave. In node voltages: 30 minus the voltage at node 2, over 2, equals the voltage at node 2 over 5, plus the difference of the voltages at nodes 2 and 3, over 8.",
-   "KCL at node 3: eye three and the 2 amperes enter, and eye four leaves through the 4 ohms. So the difference of the voltages at nodes 2 and 3, over 8, plus 2, equals the voltage at node 3 over 4.",
-   "Step 3, solve. Node 2 is at 20 volts and node 3 at 12 volts. The currents are 5, 4, 1 and 3 amperes, and at node 3, 1 plus 2 equals 3. In the matrix, node 1 is a row with a single 1, and 30 volts on the right."
+   "A node is a point where two or more elements meet.",
+   "This circuit has three: the top left, the top right, and the whole bottom wire, which counts as one node."
   ],
   [
-   "Type 3: a voltage source between two nodes. A 9 ampere source feeds node 1, with 4 ohms to the reference. An 8 volt source joins node 1 to node 2, with its plus terminal at node 2. 5 ohms runs from node 2 down, 8 ohms joins node 2 to node 3, and 2 ohms runs from node 3 down. The current in the 8 volt source is unknown: Ohm's law can not give it.",
-   "Step 1, draw a supernode: one closed surface around the source and both of its nodes. The source's current stays inside the surface, so it never appears in KCL.",
-   "Step 2, KCL for the supernode. 9 amperes enters. Eye one leaves through the 4 ohms, eye two through the 5 ohms, and eye three through the 8 ohms. In node voltages, 9 equals the voltage at node 1 over 4, plus the voltage at node 2 over 5, plus the difference of the voltages at nodes 2 and 3, over 8.",
-   "The source gives the second equation: the voltage at node 2 is 8 volts above the voltage at node 1. Node 3 is an ordinary node, so it gets ordinary KCL: eye three enters, and eye four leaves through the 2 ohms.",
-   "Step 3, solve the three equations. Node 1 is at 12 volts, node 2 at 20 and node 3 at 4. Check the supernode: 3, 4 and 2 amperes leave, and 9 enter. KCL at node 1 then gives the source's own current: 6 amperes, from node 1 to node 2."
+   "Choose one node as the ground node and call it 0 volts.",
+   "The bottom wire is the usual choice, because the most elements touch it."
   ],
   [
-   "Type 4: a dependent source. An 11 ampere source feeds node 1, with 2 ohms to the reference. 8 ohms joins node 1 to node 2, and the voltage across it, plus at node 1, controls a dependent current source. That source feeds node 2 with 0.25 mhos times the control voltage. 4 ohms runs from node 2 down.",
-   "Step 1, treat the dependent source as an independent current source and write KCL. At node 1, 11 amperes enters, and eye one and eye two leave: 11 equals the voltage at node 1 over 2, plus the difference of the voltages at nodes 1 and 2, over 8.",
-   "At node 2, eye two and the dependent source's current enter, and eye three leaves. So the difference over 8, plus 0.25 times the control voltage, equals the voltage at node 2 over 4.",
-   "Step 2, write the control in node voltages. It is the voltage across the 8 ohms, plus at node 1, so it is the voltage at node 1 minus the voltage at node 2.",
-   "Step 3, substitute and solve. Node 1 is at 20 volts and node 2 at 12, so the control voltage is 8 volts and the dependent source supplies 2 amperes. At node 2, 1 plus 2 equals 3. The dependent source puts its 0.25 mhos into the matrix itself, so the matrix is no longer symmetric."
+   "Every other node gets a letter and a node voltage, measured from the ground node.",
+   "Here they are V_A and V_B."
   ],
   [
-   "This circuit holds every type at once. A 2 ampere current source feeds node 1. A 13 volt source fixes node 3. A dependent voltage source sits between nodes 1 and 2, and its value is twice the voltage across the 4 ohms.",
-   "Type 2: node 3 is at 13 volts. Type 3: the dependent source joins nodes 1 and 2, so draw a supernode and write one KCL for it. Type 4: node 1 is above node 2 by twice the control voltage, and the control voltage is across the 4 ohms, so it is the voltage at node 2. That makes the voltage at node 1 three times the voltage at node 2.",
-   "Substitute into the supernode KCL, and the voltage at node 2 is 2.08 volts. Node 1 is at 6.23 volts.",
-   "Now check the answer by power. The four resistors absorb 38.82, 1.08, 22.91 and 14.91 watts: 77.73 watts in all.",
-   "The sources deliver 12.46 watts from the current source, 61.75 from the 13 volt source and 3.51 from the dependent source: 77.73 watts again. Power delivered equals power absorbed, so the node voltages are right. A sign slip anywhere would break the balance."
+   "Two unknown voltages need two equations: one for each node.",
+   "Each equation is one line that you write straight from the circuit."
+  ],
+  [
+   "Take node A.",
+   "Start with its own voltage.",
+   "Multiply it by the sum of 1 over R, for every resistor that touches node A.",
+   "Those are R_1 and R_2."
+  ],
+  [
+   "Next, subtract the neighbor.",
+   "Node B shares R_2 with node A, so it is minus V_B times 1 over R_2.",
+   "The ground node is at 0 volts, so it adds no term."
+  ],
+  [
+   "Last, the right side: the current that a source drives into the node.",
+   "I_1 points in, so it is plus I_1.",
+   "With no current source, the right side is 0."
+  ],
+  [
+   "Why does it work?",
+   "This line is Kirchhoff's current law, already arranged.",
+   "The left side is the current leaving node A through its resistors.",
+   "The right side is the current coming in from the source."
+  ],
+  [
+   "Node B follows the same pattern.",
+   "R_2 and R_3 touch it, and it shares R_2 with node A.",
+   "The source I_2 pulls current out of node B, so the right side is minus I_2."
+  ],
+  [
+   "Every circuit takes the same six steps.",
+   "Identify the nodes.",
+   "Locate the ground node.",
+   "Write the node-voltage equations.",
+   "Simplify them.",
+   "Write them in matrix form.",
+   "Then solve for the node voltages, and for any other voltage, current or power you need."
+  ],
+  [
+   "Only step 3 depends on the circuit.",
+   "There are four types.",
+   "Type 1 has current sources only.",
+   "Every node gets the one line from slide 1."
+  ],
+  [
+   "Type 2 has a voltage source from a node to ground.",
+   "The source sets that node, so its equation is short: the node voltage equals the source voltage.",
+   "It keeps its own row in the matrix."
+  ],
+  [
+   "Type 3 has a voltage source between two nodes, and neither is ground.",
+   "The source gives one equation, the difference of the two voltages.",
+   "For the other, draw one closed line around the source and both nodes.",
+   "That is a supernode, and the currents that cross it add to 0."
+  ],
+  [
+   "Type 4 has a dependent source.",
+   "Write the same equations.",
+   "Then write the voltage or current that controls the source in terms of the node voltages."
+  ],
+  [
+   "So name the type first, then write step 3.",
+   "Slides 3 to 6 work one circuit of each type, and slide 7 puts them together in one circuit."
+  ],
+  [
+   "Type 1: current sources only.",
+   "10 amperes goes into node A.",
+   "2 ohms runs from node A to ground, 4 ohms joins node A to node B, and 8 ohms runs from node B to ground.",
+   "A 1 ampere source pulls current out of node B."
+  ],
+  [
+   "Step 3, node A.",
+   "The 2 ohms and the 4 ohms touch it.",
+   "So the line starts with V_A times the sum of one half and one quarter."
+  ],
+  [
+   "Its neighbor is node B, through the 4 ohms.",
+   "So subtract V_B, times one quarter."
+  ],
+  [
+   "The source drives 10 amperes in, so the line equals 10.",
+   "That is the whole equation for node A."
+  ],
+  [
+   "Node B, the same way.",
+   "The 4 ohms and the 8 ohms touch it.",
+   "Its neighbor is node A, through the 4 ohms.",
+   "The 1 ampere source pulls current out, so the right side is minus 1."
+  ],
+  [
+   "Step 4, simplify.",
+   "Add the fractions, and put the voltages in the same order in both lines."
+  ],
+  [
+   "Step 5, matrix form.",
+   "The first row is node A's equation and the second row is node B's.",
+   "The right side holds the source currents."
+  ],
+  [
+   "Step 6, solve.",
+   "Enter the matrix and the right side in your calculator.",
+   "V_A is 16 volts and V_B is 8 volts.",
+   "Check the first line: 0.75 times 16 is 12, 0.25 times 8 is 2, and 12 minus 2 is 10."
+  ],
+  [
+   "With the node voltages known, Ohm's law gives any current.",
+   "In the 4 ohms it is 16 minus 8, over 4: 2 amperes, from node A to node B."
+  ],
+  [
+   "Type 2: a voltage source from a node to ground.",
+   "The 30 volt source holds node A.",
+   "2 ohms joins node A to node B, and 8 ohms joins node B to node C.",
+   "5 ohms and 4 ohms run down to ground, and a 2 ampere source feeds node C."
+  ],
+  [
+   "Step 3, node A.",
+   "The source holds it 30 volts above ground, so its equation is V_A equals 30.",
+   "No sum of resistors and no neighbors."
+  ],
+  [
+   "Node B.",
+   "Three resistors touch it: the 2 ohms, the 5 ohms and the 8 ohms.",
+   "So V_B multiplies the sum of all three: one half, one fifth and one eighth."
+  ],
+  [
+   "Node B has two neighbors.",
+   "Node A shares the 2 ohms, and node C shares the 8 ohms.",
+   "Subtract one term for each."
+  ],
+  [
+   "No current source touches node B, so the right side is 0."
+  ],
+  [
+   "Node C.",
+   "The 8 ohms and the 4 ohms touch it, and node B is its neighbor through the 8 ohms.",
+   "The source drives 2 amperes in, so the right side is 2."
+  ],
+  [
+   "Step 4, simplify.",
+   "Three equations, with the voltages in the same order in each one."
+  ],
+  [
+   "Step 5, matrix form.",
+   "The source's equation keeps its own row: a single 1 in the first column, and 30 on the right."
+  ],
+  [
+   "Step 6, solve with your calculator.",
+   "V_A is 30 volts, V_B is 20 volts and V_C is 12 volts."
+  ],
+  [
+   "Then Ohm's law gives any current.",
+   "In the 2 ohms it is 30 minus 20, over 2: 5 amperes, from node A to node B."
+  ],
+  [
+   "Type 3: a voltage source between two nodes.",
+   "An 8 volt source joins node A and node B, with its plus end at node B.",
+   "Neither node is ground.",
+   "Its current is unknown, so neither node can have a line of its own yet."
+  ],
+  [
+   "Step 3.",
+   "The source gives the first equation.",
+   "Node B is 8 volts above node A, so V_B minus V_A equals 8."
+  ],
+  [
+   "Node C is an ordinary node, so it gets the usual line.",
+   "The 8 ohms and the 2 ohms touch it, and node B is its neighbor through the 8 ohms.",
+   "No current source touches it, so the right side is 0."
+  ],
+  [
+   "Three unknowns need one more equation.",
+   "Draw a supernode: one closed line around the source and both of its nodes.",
+   "The source's unknown current stays inside, so it never appears."
+  ],
+  [
+   "Now add up the currents that cross the line, this time with a sign for each.",
+   "Plus for a current coming in, minus for a current going out.",
+   "The 9 amperes comes in."
+  ],
+  [
+   "Take the current in every resistor as going out.",
+   "If one really comes in, its number just comes out negative.",
+   "Out through the 4 ohms goes V_A over 4.",
+   "Out through the 5 ohms goes V_B over 5.",
+   "Out through the 8 ohms goes V_B minus V_C, over 8.",
+   "Everything adds to 0."
+  ],
+  [
+   "Step 4, simplify.",
+   "V_B appears twice in the supernode line: one fifth plus one eighth is 0.325.",
+   "The 9 moves to the right as minus 9.",
+   "The signs look opposite to an ordinary line only because currents out were counted as minus.",
+   "It is the same law."
+  ],
+  [
+   "Step 5, matrix form.",
+   "The source's equation is the row with minus 1 and plus 1, and 8 on the right."
+  ],
+  [
+   "Step 6, solve with your calculator.",
+   "V_A is 12 volts, V_B is 20 volts and V_C is 4 volts.",
+   "Node B is 8 volts above node A, as the source says."
+  ],
+  [
+   "Now the source's own current is easy.",
+   "At node A, 9 amperes comes in, and 12 over 4, or 3 amperes, goes down.",
+   "The other 6 amperes goes through the source to node B."
+  ],
+  [
+   "Type 4: a dependent source, drawn as a diamond.",
+   "It drives a current of 0.25 times V_0 into node B.",
+   "V_0 is the voltage across the 8 ohms, with its plus side at node A."
+  ],
+  [
+   "Step 3, node A.",
+   "The 2 ohms and the 8 ohms touch it, node B is its neighbor through the 8 ohms, and 11 amperes comes in."
+  ],
+  [
+   "Node B.",
+   "The 8 ohms and the 4 ohms touch it, and node A is its neighbor through the 8 ohms.",
+   "Treat the dependent source like any other current source.",
+   "It points into node B, so the right side is 0.25 times V_0."
+  ],
+  [
+   "V_0 is a third unknown, so write it in node voltages.",
+   "It is the voltage across the 8 ohms, from node A to node B: V_A minus V_B."
+  ],
+  [
+   "Step 4.",
+   "Put that into node B's line, in place of V_0."
+  ],
+  [
+   "Then move every node voltage to the left side and collect.",
+   "For V_B: one eighth plus one quarter, plus 0.25 from the source, is 0.625.",
+   "For V_A: minus one eighth, minus 0.25 from the source, is minus 0.375."
+  ],
+  [
+   "Step 5, matrix form.",
+   "The 11 amperes is on the right.",
+   "The dependent source is not: its 0.25 is now inside the matrix, in node B's row."
+  ],
+  [
+   "Step 6, solve with your calculator.",
+   "V_A is 20 volts and V_B is 12 volts."
+  ],
+  [
+   "So V_0 is 20 minus 12, or 8 volts, and the dependent source drives 0.25 times 8, or 2 amperes, into node B."
+  ],
+  [
+   "Now put them together.",
+   "A 2 ampere source feeds node A.",
+   "A 13 volt source runs from node C to ground.",
+   "A dependent voltage source sits between node A and node B.",
+   "Its value is twice V_0, the voltage across the 4 ohms."
+  ],
+  [
+   "Type 2 first.",
+   "The 13 volt source holds node C, so V_C equals 13."
+  ],
+  [
+   "The dependent source sits between two nodes, with its plus end at node A, so V_A minus V_B equals 2 V_0.",
+   "Its control is the voltage across the 4 ohms, and that is V_B."
+  ],
+  [
+   "Now the supernode around node A and node B.",
+   "2 amperes comes in.",
+   "As before, take the current in every resistor as going out.",
+   "The sum is 0."
+  ],
+  [
+   "Simplify.",
+   "With V_0 replaced by V_B, the source equation becomes V_A minus 3 V_B equals 0.",
+   "In the supernode line, collect each voltage and move the 2 to the right."
+  ],
+  [
+   "Matrix form: one row for each equation.",
+   "The 13 volt source keeps its own row, with a single 1 in the third column."
+  ],
+  [
+   "Solve with your calculator.",
+   "V_A is 6.23 volts, V_B is 2.08 volts and V_C is 13 volts."
+  ],
+  [
+   "Check the answer by power.",
+   "The four resistors absorb 38.82, 1.08, 22.91 and 14.91 watts: 77.73 watts in all."
+  ],
+  [
+   "A voltage source delivers power when current leaves its plus end, so find that current for each.",
+   "At node C, add the currents that leave through the 2 ohms and the 8 ohms: 4.75 amperes.",
+   "At node A, the currents that leave, less the 2 amperes that comes in, must come from the dependent source: 0.846 amperes."
+  ],
+  [
+   "The 2 ampere source delivers 12.46 watts and the 13 volt source 61.75.",
+   "The dependent source delivers 2 times V_0 times its current: 3.51 watts.",
+   "The total is 77.73 watts, the same as the power absorbed.",
+   "If the two totals differ, look for a wrong sign."
   ]
  ],
  "spoken": {
-  "s8_4": "Now check the answer by power. The four resistors absorb thirty-eight point eight two, one point oh eight, twenty-two point nine one and fourteen point nine one watts: seventy-seven point seven three watts in all."
+  "s3_1": "In 1975 Ho, Roolee and Brennan published the modified nodal approach, which handles voltidge sources as well.",
+  "s3_2": "Circuit simulators such as spice solve circuits this way.",
+  "s7_2": "Here they are the voltidge at node ay and the voltidge at node B.",
+  "s9_1": "Take node ay.",
+  "s9_3": "Multiply it by the sum of 1 over R, for every resistor that touches node ay.",
+  "s9_4": "Those are R 1 and R 2.",
+  "s10_2": "Node B shares R 2 with node ay, so it is minus the voltidge at node B times 1 over R 2.",
+  "s11_2": "eye 1 points in, so it is plus eye 1.",
+  "s12_3": "The left side is the current leaving node ay through its resistors.",
+  "s13_2": "R 2 and R 3 touch it, and it shares R 2 with node ay.",
+  "s13_3": "The source eye 2 pulls current out of node B, so the right side is minus eye 2.",
+  "s20_2": "10 amperes goes into node ay.",
+  "s20_3": "2 ohms runs from node ay to ground, 4 ohms joins node ay to node B, and 8 ohms runs from node B to ground.",
+  "s21_1": "Step 3, node ay.",
+  "s21_3": "So the line starts with the voltidge at node ay times the sum of one half and one quarter.",
+  "s22_2": "So subtract the voltidge at node B, times one quarter.",
+  "s23_2": "That is the whole equation for node ay.",
+  "s24_3": "Its neighbor is node ay, through the 4 ohms.",
+  "s26_2": "The first row is node ay's equation and the second row is node B's.",
+  "s27_3": "the voltidge at node ay is 16 volts and the voltidge at node B is 8 volts.",
+  "s28_2": "In the 4 ohms it is 16 minus 8, over 4: 2 amperes, from node ay to node B.",
+  "s29_2": "The 30 volt source holds node ay.",
+  "s29_3": "2 ohms joins node ay to node B, and 8 ohms joins node B to node C.",
+  "s30_1": "Step 3, node ay.",
+  "s30_2": "The source holds it 30 volts above ground, so its equation is the voltidge at node ay equals 30.",
+  "s31_3": "So the voltidge at node B multiplies the sum of all three: one half, one fifth and one eighth.",
+  "s37_2": "the voltidge at node ay is 30 volts, the voltidge at node B is 20 volts and the voltidge at node C is 12 volts.",
+  "s38_2": "In the 2 ohms it is 30 minus 20, over 2: 5 amperes, from node ay to node B.",
+  "s39_2": "An 8 volt source joins node ay and node B, with its plus end at node B.",
+  "s40_3": "Node B is 8 volts above node ay, so the voltidge at node B minus the voltidge at node ay equals 8.",
+  "s44_3": "Out through the 4 ohms goes the voltidge at node ay over 4.",
+  "s44_4": "Out through the 5 ohms goes the voltidge at node B over 5.",
+  "s44_5": "Out through the 8 ohms goes the voltidge at node B minus the voltidge at node C, over 8.",
+  "s45_2": "the voltidge at node B appears twice in the supernode line: one fifth plus one eighth is 0.325.",
+  "s47_2": "the voltidge at node ay is 12 volts, the voltidge at node B is 20 volts and the voltidge at node C is 4 volts.",
+  "s47_3": "Node B is 8 volts above node ay, as the source says.",
+  "s48_2": "At node ay, 9 amperes comes in, and 12 over 4, or 3 amperes, goes down.",
+  "s49_2": "It drives a current of 0.25 times V zero into node B.",
+  "s49_3": "V zero is the voltidge across the 8 ohms, with its plus side at node ay.",
+  "s50_1": "Step 3, node ay.",
+  "s51_2": "The 8 ohms and the 4 ohms touch it, and node ay is its neighbor through the 8 ohms.",
+  "s51_4": "It points into node B, so the right side is 0.25 times V zero.",
+  "s52_1": "V zero is a third unknown, so write it in node voltidges.",
+  "s52_2": "It is the voltidge across the 8 ohms, from node ay to node B: the voltidge at node ay minus the voltidge at node B.",
+  "s53_2": "Put that into node B's line, in place of V zero.",
+  "s54_2": "For the voltidge at node B: one eighth plus one quarter, plus 0.25 from the source, is 0.625.",
+  "s54_3": "For the voltidge at node ay: minus one eighth, minus 0.25 from the source, is minus 0.375.",
+  "s56_2": "the voltidge at node ay is 20 volts and the voltidge at node B is 12 volts.",
+  "s57_1": "So V zero is 20 minus 12, or 8 volts, and the dependent source drives 0.25 times 8, or 2 amperes, into node B.",
+  "s58_2": "A 2 ampere source feeds node ay.",
+  "s58_4": "A dependent voltidge source sits between node ay and node B.",
+  "s58_5": "Its value is twice V zero, the voltidge across the 4 ohms.",
+  "s59_2": "The 13 volt source holds node C, so the voltidge at node C equals 13.",
+  "s60_1": "The dependent source sits between two nodes, with its plus end at node ay, so the voltidge at node ay minus the voltidge at node B equals 2 times V zero.",
+  "s60_2": "Its control is the voltidge across the 4 ohms, and that is the voltidge at node B.",
+  "s61_1": "Now the supernode around node ay and node B.",
+  "s62_2": "With V zero replaced by the voltidge at node B, the source equation becomes the voltidge at node ay minus 3 times the voltidge at node B equals 0.",
+  "s64_2": "the voltidge at node ay is 6.23 volts, the voltidge at node B is 2.08 volts and the voltidge at node C is 13 volts.",
+  "s66_3": "At node ay, the currents that leave, less the 2 amperes that comes in, must come from the dependent source: 0.846 amperes.",
+  "s67_2": "The dependent source delivers 2 times V zero times its current: 3.51 watts."
  }
 }

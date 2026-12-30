@@ -1,0 +1,5 @@
+
+/* SITE ADDITIONS (build.py appends these after the played page's styles; nothing above is changed).
+   The site footer's links: home, previous and next lecture, in the page's accent blue with the page's focus ring. */
+footer a{color:var(--acc)}
+footer a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
