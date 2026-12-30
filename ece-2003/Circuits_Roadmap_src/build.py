@@ -19,12 +19,12 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.15'
+VERSION = 'v2.0.16'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
 FONT_CSS = os.path.join(HERE, 'data', 'figtree_font.css')
-N_LECTURES = 36           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C16b, C18b and C25b/C26b
+N_LECTURES = 37           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C16b, C18b, C20b and C25b/C26b
 N_WEEKS = 16              # weeks in the semester
 
 # ═══ LECTURES, from data/lectures.json ═══
@@ -60,7 +60,8 @@ PHASES = [
     dict(n=3, name='The op-amp', l1='The', l2='op-amp', weeks=[8],
          what='The ideal op-amp’s two rules: no input current, and, with negative feedback and the output inside the rails '
               '(the supply voltages, ±V_{CC}), equal input voltages; the inverting, summing, non-inverting and difference '
-              'amplifiers; two op-amps solved by node voltages.'),
+              'amplifiers; two op-amps solved by node voltages; then the integrator and the differentiator, a capacitor in place of one '
+              'resistor.'),
     dict(n=4, name='AC power', l1='AC power', l2='', weeks=[10, 11],
          what='After spring break: effective (rms) values and complex power, maximum power transfer with resistors, '
               'the power factor (cos θ = P/|S|, the share of the apparent power that is real power) and its correction, '
@@ -79,7 +80,8 @@ MORE = {   # the "More" text of each phase row: which lectures also use impedanc
        'Thévenin and Norton Equivalent Circuits (C15), node-voltage (C17) and mesh-current analysis (C18) use resistors only. '
        'C16b, before C17, solves two equations at once, by elimination and by the inverse of a matrix, with real and complex numbers. '
        'C18b, after C18, solves one AC circuit twice with phasors, by node voltage and by mesh current.',
-    3: 'C20 works with resistors only; the op-amp returns in the s-domain in C32.',
+    3: 'C20 works with resistors only. C20b, after C20, puts a capacitor in place of one resistor: the integrator and the '
+       'differentiator, in time and then with phasors and the impedance of the capacitor. The op-amp returns in the s-domain in C32.',
     4: 'C21, C23 and C24 work with phasors and impedance; C22 uses resistors only.',
     5: 'All four lectures work in time, with differential equations from KVL or KCL; Phase 6 solves the same circuits in s. '
        'C25b and C26b solve those equations step by step. C26 takes phasors as known only to read its ringing as a cosine '
@@ -95,7 +97,7 @@ PHASE_OF = {i: p['n'] for p in PHASES for i in p['ids']}
 PHASE_OF_WEEK = {w: p['n'] for p in PHASES for w in p['weeks']}
 
 # Lectures that work with phasors and impedance (AC) or in the s-domain (s): counted from each lecture's visible text.
-TAG_AC = {'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C14', 'C16', 'C21', 'C23', 'C24'}
+TAG_AC = {'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C14', 'C16', 'C20b', 'C21', 'C23', 'C24'}
 TAG_S = {'C27', 'C28', 'C29', 'C30', 'C31', 'C32'}
 
 # ═══ CONNECTIONS between phases (the arrows), each backed by lecture-level evidence ═══
@@ -194,7 +196,8 @@ INSIDE = {
         ('C16b', 'C17', 'two equations at once, solved by elimination or by the inverse', 'C17’s Previous line: “C16b Two Equations at Once”'),
         ('C17', 'C18', 'node analysis known before mesh', 'C18, Opening: “That is the node-voltage method you already know.”'),
         ('C17, C18', 'C18b', 'node voltage and mesh current, now with phasors', 'C18b: “the two methods you know from DC, node voltage and mesh current, work for AC without any change”')],
-    3: [],
+    3: [('C20', 'C20b', 'the inverting circuit and its five steps', 'C20b, opening: “This is the inverting op amp circuit. Two resistors set its gain.”; '
+         '“The method is the one you know. The same five steps as for the inverting circuit.”')],
     4: [('C21', 'C23', 'complex power and the power triangle', 'C23, Model: “Complex power and the power triangle (C21) are taken as known”'),
         ('C21', 'C24', 'complex power', 'C24, Model: “… complex power (C21) are taken as known”')],
     5: [('C25', 'C25b', 'the RC and RL circuits, now solved step by step', 'C25b’s Previous line: “C25 First-Order RC and RL Circuits”'),
@@ -239,8 +242,8 @@ for n, rows in INSIDE.items():
 # ═══ TOUR: staged text, shown as text (not spoken); written in the cards' notation ═══
 TOUR = [
     dict(chip='The idea', focus=[1, 2, 3, 4, 5, 6], arcs=[], text=(
-        'A map of all 35 circuit lectures: six phases over Weeks 1–15, spring break in Week 9, the last day in Week 16. '
-        'Impedance Z arrives in Week 2; eleven lectures in Weeks 3–11 use it. Other tools come first with resistors or in '
+        'A map of all 37 circuit lectures: six phases over Weeks 1–15, spring break in Week 9, the last day in Week 16. '
+        'Impedance Z arrives in Week 2; twelve lectures in Weeks 3–11 use it. Other tools come first with resistors or in '
         'time, then join in the s-domain.')),
     dict(chip='Phase 1', focus=[1], arcs=[], text=(
         'Phase 1, Weeks 1–2: charge, current, voltage and power; the lumped model; KCL and KVL; the passive sign '
@@ -253,7 +256,8 @@ TOUR = [
     dict(chip='Phase 3', focus=[3], arcs=[2], text=(
         'Phase 3, Week 8, the op-amp. Two ideal rules: no current enters either input; with negative feedback and the '
         'output inside the supply rails, both inputs sit at the same voltage. Two op-amps are solved by KCL at the nodes, '
-        'the node-voltage method of Week 6 (C17).')),
+        'the node-voltage method of Week 6 (C17). Then a capacitor in place of one resistor makes an integrator or a '
+        'differentiator (C20b).')),
     dict(chip='Phase 4', focus=[4], arcs=[3, 4], text=(
         'Phase 4, Weeks 10–11: complex power S = VI* = P + jQ, with rms phasors. Maximum power transfer sees the source as '
         'its Thévenin equivalent: resistors first (C22), then the conjugate match, where “the reactances cancel” (C24). '
@@ -695,7 +699,7 @@ def start_here():
 <a class="bigc1" href="{html.escape(href('C1'))}"><span class="bigid">C1</span><span class="bigt">{E(LEC['C1']['title'])}<small>Week 1 · the first lecture · open it</small></span></a>
 <p class="then">Then, in Week 1:</p>
 <div class="schips">{nxt}</div>
-<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C16b comes before C17; C18b follows C18; and C25b and C26b follow C25 and C26. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
+<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; and C25b and C26b follow C25 and C26. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
 </div>
 <div class="what">
 <h3>What a lecture is</h3>
@@ -1269,12 +1273,14 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.14 (published 30 Dec 2026, with C20 v2.0.0)
-     Changelog: v2.0.15: links follow the links-only cascade with C13 v1.1.5, C14 v1.1.5 and C30 v1.0.7 (small changes of 30 Dec 2026:
-     node A and V_A names and KCL checks, no answer changed): C1 v2.1.5, C2 v2.1.5, C4 v2.1.5, C3a v3.6.13, C3b v3.6.13, C5 v2.1.5, C6 v2.1.5, C7 v2.1.5, C8 v2.1.5, C9 v2.1.5, C10 v2.1.5, C11 v2.1.5, C12 v2.1.5, C13 v1.1.5, C14 v1.1.5, C15 v2.0.8, C16 v2.0.7, C16b v1.0.5, C17 v2.0.6, C18 v2.0.4, C18b v1.0.2, C20 v2.0.1, C21 v1.0.10, C22 v1.0.10, C25 v1.0.7, C25b v2.0.4, C26 v1.0.8, C26b v2.0.2, C27 v1.0.7, C28 v1.0.7, C29 v1.0.7, C30 v1.0.7, C31 v1.0.7, C32 v1.0.7.
-     No quote changed (the quoted words of C13, C14 and C30 are unchanged); 36 lectures. No other change.
+     From: v2.0.15 (published 30 Dec 2026, with C13, C14 and C30)
+     Changelog: v2.0.16: the new C20b Op-Amp Integrator and Differentiator v1.0.0 (Week 8, after C20; Doug's page of 30 Dec 2026,
+     "Good to go on the op amp integrator and differentiator") joins Phase 3, with its row from C20 and the AC tag (it works with
+     phasors and the impedance of the capacitor); links follow the links-only cascade with it: C1 v2.1.6, C2 v2.1.6, C4 v2.1.6, C3a v3.6.14, C3b v3.6.14, C5 v2.1.6, C6 v2.1.6, C7 v2.1.6, C8 v2.1.6, C9 v2.1.6, C10 v2.1.6, C11 v2.1.6, C12 v2.1.6, C13 v1.1.6, C14 v1.1.6, C15 v2.0.9, C16 v2.0.8, C16b v1.0.6, C17 v2.0.7, C18 v2.0.5, C18b v1.0.3, C20 v2.0.2, C21 v1.0.11, C22 v1.0.11;
+     Phase 3 has two lectures; twelve lectures in Weeks 3–11 use impedance; 37 lectures (the tour's opening count, which still said
+     35, now says 37). No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.14.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.15.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
@@ -1346,7 +1352,7 @@ and “shown by content” means the later lecture works the idea without naming
 </details>
 </section>
 </main>
-<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C16b comes before C17; C18b follows C18; C25b and C26b follow C25 and C26), Weeks 1–16</span></footer>
+<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26), Weeks 1–16</span></footer>
 <script type="application/json" id="tourData">{tour_json}</script>
 <script type="application/json" id="arcData">{arc_json}</script>
 <script type="application/json" id="lecData">{lec_json}</script>

@@ -172,9 +172,9 @@ async function labRead(page) {
   const browser = await chromium.launch();
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
-  ok(ver === 'v2.1.5', 'meta version ' + ver);
-  ok(/<title>The Lumped Circuit Model v2\.1\.5<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.1\.5\n/.test(html), 'header comment version');
+  ok(ver === 'v2.1.6', 'meta version ' + ver);
+  ok(/<title>The Lumped Circuit Model v2\.1\.6<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.1\.6\n/.test(html), 'header comment version');
   ok(!/innerHTML|window\.__|eval\(|document\.write/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   for (const theme of ['light', 'dark']) {
@@ -190,7 +190,7 @@ async function labRead(page) {
       await page.goto(await pageUrl(FILE));
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
-      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.1.5' && document.getElementById('ver').textContent.indexOf('v2.1.5') === 0; }), tag + ': badge/footer version');
+      ok(await page.evaluate(function () { return document.getElementById('badge').textContent === 'v2.1.6' && document.getElementById('ver').textContent.indexOf('v2.1.6') === 0; }), tag + ': badge/footer version');
       if (SHOTS && vw.w === 1366) await page.screenshot({ path: SHOTS + '/' + theme + '_header.png', clip: { x: 0, y: 0, width: vw.w, height: 420 } });
       dotCounts = { s3: [], s4: [] };
       for (const pl of PLAYERS) {
@@ -312,7 +312,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C2_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · The Lumped Circuit Model v2\.1\.5 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Open the switch\nsource falls to 2\.4 A/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
+  ok(/^ECE 2003 · The Lumped Circuit Model v2\.1\.6 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Open the switch\nsource falls to 2\.4 A/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 200)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C2_worksheet.txt.', 'export status');
   /* Restored: a fresh context that holds exactly what the page stored (sharing storage between tabs or across a reload
      races the browser's batched writes in this headless set-up, so the stored text is handed over directly). */
@@ -408,7 +408,7 @@ async function fixPassChecks(page) {
       key: q('#lab .key') ? q('#lab .key').textContent : '' };
   });
   ok(sm.h3 === 'What we determined', 'PPR-W12-X01 summary heading ' + sm.h3);
-  ok(sm.prev === 'C1_Charge_Current_Voltage_Power_v2.1.5.html' && sm.next === 'C3a_Kirchhoffs_Current_Law_v3.6.13.html', 'links ' + sm.prev + ' ' + sm.next);
+  ok(sm.prev === 'C1_Charge_Current_Voltage_Power_v2.1.6.html' && sm.next === 'C3a_Kirchhoffs_Current_Law_v3.6.14.html', 'links ' + sm.prev + ' ' + sm.next);
   ok(!/1969/.test(sm.op), 'PPR-C2-001 no 1969 in the opening');
   ok(+sm.p72 >= 170 && +sm.p72 + 84 <= 330, 'PPR-C2-003 72 W pill under R1 (x ' + sm.p72 + ')');
   ok(sm.el[0].l > sm.el[1].l + 3 && sm.el[0].r < sm.el[1].r - 3, 'VIS-C2-002 element label inside its box with clearance ' + JSON.stringify(sm.el));

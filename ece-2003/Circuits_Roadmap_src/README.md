@@ -1,17 +1,17 @@
 # Circuits_Roadmap_src
 
-Source of `ece-2003/Circuits_Roadmap_v2.0.15.html` (The Circuits Roadmap, ECE 2003 Circuit Analysis).
+Source of `ece-2003/Circuits_Roadmap_v2.0.16.html` (The Circuits Roadmap, ECE 2003 Circuit Analysis).
 Author: Claude Code. The shipped page is generated; edit these files, never the HTML.
 
 ## Build
 
     python3 build.py --out <folder or file.html>
 
-With a folder, the file `Circuits_Roadmap_v2.0.15.html` is written inside it. The build reads only the files in this
+With a folder, the file `Circuits_Roadmap_v2.0.16.html` is written inside it. The build reads only the files in this
 folder (relative paths), uses no network and no randomness, and prints the size, SHA-256 and the two CSP hashes
 (script-src, style-src) of what it wrote. The same inputs give the same bytes; to check a shipped file:
 
-    python3 build.py --out /tmp/rebuild.html && cmp /tmp/rebuild.html ../Circuits_Roadmap_v2.0.15.html
+    python3 build.py --out /tmp/rebuild.html && cmp /tmp/rebuild.html ../Circuits_Roadmap_v2.0.16.html
 
 Python 3, standard library only (built and checked with Python 3.13.18).
 
@@ -25,7 +25,7 @@ Python 3, standard library only (built and checked with Python 3.13.18).
 
 ## Rules the build enforces (assertions)
 
-- 36 lectures over weeks 1 to 16; each phase holds its weeks' lectures once, in week order.
+- 37 lectures over weeks 1 to 16; each phase holds its weeks' lectures once, in week order.
 - Every evidence row's lectures belong to the phases its connection joins.
 - Every progress-bar value the tour and the connections can reach has a CSS width rule.
 - No arrow leaves the top of the map.
