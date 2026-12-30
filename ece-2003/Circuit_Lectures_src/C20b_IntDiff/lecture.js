@@ -200,14 +200,14 @@ const oa=(K,q,live,th)=>{const {c,tx,wire,dot,arrow,zig,gnd,tri,flow,a}=K,N=q.la
  const in9=k=>cl(2*k-1),ou=k=>cl(1-2*k);O+=put(ou(ci),wire(zig(160,270,yN),1,c.ink,5,ou(ci)))+put(in9(ci),capS(K,215,yN,160,270,in9(ci)))+put(ou(cf),wire(zig(420,540,yf),1,c.ink,5,ou(cf)))+put(in9(cf),capS(K,480,yf,420,540,in9(cf)));
  O+=tx(q.iv>.5?242:230,212,N.r,{an:'middle',z:q.lm>.5&&q.lm<1.5?1.02:1.15,op:ou(ci)})+tx(230,206,N.c,{an:'middle',z:1.15,op:in9(ci)})+tx(q.lm>.5&&q.lm<1.5?505:480,rf>.01?yf+56:72,N.c,{an:'middle',z:1.15,op:in9(cf)})+tx(q.lm>.5&&q.lm<1.5?505:480,72,N.f,{an:'middle',z:1.15,op:ou(cf)*(1-rf)});
  /* the source, the ground, the op-amp */
- O+=`<circle cx="82" cy="365" r="36" fill="${c.bg}" stroke="${c.ink}" stroke-width="6"/>`+tx(82,358,'+',{an:'middle',z:1.05,halo:0})+tx(82,390,'−',{an:'middle',z:1.05,halo:0})+W5([[82,401],[82,452]])+gnd(82,452)+W5([[424,350],[xN+42,350],[xN+42,430]])+gnd(xN+42,430);
+ O+=`<circle cx="82" cy="365" r="36" fill="${c.bg}" stroke="${c.ink}" stroke-width="6"/>`+tx(82,358,'+',{an:'middle',z:1.05,halo:0})+tx(82,390,'−',{an:'middle',z:1.05,halo:0})+W5([[82,401],[82,452]])+gnd(82,452)+W5([[424,350],[350,350],[350,430]])+gnd(350,430);
  O+=W5([[504,254],[504,194]])+W5([[504,346],[504,406]])+tx(515,rf>.01&&cf>.5?204:190,'+'+(N.s||(q.lm>.5?'12 V':'V_{CC}')),{f:c.blue})+tx(515,432,'−'+(N.s||(q.lm>.5?'12 V':'V_{CC}')),{f:c.blue});
- O+=ye(447,yN,34,44,q.hn)+tri(424,300,162,190,1)+(q.hp>.01?`<circle cx="446" cy="351" r="19" fill="#ffd400" ${a(q.hp)}/>`:'')+(q.hn>.01?`<circle cx="446" cy="251" r="19" fill="#ffd400" ${a(q.hn)}/>`:'')+tx(438,260,'−',{z:1.5,halo:0,f:q.hn>.5?'#101418':c.ink})+tx(438,360,'+',{z:1.5,halo:0,f:q.hp>.5?'#101418':c.ink});
+ O+=ye(447,yN,34,44,q.hn)+tri(424,300,162,190,1)+(q.hp>.01?`<circle cx="446" cy="351" r="19" fill="#ffd400" ${a(q.hp)}/>`:'')+(q.hn>.01?`<circle cx="446" cy="251" r="19" fill="#ffd400" ${a(q.hn)}/>`:'')+tx(438,260,'−',{z:1.5,halo:0,f:q.hn>.5?'#101418':c.ink})+tx(438,360,'+',{z:1.5,halo:0,f:q.hp>.5?'#101418':c.ink})+tx(504,309,'A',{z:1.35,an:'middle',halo:0});
  O+=W5([[586,300],[670,300]])+dot(xO,300,8,c.ink)+`<circle cx="677" cy="300" r="7" fill="${c.bg}" stroke="${c.ink}" stroke-width="5"/>`+tx(642,340,live?live[1]:N.o,{f:c.blue,z:1.15});
  O+=tx(130,406,live?live[0]:N.v,{f:c.blue,z:1.15})+dot(xN,yN,11,c.vio)+(q.nA>.5?tx(xN+11,yN+31,'V_{N}',{z:1.3,f:c.vio}):tx(xN+11,yN+31,'N',{z:1.3,f:c.vio}));
  if(q.nA>.01)O+=dot(82,yN,11,c.blue,q.nA)+tx(70,yN-18,'V_{A}',{z:1.3,f:c.blue,op:q.nA,an:'middle'})+dot(xO,300,11,c.blue,q.nA);
- if(q.z0>.01)O+=tx(300,q.i1>.01?292:292,q.nA>.5?'0 V':'v_{n} = 0',{an:'end',z:1.15,f:c.blue,op:q.z0})+(q.nA>.5?'':tx(354,372,'v_{p} = 0',{an:'end',z:1.15,f:c.blue,op:q.z0*(1-cl(Math.max(q.li,q.lo)*3))}));else if(q.hp>.01)O+=tx(354,372,'v_{p} = 0',{an:'end',z:1.15,f:c.blue,op:q.hp});
- if(q.nr>.01)O+=gnd(82,452).replaceAll(c.ink,c.gr)+gnd(xN+42,430).replaceAll(c.ink,c.gr)+tx(116,470,'0 V',{f:c.gr,z:1.1,op:q.nr});
+ if(q.z0>.01)O+=tx(300,q.i1>.01?292:292,q.nA>.5?'0 V':'v_{n} = 0',{an:'end',z:1.15,f:c.blue,op:q.z0})+(q.nA>.5?'':tx(338,372,'v_{p} = 0',{an:'end',z:1.15,f:c.blue,op:q.z0*(1-cl(Math.max(q.li,q.lo)*3))}));else if(q.hp>.01)O+=tx(338,372,'v_{p} = 0',{an:'end',z:1.15,f:c.blue,op:q.hp});
+ if(q.nr>.01)O+=gnd(82,452).replaceAll(c.ink,c.gr)+gnd(350,430).replaceAll(c.ink,c.gr)+tx(116,470,'0 V',{f:c.gr,z:1.1,op:q.nr});
  /* moving charge, and the two currents; dr is the direction */
  const dr=q.dr===undefined?1:q.dr,fl=(p0,o0)=>o0>.01&&dr?flow(dr>0?p0:p0.slice().reverse(),1,o0):'';
  O+=fl([[82,325],[82,yN],[152,yN]],q.i1)+fl([[278,yN],[xN-12,yN]],q.i1)+fl([[xN,yN-14],[xN,yf],[412,yf]],q.i2)+fl([[548,yf],[xO,yf],[xO,288]],q.i2);
