@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C4_Passive_Sign_Convention_and_Power_Balance",
  "week": 1,
- "version": "v2.0.17",
+ "version": "v2.0.18",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [
@@ -12,6 +12,7 @@
  ],
  "released": "2026-12-21",
  "changelog": [
+  "v2.0.18 — links (30 Dec 2026, Doug: C16 Thévenin and Norton: Harder Cases v2.0.0, \"harder cases good to go\"): its links follow C3b Kirchhoff's Voltage Law (KVL) to v3.6.6 and C5 Complex Algebra and Phasors to v2.0.17 (each lecture links its neighbours by exact file name, so the chain from C1 to C22 moves on together; C16 v2.0.0 replaces v1.0.3). No teaching content changed; narration unchanged.",
   "v2.0.17 — links only (30 Dec 2026, with C15 v2.0.0 Thévenin and Norton equivalents, Doug: \"thevenn and norton good to go\"): Previous/Next links point at the current files (C1 v2.0.19 to C14 v1.0.6 and C16 v1.0.3 to C22 v1.0.2, C15 v2.0.0). No teaching content changed; narration unchanged.",
   "v2.0.16 — source power stated as delivered (26 Dec 2026, Doug's rule of 25 Dec 2026, approved 26 Dec): the 12 V source's p = −(12)(3) = −36 W absorbed is shown once on slide 2 and then given as 36 W delivered; the 8 V battery delivers 1.23 W; in the worked example the source delivers 18 W and the battery 22.5 W. The power balance reads power delivered = power absorbed (Σp = 0 named as the same fact) on slides 2, 4 and 5, the summary, the key equations, exit question 2, the lab's table and balance line, and experiments 1, 3 and 4. A source that absorbs (the 2 V battery being charged, or the lab's source driven backwards) stays stated as absorbed, with the reason. Narration re-rendered for clips s3_2, s3_5, s3_6, s5_3, s5_4, s5_5, s6_1, s6_4 and s6_5. Student-reader fixes (26 Dec 2026): slide 4's 8 V branch current shown to three figures, −0.154 A, so (8)(0.154) = 1.23 W multiplies out (pill, side row, narration clip s5_4; the lab shows values below 1 to three decimals, −0.154 A); the \"1.23 W delivered\" pill moved below the bottom wire, clear of the figure's edge; exit question 1 asks for p, the power the element absorbs (key −8 W); the lab's balance line reads \"No current flows: nothing delivers or absorbs power (0.00 W)\" when nothing flows. Previous/Next links point at the current files.",
   "v2.0.15 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's Previous/Next links point at the current files (C1 v2.0.17, C2 v2.0.16, C3a v3.6.3, C3b v3.6.3, C4 v2.0.15, C5 v2.0.14, C6 v2.0.14, C7 v2.0.13, C8 v2.0.11, C9 v2.0.10, C10 v2.0.9, C11 v2.0.8, C12 v2.0.7, C13 v1.0.6, C14 v1.0.4, C15 v1.0.2, C16 v1.0.1, C17 v1.0.0). Narration unchanged. No teaching content changed.",

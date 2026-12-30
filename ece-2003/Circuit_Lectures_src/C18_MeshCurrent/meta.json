@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C18_Mesh_Current_Analysis",
  "week": 7,
- "version": "v1.0.3",
+ "version": "v1.0.4",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -12,6 +12,7 @@
  "voice": "en-GB-RyanNeural",
  "respell": [],
  "changelog": [
+  "v1.0.4 — links (30 Dec 2026, Doug: C16 Thévenin and Norton: Harder Cases v2.0.0, \"harder cases good to go\"): its links follow C17 Node-Voltage Analysis to v1.0.3 and C20 Op-Amp Circuits to v1.0.3 (each lecture links its neighbours by exact file name, so the chain from C1 to C22 moves on together; C16 v2.0.0 replaces v1.0.3). No teaching content changed; narration unchanged.",
   "v1.0.3 — links only (30 Dec 2026, with C15 v2.0.0 Thévenin and Norton equivalents, Doug: \"thevenn and norton good to go\"): Previous/Next links point at the current files (C1 v2.0.19 to C14 v1.0.6 and C16 v1.0.3 to C22 v1.0.2, C15 v2.0.0). No teaching content changed; narration unchanged.",
   "v1.0.2 — links (26 Dec 2026, Doug: \"Yes, add the link\"): the summary's Previous and Next are now links, to C17 Node-Voltage Analysis and C20 Op-Amp Circuits, in place of plain text. No teaching content changed; narration unchanged.",
   "v1.0.1 — mesh currents are named i₁, i₂, i₃ in place of i_a, i_b, i_c, and the meshes are mesh 1, mesh 2 and mesh 3 (Doug, 23 Dec 2026: \"Switch to i₁ i₂ i₃\"), on every slide, in the lab, the experiments, the exit ticket and the narration. The element currents, which had those names, are now capital: I₀, I₁, I₂, …. The key equation reads R₁₁i₁ − R₁₂i₂ = V_s1, and the opening's two node voltages are v₁ and v₂. 22 of the 45 clips recorded again. No number changed.",
