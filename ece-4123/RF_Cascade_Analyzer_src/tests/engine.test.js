@@ -13,7 +13,7 @@ const E = ctx.E;
    these tests cover the divider that ships (divWaves/solveAt), not a separate engine copy (CQ-RFC-008). */
 const cx = {}; vm.createContext(cx);
 vm.runInContext(['engine.js', 'ui.js', 'devices.js', 'cascade.js'].map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') +
-  '\n;this.X = { K, solveAt, sweepCached, resetExample, newBlock, fmtPow, ratioText, isActive, polarField, zLoad, C, OPEN_LOAD, refOf, dividerS, source, branchSetup, propagate, csolve, gammaLoad, devS, angShown, polarU, checkZ0, checkZ, checkS, REFUSED, S_ENTRY_MAX, AMP_G_MAX_DB, Z_MAX_TEXT, BAND_REL_TEXT, ACTIVE_NOTE, DIV_NOTE, minusZ0 };',
+  '\n;this.X = { K, solveAt, sweepCached, resetExample, newBlock, fmtPow, ratioText, isActive, polarField, zLoad, C, OPEN_LOAD, refOf, dividerS, source, branchSetup, propagate, csolve, gammaLoad, devS, angShown, polarU, checkZ0, checkZ, checkS, REFUSED, S_ENTRY_MAX, AMP_G_MAX_DB, Z_MAX_TEXT, BAND_REL_TEXT, ACTIVE_NOTE, DIV_NOTE, minusZ0, boxAngle, boxEntryAngle, segHitsRect, traceHits, notAccepted, NOT_ACCEPTED_NONE, poleNote, NOTICE, subParts, sEntries, deviceS, DEV_INIT };',
   cx, { filename: 'cascade-bundle.js' });
 const X = cx.X;
 
@@ -23,6 +23,9 @@ function near(a, b, tol, m){ if(!(Math.abs(a - b) <= (tol || 1e-9))) throw new E
 function eq(a, b, m){ const x = JSON.stringify(a), y = JSON.stringify(b); if(x !== y) throw new Error((m || '') + ' got ' + x + ' want ' + y); }
 function ok(v, m){ if(!v) throw new Error(m || 'expected true'); }
 const Z = (re, im) => E.zLoad(E.C(re, im || 0));
+// A seeded pseudo-random generator (mulberry32), so the random sweeps repeat run to run (CQ escalation, v1.8.4).
+function seeded(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const SWEEP_SEED = 20261129;
 
 t('E1: Γ of matched, short, open, 100 Ω, 30+j40 Ω', () => {
   near(E.cabs(E.gammaLoad(Z(50), 50)), 0); near(E.gammaLoad(Z(0), 50).re, -1);
@@ -239,18 +242,19 @@ t('DEFECT-RFC-017: an angle at −180° to float noise wraps to +180° (degrees 
     ok(/∠180\.0°$/.test(d) && /∠3\.142 rad$/.test(r), l + ' λ at ' + f + ': ' + d + ' / ' + r);
   }
   // a sweep of angles within 1e-9° of ±180° and of other odd multiples of 180°: never read −180 or −3.142
-  for(let i = 0; i < 2000; i++){ const k = 2 * Math.floor(Math.random() * 20) - 19, a = 180 * k + (Math.random() - 0.5) * 2e-9;
+  const rnd = seeded(SWEEP_SEED);
+  for(let i = 0; i < 2000; i++){ const k = 2 * Math.floor(rnd() * 20) - 19, a = 180 * k + (rnd() - 0.5) * 2e-9;
     K.unit = 'deg'; const d = X.polarU(E.polar(1, a)); K.unit = 'rad'; const r = X.polarU(E.polar(1, a));
     ok(!/−180\.0°/.test(d) && !/−3\.142/.test(r), a + ': ' + d + ' ' + r); }
   K.unit = 'deg';
 });
 t('DEFECT-RFC-018 / CQ-RFC-025: Z0 is checked only against the impedances in the circuit; one Z = −Z0 test and wording', () => {
   X.resetExample(); const K = X.K; K.z0 = 75; K.zl = X.zLoad(X.C(-50));
-  const r1 = X.checkZ0('50'); ok(r1 && r1[X.REFUSED] && /Z_L = −Z0/.test(r1[X.REFUSED]), 'no divider: Z_L named');
+  const r1 = X.checkZ0('50'); ok(r1 && r1[X.REFUSED] && /Z_L = −Z_0/.test(r1[X.REFUSED]), 'no divider: Z_L named');
   K.div = { type: 'wilkinson', split: 50 }; K.zlA = X.zLoad(X.C(30)); K.zlB = X.zLoad(X.C(30));
   eq(X.checkZ0('50'), 50, 'divider present: the stale Z_L is not in the circuit');
-  K.zlB = X.zLoad(X.C(-50)); const r2 = X.checkZ0('50'); ok(r2 && /Z_LB = −Z0/.test(r2[X.REFUSED]), 'Z_LB named');
-  K.zs = X.C(-60); const r3 = X.checkZ0('60'); ok(r3 && /Z_s = −Z0/.test(r3[X.REFUSED]), 'Z_s named');
+  K.zlB = X.zLoad(X.C(-50)); const r2 = X.checkZ0('50'); ok(r2 && /Z_LB = −Z_0/.test(r2[X.REFUSED]), 'Z_LB named');
+  K.zs = X.C(-60); const r3 = X.checkZ0('60'); ok(r3 && /Z_s = −Z_0/.test(r3[X.REFUSED]), 'Z_s named');
   K.z0 = 50; const z = X.checkZ(X.zLoad(X.C(-50)), 'Z_L'); eq(z[X.REFUSED], X.minusZ0('Z_L'), 'the box and the Z0 check share one wording');
   ok(!/try another/.test(X.minusZ0('Z_L')), 'no "try another Z0" (PPR-RFC-018)');
 });
@@ -263,6 +267,73 @@ t('VIS-RFC-012: notes and refusals at most 25 words', () => {
   const words = s => s.trim().split(/\s+/).length;
   for(const s of [X.ACTIVE_NOTE, X.DIV_NOTE.wilkinson + ' Frequency-independent here.', 'Refused: ' + X.minusZ0('Z_LA') + '; keeping the last valid value'])
     ok(words(s) <= 25, words(s) + ': ' + s);
+});
+t('DEFECT-RFC-019: a computed angle box never reads −180 (Devices Through, ℓ/λ = 0.499999 … 0.4999999999)', () => {
+  eq(X.boxAngle(-179.99964), 180); eq(X.boxAngle(-180), 180); eq(X.boxAngle(180), 180); eq(X.boxAngle(-179.9994), -179.999); eq(X.boxAngle(90), 90);
+  for(const l of [0.499999, 0.4999999, 0.49999999, 0.499999999, 0.4999999999]){
+    const e = X.sEntries(X.deviceS('through', Object.assign({}, X.DEV_INIT.through, { l }))).e;
+    ok(e.s21[1] === 180 && e.s12[1] === 180, l + ': S21 ' + e.s21[1] + ', S12 ' + e.s12[1]); }
+  const rnd = seeded(SWEEP_SEED + 1);
+  for(let i = 0; i < 2000; i++){ const d = 180 * (2 * Math.floor(rnd() * 20) - 19) + (rnd() - 0.5) * 1e-3; ok(X.boxAngle(d) !== -180, d + ' → ' + X.boxAngle(d)); }
+});
+t('PPR-RFC-021: "not accepted" is a power only between 0 and P_avs; with P_in < 0 none is defined (no dB, no %)', () => {
+  eq(X.notAccepted({ Pavs: 1e-3, Pin: 0.75e-3 }).startsWith('250.0000 µW'), true, X.notAccepted({ Pavs: 1e-3, Pin: 0.75e-3 }));
+  ok(/25\.0% of P_avs$/.test(X.notAccepted({ Pavs: 1e-3, Pin: 0.75e-3 })), X.notAccepted({ Pavs: 1e-3, Pin: 0.75e-3 }));
+  const back = X.notAccepted({ Pavs: 833.3333e-6, Pin: -2.5001e-3 });
+  eq(back, X.NOT_ACCEPTED_NONE.back); ok(!/dB|%/.test(back), back);
+  ok(/^0 W/.test(X.notAccepted({ Pavs: 1e-3, Pin: 1e-3 * (1 + 1e-15) })), 'conjugate match to float noise reads 0 W');
+  eq(X.notAccepted({ Pavs: 1e-3, Pin: NaN }), 'undefined');
+  // the PPR state: Custom 0.5-all, Z_s = 150, Z_L = −150.001 at the marker
+  X.resetExample(); const K = X.K; K.main = [X.newBlock('custom')]; K.main[0].S = { s11: X.C(0.5), s12: X.C(0.5), s21: X.C(0.5), s22: X.C(0.5) };
+  K.zs = X.C(150); K.zl = X.zLoad(X.C(-150.001)); const r = X.solveAt(K.fm);
+  ok(r.Pin < 0, 'P_in < 0 in the PPR state: ' + r.Pin); eq(X.notAccepted(r), X.NOT_ACCEPTED_NONE.back);
+});
+t('PPR-RFC-022: a lossless divider (T-junction, ideal) dissipates 0 W in every load pair', () => {
+  for(const type of ['tee', 'ideal', 'wilkinson']) for(const [a, b] of [[50, 50], [100, 100], [100, 50], [0, 0], ['open', 'open']]){
+    X.resetExample(); const K = X.K; K.div = { type, split: 50 }; K.A = []; K.B = [];
+    K.zlA = a === 'open' ? X.OPEN_LOAD : X.zLoad(X.C(a)); K.zlB = b === 'open' ? X.OPEN_LOAD : X.zLoad(X.C(b));
+    const r = X.solveAt(K.fm), shown = Math.abs(r.Pdiss) <= 1e-12 * Math.abs(r.PD) ? 0 : r.Pdiss;
+    if(type !== 'wilkinson' || a === b) ok(shown === 0, type + ' ' + a + '/' + b + ': ' + r.Pdiss + ' of ' + r.PD);
+  }
+});
+t('PPR-RFC-023 / VIS-RFC-015: Wilkinson note and every pole note at most 25 words; the note states the same-Γ condition, no "odd mode"', () => {
+  const words = s => s.trim().split(/\s+/).length, w = X.DIV_NOTE.wilkinson + ' Frequency-independent here.';
+  ok(words(w) <= 25 && /same Γ/.test(w) && /Γ differ/.test(w) && !/odd mode/.test(w), words(w) + ': ' + w);
+  X.resetExample(); const K = X.K; K.div = { type: 'wilkinson', split: 50 }; K.A = [X.newBlock('thru'), X.newBlock('thru')]; K.B = [X.newBlock('thru')];
+  for(const p of [{ chain: 'M', node: 'src' }, { chain: 'M', node: 1 }, { chain: 'M', node: K.main.length }, { chain: 'A', node: 1 }, { chain: 'A', node: 2 }, { chain: 'B', node: 1 }]){
+    const s = X.poleNote(p); ok(words(s) <= 25, words(s) + ': ' + s); }
+  K.div = null; const s = X.poleNote({ chain: 'M', node: K.main.length }); ok(words(s) <= 25 && /the load/.test(s), s);
+});
+t('CQ-RFC-027 / CQ-RFC-028: one subscript rule; the notice position is a named fraction', () => {
+  eq(X.subParts('S_21 and V_max', t => '<' + t + '>'), ['S', '₂₁', ' and V', '<max>']);
+  eq(X.subParts('Z_0', t => t), ['Z', '₀']); ok(X.NOTICE.fr > 0 && X.NOTICE.fr < 1);
+});
+// ── v1.8.5 ──
+t('PPR-RFC-023: Wilkinson at every split: dissipated = α(1 − α)|Γ_A − Γ_B|² of the incident power (seeded sweep); 0 W exactly when Γ_A = Γ_B', () => {
+  const rnd = seeded(20261202); let worst = 0;
+  for(let n = 0; n < 400; n++){
+    X.resetExample(); const K = X.K, split = 1 + Math.floor(rnd() * 99), a = split / 100;
+    K.div = { type: 'wilkinson', split }; K.A = []; K.B = [];
+    const zA = X.C(1 + rnd() * 300, (rnd() - 0.5) * 600), same = n % 4 === 0, zB = same ? X.C(zA.re, zA.im) : X.C(1 + rnd() * 300, (rnd() - 0.5) * 600);
+    K.zlA = X.zLoad(zA); K.zlB = X.zLoad(zB);
+    const r = X.solveAt(K.fm), gA = X.gammaLoad(K.zlA, K.z0), gB = X.gammaLoad(K.zlB, K.z0);
+    const gin = Math.hypot(a * gA.re + (1 - a) * gB.re, a * gA.im + (1 - a) * gB.im);   // |Γ_d|, the divider's input
+    const want = a * (1 - a) * Math.hypot(gA.re - gB.re, gA.im - gB.im) ** 2 / (1 - gin ** 2);   // Pdiss / PD (PD = incident × (1 − |Γ_d|²))
+    const got = r.Pdiss / r.PD, err = Math.abs(got - want);
+    worst = Math.max(worst, err);
+    ok(err <= 1e-9, 'split ' + split + ' ZA ' + JSON.stringify(zA) + ' ZB ' + JSON.stringify(zB) + ': ' + got + ' vs ' + want);
+    if(same) ok(Math.abs(r.Pdiss) <= 1e-12 * Math.abs(r.PD), 'same Γ, split ' + split + ': ' + r.Pdiss);
+  }
+  console.log('       worst |Pdiss/PD − α(1−α)|ΓA−ΓB|²/(1−|Γd|²)| = ' + worst.toExponential(2) + ' over 400 seeded states');
+});
+t('VIS-RFC-018: segment-rectangle test used to keep the notice off the traces', () => {
+  const q = { l: 0, r: 10, t: 0, b: 4 };
+  ok(X.segHitsRect(-5, 2, 15, 2, q.l, q.r, q.t, q.b) && X.segHitsRect(5, -3, 5, 9, q.l, q.r, q.t, q.b) && X.segHitsRect(2, 1, 3, 2, q.l, q.r, q.t, q.b), 'crossing / inside');
+  ok(!X.segHitsRect(-5, 6, 15, 6, q.l, q.r, q.t, q.b) && !X.segHitsRect(-5, -9, 20, -1, q.l, q.r, q.t, q.b) && !X.segHitsRect(11, 0, 20, 4, q.l, q.r, q.t, q.b), 'clear');
+  eq(X.traceHits([[[-5, 2], [15, 2], null, [5, -3], [5, 9]], [[-5, 6], [15, 6]]], q), 2);
+});
+t('DEFECT-RFC-020: a program-written entry angle never reads -180; not wrapped (a mirror of 270 reads 270)', () => {
+  eq([-179.99996, -179.9999, -179.9996, -179.99951, -180, -179.9, 270, -270, 179.99996].map(X.boxEntryAngle), [180, 180, 180, 180, 180, -179.9, 270, -270, 180]);
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
