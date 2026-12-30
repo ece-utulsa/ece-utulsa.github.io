@@ -1,0 +1,17 @@
+/* SITE ADDITIONS (build.py appends these after the played page's styles; nothing above is changed but the light-view orange).
+   1. The answer boxes' widths, which the page set with a style attribute (the CSP blocks style attributes): same widths.
+      The Your-turn pictures as blocks (inline, the page's svg overflowed its 250 px box by its 6 px baseline gap, which lecture_check reports as clipping).
+      Contrast (lecture_check 10, 4.5:1), dark view only: the red Step 3 chip takes the side lines' red #d90012 (white on the page's
+      #ff6464 was 2.9:1); red names in the caption #ff7070 (the page's #ff6464 on the caption's #3a3413 was 4.3:1).
+   2. The sentence counter for screen readers and lecture_check: placed off screen, so the lecture looks exactly as played.
+   3. The site footer below Your turn: home link, previous and next lecture, version badge and build stamp. */
+#qs input.w32{width:3.2em}
+#qs input.w42{width:4.2em}
+.pg svg{display:block}
+:root[data-theme=dark] .stg.four{background:#d90012}
+:root[data-theme=dark] #say .r{color:#ff7070}
+.pos{position:absolute;left:-9999px;top:auto}
+footer{max-width:1500px;margin:0 auto;padding:14px 22px 24px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;border-top:3px solid var(--rule);font:500 15px/1.4 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+footer a{color:var(--blue)}
+footer a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
+.badge{font-weight:700}

@@ -1,0 +1,83 @@
+{
+ "id": "C20b",
+ "title": "Op-Amp Integrator and Differentiator",
+ "id_in_title": false,
+ "stem": "C20b_Op_Amp_Integrator_and_Differentiator",
+ "week": 8,
+ "version": "v1.0.0",
+ "released": "2026-12-30",
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): the page Doug played (30 Dec 2026, 14:21 UTC: \"Good to go on the op amp integrator and differentiator\"), claude.ai artifact \"Op-amp integrator and differentiator\", version 1798636255-a134, index.html 86,445 bytes, SHA-256 67ce669419e616c5b189af00690263988033fdecb9ae614e88184ea5226dba1c: its markup, styles and script, with its op-amp schematics drawn by its own code. The shared lecture shell is not used because its header, player and styles would change what he played.",
+ "scripts": [
+  "C20b_IntDiff/shared.js",
+  "C20b_IntDiff/lecture.js"
+ ],
+ "styles": [
+  "C20b_IntDiff/style.css",
+  "C20b_IntDiff/additions.css"
+ ],
+ "data_note": "one recorded clip per sentence of the ten parts (Swap one part, The equation, Constant input, Square wave, Sine wave, With phasors, Real integrator, Differentiator, Triangle wave, Which one?), in order",
+ "fonts_note_css": "the latin and greek subsets the played page loaded from Google Fonts",
+ "fonts": [
+  [
+   "Inter",
+   "normal",
+   "500 700",
+   "C20b_IntDiff/fonts/inter-latin.woff2",
+   "latin"
+  ],
+  [
+   "Inter",
+   "normal",
+   "500 700",
+   "C20b_IntDiff/fonts/inter-greek.woff2",
+   "greek"
+  ],
+  [
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C20b_IntDiff/fonts/stix2text-latin-500.woff2",
+   "latin"
+  ],
+  [
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C20b_IntDiff/fonts/stix2text-greek-500.woff2",
+   "greek"
+  ],
+  [
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C20b_IntDiff/fonts/stix2text-latin-italic500.woff2",
+   "latin"
+  ],
+  [
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C20b_IntDiff/fonts/stix2text-greek-italic500.woff2",
+   "greek"
+  ]
+ ],
+ "fonts_note": "The latin and greek subsets Google Fonts serves for the played page's link (Inter 500, 600, 700; STIX Two Text 500, normal and italic), the same files as C20 v2.0.0 and C26b v2.0.0 (downloaded 30 Dec 2026 from fonts.gstatic.com); SIL Open Font License 1.1. Characters in no Google subset (∫, ∠, √, →) are drawn in the browser's fallback font by the played page and the build alike.",
+ "font_range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+ "font_ranges": {
+  "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+  "greek": "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+ },
+ "voice": "en-GB-LibbyNeural",
+ "rate": "-15%",
+ "rate_note": "-15 % (the page's speech rate 0.85)",
+ "respell": [],
+ "spoken_changes": [],
+ "toc": true,
+ "changelog": [
+  "v1.0.0 — new lecture, Week 8 after C20, built to the page Doug played (30 Dec 2026, 14:21 UTC: \"Good to go on the op amp integrator and differentiator\"; claude.ai artifact version 1798636255-a134): swap one part of the inverting circuit for a capacitor; the integrator by the five steps (slope of the output, the integral, the supply check); Example 1 constant 2 V in, RC = 1 ms: a ramp of −2 V per ms that stops at −12 V at 6 ms; Example 2 a ±2 V square wave in, a 2 V to −2 V triangle out; Example 3 2 cos(1000t) V in, −2 sin(1000t) V out, then with phasors (one node line at N: V_o = jV_A = 2∠90° V; at ω = 2000, 1∠90° V); the real integrator (1 mV too much runs to −12 V in 12 s; 50 kΩ in parallel: gain −5, 1.96∠101.3° V); the differentiator by the five steps; Example 4 the triangle in, the square out, and a 0.05 V ripple at 40 000 rad/s gives 2 V out; Which one? (93 sentences in four sittings). Draw a signal (draw any input; integrator or differentiator; R C slider 0.2 to 4 ms; Constant, Square, Triangle, Sine, Empty; Run it); Turn the frequency (ω 100 to 10 000 rad/s; integrator, with 50 kΩ, differentiator; Sweep); Your turn, three circuits with Check, Hint and Show solution; Back to the lecture from every lower section. Recorded narration, one clip per sentence (93), voice en-GB-LibbyNeural (the page's own first choice, \"Libby\") at rate −15 % (the page's 0.85), from the page's spoken text. Built from the page's own layout (no shared shell), as C20 v2.0.0; site additions only below the parts or off screen: CSP, fonts embedded, footer with home link, previous and next lecture, badge and version. Light-view orange #c94700 in place of the page's #d94f00 (stylesheet) and #e05a00 (drawings), the shade Doug chose for C25b (29 Dec 2026: \"Darken the orange\")."
+ ],
+ "model": [
+  "Ideal op-amp: no current into either terminal; with negative feedback to the inverting terminal and the output between the supplies, v_n = v_p. Integrator (C in the feedback): dv_o/dt = −v_s/(R_in C), v_o(t) = v_o(0) − (1/(R_in C)) ∫ v_s dt; differentiator (C at the input): v_o = −R_f C dv_s/dt; both stop at the supplies ±V_CC. Phasors: Z_C = 1/(jωC); one node line at N (V_N = 0), no line at the op-amp output. Real integrator: R_f in parallel with C, gain −R_f/R_in for a constant input. Drawings are schematic, not to scale; the plots are to scale in time and voltage. Draw a signal: trapezoid sum (integrator) and a one-step difference (differentiator, a wider difference for a drawn input) on 320 steps over 8 ms, clipped at ±12 V."
+ ]
+}
