@@ -331,7 +331,7 @@ ul.sum li{margin-bottom:2px}
 .frozen .st{transition:none}.frozen .row,.frozen ol.check li{animation:none}
 
 /* ── v2.0.0: equation bar over the circuit, yellow lights, way back ── */
-:root{--hl:light-dark(#ffd400,#8a6d00)}
+:root{--hl:light-dark(#ffd400,#846900)}   /* site build: dark-view yellow #846900 (the page: #8a6d00), so light text on it reaches 4.6:1 (4.34:1 before), as C17 v2.0.0 */
 .eqb{display:grid;align-items:center;justify-items:center;min-height:132px;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:6px 10px;margin-bottom:8px;overflow-x:auto;overflow-y:hidden;font-family:Cambria,"STIX Two Text","Times New Roman",serif;font-size:29px;line-height:1.2}
 .ev{grid-area:1/1;display:flex;align-items:center;gap:20px;white-space:nowrap}
 div.ev.st.off{display:none}
@@ -345,7 +345,8 @@ div.ev.st.off{display:none}
 .q-v{color:var(--c-blue)}.q-i{color:var(--x-cur)}.q-o,.q-o *{color:var(--x-out)}
 .wd{font:600 19px/1.3 Figtree,system-ui,sans-serif}
 .eqb table.mx{font-size:24px;border-spacing:9px 1px;font-family:inherit}.eqb table.mx td.vv,.eqb table.mx td.ii{font-weight:400}
-.hl{fill:var(--hl)}.k-hl::before{background:var(--hl)}
+.hl{fill:light-dark(#ffdb29,#3d3100)}   /* site build: the spots behind the red mesh-current labels (the page: var(--hl), #ffd400 and #8a6d00), so the labels reach 4.6:1 (light 4.37:1, dark 1.77:1 before) */
+.k-hl::before{background:var(--hl)}
 .stepc{fill:var(--acc)}text.on{fill:var(--bg)}
 svg text.fs20{font-size:20px}svg text.fs24{font-size:24px}svg text.fs22{font-size:22px}svg text.fs18{font-size:18px}svg text.fs16{font-size:16px}
 svg .sb{font-size:.68em}

@@ -1,6 +1,6 @@
 # C18 · Mesh-Current Analysis: slide spec v2.0.0 (repo copy for lecture_check)
 
-> v2.0.0 (30 Dec 2026): a new page replaces v1.0.5 (and the draft v1.1.0 in PR 291). Doug played it and wrote, 30 Dec 2026, 15:00 UTC, in another chat (server-copied words): "mesh current including the voice is good to go". Briefing `00 Team/Queue/2026-12-30_ClaudeCode_briefing_ECE2003-C18_v2.0.0.md`. Doug has since ruled it a demo release once its checks pass; the Director merges after verifying.
+> v2.0.0 (30 Dec 2026): a new page replaces v1.0.6 (and the draft v1.1.0 in PR 291). Doug played it and wrote, 30 Dec 2026, 15:00 UTC, in another chat (server-copied words): "mesh current including the voice is good to go". Briefing `00 Team/Queue/2026-12-30_ClaudeCode_briefing_ECE2003-C18_v2.0.0.md`. Doug has since ruled it a demo release once its checks pass; the Director merges after verifying.
 
 **Design standard:** the page itself, claude.ai artifact "Mesh-current analysis" (https://claude.ai/artifact/Nx8jYdUpx1sSw5hqHXkxDa), version 1798642748-66ba, index.html 281,228 bytes, SHA-256 93b233045eee4c16a4176cca69893ad17fdab4dfdd7b198cbb21373d4597bd3f (recorded when the build started; the page calls itself "v2.0.0 mockup"). The build matches it word for word and picture for picture, except for the items under "Differences from the page". Where this file and the page differ, the page governs.
 
@@ -8,7 +8,7 @@
 
 **Status:** demo release once lecture_check passes (Doug's ruling); the gates follow. Narration: 224 clips, en-GB-RyanNeural (C18's voice, and the page's own voice choice), one per sentence of the page's spoken text. No person has listened to the recorded clips yet.
 
-**Placement:** Week 7, the same place and index entry as v1.0.5. C18b "AC circuits, two ways" follows later in another build. Source folder `C18_MeshCurrent/`, with its own page layout (`page.html`), the page's own copy of its page shell (`shell.js`, as C17 v2.0.0's) and the shared circuit core v0.2.0 (`core/v2/circuit_core.js`, unchanged). Built file `Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v2.0.0.html`.
+**Placement:** Week 7, the same place and index entry as v1.0.6. C18b "AC circuits, two ways" follows later in another build. Source folder `C18_MeshCurrent/`, with its own page layout (`page.html`), the page's own copy of its page shell (`shell.js`, as C17 v2.0.0's) and the shared circuit core v0.2.0 (`core/v2/circuit_core.js`, unchanged). Built file `Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v2.0.0.html`.
 
 ## Structure (one scrolling page)
 
@@ -46,6 +46,8 @@ Each player has Restart, Back, Play, Next, "Stage n of N", Voice on, a progress 
 - **Footer:** a home link; Previous, C17 Node-Voltage Analysis; Next, C20 Op-Amp Circuits; and the version line. The page's footer had the series name and "v2.0.0 mockup for review".
 - **Worksheet note:** "Saves in this browser; Export writes the file you hand in." The page added "(on the course site; this mockup cannot save a file)".
 - **Worksheet key:** `ece2003-C18-worksheet` (the key of C18 v1.0.x: the boxes name, section, date, e1–e3, the table boxes and y1–y3 are the same, on the same circuit and settings) in place of the page's `ece2003-C18-mockup-worksheet`.
+- **Dark-view yellow of the lit terms:** #846900 in place of the page's #8a6d00, so the light text on it reaches 4.6:1 (the page's 4.34:1 fails lecture_check's 4.5:1 text-contrast check), as C17 v2.0.0. The light view's #ffd400 is unchanged for the lit terms and the yellow loops.
+- **Yellow spots behind the red mesh-current labels** (the circles and bars marked `.hl`): #ffdb29 light and #3d3100 dark in place of the page's #ffd400 and #8a6d00, so the labels I₁, I₂, I₃ (red #c4000f light, #ff6b6b dark) reach 4.6:1 on them (the page: 4.37:1 light, 1.77:1 dark). The labels' own colours are unchanged.
 - **Security header and a self-contained file:** Content-Security-Policy with script and style hashes; the page's embedded Figtree font kept byte for byte, written by the build; the claude:search meta removed.
 - **Script layout:** the page's one script is built from three files (the unchanged circuit core, the page shell, the lecture), with a generated table of contents and the page data in one block at the top. The lecture script's header comment gains a v2.0.0 paragraph.
 
@@ -85,4 +87,4 @@ Every value below was recomputed by `tests/independent_check_c18.py` and appears
 
 ## v2.0.0 (30 Dec 2026)
 
-New page, played by Doug (words above). Replaces v1.0.5 in Week 7. The lectures that link along the chain, the Roadmap and the index follow the new file name in their links only.
+New page, played by Doug (words above). Replaces v1.0.6 in Week 7. The lectures that link along the chain, the Roadmap and the index follow the new file name in their links only.
