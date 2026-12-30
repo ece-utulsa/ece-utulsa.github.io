@@ -1,4 +1,10 @@
-/* C22 MAXIMUM POWER TRANSFER v1.0.1 (C22_MaxPower/lecture.js)
+/* C22 MAXIMUM POWER TRANSFER v2.0.0 (C22_MaxPower/lecture.js)
+   v2.0.0 (30 Dec 2026): this script exactly as on the page Doug played ("maximum power good to go", version
+   1798637007-dc2a, its "v1.1.0 mockup"), built with its own layout (build.py build_page): the worked examples of slides
+   3 to 5 solved by node voltages (node A the source node, node B the node equation, grounds drawn), no lecture numbers
+   in the text, Back to the lecture from the lower sections (WAY BACK). The history below is v1.x's; its "x" node and
+   KCL at x are now node B and its node equation.
+   Its history:
    The page "C22 Maximum Power Transfer" slide mockups (168,615 bytes, SHA-256 70fd34ce…2beae4, claude.ai artifact
    83d488b7-8460-4d15-bdd6-a06443bc7821): the opening (choose the load, or choose the source?), six teaching slides
    (slide 1 the derivation of R_L = R_Th and p_max, slide 2 the power curve, slide 3 a Type 1 worked example, slide 4
@@ -93,6 +99,19 @@ function rich(el, t) {
 function pLoad(V, R, RL) { return V * V * RL / ((R + RL) * (R + RL)); }
 // ── END NUMBERS AND HELPERS ──────────────────────────────────────────────────────────────────────
 
+// ── WAY BACK ─────────────────────────────────────────────────────────────────────────────────────
+let lastSection = 'derive', armed = false;   /* the slide the student was last on: where "Back to the lecture" goes */
+/** Remember section id as the last one played (from the first press on; drawing the page does not count). */
+function seen(id) { return function () { if (armed) { lastSection = id; $('backnav').setAttribute('href', '#' + id); } }; }
+/** Every "Back to the lecture" button, and the Lecture tab: the slide last played, at the stage it was left on. */
+function wayBack() {
+  armed = true;
+  const go = function (e) { e.preventDefault(); $(lastSection).scrollIntoView({ behavior: 'smooth' }); };
+  document.querySelectorAll('.bk').forEach(function (b) { b.onclick = go; });
+  $('backnav').onclick = go;
+}
+// ── END WAY BACK ─────────────────────────────────────────────────────────────────────────────────
+
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
@@ -117,6 +136,7 @@ function staged(p, k) {
   append(chipBox, chips);
   chipBox.onclick = function (e) { const b = e.target.closest('button'); if (b) playStage(box, NOTES[k].length, +b.dataset.k); };
   return Player(p, NOTES[k], CLIPS[k], function (st) {
+    seen(sec.id)();
     parts.forEach(function (e) { e.classList.toggle('off', +e.dataset.s > st + 1 || (e.dataset.to !== undefined && st + 1 > +e.dataset.to)); });
     rows.forEach(function (e) { e.classList.toggle('now', +e.dataset.s === st + 1); });
     chips.forEach(function (b, i) { b.classList.toggle('on', i === st); b.setAttribute('aria-pressed', i === st); });
@@ -317,7 +337,7 @@ function checkModel() {
   const B = SHOWN.s2;
   if (!at(pLoad(B.V, B.R, 30), B.p30) || !B.pair.every(function (q) { return at(pLoad(B.V, B.R, q[0]), q[2]) && at(pLoad(B.V, B.R, q[1]), q[2]) && at(q[0] * q[1], B.R * B.R); })
     || !at(B.R * B.R, B.RR) || !at(4 * 2 / 9, B.k2)) fail('slide 2');
-  /* Slide 3 (Type 1): KCL at x, open and shorted; R_Th with the sources off. */
+  /* Slide 3 (Type 1): the node equation at B, open and shorted; R_Th with the sources off. */
   const C = SHOWN.s3, vxo = (C.V / C.R1 + C.Is) / (1 / C.R1 + 1 / C.R2), vxs = (C.V / C.R1 + C.Is) / (1 / C.R1 + 1 / C.R2 + 1 / C.R3);
   const Rt = par(C.R1, C.R2) + C.R3;
   if (!at(vxo, C.vxoc) || !at((C.V - vxo) / C.R1, C.i1) || !at(vxo / C.R2, C.i2) || !at(vxo, C.Voc) || !at(vxs, C.vxsc) || !at(vxs / C.R3, C.Isc)
@@ -332,9 +352,9 @@ function checkModel() {
     || !at(PR[3] / total, O.eta)) fail('slide 4');
   const Hh = D.hi, vaH = (Hh.V1 / Hh.R1 + Hh.Is) / (1 / Hh.R1 + 1 / Hh.R);
   if (!at(Hh.V1 + Hh.Is * Hh.R1, Hh.V) || !at(Hh.R1, Hh.R) || !at(vaH, Hh.va) || Math.abs(Hh.V1 - vaH) > 1e-12 || !at((vaH * vaH / Hh.R) / (vaH * Hh.Is), Hh.eta)) fail('slide 4, 100 %');
-  /* Slide 5 (Type 2): i₁ = (V − v_x)/R₁, KCL at x: 3i₁ = v_x/R₂ (+ v_x/R₃ shorted); the test source with V off. */
+  /* Slide 5 (Type 2): i₁ = (V − V_B)/R₁, the node equation at B: 3i₁ = V_B/R₂ (+ V_B/R₃ shorted); the test source with V off. */
   const E = SHOWN.s5, k1 = 1 + E.g, vo = k1 * E.V / E.R1 / (k1 / E.R1 + 1 / E.R2), vs = k1 * E.V / E.R1 / (k1 / E.R1 + 1 / E.R2 + 1 / E.R3);
-  const vt = 1 / (k1 / E.R1 + 1 / E.R2), vT = vt + E.R3;   /* 1 A test: (1 + g)(−v_x/R₁) + 1 = v_x/R₂ */
+  const vt = 1 / (k1 / E.R1 + 1 / E.R2), vT = vt + E.R3;   /* 1 A test: (1 + g)(−V_B/R₁) + 1 = V_B/R₂ */
   if (!at(vo, E.vxoc) || !at((E.V - vo) / E.R1, E.i1) || !at(vo, E.Voc) || !at(vs, E.vxsc) || !at((E.V - vs) / E.R1, E.i1sc) || !at(vs / E.R3, E.Isc)
     || !at(E.Voc / E.Isc, E.Rth) || !at(par(E.R1, E.R2) + E.R3, E.Roff) || !at(vt, E.vxt) || !at(vT, E.vT) || !at(vT / 1, E.Rth) || !at(-vt / E.R1, E.i1t)
     || !at(-E.g * vt / E.R1, E.dept) || !at(E.Voc * E.Voc / (4 * E.Rth), E.pmax) || !at(E.Isc * E.Isc * E.Rth / 4, E.pmax) || !at(E.Voc / (2 * E.Rth), E.iL)) fail('slide 5');
@@ -356,6 +376,8 @@ function startLecture() {
   checkModel();
   initTheme();
   $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); worksheet();
+  opening(); slides(); exitCheck(); lab(); worksheet(); wayBack();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────
+
+startLecture();

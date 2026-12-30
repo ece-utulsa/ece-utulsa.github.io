@@ -2589,7 +2589,8 @@ def c21_complexpower():
 
 
 def c22_maxpower():
-    """C22 Maximum Power Transfer v1.0.0 (Week 10, C22_MaxPower/): every circuit is entered element by element into a small
+    """Not run since C22 v2.0.0 (own page layout, no body.html): tests/independent_check_c22.py checks C22 now.
+    C22 Maximum Power Transfer v1.0.0 (Week 10, C22_MaxPower/): every circuit is entered element by element into a small
     real modified-nodal-analysis solver written here (resistors, independent current and voltage sources and a
     current-controlled current source whose control current is that of a 0 V source in series with the controlling
     resistor) and solved by Gaussian elimination with partial pivoting, never by the lecture's JavaScript. Thévenin values
@@ -4084,7 +4085,7 @@ def c32_snode():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
+    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c20_opamp, c21_complexpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:
