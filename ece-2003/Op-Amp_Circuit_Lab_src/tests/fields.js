@@ -1,4 +1,5 @@
-// Field-by-field checks of stored and imported data (TEST-OA46-001 to 004, TEST-OA47-001 to 003), on the test build.
+// Field-by-field checks of stored and imported data (TEST-OA46-001 to 004, TEST-OA47-001 to 003, TEST-OA48-001 to 003),
+// on the test build.
 //  W. worksheet: each field in turn stored bad (object, list, null, number, too long; the date also as a 5-digit
 //     year and a non-date): after a reload every other field is restored, the bad one is empty, the note names it,
 //     and typing in another box keeps every valid stored field. Unreadable storage (not JSON, a list) is named.
@@ -11,7 +12,9 @@
 //     DC level) may load. The version refusal reads "the settings version is an object, expected the number 5".
 //  S. the same files as stored settings: start-up never stops (status line written, no page error); the head (kind,
 //     version) refuses the whole and the defaults are used; any other bad value is replaced by its default ALONE
-//     (TEST-OA47-003: value by value, not its block), every other value is kept, and the note names it and counts it.
+//     (TEST-OA47-003: value by value, not its block), every other value is kept, and the note names it and counts it;
+//     TEST-OA48-003: the count in the note equals the number of saved values that end different from what was stored
+//     (whole blocks included), checked for every damaged path.
 //  S2. TEST-OA47-003 cases: the Test reviewer's repro (one bad inverting peak among non-default values), two bad
 //     values in one circuit (both named, count 2), a bad SR on a TL071 (part kept, SR set to the TL071's), a value
 //     that does not match its named part, a bad part name ("custom", values kept), a peak whose default does not suit
@@ -22,6 +25,12 @@
 //  C. TEST-OA47-002: the reviewer's repro (Tab to "Lab", PageDown twice, Tab four times: the page does not move),
 //     and a full Tab walk at 1366×768 and 1093×614 at 1.25: the page moves only when the newly focused control was
 //     hidden under the section bar or off screen, and after the move it is fully in view.
+//  E. TEST-OA48-001: a saved date cleared part by part with real key presses (the reviewer's Backspace, Right,
+//     Backspace, Right, Backspace; Delete; year first), then a click outside: saved empty, no mark, no note, empty
+//     after reload. TEST-OA48-002: with no date saved, 02302026 typed (the reviewer's repro) or only a month, then Tab:
+//     marked (aria-invalid, class bad), note says it is not saved and no date is saved; nothing stored.
+//  B. TEST-OA48-003 named cases: c.inv deleted (the reviewer's repro: 8 values, named), the inverting sources block
+//     null (4 values), "c" a number (every circuit value counted).
 //  P. Part list "custom": no restart (simulated time keeps going), the part is named custom, the note says why;
 //     values held while paused stay held.
 // Usage: node fields.js <test build> <out.json>     (NODE_PATH must hold playwright)
@@ -36,11 +45,11 @@ const getAt = (o, path) => path.split('.').reduce((t, q) => (t == null ? undefin
 const text = o => JSON.stringify(o).replace(/"__INF__"/g, '1e999');
 const PATHS = ['kind', 'version', 'circ', 'mode', 'speed', 'running', 'vdiv', 'oa', 'oa.preset', 'oa.aol', 'oa.gbw', 'oa.sr', 'oa.ilim', 'c',
   'c.inv', 'c.ninv', 'c.buf', 'c.sum', 'c.diff', 'c.int', 'c.dif', 'c.cmp', 'c.sch',
-  'c.inv.vcc', 'c.inv.RL', 'c.inv.p', 'c.inv.p.Rin', 'c.inv.p.Rf', 'c.inv.s', 'c.inv.s.vs', 'c.inv.s.vs.wave', 'c.inv.s.vs.amp', 'c.inv.s.vs.f', 'c.inv.s.vs.off',
+  'c.inv.vcc', 'c.inv.RL', 'c.inv.p', 'c.inv.p.Rin', 'c.inv.p.Rf', 'c.inv.s', 'c.inv.s.vs', 'c.inv.s.vs.wave', 'c.inv.s.vs.amp', 'c.inv.s.vs.f', 'c.inv.s.vs.off', 'c.inv.s.vs.duty',
   'c.int.p.C', 'c.int.s.vs.off', 'c.sch.s.vr.wave', 'c.sch.s.vr.amp', 'c.sum.s.vb.f', 'c.dif.p.Rs'];
 const ORDER = ['inv', 'ninv', 'buf', 'sum', 'diff', 'int', 'dif', 'cmp', 'sch'];
 /* the leaf paths under a path in o (o itself when it is not a plain object) */
-const leaves = (o, path) => { const v = getAt(o, path); if (v === null || typeof v !== 'object' || Array.isArray(v)) return [path]; return Object.keys(v).flatMap(k => leaves(o, path ? path + '.' + k : k)); };
+const leaves = (o, path) => { const v = path === '' ? o : getAt(o, path); if (v === null || typeof v !== 'object' || Array.isArray(v)) return [path]; return Object.keys(v).flatMap(k => leaves(o, path ? path + '.' + k : k)); };
 /* what start-up should restore from file d, built from the defaults DEFS with one value at path damaged: every leaf
    under the damaged path takes its default, all else is kept; a bad part name alone gives “custom” */
 let DEFS = null;
@@ -51,13 +60,17 @@ function expectSalvage(d, path, v) {
   return want;
 }
 /* the leaf paths where a and b differ */
+/* the number of single values in the restored state that differ from what was stored (stored as parsed) */
+const changedCount = (stored, snap) => leaves(snap, '').filter(lp => (getAt(stored, lp) === undefined && /\.duty$/.test(lp) ? 50 : getAt(stored, lp)) !== getAt(snap, lp)).length;   // no duty cycle reads as 50 % (v4.1.0)
+/* the count a restore note gives: "except one value" → 1, "except 8 values" → 8, no exception → 0 */
+const noteCount = t => { const m = /except (one|\d+) values?/.exec(t); return m ? (m[1] === 'one' ? 1 : +m[1]) : 0; };
 /* JSON with keys sorted, so key order does not count */
 const canon = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, q) => ((a[q] = v[q]), a), {}) : v));
 const diffs = (a, b) => leaves(b, '').filter(lp => JSON.stringify(getAt(a, lp)) !== JSON.stringify(getAt(b, lp))).map(lp => [lp, getAt(a, lp), getAt(b, lp)]);
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1366, height: 768 } }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  const res = { W: [], I: [], S: [], P: [], S2: [], D: [], C: [] }, fails = [];
+  const res = { W: [], I: [], S: [], P: [], S2: [], D: [], C: [], B: [], E: [] }, fails = [];
   const ok = (c, what) => { if (!c) fails.push(what); return !!c; };
   const url = 'file://' + process.argv[2];
   const fresh = async () => { await p.goto(url); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(250); };
@@ -124,7 +137,7 @@ const diffs = (a, b) => leaves(b, '').filter(lp => JSON.stringify(getAt(a, lp)) 
     await imp('fuzz.json', text(d));
     const note = (await p.textContent('#ionote')), after = await p.evaluate(() => JSON.stringify(window.OPAMP_TEST.snapshot()));
     const refused = /^Import refused: /.test(note);
-    const mayLoad = vn === 'negative' && (/\.off$/.test(path) || path === 'c.inv.s.vs.amp' && goodFile.c.inv.s.vs.wave === 'dc' || path === 'c.sch.s.vr.amp' && goodFile.c.sch.s.vr.wave === 'dc');
+    const mayLoad = (vn === 'missing' && /\.duty$/.test(path)) || vn === 'negative' && (/\.off$/.test(path) || path === 'c.inv.s.vs.amp' && goodFile.c.inv.s.vs.wave === 'dc' || path === 'c.sch.s.vr.amp' && goodFile.c.sch.s.vr.wave === 'dc');
     if (refused) {
       const words = vn === 'missing' ? 'is missing' : vn === 'object' ? 'is an object' : vn === 'list' ? 'is a list' : vn === 'null' ? 'is null' : vn === 'text' ? 'is the text “1”' : vn === 'nonfinite' ? 'not a finite number' : '';
       const block = v !== null && typeof v === 'object' && !Array.isArray(v) && typeof getAt(goodFile, path) === 'object';   // {} in place of a block: an entry inside it is missing
@@ -136,12 +149,13 @@ const diffs = (a, b) => leaves(b, '').filter(lp => JSON.stringify(getAt(a, lp)) 
   // ── S. stored settings ──
   for (const path of PATHS) for (const [vn, v] of Object.entries(FUZZ)) {
     const d = clone(DEF); d.circ = 'sch'; d.speed = 2; d.c.buf.vcc = 9; setAt(d, path, v);   // non-defaults, so "kept" is visible
+    const head = path === 'kind' || path === 'version';
     await p.evaluate(([k, t]) => { localStorage.clear(); localStorage.setItem(k, t); }, [LS_KEY, text(d)]);
     await p.reload(); await p.waitForTimeout(200);
     const r = await p.evaluate(() => ({ note: document.getElementById('ionote').textContent, st: document.getElementById('stline').textContent, snap: window.OPAMP_TEST.snapshot() }));
+    if (!head) { const want = changedCount(JSON.parse(text(d)), r.snap), got = noteCount(r.note); ok(got === want, 'S ' + path + '=' + vn + ': the note counts ' + got + ', values changed ' + want + ': ' + r.note.slice(0, 160)); }
     ok(r.st.trim().length > 0, 'S ' + path + '=' + vn + ': start-up stopped (empty status line)');
-    const head = path === 'kind' || path === 'version';
-    const mayLoad = vn === 'negative' && (/\.off$/.test(path) || /\.amp$/.test(path) && getAt(DEF, path.replace(/amp$/, 'wave')) === 'dc');
+    const mayLoad = (vn === 'missing' && /\.duty$/.test(path)) || vn === 'negative' && (/\.off$/.test(path) || /\.amp$/.test(path) && getAt(DEF, path.replace(/amp$/, 'wave')) === 'dc');
     if (head) ok(/^Saved settings refused: /.test(r.note) && JSON.stringify(r.snap.c) === JSON.stringify(DEF.c), 'S ' + path + '=' + vn + ': ' + r.note);
     else if (mayLoad && /^Saved settings restored\.$/.test(r.note)) ok(true, '');
     else {
@@ -155,14 +169,14 @@ const diffs = (a, b) => leaves(b, '').filter(lp => JSON.stringify(getAt(a, lp)) 
   const stored = async d => { await p.evaluate(([k, t]) => { localStorage.clear(); localStorage.setItem(k, t); }, [LS_KEY, JSON.stringify(d)]); await p.reload(); await p.waitForTimeout(200);
     return p.evaluate(() => ({ note: document.getElementById('ionote').textContent, snap: window.OPAMP_TEST.snapshot(), Ci: window.OPAMP_TEST.PRESETS })); };
   {
-    const base = clone(DEF); Object.assign(base.c.inv, { vcc: 9.5, RL: 47e3 }); base.c.inv.p = { Rin: 22e3, Rf: 22e3 }; base.c.inv.s.vs = { wave: 'sine', amp: 2, f: 2e3, off: 0.5 };
+    const base = clone(DEF); Object.assign(base.c.inv, { vcc: 9.5, RL: 47e3 }); base.c.inv.p = { Rin: 22e3, Rf: 22e3 }; base.c.inv.s.vs = { wave: 'sine', amp: 2, f: 2e3, off: 0.5, duty: 50 };
     // the reviewer's repro: c.inv.s.vs.amp = 99 among non-default inverting values
     let d = clone(base); d.c.inv.s.vs.amp = 99; let r = await stored(d); let w = clone(base); w.c.inv.s.vs.amp = DEF.c.inv.s.vs.amp;
-    ok(canon(r.snap) === canon(w) && /except one value, which was refused: Inverting amplifier v_?s peak = 99/.test(r.note.replace(/\u2063/g, '')) && /set to its default/.test(r.note), 'S2 repro amp 99: ' + r.note + ' ' + JSON.stringify(diffs(r.snap, w)));
+    ok(canon(r.snap) === canon(w) && /except one value, which was reset: Inverting amplifier v_?s peak = 99/.test(r.note.replace(/\u2063/g, '')) && /set to its default/.test(r.note), 'S2 repro amp 99: ' + r.note + ' ' + JSON.stringify(diffs(r.snap, w)));
     res.S2.push(['repro', r.note]);
     // two bad values in one circuit
     d = clone(base); d.c.inv.vcc = 'x'; d.c.inv.p.Rf = 7; r = await stored(d); w = clone(base); w.c.inv.vcc = DEF.c.inv.vcc; w.c.inv.p.Rf = DEF.c.inv.p.Rf;
-    ok(canon(r.snap) === canon(w) && /except 2 values, which were refused: /.test(r.note) && /V_?CC is the text/.test(r.note.replace(/\u2063/g, '')) && /R_?f = /.test(r.note.replace(/\u2063/g, '')), 'S2 two bad: ' + r.note);
+    ok(canon(r.snap) === canon(w) && /except 2 values, which were reset: /.test(r.note) && /V_?CC is the text/.test(r.note.replace(/\u2063/g, '')) && /R_?f = /.test(r.note.replace(/\u2063/g, '')), 'S2 two bad: ' + r.note);
     res.S2.push(['two', r.note]);
     // a bad SR on a TL071: the part stays TL071 and SR takes the TL071's value
     const TL = r.Ci.TL071; d = clone(base); d.oa = Object.assign({ preset: 'TL071' }, TL, { sr: 'fast' }); r = await stored(d); w = clone(base); w.oa = Object.assign({ preset: 'TL071' }, TL);
@@ -177,7 +191,7 @@ const diffs = (a, b) => leaves(b, '').filter(lp => JSON.stringify(getAt(a, lp)) 
     ok(canon(r.snap) === canon(w) && /set to “custom”/.test(r.note), 'S2 bad part name: ' + r.note);
     res.S2.push(['name', r.note]);
     // a peak whose default (−0.2 V level) does not suit the stored waveform (sine): both reset, both named, count 2
-    d = clone(base); d.c.sum.s.vc = { wave: 'sine', amp: 99, f: 2e3, off: 0.5 }; r = await stored(d); w = clone(base); w.c.sum.s.vc = { wave: DEF.c.sum.s.vc.wave, amp: DEF.c.sum.s.vc.amp, f: 2e3, off: 0.5 };
+    d = clone(base); d.c.sum.s.vc = { wave: 'sine', amp: 99, f: 2e3, off: 0.5, duty: 50 }; r = await stored(d); w = clone(base); w.c.sum.s.vc = { wave: DEF.c.sum.s.vc.wave, amp: DEF.c.sum.s.vc.amp, f: 2e3, off: 0.5, duty: 50 };
     ok(canon(r.snap) === canon(w) && /except 2 values/.test(r.note) && /waveform and the value were both set to their defaults/.test(r.note), 'S2 pair: ' + r.note + ' ' + JSON.stringify(diffs(r.snap, w)));
     res.S2.push(['pair', r.note]);
     // no value of the part passes, nor its name: the default part
@@ -263,6 +277,40 @@ const diffs = (a, b) => leaves(b, '').filter(lp => JSON.stringify(getAt(a, lp)) 
     res.C.push([w0, 'visible', vis, yv, yv2]);
     await c2.close();
   }
+  // ── B. TEST-OA48-003 named cases ──
+  {
+    const base = clone(DEF); Object.assign(base.c.inv, { vcc: 9.5, RL: 47e3 }); base.c.inv.p = { Rin: 22e3, Rf: 22e3 }; base.c.inv.s.vs = { wave: 'sine', amp: 2, f: 2e3, off: 0.5, duty: 50 };
+    for (const [nm, path, v, n, words] of [['c.inv deleted (repro)', 'c.inv', '__DEL__', 8, /8 values: V_?CC, R_?L, R_?in, R_?f, v_?s waveform, v_?s peak, v_?s frequency, v_?s offset/],
+      ['inverting sources null', 'c.inv.s', null, 4, /4 values: v_?s waveform, v_?s peak, v_?s frequency, v_?s offset/], ['c a number', 'c', 5, null, /every circuit set to its defaults\) — \d+ values\./]]) {
+      const d = clone(base); setAt(d, path, v);
+      const r = await stored(d), want = changedCount(JSON.parse(text(d)), r.snap), got = noteCount(r.note), tx = r.note.replace(/\u2063/g, '');
+      ok(got === want && (n === null || got === n) && words.test(tx), 'B ' + nm + ': note counts ' + got + ', changed ' + want + ': ' + tx.slice(0, 300));
+      res.B.push([nm, got, want, tx.slice(0, 300)]);
+    }
+  }
+  // ── E. TEST-OA48-001, 002 by real key presses ──
+  const outside = async () => { await p.mouse.click(5, 300); await p.waitForTimeout(80); };
+  for (const [nm, seq] of [['Backspace, Right, Backspace, Right, Backspace (repro)', ['Backspace', 'ArrowRight', 'Backspace', 'ArrowRight', 'Backspace']],
+    ['Delete each part', ['Delete', 'ArrowRight', 'Delete', 'ArrowRight', 'Delete']], ['year first', ['ArrowRight', 'ArrowRight', 'Backspace', 'ArrowLeft', 'Backspace', 'ArrowLeft', 'Backspace']]]) {
+    await setSaved(); await monthPart();
+    for (const k of seq) await p.keyboard.press(k);
+    const s0 = await dateState();
+    ok(s0.value === '' && s0.stored.date === '' && s0.inv === 'false' && !s0.cls && !/not a date/.test(s0.note), 'E clear ' + nm + ' (before leaving): ' + JSON.stringify(s0).slice(0, 260));
+    await outside(); const s1 = await dateState();
+    ok(s1.stored.date === '' && s1.inv === 'false' && !s1.cls && !/not a date/.test(s1.note), 'E clear ' + nm + ' (after leaving): ' + JSON.stringify(s1).slice(0, 260));
+    await p.reload(); await p.waitForTimeout(150); const s2 = await dateState();
+    ok(s2.value === '' && s2.stored.name === good.name, 'E clear ' + nm + ' reload: ' + s2.value);
+    res.E.push(['clear', nm, s0.stored.date, s1.note]);
+  }
+  for (const [nm, keys] of [['02302026 (repro)', ['0', '2', '3', '0', '2', '0', '2', '6']], ['month only', ['0', '2']], ['02/29/2027', ['0', '2', '2', '9', '2', '0', '2', '7']]]) {
+    await p.evaluate(([k, v]) => { localStorage.clear(); localStorage.setItem(k, v); }, [WS_KEY, JSON.stringify(Object.assign({}, good, { date: '' }))]); await p.reload(); await p.waitForTimeout(150);
+    await monthPart(); for (const k of keys) await p.keyboard.press(k);
+    for (let i = 0; i < 4 && await p.evaluate(() => document.activeElement && document.activeElement.dataset.k === 'date'); i++) await p.keyboard.press('Tab');   // Tab leaves the box (a Tab may first stay inside it)
+    await p.waitForTimeout(80);
+    const s3 = await dateState();
+    ok(s3.value === '' && s3.bad && s3.inv === 'true' && s3.cls && /not a date/.test(s3.note) && /no date is saved/.test(s3.note) && !s3.stored.date && s3.stored.name === good.name, 'E impossible with no saved date, ' + nm + ': ' + JSON.stringify(s3).slice(0, 300));
+    res.E.push(['impossible', nm, s3.note]);
+  }
   // ── P. Part list "custom" ──
   await fresh();
   await p.click('input[name=mode][value=real]'); await p.selectOption('#preset', 'TL071');
@@ -283,6 +331,6 @@ const diffs = (a, b) => leaves(b, '').filter(lp => JSON.stringify(getAt(a, lp)) 
   ok(!errs.length, 'page errors: ' + errs.slice(0, 5).join('; '));
   fs.writeFileSync(process.argv[3], JSON.stringify({ errs, fails, res }, null, 1));
   for (const f of fails.slice(0, 40)) console.log('FAIL ' + f);
-  console.log('fields: worksheet ' + res.W.length + ' cases, import ' + res.I.length + ', stored ' + res.S.length + ', stored named ' + res.S2.length + ', dates ' + res.D.length + ', focus ' + res.C.length + ', part 2; failed ' + fails.length);
+  console.log('fields: worksheet ' + res.W.length + ' cases, import ' + res.I.length + ', stored ' + res.S.length + ', stored named ' + res.S2.length + ', dates ' + res.D.length + ', focus ' + res.C.length + ', block counts ' + res.B.length + ', keyboard dates ' + res.E.length + ', part 2; failed ' + fails.length);
   await b.close(); process.exitCode = fails.length ? 1 : 0;
 })();

@@ -1,51 +1,242 @@
 {
  "slides": [
   [
-   "In 1853, in his report on currents in animal tissue, Hermann Helmholtz showed that any network of sources and resistors, seen from two terminals, acts as one voltage source in series with one resistance.",
-   "In 1883 Léon Thévenin, a French telegraph engineer, published the same result as a way to find the current in any branch. He was apparently unaware of Helmholtz.",
-   "In 1926 Hans Mayer at Siemens, in a paper on the equivalent circuit of the amplifier tube, and Edward Norton at Bell Labs gave the dual: a current source in parallel with a resistance.",
+   "In 1853, in his report on currents in animal tissue, Hermann Helmholtz showed that any network of sources and resistors, seen from two terminals, acts as one voltage source in series with one resistance."
+  ],
+  [
+   "In 1883 Léon Thévenin, a French telegraph engineer, published the same result as a way to find the current in any branch.",
+   "He was apparently unaware of Helmholtz."
+  ],
+  [
+   "In 1926 Hans Mayer at Siemens, in a paper on the equivalent circuit of the amplifier tube, and Edward Norton at Bell Labs gave the dual: a current source in parallel with a resistance."
+  ],
+  [
    "This lecture shows why the theorem holds, the three types of circuit and the process for each, and how the equivalent handles a changing load."
   ],
   [
-   "A load connects to a circuit at two terminals, a and b. It sees only the terminal voltage v and the current i. What is the simplest circuit that gives the load the same v and i?",
-   "If the circuit is linear, superposition answers it. Treat i as one more source. With i at zero, the sources give the open-circuit voltage. With the sources off, i alone gives a drop of R times i. So v is the open-circuit voltage minus the Thévenin resistance times i: a straight line.",
-   "A voltage source equal to the open-circuit voltage, in series with the Thévenin resistance, has exactly that line. That is the Thévenin equivalent.",
-   "Transform it, as in C14, and you get the Norton equivalent: a current source equal to the short-circuit current, in parallel with the same resistance.",
-   "So three numbers describe the circuit: the open-circuit voltage, the short-circuit current, and the Thévenin resistance. The open-circuit voltage is the resistance times the short-circuit current, so any two give the third."
+   "A load connects to a circuit at two terminals, a and b.",
+   "It sees only the terminal voltage v and the current i.",
+   "What is the simplest circuit that gives the load the same v and i?"
   ],
   [
-   "Finding a Thévenin or Norton equivalent is a process, and the process depends on the type of circuit. Type 1 has independent sources only. Step 1, open the terminals and find the open-circuit voltage. Step 2, short them and find the short-circuit current. Step 3, turn the sources off and find the Thévenin resistance, and check it against the ratio of the first two.",
-   "Type 2 has independent and dependent sources. Steps 1 and 2 are the same: the open-circuit voltage, then the short-circuit current. Step 3 is the ratio of the two. The dependent sources stay on, so the resistance is never found with the sources off.",
-   "Type 3 has dependent sources only. Nothing drives it, so the open-circuit voltage and the short-circuit current are both zero, and the equivalent is the Thévenin resistance alone. Step 1, apply a test source at the terminals. Step 2, find the voltage or current that answers. Step 3, divide the two.",
-   "So first name the type, then follow its process. The next three slides work one circuit of each type."
+   "If the circuit is linear, superposition answers it.",
+   "Treat i as one more source.",
+   "With i at zero, the sources give the open-circuit voltage.",
+   "With the sources off, i alone gives a drop of R times i.",
+   "So v is the open-circuit voltage minus the Thévenin resistance times i: a straight line."
   ],
   [
-   "Find both equivalents at terminals a and b. A 36 volt source feeds node x through 6 ohms, 3 ohms runs from x to the bottom, a 2 ampere source feeds x, and 6 ohms connects x to terminal a.",
-   "Step 1, the open-circuit voltage. Transform the 36 volts and 6 ohms into 6 amperes in parallel with 6 ohms. Add the 2 amperes: 8 amperes into 6 ohms in parallel with 3 ohms, which is 2 ohms. Node x is at 16 volts. With the terminals open, no current flows in the last 6 ohms, so the open-circuit voltage is 16 volts.",
-   "Step 2, the short-circuit current. Short the terminals. The 8 amperes in parallel with 2 ohms transforms back into 16 volts with 2 ohms, which drives the 2 ohms plus the 6 ohms: 16 over 8, 2 amperes. That is the Norton current.",
-   "Step 3, the Thévenin resistance. Turn the sources off: the voltage source becomes a short and the current source an open. 6 ohms in parallel with 3 ohms is 2 ohms, plus 6 ohms: 8 ohms. It checks with the ratio, 16 volts over 2 amperes.",
+   "A voltage source equal to the open-circuit voltage, in series with the Thévenin resistance, has exactly that line.",
+   "That is the Thévenin equivalent."
+  ],
+  [
+   "Transform it, as in the last lecture, and you get the Norton equivalent: a current source equal to the short-circuit current, in parallel with the same resistance."
+  ],
+  [
+   "So three numbers describe the circuit: the open-circuit voltage, the short-circuit current, and the Thévenin resistance.",
+   "The open-circuit voltage is the resistance times the short-circuit current, so any two that are not zero give the third."
+  ],
+  [
+   "Finding a Thévenin or Norton equivalent is a process, and the process depends on the type of circuit.",
+   "Type 1 has independent sources only.",
+   "Step 1, open the terminals and find the open-circuit voltage.",
+   "Step 2, short them and find the short-circuit current.",
+   "Step 3, turn the sources off and find the Thévenin resistance, and check it against the ratio of the first two."
+  ],
+  [
+   "Type 2 has independent and dependent sources.",
+   "Steps 1 and 2 are the same: the open-circuit voltage, then the short-circuit current.",
+   "Step 3 is the ratio of the two.",
+   "The dependent sources stay on, so do not turn every source off."
+  ],
+  [
+   "Type 3 has dependent sources only.",
+   "Nothing drives it, so the open-circuit voltage and the short-circuit current are both zero, and the equivalent is the Thévenin resistance alone.",
+   "Step 1, apply a test source at the terminals.",
+   "Step 2, find the voltage or current that answers.",
+   "Step 3, divide the two."
+  ],
+  [
+   "So first name the type, then follow its process.",
+   "The next three slides work one circuit of each type."
+  ],
+  [
+   "Find both equivalents at terminals a and b.",
+   "A 36 volt source is in series with 6 ohms.",
+   "Across the middle are 3 ohms and a 2 ampere source pointing up.",
+   "Another 6 ohms leads out to terminal a."
+  ],
+  [
+   "Step 1, the open-circuit voltage.",
+   "Transform the 36 volts and 6 ohms into 6 amperes in parallel with 6 ohms.",
+   "Add the 2 amperes: 8 amperes into 6 ohms in parallel with 3 ohms, which is 2 ohms.",
+   "8 times 2 is 16 volts.",
+   "With the terminals open, no current flows in the last 6 ohms, so the open-circuit voltage is 16 volts."
+  ],
+  [
+   "Step 2, the short-circuit current.",
+   "Short the terminals.",
+   "The 8 amperes in parallel with 2 ohms transforms back into 16 volts with 2 ohms, which drives the 2 ohms plus the 6 ohms: 16 over 8, 2 amperes.",
+   "That is the Norton current."
+  ],
+  [
+   "Step 3, the Thévenin resistance.",
+   "Turn the sources off: the voltage source becomes a short and the current source an open.",
+   "6 ohms in parallel with 3 ohms is 2 ohms, plus 6 ohms: 8 ohms.",
+   "It checks with the ratio, 16 volts over 2 amperes."
+  ],
+  [
    "So the Thévenin equivalent is 16 volts in series with 8 ohms, and the Norton equivalent is 2 amperes in parallel with 8 ohms."
   ],
   [
-   "Now a 24 volt source with 6 ohms to node x, 4 ohms to the bottom, 2 ohms to terminal a, and a dependent current source into x of half the current in the 6 ohms. A dependent source is never turned off.",
-   "Step 1, the open-circuit voltage. Open the terminals and apply KCL at x. The controlling current and half of it come in, and the current in the 4 ohms goes out. The controlling current is 24 minus the voltage at x, over 6. That gives 24 minus the voltage at x, over 4, equals the voltage at x over 4. So x is at 12 volts, and so is the open-circuit voltage.",
-   "Step 2, the short-circuit current. Short the terminals. KCL at x: one and a half times the controlling current equals the current in the 4 ohms plus the current in the 2 ohms. Node x falls to 6 volts, and the short-circuit current is 6 over 2, 3 amperes.",
-   "Step 3, the Thévenin resistance, is the ratio: 12 volts over 3 amperes, 4 ohms. Turning the dependent source off would give 6 in parallel with 4, plus 2: 4.4 ohms, which is wrong.",
+   "Now 24 volts in series with 6 ohms.",
+   "The current in the 6 ohms is i x.",
+   "Across the middle are 4 ohms, carrying a current i down, and a dependent source that drives half of i x up.",
+   "2 ohms leads out to terminal a.",
+   "The dependent source stays on: it follows i x, whatever drives i x."
+  ],
+  [
+   "Step 1, the open-circuit voltage.",
+   "Open the terminals, so the 2 ohms carries no current.",
+   "KCL at the top of the 4 ohms: currents in minus currents out equal zero.",
+   "i x and half of i x come in, and i goes out.",
+   "So i is one and a half times i x."
+  ],
+  [
+   "Now KVL around the left loop, starting at the bottom of the source.",
+   "Minus 24, plus 6 i x, plus 4 i, equals zero.",
+   "4 i is 6 i x, so 12 i x is 24.",
+   "i x is 2 amperes, and i is 3 amperes.",
+   "The open-circuit voltage is the voltage across the 4 ohms: 4 times 3, 12 volts."
+  ],
+  [
+   "Step 2, the short-circuit current.",
+   "Short the terminals.",
+   "The circuit has changed, so i x and i take new values.",
+   "Now the 2 ohms carries the short-circuit current, so KCL has one more current out.",
+   "One and a half times i x, minus i, minus the short-circuit current, equals zero."
+  ],
+  [
+   "KVL around the right loop: up the 4 ohms, across the 2 ohms, and down the short.",
+   "Minus 4 i, plus 2 times the short-circuit current, equals zero.",
+   "So the short-circuit current is 2 i.",
+   "Put that into KCL: one and a half times i x equals 3 i, so i x equals 2 times i."
+  ],
+  [
+   "KVL around the left loop again.",
+   "Minus 24, plus 6 times 2 i, plus 4 i, equals zero.",
+   "16 i is 24, so i is 1.5 amperes.",
+   "The short-circuit current is twice that, 3 amperes."
+  ],
+  [
+   "Step 3, the Thévenin resistance, is the ratio: 12 volts over 3 amperes, 4 ohms.",
+   "Turning the dependent source off would give 6 in parallel with 4, plus 2: 4.4 ohms, which is wrong."
+  ],
+  [
    "So the Thévenin equivalent is 12 volts with 4 ohms, and the Norton equivalent is 3 amperes with 4 ohms."
   ],
   [
-   "This circuit has no independent source: 2 ohms from terminal a to node x, 4 ohms from x to the bottom, and a dependent current source from x to the bottom of a quarter of the terminal voltage, a gain of 0.25 mhos. With nothing to drive it, the open-circuit voltage and the short-circuit current are both zero. Only the Thévenin resistance is left.",
-   "Step 1: drive it with a 1 ampere test source at the terminals. The whole 1 ampere flows through the 2 ohms into node x.",
-   "Step 2: find the terminal voltage that answers. KCL at x: 1 ampere equals the current in the 4 ohms plus a quarter of the terminal voltage. KVL: the terminal voltage is 2 volts across the 2 ohms, plus the voltage at x. Solving, x is at 1 volt and the terminal voltage is 3 volts.",
-   "Step 3: the Thévenin resistance is 3 volts over 1 ampere, 3 ohms. Ignoring the dependent source would give 2 plus 4, 6 ohms, which is wrong.",
-   "So this circuit, seen from its terminals, is a 3 ohm resistor. Its Thévenin equivalent is zero volts with 3 ohms, and its Norton equivalent is zero amperes with 3 ohms."
+   "This circuit has no independent source.",
+   "2 ohms leads in from terminal a.",
+   "Across the middle are 4 ohms and a dependent source that drives a quarter of the terminal voltage down, a gain of 0.25 mhos.",
+   "With nothing to drive it, the open-circuit voltage and the short-circuit current are both zero.",
+   "Zero over zero gives no resistance, so this circuit needs a test source."
   ],
   [
-   "The Thévenin equivalent turns a changing load into one division. The load current is the Thévenin voltage over the Thévenin resistance plus the load.",
-   "With 16 volts and 8 ohms: a 2 ohm load draws 1.6 amperes, a 4 ohm load 1.33 amperes, and an 8 ohm load 1 ampere.",
-   "A 12 ohm load draws 0.8 amperes and a 24 ohm load 0.5 amperes. As the load grows, its current falls and its voltage rises toward 16 volts.",
-   "The load power is the product, and it peaks when the load equals the Thévenin resistance: 8 ohms, 8 watts. That is the matched load.",
-   "The load gets exactly the power it would get from the original circuit. But the power inside the Thévenin resistance is not the power inside the original circuit. The equivalent holds only at the terminals."
+   "Step 1: drive it with a 1 ampere test source at the terminals.",
+   "Any value gives the same resistance, and 1 makes the division easy.",
+   "The whole 1 ampere flows through the 2 ohms."
+  ],
+  [
+   "Step 2: find the terminal voltage that answers.",
+   "KCL at the top of the 4 ohms: 1 ampere comes in.",
+   "A quarter of the terminal voltage goes out through the dependent source, and i goes out through the 4 ohms.",
+   "So i equals 1, minus a quarter of the terminal voltage."
+  ],
+  [
+   "KVL, starting at terminal b: up through the test source, across the 2 ohms, and down the 4 ohms.",
+   "Minus the terminal voltage, plus 2 ohms times 1 ampere, plus 4 i, equals zero.",
+   "4 i is 4 minus the terminal voltage.",
+   "So twice the terminal voltage is 6, and the terminal voltage is 3 volts."
+  ],
+  [
+   "Step 3: the Thévenin resistance is 3 volts over 1 ampere, 3 ohms.",
+   "Ignoring the dependent source would give 2 plus 4, 6 ohms, which is wrong."
+  ],
+  [
+   "So this circuit, seen from its terminals, is a 3 ohm resistor.",
+   "Its Thévenin equivalent is zero volts with 3 ohms, and its Norton equivalent is zero amperes with 3 ohms."
+  ],
+  [
+   "The Thévenin equivalent turns a changing load into one division.",
+   "The load current is the Thévenin voltage over the Thévenin resistance plus the load."
+  ],
+  [
+   "With 16 volts and 8 ohms: a 2 ohm load draws 1.6 amperes, a 4 ohm load 1.33 amperes, and an 8 ohm load 1 ampere."
+  ],
+  [
+   "A 12 ohm load draws 0.8 amperes and a 24 ohm load 0.5 amperes.",
+   "As the load grows, its current falls and its voltage rises toward 16 volts."
+  ],
+  [
+   "The load power is the product, and it peaks when the load equals the Thévenin resistance: 8 ohms, 8 watts.",
+   "That is the matched load."
+  ],
+  [
+   "The load gets exactly the power it would get from the original circuit.",
+   "But the power inside the Thévenin resistance is not the power inside the original circuit.",
+   "The equivalent holds only at the terminals."
   ]
- ]
+ ],
+ "spoken": {
+  "s1_1": "In 1853, in his report on currents in animal tissue, Hermann Helmholtz showed that any network of sources and resistors, seen from two terminals, acts as one voltidge source in series with one resistance.",
+  "s5_1": "A load connects to a circuit at two terminals, ay and b.",
+  "s5_2": "It sees only the terminal voltidge v and the current eye.",
+  "s5_3": "What is the simplest circuit that gives the load the same v and eye?",
+  "s6_2": "Treat eye as one more source.",
+  "s6_3": "With eye at zero, the sources give the open-circuit voltidge.",
+  "s6_4": "With the sources off, eye alone gives a drop of R times eye.",
+  "s6_5": "So v is the open-circuit voltidge minus the Thévenin resistance times eye: a straight line.",
+  "s7_1": "A voltidge source equal to the open-circuit voltidge, in series with the Thévenin resistance, has exactly that line.",
+  "s9_1": "So three numbers describe the circuit: the open-circuit voltidge, the short-circuit current, and the Thévenin resistance.",
+  "s9_2": "The open-circuit voltidge is the resistance times the short-circuit current, so any two that are not zero give the third.",
+  "s10_3": "Step 1, open the terminals and find the open-circuit voltidge.",
+  "s11_2": "Steps 1 and 2 are the same: the open-circuit voltidge, then the short-circuit current.",
+  "s12_2": "Nothing drives it, so the open-circuit voltidge and the short-circuit current are both zero, and the equivalent is the Thévenin resistance alone.",
+  "s12_4": "Step 2, find the voltidge or current that answers.",
+  "s14_1": "Find both equivalents at terminals ay and b.",
+  "s14_4": "Another 6 ohms leads out to terminal ay.",
+  "s15_1": "Step 1, the open-circuit voltidge.",
+  "s15_5": "With the terminals open, no current flows in the last 6 ohms, so the open-circuit voltidge is 16 volts.",
+  "s17_2": "Turn the sources off: the voltidge source becomes a short and the current source an open.",
+  "s19_2": "The current in the 6 ohms is eye x.",
+  "s19_3": "Across the middle are 4 ohms, carrying a current eye down, and a dependent source that drives half of eye x up.",
+  "s19_4": "2 ohms leads out to terminal ay.",
+  "s19_5": "The dependent source stays on: it follows eye x, whatever drives eye x.",
+  "s20_1": "Step 1, the open-circuit voltidge.",
+  "s20_4": "eye x and half of eye x come in, and eye goes out.",
+  "s20_5": "So eye is one and a half times eye x.",
+  "s21_2": "Minus 24, plus 6 eye x, plus 4 eye, equals zero.",
+  "s21_3": "4 eye is 6 eye x, so 12 eye x is 24.",
+  "s21_4": "eye x is 2 amperes, and eye is 3 amperes.",
+  "s21_5": "The open-circuit voltidge is the voltidge across the 4 ohms: 4 times 3, 12 volts.",
+  "s22_3": "The circuit has changed, so eye x and eye take new values.",
+  "s22_5": "One and a half times eye x, minus eye, minus the short-circuit current, equals zero.",
+  "s23_2": "Minus 4 eye, plus 2 times the short-circuit current, equals zero.",
+  "s23_3": "So the short-circuit current is 2 eye.",
+  "s23_4": "Put that into KCL: one and a half times eye x equals 3 eye, so eye x equals 2 times eye.",
+  "s24_2": "Minus 24, plus 6 times 2 eye, plus 4 eye, equals zero.",
+  "s24_3": "16 eye is 24, so eye is 1.5 amperes.",
+  "s27_2": "2 ohms leads in from terminal ay.",
+  "s27_3": "Across the middle are 4 ohms and a dependent source that drives a quarter of the terminal voltidge down, a gain of 0.25 mohs.",
+  "s27_4": "With nothing to drive it, the open-circuit voltidge and the short-circuit current are both zero.",
+  "s29_1": "Step 2: find the terminal voltidge that answers.",
+  "s29_3": "A quarter of the terminal voltidge goes out through the dependent source, and eye goes out through the 4 ohms.",
+  "s29_4": "So eye equals 1, minus a quarter of the terminal voltidge.",
+  "s30_2": "Minus the terminal voltidge, plus 2 ohms times 1 ampere, plus 4 eye, equals zero.",
+  "s30_3": "4 eye is 4 minus the terminal voltidge.",
+  "s30_4": "So twice the terminal voltidge is 6, and the terminal voltidge is 3 volts.",
+  "s33_2": "The load current is the Thévenin voltidge over the Thévenin resistance plus the load.",
+  "s35_2": "As the load grows, its current falls and its voltidge rises toward 16 volts."
+ }
 }
