@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+__HEADER__
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="version" content="__VERSION__">
+<title>__TITLE__ __VERSION__</title>
+<style>__CSS__</style>
+</head>
+<body>
+<main id="lecture" data-p="lecture">
+<header><h1>Op-amp integrator and differentiator</h1><nav id="nav" aria-label="Sections"><button data-to="lecture">Lecture</button><button data-to="move">Draw</button><button data-to="aim">Frequency</button><button data-to="turn">Your turn</button></nav><button id="dark" aria-pressed="false">Dark view</button></header>
+<div id="eq" role="math" aria-live="off"></div>
+<div id="mid"><div id="g" role="img" aria-label="Picture for the current sentence"></div><div id="d" hidden></div></div>
+<p id="say" aria-live="polite"></p>
+<div class="ctl"><button id="play">Play</button><button id="back">Back</button><button id="next" class="n">Next</button><button id="voice" aria-pressed="true">Voice on</button><span class="pos" id="lpos"></span></div>
+<div id="parts" aria-label="Parts of the lecture"></div>
+</main>
+<section id="move"><div class="sh"><h2>Draw a signal, and see what the circuit makes of it</h2><button data-to="lecture">Back to the lecture</button></div>
+<div class="eq2" id="eq2" role="math" aria-live="off"></div>
+<div class="stack"><div class="pic" id="ga" role="img" aria-label="The input. Draw on it with a finger or the mouse, or use the buttons below."></div><div class="pic" id="gb" role="img" aria-label="The output"></div></div>
+<p class="live" id="live" aria-live="polite"></p>
+<div class="sl one"><label for="sT"><span id="nT"></span><input class="r1" type="range" id="sT" min="0.2" max="4" step="0.1" aria-label="R times C in milliseconds"><output id="oT"></output></label></div>
+<div class="ex" id="ex"><button data-c="i">Integrator</button><button data-c="d">Differentiator</button><b>Input</b><button data-s="const">Constant</button><button data-s="square">Square</button><button data-s="tri">Triangle</button><button data-s="sine">Sine</button><button data-s="zero">Empty</button><button class="go" id="run">Run it</button></div></section>
+<section id="aim"><div class="sh"><h2>Turn the frequency: smaller or bigger?</h2><button data-to="lecture">Back to the lecture</button></div>
+<div class="eq2" id="eq3" role="math" aria-live="off"></div>
+<div class="duo"><div class="pic" id="p0" role="img" aria-label="Input and output waves"></div><div class="pic" id="p1" role="img" aria-label="Gain against frequency"></div></div>
+<p class="live" id="live3" aria-live="polite"></p>
+<div class="sl one"><label for="sw"><span><i>ω</i>, rad/s</span><input class="r1" type="range" id="sw" min="0" max="100" step="1" aria-label="frequency in radians per second"><output id="ow"></output></label></div>
+<div class="ex" id="ex3"><button data-c="i">Integrator</button><button data-c="r">With 50 kΩ in the feedback</button><button data-c="d">Differentiator</button><button class="go" id="swp">Sweep the frequency</button></div></section>
+<section id="turn"><div class="sh"><h2>Your turn: three circuits</h2><button data-to="lecture">Back to the lecture</button></div><p>Work each one on paper first, with the five steps. The picture of the output appears when you are right.</p><div id="qs"></div><button id="clear">Clear my answers</button></section>
+<footer><a href="../../index.html">ECE 2003 Circuit Analysis Lectures</a><span>Previous: <a href="../Week_08/C20_Op_Amp_Circuits_v2.0.3.html">C20 Op-Amp Circuits</a> · Next: <a href="../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.12.html">C21 Effective Values and Complex Power</a></span><span>Week 8 · C20b <span class="badge">__VERSION__</span></span><span id="ver">__VERSION__ · lecture page of 30 Dec 2026 (version 1798636255-a134), own layout (no shared shell)</span></footer>
+<script>__JS__</script>
+</body>
+</html>

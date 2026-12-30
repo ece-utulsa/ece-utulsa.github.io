@@ -25,7 +25,7 @@ const path = require('path');
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL;
 if (!FILE || !URL_ || !/^http:/.test(URL_)) { console.error('usage: PAGE_URL=http://… node tests/c16_page_test.js <file>'); process.exit(2); }
 const ORIGIN = new URL(URL_).origin;
-const VERSION = 'v2.0.7';
+const VERSION = 'v2.0.9';
 const TITLE = 'Thévenin and Norton: Harder Cases';
 const SRC = path.join(__dirname, '..', 'C16_TheveninNortonHarder');
 const META = JSON.parse(fs.readFileSync(path.join(SRC, 'meta.json'), 'utf8'));
@@ -79,7 +79,7 @@ function staticChecks() {
   const html = fs.readFileSync(FILE, 'utf8');
   ok(path.basename(FILE) === 'C16_Thevenin_and_Norton_Harder_Cases_' + VERSION + '.html' && /Week_05$/.test(path.dirname(FILE)), 'file name and week folder');
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0 && html.indexOf('<meta name="version" content="' + VERSION + '">') > 0, 'title and meta version');
-  ok(/\n {2}Version: v2\.0\.7\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v2\.0\.9\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(html.indexOf('<span class="badge" id="badge">' + VERSION + '</span>') > 0 && html.indexOf('<span id="ver">' + VERSION + ' ·') > 0, 'badge and version line');
   const csp = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok(/script-src 'sha256-[^']+'/.test(csp) && /style-src 'sha256-[^']+'/.test(csp) && !/unsafe/.test(csp) && /default-src 'none'/.test(csp), 'CSP ' + csp);
@@ -89,7 +89,7 @@ function staticChecks() {
   const clips = JSON.parse(html.match(/const CLIPS = (\[.*?\]);\n/)[1]);
   ok(JSON.stringify(clips.map(function (p) { return p.length; })) === JSON.stringify(GROUPS) && clips.flat(2).length === 169, '169 clips grouped ' + GROUPS);
   ok(/href="\.\.\/\.\.\/index\.html"/.test(html) && /href="C15_Thevenin_and_Norton_v2\.0\.5\.html"/.test(html) && /href="\.\.\/Week_06\/C16b_Two_Equations_at_Once_v1\.0\.2\.html"/.test(html), 'footer links');
-  ['C15_Thevenin_and_Norton_v2.0.8.html', '../Week_06/C16b_Two_Equations_at_Once_v1.0.5.html'].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'link resolves ' + h); });
+  ['C15_Thevenin_and_Norton_v2.0.10.html', '../Week_06/C16b_Two_Equations_at_Once_v2.0.0.html'].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'link resolves ' + h); });
   return clips;
 }
 
@@ -281,7 +281,7 @@ async function parts(browser) {
   ok((await page.inputValue('#wsn')) === 'Test Student' && (await page.locator('textarea[data-k="e1"]').inputValue()) === '<b>0.5 A</b> both ways', 'worksheet restored after reload');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#wsexp').click()]);
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(dl.suggestedFilename() === 'C16_worksheet.txt' && /^ECE 2003 · Thévenin and Norton: Harder Cases v2\.0\.7 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /<b>0\.5 A<\/b> both ways/.test(txt) && /12 V, 6 Ω, 1\.2 A/.test(txt), 'Export file ' + JSON.stringify(txt.slice(0, 120)));
+  ok(dl.suggestedFilename() === 'C16_worksheet.txt' && /^ECE 2003 · Thévenin and Norton: Harder Cases v2\.0\.9 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /<b>0\.5 A<\/b> both ways/.test(txt) && /12 V, 6 Ω, 1\.2 A/.test(txt), 'Export file ' + JSON.stringify(txt.slice(0, 120)));
   /* theme and storage */
   await page.locator('#theme').click();
   await page.reload();

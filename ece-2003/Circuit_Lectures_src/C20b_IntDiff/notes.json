@@ -1,0 +1,118 @@
+{
+ "note": "C20b v1.0.0: the spoken text of the page Doug played (version 1798636255-a134), one entry per sentence, one list per part (Swap one part, The equation, Constant input, Square wave, Sine wave, With phasors, Real integrator, Differentiator, Triangle wave, Which one?), exactly as the page speaks it (its own spellings: op amp, Kay vee el, Kay see el, voltidge, cosign, sign, fayzer).",
+ "slides": [
+  [
+   "This is the inverting op amp circuit. Two resistors set its gain.",
+   "It can only multiply. Change one part, and the same circuit does calculus.",
+   "Put a capacitor in the feedback, in place of the feedback resistor. Now it is an integrator.",
+   "Put the capacitor at the input instead. Now it is a differentiator.",
+   "The method is the one you know. The same five steps as for the inverting circuit.",
+   "Only one line is new. The current in a capacitor is C times the slope of its voltidge."
+  ],
+  [
+   "Step 1. Start with the integrator. Find the voltidge at the non-inverting terminal. It goes to ground, so it is zero.",
+   "Step 2. The feedback goes to the inverting terminal, so node N has the same voltidge. Zero.",
+   "Step 3. Write the current in each part, by Kay vee el. First the input loop. Up through the source, through the input resistor to node N, and down to ground.",
+   "Node N is at zero, so all of the source voltidge is across the input resistor. Divide, and you have the input current.",
+   "Now the output loop. Up to node N, through the capacitor to the output, and down to ground.",
+   "So the capacitor voltidge, with its plus at node N, is minus the output voltidge.",
+   "The feedback current is C times the slope of that voltidge. Minus C, times the slope of the output voltidge.",
+   "Step 4. Kay see el at node N. No current goes into the terminal, so the two currents are equal.",
+   "Put them in.",
+   "Divide by minus C. This is the slope of the output.",
+   "Read it slowly. The input does not set where the output is. It sets how fast the output moves.",
+   "To get the output itself, add up the slope from time zero. That is an integral.",
+   "The first term is where the output starts. The charge that is already on the capacitor sets it.",
+   "Step 5. Check that the output is between the supplies. If it is not, it stops at the supply."
+  ],
+  [
+   "Example 1. The input is constant, 2 volts, and the capacitor starts empty.",
+   "The input resistor is 10 kilohms, and C is 0.1 microfarads. Multiply them, and you get a time. 1 millisecond.",
+   "Steps 1 and 2 are the same as before. Node N is at zero.",
+   "Step 3. 2 volts across 10 kilohms is 0.2 milliamps.",
+   "Step 4. All of it goes on into the capacitor, so the slope is minus 2 volts over 1 millisecond. So the output goes down 2 volts in every millisecond.",
+   "Watch it. A constant input gives a straight line. We call it a ramp.",
+   "The yellow area under the input is the integral. After 3 milliseconds it is 6. Divide by 1 millisecond, change the sign, and the output is minus 6 volts.",
+   "Step 5. The supplies are 12 volts. The ramp gets to minus 12 after 6 milliseconds, and it stops there.",
+   "So with a constant input, the output always ends at a supply. A useful input has as much area above zero as below it."
+  ],
+  [
+   "Example 2. The same circuit, and now a square wave. It is plus 2 volts for 2 milliseconds, then minus 2 volts for 2 milliseconds.",
+   "This time the capacitor is not empty. The output starts at 2 volts.",
+   "While the input is plus 2, the slope is minus 2 volts per millisecond, as before.",
+   "In 2 milliseconds the output goes down 4 volts, from 2 to minus 2.",
+   "Then the input is minus 2. The current turns around, and the slope is plus 2 volts per millisecond.",
+   "The output goes back up, from minus 2 to 2.",
+   "Keep going. A square wave goes in, and a triangle wave comes out.",
+   "Step 5. It stays between plus and minus 12 volts, so the answer stands."
+  ],
+  [
+   "Example 3. The input is a sinusoid. 2 cosign of 1 thousand tee.",
+   "Step 4. The integrator is the same, so go straight to its integral. The output starts at zero.",
+   "The integral of cosign is sign, divided by the 1 thousand.",
+   "Divide by 1 millisecond, which is 0.001 seconds. The 1 thousand and the 0.001 cancel, and the minus stays.",
+   "A sign wave goes in, and a sign wave comes out. It has the same frequency, and each of its peaks comes a quarter of a cycle earlier.",
+   "Step 5. It stays between the supplies, so the answer stands."
+  ],
+  [
+   "Step 1. Fayzers give that answer with no integral. Use the steps of node voltidge. Identify the nodes. Ay at the source, N, and the output.",
+   "Step 2. Locate the ground node. The capacitor is now an impedance. Minus jay 10 kilohms.",
+   "Step 3. Write the node voltidge equations. The source sets vee Ay. 2 at zero degrees.",
+   "The op amp sets vee en. It holds node N at zero.",
+   "Now one line at node N. First vee en, times the sum of 1 over each impedance that touches it, in kilohms.",
+   "Then minus each neighbor, times 1 over the impedance between them. No current source feeds node N, so the sum is zero.",
+   "Do not write a line at the output node. The op amp sends its own current in there, and you do not know it.",
+   "Step 4. Vee en is zero, so its term goes away.",
+   "Step 6. Only vee oh is unknown, so you need no matrix. Multiply by minus jay 10, and solve.",
+   "Jay turns a fayzer by 90 degrees. So the output is 2 at 90 degrees.",
+   "It is the same answer. 2 cosign of 1 thousand tee plus 90 degrees is minus 2 sign of 1 thousand tee.",
+   "Now double the frequency. The impedance of the capacitor is half as big, and so is the output.",
+   "For an integrator, the faster the signal, the smaller the output."
+  ],
+  [
+   "A real source is never perfect. Say that it has 1 millivolt too much, all the time.",
+   "The integrator adds that up. 1 millivolt per millisecond, so the output falls 1 volt every second. After 12 seconds it is at the minus 12 volt supply.",
+   "The cure is a large resistor in parallel with the capacitor. Here the feedback resistor is 50 kilohms.",
+   "For a constant signal the capacitor is open. What is left is the inverting circuit, with a gain of minus 5.",
+   "So 1 millivolt gives only minus 5 millivolts. The output no longer runs away.",
+   "Step 3. What does it do to the sign wave? Write the line at node N again, now with three impedances.",
+   "Then minus vee Ay times 1 over 10. And minus vee oh, times the sum of the two in the feedback.",
+   "Step 4. Vee en is zero again. Multiply what is left by 50.",
+   "Step 6. Only vee oh is unknown, so solve for it.",
+   "Put in 2 at zero degrees for vee Ay, and your calculator gives 1.96 volts at 101.3 degrees.",
+   "The ideal circuit gave 2 at 90 degrees. So it is still close to an integrator, and it does not run away."
+  ],
+  [
+   "Now the differentiator. The capacitor is at the input, and the resistor is in the feedback.",
+   "Step 1. The non-inverting terminal goes to ground. Zero.",
+   "Step 2. So node N is at zero too.",
+   "Step 3. The input loop. Node N is at zero, so all of the source voltidge is across the capacitor.",
+   "So the input current is C times the slope of the source voltidge.",
+   "The output loop is the one from the inverting circuit. The feedback current is minus the output voltidge over the feedback resistor.",
+   "Step 4. Kay see el at node N. The two currents are equal.",
+   "Multiply by minus the feedback resistor. The output is the slope of the input, times minus R F times C.",
+   "Step 5. Check the supplies. If the input jumps, its slope is huge for a moment, and the output hits a supply."
+  ],
+  [
+   "Example 4. The input is the triangle wave that the integrator made, and R F times C is again 1 millisecond.",
+   "First it falls 4 volts in 2 milliseconds. That is a slope of minus 2 volts per millisecond.",
+   "Times minus 1 millisecond, the output is plus 2 volts. It stays there as long as the slope stays.",
+   "Then the input rises. Its slope is plus 2 volts per millisecond.",
+   "The output is minus 2 volts.",
+   "Step 5. Both are between the supplies.",
+   "A triangle wave goes in, and a square wave comes out. It is the square wave from example 2, because both times are 1 millisecond. One circuit undoes the other.",
+   "Now add a ripple to the input. It is only 0.05 volts, and you can hardly see it. But it is fast. 40 thousand radians per second.",
+   "A fast ripple has a steep slope. At the output it is 2 volts, as big as the signal.",
+   "With fayzers you see why. The gain is the feedback resistor over the impedance of the capacitor, and that impedance gets smaller as the frequency goes up.",
+   "So a differentiator makes fast noise bigger. In practice, a small resistor in series with the capacitor limits it."
+  ],
+  [
+   "So which one do you have? Look for the capacitor. In the feedback, it is an integrator. At the input, it is a differentiator.",
+   "The integrator adds up its input. The differentiator gives the slope of its input. Both turn the sign around.",
+   "Square to triangle, and triangle to square.",
+   "The faster the signal, the smaller the output of the integrator, and the bigger the output of the differentiator.",
+   "And each one has a weak point. A constant input for the integrator, and fast noise for the differentiator.",
+   "Now it is your turn. Below, draw any signal with your finger or the mouse, and watch what each circuit makes of it."
+  ]
+ ]
+}

@@ -25,7 +25,7 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v2.0.1', TITLE = 'Op-Amp Circuits';
+const VERSION = 'v2.0.3', TITLE = 'Op-Amp Circuits';
 const SRC = path.join(__dirname, '..', 'C20_OpAmp');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'notes.json'), 'utf8')).slides;
 const CHAPTERS = ['Inverting', 'Summing', 'Non-inverting', 'Follower', 'Difference', 'Two op-amps'];
@@ -79,7 +79,7 @@ const tap = (page, sel) => page.$eval(sel, e => e.click());
   for (const bad of ['innerHTML', 'outerHTML', 'eval(', 'new Function', 'speechSynthesis', 'window.__', 'document.write', 'style="', 'fonts.googleapis']) ok(!text.includes(bad), 'banned in file: ' + bad);
   const shipped = (html.match(/data:audio\/mpeg;base64,[A-Za-z0-9+/=]+/g) || []);
   ok(shipped.length === TOTAL && shipped.every(u => CLIP_SIG[sig(u)]), 'the 229 clips are the rendered files');
-  ok(/Previous: <a href="\.\.\/Week_07\/C18b_[^"]+">C18b AC Circuits, Two Ways<\/a> · Next: <a href="\.\.\/Week_10\/C21_[^"]+">C21 Effective Values and Complex Power<\/a>/.test(text), 'footer previous and next');
+  ok(/Previous: <a href="\.\.\/Week_07\/C18b_[^"]+">C18b AC Circuits, Two Ways<\/a> · Next: <a href="C20b_[^"]+">C20b Op-Amp Integrator and Differentiator<\/a>/.test(text), 'footer previous and next');
 
   const browser = await chromium.launch();
 
