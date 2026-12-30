@@ -369,7 +369,7 @@ async function deepChecks(page, ctx, tag) {
   /* Slide 5 by hand: KCL at node 1 v_1/4 + 0.25 v_ab = 1; KVL v_ab − v_1 = 2. */
   const t5 = solve2(1 / 4, 0.25, -1, 1, 1, 2);
   ok(near(t5[0], 1) && near(t5[1], 3) && near(t5[1] / 1, 3) && near(2 + 4, 6), 'slide 5 by hand: v_1 = 1 V, v_ab = 3 V, R_Th = 3 Ω, the wrong 6 Ω');
-  allOn(await tx('type-3'), ['KCL at node 1: 1 = v1/4 + 0.25vab', 'KVL: vab = 2 × 1 + v1', '1 = 0.5vx + 0.5:', 'v1 = 1 V', 'vab = 3 V', 'Step 3: RTh = 3 V/1 A = 3 Ω', 'not 2 + 4 = 6 Ω', 'gain 0.25 ℧'], 'slide 5');
+  allOn(await tx('type-3'), ['KCL at node 1: 1 = v1/4 + 0.25vab', 'KVL: vab = 2 × 1 + v1', '1 = 0.5v1 + 0.5:', 'v1 = 1 V', 'vab = 3 V', 'Step 3: RTh = 3 V/1 A = 3 Ω', 'not 2 + 4 = 6 Ω', 'gain 0.25 ℧'], 'slide 5');
   /* Slide 5's test current flows from a into x (the arrow on the 2 Ω points left, toward x). */
   ok(await page.evaluate(function () { const l = Array.prototype.find.call(document.querySelectorAll('#ls5 line.s-cur'), function (e) { return e.getAttribute('y1') === '74.0'; }); return !!l && +l.getAttribute('x2') < +l.getAttribute('x1'); }), 'slide 5: the 1 A arrow points from a to node 1');
   /* Slide 6 by hand: the table, the bars and the peak. */
@@ -480,7 +480,7 @@ async function deepChecks(page, ctx, tag) {
   ok(ch[0] === 'Stage 3 of 4' && ch[1] === '❚❚ Pause', 'chip plays its stage ' + JSON.stringify(ch));
   await page.evaluate(function () { document.querySelector('[data-p="s2"] .pl').click(); });
   const c2 = await page.evaluate(function () { const b = document.querySelectorAll('#s3-chips button')[1]; return [b.textContent, b.querySelector('sub') && b.querySelector('sub').textContent, b.getAttribute('aria-label')]; });
-  ok(c2.join('|') === '2 Step 1: Voc|oc|Play stage 2: Step 1: Voc', 'slide 3 chip 2: V with subscript oc ' + JSON.stringify(c2));
+  ok(c2.join('|') === '2 Step 1: Voc|oc|Play stage 2: Step 1: V oc', 'slide 3 chip 2: V with subscript oc ' + JSON.stringify(c2));
 }
 
 /** Set the lab by its sliders. */

@@ -221,7 +221,7 @@ function figAudit(args) {
 }
 
 /** Judge the figure lines of one audit: arrows in a bright primary (5 px lines, at least 3 px for curved arrows, 4 px
-    dashed); axes in the ink at 3 px (5 px with an arrowhead, as the page draws them); grid lines in the secondary ink at 1.2 px, opacity .55; wires in the wire ink at
+    dashed); axes in the ink at 3 px (6 px with an arrowhead, as the page draws them); grid lines in the secondary ink at 1.2 px, opacity .55; wires in the wire ink at
     2.4 px (capacitor plates 4 px); the dashed separators in the ink at 1.6 px; every other figure line in a bright primary or the ink at 2.4 px
     or more. */
 function judgeLines(lines, theme, tag) {
@@ -232,7 +232,7 @@ function judgeLines(lines, theme, tag) {
     if (kind === 'arrow' && tagN === 'line') ok((bright.indexOf(col) >= 0 || (col === INK[theme] && /s-ink/.test(name))) && w === 6 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'arrow') ok(bright.indexOf(col) >= 0 && w >= 3 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 5 && op === 1, where + ': ' + col + ' ' + w);
-    else if (kind === 'axis') ok(col === INK[theme] && (w === 3 || (w === 5 && /marker/.test(name))), where + ': ' + col + ' ' + w);
+    else if (kind === 'axis') ok(col === INK[theme] && (w === 3 || (w === 6 && /marker/.test(name))), where + ': ' + col + ' ' + w);
     else if (kind === 'grid') ok(col === INK2[theme] && w === 1.2 && Math.abs(op - 0.55) < 1e-6, where + ': ' + col + ' ' + w + ' ' + op);
     else if (kind === 'wire') ok(col === WIRE[theme] && (w === 2.4 || (w === 4 && /\bcap\b/.test(name))), where + ': ' + col + ' ' + w);
     else if (/\bsep\b/.test(name)) ok(col === INK[theme] && w === 1.6, where + ': ' + col + ' ' + w);
@@ -493,7 +493,7 @@ async function deepChecks(page, ctx, tag) {
   ok(ch[0] === 'Stage 3 of 5' && ch[1] === '❚❚ Pause', 'chip plays its stage ' + JSON.stringify(ch));
   await page.evaluate(function () { document.querySelector('[data-p="s1"] .pl').click(); });
   const c6 = await page.evaluate(function () { const b = document.querySelectorAll('#s5-chips button')[5]; return [b.textContent, Array.prototype.map.call(b.querySelectorAll('sub'), function (s) { return s.textContent; }).join(','), b.getAttribute('aria-label')]; });
-  ok(c6.join('|') === '6 VTh = IN ZTh|Th,N,Th|Play stage 6: VTh = IN ZTh', 'slide 5 chip 6: V_Th = I_N Z_Th with subscripts ' + JSON.stringify(c6));
+  ok(c6.join('|') === '6 VTh = IN ZTh|Th,N,Th|Play stage 6: V Th = I N Z Th', 'slide 5 chip 6: V_Th = I_N Z_Th with subscripts ' + JSON.stringify(c6));
 }
 
 /** Set the lab by its sliders. */

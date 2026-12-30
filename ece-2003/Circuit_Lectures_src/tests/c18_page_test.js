@@ -276,7 +276,7 @@ async function deepChecks(page, ctx, tag) {
   /* experiment 4 */
   const h = labHand(50, 1, 2); ok(Math.abs(h.a - 6) + Math.abs(h.b - 7) + Math.abs(h.c - 13) < 1e-9, 'experiment 4 by hand ' + [h.a, h.b, h.c]);
   const yt = async function (v) { return page.evaluate(function (v) { v.forEach(function (x, k) { const e = document.getElementById('y' + (k + 1)); e.value = x; e.dispatchEvent(new Event('input')); }); document.getElementById('ychk').click(); return document.getElementById('yres').textContent; }, v); };
-  ok(await yt(['6', '7', '13']) === '✓ All three right.' && await yt(['6', '1', '2']) === 'Check i2 and i3 again.' && await yt(['6', '7', '2']) === 'Check i3 again.' && await yt(['', '', '']) === 'Not yet. Start from the source equation.', 'experiment 4 messages');
+  ok(await yt(['6', '7', '13']) === '✓ All three right.' && await yt(['6', '1', '2']) === 'Check i2 and i3 again.' && await yt(['6', '7', '2']) === 'Check i3 again.' && await yt(['1', '1', '1']) === 'Not yet. Start from the source equation.' && await yt(['6', '', '13']) === 'Enter a number in all three boxes first.', 'experiment 4 messages');
   const e2 = labHand(35, 0, 8), e3 = labHand(20, 2, 15);
   ok(shows(3.182, e2.b, 3) && Math.abs(e2.b - e2.c) < 1e-12 && Math.abs(e3.a - e3.b) < 1e-12, 'experiments 2 and 3 by hand');
   /* worksheet */
