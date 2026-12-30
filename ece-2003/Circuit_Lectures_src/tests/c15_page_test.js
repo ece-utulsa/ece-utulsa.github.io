@@ -1,6 +1,6 @@
 /* Developer test of C15 Thévenin and Norton Equivalent Circuits v2.0.4 (own page layout, the page Doug played on
    30 Dec 2026, artifact version 1798636468-95d7). Not acceptance.
-   Usage: PAGE_URL=http://host/…/C15_Thevenin_and_Norton_v2.0.5.html node tests/c15_page_test.js <absolute path to the built
+   Usage: PAGE_URL=http://host/…/C15_Thevenin_and_Norton_v2.0.6.html node tests/c15_page_test.js <absolute path to the built
    file>; NO_REAL_CLIPS=1 leaves out the real-time run with the voice on.
    Checks: the shipped file (version in title, meta, header comment, badge and footer; CSP without unsafe sources; no
    innerHTML, eval, new Function, speechSynthesis, document.write or window.__ outside the data; 113 clips; captions equal
@@ -23,7 +23,7 @@ const path = require('path');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL;
 const OWN = new URL(URL_).origin + '/';
-const VERSION = 'v2.0.5', TITLE = 'Thévenin and Norton Equivalent Circuits';
+const VERSION = 'v2.0.6', TITLE = 'Thévenin and Norton Equivalent Circuits';
 const SRC = path.join(__dirname, '..', 'C15_TheveninNorton');
 const META = JSON.parse(fs.readFileSync(path.join(SRC, 'meta.json'), 'utf8'));
 const NOTE_SLIDES = JSON.parse(fs.readFileSync(path.join(SRC, 'notes.json'), 'utf8')).slides;
@@ -83,12 +83,12 @@ async function press(page, p, cls) { await page.click('[data-p="' + p + '"] .ctl
   const html = fs.readFileSync(FILE, 'utf8');
   const code = html.slice(html.indexOf('<script>')).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>') && html.includes('<meta name="version" content="' + VERSION + '">'), 'title and meta version');
-  ok(/\n {2}Version: v2\.0\.5\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v2\.0\.6\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(html.includes('<span class="badge" id="badge">' + VERSION + '</span>') && html.includes('<span id="ver">' + VERSION + ' · '), 'badge and footer stamp');
   ok(!/unsafe-/.test(html.match(/Content-Security-Policy" content="([^"]*)"/)[1]), 'CSP without unsafe sources');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(code), 'forbidden script calls');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === 113, '113 clips embedded');
-  ok(html.includes('href="../Week_04/C14_Source_Transformation_v1.1.2.html"') && html.includes('href="C16_Thevenin_and_Norton_Harder_Cases_v2.0.4.html"') && html.includes('href="../../index.html"'), 'footer links');
+  ok(html.includes('href="../Week_04/C14_Source_Transformation_v1.1.3.html"') && html.includes('href="C16_Thevenin_and_Norton_Harder_Cases_v2.0.5.html"') && html.includes('href="../../index.html"'), 'footer links');
 
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 
