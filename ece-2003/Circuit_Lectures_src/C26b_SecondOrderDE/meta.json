@@ -4,116 +4,85 @@
  "id_in_title": false,
  "stem": "C26b_Solving_the_Second_Order_Differential_Equation",
  "week": 12,
- "version": "v1.0.3",
- "shell": "v05",
- "core": "core/v2/circuit_core.js",
- "modules": [],
- "released": "2026-12-29",
- "voice": "en-GB-RyanNeural",
- "respell": [
+ "version": "v2.0.0",
+ "released": "2026-12-30",
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): the page Doug approved on 30 Dec 2026 in its r2 form (C26b_approved_page_r2.html, 213,977 bytes, SHA-256 24b297a6a597c0ab83fa4de29611ccf5b8c5a093ba486e8323a854a8edb5fb96: the first approved page, 212,429 bytes, a87ba5dc…3904f8, plus a Back to the lecture button in every lower part and a top bar that stays on screen, after Doug's 6:11 AM CT note of 30 Dec 2026) with its six parts unchanged. The shared lecture shell is not used because its header, player and styles would change what he approved.",
+ "scripts": [
+  "C26b_SecondOrderDE/shared.js",
+  "C26b_SecondOrderDE/lesson.js",
+  "C26b_SecondOrderDE/rest.js"
+ ],
+ "styles": [
+  "C26b_SecondOrderDE/style.css",
+  "C26b_SecondOrderDE/additions.css"
+ ],
+ "portrait": "C26b_SecondOrderDE/euler_handmann_1753_800px.jpg",
+ "data_note": "one recorded clip per sentence (Lecture, Example 2, Example 3, Summary) and the portrait of Euler",
+ "fonts_note_css": "the latin and greek subsets the approved page loaded from Google Fonts",
+ "fonts": [
   [
-   "(?-i:the s t)",
-   "the ess tee"
+   "Inter",
+   "normal",
+   "500 700",
+   "C26b_SecondOrderDE/fonts/inter-latin.woff2",
+   "latin"
   ],
   [
-   "d v by d t",
-   "dee vee by dee tee"
+   "Inter",
+   "normal",
+   "500 700",
+   "C26b_SecondOrderDE/fonts/inter-greek.woff2",
+   "greek"
   ],
   [
-   "d i by d t",
-   "dee eye by dee tee"
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C26b_SecondOrderDE/fonts/stix2text-latin-500.woff2",
+   "latin"
   ],
   [
-   "(?-i:At t equals)",
-   "At tee equals"
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C26b_SecondOrderDE/fonts/stix2text-greek-500.woff2",
+   "greek"
   ],
   [
-   "(?-i:at t equals)",
-   "at tee equals"
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C26b_SecondOrderDE/fonts/stix2text-latin-italic500.woff2",
+   "latin"
   ],
   [
-   "(?-i:is t times)",
-   "is tee times"
-  ],
-  [
-   "(?-i:R times i)",
-   "R times eye"
-  ],
-  [
-   "(?-i:L C)",
-   "ell see"
-  ],
-  [
-   "(?-i:2 R C)",
-   "2 are see"
-  ],
-  [
-   "omega d",
-   "omega dee"
-  ],
-  [
-   "(?-i:e to the)",
-   "ee to the"
-  ],
-  [
-   "nepers",
-   "naypers"
-  ],
-  [
-   "neper",
-   "nayper"
-  ],
-  [
-   "(?-i:A 1)",
-   "A one"
-  ],
-  [
-   "(?-i:A 2)",
-   "A two"
-  ],
-  [
-   "(?<!['’])(?-i:t)",
-   "tee"
-  ],
-  [
-   "(?<!['’])(?-i:s)",
-   "ess"
-  ],
-  [
-   "(?<!['’])(?-i:u)",
-   "you"
-  ],
-  [
-   "(?<!['’])(?-i:x)",
-   "ex"
-  ],
-  [
-   "(?<!['’])(?-i:k)",
-   "kay"
-  ],
-  [
-   "(?<!['’])(?-i:j)",
-   "jay"
-  ],
-  [
-   "(?<!['’])(?-i:v)",
-   "vee"
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C26b_SecondOrderDE/fonts/stix2text-greek-italic500.woff2",
+   "greek"
   ]
  ],
+ "fonts_note": "The latin and greek subsets Google Fonts serves for the approved page's link (Inter v21 variable, STIX Two Text v18), downloaded 30 Dec 2026 from fonts.gstatic.com; SIL Open Font License 1.1. The latin files are byte for byte those of C25b v2.0.0. Each subset keeps Google's unicode range. The page's √, ∝ and ≠ are in no Google subset, so the approved page and the build both draw them in the browser's fallback font.",
+ "font_range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+ "font_ranges": {
+  "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+  "greek": "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+ },
+ "voice": "en-GB-RyanNeural",
+ "respell": [],
+ "spoken_changes": [],
+ "toc": true,
  "changelog": [
+  "v2.0.0 — the lecture rebuilt to the page Doug approved (30 Dec 2026, 5:49 AM CT: \"very good - go forward with this\", then \"send the second order to Claude Code\"), replacing v1.0.3, in its r2 form (30 Dec 2026, Doug, 6:11 AM CT: \"there is no way to get back to the lecture main body\": a Back to the lecture button in every lower part, which stops what is playing there and returns to the lecture on the step the student left, and a top bar that stays on screen at every width): six parts in order (Lecture, 62 sentences: History, The question, Homogeneous part, the three cases, Particular part, The starts, Example; Example 2, 20 sentences, 2 d²x/dt² + 10 dx/dt + 8x = 16 with x(0) = 5 and x′(0) = 0, overdamped, in the eight numbered steps; Example 3, 20 sentences, d²x/dt² + 4 dx/dt + 4x = 12 with x(0) = 1 and x′(0) = 1, critically damped, the same eight steps; Your graph, sliders for alpha, omega zero, x(0) and x′(0) and Sweep alpha, final value 3; Practice, three problems with Check, hints, Show solution, Clear my answers and the saved worksheet students upload in Harvey before the first Week 13 class; Summary, 7 sentences), each sentence with its own picture and the equation it speaks lit. Recorded narration, one clip per sentence (109), voice en-GB-RyanNeural (the voice C26b was assigned), from the page's spoken lines. Built from the page's own layout (no shared shell), as C25b v2.0.0; site additions only below the parts or off screen: CSP, fonts embedded, footer with home link, previous and next lecture, badge and version. Light-view orange #c94700 (4.79:1 on white) in place of the approved #d94f00 (4.14:1), the shade Doug chose for C25b v2.0.0 (29 Dec 2026: \"Darken the orange\"), so the two lectures match.",
   "v1.0.3 — links (30 Dec 2026, Doug: C25b v2.0.1, Back to the lecture): the summary’s Previous link follows C26 Second-Order RLC Circuits to v1.0.5; its Next link follows C27 The Laplace Transform and Its Table to v1.0.4. No teaching content changed; narration unchanged.",
   "v1.0.2 — links (29 Dec 2026, Doug: \"Send to Claude Code\"): the summary’s Previous link follows C26 Second-Order RLC Circuits to v1.0.4; its Next link follows C27 The Laplace Transform and Its Table to v1.0.3. No teaching content changed; narration unchanged.",
   "v1.0.1 — links (29 Dec 2026, Doug: \"2. yes\", \"Yes, Harvey, Week 13\"): the summary’s Previous link follows C26 Second-Order RLC Circuits to v1.0.3; its Next link follows C27 The Laplace Transform and Its Table to v1.0.2. No teaching content changed; narration unchanged.",
   "v1.0.0 — first release (there is no earlier C26b), built to the plan Doug approved on 28 Dec 2026 (\"1 yes\"), with slide 4 matched to the approved mockup 2: a predict question, an opening (Euler 1743), seven staged slides (guess and substitute; two roots, α the neper frequency and ω0; three cases on the complex plane; equal roots, where the t comes from; complex roots, where the cosine comes from; two starting values in all three cases; a worked critically damped problem with a source, 12 − (9 + 14,000t)e^(−2000t) V), the summary with a one-line look ahead to Laplace and a checked four-question exit ticket, the Move the roots lab and four experiments with a worksheet saved in the browser and exported as a file. Voice en-GB-RyanNeural. Shell v05 and core v2, built as C26 Second-Order RLC Circuits v1.0.1."
  ],
  "model": [
-  "One R, one L and one C in one loop; linear; ideal constant source; ideal two-position switch at t = 0 that moves instantly from a short to the source, so the loop is never open and the inductor current carries on; the starting values V0 and I0 are given (the loop was still ringing from an earlier event). The current enters the + terminal of the capacitor. Curves are to scale; the motion is slowed.",
-  "L = 10 mH and C = 25 µF throughout (ω0 = 2000 rad/s); R is 100, 50, 40, 30, 24 or 8 Ω. Start, unless a slide says otherwise: v_C(0) = 3 V, i(0) = 0.15 A. Slide 7: 12 V source, 40 Ω, v_C(0) = 3 V, i(0) = 0.1 A. Lab: L = 10 mH, R 4–100 Ω, C 5–50 µF, V_S 0–12 V, V_0 −12 to 12 V, I_0 −0.2 to 0.2 A, t 0–5 ms.",
-  "Display: schematic circuits; every curve is to scale. The moving parts share one clock, slowed, and repeat every seven seconds. Every value is computed before rounding."
- ],
- "body": "body.html",
- "styles": [
-  "C26b_SecondOrderDE/c26bso.css"
- ],
- "toc": true
+  "Model: one second-order linear equation with constant coefficients and a constant right side, written d²x/dt² + 2α dx/dt + ω0² x = ω0² x_final (after dividing a d²x/dt² + b dx/dt + c x = d by a: 2α = b/a, ω0² = c/a, x_final = d/c), solved as x = x_final + x_h with x_h from the characteristic equation s² + 2αs + ω0² = 0, s = −α ± √(α² − ω0²): α > ω0 overdamped, K1 e^(s1 t) + K2 e^(s2 t); α = ω0 critically damped, (K1 + K2 t) e^(−αt); α < ω0 underdamped, e^(−αt)(B1 cos ωd t + B2 sin ωd t) with ωd = √(ω0² − α²). The two constants come from x(0) and x′(0). Lecture example: d²x/dt² + 2 dx/dt + 10x = 30, x(0) = 1, x′(0) = 0: α = 1, ω0² = 10, x_final = 3, s = −1 ± j3, B1 = −2, B2 = −2/3, peak 3.70 at t = π/3; with 11 in the middle the roots are −1 and −10, and 2√10 ≈ 6.32 is critical. Example 2: 2 d²x/dt² + 10 dx/dt + 8x = 16, x(0) = 5, x′(0) = 0: x = 2 + 4e^(−t) − e^(−4t). Example 3: d²x/dt² + 4 dx/dt + 4x = 12, x(0) = 1, x′(0) = 1: x = 3 − (2 + 3t)e^(−2t). Practice: d²x/dt² + 6 dx/dt + 8x = 24, x(0) = 1, x′(0) = 0 (x(0.5) = 1.80); 2 d²x/dt² + 12 dx/dt + 18x = 18, x(0) = 4, x′(0) = 0 (x(0.5) = 2.67); d²x/dt² + 4 dx/dt + 20x = 40, x(0) = 0, x′(0) = 8 (x(0.5) = 2.64).",
+  "Display: every curve is drawn from its equation, to scale on the axes shown (Lecture: t from 0 to 5.2 s, x from −2.5 to 5.25; the three cases with ω0² = 10 and α = 5.5, √10 and 1). Your graph: α 0.2 to 5 in steps of 0.05, ω0 2 to 4 in steps of 0.5, x(0) −1 to 5 and x′(0) −3 to 3 in steps of 0.5, final value 3; Sweep alpha steps α from 0.2 to 5 and lands exactly on ω0 when it passes it. Values are rounded only when shown (two decimals)."
+ ]
 }

@@ -1,0 +1,110 @@
+id	part	shown on the page	spoken line
+L01	History	Euler began to work on second-order equations in 1728.	Oiler began to work on second order equations in 17 28.
+L02	History	In 1739 he wrote to Bernoulli that he could solve them in one step.	In 17 39 he wrote to Bernoulli that he could solve them in one step.
+L03	History	Try an exponential, and the differential equation becomes an algebraic equation.	Try an exponential, and the differential equation becomes an algebraic equation.
+L04	History	In 1743 he published every case: roots that are different, equal, or complex.	In 17 43 he published every case. Roots that are different, equal, or complex.
+L05	History	In 1748 he published the formula that turns a complex exponential into a cosine and a sine.	In 17 48 he published the formula that turns a complex exponential into a cosine and a sine.
+L06	History	Those three kinds of roots give three shapes, and this lesson finds all three.	Those three kinds of roots give three shapes, and this lesson finds all three.
+L07	The question	This is a second-order differential equation, because its highest derivative is the second.	This is a second order differential equation, because its highest derivative is the second.
+L08	The question	When x stops changing, both derivatives are zero, and x equals the final value.	When ex stops changing, both derivatives are zero, and ex equals the final value.
+L09	The question	Alpha is the neper frequency, a positive number: it sets how quickly the swings die.	Alpha is the neeper frequency, a positive number. It sets how quickly the swings die.
+L10	The question	Omega zero is the resonant frequency: with a small alpha, it sets how fast x swings.	Omega zero is the resonant frequency. With a small alpha, it sets how fast ex swings.
+L11	The question	If the second derivative has a number in front, first divide every term by it.	If the second derivative has a number in front, first divide every term by it.
+L12	The question	We know two starts: where x begins, and its first derivative there.	We know two starts. Where ex begins, and its first derivative there.
+L13	The question	We build x from two parts: a particular part that fits the right side, and a homogeneous part that lets us match the starts.	We build ex from two parts. A particular part that fits the right side, and a homogeneous part that lets us match the starts.
+L14	The question	On the left side, the particular part gives the right side, and the homogeneous part gives zero, so their sum still fits.	On the left side, the particular part gives the right side, and the homogeneous part gives zero, so their sum still fits.
+L15	Homogeneous	First the homogeneous part, with zero on the right.	First, the homogeneous part, with zero on the right.
+L16	Homogeneous	The three terms must cancel at every time, so we want an xh whose derivatives keep its shape, and an exponential does that.	The three terms must cancel at every time. So we want an ex aitch whose derivatives keep its shape, and an exponential does that.
+L17	Homogeneous	So try K times e to the st, and find s.	So try kay, times ee to the ess tee, and find ess.
+L18	Homogeneous	The first derivative brings down one s, and the second brings down two.	The first derivative brings down one ess, and the second brings down two.
+L19	Homogeneous	Put all three into the equation.	Put all three into the equation.
+L20	Homogeneous	Kest is in every term, so take it out.	Kay, ee to the ess tee is in every term, so take it out.
+L21	Homogeneous	The exponential is never zero, so the bracket is zero: the characteristic equation.	The exponential is never zero, so the bracket is zero. This is the characteristic equation.
+L22	Homogeneous	It is a quadratic, so it has two roots.	It is a quadratic, so it has two roots.
+L23	Three cases	What is under the square root decides the shape: it can be positive, zero, or negative.	What is under the square root decides the shape. It can be positive, zero, or negative.
+L24	Three cases	If alpha is larger than omega zero, the square root is real and smaller than alpha, so both roots are negative.	If alpha is larger than omega zero, the square root is real and smaller than alpha, so both roots are negative.
+L25	Three cases	Each root gives an exponential that makes the left side zero, so their sum does too.	Each root gives an exponential that makes the left side zero, so their sum does too.
+L26	Three cases	The sum dies away without swinging. This is overdamped.	The sum dies away without swinging. This is overdamped.
+L27	Three cases	If alpha equals omega zero, the square root is zero, and both roots are negative alpha.	If alpha equals omega zero, the square root is zero, and both roots are negative alpha.
+L28	Three cases	Two equal exponentials add up to only one, with one constant, and we have two starts to match.	Two equal exponentials add up to only one, with one constant, and we have two starts to match.
+L29	Three cases	We need a second, different solution, so try t times the exponential, and take its two derivatives.	We need a second, different solution. So try tee, times the exponential, and take its two derivatives.
+L30	Three cases	Put them in, with omega zero equal to alpha: everything cancels, so this is the second solution.	Put them in, with omega zero equal to alpha. Everything cancels, so this is the second solution.
+L31	Three cases	Together they die away without swinging, sooner than the overdamped curve. This is critically damped.	Together they die away without swinging, sooner than the overdamped curve. This is critically damped.
+L32	Three cases	If alpha is smaller, the square root is j times omega d, the damped frequency.	If alpha is smaller, the square root is jay, times omega dee, the damped frequency.
+L33	Three cases	So each exponential splits in two: one part dies with alpha, and the other holds the j.	So each exponential splits in two. One part dies with alpha, and the other holds the jay.
+L34	Three cases	Euler’s formula turns the j exponential into a cosine and a sine.	Oiler’s formula turns the jay exponential into a cosign and a sign.
+L35	Three cases	Put both into the sum: the plus goes with K1, and the minus goes with K2.	Put both into the sum. The plus goes with kay one, and the minus goes with kay two.
+L36	Three cases	Collect the cosines and the sines, and name B1 and B2: K1 and K2 are a conjugate pair here, so both are real.	Collect the cosigns and the signs, and name bee one, and bee two. Kay one and kay two are a conjugate pair here, so both are real.
+L37	Three cases	The motion swings, inside an envelope that dies with alpha. This is underdamped.	The motion swings, inside an envelope that dies with alpha. This is underdamped.
+L38	Three cases	Here are all three, with the same omega zero: only alpha changes.	Here are all three, with the same omega zero. Only alpha changes.
+L39	Particular	Now the particular part: bring back the right side.	Now the particular part. Bring back the right side.
+L40	Particular	The right side is a constant, so try a constant, A.	The right side is a constant, so try a constant, A.
+L41	Particular	Both derivatives of a constant are zero, so A has to be the final value.	Both derivatives of a constant are zero, so A has to be the final value.
+L42	Particular	Add the two parts, and all three curves slide up onto the final value.	Add the two parts, and all three curves slide up onto the final value.
+L43	The starts	The two starts give the two constants. Call the start minus the final value the gap, G.	The two starts give the two constants. Call the start minus the final value the gap, G.
+L44	The starts	At time zero every exponential is 1, so when overdamped, the two constants add up to the gap.	At time zero every exponential is 1. So when overdamped, the two constants add up to the gap.
+L45	The starts	The derivative brings down each root, and that gives the second equation.	The derivative brings down each root, and that gives the second equation.
+L46	The starts	Solve the two equations for K1 and K2.	Solve the two equations for kay one, and kay two.
+L47	The starts	When critically damped, the t term starts at zero, so K1 is the gap.	When critically damped, the tee term starts at zero, so kay one is the gap.
+L48	The starts	Take the derivative, and at time zero it gives K2.	Take the derivative, and at time zero it gives kay two.
+L49	The starts	When underdamped, the cosine starts at 1 and the sine at zero, so B1 is the gap.	When underdamped, the cosign starts at 1, and the sign at zero. So bee one is the gap.
+L50	The starts	Take its derivative, and collect the cosines and the sines.	Take its derivative, and collect the cosigns and the signs.
+L51	The starts	At time zero only the cosine part is left, and it gives B2.	At time zero only the cosign part is left, and it gives bee two.
+L52	Example	Now an example: x starts at 1, and its first derivative starts at zero.	Now an example. Ex starts at 1, and its first derivative starts at zero.
+L53	Example	Match the terms: alpha is 1, omega zero squared is 10, and the final value is 30 over 10, which is 3.	Match the terms. Alpha is 1. Omega zero squared is 10. And the final value is 30 over 10, which is 3.
+L54	Example	Alpha squared, 1, is less than 10, so x is underdamped, and the roots are negative 1, plus and minus j3.	Alpha squared, 1, is less than 10. So ex is underdamped, and the roots are negative 1, plus and minus jay 3.
+L55	Example	The gap is 1 minus 3, so B1 is negative 2.	The gap is 1 minus 3, so bee one is negative 2.
+L56	Example	The first derivative starts at zero, so B2 is alpha times the gap, over omega d: negative 2 over 3.	The first derivative starts at zero. So bee two is alpha times the gap, over omega dee. Negative 2 over 3.
+L57	Example	So x is 3, minus the decaying swing: it passes 3, reaches 3.70, and settles.	So ex is 3, minus the decaying swing. It passes 3, reaches 3.70, and settles.
+L58	Example	To check it, take both derivatives.	To check it, take both derivatives.
+L59	Example	The equation needs twice the first derivative, and ten times x.	The equation needs twice the first derivative, and ten times ex.
+L60	Example	Add the three terms: the cosines cancel, the sines cancel, and 30 is left, the right side.	Add the three terms. The cosigns cancel, the signs cancel, and 30 is left, the right side.
+L61	Example	Now change only the middle number: at 11 the roots are negative 1 and negative 10, and x is overdamped.	Now change only the middle number. At 11, the roots are negative 1 and negative 10, and ex is overdamped.
+L62	Example	At 2 root 10, about 6.32, alpha equals omega zero, and x is critically damped: the quickest without passing 3.	At 2 root 10, about 6.32, alpha equals omega zero, and ex is critically damped. The quickest without passing 3.
+E2-01	Example 2	A second example: 2 times the second derivative, plus 10 times the first derivative, plus 8x, equals 16.	A second example. 2 times the second derivative, plus 10 times the first derivative, plus 8 ex, equals 16.
+E2-02	Example 2	x starts at 5, and its first derivative starts at zero.	Ex starts at 5, and its first derivative starts at zero.
+E2-03	Example 2	Step 1, make the second derivative stand alone: divide every term by 2.	Step 1, make the second derivative stand alone. Divide every term by 2.
+E2-04	Example 2	Step 2, match the terms: 2 alpha is 5, so alpha is 2.5.	Step 2, match the terms. 2 alpha is 5, so alpha is 2.5.
+E2-05	Example 2	Omega zero squared is 4, so omega zero is 2.	Omega zero squared is 4, so omega zero is 2.
+E2-06	Example 2	The final value is 8 over 4, which is 2.	The final value is 8 over 4, which is 2.
+E2-07	Example 2	Step 3, name the case: alpha is larger than omega zero, so x is overdamped.	Step 3, name the case. Alpha is larger than omega zero, so ex is overdamped.
+E2-08	Example 2	Step 4, find the roots of the characteristic equation: s squared, plus 5s, plus 4, equals zero.	Step 4, find the roots of the characteristic equation. Ess squared, plus 5 ess, plus 4, equals zero.
+E2-09	Example 2	The square root is 1.5, so the roots are negative 1 and negative 4.	The square root is 1.5, so the roots are negative 1, and negative 4.
+E2-10	Example 2	Step 5, write the form: the final value, plus one exponential for each root.	Step 5, write the form. The final value, plus one exponential for each root.
+E2-11	Example 2	Step 6, use the first start: at time zero both exponentials are 1, so K1 plus K2 is the gap, 5 minus 2, which is 3.	Step 6, use the first start. At time zero both exponentials are 1. So kay one, plus kay two, is the gap, 5 minus 2, which is 3.
+E2-12	Example 2	Now the second start: take the derivative, and at time zero it is zero.	Now the second start. Take the derivative, and at time zero it is zero.
+E2-13	Example 2	Add the two equations: K1 cancels, and K2 is negative 1.	Add the two equations. Kay one cancels, and kay two is negative 1.
+E2-14	Example 2	K1 is 3 minus K2, which is 4.	Kay one is 3 minus kay two, which is 4.
+E2-15	Example 2	Step 7, write the solution: x falls to 2, and it never swings.	Step 7, write the solution. Ex falls to 2, and it never swings.
+E2-16	Example 2	The negative 4 root dies first, so the negative 1 root sets how long x takes to settle.	The negative 4 root dies first, so the negative 1 root sets how long ex takes to settle.
+E2-17	Example 2	Step 8, check it: take both derivatives.	Step 8, check it. Take both derivatives.
+E2-18	Example 2	Multiply: 5 times the first derivative, and 4 times x.	Multiply. 5 times the first derivative, and 4 times ex.
+E2-19	Example 2	Add the three terms: both exponentials cancel, and 8 is left, the right side.	Add the three terms. Both exponentials cancel, and 8 is left, the right side.
+E2-20	Example 2	Check the starts too: at time zero, x is 5, and its first derivative is zero.	Check the starts too. At time zero, ex is 5, and its first derivative is zero.
+E3-01	Example 3	A third example: the second derivative, plus 4 times the first derivative, plus 4x, equals 12.	A third example. The second derivative, plus 4 times the first derivative, plus 4 ex, equals 12.
+E3-02	Example 3	x starts at 1, and this time its first derivative starts at 1, so x is already rising.	Ex starts at 1, and this time its first derivative starts at 1. So ex is already rising.
+E3-03	Example 3	Step 1: the second derivative already stands alone, so there is nothing to divide.	Step 1. The second derivative already stands alone, so there is nothing to divide.
+E3-04	Example 3	Step 2, match the terms: 2 alpha is 4, so alpha is 2.	Step 2, match the terms. 2 alpha is 4, so alpha is 2.
+E3-05	Example 3	Omega zero squared is 4, so omega zero is 2 as well.	Omega zero squared is 4, so omega zero is 2 as well.
+E3-06	Example 3	The final value is 12 over 4, which is 3.	The final value is 12 over 4, which is 3.
+E3-07	Example 3	Step 3, name the case: alpha equals omega zero, so x is critically damped.	Step 3, name the case. Alpha equals omega zero, so ex is critically damped.
+E3-08	Example 3	Step 4, find the roots: s squared, plus 4s, plus 4, equals zero.	Step 4, find the roots. Ess squared, plus 4 ess, plus 4, equals zero.
+E3-09	Example 3	The square root is zero, so the root is negative 2, twice.	The square root is zero, so the root is negative 2, twice.
+E3-10	Example 3	Step 5, write the form, and here is the difference: with equal roots, the second constant is multiplied by t.	Step 5, write the form, and here is the difference. With equal roots, the second constant is multiplied by tee.
+E3-11	Example 3	Step 6, use the first start: at time zero the t term is zero, so K1 is the gap, 1 minus 3, which is negative 2.	Step 6, use the first start. At time zero the tee term is zero. So kay one is the gap, 1 minus 3, which is negative 2.
+E3-12	Example 3	Now the second start: take the derivative, with the product rule.	Now the second start. Take the derivative, with the product rule.
+E3-13	Example 3	At time zero that is K2 minus 2K1, and it has to equal 1.	At time zero that is kay two, minus 2 kay one, and it has to equal 1.
+E3-14	Example 3	K1 is negative 2, so K2 is 1 minus 4, which is negative 3.	Kay one is negative 2, so kay two is 1 minus 4, which is negative 3.
+E3-15	Example 3	Step 7, write the solution: with these starts, x rises to 3 and never passes it.	Step 7, write the solution. With these starts, ex rises to 3 and never passes it.
+E3-16	Example 3	Step 8, check it: the first derivative, by the product rule.	Step 8, check it. The first derivative, by the product rule.
+E3-17	Example 3	The second derivative, by the product rule again.	The second derivative, by the product rule again.
+E3-18	Example 3	Multiply: 4 times the first derivative, and 4 times x.	Multiply. 4 times the first derivative, and 4 times ex.
+E3-19	Example 3	Add the three terms: the exponentials cancel, the ones with t cancel, and 12 is left, the right side.	Add the three terms. The exponentials cancel, the ones with tee cancel, and 12 is left, the right side.
+E3-20	Example 3	Check the starts too: at time zero, x is 1, and its first derivative is 1.	Check the starts too. At time zero, ex is 1, and its first derivative is 1.
+S01	Summary	First make the second derivative stand alone: the number on dx/dt is 2 alpha, the number on x is omega zero squared, and the right side over it is the final value.	First make the second derivative stand alone. The number on the first derivative is 2 alpha, the number on ex is omega zero squared, and the right side over it is the final value.
+S02	Summary	The solution is a homogeneous part plus a particular part, and the particular part is the final value.	The solution is a homogeneous part, plus a particular part, and the particular part is the final value.
+S03	Summary	An exponential gives the characteristic equation, and its two roots decide the shape.	An exponential gives the characteristic equation, and its two roots decide the shape.
+S04	Summary	Alpha larger than omega zero: two real roots, overdamped, no swing.	Alpha larger than omega zero. Two real roots, overdamped, no swing.
+S05	Summary	Alpha equal to omega zero: one root twice, critically damped, and one constant is multiplied by t.	Alpha equal to omega zero. One root twice, critically damped, and one constant is multiplied by tee.
+S06	Summary	Alpha smaller than omega zero: complex roots, underdamped, and x swings at omega d inside an envelope.	Alpha smaller than omega zero. Complex roots, underdamped, and ex swings at omega dee, inside an envelope.
+S07	Summary	Two starts, x and its first derivative at time zero, give the two constants.	Two starts, ex and its first derivative at time zero, give the two constants.
