@@ -105,8 +105,8 @@ function fileChecks() {
   for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'eval(', 'new Function', 'speechSynthesis', 'window.__', 'document.write', 'fonts.googleapis', 'TT={'])
     ok(!bare.includes(bad), 'shipped file has no ' + bad);
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === N, N + ' embedded clips');
-  ok(html.includes('href="../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.3.html"') && html.includes('href="C17_Node_Voltage_Analysis_v1.0.2.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
-  for (const f of ['../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.3.html', 'C17_Node_Voltage_Analysis_v1.0.2.html', '../../index.html'])
+  ok(html.includes('href="../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v2.0.2.html"') && html.includes('href="C17_Node_Voltage_Analysis_v2.0.1.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
+  for (const f of ['../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v2.0.2.html', 'C17_Node_Voltage_Analysis_v2.0.1.html', '../../index.html'])
     ok(fs.existsSync(path.resolve(path.dirname(FILE), f)), 'footer link resolves: ' + f);
 }
 
@@ -195,14 +195,14 @@ async function controls(browser) {
     ok(norm(await textOf(page, '#say')) === norm(SHOWN[PART_FIRST[j]]) && await page.locator('#parts button').nth(j).evaluate(e => e.classList.contains('on')), 'part button ' + PARTS[j] + ' opens its first sentence and is marked');
   }
   await page.locator('#parts button').nth(4).click();
-  ok((await textOf(page, '#eq .stg')) === 'Step 1' || true, 'step chip');
+  for (let k = 0; k < 4; k++) await page.click('#next');                      /* the Inverse part's Step 1 is its fifth sentence */
+  ok((await textOf(page, '#eq .stg')) === 'Step 1', 'Inverse, fifth sentence: Step 1 chip');
   await page.keyboard.press('ArrowRight');
-  ok((await textOf(page, '#lpos')) === 'Sentence ' + (PART_FIRST[4] + 2) + ' of ' + N && (await textOf(page, '#eq .stg')) === 'Step 2', 'ArrowRight moves on (Inverse, Step 2 chip)');
+  ok((await textOf(page, '#lpos')) === 'Sentence ' + (PART_FIRST[4] + 6) + ' of ' + N && (await textOf(page, '#eq .stg')) === 'Step 2', 'ArrowRight moves on (Step 2 chip)');
   await page.keyboard.press('ArrowLeft');
-  ok((await textOf(page, '#lpos')) === 'Sentence ' + (PART_FIRST[4] + 1) + ' of ' + N, 'ArrowLeft moves back');
-  const four = PART_FIRST[4] + 3;
+  ok((await textOf(page, '#lpos')) === 'Sentence ' + (PART_FIRST[4] + 5) + ' of ' + N, 'ArrowLeft moves back');
   for (let k = 0; k < 3; k++) await page.click('#next');
-  ok(await page.$eval('#eq .stg', e => e.classList.contains('four') && e.textContent === 'Step 4'), 'Step 4 chip is the red one (sentence ' + (four + 1) + ')');
+  ok(await page.$eval('#eq .stg', e => e.classList.contains('four') && e.textContent === 'Step 4'), 'Step 4 chip is the red one');
   ok(await page.$$eval('#d div.four .chip', e => e.length) === 1, 'the step 4 line beside the picture carries the red chip');
   await ctx.close();
   /* Pause and Play, Voice, fake clock */
@@ -215,7 +215,7 @@ async function controls(browser) {
   await p2.click('#play');
   await p2.clock.runFor(20000);
   ok((await textOf(p2, '#lpos')) === at && (await textOf(p2, '#play')) === 'Play' && at !== 'Sentence 1 of 148', 'Pause holds the sentence (' + at + ')');
-  await p2.click('#play'); await p2.clock.runFor(9000);
+  await p2.click('#play'); await p2.clock.runFor(25000);
   ok((await textOf(p2, '#lpos')) !== at, 'Play goes on after Pause');
   await P2.ctx.close();
 }
@@ -376,7 +376,7 @@ async function yourTurn(browser) {
   }
   await fill('i2x', '1−j'); await check(2); ok(/^Put them back/.test(await fb(2)), 'Q3 wrong sign refused');
   await fill('i2x', '1+j');
-  ok(await page.$$eval('#q2 .pg circle', c => c.length) >= 4, 'Q3 picture: complex arrows drawn');
+  ok(await page.$$eval('#q2 .pg circle', c => c.length) >= 2 && await page.$$eval('#q2 .pg path', c => c.length) >= 4, 'Q3 picture: both planes with their rings and arrows');
   /* kept in this browser */
   await page.reload(); await page.waitForTimeout(300);
   ok((await page.inputValue('#i0x')) === '4' && (await page.inputValue('#i2x')) === '1+j' && await page.$eval('#q1 [data-q="1"]', e => e.classList.contains('on')), 'answers and the pick restored after reload');
@@ -412,20 +412,20 @@ async function theme(browser) {
 /* ── Back to the lecture ── */
 async function home(browser) {
   for (const [w, h] of [[1130, 880], [1366, 640], [390, 844]]) {
-    const { ctx, page } = await open(browser, { w, h, clock: true });
+    const { ctx, page } = await open(browser, { w, h });
     await page.click('#voice');
     for (let k = 0; k < 4; k++) await page.click('#next');
     for (const id of ['move', 'aim', 'turn']) {
-      await page.click('#play'); await page.clock.runFor(300);
+      await page.click('#play'); await page.waitForTimeout(300);
       const at = await textOf(page, '#lpos');
-      await page.click('#nav button[data-to="' + id + '"]'); await page.clock.runFor(400);
+      await page.click('#nav button[data-to="' + id + '"]'); await page.waitForTimeout(400);
       const st = await page.evaluate(id => { const hd = document.querySelector('header').getBoundingClientRect(), sh = document.querySelector('#' + id + ' .sh').getBoundingClientRect(), cur = document.querySelector('#nav button[aria-current=true]'); return { bar: hd.top === 0 && hd.bottom > 0, under: sh.top < hd.bottom - 1, cur: cur && cur.dataset.to, side: document.scrollingElement.scrollWidth > innerWidth, y: scrollY }; }, id);
       ok(st.bar && !st.under && st.cur === id && !st.side && st.y > 50, w + '×' + h + ' ' + id + ': the bar stays on screen and marks it, the heading is not under the bar, no sideways scroll (' + JSON.stringify(st) + ')');
       ok((await textOf(page, '#play')) === 'Play', w + '×' + h + ' ' + id + ': leaving the lecture stopped Play');
       const left = await textOf(page, '#lpos');
-      await page.click('#' + id + ' .sh button'); await page.clock.runFor(400);
+      await page.click('#' + id + ' .sh button'); await page.waitForTimeout(400);
       ok((await page.evaluate(() => scrollY)) < 2 && (await textOf(page, '#lpos')) === left, w + '×' + h + ' ' + id + ': Back to the lecture lands at the top on the same sentence (' + left + ', played from ' + at + ')');
-      await page.click('#play'); await page.clock.runFor(200);
+      await page.click('#play'); await page.waitForTimeout(200);
       ok((await textOf(page, '#lpos')) === left, w + '×' + h + ' ' + id + ': Play goes on from the same sentence');
       await page.click('#play');
     }

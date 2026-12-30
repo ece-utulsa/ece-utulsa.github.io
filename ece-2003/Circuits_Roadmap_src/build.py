@@ -19,12 +19,12 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.9'
+VERSION = 'v2.0.10'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
 FONT_CSS = os.path.join(HERE, 'data', 'figtree_font.css')
-N_LECTURES = 34           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b and C25b/C26b
+N_LECTURES = 35           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C16b and C25b/C26b
 N_WEEKS = 16              # weeks in the semester
 
 # ═══ LECTURES, from data/lectures.json ═══
@@ -75,8 +75,9 @@ PHASES = [
 ]
 MORE = {   # the "More" text of each phase row: which lectures also use impedance
     1: 'Impedance and phasors start here: C5, C6 and C7.',
-    2: 'Seven of these eleven lectures also work with impedances (C8–C12, C14, C16). Superposition (C13), '
-       'Thévenin and Norton Equivalent Circuits (C15), node-voltage (C17) and mesh-current analysis (C18) use resistors only.',
+    2: 'Seven of these twelve lectures also work with impedances (C8–C12, C14, C16). Superposition (C13), '
+       'Thévenin and Norton Equivalent Circuits (C15), node-voltage (C17) and mesh-current analysis (C18) use resistors only. '
+       'C16b, before C17, solves two equations at once, by elimination and by the inverse of a matrix, with real and complex numbers.',
     3: 'C20 works with resistors only; the op-amp returns in the s-domain in C32.',
     4: 'C21, C23 and C24 work with phasors and impedance; C22 uses resistors only.',
     5: 'All four lectures work in time, with differential equations from KVL or KCL; Phase 6 solves the same circuits in s. '
@@ -100,7 +101,7 @@ TAG_S = {'C27', 'C28', 'C29', 'C30', 'C31', 'C32'}
 # (from phase, to phase, short reason, narration sentence, [(from ids, to ids, what carries over, where a lecture says it:
 #  the later lecture unless the row names the earlier one, or 'shown by content')])
 ARCS = [
-    (1, 2, 'KCL, KVL and the passive sign convention, and impedance in seven of its eleven lectures',
+    (1, 2, 'KCL, KVL and the passive sign convention, and impedance in seven of its twelve lectures',
      'Node analysis writes KCL at every node (C17, from C3a); mesh analysis writes KVL round every mesh (C18, from C3b). '
      'The passive sign convention of C4 holds throughout, and C8 to C12, C14 and C16 use the impedances of C6.', [
         ('C3a', 'C17', 'KCL at every node', 'C17 Summary: “Why it works: the line is KCL, already arranged.”'),
@@ -189,6 +190,7 @@ INSIDE = {
     2: [('C11, C12', 'C13', 'superposition by voltage and current division', 'C13: “voltage division (C11)”, “current division (C12)”'),
         ('C13, C14', 'C15', 'superposition and source transformation', 'C15, Model: “Derivations use source transformation, superposition”'),
         ('C15', 'C16', 'the three circuit types', 'C16 Summary: “the three processes from the last lecture hold for every circuit here”'),
+        ('C16b', 'C17', 'two equations at once, solved by elimination or by the inverse', 'C17’s Previous line: “C16b Two Equations at Once”'),
         ('C17', 'C18', 'node analysis known before mesh', 'C18, Model: “node-voltage analysis (C17) [is] taken as known”')],
     3: [],
     4: [('C21', 'C23', 'complex power and the power triangle', 'C23, Model: “Complex power and the power triangle (C21) are taken as known”'),
@@ -235,7 +237,7 @@ for n, rows in INSIDE.items():
 # ═══ TOUR: staged text, shown as text (not spoken); written in the cards' notation ═══
 TOUR = [
     dict(chip='The idea', focus=[1, 2, 3, 4, 5, 6], arcs=[], text=(
-        'A map of all 34 circuit lectures: six phases over Weeks 1–15, spring break in Week 9, the last day in Week 16. '
+        'A map of all 35 circuit lectures: six phases over Weeks 1–15, spring break in Week 9, the last day in Week 16. '
         'Impedance Z arrives in Week 2; ten lectures in Weeks 3–11 use it. Other tools come first with resistors or in '
         'time, then join in the s-domain.')),
     dict(chip='Phase 1', focus=[1], arcs=[], text=(
@@ -691,7 +693,7 @@ def start_here():
 <a class="bigc1" href="{html.escape(href('C1'))}"><span class="bigid">C1</span><span class="bigt">{E(LEC['C1']['title'])}<small>Week 1 · the first lecture · open it</small></span></a>
 <p class="then">Then, in Week 1:</p>
 <div class="schips">{nxt}</div>
-<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; and C25b and C26b follow C25 and C26. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
+<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C16b comes before C17; and C25b and C26b follow C25 and C26. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
 </div>
 <div class="what">
 <h3>What a lecture is</h3>
@@ -1265,10 +1267,10 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.8
-     Changelog: links follow the 30 Dec 2026 cascade after C17 v2.0.0 (the page Doug played, "Node Voltage Analysis is good to go"): C1 v2.0.21, C2 v2.0.20, C3a v3.6.7, C3b v3.6.7, C4 v2.0.19, C5 v2.0.18, C6 v2.0.18, C7 v2.0.17, C8 v2.0.15, C9 v2.0.14, C10 v2.0.13, C11 v2.0.12, C12 v2.0.11, C13 v1.0.10, C14 v1.0.8, C15 v2.0.2, C16 v2.0.1, C17 v2.0.0, C18 v1.0.5, C20 v1.0.4, C21 v1.0.4, C22 v1.0.4; the C3a to C17 evidence now quotes C17's Summary ("Why it works: the line is KCL, already arranged."), as C17 v2.0.0 no longer carries the Model line it quoted, and the phase 2 thumbnail and its caption name the node voltages V_A and V_B, as C17 now does; no other change.
+     From: v2.0.9
+     Changelog: the new C16b Two Equations at Once v1.0.0 (Week 6, before C17; Doug's page of 30 Dec 2026) joins Phase 2, with its evidence row to C17 (C17's Previous line); links follow C16 v2.0.2 and C17 v2.0.1 (links only); Phase 2 now has twelve lectures; 35 lectures; no other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.8.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.9.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
@@ -1340,7 +1342,7 @@ and “shown by content” means the later lecture works the idea without naming
 </details>
 </section>
 </main>
-<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C25b and C26b follow C25 and C26), Weeks 1–16</span></footer>
+<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C16b comes before C17; C25b and C26b follow C25 and C26), Weeks 1–16</span></footer>
 <script type="application/json" id="tourData">{tour_json}</script>
 <script type="application/json" id="arcData">{arc_json}</script>
 <script type="application/json" id="lecData">{lec_json}</script>
