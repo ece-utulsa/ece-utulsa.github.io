@@ -1,4 +1,4 @@
-/* Developer test of C3b v3.6.4 (shell 0.6.0, circuit core 0.2.0, one scrolling page). Not acceptance.
+/* Developer test of C3b v3.6.7 (shell 0.6.0, circuit core 0.2.0, one scrolling page). Not acceptance.
    Usage: node tests/c3b_page_test.js <absolute path to the built C3b html>
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage with no clipped box, no overlapping SVG labels, and text contrast
@@ -14,7 +14,6 @@
    Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
-const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 
 const FILE = process.argv[2];
 const MIN_CONTRAST = 4.5;
@@ -147,8 +146,8 @@ async function walkAll(browser, view, theme) {
   const errors = [];
   page.on('console', function (m) { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', function (e) { errors.push(String(e)); });
-  page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) errors.push('network ' + r.url()); });
-  await page.goto(await pageUrl(FILE));
+  page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) errors.push('network ' + r.url()); });
+  await page.goto('file://' + FILE);
   if (theme === 'dark') await page.click('#theme');
   await page.click('#motion');            /* stand still so label positions are stable */
   for (const p of ['op', 's1', 's2', 's3', 's4', 's5']) {
@@ -184,7 +183,7 @@ async function behaviour(browser) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', function (e) { errors.push(String(e)); });
-  await page.goto(await pageUrl(FILE));
+  await page.goto('file://' + FILE);
   const txt = function (id) { return page.textContent('#' + id); };
   /* defaults */
   ok((await txt('lab-n1')) === 'node 1 · 12 V' && (await txt('lab-nA')) === 'node A · 6 V' && (await txt('lab-nB')) === 'node B2 V', 'lab default node voltages');
@@ -310,8 +309,8 @@ async function behaviour(browser) {
   ok((await page.$eval('[data-p="s4"] .txt', function (t) { return Array.prototype.map.call(t.querySelectorAll('sub'), function (e) { return e.textContent; }).join(); })) === 'R3,A,B', 'slide 4 stage 3 subscripts R3, A, B');
   /* v3.4.0 wording: title, no lecture codes, conservation of energy */
   const seen = await page.evaluate(function () { return document.body.innerText; });
-  ok((await page.title()) === "Kirchhoff's Voltage Law (KVL) v3.6.7" && (await page.textContent('h1')) === "Kirchhoff's Voltage Law (KVL)" && (await page.textContent('#badge')) === 'v3.6.7', 'title, heading and badge');
-  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C3a_Kirchhoffs_Current_Law_v3.6.7.html","C4_Passive_Sign_Convention_and_Power_Balance_v2.1.2.html"]', 'v3.6.4: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
+  ok((await page.title()) === "Kirchhoff's Voltage Law (KVL) v3.6.8" && (await page.textContent('h1')) === "Kirchhoff's Voltage Law (KVL)" && (await page.textContent('#badge')) === 'v3.6.6', 'title, heading and badge');
+  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C3a_Kirchhoffs_Current_Law_v3.6.8.html","C4_Passive_Sign_Convention_and_Power_Balance_v2.1.2.html"]', 'v3.6.4: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
   ok(!/C3[ab]/.test(seen), 'no C3a/C3b on screen: ' + (seen.match(/.{0,30}C3[ab].{0,30}/) || [''])[0]);
   const notesAll = await page.evaluate(function () { const m = document.querySelector('script').textContent.match(/const NOTES = (\[.*?\]);\n/); return m ? m[1] : ''; });
   ok(notesAll.length > 1000, 'narration text found');

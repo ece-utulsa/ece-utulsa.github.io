@@ -16,7 +16,7 @@ Mockup-only parts are left out: the review note, the nine "Your call" bars, the 
 - The phase of the current stated where AC appears (no AC on this page); spoken "times" and "sub", except the current symbols i₁, i₂ (and primes), read "eye one", "eye two prime" by the shared rule.
 - Labels never on arrows, curves or dashed lines; light theme first; readable at 1366×768 and 125 %.
 
-Source folder `C13_Superposition/`, built file `Circuit_Lectures/Week_04/C13_Linearity_and_Superposition_v1.0.7.html`.
+Source folder `C13_Superposition/`, built file `Circuit_Lectures/Week_04/C13_Linearity_and_Superposition_v1.1.2.html`.
 
 **Master spec:** Dropbox `/Electrical Engineering/Claude/10 Tools/ECE2003 Circuit Lectures/Week 04/`. The master governs; this copy holds what the build checks read.
 
@@ -152,7 +152,7 @@ Spoken-only forms (meta.json "respell", then render_clips.py's shared rules):
 links only (23 Dec 2026, with C1–C12 re-recorded): the summary's Previous link points at C12 v2.0.2. Its narration already used the shared speech rules. No teaching content changed.
 
 ## v1.0.7 (23 Dec 2026)
-links only (with C14 Source Transformation v1.0.0): the summary's "Next in Week 4: source transformation" now links to `C14_Source_Transformation_v1.0.5.html`. No teaching content, narration or clip changed (the clips are those of v1.0.1).
+links only (with C14 Source Transformation v1.0.0): the summary's "Next in Week 4: source transformation" now links to `C14_Source_Transformation_v1.1.2.html`. No teaching content, narration or clip changed (the clips are those of v1.0.1).
 
 ## v1.0.7 (23 Dec 2026)
 links only (23 Dec 2026, with C3a and C3b v3.6.0): the summary's Previous/Next links point at the current files (C1 v2.0.14, C2 v2.0.13, C3a v3.6.0, C3b v3.6.0, C4 v2.0.12, C5 v2.0.11, C6 v2.0.11, C7 v2.0.10, C8 v2.0.8, C9 v2.0.7, C10 v2.0.6, C11 v2.0.5, C12 v2.0.4, C13 v1.0.7, C14 v1.0.1). Narration unchanged: it already uses the shared speech rules. No teaching content changed.

@@ -14,7 +14,7 @@ Mockup-only parts are left out: the review note, the nine "Your call" bars, the 
 - The phase of the current stated where AC appears; spoken "times" and "sub".
 - Labels never on arrows, curves or dashed lines; light theme first; readable at 1366×768 and 125 %.
 
-Source folder `C11_VoltageDivision/`, built file `Circuit_Lectures/Week_03/C11_Voltage_Division_v2.0.9.html`.
+Source folder `C11_VoltageDivision/`, built file `Circuit_Lectures/Week_03/C11_Voltage_Division_v2.1.2.html`.
 
 **Master spec:** Dropbox `/Electrical Engineering/Claude/10 Tools/ECE2003 Circuit Lectures/Week 03/`. The master governs; this copy holds what the build checks read.
 

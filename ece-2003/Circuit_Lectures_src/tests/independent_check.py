@@ -1843,7 +1843,8 @@ def c16_theveninnortonharder():
         onpage(txt)
 
 def c17_nodevoltage():
-    """C17 Node-Voltage Analysis v1.0.0 (Week 6, C17_NodeVoltage/): every circuit is entered element by element into a
+    """Not run since C17 v2.0.0 (own page layout, no body.html): tests/independent_check_c17.py checks C17 now.
+    C17 Node-Voltage Analysis v1.0.0 (Week 6, C17_NodeVoltage/): every circuit is entered element by element into a
     small real modified-nodal-analysis solver written here (resistors, independent current and voltage sources, a VCCS and
     a VCVS) and solved by Gaussian elimination with partial pivoting, never by the lecture's JavaScript: slides 3 to 7,
     slide 7's power balance (each resistor's v²/R and each source's delivered power), the G matrices by inspection, the
@@ -4072,7 +4073,7 @@ def c32_snode():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c17_nodevoltage, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
+    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

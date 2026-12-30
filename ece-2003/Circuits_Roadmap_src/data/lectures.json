@@ -18,12 +18,12 @@
     {
      "id": "C3a",
      "title": "Kirchhoff’s Current Law (KCL)",
-     "file": "Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.6.7.html"
+     "file": "Circuit_Lectures/Week_01/C3a_Kirchhoffs_Current_Law_v3.6.8.html"
     },
     {
      "id": "C3b",
      "title": "Kirchhoff’s Voltage Law (KVL)",
-     "file": "Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.6.7.html"
+     "file": "Circuit_Lectures/Week_01/C3b_Kirchhoffs_Voltage_Law_v3.6.8.html"
     },
     {
      "id": "C4",
@@ -107,12 +107,12 @@
     {
      "id": "C15",
      "title": "Thévenin and Norton Equivalent Circuits",
-     "file": "Circuit_Lectures/Week_05/C15_Thevenin_and_Norton_v2.0.2.html"
+     "file": "Circuit_Lectures/Week_05/C15_Thevenin_and_Norton_v2.0.3.html"
     },
     {
      "id": "C16",
      "title": "Thévenin and Norton: Harder Cases",
-     "file": "Circuit_Lectures/Week_05/C16_Thevenin_and_Norton_Harder_Cases_v2.0.1.html"
+     "file": "Circuit_Lectures/Week_05/C16_Thevenin_and_Norton_Harder_Cases_v2.0.2.html"
     }
    ]
   },
@@ -123,7 +123,7 @@
     {
      "id": "C17",
      "title": "Node-Voltage Analysis",
-     "file": "Circuit_Lectures/Week_06/C17_Node_Voltage_Analysis_v1.0.4.html"
+     "file": "Circuit_Lectures/Week_06/C17_Node_Voltage_Analysis_v2.0.1.html"
     }
    ]
   },
@@ -134,7 +134,7 @@
     {
      "id": "C18",
      "title": "Mesh-Current Analysis",
-     "file": "Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.5.html"
+     "file": "Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v1.0.6.html"
     }
    ]
   },
@@ -145,7 +145,7 @@
     {
      "id": "C20",
      "title": "Op-Amp Circuits",
-     "file": "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v1.0.4.html"
+     "file": "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v1.0.5.html"
     }
    ]
   },
@@ -162,12 +162,12 @@
     {
      "id": "C21",
      "title": "Effective Values and Complex Power",
-     "file": "Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.4.html"
+     "file": "Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.5.html"
     },
     {
      "id": "C22",
      "title": "Maximum Power Transfer",
-     "file": "Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v1.0.4.html"
+     "file": "Circuit_Lectures/Week_10/C22_Maximum_Power_Transfer_v1.0.5.html"
     }
    ]
   },

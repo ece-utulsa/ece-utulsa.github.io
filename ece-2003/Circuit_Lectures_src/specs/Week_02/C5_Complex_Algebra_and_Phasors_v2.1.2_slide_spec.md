@@ -1,7 +1,7 @@
 # C5 · Complex Algebra and Phasors: slide spec v2.1.0 (repo copy for lecture_check)
 
 **Design standard:** the page "Complex Algebra and Phasors: slide mockups" (76,140 bytes, SHA-256 90f1ace4f730fcaf1e88f9a0c389abd73a10ae81debc74d07ec4c8d977422870, approved as the design for Week 2). Its layout, staged narration, figures, side panels, colours, numbers and text are the specification. Where this file and the page differ, the page governs, except for the worked example's angles (see "Differences from the page"). What the page does not show follows C4 v2.0.15 (shell v05, header, player, theme, worksheet, exit ticket).
-**Files:** output `ece-2003/Circuit_Lectures/Week_02/C5_Complex_Algebra_and_Phasors_v2.0.15.html`, source `ece-2003/Circuit_Lectures_src/C5_Phasors/`.
+**Files:** output `ece-2003/Circuit_Lectures/Week_02/C5_Complex_Algebra_and_Phasors_v2.1.2.html`, source `ece-2003/Circuit_Lectures_src/C5_Phasors/`.
 **Master spec:** Dropbox `/Electrical Engineering/Claude/10 Tools/ECE2003 Circuit Lectures/Week 02/`. The master governs; this copy holds what the build checks read.
 
 ## Structure (one scrolling page, as on the page)

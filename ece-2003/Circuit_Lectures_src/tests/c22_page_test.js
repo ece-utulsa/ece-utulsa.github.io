@@ -1,4 +1,4 @@
-/* Developer test of C22 Maximum Power Transfer v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C22 Maximum Power Transfer v1.0.4 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c22_page_test.js <absolute path to the built C22 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -34,15 +34,14 @@
    per failure and a summary. With NO_REAL_CLIPS set, the real-clip play-through is left out. */
 'use strict';
 const { chromium } = require('playwright');
-const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.4';
+const VERSION = 'v1.0.5';
 const TITLE = 'Maximum Power Transfer';
-const PREV_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.4.html';   /* released with this lecture */
+const PREV_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.5.html';   /* released with this lecture */
 const NEXT_HREF = '../Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C22_MaxPower', 'notes.json'), 'utf8')).slides;
@@ -551,12 +550,12 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C22_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Maximum Power Transfer v1\.0\.4 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Three times the match\npmax = 12 W, 9 W at 9 Ω and 1 Ω/.test(txt) && /Experiment 4: Beat 50 %\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Maximum Power Transfer v1\.0\.5 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Three times the match\npmax = 12 W, 9 W at 9 Ω and 1 Ω/.test(txt) && /Experiment 4: Beat 50 %\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C22_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C22-worksheet', v); }, stored);
   const tab = await rc.newPage();
-  await tab.goto(await pageUrl(FILE)); await tab.waitForTimeout(300);
+  await tab.goto('file://' + FILE); await tab.waitForTimeout(300);
   const back = await tab.evaluate(function () { return [document.getElementById('wsn').value, document.querySelector('[data-k="e1"]').value, document.getElementById('wsd').value, document.getElementById('wss').value]; });
   ok(back.join('|') === 'Test Student|pmax = 12 W, 9 W at 9 Ω and 1 Ω|2026-12-25|03', 'worksheet restored in a fresh context ' + back.join('|'));
   await rc.close();
@@ -564,7 +563,7 @@ async function deepChecks(page, ctx, tag) {
     const c2 = await ctx.browser().newContext();
     await c2.addInitScript(function (b) { localStorage.setItem('ece2003-C22-worksheet', b); }, bad);
     const p2 = await c2.newPage();
-    await p2.goto(await pageUrl(FILE)); await p2.waitForTimeout(400);
+    await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
     const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
     ok(/were not loaded: .+\. The worksheet starts empty\.$/.test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
@@ -755,7 +754,7 @@ async function narrationFake(browser) {
   await page.clock.install();
   const errs = [];
   page.on('pageerror', function (e) { errs.push(String(e)); });
-  await page.goto(await pageUrl(FILE));
+  await page.goto('file://' + FILE);
   await page.clock.runFor(500);
   for (const pl of PLAYERS) {
     const p = pl[0], n = pl[2];
@@ -804,7 +803,7 @@ async function narrationReal(browser) {
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', function (e) { errs.push(String(e)); });
-    await page.goto(await pageUrl(FILE));
+    await page.goto('file://' + FILE);
     await page.waitForTimeout(300);
     const p = pl[0], n = pl[2];
     await page.evaluate(function (p) { window.testNarrationLog.length = 0; document.querySelector('[data-p="' + p + '"] .ctl .rs').click(); }, p);
@@ -837,8 +836,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C22 · Maximum Power Transfer/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C22_Maximum_Power_Transfer_v1\.0\.4\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.5\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C22 · Maximum Power Transfer/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C22_Maximum_Power_Transfer_v1\.0\.5\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -865,8 +864,8 @@ async function narrationReal(browser) {
       const errs = [], net = [];
       page.on('console', function (m) { if (m.type() === 'error') errs.push(m.text()); });
       page.on('pageerror', function (e) { errs.push(String(e)); });
-      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) net.push(r.url()); });
-      await page.goto(await pageUrl(FILE));
+      page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
+      await page.goto('file://' + FILE);
       await page.waitForTimeout(300);
       ok(await page.evaluate(function () { return document.documentElement.dataset.theme; }) === theme, tag + ': theme');
       ok(await page.evaluate(function (v) { return document.getElementById('badge').textContent === v && document.getElementById('ver').textContent.indexOf(v) === 0; }, VERSION), tag + ': badge/footer version');

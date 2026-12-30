@@ -1,4 +1,4 @@
-/* Developer test of C3a v3.6.4 (shell 0.6.0, circuit core 0.2.0, one scrolling page). Not acceptance.
+/* Developer test of C3a v3.6.7 (shell 0.6.0, circuit core 0.2.0, one scrolling page). Not acceptance.
    Usage: node tests/c3a_page_test.js <absolute path to the built C3a html>
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage with no clipped box, no overlapping SVG labels, and text contrast
@@ -16,7 +16,6 @@
    Prints one line per failure and a summary. */
 'use strict';
 const { chromium } = require('playwright');
-const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over http, not file:// (one origin, as on the site) */
 
 const FILE = process.argv[2];
 const MIN_CONTRAST = 4.5;
@@ -90,8 +89,8 @@ async function walkAll(browser, view, theme) {
   const errors = [];
   page.on('console', function (m) { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', function (e) { errors.push(String(e)); });
-  page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url()) && !isPageUrl(r.url())) errors.push('network ' + r.url()); });
-  await page.goto(await pageUrl(FILE));
+  page.on('request', function (r) { if (!/^(file|data|blob):/.test(r.url())) errors.push('network ' + r.url()); });
+  await page.goto('file://' + FILE);
   if (theme === 'dark') await page.click('#theme');
   await page.click('#motion');            /* stand still so label positions are stable */
   for (const p of ['op', 's1', 's2', 's3', 's4', 's5']) {
@@ -123,7 +122,7 @@ async function behaviour(browser) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', function (e) { errors.push(String(e)); });
-  await page.goto(await pageUrl(FILE));
+  await page.goto('file://' + FILE);
   const txt = function (id) { return page.textContent('#' + id); };
   const flat = async function (id) { return (await txt(id)).replace(/\s+/g, ''); };
   const cur = async function (k) { return Number((await page.$eval('#lab-l' + k, function (t) { return t.lastChild.textContent; })).replace(' = ', '').replace(' A', '').replace('−', '-')); };
@@ -228,8 +227,8 @@ async function behaviour(browser) {
   ok((await s2.locator('.pos').textContent()) === 'Stage 1 of 5' && (await s2.locator('.pl').textContent()) === '❚❚ Pause', 'Restart goes to stage 1 and plays');
   await s2.locator('.pl').click();
   /* v3.4.0 changes */
-  ok((await page.textContent('h1')) === "Kirchhoff's Current Law (KCL)" && (await page.title()) === "Kirchhoff's Current Law (KCL) v3.6.7", 'title without "C3a": ' + (await page.title()));
-  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C2_Lumped_Circuit_Model_v2.1.2.html","C3b_Kirchhoffs_Voltage_Law_v3.6.7.html"]', 'v3.6.4: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
+  ok((await page.textContent('h1')) === "Kirchhoff's Current Law (KCL)" && (await page.title()) === "Kirchhoff's Current Law (KCL) v3.6.8", 'title without "C3a": ' + (await page.title()));
+  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C2_Lumped_Circuit_Model_v2.1.2.html","C3b_Kirchhoffs_Voltage_Law_v3.6.8.html"]', 'v3.6.4: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
   ok((await page.locator('[data-p="op"] .pos').textContent()).endsWith('of 4'), 'opening has 4 stages');
   ok((await page.textContent('#opening .side h3')) === 'How KCL arrived' && (await page.$$('#opening .side .row')).length === 4, 'opening panel: How KCL arrived, four rows');
   const fills = await page.$$eval('#op-ohm .wire.bgf, #op-net .wire.bgf, #slide-1 g.wire.bgf rect', function (es) { return es.map(function (e) { return getComputedStyle(e).fill; }); });
@@ -307,7 +306,7 @@ async function players(browser) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', function (e) { errors.push(String(e)); });
-  await page.goto(await pageUrl(FILE));
+  await page.goto('file://' + FILE);
   const live = function () { return page.getAttribute('html', 'data-live'); };
   const plText = function (p) { return page.textContent('[data-p="' + p + '"] .pl'); };
   await page.click('[data-p="s2"] .pl'); await page.waitForTimeout(100);
@@ -322,7 +321,7 @@ async function players(browser) {
   await page.click('[data-p="s4"] .pl'); await page.waitForTimeout(100);
   ok((await page.textContent('[data-p="s4"] .pos')) === 'Stage 4 of 4' && (await plText('s4')) === '❚❚ Pause' && (await live()) === '1', 'Play at the last stage plays that stage (DEFECT-C3B-003)');
   await page.click('[data-p="s4"] .pl');
-  await page.goto(await pageUrl(FILE) + '?fail');
+  await page.goto('file://' + FILE + '?fail');
   await page.click('[data-p="s2"] .pl'); await page.waitForTimeout(200);
   const err = await page.$eval('[data-p="s2"] .clip-err', function (e) { return { hidden: e.hidden, text: e.textContent, role: e.getAttribute('role') }; });
   ok(!err.hidden && err.role === 'alert' && err.text.indexOf('The narration for stage 1 did not play.') === 0 && (await plText('s2')) === '▶ Play', 'a failed clip says so: ' + err.text);

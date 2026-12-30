@@ -408,7 +408,7 @@ async function fixPassChecks(page) {
       key: q('#lab .key') ? q('#lab .key').textContent : '' };
   });
   ok(sm.h3 === 'What we determined', 'PPR-W12-X01 summary heading ' + sm.h3);
-  ok(sm.prev === 'C1_Charge_Current_Voltage_Power_v2.1.2.html' && sm.next === 'C3a_Kirchhoffs_Current_Law_v3.6.7.html', 'links ' + sm.prev + ' ' + sm.next);
+  ok(sm.prev === 'C1_Charge_Current_Voltage_Power_v2.1.2.html' && sm.next === 'C3a_Kirchhoffs_Current_Law_v3.6.8.html', 'links ' + sm.prev + ' ' + sm.next);
   ok(!/1969/.test(sm.op), 'PPR-C2-001 no 1969 in the opening');
   ok(+sm.p72 >= 170 && +sm.p72 + 84 <= 330, 'PPR-C2-003 72 W pill under R1 (x ' + sm.p72 + ')');
   ok(sm.el[0].l > sm.el[1].l + 3 && sm.el[0].r < sm.el[1].r - 3, 'VIS-C2-002 element label inside its box with clearance ' + JSON.stringify(sm.el));
