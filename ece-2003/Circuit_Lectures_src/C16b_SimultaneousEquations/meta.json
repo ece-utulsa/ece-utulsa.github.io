@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C16b_Two_Equations_at_Once",
  "week": 6,
- "version": "v1.0.1",
+ "version": "v1.0.2",
  "released": "2026-12-30",
  "page": "page.html",
  "page_note": "Own page layout (build.py build_page): Doug's page \"Two equations at once: simultaneous equations and matrices\" (claude.ai artifact CXAwH6HWUtRkezMm5tkKVe, version 1798632978-7ecb, 92,659 bytes, SHA-256 50d4eb2fa995bba6f6fcbb907f6c6bf29a8d2056a3f30f0f190286288610d916; briefing 2026-12-30_ClaudeCode_briefing_ECE2003-C16b-C27b_v1.0.0.md and its update1), with the top bar that stays on screen and a Back to the lecture button in each lower section, as on the page. The shared lecture shell is not used because its header, player and styles would change what he played.",
@@ -47,7 +47,8 @@
  "spoken_changes": [],
  "toc": true,
  "changelog": [
-  "v1.0.1 — links only (Weeks 1–4 fix pass, round 3, 30 Dec 2026, on merging main's v1.0.0 into PR 290): its links follow the round-3 files of its neighbours. No teaching content changed; narration unchanged.",
+  "v1.0.2 — links only (Weeks 1–4 fix pass, round 3, 30 Dec 2026, on merging main's v1.0.1 into PR 290): its links follow the round-3 files of its neighbours. No teaching content changed; narration unchanged.",
+  "v1.0.1 — links only (30 Dec 2026, with C18 v2.0.0 Mesh-Current Analysis, Doug: \"mesh current including the voice is good to go\"): Previous/Next links point at the current files (C1 v2.0.23, C2 v2.0.22, C4 v2.0.21, C3a v3.6.9, C3b v3.6.9, C5 v2.0.20, C6 v2.0.20, C7 v2.0.19, C8 v2.0.17, C9 v2.0.16, C10 v2.0.15, C11 v2.0.14, C12 v2.0.13, C13 v1.0.12, C14 v1.0.10, C15 v2.0.4, C16 v2.0.3, C16b v1.0.1, C17 v2.0.2, C20 v1.0.6, C21 v1.0.6, C22 v1.0.6; C18 v2.0.0). No teaching content changed; narration unchanged.",
   "v1.0.0 — first release (there is no earlier C16b), built to Doug's page \"Two equations at once\" (version 1798632978-7ecb, 30 Dec 2026; briefing of 30 Dec 2026 and its update 1, Doug's words server-copied): the Lecture, 148 sentences in eleven parts played in three sittings (Two lines: History, Lines, Elimination; The matrix: Matrix, Inverse, Example 1 to 3; Complex numbers: Example 4, Summary) and an extra part (Why it works), Play stopping after each sitting; the 2 by 2 inverse in eight numbered steps; Slide it (six sliders, the lines and the crossing draggable, four presets and Turn them parallel); Aim it (complex arrows aimed by hand, three pairs, Use the inverse); Your turn (three problems with Check, Hint, Show solution and Clear my answers, kept in this browser). Recorded narration, one clip per sentence, voice en-GB-LibbyNeural at rate −15 % (the page's 0.85), from the page's spoken text; the hold after each sentence is the page's (1.4 s plus the sentence's extra hold). Site additions: CSP, fonts embedded, footer with home link, previous and next lecture, badge and version, an off-screen sentence counter; light-view orange #c94700 in place of the page's #d94f00, the shade of C25b and C26b."
  ],
  "model": [

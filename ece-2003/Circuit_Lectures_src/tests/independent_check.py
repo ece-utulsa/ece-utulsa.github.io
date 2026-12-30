@@ -2041,7 +2041,8 @@ def c17_nodevoltage():
 
 
 def c18_meshcurrent():
-    """C18 Mesh-Current Analysis v1.0.1 (Week 7, C18_MeshCurrent/): slides 2 and 4 to 7, the exit ticket, the lab's opening
+    """Not run since C18 v2.0.0 (own page layout, no body.html): tests/independent_check_c18.py checks C18 now.
+    C18 Mesh-Current Analysis v1.0.1 (Week 7, C18_MeshCurrent/): slides 2 and 4 to 7, the exit ticket, the lab's opening
     values and the experiments, by exact fractions (Cramer's rule on equations written here from each circuit), never by
     the lecture's JavaScript. Each value in the lecture's SHOWN constant is compared at the decimals the page prints, the
     exit answers with the page's data-ans, and each hand value, printed the page's way, must appear in the markup."""
@@ -4073,7 +4074,7 @@ def c32_snode():
 
 def main():
     """Run every lecture's checks and print the table."""
-    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c18_meshcurrent, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
+    for f in (c1, c2, c4, c3a, c3b, c5_phasors, c6_impedance, c7_elements, c8_series, c9_parallel, c10_wyedelta, c11_voltagedivision, c12_currentdivision, c13_superposition, c14_sourcetransformation, c20_opamp, c21_complexpower, c22_maxpower, c23_powerfactor, c24_maxpowerac, c25_firstorder, c26_secondorder, c27_laplace, c28_inverselaplace, c29_selements, c30_sanalysis, c31_smesh, c32_snode):
         f()
     bad = 0
     for lec, what, got, want, ok in ROWS:

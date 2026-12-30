@@ -259,7 +259,7 @@ async function deepChecks(page, ctx, tag) {
   ok(!/Σp = 0|Σp=0/.test(sp.nav) && !/−36 \+ 18|−18 \+ 4\.5/.test(sp.all), 'no signed-sum balance as the main statement: ' + sp.nav);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden; }), 'predict button');
-  ok(await page.evaluate(function () { return document.querySelector('#summary a').getAttribute('href'); }) === 'C3b_Kirchhoffs_Voltage_Law_v3.6.9.html', 'summary Previous link to C3b v3.6.5');
+  ok(await page.evaluate(function () { return document.querySelector('#summary a').getAttribute('href'); }) === 'C3b_Kirchhoffs_Voltage_Law_v3.6.10.html', 'summary Previous link to C3b v3.6.5');
   ok(await page.evaluate(function () { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[1].getAttribute('href') === '../Week_02/C5_Complex_Algebra_and_Phasors_v2.1.2.html'; }), 'summary Next link to Week 2 Complex Algebra and Phasors v2.1.1');
   /* Slide 1: the sliders and the arrow flip. */
   const s1 = await page.evaluate(function () {
