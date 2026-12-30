@@ -39,7 +39,7 @@ const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const VERSION = 'v1.1.2';
 const TITLE = 'Source Transformation';
 const PREV_HREF = 'C13_Linearity_and_Superposition_v1.1.2.html';   /* published with this lecture */
-const NEXT_HREF = '../Week_05/C15_Thevenin_and_Norton_v2.0.3.html';   /* C15, published with this version */
+const NEXT_HREF = '../Week_05/C15_Thevenin_and_Norton_v2.0.4.html';   /* C15, published with this version */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C14_SourceTransformation', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;

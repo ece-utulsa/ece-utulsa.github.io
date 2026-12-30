@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C15_Thevenin_and_Norton",
  "week": 5,
- "version": "v2.0.3",
+ "version": "v2.0.4",
  "released": "2026-12-30",
  "page": "page.html",
  "page_note": "Own page layout (build.py build_page): the page Doug played and approved on 30 Dec 2026 (\"thevenn and norton good to go\", 14:23 UTC), claude.ai artifact version 1798636468-95d7, index.html 218,603 bytes, SHA-256 866145f7afacdb3e8ac01ee64b3853b4b05df7798cf1f1a6e71a3d8b26cb9a7a, its markup, styles and script kept; the browser voice replaced by recorded clips. The shared lecture shell is not used: the page carries its own copy of the page shell it was made from.",
@@ -28,7 +28,7 @@
   ],
   [
    "LECTURE_VERSION",
-   "v2.0.1"
+   "v2.0.3"
   ],
   [
    "WORKSHEET_KEY",
@@ -61,7 +61,8 @@
  "spoken_changes": [],
  "toc": true,
  "changelog": [
-  "v2.0.3 — links only (Weeks 1–4 fix pass, round 3, 30 Dec 2026, on merging main's v2.0.2 into PR 290): its links follow the round-3 files of its neighbours. No teaching content changed; narration unchanged.",
+  "v2.0.4 — links only (Weeks 1–4 fix pass, round 3, 30 Dec 2026, on merging main's v2.0.3 into PR 290): its links follow the round-3 files of its neighbours. No teaching content changed; narration unchanged.",
+  "v2.0.3 — links only (30 Dec 2026, with C16b Two Equations at Once v1.0.0, Week 6, before C17; Doug: C16b goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.0.22, C2 v2.0.21, C4 v2.0.20, C3a v3.6.8, C3b v3.6.8, C5 v2.0.19, C6 v2.0.19, C7 v2.0.18, C8 v2.0.16, C9 v2.0.15, C10 v2.0.14, C11 v2.0.13, C12 v2.0.12, C13 v1.0.11, C14 v1.0.9, C15 v2.0.3, C16 v2.0.2, C18 v1.0.6, C20 v1.0.5, C21 v1.0.5, C22 v1.0.5; C16b v1.0.0, C17 v2.0.1). No teaching content changed; narration unchanged.",
   "v2.0.2 — links only (30 Dec 2026, with C17 v2.0.0 Node-Voltage Analysis, Doug: \"Node Voltage Analysis is good to go\"): Previous/Next links point at the current files (C1 v2.0.21, C2 v2.0.20, C4 v2.0.19, C3a v3.6.7, C3b v3.6.7, C5 v2.0.18, C6 v2.0.18, C7 v2.0.17, C8 v2.0.15, C9 v2.0.14, C10 v2.0.13, C11 v2.0.12, C12 v2.0.11, C13 v1.0.10, C14 v1.0.8, C15 v2.0.2, C16 v2.0.1, C18 v1.0.5, C20 v1.0.4, C21 v1.0.4, C22 v1.0.4; C17 v2.0.0). No teaching content changed; narration unchanged.",
   "v2.0.1 — links (30 Dec 2026, Doug: C16 Thévenin and Norton: Harder Cases v2.0.0, \"harder cases good to go\"): its links follow C14 Source Transformation to v1.0.7 and C16 Thévenin and Norton: Harder Cases to v2.0.0 (each lecture links its neighbours by exact file name, so the chain from C1 to C22 moves on together; C16 v2.0.0 replaces v1.0.3). No teaching content changed; narration unchanged.",
   "v2.0.0 — the lecture rebuilt to the page Doug played (30 Dec 2026, 14:23 UTC: \"thevenn and norton good to go\"; claude.ai artifact version 1798636468-95d7), replacing v1.0.3: the predict question, the opening (Helmholtz 1853, Thévenin 1883, Mayer and Norton 1926), slide 1 the theorem by superposition, slide 2 the three circuit types and the three steps of each, slides 3 to 5 one worked circuit of each type (Type 1: 16 V, 2 A, 8 Ω; Type 2 by KCL and KVL with i_x and i: 12 V, 3 A, 4 Ω; Type 3 with a 1 A test source: 3 Ω), slide 6 a changing load with power bars, Your turn (Check and Hint), the summary with a checked exit ticket, the Thévenin lab and four experiments with the worksheet, and Back to the lecture from Your turn, the lab and the experiments. Recorded narration, one clip per sentence (113), voice en-GB-LibbyNeural (C15's voice), from the page's spoken text. Built from the page's own layout (build.py build_page) with circuit core v0.2.0; site additions: CSP, version in title, meta, header comment and badge, footer with home link, previous and next lecture."

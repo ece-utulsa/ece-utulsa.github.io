@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C17_Node_Voltage_Analysis",
  "week": 6,
- "version": "v2.0.1",
+ "version": "v2.0.2",
  "released": "2026-12-30",
  "page": "page.html",
  "page_note": "Own page layout (build.py build_page): the page Doug played on 30 Dec 2026 (\"Node Voltage Analysis is good to go\", 13:06 UTC), claude.ai artifact version 1798635450-e091, index.html 263,126 bytes, SHA-256 becebb13632c15fc2bee7071eed6580ccedc6463d41e487f4db58eaf8a5ff64e, its markup, styles and script kept; the browser voice replaced by recorded clips. The shared lecture shell is not used: the page carries its own copy of the page shell it was made from (C17_NodeVoltage/shell.js).",
@@ -29,7 +29,7 @@
   ],
   [
    "LECTURE_VERSION",
-   "v2.0.0"
+   "v2.0.1"
   ],
   [
    "WORKSHEET_KEY",
@@ -62,7 +62,8 @@
  "spoken_changes": [],
  "toc": true,
  "changelog": [
-  "v2.0.1 — links only (Weeks 1–4 fix pass, round 3, 30 Dec 2026, on merging main's v2.0.0 into PR 290): its links follow the round-3 files of its neighbours. No teaching content changed; narration unchanged.",
+  "v2.0.2 — links only (Weeks 1–4 fix pass, round 3, 30 Dec 2026, on merging main's v2.0.1 into PR 290): its links follow the round-3 files of its neighbours. No teaching content changed; narration unchanged.",
+  "v2.0.1 — links only (30 Dec 2026, with C16b Two Equations at Once v1.0.0, from Doug's page): the Previous link points at the new C16b Two Equations at Once v1.0.0 (Week 6, before C17) in place of C16 Thévenin and Norton: Harder Cases. The worksheet export names v2.0.1 (LECTURE_VERSION). Previous/Next links point at the current files (C1 v2.0.22, C2 v2.0.21, C4 v2.0.20, C3a v3.6.8, C3b v3.6.8, C5 v2.0.19, C6 v2.0.19, C7 v2.0.18, C8 v2.0.16, C9 v2.0.15, C10 v2.0.14, C11 v2.0.13, C12 v2.0.12, C13 v1.0.11, C14 v1.0.9, C15 v2.0.3, C16 v2.0.2, C18 v1.0.6, C20 v1.0.5, C21 v1.0.5, C22 v1.0.5; C16b v1.0.0, C17 v2.0.1). No teaching content changed; narration unchanged.",
   "v2.0.0 — the lecture rebuilt to the page Doug played (30 Dec 2026, 13:06 UTC: \"Node Voltage Analysis is good to go\"; claude.ai artifact version 1798635450-e091), replacing v1.0.3: nodes A, B and C with node voltages V_A, V_B, V_C measured from the ground node; one line for each node written straight from the circuit (its own voltage times the sum of 1/R on the node, minus each neighbour's voltage times the shared 1/R, equals the source current in); a node on a voltage source gets V_A = V_s and keeps its own matrix row; a supernode for a source between two nodes (currents in minus currents out equal 0); no branch-current KCL; six steps every time, step 6 solved with the calculator. The opening (Kirchhoff 1845, Maxwell 1873, Ho, Ruehli and Brennan 1975); slide 1 the idea; slide 2 the six steps and four types; slides 3 to 6 one circuit of each type (Type 1: V_A = 16 V, V_B = 8 V; Type 2: 30 V, V_B = 20 V, V_C = 12 V; Type 3: 8 V supernode, V_A = 12 V, V_B = 20 V, V_C = 4 V, 6 A in the source; Type 4: 0.25 ℧, V_A = 20 V, V_B = 12 V); slide 7 every type at once, checked by power (V_A = 6.23 V, V_B = 2.08 V, V_C = 13 V, 77.73 W absorbed and delivered); an equation bar over each circuit with the term being spoken lit in yellow on the circuit and in the bar; Your turn, three circuits with Check and Hint; the summary with a checked exit ticket; the node-voltage lab and four experiments with the worksheet; Back to the lecture from Your turn, the summary, the lab and the experiments. Recorded narration, one clip per sentence (192), voice en-GB-LibbyNeural (C17's voice), from the page's spoken text. Built from the page's own layout (build.py build_page) with circuit core v0.2.0; site additions: CSP, version in title, meta, header comment and badge, footer with home link, previous and next lecture.",
   "v1.0.3 — links (30 Dec 2026, Doug: C16 Thévenin and Norton: Harder Cases v2.0.0, \"harder cases good to go\"): its links follow C16 Thévenin and Norton: Harder Cases to v2.0.0 and C18 Mesh-Current Analysis to v1.0.4 (each lecture links its neighbours by exact file name, so the chain from C1 to C22 moves on together; C16 v2.0.0 replaces v1.0.3). No teaching content changed; narration unchanged.",
   "v1.0.2 — links only (30 Dec 2026, with C15 v2.0.0 Thévenin and Norton equivalents, Doug: \"thevenn and norton good to go\"): Previous/Next links point at the current files (C1 v2.0.19 to C14 v1.0.6 and C16 v1.0.3 to C22 v1.0.2, C15 v2.0.0). No teaching content changed; narration unchanged.",
