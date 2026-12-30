@@ -1,4 +1,4 @@
-/* Developer test of C25b Solving the First-Order Differential Equation v2.0.0 (own page layout, the page Doug approved on
+/* Developer test of C25b Solving the First-Order Differential Equation v2.0.1 (own page layout, the page Doug approved on
    29 Dec 2026). Not acceptance.
    Usage: node tests/c25b_page_test.js <absolute path to the built C25b html> [screenshot folder]
    Checks: the shipped file (version in four places plus footer and badge, CSP with no unsafe sources, no innerHTML, eval,
@@ -14,15 +14,18 @@
    a real file whose text and opened page hold the answers, typed markup stays text); the dark switch and its kept
    choice; only this page's storage keys; at 1366×768, 1093×614 (125 %) and 390×844, light and dark: no sideways scroll,
    text contrast ≥ 4.5:1 and text ≥ 13 px, reported for every state (the approved page's own colours are reported, not
-   changed). */
+   changed). v2.0.1: Back to the lecture from every lower part at 1130×880, 1366×640 and 390×844 (lands at the top, the
+   lecture on the step it was left on, Play goes on from there; the bar stays on screen; no part's first line under it;
+   Your graph's yellow bar on one screen). PAGE_URL runs it over http. */
 'use strict';
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-const FILE = process.argv[2], SHOTS = process.argv[3] || null, URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v2.0.0';
+const FILE = process.argv[2], SHOTS = process.argv[3] || null, URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;   /* PAGE_URL: the same file over http */
+const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
+const VERSION = 'v2.0.1';
 const TITLE = 'Solving the First-Order Differential Equation';
 const SRC = path.join(__dirname, '..', 'C25b_FirstOrderDE');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
@@ -31,6 +34,8 @@ const PARTS = [['lecture', 0, '#play', '#next', '#back', '#say', '#g'], ['two', 
 const LECTURE_PARTS = ['History', 'The question', 'Homogeneous part', 'Particular part', 'The start', 'Example'];
 const PART_FIRST = LECTURE_PARTS.map(n => ROWS.findIndex(r => r[0][0] === 'L' && r[1] === n));   /* first sentence of each lecture part */
 const KEYS = ['c25b-first-order-worksheet', 'ece2003-theme'];
+const HOME_PARTS = [['two', 1, '#two .play'], ['you', 2, null], ['work', 3, null], ['sum', 4, '#sum .play']];   /* parts with Back to the lecture: id, header button, its Play */
+const HOME_STEP = 4;                              /* lecture sentences stepped before leaving it */
 const MIN_CONTRAST = 4.5, MIN_PX = 13;
 const STILL_MS = 200;                             /* ms with no repaint of the graph before the next sentence: it had stopped */
 const STEP_MS = 50;                               /* ms per fake-clock step */
@@ -84,7 +89,7 @@ async function open(browser, { w = 1366, h = 768, clock = false, motion = false,
   const page = await ctx.newPage();
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', e => errors.push(String(e)));
-  page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) requests.push(r.url()); });
+  page.on('request', r => { if (!/^(file|data|blob):/.test(r.url()) && !r.url().startsWith(OWN)) requests.push(r.url()); });
   await page.addInitScript(instrument);
   if (storage || dark) await page.addInitScript(kv => { for (const [k, v] of kv) localStorage.setItem(k, v); }, Object.entries(Object.assign({}, storage, dark ? { 'ece2003-theme': 'dark' } : {})));
   if (clock) await page.clock.install({ time: 0 });
@@ -101,14 +106,14 @@ function fileChecks() {
   ok(new RegExp('Week_12[\\\\/]C25b_Solving_the_First_Order_Differential_Equation_' + VERSION.replace(/\./g, '\\.') + '\\.html$').test(FILE), 'file name version and week folder');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>'), 'title');
   ok(html.includes('<meta name="version" content="' + VERSION + '">'), 'meta version');
-  ok(/\n {2}Version: v2\.0\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v2\.0\.1\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(new RegExp('<span class="badge">' + VERSION + '</span>').test(html) && new RegExp('<span id="ver">' + VERSION + ' ').test(html), 'badge and footer stamp');
   const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok(/script-src 'sha256-[^']+'; style-src 'sha256-[^']+'/.test(csp) && !/unsafe|https?:/.test(csp), 'CSP: hashes only, no unsafe source, no host');
   for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'eval(', 'new Function', 'speechSynthesis', 'window.__', 'document.write', 'fonts.googleapis', 'claude.use'])
     ok(!bare.includes(bad), 'shipped file has no ' + bad);
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === 63, '63 embedded clips');
-  ok(html.includes('href="C25_First_Order_RC_and_RL_Circuits_v1.0.3.html"') && html.includes('href="C26_Second_Order_RLC_Circuits_v1.0.4.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
+  ok(html.includes('href="C25_First_Order_RC_and_RL_Circuits_v1.0.4.html"') && html.includes('href="C26_Second_Order_RLC_Circuits_v1.0.5.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
 }
 
 /* ── voice off, fake clock: every sentence in order, timers and stillness ── */
@@ -217,6 +222,54 @@ async function oneVoice(browser) {
   const L = await page.evaluate(() => TEST_LOG);
   ok(L.maxPlaying <= 1, 'never more than one clip playing (max ' + L.maxPlaying + ')');
   await ctx.close();
+}
+
+/* ── back to the lecture (30 Dec 2026 addendum): from every lower part, at 1130×880, 1366×640 and 390×844 ── */
+async function backHome(browser) {
+  for (const [w, h] of [[1130, 880], [1366, 640], [390, 844]]) {
+    const vw = w + '×' + h;
+    for (const [part, navIx, play] of HOME_PARTS) {
+      const { ctx, page } = await open(browser, { w, h, clock: true });
+      await page.click('#voice');
+      for (let k = 0; k < HOME_STEP; k++) await page.click('#next');
+      const want = 'Sentence ' + (HOME_STEP + 1) + ' of ' + SHOWN.lecture.length;
+      await page.locator('nav button').nth(navIx).click(); await page.clock.runFor(400);
+      if (play) { await page.click(play); await page.clock.runFor(1500); ok((await textOf(page, play)) === 'Pause', vw + ' ' + part + ': playing before the button'); }
+      const btn = page.locator('#' + part + ' .home');
+      ok(await btn.count() === 1 && (await btn.textContent()) === 'Back to the lecture', vw + ' ' + part + ': one Back to the lecture button');
+      await btn.click(); await page.clock.runFor(600);
+      ok(await page.evaluate(() => scrollY) <= 1, vw + ' ' + part + ': the button lands at the top (scrollY ' + await page.evaluate(() => scrollY) + ')');
+      ok((await textOf(page, '#lpos')) === want, vw + ' ' + part + ': the lecture is on the step it was left on (' + await textOf(page, '#lpos') + ')');
+      if (play) ok((await textOf(page, play)) !== 'Pause', vw + ' ' + part + ': its playback stopped');
+      ok((await textOf(page, '#play')) === 'Play', vw + ' ' + part + ': the lecture waits on Play');
+      await page.click('#play'); await page.clock.runFor(200);
+      ok((await textOf(page, '#lpos')) === want, vw + ' ' + part + ': Play starts from that sentence');
+      await page.clock.runFor(20000);
+      const n = +(await textOf(page, '#lpos')).match(/Sentence (\d+)/)[1];
+      ok(n > HOME_STEP + 1, vw + ' ' + part + ': and goes on from there (now ' + n + ')');
+      await ctx.close();
+    }
+    /* the bar stays on screen all the way down; no part's first line hides under it; Your graph fits */
+    const { ctx, page } = await open(browser, { w, h });
+    const navs = await page.$$eval('nav button', b => b.length);
+    for (let j = 0; j < navs; j++) {
+      await page.locator('nav button').nth(j).click(); await page.waitForTimeout(300);
+      const r = await page.evaluate(ix => {
+        const nv = document.querySelector('nav').getBoundingClientRect(), sec = document.querySelectorAll('main')[ix], first = sec.firstElementChild.getBoundingClientRect();
+        const lect = document.querySelector('nav button').getBoundingClientRect();
+        return { navTop: nv.top, navBottom: nv.bottom, firstTop: first.top, lectLeft: lect.left, lectRight: lect.right, ih: innerHeight, secBottom: sec.getBoundingClientRect().bottom, say: (sec.querySelector('.say') || sec).getBoundingClientRect().bottom, id: sec.id };
+      }, j);
+      ok(r.navTop >= -1 && r.navBottom <= r.ih, vw + ' part ' + (j + 1) + ': the part buttons are on screen');
+      ok(r.lectLeft >= -1 && r.lectRight <= w + 1, vw + ' part ' + (j + 1) + ': Lecture is visible in the bar');
+      if (j) ok(r.firstTop >= r.navBottom - 1, vw + ' ' + r.id + ': its first line is not under the bar (' + r.firstTop.toFixed(0) + ' vs ' + r.navBottom.toFixed(0) + ')');
+      if (r.id === 'you' && w > 820) ok(r.say <= r.ih + 1, vw + ': under Your graph the yellow bar is on the same screen (bottom ' + r.say.toFixed(0) + ' of ' + r.ih + ')');
+    }
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(200);
+    const bot = await page.evaluate(() => { const nv = document.querySelector('nav').getBoundingClientRect(); return nv.top >= -1 && nv.bottom <= innerHeight; });
+    ok(bot, vw + ': the part buttons stay on screen at the bottom of the page');
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'bottom_' + w + 'x' + h + '.png') });
+    await ctx.close();
+  }
 }
 
 /* ── voice on, real clips, real time ── */
@@ -399,6 +452,7 @@ async function layout(browser) {
     await yourGraph(browser);
     await practice(browser, dir);
     await themeAndKeys(browser);
+    await backHome(browser);
     const t = await layout(browser);
     for (const [v, r] of Object.entries(t)) {
       notes.push(v + ': ' + r.states + ' states; contrast below 4.5:1: ' + (Object.keys(r.contrast).length ? Object.entries(r.contrast).map(([k, n]) => k + ' ×' + n).join('; ') : 'none') + '; text under 13 px: ' + (Object.keys(r.small).length ? Object.entries(r.small).map(([k, n]) => k + ' ×' + n).join('; ') : 'none') + '; halo copies skipped ' + r.halos);
