@@ -1,0 +1,56 @@
+{
+ "id": "C18b",
+ "title": "AC Circuits, Two Ways: Node Voltage and Mesh Current with Phasors",
+ "id_in_title": false,
+ "stem": "C18b_AC_Circuits_Two_Ways",
+ "week": 7,
+ "version": "v1.0.0",
+ "released": "2026-12-30",
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): Doug's page \"AC circuits, two ways: node voltage and mesh current with phasors\" (claude.ai artifact Cm53As8jwqmMSg9vvM4Kq2, version 1798642298-6f65, 81,212 bytes, SHA-256 8a39ead33ee47ebf8caef94ffc9908d322fb87ab859e8fa55807110858e29d19; briefings 2026-12-30_ClaudeCode_briefing_ECE2003-C20b-C18b-C32-C32b.md and the correction in 2026-12-30_ClaudeCode_briefing_ECE2003-C15-C16-C22_v2.0.0.md; mesh currents I1, I2 by ruling 2026-12-30_Doug_ruling_parallel-builds_mesh-names_small-changes.md), with the top bar that stays on screen and a Back to the lecture button in each lower section, as on the page. The shared lecture shell is not used because its header, player and styles would change what he played.",
+ "scripts": [
+  "C18b_ACTwoWays/shared.js",
+  "C18b_ACTwoWays/lesson.js"
+ ],
+ "styles": [
+  "C18b_ACTwoWays/style.css",
+  "C18b_ACTwoWays/additions.css"
+ ],
+ "data_note": "one recorded clip per sentence of the Lecture (83)",
+ "fonts_note_css": "the latin subsets the page loaded from Google Fonts",
+ "fonts": [
+  [
+   "Inter",
+   "normal",
+   "500 700",
+   "C18b_ACTwoWays/fonts/inter-latin.woff2"
+  ],
+  [
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C18b_ACTwoWays/fonts/stix2text-latin-500.woff2"
+  ],
+  [
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C18b_ACTwoWays/fonts/stix2text-latin-italic500.woff2"
+  ]
+ ],
+ "fonts_note": "The latin subsets Google Fonts serves for the page's link (Inter v21 variable, STIX Two Text v18), byte for byte the files of C16b v1.0.0, C25b v2.0.0 and C26b v2.0.0; SIL Open Font License 1.1.",
+ "voice": "en-GB-LibbyNeural",
+ "rate": "-15%",
+ "rate_note": "-15 % (the page's speech rate 0.85; voice A, Libby, as Doug chose)",
+ "respell": [],
+ "spoken_changes": [],
+ "toc": true,
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C18b), built to Doug's page \"AC circuits, two ways\" (version 1798642298-6f65, 30 Dec 2026; briefings of 30 Dec 2026, Doug's words server-copied: \"On AC circuits two ways: good to go and I prefer the voice from A\"; mesh currents I1, I2 by his ruling of 30 Dec 2026): the Lecture, 83 sentences in nine parts played in four sittings (Phasors: The circuit, Impedances; Node voltage: Three equations, Matrix, solve, Back to time; Mesh current: Two equations, Matrix, solve, Same answer; Choose: Which way?), Play stopping after each sitting; one AC circuit (60 cos(1000t) V, 10 ohms, 10 mH, 200 uF, 10 ohms) solved by node voltage in six numbered steps and by mesh current in five, both giving Vo = 28.3 at 45 degrees; Turn it (frequency, L, C and the last R, three presets, Spin the phasors, Sweep the frequency); Aim it (VB and VC dragged by hand until both node lines equal 0, Start over, Use the equations); Your turn (a node-voltage and a mesh-current circuit with Check, Hint, Show solution and Clear my answers, kept in this browser). Recorded narration, one clip per sentence, voice en-GB-LibbyNeural (voice A) at rate -15 % (the page's 0.85), from the page's spoken text; the hold after each sentence is the page's (1.4 s plus the sentence's extra hold). Site additions: CSP, fonts embedded, footer with home link, previous and next lecture, badge and version, an off-screen sentence counter; light-view orange #c94700 in place of the page's #d94f00, the shade of C16b, C25b and C26b."
+ ],
+ "model": [
+  "Model: sinusoidal steady state, every source at one frequency; phasors as magnitude at phase (cosine reference, degrees); impedances Z_R = R, Z_L = j omega L, Z_C = 1/(j omega C). Node voltage: one KCL line per node not set by a voltage source (own voltage times the sum of 1/Z of every part touching it, minus each neighbour's voltage times 1/Z between them, equals the current sources in); mesh current: one KVL line per mesh, both currents clockwise (own current times every impedance around the mesh, minus the neighbour's current times the shared impedance, minus each source that drives the current, equals 0). Lecture circuit: vs = 60 cos(1000t) V, R = 10 ohms, L = 10 mH (j10 ohms), C = 200 uF (-j5 ohms), last R = 10 ohms; VB = 30 + j10 = 31.6 at 18.4 degrees V, VC = Vo = 20 + j20 = 28.3 at 45 degrees V, vo = 28.3 cos(1000t + 45 degrees) V; I1 = 3.16 at -18.4 degrees A, I2 = 2.83 at 45 degrees A, Vo = 10 I2. Your turn: 30 at 0 V, 5, j5, -j10, 5 ohms gives VB = 22.4 at 26.6 degrees V, VC = Vo = 10 at 90 degrees V; 100 at 0 V, 10, j5, -j20, 10 ohms gives I1 = 8.06 at -29.7 degrees A, I2 = 2.24 at 116.6 degrees A, Vo = 22.4 at 116.6 degrees V.",
+  "Display: every arrow and wave is drawn from the phasor solution to scale on the axes shown (Turn it: omega 200 to 4000 rad/s in steps of 50, L 2 to 40 mH, C 20 to 400 uF, last R 2 to 60 ohms; the orange path is VC for omega from 200 to 4000 rad/s; Aim it: VB and VC dragged on a 5 V grid, VB and VC from -20 to 60 V real and -30 to 40 V imaginary). Values are rounded only when shown (three figures, phases to 0.1 degree)."
+ ],
+ "font_range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+}

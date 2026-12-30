@@ -1,0 +1,17 @@
+/* SITE ADDITIONS (build.py appends these after the page's styles; nothing above is changed but the light-view orange).
+   1. The sentence counter for screen readers: placed off screen, so the lecture looks exactly as on the page.
+   2. The site footer below Your turn: home link, previous and next lecture, version badge and build stamp. */
+.pos{position:absolute;left:-9999px;top:auto}
+footer{max-width:1500px;margin:0 auto;padding:14px 22px 24px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;border-top:3px solid var(--rule);font:500 15px/1.4 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+footer a{color:var(--blue)}
+footer a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
+.badge{font-weight:700}
+
+/* 3. The small pictures of Your turn: the svg as a block, so the line box under it does not overflow the picture (nothing visible changes). */
+.pg svg{display:block}
+
+/* 4. The red step chip in the dark view (Step 3 of node voltage, Step 2 of mesh current): the dark red of the step line chip
+      (#d90012, 5.3:1 with white), as the page's dark red (#ff6464) gives 2.89:1 with white.
+   5. Red names (I1, I2) in the caption bar in the dark view: #ff8080 (5.15:1 on #3a3413), as the page's #ff6464 gives 4.32:1 there. */
+:root[data-theme=dark] .stg.four{background:#d90012}
+:root[data-theme=dark] #say .r{color:#ff8080}

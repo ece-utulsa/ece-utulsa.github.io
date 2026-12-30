@@ -19,12 +19,12 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.12'
+VERSION = 'v2.0.13'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
 FONT_CSS = os.path.join(HERE, 'data', 'figtree_font.css')
-N_LECTURES = 35           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C16b and C25b/C26b
+N_LECTURES = 36           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C16b, C18b and C25b/C26b
 N_WEEKS = 16              # weeks in the semester
 
 # ═══ LECTURES, from data/lectures.json ═══
@@ -75,9 +75,10 @@ PHASES = [
 ]
 MORE = {   # the "More" text of each phase row: which lectures also use impedance
     1: 'Impedance and phasors start here: C5, C6 and C7.',
-    2: 'Seven of these twelve lectures also work with impedances (C8–C12, C14, C16). Superposition (C13), '
+    2: 'Eight of these thirteen lectures also work with impedances (C8–C12, C14, C16, C18b). Superposition (C13), '
        'Thévenin and Norton Equivalent Circuits (C15), node-voltage (C17) and mesh-current analysis (C18) use resistors only. '
-       'C16b, before C17, solves two equations at once, by elimination and by the inverse of a matrix, with real and complex numbers.',
+       'C16b, before C17, solves two equations at once, by elimination and by the inverse of a matrix, with real and complex numbers. '
+       'C18b, after C18, solves one AC circuit twice with phasors, by node voltage and by mesh current.',
     3: 'C20 works with resistors only; the op-amp returns in the s-domain in C32.',
     4: 'C21, C23 and C24 work with phasors and impedance; C22 uses resistors only.',
     5: 'All four lectures work in time, with differential equations from KVL or KCL; Phase 6 solves the same circuits in s. '
@@ -101,9 +102,9 @@ TAG_S = {'C27', 'C28', 'C29', 'C30', 'C31', 'C32'}
 # (from phase, to phase, short reason, narration sentence, [(from ids, to ids, what carries over, where a lecture says it:
 #  the later lecture unless the row names the earlier one, or 'shown by content')])
 ARCS = [
-    (1, 2, 'KCL, KVL and the passive sign convention, and impedance in seven of its twelve lectures',
+    (1, 2, 'KCL, KVL and the passive sign convention, and impedance in eight of its thirteen lectures',
      'Node analysis writes KCL at every node (C17, from C3a); mesh analysis writes KVL round every mesh (C18, from C3b). '
-     'The passive sign convention of C4 holds throughout, and C8 to C12, C14 and C16 use the impedances of C7.', [
+     'The passive sign convention of C4 holds throughout, and C8 to C12, C14, C16 and C18b use the impedances of C7.', [
         ('C3a', 'C17', 'KCL at every node', 'C17 Summary: “Why it works: the line is KCL, already arranged.”'),
         ('C3b', 'C18', 'KVL round every mesh', 'C18, slide 2: “It is Kirchhoff\'s voltage law, already arranged.”'),
         ('C4', 'C10, C11, C12', 'the passive sign convention', 'each lecture’s Model: “Passive sign convention throughout (C4)”'),
@@ -191,7 +192,8 @@ INSIDE = {
         ('C13, C14', 'C15', 'superposition and source transformation', 'C15, Model: “Derivations use source transformation, superposition”'),
         ('C15', 'C16', 'the three circuit types', 'C16 Summary: “the three processes from the last lecture hold for every circuit here”'),
         ('C16b', 'C17', 'two equations at once, solved by elimination or by the inverse', 'C17’s Previous line: “C16b Two Equations at Once”'),
-        ('C17', 'C18', 'node analysis known before mesh', 'C18, Opening: “That is the node-voltage method you already know.”')],
+        ('C17', 'C18', 'node analysis known before mesh', 'C18, Opening: “That is the node-voltage method you already know.”'),
+        ('C17, C18', 'C18b', 'node voltage and mesh current, now with phasors', 'C18b: “the two methods you know from DC, node voltage and mesh current, work for AC without any change”')],
     3: [],
     4: [('C21', 'C23', 'complex power and the power triangle', 'C23, Model: “Complex power and the power triangle (C21) are taken as known”'),
         ('C21', 'C24', 'complex power', 'C24, Model: “… complex power (C21) are taken as known”')],
@@ -238,7 +240,7 @@ for n, rows in INSIDE.items():
 TOUR = [
     dict(chip='The idea', focus=[1, 2, 3, 4, 5, 6], arcs=[], text=(
         'A map of all 35 circuit lectures: six phases over Weeks 1–15, spring break in Week 9, the last day in Week 16. '
-        'Impedance Z arrives in Week 2; ten lectures in Weeks 3–11 use it. Other tools come first with resistors or in '
+        'Impedance Z arrives in Week 2; eleven lectures in Weeks 3–11 use it. Other tools come first with resistors or in '
         'time, then join in the s-domain.')),
     dict(chip='Phase 1', focus=[1], arcs=[], text=(
         'Phase 1, Weeks 1–2: charge, current, voltage and power; the lumped model; KCL and KVL; the passive sign '
@@ -247,7 +249,7 @@ TOUR = [
     dict(chip='Phase 2', focus=[2], arcs=[1], text=(
         'Phase 2, Weeks 3–7, the analysis tools: series and parallel, wye–delta, voltage and current division, '
         'superposition, source transformation, Thévenin and Norton, node and mesh analysis. These write KCL at every node '
-        'and KVL round every mesh. Seven lectures (C8–C12, C14, C16) use impedances.')),
+        'and KVL round every mesh. Eight lectures (C8–C12, C14, C16, C18b) use impedances.')),
     dict(chip='Phase 3', focus=[3], arcs=[2], text=(
         'Phase 3, Week 8, the op-amp. Two ideal rules: no current enters either input; with negative feedback and the '
         'output inside the supply rails, both inputs sit at the same voltage. Two op-amps are solved by KCL at the nodes, '
@@ -693,7 +695,7 @@ def start_here():
 <a class="bigc1" href="{html.escape(href('C1'))}"><span class="bigid">C1</span><span class="bigt">{E(LEC['C1']['title'])}<small>Week 1 · the first lecture · open it</small></span></a>
 <p class="then">Then, in Week 1:</p>
 <div class="schips">{nxt}</div>
-<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C16b comes before C17; and C25b and C26b follow C25 and C26. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
+<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C16b comes before C17; C18b follows C18; and C25b and C26b follow C25 and C26. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
 </div>
 <div class="what">
 <h3>What a lecture is</h3>
@@ -1267,15 +1269,12 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.11 (published 30 Dec 2026, with C18 v2.0.0)
-     Changelog: v2.0.12 (Weeks 1–4 fix pass, round 3, merged with main's v2.0.11): links follow the new files of C1, C2 and C4–C14
-     (v2.1.2 / v1.1.2), of the links cascade C3a, C3b v3.6.10, C15 v2.0.5, C16 v2.0.4, C16b v1.0.2, C17 v2.0.3, C18 v2.0.1, C20–C22
-     v1.0.7, and of C25–C32 as in the round-2 fix round (C25 v1.0.6, C25b v2.0.3, C26 v1.0.7, C26b v2.0.1, C27–C32 v1.0.6); the D2
-     renumber (C6 Resistors, Capacitors and Inductors; C7 Impedance and Admittance) in the rows and quotes; main's rows and quotes
-     for C15–C18 and C16b kept. No other content change.
-     Main's v2.0.11: links follow the 30 Dec 2026 cascade after C18 v2.0.0 (the page Doug played, "mesh current including the voice is good to go"): C1 v2.0.23, C2 v2.0.22, C4 v2.0.21, C3a v3.6.9, C3b v3.6.9, C5 v2.0.20, C6 v2.0.20, C7 v2.0.19, C8 v2.0.17, C9 v2.0.16, C10 v2.0.15, C11 v2.0.14, C12 v2.0.13, C13 v1.0.12, C14 v1.0.10, C15 v2.0.4, C16 v2.0.3, C16b v1.0.1, C17 v2.0.2, C20 v1.0.6, C21 v1.0.6, C22 v1.0.6, C18 v2.0.0; the C3b to C18 evidence now quotes C18's slide 2 ("It is Kirchhoff's voltage law, already arranged.") and the C17 to C18 evidence its Opening ("That is the node-voltage method you already know."), as C18 v2.0.0 no longer carries the Model lines quoted before; C18 leaves the C4 passive-sign-convention row, whose quote its Model no longer has; no other change.
+     From: v2.0.12 (published 30 Dec 2026, with the Weeks 1–4 fix pass)
+     Changelog: v2.0.13: the new C18b AC Circuits, Two Ways v1.0.0 (Week 7, after C18; Doug's page of 30 Dec 2026) joins Phase 2,
+     with its evidence row from C17 and C18; links follow the links-only cascade with it: C1 v2.1.3, C2 v2.1.3, C4 v2.1.3, C3a v3.6.11, C3b v3.6.11, C5 v2.1.3, C6 v2.1.3, C7 v2.1.3, C8 v2.1.3, C9 v2.1.3, C10 v2.1.3, C11 v2.1.3, C12 v2.1.3, C13 v1.1.3, C14 v1.1.3, C15 v2.0.6, C16 v2.0.5, C16b v1.0.3, C17 v2.0.4, C18 v2.0.2, C20 v1.0.8, C21 v1.0.8, C22 v1.0.8;
+     Phase 2 now has thirteen lectures, eight with impedances; 36 lectures. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.11.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.12.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
@@ -1347,7 +1346,7 @@ and “shown by content” means the later lecture works the idea without naming
 </details>
 </section>
 </main>
-<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C16b comes before C17; C25b and C26b follow C25 and C26), Weeks 1–16</span></footer>
+<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C16b comes before C17; C18b follows C18; C25b and C26b follow C25 and C26), Weeks 1–16</span></footer>
 <script type="application/json" id="tourData">{tour_json}</script>
 <script type="application/json" id="arcData">{arc_json}</script>
 <script type="application/json" id="lecData">{lec_json}</script>
