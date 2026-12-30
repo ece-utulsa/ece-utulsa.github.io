@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.1.1';
+const VERSION = 'v1.1.2';
 const TITLE = 'Linearity and Superposition';
 const PREV_HREF = '../Week_03/C12_Current_Division_v2.1.2.html';   /* published with this lecture */
 const NEXT_HREF = 'C14_Source_Transformation_v1.1.2.html';         /* C14, published with this version */

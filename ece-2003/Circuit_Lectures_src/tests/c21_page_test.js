@@ -42,7 +42,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.3';
+const VERSION = 'v1.0.4';
 const TITLE = 'Effective Values and Complex Power';
 const PREV_HREF = '../Week_08/C20_Op_Amp_Circuits_v1.0.4.html';   /* released with this lecture */
 const NEXT_HREF = 'C22_Maximum_Power_Transfer_v1.0.4.html';   /* C22, same Week 10 folder, released with this lecture */

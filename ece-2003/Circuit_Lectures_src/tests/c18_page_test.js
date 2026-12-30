@@ -19,7 +19,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.4';
+const VERSION = 'v1.0.5';
 const TITLE = 'Mesh-Current Analysis';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C18_MeshCurrent', 'notes.json'), 'utf8')).slides;

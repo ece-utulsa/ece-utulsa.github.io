@@ -310,7 +310,7 @@ async function behaviour(browser) {
   ok((await page.$eval('[data-p="s4"] .txt', function (t) { return Array.prototype.map.call(t.querySelectorAll('sub'), function (e) { return e.textContent; }).join(); })) === 'R3,A,B', 'slide 4 stage 3 subscripts R3, A, B');
   /* v3.4.0 wording: title, no lecture codes, conservation of energy */
   const seen = await page.evaluate(function () { return document.body.innerText; });
-  ok((await page.title()) === "Kirchhoff's Voltage Law (KVL) v3.6.6" && (await page.textContent('h1')) === "Kirchhoff's Voltage Law (KVL)" && (await page.textContent('#badge')) === 'v3.6.6', 'title, heading and badge');
+  ok((await page.title()) === "Kirchhoff's Voltage Law (KVL) v3.6.7" && (await page.textContent('h1')) === "Kirchhoff's Voltage Law (KVL)" && (await page.textContent('#badge')) === 'v3.6.7', 'title, heading and badge');
   ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C3a_Kirchhoffs_Current_Law_v3.6.7.html","C4_Passive_Sign_Convention_and_Power_Balance_v2.1.2.html"]', 'v3.6.4: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
   ok(!/C3[ab]/.test(seen), 'no C3a/C3b on screen: ' + (seen.match(/.{0,30}C3[ab].{0,30}/) || [''])[0]);
   const notesAll = await page.evaluate(function () { const m = document.querySelector('script').textContent.match(/const NOTES = (\[.*?\]);\n/); return m ? m[1] : ''; });

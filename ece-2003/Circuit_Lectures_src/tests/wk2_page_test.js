@@ -19,7 +19,7 @@ const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over ht
 const fs = require('fs');
 
 const FILE = process.argv[2], LEC = process.argv[3], SHOTS = process.argv[4] || null;
-const VERSION = 'v2.1.1';
+const VERSION = 'v2.1.2';
 const MIN_TEXT = 4.5, MIN_STROKE = 3, MIN_PX = 13, LONG_MS = 50, IDLE_MS = 3000, STAGE_WAIT = 550;
 const SWEEP_N = 400;                         /* random lab settings (C7) */
 const VIEWS = [{ w: 1366, h: 768, z: '1366' }, { w: 1093, h: 614, z: '125 %' }];

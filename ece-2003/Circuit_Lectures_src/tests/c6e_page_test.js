@@ -25,7 +25,7 @@ const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over ht
 const fs = require('fs');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v2.1.1';
+const VERSION = 'v2.1.2';
 const PREV_HREF = 'C5_Complex_Algebra_and_Phasors_v2.1.2.html';
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */

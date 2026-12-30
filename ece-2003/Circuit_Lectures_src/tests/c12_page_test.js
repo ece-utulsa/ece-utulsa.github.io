@@ -34,7 +34,7 @@ const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const TIP_TOL = 0.25;                         /* px: an arrow tip lands on its value within this (markerWidth 4 heads end 0.2 px short at 6 px) */
-const VERSION = 'v2.1.1';
+const VERSION = 'v2.1.2';
 const TITLE = 'Current Division';
 const PREV_HREF = 'C11_Voltage_Division_v2.1.2.html';   /* same week folder; published with this lecture */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C12_CurrentDivision', 'notes.json'), 'utf8')).slides;

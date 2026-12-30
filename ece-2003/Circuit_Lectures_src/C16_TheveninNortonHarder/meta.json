@@ -41,7 +41,7 @@
   ]
  ],
  "changelog": [
-  "v1.0.5 — links only (round-3 fix round, 30 Dec 2026): the links name C15 v1.0.6, C17 v1.0.4. No teaching content changed; narration unchanged.",
+  "v1.0.5 — links only (round-3 fix round, 30 Dec 2026): the links name C15 v2.0.1, C17 v1.0.4. No teaching content changed; narration unchanged.",
   "v1.0.4 — links only (round-2 fix round, part B, 30 Dec 2026): the links name C15 v1.0.5, C17 v1.0.3. No teaching content changed; narration unchanged.",
   "v1.0.3 — links only (Weeks 1–4 fix pass, 29 Dec 2026): the links name the new versions of C15 v1.0.4, C17 v1.0.2. No teaching content changed; narration unchanged.",
   "v1.0.2 — node names (26 Dec 2026, Doug's ruling: v_x becomes v_1 and v_y becomes v_2, to match his other lectures): nodes x and y are nodes 1 and 2 on slides 2 to 6 and in the lab, in every figure, side panel and the model text, including the dependent-source labels (0.25v_1 on slide 3, 0.5V_1 on slide 6, g·v_1 in the lab) and the KCL lines (\"node 1:\", \"node 2:\"); narration clips s3_1–s3_3, s4_1–s4_3, s5_1, s5_3, s6_1–s6_3 and s7_1–s7_3 re-rendered. Slide 1's generic labels μv_x, ri_x, gv_x and βi_x and the controlling current i_x are unchanged. No number changed. Previous/Next links point at the current files.",

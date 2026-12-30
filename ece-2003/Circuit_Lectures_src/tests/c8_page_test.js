@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v2.1.1';
+const VERSION = 'v2.1.2';
 const TITLE = 'Circuit Elements in Series';
 const PREV_HREF = '../Week_02/C7_Impedance_and_Admittance_v2.1.2.html';
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C8_Series', 'notes.json'), 'utf8')).slides;

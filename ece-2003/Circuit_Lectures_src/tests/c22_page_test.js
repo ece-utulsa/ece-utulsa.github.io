@@ -40,7 +40,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.3';
+const VERSION = 'v1.0.4';
 const TITLE = 'Maximum Power Transfer';
 const PREV_HREF = '../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.4.html';   /* released with this lecture */
 const NEXT_HREF = '../Week_11/C23_Power_Factor_and_Its_Correction_v1.0.0.html';

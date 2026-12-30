@@ -29,7 +29,7 @@ const fs = require('fs');
 const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v2.1.1';
+const VERSION = 'v2.1.2';
 const TITLE = 'Wye–Delta Transformations';
 const PREV_HREF = 'C9_Circuit_Elements_in_Parallel_v2.1.2.html';   /* same week folder; published with this lecture */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C10_WyeDelta', 'notes.json'), 'utf8')).slides;
