@@ -132,7 +132,7 @@ function checkModel() {
   if (!at(c.Vs / c.R, c.Is, EXACT) || !at(c.Is * c.R, c.openV, EXACT) || !at(0, c.pOpenV, EXACT) || !at(c.Is * c.Is * c.R, c.pOpenI, EXACT)
     || !at(c.Vs / c.R, c.short, EXACT) || !at(c.short * c.short * c.R, c.pShortV, EXACT) || !at(0, c.pShortI, EXACT)) fail('slide 3');
   const W = SHOWN.worked;
-  /* Nodal check of the first circuit: node a (18 V through 3 Ω, 6 Ω down, 2 Ω to node b), node b (3 A in, R_L down). */
+  /* Nodal check of the first circuit: node A (18 V through 3 Ω, 6 Ω down, 2 Ω to node B), node B (3 A in, R_L down); KCL in − out = 0: (18 − V_A)/3 + (12 − V_A)/2 − V_A/6 = 0 and 3 − 12/4 = 0 at B. */
   const det = (1 / W.R1 + 1 / W.R2 + 1 / W.R3) * (1 / W.R3 + 1 / W.RL) - 1 / (W.R3 * W.R3);
   const va = ((W.V / W.R1) * (1 / W.R3 + 1 / W.RL) + W.I / W.R3) / det;
   const vb = ((1 / W.R1 + 1 / W.R2 + 1 / W.R3) * W.I + (W.V / W.R1) / W.R3) / det;

@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C25b_Solving_the_First_Order_Differential_Equation",
  "week": 12,
- "version": "v2.0.3",
+ "version": "v2.0.4",
  "released": "2026-12-30",
  "page": "page.html",
  "page_note": "Own page layout (build.py build_page): the page Doug approved on 29 Dec 2026 (C25b_approved_page.html, 183,317 bytes, SHA-256 608692384280c691d329e7d0c8923ee1be0403ff9636912be5b7d5e543ba6ea3) with its five parts unchanged. The shared lecture shell is not used because its header, player and styles would change what he approved.",
@@ -45,6 +45,7 @@
  "spoken_changes": [],
  "toc": true,
  "changelog": [
+  "v2.0.4 — links only (30 Dec 2026, with C13 Linearity and Superposition v1.1.5, C14 Source Transformation v1.1.5 and C30 s-Domain Circuit Analysis v1.0.7, small changes, placed after C20 Op-Amp Circuits v2.0.0; Doug: they go live once they pass their checks): Previous/Next links point at the current files (C1 v2.1.5, C2 v2.1.5, C4 v2.1.5, C3a v3.6.13, C3b v3.6.13, C5 v2.1.5, C6 v2.1.5, C7 v2.1.5, C8 v2.1.5, C9 v2.1.5, C10 v2.1.5, C11 v2.1.5, C12 v2.1.5, C13 v1.1.5, C14 v1.1.5, C15 v2.0.8, C16 v2.0.7, C16b v1.0.5, C17 v2.0.6, C18 v2.0.4, C18b v1.0.2, C20 v2.0.1, C21 v1.0.10, C22 v1.0.10; C25 v1.0.7, C25b v2.0.4, C26 v1.0.8, C26b v2.0.2, C27 v1.0.7, C28 v1.0.7, C29 v1.0.7, C30 v1.0.7, C31 v1.0.7, C32 v1.0.7). No teaching content changed; narration unchanged.",
   "v2.0.3 — links only (round-2 fix round, part B, 30 Dec 2026): the links name C25 v1.0.6, C26 v1.0.7. No teaching content changed; narration unchanged.",
   "v2.0.2 — links (30 Dec 2026, Doug: \"send the second order to Claude Code\"): the footer’s Previous link follows C25 First-Order RC and RL Circuits to v1.0.5; its Next link follows C26 Second-Order RLC Circuits to v1.0.6. No teaching content changed; narration unchanged.",
   "v2.0.1 — Back to the lecture (30 Dec 2026, Doug, 6:11 AM CT: \"there is no way to get back to the lecture main body\"; the change Doug's team made in the approved source, C25b_change/ of 2026-12-30_ECE2003-C25b-C26b_back-to-lecture.zip): a Back to the lecture button at the right end of the control row in Example 2 and the Summary, in the yellow bar under Your graph and beside the Practice heading; it stops what is playing in that part, goes to the top and leaves the lecture on the step the student left, so Play goes on from there. The top bar stays on screen at every width; on narrow screens only the row of part buttons stays, with Lecture pinned at its left. The footer's Previous link follows C25 First-Order RC and RL Circuits to v1.0.4 and its Next link follows C26 Second-Order RLC Circuits to v1.0.5. No words, equations, numbers, curves or narration changed; no clip recorded again.",

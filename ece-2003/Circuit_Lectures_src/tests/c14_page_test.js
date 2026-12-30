@@ -36,10 +36,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.1.4';
+const VERSION = 'v1.1.5';
 const TITLE = 'Source Transformation';
-const PREV_HREF = 'C13_Linearity_and_Superposition_v1.1.4.html';   /* published with this lecture */
-const NEXT_HREF = '../Week_05/C15_Thevenin_and_Norton_v2.0.7.html';   /* C15, published with this version */
+const PREV_HREF = 'C13_Linearity_and_Superposition_v1.1.5.html';   /* published with this lecture */
+const NEXT_HREF = '../Week_05/C15_Thevenin_and_Norton_v2.0.8.html';   /* C15, published with this version */
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C14_SourceTransformation', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
@@ -293,11 +293,11 @@ async function colourChecks(page, tag, theme) {
   await goStage(page, 's3', 1);
   colours(await page.evaluate(textsRead, '#ls3'), [['inside, open: voltage form R carries 0 A, 0 W;', GREEN_TEXT], ['current form R carries 3 A: 3² × 4 = 36 W', GREEN_TEXT], ['0 A', RED_TEXT]], 'slide 3 stage 2');
   await goStage(page, 's4', 1);
-  colours(await page.evaluate(textsRead, '#ls4'), [['18 V with 3 Ω in series → 18/3 = 6 A with 3 Ω in parallel', RED_TEXT], ['6 A', RED_TEXT], ['iL', RED_TEXT], ['a', ORANGE_TEXT], ['b', ORANGE_TEXT]], 'worked stage 2');
+  colours(await page.evaluate(textsRead, '#ls4'), [['18 V with 3 Ω in series → 18/3 = 6 A with 3 Ω in parallel', RED_TEXT], ['6 A', RED_TEXT], ['iL', RED_TEXT], ['A', ORANGE_TEXT], ['B', ORANGE_TEXT]], 'worked stage 2');
   await goStage(page, 's4', 3);
   colours(await page.evaluate(textsRead, '#ls4'), [['6 A with 2 Ω in parallel → 6 × 2 = 12 V with 2 Ω in series', BLUE]], 'worked stage 4');
   await goStage(page, 's4', 5);
-  colours(await page.evaluate(textsRead, '#ls4'), [['current division: iL = 6 × 4/(4 + 4) = 3 A;', RED_TEXT], ['vb = 3 × 4 = 12 V', BLUE]], 'worked stage 6');
+  colours(await page.evaluate(textsRead, '#ls4'), [['current division: iL = 6 × 4/(4 + 4) = 3 A;', RED_TEXT], ['VB = 3 × 4 = 12 V', BLUE]], 'worked stage 6');
   await goStage(page, 's5', 0);
   colours(await page.evaluate(textsRead, '#ls5'), [['Vs = 10∠0° V in series with', BLUE]], 'slide 5 stage 1');
   await goStage(page, 's5', 1);
@@ -383,7 +383,7 @@ async function deepChecks(page, ctx, tag) {
   /* Worked example by hand: a nodal solve of the first circuit, then the transforms. */
   const w = worked(4), Rn = par(3, 6) + 2, In = (18 / 3) * par(3, 6) / Rn + 3;
   ok(near(w[1], 12) && near(w[0], 12) && near(w[1] / 4, 3) && near((w[0] - w[1]) / 2 + 3, w[1] / 4) && near(18 / 3, 6) && near(par(3, 6), 2) && near(6 * 2, 12) && near(Rn, 4) && near(12 / 4, 3) && near(In, 6) && near(In * 4 / (4 + 4), 3), 'worked by hand: nodal v_b = 12 V, i_L = 3 A; 6 A, 2 Ω, 12 V, 4 Ω, 3 + 3 = 6 A, 6 × 4/8 = 3 A');
-  allOn(await tx('worked'), ['18 V', '3 Ω', '6 Ω', '2 Ω', 'RL 4 Ω', '18 V with 3 Ω in series → 18/3 = 6 A with 3 Ω in parallel', '3 Ω ∥ 6 Ω = 18/9 = 2 Ω, still in parallel with 6 A', '6 A with 2 Ω in parallel → 6 × 2 = 12 V with 2 Ω in series', 'then 2 Ω + 2 Ω in series = 4 Ω', '2 + 2 = 4 Ω', '12 V with 4 Ω → 3 A with 4 Ω in parallel; 3 A + 3 A = 6 A', 'current division: iL = 6 × 4/(4 + 4) = 3 A', 'vb = 3 × 4 = 12 V', 'check in the first circuit, KCL at a: (va − 18)/3 + va/6 + (va − 12)/2 = 0', 'so 6va = 72, va = 12 V; then KCL at b: (12 − 12)/2 + 3 = 12/4 ✓'], 'worked example');
+  allOn(await tx('worked'), ['18 V', '3 Ω', '6 Ω', '2 Ω', 'RL 4 Ω', '18 V with 3 Ω in series → 18/3 = 6 A with 3 Ω in parallel', '3 Ω ∥ 6 Ω = 18/9 = 2 Ω, still in parallel with 6 A', '6 A with 2 Ω in parallel → 6 × 2 = 12 V with 2 Ω in series', 'then 2 Ω + 2 Ω in series = 4 Ω', '2 + 2 = 4 Ω', '12 V with 4 Ω → 3 A with 4 Ω in parallel; 3 A + 3 A = 6 A', 'current division: iL = 6 × 4/(4 + 4) = 3 A', 'VB = 3 × 4 = 12 V', 'check in the first circuit, KCL at A: (18 − VA)/3 + (12 − VA)/2 − VA/6 = 0', 'so 6VA = 72, VA = 12 V; then KCL at B: 3 − 12/4 = 0 ✓'], 'worked example');
   /* Slide 5 by hand: complex arithmetic. */
   const Z = [3, 4], Is = cx.div([10, 0], Z), Y = cx.div([1, 0], Z);
   ok(near(cx.mag(Z), 5) && Math.abs(cx.deg(Z) - 53.13) < 0.005 && near(cx.mag(Is), 2) && Math.abs(cx.deg(Is) + 53.13) < 0.005 && near(Is[0], 1.2) && near(Is[1], -1.6) && near(Y[0], 0.12) && near(Y[1], -0.16) && near(cx.mag(Y), 0.2) && near(2 / 5, 0.4), 'slide 5 by hand: Z = 5∠53.13° Ω, I_s = 2∠−53.13° A = 1.2 − j1.6 A, Y = 0.12 − j0.16 ℧ = 0.2∠−53.13° ℧, 2/5 = 0.4');
@@ -467,7 +467,7 @@ async function deepChecks(page, ctx, tag) {
   ok(fx14.cap.length === 1 && /which can differ \(equal only at RL = R\)\.$/.test(fx14.cap[0].replace(/\u200b/g, '')) && !/inside, different/.test(fx14.cap[0]), 'lab caption: the inside R can differ (PPR-C14-002) ' + JSON.stringify(fx14.cap));
   ok(fx14.y5.length === 1 && fx14.y5[0] === INK.light && /k-gray/.test(fx14.row5), 'slide 5: the admittance in the ink, figure and side panel (SH-VIS-W34-02) ' + JSON.stringify([fx14.y5, fx14.row5]));
   ok(fx14.chips.join('|') === '1 Goal|2 18 V → 6 A|3 3 ∥ 6|4 12 V, 4 Ω|5 6 A|6 iL', 'slide 4 chips built from SHOWN.worked (CQ-C14-002) ' + fx14.chips.join('|'));
-  ok(near(((12 - 18) / 3 + 12 / 6 + (12 - 12) / 2), 0) && near(6 * (18 / 3 + 12 / 2), 72) && near(6 * (1 / 3 + 1 / 6 + 1 / 2), 6), 'worked by hand: KCL at a with v_b = 12 V gives 6v_a = 72, v_a = 12 V (PPR-C14-001)');
+  ok(near(((18 - 12) / 3 + (12 - 12) / 2 - 12 / 6), 0) && near(3 - 12 / 4, 0) && near(6 * (18 / 3 + 12 / 2), 72) && near(6 * (1 / 3 + 1 / 6 + 1 / 2), 6), 'worked by hand: KCL at A (in − out = 0) with V_B = 12 V gives 6V_A = 72, V_A = 12 V; KCL at B: 3 − 12/4 = 0 (PPR-C14-001)');
   /* Worksheet: store, restore, export, bad stores. */
   await page.fill('#wsn', 'Test Student'); await page.fill('#wss', '03'); await page.fill('#wsd', '2026-12-23');
   await page.fill('[data-k="e1"]', 'v = 6 V, i = 1.5 A in both forms');
@@ -478,7 +478,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C14_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Source Transformation v1\.1\.4 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Same at the terminals\nv = 6 V, i = 1\.5 A in both forms/.test(txt) && /Experiment 4: Predict, then check\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Source Transformation v1\.1\.5 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Same at the terminals\nv = 6 V, i = 1\.5 A in both forms/.test(txt) && /Experiment 4: Predict, then check\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C14_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C14-worksheet', v); }, stored);
@@ -719,8 +719,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.1\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C14 · Source Transformation/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C14_Source_Transformation_v1\.1\.4\.html$/.test(FILE) && /\/Week_04\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.1\.5\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C14 · Source Transformation/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C14_Source_Transformation_v1\.1\.5\.html$/.test(FILE) && /\/Week_04\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
