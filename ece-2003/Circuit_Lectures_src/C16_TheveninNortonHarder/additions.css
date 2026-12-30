@@ -3,3 +3,7 @@
    footer rule (above) sets its layout; these colour its links and their keyboard focus. */
 footer a{color:var(--acc)}
 footer a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* A jump to a section (nav link, Back to the lecture) stops below the sticky nav: its measured height (site.js sets
+   --nav-h; 52 px, the nav's one-row height, until the script has run) plus a gap of 8 px. ":root section" outranks the
+   page's narrow-screen rule of the same form. */
+:root section{scroll-margin-top:calc(var(--nav-h, 52px) + 8px)}

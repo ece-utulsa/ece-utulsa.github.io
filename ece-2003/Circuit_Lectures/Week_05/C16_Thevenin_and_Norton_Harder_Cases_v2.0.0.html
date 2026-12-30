@@ -5,7 +5,7 @@
   Released: 2026-12-30
   Owner Claude: Claude Code (author). Owner: Douglas Jussaume, University of Tulsa ECE.
   Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (C16_TheveninNortonHarder/page.html), no shared lecture shell or circuit core.
-  Changelog: v2.0.0 — the lecture rebuilt to the page Doug played and approved (30 Dec 2026, 14:23 UTC: "harder cases good to go"), replacing v1.0.2: the opening (Steinmetz 1893, Mayer 1926, the transistor 1947) and a predict question; slide 1, the three circuit types and the four dependent sources; slide 2, Type 2 with a current-controlled voltage source solved step by step with KVL and KCL (V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, not 6 Ω), eight stages; slide 3, Type 2 with every current in terms of i (V_oc = 6 V, I_sc = 1 A, R_Th = 6 Ω, not 9 Ω), nine stages; slide 4, Type 3 with a test source (i_test = −0.25 A, R_Th = −4 Ω, not 2.86 Ω) and the power balance; slide 5, phasor equivalents of a Type 1 circuit at 1000 rad/s (14.14∠−45° V, 6.325∠−71.57° A, 2 + j1 Ω); slide 6, a Type 2 circuit in phasors by KVL and KCL (21.21∠−45° V, 6.708∠−63.43° A, 3 + j1 Ω, not 2 + j2 Ω); Your turn (Check and Hint); the summary with the exit ticket; the dependent-source lab; four experiments with the worksheet. Back to the lecture from every lower part (the page's own buttons, and one added to the summary by Doug's ruling of 30 Dec 2026). Recorded narration, one clip per sentence (169 clips over 44 stages), voice en-GB-RyanNeural (the voice of the live C16 and of the page), with the page's own spoken respellings. Built from the page's own layout (no shared shell), as C25b and C26b v2.0.0; site additions: CSP, version in four places, site footer with home link, previous and next lecture.
+  Changelog: v2.0.0 — the lecture rebuilt to the page Doug played and approved (30 Dec 2026, 14:23 UTC: "harder cases good to go"), replacing v1.0.2: the opening (Steinmetz 1893, Mayer 1926, the transistor 1947) and a predict question; slide 1, the three circuit types and the four dependent sources; slide 2, Type 2 with a current-controlled voltage source solved step by step with KVL and KCL (V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, not 6 Ω), eight stages; slide 3, Type 2 with every current in terms of i (V_oc = 6 V, I_sc = 1 A, R_Th = 6 Ω, not 9 Ω), nine stages; slide 4, Type 3 with a test source (i_test = −0.25 A, R_Th = −4 Ω, not 2.86 Ω) and the power balance; slide 5, phasor equivalents of a Type 1 circuit at 1000 rad/s (14.14∠−45° V, 6.325∠−71.57° A, 2 + j1 Ω); slide 6, a Type 2 circuit in phasors by KVL and KCL (21.21∠−45° V, 6.708∠−63.43° A, 3 + j1 Ω, not 2 + j2 Ω); Your turn (Check and Hint); the summary with the exit ticket; the dependent-source lab; four experiments with the worksheet. Back to the lecture from every lower part (the page's own buttons, and one added to the summary by Doug's ruling of 30 Dec 2026). Recorded narration, one clip per sentence (169 clips over 44 stages), voice en-GB-RyanNeural (the voice of the live C16 and of the page), with the page's own spoken respellings. Built from the page's own layout (no shared shell), as C25b and C26b v2.0.0; site additions: CSP, version in four places, site footer with home link, previous and next lecture, and a jump to a slide (nav link or Back to the lecture) that stops below the sticky nav when its links wrap onto two or more rows.
   Model: Model: ideal, linear, lumped elements. Slides 2 to 4 and the lab: DC steady state. Slide 2 (Type 2, 18 V, 3 Ω, 6 Ω carrying i_x, 6i_x, 4 Ω): open, KVL −18 + 3i_x + 6i_x = 0, i_x = 2 A, V_oc = 12i_x = 24 V; shorted, KCL i_1 − i_x − I_sc = 0, right loop I_sc = 3i_x, i_1 = 4i_x, left loop 18i_x = 18, i_x = 1 A, I_sc = 3 A; R_Th = 24/3 = 8 Ω (3 ∥ 6 + 4 = 6 Ω with the dependent source wrongly off). Slide 3 (Type 2, 30 V, 5 Ω, 20 Ω carrying i, 2 Ω, 0.25v_1 = 5i, 3 Ω): open, i_2 = 5i, i_1 = 6i, 50i = 30, i = 0.6 A, v_1 = 12 V, V_oc = 10i = 6 V; shorted, I_sc = 2i, i_2 = 7i, i_1 = 8i, 60i = 30, i = 0.5 A, v_1 = 10 V, I_sc = 1 A; R_Th = 6 Ω (5 ∥ 20 + 2 + 3 = 9 Ω wrongly); the dependent source draws 3 A open and 2.5 A shorted. Slide 4 (Type 3): a 1 V test source at a; i_3 = 0.25 A, i_1 = −2i_x, 4i_x = 1, i_x = 0.25 A, i_1 = −0.5 A, i_test = −0.25 A, R_Th = −4 Ω (4 ∥ 10 = 2.86 Ω wrongly); the circuit delivers 0.25 W, 3i_x supplies 1.5 W, the resistors absorb 1.25 W. Slides 5 and 6: sinusoidal steady state at ω = 1000 rad/s, Z_C = −j4 Ω for 250 µF, Z_L = jωL. Slide 5 (Type 1): V_oc = 10 − j10 = 14.14∠−45° V, I_sc = 2 − j6 = 6.325∠−71.57° A, Z_Th = 2 + j1 = 2.236∠26.57° Ω, Y_N = 0.4 − j0.2 ℧. Slide 6 (Type 2, 0.5V_1, j4 Ω): V_oc = 15 − j15 = 21.21∠−45° V; shorted, I_C = 20/(−2 − j4) = 4.472∠116.57° A, I_sc = −1.5I_C = 3 − j6 = 6.708∠−63.43° A, Z_Th = 3 + j1 = 3.162∠18.43° Ω (2 + j2 Ω wrongly), Y_N = 0.3 − j0.1 ℧. Your turn (16 V, 4 Ω, 4 Ω carrying i_x, 2i_x, 1 Ω): V_oc = 12 V, I_sc = 3 A, R_Th = 4 Ω. Exit ticket: −5 Ω, 9 Ω, 2 A, −53.13°.
   Model: Signs: v is measured from terminal a to b, + at a; I_sc flows from a to b through the short; slide 4's test current i_test is the current the 1 V source drives into terminal a. KCL: currents in minus currents out equal 0; KVL: the voltages around a loop add to 0. Node voltages are measured from the node to the bottom wire (b). Phasors are peak values on a cosine reference, angles in degrees. Voltages in V, currents in A, resistances and impedances in Ω, admittances and the voltage-controlled source's gain in mhos (℧), powers in W.
   Model: Display: schematic circuit figures, every element one size; slide 5's phasor planes to scale. Lab: the slide 3 circuit with a load, V_s 0 to 60 V in 1 V steps, g 0 to 1 ℧ in 0.05 ℧ steps and R_L 1 to 40 Ω in 1 Ω steps, solved by KCL at nodes 1 and 2 and by its Thévenin equivalent; R_Th by V_oc/I_sc when both are nonzero, otherwise by a test source, R_Th = 3 + (6/4)/(1/4 + g). Readouts to four significant figures at most, trailing zeros dropped, every value computed before rounding.
@@ -14,7 +14,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TvaHt+JBilPxqDe1BWjBFW33VBm3N8lDPQ/Y7wCAXsg='; style-src 'sha256-jcEmrgSEO4fprBHa9l31uiSxFszoCqAMCSO5rs4tM7I='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CFPuSmqGMztg1zrmLK2tNDOB0trex8dcLseqUYZ3mUo='; style-src 'sha256-FS6hgKx9NSpMaIUv7yqg0C3Fcm8/05vNazp44+Hrook='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="v2.0.0">
 <title>Thévenin and Norton: Harder Cases v2.0.0</title>
@@ -360,6 +360,10 @@ nav a.back{background:var(--acc);border:2px solid var(--acc);color:var(--bg)}
    footer rule (above) sets its layout; these colour its links and their keyboard focus. */
 footer a{color:var(--acc)}
 footer a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* A jump to a section (nav link, Back to the lecture) stops below the sticky nav: its measured height (site.js sets
+   --nav-h; 52 px, the nav's one-row height, until the script has run) plus a gap of 8 px. ":root section" outranks the
+   page's narrow-screen rule of the same form. */
+:root section{scroll-margin-top:calc(var(--nav-h, 52px) + 8px)}
 </style>
 </head>
 <body>
@@ -844,6 +848,7 @@ footer a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
    24. C16_TheveninNortonHarder/lecture.js — STAGED SLIDES
    25. C16_TheveninNortonHarder/lecture.js — LAB
    26. C16_TheveninNortonHarder/lecture.js — START
+   27. C16_TheveninNortonHarder/site.js — SITE ADDITIONS
    ============================================================================================== */
 // ── PAGE DATA ────────────────────────────────────────────────────────────────────────────────────
 /* Built by build.py: each stage's caption (NOTES) and one recorded clip per sentence (CLIPS), grouped by player: the opening and slides 1 to 6; and the lecture names the shell uses. */
@@ -1978,6 +1983,17 @@ function startLecture() {
 // ── END START ────────────────────────────────────────────────────────────────────────────────────
 
 startLecture();
+/* C16 v2.0.0 site addition, not on the page Doug played: on the page, a jump to a slide (the nav's links and Back to the
+   lecture) stops 60 px (110 px on narrow screens) below the top, but the sticky nav is taller than that once its links
+   wrap (85 px at 1130 px wide, 161 px on a phone), so the slide's kicker, and on a phone part of its heading, landed
+   under the nav. The sections' scroll margin now follows the nav's measured height (additions.css adds the gap). */
+
+// ── SITE ADDITIONS ───────────────────────────────────────────────────────────────────────────────
+/** Store the sticky nav's height (px) as --nav-h, which the sections' scroll margin uses. */
+function navMargin() { document.documentElement.style.setProperty('--nav-h', document.querySelector('nav').getBoundingClientRect().height + 'px'); }
+navMargin();
+addEventListener('resize', navMargin);
+// ── END SITE ADDITIONS ───────────────────────────────────────────────────────────────────────────
 })();
 </script>
 </body>
