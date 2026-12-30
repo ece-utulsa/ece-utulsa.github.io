@@ -14,7 +14,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W1eqkTDqW00n+PE3Q26lob98JoqmfKssIZVscQHxllc='; style-src 'sha256-cdJdNtIVUmHYNMk9N1vCsmBvi03w4w+iuHVgb5jCyNc='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W1eqkTDqW00n+PE3Q26lob98JoqmfKssIZVscQHxllc='; style-src 'sha256-OPep5r2w3OPtF66Epa1OXwvR0ywKH8k/MLEMQCYj0S0='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="v2.1.0">
 <title>Resistors, Capacitors and Inductors v2.1.0</title>
@@ -353,6 +353,9 @@ line.gl{stroke:var(--ink2);stroke-width:1.2;opacity:.55}
 .dash{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:5 5;fill:none}
 svg line[marker-end]{stroke-width:6px}
 svg line[marker-end][stroke-dasharray]{stroke-width:4px}
+/* VIS-C6-R2-002 (v2.1.1): the phasor-circle arrows of slides 1 and 4 (.ph) are thinner, so their heads (5 stroke widths)
+   are 15 px, not 30 px, and each arrow keeps a visible shaft in the small circle. */
+svg line.ph[marker-end]{stroke-width:3px}
 .wv{fill:none;stroke-width:4.2}
 .wctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
 label.sl2{display:flex;gap:8px;align-items:center;font-weight:600}label.sl2 input{width:200px;accent-color:var(--acc)}
@@ -391,6 +394,9 @@ svg line.axis[marker-end]{stroke-width:var(--fig-axis-w)}
 /* v2.1.0 (item 12, VIS-C7-005): subscripts stay at least 13 CSS px at 1366 px wide: HTML subscripts 13 px, SVG
    subscript tspans 15 user units (about 13 px in a 680-unit figure drawn about 600 px wide). */
 main sub,main sup{font-size:13px}.fig svg tspan[font-size]{font-size:15px}
+/* SH-VIS-R2-002 (v2.1.1): the worked example's figure is 760 units wide, so at 1024 × 768 one unit is about 0.71 px;
+   its small text and subscripts are 16 units, about 11.4 px on screen there (15 gave 10.7 px; floor 11 px). */
+.fig svg[viewBox^="0 0 760"] .ts,.fig svg[viewBox^="0 0 760"] tspan[font-size]{font-size:16px}
 </style>
 </head>
 <body>
@@ -512,8 +518,8 @@ main sub,main sup{font-size:13px}.fig svg tspan[font-size]{font-size:15px}
 <g class="st" data-s="4">
 <circle cx="160" cy="235" r="78" class="ring2"/>
 <line x1="76" y1="235" x2="244" y2="235" class="axis fig-axis" marker-end="url(#mk-ax)"/>
-<line id="r1V" x1="160" y1="235" class="s-blue" stroke-width="4" marker-end="url(#mk-blue)"/>
-<line id="r1I" x1="160" y1="235" class="s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
+<line id="r1V" x1="160" y1="235" class="ph s-blue" stroke-width="4" marker-end="url(#mk-blue)"/>
+<line id="r1I" x1="160" y1="235" class="ph s-pur" stroke-width="4" marker-end="url(#mk-pur)"/>
 <text x="20" y="326" class="ts">V and I turn together: in phase</text>
 <line x1="340" y1="190" x2="666" y2="190" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <line x1="340" y1="320" x2="340" y2="40" class="axis fig-axis" marker-end="url(#mk-ax)"/>
@@ -710,8 +716,8 @@ main sub,main sup{font-size:13px}.fig svg tspan[font-size]{font-size:15px}
 <text x="115" y="44" text-anchor="middle" class="tl">Z = R</text></g>
 <circle cx="115" cy="112" r="50" class="ring2"/>
 <line x1="59" y1="112" x2="171" y2="112" class="axis fig-axis" marker-end="url(#mk-ax)"/>
-<line id="p0V" x1="115" y1="112" class="s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
-<line id="p0I" x1="115" y1="112" class="s-pur" stroke-width="3.5" marker-end="url(#mk-pur)"/>
+<line id="p0V" x1="115" y1="112" class="ph s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
+<line id="p0I" x1="115" y1="112" class="ph s-pur" stroke-width="3.5" marker-end="url(#mk-pur)"/>
 <line x1="15" y1="250" x2="215" y2="250" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <path id="p0wv" class="wv s-blue"/>
 <path id="p0wi" class="wv s-pur"/>
@@ -724,8 +730,8 @@ main sub,main sup{font-size:13px}.fig svg tspan[font-size]{font-size:15px}
 <text x="340" y="44" text-anchor="middle" class="tl">Z = jωL</text></g>
 <circle cx="340" cy="112" r="50" class="ring2"/>
 <line x1="284" y1="112" x2="396" y2="112" class="axis fig-axis" marker-end="url(#mk-ax)"/>
-<line id="p1V" x1="340" y1="112" class="s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
-<line id="p1I" x1="340" y1="112" class="s-pur" stroke-width="3.5" marker-end="url(#mk-pur)"/>
+<line id="p1V" x1="340" y1="112" class="ph s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
+<line id="p1I" x1="340" y1="112" class="ph s-pur" stroke-width="3.5" marker-end="url(#mk-pur)"/>
 <line x1="240" y1="250" x2="440" y2="250" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <path id="p1wv" class="wv s-blue"/>
 <path id="p1wi" class="wv s-pur"/>
@@ -738,8 +744,8 @@ main sub,main sup{font-size:13px}.fig svg tspan[font-size]{font-size:15px}
 <text x="565" y="44" text-anchor="middle" class="tl">Z = 1/(jωC)</text></g>
 <circle cx="565" cy="112" r="50" class="ring2"/>
 <line x1="509" y1="112" x2="621" y2="112" class="axis fig-axis" marker-end="url(#mk-ax)"/>
-<line id="p2V" x1="565" y1="112" class="s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
-<line id="p2I" x1="565" y1="112" class="s-pur" stroke-width="3.5" marker-end="url(#mk-pur)"/>
+<line id="p2V" x1="565" y1="112" class="ph s-blue" stroke-width="3.5" marker-end="url(#mk-blue)"/>
+<line id="p2I" x1="565" y1="112" class="ph s-pur" stroke-width="3.5" marker-end="url(#mk-pur)"/>
 <line x1="465" y1="250" x2="665" y2="250" class="axis fig-axis" marker-end="url(#mk-ax)"/>
 <path id="p2wv" class="wv s-blue"/>
 <path id="p2wi" class="wv s-pur"/>
@@ -801,8 +807,8 @@ main sub,main sup{font-size:13px}.fig svg tspan[font-size]{font-size:15px}
 <rect x="322" y="140" width="84" height="26" rx="13" class="pill p-pur"/>
 <text x="364" y="158" text-anchor="middle" class="tl f-pur" font-size="15">5∠0° A</text></g>
 <g>
-<rect x="434" y="70" width="112" height="26" rx="13" class="pill p-pur"/>
-<text x="490" y="88" text-anchor="middle" class="tl f-pur" font-size="15">3∠−36.87° A</text></g></g>
+<rect x="424" y="70" width="112" height="26" rx="13" class="pill p-pur"/>
+<text x="480" y="88" text-anchor="middle" class="tl f-pur" font-size="15">3∠−36.87° A</text></g></g>
 <g class="st" data-s="4">
 <g>
 <rect x="604" y="108" width="132" height="26" rx="13" class="pill p-blue"/>

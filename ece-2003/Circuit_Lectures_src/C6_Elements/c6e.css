@@ -53,6 +53,9 @@ line.gl{stroke:var(--ink2);stroke-width:1.2;opacity:.55}
 .dash{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:5 5;fill:none}
 svg line[marker-end]{stroke-width:6px}
 svg line[marker-end][stroke-dasharray]{stroke-width:4px}
+/* VIS-C6-R2-002 (v2.1.1): the phasor-circle arrows of slides 1 and 4 (.ph) are thinner, so their heads (5 stroke widths)
+   are 15 px, not 30 px, and each arrow keeps a visible shaft in the small circle. */
+svg line.ph[marker-end]{stroke-width:3px}
 .wv{fill:none;stroke-width:4.2}
 .wctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
 label.sl2{display:flex;gap:8px;align-items:center;font-weight:600}label.sl2 input{width:200px;accent-color:var(--acc)}
@@ -91,3 +94,6 @@ svg line.axis[marker-end]{stroke-width:var(--fig-axis-w)}
 /* v2.1.0 (item 12, VIS-C7-005): subscripts stay at least 13 CSS px at 1366 px wide: HTML subscripts 13 px, SVG
    subscript tspans 15 user units (about 13 px in a 680-unit figure drawn about 600 px wide). */
 main sub,main sup{font-size:13px}.fig svg tspan[font-size]{font-size:15px}
+/* SH-VIS-R2-002 (v2.1.1): the worked example's figure is 760 units wide, so at 1024 × 768 one unit is about 0.71 px;
+   its small text and subscripts are 16 units, about 11.4 px on screen there (15 gave 10.7 px; floor 11 px). */
+.fig svg[viewBox^="0 0 760"] .ts,.fig svg[viewBox^="0 0 760"] tspan[font-size]{font-size:16px}

@@ -277,3 +277,10 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
 .ml8{margin-left:8px}
 svg.defs-only{position:absolute;width:0;height:0;overflow:hidden}
 #lbl-halo feFlood{flood-color:var(--bg)}
+/* ── Back to the lecture (shell 0.7.2, Doug's ruling of 30 Dec 2026): the button at the top of every lower part, and on
+   narrow screens a one-row sticky nav that scrolls sideways with the Opening link pinned at its left, so the nav stays
+   on screen at every width; sections still stop below it (--navh). ── */
+.back-row{margin:0 0 12px}
+button.back-lec{font-weight:600;border:2px solid var(--acc);color:var(--ink)}
+button.back-lec:focus-visible,nav a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:600px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}nav a:first-child{position:sticky;left:0;z-index:1;box-shadow:6px 0 6px -2px var(--page)}}

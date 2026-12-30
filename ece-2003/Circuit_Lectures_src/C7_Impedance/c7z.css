@@ -78,6 +78,9 @@ svg line.axis[marker-end]{stroke-width:var(--fig-axis-w)}
 /* v2.1.0 (item 12, VIS-C7-005): subscripts stay at least 13 CSS px at 1366 px wide: HTML subscripts 13 px, SVG
    subscript tspans 15 user units (about 13 px in a 680-unit figure drawn about 600 px wide). */
 main sub,main sup{font-size:13px}.fig svg tspan[font-size]{font-size:15px}
+/* SH-VIS-R2-002 (v2.1.1): the worked example's figure is 760 units wide, so at 1024 × 768 one unit is about 0.71 px;
+   its small text and subscripts are 16 units, about 11.4 px on screen there (15 gave 10.7 px; floor 11 px). */
+.fig svg[viewBox^="0 0 760"] .ts,.fig svg[viewBox^="0 0 760"] tspan[font-size]{font-size:16px}
 /* v2.1.0 D4: slide 3 impedance and admittance pills neutral, so red and blue mean current and voltage there */
 .pill.p-ink{fill:var(--panel);stroke:var(--ink)}
 /* Integration, Weeks 1–4 fix pass (D4 on slides 1, 2, 4 and the lab): impedances and admittances in the ink, told apart

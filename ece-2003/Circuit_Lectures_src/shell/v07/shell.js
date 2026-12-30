@@ -33,11 +33,20 @@
      record and the student is told; "Clear my answers" also removes the set-aside older record (SH67-TEST-001,
      SH67-TEST-002, CQ2-C67-01);
    - subscripts may be Greek letters (Z_Δ).
+   0.7.2 (round-2 fix round, part B, 30 Dec 2026) adds, by Doug's ruling of 30 Dec 2026 ("every lecture with a lower
+   section should have back to the lecture"):
+   - a "Back to the lecture" button at the top of every lower part (each section after the opening with no lecture
+     player: Your turn, the summary with its exit ticket, the lab, the experiments and worksheet). It stops a player that
+     is playing in that part, scrolls to the lecture player the student last used (the opening if none) and moves the
+     keyboard focus to its Play button. That player keeps its stage, so Play goes on from where the student left;
+   - on narrow screens the sticky nav is one row that scrolls sideways, with the Opening link pinned at its left
+     (shell.css), so the nav stays on screen without covering a section's first line (the scroll margin still follows
+     the nav's measured height).
    Uses from core/v3/circuit_core.js: $, H, S, append, setKids, Flow. The build supplies NOTES, CLIPS, LECTURE_ID,
    LECTURE_TITLE, LECTURE_VERSION and WORKSHEET_KEY; the lecture supplies CHIPS (stage chip names by player) and startLecture(). */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
-const SHELL_VERSION = '0.7.1';
+const SHELL_VERSION = '0.7.2';
 const THEME_KEY = 'ece2003-theme';        /* localStorage key shared by the ECE 2003 lectures: "light" or "dark" */
 const STAGE_MS = 7500;                    /* ms a stage stays up while playing (longer if its clip is still speaking) */
 const DOT_SPEED = 60;                     /* px/s along the wire, current dots (schematic, not to scale) */
@@ -302,6 +311,7 @@ function setNarration(el, s) { setKids(el, [symKids(s)]); }
    The box is therefore always as tall as its longest caption in the font on screen, re-flowing by itself when the web
    font arrives or the width changes; no script measures it (SH-CQ-001). */
 let activePlayer = null;                  /* the player that is playing, if any: at most one */
+let lastLecture = null;                   /* the lecture player the student last used ({box, play, stop}), for Back to the lecture */
 const clipErrors = [];                    /* every player's failed-clip line */
 /** Hide every player's failed-clip line (any player's control, a chip, Next, Back, Restart or Voice off clears it). */
 function clearClipErrors() { clipErrors.forEach(function (e) { e.hidden = true; }); }
@@ -370,16 +380,16 @@ function Player(p, N, C, render) {
   /** Start playing from the current stage, stopping any other player first. */
   function play() {
     if (activePlayer && activePlayer !== me) activePlayer.stop();
-    activePlayer = me; playing = true; pl.textContent = '❚❚ Pause'; show(); run();
+    activePlayer = me; lastLecture = me; playing = true; pl.textContent = '❚❚ Pause'; show(); run();
   }
   /** Play / Pause button. */
-  pl.onclick = function () { clearClipErrors(); if (playing) stop(); else play(); };
+  pl.onclick = function () { clearClipErrors(); lastLecture = me; if (playing) stop(); else play(); };
   /** Restart button: from stage 1, playing. */
   rs.onclick = function () { clearClipErrors(); stop(); st = 0; play(); };
   /** Next button: one stage on, stopped. */
-  nx.onclick = function () { clearClipErrors(); stop(); st = Math.min(N.length - 1, st + 1); show(); };
+  nx.onclick = function () { clearClipErrors(); stop(); lastLecture = me; st = Math.min(N.length - 1, st + 1); show(); };
   /** Back button: one stage back, stopped. */
-  back.onclick = function () { clearClipErrors(); stop(); st = Math.max(0, st - 1); show(); };
+  back.onclick = function () { clearClipErrors(); stop(); lastLecture = me; st = Math.max(0, st - 1); show(); };
   /** Voice on switch: switched off, the clip stops, the stage runs on its timer and any failed-clip line goes. */
   spk.onchange = function () {
     if (spk.checked) return;
@@ -393,6 +403,7 @@ function Player(p, N, C, render) {
     if (e.key === 'ArrowLeft') { back.click(); e.preventDefault(); }
   });
   me.stop = stop;
+  me.box = box; me.playBtn = pl;
   /** Go straight to stage k (from 0) and play it: one render, the failed-clip line cleared (SH-CQ-002). */
   me.go = function (k) { clearClipErrors(); stop(); st = Math.max(0, Math.min(N.length - 1, k)); play(); };
   /** The current stage (from 0). */
@@ -785,9 +796,33 @@ function haloFilter() {
     S('feMerge', {}, [S('feMergeNode', { 'in': 'halo' }), S('feMergeNode', { 'in': 'SourceGraphic' })])]);
   document.body.appendChild(S('svg', { width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false', 'class': 'defs-only' }, [S('defs', {}, [f])]));
 }
-/** Start the page: theme, motion, the nav's scroll margin, the label halo and the Model and assumptions button. */
+/** Back to the lecture (Doug's ruling, 30 Dec 2026): a button at the top of every lower part, a section after the
+    opening with no lecture player. It stops a player playing in that part, scrolls to the lecture player last used
+    (the opening's if none) and puts the keyboard focus on its Play button; that player keeps its stage. */
+function backButtons() {
+  const secs = Array.prototype.slice.call(document.querySelectorAll('main section'));
+  secs.forEach(function (sec, i) {
+    if (i === 0 || sec.querySelector('[data-p]')) return;
+    const head = sec.querySelector('h2');
+    const b = H('button', { type: 'button', 'class': 'back-lec' }, ['↑ Back to the lecture']);
+    /** Back to the lecture: stop this part's player, go to the last lecture player, focus its Play button. */
+    b.onclick = function () {
+      if (activePlayer && sec.contains(activePlayer.box)) activePlayer.stop();
+      const to = lastLecture || { box: document.querySelector('[data-p="op"]') };
+      const target = to.box.closest('section');
+      target.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+      const focusEl = to.playBtn || target;
+      if (!to.playBtn) target.setAttribute('tabindex', '-1');
+      focusEl.focus({ preventScroll: true });
+    };
+    const row = H('p', { 'class': 'back-row' }, [b]);
+    if (head) head.after(row); else sec.insertBefore(row, sec.firstChild);
+  });
+}
+/** Start the page: theme, motion, the nav's scroll margin, the label halo, the Back to the lecture buttons and the
+    Model and assumptions button. */
 function initPage() {
-  initTheme(); initMotion(); trackNav(); haloFilter();
+  initTheme(); initMotion(); trackNav(); haloFilter(); backButtons();
   /** Model and assumptions: open or close the panel. */
   $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
 }
