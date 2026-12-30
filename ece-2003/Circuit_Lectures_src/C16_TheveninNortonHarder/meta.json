@@ -18,7 +18,7 @@
   "C16_TheveninNortonHarder/style.css",
   "C16_TheveninNortonHarder/additions.css"
  ],
- "stage_groups": [
+ "players": [
   4,
   5,
   8,
@@ -27,8 +27,24 @@
   6,
   6
  ],
- "page_consts": true,
- "worksheet_key": "ece2003-C16-worksheet",
+ "page_consts": [
+  [
+   "LECTURE_ID",
+   "C16"
+  ],
+  [
+   "LECTURE_TITLE",
+   "Thévenin and Norton: Harder Cases"
+  ],
+  [
+   "LECTURE_VERSION",
+   "v2.0.0"
+  ],
+  [
+   "WORKSHEET_KEY",
+   "ece2003-C16-worksheet"
+  ]
+ ],
  "data_note": "each stage's caption (NOTES) and one recorded clip per sentence (CLIPS), grouped by player: the opening and slides 1 to 6; and the lecture names the shell uses",
  "fonts_note_css": "Figtree, the latin subset the page itself embedded (moved to fonts/figtree-latin.woff2, same bytes and unicode range)",
  "fonts": [
@@ -46,7 +62,8 @@
  "spoken_changes": [],
  "toc": true,
  "changelog": [
-  "v2.0.0 — the lecture rebuilt to the page Doug played and approved (30 Dec 2026, 14:23 UTC: \"harder cases good to go\"), replacing v1.0.2: the opening (Steinmetz 1893, Mayer 1926, the transistor 1947) and a predict question; slide 1, the three circuit types and the four dependent sources; slide 2, Type 2 with a current-controlled voltage source solved step by step with KVL and KCL (V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, not 6 Ω), eight stages; slide 3, Type 2 with every current in terms of i (V_oc = 6 V, I_sc = 1 A, R_Th = 6 Ω, not 9 Ω), nine stages; slide 4, Type 3 with a test source (i_test = −0.25 A, R_Th = −4 Ω, not 2.86 Ω) and the power balance; slide 5, phasor equivalents of a Type 1 circuit at 1000 rad/s (14.14∠−45° V, 6.325∠−71.57° A, 2 + j1 Ω); slide 6, a Type 2 circuit in phasors by KVL and KCL (21.21∠−45° V, 6.708∠−63.43° A, 3 + j1 Ω, not 2 + j2 Ω); Your turn (Check and Hint); the summary with the exit ticket; the dependent-source lab; four experiments with the worksheet. Back to the lecture from every lower part (the page's own buttons, and one added to the summary by Doug's ruling of 30 Dec 2026). Recorded narration, one clip per sentence (169 clips over 44 stages), voice en-GB-RyanNeural (the voice of the live C16 and of the page), with the page's own spoken respellings. Built from the page's own layout (no shared shell), as C25b and C26b v2.0.0; site additions: CSP, version in four places, site footer with home link, previous and next lecture, and a jump to a slide (nav link or Back to the lecture) that stops below the sticky nav when its links wrap onto two or more rows.",
+  "v2.0.0 — the lecture rebuilt to the page Doug played and approved (30 Dec 2026, 14:23 UTC: \"harder cases good to go\"), replacing v1.0.3 (v1.0.2 with links only): the opening (Steinmetz 1893, Mayer 1926, the transistor 1947) and a predict question; slide 1, the three circuit types and the four dependent sources; slide 2, Type 2 with a current-controlled voltage source solved step by step with KVL and KCL (V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, not 6 Ω), eight stages; slide 3, Type 2 with every current in terms of i (V_oc = 6 V, I_sc = 1 A, R_Th = 6 Ω, not 9 Ω), nine stages; slide 4, Type 3 with a test source (i_test = −0.25 A, R_Th = −4 Ω, not 2.86 Ω) and the power balance; slide 5, phasor equivalents of a Type 1 circuit at 1000 rad/s (14.14∠−45° V, 6.325∠−71.57° A, 2 + j1 Ω); slide 6, a Type 2 circuit in phasors by KVL and KCL (21.21∠−45° V, 6.708∠−63.43° A, 3 + j1 Ω, not 2 + j2 Ω); Your turn (Check and Hint); the summary with the exit ticket; the dependent-source lab; four experiments with the worksheet. Back to the lecture from every lower part (the page's own buttons, and one added to the summary by Doug's ruling of 30 Dec 2026). Recorded narration, one clip per sentence (169 clips over 44 stages), voice en-GB-RyanNeural (the voice of the live C16 and of the page), with the page's own spoken respellings. Built from the page's own layout (no shared shell), as C25b and C26b v2.0.0; site additions: CSP, version in four places, site footer with home link, previous and next lecture, and a jump to a slide (nav link or Back to the lecture) that stops below the sticky nav when its links wrap onto two or more rows.",
+  "v1.0.3 — links only (30 Dec 2026, with C15 v2.0.0 Thévenin and Norton equivalents, Doug: \"thevenn and norton good to go\"): Previous/Next links point at the current files (C1 v2.0.19 to C14 v1.0.6 and C16 v1.0.3 to C22 v1.0.2, C15 v2.0.0). No teaching content changed; narration unchanged.",
   "v1.0.2 — node names (26 Dec 2026, Doug's ruling: v_x becomes v_1 and v_y becomes v_2, to match his other lectures): nodes x and y are nodes 1 and 2 on slides 2 to 6 and in the lab, in every figure, side panel and the model text, including the dependent-source labels (0.25v_1 on slide 3, 0.5V_1 on slide 6, g·v_1 in the lab) and the KCL lines (\"node 1:\", \"node 2:\"); narration clips s3_1–s3_3, s4_1–s4_3, s5_1, s5_3, s6_1–s6_3 and s7_1–s7_3 re-rendered. Slide 1's generic labels μv_x, ri_x, gv_x and βi_x and the controlling current i_x are unchanged. No number changed. Previous/Next links point at the current files.",
   "v1.0.1 — links only (25 Dec 2026, with C17 Node-Voltage Analysis v1.0.0): the summary's \"Next: C17 Node-Voltage Analysis\" now links to C17 v1.0.0 in the Week 6 folder; its Previous link now points at C15 v1.0.2 (links-only round of the same release). No teaching content, narration or clip changed.",
   "v1.0.0 — first release (there is no earlier C16), to match the page \"C16 Thévenin and Norton: Harder Cases\" slide mockups (144,886 bytes, SHA-256 12393d22…0ade832f, version 1798056424-4944), approved by Doug for demo release in Week 5: an opening (Steinmetz 1893, Mayer 1926, the transistor 1947); slide 1, the three circuit types and their processes, the four dependent sources with their gain units, and phasors; slide 2, Type 2 with a current-controlled voltage source (18 V, 3 Ω, 6 Ω, 6i_x, 4 Ω: V_oc = 24 V, I_sc = 3 A, R_Th = 8 Ω, not 6 Ω); slide 3, Type 2 with two unknown nodes when shorted (30 V, 5 Ω, 20 Ω, 2 Ω, 0.25v_x, 3 Ω: V_oc = 6 V, I_sc = 1 A, R_Th = 6 Ω, not 9 Ω); slide 4, Type 3 with a negative Thévenin resistance (a 1 V test source, i_test = −0.25 A, R_Th = −4 Ω, not 2.86 Ω, and the power balance); slide 5, phasor Thévenin and Norton equivalents of a Type 1 circuit at ω = 1000 rad/s (V_Th = 14.14∠−45° V, I_N = 6.325∠−71.57° A, Z_Th = 2 + j1 Ω, Y_N = 0.4 − j0.2 ℧, V_Th = I_N Z_Th on two phasor planes); slide 6, a Type 2 circuit in phasors (V_oc = 21.21∠−45° V, I_sc = 6.708∠−63.43° A, Z_Th = 3 + j1 Ω, not 2 + j2 Ω); the summary with a checked exit ticket (−5, 9, 2, −53.13); the dependent-source lab and four experiments with a worksheet. Narrated in en-GB Ryan with the shared speech rules. Departures from the page: one equation per line where the page put two on a line (slide 1's Type 3 card, slide 4's first row, two summary points, three experiment answers); current labels on slides 2 to 5 and slide 3's V_oc moved clear of their arrow heads, the short and the separator; slide 5's phasor planes with grid lines from the axes and axis heads clear of the tick labels (scale unchanged); the model text's rounding claim corrected; lab readouts cut to 12 significant figures before rounding, so both circuits print the same value at a half; the lab's readouts as output elements; and the page's mockup-only parts left out."

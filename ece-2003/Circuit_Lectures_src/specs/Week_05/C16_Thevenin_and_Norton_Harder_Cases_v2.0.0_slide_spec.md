@@ -98,4 +98,4 @@ Every value below was recomputed by `tests/independent_check_c16.py` (its own mo
 
 ## v2.0.0 (30 Dec 2026)
 
-New page, played and approved by Doug (words above). Replaces v1.0.2 in Week 5. C15 (v1.0.4), C17 (v1.0.2) and the Roadmap (v2.0.7) follow the new file name in their links only; the Roadmap's C15 to C16 evidence now quotes the summary line the page has ("the three processes from the last lecture hold for every circuit here").
+New page, played and approved by Doug (words above). Replaces v1.0.3 (v1.0.2 with links only, from the C15 v2.0.0 cascade) in Week 5. C15 (v2.0.1), C17 (v1.0.3), the rest of the C1 to C22 chain (links only) and the Roadmap (v2.0.8) follow the new file name; the Roadmap's C15 to C16 evidence now quotes the summary line the page has ("the three processes from the last lecture hold for every circuit here").
