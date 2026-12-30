@@ -1,0 +1,33 @@
+<!doctype html>
+<!--
+__HEADER__
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="version" content="__VERSION__">
+<title>__TITLE__ __VERSION__</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header id="bar"><h1>Op-Amp Circuits</h1><nav id="ch" aria-label="Lecture and its parts"><button data-to="lecture">Lecture</button><span id="chs"></span><button data-to="move">Sliders</button><button data-to="turn">Your turn</button><button data-to="sum">Summary</button></nav><button id="dark" aria-pressed="false">Dark</button></header>
+<main id="lecture" data-p="lecture">
+<div id="eq" role="math" aria-live="off"></div>
+<div id="mid"><div id="g" role="img" aria-label="Op-amp circuit"></div><div id="d" hidden></div></div>
+<p id="say" aria-live="polite"></p>
+<div class="ctl"><button id="play">Play</button><button id="back">Back</button><button id="next" class="n">Next</button><button id="voice" aria-pressed="true">Voice on</button><div id="parts"></div><span class="pos" id="lpos"></span></div>
+</main>
+<section id="move"><div class="top"><h2>Move it</h2><div id="kinds"><button data-k="inv">Inverting</button><button data-k="non">Non-inverting</button></div><p>Predict first: between the limits, does <i>R</i><sub>f</sub> change the current?</p><button class="home">Back to the lecture</button></div>
+<div id="eq2" role="math" aria-live="off"></div>
+<div id="lab"><div id="ga" role="img" aria-label="The amplifier with your values"></div><div id="gl" role="img" aria-label="Voltage along the two resistors, one straight line. Drag up or down to change the source voltage."></div><div id="gt" role="img" aria-label="Output voltage against source voltage. Drag the dot sideways, or use the sliders."></div></div>
+<p id="live" aria-live="polite"></p>
+<div class="sl"><label for="r_vs"><span class="b"><i>v</i><sub>s</sub></span><input type="range" id="r_vs" min="-5" max="5" step="0.1"><output id="o_vs" class="b"></output></label><label for="r_ri"><span><i>R</i><sub>in</sub></span><input type="range" id="r_ri" min="1" max="20" step="1"><output id="o_ri"></output></label><label for="r_vc"><span class="o">supplies ±</span><input type="range" id="r_vc" min="5" max="18" step="1"><output id="o_vc" class="o"></output></label><label for="r_rf"><span><i>R</i><sub>f</sub></span><input type="range" id="r_rf" min="1" max="50" step="1"><output id="o_rf"></output></label></div>
+<div class="pre"><button id="p_ex">The example</button><button id="p_eq">Equal resistors</button><button id="p_cut">Watch it hit the limit</button></div></section>
+<section id="turn"><div class="top"><h2>Your turn: four to do yourself</h2><button class="home">Back to the lecture<span></span></button></div><p>Work each one on paper first, with the five steps. When you are right, the circuit fills in.</p><div id="qs"></div><div class="top"><button id="clear">Clear my answers</button><button class="home">Back to the lecture<span></span></button></div></section>
+<section id="sum"><div class="top"><h2>What we determined</h2><button class="home">Back to the lecture<span></span></button></div><div class="sumg"><div><h3>The five steps, for every circuit</h3><ol><li>Find the voltage at the non-inverting terminal.</li><li>With feedback to the inverting terminal, node N has the same voltage.</li><li>Write the current in each resistor, by KVL.</li><li>KCL at node N, then solve for the output.</li><li>Check that the output is between the supplies.</li></ol><h3>And</h3><ul><li>The two sources of a difference amplifier each see their own gain. Matched resistors make the two gains equal in size and opposite in sign.</li><li>In a summing amplifier node N stays at zero, so the sources do not disturb each other.</li><li>A follower gives the load the full source voltage, and draws no current from the source.</li><li>With two op-amps, solve one at a time when nothing comes back from the second to the first. Do not use KCL at an op-amp output to find its voltage.</li><li>If step 5 fails, set the output to the limit. Rule 2 fails. Rule 1 still holds, so KCL at node N gives the voltage there.</li></ul></div><dl id="sumeq"></dl></div></section>
+<footer><a href="../../index.html">ECE 2003 Circuit Analysis Lectures</a><span>Previous: <a href="../Week_07/C18b_AC_Circuits_Two_Ways_v1.0.1.html">C18b AC Circuits, Two Ways</a> · Next: <a href="../Week_10/C21_Effective_Values_and_Complex_Power_v1.0.9.html">C21 Effective Values and Complex Power</a></span><span>Week 8 · C20 <span class="badge">__VERSION__</span></span><span id="ver">__VERSION__ · lecture page of 30 Dec 2026 (version 1798635200-c428), own layout (no shared shell)</span></footer>
+<script>__JS__</script>
+</body>
+</html>

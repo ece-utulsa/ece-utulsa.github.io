@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.13'
+VERSION = 'v2.0.14'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -115,8 +115,8 @@ ARCS = [
      'The op-amp lecture writes KCL at the nodes, and solves a pair of op-amps by node voltages, the method of C17. '
      'C20 shows this by working it; it does not cite C17 by number.', [
         ('C17', 'C20', 'KCL at each node, the output treated as a source',
-         'shown by content: C20 does not cite C17 by number. C20 Summary, Type 3: “KCL at every node except an op-amp output”; '
-         'a worked pair of op-amps solved by node voltages'),
+         'shown by content: C20 does not cite C17 by number. C20 Summary: “Do not use KCL at an op-amp output to find its voltage.”; '
+         'Two op-amps: “Add the two at node N2”'),
     ]),
     (1, 4, 'phasors become complex power',
      'Complex power S = VI* is written with rms phasors (C21, from C5), and the conjugate match of C24 is worked with '
@@ -1269,12 +1269,11 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.12 (published 30 Dec 2026, with the Weeks 1–4 fix pass)
-     Changelog: v2.0.13: the new C18b AC Circuits, Two Ways v1.0.0 (Week 7, after C18; Doug's page of 30 Dec 2026) joins Phase 2,
-     with its evidence row from C17 and C18; links follow the links-only cascade with it: C1 v2.1.3, C2 v2.1.3, C4 v2.1.3, C3a v3.6.11, C3b v3.6.11, C5 v2.1.3, C6 v2.1.3, C7 v2.1.3, C8 v2.1.3, C9 v2.1.3, C10 v2.1.3, C11 v2.1.3, C12 v2.1.3, C13 v1.1.3, C14 v1.1.3, C15 v2.0.6, C16 v2.0.5, C16b v1.0.3, C17 v2.0.4, C18 v2.0.2, C20 v1.0.8, C21 v1.0.8, C22 v1.0.8;
-     Phase 2 now has thirteen lectures, eight with impedances; 36 lectures. No other change.
+     From: v2.0.13
+     Changelog: v2.0.14: links follow the 30 Dec 2026 cascade after C20 v2.0.0 (the page Doug played, "Op Amp Circuits good to go"): C1 v2.1.4, C2 v2.1.4, C4 v2.1.4, C3a v3.6.12, C3b v3.6.12, C5 v2.1.4, C6 v2.1.4, C7 v2.1.4, C8 v2.1.4, C9 v2.1.4, C10 v2.1.4, C11 v2.1.4, C12 v2.1.4, C13 v1.1.4, C14 v1.1.4, C15 v2.0.7, C16 v2.0.6, C16b v1.0.4, C17 v2.0.5, C18 v2.0.3, C18b v1.0.1, C21 v1.0.9, C22 v1.0.9, C20 v2.0.0;
+     the C17 → C20 evidence quotes C20 v2.0.0. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.12.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.13.html. Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
