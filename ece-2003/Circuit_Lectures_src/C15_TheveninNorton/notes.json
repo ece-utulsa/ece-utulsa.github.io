@@ -20,23 +20,23 @@
    "So first name the type, then follow its process. The next three slides work one circuit of each type."
   ],
   [
-   "Find both equivalents at terminals a and b. A 36 volt source feeds node x through 6 ohms, 3 ohms runs from x to the bottom, a 2 ampere source feeds x, and 6 ohms connects x to terminal a.",
-   "Step 1, the open-circuit voltage. Transform the 36 volts and 6 ohms into 6 amperes in parallel with 6 ohms. Add the 2 amperes: 8 amperes into 6 ohms in parallel with 3 ohms, which is 2 ohms. Node x is at 16 volts. With the terminals open, no current flows in the last 6 ohms, so the open-circuit voltage is 16 volts.",
+   "Find both equivalents at terminals a and b. A 36 volt source feeds node 1 through 6 ohms, 3 ohms runs from node 1 to the bottom, a 2 ampere source feeds node 1, and 6 ohms connects node 1 to terminal a.",
+   "Step 1, the open-circuit voltage. Transform the 36 volts and 6 ohms into 6 amperes in parallel with 6 ohms. Add the 2 amperes: 8 amperes into 6 ohms in parallel with 3 ohms, which is 2 ohms. Node 1 is at 16 volts. With the terminals open, no current flows in the last 6 ohms, so the open-circuit voltage is 16 volts.",
    "Step 2, the short-circuit current. Short the terminals. The 8 amperes in parallel with 2 ohms transforms back into 16 volts with 2 ohms, which drives the 2 ohms plus the 6 ohms: 16 over 8, 2 amperes. That is the Norton current.",
    "Step 3, the Thévenin resistance. Turn the sources off: the voltage source becomes a short and the current source an open. 6 ohms in parallel with 3 ohms is 2 ohms, plus 6 ohms: 8 ohms. It checks with the ratio, 16 volts over 2 amperes.",
    "So the Thévenin equivalent is 16 volts in series with 8 ohms, and the Norton equivalent is 2 amperes in parallel with 8 ohms."
   ],
   [
-   "Now a 24 volt source with 6 ohms to node x, 4 ohms to the bottom, 2 ohms to terminal a, and a dependent current source into x of half the current in the 6 ohms. A dependent source is never turned off.",
-   "Step 1, the open-circuit voltage. Open the terminals and apply KCL at x. The controlling current and half of it come in, and the current in the 4 ohms goes out. The controlling current is 24 minus the voltage at x, over 6. That gives 24 minus the voltage at x, over 4, equals the voltage at x over 4. So x is at 12 volts, and so is the open-circuit voltage.",
-   "Step 2, the short-circuit current. Short the terminals. KCL at x: one and a half times the controlling current equals the current in the 4 ohms plus the current in the 2 ohms. Node x falls to 6 volts, and the short-circuit current is 6 over 2, 3 amperes.",
+   "Now a 24 volt source with 6 ohms to node 1, 4 ohms to the bottom, 2 ohms to terminal a, and a dependent current source into node 1 of half the current in the 6 ohms. A dependent source is never turned off.",
+   "Step 1, the open-circuit voltage. Open the terminals and apply KCL at node 1. The controlling current and half of it come in, and the current in the 4 ohms goes out. The controlling current is 24 minus the voltage at node 1, over 6. That gives 24 minus the voltage at node 1, over 4, equals the voltage at node 1 over 4. So node 1 is at 12 volts, and so is the open-circuit voltage.",
+   "Step 2, the short-circuit current. Short the terminals. KCL at node 1: one and a half times the controlling current equals the current in the 4 ohms plus the current in the 2 ohms. Node 1 falls to 6 volts, and the short-circuit current is 6 over 2, 3 amperes.",
    "Step 3, the Thévenin resistance, is the ratio: 12 volts over 3 amperes, 4 ohms. Turning the dependent source off would give 6 in parallel with 4, plus 2: 4.4 ohms, which is wrong.",
    "So the Thévenin equivalent is 12 volts with 4 ohms, and the Norton equivalent is 3 amperes with 4 ohms."
   ],
   [
-   "This circuit has no independent source: 2 ohms from terminal a to node x, 4 ohms from x to the bottom, and a dependent current source from x to the bottom of a quarter of the terminal voltage, a gain of 0.25 mhos. With nothing to drive it, the open-circuit voltage and the short-circuit current are both zero. Only the Thévenin resistance is left.",
-   "Step 1: drive it with a 1 ampere test source at the terminals. The whole 1 ampere flows through the 2 ohms into node x.",
-   "Step 2: find the terminal voltage that answers. KCL at x: 1 ampere equals the current in the 4 ohms plus a quarter of the terminal voltage. KVL: the terminal voltage is 2 volts across the 2 ohms, plus the voltage at x. Solving, x is at 1 volt and the terminal voltage is 3 volts.",
+   "This circuit has no independent source: 2 ohms from terminal a to node 1, 4 ohms from node 1 to the bottom, and a dependent current source from node 1 to the bottom of a quarter of the terminal voltage, a gain of 0.25 mhos. With nothing to drive it, the open-circuit voltage and the short-circuit current are both zero. Only the Thévenin resistance is left.",
+   "Step 1: drive it with a 1 ampere test source at the terminals. The whole 1 ampere flows through the 2 ohms into node 1.",
+   "Step 2: find the terminal voltage that answers. KCL at node 1: 1 ampere equals the current in the 4 ohms plus a quarter of the terminal voltage. KVL: the terminal voltage is 2 volts across the 2 ohms, plus the voltage at node 1. Solving, node 1 is at 1 volt and the terminal voltage is 3 volts.",
    "Step 3: the Thévenin resistance is 3 volts over 1 ampere, 3 ohms. Ignoring the dependent source would give 2 plus 4, 6 ohms, which is wrong.",
    "So this circuit, seen from its terminals, is a 3 ohm resistor. Its Thévenin equivalent is zero volts with 3 ohms, and its Norton equivalent is zero amperes with 3 ohms."
   ],

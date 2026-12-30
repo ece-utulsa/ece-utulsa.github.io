@@ -1,4 +1,4 @@
-/* Developer test of C17 Node-Voltage Analysis v1.0.1 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C17 Node-Voltage Analysis v1.1.0 (shell v07, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c17_page_test.js <absolute path to the built C17 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark: no console errors, no network requests, no sideways
    scroll; every player stepped through every stage (staged parts shown from their stage on, and gone again after their
@@ -8,7 +8,7 @@
    every figure line in the colour and width it should have (getComputedStyle: bright primaries or the ink, never a pale
    grey). Then: the version in four places, the model text and button, the predict button (2 A from node 1 to node 2 by
    Ohm's law), no Freeze dots button, the summary (What we determined, ten points visible, one equation per line, key
-   equations one per line, the Previous link to C16 v1.0.1 in the Week 5 folder and the Next link to C18 v1.0.1 in the
+   equations one per line, the Previous link to C16 v1.1.0 in the Week 5 folder and the Next link to C18 v1.1.0 in the
    Week 7 folder, both resolving to files), the opening's timeline left to right, the numbered node voltages v₁, v₂, v₃
    (never v_a, v_b), the colours (voltages blue, currents red, powers green, results and the supernode orange), ℧ for
    conductance and the gain and no S or siemens unit, "mhos" in the narration, slide 2's four types with their numbered
@@ -36,10 +36,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.1.0';
 const TITLE = 'Node-Voltage Analysis';
-const PREV_HREF = '../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.0.3.html';   /* published with this lecture */
-const NEXT_HREF = '../Week_07/C18_Mesh_Current_Analysis_v1.0.3.html';
+const PREV_HREF = '../Week_05/C16_Thevenin_and_Norton_Harder_Cases_v1.1.0.html';   /* published with this lecture */
+const NEXT_HREF = '../Week_07/C18_Mesh_Current_Analysis_v1.1.0.html';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C17_NodeVoltage', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
@@ -53,11 +53,13 @@ const PLAYERS = [['op', 'opening', 4], ['s1', 'slide-1', 5], ['s2', 'types', 5],
 const N_CLIPS = 39;
 const VIEWS = [{ w: 1366, h: 768, z: '1366' }, { w: 1093, h: 614, z: '125 %' }];
 /* Figure colours as the page sets them (rgb). */
-const BRIGHT = { light: ['rgb(0, 56, 255)', 'rgb(224, 0, 18)', 'rgb(0, 164, 60)', 'rgb(255, 106, 0)'],
+/** A note as the caption shows it: x_ab and x_{ab} drawn as x with subscript ab (SH-PPR-002), so its text has no underscore. */
+function shownNote(t) { return t.replace(/([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9]+))/g, function (m, x, b, c) { return x + (b || c); }); }
+const BRIGHT = { light: ['rgb(0, 56, 255)', 'rgb(224, 0, 18)', 'rgb(0, 164, 60)', 'rgb(230, 92, 0)'],
   dark: ['rgb(77, 148, 255)', 'rgb(255, 61, 61)', 'rgb(31, 224, 90)', 'rgb(255, 163, 26)'] };
 const BLUE = { light: 'rgb(0, 56, 255)', dark: 'rgb(77, 148, 255)' };
 const ORANGE_TEXT = { light: 'rgb(176, 70, 0)', dark: 'rgb(255, 163, 26)' };   /* --x-out */
-const RED_TEXT = { light: 'rgb(196, 0, 15)', dark: 'rgb(255, 107, 107)' };     /* --x-pur */
+const RED_TEXT = { light: 'rgb(196, 0, 15)', dark: 'rgb(255, 107, 107)' };     /* --x-cur */
 const GREEN_TEXT = { light: 'rgb(0, 122, 53)', dark: 'rgb(31, 224, 90)' };     /* --x-in */
 const INK = { light: 'rgb(17, 20, 24)', dark: 'rgb(238, 241, 244)' }, INK2 = { light: 'rgb(43, 52, 64)', dark: 'rgb(208, 215, 222)' };
 const WIRE = { light: 'rgb(27, 31, 36)', dark: 'rgb(223, 228, 234)' };
@@ -149,6 +151,8 @@ function audit(args) {
 /** Figure audit of section sel (or the whole page): labels on arrows (shaft or marker head), curves or dashed lines;
     arrow tips outside the grid or axes they start in; and the stroke colour and width every figure line gets. */
 function figAudit(args) {
+  /** markerWidth of the marker an arrow ends in (4 since item 13's 6 px arrows). */
+  const markerW = function (el) { return +document.querySelector(el.getAttribute('marker-end').replace(/^url\(|\)$/g, '')).getAttribute('markerWidth'); };
   const sel = args[0], inset = args[1];
   const out = { onLine: [], outside: [], lines: [] };
   const root = sel ? document.querySelector(sel) : document;
@@ -168,7 +172,7 @@ function figAudit(args) {
       if (el.tagName === 'line' && el.hasAttribute('marker-end')) {
         const x1 = +el.getAttribute('x1'), y1 = +el.getAttribute('y1'), x2 = +el.getAttribute('x2'), y2 = +el.getAttribute('y2'), L = Math.hypot(x2 - x1, y2 - y1);
         if (!L) return;
-        const ux = (x2 - x1) / L, uy = (y2 - y1) / L, u = sw / 2;            /* marker: 10 units, tip at 10, refX 8, width 5·sw */
+        const ux = (x2 - x1) / L, uy = (y2 - y1) / L, u = sw * markerW(el) / 10;   /* marker: 10 units, tip at 10, refX 8, markerWidth units of sw */
         const tip = [x2 + 2 * u * ux, y2 + 2 * u * uy], base = [x2 - 8 * u * ux, y2 - 8 * u * uy], h = 5 * u;
         arrows.push({ el: el, a: P(el, x1, y1), b: P(el, x2, y2), tipU: tip, startU: [x1, y1], w: sw * el.getScreenCTM().a,
           tri: [P(el, tip[0], tip[1]), P(el, base[0] - uy * h, base[1] + ux * h), P(el, base[0] + uy * h, base[1] - ux * h)] });
@@ -215,9 +219,9 @@ function judgeLines(lines, theme, tag) {
   lines.forEach(function (l) {
     const sec = l[0], kind = l[1], name = l[2], col = l[3], w = l[4], op = l[5], tagN = l[6], where = tag + ' ' + sec + ' ' + kind + ' ' + name;
     seen[kind + ' ' + col + ' ' + w + (op !== 1 ? ' op ' + op : '')] = 1;
-    if (kind === 'arrow' && tagN === 'line') ok((bright.indexOf(col) >= 0 || (col === INK[theme] && /s-ink/.test(name))) && w === 5 && op === 1, where + ': ' + col + ' ' + w);
+    if (kind === 'arrow' && tagN === 'line') ok((bright.indexOf(col) >= 0 || (col === INK[theme] && /s-ink/.test(name))) && w === 6 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'arrow') ok(bright.indexOf(col) >= 0 && w >= 3 && op === 1, where + ': ' + col + ' ' + w);
-    else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 4 && op === 1, where + ': ' + col + ' ' + w);
+    else if (kind === 'arrow-dashed') ok(bright.indexOf(col) >= 0 && w === 5 && op === 1, where + ': ' + col + ' ' + w);
     else if (kind === 'axis') ok(col === INK[theme] && (w === 3 || (w === 5 && /marker/.test(name))), where + ': ' + col + ' ' + w);
     else if (kind === 'grid') ok(col === INK2[theme] && w === 1.2 && Math.abs(op - 0.55) < 1e-6, where + ': ' + col + ' ' + w + ' ' + op);
     else if (kind === 'wire') ok(col === WIRE[theme] && (w === 2.4 || (w === 4 && /\bcap\b/.test(name))), where + ': ' + col + ' ' + w);
@@ -297,12 +301,22 @@ async function colourChecks(page, tag, theme) {
     chips (light, 1366). */
 async function deepChecks(page, ctx, tag) {
   const model = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#model p'), function (p) { return p.textContent; }); });
-  ok(model.length === 2 && /^Ideal, linear, lumped elements, DC steady state\. Every node voltage is measured from the reference node, at 0 V\./.test(model[0]) && /mhos \(℧\)/.test(model[0]) && /1\.8 px per W/.test(model[0]) && /rounded to two decimals\.$/.test(model[0]), 'model text (the page\'s): ' + model[0]);
+  ok(model.length === 3 && /^Ideal, linear, lumped elements, DC steady state\. Every node voltage is measured from the reference node, at 0 V\./.test(model[0]) && /mhos \(℧\)/.test(model[0]) && /1\.8 px per W/.test(model[0]) && /rounded to two decimals\.$/.test(model[0]), 'model text (the page\'s): ' + model[0]);
   ok(/schematic/.test(model[1]) && /I1 from 0 to 20 A in 1 A steps, I2 from 0 to 4 A in 0\.5 A steps and R2 from 1 to 20 Ω in 1 Ω steps/.test(model[1]) && /computed before rounding/.test(model[1]) && /flows against its arrow/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && document.getElementById('preBtn').getAttribute('aria-expanded') === 'true' && /^2 A, from node 1 to node 2\. \(16 − 8\)\/4 = 2 A/.test(a.textContent); }), 'predict button');
   ok(near((16 - 8) / 4, 2), 'predict by hand: (16 − 8)/4 = 2 A');
-  ok(await page.evaluate(function () { return !document.getElementById('motion') && Array.prototype.every.call(document.querySelectorAll('header button'), function (b) { return !/Freeze/.test(b.textContent); }); }), 'no Freeze dots button (no charge dots on the page)');
+  ok(await page.evaluate(function () { return !document.getElementById('dots') && Array.prototype.every.call(document.querySelectorAll('header button'), function (b) { return !/Freeze dots/.test(b.textContent); }); }), 'no Freeze dots button (no charge dots on the page)');
+  /* Freeze motion (item A9): stops the fades and slide-ins; resumes them. */
+  const fr = await page.evaluate(function () {
+    const b = document.getElementById('motion'), st = document.querySelector('#slide-1 .st'), row = document.querySelector('#slide-1 .row');
+    const before = [getComputedStyle(st).transitionDuration, getComputedStyle(row).animationName];
+    b.click();
+    const on = [getComputedStyle(st).transitionDuration, getComputedStyle(row).animationName, b.getAttribute('aria-pressed'), document.documentElement.classList.contains('frozen')];
+    b.click();
+    return [before, on, [getComputedStyle(st).transitionDuration, b.getAttribute('aria-pressed'), document.documentElement.classList.contains('frozen')], b.textContent];
+  });
+  ok(/^Freeze motion/.test(fr[3]) && fr[0][0] === '0.45s' && fr[0][1] === 'in' && fr[1][0] === '0s' && fr[1][1] === 'none' && fr[1][2] === 'true' && fr[1][3] === true && fr[2][0] === '0.45s' && fr[2][1] === 'false' && fr[2][2] === false, 'Freeze motion stops the fades and slide-ins, and resumes them ' + JSON.stringify(fr));
   /* summary */
   const sum = await page.evaluate(function () {
     const li = document.querySelectorAll('#summary ul.sum li'), a = document.querySelectorAll('#summary a'), tab = document.querySelector('#summary table.keq');
@@ -317,9 +331,9 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 10 && sum.vis && sum.lines.every(function (s) { return (s.match(/=/g) || []).length <= 1; }), 'summary: What we determined, ten points visible, one equation per line ' + JSON.stringify([sum.h3, sum.n]));
   ok(sum.heads.join('|') === 'Node-voltage analysis:|The reference node:|The count:|Ohm’s law:|A process for each circuit type:|Type 1, current sources only:|Type 2, a voltage source to the reference:|Type 3, a voltage source between two nodes:|Type 4, dependent sources:|The check:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.length === 8 && sum.keq.every(function (r) { return r[0] === 1 && r[1] === 1; }) && sum.keq.map(function (r) { return r[2]; }).join('|') === 'slide 1|every node and supernode|slide 3|slide 3, in ℧|slide 3, in ℧|slide 4, + terminal at node k|slide 5, + terminal at node 2|slide 7', 'summary key equations, one per line: ' + JSON.stringify(sum.keq));
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C16 Thévenin and Norton: Harder Cases' && /^Previous: /.test(sum.links[0][2]) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C18 Mesh-Current Analysis' && /Next: C18/.test(sum.links[1][2]), 'summary Previous link to C16 v1.0.1 (Week 5) and Next link to C18 v1.0.1 (Week 7) ' + JSON.stringify(sum.links));
+  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C16 Thévenin and Norton: Harder Cases' && /^Previous: /.test(sum.links[0][2]) && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C18 Mesh-Current Analysis' && /Next: C18/.test(sum.links[1][2]), 'summary Previous link to C16 v1.1.0 (Week 5) and Next link to C18 v1.1.0 (Week 7) ' + JSON.stringify(sum.links));
   [PREV_HREF, NEXT_HREF].forEach(function (h) { if (!fs.existsSync(path.resolve(path.dirname(FILE), h))) warns.push('summary link ' + h + ' does not resolve to a file'); });
-  ok(sum.nav.length === 11 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
+  ok(sum.nav.length === 12 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/[\s\u200b]+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
   ok(!/siemens|\d ?S\b|\bS\)/i.test(ph + allNotes) && (ph.match(/℧/g) || []).length >= 10 && /\bmhos\b/.test(allNotes) && !/℧/.test(allNotes), 'conductance and gain in ℧ on screen and "mhos" in the narration; no S or siemens unit (' + (ph.match(/℧/g) || []).length + ' ℧)');
@@ -418,6 +432,25 @@ async function deepChecks(page, ctx, tag) {
   ok(ex[1][0] === '2 of 4 right.' && ex[1][1][0] === ' ✓' && ex[1][1][1] === ' ✗ try again (slide 4)' && ex[1][1][2] === ' ✗ try again (slide 5)' && ex[1][1][3] === ' ✓', 'exit 2 % tolerance, sign and slide reference ' + JSON.stringify(ex[1]));
   ok(ex[2][0] === '0 of 4 right.' && ex[2][1].every(function (m) { return m === ' ✗ enter a number'; }), 'exit refusals ' + JSON.stringify(ex[2]));
   ok(ex[3][1].join('|') === ' ✗ try again (slide 3)| ✗ try again (slide 4)| ✗ try again (slide 5)| ✗ try again (slide 5)', 'exit slide references ' + JSON.stringify(ex[3]));
+  /* Your turn (decision D1): Check and Hint only, the stated tolerance, right answers, the likeliest mistakes named. */
+  const ytr = await page.evaluate(function (a) {
+    const h = document.getElementById(a.host), btns = Array.prototype.map.call(h.querySelectorAll('button'), function (b) { return b.textContent; });
+    const put = function (vals) { Object.keys(vals).forEach(function (k) { const el = document.getElementById(a.host + '-' + k); el.value = String(vals[k]); el.dispatchEvent(new Event('input')); });
+      h.querySelector('button.pri').click(); return [Array.prototype.map.call(h.querySelectorAll('.mark'), function (m) { return m.textContent.trim(); }).join('|'), h.querySelector('.fb').textContent]; };
+    const out = { btns: btns, tol: h.querySelector('.yt-tol').textContent, right: put(a.right), wrong: a.wrongs.map(function (w) { const v = Object.assign({}, a.right); v[w[0]] = w[1]; return put(v); }) };
+    const hb = Array.prototype.find.call(h.querySelectorAll('button'), function (b) { return /^Hint/.test(b.textContent); });
+    for (let n = 0; n < a.n; n++) hb.click();
+    out.hints = h.querySelectorAll('.yt-hints li').length + '#' + hb.disabled;
+    out.hintText = h.querySelector('.yt-hints').textContent;
+    put(Object.keys(a.right).reduce(function (o, k) { o[k] = ''; return o; }, {}));
+    return out;
+  }, { host: "yt", right: {"v1": 10, "v2": 16, "iv": 4}, wrongs: [["v1", 14], ["v2", 8], ["v1", 12], ["v1", 18], ["iv", -4], ["iv", 5]], n: 2 });
+  ok(ytr.btns.length === 2 && ytr.btns[0] === 'Check' && /^Hint/.test(ytr.btns[1]) && !ytr.btns.some(function (b) { return /solution/i.test(b); }), 'Your turn: Check and Hint only, no Show solution ' + JSON.stringify(ytr.btns));
+  ok(/count as right/.test(ytr.tol), 'Your turn: tolerance stated ' + ytr.tol);
+  ok(ytr.right[0].split('|').every(function (m) { return m === '✓ right'; }), 'Your turn: right answers accepted ' + JSON.stringify(ytr.right));
+  ["wrong way round", "wrong way round", "same voltage", "all 9 A", "wrong direction", "current in the 2"].forEach(function (re, n) { ok(new RegExp(re).test(ytr.wrong[n][1]) && /✗ not yet/.test(ytr.wrong[n][0]), 'Your turn: mistake ' + (n + 1) + ' named ' + JSON.stringify(ytr.wrong[n])); });
+  ok(ytr.hints === '2#true', 'Your turn: 2 hints, then the button stops ' + ytr.hints);
+  ok(Object.keys({"v1": 10, "v2": 16, "iv": 4}).every(function (k) { return !new RegExp('= ' + {"v1": 10, "v2": 16, "iv": 4}[k] + ' ').test(ytr.hintText); }), 'Your turn: no hint gives an answer');
   /* Worksheet: store, restore, export, bad stores. */
   await page.fill('#wsn', 'Test Student'); await page.fill('#wss', '03'); await page.fill('#wsd', '2026-12-25');
   await page.fill('[data-k="e1"]', 'v1 = 16 V, v2 = 8 V');
@@ -428,7 +461,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C17_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Node-Voltage Analysis v1\.0\.2 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Both ways\nv1 = 16 V, v2 = 8 V/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Node-Voltage Analysis v1\.1\.0 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Both ways\nv1 = 16 V, v2 = 8 V/.test(txt) && /Experiment 4: Predict, then check\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C17_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C17-worksheet', v); }, stored);
@@ -444,7 +477,10 @@ async function deepChecks(page, ctx, tag) {
     await p2.goto('file://' + FILE); await p2.waitForTimeout(400);
     const r = await p2.evaluate(function () { return [document.getElementById('wsnote').textContent, document.getElementById('wsn').value]; });
     await c2.close();
-    ok(/were not loaded: .+\. The worksheet starts empty\.$/.test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
+    /* shell v0.7 (item 1, repaired shell): an unreadable record is refused whole; otherwise each bad field is left out
+       and named with its cause, and the valid fields load (none here, so the name box stays empty). */
+    const wsWhole = bad === '{not json' || bad === '[1,2]';
+    ok((wsWhole ? /were not loaded: .+\. The worksheet starts empty\.$/ : /were not loaded: .+ \((not text|not a box on this page|not a date)\)\. Everything else was loaded\.$/).test(r[0]) && r[1] === '', 'bad store refused ' + bad + ': ' + r[0]);
   }
   /* Chips: chip 3 of slide 1 goes to stage 3 and plays. */
   const ch = await page.evaluate(function () { document.querySelectorAll('#s1-chips button')[2].click(); const b = document.querySelector('[data-p="s1"]'); return [b.querySelector('.pos').textContent, b.querySelector('.pl').textContent]; });
@@ -533,7 +569,7 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
     if (v.rowsTot) ok(v.rowsOn === k + 1, tag + ' ' + p + ' stage ' + (k + 1) + ': side rows shown ' + v.rowsOn);
     ok(v.chips.length === n && v.chips.every(function (c, j) { return c === (j === k); }), tag + ' ' + p + ' stage ' + (k + 1) + ': chip pressed ' + v.chips);
     ok(v.pos === 'Stage ' + (k + 1) + ' of ' + n, tag + ' ' + p + ' stage counter "' + v.pos + '"');
-    ok(v.txt === NOTES[pi][k], tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
+    ok(v.txt === shownNote(NOTES[pi][k]), tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
     ok(v.dots === 0, tag + ' ' + p + ': no charge dots (none on the page)');
     const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
     ok(!a.sideways, tag + ' ' + p + ' stage ' + (k + 1) + ': sideways scroll');
@@ -658,8 +694,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C17 · Node-Voltage Analysis/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C17_Node_Voltage_Analysis_v1\.0\.2\.html$/.test(FILE) && /\/Week_06\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.1\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C17 · Node-Voltage Analysis/.test(html) && /v1\.1\.0 — /.test(html), 'header comment version, owner line and first release');
+  ok(/C17_Node_Voltage_Analysis_v1\.1\.0\.html$/.test(FILE) && /\/Week_06\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
