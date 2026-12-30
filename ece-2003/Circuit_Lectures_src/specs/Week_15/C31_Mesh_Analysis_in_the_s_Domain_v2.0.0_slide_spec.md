@@ -19,10 +19,10 @@
 - **Slide 1, the s-domain circuit** (6): before 0 nothing stored; 4/(s + 2); 2/(s + 1), minus end still at the top; 3/s; 4s; 10 Ω and Type 1.
 - **Slide 2, steps 1 and 2** (8): the mesh currents; the line; mesh 1's own current, neighbour and source; mesh 2's.
 - **Slide 3, steps 3 to 5** (10): rewrite (mesh 1 times s); the matrix; the 2 by 2 inverse; determinant 40s² + 12s + 30; swap, change signs, divide; I₁ and I₂.
-- **Slide 4, partial fractions** (8): poles −1, −2 and −0.15 ± j0.853; the form; K₁ = −0.345, K₂ = −0.0964 by cover-up; A₁ = 0.841 from large s; B₁ = 0.198 from s = 0; I₂: −0.241, −0.482, 0.723, 0.473. The s-plane drawn to scale.
-- **Slide 5, back to time** (7): the table pairs; i₁ and i₂ with their time plots to scale; the check at 0⁺ (0.4 A, the circuit with a short and an open); the check as t → ∞.
-- **Slide 6, stored energy** (5): 12 V before 0, 24 V after; 4 A from the source, 2 A down the inductor; 24/s; sL = s; L i_L(0⁻) = 2, + at the bottom.
-- **Slide 7, solve again** (6): the two lines; the matrix and the inverse, determinant 4s + 12; I₁ = 8/s − 1/(s + 3); I₂ = 4/s − 2/(s + 3); the checks (start 7 A and 2 A, end 8 A and 4 A).
+- **Slide 4, partial fractions** (7): poles −1, −2 and −0.15 ± j0.853; the form; K₁ = −0.345, K₂ = −0.0964 by cover-up; A₁ = 0.841 from large s; B₁ = 0.198 from s = 0; I₂: −0.241, −0.482, 0.723, 0.473. The s-plane drawn to scale.
+- **Slide 5, back to time** (5): the table pairs; i₁ and i₂ with their time plots to scale; the check at 0⁺ (0.4 A, the circuit with a short and an open); the check as t → ∞.
+- **Slide 6, stored energy** (6): 12 V before 0, 24 V after; 4 A from the source, 2 A down the inductor; 24/s; sL = s; L i_L(0⁻) = 2, + at the bottom.
+- **Slide 7, solve again** (8): the two lines; the matrix and the inverse, determinant 4s + 12; I₁ = 8/s − 1/(s + 3); I₂ = 4/s − 2/(s + 3); the checks (start 7 A and 2 A, end 8 A and 4 A).
 - Each teaching slide has the equation bar over its circuit, the term being spoken lit in yellow there and on the circuit, and the side panel of rows.
 - **Your turn:** two circuits (8u(t) V, 2 Ω, 2 Ω, 1 H: a = 4, b = −2, c = 1; 10u(t) V, 2 Ω, 0.5 F holding 2 V, 2 Ω: a = 2.5, b = −1.5, c = 2), each with Check, hints and named wrong answers. Back to the lecture.
 - **Slide 8, Summary and exit ticket:** what we determined, key equations, Previous and Next named in words; four exit questions (1.5, 0.223, 3, 0.8). Back to the lecture.
