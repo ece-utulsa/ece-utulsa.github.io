@@ -8,14 +8,8 @@
  "released": "2026-12-31",
  "page": "page.html",
  "page_note": "Own page layout (build.py build_page): Doug's page \"Choosing the easier way: circuits in the s-domain\" (claude.ai artifact CRigLuaxXRzf2LSeF3Zgak, version 1798642299-e00e, 86,559 bytes, SHA-256 3c12816521125bbfc6563fbd1c1361eaf90aabd3f823abf4029542b4f075de76; briefing 2026-12-30_ClaudeCode_briefing_ECE2003-C20b-C18b-C32-C32b.md item 4, demo release ruling \"Yes, as each is ready\", u(t) ruling 2026-12-31_Doug_ruling_u-of-t.md), with the top bar that stays on screen and a Back to the lecture button in each lower section, as on the page. The shared lecture shell is not used because its header, player and styles would change what he played.",
- "scripts": [
-  "C32b_EasierWay/shared.js",
-  "C32b_EasierWay/lesson.js"
- ],
- "styles": [
-  "C32b_EasierWay/style.css",
-  "C32b_EasierWay/additions.css"
- ],
+ "scripts": ["page_start/start.js", "C32b_EasierWay/shared.js", "C32b_EasierWay/lesson.js", "page_start/ready.js"],
+ "styles": ["C32b_EasierWay/style.css", "C32b_EasierWay/additions.css", "page_start/start.css"],
  "data_note": "one recorded clip per sentence of the Lecture (110)",
  "fonts_note_css": "the latin and greek subsets the page loaded from Google Fonts",
  "fonts": [

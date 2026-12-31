@@ -26,7 +26,7 @@ function fit(){fitEq();const d=$('d'),h=$('mid').clientHeight;if(d.hidden)return
 const UI=playerUI($('play').parentElement);   /* site: progress bar and voice note (page_start/start.js) */
 function stop(){tok++;clearTimeout(timer);hushClip(OWNER);uiStop(UI)}
 function step(){const me=++tok,b=C0.S[k],n=b[2].split(' ').length,min=Math.max(0,...Object.values(b[7]||{}).map(v=>v[0]+v[1]))+300,t0=performance.now();let begun=false,done=false;
- const go=()=>{if(begun||me!==tok)return;begun=true;words();scene()},fin=()=>{if(done||me!==tok)return;done=true;clearTimeout(timer);go();timer=setTimeout(()=>{if(me!==tok)return;if(k<C0.S.length-1){k++;step()}else{playing=false;label()}},Math.max(450,min-(performance.now()-t0)))};
+ const go=()=>{if(begun||me!==tok)return;begun=true;words();scene()},fin=()=>{if(done||me!==tok)return;done=true;clearTimeout(timer);go();timer=setTimeout(()=>{if(me!==tok)return;if(k<C0.S.length-1){k++;step()}else if(CH[ci+1])chapter(ci+1,0,true);else{playing=false;label()}},Math.max(450,min-(performance.now()-t0)))};
  if(voice){sayWhole(UI,CLIPS[ci][k],OWNER,()=>me===tok,go,fin,()=>{go();stop();playing=false;label()});setTimeout(go,1200)}else{go();uiRead(UI,n*380+700);timer=setTimeout(fin,n*380+700)}}
 const label=()=>{$('play').textContent=playing?'Pause':k===C0.S.length-1?'Play again':'Play'};
 function to(j){stop();k=Math.max(0,Math.min(C0.S.length-1,j));if(playing)step();else{words();scene();label()}}
@@ -38,7 +38,8 @@ $('dark').onclick=()=>{const d=theme()==='light';root.dataset.theme=d?'dark':'li
 const sync=()=>{const d=theme()==='dark';$('dark').textContent=d?'Light':'Dark';$('dark').setAttribute('aria-pressed',d);paint()};
 /* the chapters: each one is its own circuit with its own script */
 const tabs=()=>{mk($('parts'),C0.parts.map(x=>`<button>${x.split('|')[0]}</button>`).join(''));$('parts').querySelectorAll('button').forEach((e,j)=>e.onclick=()=>to(C0.S.findIndex(b=>b[0]===j)));$('ch').querySelectorAll('button[data-c]').forEach((e,j)=>{e.classList.toggle('on',j===ci);e.setAttribute('aria-current',j===ci)})};
-function chapter(j,at=0){const run=playing;stop();ci=j;C0=CH[j];k=at;last='';cur={...C0.Z,...C0.S[k][6]};tabs();if(run)step();else{words();scene();label()}}
+/* fix 31 Dec 2026: the running animation of the old chapter is cancelled before cur is set (no stacked labels); Play runs on into the next chapter, drawn in from empty (fresh) */
+function chapter(j,at=0,fresh=false){const run=playing;stop();cancelAnimationFrame(raf);ci=j;C0=CH[j];k=at;last='';cur=fresh?{...C0.Z}:{...C0.Z,...C0.S[k][6]};tabs();if(run)step();else{words();scene();label()}}
 mk($('chs'),(CH.map((x,j)=>`<button data-c="${j}">${x.name}</button>`).join('')));
 /* the bar stays on screen; Lecture goes back to the chapter and the step the student left */
 let here='lecture';const go_=id=>$(id).scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});

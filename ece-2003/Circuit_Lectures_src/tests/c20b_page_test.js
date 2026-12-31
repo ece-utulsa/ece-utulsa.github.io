@@ -5,8 +5,8 @@
    Checks: the shipped file (version in four places plus footer and badge, CSP with no unsafe sources, no innerHTML, eval,
    new Function, speechSynthesis, style attribute or window.__ outside the embedded data, 93 clips that are the rendered files,
    footer Previous C20 and Next C21); no console or page errors and no network request in any run; the six sittings and ten
-   part buttons; all 93 sentences with the voice off on a fake clock (the counter goes 1 to 93 in order, Play stops at the end
-   of each sitting and Play part n goes on, each sentence held at least the page's own minimum); Back, Next, the part buttons,
+   part buttons; all 93 sentences with the voice off on a fake clock (the counter goes 1 to 93 in order, one Play runs on
+   through every sitting without stopping, each sentence held at least the page's own minimum); Back, Next, the part buttons,
    Play and Pause, the arrow keys; all 93 sentences with the voice on and the real clips in real time (each sentence plays its
    own clip, s<part>_<sentence>, to its end, in order, the next only after it has ended, one audio element); Voice off in the
    middle of a sentence stops the sound; Draw: both circuits with all five inputs (caption and equation line), the R C slider
@@ -65,7 +65,6 @@ const pos = page => page.$eval('#lpos', e => +e.textContent.match(/Sentence (\d+
 const tap = (page, sel) => page.$eval(sel, e => e.click());
 const nf = (v, d = 2) => { const r = Math.round(v * 10 ** d) / 10 ** d; return (r < 0 ? '−' : '') + Math.abs(r); };
 const FIRST = COUNTS.map((c, j) => COUNTS.slice(0, j).reduce((a, b) => a + b, 0) + 1);       /* first sentence of each part */
-const LAST_OF_SITTING = SITTINGS.map(s => FIRST[s[1]] + COUNTS[s[1]] - 1);
 
 (async () => {
   /* ── the shipped file ── */
@@ -104,7 +103,7 @@ const LAST_OF_SITTING = SITTINGS.map(s => FIRST[s[1]] + COUNTS[s[1]] - 1);
     }
     ok(seen.length === TOTAL && seen.every((p, j) => p === j + 1), 'voice off: the counter runs 1 to 93 in order (got ' + seen.length + ')');
     ok(held.every(x => x >= 1400), 'voice off: every sentence held at least the page\'s 1.4 s (shortest ' + Math.min(...held) + ' ms)');
-    ok(stops.slice(0, 5).map(s => s[0]).join(',') === LAST_OF_SITTING.slice(0, 5).join(',') && stops.slice(0, 5).every((s, j) => s[1] === 'Play part ' + (j + 2)), 'Play stops at the end of each sitting and offers the next: ' + JSON.stringify(stops));
+    ok(stops.filter(s => s[0] < TOTAL).length === 0, 'voice off: one Play runs on through all six sittings without stopping (fix of 31 Dec 2026; stops: ' + JSON.stringify(stops) + ')');
     await page.clock.runFor(20000);
     ok((await page.textContent('#play')) === 'Play again' && await pos(page) === TOTAL, 'the end: Play again');
     await ctx.close();
@@ -135,12 +134,13 @@ const LAST_OF_SITTING = SITTINGS.map(s => FIRST[s[1]] + COUNTS[s[1]] - 1);
   if (!process.env.NO_REAL_CLIPS) {
     const { ctx, page } = await open(browser, { probe: true });
     await page.click('#play');
-    let done = false;
+    let done = false; const stops = [];
     for (let s = 0; s < 2400 && !done; s++) {
       await page.waitForTimeout(1000);
       const p = await pos(page), lab = await page.textContent('#play');
-      if (lab !== 'Pause') { if (p >= TOTAL) done = true; else await page.click('#play'); }
+      if (lab !== 'Pause') { if (p >= TOTAL) done = true; else { stops.push(p); await page.click('#play'); } }
     }
+    ok(stops.length === 0, 'voice on: one Play runs on through all six sittings without stopping (stops at ' + JSON.stringify(stops) + ')');
     const log = await page.evaluate(() => window.__log), els = await page.evaluate(() => window.__els.size);
     const plays = log.filter(e => e[0] === 'play').map(e => CLIP_SIG[e[1]]);
     const want = []; NOTES.forEach((seg, c) => seg.forEach((t, k) => want.push('s' + (c + 1) + '_' + (k + 1))));

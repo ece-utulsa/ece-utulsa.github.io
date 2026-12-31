@@ -32,7 +32,7 @@ const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim
 const SHOWN = ROWS.map(r => r[2]), HOLD = ROWS.map(r => +r[4]), N = ROWS.length;
 const PARTS = ['Count', 'The equation', 'The current', 'One branch', 'Back to time', 'Easy inverse', 'New sources', 'Dependent source', 'Which way?'];
 const PART_FIRST = [0, 9, 28, 38, 55, 63, 80, 85, 104];   /* first sentence (0-based) of each part */
-const SIT_END = [9, 38, 63, 85, 104, 110];                /* Play stops after these sentences (1-based) */
+const SIT_END = [9, 38, 63, 85, 104, 110];                /* last sentence of each part (1-based); one Play runs on past them */
 const KEYS = ['ece2003-c32b-work', 'ece2003-theme'];
 const SITS = [[9, 'Play part 2'], [38, 'Play part 3'], [63, 'Play part 4'], [85, 'Play part 5'], [104, 'Play part 6'], [110, 'Play again']];
 const STILL_MS = 200, STEP_MS = 100;
@@ -135,7 +135,7 @@ async function voiceOff(browser) {
   ok((await textOf(page, '#voice')) === 'Voice off' && (await page.getAttribute('#voice', 'aria-pressed')) === 'false', 'Voice off button reads Voice off');
   const run = async (label) => { let t = 0; while (t < 2000000 && (await textOf(page, '#play')) !== label) { await page.clock.runFor(STEP_MS * 10); t += STEP_MS * 10; } return t; };
   let from = 1;
-  for (const [to, label] of SITS) {
+  for (const [to, label] of SITS.slice(-1)) {   // one Play runs through all six parts (fix of 31 Dec 2026)
     await page.click('#play');
     const t = await run(label);
     ok((await textOf(page, '#lpos')) === 'Sentence ' + to + ' of ' + N && (await textOf(page, '#play')) === label, 'voice off: Play stops after sentence ' + to + ' and reads "' + label + '"');
@@ -201,7 +201,7 @@ async function controls(browser) {
 async function voiceOn(browser) {
   const { ctx, page } = await open(browser, { motion: true });
   const t0 = Date.now();
-  for (const [stop, label] of SITS) {
+  for (const [stop, label] of SITS.slice(-1)) {   // one Play runs through all six parts (fix of 31 Dec 2026)
     await page.click('#play');
     while (Date.now() - t0 < 3600000 && !((await textOf(page, '#play')) === label && (await textOf(page, '#lpos')) === 'Sentence ' + stop + ' of ' + N)) await page.waitForTimeout(500);
   }

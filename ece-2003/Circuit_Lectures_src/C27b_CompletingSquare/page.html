@@ -12,12 +12,12 @@ __HEADER__
 <style>__CSS__</style>
 </head>
 <body>
-<main id="lecture" data-p="lecture">
+<main id="lecture" data-p="lecture" aria-busy="true">
 <header><h1>Completing the square</h1><nav id="nav" aria-label="Sections"><button data-to="lecture">Lecture</button><button data-to="move">Sliders</button><button data-to="turn">Your turn</button></nav><button id="dark" aria-pressed="false">Dark view</button></header>
 <div id="eq" role="math" aria-live="off"></div>
 <div id="mid"><div id="g" role="img" aria-label="Area picture for the current sentence"></div><div id="d" hidden></div></div>
 <p id="say" aria-live="polite"></p>
-<div class="ctl"><button id="play">Play</button><button id="back">Back</button><button id="next" class="n">Next</button><button id="voice" aria-pressed="true">Voice on</button><span class="pos" id="lpos"></span><div id="parts"></div></div>
+<div class="ctl" inert><button id="play" disabled data-ready="Play">Loading the lecture</button><button id="back">Back</button><button id="next" class="n">Next</button><button id="voice" aria-pressed="true">Voice on</button><span class="pos" id="lpos"></span><div id="parts"></div></div>
 </main>
 <section id="move"><div class="sh"><h2>Move it: what is left over?</h2><button data-to="lecture">Back to the lecture</button></div>
 <div id="eq2" role="math" aria-live="off"></div>

@@ -30,7 +30,7 @@ const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim
 const SHOWN = ROWS.map(r => r[2]), HOLD = ROWS.map(r => +r[4]), N = ROWS.length;
 const PARTS = ['The circuit', 'Impedances', 'Three equations', 'Matrix, solve', 'Back to time', 'Two equations', 'Matrix, solve', 'Same answer', 'Which way?'];
 const PART_FIRST = [0, 5, 14, 36, 46, 50, 64, 68, 71];   /* first sentence (0-based) of each part; two parts share the name "Matrix, solve" */
-const SIT_END = [14, 50, 71, 83];                /* Play stops after these sentences (1-based) */
+const SIT_END = [14, 50, 71, 83];                /* last sentence of each part (1-based); one Play runs on past them */
 const KEYS = ['ece2003-c18b-work', 'ece2003-theme'];
 const STILL_MS = 200, STEP_MS = 100;
 const fails = [], notes = [];
@@ -131,7 +131,7 @@ async function voiceOff(browser) {
   ok((await textOf(page, '#voice')) === 'Voice off' && (await page.getAttribute('#voice', 'aria-pressed')) === 'false', 'Voice off button reads Voice off');
   const run = async (label) => { let t = 0; while (t < 2000000 && (await textOf(page, '#play')) !== label) { await page.clock.runFor(STEP_MS * 10); t += STEP_MS * 10; } return t; };
   let from = 1;
-  for (const [to, label] of [[14, 'Play part 2'], [50, 'Play part 3'], [71, 'Play part 4'], [83, 'Play again']]) {
+  for (const [to, label] of [[83, 'Play again']]) {   // one Play runs through all four parts (fix of 31 Dec 2026)
     await page.click('#play');
     const t = await run(label);
     ok((await textOf(page, '#lpos')) === 'Sentence ' + to + ' of ' + N && (await textOf(page, '#play')) === label, 'voice off: Play stops after sentence ' + to + ' and reads "' + label + '"');
@@ -192,7 +192,7 @@ async function controls(browser) {
 async function voiceOn(browser) {
   const { ctx, page } = await open(browser, { motion: true });
   const t0 = Date.now();
-  for (const [stop, label, first] of [[14, 'Play part 2', null], [50, 'Play part 3', null], [71, 'Play part 4', null], [83, 'Play again', null]]) {
+  for (const [stop, label, first] of [[83, 'Play again', null]]) {   // one Play runs through all four parts (fix of 31 Dec 2026)
     if (first !== null) await page.locator('#parts button').nth(first).click();
     await page.click('#play');
     while (Date.now() - t0 < 3600000 && !((await textOf(page, '#play')) === label && (await textOf(page, '#lpos')) === 'Sentence ' + stop + ' of ' + N)) await page.waitForTimeout(500);

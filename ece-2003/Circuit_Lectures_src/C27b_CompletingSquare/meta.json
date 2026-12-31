@@ -8,14 +8,8 @@
  "released": "2026-12-31",
  "page": "page.html",
  "page_note": "Own page layout (build.py build_page): Doug's page \"Completing the square\" (claude.ai artifact 9kvBinNKNsDaVRL14CKBkW, version 1798632970-298d, 78,461 bytes, SHA-256 c8c45928deb8b9b2804dcf1f4abcfb7f8a2db05ad1fde7acbcc312a121b7eaac; briefing 2026-12-30_ClaudeCode_briefing_ECE2003-C16b-C27b_v1.0.0.md and its update 1, ruling 2026-12-30_Doug_ruling_demo-release-as-each-is-ready.md), with the top bar that stays on screen and a Back to the lecture button in each lower section, as on the page. The shared lecture shell is not used because its header, player and styles would change what he played.",
- "scripts": [
-  "C27b_CompletingSquare/shared.js",
-  "C27b_CompletingSquare/lesson.js"
- ],
- "styles": [
-  "C27b_CompletingSquare/style.css",
-  "C27b_CompletingSquare/additions.css"
- ],
+ "scripts": ["page_start/start.js", "C27b_CompletingSquare/shared.js", "C27b_CompletingSquare/lesson.js", "page_start/ready.js"],
+ "styles": ["C27b_CompletingSquare/style.css", "C27b_CompletingSquare/additions.css", "page_start/start.css"],
  "data_note": "one recorded clip per sentence of the Lecture (97)",
  "fonts_note_css": "the latin and greek subsets the page loaded from Google Fonts",
  "fonts": [
