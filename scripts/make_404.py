@@ -11,8 +11,9 @@ Every shipped tool and lecture file is named <Stem>_v<MAJOR.MINOR.PATCH>.html an
 release deletes the superseded version. A saved or open link to an old version then
 reaches GitHub Pages' 404 page. This script writes /404.html with a map from each
 stem to the path of its current version, so the page sends the visitor on to the
-current version of the same file. A path whose stem is not in the map (a retired or
-renamed page) gets a plain note and a link to the course page of its folder.
+current version of the same file. A lecture that was renumbered (same title, new
+C-number) is found by its title, where that title is unique. A path matched by neither
+(a retired or retitled page) gets a plain note and a link to the course page of its folder.
 
 Run after every release that adds, renames or bumps a versioned file:
     python3 scripts/make_404.py          # writes 404.html
@@ -23,9 +24,10 @@ import base64, hashlib, json, os, re, subprocess, sys
 # ═══ 1. CONSTANTS ═══
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "404.html")
-PAGE_VERSION = "v1.0.0"
+PAGE_VERSION = "v1.1.0"
 VERSIONED = re.compile(r"^(?P<stem>.+)_v(?P<ver>\d+\.\d+\.\d+)\.html$")
 SKIP_PARTS = ("_src/", "/src/", "/specs/", "/tests/", "scripts/")  # never shipped pages
+NUMBERED = re.compile(r"^C\d+[ab]?_(?P<title>.+)$")  # lecture stems: C<number>[a|b]_<Title>
 
 
 # ═══ 2. SCAN ═══
@@ -56,6 +58,16 @@ def current_map():
     return {stem: found[stem][1] for stem in sorted(found)}
 
 
+def title_map(current):
+    """Map lecture title (stem without its C-number) → current path, for unique titles only."""
+    seen = {}
+    for stem, path in current.items():
+        m = NUMBERED.match(stem)
+        if m:
+            seen.setdefault(m.group("title"), []).append(path)
+    return {t: paths[0] for t, paths in sorted(seen.items()) if len(paths) == 1}
+
+
 # ═══ 3. TEMPLATE ═══
 STYLE = """
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff;color:#1a1a1a;line-height:1.5}
@@ -75,6 +87,9 @@ SCRIPT_TEMPLATE = """
   var name = decodeURIComponent(path.split("/").pop() || "");
   var match = VERSIONED.exec(name);
   var target = match ? CURRENT[match[1]] : undefined;
+  var TITLES = __TITLES__;
+  var numbered = match && !target ? /^C\\d+[ab]?_(.+)$/.exec(match[1]) : null;
+  if (numbered) { target = TITLES[numbered[1]]; }
   var msg = document.getElementById("msg");
   var link = document.getElementById("go");
   if (target && target !== path) {
@@ -124,9 +139,11 @@ def csp_hash(text):
 
 def render():
     """The full 404.html text."""
-    mapping = json.dumps(current_map(), indent=0, ensure_ascii=True, separators=(",", ":"))
-    folders = sorted({p.split("/")[1] for p in current_map().values() if p.count("/") > 1})
-    script = SCRIPT_TEMPLATE.replace("__MAP__", mapping).replace("__FOLDERS__", json.dumps(folders))
+    current = current_map()
+    mapping = json.dumps(current, indent=0, ensure_ascii=True, separators=(",", ":"))
+    titles = json.dumps(title_map(current), indent=0, ensure_ascii=True, separators=(",", ":"))
+    folders = sorted({p.split("/")[1] for p in current.values() if p.count("/") > 1})
+    script = SCRIPT_TEMPLATE.replace("__MAP__", mapping).replace("__TITLES__", titles).replace("__FOLDERS__", json.dumps(folders))
     return PAGE.format(ver=PAGE_VERSION, sh=csp_hash(script), ch=csp_hash(STYLE), style=STYLE, script=script)
 
 
@@ -143,7 +160,7 @@ def main():
         return
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(text)
-    print(f"wrote 404.html ({len(current_map())} entries)")
+    print("wrote 404.html")
 
 
 if __name__ == "__main__":
