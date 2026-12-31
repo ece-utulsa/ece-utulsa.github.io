@@ -485,7 +485,7 @@ async function narrationReal(browser) {
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
   ok(/\n {2}Version: v1\.0\.11\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
-  ok(/Week_12[\\/]C26_Second_Order_RLC_Circuits_v1\.0\.12\.html$/.test(FILE), 'file name version and week folder');
+  ok(/Week_12[\\/]C26_Second_Order_RLC_Circuits_v1\.0\.13\.html$/.test(FILE), 'file name version and week folder');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === N_CLIPS, 'sixty-six embedded clips');

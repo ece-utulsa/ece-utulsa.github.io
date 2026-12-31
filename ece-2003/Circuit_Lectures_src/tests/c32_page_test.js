@@ -1,7 +1,7 @@
 /* Developer test of C32 Node-Voltage Analysis in the s-Domain v2.0.1 (own page layout, the page Doug played on 30 Dec 2026,
    artifact version 1798636012-354f). Not acceptance. Adapted from tests/c31_page_test.js of C31 v2.0.0 (PR 305); replaces
    the v1 test.
-   Usage: PAGE_URL=http://host/…/C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.2.html node tests/c32_page_test.js <absolute
+   Usage: PAGE_URL=http://host/…/C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.3.html node tests/c32_page_test.js <absolute
    path to the built file>; NO_REAL_CLIPS=1 leaves out the real-time run with the voice on.
    Checks: the shipped file (version in title, meta, header comment, badge and footer; CSP without unsafe sources; no
    innerHTML, eval, new Function, speechSynthesis, document.write or window.__ outside the data; 142 clips; footer links;

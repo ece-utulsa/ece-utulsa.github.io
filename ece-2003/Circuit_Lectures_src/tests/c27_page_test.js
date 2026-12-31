@@ -342,14 +342,14 @@ const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C27_Laplace', 'notes.js
 const PLAYERS = [['op', 'opening', 4], ['s1', 'definition', 5], ['s2', 'three', 4], ['s3', 'table', 5], ['s4', 'properties', 4], ['s5', 'calculus', 5], ['s6', 'circuit', 5]];
 const N_CLIPS = 32;
 const VOICE = /en-GB-LibbyNeural, rate -4 %/;
-const FILE_RE = /Week_13[\\/]C27_The_Laplace_Transform_and_Its_Table_v1\.0\.11\.html$/;
+const FILE_RE = /Week_13[\\/]C27_The_Laplace_Transform_and_Its_Table_v1\.0\.12\.html$/;
 const LECT = {
   title: TITLE,
   model: [/^The one-sided Laplace transform: only t ≥ 0− enters the integral.*Circuits are those of C25 and C26.*passive sign convention.*three significant figures\.$/],
   sumHead: 'What we found',
   predict: '^4 V\\. sV\\(s\\) = 12 − ',
   summary: ['Why:', 'The definition:', 'Why 0−:', 'Three from the integral:', 'Poles and zeros:', 'The table:', 'Properties:', 'Start and end:', 'Circuits:'],
-  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.0.6.html', 'C26b Solving the Second-Order Differential Equation'], ['C27b_Completing_the_Square_v1.0.1.html', 'C27b Completing the Square']],
+  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.0.7.html', 'C26b Solving the Second-Order Differential Equation'], ['C27b_Completing_the_Square_v1.0.2.html', 'C27b Completing the Square']],
   exitRight: [0.12, 20, 6.32, 2], exitWrong: [0.2, 10, 10, 0], exitSlides: [3, 4, 4, 5],
   wsKey: 'ece2003-C27-worksheet', wsFile: 'C27_worksheet.txt', wsAnswer: 'pole at −1, 1 s; at a = 4, 0.25 s'
 };

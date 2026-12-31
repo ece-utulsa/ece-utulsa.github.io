@@ -4,18 +4,12 @@
  "id_in_title": false,
  "stem": "C20b_Op_Amp_Integrator_and_Differentiator",
  "week": 8,
- "version": "v1.0.2",
- "released": "2026-12-30",
+ "version": "v1.0.3",
+ "released": "2026-12-31",
  "page": "page.html",
  "page_note": "Own page layout (build.py build_page): the page Doug played (30 Dec 2026, 14:21 UTC: \"Good to go on the op amp integrator and differentiator\"), claude.ai artifact \"Op-amp integrator and differentiator\", version 1798636255-a134, index.html 86,445 bytes, SHA-256 67ce669419e616c5b189af00690263988033fdecb9ae614e88184ea5226dba1c: its markup, styles and script, with its op-amp schematics drawn by its own code. The shared lecture shell is not used because its header, player and styles would change what he played.",
- "scripts": [
-  "C20b_IntDiff/shared.js",
-  "C20b_IntDiff/lecture.js"
- ],
- "styles": [
-  "C20b_IntDiff/style.css",
-  "C20b_IntDiff/additions.css"
- ],
+ "scripts": ["page_start/start.js", "C20b_IntDiff/shared.js", "C20b_IntDiff/lecture.js", "page_start/ready.js"],
+ "styles": ["C20b_IntDiff/style.css", "C20b_IntDiff/additions.css", "page_start/start.css"],
  "data_note": "one recorded clip per sentence of the ten parts (Swap one part, The equation, Constant input, Square wave, Sine wave, With phasors, Real integrator, Differentiator, Triangle wave, Which one?), in order",
  "fonts_note_css": "the latin and greek subsets the played page loaded from Google Fonts",
  "fonts": [
@@ -75,6 +69,7 @@
  "spoken_changes": [],
  "toc": true,
  "changelog": [
+  "v1.0.3 — start-up and first-Play fix (31 Dec 2026, Doug: \"Yes, fix all six\", ruling 2026-12-31 on the slow start; the same fix in C16b v2.0.2, C18b v1.0.6, C20 v2.0.5, C20b v1.0.3, C25b v2.0.9, C26b v2.0.7): the play controls are held, reading \"Loading the lecture\", until the script is ready; the first Play draws sentence 1 in from empty and a progress bar under the player moves with the voice; a clip that has not started after 1.5 s shows \"Starting the voice…\" and is then played whole (its own end moves the lecture on; the fixed n×750 + 6000 ms fallback is gone); a clip that never starts or will not play stops the player with a note, and a start-up failure shows a plain line with a Reload button (page_start/). Links follow the current files (C1 v2.1.9, C2 v2.1.9, C4 v2.1.9, C3a v3.6.17, C3b v3.6.17, C5 v2.1.9, C6 v2.1.9, C7 v2.1.9, C8 v2.1.9, C9 v2.1.9, C10 v2.1.9, C11 v2.1.9, C12 v2.1.9, C13 v1.1.9, C14 v1.1.9, C15 v2.0.12, C16 v2.0.11, C17 v2.0.10, C18 v2.0.8, C21 v1.0.14, C22 v2.0.1, C25 v1.0.12, C26 v1.0.13, C27 v1.0.12, C27b v1.0.2, C28 v1.0.12, C29 v1.0.12, C30 v1.0.12, C31 v2.0.4, C32 v2.0.3, C32b v1.0.1). No teaching content changed; narration unchanged.",
   "v1.0.2 — links only (30 Dec 2026, with C22 Maximum Power Transfer v2.0.0, Week 10, same place, from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.1.8, C2 v2.1.8, C4 v2.1.8, C3a v3.6.16, C3b v3.6.16, C5 v2.1.8, C6 v2.1.8, C7 v2.1.8, C8 v2.1.8, C9 v2.1.8, C10 v2.1.8, C11 v2.1.8, C12 v2.1.8, C13 v1.1.8, C14 v1.1.8, C15 v2.0.11, C16 v2.0.10, C16b v2.0.1, C17 v2.0.9, C18 v2.0.7, C18b v1.0.5, C20 v2.0.4, C20b v1.0.2, C21 v1.0.13; C22 v2.0.0). No teaching content changed; narration unchanged.",
   "v1.0.1 — links only (30 Dec 2026, with C16b Two Equations at Once: Solving Equations with Matrices v2.0.0, the rework from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C1 v2.1.7, C2 v2.1.7, C4 v2.1.7, C3a v3.6.15, C3b v3.6.15, C5 v2.1.7, C6 v2.1.7, C7 v2.1.7, C8 v2.1.7, C9 v2.1.7, C10 v2.1.7, C11 v2.1.7, C12 v2.1.7, C13 v1.1.7, C14 v1.1.7, C15 v2.0.10, C16 v2.0.9, C17 v2.0.8, C18 v2.0.6, C18b v1.0.4, C20 v2.0.3, C20b v1.0.1, C21 v1.0.12, C22 v1.0.12; C16b v2.0.0). No teaching content changed; narration unchanged.",
   "v1.0.0 — new lecture, Week 8 after C20, built to the page Doug played (30 Dec 2026, 14:21 UTC: \"Good to go on the op amp integrator and differentiator\"; claude.ai artifact version 1798636255-a134): swap one part of the inverting circuit for a capacitor; the integrator by the five steps (slope of the output, the integral, the supply check); Example 1 constant 2 V in, RC = 1 ms: a ramp of −2 V per ms that stops at −12 V at 6 ms; Example 2 a ±2 V square wave in, a 2 V to −2 V triangle out; Example 3 2 cos(1000t) V in, −2 sin(1000t) V out, then with phasors (one node line at N: V_o = jV_A = 2∠90° V; at ω = 2000, 1∠90° V); the real integrator (1 mV too much runs to −12 V in 12 s; 50 kΩ in parallel: gain −5, 1.96∠101.3° V); the differentiator by the five steps; Example 4 the triangle in, the square out, and a 0.05 V ripple at 40 000 rad/s gives 2 V out; Which one? (93 sentences in four sittings). Draw a signal (draw any input; integrator or differentiator; R C slider 0.2 to 4 ms; Constant, Square, Triangle, Sine, Empty; Run it); Turn the frequency (ω 100 to 10 000 rad/s; integrator, with 50 kΩ, differentiator; Sweep); Your turn, three circuits with Check, Hint and Show solution; Back to the lecture from every lower section. Recorded narration, one clip per sentence (93), voice en-GB-LibbyNeural (the page's own first choice, \"Libby\") at rate −15 % (the page's 0.85), from the page's spoken text. Built from the page's own layout (no shared shell), as C20 v2.0.0; site additions only below the parts or off screen: CSP, fonts embedded, footer with home link, previous and next lecture, badge and version. Light-view orange #c94700 in place of the page's #d94f00 (stylesheet) and #e05a00 (drawings), the shade Doug chose for C25b (29 Dec 2026: \"Darken the orange\")."

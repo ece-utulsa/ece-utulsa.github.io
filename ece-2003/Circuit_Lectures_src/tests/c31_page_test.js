@@ -1,7 +1,7 @@
 /* Developer test of C31 Mesh-Current Analysis in the s-Domain v2.0.2 (own page layout, the page Doug played on 30 Dec 2026,
    artifact version 1798643287-2b27). Not acceptance. Adapted from tests/c18_page_test.js of C18 v2.0.0 (PR 298); replaces
    the v1 test.
-   Usage: PAGE_URL=http://host/…/C31_Mesh_Analysis_in_the_s_Domain_v2.0.3.html node tests/c31_page_test.js <absolute path to
+   Usage: PAGE_URL=http://host/…/C31_Mesh_Analysis_in_the_s_Domain_v2.0.4.html node tests/c31_page_test.js <absolute path to
    the built file>; NO_REAL_CLIPS=1 leaves out the real-time run with the voice on.
    Checks: the shipped file (version in title, meta, header comment, badge and footer; CSP without unsafe sources; no
    innerHTML, eval, new Function, speechSynthesis, document.write or window.__ outside the data; 149 clips; footer links);
