@@ -38,8 +38,9 @@ $('dark').onclick=()=>{const d=theme()==='light';root.dataset.theme=d?'dark':'li
 const sync=()=>{const d=theme()==='dark';$('dark').textContent=d?'Light':'Dark';$('dark').setAttribute('aria-pressed',d);paint()};
 /* the chapters: each one is its own circuit with its own script */
 const tabs=()=>{mk($('parts'),C0.parts.map(x=>`<button>${x.split('|')[0]}</button>`).join(''));$('parts').querySelectorAll('button').forEach((e,j)=>e.onclick=()=>to(C0.S.findIndex(b=>b[0]===j)));$('ch').querySelectorAll('button[data-c]').forEach((e,j)=>{e.classList.toggle('on',j===ci);e.setAttribute('aria-current',j===ci)})};
-/* fix 31 Dec 2026: the running animation of the old chapter is cancelled before cur is set (no stacked labels); Play runs on into the next chapter, drawn in from empty (fresh) */
-function chapter(j,at=0,fresh=false){const run=playing;stop();cancelAnimationFrame(raf);ci=j;C0=CH[j];k=at;last='';cur=fresh?{...C0.Z}:{...C0.Z,...C0.S[k][6]};tabs();if(run)step();else{words();scene();label()}}
+/* fix 31 Dec 2026: the running animation of the old chapter is cancelled before cur is set, and while playing the new chapter's words and
+   picture show at once (no stacked labels, no old picture left while its clip starts); Play runs on into the next chapter, drawn in from empty (fresh) */
+function chapter(j,at=0,fresh=false){const run=playing;stop();cancelAnimationFrame(raf);ci=j;C0=CH[j];k=at;last='';cur=fresh?{...C0.Z}:{...C0.Z,...C0.S[k][6]};tabs();if(run){words();paint();step()}else{words();scene();label()}}
 mk($('chs'),(CH.map((x,j)=>`<button data-c="${j}">${x.name}</button>`).join('')));
 /* the bar stays on screen; Lecture goes back to the chapter and the step the student left */
 let here='lecture';const go_=id=>$(id).scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
