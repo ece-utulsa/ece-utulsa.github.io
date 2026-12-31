@@ -32,9 +32,9 @@ const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const TIP_TOL = 0.25;                         /* px: an arrow tip lands on its value within this (markerWidth 4 heads end 0.2 px short at 6 px) */
-const VERSION = 'v2.1.10';
+const VERSION = 'v2.1.11';
 const TITLE = 'Circuit Elements in Parallel';
-const PREV_HREF = 'C8_Circuit_Elements_in_Series_v2.1.10.html';   /* same week folder; published with this lecture */
+const PREV_HREF = 'C8_Circuit_Elements_in_Series_v2.1.11.html';   /* same week folder; published with this lecture */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C9_Parallel', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -444,8 +444,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v2\.1\.10\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C9 · Circuit Elements in Parallel/.test(html), 'header comment version and owner line');
-  ok(/C9_Circuit_Elements_in_Parallel_v2\.1\.10\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v2\.1\.11\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C9 · Circuit Elements in Parallel/.test(html), 'header comment version and owner line');
+  ok(/C9_Circuit_Elements_in_Parallel_v2\.1\.11\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -584,7 +584,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const prevFile = path.resolve(path.dirname(FILE), PREV_HREF);
   ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the series lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C8 v2.1.1 in this week folder ' + JSON.stringify(sum.links));
   if (!fs.existsSync(prevFile)) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C8 v2.1.1 is published with this lecture)');
-  ok(/Next in Week 3: wye–delta transformation\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C10_Wye_Delta_Transformations_v2.1.10.html' && l[1] === 'wye–delta transformation'; }), 'Next link to C10 Wye–Delta Transformations');
+  ok(/Next in Week 3: wye–delta transformation\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C10_Wye_Delta_Transformations_v2.1.11.html' && l[1] === 'wye–delta transformation'; }), 'Next link to C10 Wye–Delta Transformations');
   ok(sum.nav.length === 11 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/\s+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
@@ -732,7 +732,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C9_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Circuit Elements in Parallel v2\.1\.10 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Change one branch\ni₄ rises to 3 A; i rises to 6 A/.test(txt) && /Experiment 4: Find the resistor\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Circuit Elements in Parallel v2\.1\.11 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Change one branch\ni₄ rises to 3 A; i rises to 6 A/.test(txt) && /Experiment 4: Find the resistor\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C9_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C9-worksheet', v); }, stored);

@@ -12,12 +12,12 @@ __HEADER__
 <style>__CSS__</style>
 </head>
 <body>
-<main id="lecture" data-p="lecture">
+<main id="lecture" data-p="lecture" aria-busy="true">
 <header><h1>Choosing the easier way</h1><nav id="nav" aria-label="Sections"><button data-to="lecture">Lecture</button><button data-to="move">Count</button><button data-to="aim">Sources</button><button data-to="dep">Slide k</button><button data-to="turn">Your turn</button></nav><button id="dark" aria-pressed="false">Dark view</button></header>
 <div id="eq" role="math" aria-live="off"></div>
 <div id="mid"><div id="g" role="img" aria-label="Picture for the current sentence"></div><div id="d" hidden></div></div>
 <p id="say" aria-live="polite"></p>
-<div class="ctl"><button id="play">Play</button><button id="back">Back</button><button id="next" class="n">Next</button><button id="voice" aria-pressed="true">Voice on</button><span class="pos" id="lpos"></span></div>
+<div class="ctl" inert><button id="play" disabled data-ready="Play">Loading the lecture</button><button id="back">Back</button><button id="next" class="n">Next</button><button id="voice" aria-pressed="true">Voice on</button><span class="pos" id="lpos"></span></div>
 <div id="parts" aria-label="Parts of the lecture"></div>
 </main>
 <section id="move"><div class="sh"><h2>Count: which nodes are still unknown?</h2><button data-to="lecture">Back to the lecture</button></div>
@@ -39,7 +39,7 @@ __HEADER__
 <div class="sl one"><label for="sk"><span><i>k</i></span><input class="r2" type="range" id="sk" min="-1" max="3" step="0.25" aria-label="k, the gain of the dependent source"><output id="ok4"></output></label></div>
 <div class="ex" id="ex4"><button data-k="2">The lecture</button><button data-k="0">No dependent source</button><button data-k="-1">k = −1</button><button class="go" id="swk">Sweep k</button></div></section>
 <section id="turn"><div class="sh"><h2>Your turn: one node line, then one matrix</h2><button data-to="lecture">Back to the lecture</button></div><p>Work each one on paper first. The curve appears when you are right.</p><div id="qs"></div><button id="clear">Clear my answers</button></section>
-<footer><a href="../../index.html">ECE 2003 Circuit Analysis Lectures</a><span>Previous: <a href="C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.5.html">C32 Node-Voltage Analysis in the s-Domain</a> · Next: end of the series</span><span>Week 15 · C32b <span class="badge">__VERSION__</span></span><span id="ver">__VERSION__ · from Doug's page of 31 Dec 2026 (version 1798642299-e00e), own layout (no shared shell)</span></footer>
+<footer><a href="../../index.html">ECE 2003 Circuit Analysis Lectures</a><span>Previous: <a href="C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.6.html">C32 Node-Voltage Analysis in the s-Domain</a> · Next: end of the series</span><span>Week 15 · C32b <span class="badge">__VERSION__</span></span><span id="ver">__VERSION__ · from Doug's page of 31 Dec 2026 (version 1798642299-e00e), own layout (no shared shell)</span></footer>
 <script>__JS__</script>
 </body>
 </html>

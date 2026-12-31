@@ -25,8 +25,8 @@ const { pageUrl, isPageUrl } = require('./_http');   /* pages are loaded over ht
 const fs = require('fs');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v2.1.10';
-const PREV_HREF = 'C5_Complex_Algebra_and_Phasors_v2.1.10.html';
+const VERSION = 'v2.1.11';
+const PREV_HREF = 'C5_Complex_Algebra_and_Phasors_v2.1.11.html';
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
 const LABEL_INSET = 1;                       /* px: a label box is shrunk by this before it is tested against lines */
@@ -496,9 +496,9 @@ async function narrationReal(browser) {
   const html = fs.readFileSync(FILE, 'utf8');
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
-  ok(/<title>Resistors, Capacitors and Inductors v2\.1\.10<\/title>/.test(html), 'title');
-  ok(/\n  Version: v2\.1\.10\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
-  ok(/C6_Resistors_Capacitors_and_Inductors_v2\.1\.10\.html$/.test(FILE), 'file name version');
+  ok(/<title>Resistors, Capacitors and Inductors v2\.1\.11<\/title>/.test(html), 'title');
+  ok(/\n  Version: v2\.1\.11\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/C6_Resistors_Capacitors_and_Inductors_v2\.1\.11\.html$/.test(FILE), 'file name version');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -581,7 +581,7 @@ async function deepChecks(page, ctx, tag) {
   ok(/time to the right, so a wave that peaks further right lags/.test(model[1]) && /333\.3 µF/.test(model[1]) && /22 px per A/.test(model[1]) && /stops at the circle/.test(model[1]) && /plain line/.test(model[1]) && /Freeze motion/.test(model[1]), 'model text (the build\'s disclosures): ' + model[1]);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   ok(await page.evaluate(function () { const a = document.getElementById('preAns'); const h = a.hidden; document.getElementById('preBtn').click(); return h && !a.hidden && document.getElementById('preBtn').getAttribute('aria-expanded') === 'true' && /open circuit/i.test(a.textContent); }), 'predict button');
-  ok(await page.evaluate(function (h) { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[0].getAttribute('href') === h && a[0].textContent === 'the phasors lecture' && /^Previous: /.test(a[0].parentNode.textContent) && a[1].getAttribute('href') === 'C7_Impedance_and_Admittance_v2.1.10.html' && a[1].textContent === 'impedance and admittance' && /Next in Week 2: impedance and admittance\.$/.test(a[1].parentNode.textContent); }, PREV_HREF), 'summary: Previous link (C5 Phasors), Next link (C7 Impedance, D2)');
+  ok(await page.evaluate(function (h) { const a = document.querySelectorAll('#summary a'); return a.length === 2 && a[0].getAttribute('href') === h && a[0].textContent === 'the phasors lecture' && /^Previous: /.test(a[0].parentNode.textContent) && a[1].getAttribute('href') === 'C7_Impedance_and_Admittance_v2.1.11.html' && a[1].textContent === 'impedance and admittance' && /Next in Week 2: impedance and admittance\.$/.test(a[1].parentNode.textContent); }, PREV_HREF), 'summary: Previous link (C5 Phasors), Next link (C7 Impedance, D2)');
   const keq = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#summary table.keq tr'), function (r) { return r.cells[0].textContent.replace(/\s+/g, '') + '|' + r.cells[1].textContent; }); });
   ok(keq.join(' ; ') === 'q=Cv|slide 2 ; ψ=Li|slide 3 ; wC=12Cv2|slide 2 ; wL=12Li2|slide 3 ; V=ZI|slide 4 ; XL=ωL|slide 4 ; XC=−1ωC|slide 4', 'summary key equations, one per line: ' + keq.join(' ; '));
   const ph = await page.evaluate(function () { return document.body.textContent.replace(/\s+/g, ' '); });
@@ -692,7 +692,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C6_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Resistors, Capacitors and Inductors v2\.1\.10 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Double the frequency\n\|I\| halves: X_L = ωL doubles/.test(txt) && /Experiment 4: Match the currents\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Resistors, Capacitors and Inductors v2\.1\.11 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Double the frequency\n\|I\| halves: X_L = ωL doubles/.test(txt) && /Experiment 4: Match the currents\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C6_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C6-worksheet', v); }, stored);
