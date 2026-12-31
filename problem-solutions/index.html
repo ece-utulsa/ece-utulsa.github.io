@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<!-- Problem Solutions index v1.0.0
-     Version: v1.0.0
+<!-- Doug’s Problem Solutions index v1.1.0
+     Version: v1.1.0
      Released: 2026-12-31
-     From: none (first release). Before this, Problem Solutions was a section of ece-2003/index.html.
+     From: v1.0.0 (commit 5a473ae)
+     Changelog: v1.1.0: titled "Doug’s Problem Solutions" (title, heading, footer); one authorship line under the heading, at the
+       AUTHORSHIP LINE marker; links go to Problem_Solutions_v1.1.0.html. Wording approved by Doug, 31 Dec 2026 (relayed by Director).
+       v1.0.0: first release. Before this, Problem Solutions was a section of ece-2003/index.html.
      Owner Claude: Claude Code (author). Owner: Douglas Jussaume, University of Tulsa ECE.
      The index of worked problem solutions, by topic. Each entry opens one solution: a link to that
      solution's section in the current Problem Solutions file. No script. Fonts are the self-hosted
@@ -14,9 +17,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v1.0.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vm1C7V4Kk8hEq9NqjgKO8MaIUei+KI9/LjiQtZ4e1IY='; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Problem Solutions — Index v1.0.0</title>
+<meta name="version" content="v1.1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-hiFjWAmRqlbvSBJG8fCBtI7aQJQYdYcOS12uABup6Wo='; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Doug’s Problem Solutions — Index v1.1.0</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <style>
 /* ═══ FONTS ═══ self-hosted in ece-2003/fonts/ (Latin subset, SIL Open Font License 1.1) */
@@ -53,6 +56,7 @@ a{color:var(--accent)}
 .crumbs a{font-weight:500}
 .eyebrow{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
 h1{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(32px,5.6vw,60px);line-height:1;letter-spacing:-.02em;margin:0 0 14px}
+.by{margin:0 0 10px;max-width:66ch;font-weight:500;font-size:clamp(15px,1.6vw,18px);color:var(--ink)}
 .lede{margin:0;max-width:66ch;color:var(--muted);font-size:clamp(15px,1.6vw,18px)}
 
 /* ═══ TOPICS + ENTRIES ═══ */
@@ -88,7 +92,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-betw
   <div class="wrap">
     <p class="crumbs"><a href="../">← Course Index</a></p>
     <p class="eyebrow">University of Tulsa · ECE</p>
-    <h1>Problem Solutions</h1>
+    <h1>Doug’s Problem Solutions</h1>
+    <!-- AUTHORSHIP LINE: the wording below is Doug’s to choose; change only the text inside <p class="by"> -->
+    <p class="by">Every solution here is Doug Jussaume’s own work, in the steps he uses in class.</p>
+    <!-- /AUTHORSHIP LINE -->
     <p class="lede">Worked solutions to circuit problems, step by step, with a plot of each final answer. Not a lecture: no narration. Solutions are listed by topic; more are added over time. Pick a problem and it opens at its solution.</p>
   </div>
 </header>
@@ -102,45 +109,45 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-betw
   </div>
   <p class="topic-lede">Series and parallel RLC circuits after a switch moves at <span class="math"><i>t</i> = 0</span>: overdamped, underdamped and critically damped.</p>
   <ol class="list">
-    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.0.1.html#series-overdamped">
+    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.1.0.html#series-overdamped">
       <span class="sol-id">Problem 1</span>
       <span class="sol-title">Series circuit, no source after switching</span>
       <span class="sol-note"><span class="k">overdamped</span>, find <span class="math"><i>i</i><sub>L</sub>(<i>t</i>) and <i>v</i><sub>C</sub>(<i>t</i>)</span></span>
       <span class="sol-go">Open solution →</span></a></li>
-    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.0.1.html#series-underdamped">
+    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.1.0.html#series-underdamped">
       <span class="sol-id">Problem 2</span>
       <span class="sol-title">Series circuit, no source after switching</span>
       <span class="sol-note"><span class="k">underdamped</span>, find <span class="math"><i>i</i><sub>L</sub>(<i>t</i>)</span></span>
       <span class="sol-go">Open solution →</span></a></li>
-    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.0.1.html#parallel-underdamped">
+    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.1.0.html#parallel-underdamped">
       <span class="sol-id">Problem 3</span>
       <span class="sol-title">Parallel circuit, no source after switching</span>
       <span class="sol-note"><span class="k">underdamped</span>, find <span class="math"><i>i</i><sub>L</sub>(<i>t</i>)</span></span>
       <span class="sol-go">Open solution →</span></a></li>
-    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.0.1.html#parallel-critical">
+    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.1.0.html#parallel-critical">
       <span class="sol-id">Problem 4</span>
       <span class="sol-title">Parallel circuit, no source after switching</span>
       <span class="sol-note"><span class="k">critically damped</span>, find <span class="math"><i>v</i><sub>C</sub>(<i>t</i>) and <i>i</i><sub>L</sub>(<i>t</i>)</span></span>
       <span class="sol-go">Open solution →</span></a></li>
-    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.0.1.html#parallel-source">
+    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.1.0.html#parallel-source">
       <span class="sol-id">Problem 5</span>
       <span class="sol-title">Parallel circuit, one source stays</span>
       <span class="sol-note"><span class="k">critically damped</span>, find <span class="math"><i>i</i><sub>L</sub>(<i>t</i>)</span></span>
       <span class="sol-go">Open solution →</span></a></li>
-    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.0.1.html#series-source">
+    <li><a class="sol" href="../ece-2003/Problem_Solutions_v1.1.0.html#series-source">
       <span class="sol-id">Problem 6</span>
       <span class="sol-title">Series circuit, one source stays</span>
       <span class="sol-note"><span class="k">critically damped</span>, find <span class="math"><i>v</i>(<i>t</i>) and <i>i</i><sub>L</sub>(<i>t</i>)</span></span>
       <span class="sol-go">Open solution →</span></a></li>
   </ol>
-  <p class="whole"><a href="../ece-2003/Problem_Solutions_v1.0.1.html">Open all six on one page →</a></p>
+  <p class="whole"><a href="../ece-2003/Problem_Solutions_v1.1.0.html">Open all six on one page →</a></p>
 </section>
 
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Problem Solutions index <span class="ver">v1.0.0</span></span>
+    <span>Doug’s Problem Solutions index <span class="ver">v1.1.0</span></span>
     <span><a href="../ece-2003/">ECE 2003 Circuit Analysis</a> · <a href="../">Course Index</a></span>
   </div>
 </footer>
