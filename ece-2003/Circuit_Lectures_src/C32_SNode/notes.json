@@ -1,57 +1,347 @@
 {
  "slides": [
   [
-   "The last lecture of the series. Here is the circuit. A current source feeds a node we call v sub C. From that node a one ohm resistor and a one farad capacitor go down to the reference. A second one ohm resistor leads to the node v sub L, and a one henry inductor goes down from there. The source is two amperes for all time before zero, then at t equal to zero it delivers a unit impulse, one coulomb in an instant. We want v sub C of t after zero.",
-   "We have the tools. C17 solved circuits by node voltages: Kirchhoff’s current law at every node but the reference. C29 gave every element an admittance in s, and turned stored energy into sources. For node analysis we use the parallel models, because they are current sources.",
-   "The recipe. Step zero: the initial conditions, from the DC circuit before zero. Then transform with the parallel models, write Kirchhoff’s current law at each node, stack the equations as Y times V equals J, and solve by Cramer’s rule. Invert with C28, and check at zero plus and as time grows.",
-   "After that, slide six puts an op-amp from C20 into s, and slide seven pulls the whole series together: one method for DC, for AC and for transients, and when to choose mesh or node."
+   "For all time before 0, the source in this circuit holds a steady 2 amperes.",
+   "At t equal to 0 that current stops, and the source fires one sharp pulse: an impulse of 1 coulomb."
   ],
   [
-   "Step zero is always the initial conditions. The source has two parts. Two u of minus t is two amperes for all time before zero, steady, so the circuit has settled to DC. Delta of t is the impulse at zero itself: one coulomb of charge, delivered in an instant.",
-   "Before zero the circuit is DC, as in C25. A capacitor in a DC circuit carries no current, so it is an open. An inductor has no voltage across it, so it is a short.",
-   "So the two amperes meets R one in parallel with R two, which is half an ohm. The two branches are equal, so the current splits evenly: one ampere down through R one, and one ampere through R two and down through the inductor.",
-   "The values at zero minus. Eye sub L at zero minus is one ampere, flowing down. The capacitor sits across R one, so v sub C at zero minus is one ampere times one ohm: one volt, positive at the top."
+   "We want two things after 0: the capacitor's voltage, v_C, and the inductor's current, i_L."
   ],
   [
-   "Step one: transform. After zero, two u of minus t is zero, so only the impulse is left. From C27’s table, delta of t transforms to one. The source becomes a current of one.",
-   "The capacitor, with C29’s parallel model. Its admittance is s C, here s mhos; its impedance is one over s C, one over s. Beside it sits a current source of C times v sub C at zero minus: one times one, which is one. It points up, into the node v sub C, the plate that was positive.",
-   "The inductor, with the parallel model too. Its admittance is one over s L, here one over s; its impedance is s L, which is s. Beside it, a current source of eye sub L at zero minus over s: one over s. It points down, the way the inductor’s current was flowing.",
-   "Here is the s-domain circuit, with every element labelled by its admittance, because Kirchhoff’s current law wants admittances. Each resistor is one mho. The capacitor is s C, which is s. The inductor is one over s L, which is one over s."
+   "The plan has three parts.",
+   "Find the values just before 0.",
+   "Go to the s-domain and use the six node-voltage steps.",
+   "Then come back to time."
   ],
   [
-   "The rule is C17’s. At each node except the reference, the current leaving through the admittances equals the current the sources push in. A current leaving through an admittance is the admittance times the voltage across it.",
-   "Node V sub C. Out through R one: V sub C. Out through the capacitor: s times V sub C. Out through R two: V sub C minus V sub L. In from the sources: one from the impulse, and one from the capacitor’s initial-condition source, which points up into this node.",
-   "Collect: s plus two, times V sub C, minus V sub L, equals two.",
-   "Node V sub L. Out through R two: V sub L minus V sub C. Out through the inductor: V sub L over s. The inductor’s initial-condition source points down, out of this node, so it enters with a minus sign: minus one over s.",
-   "Collect: minus V sub C, plus s plus one over s, times V sub L, equals minus one over s. Two equations, two unknowns, and no calculus."
+   "The six steps are the ones you know.",
+   "Two things change.",
+   "1 over R becomes 1 over Z, and stored energy adds current sources."
   ],
   [
-   "Stack the two node equations. The matrix Y holds the admittances: on the diagonal, everything connected to each node; off the diagonal, minus the admittance between the nodes. The column V holds the node voltages, and J holds the source currents. So Y times V equals J.",
-   "Cramer’s rule, as in C31. Delta is s plus two, times s plus one over s, minus one. Over a common denominator: s squared plus two s plus two, all over s.",
-   "Delta C replaces column one with J. Two times s plus one over s, minus one over s: that is two s plus one, over s.",
-   "So V sub C is delta C over delta: two s plus one, over s squared plus two s plus two. The denominator has complex roots, so complete the square, from C28: s plus one, squared, plus one. Then write the top to match: two times s plus one, minus one.",
-   "Now each piece is a line of the table, with alpha equal to one and omega equal to one. V sub C of t is e to the minus t, times two cos t minus sin t, volts, for t greater than zero."
+   "Call the instant just before 0, 0 minus.",
+   "The 2 amperes has been steady for a long time, so every voltage and current is constant.",
+   "This is a DC circuit."
   ],
   [
-   "Always check. The initial value theorem from C27: v sub C at zero plus is the limit of s times V sub C as s grows without end. Two s squared plus s, over s squared plus two s plus two, tends to two. So v sub C at zero plus is two volts. The formula agrees: two cos zero minus sin zero is two.",
-   "But just before zero, v sub C was one volt. So the capacitor voltage jumped. That is the impulse: it delivers one coulomb in an instant, and the capacitor is the only element that can take it at once. A charge of one coulomb on one farad is one volt, so the voltage rises from one volt to two. The jump is real, and the transform from zero minus captured it.",
-   "The inductor’s current, on the other hand, cannot jump. Delta L puts J in column two: minus s plus two over s, plus two, which is s minus two, over s. So V sub L is s minus two, over s squared plus two s plus two. Now the inductor current. In the parallel model the real inductor is the impedance s L and the source beside it together, so its current is the current in s L, V sub L over s L, plus the source’s current, eye sub L at zero minus over s. Here that is V sub L over s, plus one over s: s plus three, over the same denominator. At zero plus it is one ampere, the same as at zero minus. Inverted, eye sub L is e to the minus t, times cos t plus two sin t.",
-   "One more check, straight from the circuit. R two carries the inductor’s current, by Kirchhoff’s current law at node v sub L, so by Ohm’s law across R two, at zero plus, v sub L is v sub C minus R two times eye sub L: two volts minus one volt, which is one volt. The formula for v sub L gives cos zero minus three sin zero: one. It agrees.",
-   "As time grows, the final value theorem gives zero, from the limit of s times V sub C as s goes to zero. It is valid because both poles, minus one plus and minus j one, have negative real parts. And it makes sense: after zero nothing drives the circuit, so the stored energy dies away in the resistors."
+   "A capacitor with a constant voltage carries no current.",
+   "So draw it as an open circuit."
   ],
   [
-   "Node analysis is also how we handle op-amps. This is C20’s inverting amplifier, with one change: a fifty microfarad capacitor across the feedback resistor. The input is a two volt step, and the op-amp’s rails are plus and minus twelve volts.",
-   "Transform. The input becomes two over s, and the capacitor one over s C. The op-amp is ideal with negative feedback, so as in C20 the inverting input is a virtual ground: V sub n is zero, and no current flows into either input.",
-   "Kirchhoff’s current law at the inverting input, V sub n, with admittances in millimhos. Y one is one over R one, 0.1. Y two is one over R two, 0.05, and the capacitor adds s C, 0.05 s. Out through R one: 0.1 times zero minus V in. Out through the feedback: 0.05 plus 0.05 s, times zero minus V out. The sum is zero. So V out is minus Y one over Y two plus s C, times V in. Written with impedances, Z one is R one, and the feedback impedance Z f is R two in parallel with one over s C, which is one over Y two plus s C. So the gain is minus Z f over Z one: C20’s gain with impedances in place of resistances.",
-   "Put in the numbers. The transfer function H is V out over V in: minus 0.1 over 0.05 plus 0.05 s, which is minus two over s plus one. V out is minus two over s plus one, times two over s: minus four over s times s plus one. In partial fractions, minus four over s, plus four over s plus one. So v out is minus four times one minus e to the minus t volts, for t greater than zero.",
-   "Check both ends. At zero plus the capacitor is empty, a short across R two, so the output starts at zero. As time grows the capacitor is an open, the gain is minus R two over R one, minus two, and the output settles at minus four volts. It never comes near the twelve volt rails, so the ideal model holds. The time constant R two C is one second. Why low-pass? Put s equal to j omega, as slide seven explains: the size of H is two over the square root of one plus omega squared. It is two at low frequency and falls as omega rises, so this is a first-order active low-pass filter."
+   "An inductor with a constant current has no voltage across it.",
+   "So draw it as a short circuit.",
+   "That joins node B to the ground node, at 0 volts."
   ],
   [
-   "Step back and look at what we have built. Every circuit in this series comes down to one matrix equation, C31’s A times x equals b. In node analysis A is Y of s, x is the node voltages and b is J, the source currents. In mesh analysis A is Z of s, x is the mesh currents and b is the source voltages. What changes from one kind of problem to the next is only the value of s.",
-   "For DC, let s go to zero. The capacitor’s admittance s C goes to zero, an open circuit, and the inductor’s, one over s L, grows without end, a short. That is exactly how we found slide one’s values at zero minus, and it is C17 and C18 with resistors only.",
-   "For the AC steady state, put s equal to j omega. The admittances become j omega C and one over j omega L: the phasor admittances of C5 and C7. Phasors go in and phasors come out, with the same node equations.",
-   "For transients, keep all of s. Stored energy goes into J as initial-condition sources, the poles of the answer give the natural response, and partial fractions take us back to time. That is C25 and C26 again, without solving a differential equation.",
-   "Mesh or node? Count the unknowns: one per mesh, or one per node other than the reference, and choose the smaller set. Current sources and op-amps favour node analysis, because they give currents at a node. Voltage sources in series favour mesh analysis. Either way, a correct setup gives the same answer."
+   "Only node A is left.",
+   "Two 1 ohm resistors touch it, and 2 amperes comes in.",
+   "So its line is v_A times the sum of 1 over 1 and 1 over 1, equals 2."
+  ],
+  [
+   "That makes v_A 1 volt.",
+   "The capacitor sits from node A to ground, so its voltage is also 1 volt."
+  ],
+  [
+   "The inductor carries the same current as R_2: 1 volt over 1 ohm, so 1 ampere, flowing down."
+  ],
+  [
+   "These two numbers describe the energy stored at 0 minus.",
+   "The s-domain circuit needs both."
+  ],
+  [
+   "Now draw the circuit in the s-domain, for time after 0.",
+   "The steady 2 amperes is gone.",
+   "Only the impulse is left, and the transform of a 1 coulomb impulse is 1."
+  ],
+  [
+   "Resistors keep their values: 1 ohm each."
+  ],
+  [
+   "The capacitor's impedance is 1 over s C.",
+   "With 1 farad, that is 1 over s."
+  ],
+  [
+   "Its stored voltage becomes a current source beside it: C times v_C at 0 minus, which is 1.",
+   "It points toward the plus side, so up, into node A."
+  ],
+  [
+   "The inductor's impedance is s L.",
+   "With 1 henry, that is s."
+  ],
+  [
+   "Its stored current becomes a current source beside it: i_L at 0 minus, over s, which is 1 over s.",
+   "It points the way the current was flowing: down."
+  ],
+  [
+   "Every source here is a current source.",
+   "So this is a Type 1 circuit: one line for each node."
+  ],
+  [
+   "The lines use 1 over each impedance: 1 for a resistor, s for the capacitor, and 1 over s for the inductor, all in mhos."
+  ],
+  [
+   "Step 1, identify the nodes: node A and node B.",
+   "Step 2, locate the ground node: the bottom wire."
+  ],
+  [
+   "Step 3, write the line for each node.",
+   "It is the line you know, with 1 over Z in place of 1 over R."
+  ],
+  [
+   "Node A first.",
+   "R_1, the capacitor and R_2 touch it.",
+   "So V_A times the sum of 1, s and 1."
+  ],
+  [
+   "Its neighbor is node B, through R_2.",
+   "So minus V_B times 1."
+  ],
+  [
+   "Two sources point into node A: 1 from the impulse, and 1 from the capacitor's stored voltage.",
+   "The right side is 1 plus 1."
+  ],
+  [
+   "Now node B.",
+   "R_2 and the inductor touch it.",
+   "So V_B times the sum of 1 and 1 over s."
+  ],
+  [
+   "Its neighbor is node A, through R_2.",
+   "So minus V_A times 1."
+  ],
+  [
+   "The inductor's source pulls current out of node B.",
+   "So the right side is minus 1 over s."
+  ],
+  [
+   "Step 4, simplify.",
+   "In node A's line, 1 plus s plus 1 is s plus 2, and 1 plus 1 is 2."
+  ],
+  [
+   "Node B's line has fractions, 1 over s.",
+   "Multiply every term by s, and they clear."
+  ],
+  [
+   "Step 5, write the matrix form.",
+   "One row for each node."
+  ],
+  [
+   "Step 6, solve.",
+   "With numbers, you would use your calculator.",
+   "These entries hold s, and many calculators take only numbers.",
+   "So use the inverse of a two by two matrix."
+  ],
+  [
+   "First, the determinant.",
+   "Multiply the main diagonal, then subtract the product of the other two.",
+   "The result is s squared plus 2 s plus 2."
+  ],
+  [
+   "Next, the inverse.",
+   "Swap the two entries on the main diagonal."
+  ],
+  [
+   "Change the signs of the other two.",
+   "Then divide by the determinant."
+  ],
+  [
+   "Multiply the top row by the right side: the quantity s plus 1, times 2, minus 1.",
+   "That is 2 s plus 1.",
+   "Over the determinant, it is V_A."
+  ],
+  [
+   "Multiply the bottom row by the right side: s times 2, minus the quantity s plus 2.",
+   "That is s minus 2.",
+   "Over the determinant, it is V_B."
+  ],
+  [
+   "Now back to time.",
+   "The bottom has no real roots, so complete the square: s plus 1, squared, plus 1."
+  ],
+  [
+   "Write the top of V_A with the same s plus 1: 2 times the quantity s plus 1, minus 1."
+  ],
+  [
+   "Each piece is a pair from the table.",
+   "s plus 1 on top gives e to the minus t, cos t.",
+   "1 on top gives e to the minus t, sin t."
+  ],
+  [
+   "So the voltage at node A, which is v_C, is e to the minus t, times the quantity 2 cos t minus sin t, times u of t, in volts."
+  ],
+  [
+   "Any other quantity comes from the node voltages.",
+   "All of the inductor's current comes through R_2, so it is V_A minus V_B, over 1 ohm."
+  ],
+  [
+   "The bottoms are the same, so subtract the tops: 2 s plus 1, minus the quantity s minus 2.",
+   "That is s plus 3, or s plus 1, plus 2."
+  ],
+  [
+   "The same two pairs give i_L: e to the minus t, times the quantity cos t plus 2 sin t, times u of t, in amperes."
+  ],
+  [
+   "Check the start.",
+   "Multiply V_A by s and let s grow without end.",
+   "The answer is 2, so v_C begins at 2 volts.",
+   "The time formula gives 2 as well."
+  ],
+  [
+   "But v_C was 1 volt at 0 minus, so it jumped.",
+   "The impulse puts 1 coulomb on the 1 farad capacitor in an instant, and that adds 1 volt.",
+   "The resistors take none of it, because their currents stay finite."
+  ],
+  [
+   "The inductor's current starts at 1 ampere, the same as before 0.",
+   "No impulse of voltage reaches the inductor, so its current cannot jump."
+  ],
+  [
+   "Check node B just after 0.",
+   "Take 2 volts, less 1 ampere times 1 ohm: 1 volt.",
+   "The limit of s times V_B is 1 as well."
+  ],
+  [
+   "Check the end.",
+   "Let s go to 0, and s times V_A goes to 0.",
+   "Nothing drives the circuit after 0, so the resistors use up the stored energy."
+  ],
+  [
+   "The same line works at an op-amp.",
+   "This is the inverting amplifier, with a capacitor across the 20 kilohms.",
+   "The input is a 2 volt step, and nothing is stored before 0."
+  ],
+  [
+   "Transform it.",
+   "The input becomes 2 over s.",
+   "The capacitor's impedance is 20 over s, in kilohms."
+  ],
+  [
+   "Write the line for node N, at the minus input.",
+   "No current enters an ideal op-amp's input, so it adds nothing.",
+   "The output node gets no line, because the op-amp's output current is unknown."
+  ],
+  [
+   "Three parts touch node N: the 10, the 20, and the capacitor.",
+   "So V_N times the sum of 1 over 10, 1 over 20, and s over 20."
+  ],
+  [
+   "Its neighbors are the input and the output.",
+   "So minus V_in times 1 over 10, and minus V_o times the sum of 1 over 20 and s over 20.",
+   "No current source is here, so the right side is 0."
+  ],
+  [
+   "The plus input is on the ground node, and the feedback holds node N at the same voltage.",
+   "So V_N is 0, and its term is gone."
+  ],
+  [
+   "Multiply by 20 to clear the fractions.",
+   "Then V_o is minus 2 over the quantity s plus 1, times V_in."
+  ],
+  [
+   "Put in 2 over s for V_in.",
+   "Partial fractions split the result into minus 4 over s, plus 4 over the quantity s plus 1."
+  ],
+  [
+   "In time, v_o is minus 4 times the quantity 1 minus e to the minus t, times u of t, in volts.",
+   "It starts at 0 and settles at minus 4 volts, inside the 12 volt supplies."
+  ],
+  [
+   "The line for a node has kept its form since your first resistor circuit.",
+   "Only the impedances and the sources in it change."
+  ],
+  [
+   "For DC, put s equal to 0.",
+   "A capacitor becomes an open circuit, and an inductor becomes a short circuit."
+  ],
+  [
+   "For AC steady state, put s equal to j omega.",
+   "The sources become phasors, each with a magnitude and a phase."
+  ],
+  [
+   "After a switch or a pulse, keep s.",
+   "The stored energy adds current sources, and at the end you go back to time."
+  ],
+  [
+   "Node voltages or mesh currents?",
+   "Count the unknowns for each, and take the smaller set.",
+   "A node on a grounded voltage source is already known, so it does not count."
   ]
- ]
+ ],
+ "spoken": {
+  "s1_2": "At tee equal to 0 that current stops, and the source fires one sharp pulse: an impulse of 1 coulomb.",
+  "s2_1": "We want two things after 0: the capacitor's voltidge, v C, and the inductor's current, eye L.",
+  "s3_3": "Go to the ess domain and use the six node-voltidge steps.",
+  "s5_2": "The 2 amperes has been steady for a long time, so every voltidge and current is constant.",
+  "s6_1": "A capacitor with a constant voltidge carries no current.",
+  "s7_1": "An inductor with a constant current has no voltidge across it.",
+  "s8_1": "Only node ay is left.",
+  "s8_3": "So its line is the voltidge at node ay times the sum of 1 over 1 and 1 over 1, equals 2.",
+  "s9_1": "That makes the voltidge at node ay 1 volt.",
+  "s9_2": "The capacitor sits from node ay to ground, so its voltidge is also 1 volt.",
+  "s10_1": "The inductor carries the same current as R 2: 1 volt over 1 ohm, so 1 ampere, flowing down.",
+  "s11_2": "The ess domain circuit needs both.",
+  "s12_1": "Now draw the circuit in the ess domain, for time after 0.",
+  "s14_1": "The capacitor's impedance is 1 over ess C.",
+  "s14_2": "With 1 farad, that is 1 over ess.",
+  "s15_1": "Its stored voltidge becomes a current source beside it: C times v C at 0 minus, which is 1.",
+  "s15_2": "It points toward the plus side, so up, into node ay.",
+  "s16_1": "The inductor's impedance is ess L.",
+  "s16_2": "With 1 henry, that is ess.",
+  "s17_1": "Its stored current becomes a current source beside it: eye L at 0 minus, over ess, which is 1 over ess.",
+  "s19_1": "The lines use 1 over each impedance: 1 for a resistor, ess for the capacitor, and 1 over ess for the inductor, all in mohs.",
+  "s20_1": "Step 1, identify the nodes: node ay and node B.",
+  "s22_2": "R 1, the capacitor and R 2 touch it.",
+  "s22_3": "So the voltidge at node ay times the sum of 1, ess and 1.",
+  "s23_1": "Its neighbor is node B, through R 2.",
+  "s23_2": "So minus the voltidge at node B times 1.",
+  "s24_1": "Two sources point into node ay: 1 from the impulse, and 1 from the capacitor's stored voltidge.",
+  "s25_2": "R 2 and the inductor touch it.",
+  "s25_3": "So the voltidge at node B times the sum of 1 and 1 over ess.",
+  "s26_1": "Its neighbor is node ay, through R 2.",
+  "s26_2": "So minus the voltidge at node ay times 1.",
+  "s27_2": "So the right side is minus 1 over ess.",
+  "s28_2": "In node ay's line, 1 plus ess plus 1 is ess plus 2, and 1 plus 1 is 2.",
+  "s29_1": "Node B's line has fractions, 1 over ess.",
+  "s29_2": "Multiply every term by ess, and they clear.",
+  "s31_3": "These entries hold ess, and many calculators take only numbers.",
+  "s32_3": "The result is ess squared plus 2 ess plus 2.",
+  "s35_1": "Multiply the top row by the right side: the quantity ess plus 1, times 2, minus 1.",
+  "s35_2": "That is 2 ess plus 1.",
+  "s35_3": "Over the determinant, it is the voltidge at node ay.",
+  "s36_1": "Multiply the bottom row by the right side: ess times 2, minus the quantity ess plus 2.",
+  "s36_2": "That is ess minus 2.",
+  "s36_3": "Over the determinant, it is the voltidge at node B.",
+  "s37_2": "The bottom has no real roots, so complete the square: ess plus 1, squared, plus 1.",
+  "s38_1": "Write the top of the voltidge at node ay with the same ess plus 1: 2 times the quantity ess plus 1, minus 1.",
+  "s39_2": "ess plus 1 on top gives ee to the minus tee, cosign tee.",
+  "s39_3": "1 on top gives ee to the minus tee, sign tee.",
+  "s40_1": "So the voltidge at node ay, which is v C, is ee to the minus tee, times the quantity 2 cosign tee minus sign tee, times you of tee, in volts.",
+  "s41_1": "Any other quantity comes from the node voltidges.",
+  "s41_2": "All of the inductor's current comes through R 2, so it is the voltidge at node ay minus the voltidge at node B, over 1 ohm.",
+  "s42_1": "The bottoms are the same, so subtract the tops: 2 ess plus 1, minus the quantity ess minus 2.",
+  "s42_2": "That is ess plus 3, or ess plus 1, plus 2.",
+  "s43_1": "The same two pairs give eye L: ee to the minus tee, times the quantity cosign tee plus 2 sign tee, times you of tee, in amperes.",
+  "s44_2": "Multiply the voltidge at node ay by ess and let ess grow without end.",
+  "s44_3": "The answer is 2, so v C begins at 2 volts.",
+  "s45_1": "But v C was 1 volt at 0 minus, so it jumped.",
+  "s46_2": "No impulse of voltidge reaches the inductor, so its current cannot jump.",
+  "s47_3": "The limit of ess times the voltidge at node B is 1 as well.",
+  "s48_2": "Let ess go to 0, and ess times the voltidge at node ay goes to 0.",
+  "s50_2": "The input becomes 2 over ess.",
+  "s50_3": "The capacitor's impedance is 20 over ess, in kilohms.",
+  "s52_2": "So the voltidge at node N times the sum of 1 over 10, 1 over 20, and ess over 20.",
+  "s53_2": "So minus V in times 1 over 10, and minus V out times the sum of 1 over 20 and ess over 20.",
+  "s54_1": "The plus input is on the ground node, and the feedback holds node N at the same voltidge.",
+  "s54_2": "So the voltidge at node N is 0, and its term is gone.",
+  "s55_2": "Then V out is minus 2 over the quantity ess plus 1, times V in.",
+  "s56_1": "Put in 2 over ess for V in.",
+  "s56_2": "Partial fractions split the result into minus 4 over ess, plus 4 over the quantity ess plus 1.",
+  "s57_1": "In time, v out is minus 4 times the quantity 1 minus ee to the minus tee, times you of tee, in volts.",
+  "s59_1": "For DC, put ess equal to 0.",
+  "s60_1": "For AC steady state, put ess equal to jay omega.",
+  "s60_2": "The sources become fayzers, each with a magnitude and a phase.",
+  "s61_1": "After a switch or a pulse, keep ess.",
+  "s62_1": "Node voltidges or mesh currents?",
+  "s62_3": "A node on a grounded voltidge source is already known, so it does not count."
+ }
 }
