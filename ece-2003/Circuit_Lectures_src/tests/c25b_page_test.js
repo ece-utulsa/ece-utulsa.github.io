@@ -113,7 +113,7 @@ function fileChecks() {
   for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'eval(', 'new Function', 'speechSynthesis', 'window.__', 'document.write', 'fonts.googleapis', 'claude.use'])
     ok(!bare.includes(bad), 'shipped file has no ' + bad);
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === 63, '63 embedded clips');
-  ok(html.includes('href="C25_First_Order_RC_and_RL_Circuits_v1.0.10.html"') && html.includes('href="C26_Second_Order_RLC_Circuits_v1.0.11.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
+  ok(html.includes('href="C25_First_Order_RC_and_RL_Circuits_v1.0.11.html"') && html.includes('href="C26_Second_Order_RLC_Circuits_v1.0.12.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
 }
 
 /* ── voice off, fake clock: every sentence in order, timers and stillness ── */
