@@ -26,7 +26,7 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;   /* PAGE_URL: the same file over http */
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v2.1.3';
+const VERSION = 'v2.1.4';
 const TITLE = 'Solving the Second-Order Differential Equation';
 const SRC = path.join(__dirname, '..', 'C26b_SecondOrderDE');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
@@ -108,14 +108,14 @@ function fileChecks() {
   ok(new RegExp('Week_12[\\\\/]C26b_Solving_the_Second_Order_Differential_Equation_' + VERSION.replace(/\./g, '\\.') + '\\.html$').test(FILE), 'file name version and week folder');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>'), 'title');
   ok(html.includes('<meta name="version" content="' + VERSION + '">'), 'meta version');
-  ok(/\n {2}Version: v2\.1\.3\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v2\.1\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(new RegExp('<span class="badge">' + VERSION + '</span>').test(html) && new RegExp('<span id="ver">' + VERSION + ' ').test(html), 'badge and footer stamp');
   const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok(/script-src 'sha256-[^']+'; style-src 'sha256-[^']+'/.test(csp) && !/unsafe|https?:/.test(csp), 'CSP: hashes only, no unsafe source, no host');
   for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'eval(', 'new Function', 'speechSynthesis', 'window.__', 'document.write', 'fonts.googleapis', 'claude.use'])
     ok(!bare.includes(bad), 'shipped file has no ' + bad);
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === 109, '109 embedded clips');
-  ok(html.includes('href="C26_Second_Order_RLC_Circuits_v1.1.3.html"') && html.includes('href="../Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.16.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
+  ok(html.includes('href="C26_Second_Order_RLC_Circuits_v1.1.4.html"') && html.includes('href="../Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.17.html"') && html.includes('href="../../index.html"'), 'footer: previous, next and home links');
 }
 
 /* ── voice off, fake clock: every sentence in order, timers and stillness ── */

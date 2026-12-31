@@ -19,7 +19,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.16';
+const VERSION = 'v1.0.17';
 const SRC = path.join(__dirname, '..');
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -347,14 +347,14 @@ function shown(n) { return n.replace(/([A-Za-zα-ω])_\{([^{}]+)\}/g, '$1$2'); }
 const PLAYERS = [['op', 'opening', 4], ['s1', 'definition', 5], ['s2', 'three', 4], ['s3', 'table', 5], ['s4', 'properties', 4], ['s5', 'calculus', 5], ['s6', 'circuit', 5]];
 const N_CLIPS = 32;
 const VOICE = /en-GB-LibbyNeural, rate -4 %/;
-const FILE_RE = /Week_13[\\/]C27_The_Laplace_Transform_and_Its_Table_v1\.0\.16\.html$/;
+const FILE_RE = /Week_13[\\/]C27_The_Laplace_Transform_and_Its_Table_v1\.0\.17\.html$/;
 const LECT = {
   title: TITLE,
   model: [/^The one-sided Laplace transform: only t ≥ 0− enters the integral.*Circuits are those of C25 and C26.*passive sign convention.*three significant figures\.$/],
   sumHead: 'What we found',
   predict: '^4 V\\. sV\\(s\\) = 12 − ',
   summary: ['Why:', 'The definition:', 'Why 0−:', 'Three from the integral:', 'Poles and zeros:', 'The table:', 'Properties:', 'Start and end:', 'Circuits:'],
-  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.1.3.html', 'C26b Solving the Second-Order Differential Equation'], ['C27b_Completing_the_Square_v1.0.6.html', 'C27b Completing the Square']],
+  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.1.4.html', 'C26b Solving the Second-Order Differential Equation'], ['C27b_Completing_the_Square_v1.0.7.html', 'C27b Completing the Square']],
   exitRight: [0.12, 20, 6.32, 2], exitWrong: [0.2, 10, 10, 0], exitSlides: [3, 4, 4, 5],
   wsKey: 'ece2003-C27-worksheet', wsFile: 'C27_worksheet.txt', wsAnswer: 'pole at −1, 1 s; at a = 4, 0.25 s'
 };
@@ -630,7 +630,7 @@ async function narrationReal(browser) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.0\.16\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v1\.0\.17\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(FILE_RE.test(FILE), 'file name version and week folder');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

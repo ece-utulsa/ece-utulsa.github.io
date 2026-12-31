@@ -24,9 +24,9 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v1.0.5';
+const VERSION = 'v1.0.6';
 const TITLE = 'Choosing the Easier Way';
-const PREV = 'C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.7.html', NEXT = null;
+const PREV = 'C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.8.html', NEXT = null;
 const SRC = path.join(__dirname, '..', 'C32b_EasierWay');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
 const SHOWN = ROWS.map(r => r[2]), HOLD = ROWS.map(r => +r[4]), N = ROWS.length;
@@ -96,10 +96,10 @@ const norm = s => s.replace(/\s+/g, ' ').trim();
 /* ── the shipped file ── */
 function fileChecks() {
   const html = fs.readFileSync(FILE, 'utf8'), bare = html.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
-  ok(/Week_15[\\/]C32b_Choosing_the_Easier_Way_v1\.0\.5\.html$/.test(FILE), 'file name version and week folder');
+  ok(/Week_15[\\/]C32b_Choosing_the_Easier_Way_v1\.0\.6\.html$/.test(FILE), 'file name version and week folder');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>'), 'title');
   ok(html.includes('<meta name="version" content="' + VERSION + '">'), 'meta version');
-  ok(/\n {2}Version: v1\.0\.5\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /en-GB-LibbyNeural, rate -15 %/.test(html), 'header comment: version, owner line, voice and rate');
+  ok(/\n {2}Version: v1\.0\.6\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /en-GB-LibbyNeural, rate -15 %/.test(html), 'header comment: version, owner line, voice and rate');
   ok(html.includes('<span class="badge">' + VERSION + '</span>') && html.includes('<span id="ver">' + VERSION + ' '), 'badge and footer stamp');
   const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok(/script-src 'sha256-[^']+'; style-src 'sha256-[^']+'/.test(csp) && !/unsafe|https?:/.test(csp), 'CSP: hashes only, no unsafe source, no host');
