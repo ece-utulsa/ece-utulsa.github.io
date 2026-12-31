@@ -41,10 +41,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.19';
+const VERSION = 'v1.0.20';
 const TITLE = 'Effective Values and Complex Power';
-const PREV_HREF = '../Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.9.html';   /* released with this lecture */
-const NEXT_HREF = 'C22_Maximum_Power_Transfer_v2.0.6.html';   /* C22, same Week 10 folder, released with this lecture */
+const PREV_HREF = '../Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.10.html';   /* released with this lecture */
+const NEXT_HREF = 'C22_Maximum_Power_Transfer_v2.0.7.html';   /* C22, same Week 10 folder, released with this lecture */
 const SRC = path.join(__dirname, '..');
 const NOTES_JSON = JSON.parse(fs.readFileSync(path.join(SRC, 'C21_ComplexPower', 'notes.json'), 'utf8'));
 const NOTES = NOTES_JSON.slides;   /* the captions as written (v1.0.15: written symbols, x_{ab} shown as x with subscript ab) */
@@ -343,7 +343,7 @@ async function deepChecks(page, ctx, tag) {
   ok(sum.h3[0] === 'What we determined' && sum.n === 10 && sum.vis, 'summary: What we determined, ten points visible ' + JSON.stringify([sum.h3, sum.n]));
   ok(sum.heads.join('|') === 'Model:|Instantaneous power:|Effective value:|120 V at the outlet:|Average power:|Complex power:|Reactive power:|From the impedance:|Conservation:|Week 11:', 'summary points in the page\'s order ' + sum.heads.join('|'));
   ok(sum.keq.length === 9 && sum.keq.every(function (r) { return r[0] === 1; }) && sum.keq.map(function (r) { return r[1]; }).join('|') === 'slide 1, absorbed|slide 2, any shape|slide 2, sinusoid with no DC part|slide 3|slide 4, rms phasors|slide 4, apparent power, VA|slide 4, VAR|slide 4|slide 5', 'summary key equations, one per row: ' + JSON.stringify(sum.keq));
-  ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C20b Op-Amp Integrator and Differentiator' && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C22 Maximum Power Transfer' && /Previous: C20b Op-Amp Integrator and Differentiator \(Week 8; Week 9 is spring break\)\. ?Next: C22 Maximum Power Transfer \(Week 10\)\. ?Week 11: C23 Power Factor and Its Correction, and C24 Maximum Power Transfer in AC Circuits\./.test(sum.links[0][2]), 'summary: Previous links to C20b (Week 8); Next links to C22 v1.0.1 (Week 10, same folder); Week 11 names C23 and C24 ' + JSON.stringify(sum.links));
+  ok(sum.links.length === 3 && sum.links[2][0] === '../../index.html' && sum.links[2][1] === 'ECE 2003 Circuit Analysis Lectures' && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'C20b Op-Amp Integrator and Differentiator' && sum.links[1][0] === NEXT_HREF && sum.links[1][1] === 'C22 Maximum Power Transfer' && /Previous: C20b Op-Amp Integrator and Differentiator \(Week 8; Week 9 is spring break\)\. ?Next: C22 Maximum Power Transfer \(Week 10\)\. ?Week 11: C23 Power Factor and Its Correction, and C24 Maximum Power Transfer in AC Circuits\./.test(sum.links[0][2]), 'summary: Previous links to C20b (Week 8); Next links to C22 v1.0.1 (Week 10, same folder); Week 11 names C23 and C24; course page link third ' + JSON.stringify(sum.links));
   [PREV_HREF, NEXT_HREF].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'summary link resolves to a file: ' + h); });
   ok(sum.nav.length >= 9 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   let ph = await page.evaluate(function () {   /* every text node but the chips' (numbered "2 S = V I*"), space-separated (SVG labels would otherwise run together) */
@@ -502,7 +502,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C21_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Effective Values and Complex Power v1\.0\.19 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Net Q = 0\nC = 20 µF, P = 400 W/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Effective Values and Complex Power v1\.0\.20 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Net Q = 0\nC = 20 µF, P = 400 W/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C21_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C21-worksheet', v); }, stored);
@@ -863,8 +863,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.19\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C21 · Effective Values and Complex Power/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C21_Effective_Values_and_Complex_Power_v1\.0\.19\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.20\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C21 · Effective Values and Complex Power/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C21_Effective_Values_and_Complex_Power_v1\.0\.20\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

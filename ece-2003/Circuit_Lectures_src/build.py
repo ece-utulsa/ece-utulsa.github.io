@@ -237,6 +237,12 @@ def data_uri(rel, mime):
         return 'data:%s;base64,%s' % (mime, base64.b64encode(f.read()).decode('ascii'))
 
 
+def page_const(meta, k, v):
+    """A meta.json page constant as built: LECTURE_VERSION always follows meta.json version (the worksheet export header
+    names it), so a version bump can never leave it behind; every other constant as written."""
+    return meta['version'] if k == 'LECTURE_VERSION' else v
+
+
 def build_page(lec, meta, write=True):
     """A lecture built from its own approved page layout (meta.json "page"; C25b from v2.0.0, Doug's page of 29 Dec 2026;
     C26b from v2.0.0, his page of 30 Dec 2026; C15 from v2.0.0, his page of 30 Dec 2026), not from the shared shell, whose header, player and styles would change
@@ -274,7 +280,7 @@ def build_page(lec, meta, write=True):
         group = lambda xs: [xs[cut[k]:cut[k + 1]] for k in range(len(meta['players']))]
         data = (delim('PAGE DATA') + '\n/* Built by build.py: %s. */\n' % data_note
                 + 'const NOTES = ' + dumps(group([' '.join(seg) for seg in notes])) + ';\nconst CLIPS = ' + dumps(group(clips)) + ';\n'
-                + ''.join('const %s = %s;\n' % (k, dumps(v)) for k, v in meta['page_consts'])
+                + ''.join('const %s = %s;\n' % (k, dumps(page_const(meta, k, v))) for k, v in meta['page_consts'])
                 + delim('END PAGE DATA') + '\n')
     else:
         data = (delim('PAGE DATA') + '\n/* Built by build.py: %s. */\n' % data_note

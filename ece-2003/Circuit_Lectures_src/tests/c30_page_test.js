@@ -30,12 +30,12 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C30', LEC = 'C30_SAnalysis', WEEK = 'Week_14';
-const VERSION = 'v1.1.5';
+const VERSION = 'v1.1.6';
 const TITLE = 's-Domain Circuit Analysis';
 const STEM = 'C30_s_Domain_Circuit_Analysis';
 const VOICE = 'en-GB-RyanNeural';
-const PREV_HREF = 'C29_Circuit_Elements_in_the_s_Domain_v1.1.5.html';
-const NEXT_HREF = '../Week_15/C31_Mesh_Analysis_in_the_s_Domain_v2.1.5.html';
+const PREV_HREF = 'C29_Circuit_Elements_in_the_s_Domain_v1.1.6.html';
+const NEXT_HREF = '../Week_15/C31_Mesh_Analysis_in_the_s_Domain_v2.1.6.html';
 const WS_KEY = 'ece2003-C30-worksheet', WS_FILE = 'C30_worksheet.txt';
 const SRC = path.join(__dirname, '..');
 const NOTES_JSON = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8'));
@@ -635,7 +635,7 @@ async function deepChecks(page, ctx, tag) {
   });
   ok(sum.pts === 7, 'summary: seven points ' + sum.pts);
   ok(sum.rows.length === 7 && sum.rows.every(function (n) { return n === 2; }), 'summary: seven key equations, one per row ' + sum.rows);
-  ok(sum.links.join('|') === PREV_HREF + ' C29 Circuit Elements in the s-Domain|' + NEXT_HREF + ' C31 Mesh Analysis in the s-Domain', 'summary links ' + sum.links.join('|'));
+  ok(sum.links.join('|') === PREV_HREF + ' C29 Circuit Elements in the s-Domain|' + NEXT_HREF + ' C31 Mesh Analysis in the s-Domain|../../index.html ECE 2003 Circuit Analysis Lectures', 'summary links ' + sum.links.join('|'));
   const txt = (await page.evaluate(function () { return document.body.innerText; })).replace(/\u200b/g, '');
   ok(!/textbook|Alexander|Sadiku/i.test(txt), 'no banned words on the page');
   /* Numbers on the slides against hand solutions (each circuit stepped through time; transforms evaluated). */

@@ -327,7 +327,9 @@ $('useinv').onclick=()=>fly([30,10],[20,20],2600,2);$('mess').onclick=()=>fly([3
 /* ---------- the student's two ---------- */
 const rd=s0=>{s0=String(s0).replace(/\s|\*|V|A/g,'').replace(/[−–]/g,'-').replace(/i/gi,'j').replace(/J/g,'j');if(!s0||!/^[-+]?[^-+]+([-+][^-+]+)*$/.test(s0))return null;const z0=[0,0];for(const t of s0.match(/[-+]?[^-+]+/g)){const m=t.match(/^([-+]?)(j?)(\d*\.?\d*)(?:\/(\d+\.?\d*))?(j?)$/);if(!m||(m[2]&&m[5])||(!m[3]&&!m[2]&&!m[5])||m[3]==='.')return null;let v0=m[3]===''?1:+m[3];if(m[4])v0/=+m[4];if(m[1]==='-')v0=-v0;z0[m[2]||m[5]?1:0]+=v0}return z0},num=s0=>{const v0=String(s0).replace(/\s|°|V/g,'').replace(/[−–]/g,'-');return/^[-+]?(\d+\.?\d*|\.\d+)$/.test(v0)?+v0:null};
 /* changed from the page: the width goes in data-w and is set after mk() (the CSP blocks style attributes); the magnitude boxes are
-   3.8 em wide, not the page's 3.4 em, so a five-figure answer such as 22.36 is not cut off (fix of 31 Dec 2026) */
+   3.8 em wide, not the page's 3.4 em, so a five-figure answer such as 22.36 is not cut off (fix of 31 Dec 2026); the phase boxes
+   are 4.8 em wide, not 3.6 em, so a typed phase of up to seven characters with two decimals, such as −179.99, is not cut off */
+const W_MAG=3.8,W_PHASE=4.8;   /* em of the input's own 19 px font: magnitude and phase box widths */
 const box=(id,l0,w0)=>`<input id="${id}" aria-label="${l0}" inputmode="text" autocomplete="off" data-w="${w0}">`;
 const o1=(...t)=>bk(t.map(q=>fr('1',q)).join(' + '));
 /* mt: the matrix with two entries to fill in. mb: those entries */
@@ -341,7 +343,7 @@ const TQ=[
   h:[`Mesh 1: ${I1}(10 + ${j}5) − ${I2}(${j}5) − 100∠0° = 0. The bracket of mesh 2 has the inductor, the capacitor and the last resistor.`,`Divide both lines by 5, the source too: 100∠0° becomes 20∠0°. Enter the matrix and the source column in your calculator. ${VO} is 10 times ${I2}.`],
   s:[`${I1}(10 + ${j}5) − ${I2}(${j}5) − 100∠0° = 0`,`${I2}(${j}5 − ${j}20 + 10) − ${I1}(${j}5) = 0`,`÷ 5: (2 + ${j})${I1} − ${j}${I2} = 20∠0°`,`÷ 5: −${j}${I1} + (2 − ${j}3)${I2} = 0`,`${mx([`2 + ${j}`,`−${j}`],[`−${j}`,`2 − ${j}3`])} ${mx([I1],[I2])} = ${mx(['20∠0°'],['0'])}`,`calculator: ${I1} = 8.06∠−29.7° A`,`calculator: ${I2} = 2.24∠116.6° A`,`${VO} = 10${I2} = 22.4∠116.6° V`]}];
 const ans=q=>{const s1=sol(q),F=FLOW(s1.v1,s1.v2,q);return{...s1,i1:F.i1,i2:F.i2}};
-const pb=(id,nm)=>`${box(id+'m','magnitude of '+nm,3.8)} ∠ ${box(id+'d','phase of '+nm+' in degrees',3.6)}°`;
+const pb=(id,nm)=>`${box(id+'m','magnitude of '+nm,W_MAG)} ∠ ${box(id+'d','phase of '+nm+' in degrees',W_PHASE)}°`;
 mk($('qs'),TQ.map((q,k0)=>`<div class="q" id="q${k0}"><p class="ask">${q.t}</p><div class="pg"></div><div class="m in mt">${q.mt(e0=>box('i'+k0+'pq'[e0],'matrix entry '+(k0?['row 1, column 1','row 2, column 2']:['row B, column B','row C, column C'])[e0],3.6))}</div><div class="m in ans"><span>${q.nm[0]} = ${pb('i'+k0+'a',k0?'I 1':'V B')} ${q.un}</span><span>${q.nm[1]} = ${pb('i'+k0+'b',k0?'I 2':'V C')} ${q.un}</span><span>${VO} = ${pb('i'+k0+'o','V o')} V</span></div><div class="bt"><button data-a="c">Check</button><button data-a="h">Hint</button><button data-a="s">Show solution</button></div><p class="fb" aria-live="polite"></p><div class="sol m" hidden></div></div>`).join(''));$('qs').querySelectorAll('input[data-w]').forEach(e0=>e0.style.width=e0.dataset.w+'em');
 const ok=[0,0],hn=[0,0];
 function small(k0,W,H,th){const q=TQ[k0],Q=kit(W,H,th,Math.max(12,Math.min(17,W/34))),mw=k0===1;return Q.w(circ(Q,{x:0,y:0,w:W-2,h:H-2},{...Z,zs:1,zl:1,zc:1,vo:1,...(mw?{m1:1,m2:1}:{nr:1,n0:1,n1:1,n2:1})},[`${q.z1[0]} Ω`,`j${q.zl[1]} Ω`,`−j${-q.zc[1]} Ω`,`${q.z2[0]} Ω`,`${q.vs[0]}∠0° V`]))}
