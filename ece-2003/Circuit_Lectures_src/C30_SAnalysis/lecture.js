@@ -8,7 +8,7 @@
    (v1.0.0). The page markup is C30_SAnalysis/body.html; this script runs each player and its staged parts, solves and
    plots the lab's RL circuit with live equations, and keeps the worksheet. Built on shell v05 (its players) and core
    v2 (its DOM helpers), as C22. The page has no charge dots, so the shell's Freeze dots button is left out.
-   Model: linear, time-invariant circuits for t > 0; each source is the value it holds after t = 0, and what happened
+   Model: linear, time-invariant circuits, one-sided functions (final answers carry u(t)); each source is the value it holds after t = 0, and what happened
    before enters only through the stored values at 0⁻ (C29's models). Lab: V_s, R and L in series, the inductor
    carrying I₀ at 0⁻: I(s) = (I₀s + V_s/L)/(s(s + R/L)) = K₁/s + K₂/(s + R/L), K₁ = V_s/R, K₂ = I₀ − V_s/R. Voltages in V,
    currents in A, R in Ω, L in H, C in F, time in s, poles in s⁻¹; a transform is shown without a unit.
@@ -113,6 +113,12 @@ function Msub(b, s) { return M('msub', {}, [Mi(b), Mi(s)]); }
 function Msup(b, s) { return M('msup', {}, [Mrow(b), Mrow(s)]); }
 /** A display-style math line of nodes kids inside a div of class cls. */
 function mline(cls, kids) { return H('div', { 'class': cls }, [M('math', {}, [M('mstyle', { displaystyle: 'true' }, [M('mrow', {}, kids)])])]); }
+/** A final time function, one-sided: terms(list) times u(t), in [ ] when more than one term is left; "0" alone if none. */
+function uTerms(list) {
+  const n = list.filter(function (q) { return Math.abs(q[0]) >= EPS_TERM; }).length, u = [Mi('u'), Mo('('), Mi('t'), Mo(')')];
+  if (!n) return terms(list);
+  return n > 1 ? [Mo('[')].concat(terms(list), [Mo(']')], u) : terms(list).concat(u);
+}
 /** A signed sum c₁·f₁ + c₂·f₂ + … as nodes, from [coefficient, maker of the term's nodes from its shown size]: zero
     terms dropped, signs folded into the operators, "0" if nothing is left. */
 function terms(list) {
@@ -248,13 +254,13 @@ function labDraw() {
   if (Math.abs(s.num0) > EPS_I) out.push(mline('li', Is().concat([Mfrac(Mrow.apply(null, terms([[s.num1, function (v) { return [Mn(v), Mi('s')]; }], [s.num0, function (v) { return [Mn(v)]; }]])), Mrow(Mi('s'), Mo('('), Mi('s'), Mo('+'), Mn(f3(s.a)), Mo(')')))])));
   else out.push(mline('li', Is().concat([Mfrac(Mn(f3(s.num1)), den1()), Mt('   ('), Msub('V', 's'), Mt(' = 0: the s cancels)')])));
   out.push(mline('li', Is().concat(terms([[s.A, function (v) { return [Mfrac(Mn(v), Mi('s'))]; }], [s.B, function (v) { return [Mfrac(Mn(v), den1())]; }]]))));
-  out.push(mline('li', [Mi('i'), Mo('('), Mi('t'), Mo(')'), Mo('=')].concat(terms([[s.A, function (v) { return [Mn(v)]; }], [s.B, function (v) { return [Mn(v), Msup(Mi('e'), Mrow(Mo(MINUS), Mn(f3(s.a)), Mi('t')))]; }]]), [Mt(' A, for t > 0, positive clockwise')])));
+  out.push(mline('li', [Mi('i'), Mo('('), Mi('t'), Mo(')'), Mo('=')].concat(uTerms([[s.A, function (v) { return [Mn(v)]; }], [s.B, function (v) { return [Mn(v), Msup(Mi('e'), Mrow(Mo(MINUS), Mn(f3(s.a)), Mi('t')))]; }]]), [Mt(' A, positive clockwise')])));
   out.push(mline('lo', [Mt('check: '), Mi('i'), Mo('('), Msup(Mn(0), Mo('+')), Mo(')'), Mo('='), Msub('K', '1'), Mo('+'), Msub('K', '2'), Mo('='), Mn(f3(s.A + s.B)), Mt(' A'), Mo('='), Msub('I', '0')]));
   out.push(mline('lo', [Mt('check: '), Mi('i'), Mo('('), Mi('∞'), Mo(')'), Mo('='), Mfrac(Msub('V', 's'), Mi('R')), Mo('='), Mn(f3(s.A)), Mt(' A')]));
   /* plain-words warnings at the edges */
   const warn = [];
   if (Math.abs(s.B) < EPS_I) warn.push('I_0 = V_s ÷ R: the inductor already carries its final current. The factor (s + ' + f3(s.a) + ') cancels, K_2 = 0, and there is no transient.');
-  if (V === 0) warn.push('V_s = 0: no source after t = 0. This is the source-free decay of C25: i(t) = ' + f3(I0) + 'e^{−' + f3(s.a) + 't} A, ending at 0.');
+  if (V === 0) warn.push('V_s = 0: no source after t = 0. This is the source-free decay of C25: i(t) = ' + f3(I0) + 'e^{−' + f3(s.a) + 't}u(t) A, ending at 0.');
   if (I0 < 0) warn.push('I_0 is negative: at 0^{−} the current flows anticlockwise, ' + f3(-I0) + ' A.');
   if (I0 * s.A < 0 && Math.abs(s.B) > EPS_I) {
     const tz = Math.log(-s.B / s.A) / s.a;

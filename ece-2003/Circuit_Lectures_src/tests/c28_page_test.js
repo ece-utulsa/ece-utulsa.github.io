@@ -19,7 +19,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.10';
+const VERSION = 'v1.1.0';
 const SRC = path.join(__dirname, '..');
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -342,14 +342,14 @@ const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C28_InverseLaplace', 'n
 const PLAYERS = [['op', 'opening', 4], ['s1', 'factor', 5], ['s2', 'simple', 6], ['s3', 'repeated', 6], ['s4', 'complex', 6], ['s5', 'check', 5]];
 const N_CLIPS = 32;
 const VOICE = /en-GB-RyanNeural, rate -4 %/;
-const FILE_RE = /Week_13[\\/]C28_Inverse_Laplace_by_Partial_Fractions_v1\.0\.12\.html$/;
+const FILE_RE = /Week_13[\\/]C28_Inverse_Laplace_by_Partial_Fractions_v1\.1\.0\.html$/;
 const LECT = {
   title: TITLE,
   model: [/^F\(s\) = N\(s\)D\(s\), a ratio of polynomials with real coefficients.*D\(s\) is monic.*A factor \(s \+ p\) is a pole at s = −p\..*three significant figures\.$/],
   sumHead: 'What we found',
   predict: '^12 V\\. Cover the factor s and set s = 0',
   summary: ['Why:', 'Proper first:', 'Factor D(s):', 'Simple poles:', 'Repeated poles:', 'Complex poles:', 'Check:', 'Circuits:'],
-  links: [['C27b_Completing_the_Square_v1.0.2.html', 'C27b Completing the Square'], ['../Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.12.html', 'C29 Circuit Elements in the s-Domain']],
+  links: [['C27b_Completing_the_Square_v1.0.3.html', 'C27b Completing the Square'], ['../Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.1.0.html', 'C29 Circuit Elements in the s-Domain']],
   exitRight: [4, 1.10, 2, 2], exitWrong: [-2, 2, 7, 0], exitSlides: [2, 3, 4, 5],
   wsKey: 'ece2003-C28-worksheet', wsFile: 'C28_worksheet.txt', wsAnswer: '−3.33, 10, −6.67; they add to 0'
 };
@@ -413,6 +413,8 @@ async function labCheck(page, set, tag) {
   ok(/^Improper: /.test(warn[0] || '') === (N[0] !== 0), at + ': improper warning ' + JSON.stringify(warn[0]));
   if (!h.ok) { ok(warn.some(function (w) { return /^(Two poles coincide|p₂ equals p₁)/.test(w); }) && txt.length === 1 + warn.length, at + ': coinciding poles refused ' + JSON.stringify(txt)); return; }
   curveCheck(o.plot, h.f, at, LAB_NT, LAB_T, LAB_CLIP);
+  const ft = txt.find(function (s) { return /^f\(t\) = /.test(s); }) || '';   /* v1.1.0: one-sided, [ … ] u(t) (u(t) ruling 31 Dec 2026) */
+  ok(/(\] u\(t\)|[^\]] u\(t\)|δ\(t\)|= 0)$/.test(ft) && !/t ≥ 0/.test(ft), at + ': f(t) one-sided ' + ft);
   ok(N[0] === 0 ? o.imp[0] < 0 : o.imp[0] > 0 && o.imp[1] !== o.imp[2], at + ': impulse arrow ' + o.imp);
   const distinct = [];
   const all = pat === 's' ? [[-p1, 0], [-p2, 0], [-p3, 0]] : pat === 'r' ? [[-p1, 0], [-p2, 0]] : [[-p1, 0], [-al, be], [-al, -be]];
@@ -461,7 +463,7 @@ async function deepChecks(page, tag) {
   const q = function (s) { return s * s + 4 * s + 13; }, k4 = fit(function (s) { return 60 / ((s + 1) * q(s)); }, [function (s) { return 1 / (s + 1); }, function (s) { return s / q(s); }, function (s) { return 1 / q(s); }]);
   ok(txt.complex.indexOf('so B = ' + f3(k4[1])) >= 0 && txt.complex.indexOf('so C = ' + f3(k4[2])) >= 0 && txt.complex.indexOf('= ' + f3(2 * Math.PI / 3) + ' s') >= 0, tag + ': slide 4 B, C and the swing ' + k4.map(f3));
   const wd = Math.sqrt(1e9 - 25e6);
-  ok(txt.check.indexOf(Math.round(wd).toLocaleString('en-US') + 't A ✓') >= 0 && txt.check.indexOf((-1e4 / wd).toFixed(3).replace('-', '−')) >= 0, tag + ': slide 5 the circuit current');
+  ok(txt.check.indexOf(Math.round(wd).toLocaleString('en-US') + 't u(t) A ✓') >= 0 && txt.check.indexOf((-1e4 / wd).toFixed(3).replace('-', '−')) >= 0, tag + ': slide 5 the circuit current');
   const e1 = fit(function (s) { return 10 * s / ((s + 1) * (s + 2) * (s + 4)); }, [1, 2, 4].map(function (p) { return function (s) { return 1 / (s + p); }; }));
   ok(txt.experiments.indexOf('= ' + f3(e1[0]) + ',') >= 0 && txt.experiments.indexOf('= ' + f3(e1[2]) + ';') >= 0, tag + ': experiment 1 ' + e1.map(f3));
 }
@@ -613,7 +615,7 @@ async function narrationReal(browser) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.0\.10\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v1\.1\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(FILE_RE.test(FILE), 'file name version and week folder');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');

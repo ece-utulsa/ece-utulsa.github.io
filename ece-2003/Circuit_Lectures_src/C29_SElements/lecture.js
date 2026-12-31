@@ -113,6 +113,12 @@ function Msub(b, s) { return M('msub', {}, [Mi(b), Mi(s)]); }
 function Msup(b, s) { return M('msup', {}, [Mrow(b), Mrow(s)]); }
 /** A display-style math line of nodes kids inside a div of class cls. */
 function mline(cls, kids) { return H('div', { 'class': cls }, [M('math', {}, [M('mstyle', { displaystyle: 'true' }, [M('mrow', {}, kids)])])]); }
+/** A final time function, one-sided: terms(list) times u(t), in [ ] when more than one term is left; "0" alone if none. */
+function uTerms(list) {
+  const n = list.filter(function (q) { return Math.abs(q[0]) >= EPS_TERM; }).length, u = [Mi('u'), Mo('('), Mi('t'), Mo(')')];
+  if (!n) return terms(list);
+  return n > 1 ? [Mo('[')].concat(terms(list), [Mo(']')], u) : terms(list).concat(u);
+}
 /** A signed sum c₁·f₁ + c₂·f₂ + … as nodes, from [coefficient, maker of the term's nodes from its shown size]: zero
     terms dropped, signs folded into the operators, "0" if nothing is left. */
 function terms(list) {
@@ -271,7 +277,7 @@ function labRC() {
   const warn = [];
   if (Math.abs(s.d) < EPS_V) warn.push('v_C(0^{−}) = V_s: the capacitor already sits at the source voltage. The transient term, over (s + 1/τ), has coefficient v_C(0^{−}) − V_s = 0, so there is no transient and no current.');
   else if (s.d < 0) warn.push('v_C(0^{−}) is above V_s: the capacitor discharges. i is negative: ' + f3(-s.i0) + ' A flows anticlockwise at 0^{+}, out of the capacitor\'s + plate.');
-  if (V === 0) warn.push('V_s = 0: the source is 0 V, so only the stored charge acts. This is the source-free discharge of C25: v_C(t) = ' + f3(v0) + 'e^{−' + f3(s.a) + 't} V.');
+  if (V === 0) warn.push('V_s = 0: the source is 0 V, so only the stored charge acts. This is the source-free discharge of C25: v_C(t) = ' + f3(v0) + 'e^{−' + f3(s.a) + 't}u(t) V.');
   if (held === 'long') warn.push('5τ = ' + f3(want) + ' s is longer than the plot\'s ' + T_MAX + ' s limit: the curve has not settled at the right edge.');
   if (held === 'short') warn.push('5τ = ' + f3(want) + ' s is shorter than the plot\'s ' + T_MIN + ' s minimum: the transient is squeezed into the left of the plot.');
   if (held) rich($('rx'), 'plot length held at ' + (held === 'long' ? T_MAX : T_MIN) + ' s');
@@ -296,8 +302,8 @@ function labLive() {
   const sol = r.s, a = sol.a, ex = function (v) { return [Mn(v), Msup(Mi('e'), Mrow(Mo(MINUS), Mn(f3(a)), Mi('t')))]; };
   /* V_C(s) = V_s/s + (v_C(0⁻) − V_s)/(s + a); v_C(t) = V_s + (v_C(0⁻) − V_s)e^{−at}; i = (V_s − v_C(0⁻))/R · e^{−at} */
   out.push(mline('lv', [Msub('V', 'C'), Mo('('), Mi('s'), Mo(')'), Mo('=')].concat(terms([[r.V, overS], [r.v0 - r.V, function (v) { return [Mfrac(Mn(v), Mrow(Mi('s'), Mo('+'), Mn(f3(a))))]; }]]))));
-  out.push(mline('lv', [Msub('v', 'C'), Mo('('), Mi('t'), Mo(')'), Mo('=')].concat(terms([[r.V, num], [r.v0 - r.V, ex]]), [Mt(' V, for t > 0')])));
-  out.push(mline('li', [Mi('i'), Mo('('), Mi('t'), Mo(')'), Mo('=')].concat(terms([[sol.d / r.R, ex]]), [Mt(' A, positive clockwise')])));
+  out.push(mline('lv', [Msub('v', 'C'), Mo('('), Mi('t'), Mo(')'), Mo('=')].concat(uTerms([[r.V, num], [r.v0 - r.V, ex]]), [Mt(' V')])));
+  out.push(mline('li', [Mi('i'), Mo('('), Mi('t'), Mo(')'), Mo('=')].concat(uTerms([[sol.d / r.R, ex]]), [Mt(' A, positive clockwise')])));
   const w = r.warn.slice();
   if (m.x0 === 0) w.unshift('Part 1: the initial condition is 0, so the source in the model is 0 and the element is its impedance alone.');
   else if (m.x0 < 0) w.unshift('Part 1: the initial condition is negative, so the source\'s value is negative: it pushes the other way from the drawn direction.');

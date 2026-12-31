@@ -9,7 +9,7 @@
    (its players) and core v2 (its DOM helpers), as C22 and C27. The page has no charge dots, so no Freeze dots button.
    Model: F(s) = N(s)/D(s) with real coefficients and D(s) monic. A factor (s + p) is a pole at s = −p; a simple pole's
    coefficient is (s + p)F(s) at s = −p; a pole twice needs one term per power; a complex pair keeps its quadratic. Every
-   time function holds for t ≥ 0 and carries u(t). The lab: D(s) a monic cubic from the chosen poles (p in Np/s for a
+   time function carries u(t) (one-sided functions: we look at what happens after t = 0). The lab: D(s) a monic cubic from the chosen poles (p in Np/s for a
    factor (s + p); α in Np/s and β in rad/s for a pair −α ± jβ) and N(s) = n₃s³ + n₂s² + n₁s + n₀; time t in s.
    Sign conventions: a pole at s = −p with p > 0 lies in the left half-plane and its term decays; a current arrow enters
    the + terminal of its capacitor or inductor (the passive sign convention), so C26's discharge current is negative. */
@@ -250,6 +250,12 @@ function ptxt(a) {
   });
   return out || '0';
 }
+/** f(t) as one-sided text: an impulse stays outside, the rest is written [ … ] u(t); "0" if nothing is left.
+    ft starts with the impulse text when imp ≠ 0. */
+function uText(ft, imp) {
+  const d = imp ? deltaText(imp) : '', rest = ft.slice(d.length).replace(/^ \+ /, '').replace(/^ − /, '−');
+  return rest ? (d ? d + ' + ' : '') + '[' + rest + '] u(t)' : (d || '0');
+}
 /** K δ(t) as text ("δ(t)" when K = 1, "−δ(t)" when K = −1). */
 function deltaText(K) { return (Math.abs(K - 1) < EPS ? '' : (Math.abs(K + 1) < EPS ? '−' : f3(K))) + 'δ(t)'; }
 /** The factor (s − pole) as text: "s + 2", "s", "s − 1". */
@@ -452,7 +458,7 @@ function labDraw() {
     lines.push(el('div', '= ' + pf, 'lk'));
     let ft = md.imp ? deltaText(md.imp) : '';
     md.terms.forEach(function (t) { if (Math.abs(t.K) > ZTOL) ft += term(t.K, t.ft, !ft); });
-    lines.push(el('div', 'f(t) = ' + (ft || '0') + ', t ≥ 0', 'lk'));
+    lines.push(el('div', 'f(t) = ' + uText(ft, md.imp), 'lk'));
     lines.push(el('div', 'initial value: lim_{s→∞} s·(proper part) = ' + f3(md.ivt) + '; f(0^+) = ' + f3(md.f0) + (Math.abs(md.ivt - md.f0) < 1e-6 ? ' ✓' : ' ✗'), 'lg'));
     lines.push(el('div', 'final value: ' + (typeof md.fvt === 'number' ? 'lim_{s→0} sF(s) = ' + f3(md.fvt) + ' = f(∞) ✓'
       : 'does not apply: sF(s) has ' + (md.fvt === 'rhp' ? 'a pole in the right half-plane' : 'poles on the jω axis')), 'lg'));

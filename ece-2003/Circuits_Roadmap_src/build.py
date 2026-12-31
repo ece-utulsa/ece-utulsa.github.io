@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.23'
+VERSION = 'v2.0.24'
 RELEASED = '2026-12-31'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -1277,12 +1277,11 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.22 (published 31 Dec 2026)
-     Changelog: v2.0.23: the start-up and first-Play fix of C16b, C18b, C20, C20b, C25b and C26b (Doug: "Yes, fix all six", 31 Dec 2026)
-     and the links-only cascade after it: C1 v2.1.9, C2 v2.1.9, C4 v2.1.9, C3a v3.6.17, C3b v3.6.17, C5 v2.1.9, C6 v2.1.9, C7 v2.1.9, C8 v2.1.9, C9 v2.1.9, C10 v2.1.9, C11 v2.1.9, C12 v2.1.9, C13 v1.1.9, C14 v1.1.9, C15 v2.0.12, C16 v2.0.11, C16b v2.0.2, C17 v2.0.10, C18 v2.0.8, C18b v1.0.6, C20 v2.0.5, C20b v1.0.3, C21 v1.0.14, C22 v2.0.1, C25 v1.0.12, C25b v2.0.9, C26 v1.0.13, C26b v2.0.7, C27 v1.0.12, C27b v1.0.2, C28 v1.0.12, C29 v1.0.12, C30 v1.0.12, C31 v2.0.4, C32 v2.0.3, C32b v1.0.1.
-     The file links follow; no quote changes (the quoted lines are unchanged). No other change.
+     From: v2.0.23 (published 31 Dec 2026, with the PR 309 start-up fix)
+     Changelog: v2.0.24: C25 v1.1.0, C25b v2.1.0, C26 v1.1.0, C26b v2.1.0, C28 v1.1.0, C29 v1.1.0, C30 v1.1.0, C31 v2.1.0 (31 Dec 2026, Doug: "Fix u(t) that way"; Week 12 "Yes, all four": final answers carry u(t)) and the links-only cascade after it:
+     C25 v1.1.0, C25b v2.1.0, C26 v1.1.0, C26b v2.1.0, C27 v1.0.13, C27b v1.0.3, C28 v1.1.0, C29 v1.1.0, C30 v1.1.0, C31 v2.1.0, C32 v2.0.4, C32b v1.0.2. The file links follow; no quote changes (the quoted lines are unchanged); 39 lectures. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.22.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.23.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">

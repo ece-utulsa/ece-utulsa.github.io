@@ -46,7 +46,7 @@
    "The answer has two parts. The first is the forced response, the part the source sets. The source is constant, so try a constant. Its derivative is zero, and that leaves 12 volts.",
    "The second part is the natural response. It is the same decaying exponential as in the source-free circuit. Its size, K, is not known yet. It will depend on the start and on the source.",
    "Add the two parts together, and only then use the starting value. At t equals zero, 4 equals K plus 12. So K is minus 8.",
-   "The capacitor's voltage is 12, minus 8 times the exponential. It starts at 4 volts and ends at 12. What shrinks is the gap to the final value. It was 8 volts at the start. After one time constant 36.8 percent of it is left, 2.94 volts, so the voltage is 9.06."
+   "The capacitor's voltage is 12, minus 8 times the exponential, all times u of t. We use one-sided functions, because we look at what happens after t equals zero. It starts at 4 volts and ends at 12. What shrinks is the gap to the final value. It was 8 volts at the start. After one time constant 36.8 percent of it is left, 2.94 volts, so the voltage is 9.06."
   ],
   [
    "There are four simple circuits: a capacitor or an inductor, with the source and resistor in series, or in parallel. For the series circuits write KVL. For the parallel ones write KCL: the source current equals the resistor's current plus the other element's current. Then divide or multiply by R, so that each unknown stands alone, as in the panel. The right side is then the final value.",
@@ -66,7 +66,7 @@
    "Step 1, before the switch. The capacitor is an open circuit, so the 4 and 12 kilohms divide the 24 volts. The capacitor has 18 volts.",
    "Step 2, after the switch, a long time later. The capacitor is open again. 12 kilohms in parallel with 6 is 4 kilohms, so the source divides in half. The final value is 12 volts.",
    "Step 3, still after the switch. Turn the source off: it becomes a short. From the capacitor's terminals all three resistors are in parallel, and that gives 2 kilohms. Times 50 microfarads, the time constant is 0.1 seconds.",
-   "Step 4, write it. Initial minus final is 6, so the voltage is 12 plus 6 times the exponential. It falls from 18 volts to 12.",
+   "Step 4, write it. Initial minus final is 6, so the voltage is 12 plus 6 times the exponential, all times u of t. It falls from 18 volts to 12.",
    "Now check it with the current. C times the derivative gives minus 3 milliamperes just after the switch closes. KCL agrees: 1.5 milliamperes comes in through the 4 kilohms, and 4.5 goes out through the other two. The capacitor supplies the missing 3. The 6 kilohm current jumped from zero to 3 milliamperes, and that is allowed."
   ],
   [
@@ -74,14 +74,14 @@
    "Step 1, before the switch. The inductor is a short circuit. The 3 ohms and the 2 ohms are then in parallel, which is 1.2 ohms, so the source sees 7.2 ohms and supplies 3.33 amperes. Three fifths of that, 2 amperes, goes through the 2 ohms and the inductor.",
    "Step 2, after the switch opens. The 3 ohm resistor is out, and one loop is left. The inductor is a short again, so the final current is 24 over 8, or 3 amperes.",
    "Step 3. Turn the source off. From the inductor's terminals, 2 ohms and 6 ohms are in series: 8 ohms. The time constant is L over R: 0.4 over 8, or 0.05 seconds.",
-   "Step 4, write it. Initial minus final is minus 1. So the current is 3 minus the exponential. It rises from 2 amperes to 3.",
+   "Step 4, write it. Initial minus final is minus 1. So the current is 3 minus the exponential, all times u of t. It rises from 2 amperes to 3.",
    "Check it with the voltage. L times the derivative gives 8 volts just after the switch opens. KVL agrees: 2 amperes through 8 ohms takes 16 of the 24 volts, and that leaves 8 volts. The inductor's voltage jumped from zero to 8, which is allowed. Its current did not."
   ]
  ],
  "spoken": {
   "s5_2": "After one time constant, 0.2 seconds, the exponential is e to the minus 1. That leaves 36.8 percent of the start: 4 point 4 1 volts. The final value here is zero, so this is also 36.8 percent of the distance left to go. That fraction is the same for every first-order circuit.",
   "s5_3": "Each further time constant multiplies what is left by 0 point 3 6 8 again. 13.5 percent, 5 percent, 1.8 percent. After five time constants less than 1 percent is left, and we call the transient finished.",
-  "s7_5": "The capacitor's voltage is 12, minus 8 times the exponential. It starts at 4 volts and ends at 12. What shrinks is the gap to the final value. It was 8 volts at the start. After one time constant 36.8 percent of it is left, 2 point 9 4 volts, so the voltage is 9 point 0 6.",
+  "s7_5": "The capacitor's voltage is 12, minus 8 times the exponential, all times u of t. We use one-sided functions, because we look at what happens after t equals zero. It starts at 4 volts and ends at 12. What shrinks is the gap to the final value. It was 8 volts at the start. After one time constant 36.8 percent of it is left, 2 point 9 4 volts, so the voltage is 9 point 0 6.",
   "s11_2": "Step 1, before the switch. The inductor is a short circuit. The 3 ohms and the 2 ohms are then in parallel, which is 1.2 ohms, so the source sees 7.2 ohms and supplies 3 point 3 3 amperes. Three fifths of that, 2 amperes, goes through the 2 ohms and the inductor.",
   "s11_4": "Step 3. Turn the source off. From the inductor's terminals, 2 ohms and 6 ohms are in series: 8 ohms. The time constant is L over R: 0.4 over 8, or 0 point 0 5 seconds."
  }
