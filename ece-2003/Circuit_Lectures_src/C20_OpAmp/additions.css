@@ -2,10 +2,14 @@
 /* SITE ADDITIONS (build.py appends these after the played page's styles; nothing above is changed).
    1. The equation caption pieces that carried a style attribute on the page (the CSP blocks style attributes): same size.
    2. The sentence counter for screen readers and lecture_check: placed off screen, so the lecture looks exactly as played.
-   3. The site footer below the Summary: home link, previous and next lecture, version badge and build stamp. */
+   3. The site footer below the Summary: home link, previous and next lecture, version badge and build stamp.
+   4. Narrow screens only (820 px and below, phones): the Sliders section is a plain column there, so the three graphs
+      take their own height instead of the zero-based flex share that let them overflow onto the sliders, the buttons
+      and the Your-turn section. Wider screens are untouched. */
 .sm86{font-size:.86em}
 .pos{position:absolute;left:-9999px;top:auto}
 footer{max-width:1500px;margin:0 auto;padding:14px 22px 24px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;border-top:3px solid var(--rule);font:500 15px/1.4 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink)}
 footer a{color:var(--blue)}
 footer a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
 .badge{font-weight:700}
+@media(max-width:820px){#lab{flex:none}}

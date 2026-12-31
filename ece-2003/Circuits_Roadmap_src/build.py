@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.28'
+VERSION = 'v2.0.29'
 RELEASED = '2026-12-31'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -246,7 +246,7 @@ for n, rows in INSIDE.items():
 # ═══ TOUR: staged text, shown as text (not spoken); written in the cards' notation ═══
 TOUR = [
     dict(chip='The idea', focus=[1, 2, 3, 4, 5, 6], arcs=[], text=(
-        'A map of all 37 circuit lectures: six phases over Weeks 1–15, spring break in Week 9, the last day in Week 16. '
+        'A map of all 39 circuit lectures: six phases over Weeks 1–15, spring break in Week 9, the last day in Week 16. '
         'Impedance Z arrives in Week 2; twelve lectures in Weeks 3–11 use it. Other tools come first with resistors or in '
         'time, then join in the s-domain.')),
     dict(chip='Phase 1', focus=[1], arcs=[], text=(
@@ -1277,11 +1277,12 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.27 (published 31 Dec 2026)
-     Changelog: v2.0.28: C7 Resistors, Capacitors and Inductors v2.2.1 (speech only: milliseconds spoken cleanly, the capacitor- and inductor-ramp sentences end before the next starts; Doug, 31 Dec 2026), Play responds at once in C16b, C18b, C20, C20b, C25b, C26b, C27b and C32b (the shared start-up helper; Doug, 31 Dec 2026), and the links-only cascade after them:
-     C1 v2.1.13, C2 v2.1.13, C4 v2.1.13, C3a v3.6.21, C3b v3.6.21, C5 v2.1.13, C6 v2.2.1, C8 v2.1.13, C9 v2.1.13, C10 v2.1.13, C11 v2.1.13, C12 v2.1.13, C13 v1.1.13, C14 v1.1.13, C15 v2.0.16, C16 v2.0.15, C16b v2.0.7, C17 v2.0.14, C18 v2.0.12, C18b v1.0.11, C20 v2.0.10, C20b v1.0.8, C21 v1.0.18, C22 v2.0.5, C23 v1.0.4, C24 v1.0.4, C25 v1.1.4, C25b v2.1.5, C26 v1.1.4, C26b v2.1.5, C27 v1.0.17, C27b v1.0.8, C28 v1.1.4, C29 v1.1.4, C30 v1.1.4, C31 v2.1.4, C32 v2.0.8, C32b v1.0.7. The file links follow; no quote changes (the quoted lines are unchanged); 39 lectures. No other change.
+     From: v2.0.28 (published 31 Dec 2026)
+     Changelog: v2.0.29: the tour's first stage, "The idea", says "A map of all 39 circuit lectures" (it said 37; the course page lists 39; Doug, 31 Dec 2026: "Yes, fix all three"),
+     with C20 Op-Amp Circuits v2.0.11 (phone layout) and C7 Resistors, Capacitors and Inductors v2.2.2 (one pause), and the links-only cascade after them:
+     C1 v2.1.14, C2 v2.1.14, C4 v2.1.14, C3a v3.6.22, C3b v3.6.22, C5 v2.1.14, C6 v2.2.2, C7 v2.2.2, C8 v2.1.14, C9 v2.1.14, C10 v2.1.14, C11 v2.1.14, C12 v2.1.14, C13 v1.1.14, C14 v1.1.14, C15 v2.0.17, C16 v2.0.16, C16b v2.0.8, C17 v2.0.15, C18 v2.0.13, C18b v1.0.12, C20 v2.0.11, C20b v1.0.9, C21 v1.0.19, C22 v2.0.6, C23 v1.0.5, C24 v1.0.5, C25 v1.1.5, C25b v2.1.6, C26 v1.1.5, C26b v2.1.6, C27 v1.0.18, C27b v1.0.9, C28 v1.1.5, C29 v1.1.5, C30 v1.1.5, C31 v2.1.5, C32 v2.0.9, C32b v1.0.8. The file links follow; no quote changes (the quoted lines are unchanged); 39 lectures. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.25.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.28.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
