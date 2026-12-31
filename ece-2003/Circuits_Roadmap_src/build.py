@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.19'
+VERSION = 'v2.0.20'
 RELEASED = '2026-12-30'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -155,7 +155,7 @@ ARCS = [
         ('C8, C9', 'C29', 'combining impedances', 'C29: “combine as in C8 and C9”'),
         ('C14', 'C29', 'series and parallel models', 'C29 Summary: “each pair of models is one source transformation (C14)”'),
         ('C17, C18', 'C30', 'KVL and KCL as algebra', 'C30 Summary: “solve with algebra, by KVL or KCL (C17, C18)”'),
-        ('C18', 'C31', 'mesh analysis', 'C31, Opening: “C18: mesh analysis, KVL round each mesh”'),
+        ('C18', 'C31', 'mesh analysis', 'C31, Opening: “Your mesh-current steps, now in the s-domain”; slide 1: “The five steps are the ones you know.”'),
         ('C17', 'C32', 'node-voltage analysis', 'C32 Summary: “C17’s node-voltage analysis works unchanged in s”'),
     ]),
     (3, 6, 'the op-amp in s',
@@ -209,7 +209,7 @@ INSIDE = {
         ('C27b', 'C28', 'a square plus a number, for a denominator with no real roots', 'C27b: “You need that form when a denominator has no real roots.”; C28: “complete the square: α = 5000,”'),
         ('C27, C28', 'C29', 'the 0⁻ start and partial fractions', 'C29: “the definition C27 uses”, “partial fractions (C28)”'),
         ('C29', 'C30', 'the s-domain models as sources', 'C30, Model: “drawn as sources by C29’s models”'),
-        ('C29', 'C31', 'stored energy as a source', 'C31, Opening: “stored energy becomes a source”'),
+        ('C29', 'C31', 'stored energy as a source', 'C31, Opening: “stored energy adds sources”'),
         ('C29', 'C32', 'stored energy as a current source', 'C32: “stored energy enters J (C29)”'),
         ('C31', 'C32', 'one matrix form', 'C32: “Cramer’s rule, as in C31”')],
 }
@@ -1275,12 +1275,12 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.18 (published 30 Dec 2026, with C22 v2.0.0)
-     Changelog: v2.0.19: the new C27b Completing the Square v1.0.0 (Week 13, after C27; Doug's page of 30 Dec 2026) joins Phase 6,
+     From: v2.0.19 (published 30 Dec 2026, with C31 v2.0.0)
+     Changelog: v2.0.20: the new C27b Completing the Square v1.0.0 (Week 13, after C27; Doug's page of 30 Dec 2026) joins Phase 6,
      with its row to C28 (C28 completes the square); the Phase 6 text and the tour mention it; 38 lectures. Links follow the
-     links-only cascade with it: C25 v1.0.8, C25b v2.0.5, C26 v1.0.9, C26b v2.0.3, C27 v1.0.8, C28 v1.0.8, C29 v1.0.8, C30 v1.0.8, C31 v1.0.8, C32 v1.0.8, C27b v1.0.0. No other change.
+     links-only cascade with it: C25 v1.0.9, C25b v2.0.6, C26 v1.0.10, C26b v2.0.4, C27 v1.0.9, C28 v1.0.9, C29 v1.0.9, C30 v1.0.9, C31 v2.0.1, C32 v1.0.9, C27b v1.0.0. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.18.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.19.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">

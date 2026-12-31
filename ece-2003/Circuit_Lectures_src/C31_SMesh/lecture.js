@@ -1,20 +1,14 @@
-/* C31 MESH ANALYSIS IN THE s-DOMAIN v1.0.0 (C31_SMesh/lecture.js)
-   The page "C31 Mesh Analysis in the s-Domain" slide mockups (187,440 bytes, SHA-256 28920d75…d212b2ad), the first
-   Week 15 lecture: the opening (a two-mesh circuit with a capacitor and an inductor, and the recipe, steps 0 to 5), six
-   teaching slides (slide 1 transform the circuit; slide 2 the mesh equations by KVL in s; slide 3 A x = b and Cramer's
-   rule; slide 4 the poles and partial fractions, with the completed square and the complex cover-up; slide 5 back to
-   time and the initial- and final-value checks; slide 6 stored energy as a series source in a switched circuit), the
-   summary with a checked exit ticket, the two-mesh lab and four experiments with a worksheet. The first release of C31
-   (v1.0.0). The page markup is C31_SMesh/body.html; this script runs each player and its staged parts, solves and
-   plots the lab's two-mesh circuit with live equations, and keeps the worksheet. Built on shell v05 (its players) and
-   core v2 (its DOM helpers), as C22 and C30. The page has no charge dots, so the shell's Freeze dots button is left out.
-   Model: linear, time-invariant circuits for t > 0; the transform runs from 0⁻, and stored energy enters as C29's
-   series sources (Li_L(0⁻), + where i_L(0⁻) leaves the inductor; v_C(0⁻)/s, + on the side of the capacitor's + plate).
-   Lab: v₁ = V₁e^{−a₁t}u(t) (+ at the top, left), C in mesh 1, R shared, L in mesh 2, v₂ = V₂e^{−a₂t}u(t) (− at the top,
-   right). Voltages in V, currents in A, R in Ω, L in H, C in F, time in s, poles and decay rates in s⁻¹; a transform is
-   shown without a unit. Sign conventions: mesh currents I₁, I₂ (i₁, i₂) are positive clockwise; R carries i₁ − i₂
-   downward; v_C(0⁻) is + on the left plate; i_L(0⁻) flows left to right (the direction of i₂). A negative value flows
-   against its arrow. */
+/* C31 MESH-CURRENT ANALYSIS IN THE s-DOMAIN v2.0.0 (C31_SMesh/lecture.js)
+   v2.0.0 (30 Dec 2026): this script exactly as on the page Doug played ("go for the mesh current in the s domain and the
+   voice is good", version 1798643287-2b27, its "v2.0.0 mockup"), built with its own layout (build.py build_page), as
+   C18 v2.0.0: two decaying sources drive a capacitor, a resistor and an inductor in two meshes; the s-domain circuit, one
+   line for each mesh (clockwise mesh currents I_1, I_2, ruling 30 Dec 2026, 14:27), the 2 by 2 matrix, partial
+   fractions and the return to time; a second circuit with stored energy; Your turn with Check and Hint, the Summary with
+   its exit ticket, the live lab and the worksheet; Back to the lecture from the lower sections. It replaces the v1.x
+   script (shell v05, body.html), whose history is in meta.json.
+   Model: linear, time-invariant, planar circuits with ideal elements; the transform runs from 0⁻. Voltages in V,
+   currents in A, impedances in Ω, s in s⁻¹, time in s. Sign conventions: every mesh current clockwise; in a mesh's line a
+   drop counts + and a rise −. */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const SIG = 3;                            /* significant figures of a shown number (the page's f3) */
@@ -56,26 +50,122 @@ const SHOWN = {
   exit: { q1: 1.5, q2: 0.223, q3: 3, q4: 0.8 },
   exp: { e1: { i20: 0.5, i10: 0.9 }, e2: { i10: 0 }, e3: { Rc: 1.73 }, e4: { i2inf: 0.2, i1inf: 0 } }
 };
-/* Exit ticket and worksheet. */
-const EXIT_TOL = 0.02;                    /* relative tolerance of a numeric exit answer (2 %, as on the page) */
-const EXIT_TOL_ABS = 0.011;               /* absolute tolerance for answers near zero (the answer's unit), as on the page */
-const WS_KEY = 'ece2003-C31-worksheet';   /* localStorage key this lecture writes (the worksheet answers) */
-const WS_FIELDS = ['name', 'section', 'date', 'e1', 'e2', 'e3', 'e4'];
-const WS_MAX = 5000;                      /* characters: longest stored answer accepted on load */
-const DATE_RE = /^(\d{4}-\d{2}-\d{2})?$/;
-const WS_FILE = 'C31_worksheet.txt';
-const URL_HOLD_MS = 1000;                 /* ms the exported file's address is kept before it is released */
-/* Chip names: one per stage of each player (the page's "Watch:" buttons). */
-const CHIPS = {
-  op: ['The question', 'The tools', 'The recipe', 'The plan'],
-  s1: ['In time', 'Initial conditions', 'Sources', 'Elements', 'In s'],
-  s2: ['The rule', 'Mesh 1', 'Collect', 'Mesh 2', 'Collect'],
-  s3: ['A x = b', 'Cramer’s rule', 'Δ', 'Δ_1', 'I_1(s)', 'I_2(s)'],
-  s4: ['Source poles', 'Circuit poles', 'The form', 'Cover-up', 'Complex pair', 'I_2'],
-  s5: ['The table', 'i_1(t)', 'i_2(t)', 'Check at 0⁺', 'Check at ∞'],
-  s6: ['The circuit', 'i_L(0⁻)', 'Series model', 'Mesh equations', 'Solve', 'Time, check']
-};
-// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
+/* Chip names: one per stage of each player. */
+const CHIPS = {"op": ["The circuit", "The question", "The plan", "What changes"], "s1": ["Before 0", "Left source", "Right source", "Capacitor", "Inductor", "Type 1"], "s2": ["Mesh currents", "The line", "Own, mesh 1", "Neighbor", "Its source", "Own, mesh 2", "Neighbor", "Its source"], "s3": ["Mesh 1", "Mesh 2", "Matrix", "Which way", "Determinant", "Swap", "Signs, divide", "Top row", "I_1", "I_2"], "s4": ["Source poles", "Circuit poles", "The form", "Cover up", "Large s", "s = 0", "I_2"], "s5": ["Pairs", "i_1", "i_2", "At the start", "At the end"], "s6": ["The circuit", "Before 0", "Source", "Inductor", "Its source", "Which end"], "s7": ["Mesh 1", "Mesh 2", "Its source", "Matrix", "I_1", "I_2", "Time, start", "The end"]};
+const YOUR_TURN = [
+ {
+  "id": "yt1",
+  "problem": [
+   "Nothing is stored before 0. Write the two lines, then find i_1(t). It has the form a + b times e to the power −ct. Give a, b and c."
+  ],
+  "fields": [
+   {
+    "k": "a",
+    "name": "a",
+    "ans": 4,
+    "unit": "A",
+    "tol": 0.03
+   },
+   {
+    "k": "b",
+    "name": "b",
+    "ans": -2,
+    "unit": "A",
+    "tol": 0.03
+   },
+   {
+    "k": "c",
+    "name": "c",
+    "ans": 1,
+    "unit": "s⁻¹",
+    "tol": 0.02
+   }
+  ],
+  "wrong": [
+   {
+    "k": "c",
+    "val": -1,
+    "msg": "The form already has the minus sign, so c is positive."
+   },
+   {
+    "k": "b",
+    "val": 2,
+    "msg": "Just after 0 the inductor is still open, so i_1 is 8/4 = 2 A. a + b must be 2."
+   },
+   {
+    "k": "a",
+    "val": 2,
+    "msg": "That is the current just after 0, when the inductor is still open. a is where it settles."
+   }
+  ],
+  "hints": [
+   "The source becomes 8/s, and the inductor’s impedance is s.",
+   "Mesh 1: I_1(2 + 2) − I_2(2) − 8/s = 0.",
+   "Mesh 2: I_2(2 + s) − I_1(2) = 0. The determinant is 4(s + 2) − 4 = 4(s + 1).",
+   "I_1 = 2(s + 2)/(s(s + 1)). Now use partial fractions."
+  ],
+  "done": "All three right. I_1 = 4/s − 2/(s + 1), so i_1 starts at 2 A and settles at 4 A."
+ },
+ {
+  "id": "yt2",
+  "problem": [
+   "The shared capacitor holds 2 V just before 0, with + at the top. Find i_2(t). It has the form a + b times e to the power −ct. Give a, b and c."
+  ],
+  "fields": [
+   {
+    "k": "a",
+    "name": "a",
+    "ans": 2.5,
+    "unit": "A",
+    "tol": 0.03
+   },
+   {
+    "k": "b",
+    "name": "b",
+    "ans": -1.5,
+    "unit": "A",
+    "tol": 0.03
+   },
+   {
+    "k": "c",
+    "name": "c",
+    "ans": 2,
+    "unit": "s⁻¹",
+    "tol": 0.02
+   }
+  ],
+  "wrong": [
+   {
+    "k": "c",
+    "val": -2,
+    "msg": "The form already has the minus sign, so c is positive."
+   },
+   {
+    "k": "b",
+    "val": -2.5,
+    "msg": "That leaves out the 2 V stored in the capacitor."
+   },
+   {
+    "k": "b",
+    "val": 1.5,
+    "msg": "Just after 0 the capacitor still holds 2 V, so i_2 is 2/2 = 1 A. a + b must be 1."
+   },
+   {
+    "k": "b",
+    "val": -3.5,
+    "msg": "The stored-voltage source is the wrong way round. Its + is at the top."
+   }
+  ],
+  "hints": [
+   "The capacitor becomes 2/s in series with a source of 2/s, + at the top.",
+   "Mesh 1: going down the middle you meet + first. I_1(2 + 2/s) − I_2(2/s) − 10/s + 2/s = 0.",
+   "Mesh 2: going up the middle you meet − first. I_2(2/s + 2) − I_1(2/s) − 2/s = 0.",
+   "Multiply both by s. The determinant is 4s(s + 2), and I_2 = (s + 5)/(s(s + 2))."
+  ],
+  "done": "All three right. I_2 = 2.5/s − 1.5/(s + 2), so i_2 starts at 1 A and settles at 2.5 A."
+ }
+];
+// ── END CONSTANTS ───
 
 // ── NUMBERS AND TEXT ─────────────────────────────────────────────────────────────────────────────
 /** A number to SIG significant figures (the page's f3): 0 below SHOW_ZERO in size, true minus, no "-0", ∞ if not finite. */
@@ -143,72 +233,40 @@ function mVc0s() { return Mfrac(Mrow(Msub('v', 'C'), Mo('('), Msup(Mn('0'), Mo(M
 function mSrc(V, a) { return V === 0 ? null : Mfrac(Mn(f3(V)), a === 0 ? Mi('s') : Mrow(Mi('s'), Mo('+'), Mn(f3(a)))); }
 // ── END MATHML BUILDERS ──────────────────────────────────────────────────────────────────────────
 
+// ── LIGHTS AND WAY BACK ─────────────────────────────────────────────────────────────────────────
+let lastSection = 'transform', armed = false;   /* the slide the student was last on: where "Back to the lecture" goes */
+/** Remember section id as the last one played (from the first press on; drawing the page does not count). */
+function seen(id) { return function () { if (armed) { lastSection = id; $('backnav').setAttribute('href', '#' + id); } }; }
+/** Player p's extra step: light the equation terms the current sentence is about (data-lit lists stages). */
+function lights(p) {
+  const box = document.querySelector('[data-p="' + p + '"]'), id = box.closest('section').id, mark = seen(id);
+  const terms = Array.prototype.slice.call(box.querySelectorAll('.tm[data-lit]')).map(function (e) { return [e, e.dataset.lit.split(',').map(Number)]; });
+  return function (s) { terms.forEach(function (t) { t[0].classList.toggle('lit', t[1].indexOf(s) >= 0); }); mark(); };
+}
+/** Every "Back to the lecture" button, and the Lecture tab: the slide last played, at the stage it was left on. */
+function wayBack() {
+  armed = true;
+  const go = function (e) { e.preventDefault(); $(lastSection).scrollIntoView({ behavior: motionOn ? 'smooth' : 'auto' }); };
+  document.querySelectorAll('.bk').forEach(function (b) { b.onclick = go; });
+  $('backnav').onclick = go;
+}
+// ── END LIGHTS AND WAY BACK ─────────────────────────────────────────────────────────────────────
+
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Go to stage k (from 0) of the player in box and play it, through the player's own buttons. */
-function playStage(box, n, k) {
-  const back = box.querySelector('.ctl .b'), nx = box.querySelector('.ctl .n');
-  for (let j = 0; j < n; j++) back.click();
-  for (let j = 0; j < k; j++) nx.click();
-  box.querySelector('.ctl .pl').click();
-}
-/** Player p on notes k: shows the parts of each stage, rings its row, presses its chip. */
-function staged(p, k) {
-  const box = document.querySelector('[data-p="' + p + '"]'), sec = box.closest('section');
-  const parts = Array.prototype.slice.call(sec.querySelectorAll('.st[data-s]'));
-  const rows = parts.filter(function (e) { return e.classList.contains('row'); });
-  const chipBox = $(p + '-chips');
-  const chips = CHIPS[p].map(function (nm, i) {
-    const b = H('button', { type: 'button', 'data-k': i, 'aria-pressed': 'false', 'aria-label': 'Play stage ' + (i + 1) + ': ' + plain(nm) });
-    rich(b, (i + 1) + ' ' + nm);
-    return b;
-  });
-  append(chipBox, chips);
-  chipBox.onclick = function (e) { const b = e.target.closest('button'); if (b) playStage(box, NOTES[k].length, +b.dataset.k); };
-  return Player(p, NOTES[k], CLIPS[k], function (st) {
-    parts.forEach(function (e) { e.classList.toggle('off', +e.dataset.s > st + 1 || (e.dataset.to !== undefined && st + 1 > +e.dataset.to)); });
-    rows.forEach(function (e) { e.classList.toggle('now', +e.dataset.s === st + 1); });
-    chips.forEach(function (b, i) { b.classList.toggle('on', i === st); b.setAttribute('aria-pressed', i === st); });
-  });
-}
 /** Opening: the player and the predict question. */
 function opening() {
-  staged('op', 0);
+  staged('op', 0, lights('op'));
+  $('preBtn').setAttribute('aria-expanded', 'false');
+  /** Show the predict answer. */
   $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
 }
-/** The players of slide 1 (transform), slide 2 (mesh equations), slide 3 (Cramer's rule), slide 4 (poles and partial
-    fractions), slide 5 (back to time, and check) and slide 6 (stored energy). */
+/** The players of slides 1 to 7. */
 function slides() {
-  ['s1', 's2', 's3', 's4', 's5', 's6'].forEach(function (p, i) { staged(p, i + 1); });
+  ["s1", "s2", "s3", "s4", "s5", "s6", "s7"].forEach(function (p, i) { staged(p, i + 1, lights(p)); });
 }
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
-// ── EXIT TICKET ──────────────────────────────────────────────────────────────────────────────────
-/* Each answer box carries data-ans (a number) and data-slide (the slide that teaches it). A box that does not hold a
-   number is refused with that reason; a wrong answer names the slide to look at again. */
-/** Whether answer box el holds the right answer: 'ok', 'no' or 'nan' (not a number). */
-function judge(el) {
-  const a = +el.dataset.ans, v = el.value.trim().replace(MINUS, '-');
-  if (!NUM_RE.test(v)) return 'nan';
-  return Math.abs(parseFloat(v) - a) <= Math.max(EXIT_TOL * Math.abs(a), EXIT_TOL_ABS) ? 'ok' : 'no';
-}
-/** Wire the Check button of the exit ticket. */
-function exitCheck() {
-  const boxes = Array.prototype.slice.call(document.querySelectorAll('.exit [data-ans]'));
-  const marks = boxes.map(function (el) { return el.parentNode.appendChild(H('span', { 'class': 'mark', 'aria-live': 'polite' })); });
-  $('exitchk').onclick = function () {
-    let ok = 0;
-    boxes.forEach(function (el, k) {
-      const r = judge(el);
-      if (r === 'ok') ok++;
-      marks[k].className = 'mark ' + (r === 'ok' ? 'ok' : 'no');
-      marks[k].textContent = r === 'ok' ? ' ✓' : r === 'nan' ? ' ✗ enter a number' : ' ✗ try again (slide ' + el.dataset.slide + ')';
-    });
-    $('exitres').textContent = ok + ' of ' + boxes.length + ' right.';
-  };
-}
-// ── END EXIT TICKET ──────────────────────────────────────────────────────────────────────────────
 
 // ── LAB SOLVER ───────────────────────────────────────────────────────────────────────────────────
 /* The two-mesh circuit in s (pure functions). Polynomials are coefficient arrays, lowest power first; complex numbers
@@ -414,28 +472,29 @@ function labDraw() {
   const b1 = [mSrc(p.V1, p.a1)].concat(p.v0 !== 0 ? [Mo(p.v0 > 0 ? MINUS : '+'), Mfrac(Mn(f3(Math.abs(p.v0))), Mi('s'))] : []).filter(Boolean);
   const b2 = [mSrc(p.V2, p.a2)].concat(p.i0 !== 0 ? [Mo(p.i0 > 0 ? '+' : MINUS), Mn(f3(Math.abs(p.L * p.i0)))] : []).filter(Boolean);
   const cell = function (xs) { return xs.length ? Mrow.apply(null, xs) : Mn('0'); };
-  const note = H('div', { 'class': 'lsm' });
-  rich(note, 'A x = b: impedances in Ω; b holds the sources and the initial-condition sources (');
-  append(note, [M('math', {}, [M('mstyle', { displaystyle: 'true' }, [mVc0s()])]), document.createTextNode(' in mesh 1, Li')]);
-  append(note, [H('sub', {}, ['L']), document.createTextNode('(0⁻) in mesh 2)')]);
+  const note = line('lsm', 'the matrix format, straight from the two lines');
   const out = [mline('lm lk', [Mmat([[Z11, Mn(f3(-p.R))], [Mn(f3(-p.R)), Z22]]), Mmat([[Msub('I', '1')], [Msub('I', '2')]]), Mo('='), Mmat([[cell(b1)], [cell(b2)]])]),
-    note, line('lo', 'poles: ' + r.poles.filter(function (z) { return z[1] >= 0; }).map(ptxt).join(',  ') + ' s⁻¹ (sources: −a; circuit: RLCs^{2} + Ls + R = 0)')];
+    note, line('lo', 'poles: ' + r.poles.filter(function (z) { return z[1] >= 0; }).map(ptxt).join(',  ') + ' s⁻¹')];
+  /** A source's term in a mesh line: " − 4/(s + 2)", or nothing when it is off. */
+  const src = function (V, a) { return V === 0 ? '' : ' − ' + f3(V) + '/' + (a === 0 ? 's' : '(s + ' + f3(a) + ')'); };
+  out.unshift(line('lk', 'Mesh 1: I_1(' + f3(1 / p.C) + '/s + ' + f3(p.R) + ') − I_2(' + f3(p.R) + ')' + src(p.V1, p.a1) + (p.v0 === 0 ? '' : term(p.v0) + '/s') + ' = 0'),
+    line('lk', 'Mesh 2: I_2(' + f3(p.R) + ' + ' + (p.L === 1 ? '' : f3(p.L)) + 's) − I_1(' + f3(p.R) + ')' + src(p.V2, p.a2) + (p.i0 === 0 ? '' : term(-p.L * p.i0)) + ' = 0'));
   /* plain-words warnings */
   const warn = [];
   if (icNotDrawn(p)) warn.push('v_C(0⁻) = ' + f3(p.v0) + ' V and i_L(0⁻) = ' + f3(p.i0) + ' A: both sources are 0 before t = 0, so the circuit as drawn cannot store this. It was set by a circuit not shown before t = 0 (switched out at t = 0).');
   if (p.V1 === 0 && p.V2 === 0 && p.v0 === 0 && p.i0 === 0) warn.push('Nothing drives the circuit: both sources are off and nothing is stored, so i_1 = i_2 = 0.');
-  if (r.repeated) warn.push('Two poles coincide: a repeated pole. Its partial fractions need C28’s repeated-pole rule (a t e^{pt} term), so the formula is not listed; the curves are still the direct solution.');
+  if (r.repeated) warn.push('Two poles coincide: a repeated pole. Its partial fractions need the repeated-pole rule (a t e^{pt} term), so the formula is not listed; the curves still hold.');
   else out.push(line('li', 'i_1(t) = ' + formula(r.poles, r.K1) + ' A, t > 0'), line('li', 'i_2(t) = ' + formula(r.poles, r.K2) + ' A, t > 0'));
   /* the checks at 0⁺ and as t → ∞ */
   const okc = function (a, b) { return Math.abs(a - b) <= OK_REL * (1 + Math.abs(b)); };
   const f01 = r.repeated ? null : fromRes(r.poles, r.K1, 0), f02 = r.repeated ? null : fromRes(r.poles, r.K2, 0);
   const ck1 = okc(r.ivt1, r.c1) && (f01 === null || okc(f01, r.c1)), ck2 = okc(r.ivt2, r.c2) && (f02 === null || okc(f02, r.c2));
   const z0m = function () { return [Mo('('), Msup(Mn('0'), Mo(MINUS)), Mo(')')]; };
-  out.push(line('lo', 't = 0⁺: i_1 = ' + f3(r.ivt1) + ' A by the initial value theorem' + (f01 === null ? '' : ', ' + f3(f01) + ' A from the formula') + '; the circuit at 0⁺ gives'),
+  out.push(line('lo', 't = 0⁺: i_1 = ' + f3(r.ivt1) + ' A from large s' + (f01 === null ? '' : ', ' + f3(f01) + ' A from the formula') + '; the circuit at 0⁺ gives'),
     mline('lm lo', [Msub('i', '1'), Mo('='), Mfrac(Mrow.apply(null, [Msub('V', '1'), Mo(MINUS), Msub('v', 'C')].concat(z0m())), Mi('R')), Mo('+'), Msub('i', 'L')].concat(z0m(), [Mo('='), Mn(f3(r.c1)), Mt('\u00a0A ' + (ck1 ? '✓' : '✗'))])),
-    line('lo', 't = 0⁺: i_2 = ' + f3(r.ivt2) + ' A by the theorem' + (f02 === null ? '' : ', ' + f3(f02) + ' A from the formula') + '; it must equal i_L(0⁻) = ' + f3(r.c2) + ' A ' + (ck2 ? '✓' : '✗')));
-  if (!r.repeated) out.push(line('lo', 't → ∞: i_1 → ' + f3(r.fv1) + ' A, i_2 → ' + f3(r.fv2) + ' A (final value theorem: every pole of sI has a negative real part)'));
-  if (diff !== null) out.push(line('lsm', 'partial fractions against a direct time-step solution: largest difference ' + (diff < DIFF_SHOW ? 'below 10^{−9}' : f3(diff)) + ' A'));
+    line('lo', 't = 0⁺: i_2 = ' + f3(r.ivt2) + ' A from large s' + (f02 === null ? '' : ', ' + f3(f02) + ' A from the formula') + '; it must equal i_L(0⁻) = ' + f3(r.c2) + ' A ' + (ck2 ? '✓' : '✗')));
+  if (!r.repeated) out.push(line('lo', 't → ∞: i_1 → ' + f3(r.fv1) + ' A, i_2 → ' + f3(r.fv2) + ' A (only a term with its pole at s = 0 is left)'));
+  if (diff !== null) out.push(line('lsm', 'formulas against the step-by-step solution: largest difference ' + (diff < DIFF_SHOW ? 'below 10^{−9}' : f3(diff)) + ' A'));
   warn.forEach(function (w) { out.push(line('warn', w)); });
   setKids($('liveeq'), out);
   $('liveeq').classList.toggle('clip', warn.length > 0);
@@ -449,51 +508,6 @@ function lab() {
   labDraw();
 }
 // ── END LAB ──────────────────────────────────────────────────────────────────────────────────────
-
-// ── WORKSHEET ────────────────────────────────────────────────────────────────────────────────────
-/* Name, section, date and the four experiment answers, kept in this browser under WS_KEY and exported as a text file to
-   hand in. Stored data is checked before it fills a box; anything that fails the check is left out and the reason shown. */
-/** The worksheet boxes by field. */
-function wsBoxes() { const o = {}; document.querySelectorAll('#experiments [data-k]').forEach(function (e) { o[e.dataset.k] = e; }); return o; }
-/** Check stored worksheet text s: returns {data} or {why}. */
-function wsParse(s) {
-  let d;
-  try { d = JSON.parse(s); } catch (e) { return { why: 'they are not in the worksheet format' }; }
-  if (!d || typeof d !== 'object' || Array.isArray(d)) return { why: 'they are not in the worksheet format' };
-  const bad = Object.keys(d).filter(function (k) { return WS_FIELDS.indexOf(k) < 0 || typeof d[k] !== 'string' || d[k].length > WS_MAX; });
-  if (bad.length) return { why: 'a field is unknown, not text or too long (' + bad.slice(0, 3).join(', ') + ')' };
-  if (d.date !== undefined && !DATE_RE.test(d.date)) return { why: 'the date is not a date' };
-  return { data: d };
-}
-/** Load saved answers, save on every change, and wire Export. */
-function worksheet() {
-  const B = wsBoxes(), note = $('wsnote');
-  let saved = null;
-  try { saved = localStorage.getItem(WS_KEY); } catch (e) { saved = null; }
-  if (saved !== null) {
-    const r = wsParse(saved);
-    if (r.data) WS_FIELDS.forEach(function (k) { if (r.data[k] !== undefined && B[k]) B[k].value = r.data[k]; });
-    else note.textContent = 'Answers saved earlier in this browser were not loaded: ' + r.why + '. The worksheet starts empty.';
-  }
-  /** Store every box. */
-  function save() {
-    const d = {};
-    WS_FIELDS.forEach(function (k) { if (B[k]) d[k] = B[k].value; });
-    try { localStorage.setItem(WS_KEY, JSON.stringify(d)); } catch (e) { note.textContent = 'This browser would not save the answers; Export them before you leave the page.'; }
-  }
-  WS_FIELDS.forEach(function (k) { if (B[k]) B[k].addEventListener('input', save); });
-  $('wsexp').onclick = function () {
-    const heads = Array.prototype.slice.call(document.querySelectorAll('#experiments .xp > b')).map(function (b) { return b.textContent; });
-    const lines = ['ECE 2003 · Mesh Analysis in the s-Domain ' + $('badge').textContent + ' · Experiments', '',
-      'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + B.date.value, ''];
-    ['e1', 'e2', 'e3', 'e4'].forEach(function (k, n) { lines.push(heads[n] || 'Experiment ' + (n + 1)); lines.push(B[k].value, ''); });
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' })), a = H('a', { href: url, download: WS_FILE });
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, URL_HOLD_MS);
-    note.textContent = 'Exported to ' + WS_FILE + '.';
-  };
-}
-// ── END WORKSHEET ────────────────────────────────────────────────────────────────────────────────
 
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the figures the page prints). */
@@ -535,8 +549,11 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme();
+  initTheme(); initMotion();
+  /** Open or close the model panel. */
   $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); worksheet();
+  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet(); wayBack();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────
+
+startLecture();
