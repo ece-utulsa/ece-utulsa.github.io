@@ -41,10 +41,10 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.18';
+const VERSION = 'v1.0.19';
 const TITLE = 'Effective Values and Complex Power';
-const PREV_HREF = '../Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.8.html';   /* released with this lecture */
-const NEXT_HREF = 'C22_Maximum_Power_Transfer_v2.0.5.html';   /* C22, same Week 10 folder, released with this lecture */
+const PREV_HREF = '../Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.9.html';   /* released with this lecture */
+const NEXT_HREF = 'C22_Maximum_Power_Transfer_v2.0.6.html';   /* C22, same Week 10 folder, released with this lecture */
 const SRC = path.join(__dirname, '..');
 const NOTES_JSON = JSON.parse(fs.readFileSync(path.join(SRC, 'C21_ComplexPower', 'notes.json'), 'utf8'));
 const NOTES = NOTES_JSON.slides;   /* the captions as written (v1.0.15: written symbols, x_{ab} shown as x with subscript ab) */
@@ -502,7 +502,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C21_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Effective Values and Complex Power v1\.0\.18 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Net Q = 0\nC = 20 µF, P = 400 W/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Effective Values and Complex Power v1\.0\.19 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Net Q = 0\nC = 20 µF, P = 400 W/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C21_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C21-worksheet', v); }, stored);
@@ -863,8 +863,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.18\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C21 · Effective Values and Complex Power/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C21_Effective_Values_and_Complex_Power_v1\.0\.18\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.19\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C21 · Effective Values and Complex Power/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C21_Effective_Values_and_Complex_Power_v1\.0\.19\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
