@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C23_Power_Factor_and_Its_Correction",
  "week": 11,
- "version": "v1.0.1",
+ "version": "v1.0.2",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -41,6 +41,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.2 — links only (31 Dec 2026, with the Week 2 order: C6 Impedance and Admittance v2.2.0 and C7 Resistors, Capacitors and Inductors v2.2.0, renumbered, and C5 v2.1.11, C8 v2.1.11, C25 v1.1.2, C29 v1.1.2, C30 v1.1.2; Doug: \"the week 2 lecture must have impedance first after the phasors and before the resistors, capacitors and inductors\"): Previous/Next links point at the current files (C1 v2.1.11, C2 v2.1.11, C4 v2.1.11, C3a v3.6.19, C3b v3.6.19, C5 v2.1.11, C6 v2.2.0, C7 v2.2.0, C8 v2.1.11, C9 v2.1.11, C10 v2.1.11, C11 v2.1.11, C12 v2.1.11, C13 v1.1.11, C14 v1.1.11, C15 v2.0.14, C16 v2.0.13, C16b v2.0.4, C17 v2.0.12, C18 v2.0.10, C18b v1.0.8, C20 v2.0.7, C20b v1.0.5, C21 v1.0.16, C22 v2.0.3, C23 v1.0.2, C24 v1.0.2, C25 v1.1.2, C25b v2.1.2, C26 v1.1.2, C26b v2.1.2, C27 v1.0.15, C27b v1.0.5, C28 v1.1.2, C29 v1.1.2, C30 v1.1.2, C31 v2.1.2, C32 v2.0.6, C32b v1.0.4).",
   "v1.0.1 — summary links (31 Dec 2026, Doug: \"Yes, both\", the does-it-work check fixes): Previous (C22 Maximum Power Transfer, Week 10), Next (C24 Maximum Power Transfer in AC Circuits) and the course page are now links, by the current file names. No teaching content changed; narration unchanged.",
   "v1.0.0 — first release (there is no earlier C23), to match the approved page \"Power Factor and Its Correction: slide mockups\" (version 1798056435-ed6c; Doug, 23 Dec 2026: \"power factor lecture is good for demo release\"): an opening (Fleming 1892, Steinmetz 1893 and 1894), nine staged slides (the definition from instantaneous power; lagging and leading; from zero to one; why a low power factor costs money, 4.8 kW at 240 V, 20 A against 25 A; several loads, 6 kW at 0.60 with 9 kW at unity, 17 kVA; the idea, 80 W and 60 VAR with a 45 VAR capacitor; sizing the capacitor, C = ΔQ/(ω|V|²); a 4.8 kW motor corrected from 0.80 to 0.96, 2.2 kvar, 101 µF, 25 A to 20.8 A, with \"Show me the mistake\"; how far to correct), the summary with a checked four-question exit ticket, the correction lab (P 1–6 kW, pf 0.60–1.00, C 0–250 µF) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (47), voice en-GB-LibbyNeural. Shell v05 and core v2, built as C18 Mesh-Current Analysis v1.0.1."
  ],

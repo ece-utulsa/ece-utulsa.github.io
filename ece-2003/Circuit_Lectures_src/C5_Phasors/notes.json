@@ -32,7 +32,7 @@
    "Step two: so differentiating in time is multiplying the phasor by j omega. That turns it 90 degrees ahead and scales its length by omega, so the arrow on the figure is not drawn to scale. The calculus of capacitors and inductors becomes algebra."
   ],
   [
-   "At node A of the lecture circuit, now driven by an AC source, two branch currents leave: i_{2} is 5 cos omega t, and i_{3} is 3 cos of omega t minus 36.87 degrees. i_{3} lags i_{2} by 36.87 degrees, because of an inductor in its branch; the R, L and C lecture, next, shows why. KCL says i_{1} equals i_{2} plus i_{3}.",
+   "At node A of the lecture circuit, now driven by an AC source, two branch currents leave: i_{2} is 5 cos omega t, and i_{3} is 3 cos of omega t minus 36.87 degrees. i_{3} lags i_{2} by 36.87 degrees, because of an inductor in its branch; the R, L and C lecture, later this week, shows why. KCL says i_{1} equals i_{2} plus i_{3}.",
    "Write each as a phasor: I_{2} is 5 at 0 degrees, I_{3} is 3 at minus 36.87 degrees.",
    "To add them, go to rectangular form. I_{3} is 2.4 minus j 1.8. So I_{1} is 5 plus 2.4, minus j 1.8: 7.4 minus j 1.8 amperes. On the plane, I_{3}'s tail goes on I_{2}'s head.",
    "Back to polar form: I_{1} is 7.62 amperes at minus 13.67 degrees.",
@@ -49,7 +49,7 @@
   ]
  ],
  "spoken": {
-  "s5_1": "At node A of the lecture circuit, now driven by an AC source, two branch currents leave: i two is 5 cos omega t, and i three is 3 cos of omega t minus 36.87 degrees. i three lags i two by 36.87 degrees, because of an inductor in its branch; the R, L and C lecture, next, shows why. KCL says i one equals i two plus i three.",
+  "s5_1": "At node A of the lecture circuit, now driven by an AC source, two branch currents leave: i two is 5 cos omega t, and i three is 3 cos of omega t minus 36.87 degrees. i three lags i two by 36.87 degrees, because of an inductor in its branch; the R, L and C lecture, later this week, shows why. KCL says i one equals i two plus i three.",
   "s5_2": "Write each as a phasor: I two is 5 at 0 degrees, I three is 3 at minus 36.87 degrees.",
   "s5_3": "To add them, go to rectangular form. I three is 2.4 minus j 1.8. So I one is 5 plus 2.4, minus j 1.8: 7.4 minus j 1.8 amperes. On the plane, I three's tail goes on I two's head.",
   "s5_4": "Back to polar form: I one is 7.62 amperes at minus 13.67 degrees.",
