@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.21'
+VERSION = 'v2.0.22'
 RELEASED = '2026-12-31'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -1275,12 +1275,12 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.20 (published 30 Dec 2026, with C32 v2.0.0)
-     Changelog: v2.0.21: the new C27b Completing the Square v1.0.0 (Week 13, after C27; Doug's page of 30 Dec 2026) joins Phase 6,
-     with its row to C28 (C28 completes the square); the Phase 6 text and the tour mention it; 38 lectures. Links follow the
-     links-only cascade with it: C25 v1.0.10, C25b v2.0.7, C26 v1.0.11, C26b v2.0.5, C27 v1.0.10, C28 v1.0.10, C29 v1.0.10, C30 v1.0.10, C31 v2.0.2, C32 v2.0.1, C27b v1.0.0. No other change.
+     From: v2.0.21 (published 31 Dec 2026, with C27b v1.0.0)
+     Changelog: v2.0.22: the start-up and first-Play fix of C16b, C18b, C20, C20b, C25b and C26b (Doug: "Yes, fix all six", 31 Dec 2026)
+     and the links-only cascade after it: C1 v2.1.9, C2 v2.1.9, C4 v2.1.9, C3a v3.6.17, C3b v3.6.17, C5 v2.1.9, C6 v2.1.9, C7 v2.1.9, C8 v2.1.9, C9 v2.1.9, C10 v2.1.9, C11 v2.1.9, C12 v2.1.9, C13 v1.1.9, C14 v1.1.9, C15 v2.0.12, C16 v2.0.11, C16b v2.0.2, C17 v2.0.10, C18 v2.0.8, C18b v1.0.6, C20 v2.0.5, C20b v1.0.3, C21 v1.0.14, C22 v2.0.1, C25 v1.0.11, C25b v2.0.8, C26 v1.0.12, C26b v2.0.6, C27 v1.0.11, C27b v1.0.1, C28 v1.0.11, C29 v1.0.11, C30 v1.0.11, C31 v2.0.3, C32 v2.0.2.
+     The file links follow; no quote changes (the quoted lines are unchanged); 38 lectures. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.20.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.21.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
