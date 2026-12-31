@@ -1,21 +1,16 @@
-/* C32 NODE-VOLTAGE ANALYSIS IN THE s-DOMAIN v1.0.0 (C32_SNode/lecture.js)
-   The page "C32 Node-Voltage Analysis in the s-Domain" slide mockups (181,290 bytes, SHA-256 0bc5a553…3a92ac), the second
-   Week 15 lecture and the last of the series: the opening (a current source that holds 2 A and then fires an impulse,
-   with R₁ and C at one node and R₂ and L at another), seven teaching slides (slide 1 the values at 0⁻ from the DC
-   circuit; slide 2 transform with C29's parallel models and admittances in ℧; slide 3 the node equations by KCL in s;
-   slide 4 Y V = J, Cramer's rule and the inverse; slide 5 the checks: the jump Q/C in v_C, no jump in i_L, v_L at 0⁺
-   and t → ∞; slide 6 an op-amp low-pass filter in s; slide 7 one method, A x = b, for DC, AC and transients), the
-   summary with a checked exit ticket, the node lab and four experiments with a worksheet. The first release of C32
-   (v1.0.0). The page markup is C32_SNode/body.html; this script runs each player and its staged parts, solves and plots
-   the lab's circuit with live equations, and keeps the worksheet. Built on shell v05 (its players) and core v2 (its DOM
-   helpers), as C22 and C30. The page has no charge dots, so the shell's Freeze dots button is left out.
-   Model: linear, time-invariant circuits for t > 0; the transform runs from 0⁻, and stored energy enters as C29's
-   parallel sources (Cv_C(0⁻) pointing towards the + plate; i_L(0⁻)/s in the direction of i_L). Lab: a current source
-   i_s = I₀u(−t) + Qδ(t) up into node V_C, R₁ and C from V_C to the reference, R₂ from V_C to node V_L, L from V_L to the
-   reference; before t = 0 the source is DC (C open, L a short). Voltages in V, currents in A, R in Ω, conductances and
-   admittances in ℧, C in F, L in H, charge in C (coulomb), time in s, poles in s⁻¹; a transform is shown without a unit.
-   Sign conventions: v_C is + at the top; i_L flows down through L; the source's current and the impulse point up, into
-   node V_C. A negative value flows against its arrow. */
+/* C32 NODE-VOLTAGE ANALYSIS IN THE s-DOMAIN v2.0.0 (C32_SNode/lecture.js)
+   v2.0.0 (30 Dec 2026): this script as on the page Doug played ("Good to go fir node votlages in the s domain", version
+   1798636012-354f, its "v2.0.0 mockup"), built with its own layout (build.py build_page), as C31 v2.0.0: a current
+   source holds 2 A, then fires a 1 C impulse into nodes A and B (1 Ω, 1 F, 1 Ω, 1 H); the values at 0⁻, the s-domain
+   circuit with C29's parallel models, the six node-voltage steps with the 2 by 2 matrix inverse, the return to time,
+   the checks, an op-amp example, one line for DC, AC and pulses; Your turn with Check and Hint, the Summary with its
+   exit ticket, the live lab and the worksheet; Back to the lecture from the lower sections. Final time-domain answers
+   carry u(t) (Doug's ruling of 30 Dec 2026, 23:37-23:44 UTC). It replaces the v1.x script (shell v05, body.html),
+   whose history is in meta.json.
+   Model: linear, time-invariant circuits with ideal elements; the transform runs from 0⁻. Voltages in V, currents in A,
+   impedances in Ω, admittances in ℧, s in s⁻¹, time in s. Sign conventions: node voltages measured from the ground
+   node; in a node's line a current leaving through an element counts +, and a source pointing into the node goes on
+   the right side with +. */
 
 // ── CONSTANTS ────────────────────────────────────────────────────────────────────────────────────
 const SIG = 3;                            /* significant figures of a shown number (the page's f3) */
@@ -53,30 +48,130 @@ const SHOWN = {
   s4: { den: [2, 2], VC: [2, 1], A: 2, B: -1 },
   s5: { vc0: 2, jump: 1, il0: 1, vl0: 1, IL: [1, 3], VL: [1, -2], Ail: 1, Bil: 2, Avl: 1, Bvl: -3 },
   s6: { R1: 10e3, R2: 20e3, C: 50e-6, Vin: 2, Y1: 0.1, Y2: 0.05, Cm: 0.05, gain: -2, pole: -1, vinf: -4, tau: 1 },
-  exit: { q1: 7, q2: 3, q3: 1, q4: -8 },
+  exit: { q1: 7, q2: 3, q3: -6, q4: -8 },
   exp: { e1: { vc0: 1, il0: 0 }, e3: { vc0: 1.5, sig: -0.75, w: 0.661 }, e4: { v0: 1.5, i0: 0.5, R2: 3, pole: -2 } }
 };
-/* Exit ticket and worksheet. */
-const EXIT_TOL = 0.02;                    /* relative tolerance of a numeric exit answer (2 %, as on the page) */
-const EXIT_TOL_ABS = 0.011;               /* absolute tolerance for answers near zero (the answer's unit), as on the page */
-const WS_KEY = 'ece2003-C32-worksheet';   /* localStorage key this lecture writes (the worksheet answers) */
-const WS_FIELDS = ['name', 'section', 'date', 'e1', 'e2', 'e3', 'e4'];
-const WS_MAX = 5000;                      /* characters: longest stored answer accepted on load */
-const DATE_RE = /^(\d{4}-\d{2}-\d{2})?$/;
-const WS_FILE = 'C32_worksheet.txt';
-const URL_HOLD_MS = 1000;                 /* ms the exported file's address is kept before it is released */
-/* Chip names: one per stage of each player (the page's "Watch:" buttons). */
-const CHIPS = {
-  op: ['The question', 'The tools', 'The recipe', 'The plan'],
-  s1: ['The source', 'DC models', 'The split', 'Values at 0⁻'],
-  s2: ['The source', 'Capacitor', 'Inductor', 'Admittances'],
-  s3: ['The rule', 'Node V_C', 'Collect', 'Node V_L', 'Collect'],
-  s4: ['Y V = J', 'Δ', 'Δ_C', 'V_C(s)', 'v_C(t)'],
-  s5: ['Theorem at 0⁺', 'The jump', 'No jump in i_L', 'v_L at 0⁺', 'As t → ∞'],
-  s6: ['The circuit', 'Virtual ground', 'KCL', 'Solve', 'Check'],
-  s7: ['One equation', 'DC', 'AC', 'Transients', 'Mesh or node?']
-};
-// ── END CONSTANTS ────────────────────────────────────────────────────────────────────────────────
+/* Chip names: one per stage of each player. */
+const CHIPS = {"op": ["The circuit", "The question", "The plan", "What changes"], "s1": ["Steady", "Capacitor", "Inductor", "Node A", "v_C", "i_L", "Carry them"], "s2": ["Source", "Resistors", "Capacitor", "Its source", "Inductor", "Its source", "Type 1", "1 over Z"], "s3": ["Nodes, ground", "The line", "A: own", "A: neighbor", "A: sources", "B: own", "B: neighbor", "B: source"], "s4": ["Node A", "Node B", "Matrix", "Which way", "Determinant", "Swap", "Signs, divide", "V_A", "V_B"], "s5": ["Bottom", "Top", "Pairs", "v_C", "i_L", "Subtract", "In time"], "s6": ["Start", "The jump", "No jump", "Node B", "End"], "s7": ["Circuit", "Transform", "Node N", "Own", "Neighbors", "V_N = 0", "Simplify", "Put in V_in", "In time"], "s8": ["One line", "DC", "AC", "Keep s", "Node or mesh?"]};
+const YOUR_TURN = [
+ {
+  "id": "yt1",
+  "problem": [
+   "Nothing is stored before 0. Write the two lines, then find v_A(t). It has the form (a + b times e to the power −ct) u(t). Give a, b and c."
+  ],
+  "fields": [
+   {
+    "k": "a",
+    "name": "a",
+    "ans": 4,
+    "unit": "V",
+    "tol": 0.05
+   },
+   {
+    "k": "b",
+    "name": "b",
+    "ans": 4,
+    "unit": "V",
+    "tol": 0.05
+   },
+   {
+    "k": "c",
+    "name": "c",
+    "ans": 2,
+    "unit": "1/s",
+    "tol": 0.02
+   }
+  ],
+  "wrong": [
+   {
+    "k": "c",
+    "val": -2,
+    "msg": "The form already has the minus sign, so c is positive."
+   },
+   {
+    "k": "a",
+    "val": 8,
+    "msg": "That is the voltage just after 0, when the inductor is still open. a is the voltage it settles at."
+   },
+   {
+    "k": "b",
+    "val": -4,
+    "msg": "Just after 0 the inductor carries no current, so v_A starts at 8 V, above where it settles."
+   },
+   {
+    "k": "b",
+    "val": 8,
+    "msg": "That is a and b together: the voltage just after 0."
+   }
+  ],
+  "hints": [
+   "The source becomes 4/s, and the inductor’s impedance is 2s.",
+   "Node A: V_A(1/2 + 1/2) − V_B(1/2) = 4/s.",
+   "Node B: V_B(1/2 + 1/(2s)) − V_A(1/2) = 0. Multiply it by 2s.",
+   "V_A = 8(s + 1)/(s(s + 2)). Now use partial fractions."
+  ],
+  "done": "All three right. V_A = 4/s + 4/(s + 2), so v_A starts at 8 V and settles at 4 V."
+ },
+ {
+  "id": "yt2",
+  "problem": [
+   "The capacitor holds 2 V just before 0. Find v_B(t). It has the form (a + b times e to the power −ct) u(t). Give a, b and c."
+  ],
+  "fields": [
+   {
+    "k": "a",
+    "name": "a",
+    "ans": 6,
+    "unit": "V",
+    "tol": 0.05
+   },
+   {
+    "k": "b",
+    "name": "b",
+    "ans": -4,
+    "unit": "V",
+    "tol": 0.05
+   },
+   {
+    "k": "c",
+    "name": "c",
+    "ans": 2,
+    "unit": "1/s",
+    "tol": 0.02
+   }
+  ],
+  "wrong": [
+   {
+    "k": "b",
+    "val": 4,
+    "msg": "Check it just after 0: a + b must be 2 V."
+   },
+   {
+    "k": "b",
+    "val": -6,
+    "msg": "That leaves out the 2 V stored in the capacitor."
+   },
+   {
+    "k": "c",
+    "val": -2,
+    "msg": "The form already has the minus sign, so c is positive."
+   },
+   {
+    "k": "b",
+    "val": -8,
+    "msg": "The capacitor’s source points into node B, so it is plus 1 on the right side."
+   }
+  ],
+  "hints": [
+   "Node A is on the voltage source, so V_A = 12/s.",
+   "The capacitor’s impedance is 2/s. Its source is 0.5 × 2 = 1, pointing into node B.",
+   "Node B: V_B(1/2 + 1/2 + s/2) − V_A(1/2) = 1.",
+   "V_B = (2s + 12)/(s(s + 2)). Now use partial fractions."
+  ],
+  "done": "All three right. V_B = 6/s − 4/(s + 2), so v_B starts at 2 V and settles at 6 V."
+ }
+];
+// ── END CONSTANTS ───
 
 // ── NUMBERS AND TEXT ─────────────────────────────────────────────────────────────────────────────
 /** A number to SIG significant figures (the page's f3): 0 below SHOW_ZERO in size, true minus, no "-0", ∞ if not finite. */
@@ -140,72 +235,40 @@ function mline(cls, kids) { return H('div', { 'class': cls }, [M('math', {}, [M(
 function Mks(k) { return Math.abs(k - 1) < EPS_UNIT ? Mi('s') : Mrow(Mn(f3(k)), Mi('s')); }
 // ── END MATHML BUILDERS ──────────────────────────────────────────────────────────────────────────
 
+// ── LIGHTS AND WAY BACK ─────────────────────────────────────────────────────────────────────────
+let lastSection = 'ics', armed = false;   /* the slide the student was last on: where "Back to the lecture" goes */
+/** Remember section id as the last one played (from the first press on; drawing the page does not count). */
+function seen(id) { return function () { if (armed) { lastSection = id; $('backnav').setAttribute('href', '#' + id); } }; }
+/** Player p's extra step: light the equation terms the current sentence is about (data-lit lists stages). */
+function lights(p) {
+  const box = document.querySelector('[data-p="' + p + '"]'), id = box.closest('section').id, mark = seen(id);
+  const terms = Array.prototype.slice.call(box.querySelectorAll('.tm[data-lit]')).map(function (e) { return [e, e.dataset.lit.split(',').map(Number)]; });
+  return function (s) { terms.forEach(function (t) { t[0].classList.toggle('lit', t[1].indexOf(s) >= 0); }); mark(); };
+}
+/** Every "Back to the lecture" button, and the Lecture tab: the slide last played, at the stage it was left on. */
+function wayBack() {
+  armed = true;
+  const go = function (e) { e.preventDefault(); $(lastSection).scrollIntoView({ behavior: motionOn ? 'smooth' : 'auto' }); };
+  document.querySelectorAll('.bk').forEach(function (b) { b.onclick = go; });
+  $('backnav').onclick = go;
+}
+// ── END LIGHTS AND WAY BACK ─────────────────────────────────────────────────────────────────────
+
 // ── STAGED SLIDES ────────────────────────────────────────────────────────────────────────────────
 /* Each slide's parts carry data-s (the stage, from 1, at which they appear) and, if they leave again, data-to (the last
    stage they show at); the current stage's side-panel row is ringed (.now) and its chip pressed. A chip plays its stage. */
-/** Go to stage k (from 0) of the player in box and play it, through the player's own buttons. */
-function playStage(box, n, k) {
-  const back = box.querySelector('.ctl .b'), nx = box.querySelector('.ctl .n');
-  for (let j = 0; j < n; j++) back.click();
-  for (let j = 0; j < k; j++) nx.click();
-  box.querySelector('.ctl .pl').click();
-}
-/** Player p on notes k: shows the parts of each stage, rings its row, presses its chip. */
-function staged(p, k) {
-  const box = document.querySelector('[data-p="' + p + '"]'), sec = box.closest('section');
-  const parts = Array.prototype.slice.call(sec.querySelectorAll('.st[data-s]'));
-  const rows = parts.filter(function (e) { return e.classList.contains('row'); });
-  const chipBox = $(p + '-chips');
-  const chips = CHIPS[p].map(function (nm, i) {
-    const b = H('button', { type: 'button', 'data-k': i, 'aria-pressed': 'false', 'aria-label': 'Play stage ' + (i + 1) + ': ' + plain(nm) });
-    rich(b, (i + 1) + ' ' + nm);
-    return b;
-  });
-  append(chipBox, chips);
-  chipBox.onclick = function (e) { const b = e.target.closest('button'); if (b) playStage(box, NOTES[k].length, +b.dataset.k); };
-  return Player(p, NOTES[k], CLIPS[k], function (st) {
-    parts.forEach(function (e) { e.classList.toggle('off', +e.dataset.s > st + 1 || (e.dataset.to !== undefined && st + 1 > +e.dataset.to)); });
-    rows.forEach(function (e) { e.classList.toggle('now', +e.dataset.s === st + 1); });
-    chips.forEach(function (b, i) { b.classList.toggle('on', i === st); b.setAttribute('aria-pressed', i === st); });
-  });
-}
 /** Opening: the player and the predict question. */
 function opening() {
-  staged('op', 0);
+  staged('op', 0, lights('op'));
+  $('preBtn').setAttribute('aria-expanded', 'false');
+  /** Show the predict answer. */
   $('preBtn').onclick = function () { $('preAns').hidden = false; $('preBtn').setAttribute('aria-expanded', 'true'); };
 }
-/** The players of slide 1 (initial conditions), slide 2 (transform), slide 3 (node equations), slide 4 (solve), slide 5
-    (check: the jump), slide 6 (an op-amp in s) and slide 7 (one method). */
+/** The players of slides 1 to 8. */
 function slides() {
-  ['s1', 's2', 's3', 's4', 's5', 's6', 's7'].forEach(function (p, i) { staged(p, i + 1); });
+  ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"].forEach(function (p, i) { staged(p, i + 1, lights(p)); });
 }
 // ── END STAGED SLIDES ────────────────────────────────────────────────────────────────────────────
-
-// ── EXIT TICKET ──────────────────────────────────────────────────────────────────────────────────
-/* Each answer box carries data-ans (a number) and data-slide (the slide that teaches it). A box that does not hold a
-   number is refused with that reason; a wrong answer names the slide to look at again. */
-/** Whether answer box el holds the right answer: 'ok', 'no' or 'nan' (not a number). */
-function judge(el) {
-  const a = +el.dataset.ans, v = el.value.trim().replace(MINUS, '-');
-  if (!NUM_RE.test(v)) return 'nan';
-  return Math.abs(parseFloat(v) - a) <= Math.max(EXIT_TOL * Math.abs(a), EXIT_TOL_ABS) ? 'ok' : 'no';
-}
-/** Wire the Check button of the exit ticket. */
-function exitCheck() {
-  const boxes = Array.prototype.slice.call(document.querySelectorAll('.exit [data-ans]'));
-  const marks = boxes.map(function (el) { return el.parentNode.appendChild(H('span', { 'class': 'mark', 'aria-live': 'polite' })); });
-  $('exitchk').onclick = function () {
-    let ok = 0;
-    boxes.forEach(function (el, k) {
-      const r = judge(el);
-      if (r === 'ok') ok++;
-      marks[k].className = 'mark ' + (r === 'ok' ? 'ok' : 'no');
-      marks[k].textContent = r === 'ok' ? ' ✓' : r === 'nan' ? ' ✗ enter a number' : ' ✗ try again (slide ' + el.dataset.slide + ')';
-    });
-    $('exitres').textContent = ok + ' of ' + boxes.length + ' right.';
-  };
-}
-// ── END EXIT TICKET ──────────────────────────────────────────────────────────────────────────────
 
 // ── LAB SOLVER ───────────────────────────────────────────────────────────────────────────────────
 /* The lecture's circuit in s (pure functions), built from the 0⁻ form (C29's parallel models): KCL with
@@ -244,7 +307,7 @@ function node32(p) {
   else { const w = Math.sqrt(-disc) / 2; poles = [[-pp / 2, w], [-pp / 2, -w]]; kind = 'complex'; }
   return { v0: v0, i0: i0, x1: x1, x2: x2, p: pp, q: qq, VC: VC, IL: IL, VL: VL, NI0: NI[0], poles: poles, kind: kind, jump: Q / C };
 }
-/** x(t), t > 0, for X(s) = (c₁s + c₀)/(s² + ps + q) with the poles of r: {f(t)} plus the terms of its formula. */
+/** x(t) after 0 (shown with u(t)), for X(s) = (c₁s + c₀)/(s² + ps + q) with the poles of r: {f(t)} plus the terms of its formula. */
 function inv32(X, r) {
   const c1 = X[0], c0 = X[1];
   if (r.kind === 'complex') {
@@ -358,6 +421,18 @@ function formula(z) {
   const both = nz(z.A) && nz(z.B);
   return s ? (both ? '(' : '') + s + (both ? ')' : '') + 'e^{' + ex(z.pr) + '}' : '0';
 }
+/** Time function f as a one-sided answer (Doug's ruling, 30 Dec 2026): f u(t), in square brackets when f is a sum. */
+function oneSided(f) {
+  if (f === '0') return '0';
+  let depth = 0, sum = false;
+  for (let i = 0; i < f.length; i++) {
+    const c = f[i];
+    if (c === '(' || c === '{') depth++;
+    else if (c === ')' || c === '}') depth--;
+    else if (depth === 0 && i > 0 && (c === '+' || c === MINUS)) sum = true;
+  }
+  return (sum ? '[' + f + ']' : f) + ' u(t)';
+}
 /** The current slider values (Ω, F, Ω, H, A, C). */
 function params() {
   const g = function (id) { return +$(id).value; };
@@ -385,19 +460,21 @@ function labDraw() {
   if (G2 !== null) {
     const y11 = Mrow(Mn(f3(G1 + G2)), Mo('+'), Mks(p.C)), y22 = Mrow(Mn(f3(G2)), Mo('+'), Mfrac(Mn('1'), Mks(p.L)));
     const j1 = Mn(f3(p.C * r.v0 + p.Q)), j2 = Math.abs(r.i0) < EPS_UNIT ? Mn('0') : Mrow(Mo(r.i0 > 0 ? MINUS : ''), Mfrac(Mn(f3(Math.abs(r.i0))), Mi('s')));
-    out.push(mline('lm lk', [Mmat([[y11, Mn(f3(-G2))], [Mn(f3(-G2)), y22]]), Mmat([[Msub('V', 'C')], [Msub('V', 'L')]]), Mo('='), Mmat([[j1], [j2]])]),
-      line('lsm', 'Y V = J: admittances in ℧. J holds the impulse Q, the capacitor’s parallel source Cv_C(0⁻) (up, into V_C) and the inductor’s i_L(0⁻)/s (down, out of V_L)'));
-  } else out.push(line('lsm', 'R_2 = 0 joins V_L to V_C: one node, with R_1, C and L in parallel. The curves and formulas below still hold.'));
+    out.push(mline('lm lk', [Mmat([[y11, Mn(f3(-G2))], [Mn(f3(-G2)), y22]]), Mmat([[Msub('V', 'A')], [Msub('V', 'B')]]), Mo('='), Mmat([[j1], [j2]])]),
+      line('lsm', 'the matrix form, straight from the two lines'));
+    out.unshift(line('lk', 'Node A: V_A(' + f3(G1) + ' + ' + (Math.abs(p.C - 1) < EPS_UNIT ? '' : f3(p.C)) + 's + ' + f3(G2) + ') − V_B(' + f3(G2) + ') = ' + f3(p.Q) + term(p.C * r.v0)),
+      line('lk', 'Node B: V_B(' + f3(G2) + ' + ' + f3(1 / p.L) + '/s) − V_A(' + f3(G2) + ') = ' + (Math.abs(r.i0) < EPS_UNIT ? '0' : f3(-r.i0) + '/s')));
+  } else out.push(line('lsm', 'R_2 = 0 joins node B to node A: one node, with R_1, C and L in parallel. The curves and formulas below still hold.'));
   out.push(line('lo', 'poles: ' + ptxt(r.poles[0]) + (r.kind === 'complex' ? '' : ', ' + ptxt(r.poles[1])) + ' s⁻¹, the roots of s^{2} + ' + (Math.abs(r.p - 1) < EPS_UNIT ? '' : f3(r.p)) + 's + ' + f3(r.q)
     + ' (' + (r.kind === 'complex' ? 'complex: it rings' : r.kind === 'real' ? 'real: no ringing' : 'repeated: critically damped') + ')'),
-  line('lv', 'v_C(t) = ' + formula(zv) + ' V, t > 0'), line('li', 'i_L(t) = ' + formula(zi) + ' A, t > 0'), line('lv', 'v_L(t) = ' + formula(zl) + ' V, t > 0'));
+  line('lv', 'v_C(t) = ' + oneSided(formula(zv)) + ' V'), line('li', 'i_L(t) = ' + oneSided(formula(zi)) + ' A'), line('lv', 'v_B(t) = ' + oneSided(formula(zl)) + ' V'));
   /* the checks at 0⁺ and as t → ∞ */
   const okc = function (a, b) { return Math.abs(a - b) <= OK_REL * (1 + Math.abs(b)); };
   out.push(line('lo', 't = 0⁺: v_C = ' + f3(r.VC[0]) + ' V by the initial value theorem, ' + f3(zv.f(0)) + ' V from the formula; before the impulse v_C(0⁻) = ' + f3(r.v0) + ' V, so it jumps by'),
     mline('lm lo', [Mfrac(Mi('Q'), Mi('C')), Mo('='), Mfrac(Mn(f3(p.Q)), Mn(f3(p.C))), Mo('='), Mn(f3(r.jump)), Mt('\u00a0V ' + (okc(r.VC[0], r.v0 + r.jump) && okc(zv.f(0), r.VC[0]) ? '✓' : '✗'))]),
     line('lo', 't = 0⁺: i_L = ' + f3(r.IL[0]) + ' A by the theorem, ' + f3(zi.f(0)) + ' A from the formula; it must equal i_L(0⁻) = ' + f3(r.i0) + ' A ' + (okc(r.IL[0], r.i0) && okc(zi.f(0), r.i0) ? '✓' : '✗')),
-    line('lo', 't → ∞: v_C → 0 and i_L → 0 (final value theorem: both poles have a negative real part; nothing drives the circuit after t = 0)'),
-    line('lsm', 'partial fractions against a direct time-step solution: largest difference ' + (diff < DIFF_SHOW ? 'below 10^{−9}' : f3(diff))));
+    line('lo', 't → ∞: v_C → 0 and i_L → 0 (both poles have negative real parts)'),
+    line('lsm', 'formulas against the step-by-step solution: largest difference ' + (diff < DIFF_SHOW ? 'below 10^{−9}' : f3(diff))));
   /* plain-words warning */
   const warn = [];
   if (p.I0 === 0 && p.Q === 0) warn.push('Nothing stored and no impulse: every voltage and current stays 0.');
@@ -414,51 +491,6 @@ function lab() {
   labDraw();
 }
 // ── END LAB ──────────────────────────────────────────────────────────────────────────────────────
-
-// ── WORKSHEET ────────────────────────────────────────────────────────────────────────────────────
-/* Name, section, date and the four experiment answers, kept in this browser under WS_KEY and exported as a text file to
-   hand in. Stored data is checked before it fills a box; anything that fails the check is left out and the reason shown. */
-/** The worksheet boxes by field. */
-function wsBoxes() { const o = {}; document.querySelectorAll('#experiments [data-k]').forEach(function (e) { o[e.dataset.k] = e; }); return o; }
-/** Check stored worksheet text s: returns {data} or {why}. */
-function wsParse(s) {
-  let d;
-  try { d = JSON.parse(s); } catch (e) { return { why: 'they are not in the worksheet format' }; }
-  if (!d || typeof d !== 'object' || Array.isArray(d)) return { why: 'they are not in the worksheet format' };
-  const bad = Object.keys(d).filter(function (k) { return WS_FIELDS.indexOf(k) < 0 || typeof d[k] !== 'string' || d[k].length > WS_MAX; });
-  if (bad.length) return { why: 'a field is unknown, not text or too long (' + bad.slice(0, 3).join(', ') + ')' };
-  if (d.date !== undefined && !DATE_RE.test(d.date)) return { why: 'the date is not a date' };
-  return { data: d };
-}
-/** Load saved answers, save on every change, and wire Export. */
-function worksheet() {
-  const B = wsBoxes(), note = $('wsnote');
-  let saved = null;
-  try { saved = localStorage.getItem(WS_KEY); } catch (e) { saved = null; }
-  if (saved !== null) {
-    const r = wsParse(saved);
-    if (r.data) WS_FIELDS.forEach(function (k) { if (r.data[k] !== undefined && B[k]) B[k].value = r.data[k]; });
-    else note.textContent = 'Answers saved earlier in this browser were not loaded: ' + r.why + '. The worksheet starts empty.';
-  }
-  /** Store every box. */
-  function save() {
-    const d = {};
-    WS_FIELDS.forEach(function (k) { if (B[k]) d[k] = B[k].value; });
-    try { localStorage.setItem(WS_KEY, JSON.stringify(d)); } catch (e) { note.textContent = 'This browser would not save the answers; Export them before you leave the page.'; }
-  }
-  WS_FIELDS.forEach(function (k) { if (B[k]) B[k].addEventListener('input', save); });
-  $('wsexp').onclick = function () {
-    const heads = Array.prototype.slice.call(document.querySelectorAll('#experiments .xp > b')).map(function (b) { return b.textContent; });
-    const lines = ['ECE 2003 · Node-Voltage Analysis in the s-Domain ' + $('badge').textContent + ' · Experiments', '',
-      'Name: ' + B.name.value, 'Section: ' + B.section.value, 'Date: ' + B.date.value, ''];
-    ['e1', 'e2', 'e3', 'e4'].forEach(function (k, n) { lines.push(heads[n] || 'Experiment ' + (n + 1)); lines.push(B[k].value, ''); });
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' })), a = H('a', { href: url, download: WS_FILE });
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, URL_HOLD_MS);
-    note.textContent = 'Exported to ' + WS_FILE + '.';
-  };
-}
-// ── END WORKSHEET ────────────────────────────────────────────────────────────────────────────────
 
 // ── START ────────────────────────────────────────────────────────────────────────────────────────
 /** Throw if a number the page shows disagrees with the model (each compared at the figures the page prints). */
@@ -477,10 +509,9 @@ function checkModel() {
   /* Slide 6: V_o = −Y₁V_in/(Y₂ + sC) with V_in = 2/s: H = −2/(s + 1), v_o(∞) = −4 V, τ = R₂C. */
   const F = SHOWN.s6, Y1 = 1 / F.R1, Y2 = 1 / F.R2;
   if (!at(1e3 * Y1, F.Y1) || !at(1e3 * Y2, F.Y2) || !at(1e3 * F.C, F.Cm) || !at(-Y1 / Y2, F.gain) || !at(-Y2 / F.C, F.pole) || !at(-Y1 / Y2 * F.Vin, F.vinf) || !at(F.R2 * F.C, F.tau)) fail('slide 6');
-  /* Exit ticket: 3 V plus 2 C on 0.5 F; IVT of (3s + 5)/(s² + 4s + 8); parallel source, R, C, L: two nodes, one equation;
-     slide 6 with R₂ = 40 kΩ. */
+  /* Exit ticket: 3 V plus 2 C on 0.5 F; the start of (3s + 5)/(s² + 4s + 8); −i_L(0⁻) for 6 A down; slide 7 with 40 kΩ. */
   const X = SHOWN.exit;
-  if (!at(3 + 2 / 0.5, X.q1) || !at(3 / 1, X.q2) || !at(2 - 1, X.q3) || !at(-Y1 * 40e3 * F.Vin, X.q4)) fail('exit ticket');
+  if (!at(3 + 2 / 0.5, X.q1) || !at(3 / 1, X.q2) || !at(-1 * 6, X.q3) || !at(-Y1 * 40e3 * F.Vin, X.q4)) fail('exit ticket');
   const Q = SHOWN.exp, e1 = node32(Object.assign({}, P, { I0: 0 })), e3 = node32(Object.assign({}, P, { C: 2 })), e4 = node32(Object.assign({}, P, { R2: Q.e4.R2 }));
   if (!at(e1.VC[0], Q.e1.vc0) || Math.abs(e1.IL[0] - Q.e1.il0) > 1e-12) fail('experiment 1');
   if (!at(e3.VC[0], Q.e3.vc0) || !at(e3.poles[0][0], Q.e3.sig) || !at(e3.poles[0][1], Q.e3.w)) fail('experiment 3');
@@ -489,8 +520,11 @@ function checkModel() {
 /** Check the model, then build every part of the page. */
 function startLecture() {
   checkModel();
-  initTheme();
+  initTheme(); initMotion();
+  /** Open or close the model panel. */
   $('modelbtn').onclick = function () { const on = $('model').classList.toggle('open'); $('modelbtn').setAttribute('aria-expanded', on); };
-  opening(); slides(); exitCheck(); lab(); worksheet();
+  opening(); slides(); exitCheck(); lab(); yourTurns(YOUR_TURN); worksheet(); wayBack();
 }
 // ── END START ────────────────────────────────────────────────────────────────────────────────────
+
+startLecture();

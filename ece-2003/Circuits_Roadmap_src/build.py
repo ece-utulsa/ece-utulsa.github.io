@@ -19,8 +19,8 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.19'
-RELEASED = '2026-12-30'
+VERSION = 'v2.0.20'
+RELEASED = '2026-12-31'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
 FONT_CSS = os.path.join(HERE, 'data', 'figtree_font.css')
@@ -146,7 +146,7 @@ ARCS = [
      'and C32 treats the AC steady state as s = jω (C5, C7).', [
         ('C7', 'C29', 's = jω gives the phasor impedances', 'C29 Summary: “s = jω gives C7’s phasor impedances”'),
         ('C4', 'C29', 'the passive sign convention', 'C29, Model: “passive sign convention, C4”'),
-        ('C5, C7', 'C32', 'the AC steady state as s = jω', 'C32: “AC steady state: s = jω (C5, C7)”'),
+        ('C5, C7', 'C32', 'the AC steady state as s = jω', 'C32, slide 8: “AC steady state: s = jω”, “every source is a phasor”'),
     ]),
     (2, 6, 'the same tools, now in s',
      'Impedances combine as in C8 and C9, and each pair of s-domain models is one source transformation (C14). '
@@ -155,11 +155,11 @@ ARCS = [
         ('C14', 'C29', 'series and parallel models', 'C29 Summary: “each pair of models is one source transformation (C14)”'),
         ('C17, C18', 'C30', 'KVL and KCL as algebra', 'C30 Summary: “solve with algebra, by KVL or KCL (C17, C18)”'),
         ('C18', 'C31', 'mesh analysis', 'C31, Opening: “Your mesh-current steps, now in the s-domain”; slide 1: “The five steps are the ones you know.”'),
-        ('C17', 'C32', 'node-voltage analysis', 'C32 Summary: “C17’s node-voltage analysis works unchanged in s”'),
+        ('C17', 'C32', 'node-voltage analysis', 'C32, Opening: “Your node-voltage steps, now with stored energy”; Summary: “Same six steps”'),
     ]),
     (3, 6, 'the op-amp in s',
      'C32 takes the inverting amplifier of C20 into the s-domain with impedances, as a first-order active low-pass.', [
-        ('C20', 'C32', 'the inverting amplifier, with impedances', 'C32 Summary: V_{o} = −(Z_{f}/Z_{1})V_{in} “(C20 with impedances)”; slide 6, a first-order active low-pass'),
+        ('C20', 'C32', 'the inverting amplifier, with impedances', 'C32, slide 7: “The same line at an op-amp”; “This is the inverting amplifier, with a capacitor across the 20 kilohms.”'),
     ]),
     (5, 6, 'the switched circuits the transform solves',
      'C27 transforms the circuits of C25 and C26; C26b’s quadratic returns, its roots now called poles. C28 inverts '
@@ -171,7 +171,7 @@ ARCS = [
          'underdamped response”; C26b, Lecture (the earlier lecture): “It is a quadratic, so it has two roots.”'),
         ('C26', 'C28', 'the RLC current, inverted and checked', 'C28 Summary: “the inverse of C26’s I(s) is C26’s current”'),
         ('C25', 'C30', 'a switched inductor solved in time first', 'C30, Opening: “in time (C25)”'),
-        ('C25, C26', 'C32', 'first- and second-order circuits, now in s', 'C32 Summary: “C25 and C26 without a differential equation”'),
+        ('C25, C26', 'C32', 'first- and second-order circuits, now in s', 'C32, slide 8: “After a switch or a pulse, keep s.”'),
     ]),
 ]
 
@@ -208,8 +208,8 @@ INSIDE = {
         ('C27, C28', 'C29', 'the 0⁻ start and partial fractions', 'C29: “the definition C27 uses”, “partial fractions (C28)”'),
         ('C29', 'C30', 'the s-domain models as sources', 'C30, Model: “drawn as sources by C29’s models”'),
         ('C29', 'C31', 'stored energy as a source', 'C31, Opening: “stored energy adds sources”'),
-        ('C29', 'C32', 'stored energy as a current source', 'C32: “stored energy enters J (C29)”'),
-        ('C31', 'C32', 'one matrix form', 'C32: “Cramer’s rule, as in C31”')],
+        ('C29', 'C32', 'stored energy as a current source', 'C32 Summary: “Stored energy is a current source in parallel with its element”'),
+        ('C31', 'C32', 'one matrix form', 'C32’s Previous line: “Mesh Analysis in the s-Domain”; slide 4: “use the inverse of a 2 by 2 matrix”')],
 }
 
 # Phrases quoted in the page's own text (Opening, Start here), checked against the lecture named.
@@ -220,7 +220,7 @@ TEXT_QUOTES = [
     ('C5', 'the AC version of resistance'),
     ('C5', 'Engineers write j, because i is current'),
     ('C29', 'differential equation becomes algebra'),
-    ('C32', 'DC is s → 0, the AC steady state is s = jω, transients use all of s'),
+    ('C32', 'After a switch or a pulse: keep s'),
     ('C30', 'L short, C open'),
     ('C21', 'the conjugate makes the angle'),
     ('C24', 'the reactances cancel'),
@@ -272,8 +272,8 @@ TOUR = [
         'Setting s = jω gives back the impedances of Week 2.')),
     dict(chip='One method', focus=[6], arcs=[8, 9], text=(
         'The earlier tools return: source transformation links the s-domain models, node and mesh analysis work unchanged '
-        'in s, and the inverting amplifier of Week 8 becomes a low-pass filter. DC is s → 0, the AC steady state is '
-        's = jω, transients use all of s (C32).')),
+        'in s, and the inverting amplifier of Week 8 becomes a low-pass filter. DC is s = 0, the AC steady state is '
+        's = jω, and after a switch or a pulse you keep s (C32).')),
 ]
 for _s in TOUR:   # a stage lights its own phase and both ends of every arrow it shows
     _s['focus'] = sorted(set(_s['focus']) | {n for k in _s['arcs'] for n in ARCS[k - 1][:2]})
@@ -738,7 +738,7 @@ def opening():
          'The s-domain rewrites a circuit with the Laplace transform, so its “differential equation becomes algebra” (C29); '
          's = σ + jω is a complex frequency (C27). Stored energy enters as a source, and node, mesh, the op-amp and the '
          'transients return in s (C30–C32).',
-         'C32: “DC is s → 0, the AC steady state is s = jω, transients use all of s”. s → 0 gives the DC circuit, with “L short, '
+         'C32: “DC: s = 0”, “AC steady state: s = jω”, “After a switch or a pulse: keep s”. s = 0 gives the DC circuit, with “L short, '
          'C open” (C30); s = jω gives the phasor impedances of Week 2 (C29).'),
     ]
     cards = []
@@ -1273,12 +1273,13 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.18 (published 30 Dec 2026, with C22 v2.0.0)
-     Changelog: v2.0.19: C31 v2.0.0 (the new page Doug played, 30 Dec 2026: mesh-current analysis in the s-domain) and the links-only cascade after it:
-     C25 v1.0.8, C25b v2.0.5, C26 v1.0.9, C26b v2.0.3, C27 v1.0.8, C28 v1.0.8, C29 v1.0.8, C30 v1.0.8, C32 v1.0.8, C31 v2.0.0. C31's title is now "Mesh-Current Analysis in the s-Domain";
-     the C18 → C31 and C29 → C31 quotes now come from the new C31 Opening. The C31 → C32 quote (from C32) is unchanged; 37 lectures. No other change.
+     From: v2.0.19 (published 30 Dec 2026, with C31 v2.0.0)
+     Changelog: v2.0.20: C32 v2.0.0 (the new page Doug played, 30 Dec 2026: node-voltage analysis in the s-domain) and the links-only cascade after it:
+     C25 v1.0.9, C25b v2.0.6, C26 v1.0.10, C26b v2.0.4, C27 v1.0.9, C28 v1.0.9, C29 v1.0.9, C30 v1.0.9, C31 v2.0.1, C32 v2.0.0. The quotes from C32 now come from the
+     new page (C5/C7 → C32, C17 → C32, C20 → C32, C25/C26 → C32, C29 → C32, C31 → C32, and the One method stage and card: "DC: s = 0", "AC steady state: s = jω",
+     "After a switch or a pulse: keep s"); the old C32's words are gone. The connections themselves are unchanged; 37 lectures. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.18.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.19.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
