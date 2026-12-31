@@ -97,7 +97,7 @@ async function press(page, p, cls) { await page.click('[data-p="' + p + '"] .ctl
   ok(!/unsafe-/.test(html.match(/Content-Security-Policy" content="([^"]*)"/)[1]), 'CSP without unsafe sources');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(code), 'forbidden script calls');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === N_CLIPS, N_CLIPS + ' clips embedded');
-  ok(/href="C31_Mesh_Analysis_in_the_s_Domain_v2\.0\.\d+\.html">C31 Mesh-Current Analysis in the s-Domain<\/a> · Next: <a href="C32b_Choosing_the_Easier_Way_v1\.0\.\d+\.html">C32b Choosing the Easier Way<\/a></.test(html) && html.includes('href="../../index.html"'), 'footer links');
+  ok(/href="C31_Mesh_Analysis_in_the_s_Domain_v2\.1\.\d+\.html">C31 Mesh-Current Analysis in the s-Domain<\/a> · Next: <a href="C32b_Choosing_the_Easier_Way_v1\.0\.\d+\.html">C32b Choosing the Easier Way<\/a></.test(html) && html.includes('href="../../index.html"'), 'footer links');
   ok(!/for <i>t<\/i> &gt; 0<math|in time, for <i>t<\/i>|Time answers hold/i.test(html) && (html.match(/<i>u<\/i>\(<i>t<\/i>\)/g) || []).length >= 6 && (html.match(/<mi>u<\/mi>/g) || []).length === 3, 'u(t) on the final time answers (ruling 30 Dec 2026)');
   const linked = [...html.matchAll(/href="([^"#]+\.html)"/g)].map(m => m[1]);
   ok(linked.every(h => fs.existsSync(path.join(path.dirname(FILE), h))), 'every linked file exists: ' + linked.join(', '));

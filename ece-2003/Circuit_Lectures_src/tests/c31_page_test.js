@@ -96,7 +96,7 @@ async function press(page, p, cls) { await page.click('[data-p="' + p + '"] .ctl
   ok(!/unsafe-/.test(html.match(/Content-Security-Policy" content="([^"]*)"/)[1]), 'CSP without unsafe sources');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(code), 'forbidden script calls');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === N_CLIPS, N_CLIPS + ' clips embedded');
-  ok(/href="\.\.\/Week_14\/C30_s_Domain_Circuit_Analysis_v1\.0\.\d+\.html">C30 s-Domain Circuit Analysis</.test(html) && /href="C32_Node_Voltage_Analysis_in_the_s_Domain_v1\.0\.\d+\.html">C32 Node-Voltage Analysis in the s-Domain</.test(html) && html.includes('href="../../index.html"'), 'footer links');
+  ok(/href="\.\.\/Week_14\/C30_s_Domain_Circuit_Analysis_v1\.1\.\d+\.html">C30 s-Domain Circuit Analysis</.test(html) && /href="C32_Node_Voltage_Analysis_in_the_s_Domain_v2\.0\.\d+\.html">C32 Node-Voltage Analysis in the s-Domain</.test(html) && html.includes('href="../../index.html"'), 'footer links');
   const linked = [...html.matchAll(/href="([^"#]+\.html)"/g)].map(m => m[1]);
   ok(linked.every(h => fs.existsSync(path.join(path.dirname(FILE), h))), 'every linked file exists: ' + linked.join(', '));
 
