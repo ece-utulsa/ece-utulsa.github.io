@@ -19,12 +19,12 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.20'
+VERSION = 'v2.0.21'
 RELEASED = '2026-12-31'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
 FONT_CSS = os.path.join(HERE, 'data', 'figtree_font.css')
-N_LECTURES = 37           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C16b, C18b, C20b and C25b/C26b
+N_LECTURES = 38           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C16b, C18b, C20b, C25b/C26b and C27b
 N_WEEKS = 16              # weeks in the semester
 
 # ═══ LECTURES, from data/lectures.json ═══
@@ -86,7 +86,8 @@ MORE = {   # the "More" text of each phase row: which lectures also use impedanc
     5: 'All four lectures work in time, with differential equations from KVL or KCL; Phase 6 solves the same circuits in s. '
        'C25b and C26b solve those equations step by step. C26 takes phasors as known only to read its ringing as a cosine '
        'and a sine, so it carries no AC tag.',
-    6: 'Every lecture here works in the s-domain. Week 16 is the last day of class.',
+    6: 'Every lecture here works in the s-domain. C27b, between C27 and C28, is the algebra on the way: completing the square of a '
+       'quadratic in s, the form a denominator with no real roots needs. Week 16 is the last day of class.',
 }
 for p in PHASES:
     p['ids'] = [it['id'] for w in WEEKS if w['wk'] in p['weeks'] for it in w['items']]
@@ -205,6 +206,7 @@ INSIDE = {
         ('C26', 'C26b', 'the source-free RLC loop, now solved step by step',
          'C26b’s Previous line: “C26 Second-Order RLC Circuits”')],
     6: [('C27', 'C28', 'the transform, then its inverse', 'C28: “C27 gave C25’s capacitor voltage”'),
+        ('C27b', 'C28', 'a square plus a number, for a denominator with no real roots', 'C27b: “You need that form when a denominator has no real roots.”; C28: “complete the square: α = 5000,”'),
         ('C27, C28', 'C29', 'the 0⁻ start and partial fractions', 'C29: “the definition C27 uses”, “partial fractions (C28)”'),
         ('C29', 'C30', 'the s-domain models as sources', 'C30, Model: “drawn as sources by C29’s models”'),
         ('C29', 'C31', 'stored energy as a source', 'C31, Opening: “stored energy adds sources”'),
@@ -267,7 +269,7 @@ TOUR = [
         'inductor laws of Week 2 and the Thévenin resistance of Week 5; C25b solves their equation. RLC circuits (C26) '
         'build on C25; C26b solves their quadratic.')),
     dict(chip='Phase 6', focus=[6], arcs=[7, 10], text=(
-        'Phase 6, Weeks 13–15: the Laplace transform (C27) and its inverse (C28), on the circuits of Week 12; '
+        'Phase 6, Weeks 13–15: the Laplace transform (C27) and its inverse (C28), on the circuits of Week 12, with completing the square (C27b) between them; '
         's = σ + jω is a complex frequency. Each element in s: R, sL, 1/(sC), stored energy as a source (C29). '
         'Setting s = jω gives back the impedances of Week 2.')),
     dict(chip='One method', focus=[6], arcs=[8, 9], text=(
@@ -699,7 +701,7 @@ def start_here():
 <a class="bigc1" href="{html.escape(href('C1'))}"><span class="bigid">C1</span><span class="bigt">{E(LEC['C1']['title'])}<small>Week 1 · the first lecture · open it</small></span></a>
 <p class="then">Then, in Week 1:</p>
 <div class="schips">{nxt}</div>
-<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; and C25b and C26b follow C25 and C26. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
+<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26; and C27b follows C27. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
 </div>
 <div class="what">
 <h3>What a lecture is</h3>
@@ -1273,13 +1275,12 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.19 (published 30 Dec 2026, with C31 v2.0.0)
-     Changelog: v2.0.20: C32 v2.0.0 (the new page Doug played, 30 Dec 2026: node-voltage analysis in the s-domain) and the links-only cascade after it:
-     C25 v1.0.9, C25b v2.0.6, C26 v1.0.10, C26b v2.0.4, C27 v1.0.9, C28 v1.0.9, C29 v1.0.9, C30 v1.0.9, C31 v2.0.1, C32 v2.0.0. The quotes from C32 now come from the
-     new page (C5/C7 → C32, C17 → C32, C20 → C32, C25/C26 → C32, C29 → C32, C31 → C32, and the One method stage and card: "DC: s = 0", "AC steady state: s = jω",
-     "After a switch or a pulse: keep s"); the old C32's words are gone. The connections themselves are unchanged; 37 lectures. No other change.
+     From: v2.0.20 (published 30 Dec 2026, with C32 v2.0.0)
+     Changelog: v2.0.21: the new C27b Completing the Square v1.0.0 (Week 13, after C27; Doug's page of 30 Dec 2026) joins Phase 6,
+     with its row to C28 (C28 completes the square); the Phase 6 text and the tour mention it; 38 lectures. Links follow the
+     links-only cascade with it: C25 v1.0.10, C25b v2.0.7, C26 v1.0.11, C26b v2.0.5, C27 v1.0.10, C28 v1.0.10, C29 v1.0.10, C30 v1.0.10, C31 v2.0.2, C32 v2.0.1, C27b v1.0.0. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.19.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.20.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
@@ -1351,7 +1352,7 @@ and “shown by content” means the later lecture works the idea without naming
 </details>
 </section>
 </main>
-<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26), Weeks 1–16</span></footer>
+<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26; C27b follows C27), Weeks 1–16</span></footer>
 <script type="application/json" id="tourData">{tour_json}</script>
 <script type="application/json" id="arcData">{arc_json}</script>
 <script type="application/json" id="lecData">{lec_json}</script>
