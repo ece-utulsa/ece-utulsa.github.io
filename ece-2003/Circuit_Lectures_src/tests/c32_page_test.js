@@ -1,7 +1,7 @@
 /* Developer test of C32 Node-Voltage Analysis in the s-Domain v2.0.1 (own page layout, the page Doug played on 30 Dec 2026,
    artifact version 1798636012-354f). Not acceptance. Adapted from tests/c31_page_test.js of C31 v2.0.0 (PR 305); replaces
    the v1 test.
-   Usage: PAGE_URL=http://host/…/C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.2.html node tests/c32_page_test.js <absolute
+   Usage: PAGE_URL=http://host/…/C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.3.html node tests/c32_page_test.js <absolute
    path to the built file>; NO_REAL_CLIPS=1 leaves out the real-time run with the voice on.
    Checks: the shipped file (version in title, meta, header comment, badge and footer; CSP without unsafe sources; no
    innerHTML, eval, new Function, speechSynthesis, document.write or window.__ outside the data; 142 clips; footer links;
@@ -27,7 +27,7 @@ const path = require('path');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL;
 const OWN = new URL(URL_).origin + '/';
-const VERSION = 'v2.0.2', TITLE = 'Node-Voltage Analysis in the s-Domain';
+const VERSION = 'v2.0.3', TITLE = 'Node-Voltage Analysis in the s-Domain';
 const SRC = path.join(__dirname, '..', 'C32_SNode');
 const META = JSON.parse(fs.readFileSync(path.join(SRC, 'meta.json'), 'utf8'));
 const NOTE_SLIDES = JSON.parse(fs.readFileSync(path.join(SRC, 'notes.json'), 'utf8')).slides;
@@ -92,12 +92,12 @@ async function press(page, p, cls) { await page.click('[data-p="' + p + '"] .ctl
   const html = fs.readFileSync(FILE, 'utf8');
   const code = html.slice(html.indexOf('<script>')).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>') && html.includes('<meta name="version" content="' + VERSION + '">'), 'title and meta version');
-  ok(/\n {2}Version: v2\.0\.2\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v2\.0\.3\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(html.includes('<span class="badge" id="badge">' + VERSION + '</span>') && html.includes('<span id="ver">' + VERSION + ' · '), 'badge and footer stamp');
   ok(!/unsafe-/.test(html.match(/Content-Security-Policy" content="([^"]*)"/)[1]), 'CSP without unsafe sources');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(code), 'forbidden script calls');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === N_CLIPS, N_CLIPS + ' clips embedded');
-  ok(/href="C31_Mesh_Analysis_in_the_s_Domain_v2\.0\.\d+\.html">C31 Mesh-Current Analysis in the s-Domain<\/a> · Next: end of the series</.test(html) && html.includes('href="../../index.html"'), 'footer links');
+  ok(/href="C31_Mesh_Analysis_in_the_s_Domain_v2\.0\.\d+\.html">C31 Mesh-Current Analysis in the s-Domain<\/a> · Next: <a href="C32b_Choosing_the_Easier_Way_v1\.0\.\d+\.html">C32b Choosing the Easier Way<\/a></.test(html) && html.includes('href="../../index.html"'), 'footer links');
   ok(!/for <i>t<\/i> &gt; 0<math|in time, for <i>t<\/i>|Time answers hold/i.test(html) && (html.match(/<i>u<\/i>\(<i>t<\/i>\)/g) || []).length >= 6 && (html.match(/<mi>u<\/mi>/g) || []).length === 3, 'u(t) on the final time answers (ruling 30 Dec 2026)');
   const linked = [...html.matchAll(/href="([^"#]+\.html)"/g)].map(m => m[1]);
   ok(linked.every(h => fs.existsSync(path.join(path.dirname(FILE), h))), 'every linked file exists: ' + linked.join(', '));
