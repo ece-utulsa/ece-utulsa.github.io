@@ -38,7 +38,12 @@ const PREV_HREF = '../Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.1.1.ht
 const NEXT_HREF = 'C30_s_Domain_Circuit_Analysis_v1.1.1.html';
 const WS_KEY = 'ece2003-C29-worksheet', WS_FILE = 'C29_worksheet.txt';
 const SRC = path.join(__dirname, '..');
-const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8')).slides;
+const NOTES_JSON = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8'));
+const NOTES = NOTES_JSON.slides;   /* the captions as written (check fixes 31 Dec 2026: written symbols, x_{ab} shown as x with subscript ab) */
+/* The words the clips speak: notes.json "spoken" in place of a caption where it has one. */
+const SAID = NOTES.map(function (seg, s) { return seg.map(function (n, k) { return (NOTES_JSON.spoken || {})['s' + (s + 1) + '_' + (k + 1)] || n; }); });
+/** A caption's text as the page shows it: x_{ab} becomes x then ab (the shell's subscript markup). */
+function shown(n) { return n.replace(/([A-Za-zα-ω])_\{([^{}]+)\}/g, '$1$2'); }
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
 const LABEL_INSET = 1;                       /* px: a label box is shrunk by this before it is tested against lines */
@@ -387,7 +392,7 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
     if (v.rowsTot) ok(v.rowsOn === k + 1, tag + ' ' + p + ' stage ' + (k + 1) + ': side rows shown ' + v.rowsOn);
     ok(v.chips.length === n && v.chips.every(function (c, j) { return c === (j === k); }), tag + ' ' + p + ' stage ' + (k + 1) + ': chip pressed ' + v.chips);
     ok(v.pos === 'Stage ' + (k + 1) + ' of ' + n, tag + ' ' + p + ' stage counter "' + v.pos + '"');
-    ok(v.txt === NOTES[pi][k], tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
+    ok(v.txt === shown(NOTES[pi][k]), tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
     ok(v.dots === 0, tag + ' ' + p + ': no charge dots (none on the page)');
     const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
     ok(!a.sideways, tag + ' ' + p + ' stage ' + (k + 1) + ': sideways scroll');
@@ -768,7 +773,7 @@ async function deepChecks(page, ctx, tag) {
   ok(html.indexOf(VOICE) > 0, 'header names the voice ' + VOICE);
   NOTES.forEach(function (seg, s) { seg.forEach(function (t, k) { ok(/[.!?]$/.test(t.trim()), 'note s' + (s + 1) + '_' + (k + 1) + ' ends on a full stop or question mark, not "' + t.slice(-1) + '"'); }); });
   ok(NOTES.map(function (n) { return n.length; }).join(',') === PLAYERS.map(function (p) { return p[2]; }).join(','), 'one note per stage');
-  const rawNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
+  const rawNotes = SAID.map(function (n) { return n.join(' '); }).join(' ');
   ok(!/[ᵢₗₘ₀-₉⁻⁺]|_\{?|\^/.test(rawNotes) && !/textbook|Alexander|Sadiku/i.test(rawNotes), 'the notes write symbols out, never as symbols, and name no book');
   /* The spoken text of every clip (render_clips.py's rules). */
   const said = JSON.parse(execFileSync('python3', ['-B', '-c', 'import json, render_clips as r; print(json.dumps(r.clip_list("' + LEC + '")))'], { cwd: SRC, encoding: 'utf8' }));

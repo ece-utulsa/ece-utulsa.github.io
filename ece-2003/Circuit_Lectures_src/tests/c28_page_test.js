@@ -338,7 +338,12 @@ function notesChecks() {
 
 /* ── this lecture ── */
 const TITLE = 'Inverse Laplace by Partial Fractions';
-const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C28_InverseLaplace', 'notes.json'), 'utf8')).slides;
+const NOTES_JSON = JSON.parse(fs.readFileSync(path.join(SRC, 'C28_InverseLaplace', 'notes.json'), 'utf8'));
+const NOTES = NOTES_JSON.slides;   /* the captions as written (check fixes 31 Dec 2026: written symbols, x_{ab} shown as x with subscript ab) */
+/* The words the clips speak: notes.json "spoken" in place of a caption where it has one. */
+const SAID = NOTES.map(function (seg, s) { return seg.map(function (n, k) { return (NOTES_JSON.spoken || {})['s' + (s + 1) + '_' + (k + 1)] || n; }); });
+/** A caption's text as the page shows it: x_{ab} becomes x then ab (the shell's subscript markup). */
+function shown(n) { return n.replace(/([A-Za-zα-ω])_\{([^{}]+)\}/g, '$1$2'); }
 const PLAYERS = [['op', 'opening', 4], ['s1', 'factor', 5], ['s2', 'simple', 6], ['s3', 'repeated', 6], ['s4', 'complex', 6], ['s5', 'check', 5]];
 const N_CLIPS = 32;
 const VOICE = /en-GB-RyanNeural, rate -4 %/;
@@ -496,7 +501,7 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
     if (v.rowsTot) ok(v.rowsOn === v.rowsDue && v.rowsOn > k, tag + ' ' + p + ' stage ' + (k + 1) + ': side rows shown ' + v.rowsOn);
     ok(v.chips.length === n && v.chips.every(function (c, j) { return c === (j === k); }), tag + ' ' + p + ' stage ' + (k + 1) + ': chip pressed ' + v.chips);
     ok(v.pos === 'Stage ' + (k + 1) + ' of ' + n, tag + ' ' + p + ' stage counter "' + v.pos + '"');
-    ok(v.txt === NOTES[pi][k], tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
+    ok(v.txt === shown(NOTES[pi][k]), tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
     const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
     ok(!a.sideways, tag + ' ' + p + ' stage ' + (k + 1) + ': sideways scroll');
     a.clipped.forEach(function (c) { ok(false, tag + ' ' + p + ' stage ' + (k + 1) + ' clipped: ' + c); });
