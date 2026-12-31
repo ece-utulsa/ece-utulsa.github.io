@@ -342,14 +342,14 @@ const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C28_InverseLaplace', 'n
 const PLAYERS = [['op', 'opening', 4], ['s1', 'factor', 5], ['s2', 'simple', 6], ['s3', 'repeated', 6], ['s4', 'complex', 6], ['s5', 'check', 5]];
 const N_CLIPS = 32;
 const VOICE = /en-GB-RyanNeural, rate -4 %/;
-const FILE_RE = /Week_13[\\/]C28_Inverse_Laplace_by_Partial_Fractions_v1\.0\.10\.html$/;
+const FILE_RE = /Week_13[\\/]C28_Inverse_Laplace_by_Partial_Fractions_v1\.0\.11\.html$/;
 const LECT = {
   title: TITLE,
   model: [/^F\(s\) = N\(s\)D\(s\), a ratio of polynomials with real coefficients.*D\(s\) is monic.*A factor \(s \+ p\) is a pole at s = −p\..*three significant figures\.$/],
   sumHead: 'What we found',
   predict: '^12 V\\. Cover the factor s and set s = 0',
   summary: ['Why:', 'Proper first:', 'Factor D(s):', 'Simple poles:', 'Repeated poles:', 'Complex poles:', 'Check:', 'Circuits:'],
-  links: [['C27b_Completing_the_Square_v1.0.0.html', 'C27b Completing the Square'], ['../Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.10.html', 'C29 Circuit Elements in the s-Domain']],
+  links: [['C27b_Completing_the_Square_v1.0.1.html', 'C27b Completing the Square'], ['../Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.11.html', 'C29 Circuit Elements in the s-Domain']],
   exitRight: [4, 1.10, 2, 2], exitWrong: [-2, 2, 7, 0], exitSlides: [2, 3, 4, 5],
   wsKey: 'ece2003-C28-worksheet', wsFile: 'C28_worksheet.txt', wsAnswer: '−3.33, 10, −6.67; they add to 0'
 };

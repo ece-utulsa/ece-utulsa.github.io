@@ -1,0 +1,111 @@
+k	part	shown	spoken	hold_ms
+1	Count	With mesh current you can solve these circuits with a two by two matrix. Often one equation is enough.	With mesh current you can solve these circuits with a two by two matrix. Often one equation is enough.	1400
+2	Count	The trick is to count the unknowns before you write anything.	The trick is to count the unknowns before you write anything.	1700
+3	Count	Here is a circuit that is already in the s-domain. The left source is 4 over the bracket s plus 2.	Here is a circuit that is already in the ess domain. The left source is 4 over the bracket ess plus 2.	1400
+4	Count	The right source is 2 over the bracket s plus 1. Look at its signs: the minus is on top.	The right source is 2 over the bracket ess plus 1. Look at its signs. The minus is on top.	1800
+5	Count	With mesh current there are two windows. That means two unknown currents, and two equations.	With mesh current there are two windows. That means two unknown currents, and two equations.	1400
+6	Count	Now count node voltages. There are three: VA at the left source, VB in the middle, and VC at the right source.	Now count node voltidges. There are three. Vee Ay at the left source, vee B in the middle, and vee C at the right source.	1400
+7	Count	Three sounds worse than two. But a source sets VA, and a source sets VC. You know them before you start.	Three sounds worse than two. But a source sets vee Ay, and a source sets vee C. You know them before you start.	1900
+8	Count	Only VB is unknown. So node voltage leaves one equation to solve, and mesh current leaves two.	Only vee B is unknown. So node voltidge leaves one equation to solve, and mesh current leaves two.	2000
+9	Count	Every node still has its equation. The sources just give you two of the three.	Every node still has its equation. The sources just give you two of the three.	2300
+10	The equation	Solve it that way. We want Io, the current that comes out of the left source.	Solve it that way. We want eye oh, the current that comes out of the left source.	1400
+11	The equation	Identify the nodes, from left to right: A, B and C.	Step 1. Identify the nodes, from left to right. Ay, B and C.	1400
+12	The equation	Locate the ground node: the bottom wire. It is 0 volts.	Step 2. Locate the ground node. The bottom wire. It is zero volts.	1400
+13	The equation	Write the node voltage equations. Node A: the source has its plus on top, so VA is 4 over the bracket s plus 2.	Step 3. Write the node voltidge equations. Node Ay. The source has its plus on top, so vee Ay is 4 over the bracket ess plus 2.	1700
+14	The equation	Node C: this source has its minus on top, so VC is negative 2 over the bracket s plus 1.	Node C. This source has its minus on top, so vee C is negative 2 over the bracket ess plus 1.	1700
+15	The equation	Node B is not connected to a voltage source, so it gets its own line. Three parts touch it.	Node B is not connected to a voltidge source, so it gets its own line. Three parts touch it.	1700
+16	The equation	Start with VB, times the sum of 1 over each impedance. The capacitor is 3 over s, so 1 over it is s over 3.	Start with vee B, times the sum of 1 over each impedance. The capacitor is 3 over ess, so 1 over it is ess over 3.	1800
+17	The equation	For the resistor, 1 over 10. For the inductor, 1 over 4s.	For the resistor, 1 over 10. For the inductor, 1 over 4 ess.	1800
+18	The equation	Then subtract the neighbors. The capacitor leads to node A: subtract VA times s over 3.	Then subtract the neighbors. The capacitor leads to node Ay. Subtract vee Ay times ess over 3.	1800
+19	The equation	The inductor leads to node C: subtract VC times 1 over 4s.	The inductor leads to node C. Subtract vee C times 1 over 4 ess.	1800
+20	The equation	The resistor leads to ground, and no current source feeds this node. So the line equals 0.	The resistor leads to ground, and no current source feeds this node. So the line equals zero.	2300
+21	The equation	Simplify. 3, 10 and 4s all go into 60s, so multiply every term by 60s.	Step 4. Simplify. 3, 10 and 4 ess all go into 60 ess, so multiply every term by 60 ess.	1400
+22	The equation	60s times s over 3 is 20s2.	60 ess times ess over 3 is 20 ess squared.	1400
+23	The equation	60s over 10 is 6s.	60 ess over 10 is 6 ess.	1400
+24	The equation	60s over 4s is 15.	60 ess over 4 ess is 15.	1400
+25	The equation	So the bracket of VB is 20s2, plus 6s, plus 15. VA has negative 20s2, and VC has negative 15.	So the bracket of vee B is 20 ess squared, plus 6 ess, plus 15. Vee Ay has negative 20 ess squared, and vee C has negative 15.	2300
+26	The equation	In matrix format, the first row and the last row are the sources. They are solved already. Only the middle row is left.	Step 5. In matrix format, the first row and the last row are the sources. They are solved already. Only the middle row is left.	2100
+27	The equation	So move the two known voltages to the right side of that row.	So move the two known voltidges to the right side of that row.	1900
+28	The equation	What multiplies VB is only the circuit. The sources are only on the right side.	What multiplies vee B is only the circuit. The sources are only on the right side.	2300
+29	The current	Solve. Divide by the bracket, and VB is done. What is left is only algebra, to get to the current.	Step 6. Solve. Divide by the bracket, and vee B is done. What is left is only algebra, to get to the current.	1900
+30	The current	Now what was asked. Io goes from A to B through the capacitor. So it is VA minus VB, divided by 3 over s. That is the same as times s over 3.	Now what was asked. Eye oh goes from Ay to B through the capacitor. So it is vee Ay minus vee B, divided by 3 over ess. That is the same as times ess over 3.	1700
+31	The current	Do VA minus VB first. VA needs the same bottom, so multiply and divide it by the bracket.	Do vee Ay minus vee B first. Vee Ay needs the same bottom, so multiply and divide it by the bracket.	1800
+32	The current	Now subtract the two tops.	Now subtract the two tops.	2100
+33	The current	20s2 VA cancels. VA keeps 6s plus 15.	20 ess squared vee Ay cancels. Vee Ay keeps 6 ess plus 15.	1900
+34	The current	Multiply by s over 3. The s stays in front, and 6, 15 and 15 all divide by 3.	Multiply by ess over 3. The ess stays in front, and 6, 15 and 15 all divide by 3.	1900
+35	The current	Only now put in the sources. The bracket 2s plus 5, times 4, is 8s plus 20. It stays over s plus 2.	Only now put in the sources. The bracket 2 ess plus 5, times 4, is 8 ess plus 20. It stays over, ess plus 2.	1400
+36	The current	Negative 5 times VC: two minus signs make a plus, so that is 10 over s plus 1.	Negative 5 times vee C. Two minus signs make a plus, so that is 10 over, ess plus 1.	1400
+37	The current	That is the whole answer in the s-domain. We solved one equation, and we needed no inverse.	That is the whole answer in the ess domain. We solved one equation, and we needed no inverse.	2100
+38	The current	Back in time, it draws the red curve. The yellow one is the answer from mesh current, which we work out later. They are the same.	Back in time, it draws the red curve. The yellow one is the answer from mesh current, which we work out later. They are the same.	2900
+39	One branch	The second circuit is in the s-domain too. The current source is 2: 1 from an impulse, and 1 from the starting charge of the capacitor.	The second circuit is in the ess domain too. The current source is 2. 1 from an impulse, and 1 from the starting charge of the capacitor.	1400
+40	One branch	The inductor had a starting current. That is the small source in series with it: 1, with its minus on top.	The inductor had a starting current. That is the small source in series with it. 1, with its minus on top.	1700
+41	One branch	We want Vo, the voltage across the capacitor.	We want vee oh, the voltidge across the capacitor.	1400
+42	One branch	Identify the nodes. A is the top wire, B is between the resistor and the inductor, and C is on top of the small source.	Step 1. Identify the nodes. Ay is the top wire, B is between the resistor and the inductor, and C is on top of the small source.	1700
+43	One branch	Locate the ground node: the bottom wire again.	Step 2. Locate the ground node. The bottom wire again.	1400
+44	One branch	The small source sets VC. That leaves two unknowns, VA and VB.	The small source sets vee C. That leaves two unknowns, vee Ay and vee B.	1400
+45	One branch	But the same current goes through the right resistor and the inductor. They are in series, so add 1 ohm and s: that is s plus 1.	But the same current goes through the right resistor and the inductor. They are in series, so add 1 ohm and ess. That is ess plus 1.	1900
+46	One branch	Now they are one branch. Node B is inside it, and we do not need its voltage. One unknown is left.	Now they are one branch. Node B is inside it, and we do not need its voltidge. One unknown is left.	2000
+47	One branch	Write the equations. Node C: the source has its minus on top, so VC is negative 1.	Step 3. Write the equations. Node C. The source has its minus on top, so vee C is negative 1.	1400
+48	One branch	Node A. Three branches touch it: the left resistor of 1 ohm, the capacitor of 1 over s, and the new branch.	Node Ay. Three branches touch it. The left resistor of 1 ohm, the capacitor of 1 over ess, and the new branch.	1400
+49	One branch	So VA is multiplied by the sum of 1 over each one. That is 1, plus s, plus 1 over the branch.	So vee Ay is multiplied by the sum of 1 over each one. That is 1, plus ess, plus 1 over the branch.	1900
+50	One branch	The branch leads to node C. So subtract VC times 1 over the branch.	The branch leads to node C. So subtract vee C times 1 over the branch.	1900
+51	One branch	This time a current source sends 2 into the node. So the right side is 2, not 0.	This time a current source sends 2 into the node. So the right side is 2, not zero.	2300
+52	One branch	Simplify. Clear the fraction: multiply every term by the branch, s plus 1.	Step 4. Simplify. Clear the fraction. Multiply every term by the branch, ess plus 1.	2100
+53	One branch	The first two terms of the bracket have s plus 1 in common. Together they are the square of s plus 1.	The first two terms of the bracket have ess plus 1 in common. Together they are the square of ess plus 1.	1900
+54	One branch	So this is the line of node A, with no fractions.	So this is the line of node Ay, with no fractions.	1900
+55	One branch	In matrix format, the second row is the source, and it is solved already.	Step 5. In matrix format, the second row is the source, and it is solved already.	2600
+56	Back to time	Solve. Put in VC: minus negative 1 is plus 1.	Step 6. Solve. Put in vee C. Minus negative 1 is plus 1.	1800
+57	Back to time	Move that 1 to the right side. 2s plus 2, minus 1, is 2s plus 1.	Move that 1 to the right side. 2 ess plus 2, minus 1, is 2 ess plus 1.	1800
+58	Back to time	Divide, and VA is done.	Divide, and vee Ay is done.	1700
+59	Back to time	Now what was asked. Vo is from node A down to ground, so it is VA.	Now what was asked. Vee oh is from node Ay down to ground, so it is vee Ay.	1400
+60	Back to time	The square on the bottom is complete already. So write the top with s plus 1 as well: 2 times the bracket s plus 1, minus 1.	The square on the bottom is complete already. So write the top with ess plus 1 as well. 2 times the bracket ess plus 1, minus 1.	1800
+61	Back to time	Split it into two fractions.	Split it into two fractions.	2100
+62	Back to time	The first one is a cosine and the second one is a sine. The s plus 1 gives both of them e to the minus t. The whole answer is times u(t).	The first one is a cosign and the second one is a sign. The ess plus 1 gives both of them ee to the minus tee. The whole answer is times you of tee.	2100
+63	Back to time	It starts at 2 volts, dips below 0, and dies out.	It starts at 2 volts, dips below zero, and dies out.	2900
+64	Easy inverse	Sometimes two unknowns are left, whatever you do. Then you need a two by two inverse. Here is an easy way to get it.	Sometimes two unknowns are left, whatever you do. Then you need a two by two inverse. Here is an easy way to get it.	1400
+65	Easy inverse	We use the first circuit, because we know its answer. Its mesh currents are I1 on the left and I2 on the right, both clockwise.	Step 1. We use the first circuit, because we know its answer. Its mesh currents are eye one on the left and eye two on the right, both clockwise.	1400
+66	Easy inverse	Mesh 1: I1 times the sum of its impedances, minus I2 times the shared 10, minus the source, equals 0.	Step 2. Mesh 1. Eye one times the sum of its impedances, minus eye two times the shared 10, minus the source, equals zero.	2100
+67	Easy inverse	Mesh 2 the same way: I2 times the sum of 10 and 4s, minus I1 times the shared 10, minus its source, equals 0.	Mesh 2 the same way. Eye two times the sum of 10 and 4 ess, minus eye one times the shared 10, minus its source, equals zero.	2100
+68	Easy inverse	Both sources are minus, because each mesh current leaves its source at the plus side. On the right, the plus is at the bottom.	Both sources are minus, because each mesh current leaves its source at the plus side. On the right, the plus is at the bottom.	1900
+69	Easy inverse	Move the sources to the right side, and write the matrix.	Step 3. Move the sources to the right side, and write the matrix.	1900
+70	Easy inverse	Clear the fractions first. The matrix has only one, 3 over s. So multiply the whole first row by s.	Clear the fractions first. The matrix has only one, 3 over ess. So multiply the whole first row by ess.	1900
+71	Easy inverse	Multiply negative 10 by s too, and the source beside it.	Multiply negative 10 by ess too, and the source beside it.	1900
+72	Easy inverse	Now the determinant. Main diagonal: 10s plus 3, times 4s plus 10.	Step 4. Now the determinant. Main diagonal. 10 ess plus 3, times 4 ess plus 10.	1400
+73	Easy inverse	That is 40s2, plus 100s, plus 12s, plus 30.	That is 40 ess squared, plus 100 ess, plus 12 ess, plus 30.	1900
+74	Easy inverse	Other diagonal: negative 10s times negative 10 is 100s.	Other diagonal. Negative 10 ess times negative 10 is 100 ess.	1400
+75	Easy inverse	Subtract. The 100s cancels, and the determinant is 40s2, plus 12s, plus 30.	Subtract. The 100 ess cancels, and the determinant is 40 ess squared, plus 12 ess, plus 30.	1900
+76	Easy inverse	For the inverse, swap the main diagonal.	For the inverse, swap the main diagonal.	1400
+77	Easy inverse	Change the sign of the other two. Then divide by the determinant.	Change the sign of the other two. Then divide by the determinant.	2100
+78	Easy inverse	I1 is the top row times the sources: the bracket 4s plus 10 times the first one, plus 10s times the second one.	Step 5. eye one is the top row times the sources. The bracket 4 ess plus 10 times the first one, plus 10 ess times the second one.	2300
+79	Easy inverse	Take 2s out of the top. Then the 2 cancels, because every number in the determinant divides by 2.	Take 2 ess out of the top. Then the 2 cancels, because every number in the determinant divides by 2.	2300
+80	Easy inverse	I1 is the current out of the left source, so it is Io. It is the same answer that one node equation gave.	eye one is the current out of the left source, so it is eye oh. It is the same answer that one node equation gave.	2500
+81	New sources	The inverse holds only the circuit. The sources are not in it, so you can reuse it when the sources change.	The inverse holds only the circuit. The sources are not in it, so you can reuse it when the sources change.	1400
+82	New sources	Make the left source a step of 4 volts, which is 4 over s, and switch the right one off.	Make the left source a step of 4 volts, which is 4 over ess, and switch the right one off.	1800
+83	New sources	The first row was multiplied by s, so its source is s times 4 over s, which is 4.	The first row was multiplied by ess, so its source is ess times 4 over ess, which is 4.	1400
+84	New sources	The inverse does not change. One multiplication gives the new current.	The inverse does not change. One multiplication gives the new current.	2100
+85	New sources	The node answer can do this too. Keep it in letters, and put the new VA and VC in at the end.	The node answer can do this too. Keep it in letters, and put the new vee Ay and vee C in at the end.	2700
+86	Dependent source	Last, a dependent source. It sends 2 times I into the top wire, and I is the current that comes from the left source.	Last, a dependent source. It sends 2 times eye into the top wire, and eye is the current that comes from the left source.	1400
+87	Dependent source	Identify the nodes: A at the source, and B, which is the rest of the top wire. The source sets VA, so one unknown is left.	Step 1. Identify the nodes. Ay at the source, and B, which is the rest of the top wire. The source sets vee Ay, so one unknown is left.	1400
+88	Dependent source	The bottom wire is ground. The output Vo is across the last resistor.	Step 2. The bottom wire is ground. The output vee oh is across the last resistor.	1400
+89	Dependent source	Node A: the source is a step of 12 volts, so VA is 12 over s.	Step 3. Node Ay. The source is a step of 12 volts, so vee Ay is 12 over ess.	1400
+90	Dependent source	Node B: two resistors of 1 ohm and the capacitor, 2 over s, touch it. So VB is multiplied by the sum of 1, s over 2, and 1.	Node B. Two resistors of 1 ohm and the capacitor, 2 over ess, touch it. So vee B is multiplied by the sum of 1, ess over 2, and 1.	1800
+91	Dependent source	The first resistor leads to node A, so subtract VA times 1.	The first resistor leads to node Ay, so subtract vee Ay times 1.	1800
+92	Dependent source	The dependent source sends 2I into the node, so 2I stands on the right side.	The dependent source sends 2 eye into the node, so 2 eye stands on the right side.	2100
+93	Dependent source	A dependent source needs one more line. Say what controls it, in node voltages: I is VA minus VB, over 1.	A dependent source needs one more line. Say what controls it, in node voltidges. Eye is vee Ay minus vee B, over 1.	2000
+94	Dependent source	Simplify. Put the control line in: 2I is 2VA minus 2VB.	Step 4. Simplify. Put the control line in. 2 eye is 2 vee Ay minus 2 vee B.	1900
+95	Dependent source	Move them to the left side. VA is then multiplied by negative 3, and VB by s over 2, plus 4.	Move them to the left side. Vee Ay is then multiplied by negative 3, and vee B by ess over 2, plus 4.	1900
+96	Dependent source	Multiply by 2, to clear the fraction.	Multiply by 2, to clear the fraction.	1900
+97	Dependent source	In matrix format, the first row is the source, solved already.	Step 5. In matrix format, the first row is the source, solved already.	1900
+98	Dependent source	Solve the second row. 6 times 12 over s is 72 over s. Divide it by s plus 8.	Step 6. Solve the second row. 6 times 12 over ess is 72 over ess. Divide it by ess plus 8.	1800
+99	Dependent source	Vo is from node B down to ground, so it is VB. Split it: at s equal to 0, 72 over 8 is 9, and at s equal to negative 8 it is negative 9.	vee oh is from node B down to ground, so it is vee B. Split it. At ess equal to zero, 72 over 8 is 9, and at ess equal to negative 8 it is negative 9.	1900
+100	Dependent source	Back in time, it goes to 9 volts, and the exponent is negative 8t. The whole answer is times u(t).	Back in time, it goes to 9 volts, and the exponent is negative 8 tee. The whole answer is times you of tee.	2000
+101	Dependent source	That negative 8 is a pole: a value of s that makes the bottom of the answer 0.	That negative 8 is a pole. A value of ess that makes the bottom of the answer zero.	1800
+102	Dependent source	Without the dependent source, the bracket of VB is s over 2, plus 2. That is a pole at negative 4: half as fast, and only 6 volts.	Without the dependent source, the bracket of vee B is ess over 2, plus 2. That is a pole at negative 4. Half as fast, and only 6 volts.	2300
+103	Dependent source	Check the end. Nothing changes any more, so the capacitor is open. I is 12 minus 9, which is 3 amps.	Check the end. Nothing changes any more, so the capacitor is open. Eye is 12 minus 9, which is 3 amps.	1400
+104	Dependent source	I and 2I together are 9 amps. They go through 1 ohm, and that is 9 volts.	eye and 2 eye together are 9 amps. They go through 1 ohm, and that is 9 volts.	2900
+105	Which way?	So look before you solve. A voltage source to ground makes its node known.	So look before you solve. A voltidge source to ground makes its node known.	1400
+106	Which way?	Parts in series become one branch, and you do not need the node between them.	Parts in series become one branch, and you do not need the node between them.	1400
+107	Which way?	If one unknown is left, solve one line.	If one unknown is left, solve one line.	1400
+108	Which way?	If two are left, clear the fractions, and use the easy inverse. You can reuse it when the sources change.	If two are left, clear the fractions, and use the easy inverse. You can reuse it when the sources change.	1400
+109	Which way?	And with a dependent source, add a line that says what controls it.	And with a dependent source, add a line that says what controls it.	2000
+110	Which way?	Now you count. Below, tap the nodes that are still unknown.	Now you count. Below, tap the nodes that are still unknown.	1400
