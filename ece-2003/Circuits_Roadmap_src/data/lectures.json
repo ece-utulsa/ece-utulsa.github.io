@@ -209,22 +209,22 @@
     {
      "id": "C25",
      "title": "First-Order RC and RL Circuits",
-     "file": "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.8.html"
+     "file": "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.9.html"
     },
     {
      "id": "C25b",
      "title": "Solving the First-Order Differential Equation",
-     "file": "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.0.5.html"
+     "file": "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.0.6.html"
     },
     {
      "id": "C26",
      "title": "Second-Order RLC Circuits",
-     "file": "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.9.html"
+     "file": "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.10.html"
     },
     {
      "id": "C26b",
      "title": "Solving the Second-Order Differential Equation",
-     "file": "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.0.3.html"
+     "file": "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.0.4.html"
     }
    ]
   },
@@ -235,12 +235,12 @@
     {
      "id": "C27",
      "title": "The Laplace Transform and Its Table",
-     "file": "Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.8.html"
+     "file": "Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.9.html"
     },
     {
      "id": "C28",
      "title": "Inverse Laplace by Partial Fractions",
-     "file": "Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.8.html"
+     "file": "Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.1.0.html"
     }
    ]
   },
@@ -251,12 +251,12 @@
     {
      "id": "C29",
      "title": "Circuit Elements in the s-Domain",
-     "file": "Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.8.html"
+     "file": "Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.1.0.html"
     },
     {
      "id": "C30",
      "title": "s-Domain Circuit Analysis",
-     "file": "Circuit_Lectures/Week_14/C30_s_Domain_Circuit_Analysis_v1.0.8.html"
+     "file": "Circuit_Lectures/Week_14/C30_s_Domain_Circuit_Analysis_v1.1.0.html"
     }
    ]
   },
@@ -267,12 +267,12 @@
     {
      "id": "C31",
      "title": "Mesh-Current Analysis in the s-Domain",
-     "file": "Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v2.0.0.html"
+     "file": "Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v2.1.0.html"
     },
     {
      "id": "C32",
      "title": "Node-Voltage Analysis in the s-Domain",
-     "file": "Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.8.html"
+     "file": "Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v1.0.9.html"
     }
    ]
   },

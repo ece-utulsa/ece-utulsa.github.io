@@ -98,11 +98,11 @@ at('Lecture: critical middle number (bisection: smallest b whose stepped gap nev
 # ── worked examples and practice: the stepped curve against the solution the page writes ──
 E = math.exp
 CASES = [
-    ('Example 2: x = 2 + 4e^−t − e^−4t', (2, 10, 8, 16, 5, 0), lambda u: 2 + 4 * E(-u) - E(-4 * u), '${x} = 2 + 4${E1} − ${E4}'),
-    ('Example 3: x = 3 − (2 + 3t)e^−2t', (1, 4, 4, 12, 1, 1), lambda u: 3 - (2 + 3 * u) * E(-2 * u), '3 − (2 + 3${t}) ${E2}'),
-    ('Practice 1: x = 3 − 4e^−2t + 2e^−4t', (1, 6, 8, 24, 1, 0), lambda u: 3 - 4 * E(-2 * u) + 2 * E(-4 * u), '${x} = 3 − 4${E2} + 2${E4}'),
-    ('Practice 2: x = 1 + (3 + 9t)e^−3t', (2, 12, 18, 18, 4, 0), lambda u: 1 + (3 + 9 * u) * E(-3 * u), '${x} = 1 + (3 + 9${t}) ${ex(\'−3\'+t)}'),
-    ('Practice 3: x = 2 + e^−2t(−2 cos 4t + sin 4t)', (1, 4, 20, 40, 0, 8), lambda u: 2 + E(-2 * u) * (-2 * math.cos(4 * u) + math.sin(4 * u)), '${x} = 2 + ${E2} (−2 cos 4${t} + sin 4${t})'),
+    ('Example 2: x = 2 + 4e^−t − e^−4t', (2, 10, 8, 16, 5, 0), lambda u: 2 + 4 * E(-u) - E(-4 * u), '${x} = [2 + 4${E1} − ${E4}] ${i(\'u\')}(${t})'),
+    ('Example 3: x = 3 − (2 + 3t)e^−2t', (1, 4, 4, 12, 1, 1), lambda u: 3 - (2 + 3 * u) * E(-2 * u), '[3 − (2 + 3${t}) ${E2}] ${i(\'u\')}(${t})'),
+    ('Practice 1: x = 3 − 4e^−2t + 2e^−4t', (1, 6, 8, 24, 1, 0), lambda u: 3 - 4 * E(-2 * u) + 2 * E(-4 * u), '${x} = [3 − 4${E2} + 2${E4}] ${i(\'u\')}(${t})'),
+    ('Practice 2: x = 1 + (3 + 9t)e^−3t', (2, 12, 18, 18, 4, 0), lambda u: 1 + (3 + 9 * u) * E(-3 * u), '${x} = [1 + (3 + 9${t}) ${ex(\'−3\'+t)}] ${i(\'u\')}(${t})'),
+    ('Practice 3: x = 2 + e^−2t(−2 cos 4t + sin 4t)', (1, 4, 20, 40, 0, 8), lambda u: 2 + E(-2 * u) * (-2 * math.cos(4 * u) + math.sin(4 * u)), '${x} = [2 + ${E2} (−2 cos 4${t} + sin 4${t})] ${i(\'u\')}(${t})'),
 ]
 for name, (a2, a1, a0, f, x0, v0), sol, src in CASES:
     tt, xx = step(a2, a1, a0, f, x0, v0, 4)
@@ -190,6 +190,7 @@ P = json.loads(r.stdout)
 def say_fn(h):
     """The page's written solution x = ... turned back into a Python function of t."""
     s = re.sub(r'</?i>', '', h).replace('−', '-').split('=', 1)[1]
+    s = re.sub(r'\s*u\(t\)\s*$', '', s).replace('[', '(').replace(']', ')')   # v2.1.0: one-sided, [ … ] u(t)
     s = re.sub(r'e<sup>([^<]*)</sup>', lambda m: ' E(' + m.group(1) + ')', s)
     s = re.sub(r'(cos|sin) ([0-9.]*)t', lambda m: ' %s(%st)' % (m.group(1)[0].upper(), m.group(2)), s)
     s = re.sub(r'([0-9.t)])\s*(?=[(tECS])', r'\1*', s)

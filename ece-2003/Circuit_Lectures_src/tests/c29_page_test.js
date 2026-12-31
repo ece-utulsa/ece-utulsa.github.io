@@ -30,12 +30,12 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C29', LEC = 'C29_SElements', WEEK = 'Week_14';
-const VERSION = 'v1.0.8';
+const VERSION = 'v1.1.0';
 const TITLE = 'Circuit Elements in the s-Domain';
 const STEM = 'C29_Circuit_Elements_in_the_s_Domain';
 const VOICE = 'en-GB-LibbyNeural';
-const PREV_HREF = '../Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.8.html';
-const NEXT_HREF = 'C30_s_Domain_Circuit_Analysis_v1.0.8.html';
+const PREV_HREF = '../Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.1.0.html';
+const NEXT_HREF = 'C30_s_Domain_Circuit_Analysis_v1.1.0.html';
 const WS_KEY = 'ece2003-C29-worksheet', WS_FILE = 'C29_worksheet.txt';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8')).slides;
@@ -88,6 +88,11 @@ function termsText(list) {
   list.forEach(function (q) { if (Math.abs(q[0]) < 1e-9) return; out += (out ? (q[0] < 0 ? '−' : '+') : (q[0] < 0 ? '−' : '')) + q[1](f3(Math.abs(q[0]))); });
   return out || '0';
 }
+/** The page's one-sided final answer as text (v1.1.0, u(t) ruling 31 Dec 2026): terms times u(t), in [ ] when more than one is left. */
+function uText(list) {
+  const n = list.filter(function (q) { return Math.abs(q[0]) >= 1e-9; }).length;
+  return !n ? '0' : n > 1 ? '[' + termsText(list) + ']u(t)' : termsText(list) + 'u(t)';
+}
 /** A nice axis range [start, end] covering lo..hi in 4 steps: the smallest step of 1, 2, 2.5, 5 or 10 times a power of
     ten whose 4 steps from a multiple of it at or below lo reach hi (written again for this test). */
 function niceRange(lo, hi) {
@@ -116,11 +121,11 @@ function rcHand(V, R, C, v0) {
   const dir = Math.abs(d) < 1e-9 ? 'no current' : d > 0 ? 'clockwise' : 'anticlockwise';
   const ex = function (v) { return v + 'e−' + f3(a) + 't'; };
   const live = ['VC(s)=' + termsText([[V, function (v) { return v + 's'; }], [v0 - V, function (v) { return v + 's+' + f3(a); }]]),
-    'vC(t)=' + termsText([[V, function (v) { return v; }], [v0 - V, ex]]) + ' V, for t > 0', 'i(t)=' + termsText([[d / R, ex]]) + ' A, positive clockwise'];
+    'vC(t)=' + uText([[V, function (v) { return v; }], [v0 - V, ex]]) + ' V', 'i(t)=' + uText([[d / R, ex]]) + ' A, positive clockwise'];
   const warn = [];
   if (Math.abs(d) < 1e-9) warn.push('vC(0−) = Vs: the capacitor already sits at the source voltage. The transient term, over (s + 1/τ), has coefficient vC(0−) − Vs = 0, so there is no transient and no current.');
   else if (d < 0) warn.push('vC(0−) is above Vs: the capacitor discharges. i is negative: ' + f3(-i0) + ' A flows anticlockwise at 0+, out of the capacitor\'s + plate.');
-  if (V === 0) warn.push('Vs = 0: the source is 0 V, so only the stored charge acts. This is the source-free discharge of C25: vC(t) = ' + f3(v0) + 'e−' + f3(a) + 't V.');
+  if (V === 0) warn.push('Vs = 0: the source is 0 V, so only the stored charge acts. This is the source-free discharge of C25: vC(t) = ' + f3(v0) + 'e−' + f3(a) + 'tu(t) V.');
   if (held === 'long') warn.push('5τ = ' + f3(want) + ' s is longer than the plot\'s ' + T_MAX + ' s limit: the curve has not settled at the right edge.');
   if (held === 'short') warn.push('5τ = ' + f3(want) + ' s is shorter than the plot\'s ' + T_MIN + ' s minimum: the transient is squeezed into the left of the plot.');
   const lo = Math.min(V, v0), hi = Math.max(V, v0), ax = niceRange(lo - 0.02 * (hi - lo + 1), hi + 0.02 * (hi - lo + 1));
@@ -661,7 +666,7 @@ async function deepChecks(page, ctx, tag) {
   ok([0.3, 1, 2.7].every(function (s) { return near(Vc(s), Vc2(s)) && near(Vc(s), (1.8 * s + 0.8) / (s * (s + 0.4))); }), 'hand: (4.5s + 2)/(s(2.5s + 1)) = 2/s − 0.2/(s + 0.4) = (1.8s + 0.8)/(s(s + 0.4))');
   ok(near(0.2 / (5 * 1.3 + 2), 0.04 / 1.7) && near(3 * 1 / 3, 3 - 6 / 3), 'hand: 0.2/(5s + 2) = 0.04/(s + 0.4); 3s/(s + 2) = 3 − 6/(s + 2)');
   const shown = ['= ' + f3(i0) + ' A, clockwise', 'τ = RC = 5 × 0.5 = ' + f3(tau) + ' s', '2 H at 5 rad/s: j' + f3(5 * 2) + ' Ω', '0.01 F at 5 rad/s: −j' + f3(1 / (5 * 0.01)) + ' Ω',
-    ') = ' + f3(4.5 / 2.5) + ' V ✓', ') = ' + f3(2 / 1) + ' V ✓', 'pole −' + f3(1 / 2.5) + ' s', 'i(t) = ' + f3(i0) + 'e', '= 0.5 × ' + f3(0.2 / 2.5) + 'e', 'vC(t) = 2 − ' + f3(vEnd - 1.8) + 'e'];
+    ') = ' + f3(4.5 / 2.5) + ' V ✓', ') = ' + f3(2 / 1) + ' V ✓', 'pole −' + f3(1 / 2.5) + ' s', 'i(t) = ' + f3(i0) + 'e', '= 0.5 × ' + f3(0.2 / 2.5) + 'e', 'vC(t) = [2 − ' + f3(vEnd - 1.8) + 'e'];
   shown.forEach(function (sx) { ok(txt.replace(/\u200b/g, '').indexOf(sx) >= 0, 'slide shows "' + sx + '" (hand)'); });
   /* Schematic topology of every circuit drawing (each lab model shown in turn). */
   for (const mdl of [['C', 's'], ['C', 'p'], ['L', 's'], ['L', 'p']]) {
@@ -686,7 +691,7 @@ async function deepChecks(page, ctx, tag) {
   r = await labCheck(page, { md: 's', V: 2, v0: 2 }, tag + ' exp 2', false);
   ok(r.L.live[2] === 'VC(s)=2s' && r.L.read[3] === 'i(0+) = 0 A, no current', 'experiment 2: no transient ' + r.L.live[2]);
   r = await labCheck(page, { V: 2, R: 5, C: 0.5, v0: 5 }, tag + ' exp 3', false);
-  ok(r.L.read[3] === 'i(0+) = −0.6 A, anticlockwise' && r.L.live[3] === 'vC(t)=2+3e−0.4t V, for t > 0', 'experiment 3: −0.6 A, 2 + 3e^(−0.4t) ' + r.L.read[3]);
+  ok(r.L.read[3] === 'i(0+) = −0.6 A, anticlockwise' && r.L.live[3] === 'vC(t)=[2+3e−0.4t]u(t) V', 'experiment 3: −0.6 A, 2 + 3e^(−0.4t) ' + r.L.read[3]);
   r = await labCheck(page, { v0: 1.8, R: 10 }, tag + ' exp 4', false);
   ok(r.L.read[0] === 'τ = RC = 5 s' && f3(stepRC(2, 5, 0.5, 1.8, 2.5)) === '1.93', 'experiment 4: v_C(τ) = 1.93 V (stepped), τ = 5 s at 10 Ω ' + r.L.read[0]);
   await labSet(page, { R: 5 });

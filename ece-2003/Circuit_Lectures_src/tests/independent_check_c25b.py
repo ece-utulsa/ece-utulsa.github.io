@@ -145,7 +145,7 @@ for j, (name, f, x0, t_at, pat) in enumerate(PRACTICE):
     at(name + ': K (Check value)', k, v[2], 3)
     at(name + ': x(%g) (Check value)' % t_at, rk(f, x0, t_at), v[3], 3)
     at(name + ': x(%g) printed in Show solution' % t_at, rk(f, x0, t_at), shown(REST, pat), 2)
-    at(name + ': s = −1/T_C in the printed x(t)', -1 / tc, float(re.findall(r"\$\{x\} = [0-9] [−+] [0-9]\$\{ex\('(−[0-9.]+)'\+t\)\}`", REST)[j].replace('−', '-')), 3)
+    at(name + ': s = −1/T_C in the printed x(t)', -1 / tc, float(re.findall(r"\$\{x\} = \[[0-9] [−+] [0-9]\$\{ex\('(−[0-9.]+)'\+t\)\}\] \$\{i\('u'\)\}\(\$\{t\}\)`", REST)[j].replace('−', '-')), 3)
 f = eqn(0.4, 1, 3)
 at('practice 3: the graph passes 1.53 at 0.4 s', rk(f, -1.0, 0.4), shown(REST, r"passes (1\.53) at 0\.4 s"), 2)
 at('practice 3: 63.2 % of the way up, −1 + 0.632(4)', -1 + (1 - E_INV) * 4, shown(REST, r"−1 \+ 0\.632\(4\) = (1\.53)`"), 2)

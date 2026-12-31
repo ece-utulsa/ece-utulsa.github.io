@@ -30,12 +30,12 @@ const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const ID = 'C30', LEC = 'C30_SAnalysis', WEEK = 'Week_14';
-const VERSION = 'v1.0.8';
+const VERSION = 'v1.1.0';
 const TITLE = 's-Domain Circuit Analysis';
 const STEM = 'C30_s_Domain_Circuit_Analysis';
 const VOICE = 'en-GB-RyanNeural';
-const PREV_HREF = 'C29_Circuit_Elements_in_the_s_Domain_v1.0.8.html';
-const NEXT_HREF = '../Week_15/C31_Mesh_Analysis_in_the_s_Domain_v2.0.0.html';
+const PREV_HREF = 'C29_Circuit_Elements_in_the_s_Domain_v1.1.0.html';
+const NEXT_HREF = '../Week_15/C31_Mesh_Analysis_in_the_s_Domain_v2.1.0.html';
 const WS_KEY = 'ece2003-C30-worksheet', WS_FILE = 'C30_worksheet.txt';
 const SRC = path.join(__dirname, '..');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, LEC, 'notes.json'), 'utf8')).slides;
@@ -88,6 +88,11 @@ function termsText(list) {
   list.forEach(function (q) { if (Math.abs(q[0]) < 1e-9) return; out += (out ? (q[0] < 0 ? '−' : '+') : (q[0] < 0 ? '−' : '')) + q[1](f3(Math.abs(q[0]))); });
   return out || '0';
 }
+/** The page's one-sided final answer as text (v1.1.0, u(t) ruling 31 Dec 2026): terms times u(t), in [ ] when more than one is left. */
+function uText(list) {
+  const n = list.filter(function (q) { return Math.abs(q[0]) >= 1e-9; }).length;
+  return !n ? '0' : n > 1 ? '[' + termsText(list) + ']u(t)' : termsText(list) + 'u(t)';
+}
 /** A nice axis range [start, end] covering lo..hi in 4 steps: the smallest step of 1, 2, 2.5, 5 or 10 times a power of
     ten whose 4 steps from a multiple of it at or below lo reach hi (written again for this test). */
 function niceRange(lo, hi) {
@@ -102,7 +107,7 @@ function rlHand(V, R, L, I0) {
   if (Math.abs(n0) > 1e-9) live.push('I(s)=' + termsText([[I0, function (v) { return v + 's'; }], [n0, function (v) { return v; }]]) + 's(s+' + f3(a) + ')');
   else live.push('I(s)=' + f3(I0) + 's+' + f3(a) + '   (Vs = 0: the s cancels)');
   live.push('I(s)=' + termsText([[A, function (v) { return v + 's'; }], [B, function (v) { return v + 's+' + f3(a); }]]));
-  live.push('i(t)=' + termsText([[A, function (v) { return v; }], [B, function (v) { return v + 'e−' + f3(a) + 't'; }]]) + ' A, for t > 0, positive clockwise');
+  live.push('i(t)=' + uText([[A, function (v) { return v; }], [B, function (v) { return v + 'e−' + f3(a) + 't'; }]]) + ' A, positive clockwise');
   live.push('check: i(0+)=K1+K2=' + f3(A + B) + ' A=I0', 'check: i(∞)=VsR=' + f3(A) + ' A');
   const warn = [];
   if (Math.abs(B) < 1e-9) warn.push('I0 = Vs ÷ R: the inductor already carries its final current. The factor (s + ' + f3(a) + ') cancels, K2 = 0, and there is no transient.');
@@ -612,7 +617,7 @@ async function colourChecks(page, tag, theme) {
     worksheet and chips (light, 1366). */
 async function deepChecks(page, ctx, tag) {
   const model = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('#model p'), function (p) { return p.textContent; }); });
-  ok(model.length === 1 && /^Linear, time-invariant circuits: ideal sources, resistors, inductors and capacitors\./.test(model[0]) && /The analysis is for t > 0/.test(model[0]) && /I\(s\) and i\(t\) are positive clockwise/.test(model[0]) && /Phasor amplitudes are peak values/.test(model[0]) && /Schematics are not to scale; the plots are drawn to scale/.test(model[0]) && !/textbook/i.test(model[0]), 'model text: linear, t > 0, signs, peak phasors, scale ' + model[0]);
+  ok(model.length === 1 && /^Linear, time-invariant circuits: ideal sources, resistors, inductors and capacitors\./.test(model[0]) && /We use one-sided functions, because we look at what happens after t = 0/.test(model[0]) && /I\(s\) and i\(t\) are positive clockwise/.test(model[0]) && /Phasor amplitudes are peak values/.test(model[0]) && /Schematics are not to scale; the plots are drawn to scale/.test(model[0]) && !/textbook/i.test(model[0]), 'model text: linear, one-sided functions, signs, peak phasors, scale ' + model[0]);
   ok(await page.evaluate(function () { const m = document.getElementById('model'), b = document.getElementById('modelbtn'); const h = getComputedStyle(m).display === 'none'; b.click(); const s = getComputedStyle(m).display !== 'none' && b.getAttribute('aria-expanded') === 'true'; b.click(); return h && s; }), 'model button');
   const pre = await page.evaluate(function () { const a = document.getElementById('preAns'), h = a.hidden; document.getElementById('preBtn').click(); return [h, a.hidden, document.getElementById('preBtn').getAttribute('aria-expanded'), a.textContent]; });
   const I0 = stepRL(6, 2, 1, 0, 20), iEnd = stepRL(10, 2, 1, I0, 20);
@@ -659,7 +664,7 @@ async function deepChecks(page, ctx, tag) {
   r = await labCheck(page, { L: 0.5 }, tag + ' exp 3', false);
   ok(r.L.read[0] === 'pole: s = −4 s−1 (−R ÷ L)' && r.L.read[1] === 'τ = L ÷ R = 0.25 s' && r.L.read[3] === 'i(∞) = 5 A = Vs ÷ R', 'experiment 3: pole −4, τ = 0.25 s, i(∞) = 5 A ' + r.L.read);
   r = await labCheck(page, { R: 4 }, tag + ' exp 4', false);
-  ok(r.L.read[4] === 'K1 = 2.5 A, K2 = 0.5 A' && r.L.read[0] === 'pole: s = −4 s−1 (−R ÷ L)' && r.L.live[2] === 'i(t)=2.5+0.5e−4t A, for t > 0, positive clockwise', 'experiment 4: 2.5 + 0.5e^(−4t) ' + r.L.read[4]);
+  ok(r.L.read[4] === 'K1 = 2.5 A, K2 = 0.5 A' && r.L.read[0] === 'pole: s = −4 s−1 (−R ÷ L)' && r.L.live[2] === 'i(t)=[2.5+0.5e−4t]u(t) A, positive clockwise', 'experiment 4: 2.5 + 0.5e^(−4t) ' + r.L.read[4]);
   await labSet(page, LAB_DEF);
   /* Random sweep. */
   let seed = 30;

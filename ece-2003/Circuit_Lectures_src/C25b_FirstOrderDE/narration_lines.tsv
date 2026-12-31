@@ -42,7 +42,7 @@ L40	The start	It ends at the final value, the exponential starts as the gap, and
 L41	Example	Now an example: a time constant of 0.5 seconds, a final value of 3, and a start of 1.	Now an example. A time constant of 0.5 seconds, a final value of 3, and a start of 1.
 L42	Example	s is negative 1 over 0.5, which is negative 2.	Ess is negative 1 over 0.5, which is negative 2.
 L43	Example	K is 1 minus 3, which here is negative 2 as well.	Kay is 1 minus 3, which here is negative 2 as well.
-L44	Example	So x is 3, minus 2e−2t.	So ex is 3, minus 2, ee to the negative 2 tee.
+L44	Example	So x is [3 − 2e−2t] u(t).	So ex is 3, minus 2, ee to the negative 2 tee, all times you of tee.
 L45	Example	To check it, take the derivative: 4e−2t.	To check it, take the derivative. 4, ee to the negative 2 tee.
 L46	Example	Put it back: the exponentials cancel, and 3 is left, the right side.	Put it back. The exponentials cancel, and 3 is left, the right side.
 L47	Example	After one time constant, 37 percent of the gap is left, so x has covered 63 percent and is 2.26.	After one time constant, 37 percent of the gap is left, so ex has covered 63 percent, and is 2.26.
@@ -51,7 +51,7 @@ E02	Example 2	x has an 8 in front, so divide every term by 8.	Ex has an 8 in fro
 E03	Example 2	Now the time constant is 0.25 seconds, and the final value is 1.5, below the start.	Now the time constant is 0.25 seconds, and the final value is 1.5, below the start.
 E04	Example 2	s is negative 1 over 0.25, which is negative 4.	Ess is negative 1 over 0.25, which is negative 4.
 E05	Example 2	K is 3.5 minus 1.5, which is 2: positive, because x starts above its final value.	Kay is 3.5 minus 1.5, which is 2. Positive, because ex starts above its final value.
-E06	Example 2	So x is 1.5 plus 2e−4t, and it falls.	So ex is 1.5, plus 2, ee to the negative 4 tee, and it falls.
+E06	Example 2	So x is [1.5 + 2e−4t] u(t), and it falls.	So ex is 1.5, plus 2, ee to the negative 4 tee, all times you of tee, and it falls.
 E07	Example 2	To check it, take the derivative: −8e−4t.	To check it, take the derivative. Negative 8, ee to the negative 4 tee.
 E08	Example 2	Put both into the divided equation: the exponentials cancel, and 1.5 is left, its right side.	Put both into the divided equation. The exponentials cancel, and 1.5 is left, its right side.
 E09	Example 2	After one time constant, 37 percent of the gap is left, so x is 2.24.	After one time constant, 37 percent of the gap is left, so ex is 2.24.

@@ -14,7 +14,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hP4MZGlgTgWYZheTgKCTHWmLheF6UTFB69688VvAS2M='; style-src 'sha256-oXj+pPK0rUsw56D1RNfjMcSIdcZvHw/je5UHv6n0t7k='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DQIM+ndz1fo1PeVcnAESa57zTIrZpvqqQZhTlXLNVyI='; style-src 'sha256-oXj+pPK0rUsw56D1RNfjMcSIdcZvHw/je5UHv6n0t7k='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="v1.1.0">
 <title>Circuit Elements in the s-Domain v1.1.0</title>
@@ -535,7 +535,7 @@ line.gd{stroke-dasharray:5 5;opacity:.8}
 <tr><td><math><mstyle displaystyle="true"><mrow><mi>Z</mi><mo>:</mo><mi>R</mi><mo>,</mo><mi>s</mi><mi>L</mi><mo>,</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>s</mi><mi>C</mi></mrow></mfrac></mrow></mstyle></math></td><td>slide 4</td></tr>
 <tr><td><math><mstyle displaystyle="true"><mrow><mi>f</mi><mo>(</mo><msup><mn>0</mn><mo>+</mo></msup><mo>)</mo><mo>=</mo><munder><mo>lim</mo><mrow><mi>s</mi><mo>→</mo><mi>∞</mi></mrow></munder><mi>s</mi><mi>F</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mstyle></math></td><td>slide 5</td></tr>
 <tr><td><math><mstyle displaystyle="true"><mrow><mi>f</mi><mo>(</mo><mi>∞</mi><mo>)</mo><mo>=</mo><munder><mo>lim</mo><mrow><mi>s</mi><mo>→</mo><mn>0</mn></mrow></munder><mi>s</mi><mi>F</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mstyle></math></td><td>slide 5, poles in the left half-plane</td></tr></table>
-<p class="ts2 mt12"><b>Previous:</b> <a href="../Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.8.html">C28 Inverse Laplace by Partial Fractions</a> (Week 13). <b>Next:</b> <a href="C30_s_Domain_Circuit_Analysis_v1.0.8.html">C30 s-Domain Circuit Analysis</a> (Week 14), which uses these models to solve circuits by KVL and KCL.</p></div></div>
+<p class="ts2 mt12"><b>Previous:</b> <a href="../Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.1.0.html">C28 Inverse Laplace by Partial Fractions</a> (Week 13). <b>Next:</b> <a href="C30_s_Domain_Circuit_Analysis_v1.1.0.html">C30 s-Domain Circuit Analysis</a> (Week 14), which uses these models to solve circuits by KVL and KCL.</p></div></div>
 <div class="side exit">
 <h3>Exit ticket</h3>
 <ol>
@@ -1428,6 +1428,12 @@ function Msub(b, s) { return M('msub', {}, [Mi(b), Mi(s)]); }
 function Msup(b, s) { return M('msup', {}, [Mrow(b), Mrow(s)]); }
 /** A display-style math line of nodes kids inside a div of class cls. */
 function mline(cls, kids) { return H('div', { 'class': cls }, [M('math', {}, [M('mstyle', { displaystyle: 'true' }, [M('mrow', {}, kids)])])]); }
+/** A final time function, one-sided: terms(list) times u(t), in [ ] when more than one term is left; "0" alone if none. */
+function uTerms(list) {
+  const n = list.filter(function (q) { return Math.abs(q[0]) >= EPS_TERM; }).length, u = [Mi('u'), Mo('('), Mi('t'), Mo(')')];
+  if (!n) return terms(list);
+  return n > 1 ? [Mo('[')].concat(terms(list), [Mo(']')], u) : terms(list).concat(u);
+}
 /** A signed sum c₁·f₁ + c₂·f₂ + … as nodes, from [coefficient, maker of the term's nodes from its shown size]: zero
     terms dropped, signs folded into the operators, "0" if nothing is left. */
 function terms(list) {
@@ -1611,8 +1617,8 @@ function labLive() {
   const sol = r.s, a = sol.a, ex = function (v) { return [Mn(v), Msup(Mi('e'), Mrow(Mo(MINUS), Mn(f3(a)), Mi('t')))]; };
   /* V_C(s) = V_s/s + (v_C(0⁻) − V_s)/(s + a); v_C(t) = V_s + (v_C(0⁻) − V_s)e^{−at}; i = (V_s − v_C(0⁻))/R · e^{−at} */
   out.push(mline('lv', [Msub('V', 'C'), Mo('('), Mi('s'), Mo(')'), Mo('=')].concat(terms([[r.V, overS], [r.v0 - r.V, function (v) { return [Mfrac(Mn(v), Mrow(Mi('s'), Mo('+'), Mn(f3(a))))]; }]]))));
-  out.push(mline('lv', [Msub('v', 'C'), Mo('('), Mi('t'), Mo(')'), Mo('=')].concat(terms([[r.V, num], [r.v0 - r.V, ex]]), [Mt(' V, for t > 0')])));
-  out.push(mline('li', [Mi('i'), Mo('('), Mi('t'), Mo(')'), Mo('=')].concat(terms([[sol.d / r.R, ex]]), [Mt(' A, positive clockwise')])));
+  out.push(mline('lv', [Msub('v', 'C'), Mo('('), Mi('t'), Mo(')'), Mo('=')].concat(uTerms([[r.V, num], [r.v0 - r.V, ex]]), [Mt(' V')])));
+  out.push(mline('li', [Mi('i'), Mo('('), Mi('t'), Mo(')'), Mo('=')].concat(uTerms([[sol.d / r.R, ex]]), [Mt(' A, positive clockwise')])));
   const w = r.warn.slice();
   if (m.x0 === 0) w.unshift('Part 1: the initial condition is 0, so the source in the model is 0 and the element is its impedance alone.');
   else if (m.x0 < 0) w.unshift('Part 1: the initial condition is negative, so the source\'s value is negative: it pushes the other way from the drawn direction.');

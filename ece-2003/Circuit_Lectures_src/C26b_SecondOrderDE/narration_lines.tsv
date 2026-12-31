@@ -55,7 +55,7 @@ L53	Example	Match the terms: alpha is 1, omega zero squared is 10, and the final
 L54	Example	Alpha squared, 1, is less than 10, so x is underdamped, and the roots are negative 1, plus and minus j3.	Alpha squared, 1, is less than 10. So ex is underdamped, and the roots are negative 1, plus and minus jay 3.
 L55	Example	The gap is 1 minus 3, so B1 is negative 2.	The gap is 1 minus 3, so bee one is negative 2.
 L56	Example	The first derivative starts at zero, so B2 is alpha times the gap, over omega d: negative 2 over 3.	The first derivative starts at zero. So bee two is alpha times the gap, over omega dee. Negative 2 over 3.
-L57	Example	So x is 3, minus the decaying swing: it passes 3, reaches 3.70, and settles.	So ex is 3, minus the decaying swing. It passes 3, reaches 3.70, and settles.
+L57	Example	So x is 3, minus the decaying swing, all times u(t): it passes 3, reaches 3.70, and settles.	So ex is 3, minus the decaying swing, all times you of tee. It passes 3, reaches 3.70, and settles.
 L58	Example	To check it, take both derivatives.	To check it, take both derivatives.
 L59	Example	The equation needs twice the first derivative, and ten times x.	The equation needs twice the first derivative, and ten times ex.
 L60	Example	Add the three terms: the cosines cancel, the sines cancel, and 30 is left, the right side.	Add the three terms. The cosigns cancel, the signs cancel, and 30 is left, the right side.

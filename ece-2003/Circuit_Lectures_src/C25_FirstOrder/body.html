@@ -14,7 +14,7 @@
 <div class="hbtns"><button id="modelbtn" aria-expanded="false" aria-controls="model">Model and assumptions</button><button id="motion" aria-pressed="false">Freeze dots</button><button id="theme" aria-pressed="false">Dark view</button></div>
 </header>
 <div class="side model" id="model">
-<h3>Model and assumptions</h3><p>One capacitor or one inductor, or several that combine into one. Linear resistors and ideal DC sources. The switch is ideal: it moves at t = 0 in zero time and has no resistance. Before it moves, the circuit has been left alone long enough to reach DC steady state, unless a slide gives the starting value. There is always some resistance in the path of a capacitor, so no current is infinite. Capacitors do not leak, and inductors have no winding resistance. The moving dots and the filling bar run at about one time constant per second and then repeat; only their relative speed is meant. Thévenin resistance (C15) and the capacitor and inductor laws (C6) are taken as known.</p><p>Signs: every current arrow enters the + terminal of its capacitor or inductor (the passive sign convention), so a discharging capacitor has a negative current. The circuits are schematic; the curves are drawn to scale. Values are rounded only when shown. Lab: V<sub>0</sub> and V<sub>A</sub> from −12 to 12 V, R from 0.5 to 4 kΩ, C from 50 to 250 µF, time from 0 to 2 s.</p></div>
+<h3>Model and assumptions</h3><p>One capacitor or one inductor, or several that combine into one. Linear resistors and ideal DC sources. The switch is ideal: it moves at t = 0 in zero time and has no resistance. Before it moves, the circuit has been left alone long enough to reach DC steady state, unless a slide gives the starting value. There is always some resistance in the path of a capacitor, so no current is infinite. Capacitors do not leak, and inductors have no winding resistance. The moving dots and the filling bar run at about one time constant per second and then repeat; only their relative speed is meant. Thévenin resistance (C15) and the capacitor and inductor laws (C6) are taken as known. We use one-sided functions, because we look at what happens after t = 0: each answer carries u(t).</p><p>Signs: every current arrow enters the + terminal of its capacitor or inductor (the passive sign convention), so a discharging capacitor has a negative current. The circuits are schematic; the curves are drawn to scale. Values are rounded only when shown. Lab: V<sub>0</sub> and V<sub>A</sub> from −12 to 12 V, R from 0.5 to 4 kΩ, C from 50 to 250 µF, time from 0 to 2 s.</p></div>
 <nav aria-label="Slides">
 <a href="#opening" class="t0">Opening</a>
 <a href="#slide-1" class="t2">1 Why</a>
@@ -265,7 +265,7 @@
 <div class="row k-out st" data-s="2"><b>Try it</b><small>the derivative of e<sup>st</sup> is s·e<sup>st</sup>. Separating the variables gives the same answer; guessing also works for second-order circuits</small></div>
 <div class="row k-out st" data-s="3"><b>Characteristic equation</b><small><math display="block"><mrow><mi>R</mi><mi>C</mi><mi>s</mi><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow></math></small></div>
 <div class="row k-blue st" data-s="4"><b>Start</b><small>K is found last, from the initial value</small></div>
-<div class="row k-in st" data-s="5"><b>Here</b><small><math display="block"><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mo>(</mo><mn>2</mn><mtext>&nbsp;kΩ</mtext><mo>)</mo><mo>(</mo><mn>100</mn><mtext>&nbsp;µF</mtext><mo>)</mo><mo>=</mo><mn>0.2</mn><mtext>&nbsp;s</mtext></mrow></math><math display="block"><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mn>12</mn><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>5</mn><mi>t</mi></mrow></msup><mtext>&nbsp;V</mtext></mrow></math></small></div></div></div></section>
+<div class="row k-in st" data-s="5"><b>Here</b><small><math display="block"><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mo>(</mo><mn>2</mn><mtext>&nbsp;kΩ</mtext><mo>)</mo><mo>(</mo><mn>100</mn><mtext>&nbsp;µF</mtext><mo>)</mo><mo>=</mo><mn>0.2</mn><mtext>&nbsp;s</mtext></mrow></math><math display="block"><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mn>12</mn><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>5</mn><mi>t</mi></mrow></msup><mi>u</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mtext>&nbsp;V</mtext></mrow></math></small></div></div></div></section>
 <section id="tc">
 <p class="kicker">Slide 4</p>
 <h2>What the time constant tells you</h2>
@@ -320,7 +320,7 @@
 <text x="274.4" y="114.25" class="tl f-blue" text-anchor="start">2 kΩ: T<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 0.2 s</text>
 <text x="274.4" y="86.5" class="tl f-in" text-anchor="start">1 kΩ: T<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 0.1 s</text></g>
 <g class="st" data-s="1" data-to="1">
-<text x="14" y="364" class="tl f-blue" text-anchor="start" font-size="18">v<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 12 e⁻⁵ᵗ volts</text>
+<text x="14" y="364" class="tl f-blue" text-anchor="start" font-size="18">v<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 12 e⁻⁵ᵗ u(t) volts</text>
 <text x="14" y="389" class="tl" text-anchor="start">with T<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 0.2 s</text></g>
 <g class="st" data-s="2" data-to="2">
 <text x="14" y="364" class="tl f-out" text-anchor="start" font-size="18">t = T<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> leaves e⁻¹ = 0.368 of the start</text>
@@ -403,7 +403,7 @@
 <text x="14" y="360" class="tl fink" text-anchor="start" font-size="18">KVL clockwise: i<tspan dy="5" font-size="12">LR</tspan><tspan dy="-5">​</tspan> + v<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 0, with v<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = L di<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>/dt</text>
 <text x="14" y="385" class="tl" text-anchor="start">the same steps as the capacitor</text></g>
 <g class="st" data-s="3" data-to="3">
-<text x="14" y="360" class="tl f-pur" text-anchor="start" font-size="18">i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 3 e⁻⁵ᵗ amperes</text>
+<text x="14" y="360" class="tl f-pur" text-anchor="start" font-size="18">i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 3 e⁻⁵ᵗ u(t) amperes</text>
 <text x="14" y="385" class="tl" text-anchor="start">T<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = L/R = 0.8/4 = 0.2 s</text></g>
 <g class="st" data-s="4" data-to="4">
 <text x="14" y="360" class="tl fink" text-anchor="start" font-size="18">swap v with i, C with L, R with 1/R</text>
@@ -481,7 +481,7 @@
 <g class="st" data-s="5">
 <text x="464.0" y="197.25946188183002" class="tl f-out" text-anchor="start">9.06 V at T<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan></text>
 <circle cx="450.0" cy="162.3" r="7" class="f-out"/>
-<text x="650" y="114" class="tl f-blue" text-anchor="end">12 − 8 e⁻⁵ᵗ</text></g>
+<text x="650" y="114" class="tl f-blue" text-anchor="end">[12 − 8 e⁻⁵ᵗ] u(t)</text></g>
 <g class="st" data-s="1" data-to="1">
 <text x="14" y="360" class="tl f-blue" text-anchor="start" font-size="18">now a 12 V source, and v<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan>(0) = 4 V</text>
 <text x="14" y="385" class="tl" text-anchor="start">KVL: iR + v<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 12 V</text></g>
@@ -495,7 +495,7 @@
 <text x="14" y="360" class="tl f-blue" text-anchor="start" font-size="18">add them first, then use v<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan>(0) = 4 V</text>
 <text x="14" y="385" class="tl" text-anchor="start">4 = K + 12, so K = −8 V</text></g>
 <g class="st" data-s="5" data-to="5">
-<text x="14" y="360" class="tl f-blue" text-anchor="start" font-size="18">v<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 12 − 8 e⁻⁵ᵗ volts</text>
+<text x="14" y="360" class="tl f-blue" text-anchor="start" font-size="18">v<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = [12 − 8 e⁻⁵ᵗ] u(t) volts</text>
 <text x="14" y="385" class="tl" text-anchor="start">the gap to 12 V shrinks: 8 V, then 2.94 V after one T<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan></text></g></svg></div>
 <div class="key">
 <span class="k k-blue">voltage</span>
@@ -503,7 +503,7 @@
 <span class="k k-gray">forced</span></div>
 <div class="ctl"></div>
 <div class="chips" id="s6-chips"><span class="w">Watch:</span></div>
-<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div><div class="side mt10"><b>Show me the mistake:</b> set K = V<sub>0</sub>, as in the source-free case. <button id="wrongbtn" aria-expanded="false" aria-controls="wrong">Show me</button><div id="wrong" hidden><math display="block"><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mn>4</mn><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>5</mn><mi>t</mi></mrow></msup><mo>+</mo><mn>12</mn></mrow></math><math display="block"><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>(</mo><mn>0</mn><mo>)</mo><mo>=</mo><mn>4</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>16</mn><mtext>&nbsp;V</mtext><mo>≠</mo><mn>4</mn><mtext>&nbsp;V</mtext></mrow></math><span class="ts2">The capacitor would have to jump from 4 V to 16 V. Find K from the total response, never from the natural part alone.</span></div></div></div>
+<div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div><div class="side mt10"><b>Show me the mistake:</b> set K = V<sub>0</sub>, as in the source-free case. <button id="wrongbtn" aria-expanded="false" aria-controls="wrong">Show me</button><div id="wrong" hidden><math display="block"><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mo>[</mo><mn>4</mn><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>5</mn><mi>t</mi></mrow></msup><mo>+</mo><mn>12</mn><mo>]</mo><mi>u</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow></math><math display="block"><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>(</mo><mn>0</mn><mo>)</mo><mo>=</mo><mn>4</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>16</mn><mtext>&nbsp;V</mtext><mo>≠</mo><mn>4</mn><mtext>&nbsp;V</mtext></mrow></math><span class="ts2">The capacitor would have to jump from 4 V to 16 V. Find K from the total response, never from the natural part alone.</span></div></div></div>
 <div class="side">
 <h3>Forced plus natural</h3>
 <div class="row k-blue st" data-s="1"><b>Equation</b><small><math display="block"><mrow><mi>R</mi><mi>C</mi><mfrac><mrow><mrow><mi>d</mi><msub><mi>v</mi><mi>C</mi></msub></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>+</mo><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><msub><mi>V</mi><mi>A</mi></msub></mrow></math></small></div>
@@ -587,10 +587,10 @@
 <text x="202.0" y="146.44615729337346" class="tl" text-anchor="start">speed: T<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 0.2 s</text></g>
 <g class="st" data-s="4">
 <path d="M80.0,216.0 L83.4,218.3 L86.8,220.5 L90.1,222.6 L93.5,224.7 L96.9,226.7 L100.2,228.7 L103.6,230.5 L107.0,232.4 L110.4,234.1 L113.8,235.9 L117.1,237.5 L120.5,239.1 L123.9,240.7 L127.2,242.2 L130.6,243.7 L134.0,245.1 L137.4,246.5 L140.8,247.8 L144.1,249.1 L147.5,250.4 L150.9,251.6 L154.2,252.8 L157.6,253.9 L161.0,255.0 L164.4,256.1 L167.8,257.2 L171.1,258.2 L174.5,259.2 L177.9,260.1 L181.2,261.0 L184.6,261.9 L188.0,262.8 L191.4,263.6 L194.8,264.4 L198.1,265.2 L201.5,266.0 L204.9,266.7 L208.2,267.4 L211.6,268.1 L215.0,268.8 L218.4,269.5 L221.8,270.1 L225.1,270.7 L228.5,271.3 L231.9,271.9 L235.2,272.4 L238.6,273.0 L242.0,273.5 L245.4,274.0 L248.8,274.5 L252.1,275.0 L255.5,275.4 L258.9,275.9 L262.2,276.3 L265.6,276.7 L269.0,277.1 L272.4,277.5 L275.8,277.9 L279.1,278.3 L282.5,278.7 L285.9,279.0 L289.2,279.3 L292.6,279.7 L296.0,280.0 L299.4,280.3 L302.8,280.6 L306.1,280.9 L309.5,281.2 L312.9,281.4 L316.2,281.7 L319.6,282.0 L323.0,282.2 L326.4,282.4 L329.8,282.7 L333.1,282.9 L336.5,283.1 L339.9,283.3 L343.2,283.5 L346.6,283.7 L350.0,283.9 L353.4,284.1 L356.8,284.3 L360.1,284.5 L363.5,284.6 L366.9,284.8 L370.2,285.0 L373.6,285.1 L377.0,285.3 L380.4,285.4 L383.8,285.6 L387.1,285.7 L390.5,285.8 L393.9,286.0 L397.2,286.1 L400.6,286.2 L404.0,286.3 L407.4,286.4 L410.8,286.5 L414.1,286.6 L417.5,286.7 L420.9,286.8 L424.2,286.9 L427.6,287.0 L431.0,287.1 L434.4,287.2 L437.8,287.3 L441.1,287.4 L444.5,287.5 L447.9,287.5 L451.2,287.6 L454.6,287.7 L458.0,287.8 L461.4,287.8 L464.8,287.9 L468.1,288.0 L471.5,288.0 L474.9,288.1 L478.2,288.1 L481.6,288.2 L485.0,288.3 L488.4,288.3 L491.8,288.4 L495.1,288.4 L498.5,288.5 L501.9,288.5 L505.2,288.6 L508.6,288.6 L512.0,288.6 L515.4,288.7 L518.8,288.7 L522.1,288.8 L525.5,288.8 L528.9,288.8 L532.2,288.9 L535.6,288.9 L539.0,288.9 L542.4,289.0 L545.8,289.0 L549.1,289.0 L552.5,289.1 L555.9,289.1 L559.2,289.1 L562.6,289.2 L566.0,289.2 L569.4,289.2 L572.8,289.2 L576.1,289.3 L579.5,289.3 L582.9,289.3 L586.2,289.3 L589.6,289.3 L593.0,289.4 L596.4,289.4 L599.8,289.4 L603.1,289.4 L606.5,289.4 L609.9,289.5 L613.2,289.5 L616.6,289.5 L620.0,289.5" class="s-out w4 dash10-6"/>
-<text x="306.79999999999995" y="260.4" class="tl f-out" text-anchor="start">zero-input: 4 e⁻⁵ᵗ</text></g>
+<text x="306.79999999999995" y="260.4" class="tl f-out" text-anchor="start">zero-input: 4 e⁻⁵ᵗ u(t)</text></g>
 <g class="st" data-s="5">
 <path d="M80.0,290.0 L83.4,283.2 L86.8,276.5 L90.1,270.1 L93.5,263.9 L96.9,257.9 L100.2,252.0 L103.6,246.4 L107.0,240.9 L110.4,235.6 L113.8,230.4 L117.1,225.4 L120.5,220.6 L123.9,215.9 L127.2,211.3 L130.6,206.9 L134.0,202.6 L137.4,198.5 L140.8,194.5 L144.1,190.6 L147.5,186.8 L150.9,183.2 L154.2,179.6 L157.6,176.2 L161.0,172.9 L164.4,169.6 L167.8,166.5 L171.1,163.5 L174.5,160.5 L177.9,157.7 L181.2,154.9 L184.6,152.3 L188.0,149.7 L191.4,147.2 L194.8,144.7 L198.1,142.4 L201.5,140.1 L204.9,137.9 L208.2,135.7 L211.6,133.6 L215.0,131.6 L218.4,129.6 L221.8,127.8 L225.1,125.9 L228.5,124.1 L231.9,122.4 L235.2,120.7 L238.6,119.1 L242.0,117.5 L245.4,116.0 L248.8,114.5 L252.1,113.1 L255.5,111.7 L258.9,110.4 L262.2,109.1 L265.6,107.8 L269.0,106.6 L272.4,105.4 L275.8,104.2 L279.1,103.1 L282.5,102.0 L285.9,101.0 L289.2,100.0 L292.6,99.0 L296.0,98.0 L299.4,97.1 L302.8,96.2 L306.1,95.4 L309.5,94.5 L312.9,93.7 L316.2,92.9 L319.6,92.1 L323.0,91.4 L326.4,90.7 L329.8,90.0 L333.1,89.3 L336.5,88.6 L339.9,88.0 L343.2,87.4 L346.6,86.8 L350.0,86.2 L353.4,85.7 L356.8,85.1 L360.1,84.6 L363.5,84.1 L366.9,83.6 L370.2,83.1 L373.6,82.6 L377.0,82.2 L380.4,81.8 L383.8,81.3 L387.1,80.9 L390.5,80.5 L393.9,80.1 L397.2,79.8 L400.6,79.4 L404.0,79.1 L407.4,78.7 L410.8,78.4 L414.1,78.1 L417.5,77.8 L420.9,77.5 L424.2,77.2 L427.6,76.9 L431.0,76.6 L434.4,76.3 L437.8,76.1 L441.1,75.8 L444.5,75.6 L447.9,75.4 L451.2,75.1 L454.6,74.9 L458.0,74.7 L461.4,74.5 L464.8,74.3 L468.1,74.1 L471.5,73.9 L474.9,73.7 L478.2,73.6 L481.6,73.4 L485.0,73.2 L488.4,73.1 L491.8,72.9 L495.1,72.8 L498.5,72.6 L501.9,72.5 L505.2,72.3 L508.6,72.2 L512.0,72.1 L515.4,71.9 L518.8,71.8 L522.1,71.7 L525.5,71.6 L528.9,71.5 L532.2,71.4 L535.6,71.3 L539.0,71.2 L542.4,71.1 L545.8,71.0 L549.1,70.9 L552.5,70.8 L555.9,70.7 L559.2,70.6 L562.6,70.5 L566.0,70.5 L569.4,70.4 L572.8,70.3 L576.1,70.2 L579.5,70.2 L582.9,70.1 L586.2,70.0 L589.6,70.0 L593.0,69.9 L596.4,69.9 L599.8,69.8 L603.1,69.7 L606.5,69.7 L609.9,69.6 L613.2,69.6 L616.6,69.5 L620.0,69.5" class="s-in w4 dash10-6"/>
-<text x="242.0" y="153.1" class="tl f-in" text-anchor="start">zero-state: 12 (1 − e⁻⁵ᵗ)</text>
+<text x="242.0" y="153.1" class="tl f-in" text-anchor="start">zero-state: 12 (1 − e⁻⁵ᵗ) u(t)</text>
 <text x="620" y="56.0" class="tl f-blue" text-anchor="end">total</text></g>
 <g class="st" data-s="1" data-to="1">
 <text x="14" y="364" class="tl fink" text-anchor="start" font-size="18">source in series, or source in parallel</text>
@@ -769,9 +769,9 @@
 <text x="14" y="381" class="tl" text-anchor="start">T<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 2 kΩ × 50 µF = 0.1 s</text></g>
 <g class="st" data-s="5" data-to="5">
 <text x="14" y="356" class="tl f-in" text-anchor="start" font-size="18">step 4: v<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = (18 − 12) e⁻¹⁰ᵗ + 12 volts</text>
-<text x="14" y="381" class="tl" text-anchor="start">v<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 12 + 6 e⁻¹⁰ᵗ volts</text></g>
+<text x="14" y="381" class="tl" text-anchor="start">v<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = [12 + 6 e⁻¹⁰ᵗ] u(t) volts</text></g>
 <g class="st" data-s="6" data-to="6">
-<text x="14" y="356" class="tl f-pur" text-anchor="start" font-size="18">i<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = C dv<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan>/dt = −3 e⁻¹⁰ᵗ mA</text>
+<text x="14" y="356" class="tl f-pur" text-anchor="start" font-size="18">i<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = C dv<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan>/dt = −3 e⁻¹⁰ᵗ u(t) mA</text>
 <text x="14" y="381" class="tl" text-anchor="start">KCL at t = 0⁺ agrees: 1.5 − 1.5 − 3 = −3 mA</text></g></svg></div>
 <div class="key">
 <span class="k k-blue">voltage</span>
@@ -782,12 +782,12 @@
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div><div class="side mt10"><b>A common mistake:</b> finding R<sub>Th</sub> in the circuit <em>before</em> the switch. That gives 4 ∥ 12 = 3&nbsp;kΩ and T<sub>C</sub> = 0.15&nbsp;s. The transient happens after the switch, so its resistance does too.</div></div>
 <div class="side">
 <h3>The four steps</h3>
-<div class="row k-gray st" data-s="1"><b>Find</b><small>v<sub>C</sub> for t ≥ 0</small></div>
+<div class="row k-gray st" data-s="1"><b>Find</b><small>v<sub>C</sub>(t)</small></div>
 <div class="row k-out st" data-s="2"><b>1. Initial</b><small><math display="block"><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><mn>24</mn><mo>×</mo><mfrac><mrow><mn>12</mn></mrow><mrow><mn>4</mn><mo>+</mo><mn>12</mn></mrow></mfrac><mo>=</mo><mn>18</mn><mtext>&nbsp;V</mtext></mrow></math></small></div>
 <div class="row k-blue st" data-s="3"><b>2. Final</b><small><math display="block"><mrow><msub><mi>V</mi><mtext>final</mtext></msub><mo>=</mo><mn>24</mn><mo>×</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mn>4</mn><mo>+</mo><mn>4</mn></mrow></mfrac><mo>=</mo><mn>12</mn><mtext>&nbsp;V</mtext></mrow></math></small></div>
 <div class="row k-gray st" data-s="4"><b>3. Time constant</b><small><math display="block"><mrow><msub><mi>R</mi><mtext>Th</mtext></msub><mo>=</mo><mn>2</mn><mtext>&nbsp;kΩ</mtext></mrow></math><math display="block"><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mo>(</mo><mn>2</mn><mtext>&nbsp;kΩ</mtext><mo>)</mo><mo>(</mo><mn>50</mn><mtext>&nbsp;µF</mtext><mo>)</mo><mo>=</mo><mn>0.1</mn><mtext>&nbsp;s</mtext></mrow></math></small></div>
-<div class="row k-in st" data-s="5"><b>4. Answer, t ≥ 0</b><small><math display="block"><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mn>12</mn><mo>+</mo><mn>6</mn><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>10</mn><mi>t</mi></mrow></msup><mtext>&nbsp;V</mtext></mrow></math></small></div>
-<div class="row k-pur st" data-s="6"><b>Check</b><small><math display="block"><mrow><msub><mi>i</mi><mi>C</mi></msub><mo>=</mo><mi>C</mi><mfrac><mrow><mrow><mi>d</mi><msub><mi>v</mi><mi>C</mi></msub></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>3</mn><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>10</mn><mi>t</mi></mrow></msup><mtext>&nbsp;mA</mtext></mrow></math></small></div></div></div></section>
+<div class="row k-in st" data-s="5"><b>4. Answer</b><small><math display="block"><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mo>[</mo><mn>12</mn><mo>+</mo><mn>6</mn><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>10</mn><mi>t</mi></mrow></msup><mo>]</mo><mi>u</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mtext>&nbsp;V</mtext></mrow></math></small></div>
+<div class="row k-pur st" data-s="6"><b>Check</b><small><math display="block"><mrow><msub><mi>i</mi><mi>C</mi></msub><mo>=</mo><mi>C</mi><mfrac><mrow><mrow><mi>d</mi><msub><mi>v</mi><mi>C</mi></msub></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>3</mn><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>10</mn><mi>t</mi></mrow></msup><mi>u</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mtext>&nbsp;mA</mtext></mrow></math></small></div></div></div></section>
 <section id="worked-rl">
 <p class="kicker">Slide 10</p>
 <h2>Worked problem 2: an inductor</h2>
@@ -902,9 +902,9 @@
 <text x="14" y="381" class="tl" text-anchor="start">T<tspan dy="5" font-size="12">C</tspan><tspan dy="-5">​</tspan> = 0.4 H / 8 Ω = 0.05 s</text></g>
 <g class="st" data-s="5" data-to="5">
 <text x="14" y="356" class="tl f-in" text-anchor="start" font-size="18">step 4: i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = (2 − 3) e⁻²⁰ᵗ + 3 amperes</text>
-<text x="14" y="381" class="tl" text-anchor="start">i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = 3 − e⁻²⁰ᵗ amperes</text></g>
+<text x="14" y="381" class="tl" text-anchor="start">i<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = [3 − e⁻²⁰ᵗ] u(t) amperes</text></g>
 <g class="st" data-s="6" data-to="6">
-<text x="14" y="356" class="tl f-blue" text-anchor="start" font-size="18">v<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = L di<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>/dt = 8 e⁻²⁰ᵗ volts</text>
+<text x="14" y="356" class="tl f-blue" text-anchor="start" font-size="18">v<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan> = L di<tspan dy="5" font-size="12">L</tspan><tspan dy="-5">​</tspan>/dt = 8 e⁻²⁰ᵗ u(t) volts</text>
 <text x="14" y="381" class="tl" text-anchor="start">KVL at t = 0⁺ agrees: 8 V. It jumped from zero</text></g></svg></div>
 <div class="key">
 <span class="k k-blue">voltage</span>
@@ -915,12 +915,12 @@
 <div class="nar"><span class="cue">1</span><span class="txt" aria-live="polite"></span></div></div>
 <div class="side">
 <h3>The same four steps</h3>
-<div class="row k-gray st" data-s="1"><b>Find</b><small>i<sub>L</sub> for t ≥ 0</small></div>
+<div class="row k-gray st" data-s="1"><b>Find</b><small>i<sub>L</sub>(t)</small></div>
 <div class="row k-out st" data-s="2"><b>1. Initial</b><small><math display="block"><mrow><msub><mi>I</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>24</mn></mrow><mrow><mn>7.2</mn></mrow></mfrac><mo>×</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>3</mn><mo>+</mo><mn>2</mn></mrow></mfrac><mo>=</mo><mn>2</mn><mtext>&nbsp;A</mtext></mrow></math></small></div>
 <div class="row k-blue st" data-s="3"><b>2. Final</b><small><math display="block"><mrow><msub><mi>I</mi><mtext>final</mtext></msub><mo>=</mo><mfrac><mrow><mn>24</mn></mrow><mrow><mn>6</mn><mo>+</mo><mn>2</mn></mrow></mfrac><mo>=</mo><mn>3</mn><mtext>&nbsp;A</mtext></mrow></math></small></div>
 <div class="row k-gray st" data-s="4"><b>3. Time constant</b><small><math display="block"><mrow><msub><mi>R</mi><mtext>Th</mtext></msub><mo>=</mo><mn>2</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>8</mn><mtext>&nbsp;Ω</mtext></mrow></math><math display="block"><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mfrac><mrow><mn>0.4</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>=</mo><mn>0.05</mn><mtext>&nbsp;s</mtext></mrow></math></small></div>
-<div class="row k-in st" data-s="5"><b>4. Answer, t ≥ 0</b><small><math display="block"><mrow><msub><mi>i</mi><mi>L</mi></msub><mo>=</mo><mn>3</mn><mo>−</mo><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>20</mn><mi>t</mi></mrow></msup><mtext>&nbsp;A</mtext></mrow></math></small></div>
-<div class="row k-pur st" data-s="6"><b>Check</b><small><math display="block"><mrow><msub><mi>v</mi><mi>L</mi></msub><mo>=</mo><mi>L</mi><mfrac><mrow><mrow><mi>d</mi><msub><mi>i</mi><mi>L</mi></msub></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>=</mo><mn>8</mn><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>20</mn><mi>t</mi></mrow></msup><mtext>&nbsp;V</mtext></mrow></math></small></div></div></div></section>
+<div class="row k-in st" data-s="5"><b>4. Answer</b><small><math display="block"><mrow><msub><mi>i</mi><mi>L</mi></msub><mo>=</mo><mo>[</mo><mn>3</mn><mo>−</mo><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>20</mn><mi>t</mi></mrow></msup><mo>]</mo><mi>u</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mtext>&nbsp;A</mtext></mrow></math></small></div>
+<div class="row k-pur st" data-s="6"><b>Check</b><small><math display="block"><mrow><msub><mi>v</mi><mi>L</mi></msub><mo>=</mo><mi>L</mi><mfrac><mrow><mrow><mi>d</mi><msub><mi>i</mi><mi>L</mi></msub></mrow></mrow><mrow><mrow><mi>d</mi><mi>t</mi></mrow></mrow></mfrac><mo>=</mo><mn>8</mn><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>20</mn><mi>t</mi></mrow></msup><mi>u</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mtext>&nbsp;V</mtext></mrow></math></small></div></div></div></section>
 <section id="summary"><p class="kicker">Slide 11</p><h2>Summary and exit ticket</h2><div class="sumgrid"><div class="side"><h3>What we determined</h3><ul class="sum">
 <li><b>Why a transient:</b> stored energy cannot change in zero time.</li>
 <li><b>Cannot jump:</b> capacitor voltage and inductor current. Most other quantities can.</li>
@@ -939,7 +939,7 @@
 <tr><td><math><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mo>(</mo><msub><mi>V</mi><mn>0</mn></msub><mo>−</mo><msub><mi>V</mi><mtext>final</mtext></msub><mo>)</mo><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mi>t</mi><mo lspace="0" rspace="0">/</mo><msub><mi>T</mi><mi>C</mi></msub></mrow></msup><mo>+</mo><msub><mi>V</mi><mtext>final</mtext></msub></mrow></math></td><td>DC sources</td></tr>
 <tr><td><math><mrow><msub><mi>i</mi><mi>L</mi></msub><mo>=</mo><mo>(</mo><msub><mi>I</mi><mn>0</mn></msub><mo>−</mo><msub><mi>I</mi><mtext>final</mtext></msub><mo>)</mo><msup><mi>e</mi><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mi>t</mi><mo lspace="0" rspace="0">/</mo><msub><mi>T</mi><mi>C</mi></msub></mrow></msup><mo>+</mo><msub><mi>I</mi><mtext>final</mtext></msub></mrow></math></td><td>DC sources</td></tr></table>
 <p class="ts2">Previous, in Week 11: <a href="../Week_11/C24_Maximum_Power_Transfer_in_AC_Circuits_v1.0.0.html">Maximum Power Transfer in AC Circuits</a>.</p>
-<p class="ts2">Next, in Week 12: <a href="C25b_Solving_the_First_Order_Differential_Equation_v2.0.5.html">Solving the First-Order Differential Equation</a>.</p></div></div>
+<p class="ts2">Next, in Week 12: <a href="C25b_Solving_the_First_Order_Differential_Equation_v2.0.6.html">Solving the First-Order Differential Equation</a>.</p></div></div>
 <div class="side exit"><h3>Exit ticket</h3><p class="ts2">For you only: nothing here is saved or sent.</p><ol>
 <li>After the switch, a 20 µF capacitor has 6 kΩ and 3 kΩ across it, both in parallel. What is the time constant, in s? <input data-ans="0.04" data-slide="8" aria-label="answer 1"></li>
 <li>After the switch, a 0.6 H inductor is in one loop with 1 Ω and 2 Ω. What is the time constant, in s? <input data-ans="0.2" data-slide="10" aria-label="answer 2"></li>
