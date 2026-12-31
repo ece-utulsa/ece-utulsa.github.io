@@ -245,7 +245,7 @@ def build_page(lec, meta, write=True):
     names its unicode range in meta.json "font_ranges", else "font_range"; meta.json "fonts_note_css" and "data_note" word
     the two generated comments), the styles (meta.json "styles", in order), the clips (one per notes.json sentence), the
     portrait (meta.json "portrait", if any; C16b has none) and the scripts (meta.json "scripts", in order, in one strict-mode script with a
-    generated table of contents). C16b, C18b, C20, C20b, C25b and C26b (31 Dec 2026, Doug's slow-start ruling) also
+    generated table of contents). C16b, C18b, C20, C20b, C25b and C26b (31 Dec 2026, Doug's slow-start ruling), and C27b and C32b (31 Dec 2026, his ruling on the check fixes), also
     read page_start/start.js first, page_start/ready.js last and page_start/start.css after their own styles. No shell or circuit core is read. Other lectures never take this path.
     With meta.json "players" (C15 from v2.0.0) notes.json's slides are the stages of the page's players and the data block
     holds NOTES (one caption per stage), CLIPS (per stage, one clip per sentence) and meta.json "page_consts"; there is no
