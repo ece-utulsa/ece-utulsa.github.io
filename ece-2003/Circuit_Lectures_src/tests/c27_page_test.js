@@ -19,7 +19,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.0.13';
+const VERSION = 'v1.0.14';
 const SRC = path.join(__dirname, '..');
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -338,18 +338,23 @@ function notesChecks() {
 
 /* ── this lecture ── */
 const TITLE = 'The Laplace Transform and Its Table';
-const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C27_Laplace', 'notes.json'), 'utf8')).slides;
+const NOTES_JSON = JSON.parse(fs.readFileSync(path.join(SRC, 'C27_Laplace', 'notes.json'), 'utf8'));
+const NOTES = NOTES_JSON.slides;   /* the captions as written (check fixes 31 Dec 2026: written symbols, x_{ab} shown as x with subscript ab) */
+/* The words the clips speak: notes.json "spoken" in place of a caption where it has one. */
+const SAID = NOTES.map(function (seg, s) { return seg.map(function (n, k) { return (NOTES_JSON.spoken || {})['s' + (s + 1) + '_' + (k + 1)] || n; }); });
+/** A caption's text as the page shows it: x_{ab} becomes x then ab (the shell's subscript markup). */
+function shown(n) { return n.replace(/([A-Za-zα-ω])_\{([^{}]+)\}/g, '$1$2'); }
 const PLAYERS = [['op', 'opening', 4], ['s1', 'definition', 5], ['s2', 'three', 4], ['s3', 'table', 5], ['s4', 'properties', 4], ['s5', 'calculus', 5], ['s6', 'circuit', 5]];
 const N_CLIPS = 32;
 const VOICE = /en-GB-LibbyNeural, rate -4 %/;
-const FILE_RE = /Week_13[\\/]C27_The_Laplace_Transform_and_Its_Table_v1\.0\.13\.html$/;
+const FILE_RE = /Week_13[\\/]C27_The_Laplace_Transform_and_Its_Table_v1\.0\.14\.html$/;
 const LECT = {
   title: TITLE,
   model: [/^The one-sided Laplace transform: only t ≥ 0− enters the integral.*Circuits are those of C25 and C26.*passive sign convention.*three significant figures\.$/],
   sumHead: 'What we found',
   predict: '^4 V\\. sV\\(s\\) = 12 − ',
   summary: ['Why:', 'The definition:', 'Why 0−:', 'Three from the integral:', 'Poles and zeros:', 'The table:', 'Properties:', 'Start and end:', 'Circuits:'],
-  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.1.0.html', 'C26b Solving the Second-Order Differential Equation'], ['C27b_Completing_the_Square_v1.0.3.html', 'C27b Completing the Square']],
+  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.1.1.html', 'C26b Solving the Second-Order Differential Equation'], ['C27b_Completing_the_Square_v1.0.4.html', 'C27b Completing the Square']],
   exitRight: [0.12, 20, 6.32, 2], exitWrong: [0.2, 10, 10, 0], exitSlides: [3, 4, 4, 5],
   wsKey: 'ece2003-C27-worksheet', wsFile: 'C27_worksheet.txt', wsAnswer: 'pole at −1, 1 s; at a = 4, 0.25 s'
 };
@@ -506,7 +511,7 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
     if (v.rowsTot) ok(v.rowsOn === v.rowsDue && v.rowsOn > k, tag + ' ' + p + ' stage ' + (k + 1) + ': side rows shown ' + v.rowsOn);
     ok(v.chips.length === n && v.chips.every(function (c, j) { return c === (j === k); }), tag + ' ' + p + ' stage ' + (k + 1) + ': chip pressed ' + v.chips);
     ok(v.pos === 'Stage ' + (k + 1) + ' of ' + n, tag + ' ' + p + ' stage counter "' + v.pos + '"');
-    ok(v.txt === NOTES[pi][k], tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
+    ok(v.txt === shown(NOTES[pi][k]), tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
     const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
     ok(!a.sideways, tag + ' ' + p + ' stage ' + (k + 1) + ': sideways scroll');
     a.clipped.forEach(function (c) { ok(false, tag + ' ' + p + ' stage ' + (k + 1) + ' clipped: ' + c); });
@@ -625,7 +630,7 @@ async function narrationReal(browser) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.0\.13\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v1\.0\.14\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(FILE_RE.test(FILE), 'file name version and week folder');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
