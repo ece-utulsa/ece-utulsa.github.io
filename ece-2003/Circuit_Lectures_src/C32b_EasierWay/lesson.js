@@ -319,14 +319,14 @@ function fit(){const d=$('d'),h=$('mid').clientHeight;if(d.hidden)return;const s
 function sitEnd(){return k===S.length-1}   /* fix 31 Dec 2026: one Play runs straight through every part (as C16b); the part buttons only jump */
 /* changed from the page: the recorded clip of this sentence plays through the one shared audio element (ONE VOICE) */
 const ME={yield:()=>{if(playing){stop();playing=false;label()}}};
-const UI=playerUI($('play').parentElement);   /* site: progress bar and voice note (page_start/start.js) */
+const UI=playerUI($('play').parentElement);   /* site: progress bar and voice note (page_start/start.js); the first Play fades the opening circuit in (co 0 to 1), as its sentence-1 picture is Z itself */
 function stop(){tok++;clearTimeout(timer);hushClip(ME);uiStop(UI)}
 function step(){const me=++tok,b=S[k],n=b[2].split(' ').length,min=Math.max(0,...Object.values(b[7]||{}).map(v=>v[0]+v[1]))+300,t0=performance.now();let begun=false,done=false;
  const go=()=>{if(begun||me!==tok)return;begun=true;words();scene()},fin=()=>{if(done||me!==tok)return;done=true;clearTimeout(timer);go();timer=setTimeout(()=>{if(me!==tok)return;if(k<S.length-1&&!sitEnd()){k++;step()}else{playing=false;label()}},Math.max(1400+((b[9]||{}).h||0),min-(performance.now()-t0)))};
  if(voice){sayWhole(UI,CLIPS[0][k],ME,()=>me===tok,go,fin,()=>{go();stop();playing=false;label()});setTimeout(go,1200)}else{go();uiRead(UI,n*430+900);timer=setTimeout(fin,n*430+900)}}
 const label=()=>{$('play').textContent=playing?'Pause':sitEnd()?'Play again':'Play'};
 function to(j){stop();k=Math.max(0,Math.min(S.length-1,j));if(playing)step();else{words();scene();label()}}
-$('play').onclick=()=>{if(playing){stop();playing=false}else{if(sitEnd()){k=0;cur={...Z}}else if(k===0)cur={...Z};playing=true;step()}label()};
+$('play').onclick=()=>{if(playing){stop();playing=false}else{if(sitEnd()){k=0;cur={...Z}}else if(k===0)cur={...Z,co:0};playing=true;step()}label()};
 $('back').onclick=()=>to(k-1);$('next').onclick=()=>to(k+1);
 $('voice').onclick=()=>{voice=!voice;$('voice').textContent=voice?'Voice on':'Voice off';$('voice').setAttribute('aria-pressed',voice);if(playing){stop();step()}};
 $('dark').onclick=()=>{const d=theme()==='light';root.dataset.theme=d?'dark':'light';keepTheme(theme());sync()};
