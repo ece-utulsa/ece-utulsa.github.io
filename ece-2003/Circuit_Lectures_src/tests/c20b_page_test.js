@@ -25,7 +25,7 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v1.0.5', TITLE = 'Op-Amp Integrator and Differentiator';
+const VERSION = 'v1.0.6', TITLE = 'Op-Amp Integrator and Differentiator';
 const SRC = path.join(__dirname, '..', 'C20b_IntDiff');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'notes.json'), 'utf8')).slides;
 const COUNTS = [6, 14, 9, 8, 6, 13, 11, 9, 11, 6], TOTAL = 93;
