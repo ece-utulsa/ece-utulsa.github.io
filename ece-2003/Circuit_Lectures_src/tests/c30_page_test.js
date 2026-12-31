@@ -635,7 +635,7 @@ async function deepChecks(page, ctx, tag) {
   });
   ok(sum.pts === 7, 'summary: seven points ' + sum.pts);
   ok(sum.rows.length === 7 && sum.rows.every(function (n) { return n === 2; }), 'summary: seven key equations, one per row ' + sum.rows);
-  ok(sum.links.join('|') === PREV_HREF + ' C29 Circuit Elements in the s-Domain|' + NEXT_HREF + ' C31 Mesh Analysis in the s-Domain', 'summary links ' + sum.links.join('|'));
+  ok(sum.links.join('|') === PREV_HREF + ' C29 Circuit Elements in the s-Domain|' + NEXT_HREF + ' C31 Mesh Analysis in the s-Domain|../../index.html ECE 2003 Circuit Analysis Lectures', 'summary links ' + sum.links.join('|'));
   const txt = (await page.evaluate(function () { return document.body.innerText; })).replace(/\u200b/g, '');
   ok(!/textbook|Alexander|Sadiku/i.test(txt), 'no banned words on the page');
   /* Numbers on the slides against hand solutions (each circuit stepped through time; transforms evaluated). */

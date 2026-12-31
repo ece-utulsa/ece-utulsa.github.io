@@ -73,7 +73,8 @@ const FIRST = COUNTS.map((c, j) => COUNTS.slice(0, j).reduce((a, b) => a + b, 0)
   ok(text.includes('<title>' + TITLE + ' ' + VERSION + '</title>'), 'title');
   ok(text.includes('<meta name="version" content="' + VERSION + '">'), 'meta version');
   ok(text.includes('Version: ' + VERSION) && text.includes('Owner Claude: Claude Code (author)'), 'header comment');
-  ok(text.includes('<span class="badge">' + VERSION + '</span>') && text.includes('<span id="ver">' + VERSION + ' · '), 'badge and footer stamp');
+  ok(text.includes('<span class="badge">' + VERSION + '</span>') && text.includes('<span id="ver">' + VERSION + '</span>'), 'badge and footer stamp');
+  ok(!/own layout|no shared shell|lecture page (of|played|approved)|from Doug.s page/.test(text.slice(text.indexOf('<footer'), text.indexOf('</footer>'))), 'footer shows no build note');
   const csp = text.match(/Content-Security-Policy" content="([^"]+)"/)[1];
   ok(!/unsafe/.test(csp) && /script-src 'sha256-/.test(csp) && /default-src 'none'/.test(csp), 'CSP');
   for (const bad of ['innerHTML', 'outerHTML', 'eval(', 'new Function', 'speechSynthesis', 'window.__', 'document.write', ' style="', 'fonts.googleapis', 'insertAdjacentHTML']) ok(!text.includes(bad), 'banned in file: ' + bad);

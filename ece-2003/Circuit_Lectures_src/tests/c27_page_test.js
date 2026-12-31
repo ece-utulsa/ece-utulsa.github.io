@@ -354,7 +354,7 @@ const LECT = {
   sumHead: 'What we found',
   predict: '^4 V\\. sV\\(s\\) = 12 − ',
   summary: ['Why:', 'The definition:', 'Why 0−:', 'Three from the integral:', 'Poles and zeros:', 'The table:', 'Properties:', 'Start and end:', 'Circuits:'],
-  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.1.7.html', 'C26b Solving the Second-Order Differential Equation'], ['C27b_Completing_the_Square_v1.0.10.html', 'C27b Completing the Square']],
+  links: [['../Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.1.7.html', 'C26b Solving the Second-Order Differential Equation'], ['C27b_Completing_the_Square_v1.0.10.html', 'C27b Completing the Square'], ['../../index.html', 'ECE 2003 Circuit Analysis Lectures']],
   exitRight: [0.12, 20, 6.32, 2], exitWrong: [0.2, 10, 10, 0], exitSlides: [3, 4, 4, 5],
   wsKey: 'ece2003-C27-worksheet', wsFile: 'C27_worksheet.txt', wsAnswer: 'pole at −1, 1 s; at a = 4, 0.25 s'
 };

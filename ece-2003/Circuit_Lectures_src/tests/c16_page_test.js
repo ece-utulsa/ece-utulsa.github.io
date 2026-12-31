@@ -80,7 +80,8 @@ function staticChecks() {
   ok(path.basename(FILE) === 'C16_Thevenin_and_Norton_Harder_Cases_' + VERSION + '.html' && /Week_05$/.test(path.dirname(FILE)), 'file name and week folder');
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0 && html.indexOf('<meta name="version" content="' + VERSION + '">') > 0, 'title and meta version');
   ok(/\n {2}Version: v2\.0\.17\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
-  ok(html.indexOf('<span class="badge" id="badge">' + VERSION + '</span>') > 0 && html.indexOf('<span id="ver">' + VERSION + ' ·') > 0, 'badge and version line');
+  ok(html.indexOf('<span class="badge" id="badge">' + VERSION + '</span>') > 0 && html.indexOf('<span id="ver">' + VERSION + '</span>') > 0, 'badge and version line');
+  ok(!/own layout|no shared shell|lecture page (of|played|approved)|from Doug.s page/.test(html.slice(html.indexOf('<footer'), html.indexOf('</footer>'))), 'footer shows no build note');
   const csp = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok(/script-src 'sha256-[^']+'/.test(csp) && /style-src 'sha256-[^']+'/.test(csp) && !/unsafe/.test(csp) && /default-src 'none'/.test(csp), 'CSP ' + csp);
   const js = html.slice(html.indexOf('<script>')).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, '');

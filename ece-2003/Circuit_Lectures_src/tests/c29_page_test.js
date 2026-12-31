@@ -660,7 +660,7 @@ async function deepChecks(page, ctx, tag) {
   });
   ok(sum.pts === 10, 'summary: ten points ' + sum.pts);
   ok(sum.rows.length === 8 && sum.rows.every(function (n) { return n === 2; }), 'summary: eight key equations, one per row ' + sum.rows);
-  ok(sum.links.join('|') === PREV_HREF + ' C28 Inverse Laplace by Partial Fractions|' + NEXT_HREF + ' C30 s-Domain Circuit Analysis', 'summary links ' + sum.links.join('|'));
+  ok(sum.links.join('|') === PREV_HREF + ' C28 Inverse Laplace by Partial Fractions|' + NEXT_HREF + ' C30 s-Domain Circuit Analysis|../../index.html ECE 2003 Circuit Analysis Lectures', 'summary links ' + sum.links.join('|'));
   const txt = await page.evaluate(function () { return document.body.innerText; });
   ok(/℧/.test(txt) && !/ S\)| in S\b/.test(txt), 'admittance in ℧, never S');
   ok(!/textbook|Alexander|Sadiku/i.test(txt), 'no banned words on the page');

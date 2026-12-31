@@ -99,7 +99,7 @@ PHASE_OF = {i: p['n'] for p in PHASES for i in p['ids']}
 PHASE_OF_WEEK = {w: p['n'] for p in PHASES for w in p['weeks']}
 
 # Lectures that work with phasors and impedance (AC) or in the s-domain (s): counted from each lecture's visible text.
-TAG_AC = {'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C14', 'C16', 'C20b', 'C21', 'C23', 'C24'}
+TAG_AC = {'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C14', 'C16', 'C18b', 'C20b', 'C21', 'C23', 'C24'}
 TAG_S = {'C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C32b'}
 
 # ═══ CONNECTIONS between phases (the arrows), each backed by lecture-level evidence ═══
@@ -725,12 +725,13 @@ def opening():
          'its reciprocal (C6).',
          'j is the imaginary unit, √−1 (“Engineers write j, because i is current”, C5). A phasor holds the sinusoid’s '
          'size and phase. C6: “Ohm’s law, KCL and KVL work unchanged with phasors”.'),
-        ('r2', 'Weeks 3–11', 'Ten lectures also use it', 'C8–C12 · C14 · C16 · C21 · C23 · C24',
+        ('r2', 'Weeks 3–11', 'Twelve lectures also use it', 'C8–C12 · C14 · C16 · C18b · C20b · C21 · C23 · C24',
          'Impedances add in series and admittances in parallel; dividers share by impedance (C11) and by admittance (C12). '
          'Complex power S = VI* holds the real power P and the reactive power Q in one number (C21).',
          'Q goes into inductors and capacitors and comes back each cycle (C21). I* is the conjugate of I, its angle’s sign '
          'reversed: “the conjugate makes the angle θ_{v} − θ_{i}” (C21). With phasors too: wye–delta (C10), source '
-         'transformation (C14), Thévenin and Norton: Harder Cases (C16), the power factor (C23), and the conjugate match '
+         'transformation (C14), Thévenin and Norton: Harder Cases (C16), node voltage and mesh current with phasors (C18b), '
+         'the op-amp integrator and differentiator (C20b), the power factor (C23), and the conjugate match '
          '(C24), the load that takes the most power.'),
         ('r0', 'Weeks 4–12, alongside', 'Resistors first, or in time', 'C13 · C15 · C17 · C18 · C20 · C22 · C25–C26b',
          'Superposition, Thévenin and Norton (a circuit seen from two terminals, replaced by one source and one resistance, '
@@ -1280,7 +1281,9 @@ def page():
      From: v2.0.29 (published 31 Dec 2026)
      Changelog: v2.0.30: the lecture leftovers (Doug, 31 Dec 2026: "great - please finish all the lectures and then maybe we can start on solutions"): C31 Mesh Analysis in the s-Domain v2.1.6 (right source label),
      C18b AC Circuits Two Ways v1.0.13 (phase boxes) and course-page links in C21, C24, C25, C26, C27, C28, C29 and C30, and the links-only cascade after them:
-     C1 v2.1.15, C2 v2.1.15, C4 v2.1.15, C3a v3.6.23, C3b v3.6.23, C5 v2.1.15, C6 v2.2.3, C7 v2.2.3, C8 v2.1.15, C9 v2.1.15, C10 v2.1.15, C11 v2.1.15, C12 v2.1.15, C13 v1.1.15, C14 v1.1.15, C15 v2.0.18, C16 v2.0.17, C16b v2.0.9, C17 v2.0.16, C18 v2.0.14, C18b v1.0.13, C20 v2.0.12, C20b v1.0.10, C21 v1.0.20, C22 v2.0.7, C23 v1.0.6, C24 v1.0.6, C25 v1.1.6, C25b v2.1.7, C26 v1.1.6, C26b v2.1.7, C27 v1.0.19, C27b v1.0.10, C28 v1.1.6, C29 v1.1.6, C30 v1.1.6, C31 v2.1.6, C32 v2.0.10, C32b v1.0.9. The file links follow; no quote changes; 39 lectures. No other change.
+     C1 v2.1.15, C2 v2.1.15, C4 v2.1.15, C3a v3.6.23, C3b v3.6.23, C5 v2.1.15, C6 v2.2.3, C7 v2.2.3, C8 v2.1.15, C9 v2.1.15, C10 v2.1.15, C11 v2.1.15, C12 v2.1.15, C13 v1.1.15, C14 v1.1.15, C15 v2.0.18, C16 v2.0.17, C16b v2.0.9, C17 v2.0.16, C18 v2.0.14, C18b v1.0.13, C20 v2.0.12, C20b v1.0.10, C21 v1.0.20, C22 v2.0.7, C23 v1.0.6, C24 v1.0.6, C25 v1.1.6, C25b v2.1.7, C26 v1.1.6, C26b v2.1.7, C27 v1.0.19, C27b v1.0.10, C28 v1.1.6, C29 v1.1.6, C30 v1.1.6, C31 v2.1.6, C32 v2.0.10, C32b v1.0.9. The file links follow; no quote changes; 39 lectures.
+     Also (Doug, 31 Dec 2026: "Fix both, live today"): the Idea 2 card says twelve lectures in Weeks 3–11 use impedance, as the tour does (it said ten and left out
+     C18b and C20b): C8–C12, C14, C16, C18b, C20b, C21, C23, C24; C18b gets the AC tag (it solves one AC circuit with phasors and impedances). No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
      Supersedes Circuits_Roadmap_v2.0.29.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.

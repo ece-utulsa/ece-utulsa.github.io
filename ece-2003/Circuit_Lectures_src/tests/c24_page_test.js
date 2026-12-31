@@ -1,4 +1,4 @@
-/* Developer test of C24 Maximum Power Transfer in AC Circuits v1.0.5 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
+/* Developer test of C24 Maximum Power Transfer in AC Circuits v1.0.6 (shell 0.5.0, circuit core 0.2.0). Not acceptance.
    Usage: node tests/c24_page_test.js <absolute path to the built C24 html> [screenshot folder]
    At 1366×768 and at 125 % zoom (1093×614 CSS px), light and dark, and once at phone width (390 px): no console errors, no
    network requests, no sideways scroll; every player stepped through every stage (staged parts, ringed row, pressed chip,
