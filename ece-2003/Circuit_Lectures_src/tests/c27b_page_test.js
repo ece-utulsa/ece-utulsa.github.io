@@ -94,10 +94,10 @@ const norm = s => s.replace(/\s+/g, ' ').trim();
 /* ── the shipped file ── */
 function fileChecks() {
   const html = fs.readFileSync(FILE, 'utf8'), bare = html.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
-  ok(/Week_13[\\/]C27b_Completing_the_Square_v1\.0\.7\.html$/.test(FILE), 'file name version and week folder');
+  ok(/Week_13[\\/]C27b_Completing_the_Square_v1\.0\.8\.html$/.test(FILE), 'file name version and week folder');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>'), 'title');
   ok(html.includes('<meta name="version" content="' + VERSION + '">'), 'meta version');
-  ok(/\n {2}Version: v1\.0\.7\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /en-GB-LibbyNeural, rate -15 %/.test(html), 'header comment: version, owner line, voice and rate');
+  ok(/\n {2}Version: v1\.0\.8\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /en-GB-LibbyNeural, rate -15 %/.test(html), 'header comment: version, owner line, voice and rate');
   ok(html.includes('<span class="badge">' + VERSION + '</span>') && html.includes('<span id="ver">' + VERSION + ' '), 'badge and footer stamp');
   const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok(/script-src 'sha256-[^']+'; style-src 'sha256-[^']+'/.test(csp) && !/unsafe|https?:/.test(csp), 'CSP: hashes only, no unsafe source, no host');
