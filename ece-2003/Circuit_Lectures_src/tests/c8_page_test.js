@@ -680,7 +680,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C8_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Circuit Elements in Series v2\.1\.10 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Double one resistor\ni falls to 0\.8 A; v₂ = 4\.8 V/.test(txt) && /Experiment 4: Find the resistor\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Circuit Elements in Series v2\.1\.12 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Double one resistor\ni falls to 0\.8 A; v₂ = 4\.8 V/.test(txt) && /Experiment 4: Find the resistor\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C8_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C8-worksheet', v); }, stored);
