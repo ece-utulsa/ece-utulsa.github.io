@@ -10,3 +10,5 @@ footer{max-width:1500px;margin:0 auto;padding:14px 22px 24px;display:flex;flex-w
 footer a{color:var(--blue)}
 footer a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
 .badge{font-weight:700}
+/* v2.1.0: the lab answer now ends in "] u(t)" and is a little wider; on a phone the lab strip wraps instead of scrolling sideways. */
+@media(max-width:560px){#you .eq{flex-wrap:wrap;height:auto;min-height:64px;row-gap:6px;padding:6px 0;white-space:normal;text-align:center;line-height:1.25}}

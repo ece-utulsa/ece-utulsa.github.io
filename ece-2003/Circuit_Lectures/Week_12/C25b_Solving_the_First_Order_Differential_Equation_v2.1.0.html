@@ -13,7 +13,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GgIjnGqpSdWH+trF/d9hI89+mQo4WTA9Pg2dEBH/qTk='; style-src 'sha256-S9eHaLVfQLwhEmmUwi7hJcHI3ccoLx583uYtU4huniM='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GgIjnGqpSdWH+trF/d9hI89+mQo4WTA9Pg2dEBH/qTk='; style-src 'sha256-wCLwEdkL+aNCTUYrYlF78KVsb4wOsGBvtHHJj0vaHDg='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="v2.1.0">
 <title>Solving the First-Order Differential Equation v2.1.0</title>
@@ -116,6 +116,8 @@ footer{max-width:1500px;margin:0 auto;padding:14px 22px 24px;display:flex;flex-w
 footer a{color:var(--blue)}
 footer a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
 .badge{font-weight:700}
+/* v2.1.0: the lab answer now ends in "] u(t)" and is a little wider; on a phone the lab strip wraps instead of scrolling sideways. */
+@media(max-width:560px){#you .eq{flex-wrap:wrap;height:auto;min-height:64px;row-gap:6px;padding:6px 0;white-space:normal;text-align:center;line-height:1.25}}
 </style>
 </head>
 <body>

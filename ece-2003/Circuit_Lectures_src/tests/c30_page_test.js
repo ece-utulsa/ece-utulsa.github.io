@@ -111,7 +111,7 @@ function rlHand(V, R, L, I0) {
   live.push('check: i(0+)=K1+K2=' + f3(A + B) + ' A=I0', 'check: i(∞)=VsR=' + f3(A) + ' A');
   const warn = [];
   if (Math.abs(B) < 1e-9) warn.push('I0 = Vs ÷ R: the inductor already carries its final current. The factor (s + ' + f3(a) + ') cancels, K2 = 0, and there is no transient.');
-  if (V === 0) warn.push('Vs = 0: no source after t = 0. This is the source-free decay of C25: i(t) = ' + f3(I0) + 'e−' + f3(a) + 't A, ending at 0.');
+  if (V === 0) warn.push('Vs = 0: no source after t = 0. This is the source-free decay of C25: i(t) = ' + f3(I0) + 'e−' + f3(a) + 'tu(t) A, ending at 0.');
   if (I0 < 0) warn.push('I0 is negative: at 0− the current flows anticlockwise, ' + f3(-I0) + ' A.');
   if (I0 * A < 0 && Math.abs(B) > 1e-9) { const tz = Math.log(-B / A) / a; if (tz > 0) warn.push('i(t) changes direction at t = ' + f3(tz) + ' s, where K1 + K2e−at = 0.'); }
   if (held === 'long') warn.push('5τ = ' + f3(want) + ' s is longer than the plot\'s ' + T_MAX + ' s limit: the curve has not settled at the right edge.');
@@ -641,7 +641,7 @@ async function deepChecks(page, ctx, tag) {
   const Z = Math.hypot(2, 10), ang = -Math.atan2(10, 2) * 180 / Math.PI, Ktr = 3 - 10 / Z * Math.cos(ang * Math.PI / 180);
   const If = function (s) { return (3 * s * s + 10 * s + 300) / ((s * s + 100) * (s + 2)); };
   ok([0.3, 1, 2.7].every(function (s) { return near(If(s), 10 * s / ((s * s + 100) * (2 + s)) + 3 / (s + 2)); }), 'hand: the full I(s) = 10s/((s² + 100)(s + 2)) + 3/(s + 2)');
-  const shown = ['= 3 A = 6 V ÷ 2 Ω', '= 1 × ' + f3(I0) + ' = 3', 'i(t) = ' + f3(iEnd) + ' − 2e', '(0⁻) = 16 × 2 ÷ 4 = ' + f3(v0) + ' V', 'v(t) = ' + f3(vEnd) + ' + ' + f3(v0 - vEnd) + 'e',
+  const shown = ['= 3 A = 6 V ÷ 2 Ω', '= 1 × ' + f3(I0) + ' = 3', 'i(t) = [' + f3(iEnd) + ' − 2e', '(0⁻) = 16 × 2 ÷ 4 = ' + f3(v0) + ' V', 'v(t) = [' + f3(vEnd) + ' + ' + f3(v0 - vEnd) + 'e',
     '|I| = ' + f3(10 / Z) + ' A', '= ' + f3(ang).replace('−', '−') + '°, behind v', 'pole −2: ' + f3(Ktr) + 'e', 'K = ' + (5 / Z).toPrecision(3) + '∠' + f3(ang) + '°', f3(10 / Z) + ' cos(10t − ' + f3(-ang) + '°) A'];
   shown.forEach(function (sx) { ok(txt.indexOf(sx) >= 0, 'slide shows "' + sx + '" (hand)'); });
   /* Schematic topology of every circuit drawing. */
