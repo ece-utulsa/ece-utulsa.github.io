@@ -1,0 +1,84 @@
+{
+ "id": "C27b",
+ "title": "Completing the Square",
+ "id_in_title": false,
+ "stem": "C27b_Completing_the_Square",
+ "week": 13,
+ "version": "v1.0.1",
+ "released": "2026-12-30",
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): Doug's page \"Completing the square\" (claude.ai artifact 9kvBinNKNsDaVRL14CKBkW, version 1798632970-298d, 78,461 bytes, SHA-256 c8c45928deb8b9b2804dcf1f4abcfb7f8a2db05ad1fde7acbcc312a121b7eaac; briefing 2026-12-30_ClaudeCode_briefing_ECE2003-C16b-C27b_v1.0.0.md and its update 1, ruling 2026-12-30_Doug_ruling_demo-release-as-each-is-ready.md), with the top bar that stays on screen and a Back to the lecture button in each lower section, as on the page. The shared lecture shell is not used because its header, player and styles would change what he played.",
+ "scripts": [
+  "C27b_CompletingSquare/shared.js",
+  "C27b_CompletingSquare/lesson.js"
+ ],
+ "styles": [
+  "C27b_CompletingSquare/style.css",
+  "C27b_CompletingSquare/additions.css"
+ ],
+ "data_note": "one recorded clip per sentence of the Lecture (97)",
+ "fonts_note_css": "the latin and greek subsets the page loaded from Google Fonts",
+ "fonts": [
+  [
+   "Inter",
+   "normal",
+   "500 700",
+   "C27b_CompletingSquare/fonts/inter-latin.woff2",
+   "latin"
+  ],
+  [
+   "Inter",
+   "normal",
+   "500 700",
+   "C27b_CompletingSquare/fonts/inter-greek.woff2",
+   "greek"
+  ],
+  [
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C27b_CompletingSquare/fonts/stix2text-latin-500.woff2",
+   "latin"
+  ],
+  [
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C27b_CompletingSquare/fonts/stix2text-greek-500.woff2",
+   "greek"
+  ],
+  [
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C27b_CompletingSquare/fonts/stix2text-latin-italic500.woff2",
+   "latin"
+  ],
+  [
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C27b_CompletingSquare/fonts/stix2text-greek-italic500.woff2",
+   "greek"
+  ]
+ ],
+ "fonts_note": "The latin and greek subsets Google Fonts serves for the page's link (Inter 500, 600, 700; STIX Two Text 500, normal and italic), byte for byte the files of C20b v1.0.0 and C26b v2.0.0; SIL Open Font License 1.1. Each subset keeps Google's unicode range. Characters in no Google subset (√, ↔) are drawn in the browser's fallback font by the page and the build alike.",
+ "font_ranges": {
+  "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+  "greek": "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+ },
+ "voice": "en-GB-LibbyNeural",
+ "rate": "-15%",
+ "rate_note": "-15 % (the page's speech rate 0.85)",
+ "respell": [],
+ "spoken_changes": [],
+ "toc": true,
+ "changelog": [
+  "v1.0.1 — links only (31 Dec 2026, with C25 v1.1.0, C25b v2.1.0, C26 v1.1.0, C26b v2.1.0, C28 v1.1.0, C29 v1.1.0, C30 v1.1.0 and C31 v2.1.0, final answers carry u(t), Doug: \"Fix u(t) that way\", \"Yes go live\"): Previous/Next links point at the current files (C25 v1.1.0, C25b v2.1.0, C26 v1.1.0, C26b v2.1.0, C27 v1.0.11, C27b v1.0.1, C28 v1.1.0, C29 v1.1.0, C30 v1.1.0, C31 v2.1.0, C32 v2.0.2). No teaching content changed; narration unchanged.",
+  "v1.0.0 — first release (there is no earlier C27b; Week 13, after C27 and before C28), built to Doug's page \"Completing the square\" (version 1798632970-298d, 30 Dec 2026; briefing of 30 Dec 2026 and its update 1, Doug's words server-copied; demo release ruling \"Yes, as each is ready\"): the Lecture, 97 sentences in nine parts (History, Two jobs, The square, Example 1 to 4, Formula, Summary) played straight through, each sentence with its step number, its area picture and its line beside the picture; Sliders (b and c, the area, the parabola with a draggable vertex and the two roots, five presets and Watch c run out); Your turn (three problems with Check, Hint, Show solution and Clear my answers, kept in this browser). Recorded narration, one clip per sentence, voice en-GB-LibbyNeural at rate −15 % (the page's 0.85), from the page's spoken text; the hold after each sentence is the page's (1.4 s plus the sentence's extra hold). Site additions: CSP, fonts embedded, footer with home link, previous and next lecture, badge and version, an off-screen sentence counter; light-view orange text #c94700 in place of the page's #d94f00, the shade of C16b, C25b and C26b."
+ ],
+ "model": [
+  "Completing the square of s² + bs + c: half of b is the side of the corner, (b/2)² its area; not set equal to zero, add and take away the corner: s² + bs + c = (s + b/2)² + (c − b²/4), the value unchanged; set equal to zero, add the corner to both sides: (s + b/2)² = b²/4 − c, so s = −b/2 ± √(b²/4 − c), a complex pair −b/2 ± j√(c − b²/4) when c > b²/4. A number in front: not zero, it is factored out of the s terms and multiplies the corner taken away; equal to zero, every term is divided by it. General: as² + bs + c = 0 gives s = (−b ± √(b² − 4ac))/(2a); the discriminant b² − 4ac > 0 two real roots, = 0 one root twice, < 0 a complex pair. Lecture: s² + 6s + 13 = (s + 3)² + 2²; 2s² + 12s + 26 = 2[(s + 3)² + 2²] (taking 9 away once gives the wrong 17, check 35 ≠ 26); s² + 6s + 5 = 0 gives s = −1, −5; s² + 6s + 13 = 0 gives s = −3 ± j2; history: x² + x = 3/4 gives (x + 1/2)² = 1, x² + 10x = 39 gives (x + 5)² = 64. Your turn: s² + 6s + 9 = (s + 3)² + 0; s² − 4s + 1 = 0 gives s = 2 ± √3 = 3.73, 0.27; s² + 5s + 8 = (s + 2.5)² + 1.75.",
+  "Display: the area pictures are drawn to scale from b and c (unit squares), the parabola on s from −9 to 9 and value from −17 to 24, the roots on axes from −9 to 9 (real) and −j5.6 to j5.6 (imaginary). Sliders: b from −8 to 8, c from 0 to 20, both in steps of 0.5; the vertex drag snaps b to steps of 0.5 within −8 to 8 and c to steps of 0.5 within 0 to 20. Values are rounded only when shown (two decimals)."
+ ]
+}
