@@ -119,14 +119,15 @@ function player(sec,S,{lines,title,build,zero,draw,clips}){
  const scene=()=>{if(!zero)return;const s=S[P.k],to={...zero,...s[5]},an=s[6]||{},from={...cur,...(s[7]||{})};cancelAnimationFrame(raf);if(calm){cur=to;return paint()}
   const t0=performance.now(),end=Math.max(900,...Object.values(an).map(v=>v[0]+v[1]));const f=now=>{const z={};for(const c in to){const [dl,du]=an[c]||[0,800],u=Math.max(0,Math.min(1,(now-t0-dl)/du));z[c]=from[c]+(to[c]-from[c])*ease(u)}cur=z;paint();if(now-t0<end+40)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
  const label=()=>{q('.play').textContent=P.playing?'Pause':P.k===S.length-1&&touched?'Play again':'Play';q('.voice').textContent=voiceOn()?'Voice on':'Voice off';q('.voice').setAttribute('aria-pressed',voiceOn())};
- const halt=()=>{tok++;clearTimeout(timer);hushClip(P)};
+ const UI=playerUI(q('.ctl'));   /* site: progress bar and voice note (page_start/start.js) */
+ const halt=()=>{tok++;clearTimeout(timer);hushClip(P);uiStop(UI)};
  const step=()=>{touched=true;const me=++tok,s=S[P.k],n=s[1].split(' ').length,min=Math.max(0,...Object.values(s[6]||{}).map(v=>v[0]+v[1]))+300,t0=performance.now();let begun=false,done=false;
   const go=()=>{if(begun||me!==tok)return;begun=true;words();scene()},fin=()=>{if(done||me!==tok)return;done=true;clearTimeout(timer);go();timer=setTimeout(()=>{if(me!==tok)return;if(P.k<S.length-1){P.k++;step()}else{P.playing=false;label()}},Math.max(450,min-(performance.now()-t0)))};
-  if(voiceOn()){sayClip(clips[P.k],P,go,fin,()=>{if(me!==tok)return;go();clearTimeout(timer);timer=setTimeout(fin,n*380+700)});setTimeout(go,1200);timer=setTimeout(fin,n*750+6000)}else{go();timer=setTimeout(fin,n*380+700)}};
+  if(voiceOn()){sayWhole(UI,clips[P.k],P,()=>me===tok,go,fin,()=>{go();halt();P.playing=false;label()});setTimeout(go,1200)}else{go();uiRead(UI,n*380+700);timer=setTimeout(fin,n*380+700)}};
  P.stop=()=>{if(P.playing){halt();P.playing=false;label()}};P.yield=P.stop;
  P.to=j=>{if(P.playing)halt();touched=true;P.k=Math.max(0,Math.min(S.length-1,j));if(P.playing)step();else{words();scene();label()}};
  P.redo=()=>{label();if(P.playing){halt();step()}};P.paint=()=>{fit();paint()};P.label=label;P.state=()=>({k:P.k,playing:P.playing,cur});P.S=S;
- q('.play').onclick=()=>{if(P.playing){halt();P.playing=false}else{if(P.k===S.length-1&&touched){P.k=0;cur={...zero}}P.playing=true;step()}label()};
+ q('.play').onclick=()=>{if(P.playing){halt();P.playing=false}else{if(P.k===S.length-1&&touched){P.k=0;cur={...zero}}else if(P.k===0)cur={...zero};P.playing=true;step()}label()};
  q('.back').onclick=()=>P.to(P.k-1);q('.next').onclick=()=>P.to(P.k+1);q('.voice').onclick=()=>$('voice').click();
  words();label();paint();if(window.ResizeObserver)new ResizeObserver(P.paint).observe(q('.mid'));players.push(P);return P}
 

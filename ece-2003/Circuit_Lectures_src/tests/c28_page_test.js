@@ -349,7 +349,7 @@ const LECT = {
   sumHead: 'What we found',
   predict: '^12 V\\. Cover the factor s and set s = 0',
   summary: ['Why:', 'Proper first:', 'Factor D(s):', 'Simple poles:', 'Repeated poles:', 'Complex poles:', 'Check:', 'Circuits:'],
-  links: [['C27b_Completing_the_Square_v1.0.2.html', 'C27b Completing the Square'], ['../Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.1.0.html', 'C29 Circuit Elements in the s-Domain']],
+  links: [['C27b_Completing_the_Square_v1.0.3.html', 'C27b Completing the Square'], ['../Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.1.0.html', 'C29 Circuit Elements in the s-Domain']],
   exitRight: [4, 1.10, 2, 2], exitWrong: [-2, 2, 7, 0], exitSlides: [2, 3, 4, 5],
   wsKey: 'ece2003-C28-worksheet', wsFile: 'C28_worksheet.txt', wsAnswer: '−3.33, 10, −6.67; they add to 0'
 };

@@ -156,13 +156,14 @@ function steps(){const b=S[k],d=$('d'),on=b[5].split(' '),all=D.filter(l=>l[0]==
 function fit(){const d=$('d'),h=$('mid').clientHeight;if(d.hidden)return;const small=innerWidth<=820;let q=small?20:Math.max(16,Math.min(27,(h-26)/Math.max(8,D.filter(l=>l[0]===S[k][0]).length)/2.1));d.style.setProperty('--ds',q+'px');
  for(let j=0;j<12&&q>14&&[...d.querySelectorAll('div')].some(e=>e.scrollWidth>e.clientWidth+1);j++){q-=1;d.style.setProperty('--ds',q+'px')}}
 const ME={yield:()=>{if(playing){stop();playing=false;label()}}};
-function stop(){tok++;clearTimeout(timer);hushClip(ME)}
+const UI=playerUI($('play').parentElement);   /* site: progress bar and voice note (page_start/start.js) */
+function stop(){tok++;clearTimeout(timer);hushClip(ME);uiStop(UI)}
 function step(){const me=++tok,b=S[k],n=b[2].split(' ').length,min=Math.max(0,...Object.values(b[7]||{}).map(v=>v[0]+v[1]))+300,t0=performance.now();let begun=false,done=false;
  const go=()=>{if(begun||me!==tok)return;begun=true;words();scene()},fin=()=>{if(done||me!==tok)return;done=true;clearTimeout(timer);go();timer=setTimeout(()=>{if(me!==tok)return;if(k<S.length-1){k++;step()}else{playing=false;label()}},Math.max(450,min-(performance.now()-t0)))};
- if(voice){sayClip(CLIPS[0][k],ME,go,fin,()=>{if(me!==tok)return;go();clearTimeout(timer);timer=setTimeout(fin,n*380+700)});setTimeout(go,1200);timer=setTimeout(fin,n*750+6000)}else{go();timer=setTimeout(fin,n*380+700)}}
+ if(voice){sayWhole(UI,CLIPS[0][k],ME,()=>me===tok,go,fin,()=>{go();stop();playing=false;label()});setTimeout(go,1200)}else{go();uiRead(UI,n*380+700);timer=setTimeout(fin,n*380+700)}}
 const label=()=>{$('play').textContent=playing?'Pause':k===S.length-1?'Play again':'Play'};
 function to(j){stop();k=Math.max(0,Math.min(S.length-1,j));if(playing)step();else{words();scene();label()}}
-$('play').onclick=()=>{if(playing){stop();playing=false}else{if(k===S.length-1){k=0;cur={...Z}}playing=true;step()}label()};
+$('play').onclick=()=>{if(playing){stop();playing=false}else{if(k===S.length-1){k=0;cur={...Z}}else if(k===0)cur={...Z};playing=true;step()}label()};
 $('back').onclick=()=>to(k-1);$('next').onclick=()=>to(k+1);
 $('voice').onclick=()=>{voice=!voice;$('voice').textContent=voice?'Voice on':'Voice off';$('voice').setAttribute('aria-pressed',voice);if(playing){stop();step()}};
 $('dark').onclick=()=>{const d=theme()==='light';root.dataset.theme=d?'dark':'light';keepTheme(theme());sync()};

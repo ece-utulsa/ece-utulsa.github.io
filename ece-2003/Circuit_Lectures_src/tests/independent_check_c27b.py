@@ -16,7 +16,7 @@ from fractions import Fraction as F
 import sympy as sp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUILT = os.path.join(HERE, '..', '..', 'Circuit_Lectures', 'Week_13', 'C27b_Completing_the_Square_v1.0.2.html')
+BUILT = os.path.join(HERE, '..', '..', 'Circuit_Lectures', 'Week_13', 'C27b_Completing_the_Square_v1.0.3.html')
 bad = 0
 count = 0
 
