@@ -335,11 +335,11 @@ def deg(z):
 
 
 def c6_impedance():
-    """C7 Impedance and Admittance v2.1.0 (Week 2, C7_Impedance/; C6 until the D2 renumber of 29 Dec 2026): the lecture circuit's Z3, Y3, the G ≠ 1/R trap, the
+    """C6 Impedance and Admittance v2.2.0 (Week 2, C6_Impedance/; C6 until the D2 renumber of 29 Dec 2026, C7 from then until the Week 2 order of 31 Dec 2026): the lecture circuit's Z3, Y3, the G ≠ 1/R trap, the
     series and parallel reduction to Z_in, I1 and V_s, the DC check, slide 4's coil and capacitor currents, the worked
     example, the exit ticket and the experiments, by hand with Python complex numbers. Each value written in the lecture's
     SHOWN constant is compared at the decimals the page prints (half a unit of its last digit)."""
-    lec = 'C7_Impedance'
+    lec = 'C6_Impedance'
     t, b = src(lec), body(lec)
     node = lambda name, pat: json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(pat, t, re.S).group(1) + '))']))
     S = node('SHOWN', r'const SHOWN = (\{.*?\n\});')
@@ -640,12 +640,12 @@ def c5_phasors():
 
 
 def c7_elements():
-    """C6 Resistors, Capacitors and Inductors v2.1.0 (Week 2, C6_Elements/; C7 until the D2 renumber of 29 Dec 2026): slide 1's resistor, slide 2's capacitor ramp,
+    """C7 Resistors, Capacitors and Inductors v2.2.0 (Week 2, C7_Elements/; C7 until the D2 renumber of 29 Dec 2026, C6 from then until the Week 2 order of 31 Dec 2026): slide 1's resistor, slide 2's capacitor ramp,
     slide 3's inductor ramp, the worked example (R4 as a 3 mH coil, then a 333.3 µF capacitor), the exit ticket and the
     experiments, by hand (Python complex numbers), never by the lecture's JavaScript. Each value written in the lecture's
     SHOWN constant is compared at the decimals the page prints; the exit answers with the page's data-ans; and each
     hand value, printed the page's way, must appear in the page's text."""
-    lec = 'C6_Elements'
+    lec = 'C7_Elements'
     t, b = src(lec), body(lec)
     S = json.loads(subprocess.check_output(['node', '-e', 'process.stdout.write(JSON.stringify(' + re.search(r'const SHOWN = (\{.*?\n\});', t, re.S).group(1) + '))']))
 

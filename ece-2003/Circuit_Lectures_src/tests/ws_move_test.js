@@ -98,5 +98,32 @@ BAD.forEach(function (c) {
   mv.clearOwn(); const r = mv.retry();
   ok(r.ok && !(OWN in d) && /OLD impedance/.test(d[OTHER]) && !JSON.stringify(d).includes('OLD RLC'), 'Clear, storage working: move finished, this lecture empty');
 }
+/* ═══ byMark (Week 2 order, 31 Dec 2026): C7 R, L and C's move, keys back to v2.0.x ═══ */
+{
+  const R7 = 'ece2003-C7-worksheet', Z6 = 'ece2003-C6-worksheet';
+  const BM = { other: Z6, ownMark: 'yt-yt6-a', otherMark: 'yt-yt7-a', otherName: 'impedance', otherId: 'C6',
+    keep: 'ece2003-C6-worksheet-v2.0', journal: 'ece2003-C6-C7-worksheet-move', byMark: true };
+  const run = function (d, refuse) {
+    const s = fs.readFileSync(SHELL, 'utf8'), a = s.indexOf('// ── WORKSHEET MOVE'), b = s.indexOf('// ── END WORKSHEET MOVE');
+    const ctx = { localStorage: store(d, refuse), JSON: JSON, Object: Object, Array: Array }; vm.createContext(ctx);
+    vm.runInContext('const WORKSHEET_KEY = ' + JSON.stringify(R7) + '; const WS_MAX = ' + WS_MAX + '; const WS_REC_MAX = 40 * WS_MAX;\n' + s.slice(a, b) + '\nthis.wsMove = wsMove;', ctx);
+    return ctx.wsMove(BM);
+  };
+  let d = {}; d[R7] = JSON.stringify({ e1: 'imp v2.1', 'yt-yt7-a': '' }); d[Z6] = JSON.stringify({ e1: 'rlc v2.1', 'yt-yt6-a': '' });
+  let r = run(d);
+  ok(r.ok && /rlc v2\.1/.test(d[R7]) && /imp v2\.1/.test(d[Z6]) && !(BM.journal in d), 'byMark: v2.1.x records swapped back ' + JSON.stringify(d));
+  const before = JSON.stringify(d); r = run(d);
+  ok(r.ok && JSON.stringify(d) === before && !r.said, 'byMark: a second visit moves nothing');
+  d = {}; d[R7] = JSON.stringify({ e1: 'rlc v2.0' }); d[Z6] = JSON.stringify({ e1: 'imp v2.0' });
+  const b0 = JSON.stringify(d); r = run(d);
+  ok(r.ok && JSON.stringify(d) === b0 && !r.said, 'byMark: v2.0.x records (no mark) stay where they are');
+  d = {}; d[Z6] = JSON.stringify({ e1: 'rlc v2.1', 'yt-yt6-a': '' }); r = run(d);
+  ok(r.ok && /rlc v2\.1/.test(d[R7]) && !(Z6 in d), 'byMark: own v2.1.x record fetched from the other key');
+  d = {}; d[R7] = JSON.stringify({ e1: 'imp v2.1', 'yt-yt7-a': '' }); d[Z6] = JSON.stringify({ e1: 'imp new', 'yt-yt7-a': '' }); r = run(d);
+  ok(r.ok && !(R7 in d) && /imp v2\.1/.test(d[BM.keep]) && /imp new/.test(d[Z6]) && /kept aside/.test(r.said), 'byMark: other lecture\'s old record kept aside when its key holds newer answers');
+  d = {}; d[R7] = JSON.stringify({ e1: 'imp v2.1', 'yt-yt7-a': '' }); d[Z6] = JSON.stringify({ e1: 'rlc v2.1', 'yt-yt6-a': '' });
+  const mv = run(d, [BM.journal]); ok(mv.ok === false, 'byMark: refused journal refuses the move');
+  mv.clearOwn(); ok(/imp v2\.1/.test(d[R7]) && !(Z6 in d), 'byMark: Clear removes only this lecture\'s record ' + JSON.stringify(d));
+}
 console.log((fail ? 'FAIL' : 'PASSED') + ' ' + pass + '/' + (pass + fail));
 process.exit(fail ? 1 : 0);

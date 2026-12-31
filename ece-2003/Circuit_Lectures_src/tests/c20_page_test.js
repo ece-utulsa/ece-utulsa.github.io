@@ -25,7 +25,7 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v2.0.5', TITLE = 'Op-Amp Circuits';
+const VERSION = 'v2.0.8', TITLE = 'Op-Amp Circuits';
 const SRC = path.join(__dirname, '..', 'C20_OpAmp');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'notes.json'), 'utf8')).slides;
 const CHAPTERS = ['Inverting', 'Summing', 'Non-inverting', 'Follower', 'Difference', 'Two op-amps'];
@@ -89,16 +89,17 @@ const tap = (page, sel) => page.$eval(sel, e => e.click());
     ok((await page.$$eval('#chs button', b => b.map(e => e.textContent))).join('|') === CHAPTERS.join('|'), 'chapter buttons');
     await tap(page, '#voice'); ok((await page.textContent('#voice')) === 'Voice off', 'Voice off label');
     await tap(page, '#play');
-    const seen = [1], held = [];
+    const seen = [1], held = [], stops = [];
     let t = 0, last = 1, since = 0;
     for (let n = 0; n < 12000 && seen.length < TOTAL; n++) {
       await page.clock.runFor(200); t += 200;
       const p = await pos(page);
       if (p !== last) { held.push(t - since); since = t; seen.push(p); last = p; }
-      if ((await page.textContent('#play')) !== 'Pause' && p === last) {          // a chapter ended: the player stops; Next goes on
-        if (p < TOTAL) { await tap(page, '#next'); await tap(page, '#play'); }
+      if ((await page.textContent('#play')) !== 'Pause' && p === last) {          // the player stopped (it should not before the end)
+        if (p < TOTAL) { stops.push(p); await tap(page, '#next'); await tap(page, '#play'); }
       }
     }
+    ok(stops.length === 0, 'voice off: one Play runs on through all six chapters without stopping (stops at ' + JSON.stringify(stops) + ')');
     ok(seen.length === TOTAL && seen.every((p, j) => p === j + 1), 'voice off: the counter runs 1 to 229 in order (got ' + seen.length + ')');
     ok(held.every(x => x >= 450), 'voice off: every sentence held at least 450 ms');
     let start = 0;
@@ -136,12 +137,13 @@ const tap = (page, sel) => page.$eval(sel, e => e.click());
   if (!process.env.NO_REAL_CLIPS) {
     const { ctx, page } = await open(browser, { probe: true });
     await page.click('#play');
-    let done = false;
+    let done = false; const stops = [];
     for (let s = 0; s < 3000 && !done; s++) {
       await page.waitForTimeout(1000);
       const p = await pos(page), playing = (await page.textContent('#play')) === 'Pause';
-      if (!playing) { if (p >= TOTAL) done = true; else { await page.click('#next'); await page.click('#play'); } }
+      if (!playing) { if (p >= TOTAL) done = true; else { stops.push(p); await page.click('#next'); await page.click('#play'); } }
     }
+    ok(stops.length === 0, 'voice on: one Play runs on through all six chapters without stopping (stops at ' + JSON.stringify(stops) + ')');
     const log = await page.evaluate(() => window.__log), els = await page.evaluate(() => window.__els.size);
     const plays = log.filter(e => e[0] === 'play').map(e => CLIP_SIG[e[1]]);
     const want = []; NOTES.forEach((seg, c) => seg.forEach((t, k) => want.push('s' + (c + 1) + '_' + (k + 1))));

@@ -21,7 +21,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
-BUILT = os.path.join(SRC, '..', 'Circuit_Lectures', 'Week_07', 'C18_Mesh_Current_Analysis_v2.0.8.html')
+BUILT = os.path.join(SRC, '..', 'Circuit_Lectures', 'Week_07', 'C18_Mesh_Current_Analysis_v2.0.11.html')
 TOL = 1e-9                                   # agreement of two exact computations
 HALF2, HALF3 = 0.005, 0.0005                 # a value printed to 2 or 3 decimals is right within this
 text = open(BUILT, encoding='utf-8').read()

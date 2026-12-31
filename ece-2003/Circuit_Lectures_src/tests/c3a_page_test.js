@@ -228,7 +228,7 @@ async function behaviour(browser) {
   await s2.locator('.pl').click();
   /* v3.4.0 changes */
   ok((await page.textContent('h1')) === "Kirchhoff's Current Law (KCL)" && (await page.title()) === "Kirchhoff's Current Law (KCL) v3.6.10", 'title without "C3a": ' + (await page.title()));
-  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C2_Lumped_Circuit_Model_v2.1.9.html","C3b_Kirchhoffs_Voltage_Law_v3.6.17.html"]', 'v3.6.4: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
+  ok(JSON.stringify(await page.$$eval('#slide-5 .navline a', function (a) { return a.map(function (x) { return x.getAttribute('href'); }); })) === '["C2_Lumped_Circuit_Model_v2.1.12.html","C3b_Kirchhoffs_Voltage_Law_v3.6.20.html"]', 'v3.6.4: Previous and Next links in order C1 → C2 → C3a → C3b → C4');
   ok((await page.locator('[data-p="op"] .pos').textContent()).endsWith('of 4'), 'opening has 4 stages');
   ok((await page.textContent('#opening .side h3')) === 'How KCL arrived' && (await page.$$('#opening .side .row')).length === 4, 'opening panel: How KCL arrived, four rows');
   const fills = await page.$$eval('#op-ohm .wire.bgf, #op-net .wire.bgf, #slide-1 g.wire.bgf rect', function (es) { return es.map(function (e) { return getComputedStyle(e).fill; }); });

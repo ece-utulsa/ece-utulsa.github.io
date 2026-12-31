@@ -41,12 +41,17 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
-const VERSION = 'v1.0.14';
+const VERSION = 'v1.0.17';
 const TITLE = 'Effective Values and Complex Power';
-const PREV_HREF = '../Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.3.html';   /* released with this lecture */
-const NEXT_HREF = 'C22_Maximum_Power_Transfer_v2.0.1.html';   /* C22, same Week 10 folder, released with this lecture */
+const PREV_HREF = '../Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.6.html';   /* released with this lecture */
+const NEXT_HREF = 'C22_Maximum_Power_Transfer_v2.0.4.html';   /* C22, same Week 10 folder, released with this lecture */
 const SRC = path.join(__dirname, '..');
-const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C21_ComplexPower', 'notes.json'), 'utf8')).slides;
+const NOTES_JSON = JSON.parse(fs.readFileSync(path.join(SRC, 'C21_ComplexPower', 'notes.json'), 'utf8'));
+const NOTES = NOTES_JSON.slides;   /* the captions as written (v1.0.15: written symbols, x_{ab} shown as x with subscript ab) */
+/* The words the clips speak: notes.json "spoken" in place of a caption where it has one (v1.0.15, check fixes 31 Dec 2026). */
+const SAID = NOTES.map(function (seg, s) { return seg.map(function (n, k) { return (NOTES_JSON.spoken || {})['s' + (s + 1) + '_' + (k + 1)] || n; }); });
+/** A caption's text as the page shows it: x_{ab} becomes x then ab (the shell's subscript markup). */
+function shown(n) { return n.replace(/([A-Za-zα-ω])_\{([^{}]+)\}/g, '$1$2'); }
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
 const LABEL_INSET = 1;                       /* px: a label box is shrunk by this before it is tested against lines */
@@ -348,7 +353,7 @@ async function deepChecks(page, ctx, tag) {
   });
   const phS = ph.sUnit;
   ph = ph.all;
-  const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
+  const allNotes = SAID.map(function (n) { return n.join(' '); }).join(' ');
   const sUnitN = allNotes.match(/.{0,30}(siemens|\d ?m?S\b).{0,10}/i), sUnit = phS.length ? phS[0] : sUnitN && sUnitN[0];   /* a unit S sits in the same text node as its number */
   ok(!sUnit && (ph.match(/℧/g) || []).length >= 2 && /\bmhos\b/.test(allNotes) && !/℧/.test(allNotes), 'admittance in ℧ on screen and "mhos" in the narration; no S or siemens unit (' + (ph.match(/℧/g) || []).length + ' ℧) ' + (sUnit || ''));
   ok(/sinusoidal steady state/i.test(ph) && /linear/.test(ph) && /one frequency/.test(ph) && /passive sign convention/.test(ph) && /rms phasors/.test(ph), 'the model stated on the page: linear, sinusoidal steady state at one frequency, passive sign convention, rms phasors');
@@ -497,7 +502,7 @@ async function deepChecks(page, ctx, tag) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C21_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Effective Values and Complex Power v1\.0\.14 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Net Q = 0\nC = 20 µF, P = 400 W/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Effective Values and Complex Power v1\.0\.17 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Net Q = 0\nC = 20 µF, P = 400 W/.test(txt) && /Experiment 4: Your turn\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C21_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C21-worksheet', v); }, stored);
@@ -732,7 +737,7 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
     if (v.rowsTot) ok(v.rowsOn === k + 1, tag + ' ' + p + ' stage ' + (k + 1) + ': side rows shown ' + v.rowsOn);
     ok(v.chips.length === n && v.chips.every(function (c, j) { return c === (j === k); }), tag + ' ' + p + ' stage ' + (k + 1) + ': chip pressed ' + v.chips);
     ok(v.pos === 'Stage ' + (k + 1) + ' of ' + n, tag + ' ' + p + ' stage counter "' + v.pos + '"');
-    ok(v.txt === NOTES[pi][k], tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
+    ok(v.txt === shown(NOTES[pi][k]), tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
     ok(v.dots === 0, tag + ' ' + p + ': no charge dots (none on the page)');
     const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
     ok(!a.sideways, tag + ' ' + p + ' stage ' + (k + 1) + ': sideways scroll');
@@ -858,8 +863,8 @@ async function narrationReal(browser) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v1\.0\.14\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C21 · Effective Values and Complex Power/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
-  ok(/C21_Effective_Values_and_Complex_Power_v1\.0\.14\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v1\.0\.17\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C21 · Effective Values and Complex Power/.test(html) && /first release/.test(html), 'header comment version, owner line and first release');
+  ok(/C21_Effective_Values_and_Complex_Power_v1\.0\.17\.html$/.test(FILE) && /\/Week_10\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
@@ -868,10 +873,10 @@ async function narrationReal(browser) {
   ok(/en-GB-LibbyNeural/.test(html), 'header names the voice en-GB-LibbyNeural');
   NOTES.forEach(function (seg, s) { seg.forEach(function (t, k) { ok(/[.!?]$/.test(t.trim()), 'note s' + (s + 1) + '_' + (k + 1) + ' ends on a full stop, not "' + t.slice(-1) + '"'); }); });
   ok(NOTES.map(function (n) { return n.length; }).join(',') === PLAYERS.map(function (p) { return p[2]; }).join(','), 'one note per stage');
-  const rawNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
-  ok(/400 plus j 300 volt-amperes delivered\. Complex power delivered equals complex power absorbed/.test(NOTES[5][4]) && !/absorbs minus 400|source absorbs/.test(rawNotes),
+  const rawNotes = SAID.map(function (n) { return n.join(' '); }).join(' ');
+  ok(/400 plus j 300 volt-amperes delivered\. Complex power delivered equals complex power absorbed/.test(SAID[5][4]) && !/absorbs minus 400|source absorbs/.test(rawNotes),
     'narration: slide 5 stage 5 states the source\'s 400 plus j 300 as delivered, and no clip says the source absorbs minus 400');
-  const badNotes = [].concat.apply([], NOTES).filter(function (n) { return /[_₀-₉Ωµ×−≤≥→=∠°√²½*∫Σ℧]|\bk[ΩO]\b|\bVAR\b|\bVA\b|\bW\b/.test(n); });
+  const badNotes = [].concat.apply([], SAID).filter(function (n) { return /[_₀-₉Ωµ×−≤≥→=∠°√²½*∫Σ℧]|\bk[ΩO]\b|\bVAR\b|\bVA\b|\bW\b/.test(n); });
   ok(!badNotes.length, 'the notes write every symbol as spoken (no symbol, unit sign or bare subscripted name) ' + JSON.stringify(badNotes.slice(0, 2)));
   ok((rawNotes.match(/\b[Ee]ye\b/g) || []).length >= 10 && !/\bi sub\b|\bI (sub|star|one|two|three|equals)\b/.test(rawNotes), 'currents voiced "eye", never "i sub" or a bare capital I');
   ok(/\bstar\b|\bconjugate\b/.test(rawNotes) && /\btimes\b/.test(rawNotes) && /\bmhos\b/.test(rawNotes), 'the notes say "star" or "conjugate", "times" and "mhos"');

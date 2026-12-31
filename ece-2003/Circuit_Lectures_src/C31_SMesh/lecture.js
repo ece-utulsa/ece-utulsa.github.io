@@ -57,7 +57,7 @@ const YOUR_TURN = [
  {
   "id": "yt1",
   "problem": [
-   "Nothing is stored before 0. Write the two lines, then find i_1(t). It has the form a + b times e to the power −ct. Give a, b and c."
+   "Nothing is stored before 0. Write the two lines, then find i_1(t). It has the form (a + b times e to the power −ct) u(t). Give a, b and c."
   ],
   "fields": [
    {
@@ -110,7 +110,7 @@ const YOUR_TURN = [
  {
   "id": "yt2",
   "problem": [
-   "The shared capacitor holds 2 V just before 0, with + at the top. Find i_2(t). It has the form a + b times e to the power −ct. Give a, b and c."
+   "The shared capacitor holds 2 V just before 0, with + at the top. Find i_2(t). It has the form (a + b times e to the power −ct) u(t). Give a, b and c."
   ],
   "fields": [
    {

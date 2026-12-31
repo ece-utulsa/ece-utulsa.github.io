@@ -23,7 +23,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
-BUILT = os.path.join(SRC, '..', 'Circuit_Lectures', 'Week_06', 'C17_Node_Voltage_Analysis_v2.0.10.html')
+BUILT = os.path.join(SRC, '..', 'Circuit_Lectures', 'Week_06', 'C17_Node_Voltage_Analysis_v2.0.13.html')
 TOL = 1e-9                                   # agreement of two exact computations
 HALF2 = 0.005                                # a value printed to 2 decimals is right within this
 HALF3 = 0.0005                               # a value printed to 3 decimals is right within this

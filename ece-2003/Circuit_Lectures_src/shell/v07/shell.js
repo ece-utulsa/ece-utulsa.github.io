@@ -734,13 +734,19 @@ function wsGet(k) {
   const s = localStorage.getItem(k);
   return s === null ? null : wsParseRec(s) || 'bad';
 }
-/** Whether stored record d (from wsGet) is an older record: a record with neither lecture's Your-turn mark (move m). */
-function wsLegacy(d, m) { return d !== null && d !== 'bad' && !(m.ownMark in d) && !(m.otherMark in d); }
+/** Whether stored record d (from wsGet), found under this lecture's key (home true) or the other's, belongs under the other
+    key (move m): an older record, with neither lecture's Your-turn mark; with m.byMark (the second swap, 31 Dec 2026, back
+    to the keys of the oldest version), a record holding only the mark of the lecture whose key it is not under. */
+function wsLegacy(d, m, home) {
+  if (d === null || d === 'bad') return false;
+  if (!m.byMark) return !(m.ownMark in d) && !(m.otherMark in d);
+  return home ? m.otherMark in d && !(m.ownMark in d) : m.ownMark in d && !(m.otherMark in d);
+}
 /** Record d with the Your-turn mark key added, as stored text. */
 function wsMarked(d, k) { const c = Object.assign({}, d); c[k] = ''; return JSON.stringify(c); }
 /** The writes ({set: [[key, text]], del: [keys]}) and the note of the move m, or null when nothing needs to move. */
 function wsPlan(m) {
-  const own = wsGet(WORKSHEET_KEY), oth = wsGet(m.other), ownOld = wsLegacy(own, m), othOld = wsLegacy(oth, m);
+  const own = wsGet(WORKSHEET_KEY), oth = wsGet(m.other), ownOld = wsLegacy(own, m, true), othOld = wsLegacy(oth, m, false);
   const othFree = oth === null || othOld, ownFree = own === null || ownOld;
   const out = 'Answers saved here by the older version belonged to the ' + m.otherName + ' lecture (now ' + m.otherId + ')';
   if (ownOld && othOld) {
@@ -774,8 +780,8 @@ function wsMove(m) {
     (the move's own keys), this lecture's key unless it holds the other lecture's older answers (a record with neither
     mark), and the other lecture's key only when it holds this lecture's older answers (a record with neither mark). */
 function wsClearOwn(m) {
-  if (wsLegacy(wsGet(m.other), m)) localStorage.removeItem(m.other);
-  if (!wsLegacy(wsGet(WORKSHEET_KEY), m)) localStorage.removeItem(WORKSHEET_KEY);
+  if (wsLegacy(wsGet(m.other), m, false)) localStorage.removeItem(m.other);
+  if (!wsLegacy(wsGet(WORKSHEET_KEY), m, true)) localStorage.removeItem(WORKSHEET_KEY);
   localStorage.removeItem(m.keep);
   localStorage.removeItem(m.journal);
 }

@@ -22,15 +22,15 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v1.0.6';
+const VERSION = 'v1.0.9';
 const TITLE = 'AC Circuits, Two Ways: Node Voltage and Mesh Current with Phasors';
-const PREV = 'C18_Mesh_Current_Analysis_v2.0.8.html', NEXT = '../Week_08/C20_Op_Amp_Circuits_v2.0.5.html';
+const PREV = 'C18_Mesh_Current_Analysis_v2.0.11.html', NEXT = '../Week_08/C20_Op_Amp_Circuits_v2.0.8.html';
 const SRC = path.join(__dirname, '..', 'C18b_ACTwoWays');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
 const SHOWN = ROWS.map(r => r[2]), HOLD = ROWS.map(r => +r[4]), N = ROWS.length;
 const PARTS = ['The circuit', 'Impedances', 'Three equations', 'Matrix, solve', 'Back to time', 'Two equations', 'Matrix, solve', 'Same answer', 'Which way?'];
 const PART_FIRST = [0, 5, 14, 36, 46, 50, 64, 68, 71];   /* first sentence (0-based) of each part; two parts share the name "Matrix, solve" */
-const SIT_END = [14, 50, 71, 83];                /* Play stops after these sentences (1-based) */
+const SIT_END = [14, 50, 71, 83];                /* last sentence of each part (1-based); one Play runs on past them */
 const KEYS = ['ece2003-c18b-work', 'ece2003-theme'];
 const STILL_MS = 200, STEP_MS = 100;
 const fails = [], notes = [];
@@ -93,10 +93,10 @@ const norm = s => s.replace(/\s+/g, ' ').trim();
 /* ── the shipped file ── */
 function fileChecks() {
   const html = fs.readFileSync(FILE, 'utf8'), bare = html.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
-  ok(/Week_07[\\/]C18b_AC_Circuits_Two_Ways_v1\.0\.6\.html$/.test(FILE), 'file name version and week folder');
+  ok(/Week_07[\\/]C18b_AC_Circuits_Two_Ways_v1\.0\.9\.html$/.test(FILE), 'file name version and week folder');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>'), 'title');
   ok(html.includes('<meta name="version" content="' + VERSION + '">'), 'meta version');
-  ok(/\n {2}Version: v1\.0\.6\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /en-GB-LibbyNeural, rate -15 %/.test(html), 'header comment: version, owner line, voice and rate');
+  ok(/\n {2}Version: v1\.0\.9\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /en-GB-LibbyNeural, rate -15 %/.test(html), 'header comment: version, owner line, voice and rate');
   ok(html.includes('<span class="badge">' + VERSION + '</span>') && html.includes('<span id="ver">' + VERSION + ' '), 'badge and footer stamp');
   const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   ok(/script-src 'sha256-[^']+'; style-src 'sha256-[^']+'/.test(csp) && !/unsafe|https?:/.test(csp), 'CSP: hashes only, no unsafe source, no host');
@@ -131,7 +131,7 @@ async function voiceOff(browser) {
   ok((await textOf(page, '#voice')) === 'Voice off' && (await page.getAttribute('#voice', 'aria-pressed')) === 'false', 'Voice off button reads Voice off');
   const run = async (label) => { let t = 0; while (t < 2000000 && (await textOf(page, '#play')) !== label) { await page.clock.runFor(STEP_MS * 10); t += STEP_MS * 10; } return t; };
   let from = 1;
-  for (const [to, label] of [[14, 'Play part 2'], [50, 'Play part 3'], [71, 'Play part 4'], [83, 'Play again']]) {
+  for (const [to, label] of [[83, 'Play again']]) {   // one Play runs through all four parts (fix of 31 Dec 2026)
     await page.click('#play');
     const t = await run(label);
     ok((await textOf(page, '#lpos')) === 'Sentence ' + to + ' of ' + N && (await textOf(page, '#play')) === label, 'voice off: Play stops after sentence ' + to + ' and reads "' + label + '"');
@@ -192,7 +192,7 @@ async function controls(browser) {
 async function voiceOn(browser) {
   const { ctx, page } = await open(browser, { motion: true });
   const t0 = Date.now();
-  for (const [stop, label, first] of [[14, 'Play part 2', null], [50, 'Play part 3', null], [71, 'Play part 4', null], [83, 'Play again', null]]) {
+  for (const [stop, label, first] of [[83, 'Play again', null]]) {   // one Play runs through all four parts (fix of 31 Dec 2026)
     if (first !== null) await page.locator('#parts button').nth(first).click();
     await page.click('#play');
     while (Date.now() - t0 < 3600000 && !((await textOf(page, '#play')) === label && (await textOf(page, '#lpos')) === 'Sentence ' + stop + ' of ' + N)) await page.waitForTimeout(500);

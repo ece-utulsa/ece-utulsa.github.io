@@ -19,7 +19,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, ONLY = process.env.ONLY || '', URL_ = pathToFileURL(FILE).href;
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.1.3';
 const SRC = path.join(__dirname, '..');
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -338,18 +338,23 @@ function notesChecks() {
 
 /* ── this lecture ── */
 const TITLE = 'Inverse Laplace by Partial Fractions';
-const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'C28_InverseLaplace', 'notes.json'), 'utf8')).slides;
+const NOTES_JSON = JSON.parse(fs.readFileSync(path.join(SRC, 'C28_InverseLaplace', 'notes.json'), 'utf8'));
+const NOTES = NOTES_JSON.slides;   /* the captions as written (check fixes 31 Dec 2026: written symbols, x_{ab} shown as x with subscript ab) */
+/* The words the clips speak: notes.json "spoken" in place of a caption where it has one. */
+const SAID = NOTES.map(function (seg, s) { return seg.map(function (n, k) { return (NOTES_JSON.spoken || {})['s' + (s + 1) + '_' + (k + 1)] || n; }); });
+/** A caption's text as the page shows it: x_{ab} becomes x then ab (the shell's subscript markup). */
+function shown(n) { return n.replace(/([A-Za-zα-ω])_\{([^{}]+)\}/g, '$1$2'); }
 const PLAYERS = [['op', 'opening', 4], ['s1', 'factor', 5], ['s2', 'simple', 6], ['s3', 'repeated', 6], ['s4', 'complex', 6], ['s5', 'check', 5]];
 const N_CLIPS = 32;
 const VOICE = /en-GB-RyanNeural, rate -4 %/;
-const FILE_RE = /Week_13[\\/]C28_Inverse_Laplace_by_Partial_Fractions_v1\.1\.0\.html$/;
+const FILE_RE = /Week_13[\\/]C28_Inverse_Laplace_by_Partial_Fractions_v1\.1\.3\.html$/;
 const LECT = {
   title: TITLE,
   model: [/^F\(s\) = N\(s\)D\(s\), a ratio of polynomials with real coefficients.*D\(s\) is monic.*A factor \(s \+ p\) is a pole at s = −p\..*three significant figures\.$/],
   sumHead: 'What we found',
   predict: '^12 V\\. Cover the factor s and set s = 0',
   summary: ['Why:', 'Proper first:', 'Factor D(s):', 'Simple poles:', 'Repeated poles:', 'Complex poles:', 'Check:', 'Circuits:'],
-  links: [['C27b_Completing_the_Square_v1.0.3.html', 'C27b Completing the Square'], ['../Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.1.0.html', 'C29 Circuit Elements in the s-Domain']],
+  links: [['C27b_Completing_the_Square_v1.0.6.html', 'C27b Completing the Square'], ['../Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.1.3.html', 'C29 Circuit Elements in the s-Domain']],
   exitRight: [4, 1.10, 2, 2], exitWrong: [-2, 2, 7, 0], exitSlides: [2, 3, 4, 5],
   wsKey: 'ece2003-C28-worksheet', wsFile: 'C28_worksheet.txt', wsAnswer: '−3.33, 10, −6.67; they add to 0'
 };
@@ -496,7 +501,7 @@ async function stepPlayer(page, p, sec, n, tag, theme, pi) {
     if (v.rowsTot) ok(v.rowsOn === v.rowsDue && v.rowsOn > k, tag + ' ' + p + ' stage ' + (k + 1) + ': side rows shown ' + v.rowsOn);
     ok(v.chips.length === n && v.chips.every(function (c, j) { return c === (j === k); }), tag + ' ' + p + ' stage ' + (k + 1) + ': chip pressed ' + v.chips);
     ok(v.pos === 'Stage ' + (k + 1) + ' of ' + n, tag + ' ' + p + ' stage counter "' + v.pos + '"');
-    ok(v.txt === NOTES[pi][k], tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
+    ok(v.txt === shown(NOTES[pi][k]), tag + ' ' + p + ' stage ' + (k + 1) + ': caption is the note word for word "' + v.txt.slice(0, 60) + '"');
     const a = await page.evaluate(audit, [MIN_CONTRAST, OVERLAP_PX, OVERLAP_FRAC]);
     ok(!a.sideways, tag + ' ' + p + ' stage ' + (k + 1) + ': sideways scroll');
     a.clipped.forEach(function (c) { ok(false, tag + ' ' + p + ' stage ' + (k + 1) + ' clipped: ' + c); });
@@ -615,7 +620,7 @@ async function narrationReal(browser) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const html = fs.readFileSync(FILE, 'utf8');
   ok(html.indexOf('<meta name="version" content="' + VERSION + '">') > 0 && html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'meta version and title');
-  ok(/\n {2}Version: v1\.1\.0\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v1\.1\.3\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(FILE_RE.test(FILE), 'file name version and week folder');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(html.slice(html.indexOf('<script>'))), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
