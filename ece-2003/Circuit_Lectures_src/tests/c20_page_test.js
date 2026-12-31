@@ -25,7 +25,7 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v2.0.8', TITLE = 'Op-Amp Circuits';
+const VERSION = 'v2.0.10', TITLE = 'Op-Amp Circuits';
 const SRC = path.join(__dirname, '..', 'C20_OpAmp');
 const NOTES = JSON.parse(fs.readFileSync(path.join(SRC, 'notes.json'), 'utf8')).slides;
 const CHAPTERS = ['Inverting', 'Summing', 'Non-inverting', 'Follower', 'Difference', 'Two op-amps'];

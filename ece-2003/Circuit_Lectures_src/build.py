@@ -256,6 +256,17 @@ def build_page(lec, meta, write=True):
     clips = [[clip(lec, 's%d_%d' % (s + 1, k + 1)) for k in range(len(seg))] for s, seg in enumerate(notes)]
     dumps = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     data_note = meta.get('data_note', 'one recorded clip per sentence (Lecture, Example 2, Summary) and the portrait of Euler')
+    after = any(x.startswith('page_start/') for x in meta['scripts'])   # script first, sound after (31 Dec 2026): see below
+    tail = ''
+    if after:   # the lectures with the shared start-up helper (page_start/): the clips and the portrait go after the script, each
+        # in an inert <template> whose data-src is the same data URI, first clip first, then the portrait, then the rest in
+        # order, so the controls work once the script is in; CLIPS holds the element ids (page_start/start.js reads them)
+        ids = [['clip-%d-%d' % (s, k) for k in range(len(seg))] for s, seg in enumerate(notes)]
+        items = [(i, u) for row_i, row_u in zip(ids, clips) for i, u in zip(row_i, row_u)]
+        order = items[:1] + ([('page-portrait', data_uri(meta['portrait'], 'image/jpeg'))] if meta.get('portrait') else []) + items[1:]
+        tail = ''.join('<template id="%s" data-src="%s"></template>\n' % (i, u) for i, u in order)
+        clips = ids
+        data_note += '; each clip is the id of its <template> after the script (page_start/start.js, pageData)'
     if meta.get('players'):   # C15 from v2.0.0: notes.json slides are the stages of its players in order (meta "players":
         # stages per player); a stage's caption is its sentences joined by a space, and it plays its clips in order
         cut = [sum(meta['players'][:k]) for k in range(len(meta['players']) + 1)]
@@ -268,7 +279,8 @@ def build_page(lec, meta, write=True):
     else:
         data = (delim('PAGE DATA') + '\n/* Built by build.py: %s. */\n' % data_note
                 + 'const CLIPS = ' + dumps(clips) + ';\n'
-                + ('const PORTRAIT = ' + dumps(data_uri(meta['portrait'], 'image/jpeg')) + ';\n' if meta.get('portrait') else '')   # C16b has no portrait
+                + (('let PORTRAIT = \'\';   // the portrait arrives after the script (<template id="page-portrait">): the page sets it\n' if after else
+                    'const PORTRAIT = ' + dumps(data_uri(meta['portrait'], 'image/jpeg')) + ';\n') if meta.get('portrait') else '')   # C16b has no portrait
                 + delim('END PAGE DATA') + '\n')
     parts = [('build.py', data)] + [(s, read(*s.split('/'))) for s in meta['scripts']]
     body = ''.join(t for _, t in parts)
@@ -289,11 +301,15 @@ def build_page(lec, meta, write=True):
          if not any(x.startswith('core/') for x in meta['scripts']) else 'Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (%s/%s) and circuit core v%s '
          '(core/v2/circuit_core.js, unchanged), no shared lecture shell.' % (lec, meta['page'], CORE_RE.search(read('core', 'v2', 'circuit_core.js')).group(1))),
     ] + ['Changelog: ' + meta['changelog'][0]] + ['Model: ' + m for m in meta['model']] + [
-        'Narration: %s, rate %s, one mp3 clip per sentence (mono, 24 kHz, 32 kbit/s), embedded as data.' % (meta['voice'], meta.get('rate_note', '-4 %')),   # C16b: -15 %
+        'Narration: %s, rate %s, one mp3 clip per sentence (mono, 24 kHz, 32 kbit/s), embedded as data%s.' % (meta['voice'], meta.get('rate_note', '-4 %'),
+            ' after the script, so the controls work before the sound has all arrived' if after else ''),   # C16b: -15 %
     ]])
     html = read(lec, meta['page'])
-    for key, val in [('__HEADER__', header), ('__SCRIPT_HASH__', sha256_b64(js)), ('__STYLE_HASH__', sha256_b64(css)),
-                     ('__VERSION__', meta['version']), ('__TITLE__', meta['title']), ('__CSS__', css), ('__JS__', js)]:
+    if after:
+        assert html.count('<script>__JS__</script>\n') == 1, 'the page must end its body with <script>__JS__</script>'
+        html = html.replace('<script>__JS__</script>\n', '<script>__JS__</script>\n__DATA__')
+    for key, val in [('__DATA__', tail), ('__HEADER__', header), ('__SCRIPT_HASH__', sha256_b64(js)), ('__STYLE_HASH__', sha256_b64(css)),
+                     ('__VERSION__', meta['version']), ('__TITLE__', meta['title']), ('__CSS__', css), ('__JS__', js)]:   # the data first: base64 holds no placeholder
         html = html.replace(key, val)
     data = html.encode('utf-8')
     week_dir = os.path.join(HERE, '..', SERIES_DIR, WEEK_DIR % meta['week'])

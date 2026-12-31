@@ -19,7 +19,7 @@ import sys
 import sympy as sp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUILT = os.path.join(HERE, '..', '..', 'Circuit_Lectures', 'Week_15', 'C32b_Choosing_the_Easier_Way_v1.0.5.html')
+BUILT = os.path.join(HERE, '..', '..', 'Circuit_Lectures', 'Week_15', 'C32b_Choosing_the_Easier_Way_v1.0.7.html')
 LESSON = os.path.join(HERE, '..', 'C32b_EasierWay', 'lesson.js')
 s, t = sp.symbols('s t', positive=True)
 bad = count = 0
