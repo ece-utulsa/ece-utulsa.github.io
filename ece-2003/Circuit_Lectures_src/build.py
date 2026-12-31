@@ -245,7 +245,8 @@ def build_page(lec, meta, write=True):
     names its unicode range in meta.json "font_ranges", else "font_range"; meta.json "fonts_note_css" and "data_note" word
     the two generated comments), the styles (meta.json "styles", in order), the clips (one per notes.json sentence), the
     portrait (meta.json "portrait", if any; C16b has none) and the scripts (meta.json "scripts", in order, in one strict-mode script with a
-    generated table of contents). No shell or circuit core is read. Other lectures never take this path.
+    generated table of contents). C16b, C18b, C20, C20b, C25b and C26b (31 Dec 2026, Doug's slow-start ruling) also
+    read page_start/start.js first, page_start/ready.js last and page_start/start.css after their own styles. No shell or circuit core is read. Other lectures never take this path.
     With meta.json "players" (C15 from v2.0.0) notes.json's slides are the stages of the page's players and the data block
     holds NOTES (one caption per stage), CLIPS (per stage, one clip per sentence) and meta.json "page_consts"; there is no
     portrait, and its "scripts" may name a shared file (core/v2/circuit_core.js, read unchanged). C16 from v2.0.0 takes the
@@ -283,7 +284,8 @@ def build_page(lec, meta, write=True):
         'Version: %s' % meta['version'],
         'Released: %s' % meta['released'],
         'Owner Claude: Claude Code (author). Owner: Douglas Jussaume, University of Tulsa ECE.',
-        ('Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (%s/%s), no shared lecture shell or circuit core.' % (lec, meta['page'])
+        ('Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (%s/%s)%s, no shared lecture shell or circuit core.' % (lec, meta['page'],
+         ' and the shared start-up and voice-wait helper (page_start/)' if any(x.startswith('page_start/') for x in meta['scripts']) else '')   # 31 Dec 2026 slow-start fix
          if not any(x.startswith('core/') for x in meta['scripts']) else 'Built from ece-2003/Circuit_Lectures_src/ with build.py: own page layout (%s/%s) and circuit core v%s '
          '(core/v2/circuit_core.js, unchanged), no shared lecture shell.' % (lec, meta['page'], CORE_RE.search(read('core', 'v2', 'circuit_core.js')).group(1))),
     ] + ['Changelog: ' + meta['changelog'][0]] + ['Model: ' + m for m in meta['model']] + [
