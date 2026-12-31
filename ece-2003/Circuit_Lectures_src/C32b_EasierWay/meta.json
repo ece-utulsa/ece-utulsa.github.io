@@ -1,0 +1,85 @@
+{
+ "id": "C32b",
+ "title": "Choosing the Easier Way",
+ "id_in_title": false,
+ "stem": "C32b_Choosing_the_Easier_Way",
+ "week": 15,
+ "version": "v1.0.1",
+ "released": "2026-12-31",
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): Doug's page \"Choosing the easier way: circuits in the s-domain\" (claude.ai artifact CRigLuaxXRzf2LSeF3Zgak, version 1798642299-e00e, 86,559 bytes, SHA-256 3c12816521125bbfc6563fbd1c1361eaf90aabd3f823abf4029542b4f075de76; briefing 2026-12-30_ClaudeCode_briefing_ECE2003-C20b-C18b-C32-C32b.md item 4, demo release ruling \"Yes, as each is ready\", u(t) ruling 2026-12-31_Doug_ruling_u-of-t.md), with the top bar that stays on screen and a Back to the lecture button in each lower section, as on the page. The shared lecture shell is not used because its header, player and styles would change what he played.",
+ "scripts": [
+  "C32b_EasierWay/shared.js",
+  "C32b_EasierWay/lesson.js"
+ ],
+ "styles": [
+  "C32b_EasierWay/style.css",
+  "C32b_EasierWay/additions.css"
+ ],
+ "data_note": "one recorded clip per sentence of the Lecture (110)",
+ "fonts_note_css": "the latin and greek subsets the page loaded from Google Fonts",
+ "fonts": [
+  [
+   "Inter",
+   "normal",
+   "500 700",
+   "C32b_EasierWay/fonts/inter-latin.woff2",
+   "latin"
+  ],
+  [
+   "Inter",
+   "normal",
+   "500 700",
+   "C32b_EasierWay/fonts/inter-greek.woff2",
+   "greek"
+  ],
+  [
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C32b_EasierWay/fonts/stix2text-latin-500.woff2",
+   "latin"
+  ],
+  [
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C32b_EasierWay/fonts/stix2text-greek-500.woff2",
+   "greek"
+  ],
+  [
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C32b_EasierWay/fonts/stix2text-latin-italic500.woff2",
+   "latin"
+  ],
+  [
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C32b_EasierWay/fonts/stix2text-greek-italic500.woff2",
+   "greek"
+  ]
+ ],
+ "fonts_note": "The latin and greek subsets Google Fonts serves for the page's link (Inter 500, 600, 700; STIX Two Text 500, normal and italic), byte for byte the files of C20b v1.0.0, C26b v2.0.0 and C27b v1.0.0; SIL Open Font License 1.1. Each subset keeps Google's unicode range. Characters in no Google subset (√, ↔) are drawn in the browser's fallback font by the page and the build alike.",
+ "font_ranges": {
+  "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+  "greek": "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+ },
+ "voice": "en-GB-LibbyNeural",
+ "rate": "-15%",
+ "rate_note": "-15 % (the page's speech rate 0.85)",
+ "respell": [],
+ "spoken_changes": [
+  "s1_62 and s1_100 add \"The whole answer is times you of tee.\" (u(t) ruling of 30 Dec 2026); the shown captions add \"The whole answer is times u(t).\""
+ ],
+ "toc": true,
+ "changelog": [
+  "v1.0.1 — links only (31 Dec 2026, with the start-up and first-Play fix of C16b v2.0.2, C18b v1.0.6, C20 v2.0.5, C20b v1.0.3, C25b v2.0.9, C26b v2.0.7, Doug: \"Yes, fix all six\"): Previous/Next links point at the current files (C1 v2.1.9, C2 v2.1.9, C4 v2.1.9, C3a v3.6.17, C3b v3.6.17, C5 v2.1.9, C6 v2.1.9, C7 v2.1.9, C8 v2.1.9, C9 v2.1.9, C10 v2.1.9, C11 v2.1.9, C12 v2.1.9, C13 v1.1.9, C14 v1.1.9, C15 v2.0.12, C16 v2.0.11, C17 v2.0.10, C18 v2.0.8, C21 v1.0.14, C22 v2.0.1, C25 v1.0.12, C26 v1.0.13, C27 v1.0.12, C27b v1.0.2, C28 v1.0.12, C29 v1.0.12, C30 v1.0.12, C31 v2.0.4, C32 v2.0.3, C32b v1.0.1). No teaching content changed; narration unchanged.",
+  "v1.0.0 — first release (there is no earlier C32b; Week 15, after C32, the last lecture of the series), built to Doug's page \"Choosing the easier way: circuits in the s-domain\" (version 1798642299-e00e, 31 Dec 2026; briefing of 30 Dec 2026 item 4, Doug's words server-copied: \"Good to go for choosing the easier way\"; demo release ruling \"Yes, as each is ready\"): the Lecture, 110 sentences in nine parts (Count, The equation, The current, One branch, Back to time, Easy inverse, New sources, Dependent source, Which way?) played in six sittings, each sentence with its step number, its picture and, where the page has them, its lines beside the picture; Count (tap the unknown nodes of four circuits), Sources (the inverse stays when the sources change, with the shared R slider), Slide k (the dependent source's gain, its pole and output) and Your turn (two problems with Check, Hint, Show solution and Clear my answers, kept in this browser). Recorded narration, one clip per sentence, voice en-GB-LibbyNeural at rate −15 % (the page's 0.85), from the page's spoken text; the hold after each sentence is the page's. u(t) on the final time-domain answers (Doug's ruling of 30 Dec 2026). Site additions: CSP, fonts embedded, footer with home link, previous lecture, badge and version, an off-screen sentence counter."
+ ],
+ "model": [
+  "Before writing equations, count the unknowns: a voltage source to ground makes its node known; parts in series are one branch (add their impedances) and the node between them is not needed; one unknown left: one node line; two left: clear the fractions and use the 2 by 2 inverse (swap the main diagonal, change the signs of the other two, divide by the determinant), which holds only the circuit and is reused when the sources change; a dependent source adds one control line in node voltages. Node line: V times the sum of 1/Z of the parts touching the node, minus each neighbour's V times 1/Z of the part between, equals the source current into the node. Circuit 1 (4/(s + 2) V, 3/s, 10, 4s, −2/(s + 1) V): (20s² + 6s + 15)V_B = 20s²V_A + 15V_C; I_o = s/(20s² + 6s + 15) [(8s + 20)/(s + 2) + 10/(s + 1)], the same from mesh current with the inverse (determinant 40s² + 12s + 30 after the first row is multiplied by s). Circuit 2 (2 A, 1 Ω, 1/s, 1 Ω + s with a 1 V source, minus on top): V_A[(s + 1)² + 1] = 2s + 1, v_o(t) = e^{−t}(2 cos t − sin t) u(t) V. Dependent source 2I (12/s V, 1 Ω, 2/s, 1 Ω): V_B = 72/[s(s + 8)], v_o(t) = (9 − 9e^{−8t}) u(t) V, pole −8; without it pole −4 and 6 V; in general k: V_o = 24(1 + k)/[s(s + 4 + 2k)]. Your turn: V_B = 24(s + 2)/[s(s² + 4s + 8)], settles at 6 V; I_2 = 10/[(s + 2)(s + 3)], i_2(t) = 10(e^{−2t} − e^{−3t}) u(t) A. Final time answers carry u(t): one-sided functions, because we look at what happens after t = 0."
+ ]
+}

@@ -19,12 +19,12 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.22'
+VERSION = 'v2.0.23'
 RELEASED = '2026-12-31'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
 FONT_CSS = os.path.join(HERE, 'data', 'figtree_font.css')
-N_LECTURES = 38           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C16b, C18b, C20b, C25b/C26b and C27b
+N_LECTURES = 39           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C16b, C18b, C20b, C25b/C26b, C27b and C32b
 N_WEEKS = 16              # weeks in the semester
 
 # ═══ LECTURES, from data/lectures.json ═══
@@ -87,7 +87,8 @@ MORE = {   # the "More" text of each phase row: which lectures also use impedanc
        'C25b and C26b solve those equations step by step. C26 takes phasors as known only to read its ringing as a cosine '
        'and a sine, so it carries no AC tag.',
     6: 'Every lecture here works in the s-domain. C27b, between C27 and C28, is the algebra on the way: completing the square of a '
-       'quadratic in s, the form a denominator with no real roots needs. Week 16 is the last day of class.',
+       'quadratic in s, the form a denominator with no real roots needs. C32b, after C32, chooses between mesh current and node voltage by '
+       'counting the unknowns first. Week 16 is the last day of class.',
 }
 for p in PHASES:
     p['ids'] = [it['id'] for w in WEEKS if w['wk'] in p['weeks'] for it in w['items']]
@@ -99,7 +100,7 @@ PHASE_OF_WEEK = {w: p['n'] for p in PHASES for w in p['weeks']}
 
 # Lectures that work with phasors and impedance (AC) or in the s-domain (s): counted from each lecture's visible text.
 TAG_AC = {'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C14', 'C16', 'C20b', 'C21', 'C23', 'C24'}
-TAG_S = {'C27', 'C28', 'C29', 'C30', 'C31', 'C32'}
+TAG_S = {'C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C32b'}
 
 # ═══ CONNECTIONS between phases (the arrows), each backed by lecture-level evidence ═══
 # (from phase, to phase, short reason, narration sentence, [(from ids, to ids, what carries over, where a lecture says it:
@@ -211,7 +212,8 @@ INSIDE = {
         ('C29', 'C30', 'the s-domain models as sources', 'C30, Model: “drawn as sources by C29’s models”'),
         ('C29', 'C31', 'stored energy as a source', 'C31, Opening: “stored energy adds sources”'),
         ('C29', 'C32', 'stored energy as a current source', 'C32 Summary: “Stored energy is a current source in parallel with its element”'),
-        ('C31', 'C32', 'one matrix form', 'C32’s Previous line: “Mesh Analysis in the s-Domain”; slide 4: “use the inverse of a 2 by 2 matrix”')],
+        ('C31', 'C32', 'one matrix form', 'C32’s Previous line: “Mesh Analysis in the s-Domain”; slide 4: “use the inverse of a 2 by 2 matrix”'),
+        ('C31, C32', 'C32b', 'mesh current or node voltage: count the unknowns, then choose', 'C32b: “With mesh current you can solve these circuits with a two by two matrix. Often one equation is enough.”; “Every node still has its equation. The sources just give you two of the three.”')],
 }
 
 # Phrases quoted in the page's own text (Opening, Start here), checked against the lecture named.
@@ -269,7 +271,7 @@ TOUR = [
         'inductor laws of Week 2 and the Thévenin resistance of Week 5; C25b solves their equation. RLC circuits (C26) '
         'build on C25; C26b solves their quadratic.')),
     dict(chip='Phase 6', focus=[6], arcs=[7, 10], text=(
-        'Phase 6, Weeks 13–15: the Laplace transform (C27) and its inverse (C28), on the circuits of Week 12, with completing the square (C27b) between them; '
+        'Phase 6, Weeks 13–15: the Laplace transform (C27) and its inverse (C28), on the circuits of Week 12, with completing the square (C27b) between them, and choosing the easier method (C32b) at the end; '
         's = σ + jω is a complex frequency. Each element in s: R, sL, 1/(sC), stored energy as a source (C29). '
         'Setting s = jω gives back the impedances of Week 2.')),
     dict(chip='One method', focus=[6], arcs=[8, 9], text=(
@@ -701,7 +703,7 @@ def start_here():
 <a class="bigc1" href="{html.escape(href('C1'))}"><span class="bigid">C1</span><span class="bigt">{E(LEC['C1']['title'])}<small>Week 1 · the first lecture · open it</small></span></a>
 <p class="then">Then, in Week 1:</p>
 <div class="schips">{nxt}</div>
-<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26; and C27b follows C27. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
+<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26; C27b follows C27; and C32b follows C32. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
 </div>
 <div class="what">
 <h3>What a lecture is</h3>
@@ -1275,12 +1277,12 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.21 (published 31 Dec 2026, with C27b v1.0.0)
-     Changelog: v2.0.22: the start-up and first-Play fix of C16b, C18b, C20, C20b, C25b and C26b (Doug: "Yes, fix all six", 31 Dec 2026)
-     and the links-only cascade after it: C1 v2.1.9, C2 v2.1.9, C4 v2.1.9, C3a v3.6.17, C3b v3.6.17, C5 v2.1.9, C6 v2.1.9, C7 v2.1.9, C8 v2.1.9, C9 v2.1.9, C10 v2.1.9, C11 v2.1.9, C12 v2.1.9, C13 v1.1.9, C14 v1.1.9, C15 v2.0.12, C16 v2.0.11, C16b v2.0.2, C17 v2.0.10, C18 v2.0.8, C18b v1.0.6, C20 v2.0.5, C20b v1.0.3, C21 v1.0.14, C22 v2.0.1, C25 v1.0.11, C25b v2.0.8, C26 v1.0.12, C26b v2.0.6, C27 v1.0.11, C27b v1.0.1, C28 v1.0.11, C29 v1.0.11, C30 v1.0.11, C31 v2.0.3, C32 v2.0.2.
-     The file links follow; no quote changes (the quoted lines are unchanged); 38 lectures. No other change.
+     From: v2.0.22 (published 31 Dec 2026)
+     Changelog: v2.0.23: the start-up and first-Play fix of C16b, C18b, C20, C20b, C25b and C26b (Doug: "Yes, fix all six", 31 Dec 2026)
+     and the links-only cascade after it: C1 v2.1.9, C2 v2.1.9, C4 v2.1.9, C3a v3.6.17, C3b v3.6.17, C5 v2.1.9, C6 v2.1.9, C7 v2.1.9, C8 v2.1.9, C9 v2.1.9, C10 v2.1.9, C11 v2.1.9, C12 v2.1.9, C13 v1.1.9, C14 v1.1.9, C15 v2.0.12, C16 v2.0.11, C16b v2.0.2, C17 v2.0.10, C18 v2.0.8, C18b v1.0.6, C20 v2.0.5, C20b v1.0.3, C21 v1.0.14, C22 v2.0.1, C25 v1.0.12, C25b v2.0.9, C26 v1.0.13, C26b v2.0.7, C27 v1.0.12, C27b v1.0.2, C28 v1.0.12, C29 v1.0.12, C30 v1.0.12, C31 v2.0.4, C32 v2.0.3, C32b v1.0.1.
+     The file links follow; no quote changes (the quoted lines are unchanged). No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.21.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.22.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
@@ -1352,7 +1354,7 @@ and “shown by content” means the later lecture works the idea without naming
 </details>
 </section>
 </main>
-<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26; C27b follows C27), Weeks 1–16</span></footer>
+<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26; C27b follows C27; C32b follows C32), Weeks 1–16</span></footer>
 <script type="application/json" id="tourData">{tour_json}</script>
 <script type="application/json" id="arcData">{arc_json}</script>
 <script type="application/json" id="lecData">{lec_json}</script>

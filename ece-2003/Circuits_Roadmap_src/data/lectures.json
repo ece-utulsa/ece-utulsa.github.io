@@ -1,5 +1,5 @@
 {
- "about": "The lecture schedule the Roadmap shows (week, topic, id, title, file relative to ece-2003/): the SERIES array of ece-2003/index.html as checked out on 2026-12-29, plus the Week 12 lectures C25b and C26b, with the file names of the 30 Dec 2026 links cascade after C26b v2.0.0 (C25 v1.0.5, C25b v2.0.2, C26 v1.0.6, C26b v2.0.0, C27 to C32 v1.0.5), and the Week 6 lecture C16b v1.0.0 (with the links-only cascade C1 to C22), and the Week 7 lecture C18b v1.0.0 (with its links-only cascade C1 to C22), and the Week 8 lecture C20b v1.0.0 (with its links-only cascade C1 to C22), and C22 v2.0.0 (with its links-only cascade C1 to C21), and the Week 13 lecture C27b v1.0.0 (with its links-only cascade C25 to C32).",
+ "about": "The lecture schedule the Roadmap shows (week, topic, id, title, file relative to ece-2003/): the SERIES array of ece-2003/index.html as checked out on 2026-12-29, plus the Week 12 lectures C25b and C26b, with the file names of the 30 Dec 2026 links cascade after C26b v2.0.0 (C25 v1.0.5, C25b v2.0.2, C26 v1.0.6, C26b v2.0.0, C27 to C32 v1.0.5), and the Week 6 lecture C16b v1.0.0 (with the links-only cascade C1 to C22), and the Week 7 lecture C18b v1.0.0 (with its links-only cascade C1 to C22), and the Week 8 lecture C20b v1.0.0 (with its links-only cascade C1 to C22), and C22 v2.0.0 (with its links-only cascade C1 to C21), and the Week 13 lecture C27b v1.0.0 (with its links-only cascade C25 to C32), and the Week 15 lecture C32b v1.0.0 (with its links-only cascade C25 to C32).",
  "weeks": [
   {
    "wk": 1,
@@ -209,22 +209,22 @@
     {
      "id": "C25",
      "title": "First-Order RC and RL Circuits",
-     "file": "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.11.html"
+     "file": "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.0.12.html"
     },
     {
      "id": "C25b",
      "title": "Solving the First-Order Differential Equation",
-     "file": "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.0.8.html"
+     "file": "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.0.9.html"
     },
     {
      "id": "C26",
      "title": "Second-Order RLC Circuits",
-     "file": "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.12.html"
+     "file": "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.0.13.html"
     },
     {
      "id": "C26b",
      "title": "Solving the Second-Order Differential Equation",
-     "file": "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.0.6.html"
+     "file": "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.0.7.html"
     }
    ]
   },
@@ -235,17 +235,17 @@
     {
      "id": "C27",
      "title": "The Laplace Transform and Its Table",
-     "file": "Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.11.html"
+     "file": "Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.12.html"
     },
     {
      "id": "C27b",
      "title": "Completing the Square",
-     "file": "Circuit_Lectures/Week_13/C27b_Completing_the_Square_v1.0.1.html"
+     "file": "Circuit_Lectures/Week_13/C27b_Completing_the_Square_v1.0.2.html"
     },
     {
      "id": "C28",
      "title": "Inverse Laplace by Partial Fractions",
-     "file": "Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.11.html"
+     "file": "Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.0.12.html"
     }
    ]
   },
@@ -256,12 +256,12 @@
     {
      "id": "C29",
      "title": "Circuit Elements in the s-Domain",
-     "file": "Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.11.html"
+     "file": "Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.0.12.html"
     },
     {
      "id": "C30",
      "title": "s-Domain Circuit Analysis",
-     "file": "Circuit_Lectures/Week_14/C30_s_Domain_Circuit_Analysis_v1.0.11.html"
+     "file": "Circuit_Lectures/Week_14/C30_s_Domain_Circuit_Analysis_v1.0.12.html"
     }
    ]
   },
@@ -272,12 +272,17 @@
     {
      "id": "C31",
      "title": "Mesh-Current Analysis in the s-Domain",
-     "file": "Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v2.0.3.html"
+     "file": "Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v2.0.4.html"
     },
     {
      "id": "C32",
      "title": "Node-Voltage Analysis in the s-Domain",
-     "file": "Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.2.html"
+     "file": "Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.3.html"
+    },
+    {
+     "id": "C32b",
+     "title": "Choosing the Easier Way",
+     "file": "Circuit_Lectures/Week_15/C32b_Choosing_the_Easier_Way_v1.0.1.html"
     }
    ]
   },
