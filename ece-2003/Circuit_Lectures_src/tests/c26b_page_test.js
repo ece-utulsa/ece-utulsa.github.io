@@ -333,6 +333,7 @@ function stepped(a, w0, A, V, ts) {
 /** The written solution "x = ..." as shown (text of the equation box) turned into a function of t. */
 function solutionFn(txt) {
   let e = txt.replace(/−/g, '-').replace(/\s+/g, ' ').split('=').slice(1).join('=');
+  e = e.replace(/\s*u\(t\)\s*$/, '').replace(/\[/g, '(').replace(/\]/g, ')');   /* v2.1.0: one-sided, [ … ] u(t) (u(t) ruling 31 Dec 2026); read for t > 0 */
   e = e.replace(/e(-[0-9.]*)t/g, (m, k) => ' E(' + (k === '-' ? '-1' : k) + '*t)');
   e = e.replace(/(cos|sin) ([0-9.]*)t/g, (m, f, k) => ' ' + f[0].toUpperCase() + '(' + (k || '1') + '*t)');
   e = e.replace(/([0-9.t)])\s*(?=[(tECS])/g, '$1*');
