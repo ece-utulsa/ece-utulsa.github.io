@@ -79,7 +79,7 @@ def node_lines(mna, t1, t2, load, onpage, at):
         onpage(s.replace('_', ''))
     # narration (notes.json): the node voltages said aloud
     said = ' '.join(' '.join(st) for st in json.loads(read('notes.json'))['slides'])
-    for s in ('So node B is at 24 volts.', 'Now node B is at 12 volts', 'and node B is at 18 volts.', 'So node B is at 12 volts, and eye one is 1 ampere.',
+    for s in ('So node B is at 24 volts.', 'Now node B is at 12 volts', 'and node B is at 18 volts.', 'So node B is at 12 volts, and i_{1} is 1 ampere.',
               "node B's voltage is one quarter of node A's, 6 volts.", 'So node B is at 2 volts, and the test voltage is 2 plus 1 times 2, 4 volts.'):
         ROWS.append(('C22', 'narration says: ' + s, 1.0, 1.0 if s in said else 0.0, s in said))
 

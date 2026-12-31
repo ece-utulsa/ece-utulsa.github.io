@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C28_Inverse_Laplace_by_Partial_Fractions",
  "week": 13,
- "version": "v1.1.1",
+ "version": "v1.1.2",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -73,7 +73,8 @@
   ]
  ],
  "changelog": [
-  "v1.1.1 — links only (31 Dec 2026, with the check fixes of C18b v1.0.7, C20 v2.0.6, C20b v1.0.4, C27b v1.0.4, C32b v1.0.3, Doug: \"Yes, both\"): Previous/Next links point at the current files (C1 v2.1.10, C2 v2.1.10, C4 v2.1.10, C3a v3.6.18, C3b v3.6.18, C5 v2.1.10, C6 v2.1.10, C7 v2.1.10, C8 v2.1.10, C9 v2.1.10, C10 v2.1.10, C11 v2.1.10, C12 v2.1.10, C13 v1.1.10, C14 v1.1.10, C15 v2.0.13, C16 v2.0.12, C16b v2.0.3, C17 v2.0.11, C18 v2.0.9, C21 v1.0.15, C22 v2.0.2, C25 v1.1.1, C25b v2.1.1, C26 v1.1.1, C26b v2.1.1, C27 v1.0.14, C28 v1.1.1, C29 v1.1.1, C30 v1.1.1, C31 v2.1.1, C32 v2.0.5). No teaching content changed; narration unchanged.",
+  "v1.1.2 — links only (31 Dec 2026, with the check fixes of C18b v1.0.8, C20 v2.0.7, C20b v1.0.5, C27b v1.0.5, C32b v1.0.4, Doug: \"Yes, both\"): Previous/Next links point at the current files (C1 v2.1.11, C2 v2.1.11, C4 v2.1.11, C3a v3.6.19, C3b v3.6.19, C5 v2.1.11, C6 v2.1.11, C7 v2.1.11, C8 v2.1.11, C9 v2.1.11, C10 v2.1.11, C11 v2.1.11, C12 v2.1.11, C13 v1.1.11, C14 v1.1.11, C15 v2.0.14, C16 v2.0.13, C16b v2.0.4, C17 v2.0.12, C18 v2.0.10, C21 v1.0.16, C22 v2.0.3, C23 v1.0.2, C24 v1.0.2, C25 v1.1.2, C25b v2.1.2, C26 v1.1.2, C26b v2.1.2, C27 v1.0.15, C28 v1.1.2, C29 v1.1.2, C30 v1.1.2, C31 v2.1.2, C32 v2.0.6). No teaching content changed; narration unchanged.",
+  "v1.1.1 — u(t) and captions (31 Dec 2026, Doug: \"Yes, both\", the does-it-work check fixes): slide 2's graph label reads [−5e⁻ᵗ + 20e⁻²ᵗ − 15e⁻³ᵗ] u(t) (Doug's u(t) ruling, 30 Dec 2026: final time answers carry u(t)); the on-screen captions write F(s), K₁, v_C(t), u(t), i(0⁻), ω_d, α, β and so on as the slides do, instead of their spoken spellings. The clips and their spoken words are unchanged.",
   "v1.1.0 — final answers carry u(t) (31 Dec 2026, Doug: \"Fix u(t) that way\"; \"in circuits we work with one-sided functions … we are interested in what happens after t=0\"; \"Yes go live\"): every final time-domain answer (on screen, in the side panels, the lab readout, the problems and the lab answers) is written with u(t), e.g. [5 − 2e^(−2t)] u(t); \"for t > 0\" / \"t ≥ 0\" on final answers becomes u(t); one line added: \"We use one-sided functions, because we look at what happens after t = 0.\" Initial conditions, source labels, transform pairs and s-domain expressions unchanged. Clips whose words changed re-rendered in the same voice and rate: s1_3, s3_6, s4_6, s5_6, s6_4.",
   "v1.0.12 — links only (31 Dec 2026, with the start-up and first-Play fix of C16b v2.0.2, C18b v1.0.6, C20 v2.0.5, C20b v1.0.3, C25b v2.0.9, C26b v2.0.7, Doug: \"Yes, fix all six\"): Previous/Next links point at the current files (C1 v2.1.9, C2 v2.1.9, C4 v2.1.9, C3a v3.6.17, C3b v3.6.17, C5 v2.1.9, C6 v2.1.9, C7 v2.1.9, C8 v2.1.9, C9 v2.1.9, C10 v2.1.9, C11 v2.1.9, C12 v2.1.9, C13 v1.1.9, C14 v1.1.9, C15 v2.0.12, C16 v2.0.11, C17 v2.0.10, C18 v2.0.8, C21 v1.0.14, C22 v2.0.1, C25 v1.0.12, C26 v1.0.13, C27 v1.0.12, C27b v1.0.2, C28 v1.0.12, C29 v1.0.12, C30 v1.0.12, C31 v2.0.4, C32 v2.0.3, C32b v1.0.1). No teaching content changed; narration unchanged.",
   "v1.0.11 — links only (31 Dec 2026, with C32b Choosing the Easier Way v1.0.0, Week 15, after C32, from Doug's page; Doug: it goes live once it passes its checks): Previous/Next links point at the current files (C25 v1.0.11, C25b v2.0.8, C26 v1.0.12, C26b v2.0.6, C27 v1.0.11, C27b v1.0.1, C28 v1.0.11, C29 v1.0.11, C30 v1.0.11, C31 v2.0.3, C32 v2.0.2; C32b v1.0.0). No teaching content changed; narration unchanged.",

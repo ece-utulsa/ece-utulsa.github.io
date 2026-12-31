@@ -253,7 +253,7 @@ function clipFrac(owner) { return audio && audioOwner === owner && audio.duratio
 // ── END NARRATION AUDIO ──────────────────────────────────────────────────────────────────────────
 
 // ── NARRATION TEXT ───────────────────────────────────────────────────────────────────────────────
-const SUB_RE = /([A-Za-z])_\{([^{}]+)\}/g;  /* x_{ab} in a narration text: italic symbol x with subscript ab */
+const SUB_RE = /([A-Za-zα-ω])_\{([^{}]+)\}/g;  /* x_{ab} in a narration text (x a Latin or Greek letter): italic symbol x with subscript ab */
 /** Put narration text s into el: each x_{ab} becomes <i>x</i><sub>ab</sub>, everything else plain text. */
 function setNarration(el, s) {
   el.textContent = '';
