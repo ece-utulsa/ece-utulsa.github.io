@@ -1,4 +1,5 @@
-/* C31 MESH-CURRENT ANALYSIS IN THE s-DOMAIN v2.0.0 (C31_SMesh/lecture.js)
+/* C31 MESH-CURRENT ANALYSIS IN THE s-DOMAIN v2.1.0 (C31_SMesh/lecture.js)
+   v2.1.0 (31 Dec 2026, Doug: "Fix u(t) that way"): the lab's i_1(t), i_2(t) are written one-sided, [ … ] u(t) (uForm).
    v2.0.0 (30 Dec 2026): this script exactly as on the page Doug played ("go for the mesh current in the s domain and the
    voice is good", version 1798643287-2b27, its "v2.0.0 mockup"), built with its own layout (build.py build_page), as
    C18 v2.0.0: two decaying sources drive a capacitor, a resistor and an inductor in two meshes; the s-domain circuit, one
@@ -439,6 +440,17 @@ function formula(poles, K) {
   });
   return s || '0';
 }
+/** A final time function s, one-sided: s u(t), in [ ] when it has more than one term outside parentheses; "0" stays 0. */
+function uForm(s) {
+  if (s === '0') return s;
+  let depth = 0, many = false;
+  for (let k = 0; k < s.length; k++) {
+    const c = s[k];
+    if (c === '(' || c === '{') depth++; else if (c === ')' || c === '}') depth--;
+    else if (depth === 0 && k > 0 && (c === '+' || c === '−') && s[k - 1] === ' ') many = true;
+  }
+  return many ? '[' + s + '] u(t)' : s + ' u(t)';
+}
 /** The current slider values (V, s⁻¹, V, s⁻¹, Ω, F, H, V, A). */
 function params() {
   const g = function (id) { return +$(id).value; };
@@ -484,7 +496,7 @@ function labDraw() {
   if (icNotDrawn(p)) warn.push('v_C(0⁻) = ' + f3(p.v0) + ' V and i_L(0⁻) = ' + f3(p.i0) + ' A: both sources are 0 before t = 0, so the circuit as drawn cannot store this. It was set by a circuit not shown before t = 0 (switched out at t = 0).');
   if (p.V1 === 0 && p.V2 === 0 && p.v0 === 0 && p.i0 === 0) warn.push('Nothing drives the circuit: both sources are off and nothing is stored, so i_1 = i_2 = 0.');
   if (r.repeated) warn.push('Two poles coincide: a repeated pole. Its partial fractions need the repeated-pole rule (a t e^{pt} term), so the formula is not listed; the curves still hold.');
-  else out.push(line('li', 'i_1(t) = ' + formula(r.poles, r.K1) + ' A, t > 0'), line('li', 'i_2(t) = ' + formula(r.poles, r.K2) + ' A, t > 0'));
+  else out.push(line('li', 'i_1(t) = ' + uForm(formula(r.poles, r.K1)) + ' A'), line('li', 'i_2(t) = ' + uForm(formula(r.poles, r.K2)) + ' A'));
   /* the checks at 0⁺ and as t → ∞ */
   const okc = function (a, b) { return Math.abs(a - b) <= OK_REL * (1 + Math.abs(b)); };
   const f01 = r.repeated ? null : fromRes(r.poles, r.K1, 0), f02 = r.repeated ? null : fromRes(r.poles, r.K2, 0);

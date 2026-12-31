@@ -172,7 +172,7 @@
    "The pair gives e to the minus 0.15 t, times a cosine and a sine."
   ],
   [
-   "Put in the four numbers and this is i_1, in amperes, for t greater than 0.",
+   "Put in the four numbers and this is i_1, in amperes, times u of t.",
    "It jumps to 0.4 amperes, then it rings and dies away."
   ],
   [
@@ -246,7 +246,7 @@
    "The bottom row gives I_2, the same way: 4 over s, minus 2 over the quantity s plus 3."
   ],
   [
-   "Back to time, in amperes, for t greater than 0.",
+   "Back to time, in amperes; each answer is times u of t.",
    "Check the start.",
    "i_2 begins at 4 minus 2, which is 2 amperes.",
    "That is what the inductor carried before 0, so it didn't jump."
@@ -299,7 +299,7 @@
   "s35_2": "The same four steps give its own K 1 and K 2, minus 0.241 and minus 0.482.",
   "s35_3": "Then its ay 1 and B 1 are 0.723 and 0.473.",
   "s36_4": "The pair gives ee to the minus 0.15 tee, times a cosine and a sine.",
-  "s37_1": "Put in the four numbers and this is eye 1, in amperes, for tee greater than 0.",
+  "s37_1": "Put in the four numbers and this is eye 1, in amperes, times u of tee.",
   "s38_1": "eye 2 has the same four pieces with its own numbers.",
   "s39_5": "The formula at tee equal to 0 gives 0.4 as well.",
   "s43_1": "Now the ess domain circuit, for time after 0.",
@@ -313,7 +313,7 @@
   "s51_1": "The top row gives eye 1: 7 ess plus 24, over ess times the quantity ess plus 3.",
   "s51_3": "That is 8 over ess, minus 1 over the quantity ess plus 3.",
   "s52_1": "The bottom row gives eye 2, the same way: 4 over ess, minus 2 over the quantity ess plus 3.",
-  "s53_1": "Back to time, in amperes, for tee greater than 0.",
+  "s53_1": "Back to time, in amperes; each answer is times u of tee.",
   "s53_3": "eye 2 begins at 4 minus 2, which is 2 amperes."
  }
 }

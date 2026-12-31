@@ -271,7 +271,7 @@ function labRC() {
   const warn = [];
   if (Math.abs(s.d) < EPS_V) warn.push('v_C(0^{−}) = V_s: the capacitor already sits at the source voltage. The transient term, over (s + 1/τ), has coefficient v_C(0^{−}) − V_s = 0, so there is no transient and no current.');
   else if (s.d < 0) warn.push('v_C(0^{−}) is above V_s: the capacitor discharges. i is negative: ' + f3(-s.i0) + ' A flows anticlockwise at 0^{+}, out of the capacitor\'s + plate.');
-  if (V === 0) warn.push('V_s = 0: the source is 0 V, so only the stored charge acts. This is the source-free discharge of C25: v_C(t) = ' + f3(v0) + 'e^{−' + f3(s.a) + 't} V.');
+  if (V === 0) warn.push('V_s = 0: the source is 0 V, so only the stored charge acts. This is the source-free discharge of C25: v_C(t) = ' + f3(v0) + 'e^{−' + f3(s.a) + 't}u(t) V.');
   if (held === 'long') warn.push('5τ = ' + f3(want) + ' s is longer than the plot\'s ' + T_MAX + ' s limit: the curve has not settled at the right edge.');
   if (held === 'short') warn.push('5τ = ' + f3(want) + ' s is shorter than the plot\'s ' + T_MIN + ' s minimum: the transient is squeezed into the left of the plot.');
   if (held) rich($('rx'), 'plot length held at ' + (held === 'long' ? T_MAX : T_MIN) + ' s');
