@@ -4,7 +4,7 @@
  "id_in_title": false,
  "stem": "C24_Maximum_Power_Transfer_in_AC_Circuits",
  "week": 11,
- "version": "v1.0.0",
+ "version": "v1.0.1",
  "shell": "v05",
  "core": "core/v2/circuit_core.js",
  "modules": [],
@@ -45,6 +45,7 @@
   ]
  ],
  "changelog": [
+  "v1.0.1 — summary link (31 Dec 2026, Doug: \"Yes, both\", the does-it-work check fixes): Next (C25 First-Order RC and RL Circuits, Week 12) is now a link, by the current file name. No teaching content changed; narration unchanged.",
   "v1.0.0 — first release (there is no earlier C24), to match the approved page \"Maximum Power Transfer in AC Circuits: slide mockups\" (version 1798060425-fa50; Doug, 25 Dec 2026: \"Good for release\"): an opening (Jacobi about 1840, Edison and Upton 1879, Steinmetz 1897), nine staged slides (the question; cancel the reactance; match the resistance; the conjugate match, 60 V rms behind 6 + j8 Ω giving 150 W; rms or peak, 4 or 8; a resistor alone, 10 Ω and 112.5 W; most power against best efficiency; the process in four steps; a worked problem, 70.7∠45° V and 5 + j12 Ω, 250 W into 5 − j12 Ω, with \"Show me the mistake\"), the summary with a checked four-question exit ticket, the find-the-peak lab (R_L 1–40 Ω, X_L −24 to 20 Ω, lines of equal power) and four experiments with a worksheet saved in the browser and exported as a file. Recorded narration, one clip per stage (46), voice en-GB-RyanNeural. Shell v05 and core v2, built as C23 Power Factor and Its Correction v1.0.0."
  ],
  "model": [
