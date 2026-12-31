@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MlHpI5sOaXJUBR+zYPI3bFOtym9i+pdAs8aWQSgLST0='; style-src 'sha256-cYeGTWvgp16y9PCJXdNP6icK95++905xPBVEhITv6P0='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MlHpI5sOaXJUBR+zYPI3bFOtym9i+pdAs8aWQSgLST0='; style-src 'sha256-wZxFyNRymVn4y+KeD7WP+PuYVTcXE/wZYurz/gvbKwM='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -227,14 +227,6 @@ a.roadmap-link:hover,a.roadmap-link:focus-visible{background:#e8eef6}
 .roadmap-text{display:block;font-size:15px;color:#3d4853;max-width:80ch}
 .roadmap-go{display:inline-block;margin-top:10px;font-weight:700;font-size:15px;color:#1f4e9a}
 .roadmap-start + .series{padding-top:20px}
-/* Problem Solutions — its own section, apart from the weekly lecture list (light panel, dark text) */
-.solutions{max-width:1180px;margin:0 auto;padding:20px var(--gutter) 0}
-.solutions + .series{padding-top:20px}
-.solutions-panel{background:#fff;color:#161b21;border:2px solid #00703a;border-radius:6px;padding:16px clamp(16px,3vw,30px) 18px}
-.solutions-panel h2{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(21px,2.6vw,28px);margin:0 0 4px;color:#161b21}
-.solutions-panel p{margin:0 0 12px;font-size:15px;color:#3d4853;max-width:80ch}
-.solutions-link{display:inline-block;background:#e6f4ec;color:#00451f;border:2px solid #00703a;font-weight:700;font-size:15px;text-decoration:none;border-radius:4px;padding:8px 15px}
-a.solutions-link:hover,a.solutions-link:focus-visible{background:#cdebd9}
 .week{border-top:1px solid #c3ccd6;padding:12px 0 10px}
 .week h3{font-family:"Archivo",sans-serif;font-weight:700;font-size:17px;margin:0 0 8px;color:#161b21}
 .week h3 .wk{display:inline-block;min-width:78px;color:#1f4e9a}
@@ -290,14 +282,6 @@ a.lec:hover,a.lec:focus-visible{background:#e8eef6}
     <span class="roadmap-text">All 39 lectures on one page: the six phases, how each phase builds on the earlier ones, and where Week 1 begins. Open it before C1.</span>
     <span class="roadmap-go">Open the roadmap →</span>
   </a>
-</section>
-
-<section class="solutions" id="solutions" aria-labelledby="solutionsTitle">
-  <div class="solutions-panel">
-    <h2 id="solutionsTitle">Problem Solutions</h2>
-    <p>Worked solutions to circuit problems, step by step, with a plot of each final answer. Not a lecture: no narration. More solutions are added over time.</p>
-    <a class="solutions-link" href="problem-solutions/">Open the problem solutions →</a>
-  </div>
 </section>
 
 <section class="series" id="series" aria-labelledby="seriesTitle">
