@@ -19,7 +19,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.27'
+VERSION = 'v2.0.28'
 RELEASED = '2026-12-31'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
@@ -1277,9 +1277,9 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.26 (published 31 Dec 2026)
-     Changelog: v2.0.27: the Week 2 order (Doug, 31 Dec 2026: impedance first after the phasors, then resistors, capacitors and inductors): C6 Impedance and Admittance and C7 Resistors, Capacitors and Inductors renumbered (the order, the numbers, the Week 2 topic line and every C6/C7 reference follow; the C6–C7 connection now quotes C7’s Previous line and C6’s new jωL sentence), C5, C8, C25, C29 and C30 small text changes and the links-only cascade after it:
-     C1 v2.1.12, C2 v2.1.12, C4 v2.1.12, C3a v3.6.20, C3b v3.6.20, C5 v2.1.12, C6 v2.2.0, C7 v2.2.0, C8 v2.1.12, C9 v2.1.12, C10 v2.1.12, C11 v2.1.12, C12 v2.1.12, C13 v1.1.12, C14 v1.1.12, C15 v2.0.15, C16 v2.0.14, C16b v2.0.5, C17 v2.0.13, C18 v2.0.11, C18b v1.0.9, C20 v2.0.8, C20b v1.0.6, C21 v1.0.17, C22 v2.0.4, C23 v1.0.3, C24 v1.0.3, C25 v1.1.3, C25b v2.1.3, C26 v1.1.3, C26b v2.1.3, C27 v1.0.16, C27b v1.0.6, C28 v1.1.3, C29 v1.1.3, C30 v1.1.3, C31 v2.1.3, C32 v2.0.7, C32b v1.0.5. The file links follow; the quotes naming C6 or C7 follow the new numbers (C29's summary, C25's model, the C5–C6–C7 lines); 39 lectures. No other change.
+     From: v2.0.27 (published 31 Dec 2026)
+     Changelog: v2.0.28: C7 Resistors, Capacitors and Inductors v2.2.1 (speech only: milliseconds spoken cleanly, the capacitor- and inductor-ramp sentences end before the next starts; Doug, 31 Dec 2026) and the links-only cascade after it:
+     C1 v2.1.13, C2 v2.1.13, C4 v2.1.13, C3a v3.6.21, C3b v3.6.21, C5 v2.1.13, C6 v2.2.1, C8 v2.1.13, C9 v2.1.13, C10 v2.1.13, C11 v2.1.13, C12 v2.1.13, C13 v1.1.13, C14 v1.1.13, C15 v2.0.16, C16 v2.0.15, C16b v2.0.6, C17 v2.0.14, C18 v2.0.12, C18b v1.0.10, C20 v2.0.9, C20b v1.0.7, C21 v1.0.18, C22 v2.0.5, C23 v1.0.4, C24 v1.0.4, C25 v1.1.4, C25b v2.1.4, C26 v1.1.4, C26b v2.1.4, C27 v1.0.17, C27b v1.0.7, C28 v1.1.4, C29 v1.1.4, C30 v1.1.4, C31 v2.1.4, C32 v2.0.8, C32b v1.0.6. The file links follow; no quote changes (the quoted lines are unchanged); 39 lectures. No other change.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
      Supersedes Circuits_Roadmap_v2.0.25.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.

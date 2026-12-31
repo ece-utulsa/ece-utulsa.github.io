@@ -1,8 +1,8 @@
-/* Developer test of C22 Maximum Power Transfer v2.0.4 (own page layout, the page Doug played on 30 Dec 2026, artifact
+/* Developer test of C22 Maximum Power Transfer v2.0.5 (own page layout, the page Doug played on 30 Dec 2026, artifact
    version 1798637007-dc2a). Not acceptance. Built on tests/c17_page_test.js (C17 v2.0.0) for the player, voice, layout and
    Back to the lecture runs, and on the v1.x C22 test for the lab (its hand solution, every readout, live line, warning,
    curve and marker) and the exit ticket and worksheet.
-   Usage: PAGE_URL=http://host/…/C22_Maximum_Power_Transfer_v2.0.4.html node tests/c22_page_test.js <absolute path to the
+   Usage: PAGE_URL=http://host/…/C22_Maximum_Power_Transfer_v2.0.5.html node tests/c22_page_test.js <absolute path to the
    built file>; NO_REAL_CLIPS=1 leaves out the real-time run with the voice on.
    Checks: the shipped file (version in title, meta, header comment, badge and footer; CSP without unsafe sources; no
    innerHTML, eval, new Function, speechSynthesis, document.write or window.__ outside the data; 165 clips; footer links);
@@ -26,8 +26,8 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = URL_.startsWith('file:') ? 'file://' : new URL(URL_).origin + '/';
-const VERSION = 'v2.0.4', TITLE = 'Maximum Power Transfer';
-const PREV_HREF = 'C21_Effective_Values_and_Complex_Power_v1.0.17.html', NEXT_HREF = '../Week_11/C23_Power_Factor_and_Its_Correction_v1.0.3.html';
+const VERSION = 'v2.0.5', TITLE = 'Maximum Power Transfer';
+const PREV_HREF = 'C21_Effective_Values_and_Complex_Power_v1.0.18.html', NEXT_HREF = '../Week_11/C23_Power_Factor_and_Its_Correction_v1.0.4.html';
 const SRC = path.join(__dirname, '..', 'C22_MaxPower');
 const META = JSON.parse(fs.readFileSync(path.join(SRC, 'meta.json'), 'utf8'));
 const NOTE_SLIDES = JSON.parse(fs.readFileSync(path.join(SRC, 'notes.json'), 'utf8')).slides;
@@ -216,7 +216,7 @@ async function rowsShown(page, sec) { return page.evaluate(s => Array.prototype.
   const html = fs.readFileSync(FILE, 'utf8');
   const code = html.slice(html.indexOf('<script>')).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
   ok(html.includes('<title>' + TITLE + ' ' + VERSION + '</title>') && html.includes('<meta name="version" content="' + VERSION + '">'), 'title and meta version');
-  ok(/\n {2}Version: v2\.0\.4\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
+  ok(/\n {2}Version: v2\.0\.5\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html), 'header comment version and owner line');
   ok(html.includes('<span class="badge" id="badge">' + VERSION + '</span>') && html.includes('<span id="ver">' + VERSION + ' · '), 'badge and footer stamp');
   ok(!/unsafe-/.test(html.match(/Content-Security-Policy" content="([^"]*)"/)[1]), 'CSP without unsafe sources');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(code), 'forbidden script calls');

@@ -33,9 +33,9 @@ const path = require('path');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const TIP_TOL = 0.25;                         /* px: an arrow tip lands on its value within this (markerWidth 4 heads end 0.2 px short at 6 px) */
-const VERSION = 'v2.1.12';
+const VERSION = 'v2.1.13';
 const TITLE = 'Voltage Division';
-const PREV_HREF = 'C10_Wye_Delta_Transformations_v2.1.12.html';   /* same week folder; published with this lecture */
+const PREV_HREF = 'C10_Wye_Delta_Transformations_v2.1.13.html';   /* same week folder; published with this lecture */
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'C11_VoltageDivision', 'notes.json'), 'utf8')).slides;
 const MIN_CONTRAST = 4.5;
 const OVERLAP_PX = 2, OVERLAP_FRAC = 0.35;   /* text on text: px sideways, fraction of the smaller box up and down */
@@ -312,7 +312,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const prevFile = path.resolve(path.dirname(FILE), PREV_HREF);
   ok(sum.links.length === 2 && sum.links[0][0] === PREV_HREF && sum.links[0][1] === 'the wye–delta lecture' && /^Previous: /.test(sum.links[0][2]), 'summary Previous link to C10 v2.0.9 in this week folder ' + JSON.stringify(sum.links));
   if (!fs.existsSync(prevFile)) warns.push('summary Previous link ' + PREV_HREF + ' does not resolve to a file yet (C10 v2.0.9 is published with this lecture)');
-  ok(/Next in Week 3: current division\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C12_Current_Division_v2.1.12.html' && l[1] === 'current division'; }), 'Next link to C12 Current Division');
+  ok(/Next in Week 3: current division\./.test(sum.text) && sum.links.some(function (l) { return l[0] === 'C12_Current_Division_v2.1.13.html' && l[1] === 'current division'; }), 'Next link to C12 Current Division');
   ok(sum.nav.length === 10 && sum.nav.every(Boolean), 'every section link has its section ' + sum.nav);
   const ph = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('section, header, #model, .pre'), function (e) { return e.textContent; }).join(' ').replace(/[\s\u200b]+/g, ' '); });
   const allNotes = NOTES.map(function (n) { return n.join(' '); }).join(' ');
@@ -453,7 +453,7 @@ async function deepChecks(page, ctx, tag, theme) {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#wsexp')]);
   ok(dl.suggestedFilename() === 'C11_worksheet.txt', 'export file name ' + dl.suggestedFilename());
   const txt = fs.readFileSync(await dl.path(), 'utf8');
-  ok(/^ECE 2003 · Voltage Division v2\.1\.12 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Equal resistors\nv₁ = v₂ = v₃ = 4 V/.test(txt) && /Experiment 4: Find R₂\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
+  ok(/^ECE 2003 · Voltage Division v2\.1\.13 · Experiments\n/.test(txt) && /Name: Test Student/.test(txt) && /Experiment 1: Equal resistors\nv₁ = v₂ = v₃ = 4 V/.test(txt) && /Experiment 4: Find R₂\n/.test(txt), 'export contents ' + JSON.stringify(txt.slice(0, 220)));
   ok(await page.evaluate(function () { return document.getElementById('wsnote').textContent; }) === 'Exported to C11_worksheet.txt.', 'export status');
   const rc = await ctx.browser().newContext();
   await rc.addInitScript(function (v) { localStorage.setItem('ece2003-C11-worksheet', v); }, stored);
@@ -702,8 +702,8 @@ async function labCheck(page, V, R, tag, theme, audits) {
   const ver = (html.match(/<meta name="version" content="([^"]+)">/) || [])[1];
   ok(ver === VERSION, 'meta version ' + ver);
   ok(html.indexOf('<title>' + TITLE + ' ' + VERSION + '</title>') > 0, 'title');
-  ok(/\n {2}Version: v2\.1\.12\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C11 · Voltage Division/.test(html), 'header comment version and owner line');
-  ok(/C11_Voltage_Division_v2\.1\.12\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
+  ok(/\n {2}Version: v2\.1\.13\n/.test(html) && /Owner Claude: Claude Code \(author\)/.test(html) && /C11 · Voltage Division/.test(html), 'header comment version and owner line');
+  ok(/C11_Voltage_Division_v2\.1\.13\.html$/.test(FILE) && /\/Week_03\/[^/]+$/.test(FILE), 'file name version and week folder');
   const script = html.slice(html.indexOf('<script>'));
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(script), 'forbidden script calls');
   ok(!/ style="/.test(html), 'inline style attribute');
