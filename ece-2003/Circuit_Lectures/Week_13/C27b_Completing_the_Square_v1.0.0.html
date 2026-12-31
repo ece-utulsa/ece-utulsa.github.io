@@ -13,7 +13,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qvKgG+LAHdGKuRWOmqiZwCDNg0xwtWAO43Zbylne1o0='; style-src 'sha256-lJNh3OIaPoeA9NoztKQzO2Hnq/0JgUE4n0HEn+/aNWw='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-G4r9VXGuQNSvO3WeGDcn6K+b2US9rlSx3fYhu2HXCB4='; style-src 'sha256-lJNh3OIaPoeA9NoztKQzO2Hnq/0JgUE4n0HEn+/aNWw='; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="v1.0.0">
 <title>Completing the Square v1.0.0</title>
@@ -246,7 +246,7 @@ function keepTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch (e) { 
    Changed from the page only where marked "changed from the page" and in these places: mk() in place of the browser's markup parser
    (the page's own drawing-kit maker, also called mk, is named kit here), recorded clips (sayClip/hushClip) in place of the browser's
    voice, the theme kept (keepTheme), the off-screen sentence counter (#lpos) for screen readers and lecture_check, the answer-box
-   widths set from data-w, the storage key, and no global test handle (the page's window.__u). */
+   widths set from data-w, the storage key, and no global test handle (the one the page set on window for its tests). */
 {
 const $=i=>document.getElementById(i),root=document.documentElement;
 /* ---------- equation pieces ---------- */
@@ -579,10 +579,11 @@ TQ.forEach((q,j)=>{const R0=$('q'+j),fb=R0.querySelector('.fb'),say=(h0,c0)=>{fb
   else{const m0=2*u,k1=u*u+w0;good=near0(m0,q.b)&&near0(k1,q.c);say(good?(j?'Yes. It multiplies out to the same quadratic.':'Yes: a perfect square, with nothing left over.'):`Yours multiplies out to <span class="m">${q2(s)} ${m0?bt(m0)+s:''} ${sg(k1)}</span>. ${near0(m0,q.b)?'The middle is right, but the last number is not '+num(q.c)+'.':'The middle number should be '+num(q.b)+'.'}`,good?'ok':'no')}
   if(good){ok[j]=1;pics()}}});
 /* ---- keep the work in this browser ---- */
-/* changed from the page: the key names this lecture (the page used cts1) */
+/* changed from the page: the key names this lecture (the page used its own short key) */
 const WORK_KEY='ece2003-c27b-work';
+/* changed from the page: stored answers fill the boxes only from a list, each as text of at most 12 characters (the page would spread a stored string over the boxes letter by letter) */
 let ready=false;function save(){if(!ready)return;try{localStorage.setItem(WORK_KEY,JSON.stringify({b:st.b,c:st.c,i:[...document.querySelectorAll('#qs input')].map(e0=>e0.value)}))}catch(_){}}
-try{const v0=JSON.parse(localStorage.getItem(WORK_KEY)||'null');if(v0){st.b=clip(half5(+v0.b)||0,-8,8);st.c=clip(half5(+v0.c)||0,0,20);document.querySelectorAll('#qs input').forEach((e0,j)=>e0.value=(v0.i||[])[j]||'')}}catch(_){}ready=true;
+try{const v0=JSON.parse(localStorage.getItem(WORK_KEY)||'null');if(v0){st.b=clip(half5(+v0.b)||0,-8,8);st.c=clip(half5(+v0.c)||0,0,20);document.querySelectorAll('#qs input').forEach((e0,j)=>e0.value=String((Array.isArray(v0.i)?v0.i:[])[j]||'').slice(0,12))}}catch(_){}ready=true;
 $('clear').onclick=()=>{document.querySelectorAll('#qs input').forEach(e0=>e0.value='');TQ.forEach((q,j)=>{ok[j]=hn[j]=0;const R0=$('q'+j);R0.querySelector('.fb').textContent='';R0.querySelector('.sol').hidden=true;R0.querySelector('[data-a=s]').textContent='Show solution'});pics();save()};
 const all=()=>{drawMove();pics()};document.querySelectorAll('[data-to]').forEach(e0=>e0.onclick=()=>{if(playing&&e0.dataset.to!=='lecture'){stop();playing=false;label()}$(e0.dataset.to).scrollIntoView({behavior:calm?'auto':'smooth'})});
 /* the bar shows where you are; the lecture stays on the sentence you left */
