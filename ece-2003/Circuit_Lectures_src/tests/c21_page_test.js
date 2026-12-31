@@ -43,7 +43,7 @@ const { execFileSync } = require('child_process');
 const FILE = process.argv[2], SHOTS = process.argv[3] || null;
 const VERSION = 'v1.0.18';
 const TITLE = 'Effective Values and Complex Power';
-const PREV_HREF = '../Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.7.html';   /* released with this lecture */
+const PREV_HREF = '../Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.8.html';   /* released with this lecture */
 const NEXT_HREF = 'C22_Maximum_Power_Transfer_v2.0.5.html';   /* C22, same Week 10 folder, released with this lecture */
 const SRC = path.join(__dirname, '..');
 const NOTES_JSON = JSON.parse(fs.readFileSync(path.join(SRC, 'C21_ComplexPower', 'notes.json'), 'utf8'));

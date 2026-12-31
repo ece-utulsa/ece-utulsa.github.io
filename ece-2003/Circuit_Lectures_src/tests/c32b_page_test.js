@@ -24,7 +24,7 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v1.0.6';
+const VERSION = 'v1.0.7';
 const TITLE = 'Choosing the Easier Way';
 const PREV = 'C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.8.html', NEXT = null;
 const SRC = path.join(__dirname, '..', 'C32b_EasierWay');

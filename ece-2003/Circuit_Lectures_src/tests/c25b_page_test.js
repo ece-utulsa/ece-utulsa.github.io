@@ -25,7 +25,7 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], SHOTS = process.argv[3] || null, URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;   /* PAGE_URL: the same file over http */
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v2.1.4';
+const VERSION = 'v2.1.5';
 const TITLE = 'Solving the First-Order Differential Equation';
 const SRC = path.join(__dirname, '..', 'C25b_FirstOrderDE');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));

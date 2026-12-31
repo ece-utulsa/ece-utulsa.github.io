@@ -92,7 +92,7 @@ async function press(page, p, cls) { await page.click('[data-p="' + p + '"] .ctl
   ok(!/unsafe-/.test(html.match(/Content-Security-Policy" content="([^"]*)"/)[1]), 'CSP without unsafe sources');
   ok(!/innerHTML|window\.__|eval\(|document\.write|new Function|speechSynthesis/.test(code), 'forbidden script calls');
   ok((html.match(/data:audio\/mpeg;base64,/g) || []).length === 192, '192 clips embedded');
-  ok(html.includes('href="C16b_Two_Equations_at_Once_v2.0.6.html"') && html.includes('href="../Week_07/C18_Mesh_Current_Analysis_v2.0.12.html"') && html.includes('href="../../index.html"'), 'footer links');
+  ok(html.includes('href="C16b_Two_Equations_at_Once_v2.0.7.html"') && html.includes('href="../Week_07/C18_Mesh_Current_Analysis_v2.0.12.html"') && html.includes('href="../../index.html"'), 'footer links');
 
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 

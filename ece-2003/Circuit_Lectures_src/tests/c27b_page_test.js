@@ -24,7 +24,7 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v1.0.7';
+const VERSION = 'v1.0.8';
 const TITLE = 'Completing the Square';
 const SRC = path.join(__dirname, '..', 'C27b_CompletingSquare');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));

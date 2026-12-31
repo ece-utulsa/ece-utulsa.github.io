@@ -26,7 +26,7 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v2.0.6';
+const VERSION = 'v2.0.7';
 const TITLE = 'Two Equations at Once: Solving Equations with Matrices';
 const SRC = path.join(__dirname, '..', 'C16b_SimultaneousEquations');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));

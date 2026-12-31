@@ -22,9 +22,9 @@ const { pathToFileURL } = require('url');
 
 const FILE = process.argv[2], URL_ = process.env.PAGE_URL || pathToFileURL(FILE).href;
 const OWN = /^https?:/.test(URL_) ? new URL(URL_).origin + '/' : 'file:';
-const VERSION = 'v1.0.10';
+const VERSION = 'v1.0.11';
 const TITLE = 'AC Circuits, Two Ways: Node Voltage and Mesh Current with Phasors';
-const PREV = 'C18_Mesh_Current_Analysis_v2.0.12.html', NEXT = '../Week_08/C20_Op_Amp_Circuits_v2.0.9.html';
+const PREV = 'C18_Mesh_Current_Analysis_v2.0.12.html', NEXT = '../Week_08/C20_Op_Amp_Circuits_v2.0.10.html';
 const SRC = path.join(__dirname, '..', 'C18b_ACTwoWays');
 const ROWS = fs.readFileSync(path.join(SRC, 'narration_lines.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
 const SHOWN = ROWS.map(r => r[2]), HOLD = ROWS.map(r => +r[4]), N = ROWS.length;

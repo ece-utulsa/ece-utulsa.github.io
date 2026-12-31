@@ -123,7 +123,7 @@
     {
      "id": "C16b",
      "title": "Two Equations at Once: Solving Equations with Matrices",
-     "file": "Circuit_Lectures/Week_06/C16b_Two_Equations_at_Once_v2.0.6.html"
+     "file": "Circuit_Lectures/Week_06/C16b_Two_Equations_at_Once_v2.0.7.html"
     },
     {
      "id": "C17",
@@ -144,7 +144,7 @@
     {
      "id": "C18b",
      "title": "AC Circuits, Two Ways: Node Voltage and Mesh Current with Phasors",
-     "file": "Circuit_Lectures/Week_07/C18b_AC_Circuits_Two_Ways_v1.0.10.html"
+     "file": "Circuit_Lectures/Week_07/C18b_AC_Circuits_Two_Ways_v1.0.11.html"
     }
    ]
   },
@@ -155,12 +155,12 @@
     {
      "id": "C20",
      "title": "Op-Amp Circuits",
-     "file": "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v2.0.9.html"
+     "file": "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v2.0.10.html"
     },
     {
      "id": "C20b",
      "title": "Op-Amp Integrator and Differentiator",
-     "file": "Circuit_Lectures/Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.7.html"
+     "file": "Circuit_Lectures/Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.8.html"
     }
    ]
   },
@@ -214,7 +214,7 @@
     {
      "id": "C25b",
      "title": "Solving the First-Order Differential Equation",
-     "file": "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.1.4.html"
+     "file": "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.1.5.html"
     },
     {
      "id": "C26",
@@ -224,7 +224,7 @@
     {
      "id": "C26b",
      "title": "Solving the Second-Order Differential Equation",
-     "file": "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.1.4.html"
+     "file": "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.1.5.html"
     }
    ]
   },
@@ -240,7 +240,7 @@
     {
      "id": "C27b",
      "title": "Completing the Square",
-     "file": "Circuit_Lectures/Week_13/C27b_Completing_the_Square_v1.0.7.html"
+     "file": "Circuit_Lectures/Week_13/C27b_Completing_the_Square_v1.0.8.html"
     },
     {
      "id": "C28",
@@ -282,7 +282,7 @@
     {
      "id": "C32b",
      "title": "Choosing the Easier Way",
-     "file": "Circuit_Lectures/Week_15/C32b_Choosing_the_Easier_Way_v1.0.6.html"
+     "file": "Circuit_Lectures/Week_15/C32b_Choosing_the_Easier_Way_v1.0.7.html"
     }
    ]
   },

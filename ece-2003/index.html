@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circuit Analysis — Tools &amp; Animations</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-znBqEOsUE2X0DN2dLLdePEb4rulWVIC40RZwHZxYznY='; style-src 'sha256-wZxFyNRymVn4y+KeD7WP+PuYVTcXE/wZYurz/gvbKwM='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MlHpI5sOaXJUBR+zYPI3bFOtym9i+pdAs8aWQSgLST0='; style-src 'sha256-wZxFyNRymVn4y+KeD7WP+PuYVTcXE/wZYurz/gvbKwM='; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <style>
 /* Fonts, self-hosted in fonts/ (Latin subset, SIL Open Font License 1.1, from the @fontsource packages): no request leaves this site. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -384,14 +384,14 @@ const SERIES = [
     { id: "C15", title: "Thévenin and Norton Equivalent Circuits", file: "Circuit_Lectures/Week_05/C15_Thevenin_and_Norton_v2.0.16.html", note: "Thévenin/Norton", tags: ["Thévenin","Norton","equivalent circuits","dependent source","maximum power"] },
     { id: "C16", title: "Thévenin and Norton: Harder Cases", file: "Circuit_Lectures/Week_05/C16_Thevenin_and_Norton_Harder_Cases_v2.0.15.html", note: "Thévenin/Norton", tags: ["Thévenin","Norton","dependent source","negative resistance","phasor"] } ] },
   { wk: 6, topic: "Node-Voltage Analysis", items: [
-    { id: "C16b", title: "Two Equations at Once: Solving Equations with Matrices", file: "Circuit_Lectures/Week_06/C16b_Two_Equations_at_Once_v2.0.6.html", note: "Simultaneous equations", tags: ["simultaneous equations","matrix","determinant","inverse","calculator"] },
+    { id: "C16b", title: "Two Equations at Once: Solving Equations with Matrices", file: "Circuit_Lectures/Week_06/C16b_Two_Equations_at_Once_v2.0.7.html", note: "Simultaneous equations", tags: ["simultaneous equations","matrix","determinant","inverse","calculator"] },
     { id: "C17", title: "Node-Voltage Analysis", file: "Circuit_Lectures/Week_06/C17_Node_Voltage_Analysis_v2.0.14.html", note: "Node-Voltage Analysis", tags: ["node voltage","nodal analysis","supernode","dependent source","KCL"] } ] },
   { wk: 7, topic: "Mesh-Current Analysis", items: [
     { id: "C18", title: "Mesh-Current Analysis", file: "Circuit_Lectures/Week_07/C18_Mesh_Current_Analysis_v2.0.12.html", note: "Mesh-Current Analysis", tags: ["mesh current","mesh analysis","supermesh","dependent source","KVL"] },
-    { id: "C18b", title: "AC Circuits, Two Ways: Node Voltage and Mesh Current with Phasors", file: "Circuit_Lectures/Week_07/C18b_AC_Circuits_Two_Ways_v1.0.10.html", note: "AC circuits, two ways", tags: ["phasor","node voltage","mesh current","impedance","AC circuit"] } ] },
+    { id: "C18b", title: "AC Circuits, Two Ways: Node Voltage and Mesh Current with Phasors", file: "Circuit_Lectures/Week_07/C18b_AC_Circuits_Two_Ways_v1.0.11.html", note: "AC circuits, two ways", tags: ["phasor","node voltage","mesh current","impedance","AC circuit"] } ] },
   { wk: 8, topic: "Op-Amp Circuits", items: [
-    { id: "C20", title: "Op-Amp Circuits", file: "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v2.0.9.html", note: "Op-Amp Circuits", tags: ["op-amp","operational amplifier","inverting amplifier","summing amplifier","non-inverting amplifier","voltage follower","difference amplifier"] },
-    { id: "C20b", title: "Op-Amp Integrator and Differentiator", file: "Circuit_Lectures/Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.7.html", note: "Integrator and differentiator", tags: ["op-amp","integrator","differentiator","capacitor","phasor"] } ] },
+    { id: "C20", title: "Op-Amp Circuits", file: "Circuit_Lectures/Week_08/C20_Op_Amp_Circuits_v2.0.10.html", note: "Op-Amp Circuits", tags: ["op-amp","operational amplifier","inverting amplifier","summing amplifier","non-inverting amplifier","voltage follower","difference amplifier"] },
+    { id: "C20b", title: "Op-Amp Integrator and Differentiator", file: "Circuit_Lectures/Week_08/C20b_Op_Amp_Integrator_and_Differentiator_v1.0.8.html", note: "Integrator and differentiator", tags: ["op-amp","integrator","differentiator","capacitor","phasor"] } ] },
   { wk: 9, topic: "Spring break", items: [], none: "Spring break: no lectures." },
   { wk: 10, topic: "Complex Power · Maximum Power", items: [
     { id: "C21", title: "Effective Values and Complex Power", file: "Circuit_Lectures/Week_10/C21_Effective_Values_and_Complex_Power_v1.0.18.html", note: "Complex Power", tags: ["rms","effective value","average power","complex power","reactive power"] },
@@ -401,12 +401,12 @@ const SERIES = [
     { id: "C24", title: "Maximum Power Transfer in AC Circuits", file: "Circuit_Lectures/Week_11/C24_Maximum_Power_Transfer_in_AC_Circuits_v1.0.4.html", note: "Maximum Power (continued)", tags: ["maximum power transfer","conjugate match","impedance","efficiency","rms"] } ] },
   { wk: 12, topic: "First-Order Circuits · RLC Circuits", items: [
     { id: "C25", title: "First-Order RC and RL Circuits", file: "Circuit_Lectures/Week_12/C25_First_Order_RC_and_RL_Circuits_v1.1.4.html", note: "First-Order Circuits", tags: ["first-order circuits","time constant","RC","RL","transient"] },
-    { id: "C25b", title: "Solving the First-Order Differential Equation", file: "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.1.4.html", note: "First-order equation", tags: ["first-order differential equation","homogeneous solution","particular solution","separation of variables","transient"] },
+    { id: "C25b", title: "Solving the First-Order Differential Equation", file: "Circuit_Lectures/Week_12/C25b_Solving_the_First_Order_Differential_Equation_v2.1.5.html", note: "First-order equation", tags: ["first-order differential equation","homogeneous solution","particular solution","separation of variables","transient"] },
     { id: "C26", title: "Second-Order RLC Circuits", file: "Circuit_Lectures/Week_12/C26_Second_Order_RLC_Circuits_v1.1.4.html", note: "RLC Circuits", tags: ["second-order circuits","RLC","damping","ringing","transient"] },
-    { id: "C26b", title: "Solving the Second-Order Differential Equation", file: "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.1.4.html", note: "Second-order equation", tags: ["second-order differential equation","characteristic equation","neper frequency","complex roots","critically damped"] } ] },
+    { id: "C26b", title: "Solving the Second-Order Differential Equation", file: "Circuit_Lectures/Week_12/C26b_Solving_the_Second_Order_Differential_Equation_v2.1.5.html", note: "Second-order equation", tags: ["second-order differential equation","characteristic equation","neper frequency","complex roots","critically damped"] } ] },
   { wk: 13, topic: "Laplace / Inverse Laplace", items: [
     { id: "C27", title: "The Laplace Transform and Its Table", file: "Circuit_Lectures/Week_13/C27_The_Laplace_Transform_and_Its_Table_v1.0.17.html", note: "Laplace", tags: ["Laplace transform","s-domain","transform table","poles","zeros"] },
-    { id: "C27b", title: "Completing the Square", file: "Circuit_Lectures/Week_13/C27b_Completing_the_Square_v1.0.7.html", note: "Completing the square", tags: ["completing the square","quadratic","roots","quadratic formula","discriminant"] },
+    { id: "C27b", title: "Completing the Square", file: "Circuit_Lectures/Week_13/C27b_Completing_the_Square_v1.0.8.html", note: "Completing the square", tags: ["completing the square","quadratic","roots","quadratic formula","discriminant"] },
     { id: "C28", title: "Inverse Laplace by Partial Fractions", file: "Circuit_Lectures/Week_13/C28_Inverse_Laplace_by_Partial_Fractions_v1.1.4.html", note: "Inverse Laplace", tags: ["inverse Laplace","partial fractions","poles","cover-up method","complex poles"] } ] },
   { wk: 14, topic: "s-Domain Elements", items: [
     { id: "C29", title: "Circuit Elements in the s-Domain", file: "Circuit_Lectures/Week_14/C29_Circuit_Elements_in_the_s_Domain_v1.1.4.html", note: "s-domain elements", tags: ["s-domain","initial conditions","impedance","admittance","initial-value theorem"] },
@@ -414,7 +414,7 @@ const SERIES = [
   { wk: 15, topic: "Circuit Analysis in the s-Domain", items: [
     { id: "C31", title: "Mesh-Current Analysis in the s-Domain", file: "Circuit_Lectures/Week_15/C31_Mesh_Analysis_in_the_s_Domain_v2.1.4.html", note: "Mesh-current analysis in s", tags: ["mesh current","mesh analysis","s-domain","matrix inverse","complex poles","initial conditions"] },
     { id: "C32", title: "Node-Voltage Analysis in the s-Domain", file: "Circuit_Lectures/Week_15/C32_Node_Voltage_Analysis_in_the_s_Domain_v2.0.8.html", note: "Node analysis in s", tags: ["node-voltage analysis","s-domain","matrix inverse","impulse","op-amp","low-pass"] },
-    { id: "C32b", title: "Choosing the Easier Way", file: "Circuit_Lectures/Week_15/C32b_Choosing_the_Easier_Way_v1.0.6.html", note: "Count first, then choose", tags: ["s-domain","node-voltage analysis","mesh-current analysis","matrix inverse","dependent source"] } ] },
+    { id: "C32b", title: "Choosing the Easier Way", file: "Circuit_Lectures/Week_15/C32b_Choosing_the_Easier_Way_v1.0.7.html", note: "Count first, then choose", tags: ["s-domain","node-voltage analysis","mesh-current analysis","matrix inverse","dependent source"] } ] },
   { wk: 16, topic: "Last day", items: [], none: "Last day of class: no new lecture." }
 ];
 

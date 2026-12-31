@@ -88,8 +88,8 @@ function staticChecks() {
   ok(!/ style="/.test(html), 'no inline style attribute');
   const clips = JSON.parse(html.match(/const CLIPS = (\[.*?\]);\n/)[1]);
   ok(JSON.stringify(clips.map(function (p) { return p.length; })) === JSON.stringify(GROUPS) && clips.flat(2).length === 169, '169 clips grouped ' + GROUPS);
-  ok(html.includes('href="../../index.html"') && html.includes('href="C15_Thevenin_and_Norton_v2.0.16.html"') && html.includes('href="../Week_06/C16b_Two_Equations_at_Once_v2.0.6.html"'), 'footer links');
-  ['C15_Thevenin_and_Norton_v2.0.16.html', '../Week_06/C16b_Two_Equations_at_Once_v2.0.6.html'].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'link resolves ' + h); });
+  ok(html.includes('href="../../index.html"') && html.includes('href="C15_Thevenin_and_Norton_v2.0.16.html"') && html.includes('href="../Week_06/C16b_Two_Equations_at_Once_v2.0.7.html"'), 'footer links');
+  ['C15_Thevenin_and_Norton_v2.0.16.html', '../Week_06/C16b_Two_Equations_at_Once_v2.0.7.html'].forEach(function (h) { ok(fs.existsSync(path.resolve(path.dirname(FILE), h)), 'link resolves ' + h); });
   return clips;
 }
 
