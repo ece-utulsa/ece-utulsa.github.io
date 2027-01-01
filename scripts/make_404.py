@@ -12,7 +12,8 @@ release deletes the superseded version. A saved or open link to an old version t
 reaches GitHub Pages' 404 page. This script writes /404.html with a map from each
 stem to the path of its current version, so the page sends the visitor on to the
 current version of the same file. A lecture that was renumbered (same title, new
-C-number) is found by its title, where that title is unique. A path matched by neither
+C-number) is found by its title, where that title is unique. A page moved to a new stem
+is forwarded through RENAMED. A path matched by none of these
 (a retired or retitled page) gets a plain note and a link to the course page of its folder.
 
 Run after every release that adds, renames or bumps a versioned file:
@@ -28,6 +29,8 @@ PAGE_VERSION = "v1.1.0"
 VERSIONED = re.compile(r"^(?P<stem>.+)_v(?P<ver>\d+\.\d+\.\d+)\.html$")
 SKIP_PARTS = ("_src/", "/src/", "/specs/", "/tests/", "scripts/")  # never shipped pages
 NUMBERED = re.compile(r"^C\d+[ab]?_(?P<title>.+)$")  # lecture stems: C<number>[a|b]_<Title>
+# A retired stem whose page now lives under another stem: old stem → new stem (forwarded while the old has no file).
+RENAMED = {"Problem_Solutions": "Problem_Solutions_Second_Order_Circuits"}  # ece-2003 second-order page → problem-solutions/
 
 
 # ═══ 2. SCAN ═══
@@ -55,6 +58,9 @@ def current_map():
             if found[stem][0] > ver:
                 continue
         found[stem] = (ver, "/" + path)
+    for old, new in RENAMED.items():
+        if old not in found and new in found:
+            found[old] = found[new]
     return {stem: found[stem][1] for stem in sorted(found)}
 
 
