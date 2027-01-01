@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+__HEADER__
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; font-src data:; media-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="version" content="__VERSION__">
+<title>__TITLE__ __VERSION__</title>
+<style>__CSS__</style>
+</head>
+<body>
+<main id="lecture" data-p="lecture" aria-busy="true">
+<header><h1>Signals</h1><nav id="nav" aria-label="Sections"><button data-to="lecture">Lecture</button><button data-to="move">Sliders</button><button data-to="build">Build</button><button data-to="turn">Your turn</button></nav><button id="dark" aria-pressed="false">Dark view</button></header>
+<div id="eq" role="math" aria-live="off"></div>
+<div id="mid"><div id="g" role="img" aria-label="Picture for the current sentence"></div><div id="d" hidden></div></div>
+<p id="say" aria-live="polite"></p>
+<div class="ctl" inert><button id="play" disabled data-ready="Play">Loading the lecture</button><button id="back">Back</button><button id="next" class="n">Next</button><button id="voice" aria-pressed="true">Voice on</button><span class="pos" id="lpos"></span></div>
+<div id="parts" aria-label="Parts of the lecture"></div>
+</main>
+<section id="move"><div class="sh"><h2>Three sliders, one sinusoid</h2><button data-to="lecture">Back to the lecture</button></div>
+<div class="eq2" id="eq2" role="math" aria-live="off"></div>
+<div class="duo"><div class="pic" id="ga" role="img" aria-label="The turning point at time 0, and its angle"></div><div class="pic" id="gb" role="img" aria-label="The voltage over time. Drag it to the left or right to change the phase."></div></div>
+<p class="live" id="live" aria-live="polite"></p>
+<div class="sl"><label for="sA"><span class="m b"><i>V</i><sub>m</sub></span><input class="r1" type="range" id="sA" min="0.5" max="6" step="0.5" aria-label="amplitude in volts"><output id="oA"></output></label><label for="sF"><span class="m"><i>f</i></span><input type="range" id="sF" min="25" max="200" step="5" aria-label="frequency in hertz"><output id="oF"></output></label><label for="sP"><span class="m"><i>φ</i></span><input class="r3" type="range" id="sP" min="-180" max="180" step="5" aria-label="phase in degrees"><output id="oP"></output></label></div>
+<div class="ex" id="ex"><button data-ph="0">Cosine</button><button data-ph="-90">Sine</button><button data-ph="180">−cosine</button><button data-ph="90">−sine</button><button class="go" id="run">Let time run</button></div></section>
+<section id="build"><div class="sh"><h2>Build the dashed signal from steps and ramps</h2><button data-to="lecture">Back to the lecture</button></div>
+<div class="eq2" id="eq3" role="math" aria-live="off"></div>
+<div class="stack"><div class="pic" id="p0" role="img" aria-label="The target and your sum"></div><div class="pic" id="p1" role="img" aria-label="The slope of your sum"></div></div>
+<p class="live" id="live3" aria-live="polite"></p>
+<div class="ex" id="tg"><b>Target</b></div>
+<div class="ex" id="add"><button data-k="u">Step</button><button data-k="r">Ramp</button><b>size</b><span class="stp"><button data-d="-1" data-q="a" aria-label="smaller size">−</button><output id="oa"></output><button data-d="1" data-q="a" aria-label="bigger size">+</button></span><b>at</b><span class="stp"><button data-d="-1" data-q="t" aria-label="earlier">−</button><output id="ot"></output><button data-d="1" data-q="t" aria-label="later">+</button></span><button class="go" id="put">Add it</button><button id="undo">Take the last one away</button></div></section>
+<section id="turn"><div class="sh"><h2>Your turn: five problems</h2><button data-to="lecture">Back to the lecture</button></div><p>Work each one on paper first, then check it here. There is nothing to hand in.</p><div id="qs"></div><button id="clear">Clear my answers</button></section>
+<footer><span>Course page: <a href="../../index.html">ECE 2003 Circuit Analysis Lectures</a></span><span>Previous: <a href="../Week_01/C4_Passive_Sign_Convention_and_Power_Balance_v2.1.15.html">C4 The Passive Sign Convention and Power Balance</a> · Next: <a href="C5_Complex_Algebra_and_Phasors_v2.1.15.html">C5 Complex Algebra and Phasors</a></span><span>Week 2 · C4b <span class="badge">__VERSION__</span></span><span id="ver">__VERSION__</span></footer>
+<script>__JS__</script>
+</body>
+</html>

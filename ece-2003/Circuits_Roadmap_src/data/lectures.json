@@ -1,5 +1,5 @@
 {
- "about": "The lecture schedule the Roadmap shows (week, topic, id, title, file relative to ece-2003/): the SERIES array of ece-2003/index.html as checked out on 2026-12-29, plus the Week 12 lectures C25b and C26b, with the file names of the 30 Dec 2026 links cascade after C26b v2.0.0 (C25 v1.0.5, C25b v2.0.2, C26 v1.0.6, C26b v2.0.0, C27 to C32 v1.0.5), and the Week 6 lecture C16b v1.0.0 (with the links-only cascade C1 to C22), and the Week 7 lecture C18b v1.0.0 (with its links-only cascade C1 to C22), and the Week 8 lecture C20b v1.0.0 (with its links-only cascade C1 to C22), and C22 v2.0.0 (with its links-only cascade C1 to C21), and the Week 13 lecture C27b v1.0.0 (with its links-only cascade C25 to C32), and the Week 15 lecture C32b v1.0.0 (with its links-only cascade C25 to C32).",
+ "about": "The lecture schedule the Roadmap shows (week, topic, id, title, file relative to ece-2003/): the SERIES array of ece-2003/index.html as checked out on 2026-12-29, plus the Week 12 lectures C25b and C26b, with the file names of the 30 Dec 2026 links cascade after C26b v2.0.0 (C25 v1.0.5, C25b v2.0.2, C26 v1.0.6, C26b v2.0.0, C27 to C32 v1.0.5), and the Week 6 lecture C16b v1.0.0 (with the links-only cascade C1 to C22), and the Week 7 lecture C18b v1.0.0 (with its links-only cascade C1 to C22), and the Week 8 lecture C20b v1.0.0 (with its links-only cascade C1 to C22), and C22 v2.0.0 (with its links-only cascade C1 to C21), and the Week 13 lecture C27b v1.0.0 (with its links-only cascade C25 to C32), and the Week 15 lecture C32b v1.0.0 (with its links-only cascade C25 to C32), and the Week 2 lecture C4b v1.0.0 (Signals, first in Week 2, no links cascade).",
  "weeks": [
   {
    "wk": 1,
@@ -36,6 +36,11 @@
    "wk": 2,
    "topic": "Complex Algebra/Phasors · Impedance/Admittance · Circuit Elements",
    "items": [
+    {
+     "id": "C4b",
+     "title": "Signals",
+     "file": "Circuit_Lectures/Week_02/C4b_Signals_v1.0.0.html"
+    },
     {
      "id": "C5",
      "title": "Complex Algebra and Phasors",
