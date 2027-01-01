@@ -1,0 +1,21 @@
+
+/* SITE ADDITIONS (build.py appends these after the page's styles).
+   1. The sentence counter for screen readers: placed off screen, so the lecture looks exactly as on the page.
+   2. The site footer below Your turn: course page, previous and next lecture, version badge and version. */
+.pos{position:absolute;left:-9999px;top:auto}
+footer{max-width:1500px;margin:0 auto;padding:14px 22px 24px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;border-top:3px solid var(--rule);font:500 15px/1.4 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+footer a{color:var(--blue)}
+footer a:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
+.badge{font-weight:700}
+
+/* 3. The small pictures of Your turn: the svg as a block, so the line box under it does not overflow the picture (nothing visible changes). */
+.pg svg{display:block}
+
+/* 4. Your turn 4: its answer line (three choice lists) is wider than a problem column at 1366 px and on a phone, and ran into
+      Your turn 5. Its three terms are grouped (lesson.js), and the line may now break between them, at the same size. */
+#q3 .wr{white-space:normal}
+#q3 .wr>span{margin-right:0}
+
+/* 5. The lines beside the picture: their height comes from --dl, which lesson.js sets only when the lines would overflow at the
+      smallest type (a short window, as at 125 % zoom); otherwise the page's 1.75em. */
+#d div{min-height:var(--dl,1.75em)}

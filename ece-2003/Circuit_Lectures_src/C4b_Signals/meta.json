@@ -1,0 +1,85 @@
+{
+ "id": "C4b",
+ "title": "Signals",
+ "id_in_title": false,
+ "stem": "C4b_Signals",
+ "week": 2,
+ "version": "v1.0.0",
+ "released": "2027-01-01",
+ "page": "page.html",
+ "page_note": "Own page layout (build.py build_page): the approved page \"Signals\" (claude.ai artifact version 1798839505-3f71, 109,831 bytes, SHA-256 0c76a0dc091347d6b192764df457640405c846165592d977ac35725a1ddc6ae1; Doug's approval relayed 1 Jan 2027: new lecture \"Signals\" (sine and cosine, step, ramp, impulse), \"lets put it live\", demo release once the checks pass), with the top bar that stays on screen and a Back to the lecture button in each lower section, as on the page. The shared lecture shell is not used because its header, player and styles would change what was approved.",
+ "scripts": [
+  "page_start/start.js",
+  "C4b_Signals/shared.js",
+  "C4b_Signals/lesson.js",
+  "page_start/ready.js"
+ ],
+ "styles": [
+  "C4b_Signals/style.css",
+  "C4b_Signals/additions.css",
+  "page_start/start.css"
+ ],
+ "data_note": "one recorded clip per sentence of the Lecture (114)",
+ "fonts_note_css": "the latin and greek subsets the page loaded from Google Fonts",
+ "fonts": [
+  [
+   "Inter",
+   "normal",
+   "500 700",
+   "C4b_Signals/fonts/inter-latin.woff2",
+   "latin"
+  ],
+  [
+   "Inter",
+   "normal",
+   "500 700",
+   "C4b_Signals/fonts/inter-greek.woff2",
+   "greek"
+  ],
+  [
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C4b_Signals/fonts/stix2text-latin-500.woff2",
+   "latin"
+  ],
+  [
+   "STIX Two Text",
+   "normal",
+   "500",
+   "C4b_Signals/fonts/stix2text-greek-500.woff2",
+   "greek"
+  ],
+  [
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C4b_Signals/fonts/stix2text-latin-italic500.woff2",
+   "latin"
+  ],
+  [
+   "STIX Two Text",
+   "italic",
+   "500",
+   "C4b_Signals/fonts/stix2text-greek-italic500.woff2",
+   "greek"
+  ]
+ ],
+ "fonts_note": "The latin and greek subsets Google Fonts serves for the page's link (Inter 500, 600, 700; STIX Two Text 500, normal and italic), byte for byte the files of C20b, C26b, C27b and C32b; SIL Open Font License 1.1. Each subset keeps Google's unicode range. Characters in no Google subset (∫, ∞, ✓) are drawn in the browser's fallback font by the page and the build alike.",
+ "font_ranges": {
+  "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+  "greek": "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+ },
+ "voice": "en-GB-LibbyNeural",
+ "rate": "-15%",
+ "rate_note": "-15 % (the page's speech rate 0.85)",
+ "respell": [],
+ "spoken_changes": [],
+ "toc": true,
+ "changelog": [
+  "v1.0.0 — first release (there is no earlier C4b; Week 2, first, before C5), built to the approved page \"Signals\" (version 1798839505-3f71; Doug, relayed 1 Jan 2027: new lecture \"Signals\" (sine and cosine, step, ramp, impulse), \"lets put it live\"; demo release once the checks pass): the Lecture, 114 sentences in fourteen parts (Start, Circle, Three numbers, Example 1, Lead or lag, Switching, Step, Ramp, Example 3, Impulse, One family, Example 4, Together, Summary), one Play from the first sentence to the last, each sentence with its step number, its picture and, where the page has them, its lines beside the picture; Sliders (amplitude, frequency and phase of one sinusoid, with the turning point, drag to shift, four presets and Let time run), Build (six targets built from steps and ramps, with the slope of the sum below) and Your turn (five problems with Check, Hint, Show solution and Clear my answers, kept in this browser). Recorded narration, one clip per sentence, voice en-GB-LibbyNeural at rate −15 % (the page's 0.85), from the page's spoken text; the hold after each sentence is the page's. Site additions: CSP, fonts embedded, the start-up helper (script first, clips after it, Play held until ready), footer with the course page, previous and next lecture, badge and version, an off-screen sentence counter; two layout fits the page needed at 1366 px, on a phone and at 125 % zoom (Your turn 4's answer line may break between its terms; the lines beside the picture close up where they would overflow at the smallest type)."
+ ],
+ "model": [
+  "Signals as functions of time. Sinusoid: v(t) = V_m cos(ωt + φ), amplitude V_m, angular frequency ω in rad/s, phase φ in degrees; period T = 2π/ω, frequency f = 1/T in hertz, ω = 2πf (60 Hz: T = 16.7 ms, ω = 377 rad/s); a positive phase moves the wave left (earlier), a negative phase right (later), by |φ|/360° of a period; sin x = cos(x − 90°), −cos x = cos(x ± 180°); compare phases as cosines with the same ω, the nearest peaks, the later one lags. Example 1: peaks at 2 ms and 14 ms, 5 V: v(t) = 5 cos(524t − 60°) V. Example 2: v(t) = 4 sin(ωt + 120°) V = 4 cos(ωt + 30°) V, i(t) = 3 cos(ωt − 30°) A: the current lags by 60°. Singularity functions: unit step u(t) (0 before 0, 1 after), A u(t − t0) delayed, u(t + t0) advanced; unit ramp r(t) = ∫ u(τ) dτ = t u(t), dr/dt = u(t); unit impulse δ(t), area 1, K δ(t − t0) strength K at t0, δ(t) = du/dt, sifting ∫ f(t) δ(t − a) dt = f(a); 10 μC moved in 1 ms is 10 mA, all at once i(t) = (10 μC) δ(t). Example 3: v(t) = 2r(t) − 2r(t − 2) − 2u(t − 4) − r(t − 4) + r(t − 6), 1 V at 5 s; Example 4, its slope: 2u(t) − 2u(t − 2) − 2δ(t − 4) − u(t − 4) + u(t − 6). A cosine times u(t) starts at 0; times a pulse it is a burst; to delay the whole signal, replace t by t − t0 in both places. Schematic pictures, not to scale."
+ ]
+}

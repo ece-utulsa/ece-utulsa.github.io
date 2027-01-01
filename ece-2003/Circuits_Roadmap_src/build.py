@@ -19,12 +19,12 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v2.0.30'
-RELEASED = '2026-12-31'
+VERSION = 'v2.0.31'
+RELEASED = '2027-01-01'
 OUT_NAME = 'Circuits_Roadmap_%s.html' % VERSION
 LECTURES_JSON = os.path.join(HERE, 'data', 'lectures.json')
 FONT_CSS = os.path.join(HERE, 'data', 'figtree_font.css')
-N_LECTURES = 39           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C16b, C18b, C20b, C25b/C26b, C27b and C32b
+N_LECTURES = 40           # lectures in the schedule: C1 to C32, no C19, with C3a/C3b, C4b, C16b, C18b, C20b, C25b/C26b, C27b and C32b
 N_WEEKS = 16              # weeks in the semester
 
 # ═══ LECTURES, from data/lectures.json ═══
@@ -246,7 +246,7 @@ for n, rows in INSIDE.items():
 # ═══ TOUR: staged text, shown as text (not spoken); written in the cards' notation ═══
 TOUR = [
     dict(chip='The idea', focus=[1, 2, 3, 4, 5, 6], arcs=[], text=(
-        'A map of all 39 circuit lectures: six phases over Weeks 1–15, spring break in Week 9, the last day in Week 16. '
+        'A map of all %d circuit lectures: six phases' % N_LECTURES + ' over Weeks 1–15, spring break in Week 9, the last day in Week 16. '
         'Impedance Z arrives in Week 2; twelve lectures in Weeks 3–11 use it. Other tools come first with resistors or in '
         'time, then join in the s-domain.')),
     dict(chip='Phase 1', focus=[1], arcs=[], text=(
@@ -703,7 +703,7 @@ def start_here():
 <a class="bigc1" href="{html.escape(href('C1'))}"><span class="bigid">C1</span><span class="bigt">{E(LEC['C1']['title'])}<small>Week 1 · the first lecture · open it</small></span></a>
 <p class="then">Then, in Week 1:</p>
 <div class="schips">{nxt}</div>
-<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26; C27b follows C27; and C32b follows C32. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
+<p class="small">The C-numbers give the order. There is no C19; C3 comes in two parts, C3a and C3b; C4b comes before C5; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26; C27b follows C27; and C32b follows C32. So the {N_LECTURES} lectures are numbered C1 to C32.</p>
 </div>
 <div class="what">
 <h3>What a lecture is</h3>
@@ -1278,14 +1278,12 @@ def page():
 <!-- The Circuits Roadmap {VERSION}
      Version: {VERSION}
      Released: {RELEASED}
-     From: v2.0.29 (published 31 Dec 2026)
-     Changelog: v2.0.30: the lecture leftovers (Doug, 31 Dec 2026: "great - please finish all the lectures and then maybe we can start on solutions"): C31 Mesh Analysis in the s-Domain v2.1.6 (right source label),
-     C18b AC Circuits Two Ways v1.0.13 (phase boxes) and course-page links in C21, C24, C25, C26, C27, C28, C29 and C30, and the links-only cascade after them:
-     C1 v2.1.15, C2 v2.1.15, C4 v2.1.15, C3a v3.6.23, C3b v3.6.23, C5 v2.1.15, C6 v2.2.3, C7 v2.2.3, C8 v2.1.15, C9 v2.1.15, C10 v2.1.15, C11 v2.1.15, C12 v2.1.15, C13 v1.1.15, C14 v1.1.15, C15 v2.0.18, C16 v2.0.17, C16b v2.0.9, C17 v2.0.16, C18 v2.0.14, C18b v1.0.13, C20 v2.0.12, C20b v1.0.10, C21 v1.0.20, C22 v2.0.7, C23 v1.0.6, C24 v1.0.6, C25 v1.1.6, C25b v2.1.7, C26 v1.1.6, C26b v2.1.7, C27 v1.0.19, C27b v1.0.10, C28 v1.1.6, C29 v1.1.6, C30 v1.1.6, C31 v2.1.6, C32 v2.0.10, C32b v1.0.9. The file links follow; no quote changes; 39 lectures.
-     Also (Doug, 31 Dec 2026: "Fix both, live today"): the Idea 2 card says twelve lectures in Weeks 3–11 use impedance, as the tour does (it said ten and left out
-     C18b and C20b): C8–C12, C14, C16, C18b, C20b, C21, C23, C24; C18b gets the AC tag (it solves one AC circuit with phasors and impedances). No other change.
+     From: v2.0.30 (published 31 Dec 2026)
+     Changelog: v2.0.31: C4b Signals v1.0.0, a new Week 2 lecture, first in Week 2 before C5 (Doug, relayed 1 Jan 2027: new lecture "Signals", "lets put it live"):
+     the schedule lists it (data/lectures.json) and the lecture count reads 40 wherever it is stated (the heading line, the Start here note with "C4b comes before C5",
+     Four ideas, the tour's first stage and the footer). No other lecture's file changes, so no other link changes; no quote, connection or tag changes.
      ECE 2003 Circuit Analysis. Owner Claude: Claude Code (author). Built by build.py in ece-2003/Circuits_Roadmap_src/ from its data/ folder.
-     Supersedes Circuits_Roadmap_v2.0.29.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
+     Supersedes Circuits_Roadmap_v2.0.30.html (published). Lecture list: data/lectures.json (the ece-2003/index.html schedule plus the Week 12 additions);
      connections quoted from the built lectures.
      Model: a schematic map, not to scale; each thumbnail is redrawn small from a figure in that phase's lectures. -->
 <html lang="en" data-theme="light">
@@ -1357,7 +1355,7 @@ and “shown by content” means the later lecture works the idea without naming
 </details>
 </section>
 </main>
-<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26; C27b follows C27; C32b follows C32), Weeks 1–16</span></footer>
+<footer><span><span id="ver">{VERSION}</span> · The Circuits Roadmap · ECE 2003 Circuit Analysis</span><span>{N_LECTURES} lectures, C1 to C32 (no C19; C3 is C3a and C3b; C4b comes before C5; C16b comes before C17; C18b follows C18; C20b follows C20; C25b and C26b follow C25 and C26; C27b follows C27; C32b follows C32), Weeks 1–16</span></footer>
 <script type="application/json" id="tourData">{tour_json}</script>
 <script type="application/json" id="arcData">{arc_json}</script>
 <script type="application/json" id="lecData">{lec_json}</script>
